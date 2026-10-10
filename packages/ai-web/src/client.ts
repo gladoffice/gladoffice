@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { validateConfiguration } from './settings'
+import {
+  assertNoKey,
+  assertCompletedTools,
+  guardedText,
+  readProviderJson,
+  readProviderStream,
+  toolInput,
+  geminiToolInput,
+} from './provider-stream'
 import type { AiConfiguration, Completion, CompletionRequest, Message, ToolCall } from './types'
 
 type Json = Record<string, unknown>
@@ -109,6 +118,7 @@ function geminiMessages(messages: Message[]): Json[] {
 export function buildRequest(
   input: AiConfiguration,
   request: CompletionRequest,
+  stream = false,
 ): { url: string; headers: Record<string, string>; body: Json } {
   const config = validateConfiguration(input)
   const limit = Math.min(65536, Math.max(1, request.maxTokens ?? 4096))
@@ -126,6 +136,7 @@ export function buildRequest(
         system: request.system,
         messages: anthropicMessages(request.messages),
         max_tokens: limit,
+        stream,
         ...(request.tools?.length
           ? {
               tools: request.tools.map((t) => ({
@@ -139,7 +150,7 @@ export function buildRequest(
     }
   if (config.provider === 'gemini')
     return {
-      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model.replace(/^models\//, ''))}:generateContent`,
+      url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model.replace(/^models\//, ''))}:${stream ? 'streamGenerateContent?alt=sse' : 'generateContent'}`,
       headers: { 'content-type': 'application/json', 'x-goog-api-key': config.apiKey },
       body: {
         systemInstruction: { parts: [{ text: request.system }] },
@@ -167,7 +178,7 @@ export function buildRequest(
       model: config.model,
       messages: openAiMessages(request),
       ...(config.provider === 'custom' ? { max_tokens: limit } : { max_completion_tokens: limit }),
-      stream: false,
+      stream,
       ...(request.tools?.length
         ? {
             tools: request.tools.map((t) => ({
@@ -181,6 +192,8 @@ export function buildRequest(
 }
 function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
   const json = object(data)
+  if (json.error || json.type === 'error')
+    throw new Error('The provider returned an error response.')
   if (config.provider === 'anthropic') {
     const blocks = array(json.content).map(object)
     return {
@@ -190,7 +203,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         .join(''),
       toolCalls: blocks
         .filter((b) => b.type === 'tool_use')
-        .map((b) => ({ id: string(b.id), name: string(b.name), input: object(b.input) })),
+        .map((b) => ({ id: string(b.id), name: string(b.name), input: toolInput(b.input) })),
       stopReason: string(json.stop_reason),
     }
   }
@@ -213,7 +226,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
           return {
             id: string(c.id) || `call-${i}`,
             name: string(c.name),
-            input: object(c.args),
+            input: geminiToolInput(c),
             signature: string(b.thoughtSignature) || undefined,
           }
         }),
@@ -237,7 +250,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         'The provider returned invalid tool arguments. No document action was applied.',
       )
     }
-    return { id: string(t.id), name: string(fn.name), input: object(input) }
+    return { id: string(t.id), name: string(fn.name), input: toolInput(input) }
   })
   return {
     text: string(message.content),
@@ -245,13 +258,18 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
     stopReason: choice.finish_reason === 'length' ? 'max_tokens' : string(choice.finish_reason),
   }
 }
+interface RequestOptions {
+  signal?: AbortSignal
+  fetch?: typeof fetch
+}
 /** One explicit user request. No retries, proxy fallback, background network, or key-bearing URL. */
-export async function complete(
+async function fetchCompletion(
   config: AiConfiguration,
   request: CompletionRequest,
-  options: { signal?: AbortSignal; fetch?: typeof fetch } = {},
-): Promise<Completion> {
-  const built = buildRequest(config, request)
+  options: RequestOptions,
+  stream: boolean,
+): Promise<Response> {
+  const built = buildRequest(config, request, stream)
   let response: Response
   try {
     response = await (options.fetch ?? fetch)(built.url, {
@@ -271,7 +289,12 @@ export async function complete(
       'The browser could not reach this provider. Possible causes include CORS, a blocked redirect, offline access, or local-network permissions. The endpoint must allow your origin; GladOffice cannot bypass browser security.',
     )
   }
+  if (options.signal?.aborted) {
+    void response.body?.cancel().catch(() => undefined)
+    throw new Error('Request canceled.')
+  }
   if (!response.ok) {
+    void response.body?.cancel().catch(() => undefined)
     // Never reflect provider response bodies: they may echo keys, prompts, or untrusted markup.
     const reason =
       response.status === 401 || response.status === 403
@@ -281,13 +304,69 @@ export async function complete(
           : 'Check the model ID and endpoint in AI settings.'
     throw new Error(`Provider returned HTTP ${response.status}. ${reason}`)
   }
+  return response
+}
+async function readCompletion(
+  config: AiConfiguration,
+  response: Response,
+  signal?: AbortSignal,
+  checkKey = false,
+): Promise<Completion> {
   let data: unknown
   try {
-    data = await response.json()
+    data = await readProviderJson(response, signal)
   } catch {
+    if (signal?.aborted) throw new Error('Request canceled.')
     throw new Error(
       'The provider returned an invalid JSON response. Check the endpoint and model settings.',
     )
   }
-  return normalizeResponse(config, data)
+  if (checkKey) assertNoKey(data, config.apiKey)
+  const completion = normalizeResponse(config, data)
+  assertCompletedTools(config.provider, completion)
+  return completion
+}
+
+/** Buffered compatibility API; shared-agent requests use streamCompletion. */
+export async function complete(
+  config: AiConfiguration,
+  request: CompletionRequest,
+  options: RequestOptions = {},
+): Promise<Completion> {
+  return readCompletion(
+    config,
+    await fetchCompletion(config, request, options, false),
+    options.signal,
+  )
+}
+
+/** Text is incremental; tool arguments remain private until the entire response validates. */
+export async function streamCompletion(
+  input: AiConfiguration,
+  request: CompletionRequest,
+  options: RequestOptions & { onDelta: (text: string) => void },
+): Promise<Completion> {
+  const config = validateConfiguration(input)
+  const ensureActive = () => {
+    if (options.signal?.aborted) throw new Error('Request canceled.')
+  }
+  ensureActive()
+  const text = guardedText(config.apiKey, (delta) => {
+    ensureActive()
+    options.onDelta(delta)
+    ensureActive()
+  })
+  const response = await fetchCompletion(config, request, options, true)
+  const streaming =
+    response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ===
+    'text/event-stream'
+  const completion = streaming
+    ? await readProviderStream(config, response, (delta) => text.append(delta), options.signal)
+    : await readCompletion(config, response, options.signal, true)
+  ensureActive()
+  assertNoKey(completion, config.apiKey)
+  if (!streaming) text.append(completion.text)
+  text.finish()
+  ensureActive()
+  return completion
 }

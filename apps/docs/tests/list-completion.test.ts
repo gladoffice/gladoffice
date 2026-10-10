@@ -41,7 +41,7 @@ import {
   numberPresetLevels,
   previewLevelText,
 } from '../src/renderer/list-presets'
-import { toggleParaSpace } from '../src/renderer/components/ribbon-tabs'
+import { toggleParaSpace } from '../src/renderer/paragraph-actions'
 
 const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='

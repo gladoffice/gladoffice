@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: moved from apps/docs/src/renderer/editor/paste-options.ts.
+// Modified by GladOffice: separate paste-format changes from the original paste in history.
 /**
  * Paste options for foreign (non-ProseMirror) HTML payloads: web pages, Word,
  * mail clients. Plain Ctrl+V keeps the source formatting (Word's factory
@@ -24,6 +25,7 @@ import type {
   Schema,
 } from '@tiptap/pm/model'
 import { Fragment } from '@tiptap/pm/model'
+import { closeHistory } from '@tiptap/pm/history'
 import type { EditorState, SelectionBookmark, Transaction } from '@tiptap/pm/state'
 import type { Step } from '@tiptap/pm/transform'
 import { PARA_FORMAT_ATTRS } from './caret-marks'
@@ -231,8 +233,9 @@ export function revertPaste(state: EditorState, restore: PasteRestore): Transact
   try {
     for (const step of restore.steps) if (tr.maybeStep(step).failed) return null
     // Taking back our own paste is not an authored deletion; the re-paste that
-    // follows in the same tick joins this step in one undo event.
-    return tr
+    // follows in the same tick joins this step in one undo event. Start a new
+    // event even when the user changes format immediately after the paste.
+    return closeHistory(tr)
       .setSelection(restore.selection.resolve(tr.doc))
       .setStoredMarks(restore.storedMarks)
       .setMeta(TRACK_IGNORE, true)

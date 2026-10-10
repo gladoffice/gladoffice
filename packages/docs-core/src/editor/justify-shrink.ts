@@ -318,7 +318,7 @@ class JustifyShrinkView {
     }
     const { view } = this
     // a streamed tail is still landing: measured once, when it has (settled event)
-    if (isPhasedContentPending()) return
+    if (isPhasedContentPending(view)) return
     // PDF export parks the editor subtree (.app.pv-exporting); any layout
     // read here would force the parked document to re-lay out per print chunk
     if (view.dom.closest('.app.pv-exporting')) {

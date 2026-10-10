@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/en.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -85,6 +87,7 @@ export const en = {
   appExportingPdf: 'Exporting PDF…',
   appExportingHtml: 'Exporting HTML…',
   appExportPdf: 'Export PDF',
+  appExportHtml: 'Export HTML…',
   appExportPdfFailed: 'PDF export failed: {error}',
   appExportHtmlFailed: 'HTML export failed: {error}',
   appPrintGroupFailed: 'failed to print page group',
@@ -162,6 +165,9 @@ export const en = {
   appOpenReadOnly: 'Open Read-Only',
   appProtectPwdOptional: 'Protection password',
   appWrongPassword: 'Incorrect password',
+  appProtectFailed: 'Could not update protection settings: {error}',
+  appPasswordFailed: 'Could not verify the password: {error}',
+  appProtectPasswordUnavailable: 'Password encryption is unavailable for this document.',
   appCompareFailed: 'Compare failed: {error}',
   appCompareResult: 'Compare Results',
   appCompareWithPrefix: 'Compared with ',
@@ -298,13 +304,13 @@ export const en = {
   appTabBar: 'Bar',
   appTabClear: 'Clear',
   appAiSettings: 'AI Settings',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Checking…',
   appLoggedIn: 'Signed in',
   appLoggedInEmail: 'Signed in: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Waiting for browser sign-in…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Model',
   appCut: 'Cut',
   appCopy: 'Copy',
@@ -513,4 +519,29 @@ export const en = {
   appUpdateStyleTip: 'Update this style from the current selection (written back to styles.xml)',
   appNewStyleFromSelection: 'New style from the current selection',
   appStyleNamePlaceholder: 'Style name',
+  // Markdown block controls
+  appMdBlockStyle: 'Block style',
+  appMdText: 'Text',
+  appMdCodeBlock: 'Code block',
+  appMdInlineCode: 'Inline code',
+  appMdTaskList: 'Task list',
+  appMdTaskToggle: 'Toggle task',
+  appMdDivider: 'Divider',
+  appMdSlashMenu: 'Insert block',
+  appMdNoResults: 'No matching commands',
+  appMdBlockActions: 'Drag to move or open block actions',
+  appMdAddBelow: 'Add below',
+  appMdDuplicate: 'Duplicate block',
+  appMdMoveUp: 'Move block up',
+  appMdMoveDown: 'Move block down',
+  appMdDelete: 'Delete block',
+  appMdOpenUnsupported:
+    'This Markdown document contains content Docs cannot preserve. Open it in Code & Text.',
+  appMdSaveUnsupported: 'This edit cannot be saved as Markdown. Undo it or export a Word copy.',
+  appMdImportWarning:
+    'Some Markdown content is shown as placeholders. Its source is preserved when saved.',
+  appDocsFormatOpenUnsupported: 'This document format could not be opened. Details: {details}',
+  appDocsFormatSaveUnsupported:
+    'This document cannot be saved in its source format. Details: {details}',
+  appDocsFormatWarning: 'Format conversion notes: {details}',
 } satisfies Record<keyof typeof zh, string>

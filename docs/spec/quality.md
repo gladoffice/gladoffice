@@ -13,6 +13,9 @@
 
 - **Test-driven.** A behaviour change starts with a failing test named after the spec's
   acceptance line.
+- **Shared-package gates.** Root test and typecheck commands include extracted
+  shared packages, including `@gladoffice/markdown-docx`; moving code out of an app
+  must not remove its checks from the workspace validation path.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **Worktree isolation.** `lint ignores nested worktrees and still checks authored source`:
   root lint excludes `.claude/worktrees/` and resolves TypeScript configuration from

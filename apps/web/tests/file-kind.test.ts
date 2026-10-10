@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
   homeCategories,
   editorKinds,
@@ -15,6 +16,9 @@ import {
 describe('file routing', () => {
   it.each([
     ['Draft.DOCX', 'docs'],
+    ['Macro.DOCM', 'docs'],
+    ['Template.dotx', 'docs'],
+    ['MacroTemplate.dotm', 'docs'],
     ['Budget.xlsx', 'sheets'],
     ['Talk.pptx', 'slides'],
     ['Notes.MD', 'code'],
@@ -32,6 +36,13 @@ describe('file routing', () => {
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
   it('uses a supported MIME type when an extension is absent', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
+    for (const mime of [
+      'application/vnd.ms-word.document.macroEnabled.12',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+      'application/vnd.ms-word.template.macroEnabled.12',
+    ]) {
+      expect(fileKind('download', mime)).toBe('docs')
+    }
     expect(fileKind('download', 'text/html')).toBe('code')
     expect(fileKind('notes', 'text/x-anything')).toBe('code')
     expect(fileKind('export', 'text/csv')).toBe('sheets')
@@ -149,4 +160,13 @@ describe('Markdown opens in the chosen editor', () => {
       vi.unstubAllGlobals()
     }
   })
+})
+
+it('PWA file handlers advertise every supported Word family', () => {
+  const manifest = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  )
+  const extensions = Object.values(manifest.file_handlers[0].accept).flat()
+  for (const extension of ['.docx', '.docm', '.dotx', '.dotm'])
+    expect(extensions).toContain(extension)
 })

@@ -89,12 +89,41 @@ function mockHandle(name = 'original.docx') {
 }
 
 describe('browser platform', () => {
+  it.each(['docx', 'docm', 'dotx', 'dotm'])(
+    'rejects a renamed %s output family before opening a writer',
+    async (extension) => {
+      const { storage } = fixture()
+      const { handle, writer } = mockHandle('wrong.pdf')
+      const platform = createPlatform({
+        storage,
+        pickers: () => ({ showSaveFilePicker: async () => handle }),
+      })
+      const input = {
+        ...file(),
+        name: `source.${extension}`,
+        mimeType: mimeTypeForName(`source.${extension}`),
+      }
+      await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+        code: 'unsupported',
+      })
+      expect(handle.createWritable).not.toHaveBeenCalled()
+      expect(writer.write).not.toHaveBeenCalled()
+      expect(await platform.files.get(input.id)).toBeUndefined()
+    },
+  )
+
   it('exports a file to a chosen place without adding it to recents or recovery', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle('poster.png')
     const picker = vi.fn(async () => handle)
     const platform = createPlatform({ storage, pickers: () => ({ showSaveFilePicker: picker }) })
-    const png = { id: 'x', name: 'poster.png', bytes: new Uint8Array([1, 2]), mimeType: 'image/png', lastModified: 1 }
+    const png = {
+      id: 'x',
+      name: 'poster.png',
+      bytes: new Uint8Array([1, 2]),
+      mimeType: 'image/png',
+      lastModified: 1,
+    }
     expect(await platform.files.export(png)).toBe('file-system')
     expect(picker).toHaveBeenCalledWith({ suggestedName: 'poster.png' })
     expect(writer.write).toHaveBeenCalledWith(new Uint8Array([1, 2]))
@@ -103,12 +132,21 @@ describe('browser platform', () => {
 
   it('exports by download where there is no save picker, and reports a closed picker', async () => {
     const { platform, download } = fixture()
-    const svg = { id: 'y', name: 'logo.svg', bytes: new Uint8Array([3]), mimeType: 'image/svg+xml', lastModified: 1 }
+    const svg = {
+      id: 'y',
+      name: 'logo.svg',
+      bytes: new Uint8Array([3]),
+      mimeType: 'image/svg+xml',
+      lastModified: 1,
+    }
     expect(await platform.files.export(svg)).toBe('download')
     expect(download).toHaveBeenCalledWith(expect.objectContaining({ name: 'logo.svg' }))
     expect(await platform.files.recent()).toEqual([])
     const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
-    const picky = createPlatform({ storage: new MemoryStorage(), pickers: () => ({ showSaveFilePicker: cancel }) })
+    const picky = createPlatform({
+      storage: new MemoryStorage(),
+      pickers: () => ({ showSaveFilePicker: cancel }),
+    })
     await expect(picky.files.export(svg)).rejects.toSatisfy(isPlatformCancellation)
   })
 
@@ -446,6 +484,13 @@ describe('browser platform', () => {
 describe('boundary helpers', () => {
   it('maps known extensions without case sensitivity', () => {
     expect(mimeTypeForName('DECK.PPTX')).toContain('presentationml')
+    expect(mimeTypeForName('Macro.DOCM')).toBe('application/vnd.ms-word.document.macroEnabled.12')
+    expect(mimeTypeForName('Template.DOTX')).toBe(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+    )
+    expect(mimeTypeForName('MacroTemplate.DOTM')).toBe(
+      'application/vnd.ms-word.template.macroEnabled.12',
+    )
     expect(mimeTypeForName('unknown')).toBe('application/octet-stream')
   })
   it('sanitizes download names without accepting paths', () =>
@@ -469,7 +514,13 @@ describe('boundary helpers', () => {
 describe('copyOfficeFile', () => {
   it('turns a reactive proxy of a file into a plain one that crosses postMessage', () => {
     // Svelte $state lists hand out proxies; an editor frame only accepts clonable data.
-    const file = { id: 'f', name: 'a.pdf', bytes: new Uint8Array([1, 2]), mimeType: 'application/pdf', lastModified: 1 }
+    const file = {
+      id: 'f',
+      name: 'a.pdf',
+      bytes: new Uint8Array([1, 2]),
+      mimeType: 'application/pdf',
+      lastModified: 1,
+    }
     const proxy = new Proxy(file, {})
     expect(() => structuredClone(proxy)).toThrow()
     const copy = copyOfficeFile(proxy)

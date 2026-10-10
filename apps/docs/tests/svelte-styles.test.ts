@@ -1,0 +1,433 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
+import { Editor } from '@tiptap/core'
+import { LANGS } from '@gladoffice/i18n'
+import type { StyleInfo, StyleUpsert } from '@gladoffice/docx-engine'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
+import { createCommandRegistry } from '@gladoffice/docs-core/commands'
+import { homeCommandDefinitions } from '../src/renderer/home-commands'
+import Gallery from '../src/web-svelte/StyleGallery.svelte'
+import Pane from '../src/web-svelte/StylesPane.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+
+vi.mock('react', () => {
+  throw new Error('Svelte Styles must not load React')
+})
+const disposers: (() => void | Promise<void>)[] = []
+afterEach(async () => {
+  for (const dispose of disposers.splice(0).reverse()) await dispose()
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+const styles = new Map<string, StyleInfo>([
+  [
+    'Normal',
+    { styleId: 'Normal', name: 'Normal', type: 'paragraph', isDefault: true, qFormat: true },
+  ],
+  [
+    'Heading1',
+    { styleId: 'Heading1', name: 'heading 1', type: 'paragraph', qFormat: true, headingLevel: 1 },
+  ],
+  [
+    'Emphasis',
+    {
+      styleId: 'Emphasis',
+      name: 'Emphasis',
+      type: 'character',
+      qFormat: true,
+      display: { italic: true, color: '123456' },
+    },
+  ],
+  ['BodyCustom', { styleId: 'BodyCustom', name: 'Custom body', type: 'paragraph' }],
+  [
+    'Hidden',
+    {
+      styleId: 'Hidden',
+      name: 'Hidden',
+      type: 'paragraph',
+      qFormat: true,
+      semiHidden: true,
+      unhideWhenUsed: true,
+    },
+  ],
+])
+function makeEditor() {
+  const editor = new Editor({
+    element: document.body.appendChild(document.createElement('div')),
+    extensions: editorExtensions,
+    editorProps: { handleScrollToSelection: () => true },
+    content: {
+      type: 'doc',
+      content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'Style target' }] }],
+    },
+  })
+  disposers.push(() => editor.destroy())
+  editor.commands.setTextSelection({ from: 1, to: 6 })
+  return editor
+}
+function setup(pane = false) {
+  const editor = makeEditor()
+  const notice = vi.fn()
+  const upsert = vi.fn((_up: StyleUpsert): string | null => null)
+  const close = vi.fn()
+  const props: ComponentProps<typeof Gallery> & ComponentProps<typeof Pane> = createComponentProps({
+    editor,
+    fs: computeFormatState(editor),
+    styles,
+    canEdit: true,
+    hasDoc: true,
+    lang: 'en' as (typeof LANGS)[number],
+    pending: {} as Record<string, StyleUpsert>,
+    onUpsert: upsert,
+    onNotice: notice,
+    onClose: close,
+    open: false,
+    onOpen: (open: boolean) => {
+      props.open = open
+    },
+    showStylesPane: false,
+    commands: createCommandRegistry(
+      homeCommandDefinitions({
+        editor,
+        target: () => props.fs.sub ?? editor,
+        hasDocument: () => props.hasDoc,
+        stylesVisible: () => !!props.showStylesPane,
+        showStyles: (show) => {
+          props.showStylesPane = show
+        },
+        marksVisible: () => false,
+        showMarks: () => {},
+      }),
+    ),
+  })
+  const refresh = () => {
+    props.fs = computeFormatState(editor)
+  }
+  editor.on('transaction', refresh)
+  const target = document.body.appendChild(document.createElement('div'))
+  target.className = 'ribbon-group ribbon-group-styles'
+  const component = pane ? mount(Pane, { target, props }) : mount(Gallery, { target, props })
+  let mounted = true
+  const dispose = async () => {
+    if (mounted) {
+      mounted = false
+      await unmount(component)
+    }
+  }
+  disposers.push(dispose)
+  flushSync()
+  const card = (id: string) => target.querySelector<HTMLButtonElement>(`[data-style-id="${id}"]`)!
+  const textButton = (key: StringKey) =>
+    [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+      (button) => button.textContent?.trim() === translate(props.lang, key),
+    )!
+  const field = (key: StringKey) =>
+    [...document.querySelectorAll<HTMLLabelElement>('label')]
+      .find((label) => label.firstChild?.textContent?.trim() === translate(props.lang, key))!
+      .querySelector<HTMLInputElement | HTMLSelectElement>('input, select')!
+  const fill = async (key: StringKey, value: string) => {
+    const input = field(key)
+    input.value = value
+    input.dispatchEvent(
+      new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }),
+    )
+    await tick()
+  }
+  const menu = async (id: string) => {
+    card(id).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    await tick()
+  }
+  return {
+    editor,
+    props,
+    target,
+    card,
+    textButton,
+    field,
+    fill,
+    menu,
+    upsert,
+    notice,
+    close,
+    dispose,
+  }
+}
+
+it('Docs Svelte Styles applies paragraph and character styles with Undo', async () => {
+  const ui = setup()
+  const original = ui.editor.getJSON()
+  ui.card('Heading1').click()
+  await tick()
+  expect(ui.editor.isActive('docHeading', { level: 1, styleId: 'Heading1' })).toBe(true)
+  expect(ui.card('Heading1').classList.contains('active')).toBe(true)
+  expect(ui.editor.commands.undo()).toBe(true)
+  expect(ui.editor.getJSON()).toEqual(original)
+  ui.card('Emphasis').click()
+  await tick()
+  expect(ui.editor.getAttributes('docTextStyle').styleId).toBe('Emphasis')
+  ui.card('Emphasis').click()
+  await tick()
+  expect(ui.editor.isActive('docTextStyle')).toBe(false)
+  const sub = makeEditor()
+  ui.props.fs = { ...ui.props.fs, sub, charStyleId: null }
+  await tick()
+  expect(ui.card('Heading1').disabled).toBe(true)
+  ui.card('Emphasis').click()
+  expect(sub.getAttributes('docTextStyle').styleId).toBe('Emphasis')
+  expect(ui.editor.getJSON()).toEqual(original)
+})
+
+it('Docs Svelte Styles keeps every style reachable when the gallery shrinks', async () => {
+  let check = () => {}
+  const disconnect = vi.fn()
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(fn: () => void) {
+        check = fn
+      }
+      observe() {}
+      disconnect = disconnect
+    },
+  )
+  const ui = setup()
+  const gallery = ui.target.querySelector<HTMLElement>('.style-gallery')!
+  const cards = [...gallery.querySelectorAll<HTMLElement>('.style-card')]
+  for (const [i, card] of cards.entries()) {
+    Object.defineProperties(card, {
+      offsetTop: { configurable: true, value: i > 0 ? 66 : 0 },
+      offsetLeft: { configurable: true, value: 0 },
+      offsetWidth: { configurable: true, value: 74 },
+    })
+  }
+  check()
+  await tick()
+  expect(gallery.style.maxWidth).toBe('74px')
+  ui.target.querySelector<HTMLButtonElement>('.style-gallery-more')!.click()
+  await tick()
+  expect(ui.target.querySelectorAll('.style-gallery-menu .style-card')).toHaveLength(cards.length)
+  ui.target
+    .querySelector<HTMLButtonElement>('.style-gallery-menu [data-style-id="Heading1"]')!
+    .click()
+  await tick()
+  expect(ui.editor.isActive('docHeading')).toBe(true)
+  expect(ui.target.querySelector('.style-gallery-menu')).toBeNull()
+  for (const card of cards) Object.defineProperty(card, 'offsetTop', { value: 0 })
+  check()
+  await tick()
+  expect(ui.target.querySelector('.style-gallery-more')).toBeNull()
+  expect(gallery.style.maxWidth).toBe('')
+  await ui.dispose()
+  expect(disconnect).toHaveBeenCalled()
+})
+
+it('Docs Svelte Styles pane searches recommended and all styles', async () => {
+  const ui = setup(true)
+  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(3)
+  const select = ui.target.querySelector<HTMLSelectElement>('.styles-pane-foot select')!
+  select.value = 'all'
+  select.dispatchEvent(new Event('change', { bubbles: true }))
+  await tick()
+  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(5)
+  const search = ui.target.querySelector<HTMLInputElement>('input[type="search"]')!
+  search.value = 'BodyCustom'
+  search.dispatchEvent(new Event('input', { bubbles: true }))
+  await tick()
+  expect(ui.target.querySelectorAll('[role="option"]')).toHaveLength(1)
+  expect(ui.card('BodyCustom').textContent).toContain('Custom body')
+  ui.card('BodyCustom').click()
+  expect(ui.editor.getAttributes('docParagraph').styleId).toBe('BodyCustom')
+  search.value = 'absent'
+  search.dispatchEvent(new Event('input', { bubbles: true }))
+  await tick()
+  expect(ui.target.querySelector('.nav-empty')?.textContent).toBe(
+    translate('en', 'ribbonStylesNoMatch'),
+  )
+})
+
+it('Docs Svelte Styles creates and modifies definitions without losing untouched fields', async () => {
+  const ui = setup(true)
+  await ui.menu('Emphasis')
+  ui.textButton('ribbonStyleModify').click()
+  await tick()
+  await ui.fill('ribbonStyleDialogName', 'Renamed emphasis')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert).toHaveBeenLastCalledWith({ styleId: 'Emphasis', name: 'Renamed emphasis' })
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+  ui.textButton('ribbonStyleNew').click()
+  await tick()
+  await ui.fill('ribbonStyleDialogName', 'Derived heading')
+  await ui.fill('ribbonStyleDialogBasedOn', 'Heading1')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({
+    styleId: 'Derivedheading',
+    type: 'paragraph',
+    basedOn: 'Heading1',
+  })
+  expect(ui.editor.isActive('docHeading', { styleId: 'Derivedheading', level: 1 })).toBe(true)
+  expect(ui.editor.commands.undo()).toBe(true)
+  expect(ui.editor.isActive('docParagraph')).toBe(true)
+})
+
+it('Docs Svelte Styles validates loaded and pending names and ids', async () => {
+  const ui = setup(true)
+  ui.props.pending = { Newstyle: { styleId: 'Newstyle', name: 'Reserved' } }
+  ui.textButton('ribbonStyleNew').click()
+  await tick()
+  expect(ui.textButton('appOk').disabled).toBe(true)
+  for (const name of ['Normal', 'reserved']) {
+    await ui.fill('ribbonStyleDialogName', name)
+    expect(ui.textButton('appOk').disabled).toBe(true)
+  }
+  await ui.fill('ribbonStyleDialogName', 'New style')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0].styleId).toBe('Newstyle1')
+})
+
+it('Docs Svelte Styles updates a definition from the selection', async () => {
+  const ui = setup(true)
+  ui.editor
+    .chain()
+    .setMark('bold')
+    .setMark('docTextStyle', { sizeHalfPoints: 30, color: '123456' })
+    .run()
+  await tick()
+  await ui.menu('Heading1')
+  ui.textButton('ribbonStyleUpdateFromSelection').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({
+    styleId: 'Heading1',
+    rPr: { bold: true, sizeHalfPoints: 30, color: '123456' },
+  })
+  expect(ui.upsert.mock.lastCall?.[0]).not.toHaveProperty('name')
+  expect(ui.upsert.mock.lastCall?.[0]).not.toHaveProperty('basedOn')
+  expect(ui.notice).toHaveBeenCalledOnce()
+})
+
+it.each(['read-only', 'editor change', 'dispose'] as const)(
+  'Docs Svelte Styles blocks stale edits after %s',
+  async (action) => {
+    const ui = setup(true)
+    await ui.menu('Heading1')
+    ui.textButton('ribbonStyleModify').click()
+    await tick()
+    await ui.fill('ribbonStyleDialogName', 'Stale edit')
+    const submit = ui.textButton('appOk')
+    if (action === 'read-only') ui.editor.setEditable(false)
+    else if (action === 'editor change') ui.props.editor = makeEditor()
+    else await ui.dispose()
+    await tick()
+    submit.click()
+    expect(ui.upsert).not.toHaveBeenCalled()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  },
+)
+
+it('Docs Svelte Styles blocks stale edits and retains drafts across languages', async () => {
+  const ui = setup(true)
+  const search = ui.target.querySelector<HTMLInputElement>('input[type="search"]')!
+  search.value = 'Heading1'
+  search.dispatchEvent(new Event('input', { bubbles: true }))
+  await tick()
+  await ui.menu('Heading1')
+  ui.textButton('ribbonStyleModify').click()
+  await tick()
+  await ui.fill('ribbonStyleDialogName', 'Retained draft')
+  const name = ui.field('ribbonStyleDialogName')
+  name.focus()
+  for (const lang of LANGS) {
+    ui.props.lang = lang
+    await tick()
+    expect(ui.field('ribbonStyleDialogName')).toBe(name)
+    expect(name.value).toBe('Retained draft')
+    expect(document.activeElement).toBe(name)
+    expect(search.value).toBe('Heading1')
+  }
+  name.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+  )
+  await tick()
+  expect(ui.upsert).not.toHaveBeenCalled()
+  expect(document.querySelector('[role="dialog"]')).toBeNull()
+})
+
+it('Docs Svelte Styles keeps focused gallery cards across languages and allows the read-only pane toggle', async () => {
+  const ui = setup()
+  const card = ui.card('Normal')
+  card.focus()
+  for (const lang of LANGS) {
+    ui.props.lang = lang
+    await tick()
+    expect(ui.card('Normal')).toBe(card)
+    expect(document.activeElement).toBe(card)
+    expect(card.textContent).toContain(translate(lang, 'ribbonStyleNormal'))
+  }
+  ui.editor.setEditable(false)
+  await tick()
+  expect(card.disabled).toBe(true)
+  const toggle = ui.target.querySelector<HTMLButtonElement>('.rb-styles-pane')!
+  expect(toggle.disabled).toBe(false)
+  toggle.click()
+  await tick()
+  expect(ui.props.showStylesPane).toBe(true)
+})
+
+it('Docs Svelte Styles does not apply a new style when the definition is rejected', async () => {
+  const ui = setup(true)
+  const before = ui.editor.getJSON()
+  ui.upsert.mockReturnValue('Rejected definition')
+  ui.textButton('ribbonStyleNew').click()
+  await tick()
+  await ui.fill('ribbonStyleDialogName', 'Rejected heading')
+  await ui.fill('ribbonStyleDialogBasedOn', 'Heading1')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert).toHaveBeenCalledOnce()
+  expect(ui.notice).not.toHaveBeenCalled()
+  expect(ui.editor.getJSON()).toEqual(before)
+})
+
+it('Docs Svelte Styles creates a character style on the active sub-editor only', async () => {
+  const ui = setup(true)
+  const sub = makeEditor()
+  const before = ui.editor.getJSON()
+  ui.props.fs = { ...ui.props.fs, sub, charStyleId: null }
+  await tick()
+  await ui.menu('Emphasis')
+  const menuNew = ui.target.querySelectorAll<HTMLButtonElement>('.ctx-menu button')[2]
+  menuNew.click()
+  await tick()
+  expect(ui.field('ribbonStyleDialogType').value).toBe('character')
+  await ui.fill('ribbonStyleDialogName', 'Character custom')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({
+    styleId: 'Charactercustom',
+    type: 'character',
+  })
+  expect(sub.getAttributes('docTextStyle').styleId).toBe('Charactercustom')
+  expect(ui.editor.getJSON()).toEqual(before)
+  expect(sub.commands.undo()).toBe(true)
+  expect(sub.isActive('docTextStyle')).toBe(false)
+})
+
+it('Docs Svelte Styles restores the style card after a context-menu dialog closes', async () => {
+  const ui = setup(true)
+  const card = ui.card('Heading1')
+  card.focus()
+  await ui.menu('Heading1')
+  const modify = ui.textButton('ribbonStyleModify')
+  modify.focus()
+  modify.click()
+  await tick()
+  expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+  ui.textButton('appCancel').click()
+  await tick()
+  expect(document.activeElement).toBe(card)
+})

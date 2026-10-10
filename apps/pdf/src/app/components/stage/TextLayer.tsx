@@ -1,3 +1,4 @@
+// Modified by GladOffice: capture shared AI selection scope before composer focus.
 import { useRef, useState } from 'react';
 import { charIndexAt, selectionRects, wordAt } from '@/engine/pdfium/textsel';
 import { deviceToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';
@@ -7,6 +8,8 @@ import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore, MARKUP_TOOLS, type AnnotTool } from '@/app/stores/viewStore';
 import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
 import { protectActions } from '@/app/protect/protectActions';
+import { capturePdfAgentSelection } from '../ai/pdf-agent-entry';
+import { PdfSelectionAiHost } from '../ai/PdfAgentEntryHost';
 
 const MARKUP_SUBTYPE: Record<string, 9 | 10 | 11 | 12> = {
   highlight: ANNOT.HIGHLIGHT,
@@ -17,6 +20,16 @@ const MARKUP_SUBTYPE: Record<string, 9 | 10 | 11 | 12> = {
 
 /** Text selection by dragging; markup tools apply on release. */
 export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number }) {
+  const displayedDocument = useDocumentStore((s) => s.doc);
+  const sourceGeneration = useDocumentStore((s) => s.sourceGeneration);
+  const revision = useDocumentStore((s) => s.revision);
+  const pageRevision = useDocumentStore((s) => s.pageRevisions[pageIndex]);
+  const gesture = useRef<{
+    document: typeof displayedDocument;
+    sourceGeneration: number;
+    revision: number;
+    pageRevision: number | undefined;
+  } | null>(null);
   const tool = useViewStore((s) => s.tool);
   const selection = useAnnotationStore((s) => s.textSelection);
   const setSelection = useAnnotationStore((s) => s.setTextSelection);
@@ -25,19 +38,36 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
   const [rects, setRects] = useState<DeviceRect[]>([]);
   const isMarkup = (MARKUP_TOOLS as readonly string[]).includes(tool);
 
+  const currentDocument = () => {
+    const current = useDocumentStore.getState();
+    const captured = gesture.current;
+    if (
+      !captured ||
+      !captured.document ||
+      captured.document.isDisposed ||
+      current.loading ||
+      current.doc !== captured.document ||
+      current.sourceGeneration !== captured.sourceGeneration ||
+      current.revision !== captured.revision ||
+      current.pageRevisions[pageIndex] !== captured.pageRevision
+    )
+      return null;
+    return captured.document;
+  };
+
   const local = (e: React.PointerEvent) => {
     const r = e.currentTarget.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   };
   const indexAt = (e: React.PointerEvent): number => {
-    const doc = useDocumentStore.getState().doc;
+    const doc = currentDocument();
     if (!doc) return -1;
     const { x, y } = local(e);
     const p = deviceToPage(doc, pageIndex, x, y, zoom);
     return charIndexAt(doc, pageIndex, p.x, p.y, 6 / zoom);
   };
   const apply = (start: number, count: number) => {
-    const doc = useDocumentStore.getState().doc;
+    const doc = currentDocument();
     if (!doc) return;
     setRects(
       selectionRects(doc, pageIndex, start, count).map((r) =>
@@ -49,6 +79,8 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (e.button !== 0) return;
+    gesture.current = { document: displayedDocument, sourceGeneration, revision, pageRevision };
+    if (!currentDocument()) return;
     const i = indexAt(e);
     // A press beside the text still starts a drag: the anchor becomes the
     // first character the pointer reaches.
@@ -58,7 +90,7 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
     e.currentTarget.setPointerCapture(e.pointerId);
     if (i < 0) return;
     if (e.detail >= 2) {
-      const doc = useDocumentStore.getState().doc;
+      const doc = currentDocument();
       if (!doc) return;
       const [ws, wc] = wordAt(doc, pageIndex, i);
       apply(ws, wc);
@@ -77,19 +109,24 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
   const onPointerUp = () => {
     anchor.current = null;
     const sel = useAnnotationStore.getState().textSelection;
+    const captured = currentDocument();
+    gesture.current = null;
+    if (!captured) {
+      setSelection(null);
+      setRects([]);
+      return;
+    }
+    if (tool === 'select' && sel?.pageIndex === pageIndex && sel.count > 0)
+      capturePdfAgentSelection(captured, sel);
     if (tool === 'redact-text' && sel && sel.pageIndex === pageIndex && sel.count > 0) {
-      const doc = useDocumentStore.getState().doc;
-      if (!doc) return;
-      const quads = selectionRects(doc, pageIndex, sel.start, sel.count);
+      const quads = selectionRects(captured, pageIndex, sel.start, sel.count);
       setSelection(null);
       setRects([]);
       void protectActions.markText(pageIndex, quads);
       return;
     }
     if (isMarkup && sel && sel.pageIndex === pageIndex && sel.count > 0) {
-      const doc = useDocumentStore.getState().doc;
-      if (!doc) return;
-      const quads = selectionRects(doc, pageIndex, sel.start, sel.count);
+      const quads = selectionRects(captured, pageIndex, sel.start, sel.count);
       const subtype = MARKUP_SUBTYPE[tool as AnnotTool]!;
       const color = hexToRgb(
         subtype === ANNOT.HIGHLIGHT ? style.highlightColor : style.strokeColor,
@@ -112,8 +149,16 @@ export function TextLayer({ pageIndex, zoom }: { pageIndex: number; zoom: number
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
+      onPointerCancel={() => {
+        anchor.current = null;
+        gesture.current = null;
+        setSelection(null);
+        setRects([]);
+      }}
     >
+      {tool === 'select' && (
+        <PdfSelectionAiHost pageIndex={pageIndex} rects={showRects} zoom={zoom} />
+      )}
       {showRects.map((r, i) => (
         <div
           key={i}

@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Page } from '@playwright/test'
+import { parseDocx, readSectionSettings } from '@gladoffice/docx-engine'
+import JSZip from 'jszip'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+async function openDocument(page: Page, withNote = false) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({
+    bodyXml: `<w:p><w:r><w:t>Body remains intact</w:t></w:r>${withNote ? '<w:r><w:footnoteReference w:id="1"/></w:r>' : ''}</w:p>`,
+    extraRels:
+      '<Relationship Id="rIdHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
+      (withNote
+        ? '<Relationship Id="rIdNotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>'
+        : ''),
+    sectPrExtra: '<w:headerReference w:type="default" r:id="rIdHeader"/>',
+    extraParts: [
+      {
+        path: 'word/header1.xml',
+        contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml',
+        xml: '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>Original header</w:t></w:r></w:p></w:hdr>',
+      },
+      ...(withNote
+        ? [
+            {
+              path: 'word/footnotes.xml',
+              contentType:
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml',
+              xml: '<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:footnote w:id="1"><w:p><w:r><w:footnoteRef/></w:r><w:r><w:t>Original note</w:t></w:r></w:p></w:footnote></w:footnotes>',
+            },
+          ]
+        : []),
+    ],
+  })
+  await dropFile(
+    page,
+    'Header and footer.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toContainText('Body remains intact')
+  const header = frame.locator('.page-wrap .page-hf-header').first()
+  const tools = frame.locator('.hf-ribbon-body')
+  return { frame, content, header, tools }
+}
+
+test('edits a header, inserts page fields and switches to the footer', async ({
+  page,
+}, testInfo) => {
+  const { frame, content, header, tools } = await openDocument(page)
+  const bodyBefore = await content.innerHTML()
+  await header.dblclick()
+  const stripEditor = header.locator('.page-hf-editor')
+  await expect(stripEditor).toBeFocused()
+  await stripEditor.press('End')
+  await page.keyboard.type(' revised ')
+  await tools.getByRole('button', { name: 'Page Number', exact: true }).click()
+  await tools.getByRole('button', { name: 'Current Position', exact: true }).click()
+  await expect(stripEditor.locator('.hf-field')).toHaveCount(1)
+  await tools.getByRole('button', { name: 'Page Number', exact: true }).click()
+  await tools.getByRole('button', { name: 'Number of Pages', exact: true }).click()
+  await expect(stripEditor.locator('.hf-field')).toHaveCount(2)
+  await tools.getByRole('button', { name: 'Go to Footer', exact: true }).click()
+  const footerEditor = frame.locator('.page-wrap .page-hf-footer .page-hf-editor')
+  await expect(footerEditor).toBeFocused()
+  await page.keyboard.type('Saved footer')
+  await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()
+  await expect(frame.locator('.page-hf-editor')).toHaveCount(0)
+  expect(await content.innerHTML()).toBe(bodyBefore)
+  const saved = await saveDownload(page, testInfo, 'header-footer-fields.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.headerText).toContain('Original header revised')
+  expect(parsed.headerHasPageNumber).toBe(true)
+  expect(parsed.footerText).toContain('Saved footer')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  const xml = await zip.file('word/header1.xml')!.async('string')
+  expect(xml).toMatch(/<w:instrText[^>]*>\s*PAGE\s*<\/w:instrText>/)
+  expect(xml).toMatch(/<w:instrText[^>]*>\s*NUMPAGES\s*<\/w:instrText>/)
+})
+
+test('retains header variants, distances and first-section link restrictions', async ({
+  page,
+}, testInfo) => {
+  const { header, tools, content } = await openDocument(page)
+  await header.dblclick()
+  await expect(tools.getByRole('button', { name: 'Link to Previous', exact: true })).toBeDisabled()
+  const distance = tools.getByRole('textbox', { name: 'Header from Top', exact: true })
+  await distance.fill('0.75 in')
+  await distance.press('Enter')
+  await tools.getByRole('button', { name: 'Different First Page', exact: true }).click()
+  await header.dblclick()
+  await expect(
+    tools.getByRole('button', { name: 'Different First Page', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true')
+  await header.locator('.page-hf-editor').fill('First-page header')
+  await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()
+  await expect(content).toHaveText('Body remains intact')
+  const saved = await saveDownload(page, testInfo, 'first-header.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(readSectionSettings(parsed).headerDist).toBe(1080)
+  expect(parsed.titlePg).toBe(true)
+  expect(parsed.headerFirst?.text).toContain('First-page header')
+  expect(parsed.headerText).toContain('Original header')
+})
+
+test('edits and deletes footnotes through the Svelte note list', async ({ page }, testInfo) => {
+  const { frame, content } = await openDocument(page, true)
+  const notes = frame.locator('.page-wrap .page-notes:not(.page-endnotes)')
+  await expect(notes.locator('.page-note-text')).toHaveText('Original note')
+  const row = notes.locator('.page-note')
+  await expect(row).toHaveCount(1)
+  await row.hover()
+  const edit = row.getByRole('button', { name: 'Edit footnote', exact: true })
+  await expect(edit).toBeVisible()
+  await edit.click()
+  const dialog = frame.getByRole('dialog', { name: 'Edit footnote', exact: true })
+  await dialog.getByRole('textbox').fill('Revised note')
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(notes.locator('.page-note-text')).toHaveText('Revised note')
+  let saved = await saveDownload(page, testInfo, 'edited-note.docx')
+  let parsed = await parseDocx(saved.bytes)
+  expect(parsed.footnotes?.find((note) => note.id === '1')?.text).toBe('Revised note')
+  let runs = parsed.blocks.flatMap((block) => block.runs ?? [])
+  expect(runs.filter((run) => run.noteRef).map((run) => run.noteRef)).toEqual([
+    { kind: 'footnote', id: '1' },
+  ])
+  expect(
+    runs
+      .filter((run) => !run.noteRef)
+      .map((run) => run.text)
+      .join(''),
+  ).toBe('Body remains intact')
+  await row.hover()
+  const remove = row.getByRole('button', { name: 'Delete footnote', exact: true })
+  await expect(remove).toBeVisible()
+  await remove.click()
+  await expect(notes).toHaveCount(0)
+  await expect(content).toHaveText('Body remains intact')
+  saved = await saveDownload(page, testInfo, 'deleted-note.docx')
+  parsed = await parseDocx(saved.bytes)
+  expect(parsed.footnotes?.some((note) => note.id === '1')).toBe(false)
+  runs = parsed.blocks.flatMap((block) => block.runs ?? [])
+  expect(runs.some((run) => run.noteRef)).toBe(false)
+  expect(runs.map((run) => run.text).join('')).toBe('Body remains intact')
+})
+
+test('inserts Date and Time into the active header and saves without changing the body', async ({
+  page,
+}, testInfo) => {
+  const { header, tools, content } = await openDocument(page)
+  const before = await content.innerHTML()
+  await header.dblclick()
+  const stripEditor = header.locator('.page-hf-editor')
+  await stripEditor.press('End')
+  for (const field of ['Date', 'Time']) {
+    await tools.getByRole('button', { name: 'Date & Time', exact: true }).click()
+    await tools.getByRole('button', { name: field, exact: true }).click()
+  }
+  await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()
+  expect(await content.innerHTML()).toBe(before)
+  const saved = await saveDownload(page, testInfo, 'header-date-time.docx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  const xml = await zip.file('word/header1.xml')!.async('string')
+  expect(xml).toMatch(/<w:instrText[^>]*>\s*DATE\s*<\/w:instrText>/)
+  expect(xml).toMatch(/<w:instrText[^>]*>\s*TIME\s*<\/w:instrText>/)
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.headerText).toContain('Original header')
+  expect(parsed.blocks[0].runs?.map((run) => run.text).join('')).toBe('Body remains intact')
+})

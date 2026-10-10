@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: Apache-2.0
+import { t, type StringKey } from './i18n/locale'
+
+export interface DocsShortcut {
+  code: string
+  modifier?: 'mod' | 'control'
+  alt?: boolean
+  shift?: boolean
+}
+
+export interface DocsCommand {
+  id: string
+  labelKey: StringKey
+  group: string
+  shortcuts?: readonly DocsShortcut[]
+  /** Document commands also work while a dialog or search field has focus. */
+  scope?: 'editor' | 'document'
+  enabled?: () => boolean
+  checked?: () => boolean
+  run(): void | boolean | Promise<void | boolean>
+}
+
+function matches(event: KeyboardEvent, shortcut: DocsShortcut): boolean {
+  const modifier =
+    shortcut.modifier === 'mod'
+      ? event.metaKey || event.ctrlKey
+      : shortcut.modifier === 'control'
+        ? event.ctrlKey && !event.metaKey
+        : !event.metaKey && !event.ctrlKey
+  return (
+    modifier &&
+    event.code === shortcut.code &&
+    event.altKey === !!shortcut.alt &&
+    event.shiftKey === !!shortcut.shift
+  )
+}
+
+/** Shared dispatch and live state for ribbon buttons, menus, shortcuts and palettes. */
+export function createCommandRegistry(definitions: readonly DocsCommand[]) {
+  const commands = new Map<string, DocsCommand>()
+  for (const command of definitions) {
+    if (commands.has(command.id)) throw new Error(`Duplicate Docs command: ${command.id}`)
+    commands.set(command.id, command)
+  }
+  const get = (id: string): DocsCommand => {
+    const command = commands.get(id)
+    if (!command) throw new Error(`Unknown Docs command: ${id}`)
+    return command
+  }
+  const state = (id: string) => {
+    const command = get(id)
+    return {
+      id,
+      label: t(command.labelKey),
+      group: command.group,
+      enabled: command.enabled?.() ?? true,
+      checked: command.checked?.(),
+      shortcuts: command.shortcuts ?? [],
+    }
+  }
+  const execute = async (id: string): Promise<boolean> => {
+    const command = get(id)
+    if (command.enabled?.() === false) return false
+    return (await command.run()) !== false
+  }
+  return {
+    state,
+    list: () => [...commands.keys()].map(state),
+    execute,
+    async dispatchShortcut(event: KeyboardEvent, context: { inEditor: boolean }): Promise<boolean> {
+      if (event.defaultPrevented || event.isComposing) return false
+      for (const command of commands.values()) {
+        if (command.scope !== 'document' && !context.inEditor) continue
+        if (!command.shortcuts?.some((shortcut) => matches(event, shortcut))) continue
+        // Claim the key before an asynchronous command yields to shell listeners.
+        // A disabled editor command must not fall through to a browser action.
+        event.preventDefault()
+        return execute(command.id)
+      }
+      return false
+    },
+  }
+}
+
+export type DocsCommandRegistry = ReturnType<typeof createCommandRegistry>

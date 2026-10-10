@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import type { AgentHostPort, AgentSurface, Reply } from './agent'
 export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
@@ -11,6 +12,10 @@ export interface OfficeFile {
 }
 
 export interface EditorContext {
+  /** Shell-minted mount identity; absence leaves the editor agent disabled. */
+  agentSessionId?: string
+  /** Optional explicit-action agent host; no saving or arbitrary platform access. */
+  agentHost?: AgentHostPort
   file?: OfficeFile
   platform: Platform
   /** The shell's UI language, one of the @gladoffice/i18n language codes. */
@@ -60,8 +65,25 @@ export interface DesignBlank {
   kind?: 'deck' | 'site' | 'app' | 'design'
 }
 
+export interface EditorSaveOptions {
+  /** Recovery capture only; false or omission identifies a user save. */
+  background?: boolean
+}
+
+/** A real editor mutation lock, never merely a revision snapshot or disabled UI. */
+export interface EditorOutputReservation {
+  /** Idempotently restore ordinary editing after an aborted output removal. */
+  release(): void
+  /** Host transport leases can acknowledge exact release; local editor locks need not. */
+  releaseConfirmed?(): Promise<boolean>
+}
+
 export interface EditorHandle {
-  save(): Promise<OfficeFile>
+  /** Quiesce and block every mutation/replacement/save authority until release/disposal. */
+  reserveAgentOutput?(): Promise<Reply<EditorOutputReservation>>
+  /** Optional, guarded editor operations for the shared explicit-action agent. */
+  agent?: AgentSurface
+  save(options?: EditorSaveOptions): Promise<OfficeFile>
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
   dispose(): void

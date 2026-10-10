@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice: moved core imports and direct Svelte Ribbon regression coverage.
 // Regression (feedback row 53): the home-tab style gallery clipped overflowing
 // cards with no way to reach them. The gallery must show a "more styles"
 // expander whenever cards are cut off, and the expander grid must list every style.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
-import { Ribbon } from '../src/renderer/components/Ribbon'
+import { mountNativeRibbon, type NativeRibbon } from './helpers/native-ribbon'
 
 class FakeResizeObserver {
   static instances: FakeResizeObserver[] = []
@@ -46,106 +44,6 @@ function makeEditor(): Editor {
   })
 }
 
-const noop = () => {}
-
-function ribbonProps(editor: Editor) {
-  return {
-    editor,
-    formatState: computeFormatState(editor),
-    hasDoc: true,
-    blocks: [],
-    onOpen: noop,
-    onSave: noop,
-    onSaveAs: noop,
-    showAi: false,
-    onToggleAi: noop,
-    section: null,
-    onSection: noop,
-    activeSection: null,
-    onInsertSectionBreak: noop,
-    onPaperSizeAll: noop,
-    mirrorMargins: false,
-    onMirrorMargins: noop,
-    pageColor: null,
-    onPageColor: noop,
-    watermark: null,
-    onWatermark: noop,
-    themeFonts: null,
-    onThemeFonts: noop,
-    themeColors: null,
-    onThemeColors: noop,
-    inkTool: 'select' as const,
-    onInkTool: noop,
-    inkPen: { color: 'C00000', width: 2 },
-    onInkPen: noop,
-    inkHighlighter: { color: 'FFFF00', width: 10 },
-    onInkHighlighter: noop,
-    inkCount: 0,
-    onInkClearAll: noop,
-    onInsertNote: noop,
-    sources: [],
-    onAddSource: noop,
-    zoom: 100,
-    onZoom: noop,
-    onZoomFit: noop,
-    onZoomDialog: noop,
-    darkPage: false,
-    onDarkPage: noop,
-    onAiPreset: noop,
-    header: null,
-    onHeader: noop,
-    onPageNumFormat: noop,
-    onInsertField: noop,
-    footer: null,
-    onFooter: noop,
-    hfEditing: null,
-    onHfAction: noop,
-    onHfEdit: noop,
-    showMarks: false,
-    onShowMarks: noop,
-    showRuler: false,
-    onShowRuler: noop,
-    showNav: false,
-    onShowNav: noop,
-    commentCount: 0,
-    openCommentCount: 0,
-    resolvedCommentCount: 0,
-    onShowComments: noop,
-    canComment: false,
-    onNewComment: noop,
-    commentAtCaret: false,
-    onDeleteComment: noop,
-    onDeleteAllComments: noop,
-    onGotoComment: noop,
-    trackChanges: false,
-    onTrackChanges: noop,
-    spellcheck: true,
-    onSpellcheck: noop,
-    revisionDisplay: 'all' as const,
-    onRevisionDisplay: noop,
-    revisionCount: 0,
-    onAcceptRevision: noop,
-    onRejectRevision: noop,
-    onGotoRevision: noop,
-    isProtected: false,
-    commentsAllowed: false,
-    trackChangesForced: false,
-    protectActive: false,
-    onProtectDoc: noop,
-    onCompare: noop,
-    filePath: null,
-    viewMode: 'print' as const,
-    onViewMode: noop,
-    readMode: false,
-    onReadMode: noop,
-    showGrid: false,
-    onShowGrid: noop,
-    splitView: false,
-    onSplitView: noop,
-    onPagePreview: noop,
-  }
-}
-
 /**
  * The gallery wraps whole cards onto a clipped second row; overflow detection
  * reads each card's offsetTop. jsdom has no layout, so emulate it: the first
@@ -166,21 +64,18 @@ function setRowLayout(gallery: Element, visibleCount: number) {
 
 describe('style gallery overflow', () => {
   let editor: Editor
-  let root: Root
+  let ribbon: NativeRibbon
   let container: HTMLElement
 
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', FakeResizeObserver)
     editor = makeEditor()
-    container = document.createElement('div')
-    document.body.appendChild(container)
-    root = createRoot(container)
-    act(() => root.render(createElement(Ribbon, ribbonProps(editor))))
+    ribbon = mountNativeRibbon(editor, 'en')
+    container = ribbon.container
   })
 
   afterEach(() => {
-    act(() => root.unmount())
-    container.remove()
+    ribbon.dispose()
     editor.destroy()
     FakeResizeObserver.instances.length = 0
     vi.unstubAllGlobals()
@@ -196,13 +91,13 @@ describe('style gallery overflow', () => {
     const gallery = container.querySelector('.style-gallery')!
     const wrap = gallery.parentElement!
     setRowLayout(gallery, 2)
-    act(() => FakeResizeObserver.fire(wrap))
+    flushSync(() => FakeResizeObserver.fire(wrap))
     expect(container.querySelector('.style-gallery-more')).not.toBeNull()
     // the gallery is capped right after the last visible card (2 × 78 - 4 gap)
     expect((gallery as HTMLElement).style.maxWidth).toBe('152px')
 
     setRowLayout(gallery, 4)
-    act(() => FakeResizeObserver.fire(wrap))
+    flushSync(() => FakeResizeObserver.fire(wrap))
     expect(container.querySelector('.style-gallery-more')).toBeNull()
     expect((gallery as HTMLElement).style.maxWidth).toBe('')
   })
@@ -210,11 +105,11 @@ describe('style gallery overflow', () => {
   it('expander opens a grid with every style, and picking one applies it and closes', () => {
     const gallery = container.querySelector('.style-gallery')!
     setRowLayout(gallery, 2)
-    act(() => FakeResizeObserver.fire(gallery.parentElement!))
+    flushSync(() => FakeResizeObserver.fire(gallery.parentElement!))
 
     const more = container.querySelector<HTMLButtonElement>('.style-gallery-more')!
     expect(more.getAttribute('aria-label')).toBeTruthy()
-    act(() => more.click())
+    flushSync(() => more.click())
 
     const menu = container.querySelector('.style-gallery-menu')!
     const cards = menu.querySelectorAll<HTMLButtonElement>('.style-card')
@@ -222,7 +117,7 @@ describe('style gallery overflow', () => {
     expect(cards.length).toBe(4)
 
     editor.commands.setTextSelection(3)
-    act(() => cards[1].click()) // Heading 1
+    flushSync(() => cards[1].click()) // Heading 1
     expect(editor.isActive('docHeading', { level: 1 })).toBe(true)
     expect(container.querySelector('.style-gallery-menu')).toBeNull()
   })

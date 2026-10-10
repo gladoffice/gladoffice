@@ -1,3 +1,5 @@
+// Modified by GladOffice: expose guarded image pixel editing commands.
+import { openImageTools } from '@/app/editor/open-image-tools';
 import { useTranslation } from 'react-i18next';
 import {
   AlignCenter,
@@ -224,6 +226,16 @@ export function EditTab() {
         />
       </RibbonGroup>
       <RibbonGroup label={t('edit.groups.image')}>
+        {(['crop', 'cutout', 'opacity'] as const).map((mode) => (
+          <RibbonButton
+            key={mode}
+            icon={ImagePlus}
+            label={t(`imageTools.${mode}`)}
+            disabled={noImages || selection.imageIds.length !== 1 || selection.runIds.length > 0}
+            onClick={() => openImageTools(mode)}
+            testId={`edit-image-${mode}`}
+          />
+        ))}
         <RibbonButton
           icon={Replace}
           label={t('edit.image.replace')}

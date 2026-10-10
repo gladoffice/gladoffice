@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, it, vi } from 'vitest'
+import type { EditorHandle, OfficeFile } from '@gladoffice/platform'
+import { captureEditor } from '../src/capture-editor'
+
+const file: OfficeFile = {
+  id: 'capture-source',
+  name: 'Notes.md',
+  mimeType: 'text/markdown',
+  bytes: new TextEncoder().encode('Source'),
+  lastModified: 1234,
+}
+
+it('editor capture forwards background recovery without acknowledging persistence', async () => {
+  const handle: EditorHandle = {
+    save: vi.fn(async () => file),
+    saved: vi.fn(),
+    dispose: vi.fn(),
+  }
+  expect(await captureEditor(handle, { background: true })).toBe(file)
+  expect(handle.save).toHaveBeenCalledExactlyOnceWith({ background: true })
+  expect(handle.saved).not.toHaveBeenCalled()
+  expect(handle.dispose).not.toHaveBeenCalled()
+})
+
+it('editor capture forwards explicit and omitted user-save purposes', async () => {
+  const handle = { save: vi.fn(async () => file) }
+  expect(await captureEditor(handle, { background: false })).toBe(file)
+  expect(await captureEditor(handle, {})).toBe(file)
+  expect(handle.save.mock.calls).toEqual([[{ background: false }], [{ background: undefined }]])
+})
+
+it('editor capture supports existing zero-argument saves', async () => {
+  let calls = 0
+  const handle: EditorHandle = {
+    async save() {
+      calls++
+      return file
+    },
+    dispose() {},
+  }
+  expect(await captureEditor(handle, { background: true })).toBe(file)
+  expect(await captureEditor(handle, {})).toBe(file)
+  expect(calls).toBe(2)
+})
+
+it('editor capture preserves serialization failures for the host', async () => {
+  const error = new Error('Unsupported document content')
+  const handle = {
+    save: vi.fn(async () => {
+      throw error
+    }),
+  }
+  await expect(captureEditor(handle, { background: true })).rejects.toBe(error)
+  expect(handle.save).toHaveBeenCalledOnce()
+})

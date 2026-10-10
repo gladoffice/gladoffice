@@ -29,7 +29,7 @@ export type AiProviderId =
   | 'opencode-go'
   | 'custom'
 
-/** LegacyCloud account status (gsk login state; the sole auth source for AI features) */
+/** Deprecated account-status shape retained for retiring editor bridge contracts. */
 export interface LegacyCloudAccountStatus {
   loggedIn: boolean
   email?: string
@@ -95,7 +95,7 @@ export interface AiMediaProviderMeta {
   description: string
   keyPlaceholder: string
   needsBaseUrl?: boolean
-  /** '' for legacyCloud (gsk login) and custom (user-supplied) */
+  /** Empty for custom (user-supplied); retired ids have no catalog entry. */
   defaultBaseUrl: string
   /** absent = the provider does not generate images */
   imageProtocol?: AiImageProtocol
@@ -141,20 +141,11 @@ export interface AiSearchSettings {
 export interface AiSettings {
   provider: AiProviderId
   providers: Record<AiProviderId, AiProviderConfig>
-  /**
-   * Provider for generate_image / analyze_media. Absent (pre-media settings
-   * files) means LegacyCloud, i.e. the gsk login + gskToolsEnabled gate.
-   */
+  /** Optional direct-provider image generation and media analysis settings. */
   media?: AiMediaSettings | undefined
-  /** web/image search backend; absent means LegacyCloud (gsk when signed in, then the free chain) */
+  /** Optional explicitly selected search backend; absent disables search. */
   search?: AiSearchSettings | undefined
-  /**
-   * LegacyCloud cloud tools (web/image search via gsk, image generation, media
-   * analysis). Default true; false makes tools skip the gsk backend entirely
-   * (search falls back to free sources, gsk-only tools are unavailable).
-   * Only meaningful while signed in — signed out, the gsk backend is
-   * unavailable regardless.
-   */
+  /** Deprecated compatibility flag. Hosted cloud tools are always disabled. */
   gskToolsEnabled?: boolean
   /**
    * Output-token cap for ONE model turn of agent runs (default

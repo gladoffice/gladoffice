@@ -20,5 +20,8 @@
     "@playwright/test": "^1.61.1",
     "vite": "^7.3.7"
   },
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0",
+  "dependencies": {
+    "@gladoffice/agent-core": "*"
+  }
 }

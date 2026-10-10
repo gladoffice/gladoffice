@@ -1,53 +1,24 @@
-import { useState } from 'react'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: preserve the FieldDialog entry point as a temporary Svelte mount adapter.
+import { useEffect, useRef, useState } from 'react'
+import { flushSync, mount, unmount } from 'svelte'
 import { useI18n } from '../i18n/locale'
-import { useModalKeys } from './modal-keys'
+import type { FieldDialogProps } from '../field-prompt-props'
+import { createComponentProps } from '../../web-svelte/component-props.svelte'
+import FieldDialogView from '../../web-svelte/FieldDialog.svelte'
 
-/** Edit Field…: Word's Field dialog reduced to the instruction string (the result is recomputed on OK) */
-export function FieldDialog({
-  instr,
-  onSubmit,
-  onClose,
-}: {
-  instr: string
-  onSubmit: (instr: string) => void
-  onClose: () => void
-}) {
-  const { t } = useI18n()
-  const modalKeys = useModalKeys(onClose)
-  const [code, setCode] = useState(instr)
-  const submit = () => {
-    if (!code.trim()) return
-    onSubmit(code.trim())
-    onClose()
-  }
-  return (
-    <div
-      className="modal-backdrop"
-      ref={modalKeys.ref}
-      onKeyDown={modalKeys.onKeyDown}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="modal">
-        <h2>{t('appFieldDialogTitle')}</h2>
-        <label>
-          {t('appFieldCode')}
-          <input
-            autoFocus
-            value={code}
-            spellCheck={false}
-            onChange={(e) => setCode(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submit()}
-          />
-        </label>
-        <div className="modal-actions">
-          <button className="btn-ghost" onClick={onClose}>
-            {t('ribbonCancel')}
-          </button>
-          <button className="btn-primary" disabled={!code.trim()} onClick={submit}>
-            {t('ribbonOk')}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+export function FieldDialog(incoming: FieldDialogProps) {
+  const { lang } = useI18n()
+  const target = useRef<HTMLDivElement>(null)
+  const [props] = useState(() => createComponentProps({ ...incoming, lang }))
+  useEffect(() => {
+    flushSync(() => Object.assign(props, incoming, { lang }))
+  }, [props, incoming, lang])
+  useEffect(() => {
+    const component = flushSync(() => mount(FieldDialogView, { target: target.current!, props }))
+    return () => {
+      void unmount(component)
+    }
+  }, [props])
+  return <div style={{ display: 'contents' }} ref={target} />
 }

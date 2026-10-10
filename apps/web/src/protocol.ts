@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type {
+  AgentRpcRequest,
+  AgentRpcResponse,
   DesignBlank,
   EditorKind,
   ImportSummary,
@@ -7,9 +9,20 @@ import type {
   SaveResult,
   SlidesMode,
 } from '@gladoffice/platform'
+import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
+import type { AgentOutputDiscardRequest, AgentOutputDiscardResponse } from './agent-output-discard'
+import type {
+  AgentOutputReservationRequest,
+  AgentOutputReservationResponse,
+} from './agent-output-reservation'
 import type { Lang } from '@gladoffice/i18n'
+import { isPlatformCancellation } from '@gladoffice/platform'
 
 export type ShellToEditor =
+  | AgentRpcRequest
+  | AgentHostResponse
+  | AgentOutputDiscardRequest
+  | AgentOutputReservationRequest
   | {
       type: 'initialize'
       kind: EditorKind
@@ -21,6 +34,8 @@ export type ShellToEditor =
       /** Slides: how a .pptx opens (the new Slides or compatibility mode) */
       slidesMode?: SlidesMode
       ai: boolean
+      /** Shell-minted per mount; never supplied by a tool or document. */
+      agentSessionId?: string
     }
   | { type: 'serialize'; requestId: string; background?: boolean }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
@@ -40,6 +55,12 @@ export type ShellToEditor =
   | { type: 'dispose' }
 
 export type EditorToShell =
+  | AgentRpcResponse
+  | AgentHostRequest
+  | AgentHostLaunch
+  | AgentOutputDiscardResponse
+  | AgentOutputReservationResponse
+  | { type: 'agent-ready'; sessionId: string; available: boolean }
   | { type: 'ready' }
   | { type: 'mounted' }
   | { type: 'capture-deferred'; requestId: string }
@@ -47,7 +68,7 @@ export type EditorToShell =
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
-  | { type: 'failed'; message: string; requestId?: string }
+  | { type: 'failed'; message: string; requestId?: string; cancelled?: boolean }
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
@@ -65,4 +86,24 @@ export function setAiAvailable(available: boolean): void {
 export function setTheme(theme: string): void {
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
   else delete document.documentElement.dataset.theme
+}
+
+/** Retain cancellation across the iframe boundary without serializing Error objects. */
+export function captureFailure(
+  error: unknown,
+  requestId: string,
+  message: string,
+): Extract<EditorToShell, { type: 'failed' }> {
+  return {
+    type: 'failed',
+    requestId,
+    message,
+    ...(isPlatformCancellation(error) ? { cancelled: true } : {}),
+  }
+}
+/** Call only after the response's tab and request ID have been verified. */
+export function captureFailureError(failure: Extract<EditorToShell, { type: 'failed' }>): Error {
+  return failure.cancelled === true
+    ? new DOMException(failure.message, 'AbortError')
+    : new Error(failure.message)
 }

@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser serialization and dirty-state integration.
+// Modified by GladOffice: browser serialization, dirty-state integration and shared pagination.
 import { getDocsWebHost } from '../web/host'
+import { fetchDocBytes } from './doc-bytes'
+import { createDocumentCommands } from './document-commands'
+import { mountPagination } from './pagination-controller'
+import { measureNoteHeightDom } from './note-dom'
+import { bindDocsHost } from '@gladoffice/docs-core/host'
+import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import { scriptFontHtml } from '@gladoffice/docs-core/editor/script-fonts'
 import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
-import { justifyShrinkPluginKey } from '@gladoffice/docs-core/editor/justify-shrink'
 import {
   useCallback,
   useEffect,
@@ -18,15 +23,16 @@ import { EditorContent, useEditor } from '@tiptap/react'
 import type { Editor } from '@tiptap/core'
 import { handleDocsControl, type ControlRequest } from './control'
 import { DOMParser as PmDOMParser, type Mark as PmMark, Slice as PmSlice } from '@tiptap/pm/model'
-import { NodeSelection, TextSelection, type Command, type Transaction } from '@tiptap/pm/state'
+import { NodeSelection, TextSelection, type Command } from '@tiptap/pm/state'
 import {
   Dropdown,
-  ImageViewer,
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
   createZoomWheelClassifier,
   useAutoSavePref,
 } from '@gladoffice/ui'
+import { ImageViewer } from './components/ImageViewer'
+import type { TablePropertiesTab } from './table-dialog-values'
 import { wordRangeAtCaret } from '@gladoffice/docs-core/editor/comments'
 import {
   setFieldInstr,
@@ -35,13 +41,14 @@ import {
 } from '@gladoffice/docs-core/editor/field-codes'
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { FieldDialog } from './components/FieldDialog'
+import { insertInlineField } from './inline-field-actions'
 import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
 import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/editor/paste-text'
 import {
   imageFilesFromDataTransfer,
   insertImageFilesAtCoords,
   isImageFileDrag,
-} from './editor/image-drop'
+} from '@gladoffice/docs-core/editor/image-drop'
 import {
   caretFontSlots,
   fillMissingRunFonts,
@@ -69,7 +76,6 @@ import {
   applySectionSettings,
   applySectionStartType,
   applyTitlePg,
-  verifyProtectionPassword,
   type Block,
   type CommentInfo,
   type CustomNumberingLevel,
@@ -79,7 +85,6 @@ import {
   nextNoteId,
   PAGE_MARK,
   type HeaderFooter,
-  type HfImage,
   type NoteInfo,
   type ParsedDocFull,
   type SectionInfo,
@@ -128,8 +133,6 @@ import {
 import type { HfAction, HfEditingInfo } from './components/ribbon-hf-tab'
 import { hfCommitTarget, hfLinked, resolveHf, withHfLink, type HfSectionState } from './hf-sections'
 import { hfLayoutResolved, hfPhantomSpec, hfWithPhantom } from './hf-phantom'
-import { textColorValue } from '@gladoffice/docs-core/editor/text-color'
-import { textOutlineCssValue } from '@gladoffice/docs-core/editor/text-outline'
 import { AiAskPopover } from './components/AiAskPopover'
 import {
   EDIT_QUEUE_MAX,
@@ -151,26 +154,15 @@ import { CommentsPanel } from './components/CommentsPanel'
 import { EquationModal } from './components/EquationModal'
 import { HeaderFooterArea } from './components/HeaderFooterArea'
 import { PageFootnotes, PageEndnotes } from './components/PageNoteAreas'
-import { noteMarkText, type NoteKind } from '@gladoffice/docs-core/note-format'
+import { type NoteKind } from '@gladoffice/docs-core/note-format'
 import { PaginationPreview } from './components/PaginationPreview'
 import { paraPaginationMeta } from '@gladoffice/docs-core/editor/para-flags'
 import { PrintDialog } from './components/PrintDialog'
 import {
-  appendEndnotesBlock,
-  appendFloatSpillBlock,
   assignSections,
-  bumpLineSampleFontEpoch,
-  carryStreamedSamples,
-  endnotesAnchorY,
-  createLineRectsCache,
-  anchorElement,
-  lineStartAnchor,
   liveSections,
-  nextLineAnchor,
   measureBlocks,
   docGridPitchPt,
-  type LineAnchor,
-  hfVariantOf,
   pageNumbers,
   sliceWithLineSplit,
   type SliceOutputs,
@@ -179,84 +171,44 @@ import {
   type BlockMeta,
   type PageNoteItem,
   pageAt,
-  singleCutCell,
-  columnLayoutSpecs,
-  widthPassGate,
-  newWidthPassState,
-  resetWidthPassHistory,
-  vAlignShiftSpecs,
-  verticalTextSpecs,
-  blockInlineExtraPx,
   sectionVertical,
-  sectionTopMarginSpecs,
-  sectionWidthSpecs,
-  mirrorMarginSpecs,
   paperWidthPx,
   pageLeftPx,
   sectionGridPitchPt,
-  sectionGridPitchSpecs,
   docCharSpacePt,
-  sectionCharSpaceSpecs,
-  type ColumnBlockPlacement,
   sectionBidi,
   sectionColGeom,
   sectionColumns,
-  sectionFirstPages,
   sectionGeoms,
   sectionPageBox,
   canvasContentTopPx,
   effectiveTopPx,
   effectiveBottomPx,
   formatPageNumber,
-  visiblePageCount,
   type SectionGeom,
   type SectionHfHeights,
-  isResumePage,
   type PageSlice,
-  type PassResume,
 } from '@gladoffice/docs-core/pagination'
 import {
-  GAP_BAND,
-  alignGapHfStrips,
-  alignTableGapFills,
   clearFloatShifts,
-  floatFlowChangedMeta,
-  insideFloatTable,
-  setFloatVShifts,
-  setOversizeClips,
   setPageGaps,
-  setRowFills,
-  syncAnchorBands,
   syncCutOverlays,
-  syncFloatShifts,
   syncPageBorders,
   syncPageSheets,
-  clampCellBoxTops,
-  clampCellImageTops,
-  pageBorderStyleOf,
-  type PageGapSpec,
-  LayoutBatch,
 } from '@gladoffice/docs-core/editor/pagination-gaps'
-import { setColumnLayout } from '@gladoffice/docs-core/editor/column-layout'
 import { pageMargins } from '@gladoffice/docs-core/page-margins'
 import { syncLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 import {
   MARKUP_AREA_W,
   clearMarginAnnotations,
-  syncMarginAnnotations,
   type MarginHandlers,
 } from '@gladoffice/docs-core/editor/margin-annotations'
 import {
-  bumpHfProbeFontEpoch,
   hfHasPageField,
   hfHasVisibleContent,
   hfReservedHeightPx,
   hfWithoutPageMarks,
   hfStripGeom,
-  makeGapHfEl,
-  hfImageHangsOnPara,
-  makeHfFloatImgEl,
-  type HfFloatBox,
 } from '@gladoffice/docs-core/editor/hf-dom'
 import {
   cssFontFamily,
@@ -264,9 +216,7 @@ import {
   resolveNoteStyle,
   noteRunStyle,
   hfHeaderGeom,
-  footnoteLineHeightPx,
   noteLineHeightPx,
-  FOOTNOTE_SEPARATOR_H,
   textHasCjk,
 } from '@gladoffice/docs-core/line-metrics'
 import { saveUntilPersisted } from './save-until-persisted'
@@ -292,15 +242,7 @@ import {
   rememberListPreset,
 } from './list-presets'
 import { computeFormatState } from './components/ribbon-format-state'
-import {
-  IconOutlineView,
-  IconPrintLayout,
-  IconReadMode,
-  IconRedo,
-  IconSave,
-  IconUndo,
-  IconWebLayout,
-} from './components/icons'
+import { IconRedo, IconSave, IconUndo } from './components/icons'
 import { ToastHost } from './components/toast'
 import {
   AI_REWRITE_ACK_KEY,
@@ -308,7 +250,6 @@ import {
   TableInsertModal,
   applyParagraphStyle,
   clearParagraphFormatting,
-  insertImageFromDataUrl,
   insertImageViaDialog,
   insertPageBreakAt,
   setParaAttrs,
@@ -351,7 +292,13 @@ import { PreferencesDialog } from './components/PreferencesDialog'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
 import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { PasswordDialog } from './components/PasswordDialog'
-import { ProtectDialog, type ProtectDialogResult } from './components/ProtectDialog'
+import { ProtectDialog } from './components/ProtectDialog'
+import {
+  createProtectionActions,
+  type ProtectionActionsContext,
+  type OpenPasswordPrompt,
+  type ModifyPasswordPrompt,
+} from './protection-actions'
 import { t, useI18n } from './i18n/locale'
 import {
   getActiveSubEditor,
@@ -361,16 +308,13 @@ import {
 import { installSelectionBar } from '@gladoffice/docs-core/editor/selection-bar'
 import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
-import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import { setSelectionAlign } from '@gladoffice/docs-core/editor/direction'
-
 import {
   editorExtensions,
   findFloatImageAt,
   resolvedCommentsPluginKey,
   revisionDisplayState,
 } from '@gladoffice/docs-core/editor/extensions'
-import { setDkColor } from '@gladoffice/docs-core/editor/dark-page'
 import { readDarkPagePref, writeDarkPagePref } from './dark-page-pref'
 import { useDocThemeIsDark, useUiThemeIsDark } from './ui-theme'
 import { type InkAnnotation, type InkTool } from '@gladoffice/docs-core/editor/ink'
@@ -386,6 +330,7 @@ import { initialMarkupMode, revisionHiddenIn } from '@gladoffice/docs-core/edito
 import { NavPane } from './components/NavPane'
 import { StylesPane } from './components/StylesPane'
 import { Ruler } from './components/Ruler'
+import { StatusBar } from './components/StatusBar'
 import { docBodyFont, docHasCjk, docLineFactor, docStyleCss, docThemeCss } from './doc-style-css'
 import { isDocDirty, runGuardedCandidate, runGuardedDocumentAction } from './doc-dirty'
 import {
@@ -413,40 +358,13 @@ import {
   type FileActionContext,
   type PendingPdfExport,
 } from './file-actions'
-import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
-import { isPhasedContentPending, waitForFullContent } from '@gladoffice/docs-core/phased-content'
+import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
-import {
-  blocksKeepSlicing,
-  firstChangedTopLevelIndex,
-  singleInlineEditIndex,
-  type FastPassBlock,
-} from '@gladoffice/docs-core/editor/pagination-fast-path'
 
-/** min gap between whole-document pagination passes while a phased open streams its tail */
-const STREAMING_PASS_GAP_MS = 1500
-/** passes wait at least this many times their own duration while streaming */
-const STREAMING_PASS_DUTY = 4
-const STREAMING_PASS_GAP_MAX_MS = 15_000
-/** after an edit, the pass waits this many times its own last duration (300 ms floor) */
-const EDIT_PASS_DUTY = 3
-const EDIT_PASS_DEBOUNCE_MAX_MS = 2000
-/** a pass re-running for its own late-applied widths / suppression: nobody is
- *  typing, so it only waits for the previous pass's DOM writes to commit */
-const FOLLOW_UP_PASS_DELAY_MS = 100
 const WORD_COUNT_THROTTLE_MS = 400
-/** consecutive follow-up passes a pass may schedule for itself */
-const MAX_FOLLOW_UP_PASSES = 6
 import { runHeadlessDocumentExport } from './headless-export'
 import { installMcpBridge } from './mcp-bridge'
-import {
-  clampDocsZoom,
-  DOCS_ZOOM_MAX,
-  DOCS_ZOOM_MIN,
-  nextDocsZoom,
-  stepDocsZoom,
-  type ZoomFitMode,
-} from './wheel-zoom'
+import { clampDocsZoom, nextDocsZoom, stepDocsZoom, type ZoomFitMode } from './wheel-zoom'
 import {
   allocateListNumId as allocateListNumIdImpl,
   addPictureBullet,
@@ -489,45 +407,12 @@ const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 
 const twipsToPx = (twips: number) => (twips / 1440) * 96
 
-/** tiny stable string hash for decoration keys */
-function hashStr(str: string): number {
-  let h = 0
-  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0
-  return h
-}
-
 const EMPTY_BLOCKS: Block[] = []
 
 // O(doc) derivations cached by PM doc reference: caret moves and unrelated
 // state updates reuse the last result instead of re-walking the whole document
 const wordCountOfDoc = cachedByDoc((d) => countWords(documentTextForWordCount(d)))
 const revisionCountOfDoc = cachedByDoc((d) => collectRevisions(d).length)
-
-/**
- * Document position of a measured line-start DOM anchor. posAtDOM works from the DOM
- * tree, unlike posAtCoords whose viewport hit-testing returns degenerate positions for
- * lines scrolled off-screen (which misplaced page-break markers into table bodies,
- * inflating the canvas table by a phantom anonymous row and skewing pagination).
- */
-function posFromAnchor(view: Editor['view'], anchor: LineAnchor): number | undefined {
-  try {
-    // element anchors (picture-only lines): address the position before the
-    // element via its parent + child index (offset semantics inside an atom
-    // leaf's own DOM are undefined)
-    const pos =
-      anchor.node instanceof Element
-        ? anchor.node.parentNode
-          ? view.posAtDOM(
-              anchor.node.parentNode,
-              Array.prototype.indexOf.call(anchor.node.parentNode.childNodes, anchor.node),
-            )
-          : -1
-        : view.posAtDOM(anchor.node, anchor.charOffset)
-    return pos >= 0 ? pos : undefined
-  } catch {
-    return undefined
-  }
-}
 
 /** Clean pasted Word/web HTML: mso conditional comments, <o:p>, and unwrapping <li><p>x</p></li>;
  *  foreign fragments also get block-level font/size/color pushed down onto
@@ -619,123 +504,6 @@ function blockNoteScanRuns(b: Block): NonNullable<Block['runs']> {
   return out
 }
 
-/** Note entry content: superscript number + styled runs (shared by the canvas gap area and the hidden height measurer) */
-function appendNoteRuns(
-  row: HTMLElement,
-  it: Omit<PageNoteItem, 'height' | 'id'>,
-  kind: NoteKind,
-): void {
-  if (!it.noRefMark) {
-    const sup = document.createElement('sup')
-    sup.textContent = noteMarkText(kind, it.no)
-    row.append(sup)
-  }
-  if (it.richParas) {
-    it.richParas.forEach((para, pi) => {
-      if (pi > 0) row.append(document.createElement('br'))
-      for (const run of para) {
-        const span = document.createElement('span')
-        span.textContent = run.text
-        if (run.bold) span.style.fontWeight = '600'
-        if (run.italic) span.style.fontStyle = 'italic'
-        const deco = [run.underline && 'underline', run.strike && 'line-through'].filter(Boolean)
-        if (deco.length > 0) span.style.textDecoration = deco.join(' ')
-        if (run.color) {
-          span.style.color = textColorValue(run.color)
-          // dark-page twin; the authored color stays the declaration
-          if (run.color !== 'auto') setDkColor(span, run.color)
-        }
-        if (run.sizeHalfPoints) span.style.fontSize = `${run.sizeHalfPoints / 2}pt`
-        if (run.fontAscii) span.style.fontFamily = cssFontFamily(run.fontAscii)
-        if (run.textOutline) span.style.webkitTextStroke = textOutlineCssValue(run.textOutline)
-        if (run.caps === 'all') span.style.textTransform = 'uppercase'
-        else if (run.caps === 'small') span.style.fontVariantCaps = 'small-caps'
-        row.append(span)
-      }
-    })
-  } else {
-    const span = document.createElement('span')
-    span.textContent = it.text
-    row.append(span)
-  }
-}
-
-/**
- * Hidden DOM measurement of one note entry at the renderers' exact styles: the
- * char-width estimate undercounts complex scripts (prod100r4/022 Arabic notes
- * overprinted each other), so reservation and drawing share the DOM wrap truth.
- */
-let noteMeasureHost: HTMLDivElement | null = null
-function measureNoteHeightDom(
-  entry: Pick<PageNoteItem, 'no' | 'text' | 'richParas' | 'noRefMark'>,
-  kind: NoteKind,
-  widthPx: number,
-  lineHeightPx: number,
-  fontSizePt: number,
-  fontFamily?: string,
-): number | null {
-  if (typeof document === 'undefined' || !document.body || widthPx <= 0) return null
-  if (!noteMeasureHost || !noteMeasureHost.isConnected) {
-    noteMeasureHost = document.createElement('div')
-    noteMeasureHost.style.cssText =
-      'position:absolute;left:-99999px;top:0;visibility:hidden;pointer-events:none;text-align:left;text-indent:0;'
-    document.body.appendChild(noteMeasureHost)
-  }
-  noteMeasureHost.style.fontFamily =
-    fontFamily ?? "Calibri, 'DengXian', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif"
-  noteMeasureHost.style.width = `${widthPx}px`
-  noteMeasureHost.style.fontSize = `${fontSizePt}pt`
-  noteMeasureHost.style.lineHeight = `${lineHeightPx}px`
-  const row = document.createElement('div')
-  appendNoteRuns(row, entry, kind)
-  // the renderers' sup style (CSS classes don't reach the detached host)
-  const sup = row.querySelector('sup')
-  if (sup) {
-    sup.style.fontSize = '0.65em'
-    sup.style.marginRight = '4px'
-  }
-  noteMeasureHost.replaceChildren(row)
-  const h = row.getBoundingClientRect().height
-  noteMeasureHost.replaceChildren()
-  return h > 0 ? h : null
-}
-
-/** Footnote area at the top of a page gap (previous page's bottom): absolutely positioned in the content area, double-click an entry to edit */
-function makeGapNotesEl(
-  items: PageNoteItem[],
-  leftPx: number,
-  widthPx: number,
-  heightPx: number,
-  lineHeightPx: number,
-  onEdit: (id: string) => void,
-): HTMLElement {
-  const wrap = document.createElement('div')
-  wrap.className = 'page-gap-notes'
-  wrap.style.left = `${leftPx}px`
-  // paper x: block gaps start at the paper edge, mid-paragraph gaps at their page's
-  // edge — alignGapHfStrips re-anchors from the actual gap origin
-  wrap.dataset.paperX = leftPx.toFixed(1)
-  wrap.style.width = `${widthPx}px`
-  wrap.style.height = `${heightPx}px`
-  // same line height as the reservation model; min-height keeps rows at the
-  // reserved size while letting long entries overflow instead of clipping
-  wrap.style.lineHeight = `${lineHeightPx}px`
-  for (const it of items) {
-    const row = document.createElement('div')
-    row.className = 'page-gap-note'
-    row.title = t('appDblclickEditFootnote')
-    row.style.minHeight = `${it.height}px`
-    // per-note resolved style: the entry's line boxes must match its reservation
-    if (it.lineHeightPx) row.style.lineHeight = `${it.lineHeightPx}px`
-    if (it.fontSizePt) row.style.fontSize = `${it.fontSizePt}pt`
-    if (it.fontFamily) row.style.fontFamily = it.fontFamily
-    appendNoteRuns(row, it, 'footnote')
-    row.addEventListener('dblclick', () => onEdit(it.id))
-    wrap.appendChild(row)
-  }
-  return wrap
-}
-
 const DEFAULT_SETTINGS: AiSettings = {
   provider: 'anthropic',
   providers: Object.fromEntries(
@@ -770,7 +538,7 @@ const TABLE_MENU_COMMANDS: Partial<Record<MenuCommand, (widthPx: number) => Comm
 
 /** heading level after a define_style patch: null outlineLevel drops heading status, a number sets it, absent keeps the current */
 /** An encrypted file is not a document yet: the replace guard waits until the
- *  password prompt has decrypted one (submitDocPwd), so a cancelled or wrong
+ *  password prompt has decrypted one, so a cancelled or wrong
  *  password never saves or discards the document that is still open. */
 function replacesDocument(result: NonNullable<OpenDocxResult>): boolean {
   return !('needsPassword' in result)
@@ -780,6 +548,13 @@ export function App() {
   // subscribe to language switches for re-render; strings all go through module-level t, so memoized callbacks never capture stale closures
   const { lang } = useI18n()
   const [doc, setDoc] = useState<DocState | null>(null)
+  const protectionContextRef = useRef<ProtectionActionsContext>(
+    null as unknown as ProtectionActionsContext,
+  )
+  const protectionLifetime = useRef({})
+  const [protectionActions] = useState(() =>
+    createProtectionActions(() => protectionContextRef.current),
+  )
   /** a phased open is still streaming the document tail: editor stays read-only */
   const [docLoading, setDocLoading] = useState(false)
   /** true until the pending-open / new-blank boot checks settle; the start screen stays hidden meanwhile */
@@ -788,21 +563,11 @@ export function App() {
   )
   const bootHandledRef = useRef(false)
   /** password prompt for an ECMA-376 encrypted docx; submit retries via openDocxDecrypt */
-  const [docPwdPrompt, setDocPwdPrompt] = useState<{
-    path: string
-    name: string
-    value: string
-    /** i18n key of the inline failure line ('' = none) */
-    errorKey: '' | 'appDocPwdWrong' | 'appDocPwdUnsupported'
-    busy: boolean
-  } | null>(null)
+  const [docPwdPrompt, setDocPwdPrompt] = useState<OpenPasswordPrompt | null>(null)
   /** Review > Protect: the combined Word-style Protect Document dialog */
   const [showProtectDialog, setShowProtectDialog] = useState(false)
   /** prompt for a document with a password to modify (w:writeProtection): enter it or open read-only */
-  const [modifyPwdPrompt, setModifyPwdPrompt] = useState<{
-    value: string
-    errorKey: '' | 'appDocPwdWrong'
-  } | null>(null)
+  const [modifyPwdPrompt, setModifyPwdPrompt] = useState<ModifyPasswordPrompt | null>(null)
   const [_recent, setRecent] = useState<string[]>([])
   const [settings, setSettings] = useState<AiSettings>(DEFAULT_SETTINGS)
   const [showAi, setShowAi] = useState(() => aiPanelInitiallyOpen('aidocs.showAi'))
@@ -940,7 +705,14 @@ export function App() {
   const [showNav, setShowNav] = useState(() => localStorage.getItem('aidocs.showNav') === '1')
   const closeNav = useCallback(() => setShowNav(false), [])
   const [viewMode, setViewMode] = useState<ViewMode>('print')
-  const [readMode, setReadMode] = useState(false)
+  const [readMode, setReadModeState] = useState(false)
+  const setReadMode = useCallback(
+    (value: boolean) => {
+      if (value) protectionActions.invalidate()
+      setReadModeState(value)
+    },
+    [protectionActions],
+  )
   const [showGrid, setShowGrid] = useState(false)
   const [splitView, setSplitView] = useState(false)
   const [showPagePreview, setShowPagePreview] = useState(false)
@@ -1138,6 +910,8 @@ export function App() {
   const [showParaDialog, setShowParaDialog] = useState(false)
   /** Word's table dialogs, shared by the ribbon, the right-click menu and the Table menu */
   const [tableDialog, setTableDialog] = useState<TableDialogKind | null>(null)
+  const [tableDialogTab, setTableDialogTab] = useState<TablePropertiesTab | undefined>()
+  const tableDialogLauncher = useRef<HTMLElement | null>(null)
   const [tableGridlines, setTableGridlines] = useState(
     () => localStorage.getItem('aidocs.tableGridlines') === '1',
   )
@@ -1417,12 +1191,16 @@ export function App() {
     onSelectionUpdate: () => forceRender(),
     // typing in the main document takes ribbon routing back from any textbox
     onFocus: () => setActiveSubEditor(null),
-    onUpdate: () => {
-      getDocsWebHost()?.onDirty(true)
-      dirtyRef.current = true
+    onUpdate: ({ transaction }) => {
+      if (transaction.docChanged) {
+        getDocsWebHost()?.onDirty(true)
+        dirtyRef.current = true
+      }
       forceRender()
     },
   })
+
+  useEffect(() => bindDocsHost(editor, window.desktop), [editor])
 
   // every header/footer consumer (strips, gaps, heights, preview, AI, save) reads
   // through one resolver, so pending edits, Link to Previous and inheritance agree
@@ -1475,6 +1253,21 @@ export function App() {
   const lastSectionIdx = Math.max(0, hfSections.length - 1)
   const shownHeader = hfValueAt(0, 'header', headerAreaView)
   const shownFooter = hfValueAt(lastSectionIdx, 'footer', footerAreaView)
+  const headerOwner = hfResolveAt(0, 'header', headerAreaView).owner
+  const footerOwner = hfResolveAt(lastSectionIdx, 'footer', footerAreaView).owner
+  const headerOwnerKey = useMemo(
+    () => ({ document: doc?.parsed, section: 0, variant: headerAreaView, owner: headerOwner }),
+    [doc?.parsed, headerAreaView, headerOwner],
+  )
+  const footerOwnerKey = useMemo(
+    () => ({
+      document: doc?.parsed,
+      section: lastSectionIdx,
+      variant: footerAreaView,
+      owner: footerOwner,
+    }),
+    [doc?.parsed, lastSectionIdx, footerAreaView, footerOwner],
+  )
   /** images of the strip an edge area shows (logos etc., display-only; floating shapes render separately) */
   const hfImagesOf = (kind: 'header' | 'footer') =>
     hfResolveAt(
@@ -1873,7 +1666,7 @@ export function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [editor, readMode, isProtected])
+  }, [editor, readMode, isProtected, setReadMode])
 
   // Track Changes: the recorder plugin reads its toggle from extension storage
   useEffect(() => {
@@ -1895,7 +1688,16 @@ export function App() {
     document.title = doc ? doc.fileName : 'GladOffice Docs'
   }, [doc])
 
-  useEffect(() => window.desktop.onTeardown?.(() => setTornDown(true)), [])
+  useEffect(() => {
+    const unsubscribe = window.desktop.onTeardown?.(() => {
+      protectionActions.dispose()
+      setTornDown(true)
+    })
+    return () => {
+      protectionActions.dispose()
+      unsubscribe?.()
+    }
+  }, [protectionActions])
 
   // keep the native View menu's checkmarks (AI Sidebar / Dark Mode) in sync
   // (the IPC field keeps its historical darkCanvas name)
@@ -1979,6 +1781,8 @@ export function App() {
   /** App state bundle for the extracted file actions (file-actions.ts); refreshed every render. */
   const fileCtxRef = useRef<FileActionContext>(null as unknown as FileActionContext)
   fileCtxRef.current = {
+    host: window.desktop,
+    showAiOnNewDocument: aiPanelInitiallyOpen('aidocs.showAi'),
     editor,
     doc,
     dirtyRef,
@@ -2111,24 +1915,41 @@ export function App() {
     setRemovePersonalInfo,
     setRemovePersonalInfoDirty,
     onWriteProtectionLoaded: (wp) => {
+      protectionActions.invalidate()
       setModifyUnlocked(!wp?.hash)
-      setModifyPwdPrompt(wp?.hash ? { value: '', errorKey: '' } : null)
+      setModifyPwdPrompt(wp?.hash ? { requestKey: {}, value: '', errorKey: '' } : null)
     },
     onRevisionsLoaded: (has) =>
       setRevisionDisplay((prev) => initialMarkupMode(prev, markupPickedRef.current, has)),
     setCompareResult,
-    promptDocxPassword: (info) =>
-      setDocPwdPrompt({ path: info.path, name: info.name, value: '', errorKey: '', busy: false }),
+    promptDocxPassword: (info) => {
+      protectionActions.invalidate()
+      setDocPwdPrompt({
+        requestKey: {},
+        path: info.path,
+        name: info.name,
+        value: '',
+        errorKey: '',
+        busy: false,
+      })
+    },
   }
 
-  const loadFile = useCallback(async (result: OpenDocxResult) => {
-    const outcome = await loadFileImpl(fileCtxRef.current, result)
-    // a failed open with no document yet (boot, or the open that superseded the
-    // boot open) must land on blank instead of the "Opening…" screen
-    if (outcome === 'failed' && !fileCtxRef.current.doc) await newFileImpl(fileCtxRef.current)
-    return outcome
-  }, [])
-  const resetFile = useCallback(() => newFileImpl(fileCtxRef.current), [])
+  const loadFile = useCallback(
+    async (result: OpenDocxResult) => {
+      protectionActions.invalidate()
+      const outcome = await loadFileImpl(fileCtxRef.current, result)
+      // a failed open with no document yet (boot, or the open that superseded the
+      // boot open) must land on blank instead of the "Opening…" screen
+      if (outcome === 'failed' && !fileCtxRef.current.doc) await newFileImpl(fileCtxRef.current)
+      return outcome
+    },
+    [protectionActions],
+  )
+  const resetFile = useCallback(() => {
+    protectionActions.invalidate()
+    return newFileImpl(fileCtxRef.current)
+  }, [protectionActions])
   const commitOpenedFile = useCallback(
     async (result: OpenDocxResult) => {
       if (!result) return
@@ -2227,83 +2048,40 @@ export function App() {
     [commitOpenedFile],
   )
 
-  /** decrypt-and-open retry loop for the password prompt (wrong password stays in the dialog) */
-  const submitDocPwd = async () => {
-    if (!docPwdPrompt || docPwdPrompt.busy || !docPwdPrompt.value) return
-    setDocPwdPrompt({ ...docPwdPrompt, busy: true, errorKey: '' })
-    const res = await window.desktop.openDocxDecrypt(docPwdPrompt.path, docPwdPrompt.value)
-    if (res.ok) {
-      // Open deferred the replace guard for the encrypted file (see
-      // replacesDocument); it runs once, here, now that a real document exists.
-      // Declining keeps both the prompt and the current document.
-      if (!(await window.desktop.confirmDocumentReplace())) {
-        setDocPwdPrompt((current) => (current ? { ...current, busy: false } : current))
-        return
-      }
-      setDocPwdPrompt(null)
-      await commitOpenedFile(res.result)
-      return
-    }
-    setDocPwdPrompt({
-      ...docPwdPrompt,
-      value: res.reason === 'wrong-password' ? '' : docPwdPrompt.value,
-      busy: false,
-      errorKey: res.reason === 'wrong-password' ? 'appDocPwdWrong' : 'appDocPwdUnsupported',
-    })
-  }
-
-  const cancelDocPwd = () => {
-    setDocPwdPrompt(null)
-    // canceling a boot-time open leaves no document: land on blank, not "Opening…"
-    if (!fileCtxRef.current.doc) void resetFile()
-  }
-
-  /** apply the diff the Protect Document dialog produced (undefined field = unchanged) */
-  const applyProtectDialog = async (result: ProtectDialogResult) => {
-    setShowProtectDialog(false)
-    let changed = false
-    if (result.openPassword !== undefined) {
-      const cur = fileCtxRef.current.doc
-      const res = await window.desktop.setDocPassword(cur?.filePath ?? null, result.openPassword)
-      if (res.ok) {
-        setDoc((d) => (d ? { ...d, encrypted: !!result.openPassword } : d))
-        // the on-disk file only changes on the next save
-        dirtyRef.current = true
-        changed = true
-      }
-    }
-    if (result.writeProtection !== undefined) {
-      setWriteProtection(result.writeProtection)
-      setWriteProtectionDirty(true)
-      // the user set (or removed) the modify password themselves: never lock them out
-      setModifyUnlocked(true)
-      dirtyRef.current = true
-      changed = true
-    }
-    if (result.protection !== undefined) {
-      setProtection(result.protection)
-      setProtectionDirty(true)
-      dirtyRef.current = true
-      changed = true
-    }
-    if (result.removePersonalInfo !== undefined) {
-      setRemovePersonalInfo(result.removePersonalInfo)
-      setRemovePersonalInfoDirty(true)
-      dirtyRef.current = true
-      changed = true
-    }
-    if (changed) setStatus(t('appProtectUpdated'))
-  }
-
-  /** modify-password prompt (write-protected document): verify, or fall back to read-only */
-  const submitModifyPwd = async () => {
-    if (!modifyPwdPrompt || !writeProtection) return
-    if (await verifyProtectionPassword(modifyPwdPrompt.value, writeProtection)) {
-      setModifyUnlocked(true)
-      setModifyPwdPrompt(null)
-    } else {
-      setModifyPwdPrompt({ value: '', errorKey: 'appDocPwdWrong' })
-    }
+  protectionContextRef.current = {
+    lifetime: protectionLifetime.current,
+    doc: fileCtxRef.current.doc,
+    editor: fileCtxRef.current.editor,
+    tornDown,
+    readMode,
+    docPwdPrompt,
+    modifyPwdPrompt,
+    showProtectDialog,
+    writeProtection,
+    protection,
+    removePersonalInfo,
+    dirtyRef,
+    openDocxDecrypt: window.desktop.openDocxDecrypt,
+    confirmDocumentReplace: window.desktop.confirmDocumentReplace,
+    setDocPassword: window.desktop.setDocPassword,
+    commitOpenedFile,
+    resetFile: async () => {
+      await resetFile()
+    },
+    passwordFailureMessage: () => t('appProtectPasswordUnavailable'),
+    t,
+    setDoc,
+    setDocPwdPrompt,
+    setModifyPwdPrompt,
+    setShowProtectDialog,
+    setWriteProtection,
+    setWriteProtectionDirty,
+    setModifyUnlocked,
+    setProtection,
+    setProtectionDirty,
+    setRemovePersonalInfo,
+    setRemovePersonalInfoDirty,
+    setStatus,
   }
 
   const save = useCallback(
@@ -2586,21 +2364,18 @@ export function App() {
 
   const insertField = useCallback(
     (instr: string) => {
-      if (!editor) return
-      const value = fieldValue(instr) || ' '
-      editor
-        .chain()
-        .focus()
-        .insertContent({
-          type: 'text',
-          text: value,
-          marks: [{ type: 'instrField', attrs: { instr } }],
-        })
-        .unsetMark('instrField')
-        .run()
-      setStatus(t('appFieldInserted', { instr }))
+      if (
+        insertInlineField(
+          editor,
+          instr,
+          fieldValue(instr),
+          () => !!doc && !readMode && !isProtected,
+        )
+      ) {
+        setStatus(t('appFieldInserted', { instr }))
+      }
     },
-    [editor, fieldValue],
+    [editor, fieldValue, doc, readMode, isProtected],
   )
 
   /** F9: recompute all inline field caches (PAGE/NUMPAGES/date-time/file name); REF/TOC are recomputed when Word opens the file */
@@ -2740,6 +2515,34 @@ export function App() {
   )
   const exportImages = useCallback(() => exportImagesImpl(fileCtxRef.current), [])
   const printDoc = useCallback(() => printDocImpl(fileCtxRef.current), [])
+  const documentCommands = useMemo(
+    () =>
+      createDocumentCommands({
+        hasDocument: () => !!fileCtxRef.current.doc,
+        print: printDoc,
+        exportHtml: () => exportHtml(),
+        preferences: () => setShowPreferences(true),
+        shortcuts: () => setShowShortcuts(true),
+        zoom: (direction) =>
+          setZoom((value) => (direction === 0 ? 100 : stepDocsZoom(value, direction))),
+        canIndent: () => !!fileCtxRef.current.editor?.isEditable && !getActiveSubEditor(),
+        hangingIndent: (direction) => {
+          const target = fileCtxRef.current.editor
+          if (target) return stepHangingIndent(target, direction)
+        },
+      }),
+    [exportHtml, printDoc],
+  )
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const active = document.activeElement
+      const inEditor =
+        !active || active === document.body || !!active.closest('.ProseMirror, td[contenteditable]')
+      void documentCommands.dispatchShortcut(event, { inEditor })
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [documentCommands])
 
   // for real-device verification: trigger export directly via CDP (same as __pageDebug)
   useEffect(() => {
@@ -2833,6 +2636,14 @@ export function App() {
   /** App state bundle for the extracted review actions (review-actions.ts); refreshed every render. */
   const reviewCtxRef = useRef<ReviewContext>(null as unknown as ReviewContext)
   reviewCtxRef.current = {
+    pickComparisonFile: async () => {
+      const webHost = getDocsWebHost()
+      if (webHost) return webHost.pickComparisonFile()
+      const other = await window.desktop.openDocx()
+      if (!other) return null
+      if ('needsPassword' in other) throw new Error(t('appDocPwdTitle'))
+      return { name: other.name, bytes: await fetchDocBytes(other.dataUrl) }
+    },
     editor,
     doc,
     dirtyRef,
@@ -3533,1493 +3344,48 @@ export function App() {
 
   // status-bar page number: real page slicing (same algorithm as the pagination preview). Edits remeasure with debounce; scrolling only relocates
   useEffect(() => {
-    if (!doc || !section) {
-      setPageInfo({ current: 1, total: 1 })
-      setLastPageNo(null)
-      pageLayoutRef.current = null
-      return
-    }
-    const scroller = document.querySelector('.editor-scroll')
-    if (!scroller) return
-    const factor = zoom / 100
-    const mTopPx = canvasTop
-    // shared paper = the widest section's page; narrower pages are centered on it
-    const paperWPx = paperWidthPx(sections, sections[0]?.settings ?? section)
-    const pageLeftOf = (set: SectionSettings) => pageLeftPx(set, paperWPx)
-    const mixedPaper = sections.some((s) => pageLeftOf(s.settings) > 0.5)
-    const contentH = twipsToPx(section.pageHeight) - effTopSingle - effBottomSingle
-    let slices: PageSlice[] = []
-    let timer: number | null = null
-    let suppressSig = ''
-    // passes a pass schedules for itself (widths / suppression applied late);
-    // a document whose column widths never settle must not paginate forever
-    let followUps = 0
-    let selfScheduled = false
-    let retrigger: string[] = []
-    // several reasons in one pass debounce into one follow-up: count passes, not reasons
-    // decoration-only re-decisions (justify shrink, float flow) arrive after a
-    // pass and re-run it from the changed block: they count against the same
-    // cap, or a flip-flopping decision paginates forever
-    const followUpAt = (why: string, dirtyIndex: number | null) => {
-      retrigger.push(why)
-      if (followUps >= MAX_FOLLOW_UP_PASSES) return
-      selfScheduled = true
-      onUpdate(null, dirtyIndex, true)
-    }
-    const followUp = (why: string) => followUpAt(why, null)
-    let secWidthSig = ''
-    let charSpaceSig = ''
-    const colWidthPass = newWidthPassState()
-    const pmEl = () => document.querySelector('.editor-scroll .ProseMirror') as HTMLElement | null
-    const locate = () => {
-      const pm = pmEl()
-      if (!pm || slices.length === 0) return
-      const pmRect = pm.getBoundingClientRect()
-      const scrollRect = scroller.getBoundingClientRect()
-      const origin = pmRect.top + mTopPx * factor
-      const midScreen = Math.min(scrollRect.top + scrollRect.height / 2, pmRect.bottom)
-      // slices use gapless virtual coordinates; subtract the page-gap height above the midpoint
-      // (including mid-paragraph inline gaps and repeated-header clone rows, which carry
-      // page-repeat-header but not page-gap)
-      // page-turn gaps only, like the page frames: a split floating table's
-      // in-table gaps count (they are page turns) while its carry spacer does
-      // not — the two sums agree past the spacer, and inside the float's pages
-      // only the former maps the midpoint onto the page shown there. Its
-      // repeated-header clones are float content (the carry covers only the
-      // gap bands; the continuation's page starts at the gap's bottom)
-      let gapAbove = 0
-      for (const gap of pm.querySelectorAll(
-        '.page-gap:not(.page-gap-carry), .page-repeat-header',
-      )) {
-        if (gap.classList.contains('page-repeat-header') && insideFloatTable(gap)) continue
-        const r = gap.getBoundingClientRect()
-        if (r.top < midScreen) gapAbove += Math.min(r.height, midScreen - r.top)
-      }
-      const midY = (midScreen - origin - gapAbove) / factor
-      // visible-page numbering so the status bar and F9 NUMPAGES agree with the gap widgets
-      const current = visiblePageCount(slices, pageAt(slices, midY))
-      const total = visiblePageCount(slices)
-      setPageInfo((prev) =>
-        prev.current === current && prev.total === total ? prev : { current, total },
-      )
-    }
-    let lastPassAt = 0
-    let lastPassMs = 0
-    let lastBlocks: BlockBox[] = []
-    let lastPre: PageSlice[] = []
-    let lastOut: SliceOutputs | null = null
-    let lastSecSig = ''
-    /** top-level child count at the last pass: a streaming pass whose only
-     *  trigger is the appended tail (dirty ≥ this) may carry the prefix's
-     *  line/row samples; any user edit below the frontier (dirty < this)
-     *  disables the carry — a same-height edit would otherwise keep stale
-     *  line boxes that the height gate cannot see */
-    let lastPassChildCount = 0
-    /** first top-level index a transaction touched since the last pass; null once a trigger needs the whole document */
-    let dirtyFrom: number | null = null
-    let resumePasses = 0
-    let resumeReject = ''
-    let resumePage = -1
-    let resumeDiag: Record<string, unknown> = {}
-    /** top-level indices edited since the last pass; null once any other trigger disqualified the fast path */
-    let fastEdits: Set<number> | null = new Set()
-    let fastPasses = 0
-    let fastReject = ''
-    const sameBox = (a: BlockBox, b: BlockBox) =>
-      a.el === b.el &&
-      Math.abs(a.top - b.top) < 0.01 &&
-      Math.abs(a.height - b.height) < 0.01 &&
-      a.section === b.section &&
-      a.docxIndex === b.docxIndex &&
-      !!a.floated === !!b.floated &&
-      !!a.emptyPara === !!b.emptyPara &&
-      (a.spaceBeforePx ?? 0) === (b.spaceBeforePx ?? 0)
-    // pages above the first changed block paginate as before: slice again from
-    // the page before the one holding that block (keep-with-next and widow
-    // rules reach back at most one page), provided that page opens on a block top
-    const resumeFor = (
-      blocks: BlockBox[],
-      secSig: string,
-      dirty: number | null,
-    ): PassResume | null => {
-      const reject = (why: string) => {
-        resumeReject = why
-        return null
-      }
-      if (dirty === null) return reject('trigger')
-      if (!editor || !lastOut || lastPre.length < 2 || lastBlocks.length === 0)
-        return reject('state')
-      if (secSig !== lastSecSig) return reject('sections')
-      if (viewMode === 'print' && hasVertical) return reject('layout')
-      const n = Math.min(blocks.length, lastBlocks.length)
-      let d = 0
-      while (d < n && sameBox(blocks[d], lastBlocks[d])) d++
-      const geomDiff = d
-      const { doc: pmDoc } = editor.state
-      let trBlock = -1
-      if (dirty < pmDoc.childCount) {
-        let pos = 0
-        for (let i = 0; i < dirty; i++) pos += pmDoc.child(i).nodeSize
-        const el = editor.view.nodeDOM(pos)
-        const bi = blocks.findIndex((b) => b.el === el)
-        if (bi < 0) return reject('block')
-        trBlock = bi
-        d = Math.min(d, bi)
-      }
-      const a = blocks[geomDiff]
-      const b = lastBlocks[geomDiff]
-      resumeDiag = {
-        dirty,
-        trBlock,
-        geomDiff,
-        geomField:
-          a && b
-            ? (
-                [
-                  'el',
-                  'top',
-                  'height',
-                  'section',
-                  'docxIndex',
-                  'floated',
-                  'emptyPara',
-                  'spaceBeforePx',
-                ] as const
-              ).find((f) =>
-                f === 'top' || f === 'height'
-                  ? Math.abs((a[f] ?? 0) - (b[f] ?? 0)) >= 0.01
-                  : (a[f] ?? null) !== (b[f] ?? null),
-              )
-            : 'length',
-        counts: [blocks.length, lastBlocks.length],
-      }
-      if (d <= 0) return reject('top')
-      if (d >= blocks.length) d = blocks.length - 1
-      const dirtyPage = pageAt(lastPre, blocks[d].top + 0.5) - 1
-      for (let p = dirtyPage - 1; p > 0; p--) {
-        if (!isResumePage(lastPre, p)) continue
-        const page = lastPre[p]
-        let k = -1
-        for (let i = 0; i < d; i++) {
-          if (Math.abs(blocks[i].top - page.start) < 0.5) {
-            k = i
-            break
-          }
-        }
-        if (k < 0 || blocks[k].floated) continue
-        // line samples and row boxes of the blocks above are geometry of the
-        // unchanged pages: carry them over instead of sampling the DOM again
-        for (let i = 0; i < k; i++) {
-          const prev = lastBlocks[i]
-          if (prev.lineBoxes) blocks[i].lineBoxes = prev.lineBoxes
-          if (prev.lineLeadPx !== undefined) blocks[i].lineLeadPx = prev.lineLeadPx
-          if (prev.tableRows) blocks[i].tableRows = prev.tableRows
-          if (prev.colWraps) blocks[i].colWraps = prev.colWraps
-          if (prev.oversizeLineH !== undefined) blocks[i].oversizeLineH = prev.oversizeLineH
-        }
-        resumePage = p
-        return { prevSlices: lastPre, page: p, block: k, prevOut: lastOut }
-      }
-      return reject('page')
-    }
-    // a keystroke that leaves its paragraph the same height moves no page
-    // boundary: keep the previous slicing instead of re-measuring the document
-    const tryFastPass = (edited: Set<number>): boolean => {
-      const reject = (why: string) => {
-        fastReject = why
-        return false
-      }
-      if (!editor || isPhasedContentPending() || lastBlocks.length === 0) return reject('state')
-      // column/vAlign placement only translates blocks (heights compare as
-      // measured); vertical-text blocks are shown as writing-mode boxes
-      if (viewMode === 'print' && hasVertical) return reject('layout')
-      const { doc: pmDoc } = editor.state
-      const items: FastPassBlock[] = []
-      let pos = 0
-      let i = 0
-      for (const idx of [...edited].sort((a, b) => a - b)) {
-        if (idx >= pmDoc.childCount) return reject('index')
-        for (; i < idx; i++) pos += pmDoc.child(i).nodeSize
-        const el = editor.view.nodeDOM(pos) as HTMLElement | null
-        const prev = el ? lastBlocks.find((b) => b.el === el) : undefined
-        if (!el || !prev) return reject('block')
-        items.push({ el, prev })
-      }
-      return blocksKeepSlicing(items, slices, factor) || reject('geometry')
-    }
-    const remeasure = () => {
-      timer = null
-      lastPassAt = performance.now()
-      const edited = fastEdits
-      fastEdits = new Set()
-      const dirty = dirtyFrom
-      dirtyFrom = Infinity
-      try {
-        if (edited && edited.size > 0 && tryFastPass(edited)) {
-          fastPasses++
-          const dbg = (window as unknown as Record<string, Record<string, unknown>>).__pageDebug
-          if (dbg) dbg.fastPasses = fastPasses
-          locate()
-          return
-        }
-        if (!edited) fastReject = 'trigger'
-        else if (edited.size === 0) fastReject = 'none'
-        remeasurePass(dirty)
-      } finally {
-        lastPassMs = performance.now() - lastPassAt
-        // a pass that threw between the add and the pre-setPageGaps remove
-        // must not leave the gap widgets hidden
-        pmEl()?.classList.remove('measuring-natural')
-      }
-    }
-    const remeasurePass = (dirty: number | null) => {
-      const pm = pmEl()
-      if (!pm) return
-      followUps = selfScheduled ? followUps + 1 : 0
-      selfScheduled = false
-      retrigger = []
-      const tStart = performance.now()
-      let tMeasure = 0
-      let tSlice = 0
-      let sliceIters = 0
-      let sliceSplit = ''
-      // consecutive anchor-paragraph runs collapse onto their band union before
-      // measurement (layout-affecting, idempotent)
-      syncAnchorBands(pm, factor, (doc?.parsed.compatibilityMode ?? 0) >= 15)
-      // natural-flow measuring state: in-paragraph gap widgets force a line break
-      // at the PREVIOUS pass's cut, so measuring with them in layout re-confirms
-      // that cut even after decoration-only reflows (justify space-shrink) moved
-      // the natural wrap points — a justified page-last line then stayed
-      // stretched sparse until an at-boundary edit (r177). Hidden, sampling AND
-      // cut-anchor resolution below see the natural wrap; removed before
-      // setPageGaps so widget building and later display-state reads (strip
-      // alignment, cut overlays, locate) run against the real layout.
-      pm.classList.add('measuring-natural')
-      // a columned canvas measures + slices in the single-flow measuring state (fillLineBoxes
-      // also reads the DOM for line sampling, so it must share the state); display-state DOM
-      // reads like gap positioning happen outside the measuring state
-      const measured = measureSingleFlow(pm, () => {
-        const t0 = performance.now()
-        const origin = pm.getBoundingClientRect().top + mTopPx * factor
-        const { blocks, totalHeight, floats, sectBreaks } = measureBlocks(pm, origin, factor)
-        if (hasVertical)
-          for (const b of blocks) if (b.el && !b.floated) b.inlineExtraPx = blockInlineExtraPx(b.el)
-        carryStreamedSamples(blocks, lastBlocks, {
-          pending: isPhasedContentPending(),
-          dirty,
-          lastPassChildCount,
-        })
-        tMeasure = performance.now() - t0
-        // multi-section: assign blocks to sections by docxIndex; each section has its own content height / forced breaks.
-        // liveSections: when a section-break block is deleted, that section merges into the next in real time (effective before saving)
-        const secList =
-          sections.length > 0 ? liveSections(sections, blocks, sectBreaks, delSectBreaks) : null
-        if (secList) assignSections(blocks, secList)
-        // the endnote area takes part in page slicing (placed together at the document end; overflows continue on later pages)
-        const withEndnotes = appendEndnotesBlock(
-          blocks,
-          totalHeight,
-          endnoteItems,
-          FOOTNOTE_SEPARATOR_H,
-        )
-        // floating boxes below the flow end still need pages to land on; boxes
-        // reaching only into the last page's bottom margin stay there (Word
-        // draws anchored objects over the margin instead of opening a page)
-        const lastSec = secList?.[secList.length - 1]?.settings ?? section
-        const flowWithFloats = appendFloatSpillBlock(
-          blocks,
-          withEndnotes?.totalHeight ?? totalHeight,
-          floats,
-          lastSec ? twipsToPx(lastSec.marginBottom) : 0,
-        )
-        const flowH = flowWithFloats ?? withEndnotes?.totalHeight ?? totalHeight
-        const hfHs = secList ? hfHeightsOf(secList) : null
-        const secSig = secList
-          ? secList
-              .map((s) => `${s.firstBlockIndex}:${s.lastBlockIndex}:${s.startType ?? ''}`)
-              .join('|')
-          : ''
-        const resume = resumeFor(blocks, secSig, dirty)
-        if (resume) resumePasses++
-        const t1 = performance.now()
-        // rowSplits enables the per-cell row split; the canvas only needs the
-        // matching row heights (the preview applies the cell shifts)
-        const sliceOut: SliceOutputs = {
-          rowFills: [],
-          rowSplits: [],
-          floatVShifts: [],
-          floatFlows: [],
-          floatSplits: [],
-          oversizeClips: [],
-        }
-        const s = secList
-          ? sliceWithLineSplit(
-              blocks,
-              colGeomsFor(sectionGeoms(secList, hfHs!)),
-              flowH,
-              factor,
-              blockMetaOf,
-              sliceOut,
-              resume ?? undefined,
-            )
-          : sliceWithLineSplit(
-              blocks,
-              [
-                {
-                  contentHeight: contentH,
-                  forceBreak: false,
-                  ...(singleFirstContentH !== undefined
-                    ? { firstContentHeight: singleFirstContentH }
-                    : {}),
-                },
-              ],
-              flowH,
-              factor,
-              blockMetaOf,
-              sliceOut,
-              resume ?? undefined,
-            )
-        tSlice = performance.now() - t1
-        lastPre = sliceOut.preParity ?? []
-        lastOut = sliceOut
-        lastSecSig = secSig
-        sliceIters = sliceOut.iterations ?? 0
-        sliceSplit = `${Math.round(sliceOut.fillMs ?? 0)}+${Math.round(sliceOut.sliceRunMs ?? 0)}`
-        return {
-          blocks,
-          secList,
-          hfHs,
-          s,
-          floats,
-          rowFills: sliceOut.rowFills ?? [],
-          floatVShifts: sliceOut.floatVShifts ?? [],
-          floatFlows: sliceOut.floatFlows ?? [],
-          floatSplits: sliceOut.floatSplits ?? [],
-          oversizeClips: sliceOut.oversizeClips ?? [],
-        }
-      })
-      const {
-        blocks,
-        secList,
-        hfHs,
-        floats,
-        rowFills,
-        floatVShifts,
-        floatFlows,
-        floatSplits,
-        oversizeClips,
-      } = measured
-      slices = measured.s
-      lastBlocks = blocks
-      lastPassChildCount = editor?.state.doc.childCount ?? lastPassChildCount
-      pageLayoutRef.current = { blocks, slices, sections: secList ?? [] }
-      if (mirrorMargins) locateCaretPageRef.current()
-      const blockIndex = new BlockIndex(blocks)
-      // document-end footer shows the last page's displayed number, not the physical count
-      if (slices.length > 0) {
-        const lastIdx = slices.length - 1
-        const num = secList ? pageNumbers(slices, secList)[lastIdx] : slices.length
-        setLastPageNo({
-          num,
-          text: secList
-            ? formatPageNumber(
-                num,
-                secList[Math.min(slices[lastIdx].section, secList.length - 1)]?.pageNumberFmt,
-              )
-            : String(num),
-        })
-      }
-      // Auto-refresh TOC page numbers from the fresh slicing, like Word's field
-      // update. Gated on dirtyRef — our pagination approximates Word's, so a
-      // pristine open keeps the file's numbers. History-exempt: a field result
-      // change is not an edit to undo.
-      if (editor && dirtyRef.current && slices.length > 0) {
-        const nums = secList ? pageNumbers(slices, secList) : slices.map((_, n) => n + 1)
-        const byEl = new Map(blocks.filter((b) => b.el).map((b) => [b.el as HTMLElement, b.top]))
-        const headings = collectHeadings(editor.state.doc, editor.storage.listNumbering?.styles)
-        // formatted with the owning section's pgNumType, like the header/footer numbers
-        const displays = headings.map((h) => {
-          const dom = editor.view.nodeDOM(h.pos) as HTMLElement | null
-          const top = dom ? byEl.get(dom) : undefined
-          if (top === undefined) return undefined
-          const idx = Math.min(Math.max(pageAt(slices, top + 1), 1), nums.length)
-          const fmt =
-            secList?.[Math.min(slices[idx - 1].section, secList.length - 1)]?.pageNumberFmt
-          return formatPageNumber(nums[idx - 1] ?? idx, fmt)
-        })
-        const tr = editor.state.tr
-        if (applyTocPageDisplays(editor.state.doc, tr, headings, displays)) {
-          tr.setMeta('addToHistory', false)
-          editor.view.dispatch(tr)
-        }
-      }
-      // M4 always-on pagination in the canvas: render page gaps before page-leading blocks
-      // (print view only; gaps don't count as content — measureBlocks subtracts them, so
-      // slice results are gap-independent and refresh is idempotent)
-      let tGapsBuild: number | undefined
-      let tSetGaps: number | undefined
-      let tCommit: number | undefined
-      const tGaps0 = performance.now()
-      if (editor) {
-        const gaps: PageGapSpec[] = []
-        // in-table gap height per split floating table (its anchor paragraph
-        // skips the same distance to start beside the last portion)
-        const carryGaps = new Map<number, number>()
-        const overlayCutAnchors: LineAnchor[] = []
-        const lineRectsOf = createLineRectsCache()
-        const gapIds = new Set<string>()
-        let firstPageFloats: { els: HTMLElement[]; key: string } | undefined
-        if (viewMode === 'print' && !readMode) {
-          const pmRect = pm.getBoundingClientRect()
-          const pageNotes = pageFootnotesOf(blocks, slices)
-          // per-page header/footer for the gaps (previous page's footer + next page's
-          // header), variant-selected like the pagination preview (first page / odd-even /
-          // per-section references), with real page numbers for the '#' marker
-          const nums = secList ? pageNumbers(slices, secList) : slices.map((_, n) => n + 1)
-          const firsts = sectionFirstPages(slices)
-          const parsed = doc.parsed
-          // floating shapes (watermarks) must not stack into the strip (mirrors
-          // PaginationPreview); they render separately as per-page behind-text images
-          // measured and document-derived section lists agree except mid-transition:
-          // bridge them by the break paragraph so the strip matches what an edit targets
-          const resolveLive = (si: number, kind: 'header' | 'footer', variant: HfView) => {
-            const end = secList?.[si]?.lastBlockIndex
-            const hsi =
-              end === undefined ? -1 : hfSections.findIndex((s) => s.lastBlockIndex === end)
-            return hfResolveAt(hsi >= 0 ? hsi : si, kind, variant)
-          }
-          const pageHfOf = (
-            pageIdx: number,
-            kind: 'header' | 'footer',
-          ): {
-            value: HeaderFooter | null
-            images?: HfImage[]
-            floats: HfImage[]
-            section: number
-            variant: HfView
-          } => {
-            const pageNo = nums[pageIdx]
-            // row-anchored logos render inside the strip (off their anchor row), not on the float layer
-            const split = (imgs?: HfImage[] | null) => ({
-              images: imgs?.filter((img) => !img.floating || hfImageHangsOnPara(img)),
-              floats: [
-                ...(kind === 'header' && pendingWatermarkImage ? [pendingWatermarkImage] : []),
-                ...(imgs?.filter(
-                  (img) =>
-                    img.floating &&
-                    !hfImageHangsOnPara(img) &&
-                    !(watermarkDirty && (img.wordArt || img.watermark)),
-                ) ?? []),
-              ],
-            })
-            const pageSlice = slices[pageIdx]
-            const si = secList ? Math.min(pageSlice.section, secList.length - 1) : 0
-            const variant: HfView =
-              !secList || secList.length <= 1
-                ? titlePg && pageIdx === 0
-                  ? 'first'
-                  : evenOddHf && pageNo % 2 === 0
-                    ? 'even'
-                    : 'default'
-                : hfVariantOf(secList[si].titlePg, firsts[pageIdx], evenOddHf, pageNo)
-            const resolved = resolveLive(si, kind, variant)
-            return { value: resolved.value, ...split(resolved.images), section: si, variant }
-          }
-          // Like Word there is no variant switcher: a header/footer part is edited on a
-          // page that shows it. The edge areas cover page 1's header and the last page's
-          // footer; a gap strip for any other (section, variant) pair is kept even while
-          // the part is empty so it still has a double-click target (an empty even-page
-          // header, a first-page footer on a multi-page document, ...)
-          const edgeHeaderHf = slices.length > 0 ? pageHfOf(0, 'header') : null
-          const edgeFooterHf = slices.length > 0 ? pageHfOf(slices.length - 1, 'footer') : null
-          const gapStripNeeded = (
-            gap: ReturnType<typeof pageHfOf>,
-            edge: ReturnType<typeof pageHfOf> | null,
-          ) =>
-            hfHasVisibleContent(gap.value, gap.images) ||
-            gap.variant !== edge?.variant ||
-            gap.section !== edge.section
-          /** page geometry a page's floating header images position against */
-          const floatBoxOf = (pageIdx: number): HfFloatBox => {
-            const s = secList?.[slices[pageIdx].section]?.settings ?? section
-            const hfH = hfHs?.[slices[pageIdx].section] ?? singleHfPx
-            const side = pageMargins(s, nums[pageIdx], mirrorMargins)
-            return {
-              pageW: twipsToPx(s.pageWidth),
-              pageH: twipsToPx(s.pageHeight),
-              marginLeft: twipsToPx(side.left),
-              marginRight: twipsToPx(side.right),
-              marginTop: effectiveTopPx(s, hfH.headerPx),
-              marginBottom: effectiveBottomPx(s, hfH.footerPx),
-              headerDist: twipsToPx(s.headerDist ?? 720),
-              sectMarginTop: twipsToPx(s.marginTop),
-              sectMarginBottom: twipsToPx(s.marginBottom),
-              paperX: pageLeftOf(s),
-              hostLeft: twipsToPx(s.marginLeft),
-            }
-          }
-          const pageNoTextOf = (pageIdx: number) =>
-            formatPageNumber(
-              nums[pageIdx],
-              secList?.[Math.min(slices[pageIdx].section, secList.length - 1)]?.pageNumberFmt,
-            )
-          const hfSig = (v: HeaderFooter | null | undefined) =>
-            v ? `${v.text}·${v.pageNumber ? 1 : 0}·${v.paras?.length ?? 0}` : ''
-          // identity + placement of floating header images: widget keys must change
-          // when the watermark image or its position changes, not just its count
-          // (dataUrl hashed over the edges only — enough to tell images apart
-          // without walking megabytes of base64 per page per rebuild)
-          const floatSig = (imgs: HfImage[]) =>
-            imgs
-              .map(
-                (f) =>
-                  `${f.dataUrl.length}:${hashStr(f.dataUrl.slice(0, 1024) + f.dataUrl.slice(-1024))}:${f.posXPx ?? f.posH ?? ''}:${f.posYPx ?? f.posV ?? ''}:${f.posHRel ?? ''}${f.posVRel ?? ''}:${f.widthPx ?? ''}x${f.heightPx ?? ''}${f.washout ? ':w' : ''}${f.rotationDeg ? `:r${f.rotationDeg}` : ''}${f.wordArt ? `:t${f.wordArt.text}` : ''}`,
-              )
-              .join('|')
-          const visiblePages = visiblePageCount(slices)
-          const canvasPaperW = pmRect.width / factor
-          const canvasSet = secList?.[0]?.settings ?? section
-          const canvasContentWPx = canvasSet
-            ? twipsToPx(canvasSet.pageWidth - canvasSet.marginLeft - canvasSet.marginRight)
-            : 0
-          // mirrored documents pin the strips too: even pages read the swapped margins
-          const mixedWidths =
-            mixedPaper ||
-            mirrorMargins ||
-            (canvasSet != null &&
-              (secList ?? []).some(
-                (s) =>
-                  Math.abs(
-                    twipsToPx(
-                      s.settings.pageWidth - s.settings.marginLeft - s.settings.marginRight,
-                    ) - canvasContentWPx,
-                  ) > 0.5,
-              ))
-          // equal-width docs: strip centered, clamped to the canvas paper. Differing-width
-          // docs: strip gets its section's width and is aligned to the body blocks' left
-          // edge afterwards by measurement (alignGapHfStrips) — gap-box origins vary per
-          // gap kind, so no static left works here
-          const sizeGapHf = (el: HTMLElement, box: { contentWidth: number }) => {
-            if (mixedWidths) {
-              el.style.width = `${box.contentWidth}px`
-              el.style.left = '0px'
-              el.style.transform = 'none'
-            } else {
-              el.style.width = `${Math.min(box.contentWidth, canvasPaperW)}px`
-            }
-          }
-          // page x of a gap strip's left edge, mirroring sizeGapHf (centered, or on the body's left margin)
-          const gapStripLeft = (
-            set: SectionSettings,
-            box: { contentWidth: number },
-            pageIdx: number,
-          ) =>
-            mixedWidths
-              ? twipsToPx(pageMargins(set, nums[pageIdx], mirrorMargins).left)
-              : (canvasPaperW - Math.min(box.contentWidth, canvasPaperW)) / 2
-          // paper x of a page's body left edge: its section's page offset plus the
-          // page's own (mirrored) left margin
-          const bodyLeftOf = (set: SectionSettings, pageIdx: number) =>
-            pageLeftOf(set) + twipsToPx(pageMargins(set, nums[pageIdx], mirrorMargins).left)
-          // strip geometry baked in at creation (sizeGapHf, --hf-ml): the gap key's
-          // mKey carries the NEXT section's side margins only, while the footer strip
-          // is sized and inset by the PREVIOUS section — a left-margin edit on that
-          // section alone must not reuse the old footer widget at its stale inset
-          const stripGeomSig = (set: typeof canvasSet, pageIdx: number) => {
-            if (!set) return ''
-            const b = sectionPageBox(set)
-            return [bodyLeftOf(set, pageIdx), b.contentWidth, b.headerDist, b.footerDist]
-              .map((v) => v.toFixed(1))
-              .join(',')
-          }
-          slices.slice(1).forEach((slice, k) => {
-            // a same-start predecessor that is zero-height is a deliberate blank page
-            // (leading/double w:br, even/odd parity): it needs its own gap band so the
-            // blank sheet paints (pad below covers its full paper height); other
-            // same-start duplicates draw only one band
-            if (slice.start === slices[k].start && slices[k].end > slices[k].start) return
-            // gap = previous page's (its section's) bottom margin + inter-page band + this page's (its section's) top margin
-            const prevSec = secList?.[slices[k].section]?.settings ?? section
-            const nextSec = secList?.[slice.section]?.settings ?? section
-            // effective margins after header/footer push-down (an over-tall header pushes
-            // the body down); a titlePg section's first page uses the first-page variant's
-            // heights so the gap band matches the slice capacity (firstContentHeight)
-            const hfOfPage = (idx: number): { headerPx: number; footerPx: number } => {
-              const h = hfHs?.[slices[idx].section] ?? singleHfPx
-              return firsts[idx]
-                ? {
-                    headerPx: h.firstHeaderPx ?? h.headerPx,
-                    footerPx: h.firstFooterPx ?? h.footerPx,
-                  }
-                : h
-            }
-            const nextHf = hfOfPage(k + 1)
-            const prevHf = hfOfPage(k)
-            const metrics = {
-              marginTop: effectiveTopPx(nextSec, nextHf.headerPx),
-              marginBottom: effectiveBottomPx(prevSec, prevHf.footerPx),
-              marginLeft: twipsToPx(nextSec.marginLeft),
-              marginRight: twipsToPx(nextSec.marginRight),
-              // header/footer strip inset on the paper (alignGapHfStrips): survives
-              // the inline/in-cell gaps below overriding marginLeft/Right with the host
-              // block's paper offset (which folds in paragraph indents and cell positions)
-              sectionMarginLeft: bodyLeftOf(nextSec, k + 1),
-              sectionMarginRight: twipsToPx(nextSec.marginRight),
-              sectionMarginTop: twipsToPx(nextSec.marginTop),
-              ...(mixedPaper
-                ? { pageLeft: pageLeftOf(nextSec), pageWidth: twipsToPx(nextSec.pageWidth) }
-                : {}),
-            }
-            // a page ended early (explicit break / section break / keepNext) leaves unused
-            // content height; pad the gap so the canvas paints the full paper height and the
-            // footer stays at the paper bottom. Uniform multi-column pages span columns ×
-            // height with the browser compressing the flow, skip; mixed-column pages use the
-            // engine's physical height and pull the gap up over the vacated stacked space.
-            const prevContentH =
-              twipsToPx(prevSec.pageHeight) -
-              effectiveTopPx(prevSec, prevHf.headerPx) -
-              metrics.marginBottom
-            const used = slices[k].end - slices[k].start + (slices[k].repeatHeader?.height ?? 0)
-            const items = pageNotes[k] ?? []
-            const fnH =
-              items.length > 0 ? items.reduce((s, n) => s + n.height, 0) + FOOTNOTE_SEPARATOR_H : 0
-            const physUsed = slices[k].regions
-              ? colMode === 'mixed'
-                ? (slices[k].physHeight ?? used)
-                : null
-              : used
-            const remaining = physUsed === null ? 0 : Math.max(0, prevContentH - physUsed)
-            const pullUp = physUsed === null ? 0 : Math.max(0, used - physUsed)
-            // used excludes the reserved footnote height (footnoteExtraPx inflates capacity
-            // bookkeeping, not DOM coordinates), and the notes area already extends the gap
-            // by fnH: pad covers only the rest of the shortfall
-            const pad = Math.max(0, Math.round(remaining - fnH))
-            // previous page's footer (bottom-margin band) + next page's header (top-margin
-            // band), so the canvas shows headers/footers on every page like Word
-            const gapFooter = pageHfOf(k, 'footer')
-            const gapHeader = pageHfOf(k + 1, 'header')
-            const hfEls: HTMLElement[] = []
-            if (gapStripNeeded(gapFooter, edgeFooterHf)) {
-              const box = sectionPageBox(prevSec)
-              const el = makeGapHfEl({
-                kind: 'footer',
-                value: gapFooter.value ?? { text: '' },
-                images: gapFooter.images,
-                pageNo: pageNoTextOf(k),
-                pageTotal: visiblePages,
-                geom: { ...hfStripGeom(prevSec), stripLeft: gapStripLeft(prevSec, box, k) },
-              })
-              Object.assign(el.dataset, {
-                hfKind: 'footer',
-                hfSection: String(gapFooter.section),
-                hfVariant: gapFooter.variant,
-                hfPageIdx: String(k),
-                hfPage: pageNoTextOf(k),
-                hfTotal: String(visiblePages),
-              })
-              el.style.top = 'auto'
-              el.style.bottom = `${GAP_BAND + metrics.marginTop + box.footerDist}px`
-              sizeGapHf(el, box)
-              // the footer belongs to the page ABOVE the gap: its own section's
-              // left margin, not the next section's (alignGapHfStrips)
-              el.style.setProperty('--hf-ml', `${bodyLeftOf(prevSec, k)}px`)
-              hfEls.push(el)
-            }
-            if (gapStripNeeded(gapHeader, edgeHeaderHf)) {
-              const box = sectionPageBox(nextSec)
-              // the strip cannot start below the body top: a top margin under headerDist pins it higher
-              const headerStripTop = Math.min(box.headerDist, metrics.marginTop)
-              const el = makeGapHfEl({
-                kind: 'header',
-                value: gapHeader.value ?? { text: '' },
-                images: gapHeader.images,
-                pageNo: pageNoTextOf(k + 1),
-                pageTotal: visiblePages,
-                geom: {
-                  ...hfStripGeom(nextSec),
-                  headerStripTop,
-                  stripLeft: gapStripLeft(nextSec, box, k + 1),
-                },
-              })
-              Object.assign(el.dataset, {
-                hfKind: 'header',
-                hfSection: String(gapHeader.section),
-                hfVariant: gapHeader.variant,
-                hfPageIdx: String(k + 1),
-                hfPage: pageNoTextOf(k + 1),
-                hfTotal: String(visiblePages),
-              })
-              el.style.bottom = 'auto'
-              el.style.top = `calc(100% - ${metrics.marginTop - headerStripTop}px)`
-              sizeGapHf(el, box)
-              el.style.setProperty('--hf-ml', `${bodyLeftOf(nextSec, k + 1)}px`)
-              hfEls.push(el)
-            }
-            // next page's floating header images (picture watermarks): behind-text,
-            // positioned from that page's origin (the gap's bottom edge is marginTop
-            // above it), like PaginationPreview's per-page watermark layer
-            for (const img of gapHeader.floats) {
-              hfEls.push(makeHfFloatImgEl(img, floatBoxOf(k + 1), 'gap'))
-            }
-            const hfProps =
-              hfEls.length > 0
-                ? {
-                    hfEls,
-                    // key must cover everything baked into the widgets (both pages'
-                    // formatted numbers + total count, both sections' strip geometry,
-                    // and the (section, variant) each strip edits — a Different First
-                    // Page / Odd & Even toggle can swap the variant behind identical
-                    // text), or stale PAGE/NUMPAGES / strip insets / edit targets
-                    // survive reuse
-                    hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·f${floatSig(gapHeader.floats)}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
-                  }
-                : {}
-            // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the gap enlarged by the reserved height.
-            // in-table gaps carry no footnote area (absolute positioning inside a table-row is unreliable); footnotes stay in the end-of-document list
-            let notes: HTMLElement | undefined
-            let notesKey: string | undefined
-            let notesMetrics = metrics
-            if (items.length > 0) {
-              const contentW = twipsToPx(
-                prevSec.pageWidth - prevSec.marginLeft - prevSec.marginRight,
-              )
-              const notesLeft = bodyLeftOf(prevSec, k)
-              notes = makeGapNotesEl(
-                items,
-                notesLeft,
-                contentW,
-                fnH,
-                footnoteLineHeightPx(prevSec.docGrid),
-                (id) => editNote('footnote', id),
-              )
-              notesKey = `${Math.round(fnH)}:${notesLeft.toFixed(1)}:${items.map((n) => `${n.no}${n.text}`).join('|')}`
-              notesMetrics = { ...metrics, marginBottom: metrics.marginBottom + fnH }
-            }
-            const markShown = () => items.forEach((n) => gapIds.add(n.id))
-            // split floating table: the boundary is one of its row cuts, so the
-            // page turn is an in-table gap of the float; the anchor paragraph
-            // below it shares that top and must not take a block gap
-            const fsplit = floatSplits.find((f) =>
-              f.cutYs.some((y) => Math.abs(y - slice.start) < 0.5),
-            )
-            const fsBlock = fsplit
-              ? blocks[blockIndex.firstAtTop(fsplit.blockTop, (bb) => !!bb.el && !!bb.floatTable)]
-              : undefined
-            const i = fsBlock ? -1 : blockIndex.firstAtTop(slice.start)
-            if (i >= 0 && blocks[i].el) {
-              // footnotes sit at the paper bottom (Word): shift past the padding
-              if (notes && pad > 0) notes.style.top = `${5 + pad}px`
-              gaps.push({
-                el: blocks[i].el!,
-                boundaryY: slice.start,
-                metrics:
-                  pad > 0
-                    ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
-                    : notesMetrics,
-                ...(pullUp > 0.5 ? { pullUp } : {}),
-                ...(blocks[i].breakBefore || (i > 0 && blocks[i - 1].breakAfter)
-                  ? { suppressLeadMt: true }
-                  : {}),
-                ...(notes ? { notes, notesKey } : {}),
-                ...hfProps,
-              })
-              markShown()
-              return
-            }
-            // mid-paragraph page break (line-level cut point): insert an inline gap at the broken line. In-table cut points are not decorated yet
-            const b = fsBlock ?? blockIndex.containing(slice.start, (bb) => !!bb.el)
-            if (!b?.el) {
-              // deliberate trailing blank page (document ends with a page break): no
-              // anchor block exists — hang the gap at the document end so the blank
-              // sheet paints (min-height extension below covers its paper height)
-              if (k + 2 === slices.length) {
-                gaps.push({
-                  pos: editor.state.doc.content.size,
-                  kind: 'inline',
-                  boundaryY: slice.start,
-                  metrics:
-                    pad > 0
-                      ? { ...notesMetrics, marginBottom: notesMetrics.marginBottom + pad }
-                      : notesMetrics,
-                  ...(pullUp > 0.5 ? { pullUp } : {}),
-                  ...hfProps,
-                })
-                markShown()
-              }
-              return
-            }
-            // block-relative Y of the cut (a shifted float's rows start at its --tblp-dy)
-            const cutOff =
-              slice.start - b.top - (b.spaceBeforePx ?? 0) - (fsBlock ? fsplit!.dyPx : 0)
-            if (b.el.querySelector('tr')) {
-              // in-table cut point: insert an in-table gap row (display:table-row widget)
-              // before the broken row (next page's first row). Positioning must subtract the
-              // gap's own height: a tr's DOM offset includes in-table gaps above it, so
-              // subtract them before comparing with the slice's gapless virtual coordinates
-              const gapRects = Array.from(b.el.querySelectorAll('.page-gap-inline')).map((g) =>
-                g.getBoundingClientRect(),
-              )
-              const elTop = b.el.getBoundingClientRect().top
-              let matched = false
-              let cutRow: Element | null = null
-              for (const tr of Array.from(b.el.querySelectorAll('tr')).filter(
-                (r) =>
-                  !r.closest('.doc-nested-table') && !r.classList.contains('page-repeat-header'),
-              )) {
-                const trTop = tr.getBoundingClientRect().top
-                const gapsAbove = gapRects.reduce((s, g) => (g.top <= trTop ? s + g.height : s), 0)
-                const off = (trTop - elTop - gapsAbove) / factor
-                // last real row starting at/above the cut = the row the cut falls inside
-                if (!tr.classList.contains('page-gap') && off <= cutOff + 0.5) cutRow = tr
-                if (Math.abs(off - cutOff) < 1.5) {
-                  matched = true
-                  try {
-                    const $pos = editor.view.state.doc.resolve(editor.view.posAtDOM(tr, 0))
-                    // w:tblHeader repetition: the engine reserved slice.repeatHeader.height
-                    // at the top of this page's column, so cloning the source header rows
-                    // below the gap fills exactly that space. Clones are decorations —
-                    // page-gap-inline keeps them out of the virtual coordinates.
-                    let repeatHeaderEls: HTMLElement[] | undefined
-                    if (slice.repeatHeader) {
-                      const tableEl = tr.closest('table')
-                      const srcRows = tableEl
-                        ? (Array.from(tableEl.querySelectorAll(':scope > tbody > tr')).filter(
-                            (r) =>
-                              !r.classList.contains('page-gap') &&
-                              !r.classList.contains('page-repeat-header'),
-                          ) as HTMLElement[])
-                        : []
-                      const els: HTMLElement[] = []
-                      let acc = 0
-                      for (const row of srcRows) {
-                        if (acc >= slice.repeatHeader.height - 1.5) break
-                        const clone = row.cloneNode(true) as HTMLElement
-                        clone.classList.add('page-gap-inline', 'page-repeat-header')
-                        clone.setAttribute('contenteditable', 'false')
-                        els.push(clone)
-                        acc += row.getBoundingClientRect().height / factor
-                      }
-                      if (els.length > 0) repeatHeaderEls = els
-                    }
-                    // the spanning gap cell must cover exactly the table's column
-                    // grid: a wider colSpan adds phantom columns, which collapses
-                    // colgroup-less fixed-layout tables to ~1px columns (makeGapEl)
-                    const gridCols = Math.max(
-                      1,
-                      ...Array.from(
-                        tr
-                          .closest('table')
-                          ?.querySelectorAll<HTMLTableRowElement>(':scope > tbody > tr') ?? [],
-                      )
-                        .filter(
-                          (r) =>
-                            !r.classList.contains('page-gap') &&
-                            !r.classList.contains('page-repeat-header'),
-                        )
-                        .map((r) => Array.from(r.cells).reduce((s, c) => s + c.colSpan, 0)),
-                    )
-                    for (let d = $pos.depth; d > 0; d--) {
-                      if ($pos.node(d).type.name === 'docTableRow') {
-                        // no notes area in table gaps: pad the full remainder
-                        const tablePad = Math.round(remaining)
-                        gaps.push({
-                          pos: $pos.before(d),
-                          kind: 'table',
-                          cols: gridCols,
-                          boundaryY: slice.start,
-                          metrics:
-                            tablePad > 0
-                              ? { ...metrics, marginBottom: metrics.marginBottom + tablePad }
-                              : metrics,
-                          ...hfProps,
-                          ...(repeatHeaderEls
-                            ? {
-                                repeatHeaderEls,
-                                // content signature: header edits with unchanged height
-                                // must still rebuild the widgets (same rule as hfKey)
-                                repeatHeaderKey: `${repeatHeaderEls.length}-${Math.round(slice.repeatHeader!.height)}-${hashStr(repeatHeaderEls.map((e) => e.innerHTML).join('§'))}`,
-                              }
-                            : {}),
-                        })
-                        if (fsplit) {
-                          const gapH =
-                            metrics.marginBottom + tablePad + GAP_BAND + metrics.marginTop
-                          carryGaps.set(
-                            fsplit.blockTop,
-                            (carryGaps.get(fsplit.blockTop) ?? 0) + gapH,
-                          )
-                        }
-                        break
-                      }
-                    }
-                  } catch {
-                    /* if posAtDOM fails, skip decorating this round */
-                  }
-                  break
-                }
-              }
-              if (!matched) {
-                // in-row cut point (page break between a cell's lines): anchor at the first line after it
-                const anchor = nextLineAnchor(b.el, cutOff, factor, lineRectsOf)
-                if (anchor == null) return
-                // anchors inside the read-only nested-table NodeView have no distinct PM
-                // position (posAtDOM collapses them all to the node start): overlay markers
-                if (anchorElement(anchor)?.closest('.doc-nested-table')) {
-                  overlayCutAnchors.push(anchor)
-                  return
-                }
-                const pos = posFromAnchor(editor.view, anchor)
-                if (pos == null) return
-                const cutCell = singleCutCell(cutRow, anchor)
-                if (cutCell) {
-                  // single-column row: insert a real inline gap band; bleed to the paper
-                  // edges from the anchor's block (the widget's containing block)
-                  const r = (
-                    anchorElement(anchor)?.closest('td > *, th > *') ?? cutCell
-                  ).getBoundingClientRect()
-                  gaps.push({
-                    pos,
-                    kind: 'cell',
-                    boundaryY: slice.start,
-                    metrics: {
-                      ...metrics,
-                      // rect offsets from the paper edge already include the page margins
-                      marginLeft: (r.left - pmRect.left) / factor - pageLeftOf(nextSec),
-                      marginRight: (pmRect.right - r.right) / factor - pageLeftOf(nextSec),
-                    },
-                    ...(pullUp > 0.5 ? { pullUp } : {}),
-                    ...hfProps,
-                  })
-                } else {
-                  // multi-cell row: keep the zero-height dashed marker (no hfProps — it can't host header/footer strips)
-                  gaps.push({ pos, kind: 'cut', metrics })
-                }
-              }
-              return
-            }
-            // fallback: font-load reflow can leave lineStartAnchor's exact-offset match
-            // just outside tolerance; the first line after the cut still gets the gap
-            const anchor =
-              lineStartAnchor(b.el, cutOff, factor, lineRectsOf) ??
-              nextLineAnchor(b.el, cutOff, factor, lineRectsOf)
-            const pos = anchor ? posFromAnchor(editor.view, anchor) : undefined
-            if (pos == null) {
-              console.warn('[pagination] no line anchor at page boundary', slice.start)
-              return
-            }
-            // fold the block's offset from the paper edge (page margin + indent) into negative margins so the gap spans exactly the paper width
-            const elRect = b.el.getBoundingClientRect()
-            gaps.push({
-              pos,
-              boundaryY: slice.start,
-              metrics: {
-                ...notesMetrics,
-                marginLeft: (elRect.left - pmRect.left) / factor - pageLeftOf(nextSec),
-                marginRight: (pmRect.right - elRect.right) / factor - pageLeftOf(nextSec),
-              },
-              ...(pullUp > 0.5 ? { pullUp } : {}),
-              ...(notes ? { notes, notesKey } : {}),
-              ...hfProps,
-            })
-            markShown()
-          })
-          // first page has no gap widget; its floating header images ride a
-          // dedicated zero-height widget at the document start
-          if (slices.length > 0) {
-            const floats = pageHfOf(0, 'header').floats
-            if (floats.length > 0) {
-              const box = floatBoxOf(0)
-              firstPageFloats = {
-                els: floats.map((img) => makeHfFloatImgEl(img, box, 'lead')),
-                key: `${floatSig(floats)}·${Math.round(box.pageW)}x${Math.round(box.pageH)}·${Math.round(box.marginLeft)}·${Math.round(box.hostLeft ?? 0)}·${Math.round(box.marginTop)}·${Math.round(box.sectMarginTop)}·${Math.round(box.paperX ?? 0)}`,
-              }
-            }
-          }
-          // silently dropped boundaries merge two pages into one giant page — surface them
-          const boundaries = slices.slice(1).filter((s, k) => s.start !== slices[k].start).length
-          if (gaps.length + overlayCutAnchors.length !== boundaries)
-            console.warn(
-              `[pagination] ${gaps.length + overlayCutAnchors.length} page gaps built for ${boundaries} boundaries`,
-            )
-          // TOC page numbers: the file's cached PAGEREF results are stale (generators
-          // write them against a layout that never matches; Word silently refreshes on
-          // open, we never write back). Backfill the display from the live layout —
-          // DOM-only, inside contenteditable=false subtrees the save path never reads.
-          const tocLines = pm.querySelectorAll<HTMLElement>('.doc-toc-line[data-toc-anchor]')
-          if (tocLines.length > 0) {
-            const anchorIdx = new Map<string, number>()
-            for (const b of parsed.blocks) {
-              if (b.docxIndex == null) continue
-              for (const a of b.hiddenBookmarks ?? []) anchorIdx.set(a, b.docxIndex)
-            }
-            const topByIdx = new Map<number, number>()
-            for (const b of blocks) {
-              if (b.docxIndex != null) topByIdx.set(b.docxIndex, b.top)
-            }
-            for (const el of tocLines) {
-              const idx = anchorIdx.get(el.getAttribute('data-toc-anchor') ?? '')
-              const top = idx === undefined ? undefined : topByIdx.get(idx)
-              if (top === undefined) continue
-              const pageEl = el.querySelector('.doc-toc-page')
-              // pageAt is 1-based; pageNoTextOf indexes nums/slices 0-based
-              const pageIdx = Math.max(0, Math.min(pageAt(slices, top + 1) - 1, slices.length - 1))
-              if (pageEl && slices.length > 0) pageEl.textContent = pageNoTextOf(pageIdx)
-            }
-          }
-        }
-        tGapsBuild = performance.now() - tGaps0
-        const tSet0 = performance.now()
-        const syncMs: Array<[string, number]> = []
-        let tStage = tSet0
-        const stage = (name: string) => {
-          const now = performance.now()
-          syncMs.push([name, Math.round(now - tStage)])
-          tStage = now
-        }
-        const layoutBatch = new LayoutBatch(editor.view)
-        // split declared-height rows: resolve the engine's target heights to tr elements
-        const rowFillEls: Array<{ el: Element; targetPx: number; extraPx?: number }> = []
-        for (const f of rowFills) {
-          const b = blocks[blockIndex.firstAtTop(f.blockTop, (bb) => !!bb.tableRows)]
-          if (!b?.el) continue
-          const trs = Array.from(b.el.querySelectorAll('tr')).filter(
-            (tr) =>
-              !tr.closest('.doc-nested-table') &&
-              !tr.classList.contains('page-gap') &&
-              !tr.classList.contains('page-repeat-header'),
-          )
-          const tr = trs[f.row]
-          if (tr)
-            rowFillEls.push({
-              el: tr,
-              targetPx: f.targetPx,
-              ...(f.extraPx ? { extraPx: f.extraPx } : {}),
-            })
-        }
-        setRowFills(editor.view, rowFillEls, layoutBatch)
-        stage('rowFills')
-        // oversized single-line blocks: resolve the engine's page-bottom clips to their elements
-        const oversizeEls: Array<{ el: HTMLElement; clipPx: number }> = []
-        for (const c of oversizeClips) {
-          const b =
-            blocks[blockIndex.firstAtTop(c.blockTop, (bb) => bb.oversizeLineH !== undefined)]
-          if (b?.el) oversizeEls.push({ el: b.el, clipPx: c.clipPx })
-        }
-        setOversizeClips(editor.view, oversizeEls)
-        stage('oversize')
-        // page/margin-anchored floated tables: resolve the engine's Y shifts to table elements
-        const floatVEls: Array<{
-          el: Element
-          dyPx: number
-          flow?: boolean
-          carryPx?: number
-        }> = []
-        // blocks by rounded top: a scan per shift was floats × blocks on picture-heavy
-        // documents; the first match in document order wins, as the scan did
-        const blockAtTop = (pred: (b: BlockBox) => boolean) => {
-          const byTop = new Map<number, Array<{ i: number; bb: BlockBox }>>()
-          blocks.forEach((bb, i) => {
-            if (!pred(bb)) return
-            const k = Math.round(bb.top)
-            const list = byTop.get(k)
-            if (list) list.push({ i, bb })
-            else byTop.set(k, [{ i, bb }])
-          })
-          return (top: number): BlockBox | undefined => {
-            const k = Math.round(top)
-            let hit: { i: number; bb: BlockBox } | undefined
-            for (const kk of [k - 1, k, k + 1]) {
-              const c = byTop.get(kk)?.find((e) => Math.abs(e.bb.top - top) < 0.5)
-              if (c && (!hit || c.i < hit.i)) hit = c
-            }
-            return hit?.bb
-          }
-        }
-        const pageRelBlockAt = blockAtTop((bb) => bb.pageRelVyPx !== undefined)
-        for (const f of floatVShifts) {
-          const b = pageRelBlockAt(f.blockTop)
-          if (b?.el) floatVEls.push({ el: b.el, dyPx: f.dyPx })
-        }
-        const floatTableAt = blockAtTop((bb) => Boolean(bb.floatTable))
-        for (const f of floatFlows) {
-          const b = floatTableAt(f.blockTop)
-          if (b?.el) floatVEls.push({ el: b.el, dyPx: 0, flow: true })
-        }
-        // split floating table: its anchor paragraph (the next block) starts
-        // beside the last portion — a flow spacer carries it past the earlier
-        // portions, a gap-sized spacer past the table's in-table gaps
-        for (const f of floatSplits) {
-          const bi = blockIndex.firstAtTop(f.blockTop, (bb) => !!bb.el && !!bb.floatTable)
-          const anchor = bi >= 0 ? blocks[bi + 1] : undefined
-          if (!anchor?.el || anchor.floated) continue
-          const carry = f.blockTop + f.carryPx - (anchor.top - (anchor.carryAppliedPx ?? 0))
-          if (carry > 0.5) floatVEls.push({ el: anchor.el, dyPx: 0, carryPx: carry })
-          const gapPx = carryGaps.get(f.blockTop) ?? 0
-          if (gapPx > 0.5)
-            gaps.push({
-              el: anchor.el,
-              carryPx: gapPx,
-              metrics: { marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 },
-            })
-        }
-        setFloatVShifts(editor.view, floatVEls, layoutBatch)
-        stage('floatV')
-        pm.classList.remove('measuring-natural')
-        setPageGaps(editor.view, gaps, firstPageFloats, layoutBatch)
-        stage('pageGaps')
-        // mixed-column canvas: paint the engine's regions via per-block width/translate decorations
-        const colSpecs =
-          viewMode === 'print' && !readMode && colMode === 'mixed' && secList
-            ? columnLayoutSpecs(blocks, slices, secList)
-            : []
-        // unequal columns: a block's width follows the column it lands in,
-        // which follows its measured height — one more pass per change, and a
-        // block ping-ponging between columns is pinned to its narrower width
-        const colGranted = widthPassGate(colWidthPass, colSpecs)
-        // sectPr w:vAlign pages ride the same visual-translate channel
-        const vaSpecs =
-          viewMode === 'print' && !readMode && secList && hfHs
-            ? vAlignShiftSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
-            : []
-        // sections whose content width differs from the canvas section: per-block wrap widths
-        const secWSpecs =
-          viewMode === 'print' && !readMode && secList && hfHs
-            ? sectionWidthSpecs(blocks, secList, sectionGeoms(secList, hfHs), paperWPx)
-            : []
-        // sections disagreeing on the typed docGrid pitch: per-block pitch vars
-        const gridSpecs =
-          viewMode === 'print' && !readMode && secList ? sectionGridPitchSpecs(blocks, secList) : []
-        // sections disagreeing on the docGrid charSpace delta: per-block letter-spacing vars
-        const charSpecs =
-          viewMode === 'print' && !readMode && secList ? sectionCharSpaceSpecs(blocks, secList) : []
-        // sections disagreeing on the top margin: per-block --doc-margin-top for page-relative anchors
-        const topSpecs =
-          viewMode === 'print' && !readMode && secList ? sectionTopMarginSpecs(blocks, secList) : []
-        // w:mirrorMargins: even pages translate onto the swapped text column
-        const mirrorSpecs =
-          viewMode === 'print' && !readMode && mirrorMargins
-            ? mirrorMarginSpecs(
-                blocks,
-                slices,
-                secList ?? [],
-                section,
-                secList ? pageNumbers(slices, secList) : slices.map((_, n) => n + 1),
-              )
-            : []
-        // sectPr w:textDirection sections: writing-mode boxes placed sideways (width wins)
-        const vertSpecs =
-          viewMode === 'print' && !readMode && secList && hfHs
-            ? verticalTextSpecs(blocks, slices, secList, sectionGeoms(secList, hfHs))
-            : []
-        // one spec per block: mixed-column placement wins the width, translates add up
-        const specLists = [
-          gridSpecs,
-          charSpecs,
-          topSpecs,
-          secWSpecs,
-          mirrorSpecs,
-          colSpecs,
-          vaSpecs,
-          vertSpecs,
-        ].filter((l) => l.length > 0)
-        let layoutSpecs = specLists.flat()
-        if (specLists.length > 1) {
-          const mergedSpecs = new Map<HTMLElement, ColumnBlockPlacement>()
-          for (const s of layoutSpecs) {
-            const prev = mergedSpecs.get(s.el)
-            mergedSpecs.set(
-              s.el,
-              prev ? { ...prev, ...s, dx: prev.dx + s.dx, dy: prev.dy + s.dy } : s,
-            )
-          }
-          layoutSpecs = [...mergedSpecs.values()]
-        }
-        setColumnLayout(editor.view, layoutSpecs, layoutBatch)
-        stage('columnLayout')
-        const tCommit0 = performance.now()
-        layoutBatch.commit()
-        tCommit = performance.now() - tCommit0
-        stage('commit')
-        // in-table gap bands live in the spanning cell's coordinate space:
-        // re-anchor them to the paper before the strips are measured/aligned
-        alignTableGapFills(pm, factor)
-        stage('tableGapFills')
-        if ((secWSpecs.length > 0 || mirrorMargins) && section) {
-          const cSet = secList?.[0]?.settings ?? section
-          alignGapHfStrips(pm, pageLeftOf(cSet) + twipsToPx(cSet.marginLeft), factor)
-        }
-        stage('hfStrips')
-        // after setPageGaps: widget insertion is synchronous, so anchor rects are final
-        syncFloatShifts(
-          pm,
-          floats,
-          pm.getBoundingClientRect().top + mTopPx * factor,
-          factor,
-          mTopPx - twipsToPx((sections[0]?.settings ?? section)?.marginTop ?? 0),
-        )
-        stage('floatShifts')
-        // Word keeps anchored objects on the page: cell boxes lifted past the
-        // paper top by a negative anchor offset are pushed back down
-        clampCellBoxTops(pm, pm.getBoundingClientRect().top, factor)
-        clampCellImageTops(pm, factor)
-        stage('clampCells')
-        syncCutOverlays((pm.closest('.page-wrap') as HTMLElement) ?? pm, overlayCutAnchors, factor)
-        stage('cutOverlays')
-        {
-          // page border (w:pgBorders): per-page overlay boxes (w:display can
-          // exclude pages; the border must not run through the page gaps)
-          const pbSec = secList?.[0]?.settings ?? section
-          const borderStyle = pbSec ? pageBorderStyleOf(pbSec) : null
-          const wrapEl = (pm.closest('.page-wrap') as HTMLElement) ?? pm
-          const firstFrame = pbSec
-            ? { left: pageLeftOf(pbSec), width: twipsToPx(pbSec.pageWidth) }
-            : undefined
-          syncPageBorders(wrapEl, borderStyle, factor, firstFrame)
-          stage('pageBorders')
-          syncLineNumbers(wrapEl, pm, blocks, secList ?? [], factor, blockMetaOf, firstFrame)
-          stage('lineNumbers')
-          // differing-width documents paint one sheet per page (the shared paper is transparent)
-          syncPageSheets(
-            wrapEl,
-            factor,
-            mixedPaper && viewMode === 'print' && !readMode ? (firstFrame ?? null) : null,
-          )
-        }
-        syncMarginAnnotations(
-          (pm.closest('.page-wrap') as HTMLElement) ?? pm,
-          pm,
-          comments,
-          factor,
-          doc.parsed.blocks,
-          editor.view,
-          marginHandlersRef.current,
-        )
-        stage('sheets+annotations')
-        tSetGaps = performance.now() - tSet0
-        // suppression collapses the DOM after this pass sliced; one follow-up remeasure re-syncs (sig goes stable, no loop)
-        const sig = gaps.reduce((s, g, n) => (g.suppressLeadMt ? `${s},${n}` : s), '')
-        if (sig !== suppressSig) {
-          suppressSig = sig
-          followUp('suppress')
-        }
-        // freshly applied wrap widths (section widths, unequal column widths,
-        // vertical-text line lengths) change line breaks: one follow-up remeasure with them in the DOM
-        const wSig = [...secWSpecs, ...colSpecs, ...vertSpecs]
-          .map((s) => `${Math.round(s.widthPx ?? -1)}:${Math.round(s.contentWPx ?? -1)}`)
-          .join(',')
-        if (wSig !== secWidthSig) {
-          secWidthSig = wSig
-          followUp('width')
-        }
-        if (colGranted) followUp('columns')
-        // freshly applied per-block letter-spacing changes line breaks the same way
-        const cSig =
-          charSpecs.length === 0
-            ? ''
-            : `${charSpecs.length}:${[...new Set(charSpecs.map((s) => s.charSpacePt))].join(',')}`
-        if (cSig !== charSpaceSig) {
-          charSpaceSig = cSig
-          followUp('charSpace')
-        }
-        // the last page paints as a full sheet like the ones above it:
-        // extend the canvas to that page's paper bottom, measured from the last gap
-        const gapEls = pm.querySelectorAll('.page-gap:not(.page-gap-carry)')
-        const lastGapEl = gapEls[gapEls.length - 1]
-        if (lastGapEl && slices.length > 1) {
-          const last = slices[slices.length - 1]
-          const lastSec = secList?.[last.section]?.settings ?? section
-          const lastHf = hfHs?.[last.section] ?? singleHfPx
-          const paperTop =
-            (lastGapEl.getBoundingClientRect().bottom - pm.getBoundingClientRect().top) / factor -
-            effectiveTopPx(lastSec, lastHf.headerPx)
-          pm.style.minHeight = `${Math.round(paperTop + twipsToPx(lastSec.pageHeight))}px`
-        } else {
-          pm.style.removeProperty('min-height')
-        }
-        // endnote area: Word puts it right after the last body line, not at the page
-        // bottom — anchor it to the flow end measured in the final display state
-        setEndnotesAreaTop(
-          endnoteItems.length > 0
-            ? endnotesAnchorY(
-                pm,
-                (pm.closest('.page-wrap') ?? pm).getBoundingClientRect().top,
-                factor,
-              )
-            : null,
-        )
-        // for real-device verification/troubleshooting: current slices and block geometry (read-only snapshot, no functional dependency)
-        ;(window as unknown as Record<string, unknown>).__pageDebug = {
-          slices,
-          fastPasses,
-          fastReject,
-          resumePasses,
-          resumeReject,
-          resumePage,
-          resumeDiag,
-          colMode,
-          retrigger,
-          followUps,
-          colSpecs: colSpecs.map((s) => ({
-            w: s.widthPx === undefined ? null : Math.round(s.widthPx),
-            dx: Math.round(s.dx),
-            dy: Math.round(s.dy),
-            cls: s.el.className.slice(0, 30),
-          })),
-          secs: secList?.map((s, i) => ({
-            startType: s.startType,
-            cols: sectionColumns(s),
-            first: s.firstBlockIndex,
-            last: s.lastBlockIndex,
-            contentH: hfHs
-              ? Math.round(sectionGeoms(secList, hfHs)[i]?.contentHeight ?? -1)
-              : undefined,
-          })),
-          blocks: blocks.map((b) => ({
-            top: b.top,
-            height: b.height,
-            docxIndex: b.docxIndex,
-            section: b.section,
-            empty: b.emptyPara,
-            nLines: b.lineBoxes?.length,
-            oversize: b.oversizeLineH,
-          })),
-          tableRows: blocks
-            .filter((b) => b.tableRows)
-            .map((b) => ({
-              top: b.top,
-              rows: b.tableRows!.map((r) => ({
-                h: Math.round(r.height),
-                cb: r.contentBottom === undefined ? null : Math.round(r.contentBottom),
-                cuts: r.cutYs?.map((c) => Math.round(c)) ?? null,
-              })),
-            })),
-          remeasureMs: performance.now() - tStart,
-          measureMs: tMeasure,
-          sliceMs: tSlice,
-          sliceIters,
-          sliceSplit,
-          commitMs: tCommit,
-          syncMs,
-          gapsBuildMs: tGapsBuild,
-          setGapsMs: tSetGaps,
-        }
-        requestAnimationFrame(() => {
-          const tf = performance.now()
-          requestAnimationFrame(() => {
-            const dbg = (window as unknown as Record<string, Record<string, unknown>>).__pageDebug
-            if (dbg) dbg.frameMs = performance.now() - tf
-          })
-        })
-        setGapNoteIds((prev) => {
-          if (prev.size === gapIds.size && [...gapIds].every((id) => prev.has(id))) return prev
-          return gapIds
-        })
-      }
-      locate()
-    }
-    const onUpdate = (
-      fastIndex: number | null = null,
-      dirtyIndex: number | null = fastIndex,
-      isFollowUp = false,
-    ) => {
-      if (fastIndex === null) fastEdits = null
-      else fastEdits?.add(fastIndex)
-      dirtyFrom = dirtyIndex === null || dirtyFrom === null ? null : Math.min(dirtyFrom, dirtyIndex)
-      // while the tail streams, chunks land every few frames: a plain debounce
-      // would either never fire (dense chunks) or pay a whole-document pass
-      // per chunk (sparse ones); keep the pass already due and pace new ones
-      if (isPhasedContentPending()) {
-        if (timer) return
-        // a whole-document pass grows with the streamed content; keep it to a
-        // fraction of the streaming time so the tail lands sooner
-        const gap = Math.min(
-          STREAMING_PASS_GAP_MAX_MS,
-          Math.max(STREAMING_PASS_GAP_MS, lastPassMs * STREAMING_PASS_DUTY),
-        )
-        const delay = Math.max(300, gap - (performance.now() - lastPassAt))
-        timer = window.setTimeout(remeasure, delay)
-        return
-      }
-      if (timer) window.clearTimeout(timer)
-      // a whole-document pass after every pause blocks typing on long
-      // documents: wait longer when the last pass was slow (Word paginates in
-      // the background too); short documents keep the 300 ms feel. A typed
-      // edit arriving after a follow-up re-arms the timer with the edit delay.
-      timer = window.setTimeout(
-        remeasure,
-        isFollowUp
-          ? FOLLOW_UP_PASS_DELAY_MS
-          : Math.min(EDIT_PASS_DEBOUNCE_MAX_MS, Math.max(300, lastPassMs * EDIT_PASS_DUTY)),
-      )
-    }
-    // while a phased open streams its tail, this effect re-runs as the section
-    // state fills in: a synchronous whole-document pass per run made a long
-    // open quadratic, so the paced scheduler takes it (the last chunk's update
-    // still lands a full pass once the tail has settled)
-    if (isPhasedContentPending()) onUpdate()
-    else remeasure()
-    // async @font-face loading triggers a full reflow (line-break points change); pagination
-    // must be remeasured, and cached line samples invalidated (block heights may not change)
-    // header/footer strips probed under a fallback face re-measure too
-    // (debounced: loadingdone fires per face, thousands of times on CJK documents)
-    let hfTimer: number | undefined
-    const onFontsChanged = (reprobeHf: boolean) => {
-      bumpLineSampleFontEpoch()
-      if (reprobeHf) {
-        bumpHfProbeFontEpoch()
-        if (hfTimer) window.clearTimeout(hfTimer)
-        hfTimer = window.setTimeout(() => setHfMeasureEpoch((e) => e + 1), 300)
-      }
-      onUpdate()
-    }
-    // the epoch bump re-runs this effect; an already-settled ready promise must not re-probe
-    const fontsLoading = document.fonts.status === 'loading'
-    document.fonts.ready.then(() => onFontsChanged(fontsLoading)).catch(() => {})
-    const onLoadingDone = () => onFontsChanged(true)
-    document.fonts.addEventListener('loadingdone', onLoadingDone)
-    scroller.addEventListener('scroll', locate, { passive: true })
-    const onDocUpdate = ({ transaction }: { transaction: Transaction }) => {
-      resetWidthPassHistory(colWidthPass)
-      onUpdate(singleInlineEditIndex(transaction), firstChangedTopLevelIndex(transaction))
-    }
-    editor?.on('update', onDocUpdate)
-    // justify-shrink re-decides via decoration-only transactions that move the
-    // wrap points of justified paragraphs; tiptap 'update' fires only on doc
-    // changes, so without this the inline gap widgets keep their pre-shrink cut
-    // positions and force a stretched-sparse page-last line (r177). The stale
-    // block re-samples via the shrink fingerprint in lineSampleSig.
-    // the shrink list covers every justified paragraph; only the entries that
-    // differ from the last list moved a wrap point, so the pass resumes there
-    let shrinkSig = new Map<number, string>()
-    const onShrinkTr = (props: { transaction: Transaction }) => {
-      const decos = props.transaction.getMeta(justifyShrinkPluginKey) as
-        Array<{ from: number; to: number; type?: { attrs?: { style?: string } } }> | undefined
-      if (decos && editor) {
-        const next = new Map<number, string>()
-        // guard: DecorationSet.create nulls out consumed entries of the array
-        // it is handed — a plugin seeing this meta first must not crash us
-        for (const d of decos) if (d) next.set(d.from, `${d.to}:${d.type?.attrs?.style ?? ''}`)
-        let minPos = Infinity
-        for (const [from, sig] of next)
-          if (shrinkSig.get(from) !== sig) minPos = Math.min(minPos, from)
-        for (const from of shrinkSig.keys()) if (!next.has(from)) minPos = Math.min(minPos, from)
-        shrinkSig = next
-        if (minPos === Infinity) return
-        const { doc: pmDoc } = editor.state
-        followUpAt('justify-shrink', pmDoc.resolve(Math.min(minPos, pmDoc.content.size)).index(0))
-        return
-      }
-      if (props.transaction.getMeta(floatFlowChangedMeta)) followUp('float-flow')
-    }
-    editor?.on('transaction', onShrinkTr)
-    return () => {
-      if (timer) window.clearTimeout(timer)
-      if (hfTimer) window.clearTimeout(hfTimer)
-      document.fonts.removeEventListener('loadingdone', onLoadingDone)
-      scroller.removeEventListener('scroll', locate)
-      editor?.off('update', onDocUpdate)
-      editor?.off('transaction', onShrinkTr)
-    }
+    return mountPagination({
+      scroller: scrollContainerRef.current,
+      doc,
+      section,
+      setPageInfo,
+      setLastPageNo,
+      pageLayoutRef,
+      zoom,
+      canvasTop,
+      sections,
+      effTopSingle,
+      effBottomSingle,
+      editor,
+      viewMode,
+      hasVertical,
+      measureSingleFlow,
+      delSectBreaks,
+      endnoteItems,
+      hfHeightsOf,
+      colGeomsFor,
+      blockMetaOf,
+      singleFirstContentH,
+      mirrorMargins,
+      locateCaretPageRef,
+      dirtyRef,
+      readMode,
+      pageFootnotesOf,
+      hfSections,
+      hfResolveAt,
+      pendingWatermarkImage,
+      watermarkDirty,
+      titlePg,
+      evenOddHf,
+      singleHfPx,
+      colMode,
+      editNote,
+      comments,
+      marginHandlersRef,
+      setEndnotesAreaTop,
+      setGapNoteIds,
+      setHfMeasureEpoch,
+    })
   }, [
     doc,
     section,
@@ -5055,6 +3421,9 @@ export function App() {
     revisionDisplay,
     delSectBreaks,
     pendingWatermarkImage,
+    colMode,
+    hasVertical,
+    watermarkDirty,
   ])
 
   // section at the cursor: the target the Layout tab acts on
@@ -5463,16 +3832,12 @@ export function App() {
         e.preventDefault()
         ;(getActiveSubEditor() ?? editor)?.chain().focus().unsetAllMarks().run()
       }
-      // Indent ⌃M / outdent ⌃⇧M and hanging indent ⌘T / ⇧⌘T. Ctrl-only on both
+      // Indent ⌃M / outdent ⌃⇧M. Ctrl-only on both
       // platforms: ⌘M minimizes the window, and indenting a paragraph on the way
       // out would be a silent edit.
       if (e.ctrlKey && !e.metaKey && !e.altKey && e.code === 'KeyM' && editor && canEdit) {
         e.preventDefault()
         if (!getActiveSubEditor()) stepParagraphIndent(editor, e.shiftKey ? -1 : 1)
-      }
-      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyT' && editor && canEdit) {
-        e.preventDefault()
-        if (!getActiveSubEditor()) stepHangingIndent(editor, e.shiftKey ? -1 : 1)
       }
       // Clear paragraph formatting — Word's Ctrl+Q (⌘Q quits on macOS)
       if (e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey && e.code === 'KeyQ' && canEdit) {
@@ -5580,13 +3945,13 @@ export function App() {
           editor?.chain().focus().redo().run()
           break
         case 'zoom-in':
-          setZoom((z) => stepDocsZoom(z, 1))
-          break
         case 'zoom-out':
-          setZoom((z) => stepDocsZoom(z, -1))
-          break
         case 'zoom-100':
-          setZoom(100)
+        case 'shortcuts':
+        case 'preferences':
+        case 'print':
+        case 'export-html':
+          void documentCommands.execute(command)
           break
         case 'zoom-set':
           if (payload) setZoom(clampDocsZoom(Number(payload)))
@@ -5638,14 +4003,8 @@ export function App() {
         case 'ai-proofread':
           if (doc) runAiProofread()
           break
-        case 'shortcuts':
-          setShowShortcuts(true)
-          break
         case 'autocorrect-options':
           setShowAutoCorrect(true)
-          break
-        case 'preferences':
-          setShowPreferences(true)
           break
         case 'table-gridlines':
           toggleTableGridlines()
@@ -5659,6 +4018,8 @@ export function App() {
             showToast(t('ribbonNotInTable'), 'error')
             break
           }
+          setTableDialogTab(undefined)
+          tableDialogLauncher.current = editor.view.dom
           setTableDialog(
             command === 'table-insert-cells'
               ? 'insertCells'
@@ -5730,14 +4091,8 @@ export function App() {
         case 'export-pdf':
           void exportPdf()
           break
-        case 'export-html':
-          void exportHtml()
-          break
         case 'export-images':
           void exportImages()
-          break
-        case 'print':
-          if (doc) void printDoc()
           break
       }
     })
@@ -5759,6 +4114,7 @@ export function App() {
     toggleTableGridlines,
     tableSectionWidthPx,
     updateDarkPage,
+    documentCommands,
   ])
 
   // Resolve the bookmark anchor against the original block XML, fall back to
@@ -6590,13 +4946,16 @@ export function App() {
     onListDialog: (kind: ListDialogKind) => setListDialog(kind),
     onParagraphDialog: () => setShowParaDialog(true),
     onPasteDefaults: () => setShowAutoCorrect(true),
-    onTableDialog: (kind: TableDialogKind) => {
+    onTableDialog: (kind: TableDialogKind, tab?: TablePropertiesTab, returnFocus?: HTMLElement) => {
       if (
         editor &&
         editableOrToast(editor) &&
         ensureCaretInTable(editor.state, editor.view.dispatch)
-      )
+      ) {
+        setTableDialogTab(tab)
+        tableDialogLauncher.current = returnFocus ?? editor.view.dom
         setTableDialog(kind)
+      }
     },
     onToggleTableGridlines: toggleTableGridlines,
     onOpen: () => void openFile(),
@@ -6718,7 +5077,10 @@ export function App() {
         window.setTimeout(() => selectRevision(editor, target), 0)
       } else selectRevision(editor, target)
     },
-    onProtectDoc: () => setShowProtectDialog(true),
+    onProtectDoc: () => {
+      protectionActions.invalidate()
+      setShowProtectDialog(true)
+    },
     onCompare: () => void compareWithFile(),
     onViewMode: setViewMode,
     onReadMode: setReadMode,
@@ -6950,6 +5312,7 @@ export function App() {
         editor={editor}
         formatState={formatState}
         hasDoc={!!doc}
+        documentKey={doc?.parsed}
         onFind={() => {
           setShowFind(true)
           setFindFocusInput((n) => n + 1)
@@ -6977,6 +5340,8 @@ export function App() {
         inkHighlighter={inkHighlighter}
         inkCount={inkAnnotations.length}
         sources={sources}
+        documentCommands={documentCommands}
+        zoteroAvailable={!getDocsWebHost()}
         zoteroNoteFields={
           footnotes.some((note) => note.zoteroField) || endnotes.some((note) => note.zoteroField)
         }
@@ -7130,12 +5495,14 @@ export function App() {
                       <Ruler
                         section={rulerSection}
                         editor={editor}
-                        onTabStopsChange={(stops) => {
-                          if (!editor) return
-                          setParaAttrs(editor, { tabStops: stops ? JSON.stringify(stops) : null })
+                        onTabStopsChange={(stops, target) => {
+                          const current = target ?? editor
+                          if (!current) return
+                          setParaAttrs(current, { tabStops: stops ? JSON.stringify(stops) : null })
                         }}
-                        onIndentsChange={(attrs) => {
-                          if (editor) setParaAttrs(editor, { ...attrs })
+                        onIndentsChange={(attrs, target) => {
+                          const current = target ?? editor
+                          if (current) setParaAttrs(current, { ...attrs })
                         }}
                         onMarginsChange={({ left, right }) => {
                           const sec = sections[activeSection]?.settings ?? section
@@ -7164,6 +5531,7 @@ export function App() {
                       ) && (
                         <HeaderFooterArea
                           kind="header"
+                          ownerKey={headerOwnerKey}
                           value={shownHeader ?? { text: '' }}
                           images={hfImagesOf('header')}
                           readOnly={isProtected || readMode}
@@ -7208,6 +5576,7 @@ export function App() {
                       <EditorContent editor={editor} />
                       {/* footnotes already shown per page in page gaps aren't repeated at the end (last page's footnotes still live here) */}
                       <PageFootnotes
+                        canEdit={!readMode && !isProtected && formatState.editable}
                         notes={footnotes}
                         skipIds={gapNoteIds}
                         numberOf={(n, i) => noteNo('footnote', n.id, i)}
@@ -7215,6 +5584,7 @@ export function App() {
                         onDelete={(id) => deleteNote('footnote', id)}
                       />
                       <PageEndnotes
+                        canEdit={!readMode && !isProtected && formatState.editable}
                         notes={endnotes}
                         top={endnotesAreaTop}
                         numberOf={(n, i) => noteNo('endnote', n.id, i)}
@@ -7229,6 +5599,7 @@ export function App() {
                       ) && (
                         <HeaderFooterArea
                           kind="footer"
+                          ownerKey={footerOwnerKey}
                           value={shownFooter ?? { text: '' }}
                           images={hfImagesOf('footer')}
                           readOnly={isProtected || readMode}
@@ -7274,7 +5645,7 @@ export function App() {
                       )}
                       {(inkAnnotations.length > 0 || inkTool !== 'select') && !readMode && (
                         <InkOverlay
-                          tool={isProtected ? 'select' : inkTool}
+                          tool={isProtected || !formatState.editable ? 'select' : inkTool}
                           color={inkTool === 'highlighter' ? inkHighlighter.color : inkPen.color}
                           width={inkTool === 'highlighter' ? inkHighlighter.width : inkPen.width}
                           zoom={zoom}
@@ -7322,6 +5693,8 @@ export function App() {
             )}
             {doc && showComments && (
               <CommentsPanel
+                anchorRoot={editor && !editor.isDestroyed ? editor.view.dom : null}
+                canEdit={!readMode && (!isProtected || commentsAllowed)}
                 comments={comments}
                 docNode={editor.state.doc}
                 composing={commentComposing}
@@ -7357,114 +5730,45 @@ export function App() {
             )}
           </div>
 
-          <footer className="status-bar">
-            <div className="status-left">
-              {doc && (
-                <>
-                  <button
-                    className="status-item status-btn status-page"
-                    data-tip={t('appGoToTitle')}
-                    onClick={() => {
-                      setShowFind(true)
-                      setFindFocusGoTo((n) => n + 1)
-                    }}
-                  >
-                    {t('appPageOf', { current: pageInfo.current, total: pageInfo.total })}
-                  </button>
-                  <button
-                    className="status-item status-btn status-wordcount"
-                    data-tip={t('appWordCountTitle')}
-                    onClick={openStats}
-                  >
-                    {t('appWordCountN', { n: wordCount })}
-                  </button>
-                  <button
-                    className={`status-item status-btn status-track${trackChanges ? ' on' : ''}`}
-                    data-tip={t('ribbonTrackChangesTip')}
-                    aria-pressed={trackChanges}
-                    disabled={isProtected || trackChangesForced}
-                    onClick={() => setTrackChanges((v) => !v)}
-                  >
-                    {t(trackChanges ? 'appTrackChangesOn' : 'appTrackChangesOff')}
-                  </button>
-                </>
-              )}
-              {!doc && t('appReady')}
-              {status && <span className="status-msg"> — {status}</span>}
-            </div>
-            <div className="status-right">
-              {doc && (
-                <div className="status-views" role="group">
-                  <button
-                    className={`status-view-btn${viewMode === 'print' && !readMode ? ' on' : ''}`}
-                    data-tip={t('ribbonPrintLayout')}
-                    aria-label={t('ribbonPrintLayout')}
-                    onClick={() => {
-                      setViewMode('print')
-                      setReadMode(false)
-                    }}
-                  >
-                    <IconPrintLayout size={14} />
-                  </button>
-                  <button
-                    className={`status-view-btn${viewMode === 'web' ? ' on' : ''}`}
-                    data-tip={t('ribbonWebLayout')}
-                    aria-label={t('ribbonWebLayout')}
-                    onClick={() => setViewMode('web')}
-                  >
-                    <IconWebLayout size={14} />
-                  </button>
-                  <button
-                    className={`status-view-btn${viewMode === 'outline' ? ' on' : ''}`}
-                    data-tip={t('ribbonOutlineView')}
-                    aria-label={t('ribbonOutlineView')}
-                    onClick={() => setViewMode('outline')}
-                  >
-                    <IconOutlineView size={14} />
-                  </button>
-                  <button
-                    className={`status-view-btn${readMode ? ' on' : ''}`}
-                    data-tip={t('ribbonReadMode')}
-                    aria-label={t('ribbonReadMode')}
-                    onClick={() => setReadMode((v) => !v)}
-                  >
-                    <IconReadMode size={14} />
-                  </button>
-                </div>
-              )}
-              <button className="zoom-btn" onClick={() => setZoom((z) => stepDocsZoom(z, -1))}>
-                −
-              </button>
-              <input
-                className="zoom-slider"
-                type="range"
-                min={DOCS_ZOOM_MIN}
-                max={DOCS_ZOOM_MAX}
-                step={10}
-                value={Math.round(zoom)}
-                onChange={(e) => setZoom(Number(e.target.value))}
-              />
-              <button className="zoom-btn" onClick={() => setZoom((z) => stepDocsZoom(z, 1))}>
-                +
-              </button>
-              <button
-                className="zoom-value"
-                data-tip={t('ribbonZoomDialog')}
-                disabled={!doc}
-                onClick={() => setShowZoomDialog(true)}
-              >
-                {Math.round(zoom)}%
-              </button>
-            </div>
-          </footer>
+          <StatusBar
+            hasDoc={!!doc}
+            pageInfo={pageInfo}
+            wordCount={wordCount}
+            status={status}
+            trackChanges={trackChanges}
+            trackDisabled={isProtected || trackChangesForced}
+            zoom={zoom}
+            viewMode={viewMode}
+            readMode={readMode}
+            onGoTo={() => {
+              setShowFind(true)
+              setFindFocusGoTo((n) => n + 1)
+            }}
+            onStats={openStats}
+            onTrackChanges={setTrackChanges}
+            onViewMode={setViewMode}
+            onReadMode={setReadMode}
+            onZoom={setZoom}
+            onZoomDialog={() => setShowZoomDialog(true)}
+          />
         </div>
       </div>
 
       {showShortcuts && <ShortcutsDialog onClose={() => setShowShortcuts(false)} />}
-      {showLinkModal && <LinkInsertModal editor={editor} onClose={() => setShowLinkModal(false)} />}
+      {showLinkModal && (
+        <LinkInsertModal
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc?.parsed}
+          onClose={() => setShowLinkModal(false)}
+        />
+      )}
       {fieldEdit && (
         <FieldDialog
           instr={fieldEdit.instr}
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable && !formatState.sub}
+          documentKey={doc?.parsed}
           onClose={() => setFieldEdit(null)}
           onSubmit={(instr) => setFieldInstr(editor, fieldEdit, instr, fieldValue(instr))}
         />
@@ -7472,6 +5776,8 @@ export function App() {
       {showTableModal && (
         <TableInsertModal
           editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc?.parsed}
           onClose={() => setShowTableModal(false)}
           onInserted={() => setRibbonTabRequest({ tab: 'tableDesign', nonce: Date.now() })}
         />
@@ -7480,17 +5786,26 @@ export function App() {
         <ZoomDialog
           zoom={zoom}
           fitValue={fitZoomFor}
-          onApply={(target) => (typeof target === 'number' ? setZoom(target) : zoomFit(target))}
+          onApply={(target: number | ZoomFitMode) =>
+            typeof target === 'number' ? setZoom(target) : zoomFit(target)
+          }
           onClose={() => setShowZoomDialog(false)}
         />
       )}
       {showEquationModal && editor && (
-        <EquationModal editor={editor} onClose={() => setShowEquationModal(false)} />
+        <EquationModal
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc?.parsed}
+          onClose={() => setShowEquationModal(false)}
+        />
       )}
       {eqEditTarget && editor && (
         <EquationModal
           editor={editor}
           editTarget={eqEditTarget}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc?.parsed}
           onClose={() => setEqEditTarget(null)}
         />
       )}
@@ -7498,6 +5813,10 @@ export function App() {
       {doc && ctxMenu && (
         <EditorContextMenu
           editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          readOnly={readMode || isProtected}
+          documentKey={doc.parsed}
+          returnFocus={editor.view.dom}
           menu={ctxMenu}
           onClose={() => setCtxMenu(null)}
           onFontDialog={() => setShowFontDialog(true)}
@@ -7527,6 +5846,8 @@ export function App() {
         <ImageViewer
           src={viewImage}
           lang={lang}
+          documentKey={doc?.parsed}
+          returnFocus={editor.view.dom}
           labels={{
             zoomIn: t('ribbonZoomIn'),
             zoomOut: t('ribbonZoomOut'),
@@ -7540,11 +5861,16 @@ export function App() {
         />
       )}
       {doc && showFontDialog && (
-        <FontDialog editor={editor} onClose={() => setShowFontDialog(false)} />
+        <FontDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          onClose={() => setShowFontDialog(false)}
+        />
       )}
       {doc && showParaDialog && (
         <ParagraphDialog
           editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
           styles={ribbonStyles}
           pageWidth={section?.pageWidth}
           onClose={() => setShowParaDialog(false)}
@@ -7553,32 +5879,56 @@ export function App() {
       {doc && tableDialog === 'properties' && (
         <TablePropertiesDialog
           editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc.parsed}
+          returnFocus={tableDialogLauncher.current}
+          initialTab={tableDialogTab}
           sectionContentWidthPx={tableSectionWidthPx}
           onClose={() => setTableDialog(null)}
         />
       )}
       {doc && tableDialog === 'splitCells' && (
-        <SplitCellsDialog editor={editor} onClose={() => setTableDialog(null)} />
+        <SplitCellsDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc.parsed}
+          returnFocus={tableDialogLauncher.current}
+          onClose={() => setTableDialog(null)}
+        />
       )}
       {doc && tableDialog === 'insertCells' && (
         <InsertCellsDialog
           editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc.parsed}
+          returnFocus={tableDialogLauncher.current}
           sectionContentWidthPx={tableSectionWidthPx}
           onClose={() => setTableDialog(null)}
         />
       )}
       {doc && tableDialog === 'deleteCells' && (
-        <DeleteCellsDialog editor={editor} onClose={() => setTableDialog(null)} />
+        <DeleteCellsDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc.parsed}
+          returnFocus={tableDialogLauncher.current}
+          onClose={() => setTableDialog(null)}
+        />
       )}
       {doc && tableDialog === 'cellMargins' && (
         <CellMarginsDialog
           editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable}
+          documentKey={doc.parsed}
+          returnFocus={tableDialogLauncher.current}
           sectionContentWidthPx={tableSectionWidthPx}
           onClose={() => setTableDialog(null)}
         />
       )}
       {doc && listDialog === 'bullet' && (
         <DefineBulletDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable && !formatState.sub}
           ilvl={listTarget?.ilvl ?? 0}
           onApply={(levels, picture) => {
             if (picture) {
@@ -7593,6 +5943,8 @@ export function App() {
       )}
       {doc && listDialog === 'number' && (
         <DefineNumberFormatDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable && !formatState.sub}
           ilvl={listTarget?.ilvl ?? 0}
           onApply={(levels) => applyDefinedList(levels, 'numbers')}
           onClose={() => setListDialog(null)}
@@ -7600,6 +5952,8 @@ export function App() {
       )}
       {doc && listDialog === 'multi' && (
         <DefineMultilevelDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable && !formatState.sub}
           styles={[...doc.parsed.styles.values()]}
           onApply={(levels) => applyDefinedList(levels, 'multi')}
           onClose={() => setListDialog(null)}
@@ -7607,6 +5961,8 @@ export function App() {
       )}
       {doc && listDialog === 'value' && listTarget && (
         <SetNumberingValueDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable && !formatState.sub}
           numFmt={listTarget.level?.numFmt ?? 'decimal'}
           lvlText={listTarget.level?.lvlText ?? '%1.'}
           currentValue={currentListValue(editor, listTarget.numId, listTarget.ilvl)}
@@ -7621,6 +5977,8 @@ export function App() {
       )}
       {doc && listDialog === 'indents' && listTarget && (
         <AdjustListIndentsDialog
+          editor={editor}
+          canEdit={!readMode && !isProtected && formatState.editable && !formatState.sub}
           level={
             listTarget.level
               ? customLevelFromNumberingLevel(listTarget.level)
@@ -7637,6 +5995,10 @@ export function App() {
 
       {doc && notePrompt && (
         <PromptModal
+          key={`${notePrompt.kind}:${notePrompt.id ?? 'new'}`}
+          documentKey={doc.parsed}
+          canSubmit={!readMode && !isProtected && formatState.editable && !formatState.sub}
+          returnFocus={editor.view.dom}
           title={
             notePrompt.id !== undefined
               ? notePrompt.kind === 'footnote'
@@ -7736,7 +6098,9 @@ export function App() {
               clearFloatShifts(wrap as HTMLElement)
             }
           }}
-          onExportPdf={() => void exportPdf()}
+          onExportPdf={() =>
+            void (getDocsWebHost() ? documentCommands.execute('print') : exportPdf())
+          }
           onClose={() => setShowPagePreview(false)}
           suppressEscape={showPrintDialog}
         />
@@ -7760,20 +6124,25 @@ export function App() {
           busy={docPwdPrompt.busy}
           submitLabel={docPwdPrompt.busy ? t('appStartOpening') : t('appOk')}
           cancelLabel={t('appCancel')}
-          onChange={(value) => setDocPwdPrompt({ ...docPwdPrompt, value, errorKey: '' })}
-          onSubmit={() => void submitDocPwd()}
-          onCancel={cancelDocPwd}
+          onChange={(value) => {
+            protectionActions.invalidate()
+            setDocPwdPrompt({ ...docPwdPrompt, value, errorKey: '' })
+          }}
+          onSubmit={protectionActions.submitOpenPassword}
+          onCancel={protectionActions.cancelOpenPassword}
         />
       )}
 
       {showProtectDialog && (
         <ProtectDialog
+          canEdit={!!doc && !readMode}
+          documentKey={doc}
           encrypted={doc?.encrypted ?? false}
           writeProtection={writeProtection}
           protection={protection}
           removePersonalInfo={removePersonalInfo}
-          onCancel={() => setShowProtectDialog(false)}
-          onApply={(result) => void applyProtectDialog(result)}
+          onCancel={protectionActions.cancelProtect}
+          onApply={protectionActions.apply}
         />
       )}
 
@@ -7787,9 +6156,12 @@ export function App() {
           error={modifyPwdPrompt.errorKey ? t(modifyPwdPrompt.errorKey) : ''}
           submitLabel={t('appOk')}
           cancelLabel={t('appOpenReadOnly')}
-          onChange={(value) => setModifyPwdPrompt({ value, errorKey: '' })}
-          onSubmit={() => void submitModifyPwd()}
-          onCancel={() => setModifyPwdPrompt(null)}
+          onChange={(value) => {
+            protectionActions.invalidate()
+            setModifyPwdPrompt({ ...modifyPwdPrompt, value, errorKey: '' })
+          }}
+          onSubmit={protectionActions.submitModifyPassword}
+          onCancel={protectionActions.cancelModifyPassword}
         />
       )}
       {pgNumModal && (

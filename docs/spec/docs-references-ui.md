@@ -1,0 +1,76 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs References UI
+
+The References ribbon and its Caption, Create Source and Mark Index Entry dialogs
+render in Svelte. The existing `ReferencesTab` React export becomes a thin mount
+adapter. The UI imports framework-free editor/engine operations and the shared
+Svelte dialog; it does not import React, legacy ribbon UI or shared React pickers.
+The new surface preserves the current ribbon groups and existing translated labels.
+No AI control or external request is introduced. Zotero remains hidden in the browser
+through `zoteroAvailable=false`; an explicitly supplied host callback serves the
+existing desktop command path, and tests use a fake callback without network access.
+
+Table of Contents uses the existing heading collector and generated TOC fields.
+Page numbers are included only when their count matches the heading entries.
+Update Table replaces the matching field region and retains a trailing page break;
+missing headings or fields show the existing translated messages without mutation.
+Footnote and endnote insertion dispatch their existing callbacks. Citations use the
+engine formatter, and bibliography insertion retains its heading and source order.
+
+Create Source preserves all five source types, required trimmed title, author, year,
+publisher/journal/site name and the optional website address. Tags remain unique
+against the latest source list. Source fields and caption text survive live language
+switches. Caption label selection uses a stable translation key so Figure, Table and
+Equation remain selected and relabel correctly. Caption numbers count existing SEQ
+fields, including original XML blocks; matching treats labels literally. Index marking
+starts from the selected text and inserts a trimmed XE mark at its captured position,
+clamped to the current document. Index insertion keeps unique sorted terms and the
+existing generated field XML. These editor operations remain undoable and saveable.
+
+Every mutation rechecks document availability, explicit permission/read mode and the
+live editor's editable/destroyed state. Menus and dialogs opened before permission
+loss cannot submit. Dialogs belong to their original editor/document key and close
+on replacement. Captured dialog contexts retain the raw document key, so assigning
+the same caller-owned key again preserves the open dialog. Composition Enter never submits. Shared dialogs provide accessible
+names, focus trapping, Escape/backdrop cancellation and focus restoration. Switching
+among all 21 UI languages preserves focused controls, selected options and drafts.
+Zotero guards all five commands, blocks note fields the existing bridge cannot see,
+prevents duplicate requests, reports existing translated host errors and ignores late
+feedback after disposal, document replacement, visibility or permission loss.
+References operations target the main document's schema. An active textbox,
+header/footer or other subeditor disables these controls and pending submissions;
+the UI never silently writes the main body while a different editor has focus.
+
+## Integration
+
+`ReferencesTab` retains every existing prop and adds optional `canEdit`, `readOnly`,
+`documentKey`, `activeEditor`, `onZoteroCommand` and `onAlert` props. The parent supplies its current
+document identity as `documentKey`, `readMode` as `readOnly`, and its body-editing
+permission as `canEdit`. The current `hasDoc={canEdit}` call remains compatible.
+Pass Ribbon's `ed` (`sub ?? editor`) as the optional `activeEditor`; omitting it means
+the main editor owns the current selection. `doc?.parsed` supplies a stable document
+key across save metadata changes.
+The React adapter supplies the existing desktop Zotero host when no override is
+provided. A directly mounted Svelte References requires an explicit Zotero callback
+before showing the group. The existing Ribbon dropdown owner remains authoritative.
+
+Acceptance criteria:
+
+- `Docs Svelte References inserts and updates TOC fields with matching page numbers`
+- `Docs Svelte References preserves an original TOC trailing page break on update`
+- `Docs Svelte References reports missing headings TOC sources and index terms`
+- `Docs Svelte References inserts notes citations and ordered bibliographies`
+- `Docs Svelte References creates every source type with trimmed unique tags`
+- `Docs Svelte References numbers caption labels from existing sequence fields`
+- `Docs Svelte References marks selected text and inserts a unique sorted index`
+- `Docs Svelte References rechecks permissions in already open menus and dialogs`
+- `Docs Svelte References rejects main-body operations while a subeditor is active`
+- `Docs Svelte References closes stale dialogs after editor or document replacement`
+- `Docs Svelte References preserves each dialog across same-document prop updates`
+- `Docs Svelte References preserves dialog drafts focus and selections across all languages`
+- `Docs Svelte References traps focus cancels dialogs and ignores composition Enter`
+- `Docs Svelte References preserves Zotero visibility commands and note-field safeguards`
+- `Docs Svelte References fences late Zotero feedback and permits retry after failure`
+- `Docs References fields sources and notes persist through save and reopen`
+- `Docs References commands stay disabled in a protected document`

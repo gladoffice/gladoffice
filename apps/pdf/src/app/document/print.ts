@@ -2,6 +2,9 @@
 import { renderPages } from '@/engine/convert';
 import { readDocument } from './runDocumentOp';
 import { useUiStore } from '@/app/stores/uiStore';
+import { useDocumentStore } from '@/app/stores/documentStore';
+import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { t } from 'i18next';
 
 function toDataUrl(rgba: Uint8ClampedArray, width: number, height: number): string {
   const canvas = document.createElement('canvas');
@@ -15,9 +18,47 @@ function toDataUrl(rgba: Uint8ClampedArray, width: number, height: number): stri
 }
 
 let frame: HTMLIFrameElement | null = null;
+let printGeneration = 0;
+let cancelPendingPrint: (() => void) | null = null;
 
 /** Print `pages` at `dpi`. Resolves once the print dialog has been requested. */
 export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
+  const source = useDocumentStore.getState();
+  const doc = source.doc;
+  if (!doc || doc.isDisposed || source.loading || !Number.isFinite(dpi) || dpi <= 0) return false;
+  const canPrint = () => {
+    if (isOwnerUnlocked(doc)) return true;
+    const permissions = readPermissions(doc);
+    // The PDF low-quality print permission permits at most 150 DPI.
+    return permissions.print && (dpi <= 150 || permissions.printHighQuality);
+  };
+  const request = printGeneration + 1;
+  const isCurrent = () => {
+    const current = useDocumentStore.getState();
+    return (
+      request === printGeneration &&
+      current.doc === doc &&
+      current.sourceGeneration === source.sourceGeneration &&
+      !current.loading &&
+      !doc.isDisposed &&
+      current.revision === source.revision &&
+      current.pageRevisions === source.pageRevisions &&
+      canPrint()
+    );
+  };
+  if (!canPrint()) {
+    const message = !readPermissions(doc).print
+      ? t('dialogs.print.permissionDenied', {
+          defaultValue: 'This document does not allow printing.',
+        })
+      : t('dialogs.print.highQualityDenied', {
+          defaultValue: 'This document allows printing only at 150 DPI or lower.',
+        });
+    useUiStore.getState().showError(t('dialogs.error.title'), message);
+    return false;
+  }
+  printGeneration = request;
+  cancelPendingPrint?.();
   const rendered = await readDocument('print', async (doc) => {
     const out: { src: string; width: number; height: number }[] = [];
     await renderPages(
@@ -36,8 +77,10 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     );
     return out;
   });
-  if (!rendered || !rendered.length) return false;
-  frame?.remove();
+  if (!rendered || !rendered.length || !isCurrent()) return false;
+  cancelPendingPrint?.();
+  // Completed requests retain their own frames until afterprint, even when a
+  // browser returns from print() before its dialog closes.
   frame = document.createElement('iframe');
   frame.style.position = 'fixed';
   frame.style.right = '0';
@@ -48,34 +91,96 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
   frame.setAttribute('aria-hidden', 'true');
   frame.setAttribute('data-testid', 'print-frame');
   document.body.appendChild(frame);
-  const win = frame.contentWindow;
-  const docEl = frame.contentDocument;
-  if (!win || !docEl) return false;
-  const first = rendered[0]!;
+  const ownedFrame = frame;
+  let releaseLifecycle = () => {};
+  const removeFrame = () => {
+    releaseLifecycle();
+    ownedFrame.remove();
+    if (frame === ownedFrame) frame = null;
+  };
+  const win = ownedFrame.contentWindow;
+  const docEl = ownedFrame.contentDocument;
+  if (!win || !docEl) {
+    removeFrame();
+    return false;
+  }
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Print</title><style>
-    @page { size: ${first.width}pt ${first.height}pt; margin: 0; }
+    @page { margin: 0; }
+    ${rendered.map((p, index) => `@page pdf-page-${index} { size: ${p.width}pt ${p.height}pt; margin: 0; }`).join('\n')}
     html, body { margin: 0; padding: 0; }
-    .page { page-break-after: always; break-after: page; display: block; width: 100%; height: 100%; object-fit: contain; }
-    .page:last-child { page-break-after: auto; break-after: auto; }
-  </style></head><body>${rendered.map((p) => `<img class="page" src="${p.src}" style="width:${p.width}pt;height:${p.height}pt">`).join('')}</body></html>`;
+    .sheet { page-break-after: always; break-after: page; display: block; margin: 0; padding: 0; }
+    .sheet:last-child { page-break-after: auto; break-after: auto; }
+    .page { display: block; width: 100%; height: 100%; object-fit: contain; }
+  </style></head><body>${rendered.map((p, index) => `<section class="sheet" data-print-page="${index}" style="page:pdf-page-${index};width:${p.width}pt;height:${p.height}pt"><img class="page" src="${p.src}"></section>`).join('')}</body></html>`;
   docEl.open();
   docEl.write(html);
   docEl.close();
-  await new Promise<void>((resolve) => {
+  const ready = await new Promise<boolean>((resolve) => {
     const imgs = Array.from(docEl.images);
     let left = imgs.length;
-    if (!left) resolve();
+    let settled = false;
+    let unsubscribe = () => {};
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      unsubscribe();
+      for (const img of imgs) img.onload = img.onerror = null;
+      if (cancelPendingPrint === cancel) cancelPendingPrint = null;
+      if (!ok) removeFrame();
+      resolve(ok);
+    };
+    const cancel = () => finish(false);
+    cancelPendingPrint = cancel;
+    unsubscribe = useDocumentStore.subscribe(() => {
+      if (!isCurrent()) finish(false);
+    });
+    if (!isCurrent()) {
+      finish(false);
+      return;
+    }
+    if (!left) finish(true);
     for (const img of imgs) {
       if (img.complete) {
-        if (--left === 0) resolve();
+        if (--left === 0) finish(true);
       } else {
-        img.onload = img.onerror = () => {
-          if (--left === 0) resolve();
+        img.onload = () => {
+          if (--left === 0) finish(true);
         };
+        img.onerror = () => finish(false);
       }
     }
   });
-  win.focus();
-  win.print();
-  return true;
+  if (!ready || !isCurrent() || frame !== ownedFrame || !ownedFrame.isConnected) {
+    removeFrame();
+    return false;
+  }
+  // afterprint is the browser's lifecycle boundary, not the return from print().
+  // A late event from an older frame only releases that frame's resources.
+  const unsubscribe = useDocumentStore.subscribe((current) => {
+    if (
+      current.doc !== doc ||
+      doc.isDisposed ||
+      current.loading ||
+      current.sourceGeneration !== source.sourceGeneration
+    )
+      removeFrame();
+  });
+  releaseLifecycle = () => {
+    unsubscribe();
+    win.removeEventListener('afterprint', removeFrame);
+    window.removeEventListener('pagehide', removeFrame);
+  };
+  win.addEventListener('afterprint', removeFrame, { once: true });
+  window.addEventListener('pagehide', removeFrame, { once: true });
+  try {
+    win.focus();
+    win.print();
+    return true;
+  } catch (error) {
+    removeFrame();
+    useUiStore
+      .getState()
+      .showError(t('dialogs.error.title'), error instanceof Error ? error.message : String(error));
+    return false;
+  }
 }

@@ -10,6 +10,8 @@ import { installCanvasFontFallback, registerCellFontAliases } from '../renderer/
 import { mountChrome } from '../chrome/mount'
 import { installDocumentFontTail } from './lazy-fonts'
 import { createSheetsBridge } from './bridge'
+import { createSheetsAgentBinding } from '../renderer/ai/shared-agent-binding'
+import { installEditorFocusGuard } from './editor-focus-guard'
 import '@gladoffice/ui/tokens.css'
 import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
@@ -56,6 +58,10 @@ export async function mountEditor(
     frame.chrome.lang = next
   })
   const reactHost = container.appendChild(document.createElement('div'))
+  const stopFocusGuard = installEditorFocusGuard()
+  const agentBinding = context.agentSessionId
+    ? createSheetsAgentBinding(context.agentSessionId, context.agentHost)
+    : undefined
   const root = createRoot(reactHost)
   root.render(
     React.createElement(LocaleProvider, {
@@ -64,15 +70,19 @@ export async function mountEditor(
         queuedWorkbookAtBoot: true,
         chrome: frame.chrome,
         sheetBody: frame.sheetBody,
+        ...(agentBinding ? { agentBinding } : {}),
       }),
     }),
   )
   return {
+    ...(agentBinding ? { agent: agentBinding.surface } : {}),
     save: bridge.save,
     focus: () => window.focus(),
     dispose: () => {
+      agentBinding?.dispose()
       stopLang()
       root.unmount()
+      stopFocusGuard()
       frame.destroy()
       bridge.dispose()
     },

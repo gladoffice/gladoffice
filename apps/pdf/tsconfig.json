@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 {
   "compilerOptions": {
     "target": "ES2022",
@@ -22,6 +23,7 @@
       "@gladoffice/i18n": ["../../packages/i18n/src/index.ts"],
       "@gladoffice/platform": ["../../packages/platform/src/index.ts"],
       "@gladoffice/pdf2docx": ["../../packages/pdf2docx/src/index.ts"],
+      "@gladoffice/ui/*": ["../../packages/ui/src/*"],
       "@gladoffice/ui": ["../../packages/ui/src/index.ts"]
     }
   },

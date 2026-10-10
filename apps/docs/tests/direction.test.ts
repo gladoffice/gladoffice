@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice: use the Docs core and assert rendered Svelte direction controls.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
+import { undoDepth } from '@tiptap/pm/history'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   activeBidi,
@@ -16,6 +18,9 @@ import {
   setSelectionAlign,
 } from '@gladoffice/docs-core/editor/direction'
 import { en } from '@gladoffice/docs-core/i18n/ribbon/en'
+import ParagraphGroup from '../src/web-svelte/ParagraphGroup.svelte'
+import type { ParagraphGroupProps } from '../src/renderer/paragraph-group'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 
 interface JsonNode {
   type: string
@@ -357,11 +362,54 @@ describe('ribbon direction buttons carry translated aria-labels', () => {
     expect(en.ribbonDirRtlTip).toMatch(/right.*left/i)
   })
 
-  it('wires both buttons with data-tip and aria-label (no new keys)', () => {
-    const ribbon = readFileSync(join(__dirname, '../src/renderer/components/Ribbon.tsx'), 'utf8')
-    for (const key of ['ribbonDirLtrTip', 'ribbonDirRtlTip']) {
-      expect(ribbon).toContain(`aria-label={t('${key}')}`)
-      expect(ribbon).toContain(`data-tip={t('${key}')}`)
+  it('Svelte direction buttons expose translated labels and tips and apply undoable LTR and RTL', async () => {
+    const editor = createEditor([para('First paragraph'), para('Second paragraph', { bidi: true })])
+    const editorHost = document.body.appendChild(editor.options.element as HTMLElement)
+    editor.view.setProps({ handleScrollToSelection: () => true })
+    editor.commands.selectAll()
+    const before = editor.state.doc
+    const selection = editor.state.selection
+    const target = document.body.appendChild(document.createElement('div'))
+    const props: ParagraphGroupProps = createComponentProps({
+      editor,
+      lang: 'en',
+      hasDoc: true,
+      canEdit: true,
+      documentKey: 'direction-controls',
+      blocks: [],
+      dropdown: null,
+      setDropdown: () => {},
+      showMarks: false,
+      onShowMarks: () => {},
+    })
+    const component = mount(ParagraphGroup, { target, props })
+    try {
+      flushSync()
+      for (const [key, bidi] of [
+        ['ribbonDirRtlTip', true],
+        ['ribbonDirLtrTip', false],
+      ] as const) {
+        const button = target.querySelector<HTMLButtonElement>(`button[aria-label="${en[key]}"]`)
+        expect(button).not.toBeNull()
+        expect(button!.getAttribute('aria-label')).toBe(en[key])
+        expect(button!.getAttribute('data-tip')).toBe(en[key])
+        expect(button!.disabled).toBe(false)
+        button!.click()
+        flushSync()
+        expect([attrsOf(editor, 0).bidi, attrsOf(editor, 1).bidi]).toEqual([bidi, bidi])
+        expect(editor.getText()).toBe('First paragraph\n\nSecond paragraph')
+        expect(editor.state.selection.eq(selection)).toBe(true)
+        expect(undoDepth(editor.state)).toBe(1)
+        editor.commands.undo()
+        flushSync()
+        expect(editor.state.doc.eq(before)).toBe(true)
+        expect(undoDepth(editor.state)).toBe(0)
+      }
+    } finally {
+      await unmount(component)
+      editor.destroy()
+      target.remove()
+      editorHost.remove()
     }
   })
 })

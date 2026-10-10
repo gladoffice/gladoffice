@@ -1,46 +1,184 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# GladOffice re-shell: hand-over (2026-10-09)
+# GladOffice re-shell: handover (2026-10-10)
 
-Written for the next agent (Codex Astra at xhigh, or any other) taking over the "new shell,
-same engines" rebuild. Read this file first, then `AGENTS.md`, then `docs/spec/README.md`.
-The Chinese ledger in `TODO.md` mirrors the phase status for the owner.
+Read this file, `AGENTS.md`, `docs/spec/README.md`, then the latest entries in
+`TODO.md`. The current cloud continuation contract is
+[`handoff/dot/PLAN-20261010.md`](../handoff/dot/PLAN-20261010.md); older status
+sections are historical evidence, not instructions to restore retired work.
 
 ## 1. Where things stand
 
-- **Branch:** all work is on `next`. Nothing was ever pushed or deployed, and no remote
-  exists yet (`https://github.com/gladoffice/gladoffice` is not created).
-- **Old state:** tag `legacy-web-v0` is the React-era web shell before the rebuild.
-  `main` is the frozen cloud snapshot; do not touch either.
-- **Checks on `next`:** takeover baseline verified on 2026-10-09 (after phases 6a, 7 and 8a):
-  - Chromium, Firefox and WebKit E2E each 80/80 (`e2e/web`, preview port 4174).
-  - Unit tests: docs 3205, sheets 2992 (+220 Rust), artboard 253, gladoffice (CLI) 424, docs-core 7, all green.
-  - Initial shell JS: 42.3 KiB Brotli. The budget is 150 KB.
-  - Static output: 7,727 files and 450 MB. Cloudflare Pages allows 20,000 files and
-    25 MiB per file, and no file comes near that.
-  - All unit suites pass, including isolated reruns of two load-sensitive PPTX files.
-    The root OOXML validator dependencies and the stale five-editor routing expectation
-    were corrected. Lint excludes nested worktrees and anchors its TypeScript parser
-    to this checkout, so another agent's checkout cannot contaminate its result.
+### Local return-package audit (2026-10-10)
 
-### Phase status
+The final cumulative archive was restored locally and imported on
+`codex/6b-dot-import`, with all 51 branch trees and five working/index trees
+verified. The restored product tree is `51e62654faa93ac9f9faa196a81b159ba28e52cb`.
+Local reruns pass ai-web 495/495, docs-core 464/464, the three-file Docs
+format/mount slice 21/21, PDF 1,580/1,580 and desktop Node checker tests 57/57.
+Whole-repository typechecking, English and theme-color checks also pass locally.
+Local lint exits 0 with zero errors and ten existing warnings.
+These are not browser or installed-package acceptance. Latest local `next`
+(`d036cf5d`) has not been merged: a content-aware three-way preview against the
+verified frozen input `next` (`20945267`) finds six code/ledger conflicts and
+19 translated README conflicts. Snapshot recovery does not retain all cloud
+merge ancestry; do not resolve spurious ordinary-merge conflicts by overwriting
+Claude's files. See the [local audit](../handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)
+for exact commands, evidence, remaining implementation and ownership.
+The following cloud records keep their original source scope.
 
-| Phase | Scope                                                                             | Status                                           |
-| ----- | --------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 0     | Specs, AGENTS.md, delete Electron, Genspark cloud and dead code                   | Done                                             |
-| 1     | Svelte 5 shell: live language switch, command palette, in-page and island hosting | Done                                             |
-| 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                 | Done                                             |
-| 3     | gladoffice-pdf replaces the PDF editor; browser PDF→DOCX/PPTX/XLSX; 21 languages      | Done, with test gaps (see 4.3)                   |
-| 4     | Design (artboard) in the shell: templates on Home, gallery, `.oab`            | Done, with gaps (see 4.4)                        |
-| 5     | Web & App design category                                                         | Not started                                      |
-| 6a    | Framework-free Docs core moved to `packages/docs-core`                            | Done                                             |
-| 6b    | Docs UI rewritten in Svelte                                                       | Not started                                      |
-| 7     | Sheets chrome in Svelte around Univer                                             | Done (some floating panels still React, see 4.7) |
-| 8a    | Per-run rich text in the artboard editor                                          | Done                                             |
-| 8b+   | New Slides on the artboard canvas with PPTX import/export                         | Not started                                      |
-| 9a    | `gladoffice` CLI and MCP server on plain Node                                        | Done                                             |
-| 9b    | In-app BYOK agent panels                                                          | Not started                                      |
-| 10    | Tauri desktop (nsis, dmg, deb), PWA, cross-platform CI                            | Partly done (see 4.10)                           |
+As of 11:56 UTC, this update records product source through **`242cfb3d`**,
+including the verified 11:37 web build, all 32 bounded phone cases and the matching
+11:54 Linux package, on
+**`codex/cloud-integration-pending-6b`**. It is a provisional integration branch,
+not an accepted merge to `next`. Source, unit evidence, production artifacts and
+installed-platform acceptance are different records; none implies the others.
+Nothing here authorizes a push, deployment, publication, real-provider call or
+signing. Cloud commit IDs below are provenance, not prerequisites for restoration:
+cumulative deltas preserve exact trees, but not all new cloud ancestry.
+
+### Current implementation and acceptance
+
+| Phase  | Scope                                                | Current status                                                                                                                                  |
+| ------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–2    | Electron/cloud retirement, Svelte shell, Code & Text | Implemented baseline; bounded dead-provider cleanup integrated                                                                                  |
+| 3      | gladoffice-pdf and PDF parity additions                  | Source integrated; bounded production evidence below; final-source milestone remains open                                                       |
+| 4–5    | Design and Web & App                                 | Existing integration retained; Claude-owned AI/parity hooks remain                                                                              |
+| 6a     | Framework-free Docs core                             | Integrated, including reusable long-form writer controller                                                                                      |
+| 6b     | Native Svelte Docs                                   | Integrated; final Chromium, native clipboard and full milestone acceptance remain open                                                          |
+| 7      | Sheets Svelte chrome                                 | Integrated; React islands remain; bounded source-only AI inverses reviewed; strong mixed undo missing                                           |
+| 8a/8b+ | Rich text and new Slides                             | Existing work retained; replacement parity and integration belong to Claude                                                                     |
+| 9a     | Node CLI and MCP                                     | Existing implementation retained; publication/templates remain owner decisions                                                                  |
+| 9b     | Shared BYOK runtime/panel/adapters                   | Incremental transport, local text reader and Docs/Sheets/PDF adapters integrated; production shell/Code/Design/new Slides wiring incomplete     |
+| 10     | Exports, Tauri, PWA, CI, cleanup                     | Export guards, native atomic save, Linux metadata/notices and CI checks integrated; faithful Docs PDF backend and release/platform gates remain |
+
+### Evidence that can actually be claimed
+
+- **Latest completed aggregate source checks:** `03326c850fa727c1a1f33741d4fae00234dc75bf`
+  passes complete ai-web **495/495 in 31 files** (5.70 seconds), docs-core
+  **464/464 in seven files** (3.84 seconds), whole-repository types (173.73
+  seconds, exit 0), and lint (51.82 seconds, exit 0, zero errors / ten retained
+  warnings). [AI receipt](../handoff/dot/evidence/integrated-ai-web-1047.json),
+  [Docs core](../handoff/dot/evidence/integrated-docs-core-1047.json),
+  [types](../handoff/dot/evidence/integrated-types-1047.json),
+  [lint](../handoff/dot/evidence/integrated-lint-1047.json).
+  The first whole-repository typecheck at `ee39a938` failed with exit 2 after
+  116.02 seconds: Sheets' `exactOptionalPropertyTypes` exposed an explicitly
+  undefined optional attachment capture. Its serial lint stage did not run.
+  `03326c85` fixes construction by omitting the absent property without relaxing
+  the contract; the full retry above passes. The [failed attempt](../handoff/dot/evidence/integrated-types-1043.log)
+  remains retained. These source passes do not establish production panel
+  mounting, paid-provider behavior or a full all-workspace unit-suite pass.
+  They precede the final phone/locale repairs in `242cfb3d`; affected source
+  checks and the newer production evidence below have separate scope. The 11:56
+  aggregate retry at `a0a57c5f` passed: AI 495/495, Docs-core 464/464, whole
+  typecheck 169.37 seconds and lint 50.41 seconds (zero errors, ten retained
+  warnings). Terminal receipts are `handoff/dot/evidence/integrated-*-1156.*`.
+- **Incremental BYOK streaming:** repaired source `d2914d6f` passes author
+  **363/363** and independent **43/43**, with package types/lint green. The four
+  direct protocol modes support SSE, terminal-gated tools, bounded framing and
+  cancellation. Failure regressions use actual AgentSession mutation checks.
+  See [the report](../handoff/dot/byok-streaming-status.md) and
+  [independent review](../handoff/dot/streaming-independent-review.md).
+- **Local text attachments:** repaired source `6ab932e2` passes author **113/113**,
+  independent **39/39**, combined **152/152 in ten files**, types and focused lint.
+  Canceled unabortable reads retain resource charges until native settlement.
+  The production picker/dock and rich Office/PDF extraction are not connected.
+  See [the report](../handoff/dot/attachment-reader-status.md) and
+  [independent review](../handoff/dot/attachment-independent-review.md).
+- **Docs writer:** `3563be09`, integrated through `bb9619a6`, passes docs-core
+  **464/464**, affected Docs **64/64**, types and lint. Its 37 new cases cover the
+  controller, real canonical editor and guarded surface. Production writer
+  injection and visible partial-draft UI remain missing. See
+  [the report](../handoff/dot/docs-writer-status.md).
+- **PDF:** latest completed full suite is **1,577/1,577 in 194 files**, exit 0,
+  190.58 seconds, at `deb8e8d`. Native-canvas environment warnings remain visible.
+  This is earlier-source evidence, not a rerun on the latest integrated join.
+  [Source/command receipt](../handoff/dot/evidence/pdf-full-0930.json).
+- **Sheets:** root `573eda8` passes **169/169 shared-agent tests in 18 files**,
+  exit 0, 40.15 seconds. Independent number-format review passes **15/15 new**
+  and **56/56 combined affected** cases; rename-cycle review passes **14/14**.
+  These bounded source-only passes do not implement strong mixed source/output
+  atomicity. [Root receipt](../handoff/dot/evidence/root-final-sheets-0942.json),
+  [property review](../handoff/dot/sheets-property-review.md),
+  [number-format review](../handoff/dot/sheets-numfmt-independent-review.md).
+- **Latest completed web artifact:** source `242cfb3d2baa6190a3388ee86ccbab798e6e5fe9`,
+  version **`568a3af3742f7204`**, 7,921 files / 462,432,365 bytes; initial Brotli
+  JavaScript **60,169 bytes**, unchanged build-graph/budget checks passing. The
+  build exits 0 in **254.454 seconds**. Complete manifest SHA-256:
+  `6565668c18c7786d758bb2ba8c36a96e4b02e21017160f615768829f2bba034b`.
+  This 11:37 artifact is reused by the current native package below. Production
+  shell/AI wiring remains incomplete; a successful build does not establish it.
+  [Artifact receipt](../handoff/dot/evidence/production-build-1137-receipt.json),
+  [build metrics](../handoff/dot/evidence/production-build-1137-metrics.json),
+  [build checker](../handoff/dot/evidence/production-build-1137-check.log).
+- **Bounded phone acceptance: 32/32 passes**, no failures, skips or unrun cases,
+  on `242cfb3d` / `568a3af3742f7204`. Four serial Firefox phases pass **five
+  English390 + five English320 + 20 German/Arabic at both widths + two Properties
+  touchscreen cases**. All 7,921 file hashes are unchanged before/after every
+  phase. The 30 mouse/keyboard flows retain containment, hit-target, dismissal,
+  unchanged-byte and edited-content save assertions. Both touch cases use actual
+  browser touchscreen input and observe `pointerType=touch`; they preserve
+  panel bounds, focus, sidebar preferences, desktop restoration and saved bytes.
+  This closes the agreed bounded phone matrix, not all dialogs, 21 languages,
+  three engines, physical devices, mobile IME, touch dragging or AI acceptance.
+  [Exact accepted report](../handoff/dot/mobile-production-1137-accepted.md).
+  Prior locale failures and source repairs remain in the dated mobile reports;
+  final custom-tab field coverage is included, without weakening assertions.
+- **Non-mobile production PDF:** on older `14c4168` / `fce06ce10adc39a8`, both
+  Firefox and WebKit have passing observations of all **39 distinct cases**.
+  Each original full run was **38 passed / one failed**; documented coordinate
+  and observer-timing harness repairs then pass isolated replays and **3/3**
+  margin cases per engine. This is not two clean final-source aggregate runs.
+  [Exact report](../handoff/dot/pdf-production-final-status.md).
+- **Earlier production Docs:** `59436b8` / `c21dbe86bec16676` passes Firefox
+  **195/195**, including 87 Docs language/layout cases. Original WebKit scope
+  was **191 passed / four failed of 195**. On `de1f274` / `da19150df481d127`,
+  affected Firefox **23/23** and WebKit **22/22** pass. These historical scopes
+  do not cover later agent, export or phone changes.
+  [Exact report](../handoff/dot/production-docs-browser-status.md).
+- **Native source:** atomic-save tests pass **14/14**, routing **4/4**, plus 20
+  additional 64-save concurrency runs. Desktop Node checks pass **57/57**; the
+  root also included native-notices tests in the explicit CI list and reran
+  **57/57**. Separately, the current `242cfb3d` real deb passes **15/15**
+  extraction checks; it is not installed or executed. See section 4.10 and the
+  [actual package receipt](../handoff/dot/evidence/native-final-1154-completion.json).
+  [Save report](../handoff/dot/native-save-status.md),
+  [notices report](../handoff/dot/native-notices-status.md),
+  [CI integration log](../handoff/dot/evidence/native-ci-1041-green.log).
+- **Historical aggregate checks:** at `573eda8`, whole types exit 0 in 170.12
+  seconds; lint exits 0 in 49.80 seconds with zero errors and ten retained
+  warnings. Later source requires the current join's results rather than
+  relabeling these logs. [Types](../handoff/dot/evidence/root-final-types-0942.json),
+  [lint](../handoff/dot/evidence/root-final-lint-0942.json).
+
+### Recovery checkpoint, not a final delivery
+
+The latest confirmed checkpoint at this update is
+`gladoffice-backup-20261010T113500Z.zip`, Library
+`libfile_cce62846a25881919354ffc1e8e8edd7`, **20,437,641 bytes**, SHA-256
+`a8b4722343f28d8ae706f27ff1479633a8acac6076d7c92c4ceeba4b4db95274`.
+It captures **51 branches / five worktrees**, with CRC, payload, immutable base
+and STATUS checks passing. It is a regular checkpoint, not a fresh restore.
+[Validation](../handoff/dot/evidence/backup-113500-validation.json),
+[Library confirmation](../handoff/dot/evidence/backup-113500-library-receipt.json).
+
+The latest independent fresh restore remains **11:05**: all **51 committed branch
+trees / five index and working trees / 63,129 physical file entries**, including
+both dirty trees, match. File bytes/modes, exact STATUS and Git connectivity pass;
+new cloud ancestry was not required. [Fresh-restore receipt](../handoff/dot/evidence/backup-110500-fresh-restore.json).
+Neither older checkpoint contains all later final evidence. The final cumulative
+archive must include this update and final checks, pass its own fresh restoration,
+and have a confirmed Library receipt before delivery is called complete.
+
+### Historical takeover baseline, not current acceptance
+
+The 2026-10-09 takeover recorded Chromium/Firefox/WebKit 80/80 each, Docs 3,205,
+Sheets 2,992 plus 220 Rust, artboard 253, CLI 424 and docs-core 7 tests, with a
+42.3 KiB initial Brotli bundle. The later pre-transfer Docs snapshot `a7a1d087`
+recorded Chromium 362/362, including 87 Docs layout cases, and a 45.2 KiB bundle.
+These results predate the spelling repair and substantial cloud integration.
+They must not be presented as passes for the returned source or final artifact.
 
 ## 2. Decisions you must keep (from the owner)
 
@@ -65,7 +203,9 @@ They are recorded in full in `docs/spec/README.md` → "Decided by the user". In
 - **Theme:** two states; the first visit follows the system.
 - **Language:** 21 UI languages, live switch with no reload, and the menu opens on
   hover or tap. Template text stays in English, French and Chinese.
-- **No third-party requests.** Fonts and OCR data are self-hosted.
+- **Network policy.** Fonts, OCR data and templates are self-hosted. AI is explicit
+  BYOK. See `SECURITY.md` for the actual network boundaries, including optional PDF
+  timestamping; do not turn the policy into an unsupported security guarantee.
 - **AI:** in-app BYOK agent panel per editor, plus CLI and MCP for outside agents.
 - **Packaging:** web/PWA on Cloudflare Pages (gladoffice.org), plus Tauri desktop builds as
   nsis, dmg and deb. No AppImage, no rpm.
@@ -76,83 +216,98 @@ They are recorded in full in `docs/spec/README.md` → "Decided by the user". In
   English source, `docs/spec/i18n.md` and the placeholder rule, then check keys and
   placeholders mechanically.
 
-## 3. Environment (this Linux machine)
+## 3. Environment and reproducible checks
 
-- Repo: `../gladoffice`. Node 24.21 (`.nvmrc` still says 22,
-  owner to decide). npm workspaces (not pnpm).
-- **Build:** `npm run build:web`.
-  - The heap defaults to 8 GiB (`apps/web/scripts/build.mjs`, `GLADOFFICE_BUILD_HEAP_MB`);
-    the 2,930 design font files need it.
-  - Then run `node tools/check-web-build.mjs`.
-- **Generated, gitignored inputs.** A fresh worktree lacks two things:
-  - The xlsx WASM: run `npm run build:wasm`, or copy `packages/xlsx-wasm/generated/`
-    from the main checkout.
-  - The test fixtures: run `npm run fixtures` and `npm run fixtures -w @gladoffice/sheets`.
-- **OOXML validation:** `npm install` now provides the root validator's declared
-  `@xmldom/xmldom` and `jszip` dependencies. On this machine, `xmllint` is extracted
-  under `~/.local/share/gladoffice-sysdeps/root/usr/bin`; prepend that directory to `PATH`
-  when running schema tests or `tools/ooxml-validate`.
-- **E2E:** never use port 4173 (the owner's dev server).
-  ```bash
-  (cd apps/web && npx vite preview --config vite.config.ts --port 4174 --strictPort &)
-  GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test -c e2e/web/playwright.config.ts \
-    --project=chromium --timeout 60000 --max-failures 3
-  ```
-  - WebKit needs
-    `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`.
-  - Stop servers by port (`ss -ltnp | grep ':4174 '`, then kill that pid), never with
-    `pkill -f`.
-- **Desktop:**
-  - Rust 1.94 and the webkit2gtk-4.1 dev libraries are installed.
-  - Build with `cd apps/desktop && npx tauri build --bundles deb`. The output goes to
-    `apps/desktop/src-tauri/target/release/bundle/deb/` (about 45 MiB).
-  - There is no virtual display, so the app has never been launched here.
-- **Parallel agents:** use git worktrees and give each its own preview port (4175 and up).
-  Worktrees live under `.claude/worktrees/` and are gitignored. `.claude/skills/` is
-  tracked.
-- **Flaky under load:**
-  - Some CPU-heavy unit tests (sheets xlsx-notes, CLI mcp/mcp-http, artboard
-    fonts/hosted) can fail when the machine is busy; rerun the file alone before calling
-    it a failure.
-  - The WebKit E2E "docs: unsaved edits survive a reload" fails intermittently.
+The original owner's `~/...` paths and installed libraries describe a
+different machine. The cloud checkout is under `gladoffice-cloud-20261010/gladoffice`,
+with sibling `gladoffice-workers` and evidence directories. Use the actual restored
+path. This run uses Node 24.19.0 and npm workspaces; the supported setup remains
+Node >=22.12, npm >=10, Python >=3.12, Rust stable, the wasm32 target and
+wasm-bindgen-cli 0.2.114.
+
+- The coordinator owns dependency preparation, generated WASM/fixtures and the
+  single heavy build/browser/native slot. Workers must not independently install
+  dependencies or launch parallel full builds/matrices.
+- Fresh inputs: `npm ci --ignore-scripts`, `npm run build:wasm`,
+  `npm run fixtures`, and `npm run fixtures -w @gladoffice/sheets`. A successful
+  worktree using shared dependencies does not prove an isolated install works.
+- Standard build: `npm run build:web`, then `node tools/check-web-build.mjs`.
+  The opt-in supported low-memory profile is
+  `GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 npm run build:web`.
+  Default heap remains 8,192 MiB. Wait for the complete GladOffice compression/report
+  and process exit; the earlier Vite timing message is not build completion.
+  See [build profile evidence](../handoff/dot/build-profile-status.md).
+- Production preview uses **4174**, never the owner's 4173. Use one browser at a
+  time, `--workers=1`, `--max-failures=3`, and the existing assertions/timeouts.
+  On this cloud host, preview and browser may need the same process namespace;
+  tracked launchers record that setup. Use writable HOME/XDG/TMPDIR locations.
+- Chromium currently has a verified process-singleton AF_UNIX socket `EPERM`
+  launch block, including a supported elevated retry. An earlier official
+  download returned a 195-byte `SiteUnavailable` response. Neither is a product
+  pass, and no security bypass is authorized.
+- Firefox and user-local WebKit were subsequently made usable. The early note
+  that all WebKit libraries are unavailable is superseded. Native WebKit/WPE rich
+  clipboard formatting still fails in an app-free control before GladOffice parses
+  the paste; supported local WebKit clipboard acceptance remains required.
+- Native Tauri build dependencies were assembled user-locally; this does not
+  establish a supported GUI/display or another distro's ABI compatibility.
+  The exact build environment and portable Ubuntu setup are in
+  [the Linux report](../handoff/dot/linux-package-status.md).
+- Keep raw failure logs. A failed unit case that passes alone under reduced load
+  should retain both results; resource pressure is not permission to erase a bug.
+  Stop a known server PID by port, never with `pkill -f`.
 
 ## 4. Remaining work, phase by phase
 
-Each item: what, where, how to verify. Spec first (update `docs/spec/*.md`), test first,
-then code. Commit at each green step.
+### 4.0 Next integration gates
 
-### 4.0 First steps after taking over
+1. The 11:56 coordinator-owned aggregate checks pass; terminal receipts are retained.
+   The final web build/check and manifest at `242cfb3d` already pass; do not
+   rebuild those frozen bytes without a new source/build-input change.
+2. The bounded 32-case phone matrix passes on that exact artifact. Broader
+   browser/platform and shared-AI product gates remain below; keep genuine
+   implementation gaps separate from environment-blocked verification.
+3. Complete the documented latest-source Chromium and three-engine milestone on
+   a supported machine. Do not call provisional cloud integration a green 6b
+   merge merely because earlier focused Firefox/WebKit results passed.
+4. The `242cfb3d` deb is built and inspected against frontend
+   `568a3af3742f7204`. Keep installation/GUI/OS and cross-platform acceptance
+   open; later native/frontend changes require a new applicable package gate.
+5. Keep real implementation and Claude/owner dependencies open through delivery.
+   A final archive must preserve committed trees and unfinished work, and be restored in
+   a fresh directory with tree/index/worktree verification before upload.
 
-1. Done: install, all typechecks and unit suites, static checks, build/budget, and
-   Chromium/Firefox/WebKit 80/80 each. The web unit suite now checks all six editors,
-   including `.oab` routing (48 tests).
-2. Still to do: rebuild the deb so the `%F` desktop-entry fix is inside the package (4.10).
+### 4.3 PDF: integrated source, production acceptance still due
 
-### 4.3 PDF (`apps/pdf`, gladoffice-pdf island) — test gaps
+Reading/spreads/navigation, generated headings, note margins, image tools,
+visual signature completion, form navigation/required validation, XFA warnings,
+page tools and removable decoration groups have been integrated. Shared AI entry
+points, catalog operations and selective inverses are also integrated; the latest
+full PDF evidence is the 1,577-test result in section 1. Implementation detail and
+saved-byte evidence are retained in `docs/spec/pdf-*.md` and the PDF reports in
+`handoff/dot/`.
 
-- [x] E2E acceptance implemented (Chromium passes; full phase checks in progress):
-  - `pdf edits existing text in place and saves`
-  - `redaction removes content` (apply a redaction, save, reopen, assert the text is gone
-    via the PDF text layer)
-- [x] Restore the imported browser flows as 22 tests in `e2e/web/pdf-*.spec.ts`:
-      text/selection, forms/flatten/scripts, passwords/signatures, CJK/cache failure,
-      page layout, review, Bates/compare, measurement, batch, HTML/images/print, OCR,
-      navigation, recent files, tabs and live language. Standalone file/language/tab
-      controls now use the shell lifecycle. The original specs and two restored MIT
-      fixtures come from `cb677b18:apps/pdf/tests/e2e`; embedded-font fixtures are reused.
-      Saved text replacement uses PDF.js instead of the original Poppler subprocess,
-      retaining its exact sentence assertion and keeping the tests portable.
-- [x] The flattening regression exposed two bugs: the zero-size field default
-      appearance omitted its font, and annotation rectangles used PDF array ordering
-      in a native `FS_RECTF` buffer. Both are fixed in the PDF app, with three focused
-      unit tests covering create/update/flatten and upright moved/resized stamps.
-- [ ] Finish the phase verification with the expanded 102-test browser suites.
-- [ ] Scanned pages in PDF→Office conversion stay images; wire tesseract (already
-      bundled for OCR) into the conversion worker as an option.
-- [x] Format the imported PDF sources in a separate commit (305 changed files).
-      Prettier, all typechecks, lint and static checks pass. All 718 PDF unit tests
-      pass, with the load-sensitive timestamp-signing file rerun alone (3/3).
-- [ ] Noto CJK fonts are shipped twice (Docs and PDF). Point both at one copy.
+- Preserve the two mutation authorities: document/byte operations for page,
+  form, annotation and decoration changes; editor-session commands for selected
+  text/images. Do not add a parallel history or pending-overlay store.
+- Selective delete/insert/duplicate, redaction, geometry and decoration inverses
+  preserve later unrelated edits under their documented preconditions. Protected
+  signed/encrypted sources, unsafe graphs, bounded-resource limits and overlapping
+  text geometry fail closed. A visual signature is not a cryptographic signature.
+- Mixed PDF source/output undo has source reservations and exact-replay tests,
+  including actual native models and MessageChannel integration. That does not
+  establish mounted production multi-frame behavior or other editors' atomicity.
+- Latest page-operation and cross-family workflow browser acceptance, save/reopen,
+  per-tool/whole-run undo and the complete P15–P18 user workflows remain
+  provisional. See [adapter status](../handoff/dot/pdf-ai-status.md),
+  [independent review](../handoff/dot/pdf-inverse-review.md), and
+  [output transaction status](../handoff/dot/output-transaction-status.md).
+- All 32 bounded English/German/Arabic phone and Properties touch cases pass on
+  the final artifact in section 1. Physical-device, broader gestures, all-dialog,
+  all-language and cross-engine coverage remain separate.
+- Optional follow-ups remain: scanned PDF→Office pages currently stay images;
+  connect the already-bundled OCR engine as an option. Deduplicate the two Noto
+  CJK asset copies only with preserved runtime paths and licenses.
 
 ### 4.4 Design (`packages/artboard`, island via `packages/artboard/src/island.ts`)
 
@@ -188,51 +343,64 @@ then code. Commit at each green step.
 - Home card, website and app canvases, HTML zip export, "Generate semantic code" with a
   mocked provider in E2E. See `docs/spec/editors.md` → "Web & App design".
 
-### 4.6b Docs UI in Svelte (not started; the biggest phase)
+### 4.6b Docs: native Svelte integrated, milestone pending
 
-- **Core:** `packages/docs-core`. The Tiptap schema and extensions, DOCX convert/save,
-  comments, revisions, fields, page setup and the AI op catalog. It has no React, which
-  `tests/boundary.test.ts` and an ESLint rule enforce.
-- **Today's UI:** React in `apps/docs/src/renderer`:
-  - `App.tsx` is about 7.8k lines.
-  - `components/Ribbon.tsx` is very large.
-  - `i18n` already has 21 languages.
-- **Plan** (do it as 6–10 commits, each green):
-  1. **Spec.** Write a "Docs UI" subsection in `docs/spec/editors.md`: command registry,
-     ribbon tabs, panels (navigation, comments, revisions, find/replace), dialogs,
-     context menus, the status bar, and test names.
-  2. **Host interface.** The core reaches the host through `window.desktop`
-     (`shared/ipc.ts`). Replace that with an injected interface passed to the Svelte UI,
-     so no global is needed.
-  3. **Svelte shell.** Build a new Svelte app inside the island: `apps/docs/src/web-svelte/`,
-     or rename later. It uses Tiptap core directly (no React bindings), and one command
-     registry drives the ribbon, context menu, shortcuts and the shell's Ctrl+K palette.
-  4. **Port in order.** Editing surface and page layout → ribbon Home → Insert → Layout →
-     References → Review (comments and revisions) → View → dialogs → context menus →
-     find/replace → print/export.
-  5. **Delete as you go.** Delete the React UI once the parity suite passes. `image-drop.ts`
-     and `paste-actions.ts` still depend on the React ribbon; port them.
-- **Parity bar:**
-  - Every `e2e/web` docs case: corpus byte-identical round trips, an edit rewriting only
-    `document.xml`, recovery, context menu, File menu, AI hidden, live language.
-  - All `apps/docs` unit tests that are not React-specific.
-  - The 21-language strings come from `@gladoffice/docs-core` string tables; reuse them.
+The active route is `apps/docs/src/web/index.ts` → `mount.ts` →
+`BrowserDocs.svelte` → `Docs.svelte`, with the framework-free controller and
+`packages/docs-core`. Native ribbons, contextual tools, dialogs, menus and file
+lifecycle are integrated. Preserve normal-click/keyboard selection, focus guards,
+Ctrl/Cmd+K prevention, `openNew`, `saved(file)`, live locale/theme and cancellation.
 
-### 4.7 Sheets chrome in Svelte (done; follow-ups)
+The transferred spelling repair `4789093a` avoids the desktop-only respell round
+trip that consumed browser input. Later production tests found and repaired
+header-distance focus (`e39633d`) and Crop-cancellation selection (`818df61`).
+Their source and exact affected production evidence are in
+[the Docs browser report](../handoff/dot/production-docs-browser-status.md).
+The remaining WebKit native clipboard capability failure and the original Styles
+update-notice interception must retain their actual outcomes; the latter passed
+alone and has not been rewritten into a clean original aggregate.
 
-- **Merged** (branch `phase7-sheets-chrome`). The Svelte chrome is in `apps/sheets/src/chrome/`.
-  - `commands.ts` is the single command registry for the ribbon, menus and shortcuts.
-  - `App.tsx` stays the React controller and publishes a snapshot to Svelte stores.
-- **Still React** (port later, ideally after the Svelte colour picker and dropdown move
-  to `packages/ui` for Docs 6b to share):
-  - AI panel and selection prompt (phase 9b).
-  - Find & Replace (it registers with Univer's own services).
-  - Watch window; slicer and timeline panels with their field pickers.
-  - Chart format pane and Select Data.
-  - Grid overlays.
-- `AiChatPanel` imports the AI mark from `apps/docs` (a cross-app import; remove it in 9b).
-- The Traditional Chinese for "Number format" (key in `apps/sheets/src/chrome`) was flagged by its translator as
-  unchecked.
+The latest root still needs its production/Chromium/full milestone gate. The
+original 195-case scope and 87 layout cases do not verify newer mobile, export
+or agent source. Use the current test inventory rather than assuming a frozen
+historical count. Old unused React removal may follow the milestone, but remove
+per-editor AI UI only once its replacement is actually connected.
+
+Docs format entry points and export lifecycle repairs are already implemented,
+not a new task to recreate; remaining contracts are in sections 4.10 and 4.11.
+
+### 4.7 Sheets: source-only AI reviewed, strong mixed undo missing
+
+Sheets Svelte chrome remains around the React/Univer controller. Find & Replace,
+watch/slicer/timeline panels, chart panes and grid overlays still include React;
+retirement follows working replacements and ownership. Formats/printing/styles
+belong to Claude.
+
+Shared source-only agent operations and held inverse authority are implemented.
+Independent review exposed a valid three-step rename cycle that restored names
+but corrupted imported and manual formulas; the repaired native rename ordering
+uses collision-free intermediate names and preserves stable sheet identity.
+The independent 14/14 rename result, 15/15 new number-format cases and earlier
+root 169/169 aggregate are bounded evidence. Number-format selective inverses
+use exact native/journal acknowledgement guards; larger ranges remain tail-only.
+Other structural, layout, border and rich-fill families have controller/format-
+owner dependencies rather than an implied complete selective-undo guarantee.
+
+**Strong mixed source/output whole-run undo is not implemented.** The existing
+held sequential source inverse cannot promise all-or-nothing native adoption
+when interceptors, journals/history or observers throw. It must not be connected
+to strong output removal and advertised as atomic. Required engineering is:
+
+- A native model/history/publication transaction covering the real supported
+  command participants, stable formula units, journals and lazy mappings.
+- A complete retained source decision before publication, exact acknowledgement
+  replay and retryable settlement without reapplying mutations.
+- Integration with the existing strong host reservation/commit/release protocol,
+  preserving unrelated manual history and refusing unsupported participants.
+
+The source/engine/plugin owners must allocate these changes; see the explicit
+requirements in [`docs/spec/sheets-agent.md`](spec/sheets-agent.md). This is
+unfinished implementation, not an environment-blocked test or optional cleanup.
 
 ### 4.8b+ New Slides (Claude; replaces GenOffice Slides)
 
@@ -253,55 +421,146 @@ then code. Commit at each green step.
   writer shared with Sheets lands (36, reason in the spec). Then P3. When the corpus
   sweep sends no deck to compatibility mode and the owner agrees, delete `apps/slides`.
 
-### 4.9b In-app AI agent panels (not started)
+### 4.9b Shared AI: implemented core, incomplete product wiring
 
-- **Spec:** `docs/spec/ai.md`. The pieces:
-  - `packages/agent-core` (ReAct loop);
-  - `packages/ai-web` (BYOK settings and transport; keys are memory-only unless
-    "remember" is ticked);
-  - op catalogs: docs → `@gladoffice/docs-core/ai/*`, sheets → `xlsx-gateway` workbook DSL,
-    slides → `pptx-ops`/`pipelines`, design → `packages/cli/src/formats/design.ts` ops
-    (move them into `packages/artboard` so the CLI and the editor share one
-    implementation), text → `packages/cli/src/formats/text.ts`.
-- **Plan:**
-  1. Add `EditorHandle.agent: AgentSurface` (the interface is in `docs/spec/ai.md`). For
-     islands, pass it over the message channel; for in-page editors, call it directly.
-  2. One Svelte agent panel in the shell, docked beside the active editor, drives any
-     editor's `AgentSurface`. Delete the GenOffice per-app React AI panels
-     (`apps/docs|sheets|slides/src/renderer/ai/AiPanel.tsx` and friends) once each editor
-     exposes its surface.
-  3. Remove the Genspark leftovers in `packages/ai-provider`: `search-settings.ts`,
-     `legacyCloud` media entries, `LEGACY_CLOUD_LLM_BASE_URLS`, and `media-protocols.ts`
-     if unused.
-- **Acceptance** (mocked provider):
-  - `agent run applies catalog ops as one undo group`
-  - `no request leaves the page without a configured provider`
-  - `the MCP server lists the same tools as the in-app catalog`
-- **Manual release check:** real CORS against Anthropic, OpenAI and Gemini needs paid
-  keys; that is the owner's job.
+Implemented pieces include the canonical `AgentSurface`/RPC contracts in
+`packages/platform`, `AgentLoop`, BYOK vault/transport/session, the Svelte panel,
+selection queues/presets, browser-safe catalogs and real Docs/Sheets/PDF adapters.
+Tests use mocked providers with real editor operations, cancellation/access
+revocation, receipts and selective undo. See the linked `docs/spec/ai-*.md`
+contracts and `handoff/dot/ai-*-status.md` reports. The earlier small illustrative
+interface in `docs/spec/ai.md` is not the complete current TypeScript contract.
 
-### 4.10 Desktop, PWA, CI
+Open product gates:
 
-- **Done:**
-  - `apps/desktop` (Tauri 2). Native file read/write goes through path-backed handles in
-    `packages/platform/src/tauri.ts`, with saves made atomic in Rust. Files the OS opens
-    are passed to the app. The Linux deb builds.
-  - The PWA manifest with `file_handlers`.
-  - `.github/workflows/cross-platform.yml`: macOS/Windows browser tests, and desktop
-    bundles on all three systems.
-- **To do:**
-  - [ ] Rebuild the deb, then `dpkg-deb -x` it and check that `Exec=gladoffice %F` is in the
-        `.desktop` file.
-  - [ ] Owner: install the deb, double-click a .docx, edit, save, and confirm it saved in
-        place.
-  - [ ] CI has never run (no remote). After the owner creates the repo, fix whatever
-        fails on macOS and Windows.
-  - [ ] Code signing and notarisation (macOS, Windows) are not configured; the owner
-        decides.
-  - [ ] Lighthouse desktop on `/` should still score 95 or more for performance (last
-        measured before the Svelte shell).
+1. Claude must mount the production shell dock and connect the supplied tab
+   session/launch hooks, trusted attachments, Docs writer/queue ports, and
+   Code/Design/new Slides adapters. Shared test-host UI does not prove this wiring.
+2. Complete strong Sheets mixed source/output engineering described in 4.7.
+   Other editor output participants need their own real mutation authority;
+   generic host reservations alone cannot provide it.
+3. Run actual mounted multi-editor workflow/browser acceptance on the final build,
+   including cancel/Forget/dispose, uncertain acknowledgements and later manual
+   edits retained through undo. Unsupported capabilities must remain explicit.
+4. Real Anthropic/OpenAI/Gemini/custom-endpoint CORS requires owner-supplied paid
+   keys and is unrun. No real keys or provider calls were used for this task.
 
-### 4.11 File formats (Claude; Docs entry points with Codex after 6b)
+The direct transport now supports incremental SSE for OpenAI/custom, Anthropic
+and Gemini. Tool calls are withheld until successful terminal validation; split
+key echoes and canceled/failed streams are guarded. Legacy `complete()` and
+JSON-only endpoints remain buffered compatibility paths. Real paid-provider/CORS
+behavior remains unrun.
+
+The trusted local text reader uses a Send-time allowlist, UTF-8 or BOM-marked
+UTF-16, 2 MiB/file, 16 MiB/32 retained files and 24,000 characters/page. Stop ends
+authority immediately, while unresolved native reads remain charged until
+settlement. It does not implement Office/PDF extraction, OCR or arbitrary paths.
+The reusable Docs writer offers bounded progress, one empty retry, partial
+Keep/Discard and terminal cancellation; detached draft tests do not supply the
+missing production preview or credential-free writer injection.
+
+Keys remain in memory unless explicitly remembered unencrypted in IndexedDB.
+AI does not initiate file saves. See [`SECURITY.md`](../SECURITY.md) for boundaries.
+
+### 4.10 Exports, desktop, PWA and CI
+
+**Exports.** Active Docs HTML/image and PDF byte exports use
+`EditorContext.exportFile` / `platform.files.export`, with disposal/generation
+and cancellation guards. The common runtime now retires pending export callbacks
+per mount. Exports do not create source-save receipts or recent-file entries;
+late cancellation cannot retract an already-dispatched external write. See the
+[Docs audit](../handoff/dot/docs-export-lifecycle-audit.md) and
+[PDF audit](../handoff/dot/pdf-export-audit.md).
+
+**Docs automatic PDF/page-image export is missing implementation (DOCS-307/309).**
+`apps/docs/src/web/mount.ts` still supplies failure stubs for automatic PDF,
+PDF-buffer and mixed-paper export, page-image destination selection and image
+writing. `apps/docs/src/renderer/file-actions.ts` needs live paginated PDF bytes;
+its existing PNG path then renders those bytes through PDF.js at 192 dpi.
+`window.print()` is only the browser/system print route, not a byte-export
+implementation. Existing print tests stub that call and do not prove PDF output.
+
+Required next work is a local PDF-byte renderer or native bridge/backend that
+preserves mixed page sizes, selectable text and fonts, followed by Docs lifecycle
+consumer integration, cancellation and output-byte/save-reopen tests. The current
+Tauri commands provide launch/read/write only. Raster HTML-to-PDF and artboard
+JPEG-PDF output are not faithful substitutes. Claude's doc/odt/rtf converter
+contract does not promise this PDF backend; ownership of that backend must be
+assigned explicitly rather than attributing it to the converter lane.
+
+Actual native picker cancellation, saved output and the PDF editor's mixed-page
+print geometry also remain acceptance gates. Sheets printing/exports and new
+Slides exports require Claude's implementation and contract review, not edits to
+their owned code in this lane.
+
+**Current real deb, source `242cfb3d`.** The unsigned amd64
+`GladOffice_0.1.0_amd64.deb` is **338,584,362 bytes**, SHA-256
+`1327f48aa2ef393a85cf305ce6f746703f33cf80d18fe25bd4476e6bb90d0286`,
+and uses the same verified frontend **`568a3af3742f7204`** accepted by all 32 phone
+cases. Native compilation passes in **66.899 seconds**, bundling in **10.309
+seconds**, and the actual deb inspector exits 0 with **15/15 checks**. Its report
+explicitly says `installed: false, executed: false`.
+
+The inspector verifies `.oab` shared-MIME XML, launcher/associations/ELF, all
+**13 separately inspectable web legal files** and **two native notice/inventory
+files** byte-for-byte against current build inputs. The package includes the
+atomic-save repair: exclusive per-invocation sibling creation and owned cleanup
+preserve unrelated sibling/symlink content. Exact tracked current evidence:
+[completion](../handoff/dot/evidence/native-final-1154-completion.json),
+[compile log](../handoff/dot/evidence/native-final-1154-command-0.log),
+[bundle log](../handoff/dot/evidence/native-final-1154-command-1.log),
+[actual inspector report](../handoff/dot/evidence/native-final-1154-verify.log).
+Compilation and extraction are not installed GUI or full Cargo test-suite
+acceptance.
+
+Earlier source `16ed89d8` had a concurrent native attempt exit **101** after
+**73.811 seconds**, with rustc SIGKILL. OOM was not established. Its separate quiet
+retry passed before the final package above; both earlier records remain:
+[failed completion](../handoff/dot/evidence/native-final-failed-completion.json),
+[failed rustc log](../handoff/dot/evidence/native-final-failed-command-0.log),
+[earlier successful retry](../handoff/dot/evidence/native-final-passed-completion.json).
+The current package uses the established jobs=1, LTO=off, codegen-units=16,
+locked/offline environment. Neither older package is relabeled as current.
+
+The separate Linux native inventory includes **329 third-party Cargo crates plus
+Rust stdlib / 595 retained legal texts**, with exact versions, source URLs and
+hash-bound original supplements. It is packaged under
+`/usr/share/doc/gladoffice/native-licenses`, separately from the web notices. The
+five MPL crates' locked archives and 66 published source files were compared.
+This is not legal-compliance certification; source availability, system-library/
+linker review and Windows/macOS attribution remain release work.
+
+The complete Node preflight/synthetic-package/native-notices/CI suite passes
+**57/57**. The explicit cross-platform CI test list includes native-notices;
+the older report's request to add it is superseded by `ee39a938`. The pure Rust
+atomic-save suite passes **14/14**, but crash durability and installed-platform
+behavior remain separate. See [native save](../handoff/dot/native-save-status.md),
+[native notices](../handoff/dot/native-notices-status.md) and
+[metadata route](../handoff/dot/linux-package-metadata-status.md). Their earlier
+pending-package statements are superseded by this actual package receipt.
+
+**GUI/runtime is unaccepted.** The earlier `de1f274` package's bounded launch
+attempt reached GTK's missing-display failure and exited **134**. The user-local Xvfb attempt reported
+`Cannot establish any listening sockets`. These are infrastructure failures,
+not a successful GUI smoke test. Dynamic-library resolution on the cloud host
+also does not establish Ubuntu 24.04/older-distro ABI compatibility. See the
+[exact runtime report](../handoff/dot/linux-runtime-status.md) and
+[result receipt](../handoff/dot/evidence/linux-runtime/result.json), including
+portable local commands. The exact Xvfb socket errno was not observed; do not
+invent one or claim OS integration from extraction.
+
+Remaining owner/platform gates:
+
+- Install the current package on a supported desktop; test OS association and
+  double-click of a document, edit/save in place, Save As, native export cancel,
+  source identity/dirty state, and `.oab` MIME integration.
+- Run prepared macOS/Windows CI after the owner establishes a remote and allows
+  it. No push is authorized here. Signing/notarization are unconfigured.
+- PWA offline/recovery/file-handling, broader mobile scope beyond the accepted
+  32 cases, and Lighthouse >=95 remain release gates on the final artifact.
+  Old pre-Svelte measurements are not a current Lighthouse score.
+
+### 4.11 File formats (Claude)
 
 Tiered plan (owner decision 2026-10-10; spec: `docs/spec/architecture.md` → File
 formats):
@@ -363,6 +622,30 @@ formats):
 GenOffice itself only opened xls/csv/tsv (desktop Sheets, through calamine); it never
 opened doc, ppt, ODF or rtf.
 
+### 4.11b Docs formats and the converter boundary
+
+Docs implements docx/docm/dotx/dotm and native txt/md/html source sessions, with
+MIME/family validation, same-format save/Save As, source-byte preservation and
+real save/reopen tests. Macros are preserved as data, never executed. Plain text
+and HTML have explicit fidelity diagnostics; HTML output is a semantic subset,
+not arbitrary-page fidelity. Reuse `packages/markdown-docx` and native Markdown
+sessions rather than rebuilding converters. See
+[format evidence](../handoff/dot/docs-formats-status.md).
+
+- Cross-format Save As still needs the shell to choose/communicate a target
+  format before serialization. An extension change cannot merely relabel bytes.
+  The platform must reject a mismatched destination before writing.
+- Preserve Docs' explicit visual-editor choice for text-derived copies; do not
+  silently route those copies to Code or displace Code's normal text-file route.
+- The injected doc/odt/rtf consumer is implemented with mocks. Production support
+  requires Claude's actual converter/runtime, licensing, fidelity corpus and
+  injection. Missing converter capability must remain an explicit error.
+- The LibreOffice WebAssembly measurements are in 4.11 above; do not duplicate
+  that build.
+- Sheets formats/printing and PPTX/ODF conversion remain their assigned owners'
+  scope. Inline math Word export and WaveDrom remain named follow-ups where the
+  relevant parity ledger still lists them.
+
 ### 4.12 Native speed on the desktop (to decide)
 
 The desktop app (Tauri) runs the same `dist` in the system webview: its Rust is 185 lines
@@ -377,32 +660,39 @@ code would show. Linux's WebKitGTK webview is slower than Chrome for JS and draw
 Candidates, for the owner to decide: convert through a locally installed LibreOffice
 on the desktop; native IronCalc for large recalculations; native PDFium.
 
-### 4.x Cross-cutting clean-up
+### 4.x Cleanup and release documentation
 
-- [ ] **Stale docs.** `SECURITY.md` describes Electron. Root `THIRD-PARTY-NOTICES.txt` is
-      the Electron-era list; the web build generates its own, so delete the root file or
-      regenerate it. The 19 `docs/i18n/README.*.md` files mention removed tools; translate
-      the fix with the delegated model.
-- [ ] **Unreachable code.** `packages/project-store` is types only, `agent-core`'s
-      `electron-transport.ts` is renderer-side, and `window.desktop*` bridges in
-      `apps/*/src/shared` are unreachable on the web. Each goes away as its editor is
-      rewritten (6b, 7, 8).
-- [x] **CLI.** `sheet apply` refreshes stored formula values across the resulting
-      workbook, including dependents on untouched sheets and final coordinates after
-      row shifts / sheet renames. Unsupported formulas lose stale caches and keep the
-      warning policy. Four tests inspect saved XML values directly. No engine edits:
-      empty structural journals let the gateway load sheets needing only cache updates.
-      The CLI suite passes 434/434, its typecheck and standalone build pass, and the
-      bundled guide exposes `setRichText`.
-- [ ] **CLI templates.** The npm package `gladoffice` excludes the 80 MB template library,
-      so `design create --template <id>` works only inside the repo. Decide whether to
-      publish templates separately; the owner decides on npm publishing anyway.
-- [ ] **Unused dependencies:** `fast-xml-parser`, `@univerjs/data-validation` (sheets),
-      root `pngjs`. Run `knip`.
-- [ ] **Translation review.** All translations are model-written with no native-speaker
-      review. List this in the release notes.
+- `SECURITY.md` now describes browser/Tauri/BYOK boundaries instead of Electron.
+  It does not invent a private reporting contact or a response guarantee. Before
+  public release, maintainers need a verified reporting route and security
+  review, including native path scoping and the actual network surfaces.
+- Root `THIRD-PARTY-NOTICES.txt` is a browser-module/copied-asset/locked
+  WASM-Cargo inventory, **not an Electron-era list**. It was reconciled against
+  the 811-component browser inventory; repeat byte reconciliation for the final
+  generated artifact. The separate native inventory above does not replace it.
+- All **19 existing translated READMEs** were updated by Sol 6.1 at high effort
+  and mechanically checked for filenames, attribution, commands, placeholders
+  and Markdown structure. They track English SHA-256
+  `664b68e2d8a45d961ddee7ee8a9960ca1f3a0777ee694e5ac4dcbaaf6d357570`.
+  This is not 21-language runtime or native-speaker acceptance. See
+  [localization evidence](../handoff/dot/readme-localization-status.md).
+- Knip already ran as an audit. Its findings include dynamic/public/owned entry
+  points; it is not a license to delete everything flagged. See
+  [the classified audit](../handoff/dot/cleanup-audit.md). No clean final Knip
+  result is claimed. Recheck consumers before deleting remaining bridges,
+  React roots, type-only packages or dependencies.
+- CLI formula-cache/rich-text repairs have historical saved-output evidence;
+  the prior 434-test CLI pass is not a new final-root run. The npm package omits
+  the large template library, so repository template IDs need a distribution
+  decision. npm publication remains the owner's action.
+- Unused dependencies (`fast-xml-parser`, `@univerjs/data-validation`, root `pngjs`)
+  must be confirmed against real consumers before removal.
+- Translation review: all translations are model-written with no native-speaker
+  review. List this in the release notes.
 
-## 5. Verification recipe before any merge into `next`
+## 5. Local acceptance runbook and final delivery
+
+### 5.0 Verification recipe before any merge into `next`
 
 ```bash
 npm install
@@ -417,3 +707,340 @@ npm run build:web && node tools/check-web-build.mjs
 - **Never:** `git push`, deployment, weakening a test to make it pass, or bypassing the
   translation rule.
 - **TODO.md:** update the ledger at every merge, so the owner can follow along.
+
+### 5.1 Restore source without requiring cloud commit objects
+
+Use exactly two source inputs: the immutable original input Library item
+`libfile_5dfeeaf5b7a08191aac2e60db35e3f23` and the latest confirmed final cumulative
+ZIP. Intermediate deltas are not required. Until the final ZIP is confirmed, the
+checkpoint in section 1 is recovery evidence only. Extract the original input's
+`transfer` directory first. Native packages and built frontend binaries are not
+included in this source-only handoff; rebuild locally using the commands below.
+From the directory containing `transfer`, restore into a new, absent destination:
+
+```sh
+python3 transfer/dot-tools.py restore --delta /absolute/path/to/latest-confirmed.zip \
+  --destination gladoffice-restored
+cat gladoffice-restored-STATUS.md
+cd gladoffice-restored
+git status --short
+git branch --show-current
+git rev-parse HEAD 'HEAD^{tree}' 'gladoffice-dot-input^{tree}'
+```
+
+Expected: restore exits 0, every committed/index/working tree matches the archive
+manifest, and immutable input tree is
+`643944fe4120c28d8f71bc2070ba3c3cd01274ab`. A restored root can legitimately have a
+new snapshot commit ID. Do not run `pending` after delta restoration, check out a
+cloud-only SHA, fetch missing history, or overlay another directory on local work.
+Preserve staged/unstaged/untracked states and each owner's branch. Do not blindly
+replay worker commits already included in the root tree.
+
+For local integration with newer Claude work, export the restored root's binary
+patch and review/apply it in a separate local integration worktree:
+
+```sh
+git diff --binary --full-index gladoffice-dot-input HEAD > ../gladoffice-cloud.patch
+# In the separate local integration worktree, after preserving existing work:
+git apply --3way --index /absolute/path/to/gladoffice-cloud.patch
+```
+
+Export any final dirty work separately; the HEAD patch alone does not contain it.
+Resolve both sides deliberately, preserve Claude's ownership and both TODO
+conclusions, and rerun affected checks. A patch conflict is not permission to
+reset or overwrite the owner's current `next`.
+
+### 5.2 Record the local version, install inputs and build once
+
+Run the remaining checks on the restored/integrated current tree. The historical
+source IDs in section 1 identify cloud evidence; commands below use local HEAD.
+Current lockfile versions are Playwright **1.62.1**, Vite **7.3.7**, TypeScript
+**5.9.3** and Tauri CLI **2.12.1**. Use Node >=22.12, npm >=10, Python >=3.12,
+Rust >=1.88/stable, `wasm32-unknown-unknown` and wasm-bindgen-cli **0.2.114**.
+Keep downloaded prerequisites within the owner's normal approved setup. On Linux,
+use supported Playwright system libraries and native Tauri dependencies rather
+than copying this cloud's Debian library paths into Ubuntu/macOS/Windows.
+
+```sh
+node --version
+npm --version
+python3 --version
+rustc --version
+cargo --version
+git status --short
+git rev-parse HEAD 'HEAD^{tree}'
+npm ci --ignore-scripts
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.114 --locked
+npm run build:wasm
+npm run fixtures
+npm run fixtures -w @gladoffice/sheets
+npx playwright install --with-deps chromium firefox webkit
+mkdir -p "$HOME/.cache/gladoffice-e2e-tmp"
+export TMPDIR="$HOME/.cache/gladoffice-e2e-tmp"
+npm run typecheck:all
+npm run lint
+npm run check:english-comments
+npm run check:theme-colors
+npm run licenses
+npm run test:all
+GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 npm run build:web
+node tools/check-web-build.mjs
+cat dist/gladoffice-build.json
+```
+
+Run serially and stop on failure. Expected: each process exits 0; no type errors,
+no lint errors, existing warnings disclosed; every actually collected test has
+its result retained. `test:all` is a final-root gate, not a pass inferred from the
+bounded suites above. The build must reach final compression/report and exit 0;
+initial Brotli JS must remain under the existing 150 KiB budget with lazy editors.
+No timeout, assertion or budget should be weakened. Record the new build version,
+source tree, command/exit and a complete path/size/SHA-256 inventory of `dist`.
+Freeze those bytes while testing; rebuilding creates a different acceptance target.
+Do not use the cloud-only mobile/PDF launchers unchanged on an arbitrary local
+layout: their sibling worktree/browser-library assumptions are explicit in code.
+
+### 5.3 Chromium, Docs/PDF, full milestone and PWA
+
+**Reason and attempts:** system Chromium failed before the application started,
+with process-singleton AF_UNIX socket `EPERM`, including a supported elevated
+retry; official archive retrieval returned a 195-byte `SiteUnavailable` page.
+Firefox 153.0 and user-local WebKit 26.5 later worked. The independent WebKit/WPE
+clipboard control lost trusted HTML before GladOffice parsed it. No security bypass
+or synthetic rich-paste substitution is justified. Native clipboard and Chromium
+need a supported local environment. Earlier browser results are bounded to the
+artifacts named in section 1, not the new local build.
+
+In terminal A, from the repository root, start only the production preview:
+
+```sh
+cd apps/web
+npx vite preview --config vite.config.ts --port 4174 --strictPort
+```
+
+In terminal B, from the same repository root, retain each command's output and
+exit status. Do not use 4173. First run the blocked targeted gates:
+
+```sh
+export GLADOFFICE_TEST_URL=http://127.0.0.1:4174
+npx playwright test -c e2e/web/playwright.config.ts \
+  e2e/web/docs-format-painter.spec.ts --project=chromium \
+  --workers=1 --retries=0 --max-failures=3
+npx playwright test -c e2e/web/playwright.config.ts \
+  'e2e/web/pdf-(?!mobile).*\.spec\.ts' --project=chromium \
+  --workers=1 --retries=0 --max-failures=3
+npx playwright test -c e2e/web/playwright.config.ts \
+  e2e/web/docs-native-clipboard.spec.ts --project=webkit \
+  --workers=1 --retries=0 --max-failures=3
+```
+
+Expected for the current inventory: **four painter**, **39 non-mobile PDF**,
+**one trusted clipboard** case, all passing. Verify actual collection if source
+changes. Preserve normal-click focus/selection, rich and plain native paste/Undo,
+PDF saved content/annotations and byte/reopen assertions. An engine launch or
+clipboard-capability failure is blocked, not passed; retain its log separately.
+
+Then run the complete milestone sequentially against that same immutable build:
+
+```sh
+for browser in chromium firefox webkit; do
+  GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test \
+    -c e2e/web/playwright.config.ts --project="$browser" \
+    --workers=1 --retries=0 --max-failures=3 || break
+done
+```
+
+The full selection includes `layout.spec.ts`, `docs-layout.spec.ts` and
+`offline.spec.ts`: all 21 live languages, responsive layouts, offline/recovery and
+prefetched-editor behavior must retain their actual results. A fail-fast stop
+leaves later cases unrun. Record the collected, passed, failed and unrun totals
+per engine, not old takeover counts. Only clean completed aggregates can close
+the full milestone. Real installed PWA/file handling remains a separate manual
+release check. Lighthouse 13.5.0 is lockfile-pinned; on the same preview and a
+supported local Chromium installation, measure without a sandbox bypass:
+
+```sh
+npx lighthouse http://127.0.0.1:4174/ --preset=desktop \
+  --only-categories=performance --chrome-flags="--headless" \
+  --output=json --output-path=lighthouse-local.json
+node tools/check-web-performance.mjs lighthouse-local.json
+```
+
+Expected: performance >=95 and no WASM request before observed first contentful
+paint; preserve the JSON and exact environment. No current score is claimed.
+Stop preview with its own terminal/PID, never `pkill -f`.
+
+### 5.4 Phone widths, long labels, RTL and actual browser touch
+
+**Verified version:** all **32/32** cases pass on
+`242cfb3d` / `568a3af3742f7204`, including the final custom-tab field regression.
+The original failed locale/geometry attempts remain recorded; their repairs now
+have production acceptance. The commands below reproduce this bounded matrix
+on a later restored/integrated build if needed, rather than describing 32 pending
+cloud checks. Actual-device/IME, wider touch gestures, all dialogs/languages and
+other engines remain genuine separate acceptance scope.
+
+With the same local preview running, use the gated order below; stop after a
+failure, keep its trace/screenshot and do not count unreached flow steps:
+
+```sh
+export GLADOFFICE_TEST_URL=http://127.0.0.1:4174
+npx playwright test -c e2e/web/playwright.config.ts \
+  e2e/web/docs-mobile.spec.ts e2e/web/pdf-mobile.spec.ts --grep='en-390' \
+  --project=firefox --workers=1 --retries=0 --max-failures=3
+npx playwright test -c e2e/web/playwright.config.ts \
+  e2e/web/docs-mobile.spec.ts e2e/web/pdf-mobile.spec.ts --grep='en-320' \
+  --project=firefox --workers=1 --retries=0 --max-failures=3
+npx playwright test -c e2e/web/playwright.config.ts \
+  e2e/web/docs-mobile.spec.ts e2e/web/pdf-mobile.spec.ts --grep='(de|ar)-(320|390)' \
+  --project=firefox --workers=1 --retries=0 --max-failures=3
+npx playwright test -c e2e/web/playwright.config.ts \
+  e2e/web/pdf-mobile-properties.spec.ts --project=firefox \
+  --workers=1 --retries=0 --max-failures=3
+```
+
+Expected selections: **five + five + 20 + two** cases. The two touch cases must
+observe real browser `pointerType=touch`, preserve unchanged saved bytes, close/
+reopen, Escape focus, usable document stage and desktop preference restoration.
+The accepted Firefox run supports browser touchscreen injection. On another
+setup, unsupported input is blocked and must not be replaced with DOM dispatch. Mouse/
+keyboard viewport tests do not prove physical iOS/Android, software-keyboard,
+real pinch/pan or browser-generated touch cancellation. Those remain a manual
+supported-device acceptance task with the same documented build version.
+
+### 5.5 Current native package and installed desktop
+
+**Reason and attempts:** the earlier `de1f274` package and its independent
+`311ef0a2687fbb53` frontend passed extraction only. Its actual launch aborted in
+GTK with exit **134**, without a display. Authenticated TCP-disabled Xvfb could
+not establish listening sockets; tracing was denied before a syscall trace, so
+its exact socket errno is unknown. The current `242cfb3d` package compiles, bundles and passes all **15/15** actual
+package checks using frontend `568a3af3742f7204` (section 4.10). It has not
+been installed or executed. Full Cargo tests, real GUI and platform compatibility
+remain separate; the source-only 14 Rust and 57 Node passes cannot establish
+them. Use a logged-in supported desktop and build on a baseline compatible with
+the oldest intended distro.
+
+On Linux with native Tauri prerequisites, run source/package gates from the
+current repo after preparing and verifying its exact frontend. No GUI, installer
+or maintainer script is executed by the inspector:
+
+```sh
+node --test --test-concurrency=1 apps/desktop/scripts/preflight.test.mjs \
+  apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs \
+  apps/desktop/scripts/ci.test.mjs
+node apps/desktop/scripts/preflight.mjs
+cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
+export CARGO_TARGET_DIR="$PWD/apps/desktop/src-tauri/target"
+export CARGO_BUILD_JOBS=1
+export CARGO_PROFILE_RELEASE_LTO=false
+export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+cargo build --release --bins --features tauri/custom-protocol --locked \
+  --manifest-path apps/desktop/src-tauri/Cargo.toml
+cp "$CARGO_TARGET_DIR/release/gladoffice-desktop" "$CARGO_TARGET_DIR/release/gladoffice"
+(cd apps/desktop && node ../../node_modules/@tauri-apps/cli/tauri.js bundle \
+  --bundles deb --ci --no-sign)
+export GLADOFFICE_DEB="$CARGO_TARGET_DIR/release/bundle/deb/GladOffice_0.1.0_amd64.deb"
+node apps/desktop/scripts/verify-deb.mjs "$GLADOFFICE_DEB"
+sha256sum "$GLADOFFICE_DEB"
+```
+
+Preserve any previous package before overwriting its output path, keep the
+frontend frozen, and reserve at least the measured planning allowance of 6 GiB
+free for rebuild/package/extraction. The split Cargo/bundle route intentionally
+does not rerun the frontend hook. Native notice generation is offline and needs
+the exact locked Cargo/Rust cache; its missing-input error must remain a failure.
+Expected: Node **57/57**, preflight `readyForBuild: true`, Cargo tests/build exit 0,
+actual-deb report `ok: true`, every metadata/web/native-payload check passing and
+`installed: false, executed: false`. Record new package size/SHA-256 and recheck
+the complete frontend inventory after bundling. Do not substitute old 10/10 or
+13-check inspectors for today's source.
+
+For a non-installed GUI check, use the current verified package and fresh fixture
+copies in a real desktop session. Preserve display authorization and the desktop's
+runtime directory; do not copy cloud `LD_LIBRARY_PATH` values:
+
+```sh
+test -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}"
+qa=$(mktemp -d "${TMPDIR:-/tmp}/gladoffice-runtime.XXXXXX")
+dpkg-deb -x "$GLADOFFICE_DEB" "$qa/extracted"
+mkdir -p "$qa/home" "$qa/cache" "$qa/config" "$qa/data" "$qa/files"
+cp fixtures/generated/simple.docx "$qa/files/runtime.docx"
+cp "$qa/files/runtime.docx" "$qa/files/original.docx"
+sha256sum "$qa/files/original.docx" > "$qa/original.sha256"
+env -u LD_LIBRARY_PATH ldd "$qa/extracted/usr/bin/gladoffice"
+# Stop if ldd reports any unresolved library.
+if test -z "${XAUTHORITY:-}" && test -f "$HOME/.Xauthority"; then
+  export XAUTHORITY="$HOME/.Xauthority"
+fi
+env -u LD_LIBRARY_PATH -u PKG_CONFIG_PATH -u PKG_CONFIG_SYSROOT_DIR \
+  HOME="$qa/home" XDG_CACHE_HOME="$qa/cache" \
+  XDG_CONFIG_HOME="$qa/config" XDG_DATA_HOME="$qa/data" \
+  dbus-run-session -- "$qa/extracted/usr/bin/gladoffice" "$qa/files/runtime.docx"
+```
+
+Expected manual results: native Home/editor/icons/fonts render; no provider is
+configured; add `GLADOFFICE_RUNTIME_SAVE_20261010`, save in place, close/reopen and
+verify the marker plus original content in actual `word/document.xml`. Verify
+the original copy is untouched, the dirty flag/path are correct, Save As opens a
+second valid file, cancellation creates no unintended output, and no owned
+atomic-save sibling is left. Exercise native export cancellation separately.
+After closing the app, inspect the saved bytes rather than relying on a changed
+file hash alone:
+
+```sh
+sha256sum -c "$qa/original.sha256"
+python3 - "$qa/files/runtime.docx" "$qa/files/original.docx" <<'PYTHON'
+import sys, zipfile, xml.etree.ElementTree as ET
+from pathlib import Path
+
+def text(path):
+    with zipfile.ZipFile(path) as archive:
+        root = ET.fromstring(archive.read('word/document.xml'))
+    return ''.join(root.itertext())
+
+marker = 'GLADOFFICE_RUNTIME_SAVE_20261010'
+assert marker in text(sys.argv[1])
+assert marker not in text(sys.argv[2])
+assert not list(Path(sys.argv[1]).parent.glob('.gladoffice-save-*.tmp'))
+print('Saved DOCX contains the marker; original is unchanged; no save siblings remain.')
+PYTHON
+```
+
+A non-installed launch does not test OS associations. Install only through the
+owner's approved flow, then test launcher/double-click and `.oab` MIME integration.
+macOS/Windows Cargo, native save/dialog and nsis/dmg checks remain platform gates;
+CI is prepared but requires an owner-authorized remote/run. No push or signing is
+authorized by this runbook.
+
+### 5.6 Implementation dependencies are not deferred tests
+
+Do not ask local QA to manufacture these missing capabilities:
+
+- Strong Sheets mixed source/output atomic publication requires real native
+  model/history/controller participation (section 4.7).
+- Faithful automatic Docs PDF/page-image bytes require a paginated backend that
+  preserves mixed paper sizes, selectable text and fonts (section 4.10).
+- Claude owns production dock/session/attachment/writer ports and Code/Design/new
+  Slides adapters, converter runtime and Sheets formats/printing. Current shared
+  test hosts cannot substitute for that wiring.
+- Rich Office/PDF attachment extraction and production picker lifecycle are
+  outside the implemented bounded text reader.
+- Real paid-provider CORS needs new owner authorization/keys; no real-provider
+  call was made or is authorized by these commands.
+
+### 5.7 Delivery rule
+
+Finish cloud-feasible work before returning a final package. Then freeze all
+writers, capture every branch/index/working tree and unfinished draft, restore
+that final cumulative delta in a new directory, independently compare its content
+against the manifest, and confirm Library persistence with bytes and SHA-256.
+A prior regular checkpoint or earlier fresh restore does not certify that final
+archive. Keep logs for failed and repaired attempts; distinguish passed, failed,
+unrun, environment-blocked and missing implementation. Source handoffs exclude
+node_modules, dist, target, browser binaries and native packages. The expected
+final deliverable is one cumulative source ZIP used together with the retained
+original input, plus its STATUS, confirmed Library identity, byte size and SHA-256.
+A successful cloud deb is evidence, not an implied binary attachment in that ZIP.
+Never call this provisional branch a green 6b/final milestone while its required
+gates remain open. Never push, deploy, sign or publish without authorization.

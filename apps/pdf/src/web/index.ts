@@ -6,18 +6,29 @@
  */
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { EditorContext, EditorHandle } from '@gladoffice/platform';
+import type {
+  EditorContext,
+  EditorHandle,
+  EditorOutputReservation,
+  OfficeFile,
+} from '@gladoffice/platform';
 import { htmlDir, htmlLang, isLang, type Lang } from '@gladoffice/i18n';
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import { App } from '@/app/App';
+import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
+import { pdfMutationGate, reservePdfOutputMutations } from '@/app/document/mutation-reservation';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
-import { openFile } from '@/app/hooks/useFileActions';
+import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/useFileActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
+import { useViewStore } from '@/app/stores/viewStore';
+import { copyReadingPosition, flushReadingPositions } from '@/app/view/reading-position';
+import { installXfaWarningSession } from '@/app/forms/xfa-session';
+import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { currentDocumentBytes, editorStore } from '@/app/editor/editorSession';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import {
-  setCjkRegion,
   setFallbackFontSource,
   setRareHanFontSource,
   setRegionalFontSource,
@@ -25,9 +36,10 @@ import {
 } from '@/engine/text/config';
 import { REGIONAL_FONTS, loadRegionalFont } from '@/engine/fonts/fallback';
 import { registerBundledFont } from '@/engine/text/util/localFonts';
-import { setPlatform } from '@/platform';
+import { getPlatform, setPlatform } from '@/platform';
 import { gladofficePlatform } from './platform';
 import { fontUrls } from './fonts';
+import { fontCache } from './font-cache';
 import '@gladoffice/ui/tokens.css';
 import '@/app/styles.css';
 import './theme.css';
@@ -40,18 +52,6 @@ export interface PdfEditorHandle extends EditorHandle {
   setTheme(theme: Theme): void;
 }
 
-/** Chinese and Japanese forms of shared ideographs follow the UI language. */
-function cjkRegionFor(lang: Lang): CjkRegion {
-  if (lang === 'zh') return 'SC';
-  if (lang === 'zh-TW') return 'TC';
-  if (lang === 'ja') return 'JP';
-  return /^ja/i.test(navigator.language)
-    ? 'JP'
-    : /^zh-(TW|HK|MO|Hant)/i.test(navigator.language)
-      ? 'TC'
-      : 'SC';
-}
-
 function configureEngine(): void {
   configurePdfium({ wasmUrl: new URL(pdfiumWasmUrl, document.baseURI).href });
   // Warm the engine while the UI boots.
@@ -59,12 +59,12 @@ function configureEngine(): void {
   setFallbackFontSource({ url: fontUrls.latin });
   for (const region of Object.keys(REGIONAL_FONTS) as CjkRegion[]) {
     const font = REGIONAL_FONTS[region];
-    setRegionalFontSource(region, { url: fontUrls[region], sha256: font.sha256, cache: true });
+    setRegionalFontSource(region, { url: fontUrls[region], sha256: font.sha256, cache: fontCache });
     registerBundledFont(font.family, async () => (await loadRegionalFont(region))?.bytes ?? null);
   }
   setRareHanFontSource({
     url: fontUrls.rareHan,
-    cache: true,
+    cache: fontCache,
     sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058',
   });
 }
@@ -78,10 +78,20 @@ export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
 ): Promise<PdfEditorHandle> {
-  setPlatform(gladofficePlatform(context.platform));
+  let disposed = false;
+  const cancelled = () => new DOMException('The save was cancelled.', 'AbortError');
+  const identity = { id: context.file?.id ?? crypto.randomUUID(), name: context.file?.name };
+  useViewStore.getState().setReadingKey(identity.id);
+  const platform = gladofficePlatform(context.platform, {
+    openNew: context.openNew,
+    exportFile: context.exportFile,
+    isCurrent: () => !disposed && getPlatform() === platform,
+  });
+  setPlatform(platform);
   configureEngine();
   let lang: Lang = isLang(context.lang) ? context.lang : 'en';
-  setCjkRegion(cjkRegionFor(lang));
+  const cjkPreferences = createCjkPreferences(lang);
+  const releaseCjkPreferences = installCjkPreferences(cjkPreferences);
   await initI18n(lang);
 
   const root = createRoot(container);
@@ -94,6 +104,46 @@ export async function mountEditor(
     await openFile({ name: i18next.t('app.untitled'), bytes: await createBlankDocument() });
   }
 
+  const onNewShortcut = (event: KeyboardEvent) => {
+    if (
+      disposed ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.shiftKey ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.key.toLowerCase() !== 'n' ||
+      !canCreateNewPdf()
+    )
+      return;
+    event.preventDefault();
+    void newBlank();
+  };
+  window.addEventListener('keydown', onNewShortcut);
+
+  const revisionToken = () => {
+    const state = useDocumentStore.getState();
+    const editor = editorStore.getState();
+    return `${state.revision}:${state.pageRevisions.join(',')}:${editor.pages.map((page) => page.revision).join(',')}:${editor.dirty}`;
+  };
+  const snapshot = () => {
+    const state = useDocumentStore.getState();
+    const live =
+      !disposed && getPlatform() === platform && !state.loading && !state.doc?.isDisposed;
+    return {
+      document: state.loading ? null : state.doc,
+      documentKey: state.sourceGeneration,
+      revision: revisionToken(),
+      canSave: live && ((!!state.doc && !!state.file) || (!state.doc && !!context.file)),
+      willRewrite:
+        !!state.doc &&
+        (state.dirty ||
+          !state.synced ||
+          (editorStore.document?.hostDocument === state.doc && editorStore.getState().dirty)),
+    };
+  };
+  const warning = installXfaWarningSession(snapshot);
+  warning.sync();
+
   // Every change is reported, not only the first: the shell counts them to tell
   // whether the copy it just saved is still the latest.
   let adopting = false;
@@ -104,6 +154,7 @@ export async function mountEditor(
     context.onDirty(true);
   };
   const stopDocument = useDocumentStore.subscribe((state, previous) => {
+    warning.sync();
     if (
       state.dirty &&
       (!previous.dirty ||
@@ -116,36 +167,84 @@ export async function mountEditor(
   });
   let editorPages = '';
   const stopEditor = editorStore.subscribe((state) => {
+    warning.sync();
     const pages = state.pages.map((page) => page.revision).join();
     if (state.dirty && pages !== editorPages) changed();
     editorPages = pages;
   });
 
-  // The shell's identity for this document; a Save As gives it a new one.
-  const identity = { id: context.file?.id ?? crypto.randomUUID() };
-  // After the shell wrote the file: adopt its identity and name, and when nothing
-  // changed meanwhile, the saved bytes (an unchanged document then saves byte-identically).
-  let lastSaved: { bytes: Uint8Array; changes: number } | undefined;
+  let userSaveGeneration = 0;
+  let lastSaved:
+    | {
+        bytes: Uint8Array;
+        changes: number;
+        sourceGeneration: number;
+        document: ReturnType<typeof useDocumentStore.getState>['doc'];
+        generation: number;
+      }
+    | undefined;
+  const sameBytes = (a: Uint8Array, b: Uint8Array) =>
+    a.length === b.length && a.every((byte, index) => byte === b[index]);
   const onSaveComplete = (event: Event) => {
-    const detail = (
-      event as CustomEvent<{ file?: { id?: string; name?: string }; clean?: boolean }>
-    ).detail;
-    const name = detail?.file?.name;
-    if (typeof detail?.file?.id === 'string') identity.id = detail.file.id;
-    const saved = lastSaved;
-    const st = useDocumentStore.getState();
-    if (!name || !st.file) return;
-    if (!detail.clean || !saved || saved.changes !== changes) {
-      st.setFile({ ...st.file, name });
+    const detail = (event as CustomEvent<{ file?: OfficeFile; clean?: boolean }>).detail;
+    const file = detail?.file;
+    const receipt = lastSaved;
+    const state = useDocumentStore.getState();
+    if (
+      disposed ||
+      getPlatform() !== platform ||
+      !receipt ||
+      !file ||
+      typeof file.id !== 'string' ||
+      !file.id ||
+      typeof file.name !== 'string' ||
+      !(file.bytes instanceof Uint8Array) ||
+      !sameBytes(file.bytes, receipt.bytes) ||
+      state.loading ||
+      state.sourceGeneration !== receipt.sourceGeneration ||
+      receipt.generation !== userSaveGeneration
+    )
+      return;
+    lastSaved = undefined;
+    flushReadingPositions();
+    if (identity.id !== file.id) {
+      copyReadingPosition(identity.id, file.id);
+      identity.id = file.id;
+      useViewStore.getState().setReadingKey(file.id);
+    }
+    identity.name = file.name;
+    if (!state.file) {
+      context.onTitle(file.name);
       return;
     }
-    adopting = true;
-    void st
-      .replaceBytes(saved.bytes)
-      .then(() => {
+    state.setFile({ ...state.file, name: file.name });
+    if (!detail.clean || receipt.changes !== changes || state.doc !== receipt.document) return;
+    // The asynchronous reopen validates again immediately before installation.
+    void state
+      .replaceBytes(receipt.bytes, undefined, () => {
+        if (
+          disposed ||
+          getPlatform() !== platform ||
+          changes !== receipt.changes ||
+          userSaveGeneration !== receipt.generation
+        )
+          throw cancelled();
+        adopting = true;
+      })
+      .then((installed) => {
+        if (
+          !installed ||
+          disposed ||
+          useDocumentStore.getState().doc !== installed ||
+          changes !== receipt.changes
+        )
+          return;
         const now = useDocumentStore.getState();
-        if (now.file) now.setFile({ name, bytes: saved.bytes });
+        now.setFile({ name: file.name, bytes: receipt.bytes });
         now.setDirty(false);
+      })
+      .catch(() => {
+        // The external save succeeded; stale local adoption must preserve current edits.
       })
       .finally(() => {
         adopting = false;
@@ -153,25 +252,117 @@ export async function mountEditor(
   };
   window.addEventListener('gladoffice-save-complete', onSaveComplete);
 
+  const agent = context.agentSessionId
+    ? createPdfAgentSurface({
+        sessionId: context.agentSessionId,
+        ...(context.agentHost ? { host: context.agentHost } : {}),
+      })
+    : undefined;
+
+  const entry =
+    agent && context.agentSessionId
+      ? installPdfAgentEntry({
+          surface: agent,
+          sessionId: context.agentSessionId,
+          ...(context.agentHost ? { host: context.agentHost } : {}),
+        })
+      : undefined;
+  const reservations = new Set<EditorOutputReservation>();
+  const initialInert = container.inert === true;
+  const updateInert = () => {
+    if (!disposed && getPlatform() === platform)
+      container.inert = initialInert || pdfMutationGate.reserved;
+  };
+  const stopReservationView = pdfMutationGate.subscribe(updateInert);
+  updateInert();
+
   return {
-    async save() {
-      const st = useDocumentStore.getState();
-      // Until the document is open (a password prompt, an error) its bytes stay
-      // as they came; a new tab with nothing open yet saves as a blank page.
-      const bytes = st.doc
-        ? await currentDocumentBytes()
-        : context.file
-          ? context.file.bytes.slice()
-          : await createBlankDocument();
-      if (!bytes) throw new Error(i18next.t('app.saveFailed'));
-      lastSaved = { bytes, changes };
-      return {
-        id: identity.id,
-        name: st.file?.name ?? context.file?.name ?? 'Untitled.pdf',
-        bytes: bytes.slice(),
-        mimeType: 'application/pdf',
-        lastModified: Date.now(),
+    ...(agent ? { agent: entry?.surface ?? agent } : {}),
+    async reserveAgentOutput() {
+      if (disposed || getPlatform() !== platform)
+        return {
+          ok: false as const,
+          code: 'disposed' as const,
+          message: 'The PDF mount is closed',
+        };
+      const reserved = await reservePdfOutputMutations();
+      if (!reserved.ok) return reserved;
+      if (disposed || getPlatform() !== platform) {
+        reserved.value.release();
+        return {
+          ok: false as const,
+          code: 'disposed' as const,
+          message: 'The PDF mount was replaced',
+        };
+      }
+      const owned = {
+        release() {
+          reservations.delete(owned);
+          reserved.value.release();
+        },
       };
+      reservations.add(owned);
+      return { ok: true as const, value: owned };
+    },
+    async save(options) {
+      const lease = pdfMutationGate.enter();
+      try {
+        const before = useDocumentStore.getState();
+        const background = options?.background === true;
+        const generation = background ? userSaveGeneration : ++userSaveGeneration;
+        if (disposed || getPlatform() !== platform || before.loading || before.doc?.isDisposed)
+          throw cancelled();
+        if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
+          throw cancelled();
+        const target = useDocumentStore.getState();
+        const revision = revisionToken();
+        const startedChanges = changes;
+        if (
+          disposed ||
+          target.loading ||
+          target.doc !== before.doc ||
+          target.sourceGeneration !== before.sourceGeneration ||
+          (!background && generation !== userSaveGeneration)
+        )
+          throw cancelled();
+        // Unopened password/error cases preserve their exact original bytes.
+        const bytes = target.doc
+          ? await currentDocumentBytes()
+          : context.file
+            ? context.file.bytes.slice()
+            : await createBlankDocument();
+        const current = useDocumentStore.getState();
+        if (
+          disposed ||
+          getPlatform() !== platform ||
+          current.loading ||
+          current.doc !== target.doc ||
+          current.sourceGeneration !== target.sourceGeneration ||
+          current.doc?.isDisposed ||
+          revisionToken() !== revision ||
+          changes !== startedChanges ||
+          (!background && generation !== userSaveGeneration)
+        )
+          throw cancelled();
+        if (!bytes) throw new Error(i18next.t('app.saveFailed'));
+        if (!background)
+          lastSaved = {
+            bytes: bytes.slice(),
+            changes,
+            sourceGeneration: current.sourceGeneration,
+            document: current.doc,
+            generation,
+          };
+        return {
+          id: identity.id,
+          name: target.file?.name ?? identity.name ?? 'Untitled.pdf',
+          bytes: bytes.slice(),
+          mimeType: 'application/pdf',
+          lastModified: Date.now(),
+        };
+      } finally {
+        lease.release();
+      }
     },
     focus() {
       container
@@ -179,20 +370,37 @@ export async function mountEditor(
         ?.focus({ preventScroll: true });
     },
     async setLang(next) {
-      if (!isLang(next) || next === lang) return;
+      if (disposed || !isLang(next) || next === lang) return;
       await changeLanguage(next);
+      if (disposed) return;
       lang = next;
-      setCjkRegion(cjkRegionFor(next));
+      cjkPreferences.setLanguage(next);
       document.documentElement.lang = htmlLang(next);
       document.documentElement.dir = htmlDir(next);
     },
     setTheme: applyTheme,
     dispose() {
+      if (disposed) return;
+      entry?.dispose();
+      agent?.dispose();
+      stopReservationView();
+      for (const reservation of reservations) reservation.release();
+      container.inert = initialInert;
+      flushReadingPositions();
+      disposed = true;
+      userSaveGeneration++;
+      lastSaved = undefined;
+      warning.dispose();
+      window.removeEventListener('keydown', onNewShortcut);
       window.removeEventListener('gladoffice-save-complete', onSaveComplete);
       stopDocument();
       stopEditor();
       root.unmount();
-      useDocumentStore.getState().close();
+      releaseCjkPreferences();
+      if (getPlatform() === platform) {
+        useDocumentStore.getState().close();
+        useViewStore.getState().setReadingKey(null);
+      }
     },
   };
 }

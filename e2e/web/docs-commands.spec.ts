@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: Apache-2.0
+import { readFile } from 'node:fs/promises'
+import { expect, test, type Page } from '@playwright/test'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+
+async function openDocument(page: Page, twoPages = false) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({
+    bodyXml:
+      '<w:p><w:r><w:t>Document command content</w:t></w:r></w:p>' +
+      (twoPages
+        ? '<w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:t>Second page content</w:t></w:r></w:p>'
+        : ''),
+  })
+  await dropFile(
+    page,
+    'Commands.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  return editor(page, 'docs')
+}
+
+test('Docs File commands and browser shortcuts reach print, export and preferences', async ({
+  page,
+}) => {
+  const frame = await openDocument(page)
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
+  const preferences = frame.getByRole('dialog', { name: 'Preferences' })
+  await preferences.getByRole('combobox').selectOption('mm')
+  await preferences.getByRole('button', { name: 'Close', exact: true }).click()
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
+  await expect(preferences.getByRole('combobox')).toHaveValue('mm')
+  await page.keyboard.press('Escape')
+  await frame.locator('.tiptap').first().click()
+  await page.keyboard.press('Control+/')
+  const shortcuts = frame.getByRole('dialog', { name: 'Keyboard Shortcuts' })
+  await shortcuts.getByPlaceholder('Search shortcuts').fill('Print')
+  await expect(shortcuts.locator('.sc-list')).toContainText('Print')
+  await expect(shortcuts.locator('.sc-list')).not.toContainText('Bold')
+  await page.keyboard.press('Escape')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await expect(frame.getByRole('menuitem', { name: /^Print/ })).toBeEnabled()
+  await expect(frame.getByRole('menuitem', { name: /^Keyboard Shortcuts/ })).toBeEnabled()
+  const next = page.waitForEvent('download')
+  await frame.getByRole('menuitem', { name: 'Export HTML…', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toBe('Commands.html')
+  expect(await readFile((await download.path())!, 'utf8')).toContain('Document command content')
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})
+
+test('Docs zoom shortcuts preserve content and leave browser scale unchanged', async ({ page }) => {
+  const frame = await openDocument(page)
+  const content = frame.locator('.tiptap').first()
+  await content.click()
+  const html = await content.innerHTML()
+  const width = await page.evaluate(() => window.innerWidth)
+  await page.keyboard.press('Control+0')
+  await expect(frame.locator('.zoom-value')).toHaveText('100%')
+  await page.keyboard.press('Control+=')
+  await expect(frame.locator('.zoom-value')).toHaveText('110%')
+  await page.keyboard.press('Control+-')
+  await expect(frame.locator('.zoom-value')).toHaveText('100%')
+  await page.keyboard.press('Control+-')
+  await expect(frame.locator('.zoom-value')).toHaveText('90%')
+  await page.keyboard.press('Control+0')
+  await expect(frame.locator('.zoom-value')).toHaveText('100%')
+  expect(await content.innerHTML()).toBe(html)
+  expect(await page.evaluate(() => window.innerWidth)).toBe(width)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+})
+
+test.describe('during document hydration', () => {
+  // An active service worker bypasses the parser request held by this test.
+  test.use({ serviceWorkers: 'block' })
+
+  test('Docs commands used while opening do not dirty the document', async ({ page }) => {
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let blocked = false
+    await page.context().route('**/parse-worker-*.js', async (route) => {
+      blocked = true
+      await gate
+      await route.continue()
+    })
+    try {
+      const frame = await openDocument(page)
+      await expect.poll(() => blocked, { timeout: 5000 }).toBe(true)
+      await frame.locator('.gladoffice-file-menu-trigger').click()
+      await frame.getByRole('menuitem', { name: 'Preferences', exact: true }).click()
+      const preferences = frame.getByRole('dialog', { name: 'Preferences' })
+      await expect(preferences).toBeVisible()
+      release()
+      await expect(frame.locator('.editor-scroll .tiptap')).toContainText(
+        'Document command content',
+      )
+      await preferences.getByRole('button', { name: 'Close', exact: true }).click()
+      await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+      await frame.locator('.gladoffice-file-menu-trigger').click()
+      await expect(frame.getByRole('menuitem', { name: /^Print/ })).toBeEnabled()
+    } finally {
+      release()
+    }
+  })
+})
+
+test('Docs print shortcut and preview PDF export reach browser printing', async ({ page }) => {
+  const frame = await openDocument(page, true)
+  await frame.locator('body').evaluate(() => {
+    window.print = () => {
+      const selected = [
+        ...document.querySelectorAll('.pagination-preview .pv-page:not(.pv-print-skip)'),
+      ]
+      document.body.setAttribute('data-printed', String(selected.length))
+      // Each page clips a complete content clone. Inspect text inside its
+      // visible clip window, rather than off-page text still present in the DOM.
+      document.body.setAttribute(
+        'data-printed-text',
+        selected
+          .map((sheet) => {
+            const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_TEXT)
+            const text: string[] = []
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+              const clip = node.parentElement?.closest('.pv-clip')
+              if (!clip) continue
+              const bounds = clip.getBoundingClientRect()
+              const range = document.createRange()
+              range.selectNodeContents(node)
+              if (
+                [...range.getClientRects()].some(
+                  (rect) =>
+                    rect.bottom > bounds.top + 0.5 &&
+                    rect.top < bounds.bottom - 0.5 &&
+                    rect.right > bounds.left &&
+                    rect.left < bounds.right,
+                )
+              ) {
+                text.push(node.textContent ?? '')
+              }
+            }
+            return text.join('')
+          })
+          .join('\n'),
+      )
+    }
+  })
+  await frame.locator('.tiptap').first().click()
+  await page.keyboard.press('Control+p')
+  const dialog = frame.locator('.print-dialog')
+  await expect(dialog).toBeVisible()
+  await dialog.getByLabel('Custom range', { exact: true }).check()
+  await dialog.getByPlaceholder('e.g. 1,3,5-8').fill('99')
+  await expect(dialog.getByRole('button', { name: 'Print', exact: true })).toBeDisabled()
+  await dialog.getByLabel('All pages', { exact: true }).check()
+  // A newly installed preview service worker can show an update notification
+  // over the lower-right dialog buttons. Close it through its visible control.
+  const updateNotice = page
+    .locator('#notices .notice')
+    .filter({ hasText: 'An GladOffice update is ready.' })
+  if (await updateNotice.isVisible()) {
+    await updateNotice.getByRole('button', { name: 'Dismiss notification' }).click()
+  }
+  await dialog.getByRole('button', { name: 'Print', exact: true }).click()
+  await expect(frame.locator('body')).toHaveAttribute('data-printed', '2')
+  await expect(dialog).toHaveCount(0)
+  await frame.getByText('View', { exact: true }).first().click()
+  await frame.getByRole('button', { name: 'Page Preview', exact: true }).click()
+  await frame.getByRole('button', { name: 'Export PDF', exact: true }).click()
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Next page', exact: true }).click()
+  await dialog.getByLabel('Current page', { exact: true }).check()
+  await dialog.getByRole('button', { name: 'Print', exact: true }).click()
+  await expect(frame.locator('body')).toHaveAttribute('data-printed', '1')
+  await expect(frame.locator('body')).toHaveAttribute('data-printed-text', /Second page content/)
+  await expect(frame.locator('body')).not.toHaveAttribute(
+    'data-printed-text',
+    /Document command content/,
+  )
+  await frame.getByRole('button', { name: 'Export PDF', exact: true }).click()
+  await dialog.getByLabel('Custom range', { exact: true }).check()
+  await dialog.getByPlaceholder('e.g. 1,3,5-8').fill('1')
+  await dialog.getByRole('button', { name: 'Print', exact: true }).click()
+  await expect(frame.locator('body')).toHaveAttribute('data-printed', '1')
+  await expect(frame.locator('body')).toHaveAttribute(
+    'data-printed-text',
+    /Document command content/,
+  )
+  await expect(frame.locator('body')).not.toHaveAttribute(
+    'data-printed-text',
+    /Second page content/,
+  )
+  await frame.getByRole('button', { name: 'Export PDF', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(frame.locator('.pagination-preview')).toBeVisible()
+})
+
+test('Docs Home Editing is available on Mac and browser References hides Zotero', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel', configurable: true }),
+  )
+  const frame = await openDocument(page)
+  const editing = frame.locator('.rb-editing')
+  await expect(editing).toBeVisible()
+  await editing.getByRole('button', { name: 'Find', exact: true }).click()
+  await expect(frame.locator('.find-panel')).toBeVisible()
+  await frame.getByText('References', { exact: true }).first().click()
+  await expect(frame.getByText('Zotero', { exact: true })).toHaveCount(0)
+  await expect(frame.getByRole('button', { name: 'Insert Footnote', exact: true })).toBeVisible()
+})
+
+test('Docs hanging indent uses browser-safe keys and remains undoable', async ({ page }) => {
+  const frame = await openDocument(page)
+  const content = frame.locator('.tiptap').first()
+  const paragraph = content.locator('p').first()
+  await content.click()
+  const original = await paragraph.evaluate((element) => getComputedStyle(element).textIndent)
+  await page.keyboard.press('Control+Alt+Shift+BracketRight')
+  await expect(paragraph).toHaveCSS('text-indent', '-48px')
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
+  await page.keyboard.press('Control+z')
+  await expect(paragraph).toHaveCSS('text-indent', original)
+  await page.keyboard.press('Control+Alt+Shift+BracketRight')
+  await expect(paragraph).toHaveCSS('text-indent', '-48px')
+  await page.keyboard.press('Control+Alt+Shift+BracketLeft')
+  await expect(paragraph).toHaveCSS('text-indent', original)
+  await expect(page.locator('.tab')).toHaveCount(1)
+  expect(page.context().pages()).toHaveLength(1)
+})

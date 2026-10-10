@@ -2,6 +2,7 @@
 // Modified by GladOffice: moved from apps/docs/src/renderer/editor/extensions.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import { ScriptFonts } from './script-fonts'
+import { docsHost } from '../host'
 import { Editor, Extension, Node } from '@tiptap/core'
 import { StreamingTailGuardExtension } from './streaming-tail-guard'
 import type { ChainedCommands, RawCommands } from '@tiptap/core'
@@ -3845,7 +3846,7 @@ export const ImageCopyExtension = Extension.create({
           return false
         }
       }
-      const write = window.desktop?.copyImageToClipboard?.(dataUrl, imageMetaJson(node.attrs))
+      const write = docsHost(this.editor).copyImageToClipboard?.(dataUrl, imageMetaJson(node.attrs))
       // no bridge: keep the default HTML-only copy instead of an empty clipboard
       if (!write) return false
       event.preventDefault()

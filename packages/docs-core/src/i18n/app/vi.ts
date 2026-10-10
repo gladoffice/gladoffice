@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/vi.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -85,6 +88,7 @@ export const vi = {
   appExportingPdf: 'Đang xuất PDF…',
   appExportingHtml: 'Đang xuất HTML…',
   appExportPdf: 'Xuất PDF',
+  appExportHtml: 'Xuất HTML…',
   appExportPdfFailed: 'Xuất PDF thất bại: {error}',
   appExportHtmlFailed: 'Xuất HTML thất bại: {error}',
   appPrintGroupFailed: 'In nhóm trang thất bại',
@@ -164,6 +168,9 @@ export const vi = {
   appOpenReadOnly: 'Mở chỉ đọc',
   appProtectPwdOptional: 'Mật khẩu bảo vệ',
   appWrongPassword: 'Mật khẩu không chính xác',
+  appProtectFailed: 'Không thể cập nhật cài đặt bảo vệ: {error}',
+  appPasswordFailed: 'Không thể xác minh mật khẩu: {error}',
+  appProtectPasswordUnavailable: 'Tính năng mã hóa bằng mật khẩu không khả dụng cho tài liệu này.',
   appCompareFailed: 'So sánh thất bại: {error}',
   appCompareResult: 'Kết quả so sánh',
   appCompareWithPrefix: 'So với ',
@@ -301,13 +308,13 @@ export const vi = {
   appTabBar: 'Thanh dọc',
   appTabClear: 'Xóa',
   appAiSettings: 'Cài đặt AI',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Đang kiểm tra…',
   appLoggedIn: 'Đã đăng nhập',
   appLoggedInEmail: 'Đã đăng nhập: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Đang chờ đăng nhập trên trình duyệt…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Mô hình',
   appCut: 'Cắt',
   appCopy: 'Sao chép',
@@ -516,4 +523,29 @@ export const vi = {
   appUpdateStyleTip: 'Cập nhật kiểu này từ vùng chọn hiện tại (ghi lại vào styles.xml)',
   appNewStyleFromSelection: 'Tạo kiểu mới từ vùng chọn hiện tại',
   appStyleNamePlaceholder: 'Tên kiểu',
+  // Markdown block controls
+  appMdBlockStyle: 'Kiểu khối',
+  appMdText: 'Văn bản',
+  appMdCodeBlock: 'Khối mã',
+  appMdInlineCode: 'Mã nội tuyến',
+  appMdTaskList: 'Danh sách công việc',
+  appMdTaskToggle: 'Đổi trạng thái công việc',
+  appMdDivider: 'Đường phân cách',
+  appMdSlashMenu: 'Chèn khối',
+  appMdNoResults: 'Không có lệnh phù hợp',
+  appMdBlockActions: 'Kéo để di chuyển hoặc mở thao tác của khối',
+  appMdAddBelow: 'Thêm bên dưới',
+  appMdDuplicate: 'Nhân bản khối',
+  appMdMoveUp: 'Di chuyển khối lên',
+  appMdMoveDown: 'Di chuyển khối xuống',
+  appMdDelete: 'Xóa khối',
+  appMdOpenUnsupported:
+    'Tài liệu Markdown này chứa nội dung mà Docs không thể giữ nguyên. Hãy mở trong Code & Text.',
+  appMdSaveUnsupported:
+    'Không thể lưu chỉnh sửa này dưới dạng Markdown. Hãy hoàn tác hoặc xuất một bản sao Word.',
+  appMdImportWarning:
+    'Một số nội dung Markdown được hiển thị dưới dạng phần giữ chỗ. Mã nguồn của chúng được giữ nguyên khi lưu.',
+  appDocsFormatOpenUnsupported: 'Không thể mở định dạng tài liệu này. Chi tiết: {details}',
+  appDocsFormatSaveUnsupported: 'Không thể lưu tài liệu này ở định dạng gốc. Chi tiết: {details}',
+  appDocsFormatWarning: 'Ghi chú về chuyển đổi định dạng: {details}',
 } satisfies Record<keyof typeof zh, string>

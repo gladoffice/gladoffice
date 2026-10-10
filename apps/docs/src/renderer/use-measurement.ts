@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: move measurement unit names into the Svelte Preferences dialog.
 import { useSyncExternalStore } from 'react'
 import { useI18n, type StringKey } from './i18n/locale'
 import {
@@ -16,14 +18,6 @@ const ABBR_KEYS: Record<MeasurementUnit, StringKey> = {
   mm: 'appUnitMmAbbr',
   pt: 'appUnitPtAbbr',
   pi: 'appUnitPiAbbr',
-}
-
-export const UNIT_NAME_KEYS: Record<MeasurementUnit, StringKey> = {
-  in: 'appUnitInches',
-  cm: 'appUnitCentimeters',
-  mm: 'appUnitMillimeters',
-  pt: 'appUnitPoints',
-  pi: 'appUnitPicas',
 }
 
 export interface Measurement {

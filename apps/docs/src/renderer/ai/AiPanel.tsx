@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: remove cloud-account UI and upstream trademark artwork.
+// Modified by GladOffice: isolate rollback from preceding AI edits and subsequent typing in undo history.
 import { aiPanelWidthAtPointer, AiPanelSideButton } from '@gladoffice/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import type { Block } from '@gladoffice/docx-engine'
 import { AgentLoop, composeSkills, streamText, type AgentImage } from '@gladoffice/agent-core'
 import { imageGenerationAvailable, mediaAnalysisAvailable } from '@gladoffice/ai-provider/browser'
@@ -44,7 +46,7 @@ import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { currentDocGeneration } from '../file-actions'
 import { createFilesSkill } from '@gladoffice/docs-core/ai/files-skill'
 import { boundChatHistory } from '@gladoffice/docs-core/ai/chat-retention'
-import { createElectronTransport } from '@gladoffice/docs-core/ai/transport'
+import { createDocsTransport } from '@gladoffice/docs-core/ai/transport'
 import { useI18n, t as tModule, aiLangDirective, type StringKey } from '../i18n/locale'
 import { Markdown } from '@gladoffice/ui'
 import { AiComposer, AiScopeQuote, AiTypingIndicator, type AiScopeQuoteData } from '@gladoffice/ui'
@@ -647,9 +649,9 @@ export function AiPanel({
     })
   }
 
-  const transportRef = useRef<ReturnType<typeof createElectronTransport> | null>(null)
+  const transportRef = useRef<ReturnType<typeof createDocsTransport> | null>(null)
   if (!transportRef.current)
-    transportRef.current = createElectronTransport(() => settingsRef.current)
+    transportRef.current = createDocsTransport(() => settingsRef.current, window.desktop)
 
   /**
    * Long-form writing: one tool-less request whose reply is the fragment, streamed
@@ -749,7 +751,7 @@ export function AiPanel({
           () => notesAccessRef.current,
           () => mediaAnalysisAvailable(settingsRef.current, false),
         ),
-        createFilesSkill(availableAttachments),
+        createFilesSkill(availableAttachments, window.desktop),
       ]),
       captureSnapshot: () => editorRef.current.getJSON() as PmNode,
       events: {
@@ -1161,11 +1163,13 @@ export function AiPanel({
   }
 
   const rollback = (entryIdx: number, snapshot: PmNode) => {
+    editor.view.dispatch(closeHistory(editor.state.tr))
     editor
       .chain()
       .setMeta(TABLE_TRAILING_SKIP, true)
       .setContent(snapshot as never)
       .run()
+    editor.view.dispatch(closeHistory(editor.state.tr))
     // The document rewound to before this turn, so this and every later
     // rollback point now describe discarded futures
     setChat((prev) =>

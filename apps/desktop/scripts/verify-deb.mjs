@@ -1,0 +1,307 @@
+// SPDX-License-Identifier: Apache-2.0
+import { createHash } from 'node:crypto'
+import { lstatSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
+import { readSources } from './preflight.mjs'
+import { readNativeNoticeDirectory } from './native-notices.mjs'
+
+function dpkg(args) {
+  const result = spawnSync('dpkg-deb', args, {
+    encoding: 'utf8',
+    timeout: 30000,
+    maxBuffer: 1024 * 1024,
+  })
+  if (result.error || result.status !== 0)
+    throw new Error(
+      result.error?.message || result.stderr?.trim() || `dpkg-deb exited ${result.status}`,
+    )
+  return result.stdout.trim()
+}
+
+function desktopFiles(directory) {
+  try {
+    return readdirSync(directory, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.desktop'))
+      .map((entry) => join(directory, entry.name))
+  } catch {
+    return []
+  }
+}
+
+function desktopEntry(text) {
+  const section = text.split(/^\[Desktop Entry\]\s*$/m)[1]?.split(/^\[/m)[0] ?? ''
+  return Object.fromEntries(
+    section
+      .split(/\r?\n/)
+      .filter((line) => line.includes('='))
+      .map((line) => {
+        const index = line.indexOf('=')
+        return [line.slice(0, index), line.slice(index + 1)]
+      }),
+  )
+}
+
+const nativeRoot = readSources().nativeRoot
+const mimeResource = 'usr/share/mime/packages/gladoffice.xml'
+const licenseDestination = 'usr/share/doc/gladoffice/licenses'
+const requiredLicenseFiles = [
+  'LICENSE',
+  'LICENSE-APACHE',
+  'LICENSE-APACHE',
+  'LICENSE-UNICODE.txt',
+  'NOTICE',
+  'ASSET-MODIFICATIONS.md',
+  'MODIFICATIONS.json',
+  'THIRD-PARTY-NOTICES.txt',
+]
+const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const errorText = (error) => (error instanceof Error ? error.message : String(error))
+
+// Never follow packaged symlinks, including an otherwise innocuous parent directory.
+function payloadPath(root, path) {
+  let parent = root
+  const segments = path.split('/')
+  for (const segment of segments.slice(0, -1)) {
+    parent = join(parent, segment)
+    if (!lstatSync(parent).isDirectory()) throw new Error(`Not a regular directory: ${parent}`)
+  }
+  return join(parent, segments.at(-1))
+}
+
+function fileBytes(path, packaged = false) {
+  const stat = lstatSync(path)
+  if (!stat.isFile()) throw new Error(`Not a regular file: ${path}`)
+  if (packaged && ((stat.mode & 0o444) !== 0o444 || (stat.mode & 0o111) !== 0))
+    throw new Error(`Metadata must be readable and non-executable: ${path}`)
+  const bytes = readFileSync(path)
+  if (!bytes.length) throw new Error(`Empty metadata file: ${path}`)
+  return bytes
+}
+
+function licenseInventory(directory, packaged = false, prefix = '') {
+  if (!lstatSync(directory).isDirectory())
+    throw new Error(`Not a regular license directory: ${directory}`)
+  const result = []
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name)
+    const name = prefix + entry.name
+    if (entry.isDirectory()) result.push(...licenseInventory(path, packaged, `${name}/`))
+    else result.push({ path: name, sha256: digest(fileBytes(path, packaged)) })
+  }
+  return result.sort((a, b) => a.path.localeCompare(b.path, 'en'))
+}
+
+function inspectPayload(directory, licensesDirectory, check) {
+  const payload = { mime: null, licensesSource: resolve(licensesDirectory), licenses: [] }
+  try {
+    const source = fileBytes(join(nativeRoot, 'resources/gladoffice.xml'))
+    const packaged = fileBytes(payloadPath(directory, mimeResource), true)
+    payload.mime = { path: mimeResource, sha256: digest(packaged) }
+    check(
+      'mime-resource',
+      packaged.equals(source),
+      `Package-owned .oab MIME definition; expected SHA-256 ${digest(source)}; actual ${digest(packaged)}`,
+    )
+  } catch (error) {
+    check('mime-resource', false, errorText(error))
+  }
+  let source
+  try {
+    source = licenseInventory(licensesDirectory)
+    const missing = requiredLicenseFiles.filter(
+      (name) => !source.some((file) => file.path === name),
+    )
+    if (missing.length) throw new Error(`Missing build license inputs: ${missing.join(', ')}`)
+    check('license-source', true, `${source.length} files from ${resolve(licensesDirectory)}`)
+  } catch (error) {
+    check('license-source', false, errorText(error))
+    return payload
+  }
+  try {
+    payload.licenses = licenseInventory(payloadPath(directory, licenseDestination), true)
+    const expected = new Map(source.map((file) => [file.path, file.sha256]))
+    const actual = new Map(payload.licenses.map((file) => [file.path, file.sha256]))
+    const changed = [...expected]
+      .filter(([path, hash]) => actual.get(path) !== hash)
+      .map(([path]) => path)
+    const extra = [...actual.keys()].filter((path) => !expected.has(path))
+    check(
+      'license-payload',
+      changed.length === 0 && extra.length === 0,
+      changed.length || extra.length
+        ? `Missing or changed: ${changed.join(', ') || 'none'}; extra: ${extra.join(', ') || 'none'}`
+        : `${source.length} separately inspectable license and notice files match the build byte for byte`,
+    )
+  } catch (error) {
+    check('license-payload', false, errorText(error))
+  }
+  return payload
+}
+
+function inspectNativePayload(directory, sourceDirectory, architecture, check) {
+  let source
+  try {
+    source = readNativeNoticeDirectory(
+      sourceDirectory,
+      digest(readFileSync(join(nativeRoot, 'Cargo.lock'))),
+    )
+    const expectedCpu = { amd64: 'x86_64', arm64: 'aarch64', i386: 'i686', armhf: 'armv7' }[
+      architecture
+    ]
+    if (
+      !source.inventory.target?.startsWith(`${expectedCpu}-`) ||
+      !source.inventory.target.includes('-linux-')
+    )
+      throw new Error(
+        `Native notice target ${source.inventory.target} does not match ${architecture}`,
+      )
+    check(
+      'native-license-source',
+      true,
+      `${source.inventory.components.length} native components from ${resolve(sourceDirectory)}`,
+    )
+  } catch (error) {
+    check('native-license-source', false, errorText(error))
+    return null
+  }
+  try {
+    const destination = payloadPath(directory, 'usr/share/doc/gladoffice/native-licenses')
+    const actual = readNativeNoticeDirectory(destination)
+    // Preserve the same readable/non-executable and no-symlink payload rules.
+    licenseInventory(destination, true)
+    const ok = JSON.stringify(source.files) === JSON.stringify(actual.files)
+    check(
+      'native-license-payload',
+      ok,
+      ok
+        ? 'Native notices and source/version inventory match the current generated inputs byte for byte'
+        : 'Native notice payload differs from the current generated inputs',
+    )
+    return actual.files
+  } catch (error) {
+    check('native-license-payload', false, errorText(error))
+    return null
+  }
+}
+
+/** Inspects a local artifact. Never installs it or executes packaged code. */
+export function verifyDeb(
+  artifact,
+  {
+    config = readSources().config,
+    architecture = { x64: 'amd64', arm64: 'arm64' }[process.arch],
+    licensesDirectory = resolve(nativeRoot, config.build.frontendDist, 'licenses'),
+    nativeLicensesDirectory = resolve(nativeRoot, 'target/native-notices'),
+  } = {},
+) {
+  if (!architecture) throw new Error('Specify an expected Debian architecture for this host')
+  const path = resolve(artifact)
+  const checks = []
+  const check = (id, ok, detail) => checks.push({ id, ok: Boolean(ok), detail })
+  const metadata = Object.fromEntries(
+    ['Package', 'Version', 'Architecture'].map((field) => [field, dpkg(['--field', path, field])]),
+  )
+  check('package', metadata.Package === 'gladoffice', metadata.Package)
+  check(
+    'version',
+    metadata.Version === config.version,
+    `${metadata.Version}; expected ${config.version}`,
+  )
+  check(
+    'architecture',
+    metadata.Architecture === architecture,
+    `${metadata.Architecture}; expected ${architecture}`,
+  )
+  let payload
+  const directory = mkdtempSync(join(tmpdir(), 'gladoffice-deb-inspect-'))
+  try {
+    dpkg(['--extract', path, directory])
+    payload = inspectPayload(directory, licensesDirectory, check)
+    payload.nativeLicenses = inspectNativePayload(
+      directory,
+      nativeLicensesDirectory,
+      architecture,
+      check,
+    )
+    const entries = desktopFiles(join(directory, 'usr/share/applications')).map((file) => ({
+      file,
+      text: readFileSync(file, 'utf8'),
+    }))
+    const launchers = entries.filter(({ text }) => desktopEntry(text).Name === config.productName)
+    check('launcher', launchers.length === 1, `${launchers.length} matching application launchers`)
+    if (launchers.length === 1) {
+      const { text } = launchers[0]
+      const entry = desktopEntry(text)
+      check('exec', entry.Exec === 'gladoffice %F', entry.Exec ?? 'Missing Exec')
+      check(
+        'identity',
+        entry.Type === 'Application' && entry.Terminal === 'false' && entry.Icon === 'gladoffice',
+        'Application type, terminal setting and icon identity',
+      )
+      check(
+        'template',
+        !/\{\{[^}]*\}\}/.test(text),
+        'All launcher template placeholders are resolved',
+      )
+      const mime = new Set((entry.MimeType ?? '').split(';').filter(Boolean))
+      const missing = config.bundle.fileAssociations
+        .map((association) => association.mimeType)
+        .filter((type) => !mime.has(type))
+      check(
+        'mime-types',
+        missing.length === 0,
+        missing.length
+          ? `Missing: ${missing.join(', ')}`
+          : 'All advertised MIME associations present',
+      )
+    }
+    const binaryPath = join(directory, 'usr/bin/gladoffice')
+    try {
+      const stat = lstatSync(binaryPath)
+      const regularExecutable = stat.isFile() && (stat.mode & 0o111) !== 0
+      check('executable', regularExecutable, 'usr/bin/gladoffice is a regular executable file')
+      if (regularExecutable) {
+        const bytes = readFileSync(binaryPath)
+        const elf =
+          bytes.length >= 64 && bytes.subarray(0, 4).equals(Buffer.from([0x7f, 0x45, 0x4c, 0x46]))
+        const machine = elf ? (bytes[5] === 1 ? bytes.readUInt16LE(18) : bytes.readUInt16BE(18)) : 0
+        const expectedMachine = { amd64: 62, arm64: 183, i386: 3, armhf: 40 }[architecture]
+        check(
+          'elf',
+          elf &&
+            bytes[4] === (['amd64', 'arm64'].includes(architecture) ? 2 : 1) &&
+            machine === expectedMachine,
+          `ELF machine ${machine}; expected ${expectedMachine}`,
+        )
+      }
+    } catch (error) {
+      check('executable', false, error instanceof Error ? error.message : String(error))
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true })
+  }
+  return {
+    artifact: path,
+    ok: checks.every((entry) => entry.ok),
+    installed: false,
+    executed: false,
+    payload,
+    checks,
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
+    if (!process.argv[2] || process.argv.length !== 3)
+      throw new Error('Usage: node apps/desktop/scripts/verify-deb.mjs /path/to/gladoffice.deb')
+    const report = verifyDeb(process.argv[2])
+    console.log(JSON.stringify(report, null, 2))
+    if (!report.ok) process.exitCode = 1
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error))
+    process.exitCode = 1
+  }
+}

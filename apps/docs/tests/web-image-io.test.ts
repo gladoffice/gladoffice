@@ -1,0 +1,369 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { webcrypto } from 'node:crypto'
+import { flushSync } from 'svelte'
+import type { Editor } from '@tiptap/core'
+import { undoDepth } from '@tiptap/pm/history'
+import { PlatformCancelledError, type EditorContext } from '@gladoffice/platform'
+import { commonApi, fromBase64 } from '../src/web/shared'
+import { mountEditor } from '../src/web/mount'
+import { nativeRootEnvironment } from './helpers/native-test-ui'
+
+const cleanups: (() => void | Promise<void>)[] = []
+const bytes = new Uint8Array([0, 1, 255, 127, 128])
+const dataUrl = 'data:image/png;base64,AAH/f4A='
+beforeEach(() => {
+  if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
+  vi.stubGlobal('__gladofficeAiSessionVault', null)
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => {
+      throw new Error('CSP connect-src denied the request')
+    }),
+  )
+})
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
+  flushSync()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+function context(): EditorContext {
+  return {
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    platform: {
+      files: {
+        open: vi.fn(async () => []),
+        openHandles: vi.fn(async () => []),
+        save: vi.fn(async (file) => file),
+        export: vi.fn(async () => 'download' as const),
+        fromFile: vi.fn(),
+        get: vi.fn(),
+        recent: vi.fn(async () => []),
+        remove: vi.fn(),
+        lastSaveResult: vi.fn(),
+      },
+      settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
+      autosave: { put: vi.fn(), get: vi.fn(), list: vi.fn(async () => []), remove: vi.fn() },
+      clipboard: { readText: vi.fn(async () => ''), writeText: vi.fn() },
+      dialogs: { confirm: vi.fn(async () => true), alert: vi.fn() },
+      subscribe: () => () => {},
+    },
+  }
+}
+function host(ctx = context()) {
+  const api = commonApi(ctx)
+  cleanups.push(() => api.dispose())
+  return { api, ctx }
+}
+
+describe('Docs browser image reads', () => {
+  it.each([
+    [dataUrl, 'image/png', bytes],
+    ['DATA:IMAGE/JPEG;BASE64,AAH%2Ff4A%3D', 'image/jpeg', bytes],
+    ['data:image/png,%00%01%FF%7F%80', 'image/png', bytes],
+    [
+      'data:image/svg+xml;charset=utf-8,%3Csvg%3Eé%3C%2Fsvg%3E',
+      'image/svg+xml',
+      new TextEncoder().encode('<svg>é</svg>'),
+    ],
+  ] satisfies [string, string, Uint8Array][])(
+    'Docs image data URLs decode exact bytes without fetch under the existing CSP: %s',
+    async (src, mime, expected) => {
+      const { api } = host()
+      const result = await api.fetchImage(src)
+      expect(result.mime).toBe(mime)
+      expect([...fromBase64(result.base64)]).toEqual([...expected])
+      expect(fetch).not.toHaveBeenCalled()
+    },
+  )
+  it.each(['/images/local.png', `blob:${location.origin}/image-id`])(
+    'Docs image reads allow only same-origin image resources and reject redirects: %s',
+    async (src) => {
+      const { api } = host()
+      vi.mocked(fetch).mockResolvedValueOnce(
+        new Response(bytes, { headers: { 'Content-Type': 'image/png' } }),
+      )
+      expect(await api.fetchImage(src)).toEqual({ mime: 'image/png', base64: 'AAH/f4A=' })
+      expect(fetch).toHaveBeenCalledExactlyOnceWith(new URL(src, location.href).href, {
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        mode: 'same-origin',
+        redirect: 'error',
+      })
+    },
+  )
+  it.each([
+    'https://other.example/image.png',
+    '//other.example/image.png',
+    'blob:https://other.example/image-id',
+    'file:///image.png',
+    'javascript:alert(1)',
+  ])('rejects nonlocal image URLs before fetching: %s', async (src) => {
+    await expect(host().api.fetchImage(src)).rejects.toThrow()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+  it.each([
+    'data:text/plain;base64,QQ==',
+    'data:image/png;base64,***',
+    'data:image/png;base64',
+    'data:;base64,QQ==',
+  ])('rejects invalid inline image data without fetching: %s', async (src) => {
+    await expect(host().api.fetchImage(src)).rejects.toThrow()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+  it('Docs image reads reject invalid types and the existing size limit', async () => {
+    const { api } = host()
+    vi.mocked(fetch).mockResolvedValueOnce(
+      new Response('text', { headers: { 'Content-Type': 'text/plain' } }),
+    )
+    await expect(api.fetchImage('/not-an-image')).rejects.toThrow(/image/i)
+    const arrayBuffer = vi.fn()
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      blob: async () => ({ type: 'image/png', size: 50 * 1024 * 1024 + 1, arrayBuffer }),
+    } as unknown as Response)
+    await expect(api.fetchImage('/too-large.png')).rejects.toThrow('50 MB')
+    expect(arrayBuffer).not.toHaveBeenCalled()
+  })
+  it('rejects unsuccessful local image responses', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response('', { status: 404 }))
+    await expect(host().api.fetchImage('/missing.png')).rejects.toThrow('404')
+  })
+})
+
+describe('Docs image exports', () => {
+  it.each([
+    ['image/png', 'png'],
+    ['image/jpeg', 'jpg'],
+    ['image/svg+xml', 'svg'],
+    ['image/webp', 'webp'],
+  ])(
+    'Docs Save Image As exports exact bytes without saving a document or touching recents: %s',
+    async (mime, extension) => {
+      const { api, ctx } = host()
+      ctx.file = {
+        id: 'source',
+        name: 'Source.docx',
+        mimeType: 'application/test',
+        bytes: new Uint8Array([4, 5]),
+        lastModified: 17,
+      }
+      const source = { ...ctx.file, bytes: ctx.file.bytes.slice() }
+      expect(await api.saveImageAs(`data:${mime};base64,AAH/f4A=`)).toEqual({
+        ok: true,
+        path: `Image.${extension}`,
+      })
+      expect(ctx.exportFile).toHaveBeenCalledOnce()
+      expect(vi.mocked(ctx.exportFile!).mock.calls[0][0]).toEqual({
+        id: expect.any(String),
+        name: `Image.${extension}`,
+        mimeType: mime,
+        bytes,
+        lastModified: expect.any(Number),
+      })
+      expect(ctx.file).toEqual(source)
+      expect(ctx.platform.files.save).not.toHaveBeenCalled()
+      expect(ctx.platform.files.export).not.toHaveBeenCalled()
+      expect(ctx.platform.files.recent).not.toHaveBeenCalled()
+      expect(ctx.onDirty).not.toHaveBeenCalled()
+      expect(ctx.onTitle).not.toHaveBeenCalled()
+      expect(fetch).not.toHaveBeenCalled()
+    },
+  )
+  it('exports through the platform when the shell export capability is absent', async () => {
+    const { api, ctx } = host()
+    delete ctx.exportFile
+    expect(await api.saveImageAs(dataUrl)).toEqual({ ok: true, path: 'Image.png' })
+    expect(ctx.platform.files.export).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ name: 'Image.png', mimeType: 'image/png', bytes }),
+    )
+    expect(ctx.platform.files.save).not.toHaveBeenCalled()
+  })
+  it.each(['false', 'shell abort', 'platform cancel', 'platform abort'] as const)(
+    'Docs Save Image As preserves export cancellation without fallback: %s',
+    async (outcome) => {
+      const { api, ctx } = host()
+      if (outcome === 'false') vi.mocked(ctx.exportFile!).mockResolvedValue(false)
+      else if (outcome === 'shell abort')
+        vi.mocked(ctx.exportFile!).mockRejectedValue(new DOMException('Cancelled', 'AbortError'))
+      else {
+        delete ctx.exportFile
+        vi.mocked(ctx.platform.files.export).mockRejectedValue(
+          outcome === 'platform cancel'
+            ? new PlatformCancelledError('Export image')
+            : new DOMException('Cancelled', 'AbortError'),
+        )
+      }
+      expect(await api.saveImageAs(dataUrl)).toEqual({ ok: false })
+      expect(ctx.platform.files.save).not.toHaveBeenCalled()
+      if (ctx.exportFile) expect(ctx.platform.files.export).not.toHaveBeenCalled()
+      expect(ctx.onTitle).not.toHaveBeenCalled()
+      expect(ctx.onDirty).not.toHaveBeenCalled()
+    },
+  )
+  it.each(['shell', 'platform'] as const)(
+    'Docs Save Image As propagates export failures: %s',
+    async (destination) => {
+      const { api, ctx } = host()
+      const failure = new Error('Disk unavailable')
+      if (destination === 'shell') vi.mocked(ctx.exportFile!).mockRejectedValue(failure)
+      else {
+        delete ctx.exportFile
+        vi.mocked(ctx.platform.files.export).mockRejectedValue(failure)
+      }
+      await expect(api.saveImageAs(dataUrl)).rejects.toBe(failure)
+      expect(ctx.platform.files.save).not.toHaveBeenCalled()
+    },
+  )
+})
+
+async function nativeEntry() {
+  nativeRootEnvironment()
+  const ctx = context()
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  const before = await handle.save()
+  const editor = (window as unknown as { __aidocs: { editor: Editor } }).__aidocs.editor
+  return { api: window.desktop, handle, before, editor }
+}
+function clipboard(write?: (items: ClipboardItem[]) => Promise<void>) {
+  const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: write ? { write } : undefined,
+  })
+  cleanups.push(() => {
+    if (previous) Object.defineProperty(navigator, 'clipboard', previous)
+    else Reflect.deleteProperty(navigator, 'clipboard')
+  })
+  vi.stubGlobal(
+    'ClipboardItem',
+    class {
+      types: string[]
+      constructor(private items: Record<string, Blob>) {
+        this.types = Object.keys(items)
+      }
+      async getType(type: string) {
+        return this.items[type]
+      }
+    },
+  )
+}
+async function blobBytes(blob: Blob) {
+  return new Promise<Uint8Array>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(new Uint8Array(reader.result as ArrayBuffer))
+    reader.onerror = () => reject(reader.error)
+    reader.readAsArrayBuffer(blob)
+  })
+}
+it('Docs native image clipboard copies embedded data without fetching it', async () => {
+  const write = vi.fn<(items: ClipboardItem[]) => Promise<void>>(async () => {})
+  clipboard(write)
+  const view = await nativeEntry()
+  const document = view.editor.state.doc
+  const history = undoDepth(view.editor.state)
+  expect(await view.api.copyImageToClipboard(dataUrl)).toBe(true)
+  expect(write).toHaveBeenCalledOnce()
+  const item = write.mock.calls[0][0][0]
+  expect(item.types).toEqual(['image/png'])
+  expect(await blobBytes(await item.getType('image/png'))).toEqual(bytes)
+  expect(fetch).not.toHaveBeenCalled()
+  expect(view.editor.state.doc).toBe(document)
+  expect(undoDepth(view.editor.state)).toBe(history)
+  expect((await view.handle.save()).bytes).toEqual(view.before.bytes)
+})
+it.each(['unavailable', 'write rejected'] as const)(
+  'Docs native image clipboard rejects unavailable APIs and failed writes: %s',
+  async (failure) => {
+    const write = vi.fn<(items: ClipboardItem[]) => Promise<void>>(async () => {
+      throw new DOMException('Denied', 'NotAllowedError')
+    })
+    clipboard(failure === 'unavailable' ? undefined : write)
+    const view = await nativeEntry()
+    expect(await view.api.copyImageToClipboard(dataUrl)).toBe(false)
+    expect(write).toHaveBeenCalledTimes(failure === 'unavailable' ? 0 : 1)
+    expect(fetch).not.toHaveBeenCalled()
+  },
+)
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  let reject!: (reason: unknown) => void
+  const promise = new Promise<T>((accept, fail) => {
+    resolve = accept
+    reject = fail
+  })
+  return { promise, resolve, reject }
+}
+
+it.each(['before request', 'during read'])(
+  'Docs Save Image As cancels disposed hosts and delayed image reads: %s',
+  async (when) => {
+    const { api, ctx } = host()
+    const response = deferred<Response>()
+    vi.mocked(fetch).mockImplementationOnce(() => response.promise)
+    if (when === 'before request') api.dispose()
+    const pending = api.saveImageAs('/images/captured.png')
+    api.dispose()
+    if (when === 'during read') {
+      expect(vi.mocked(fetch).mock.calls[0][1]?.signal?.aborted).toBe(true)
+    }
+    response.resolve(new Response(bytes, { headers: { 'Content-Type': 'image/png' } }))
+    expect(await pending).toEqual({ ok: false })
+    expect(fetch).toHaveBeenCalledTimes(when === 'before request' ? 0 : 1)
+    expect(ctx.exportFile).not.toHaveBeenCalled()
+    expect(ctx.platform.files.export).not.toHaveBeenCalled()
+  },
+)
+
+it.each(['success', 'failure', 'read failure'])(
+  'Docs Save Image As cancels stale export results and late read failures: %s',
+  async (outcome) => {
+    const { api, ctx } = host()
+    const result = deferred<boolean>()
+    const response = deferred<Response>()
+    vi.mocked(ctx.exportFile!).mockImplementationOnce(() => result.promise)
+    vi.mocked(fetch).mockImplementationOnce(() => response.promise)
+    const pending = api.saveImageAs(outcome === 'read failure' ? '/delayed.png' : dataUrl)
+    if (outcome !== 'read failure')
+      await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalledOnce())
+    api.dispose()
+    if (outcome === 'read failure') response.reject(new Error('Closed image read'))
+    else if (outcome === 'failure') result.reject(new Error('Closed export'))
+    else result.resolve(true)
+    expect(await pending).toEqual({ ok: false })
+    expect(ctx.platform.files.save).not.toHaveBeenCalled()
+  },
+)
+
+it('Docs Save Image As rejects a replaced source while decoding or exporting', async () => {
+  let source = 'original'
+  const ctx = context()
+  const api = commonApi(ctx, () => source)
+  cleanups.push(() => api.dispose())
+  const response = deferred<Response>()
+  vi.mocked(fetch).mockImplementationOnce(() => response.promise)
+  const reading = api.saveImageAs('/original.png')
+  source = 'replacement'
+  response.resolve(new Response(bytes, { headers: { 'Content-Type': 'image/png' } }))
+  expect(await reading).toEqual({ ok: false })
+  expect(ctx.exportFile).not.toHaveBeenCalled()
+  const result = deferred<boolean>()
+  vi.mocked(ctx.exportFile!).mockImplementationOnce(() => result.promise)
+  const exporting = api.saveImageAs(dataUrl)
+  await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalledOnce())
+  source = 'another replacement'
+  result.resolve(true)
+  expect(await exporting).toEqual({ ok: false })
+})

@@ -1,5 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: route browser saves through the suite persistence boundary.
+import type { SheetsAgentBinding } from './ai/shared-agent-binding'
+import {
+  afterSheetsSourceReservation,
+  beginSheetsSourceActivity,
+  sheetsSourceReserved,
+} from './ai/shared-agent-source-activity'
+import { sheetsJournalPermit } from './ai/shared-agent-mutation-authority'
+import { createSheetsAgentHost } from './ai/shared-agent-host'
+import { createSheetsAgentSurface } from './ai/shared-agent'
 import { hostedAccountUiAllowed } from '../shared/web-capabilities'
 import { focusWorksheet } from './sheet-focus'
 import {
@@ -483,8 +492,11 @@ export function App({
   queuedWorkbookAtBoot = false,
   chrome,
   sheetBody,
+  agentBinding,
 }: {
   queuedWorkbookAtBoot?: boolean
+  /** Shared surface only; legacy controls remain until the dock is mounted. */
+  agentBinding?: SheetsAgentBinding
   /// The Svelte chrome: this controller publishes its snapshot and actions to it.
   chrome: SheetsChrome
   /// The frame's grid row the AI panel renders into.
@@ -604,6 +616,7 @@ export function App({
       // AutoSave would silently flatten the user's file.
       if (
         !state ||
+        sheetsSourceReserved(state.editJournal) ||
         !shouldRunSaveTick({
           saveInFlight: saveInFlightRef.current,
           hasWorkbook: true,
@@ -644,6 +657,7 @@ export function App({
       // never race (see save-scheduler.ts).
       if (
         !state ||
+        sheetsSourceReserved(state.editJournal) ||
         !shouldRunSaveTick({
           saveInFlight: saveInFlightRef.current,
           hasWorkbook: true,
@@ -700,6 +714,8 @@ export function App({
   /// A resting single-cell selection carries no intent, so it gets no chip —
   /// only a range the user deliberately dragged or shift-selected does.
   const [aiScope, setAiScope] = useState<FrozenSelection | null>(null)
+  const aiScopeRef = useRef(aiScope)
+  aiScopeRef.current = aiScope
   const [aiSelectionAskAnchor, setAiSelectionAskAnchor] = useState<SelectionAskAnchor | null>(null)
   const selectionDragRef = useRef<{
     start: Point
@@ -710,6 +726,8 @@ export function App({
   /// The user clicked × on the scope chip: this run targets the sheet at large.
   /// Re-arms on the next selection change, so a fresh drag means a fresh scope.
   const [aiScopeDismissed, setAiScopeDismissed] = useState(false)
+  const aiScopeDismissedRef = useRef(aiScopeDismissed)
+  aiScopeDismissedRef.current = aiScopeDismissed
   /// Selection scope of the run in flight. undefined = no run owns a scope
   /// (report the live selection); null = the user dropped it. The ref is what
   /// the skill's getActiveSheetInfo reads mid-run; the state is what the chip
@@ -1627,6 +1645,33 @@ export function App({
   }
 
   useEffect(() => {
+    if (!agentBinding) return
+    const host = createSheetsAgentHost({
+      sessionId: agentBinding.sessionId,
+      planContext,
+      readers: sheetsSkillDeps,
+      selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),
+      canStart: () => !editingCellRef.current && !saveInFlightRef.current,
+      executorContext: () => {
+        const runtime = univerRef.current
+        const state = lazyWorkbookRef.current
+        const workbook = runtime?.univerAPI.getActiveWorkbook()
+        return runtime && state && workbook ? opExecutorContext(runtime, workbook, state) : null
+      },
+    })
+    const surface = createSheetsAgentSurface({ sessionId: agentBinding.sessionId, host })
+    agentBinding.register(surface)
+    return () => {
+      agentBinding.register(null)
+      surface.dispose()
+      host.dispose()
+    }
+    // The controller's mutable workbook/selection state lives in refs. Remounting
+    // on every React render would lose a run's frozen selection and receipts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [agentBinding])
+
+  useEffect(() => {
     void window.desktopApi.getAiSettings().then(setAiSettingsState)
   }, [])
 
@@ -2238,7 +2283,13 @@ export function App({
               state.editJournal.sheets.renamed.get(params.subUnitId) ??
               state.editJournal.sheets.added.get(params.subUnitId)?.name ??
               originalName
-            recordSheetRename(state.editJournal, params.subUnitId, params.name, originalName)
+            recordSheetRename(
+              state.editJournal,
+              params.subUnitId,
+              params.name,
+              originalName,
+              sheetsJournalPermit(event.options),
+            )
             if (previousName !== undefined && previousName !== params.name) {
               renameChartRefsForSheet(state, previousName, params.name)
             }
@@ -2558,12 +2609,18 @@ export function App({
         }
         const recorded =
           event.id === SET_NUMFMT_MUTATION
-            ? recordSetNumfmt(state.editJournal, params.subUnitId, params)
+            ? recordSetNumfmt(
+                state.editJournal,
+                params.subUnitId,
+                params,
+                sheetsJournalPermit(event.options),
+              )
             : recordSetRangeValues(
                 state.editJournal,
                 params.subUnitId,
                 params.cellValue,
                 sharedFormulaResolverFor(runtime, params.subUnitId),
+                sheetsJournalPermit(event.options),
               )
         if (recorded.length === 0) return
         setPendingEdits(journalSize(state.editJournal))
@@ -3111,13 +3168,15 @@ export function App({
       disposeVisuals(visualDisposablesRef.current)
       visualViewportKeyRef.current = ''
       const lazyState = lazyWorkbookRef.current
-      lazyWorkbookRef.current = null
-      clearLazyState(lazyState)
-      if (lazyState) {
-        void window.desktopApi.closeWorkbook(lazyState.file.sessionId)
+      const disposeSource = () => {
+        if (lazyWorkbookRef.current === lazyState) lazyWorkbookRef.current = null
+        clearLazyState(lazyState)
+        if (lazyState) void window.desktopApi.closeWorkbook(lazyState.file.sessionId)
+        runtime.univer.dispose()
+        if (univerRef.current === runtime) univerRef.current = null
       }
-      runtime.univer.dispose()
-      univerRef.current = null
+      if (lazyState) afterSheetsSourceReservation(lazyState.editJournal, disposeSource)
+      else disposeSource()
     }
   }, [setPendingEdits, chrome])
 
@@ -3932,6 +3991,20 @@ export function App({
     opened: WorkbookFile,
     opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
   ): Promise<boolean> {
+    const journal = lazyWorkbookRef.current?.editJournal
+    const release = journal ? beginSheetsSourceActivity(journal) : () => {}
+    if (!release) return false
+    try {
+      return await openLazyWorkbookUnreserved(opened, opts)
+    } finally {
+      release()
+    }
+  }
+
+  async function openLazyWorkbookUnreserved(
+    opened: WorkbookFile,
+    opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
+  ): Promise<boolean> {
     if (!(await commitActiveEditor())) return false
     if (opts?.continueChat) chatContinuesRef.current = true
     const selected: WorkbookFile = {
@@ -4285,6 +4358,9 @@ export function App({
     quiet = false,
     explicitTarget?: { path: string; overwrite: boolean },
   ): Promise<SaveOutcome> {
+    const journal = lazyWorkbookRef.current?.editJournal
+    if (journal && sheetsSourceReserved(journal))
+      return { ok: false, error: 'Workbook source is reserved' }
     const web = (window as Window & { gladofficeWeb?: { serializing: boolean } }).gladofficeWeb
     if (web && !web.serializing && mode !== 'recovery' && !quiet) {
       window.dispatchEvent(
@@ -4300,6 +4376,11 @@ export function App({
     return browser.gladofficeWeb?.runSave ? browser.gladofficeWeb.runSave(run) : run()
   }
   closeSaveRef.current = async () => {
+    const journal = lazyWorkbookRef.current?.editJournal
+    if (journal && sheetsSourceReserved(journal)) {
+      window.desktopApi?.reportCloseSaveResult?.(false)
+      return
+    }
     if (!(await commitActiveEditor())) {
       window.desktopApi?.reportCloseSaveResult?.(false)
       return

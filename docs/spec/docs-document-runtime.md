@@ -1,0 +1,105 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs document runtime
+
+The Svelte Docs root composes the existing document controls around one Tiptap editor.
+A native rune controller owns document state and the existing file, numbering, review,
+protection, pagination and section actions. It receives host capabilities explicitly;
+its import graph does not load React or a global host registry.
+
+The controller retains immutable document identities and publishes live state to the
+ribbon and dialogs. Selection changes update the ribbon without replacing document
+content. File-action contexts are current at the moment an action runs. The host retains
+original bytes for untouched documents; serialization never marks a document saved.
+The shell remains responsible for persistence and the initial dirty-state barrier.
+
+The root keeps pagination preview directly beneath `.app` so print CSS continues to
+select it. Headers, footers, notes, review, list and table controls use their existing
+Svelte components and permission/ownership contracts. Delayed work must not mutate or
+refocus a disposed editor. AI UI is supplied only by an explicit provider capability;
+the existing operation and queue contracts remain available for phase 9b.
+
+Acceptance tests:
+
+- `Docs rune controller opens a blank document and serializes undoable edits`
+- `Docs rune controller keeps file capabilities isolated between editors`
+- `Docs rune controller does not hydrate a disposed editor after pending boot resolves`
+- `Docs runtime import graph is free of React and global host registries`
+- `Docs supplied editor surface retains editor identity and releases host on disposal`
+- `Docs Svelte root retains direct print preview and the complete migrated control surface`
+
+Concurrent lifecycle acceptance:
+
+- `Docs progressive opens finish independently in different editors`
+- `Docs progressive cancellation only stops the owning editor`
+- `Docs scoped replacement generations preserve legacy AI invalidation`
+
+The first production Svelte mount remains in its existing isolated frame. Embedded
+font adoption, font metrics, lazy-media lookup, sub-editor routing, note-number formats
+and document CSS currently retain
+frame-wide state; direct mounting of multiple Docs roots in one shell document must
+wait for these shared layout resources to acquire document ownership. File loading,
+serialization and progressive content nevertheless keep their own editor identity,
+so one controller cannot supersede another controller's content or save queue.
+
+After the shell confirms persistence, `adoptSavedFile` adopts the saved name, path
+and identity only for a serialization issued by the current document. The exact
+acknowledged document and metadata snapshot becomes the external dirty baseline;
+a later edit stays dirty. Original parsed parts and accumulated section, style,
+header/footer and other OOXML patches remain the serialization source. Clearing
+those patches would lose saved changes unless the editor were destructively
+rebased. Adoption therefore preserves both ProseMirror content and undo history.
+Active header, footer and textbox drafts participate in the same saved snapshot
+before blur commits them to the body or section model. A draft undo returns to the
+clean baseline; close checks, automatic saves and recovery use that baseline.
+Prepared initialization claims bootstrap ownership before awaiting work, so a late
+empty pending-open response cannot replace an imported document.
+
+- `Docs saved adoption preserves undo and accumulated OOXML patches across repeated saves`
+- `Docs saved adoption keeps edits made during persistence dirty`
+- `Docs saved adoption rejects another document and disposed responses`
+
+Prepared imports initialize the DOCX backing model and enriched ProseMirror document
+as one loading operation. Metadata installation is excluded from history and the
+initial dirty baseline is captured afterward. Markdown keeps its original source
+and saved file identity in its host session, independently of that DOCX backing
+archive. The controller rejects stale and disposed initialization results.
+
+- `Docs prepared import installs enriched content before its clean baseline`
+- `Docs prepared import cannot replace a disposed controller`
+
+Legacy window diagnostics are an explicit iframe adapter option. Their cleanup
+removes only the bridge still owned by that controller; the default controller
+publishes capabilities through its returned API.
+
+- `Docs Svelte root quick access undo and redo reflect the live history`
+- `Docs Svelte root dispatches Save Save As and Open shortcuts to its own host`
+- `Docs Svelte root dispatches note comment date time and formatting mark shortcuts`
+- `Docs Svelte root releases its editor and ignores keyboard events after disposal`
+- `Docs Svelte root sends shortcuts only to the focused document host`
+- `Docs native root preserves quick access history and saved document content`
+- `Docs rune controllers do not serialize unrelated host save queues`
+- `Docs prepared import respects an invalidated host request before replacement`
+- `Docs host save completion cannot rename a replacement document`
+- `Docs Svelte root opens the same document path from View New Tab`
+
+A host serializing another file format can capture an opaque `DocumentSaveReceipt`
+immediately before serialization, then pass it to `adoptSavedFile` after persistence.
+The controller validates its own receipt and document identity rather than matching
+DOCX bytes. The snapshot baseline and undo semantics are the same for every format.
+
+- `Docs opaque save receipts acknowledge Markdown bytes and preserve later edits`
+- `Docs section break schedules the existing document automatic save`
+- `Docs prepared import wins over a pending blank bootstrap`
+- `Docs acknowledged snapshots govern close checks and automatic save after undo`
+- `Docs Svelte root refreshes comment availability and navigation after editor transactions`
+- `Docs Svelte root enables insertion dialogs before a formatting dialog has opened`
+- `Docs Svelte root scopes zoom wheel events to the owning document`
+- `Docs saved baseline includes an uncommitted subeditor draft and its undo`
+
+Keyboard commands ignore composing events. Proofreading checks the live provider
+capability and document edit permission before showing confirmation or creating an
+AI preset, including retained callbacks invoked after read mode changes.
+
+- `Docs root shortcuts preserve composing text and alignment`
+- `Docs proofreading refuses read mode before confirmation or an AI preset`

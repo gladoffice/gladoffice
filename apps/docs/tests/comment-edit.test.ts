@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: test production Svelte components directly without React adapters.
 import { describe, expect, it, vi } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { act, render } from './helpers/native-test-ui'
 import { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { LocaleProvider, setModuleLang } from '../src/renderer/i18n/locale'
-import { CommentsPanel } from '../src/renderer/components/CommentsPanel'
+import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+import CommentsPanel from '../src/web-svelte/CommentsPanel.svelte'
 import { editComment, type ReviewContext } from '../src/renderer/review-actions'
 
 // ---- editComment (review action) ----
@@ -40,9 +39,6 @@ function makeCtx(comments: CommentInfo[]): {
   } as unknown as ReviewContext
   return { ctx, state }
 }
-
-// LocaleProvider subscribes to the shell's language switch on mount
-Object.assign(window, { desktop: { onLanguageChanged: () => () => undefined } })
 
 setModuleLang('en')
 
@@ -88,34 +84,25 @@ function makeEditor(): Editor {
   })
 }
 
-function mount(element: React.ReactElement): { root: Root; container: HTMLElement } {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => root.render(createElement(LocaleProvider, { initial: 'en', children: element })))
-  return { root, container }
-}
-
 const noop = () => {}
 
 describe('CommentsPanel editing', () => {
   it('opens a prefilled composer from the pencil and submits the new text', () => {
     const editor = makeEditor()
     const onEdit = vi.fn()
-    const { root, container } = mount(
-      createElement(CommentsPanel, {
-        comments: [{ id: 'c1', author: 'A', text: 'old text', done: false }] as CommentInfo[],
-        docNode: editor.state.doc,
-        composing: false,
-        onSubmitNew: noop,
-        onReply: noop,
-        onEdit,
-        onResolve: noop,
-        onCancelNew: noop,
-        onDelete: noop,
-        onClose: noop,
-      }),
-    )
+    const { unmount, container } = render(CommentsPanel, {
+      comments: [{ id: 'c1', author: 'A', text: 'old text', done: false }] as CommentInfo[],
+      docNode: editor.state.doc,
+      composing: false,
+      onSubmitNew: noop,
+      onReply: noop,
+      onEdit,
+      onResolve: noop,
+      onCancelNew: noop,
+      onDelete: noop,
+      onClose: noop,
+      lang: 'en',
+    })
 
     const pencil = container.querySelector<HTMLElement>('.comment-card-edit')!
     act(() => pencil.click())
@@ -139,7 +126,7 @@ describe('CommentsPanel editing', () => {
     // the composer closes back to the plain card
     expect(container.querySelector('.comment-reply-compose')).toBeNull()
 
-    act(() => root.unmount())
+    void unmount()
     container.remove()
     editor.destroy()
   })
@@ -149,20 +136,19 @@ describe('CommentsPanel editing', () => {
     onResolve?: (id: string, done: boolean) => void
   }) => {
     const editor = makeEditor()
-    const mounted = mount(
-      createElement(CommentsPanel, {
-        comments: [{ id: 'c1', author: 'A', text: 'old text', done: false }] as CommentInfo[],
-        docNode: editor.state.doc,
-        composing: false,
-        onSubmitNew: noop,
-        onReply: noop,
-        onEdit: handlers.onEdit ?? noop,
-        onResolve: handlers.onResolve ?? noop,
-        onCancelNew: noop,
-        onDelete: noop,
-        onClose: noop,
-      }),
-    )
+    const mounted = render(CommentsPanel, {
+      comments: [{ id: 'c1', author: 'A', text: 'old text', done: false }] as CommentInfo[],
+      docNode: editor.state.doc,
+      composing: false,
+      onSubmitNew: noop,
+      onReply: noop,
+      onEdit: handlers.onEdit ?? noop,
+      onResolve: handlers.onResolve ?? noop,
+      onCancelNew: noop,
+      onDelete: noop,
+      onClose: noop,
+      lang: 'en',
+    })
     return { editor, ...mounted }
   }
 
@@ -174,7 +160,7 @@ describe('CommentsPanel editing', () => {
 
   it('second pencil click cancels the edit instead of resetting the draft', () => {
     const onEdit = vi.fn()
-    const { editor, root, container } = mountOne({ onEdit })
+    const { editor, unmount, container } = mountOne({ onEdit })
     const pencil = () => container.querySelector<HTMLElement>('.comment-card-edit')!
     act(() => pencil().click())
     const textarea = container.querySelector<HTMLTextAreaElement>(
@@ -187,7 +173,7 @@ describe('CommentsPanel editing', () => {
     expect(container.querySelector('.comment-reply-compose')).toBeNull()
     expect(onEdit).not.toHaveBeenCalled()
 
-    act(() => root.unmount())
+    void unmount()
     container.remove()
     editor.destroy()
   })
@@ -195,7 +181,7 @@ describe('CommentsPanel editing', () => {
   it('resolving a thread mid-edit commits the draft instead of dropping it', () => {
     const onEdit = vi.fn()
     const onResolve = vi.fn()
-    const { editor, root, container } = mountOne({ onEdit, onResolve })
+    const { editor, unmount, container } = mountOne({ onEdit, onResolve })
     act(() => container.querySelector<HTMLElement>('.comment-card-edit')!.click())
     const textarea = container.querySelector<HTMLTextAreaElement>(
       '.comment-reply-compose textarea',
@@ -210,7 +196,7 @@ describe('CommentsPanel editing', () => {
     expect(onEdit).toHaveBeenCalledWith('c1', 'typed but not saved')
     expect(onResolve).toHaveBeenCalledWith('c1', true)
 
-    act(() => root.unmount())
+    void unmount()
     container.remove()
     editor.destroy()
   })

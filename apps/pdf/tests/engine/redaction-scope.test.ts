@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, it } from 'vitest';
+import './helpers/pdfium';
+import { makeFixture } from './helpers/fixtures';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { applyRedactions, markTextRedaction } from '@/engine/pdfium/redact';
+import { ANNOT, addReply, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
+import { FIELD, createField, readFields } from '@/engine/pdfium/forms';
+import { searchPage } from '@/engine/pdfium/textsel';
+import { extractPageText, withTextPage } from '@/engine/pdfium/text';
+import { readF64, withAlloc } from '@/engine/pdfium/memory';
+import { createTextObjects, generateContent, insertObject } from '@/engine/pdfium/objects';
+import { buildClassicPdf, streamBody } from './text/pdfFixtures';
+import type { Rect } from '@/engine/pdfium/links';
+
+function characterQuads(doc: PdfDocument, phrase: string): Rect[] {
+  const hit = searchPage(doc, 0, phrase)[0]!;
+  expect(hit).toBeDefined();
+  return withTextPage(doc, 0, (tp) =>
+    withAlloc(doc.m, 32, (ptr) =>
+      Array.from({ length: hit.count }, (_, offset) => {
+        const index = hit.start + offset;
+        const text = String.fromCodePoint(doc.m.FPDFText_GetUnicode(tp, index));
+        if (!text.trim()) return null;
+        expect(doc.m.FPDFText_GetCharBox(tp, index, ptr, ptr + 8, ptr + 16, ptr + 24)).toBeTruthy();
+        return {
+          left: readF64(doc.m, ptr),
+          right: readF64(doc.m, ptr + 8),
+          bottom: readF64(doc.m, ptr + 16),
+          top: readF64(doc.m, ptr + 24),
+        };
+      }).filter((rect): rect is Rect => !!rect),
+    ),
+  );
+}
+function note(doc: PdfDocument, text: string, x = 300): number {
+  return createAnnotation(doc, 0, {
+    subtype: ANNOT.TEXT,
+    rect: { left: x, bottom: 30, right: x + 20, top: 50 },
+    contents: text,
+  });
+}
+async function contents(doc: PdfDocument) {
+  const reopened = await PdfDocument.open(doc.save());
+  const result = readAnnotations(reopened, 0).map((item) => item.contents);
+  reopened.dispose();
+  return result;
+}
+it.each([false, true])(
+  'character-quads remove only the exact sensitive phrase from comments and fields (explicit=%s)',
+  async (explicit) => {
+    const doc = await PdfDocument.open(await makeFixture('text'));
+    const parent = note(doc, 'A copy of True');
+    addReply(doc, 0, parent, 'Private reply');
+    note(doc, 'Keep this note', 350);
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      name: 'Sensitive',
+      value: 'True',
+      rect: { left: 50, bottom: 300, right: 200, top: 330 },
+    });
+    createField(doc, 0, {
+      type: FIELD.TEXTFIELD,
+      name: 'Untouched',
+      value: 'Keep this value',
+      rect: { left: 50, bottom: 200, right: 200, top: 230 },
+    });
+    markTextRedaction(doc, 0, characterQuads(doc, 'True'));
+    applyRedactions(doc, explicit ? { sensitiveTerms: ['True'] } : {});
+    expect(await contents(doc)).toEqual(['Keep this note']);
+    const reopened = await PdfDocument.open(doc.save());
+    expect(readFields(reopened, 0)).toEqual([
+      expect.objectContaining({ name: 'Untouched', value: 'Keep this value' }),
+    ]);
+    expect(extractPageText(reopened, 0)).not.toContain('True');
+    reopened.dispose();
+    doc.dispose();
+  },
+);
+it('groups only geometrically selected whitespace into a complete phrase', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  note(doc, 'One True is selected');
+  note(doc, 'One is an unrelated partial phrase', 350);
+  markTextRedaction(doc, 0, searchPage(doc, 0, 'One True')[0]!.rects);
+  applyRedactions(doc);
+  expect(await contents(doc)).toEqual(['One is an unrelated partial phrase']);
+  doc.dispose();
+});
+it('keeps disconnected selected spans separate instead of leaking either sensitive word', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  note(doc, 'One');
+  note(doc, 'PDF', 350);
+  note(doc, 'True stays unrelated', 400);
+  markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'PDF')]);
+  applyRedactions(doc);
+  expect(await contents(doc)).toEqual(['True stays unrelated']);
+  doc.dispose();
+});
+it('does not bridge unselected whitespace between separate character-quad groups', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  note(doc, 'One');
+  note(doc, 'True', 350);
+  note(doc, 'Keep this note', 400);
+  markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'True')]);
+  applyRedactions(doc);
+  expect(await contents(doc)).toEqual(['Keep this note']);
+  doc.dispose();
+});
+it('uses full Unicode spans rather than matching every selected accented character separately', async () => {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  for (const object of createTextObjects(
+    doc,
+    'café résumé',
+    { font: 'Helvetica', size: 24, color: { r: 0, g: 0, b: 0, a: 255 } },
+    { x: 72, y: 700, anchor: 'left' },
+  ))
+    insertObject(doc, 0, object);
+  generateContent(doc, 0);
+  note(doc, 'café');
+  note(doc, 'c and é are unrelated individually', 350);
+  markTextRedaction(doc, 0, characterQuads(doc, 'café'));
+  applyRedactions(doc);
+  expect(await contents(doc)).toEqual(['c and é are unrelated individually']);
+  doc.dispose();
+});
+it('keeps a multi-codepoint ToUnicode ligature together without removing a partial-letter note', async () => {
+  const cmap =
+    '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Test def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange 1 beginbfchar <41> <00660069> endbfchar endcmap CMapName currentdict /CMap defineresource pop end end';
+  const doc = await PdfDocument.open(
+    buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        {
+          num: 3,
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        },
+        {
+          num: 4,
+          body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /ToUnicode 6 0 R >>',
+        },
+        { num: 5, body: streamBody('', 'BT /F1 24 Tf 72 700 Td (A) Tj ET') },
+        { num: 6, body: streamBody('', cmap) },
+      ],
+      1,
+    ),
+  );
+  expect(extractPageText(doc, 0)).toBe('fi');
+  note(doc, 'fi');
+  note(doc, 'f is unrelated', 350);
+  markTextRedaction(doc, 0, characterQuads(doc, 'fi'));
+  applyRedactions(doc);
+  expect(await contents(doc)).toEqual(['f is unrelated']);
+  doc.dispose();
+});
+it('preserves deliberate single-character scope and geometric annotation removal', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  note(doc, 'T');
+  note(doc, 'Keep this note', 350);
+  const quads = characterQuads(doc, 'T');
+  createAnnotation(doc, 0, {
+    subtype: ANNOT.SQUARE,
+    rect: quads[0]!,
+    contents: 'Geometrically covered',
+  });
+  markTextRedaction(doc, 0, quads);
+  applyRedactions(doc);
+  expect(await contents(doc)).toEqual(['Keep this note']);
+  doc.dispose();
+});
+it('rejects invalid explicit term overrides before changing pending marks or unrelated annotations', async () => {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  note(doc, 'Keep this note');
+  markTextRedaction(doc, 0, characterQuads(doc, 'True'));
+  const bytes = doc.save();
+  expect(() => applyRedactions(doc, { sensitiveTerms: [] })).toThrow();
+  expect(doc.save()).toEqual(bytes);
+  doc.dispose();
+});

@@ -8,12 +8,6 @@ import type {
 } from './types'
 
 export const AI_SEARCH_PROVIDERS: AiSearchProviderMeta[] = [
-  {
-    id: 'legacyCloud',
-    label: 'LegacyCloud',
-    keyPlaceholder: 'Not required - sign in to LegacyCloud',
-    imageSearch: true,
-  },
   { id: 'serper', label: 'Serper', keyPlaceholder: 'Serper API key', imageSearch: true },
   { id: 'serply', label: 'Serply', keyPlaceholder: 'Serply API key', imageSearch: true },
   { id: 'tavily', label: 'Tavily', keyPlaceholder: 'tvly-...', imageSearch: false },
@@ -25,7 +19,7 @@ export const AI_SEARCH_PROVIDERS: AiSearchProviderMeta[] = [
 
 export function defaultAiSearchSettings(): AiSearchSettings {
   return {
-    provider: 'legacyCloud',
+    provider: 'serper',
     providers: {
       serper: { apiKey: '' },
       serply: { apiKey: '' },
@@ -50,13 +44,15 @@ export function resolveAiSearchSettings(
   return { provider: stored.provider ?? defaults.provider, providers }
 }
 
-/** Parallel can run keylessly; other custom providers require a key or fall back to LegacyCloud. */
-export function activeSearchProvider(settings: Pick<AiSettings, 'search'>): AiSearchProviderId {
+/** Only an explicitly selected usable backend activates; no hosted or keyless fallback. */
+export function activeSearchProvider(
+  settings: Pick<AiSettings, 'search'>,
+): Exclude<AiSearchProviderId, 'legacyCloud'> | null {
   const search = settings.search
-  if (!search || search.provider === 'legacyCloud') return 'legacyCloud'
-  if (!AI_SEARCH_PROVIDERS.some((m) => m.id === search.provider)) return 'legacyCloud'
+  if (!search || search.provider === 'legacyCloud') return null
+  if (!AI_SEARCH_PROVIDERS.some((m) => m.id === search.provider)) return null
   if (search.provider === 'parallel') return 'parallel'
   // Trim-aware: a whitespace-only key from in-memory settings falls back
   // instead of sending `Bearer    ` to the search backend.
-  return search.providers?.[search.provider]?.apiKey?.trim() ? search.provider : 'legacyCloud'
+  return search.providers?.[search.provider]?.apiKey?.trim() ? search.provider : null
 }

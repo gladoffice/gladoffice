@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: the headless markdown editor of the CLI (packages/cli/src/formats/
 // markdown.ts), shared with Code & Text; reading local files stays in the CLI.
-import type { Editor as TiptapEditor } from '@tiptap/core'
+// Modified by GladOffice: expose syntax trees and serialize without mounting authored images.
+import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core'
 import type { ImageLoader } from './docx'
 
 export { DOCX_MAX_IMAGE_PX, exportDocxBytes, mapDocToSaveBlocks } from './docx'
@@ -39,17 +40,33 @@ async function modules() {
 type Modules = Awaited<ReturnType<typeof modules>>
 
 async function withEditor<T>(
-  content: string,
+  content: string | JSONContent,
   contentType: 'markdown' | 'html',
   fn: (editor: TiptapEditor, mods: Modules) => Promise<T> | T,
 ): Promise<T> {
   const mods = await modules()
-  const editor = new mods.Editor({ extensions: mods.extensions, content, contentType })
+  // Parsing and serialization need the schema and state, never an image-loading view.
+  const editor = new mods.Editor({
+    element: null,
+    extensions: mods.extensions,
+    content,
+    contentType,
+  })
   try {
     return await fn(editor, mods)
   } finally {
     editor.destroy()
   }
+}
+
+/** Shared Markdown syntax tree for browser editors that preserve format metadata. */
+export function parseMarkdown(markdown: string): Promise<JSONContent> {
+  return withEditor(markdown, 'markdown', (editor) => editor.getJSON())
+}
+
+/** Serialize the shared schema without mounting authored images or other node views. */
+export function serializeMarkdown(document: JSONContent): Promise<string> {
+  return withEditor(document, 'html', (editor) => editor.getMarkdown())
 }
 
 /** Markdown → a new .docx, fully local; an image the loader cannot supply becomes its alt text. */

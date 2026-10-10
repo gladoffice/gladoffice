@@ -7,7 +7,17 @@
   "description": "Explicit, browser-direct bring-your-own-key AI with no proxy or tracking",
   "exports": {
     ".": "./src/index.ts",
-    "./settings": "./src/settings.ts"
+    "./settings": "./src/settings.ts",
+    "./agent-session": "./src/agent-session.ts",
+    "./agent-attachments": "./src/agent-attachments.ts",
+    "./agent-skill": "./src/agent-skill.ts",
+    "./agent-transport": "./src/agent-transport.ts",
+    "./agent-panel": "./src/agent-panel.ts",
+    "./agent-panel-locale": "./src/agent-panel-locale.ts",
+    "./agent-panel-queue": "./src/agent-panel-queue.ts",
+    "./AgentPanel.svelte": "./src/AgentPanel.svelte",
+    "./agent-panel-launch": "./src/agent-panel-launch.ts",
+    "./agent-panel-pdf-presets": "./src/agent-panel-pdf-presets.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -15,11 +25,15 @@
   },
   "devDependencies": {
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.11",
+    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@testing-library/dom": "^10.4.2"
   },
   "dependencies": {
     "@gladoffice/i18n": "*",
-    "@gladoffice/platform": "*"
+    "@gladoffice/platform": "*",
+    "@gladoffice/agent-core": "*",
+    "svelte": "^5.57.2"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
 }

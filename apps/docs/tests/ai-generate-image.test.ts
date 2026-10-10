@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
+import { bindDocsHost, type DocsHost } from '@gladoffice/docs-core/host'
 
 const editors = new Set<Editor>()
 afterEach(() => {
@@ -32,18 +33,10 @@ function createEditor(): Editor {
 
 const NUM_IDS = { bullet: null, ordered: null }
 
-type DesktopStub = { desktop?: unknown }
-
-/** run one generate_image call with a stubbed desktop bridge */
-async function runWithDesktop(
-  desktop: Record<string, unknown>,
-  input: Record<string, unknown>,
-  signal?: AbortSignal,
-) {
+/** run one generate_image call with a injected host */
+async function runWithHost(host: DocsHost, input: Record<string, unknown>, signal?: AbortSignal) {
   const editor = createEditor()
-  const w = window as unknown as DesktopStub
-  const saved = w.desktop
-  w.desktop = desktop
+  const dispose = bindDocsHost(editor, host)
   try {
     return {
       exec: await executeTool(
@@ -56,14 +49,14 @@ async function runWithDesktop(
       editor,
     }
   } finally {
-    w.desktop = saved
+    dispose()
   }
 }
 
 describe('generate_image', () => {
   it('rejects an empty prompt without calling the channel', async () => {
     let called = false
-    const { exec } = await runWithDesktop(
+    const { exec } = await runWithHost(
       {
         aiGenerateImage: () => {
           called = true
@@ -77,7 +70,7 @@ describe('generate_image', () => {
   })
 
   it('surfaces the channel error (not logged in / cloud tools off / generation failure)', async () => {
-    const { exec, editor } = await runWithDesktop(
+    const { exec, editor } = await runWithHost(
       { aiGenerateImage: () => Promise.resolve({ error: 'LegacyCloud account is not logged in' }) },
       { prompt: 'a watercolor fox' },
     )
@@ -88,7 +81,7 @@ describe('generate_image', () => {
 
   it('an abort after generation never writes into the document', async () => {
     const ctrl = new AbortController()
-    const { exec, editor } = await runWithDesktop(
+    const { exec, editor } = await runWithHost(
       {
         aiGenerateImage: () => {
           ctrl.abort()
@@ -106,7 +99,7 @@ describe('generate_image', () => {
 
   it('passes the prompt and aspect ratio through to the channel', async () => {
     let received: unknown = null
-    await runWithDesktop(
+    await runWithHost(
       {
         aiGenerateImage: (op: unknown) => {
           received = op

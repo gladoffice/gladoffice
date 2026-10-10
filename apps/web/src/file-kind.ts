@@ -22,7 +22,7 @@ export const homeCategories: {
 ]
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {
-  docs: { extensions: ['docx'] },
+  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm'] },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
   sheets: { extensions: ['xlsx', 'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods', 'csv', 'tsv'] },
@@ -81,6 +81,9 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
   if (kind) return kind
   const mimeKinds: Record<string, EditorKind> = {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docs',
+    'application/vnd.ms-word.document.macroenabled.12': 'docs',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.template': 'docs',
+    'application/vnd.ms-word.template.macroenabled.12': 'docs',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'sheets',
     'application/vnd.ms-excel.sheet.macroenabled.12': 'sheets',
     'application/vnd.ms-excel': 'sheets',

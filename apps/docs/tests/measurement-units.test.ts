@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
-import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
+// Modified by GladOffice: exercise native Svelte length fields and dialogs with explicit language and measurement preferences.
+import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -14,20 +13,21 @@ import {
   setMeasurementUnit,
   toUnit,
 } from '../src/renderer/units'
-import { LengthInput } from '../src/renderer/components/LengthInput'
-import { MarginDialog } from '../src/renderer/components/MarginDialog'
-import { ParagraphDialog } from '../src/renderer/components/ParagraphDialog'
-import { rulerTicks } from '../src/renderer/components/Ruler'
+import LengthInput from '../src/web-svelte/LengthInput.svelte'
+import MarginDialog from '../src/web-svelte/MarginDialog.svelte'
+import ParagraphDialog from '../src/web-svelte/ParagraphDialog.svelte'
+import { rulerTicks } from '../src/renderer/ruler-model'
 import {
   firstLineFromSpecial,
   pickSpecial,
   specialFromFirstLine,
 } from '../src/renderer/components/paragraph-special-indent'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { LocaleProvider, setModuleLang } from '../src/renderer/i18n/locale'
+import { mountSvelte } from './helpers/mount-svelte'
 
-Object.assign(window, { desktop: { onLanguageChanged: () => () => undefined } })
-setModuleLang('en')
+vi.mock('react', () => {
+  throw new Error('Measurement tests must mount native Svelte without React')
+})
 
 beforeAll(() => {
   Element.prototype.scrollTo ??= () => {}
@@ -37,22 +37,8 @@ afterEach(() => {
   setMeasurementUnit(null)
 })
 
-function render(element: React.ReactElement) {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  act(() => root.render(createElement(LocaleProvider, { initial: 'en', children: element })))
-  return {
-    container,
-    unmount: () => {
-      act(() => root.unmount())
-      container.remove()
-    },
-  }
-}
-
 function typeAndBlur(input: HTMLInputElement, text: string) {
-  act(() => {
+  flushSync(() => {
     input.focus()
     input.value = text
     input.dispatchEvent(new FocusEvent('focusout', { bubbles: true }))
@@ -126,9 +112,12 @@ describe('LengthInput', () => {
   it('shows the preferred unit, commits twips on blur and keeps untouched values exact', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()
-    const { container, unmount } = render(
-      createElement(LengthInput, { value: 1080, onCommit, ariaLabel: 'Left' }),
-    )
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      lang: 'en',
+      value: 1080,
+      onCommit,
+      ariaLabel: 'Left',
+    })
     const input = container.querySelector<HTMLInputElement>('input')!
     expect(input.value).toBe('1.91 cm')
     typeAndBlur(input, '1.91 cm')
@@ -144,9 +133,13 @@ describe('LengthInput', () => {
   it('clamps to the bounds and steps on the unit grid with the arrow keys', () => {
     setMeasurementUnit('in')
     const onCommit = vi.fn()
-    const { container, unmount } = render(
-      createElement(LengthInput, { value: 1440, onCommit, min: -720, max: 2880 }),
-    )
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      lang: 'en',
+      value: 1440,
+      onCommit,
+      min: -720,
+      max: 2880,
+    })
     const input = container.querySelector<HTMLInputElement>('input')!
     expect(input.value).toBe('1"')
     typeAndBlur(input, '9')
@@ -154,7 +147,7 @@ describe('LengthInput', () => {
     expect(input.value).toBe('2"')
     typeAndBlur(input, '-3')
     expect(onCommit).toHaveBeenLastCalledWith(-720)
-    act(() => {
+    flushSync(() => {
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
     })
     expect(onCommit).toHaveBeenLastCalledWith(-576)
@@ -165,16 +158,20 @@ describe('LengthInput', () => {
   it('does not drift a committed value when Enter is followed by blur', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()
-    const { container, unmount } = render(createElement(LengthInput, { value: 0, onCommit }))
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      lang: 'en',
+      value: 0,
+      onCommit,
+    })
     const input = container.querySelector<HTMLInputElement>('input')!
-    act(() => {
+    flushSync(() => {
       input.focus()
       input.value = '0.7 in'
       input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
     })
     // 1008 twips shows as 1.78 cm, which would re-parse to 1009
     expect(input.value).toBe('1.78 cm')
-    act(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+    flushSync(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
     expect(onCommit).toHaveBeenCalledTimes(1)
     expect(onCommit).toHaveBeenCalledWith(1008)
     unmount()
@@ -183,12 +180,15 @@ describe('LengthInput', () => {
   it('commits readable keystrokes live for dialogs, formatting only on blur', () => {
     setMeasurementUnit('cm')
     const onCommit = vi.fn()
-    const { container, unmount } = render(
-      createElement(LengthInput, { value: 0, onCommit, live: true }),
-    )
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      lang: 'en',
+      value: 0,
+      onCommit,
+      live: true,
+    })
     const input = container.querySelector<HTMLInputElement>('input')!
     const type = (v: string) =>
-      act(() => {
+      flushSync(() => {
         input.focus()
         input.value = v
         input.dispatchEvent(new InputEvent('input', { bubbles: true }))
@@ -202,7 +202,7 @@ describe('LengthInput', () => {
     type('2')
     expect(onCommit).toHaveBeenLastCalledWith(1134)
     expect(input.value).toBe('2')
-    act(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+    flushSync(() => input.dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
     expect(onCommit).toHaveBeenCalledTimes(2)
     expect(input.value).toBe('2 cm')
     unmount()
@@ -210,12 +210,14 @@ describe('LengthInput', () => {
 
   it('re-renders in the new unit when the preference changes', () => {
     setMeasurementUnit('cm')
-    const { container, unmount } = render(
-      createElement(LengthInput, { value: 1440, onCommit: () => {} }),
-    )
+    const { container, cleanup: unmount } = mountSvelte(LengthInput, {
+      lang: 'en',
+      value: 1440,
+      onCommit: () => {},
+    })
     const input = container.querySelector<HTMLInputElement>('input')!
     expect(input.value).toBe('2.54 cm')
-    act(() => setMeasurementUnit('pt'))
+    flushSync(() => setMeasurementUnit('pt'))
     expect(input.value).toBe('72 pt')
     unmount()
   })
@@ -272,21 +274,20 @@ describe('MarginDialog', () => {
   it('shows the margins in the preferred unit and applies parsed twips', () => {
     setMeasurementUnit('in')
     const onApply = vi.fn()
-    const { container, unmount } = render(
-      createElement(MarginDialog, {
-        margins: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
-        mirror: false,
-        pageWidth: 12240,
-        pageHeight: 15840,
-        onApply,
-        onClose: () => {},
-      }),
-    )
+    const { container, cleanup: unmount } = mountSvelte(MarginDialog, {
+      lang: 'en',
+      margins: { top: 1440, right: 1440, bottom: 1440, left: 1440 },
+      mirror: false,
+      pageWidth: 12240,
+      pageHeight: 15840,
+      onApply,
+      onClose: () => {},
+    })
     const inputs = container.querySelectorAll<HTMLInputElement>('input')
     expect([...inputs].map((i) => i.value)).toEqual(['1"', '1"', '1"', '1"'])
     typeAndBlur(inputs[2], '2 cm')
     const ok = [...container.querySelectorAll('button')].find((b) => b.textContent === 'OK')!
-    act(() => ok.click())
+    flushSync(() => ok.click())
     expect(onApply).toHaveBeenCalledWith(
       { top: 1440, right: 1440, bottom: 1440, left: 1134 },
       false,
@@ -332,15 +333,18 @@ describe('Paragraph dialog Special indents', () => {
       },
     })
     editor.view.dispatch(editor.state.tr.setSelection(TextSelection.create(editor.state.doc, 2, 2)))
-    const { container, unmount } = render(
-      createElement(ParagraphDialog, { editor, onClose: () => {}, pageWidth: 12240 }),
-    )
+    const { container, cleanup: unmount } = mountSvelte(ParagraphDialog, {
+      lang: 'en',
+      editor,
+      onClose: () => {},
+      pageWidth: 12240,
+    })
     const special = container.querySelector<HTMLButtonElement>('.gs-dd-btn[aria-label="Special"]')!
     expect(special.dataset.value).toBe('firstLine')
     const by = container.querySelector<HTMLInputElement>('input[aria-label="By"]')!
     expect(by.value).toBe('1.27 cm')
-    act(() => special.click())
-    act(() =>
+    flushSync(() => special.click())
+    flushSync(() =>
       container.querySelector<HTMLButtonElement>('.gs-dd-item[data-value="hanging"]')!.click(),
     )
     typeAndBlur(container.querySelector<HTMLInputElement>('input[aria-label="By"]')!, '0.5"')
@@ -349,7 +353,7 @@ describe('Paragraph dialog Special indents', () => {
       '-1 cm',
     )
     const ok = [...container.querySelectorAll('button')].find((b) => b.textContent === 'OK')!
-    act(() => ok.click())
+    flushSync(() => ok.click())
     const attrs = editor.getAttributes('docParagraph')
     expect(attrs.indentFirstLine).toBe(-720)
     expect(attrs.indentLeft).toBe(-567)

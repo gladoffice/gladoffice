@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: moved from apps/docs/src/renderer/editor/shape-draw.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation and branding; cancel stale drawing and deferred placement.
 /**
  * Word-parity shape draw mode: picking a shape in the ribbon gallery arms a
  * crosshair on the document instead of inserting immediately. A single click
@@ -105,6 +105,8 @@ export function commitSizeEmu(
 }
 
 export interface ShapeDrawOptions {
+  /** The owning document session must still be active before commit and placement. */
+  isCurrent?: () => boolean
   /** Single-click insert size (default: Word's 1x1 inch shape). */
   clickSize?: DrawSizeEmu
   /** Ghost colors previewing what the gesture inserts (default: the Office-blue shape). */
@@ -124,8 +126,13 @@ export function startShapeDrawMode(
   prst: string,
   insert: (opts: { widthEmu: number; heightEmu: number; atPos?: number }) => number | null,
   options?: ShapeDrawOptions,
-): void {
+): () => void {
   activeCancel()?.()
+  let cancelled = false
+  let cleaned = false
+  const current = () =>
+    !cancelled && !editor.isDestroyed && editor.isEditable && (options?.isCurrent?.() ?? true)
+  if (!current()) return () => {}
   const view = editor.view
   const dom = view.dom as HTMLElement
   dom.classList.add('doc-shape-drawing')
@@ -186,6 +193,7 @@ export function startShapeDrawMode(
   }
 
   const commit = (rect: DrawRectPx, isClick: boolean) => {
+    if (!current()) return
     const zoom = zoomOf()
     const { widthEmu, heightEmu } = commitSizeEmu(rect, isClick, zoom, options?.clickSize)
     // Anchor at the top-level block under the gesture origin (caret position otherwise)
@@ -201,6 +209,7 @@ export function startShapeDrawMode(
     // the drawn spot — identical posOffset semantics to dragging the move handle.
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
+        if (!current()) return
         const node = view.state.doc.nodeAt(insertedAt)
         if (!node || node.type.name !== 'docProtected' || !Array.isArray(node.attrs.textboxes))
           return
@@ -230,6 +239,12 @@ export function startShapeDrawMode(
   }
 
   const onMouseDown = (e: MouseEvent) => {
+    if (!current()) {
+      e.preventDefault()
+      e.stopPropagation()
+      cancel()
+      return
+    }
     if (e.button !== 0) return
     e.preventDefault()
     e.stopPropagation()
@@ -257,7 +272,7 @@ export function startShapeDrawMode(
   }
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
-      cleanup()
+      cancel()
       return
     }
     if (e.key === 'Shift' && start) {
@@ -267,7 +282,9 @@ export function startShapeDrawMode(
   }
 
   const cleanup = () => {
-    delete cancelStore()[CANCEL_KEY]
+    if (cleaned) return
+    cleaned = true
+    if (cancelStore()[CANCEL_KEY] === cancel) delete cancelStore()[CANCEL_KEY]
     dom.classList.remove('doc-shape-drawing')
     dom.removeEventListener('mousedown', onMouseDown, true)
     window.removeEventListener('mousemove', onWinMove, true)
@@ -279,8 +296,14 @@ export function startShapeDrawMode(
     start = null
   }
 
+  const cancel = () => {
+    cancelled = true
+    cleanup()
+  }
+
   dom.addEventListener('mousedown', onMouseDown, true)
   window.addEventListener('keydown', onKey, true)
   window.addEventListener('keyup', onKey, true)
-  cancelStore()[CANCEL_KEY] = cleanup
+  cancelStore()[CANCEL_KEY] = cancel
+  return cancel
 }

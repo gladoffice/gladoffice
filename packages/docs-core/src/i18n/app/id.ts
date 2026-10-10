@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/id.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -88,6 +91,7 @@ export const id = {
   appExportingPdf: 'Mengekspor PDF…',
   appExportingHtml: 'Mengekspor HTML…',
   appExportPdf: 'Ekspor PDF',
+  appExportHtml: 'Ekspor HTML…',
   appExportPdfFailed: 'Gagal mengekspor PDF: {error}',
   appExportHtmlFailed: 'Gagal mengekspor HTML: {error}',
   appPrintGroupFailed: 'gagal mencetak grup halaman',
@@ -168,6 +172,9 @@ export const id = {
   appOpenReadOnly: 'Buka Hanya-Baca',
   appProtectPwdOptional: 'Kata sandi proteksi',
   appWrongPassword: 'Kata sandi salah',
+  appProtectFailed: 'Tidak dapat memperbarui pengaturan proteksi: {error}',
+  appPasswordFailed: 'Tidak dapat memverifikasi kata sandi: {error}',
+  appProtectPasswordUnavailable: 'Enkripsi dengan kata sandi tidak tersedia untuk dokumen ini.',
   appCompareFailed: 'Gagal membandingkan: {error}',
   appCompareResult: 'Hasil Perbandingan',
   appCompareWithPrefix: 'Dibandingkan dengan ',
@@ -305,13 +312,13 @@ export const id = {
   appTabBar: 'Batang',
   appTabClear: 'Hapus',
   appAiSettings: 'Pengaturan AI',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Memeriksa…',
   appLoggedIn: 'Sudah masuk',
   appLoggedInEmail: 'Sudah masuk: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Menunggu masuk lewat browser…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Model',
   appCut: 'Potong',
   appCopy: 'Salin',
@@ -521,4 +528,30 @@ export const id = {
     'Perbarui gaya ini dengan format pilihan saat ini (ditulis kembali ke styles.xml)',
   appNewStyleFromSelection: 'Gaya baru dari pilihan saat ini',
   appStyleNamePlaceholder: 'Nama gaya',
+  // Markdown block controls
+  appMdBlockStyle: 'Gaya blok',
+  appMdText: 'Teks',
+  appMdCodeBlock: 'Blok kode',
+  appMdInlineCode: 'Kode sebaris',
+  appMdTaskList: 'Daftar tugas',
+  appMdTaskToggle: 'Ubah status tugas',
+  appMdDivider: 'Pemisah',
+  appMdSlashMenu: 'Sisipkan blok',
+  appMdNoResults: 'Tidak ada perintah yang cocok',
+  appMdBlockActions: 'Seret untuk memindahkan atau buka tindakan blok',
+  appMdAddBelow: 'Tambahkan di bawah',
+  appMdDuplicate: 'Duplikasikan blok',
+  appMdMoveUp: 'Pindahkan blok ke atas',
+  appMdMoveDown: 'Pindahkan blok ke bawah',
+  appMdDelete: 'Hapus blok',
+  appMdOpenUnsupported:
+    'Dokumen Markdown ini berisi konten yang tidak dapat dipertahankan oleh Docs. Buka di Code & Text.',
+  appMdSaveUnsupported:
+    'Suntingan ini tidak dapat disimpan sebagai Markdown. Urungkan atau ekspor salinan Word.',
+  appMdImportWarning:
+    'Sebagian konten Markdown ditampilkan sebagai penanda tempat. Sumbernya tetap dipertahankan saat disimpan.',
+  appDocsFormatOpenUnsupported: 'Format dokumen ini tidak dapat dibuka. Detail: {details}',
+  appDocsFormatSaveUnsupported:
+    'Dokumen ini tidak dapat disimpan dalam format asalnya. Detail: {details}',
+  appDocsFormatWarning: 'Catatan konversi format: {details}',
 } satisfies Record<keyof typeof zh, string>

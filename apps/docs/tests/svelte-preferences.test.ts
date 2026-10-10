@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { mount, unmount, tick, flushSync, type Component } from 'svelte'
+import { LANGS, type Lang } from '@gladoffice/i18n'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import {
+  AUTOCORRECT_RULES,
+  AUTOCORRECT_DEFAULTS,
+  autocorrectPrefs,
+} from '@gladoffice/docs-core/autocorrect-pref'
+import { defaultPasteMode } from '@gladoffice/docs-core/editor/paste-options'
+import {
+  MEASUREMENT_UNITS,
+  measurementUnit,
+  setMeasurementUnit,
+  MEASUREMENT_UNIT_KEY,
+} from '../src/renderer/units'
+import { SHORTCUTS, SHORTCUT_GROUPS, shortcutKeys } from '../src/renderer/shortcuts'
+import Preferences from '../src/web-svelte/Preferences.svelte'
+import Shortcuts from '../src/web-svelte/Shortcuts.svelte'
+import AutoCorrect from '../src/web-svelte/AutoCorrect.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+vi.mock('react', () => {
+  throw new Error('Svelte preference dialogs must not import React')
+})
+const disposers: (() => void | Promise<void>)[] = []
+beforeEach(() => localStorage.clear())
+afterEach(async () => {
+  for (const dispose of disposers.splice(0).reverse()) await dispose()
+  vi.restoreAllMocks()
+  document.body.replaceChildren()
+})
+function setup(View: Component<{ lang: Lang; onClose(): void }>) {
+  const opener = document.body.appendChild(document.createElement('button'))
+  opener.textContent = 'Open'
+  opener.focus()
+  const target = document.body.appendChild(document.createElement('div'))
+  const close = vi.fn()
+  const props = createComponentProps({ lang: 'en' as Lang, onClose: close })
+  const component = mount(View, { target, props })
+  flushSync()
+  let mounted = true
+  const dispose = async () => {
+    if (mounted) {
+      mounted = false
+      await unmount(component)
+    }
+  }
+  disposers.push(dispose)
+  const change = async (input: HTMLInputElement | HTMLSelectElement, value: string) => {
+    input.value = value
+    input.dispatchEvent(
+      new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }),
+    )
+    await tick()
+  }
+  return { target, props, close, opener, dispose, change }
+}
+it('Docs Svelte Preferences persists all measurement units and follows external changes', async () => {
+  const ui = setup(Preferences)
+  const select = ui.target.querySelector<HTMLSelectElement>('select')!
+  expect(select.options.length).toBe(5)
+  for (const unit of MEASUREMENT_UNITS) {
+    await ui.change(select, unit)
+    expect(measurementUnit()).toBe(unit)
+    expect(localStorage.getItem(MEASUREMENT_UNIT_KEY)).toBe(unit)
+  }
+  setMeasurementUnit('cm')
+  await tick()
+  expect(select.value).toBe('cm')
+  localStorage.setItem(MEASUREMENT_UNIT_KEY, 'mm')
+  window.dispatchEvent(new StorageEvent('storage', { key: MEASUREMENT_UNIT_KEY }))
+  await tick()
+  expect(select.value).toBe('mm')
+  await ui.dispose()
+  const reopened = setup(Preferences)
+  expect(reopened.target.querySelector<HTMLSelectElement>('select')!.value).toBe('mm')
+})
+it('Docs Svelte AutoCorrect persists every rule and paste mode and restores defaults', async () => {
+  const ui = setup(AutoCorrect)
+  const checks = [...ui.target.querySelectorAll<HTMLInputElement>('input[type=checkbox]')]
+  expect(checks).toHaveLength(AUTOCORRECT_RULES.length)
+  for (const [index, rule] of AUTOCORRECT_RULES.entries()) {
+    expect(checks[index].checked).toBe(AUTOCORRECT_DEFAULTS[rule])
+    checks[index].click()
+    await tick()
+    expect(autocorrectPrefs()[rule]).toBe(!AUTOCORRECT_DEFAULTS[rule])
+  }
+  const radios = [...ui.target.querySelectorAll<HTMLInputElement>('input[type=radio]')]
+  for (const [index, mode] of ['source', 'merge', 'text'].entries()) {
+    radios[index].click()
+    await tick()
+    expect(defaultPasteMode()).toBe(mode)
+  }
+  const restore = [...ui.target.querySelectorAll('button')].find(
+    (button) => button.textContent === translate('en', 'appAcRestore'),
+  )!
+  restore.click()
+  await tick()
+  expect(autocorrectPrefs()).toEqual(AUTOCORRECT_DEFAULTS)
+  expect(defaultPasteMode()).toBe('source')
+  checks[0].click()
+  await tick()
+  checks[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+  expect(ui.close).toHaveBeenCalledOnce()
+  expect(autocorrectPrefs().smartQuotes).toBe(false)
+  await ui.dispose()
+  const reopened = setup(AutoCorrect)
+  expect(reopened.target.querySelector<HTMLInputElement>('input[type=checkbox]')!.checked).toBe(
+    false,
+  )
+})
+it('Docs Svelte Shortcuts lists the complete registry and filters names and platform chords', async () => {
+  const ui = setup(Shortcuts)
+  const input = ui.target.querySelector<HTMLInputElement>('input')!
+  expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(SHORTCUTS.length)
+  expect(ui.target.querySelectorAll('.sc-group')).toHaveLength(SHORTCUT_GROUPS.length)
+  for (const [index, row] of [...ui.target.querySelectorAll('.sc-row')].entries()) {
+    expect(row.querySelector('kbd')!.textContent).toBe(shortcutKeys(SHORTCUTS[index]))
+  }
+  await ui.change(input, '  PAGE BREAK  ')
+  expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(1)
+  await ui.change(input, 'F9')
+  expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(2)
+  await ui.change(input, 'does-not-exist')
+  expect(ui.target.querySelector('.sc-empty')!.textContent).toBe(translate('en', 'appScNone'))
+})
+it('Docs Svelte preference dialogs preserve focus and state across all 21 languages', async () => {
+  for (const View of [Preferences, Shortcuts, AutoCorrect]) {
+    const ui = setup(View)
+    const control = ui.target.querySelector<HTMLInputElement | HTMLSelectElement>('input, select')!
+    if (control instanceof HTMLSelectElement) await ui.change(control, 'pi')
+    else if (control.type === 'search') await ui.change(control, 'F9')
+    else {
+      control.click()
+      await tick()
+    }
+    control.focus()
+    for (const lang of LANGS) {
+      ui.props.lang = lang
+      await tick()
+      expect(document.activeElement).toBe(control)
+      const key =
+        View === Preferences ? 'appPrefsTitle' : View === Shortcuts ? 'appScTitle' : 'appAcTitle'
+      expect(ui.target.querySelector('[role=dialog]')!.getAttribute('aria-label')).toBe(
+        translate(lang, key),
+      )
+      if (View === Preferences) expect(control.value).toBe('pi')
+      else if (View === Shortcuts) {
+        expect(control.value).toBe('F9')
+        expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(2)
+      } else expect((control as HTMLInputElement).checked).toBe(false)
+    }
+    await ui.dispose()
+  }
+})
+it('Docs Svelte preference dialogs trap focus, respect composition and release listeners', async () => {
+  for (const View of [Preferences, Shortcuts, AutoCorrect]) {
+    const ui = setup(View)
+    const controls = [...ui.target.querySelectorAll<HTMLElement>('input, select, button')]
+    expect(document.activeElement).toBe(controls[0])
+    const key = (element: HTMLElement, key: string, shiftKey = false, isComposing = false) =>
+      element.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key,
+          shiftKey,
+          isComposing,
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
+    key(controls[0], 'Tab', true)
+    expect(document.activeElement).toBe(controls.at(-1))
+    key(controls.at(-1)!, 'Tab')
+    expect(document.activeElement).toBe(controls[0])
+    key(controls[0], 'Escape', false, true)
+    expect(ui.close).not.toHaveBeenCalled()
+    const next = vi.fn()
+    ui.props.onClose = next
+    await tick()
+    key(controls[0], 'Escape')
+    expect(next).toHaveBeenCalledOnce()
+    ui.target
+      .querySelector('.modal-backdrop')!
+      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    expect(next).toHaveBeenCalledTimes(2)
+    await ui.dispose()
+    expect(document.activeElement).toBe(ui.opener)
+    key(ui.opener, 'Escape')
+    expect(next).toHaveBeenCalledTimes(2)
+  }
+})

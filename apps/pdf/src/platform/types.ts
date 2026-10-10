@@ -28,6 +28,8 @@ export interface OpenOptions {
 
 export interface Platform {
   openFiles(opts?: OpenOptions): Promise<OpenedFile[]>;
+  /** Open generated PDF bytes in a new unsaved tab without replacing the source. */
+  openNew?(file: OpenedFile): boolean;
   /** Save a derived file (export, extracted pages, a converted copy) where the user chooses. */
   saveAs(suggestedName: string, bytes: Uint8Array, filters?: FileFilter[]): Promise<SaveResult>;
   /** Open a link from the document in a new browser tab. */

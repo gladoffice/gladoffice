@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding and cancellable async verification.
 import type { AgentSkill, ExecutedToolCall } from './skill'
 import type {
   AgentImage,
@@ -295,14 +295,14 @@ export const TOOL_ABORTED_OUTPUT =
 
 const TOOL_ABORTED = Symbol('tool-aborted')
 
-async function awaitToolOrAbort(
-  tool: ToolExecution | Promise<ToolExecution>,
+async function awaitToolOrAbort<T>(
+  tool: T | Promise<T>,
   signal: AbortSignal | undefined,
-): Promise<ToolExecution | typeof TOOL_ABORTED> {
+): Promise<T | typeof TOOL_ABORTED> {
   if (!signal) return tool
   if (signal.aborted) return TOOL_ABORTED
   const running = Promise.resolve(tool)
-  return new Promise<ToolExecution | typeof TOOL_ABORTED>((resolve, reject) => {
+  return new Promise<T | typeof TOOL_ABORTED>((resolve, reject) => {
     const onAbort = (): void => {
       resolve(TOOL_ABORTED)
       running.catch(() => undefined)
@@ -905,11 +905,16 @@ export class AgentLoop<TSnapshot = unknown> {
     if (toolCalls.length === 0 && !this.cancelled && !this.finalizing) {
       // snapshot copy: the live array keeps growing if the corrective turn
       // runs more tools, and the hook must see the state at check time
+      const generation = this.generation
       const correction =
         !this.verifyRetryUsed && this.turnText && skill.verifyResponse
-          ? skill.verifyResponse(this.turnText, [...this.executedCalls])
+          ? await awaitToolOrAbort(
+              skill.verifyResponse(this.turnText, [...this.executedCalls]),
+              this.abortController?.signal,
+            )
           : null
-      if (correction) {
+      if (generation !== this.generation) return
+      if (correction && correction !== TOOL_ABORTED && !this.cancelled) {
         this.verifyRetryUsed = true
         this.history.push({ role: 'assistant', text: this.turnText })
         this.history.push({ role: 'user', text: correction })

@@ -9,9 +9,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
-import { DOMParser as PmDOMParser, Fragment, Slice as PmSlice } from '@tiptap/pm/model'
+import { Fragment } from '@tiptap/pm/model'
 import type { EditorState, Transaction } from '@tiptap/pm/state'
-import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   beginForeignPaste,
@@ -31,8 +30,7 @@ import {
   type PasteMode,
   type PasteRestore,
 } from '@gladoffice/docs-core/editor/paste-options'
-import { pasteTextSlice } from '@gladoffice/docs-core/editor/paste-text'
-import { isForeignPasteHtml } from '@gladoffice/docs-core/editor/paste-web-html'
+import { makePasteEditor, caretIntoEmptyParagraph, runFonts } from './helpers/paste-editor'
 
 class FakeClipboardEvent extends Event {
   clipboardData = null
@@ -214,77 +212,6 @@ describe('mergeFormattingFragment', () => {
 const ARIAL_P = `<meta charset='utf-8'><p><span style="font-family: Arial;">web text</span></p>`
 const H1 = `<meta charset='utf-8'><h1><span style="font-family: Arial;">Title</span></h1>`
 
-/** An editor with the two App paste lanes a mode change depends on: the
- *  transformPasted merge branch and the empty-paragraph wholesale lane
- *  (plus the text-mode reroute), all reading the current insertion point. */
-function makePasteEditor() {
-  return new Editor({
-    element: document.createElement('div'),
-    extensions: editorExtensions,
-    content: {
-      type: 'doc',
-      content: [
-        {
-          type: 'docParagraph',
-          content: [
-            {
-              type: 'text',
-              text: 'host',
-              marks: [{ type: 'docTextStyle', attrs: { font: 'Calibri', fontAscii: 'Calibri' } }],
-            },
-          ],
-        },
-        { type: 'docParagraph' },
-      ],
-    },
-    editorProps: {
-      transformPasted: (slice, view) => {
-        const mode = consumeForeignPaste()
-        if (mode !== 'merge') return slice
-        const schema = view.state.schema
-        const marks = view.state.storedMarks ?? view.state.selection.$from.marks()
-        return new PmSlice(
-          mergeFormattingFragment(
-            slice.content,
-            schema,
-            caretStyleMark(marks, schema),
-            caretParaFormat(view.state.selection.$from, schema),
-          ),
-          slice.openStart,
-          slice.openEnd,
-        )
-      },
-      handlePaste: (view, event) => {
-        const data = event.clipboardData!
-        const html = data.getData('text/html')
-        if (takeTextReroute()) {
-          const slice = pasteTextSlice(data.getData('text/plain'), view.state.selection.$from, view)
-          view.dispatch(view.state.tr.replaceSelection(slice))
-          return true
-        }
-        const { $from, empty } = view.state.selection
-        if (!(html && empty && $from.parent.isTextblock && $from.parent.content.size === 0)) {
-          return false
-        }
-        const dom = new window.DOMParser().parseFromString(html, 'text/html')
-        let content = PmDOMParser.fromSchema(view.state.schema).parse(dom.body).content
-        if (isForeignPasteHtml(html) && lastForeignPasteMode() === 'merge') {
-          const schema = view.state.schema
-          const marks = view.state.storedMarks ?? $from.marks()
-          content = mergeFormattingFragment(
-            content,
-            schema,
-            caretStyleMark(marks, schema),
-            caretParaFormat($from, schema),
-          )
-        }
-        view.dispatch(view.state.tr.replaceWith($from.before(1), $from.after(1), content))
-        return true
-      },
-    },
-  })
-}
-
 function fakePasteEvent(html: string, text: string): ClipboardEvent {
   return {
     clipboardData: { getData: (type: string) => (type === 'text/html' ? html : text) },
@@ -333,31 +260,6 @@ function reapply(
   return pasteWithRestore(editor, html, text, mode)
 }
 
-function caretIntoEmptyParagraph(editor: Editor) {
-  const calibri = editor.state.schema.marks.docTextStyle!.create({
-    font: 'Calibri',
-    fontAscii: 'Calibri',
-  })
-  const pos = editor.state.doc.content.size - 1
-  editor.view.dispatch(
-    editor.state.tr
-      .setSelection(TextSelection.create(editor.state.doc, pos))
-      .setStoredMarks([calibri]),
-  )
-}
-
-function runFonts(editor: Editor): string[] {
-  const out: string[] = []
-  editor.state.doc.descendants((node) => {
-    if (node.isText) {
-      const style = node.marks.find((mark) => mark.type.name === 'docTextStyle')
-      out.push(`${node.text}:${style?.attrs.font ?? '-'}`)
-    }
-    return true
-  })
-  return out
-}
-
 const blockTypes = (editor: Editor) =>
   editor.state.doc.content.content.map((node) => node.type.name)
 
@@ -404,26 +306,36 @@ describe('chip re-apply restores the insertion point', () => {
     editor.destroy()
   })
 
-  it('a mode change is one undo step back to the original paste and is not tracked as a deletion', () => {
-    vi.useFakeTimers()
-    try {
-      const editor = makePasteEditor()
-      caretIntoEmptyParagraph(editor)
-      const restore = pasteWithRestore(editor, ARIAL_P, 'web text', 'source')
-      const afterPaste = editor.state.doc
-      vi.advanceTimersByTime(2000)
-      const revert = revertPaste(editor.state, restore)!
-      expect(revert.getMeta('trackIgnore')).toBe(true)
-      reapply(editor, restore, ARIAL_P, 'web text', 'merge')
-      expect(runFonts(editor)).toEqual(['host:Calibri', 'web text:Calibri'])
-      expect(editor.commands.undo()).toBe(true)
-      expect(editor.state.doc.eq(afterPaste)).toBe(true)
-      expect(runFonts(editor)).toEqual(['host:Calibri', 'web text:Arial'])
-      editor.destroy()
-    } finally {
-      vi.useRealTimers()
-    }
-  })
+  it.each([0, 2000])(
+    'a mode change after %i ms is one undo step back to the original paste and is not tracked as a deletion',
+    (delay) => {
+      vi.useFakeTimers()
+      try {
+        const editor = makePasteEditor()
+        caretIntoEmptyParagraph(editor)
+        const beforePaste = editor.state.doc
+        const restore = pasteWithRestore(editor, ARIAL_P, 'web text', 'source')
+        const afterPaste = editor.state.doc
+        vi.advanceTimersByTime(delay)
+        const revert = revertPaste(editor.state, restore)!
+        expect(revert.getMeta('trackIgnore')).toBe(true)
+        reapply(editor, restore, ARIAL_P, 'web text', 'merge')
+        expect(runFonts(editor)).toEqual(['host:Calibri', 'web text:Calibri'])
+        expect(editor.commands.undo()).toBe(true)
+        expect(editor.state.doc.eq(afterPaste)).toBe(true)
+        expect(runFonts(editor)).toEqual(['host:Calibri', 'web text:Arial'])
+        expect(editor.commands.undo()).toBe(true)
+        expect(editor.state.doc.eq(beforePaste)).toBe(true)
+        expect(editor.commands.redo()).toBe(true)
+        expect(editor.state.doc.eq(afterPaste)).toBe(true)
+        expect(editor.commands.redo()).toBe(true)
+        expect(runFonts(editor)).toEqual(['host:Calibri', 'web text:Calibri'])
+        editor.destroy()
+      } finally {
+        vi.useRealTimers()
+      }
+    },
+  )
 
   it('revertPaste refuses a document the paste no longer fits', () => {
     const editor = makePasteEditor()

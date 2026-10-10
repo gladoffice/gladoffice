@@ -1,0 +1,603 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { JSONContent } from '@tiptap/core'
+import { decodeText, encodeText, type TextEncodingName } from '@gladoffice/platform'
+import { buildBlankDocx, parseDocx, saveDocx, type NewImage } from '@gladoffice/docx-engine'
+import { mapDocToSaveBlocks, parseMarkdown, serializeMarkdown } from '@gladoffice/markdown-docx'
+import { blocksToPmDoc, pmDocOptions, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { inlineEquationNodeJson } from '@gladoffice/docs-core/editor/equation'
+import type { MarkdownBlockMetadata, MarkdownContainer } from './markdown-metadata'
+
+export interface MarkdownDiagnostic {
+  code: string
+  severity: 'warning' | 'error'
+  path: string
+}
+export interface MarkdownSource {
+  id: string
+  frontmatter: string
+  encoding: TextEncodingName
+  bom: boolean
+  newline: '\n' | '\r\n' | '\r'
+  warnings: MarkdownDiagnostic[]
+}
+type Failure = { ok: false; diagnostics: MarkdownDiagnostic[] }
+export type MarkdownImportResult =
+  | Failure
+  | {
+      ok: true
+      docxBytes: Uint8Array
+      parsed: Awaited<ReturnType<typeof parseDocx>>
+      document: PmNode
+      source: MarkdownSource
+      diagnostics: MarkdownDiagnostic[]
+    }
+export type MarkdownExportResult =
+  | Failure
+  | {
+      ok: true
+      bytes: Uint8Array
+      markdown: string
+      diagnostics: MarkdownDiagnostic[]
+    }
+interface Plan {
+  source: JSONContent
+  metadata: MarkdownBlockMetadata
+}
+const diagnostic = (
+  code: string,
+  path: string,
+  severity: 'warning' | 'error' = 'error',
+): MarkdownDiagnostic => ({ code, path, severity })
+const failed = (diagnostics: MarkdownDiagnostic[]): Failure => ({ ok: false, diagnostics })
+const hasErrors = (diagnostics: MarkdownDiagnostic[]) =>
+  diagnostics.some((item) => item.severity === 'error')
+const plain = (node: JSONContent): string =>
+  node.type === 'text'
+    ? (node.text ?? '')
+    : node.type === 'hardBreak'
+      ? '\n'
+      : (node.content ?? []).map(plain).join('')
+function unsafeLink(href: unknown): boolean {
+  const scheme = /^([a-z][a-z\d+.-]*):/i.exec(
+    // eslint-disable-next-line no-control-regex -- URL schemes must not hide behind ASCII controls.
+    String(href ?? '').replace(/[\u0000-\u0020\u007f]/g, ''),
+  )?.[1]
+  return !!scheme && !['http', 'https', 'mailto'].includes(scheme.toLowerCase())
+}
+
+/** Refuse raw HTML before the shared parser can discard unsupported elements. Code stays literal. */
+function containsRawHtml(markdown: string): boolean {
+  let fence: { character: string; length: number } | null = null
+  const prose: string[] = []
+  for (const line of markdown.split('\n')) {
+    const delimiter = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1]
+    if (delimiter) {
+      if (!fence) fence = { character: delimiter[0], length: delimiter.length }
+      else if (delimiter[0] === fence.character && delimiter.length >= fence.length) fence = null
+      continue
+    }
+    if (!fence && !/^(?: {4}|\t)/.test(line)) prose.push(line)
+  }
+  return /<!--|<![A-Z]|<\/?[a-z][\w-]*(?:\s|\/?>)/i.test(
+    prose.join('\n').replace(/(`+)[\s\S]*?\1/g, ''),
+  )
+}
+
+function orderedStarts(document: JSONContent): number[] {
+  return [
+    ...(document.type === 'orderedList' ? [Number(document.attrs?.start) || 1] : []),
+    ...(document.content ?? []).flatMap(orderedStarts),
+  ]
+}
+
+/** The only image decoder accepts embedded raster data; no URL is ever fetched. */
+async function inlineImage(src: string): Promise<NewImage | null> {
+  const match = /^data:(image\/(?:png|jpeg|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(src)
+  if (!match || typeof createImageBitmap !== 'function') return null
+  try {
+    const bytes = Uint8Array.from(atob(match[2]), (character) => character.charCodeAt(0))
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: match[1] }))
+    try {
+      return {
+        base64: match[2],
+        mime: match[1].toLowerCase() as NewImage['mime'],
+        widthPx: bitmap.width,
+        heightPx: bitmap.height,
+      }
+    } finally {
+      bitmap.close()
+    }
+  } catch {
+    return null
+  }
+}
+
+/** Record only syntax that the existing DOCX mapping flattens; that mapping still produces every editing block. */
+function planBlocks(document: JSONContent, diagnostics: MarkdownDiagnostic[]): Plan[] {
+  const plans: Plan[] = []
+  let nextId = 0
+  const id = () => String(++nextId)
+  function walk(
+    node: JSONContent,
+    containers: MarkdownContainer[],
+    listLead = false,
+    taskPrefix = false,
+  ) {
+    if (['bulletList', 'orderedList', 'taskList', 'blockquote'].includes(node.type ?? '')) {
+      const parent = { id: id(), type: node.type!, attrs: node.attrs }
+      for (const child of node.content ?? []) {
+        if (child.type === 'listItem' || child.type === 'taskItem') {
+          const item = { id: id(), type: child.type, attrs: child.attrs }
+          let first = true
+          for (const content of child.content ?? []) {
+            const paragraph = content.type === 'paragraph'
+            walk(
+              content,
+              [...containers, parent, item],
+              paragraph && first,
+              paragraph && first && child.type === 'taskItem',
+            )
+            if (paragraph) first = false
+          }
+        } else walk(child, [...containers, parent])
+      }
+      return
+    }
+    const metadata: MarkdownBlockMetadata = {
+      containers,
+      kind: node.type ?? '',
+      attrs: node.attrs,
+      listLead,
+      taskPrefix,
+    }
+    if (
+      (node.type === 'paragraph' || node.type === 'heading') &&
+      !containers.some((parent) => /Item$/.test(parent.type)) &&
+      node.content?.some((child) => child.type === 'image')
+    ) {
+      const group = id()
+      const extra = { group, groupType: node.type, groupAttrs: node.attrs }
+      let segment: JSONContent[] = []
+      const flush = () => {
+        if (segment.some((child) => child.type !== 'text' || child.text?.trim()))
+          plans.push({ source: { ...node, content: segment }, metadata: { ...metadata, ...extra } })
+        segment = []
+      }
+      for (const child of node.content) {
+        if (child.type !== 'image') segment.push(child)
+        else {
+          flush()
+          plans.push({
+            source: child,
+            metadata: { ...metadata, ...extra, kind: 'image', attrs: child.attrs },
+          })
+        }
+      }
+      flush()
+    } else if (
+      [
+        'paragraph',
+        'heading',
+        'codeBlock',
+        'horizontalRule',
+        'table',
+        'image',
+        'blockMath',
+      ].includes(node.type ?? '')
+    )
+      plans.push({ source: node, metadata })
+    else diagnostics.push(diagnostic('unsupported-source-node', node.type ?? 'unknown'))
+  }
+  for (const node of document.content ?? []) walk(node, [])
+  return plans
+}
+
+function importInline(
+  nodes: JSONContent[] | undefined,
+  diagnostics: MarkdownDiagnostic[],
+  path: string,
+): PmNode[] {
+  return (nodes ?? []).flatMap((node): PmNode[] => {
+    if (node.type === 'text') {
+      const marks = (node.marks ?? []).flatMap((mark) => {
+        if (mark.type === 'code')
+          return [
+            { type: 'markdownCode' },
+            { type: 'docTextStyle', attrs: { font: 'Consolas', fontAscii: 'Consolas' } },
+          ]
+        if (mark.type === 'link') {
+          if (unsafeLink(mark.attrs?.href)) diagnostics.push(diagnostic('unsafe-link', path))
+          return [
+            { type: 'link', attrs: { href: mark.attrs?.href, tooltip: mark.attrs?.title ?? null } },
+          ]
+        }
+        if (['bold', 'italic', 'strike'].includes(mark.type)) return [mark]
+        diagnostics.push(diagnostic('unsupported-source-mark', path))
+        return []
+      })
+      return (node.text ?? '')
+        .split('\n')
+        .flatMap((text, index) => [
+          ...(index ? [{ type: 'hardBreak' }] : []),
+          ...(text ? [{ type: 'text', text, ...(marks.length ? { marks } : {}) }] : []),
+        ])
+    }
+    if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
+    if (node.type === 'inlineMath') {
+      try {
+        return [inlineEquationNodeJson(String(node.attrs?.latex ?? ''))]
+      } catch {
+        diagnostics.push(diagnostic('unsupported-formula', path))
+        return []
+      }
+    }
+    if (node.type === 'image') {
+      const placeholder = `[${node.attrs?.alt || node.attrs?.src || ''}]`
+      diagnostics.push(diagnostic('image-not-embedded', path, 'warning'))
+      return [
+        {
+          type: 'text',
+          text: placeholder,
+          marks: [{ type: 'markdownImage', attrs: { source: node.attrs, placeholder } }],
+        },
+      ]
+    }
+    diagnostics.push(diagnostic('unsupported-source-node', path))
+    return []
+  })
+}
+
+function enrich(node: PmNode, plan: Plan, diagnostics: MarkdownDiagnostic[], path: string): PmNode {
+  const source = plan.source,
+    metadata = plan.metadata
+  const attrs = { ...node.attrs, markdown: metadata }
+  if (source.type === 'image') {
+    const loaded =
+      node.type === 'docProtected' && node.attrs?.blockType === 'image' && node.attrs.imageDataUrl
+    if (!loaded) diagnostics.push(diagnostic('image-not-embedded', path, 'warning'))
+    return {
+      type: 'docProtected',
+      attrs: {
+        ...attrs,
+        blockType: 'image',
+        imageDataUrl: loaded || null,
+        brokenImage: !loaded,
+        label: String(source.attrs?.alt || source.attrs?.src || ''),
+        imageWidthPx: node.attrs?.imageWidthPx ?? 160,
+        imageHeightPx: node.attrs?.imageHeightPx ?? 100,
+      },
+    }
+  }
+  if (source.type === 'table') {
+    return {
+      ...node,
+      attrs,
+      content: node.content?.map((row, r) => ({
+        ...row,
+        content: row.content?.map((cell, c) => {
+          const original = source.content?.[r]?.content?.[c]
+          if (!original) {
+            diagnostics.push(diagnostic('import-mapping', `${path}/${r}/${c}`))
+            return cell
+          }
+          return {
+            ...cell,
+            attrs: { ...cell.attrs, markdown: { header: original.type === 'tableHeader' } },
+            content: (original.content ?? []).map((paragraph) => ({
+              type: 'docParagraph',
+              content: importInline(paragraph.content, diagnostics, `${path}/${r}/${c}`),
+            })),
+          }
+        }),
+      })),
+    }
+  }
+  if (
+    source.type === 'blockMath' ||
+    source.type === 'horizontalRule' ||
+    source.type === 'codeBlock'
+  )
+    return { ...node, attrs }
+  const content = importInline(source.content, diagnostics, path)
+  if (metadata.taskPrefix) {
+    const checked = metadata.containers.at(-1)?.attrs?.checked
+    content.unshift({ type: 'text', text: checked ? '☑ ' : '☐ ' })
+  }
+  return { ...node, attrs, content }
+}
+
+/** Import .md into the existing DOCX editing model, retaining the semantic document separately. */
+export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImportResult> {
+  const decoded = decodeText(bytes)
+  if (!decoded) return failed([diagnostic('invalid-encoding', '')])
+  const diagnostics: MarkdownDiagnostic[] = []
+  const frontmatter =
+    /^(---(?:\r\n|\n|\r)[\s\S]*?(?:\r\n|\n|\r)(?:---|\.\.\.)(?:(?:\r\n|\n|\r)|$))/.exec(
+      decoded.text,
+    )?.[1] ?? ''
+  const source: MarkdownSource = {
+    id: crypto.randomUUID(),
+    frontmatter,
+    encoding: decoded.encoding,
+    bom: decoded.bom,
+    warnings: [],
+    newline: (/\r\n|\r|\n/.exec(decoded.text)?.[0] as MarkdownSource['newline']) ?? '\n',
+  }
+  try {
+    const body = decoded.text.slice(frontmatter.length).replace(/\r\n?/g, '\n')
+    if (containsRawHtml(body)) return failed([diagnostic('unsupported-html', '')])
+    const document = await parseMarkdown(body)
+    const plans = planBlocks(document, diagnostics)
+    if (hasErrors(diagnostics)) return failed(diagnostics)
+    if (
+      plans.some((plan) => plan.metadata.containers.some((parent) => /List$/.test(parent.type))) &&
+      /\n[ \t]*\n[ \t]*(?:[-*+]|\d+[.)])\s/.test(body)
+    ) {
+      const warning = diagnostic('list-spacing-normalized', '', 'warning')
+      diagnostics.push(warning)
+      source.warnings.push(warning)
+    }
+    const mapping = await mapDocToSaveBlocks(document, inlineImage)
+    // The shared DOCX exporter starts every ordered list at one. Preserve the authored
+    // start in its existing numbering options before writing the temporary document.
+    const starts = orderedStarts(document)
+    const restarts = mapping.options.numbering?.restartNums ?? []
+    if (starts.length !== restarts.length)
+      return failed([diagnostic('import-mapping', 'numbering')])
+    restarts.forEach((restart, index) => {
+      restart.startOverrides = Object.fromEntries(
+        Object.keys(restart.startOverrides).map((level) => [level, starts[index]]),
+      )
+    })
+    const docxBytes = await saveDocx(
+      await parseDocx(await buildBlankDocx()),
+      mapping.blocks,
+      mapping.options,
+    )
+    const parsed = await parseDocx(docxBytes)
+    const editing = blocksToPmDoc(parsed.blocks, undefined, pmDocOptions(parsed))
+    if (!plans.length && editing.content?.length === 1)
+      plans.push({ source: { type: 'paragraph' }, metadata: { containers: [], kind: 'paragraph' } })
+    if (plans.length !== editing.content?.length)
+      return failed([...diagnostics, diagnostic('import-mapping', '')])
+    editing.attrs = { markdownId: source.id }
+    editing.content = editing.content.map((node, index) =>
+      enrich(node, plans[index], diagnostics, String(index)),
+    )
+    if (hasErrors(diagnostics)) return failed(diagnostics)
+    return { ok: true, docxBytes, parsed, document: editing, source, diagnostics }
+  } catch {
+    return failed([...diagnostics, diagnostic('conversion-failed', '')])
+  }
+}
+
+function exportInline(
+  nodes: JSONContent[] | undefined,
+  diagnostics: MarkdownDiagnostic[],
+  path: string,
+): JSONContent[] {
+  return (nodes ?? []).flatMap((node): JSONContent[] => {
+    if (node.marks?.some((mark) => mark.type === 'del')) return []
+    if (node.type === 'hardBreak') return [{ type: 'hardBreak' }]
+    if (node.type === 'docInlineMath') {
+      if (node.attrs?.latex) return [{ type: 'inlineMath', attrs: { latex: node.attrs.latex } }]
+      diagnostics.push(diagnostic('unsupported-formula', path))
+      return []
+    }
+    if (node.type !== 'text') {
+      diagnostics.push(diagnostic('unsupported-node', path))
+      return []
+    }
+    const image = node.marks?.find((mark) => mark.type === 'markdownImage')
+    if (image) {
+      if (node.text !== image.attrs?.placeholder)
+        diagnostics.push(diagnostic('edited-image-placeholder', path))
+      return [{ type: 'image', attrs: image.attrs?.source }]
+    }
+    const marks = (node.marks ?? []).flatMap((mark) => {
+      if (mark.type === 'markdownCode') return [{ type: 'code' }]
+      if (mark.type === 'link') {
+        if (unsafeLink(mark.attrs?.href)) diagnostics.push(diagnostic('unsafe-link', path))
+        return [
+          { type: 'link', attrs: { href: mark.attrs?.href, title: mark.attrs?.tooltip ?? null } },
+        ]
+      }
+      if (['bold', 'italic', 'strike'].includes(mark.type)) return [mark]
+      if (mark.type === 'docTextStyle' || mark.type === 'ins') return []
+      diagnostics.push(diagnostic('unsupported-mark', path))
+      return []
+    })
+    return [{ type: 'text', text: node.text, ...(marks.length ? { marks } : {}) }]
+  })
+}
+
+function exportBlock(
+  node: JSONContent,
+  diagnostics: MarkdownDiagnostic[],
+  path: string,
+): JSONContent {
+  const metadata = node.attrs?.markdown as MarkdownBlockMetadata | null
+  if (node.type === 'docTable')
+    return {
+      type: 'table',
+      content: (node.content ?? []).map((row, r) => ({
+        type: 'tableRow',
+        content: (row.content ?? []).map((cell, c) => {
+          if (
+            Number(cell.attrs?.colspan ?? 1) > 1 ||
+            Number(cell.attrs?.rowspan ?? 1) > 1 ||
+            cell.content?.length !== 1 ||
+            cell.content?.[0]?.type !== 'docParagraph'
+          )
+            diagnostics.push(diagnostic('unsupported-table', `${path}/${r}/${c}`))
+          return {
+            type: (cell.attrs?.markdown?.header ?? r === 0) ? 'tableHeader' : 'tableCell',
+            content: [
+              {
+                type: 'paragraph',
+                content: exportInline(cell.content?.[0]?.content, diagnostics, `${path}/${r}/${c}`),
+              },
+            ],
+          }
+        }),
+      })),
+    }
+  if (node.type === 'docProtected') {
+    if (node.attrs?.blockType === 'image') {
+      const original = metadata?.kind === 'image' ? metadata.attrs : undefined
+      const replacement = node.attrs.imageReplace ?? node.attrs.genImage
+      const src = replacement
+        ? `data:${replacement.mime};base64,${replacement.base64}`
+        : (original?.src ?? node.attrs.imageDataUrl)
+      if (!src || String(src).startsWith('blob:'))
+        diagnostics.push(diagnostic('unsupported-image-source', path))
+      return {
+        type: 'image',
+        attrs: {
+          ...original,
+          src,
+          alt: original?.alt ?? node.attrs.label ?? '',
+          title: original?.title ?? null,
+        },
+      }
+    }
+    if (node.attrs?.formulaDisplay?.latex)
+      return { type: 'blockMath', attrs: { latex: node.attrs.formulaDisplay.latex } }
+    diagnostics.push(diagnostic('unsupported-node', path))
+    return { type: 'paragraph' }
+  }
+  if (!['docParagraph', 'docHeading', 'docListItem'].includes(node.type ?? '')) {
+    diagnostics.push(diagnostic('unsupported-node', path))
+    return { type: 'paragraph' }
+  }
+  if (metadata?.kind === 'horizontalRule') {
+    if (plain(node)) diagnostics.push(diagnostic('edited-divider', path))
+    return { type: 'horizontalRule' }
+  }
+  if (metadata?.kind === 'codeBlock') {
+    if (node.type !== 'docParagraph') diagnostics.push(diagnostic('changed-block-kind', path))
+    return {
+      type: 'codeBlock',
+      attrs: metadata.attrs,
+      content: plain(node) ? [{ type: 'text', text: plain(node) }] : [],
+    }
+  }
+  if (metadata?.kind === 'blockMath') {
+    diagnostics.push(diagnostic('unsupported-formula', path))
+    return { type: 'paragraph' }
+  }
+  const content = exportInline(node.content, diagnostics, path)
+  if (metadata?.taskPrefix) {
+    const first = content[0]
+    if (first?.type !== 'text' || !/^[☐☑] /.test(first.text ?? ''))
+      diagnostics.push(diagnostic('edited-task-marker', path))
+    else {
+      first.text = first.text!.slice(2)
+      if (!first.text) content.shift()
+    }
+  }
+  return {
+    type: node.type === 'docHeading' ? 'heading' : 'paragraph',
+    ...(node.type === 'docHeading' ? { attrs: { level: node.attrs?.level ?? 1 } } : {}),
+    content,
+  }
+}
+
+/** Serialize the live enriched document. Unsupported content returns no replacement bytes. */
+export async function exportMarkdownFile(
+  document: JSONContent,
+  source: MarkdownSource,
+): Promise<MarkdownExportResult> {
+  const diagnostics: MarkdownDiagnostic[] = [...(source.warnings ?? [])]
+  if (document.attrs?.markdownId !== source.id) return failed([diagnostic('missing-metadata', '')])
+  const root: JSONContent = { type: 'doc', content: [] }
+  let stack: { id: string; node: JSONContent }[] = []
+  let lastGroup: string | undefined
+  let lastLeaf: JSONContent | undefined
+  let previousListLead: string | undefined
+  const inferred: MarkdownContainer[] = []
+  for (const [index, node] of (document.content ?? []).entries()) {
+    const metadata = node.attrs?.markdown as MarkdownBlockMetadata | undefined
+    let containers: MarkdownContainer[] =
+      metadata?.containers?.map((item) => ({ ...item, attrs: { ...item.attrs } })) ?? []
+    if (metadata?.listLead && !metadata.taskPrefix) {
+      if (node.type !== 'docListItem')
+        containers = containers.filter((item) => item.type === 'blockquote')
+      else {
+        const lists = containers.filter((item) => /List$/.test(item.type))
+        if (Number(node.attrs?.ilvl ?? 0) !== Math.min(4, lists.length - 1))
+          diagnostics.push(diagnostic('changed-list-depth', String(index)))
+        const list = lists.at(-1)
+        const type = node.attrs?.kind === 'ordered' ? 'orderedList' : 'bulletList'
+        if (list && list.type !== type) {
+          list.type = type
+          list.id += `-${type}`
+          list.attrs = type === 'orderedList' ? { start: 1 } : {}
+        }
+      }
+    }
+    if (node.type === 'docListItem' && !containers.some((item) => /Item$/.test(item.type))) {
+      const level = Math.max(0, Math.min(Number(node.attrs?.ilvl ?? 0), 8))
+      const type = node.attrs?.kind === 'ordered' ? 'orderedList' : 'bulletList'
+      inferred.length = Math.min(inferred.length, level * 2 + 1)
+      for (let depth = 0; depth <= level; depth++) {
+        const at = depth * 2
+        if (!inferred[at] || inferred[at].type !== type)
+          inferred[at] = { id: `list-${index}-${depth}`, type }
+        if (!inferred[at + 1] || depth === level)
+          inferred[at + 1] = { id: `item-${index}-${depth}`, type: 'listItem' }
+      }
+      containers = inferred.slice(0, (level + 1) * 2)
+    } else inferred.length = 0
+    const item = containers.at(-1)
+    if (metadata?.listLead && node.type === 'docListItem' && item) {
+      if (previousListLead === item.id) item.id = `${item.id}-split-${index}`
+      previousListLead = metadata.containers.at(-1)?.id
+    } else previousListLead = undefined
+    if (metadata?.taskPrefix && item?.type === 'taskItem')
+      item.attrs = { ...item.attrs, checked: plain(node).startsWith('☑') }
+    let common = 0
+    while (
+      common < containers.length &&
+      common < stack.length &&
+      containers[common].id === stack[common].id
+    )
+      common++
+    stack = stack.slice(0, common)
+    for (const container of containers.slice(common)) {
+      const parent = stack.at(-1)?.node ?? root
+      const next: JSONContent = { type: container.type, attrs: container.attrs, content: [] }
+      parent.content!.push(next)
+      stack.push({ id: container.id, node: next })
+    }
+    const parent = stack.at(-1)?.node ?? root
+    const leaf = exportBlock(node, diagnostics, String(index))
+    if (metadata?.group && lastGroup === metadata.group && lastLeaf) {
+      lastLeaf.content!.push(...(leaf.type === 'image' ? [leaf] : (leaf.content ?? [])))
+    } else {
+      const next =
+        metadata?.group && leaf.type === 'image'
+          ? { type: metadata.groupType ?? 'paragraph', attrs: metadata.groupAttrs, content: [leaf] }
+          : leaf
+      parent.content!.push(next)
+      lastLeaf = next
+    }
+    lastGroup = metadata?.group
+  }
+  if (hasErrors(diagnostics)) return failed(diagnostics)
+  try {
+    const body = await serializeMarkdown(root)
+    const markdown =
+      source.frontmatter +
+      (source.frontmatter ? source.newline : '') +
+      (body.replace(/\r\n?/g, '\n').trimEnd() + '\n').replace(/\n/g, source.newline)
+    return {
+      ok: true,
+      markdown,
+      bytes: encodeText(markdown, source.encoding, source.bom),
+      diagnostics,
+    }
+  } catch {
+    return failed([...diagnostics, diagnostic('conversion-failed', '')])
+  }
+}

@@ -1,0 +1,27 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs native clipboard acceptance
+
+The native Svelte entry preserves the browser's trusted clipboard pipeline.
+Copying a formatted document selection with the platform Copy shortcut and pasting
+with the platform Paste shortcut retains supported formatting. Paste as plain
+text inserts only text into an unformatted target. Each paste is undoable without
+altering the copied source. Saving and reopening retains the resulting content.
+
+Acceptance: `Docs native clipboard shortcuts paste formatted and plain text with undo`.
+The browser test uses actual keyboard Copy/Paste and observes trusted paste events;
+it does not replace `navigator.clipboard` or synthesize a clipboard event. Existing
+Paste Special tests separately control browser clipboard capability failures and
+rich payload choices. The same native test runs in all three browser projects.
+
+The native root keeps the Paste Options chip after an HTML Paste Special
+transaction. Choosing Keep Text Only and then Keep Source Formatting reapplies
+the captured clipboard payload without reading the clipboard again. Each change
+has its own undo step: source formatting, plain text and the original document can
+be restored in reverse order. Editor state updates must preserve the chip's
+current paste session while the document's editor identity remains unchanged.
+
+Acceptance: `Docs native Paste Special keeps paste options through text and source reapply with undo`.
+This root test supplies clipboard payloads, mounts the real native document and
+drives the Paste Special, Paste Options and Undo controls. It does not replace
+paste or history commands.

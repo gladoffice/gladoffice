@@ -1,30 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: reuse the framework-free local-font query cache.
 import { useCallback, useState } from 'react'
-
-let cached: readonly string[] | null = null
-let pending: Promise<readonly string[]> | null = null
-
-async function queryFamilies(): Promise<readonly string[]> {
-  const query = (window as { queryLocalFonts?: () => Promise<{ readonly family: string }[]> })
-    .queryLocalFonts
-  if (!query) return []
-  try {
-    const fonts = await query.call(window)
-    const families = new Set<string>()
-    for (const font of fonts) if (font.family) families.add(font.family)
-    return [...families].sort((a, b) => a.localeCompare(b))
-  } catch {
-    return []
-  }
-}
-
-function loadSystemFontFamilies(): Promise<readonly string[]> {
-  if (cached) return Promise.resolve(cached)
-  pending ??= queryFamilies().then((families) => {
-    cached = families
-    return families
-  })
-  return pending
-}
+import { cachedSystemFontFamilies, loadSystemFontFamilies } from './system-font-cache'
 
 /// Empty until load() runs — call it from the picker's open click so the
 /// Local Font Access API sees user activation; cached for the page lifetime,
@@ -35,7 +12,7 @@ export function useSystemFontFamilies(): {
   readonly families: readonly string[]
   readonly load: () => void
 } {
-  const [families, setFamilies] = useState<readonly string[]>(cached ?? [])
+  const [families, setFamilies] = useState<readonly string[]>(cachedSystemFontFamilies())
   const load = useCallback(() => {
     void loadSystemFontFamilies().then(setFamilies)
   }, [])

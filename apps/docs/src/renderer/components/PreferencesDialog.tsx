@@ -1,45 +1,23 @@
-/** Word ▸ Preferences ▸ General: measurement units (the only setting so far). */
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: replace the React preference dialog with a temporary Svelte mounting adapter.
+import { useEffect, useRef, useState } from 'react'
+import { flushSync, mount, unmount, type ComponentProps } from 'svelte'
+import PreferencesView from '../../web-svelte/Preferences.svelte'
+import { createComponentProps } from '../../web-svelte/component-props.svelte'
 import { useI18n } from '../i18n/locale'
-import { MEASUREMENT_UNITS, setMeasurementUnit, isMeasurementUnit } from '../units'
-import { UNIT_NAME_KEYS, useMeasurementUnit } from '../use-measurement'
-import { useModalKeys } from './modal-keys'
 
-export function PreferencesDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useI18n()
-  const modalKeys = useModalKeys(onClose)
-  const unit = useMeasurementUnit()
-
-  return (
-    <div
-      className="modal-backdrop"
-      ref={modalKeys.ref}
-      onKeyDown={modalKeys.onKeyDown}
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div className="modal protect-dialog" role="dialog" aria-label={t('appPrefsTitle')}>
-        <h2>{t('appPrefsTitle')}</h2>
-        <label className="fld prefs-field">
-          <span>{t('appPrefsUnitsLabel')}</span>
-          <select
-            value={unit}
-            aria-label={t('appPrefsUnitsLabel')}
-            onChange={(e) => {
-              if (isMeasurementUnit(e.target.value)) setMeasurementUnit(e.target.value)
-            }}
-          >
-            {MEASUREMENT_UNITS.map((u) => (
-              <option key={u} value={u}>
-                {t(UNIT_NAME_KEYS[u])}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="modal-actions">
-          <button className="btn-primary" onClick={onClose}>
-            {t('appClose')}
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+export function PreferencesDialog(incoming: Omit<ComponentProps<typeof PreferencesView>, 'lang'>) {
+  const { lang } = useI18n()
+  const target = useRef<HTMLDivElement>(null)
+  const [props] = useState(() => createComponentProps({ ...incoming, lang }))
+  useEffect(() => {
+    flushSync(() => Object.assign(props, incoming, { lang }))
+  }, [props, incoming, lang])
+  useEffect(() => {
+    const component = flushSync(() => mount(PreferencesView, { target: target.current!, props }))
+    return () => {
+      void unmount(component)
+    }
+  }, [props])
+  return <div style={{ display: 'contents' }} ref={target} />
 }

@@ -10,9 +10,9 @@ import {
 } from '../src/search-settings'
 
 describe('search settings', () => {
-  it('defaults to legacyCloud with empty keys and rides along in defaultAiSettings', () => {
+  it('defaults to unconfigured Serper with empty keys and rides along in defaultAiSettings', () => {
     expect(defaultAiSearchSettings()).toEqual({
-      provider: 'legacyCloud',
+      provider: 'serper',
       providers: {
         serper: { apiKey: '' },
         serply: { apiKey: '' },
@@ -22,7 +22,7 @@ describe('search settings', () => {
         firecrawl: { apiKey: '' },
       },
     })
-    expect(defaultAiSettings().search?.provider).toBe('legacyCloud')
+    expect(defaultAiSettings().search?.provider).toBe('serper')
     const resolved = resolveAiSettings(
       { provider: 'legacyCloud', providers: {} as never },
       defaultAiSettings(),
@@ -41,7 +41,7 @@ describe('search settings', () => {
   })
 
   it('activates a BYOK search provider only with a key', () => {
-    expect(activeSearchProvider({ search: undefined })).toBe('legacyCloud')
+    expect(activeSearchProvider({ search: undefined })).toBeNull()
     expect(
       activeSearchProvider({
         search: {
@@ -56,7 +56,7 @@ describe('search settings', () => {
           },
         },
       }),
-    ).toBe('legacyCloud')
+    ).toBeNull()
     expect(
       activeSearchProvider({
         search: {
@@ -86,10 +86,10 @@ describe('search settings', () => {
           },
         },
       }),
-    ).toBe('legacyCloud')
-    expect(activeSearchProvider({ search: { provider: 'bing', providers: {} } as never })).toBe(
-      'legacyCloud',
-    )
+    ).toBeNull()
+    expect(
+      activeSearchProvider({ search: { provider: 'bing', providers: {} } as never }),
+    ).toBeNull()
   })
 })
 
@@ -106,7 +106,7 @@ describe('Serply search settings', () => {
       activeSearchProvider({
         search: { ...settings, providers: { ...settings.providers, serply: { apiKey: '  ' } } },
       }),
-    ).toBe('legacyCloud')
+    ).toBeNull()
   })
 })
 
@@ -162,7 +162,7 @@ describe('exa and firecrawl providers', () => {
     expect(s.providers.firecrawl.apiKey).toBe('')
   })
 
-  it('activate with a key and fall back to legacyCloud without one', () => {
+  it('activate with a key and remain disabled without one', () => {
     const mk = (id: 'exa' | 'firecrawl', apiKey: string) => ({
       search: {
         provider: id,
@@ -176,9 +176,9 @@ describe('exa and firecrawl providers', () => {
         },
       },
     })
-    expect(activeSearchProvider(mk('exa', ''))).toBe('legacyCloud')
+    expect(activeSearchProvider(mk('exa', ''))).toBeNull()
     expect(activeSearchProvider(mk('exa', 'exa-1'))).toBe('exa')
-    expect(activeSearchProvider(mk('firecrawl', ' '))).toBe('legacyCloud')
+    expect(activeSearchProvider(mk('firecrawl', ' '))).toBeNull()
     expect(activeSearchProvider(mk('firecrawl', 'fc-1'))).toBe('firecrawl')
   })
 

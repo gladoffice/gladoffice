@@ -1,0 +1,88 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs Svelte Ribbon root
+
+The complete ribbon controller and composition render in Svelte. Existing migrated
+Clipboard, Font, Paragraph, Styles, Insert, Draw, Design, Layout, References,
+Review, View, Picture, Table and Shape components remain responsible for their
+commands. Header and footer tools retain their contextual contract. The new graph
+contains no React imports. The existing React Ribbon and App are replaced by the
+coordinator after this isolated component and its contract are validated.
+
+`renderer/ribbon-props.ts` contains framework-free public types. Existing behavior
+props retain their names; `lang` is explicit. `onActionsChange` publishes the
+persistent font-size stepping/nudging functions and receives null on teardown.
+The Font group can unmount on a tab switch without destroying that controller.
+Quick/trailing actions are direct Svelte snippets; the temporary React adapter
+receives stable DOM slot hosts through `onSlotHosts` for portals. Host image picking,
+window commands, Zotero and error reporting are injected. The final root never
+reads `window.desktop`. An inactive editor does not claim global ribbon shortcuts.
+
+The root owns regular/contextual tab selection, the last regular tab, dropdown
+state, pen colors, format painter and picture sessions. Entering a table reveals
+tabs without switching; inserting a table requests Table Design. Entering pictures,
+shapes or header/footer editing selects the corresponding tab. Leaving restores
+the last regular tab only when the contextual tab is still selected. Tab requests
+honor their nonce. Leaving Draw resets the ink tool to text selection. Read mode,
+protection, live editor state and active subeditor rules remain authoritative.
+Pending picture picks/edits are fenced against document, target, permission and
+lifetime changes. Failed async operations remain reportable without stale updates.
+
+Dropdown dismissal is scoped to this ribbon's panels and triggers, including
+portaled panels explicitly owned by its controls. Outside presses, Escape,
+window blur, document switches and tab changes close the appropriate menus.
+Clicking the current menu trigger remains an ordinary toggle. Editor selection
+survives ribbon button gestures; editable inputs retain their native focus.
+
+Full, compact and collapsed densities preserve `aidocs.ribbonCollapsed`, including
+legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing
+collapse behavior. Ctrl+F1 / macOS Option+Command+R toggle collapse; Ctrl+Alt+K /
+macOS Option+Command+K toggle compact mode. Composition and key repeats do not
+change density. Live translation preserves focused controls and input drafts.
+
+Responsive fitting first hides large-button labels through the existing compact
+styles, then folds complete groups from the right into labeled buttons. Folded
+commands stay in their original component DOM and appear in a bounded popup,
+preserving state and event ownership. Re-expansion restores the same group nodes.
+The compact band retains enough height for groups with multiple rows. A focused
+group opens when fitting folds it, keeping the same field, draft and caret.
+Very narrow bands keep folded group buttons reachable. Resize, font loading, tab
+and language changes refit; asynchronous stale measurements are discarded.
+
+AI controls are absent until `aiAvailable` is true. The same capability guards
+callbacks and closes AI menus if a provider is removed. Tests use injected
+callbacks only; no real provider/network request is made. Existing translation
+keys and token colors are reused.
+
+Acceptance criteria:
+
+- mounts the complete ribbon without React and exposes stable slot hosts
+- preserves regular and contextual tab transitions and explicit tab requests
+- restores the last regular tab without overriding an explicit user choice
+- resets drawing tools when leaving Draw
+- preserves collapse and compact preferences and keyboard shortcuts
+- preserves all live-language labels, focused inputs and drafts
+- dismisses only the owning ribbon's dropdowns and restores trigger focus
+- keeps persistent font actions alive across tabs and clears them on disposal
+- fences font stepping, painter and editing commands after permission loss
+- fences picture picking and dialogs after document, target or lifetime changes
+- reuses document commands through the File menu
+- routes Home editing commands to the active editor
+- folds groups after compacting and restores the same nodes when space returns
+- preserves folded group focus and bounds nested menus to the owning ribbon
+- hides AI without a provider and refuses stale actions after provider removal
+- uses injected image and window capabilities without desktop globals
+
+Browser acceptance in `e2e/web/docs-ribbon.spec.ts` verifies that font shortcuts
+still update and save text while Home is unmounted, and that density preferences
+and File-menu Escape focus work in the complete editor. The separate responsive
+acceptance suite covers all regular tabs, 21 languages, viewport bounds and folded
+keyboard controls. These browser cases are executed by the coordinator against
+the integrated production build.
+
+The temporary adapter strips React `quickActions`, `trailingActions` and
+`actionsRef` before passing props. It portals those actions into `onSlotHosts`,
+maps `onActionsChange` to the existing action ref, and injects live language,
+provider availability, image picking and window operations. The native root
+passes Svelte snippets directly. All old Ribbon controller and Home composition
+code can then be deleted; existing public helper re-exports remain compatible.

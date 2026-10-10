@@ -1,0 +1,367 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, tick, unmount } from 'svelte'
+import { closeHistory, undoDepth } from '@tiptap/pm/history'
+import { unzipSync } from 'fflate'
+import { LANGS, htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
+import type { EditorContext } from '@gladoffice/platform'
+import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
+import { getLang, setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
+import Docs from '../src/web-svelte/Docs.svelte'
+import type { DocumentController } from '../src/renderer/document-controller.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { commonApi } from '../src/web/shared'
+import { AI_REWRITE_ACK_KEY } from '../src/web-svelte/review-props'
+
+const cleanups: (() => void | Promise<void>)[] = []
+const initialLang = getLang()
+const rootAttributes = ['lang', 'dir', 'data-theme', 'data-doc-theme'].map((name) => ({
+  name,
+  value: document.documentElement.getAttribute(name),
+}))
+beforeEach(() => {
+  localStorage.clear()
+  document.documentElement.lang = 'en'
+  document.documentElement.dir = 'ltr'
+  document.documentElement.dataset.theme = 'light'
+  delete document.documentElement.dataset.docTheme
+  setModuleLang('en')
+  vi.stubGlobal('CSS', { escape: (value: string) => value })
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.reject(new Error('No network requests are allowed'))),
+  )
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+  const descriptors: [object, PropertyKey, PropertyDescriptor | undefined][] = []
+  const define = (object: object, key: PropertyKey, value: unknown) => {
+    descriptors.push([object, key, Object.getOwnPropertyDescriptor(object, key)])
+    Object.defineProperty(object, key, { configurable: true, value })
+  }
+  define(
+    document,
+    'fonts',
+    Object.assign(new EventTarget(), {
+      status: 'loaded',
+      ready: Promise.resolve(),
+      check: () => true,
+    }),
+  )
+  define(Range.prototype, 'getClientRects', () => [])
+  define(Range.prototype, 'getBoundingClientRect', () => new DOMRect())
+  cleanups.push(() => {
+    for (const [object, key, descriptor] of descriptors) {
+      if (descriptor) Object.defineProperty(object, key, descriptor)
+      else Reflect.deleteProperty(object, key)
+    }
+  })
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  vi.stubGlobal('matchMedia', () =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media: '(prefers-color-scheme: dark)',
+    }),
+  )
+})
+afterEach(async () => {
+  for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
+  expect(fetch).not.toHaveBeenCalled()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  setModuleLang(initialLang)
+  for (const { name, value } of rootAttributes) {
+    if (value === null) document.documentElement.removeAttribute(name)
+    else document.documentElement.setAttribute(name, value)
+  }
+  document.body.replaceChildren()
+})
+async function settle() {
+  flushSync()
+  for (let index = 0; index < 8; index++) await tick()
+  flushSync()
+}
+async function ui() {
+  const context = {
+    lang: 'en',
+    platform: {
+      settings: { get: async (_key: string, fallback: unknown) => fallback, set: vi.fn() },
+    },
+  } as unknown as EditorContext
+  const common = commonApi(context)
+  const host = new Proxy(
+    {
+      ...common,
+      consumePendingOpenDocx: async () => null,
+      consumeNewBlankDoc: async () => true,
+      consumeAiDocContent: async () => null,
+      getSystemLocale: async () => 'en',
+      getRecentFiles: async () => [],
+      getAiSettings: async () => null,
+      onAiSettingsChanged: () => () => {},
+    } as unknown as DesktopApi,
+    {
+      get(target, key) {
+        if (key in target) return Reflect.get(target, key)
+        if (String(key).startsWith('on')) return () => () => {}
+        return vi.fn(async () => null)
+      },
+    },
+  )
+  const target = document.body.appendChild(document.createElement('div'))
+  let controller!: DocumentController
+  const props = createComponentProps({
+    host,
+    lang: 'en' as Lang,
+    aiAvailable: false,
+    onReady: (value: DocumentController) => {
+      controller = value
+    },
+    webHost: { register: () => () => {}, onDirty: vi.fn(), pickComparisonFile: async () => null },
+  })
+  const instance = mount(Docs, { target, props })
+  // The shell owns document language and direction; the native root receives its live prop.
+  const offLanguage = common.onLanguageChanged((lang) => {
+    document.documentElement.lang = htmlLang(lang)
+    document.documentElement.dir = htmlDir(lang)
+    setModuleLang(lang)
+    props.lang = lang
+  })
+  cleanups.push(async () => {
+    offLanguage()
+    await unmount(instance)
+    common.dispose()
+  })
+  await settle()
+  await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
+  await settle()
+  controller.editor.view.setProps({ handleScrollToSelection: () => true })
+  function key(code: string, key: string, extra: KeyboardEventInit = {}, element?: HTMLElement) {
+    const destination = element ?? controller.editor.view.dom
+    destination.focus()
+    const event = new KeyboardEvent('keydown', {
+      code,
+      key,
+      bubbles: true,
+      cancelable: true,
+      ...extra,
+    })
+    destination.dispatchEvent(event)
+    flushSync()
+    return event
+  }
+  const content = () => {
+    controller.editor.commands.setContent({
+      type: 'doc',
+      content: [
+        {
+          type: 'docParagraph',
+          attrs: { bidi: true, align: 'right' },
+          content: [
+            {
+              type: 'text',
+              text: 'Authored document color',
+              marks: [
+                {
+                  type: 'docTextStyle',
+                  attrs: { color: '123456', highlight: 'FFFF00', sizeHalfPoints: 24 },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+    controller.editor.commands.setTextSelection({ from: 1, to: 9 })
+    controller.editor.view.dispatch(closeHistory(controller.editor.state.tr))
+    flushSync()
+  }
+  const dialog = () => target.querySelector<HTMLElement>('[role="dialog"]')
+  return { controller, props, target, key, content, dialog }
+}
+
+it('Docs native theme switching preserves authored content and serialized document parts', async () => {
+  const view = await ui()
+  view.content()
+  const editor = view.controller.editor
+  const before = editor.state.doc
+  const selection = editor.state.selection
+  const history = undoDepth(editor.state)
+  const original = unzipSync((await view.controller.serializeDocument()).bytes)
+  const documentXml = new TextDecoder().decode(original['word/document.xml'])
+  expect(documentXml).toContain('Authored document color')
+  expect(documentXml).toContain('123456')
+  expect(documentXml).toContain('w:bidi')
+  for (const theme of ['dark', 'light', 'dark', 'light'] as const) {
+    window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme } }))
+    await settle()
+    expect(view.target.querySelector('.workspace')?.classList.contains('page-dark')).toBe(
+      theme === 'dark',
+    )
+    expect(view.controller.themeDark).toBe(theme === 'dark')
+    expect(view.controller.editor).toBe(editor)
+    expect(editor.state.doc.eq(before)).toBe(true)
+    expect(editor.state.selection.eq(selection)).toBe(true)
+    expect(undoDepth(editor.state)).toBe(history)
+    expect(editor.view.dom.querySelector('[style*="color"]')?.getAttribute('style')).toContain(
+      'rgb(18, 52, 86)',
+    )
+    expect(unzipSync((await view.controller.serializeDocument()).bytes)).toEqual(original)
+  }
+})
+
+it('Docs native live languages preserve the focused link draft and document direction', async () => {
+  const view = await ui()
+  view.content()
+  const editor = view.controller.editor
+  const before = editor.state.doc
+  const selection = editor.state.selection
+  const original = unzipSync((await view.controller.serializeDocument()).bytes)
+  expect(view.key('KeyK', 'k', { ctrlKey: true }).defaultPrevented).toBe(true)
+  await settle()
+  const dialog = view.dialog()!
+  const address = dialog.querySelectorAll<HTMLInputElement>('input')[1]!
+  address.focus()
+  address.value = 'https://example.test/uncommitted'
+  address.dispatchEvent(new Event('input', { bubbles: true }))
+  address.setSelectionRange(8, 15)
+  for (const lang of LANGS) {
+    window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang } }))
+    await settle()
+    expect(document.documentElement.dir).toBe(htmlDir(lang))
+    expect(view.dialog()).toBe(dialog)
+    expect(document.activeElement).toBe(address)
+    expect(address.value).toBe('https://example.test/uncommitted')
+    expect([address.selectionStart, address.selectionEnd]).toEqual([8, 15])
+    expect(view.target.querySelector('[data-ribbon-tab="home"]')?.textContent).toBe(
+      translate(lang, 'ribbonTabHome'),
+    )
+    expect(editor.state.doc.eq(before)).toBe(true)
+    expect(editor.state.selection.eq(selection)).toBe(true)
+    expect(editor.view.dom.firstElementChild?.getAttribute('style')).toContain('direction: rtl')
+  }
+  view.key('Escape', 'Escape', {}, address)
+  await settle()
+  expect(view.dialog()).toBeNull()
+  expect(editor.state.doc.eq(before)).toBe(true)
+  expect(unzipSync((await view.controller.serializeDocument()).bytes)).toEqual(original)
+})
+
+it.each([
+  ['KeyL', 'l', 'align', null],
+  ['KeyE', 'e', 'align', 'center'],
+  ['KeyR', 'r', 'align', 'right'],
+  ['KeyJ', 'j', 'align', 'justify'],
+  ['Digit1', '1', 'lineSpacing', 1],
+  ['Digit2', '2', 'lineSpacing', 2],
+  ['Digit5', '5', 'lineSpacing', 1.5],
+] as const)(
+  'Docs native alignment and spacing shortcuts edit selected paragraphs with undo: %s',
+  async (code, key, attribute, value) => {
+    const view = await ui()
+    view.controller.editor.commands.insertContent('Keyboard target')
+    view.controller.editor.commands.selectAll()
+    if (value === null)
+      view.controller.editor.commands.updateAttributes('docParagraph', { align: 'right' })
+    view.controller.editor.view.dispatch(closeHistory(view.controller.editor.state.tr))
+    const before = view.controller.editor.state.doc
+    expect(view.key(code, key, { ctrlKey: true }).defaultPrevented).toBe(true)
+    expect(view.controller.editor.state.doc.firstChild?.attrs[attribute]).toBe(value)
+    expect(view.controller.editor.getText()).toBe('Keyboard target')
+    view.controller.editor.commands.undo()
+    expect(view.controller.editor.state.doc.eq(before)).toBe(true)
+  },
+)
+
+it.each([
+  ['KeyD', 'd', false],
+  ['KeyM', 'm', true],
+  ['KeyK', 'k', false],
+] as const)(
+  'Docs native dialog shortcuts preserve their target and cancel without editing: %s',
+  async (code, key, altKey) => {
+    const view = await ui()
+    view.content()
+    const before = view.controller.editor.state.doc
+    const selection = view.controller.editor.state.selection
+    expect(view.key(code, key, { ctrlKey: true, altKey }).defaultPrevented).toBe(true)
+    await settle()
+    expect(view.dialog()).not.toBeNull()
+    view.key('Escape', 'Escape', {}, view.dialog()!)
+    await settle()
+    expect(view.dialog()).toBeNull()
+    expect(view.controller.editor.state.doc.eq(before)).toBe(true)
+    expect(view.controller.editor.state.selection.eq(selection)).toBe(true)
+  },
+)
+
+it('Docs native editing shortcuts ignore composition form fields and read mode', async () => {
+  const view = await ui()
+  view.content()
+  const before = view.controller.editor.state.doc
+  view.key('KeyE', 'e', { ctrlKey: true, isComposing: true })
+  expect(view.controller.editor.state.doc.eq(before)).toBe(true)
+  view.key('KeyK', 'k', { ctrlKey: true })
+  await settle()
+  const input = view.dialog()!.querySelector<HTMLInputElement>('input')!
+  view.key('KeyE', 'e', { ctrlKey: true }, input)
+  expect(view.controller.editor.state.doc.eq(before)).toBe(true)
+  view.key('Escape', 'Escape', {}, input)
+  view.controller.setReadMode(true)
+  await settle()
+  view.key('KeyE', 'e', { ctrlKey: true })
+  expect(view.controller.editor.state.doc.eq(before)).toBe(true)
+})
+
+it('Docs native F7 requires provider and permission and honors rewrite confirmation', async () => {
+  const view = await ui()
+  view.content()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  view.key('F7', 'F7')
+  expect(view.controller.aiPreset).toBeNull()
+  expect(confirm).not.toHaveBeenCalled()
+  view.props.aiAvailable = true
+  view.controller.setReadMode(true)
+  await settle()
+  view.key('F7', 'F7')
+  expect(confirm).not.toHaveBeenCalled()
+  view.controller.setReadMode(false)
+  await settle()
+  view.key('KeyK', 'k', { ctrlKey: true })
+  await settle()
+  const address = view.dialog()!.querySelectorAll<HTMLInputElement>('input')[1]!
+  view.key('F7', 'F7', {}, address)
+  expect(confirm).not.toHaveBeenCalled()
+  view.key('Escape', 'Escape', {}, address)
+  await settle()
+  view.key('F7', 'F7', { isComposing: true })
+  expect(confirm).not.toHaveBeenCalled()
+  view.key('F7', 'F7')
+  expect(confirm).toHaveBeenCalledOnce()
+  expect(view.controller.aiPreset).toBeNull()
+  expect(localStorage.getItem(AI_REWRITE_ACK_KEY)).toBeNull()
+  confirm.mockReturnValue(true)
+  view.key('F7', 'F7')
+  await settle()
+  expect(view.controller.aiPreset).toMatchObject({
+    text: translate('en', 'ribbonEditorPrompt'),
+    autoRun: true,
+  })
+  expect(view.controller.showAi).toBe(true)
+  expect(localStorage.getItem(AI_REWRITE_ACK_KEY)).toBe('1')
+  const preset = view.controller.aiPreset
+  view.controller.setReadMode(true)
+  await settle()
+  view.key('F7', 'F7')
+  expect(view.controller.aiPreset).toBe(preset)
+  view.controller.setReadMode(false)
+  view.props.aiAvailable = false
+  await settle()
+  view.key('F7', 'F7')
+  expect(view.controller.aiPreset).toBe(preset)
+})

@@ -3,14 +3,12 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { buildSettings } from './build-options.mjs'
 
 const require = createRequire(import.meta.url)
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const viteRoot = dirname(require.resolve('vite/package.json'))
-const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '8192'
-if (!/^\d+$/.test(heap) || Number(heap) < 256) {
-  throw new Error('GLADOFFICE_BUILD_HEAP_MB must be a positive memory limit of at least 256 MiB.')
-}
+const { heap } = buildSettings()
 const result = spawnSync(
   process.execPath,
   [

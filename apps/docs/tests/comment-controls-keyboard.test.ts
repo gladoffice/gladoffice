@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: test comment keyboard activation directly in Svelte.
 import { describe, expect, it, vi } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
 import { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { LocaleProvider, setModuleLang } from '../src/renderer/i18n/locale'
-import { CommentsPanel } from '../src/renderer/components/CommentsPanel'
+import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
+import CommentsPanel from '../src/web-svelte/CommentsPanel.svelte'
+import { act, render } from './helpers/native-test-ui'
 
-Object.assign(window, { desktop: { onLanguageChanged: () => () => undefined } })
 setModuleLang('en')
 
 const noop = () => {}
 
-function mount(onDelete = noop): { root: Root; container: HTMLElement } {
+function mount(onDelete = noop) {
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -23,10 +21,8 @@ function mount(onDelete = noop): { root: Root; container: HTMLElement } {
       content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'hello' }] }],
     },
   })
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  const root = createRoot(container)
-  const panel = createElement(CommentsPanel, {
+  const view = render(CommentsPanel, {
+    lang: 'en',
     comments: [
       { id: 'c1', author: 'A', text: 'thread', done: false },
       { id: 'r1', author: 'B', text: 'reply', parentId: 'c1' },
@@ -41,8 +37,13 @@ function mount(onDelete = noop): { root: Root; container: HTMLElement } {
     onDelete,
     onClose: noop,
   })
-  act(() => root.render(createElement(LocaleProvider, { initial: 'en', children: panel })))
-  return { root, container }
+  return {
+    ...view,
+    unmount: async () => {
+      await view.unmount()
+      editor.destroy()
+    },
+  }
 }
 
 const press = (el: HTMLElement, key: string) =>
@@ -52,26 +53,26 @@ const press = (el: HTMLElement, key: string) =>
 
 describe('comment controls keyboard activation', () => {
   it('Enter on the reply pencil opens the editor', () => {
-    const { root, container } = mount()
+    const { unmount, container } = mount()
     const pencil = container.querySelector<HTMLElement>('.comment-reply .comment-card-edit')!
     press(pencil, 'Enter')
     expect(container.querySelector('.comment-reply textarea')).not.toBeNull()
-    act(() => root.unmount())
+    void unmount()
   })
 
   it('Space on the reply trash deletes the reply', () => {
     const onDelete = vi.fn()
-    const { root, container } = mount(onDelete)
+    const { unmount, container } = mount(onDelete)
     press(container.querySelector<HTMLElement>('.comment-reply .comment-card-del')!, ' ')
     expect(onDelete).toHaveBeenCalledWith('r1')
-    act(() => root.unmount())
+    void unmount()
   })
 
   it('Space on the thread trash deletes the thread', () => {
     const onDelete = vi.fn()
-    const { root, container } = mount(onDelete)
+    const { unmount, container } = mount(onDelete)
     press(container.querySelector<HTMLElement>('.comment-card .comment-card-del')!, ' ')
     expect(onDelete).toHaveBeenCalledWith('c1')
-    act(() => root.unmount())
+    void unmount()
   })
 })

@@ -1,0 +1,643 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest'
+import { fireEvent, within } from '@testing-library/dom'
+import { flushSync, mount, unmount } from 'svelte'
+import PanelHost from './agent-panel-host/PanelHost.svelte'
+import { createAgentPanelModel } from '../src/agent-panel'
+import type {
+  AgentSession,
+  AgentSessionSnapshot,
+  AgentSessionRunResult,
+} from '../src/agent-session'
+import type { AgentReceipt } from '@gladoffice/platform'
+import { agentPanelEnglish } from '../src/agent-panel-strings'
+import { LANGS } from '@gladoffice/i18n'
+import { createAgentPanelLocale } from '../src/agent-panel-locale'
+import { agentPanelQueueEnglish } from '../src/agent-panel-queue-strings'
+
+const mounted: ReturnType<typeof mount>[] = []
+afterEach(async () => {
+  for (const component of mounted.splice(0)) await unmount(component)
+  document.body.replaceChildren()
+})
+
+function fakeSession() {
+  let snapshot: AgentSessionSnapshot = {
+    status: 'idle',
+    access: { available: true, generation: 1 },
+    context: null,
+    messages: [],
+    receipts: [],
+    current: null,
+    runId: null,
+    text: '',
+    error: null,
+    tools: [],
+    undoneReceiptIds: [],
+  }
+  const listeners = new Set<(value: typeof snapshot) => void>()
+  return {
+    get snapshot() {
+      return snapshot
+    },
+    subscribe(listener: (value: typeof snapshot) => void) {
+      listeners.add(listener)
+      listener(snapshot)
+      return () => listeners.delete(listener)
+    },
+    emit(next: Partial<typeof snapshot>) {
+      snapshot = { ...snapshot, ...next }
+      for (const listener of listeners) listener(snapshot)
+    },
+    inspect: vi.fn(),
+    send: vi.fn<AgentSession['send']>(async () => ({
+      accepted: false,
+      runId: '',
+      outcome: 'error',
+      text: '',
+      receipts: [],
+      error: 'Rejected',
+    })),
+    stop: vi.fn(async () => {}),
+    undo: vi.fn<AgentSession['undo']>(async () => ({
+      ok: true,
+      value: { status: 'undone', undoneReceiptIds: [], current: null },
+    })),
+    reconcile: vi.fn(async () => {}),
+    deactivate: vi.fn(async () => {}),
+    dispose: vi.fn(async () => {}),
+  }
+}
+
+function setup(options: Parameters<typeof createAgentPanelModel>[1] = {}) {
+  const session = fakeSession()
+  const model = createAgentPanelModel(session as unknown as AgentSession, options)
+  const target = document.createElement('div')
+  document.body.append(target)
+  const component = mount(PanelHost, {
+    target,
+    props: {
+      initial: {
+        model,
+        lang: 'en',
+        theme: 'light',
+        strings: agentPanelEnglish,
+        queueStrings: agentPanelQueueEnglish,
+      },
+    },
+  })
+  mounted.push(component)
+  flushSync()
+  return { session, model, target, component, ui: within(target) }
+}
+
+it('mount, context, queue, preset, locale and theme changes never send', () => {
+  const { session, model, component } = setup()
+  model.enqueue({
+    id: 'queue-1',
+    selectionId: 'captured-1',
+    summary: 'Original selection',
+    prompt: 'Summarize this',
+  })
+  model.selectQueued('queue-1')
+  component.update({ lang: 'ar', theme: 'dark' })
+  flushSync()
+  expect(session.send).not.toHaveBeenCalled()
+  expect(session.inspect).not.toHaveBeenCalled()
+})
+
+it('explicit Send forwards the captured selection and local image attachments', async () => {
+  const { session, model, ui } = setup()
+  model.enqueue({
+    id: 'queue-1',
+    selectionId: 'captured-1',
+    summary: 'Original selection',
+    prompt: 'Summarize this',
+  })
+  model.selectQueued('queue-1')
+  model.addAttachments([
+    { id: 'image-1', name: 'image.png', image: { mime: 'image/png', base64: 'aGVsbG8=' } },
+  ])
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Send' }))
+  await Promise.resolve()
+  expect(session.send).toHaveBeenCalledTimes(1)
+  expect(session.send).toHaveBeenCalledWith({
+    text: 'Summarize this',
+    selectionId: 'captured-1',
+    attachments: [
+      { id: 'image-1', name: 'image.png', image: { mime: 'image/png', base64: 'aGVsbG8=' } },
+    ],
+  })
+})
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((done) => {
+    resolve = done
+  })
+  return { promise, resolve }
+}
+async function settle() {
+  await Promise.resolve()
+  flushSync()
+}
+function receipt(id = 'receipt-1', runId = 'run-1'): AgentReceipt {
+  return {
+    id,
+    runId,
+    operationId: `op-${id}`,
+    summary: `Change ${id}`,
+    undo: 'tail-only',
+    kind: 'source-edit',
+    before: { sessionId: 'session', sourceGeneration: 1, revision: 'r1' },
+    after: { sessionId: 'session', sourceGeneration: 1, revision: 'r2' },
+  }
+}
+const finished = (overrides: Partial<AgentSessionRunResult> = {}): AgentSessionRunResult => ({
+  accepted: true,
+  runId: 'run-1',
+  outcome: 'finished',
+  text: 'Done',
+  receipts: [],
+  error: null,
+  ...overrides,
+})
+
+it('rejected Send retains the draft and duplicate Send starts one request', async () => {
+  const { session, model, ui } = setup()
+  const sending = deferred<AgentSessionRunResult>()
+  session.send.mockReturnValueOnce(sending.promise)
+  model.setDraft('Keep this draft')
+  model.addAttachments([{ id: 'local-1', name: 'notes.txt' }])
+  flushSync()
+  const send = ui.getByRole('button', { name: 'Send' })
+  fireEvent.click(send)
+  fireEvent.click(send)
+  expect(session.send).toHaveBeenCalledTimes(1)
+  sending.resolve(finished({ accepted: false, runId: '', outcome: 'error' }))
+  await settle()
+  expect((ui.getByLabelText('Your message') as HTMLTextAreaElement).value).toBe('Keep this draft')
+  expect(model.snapshot.attachments).toHaveLength(1)
+  expect(ui.getByRole('status').textContent).toContain('Your unsent draft is kept')
+})
+
+it('streaming updates preserve the next draft and do not duplicate transcript text', async () => {
+  const { session, model, ui, target } = setup()
+  const sending = deferred<AgentSessionRunResult>()
+  session.send.mockReturnValueOnce(sending.promise)
+  model.setDraft('First request')
+  const task = model.send()
+  session.emit({
+    status: 'running',
+    runId: 'run-1',
+    messages: [{ role: 'user', text: 'First request' }],
+    text: 'Partial',
+  })
+  flushSync()
+  expect(model.snapshot.draft).toBe('')
+  const input = ui.getByLabelText('Your message') as HTMLTextAreaElement
+  input.focus()
+  fireEvent.input(input, { target: { value: 'Next request' } })
+  session.emit({ text: 'Partial answer' })
+  flushSync()
+  expect(input.value).toBe('Next request')
+  expect(document.activeElement).toBe(input)
+  expect(target.querySelector('[data-streaming]')?.textContent).toContain('Partial answer')
+  session.emit({
+    status: 'idle',
+    messages: [
+      { role: 'user', text: 'First request' },
+      { role: 'assistant', text: 'Partial answer' },
+    ],
+  })
+  sending.resolve(finished())
+  await task
+  flushSync()
+  expect(ui.getAllByText('Partial answer')).toHaveLength(1)
+  expect(input.value).toBe('Next request')
+  fireEvent.click(ui.getByRole('button', { name: 'Use last prompt' }))
+  flushSync()
+  expect(input.value).toBe('First request')
+  expect(session.send).toHaveBeenCalledTimes(1)
+})
+
+it('Stop stays pending until authoritative settlement and retains committed receipts', async () => {
+  const { session, ui } = setup()
+  const stopped = deferred<void>()
+  session.stop.mockImplementationOnce(() => {
+    session.emit({ status: 'stopping' })
+    return stopped.promise
+  })
+  session.emit({ status: 'running', runId: 'run-1', receipts: [receipt()] })
+  flushSync()
+  fireEvent.click(ui.getByRole('button', { name: 'Stop' }))
+  flushSync()
+  expect(ui.getByRole('status').textContent).toContain('checking completed changes')
+  expect((ui.getByRole('button', { name: 'Stop' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((ui.getByRole('button', { name: 'Undo change' }) as HTMLButtonElement).disabled).toBe(true)
+  session.emit({ status: 'idle' })
+  stopped.resolve()
+  await settle()
+  expect((ui.getByRole('button', { name: 'Undo change' }) as HTMLButtonElement).disabled).toBe(
+    false,
+  )
+  expect(ui.getByText('Change receipt-1')).toBeTruthy()
+})
+
+it('provider removal hides new AI actions but keeps receipt Undo available', async () => {
+  const { session, ui } = setup()
+  session.emit({ access: { available: false, generation: 2 }, receipts: [receipt()] })
+  flushSync()
+  expect(ui.queryByRole('button', { name: 'Send' })).toBeNull()
+  expect(ui.queryByRole('textbox')).toBeNull()
+  fireEvent.click(ui.getByRole('button', { name: 'Undo change' }))
+  await settle()
+  expect(session.undo).toHaveBeenCalledWith({ receiptId: 'receipt-1' })
+  expect(session.send).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['conflict', 'These changes overlap later work. Nothing was undone.'],
+  ['expired', 'Undo is no longer available for these changes.'],
+  ['indeterminate', 'The undo status is uncertain. Check it before continuing.'],
+] as const)(
+  'per-tool and whole-run Undo display %s without dropping receipts',
+  async (status, message) => {
+    const { session, ui } = setup()
+    session.emit({ receipts: [receipt(), receipt('receipt-2')] })
+    session.undo.mockResolvedValueOnce({
+      ok: true,
+      value: { status, undoneReceiptIds: [], current: null },
+    })
+    flushSync()
+    fireEvent.click(ui.getByRole('button', { name: 'Undo run' }))
+    await settle()
+    expect(session.undo).toHaveBeenCalledWith({ runId: 'run-1' })
+    expect(ui.getByRole('status').textContent).toBe(message)
+    expect(ui.getAllByRole('button', { name: 'Undo change' })).toHaveLength(2)
+    expect(ui.getByText('Undo is available only while these are the latest edits.')).toBeTruthy()
+  },
+)
+
+it('switching session models isolates drafts, queues, messages and attachments', () => {
+  const { session, model, component, ui } = setup()
+  model.setDraft('Draft A')
+  model.enqueue({ id: 'queue-a', selectionId: 'selection-a', summary: 'Selection A' })
+  model.addAttachments([{ id: 'file-a', name: 'File A' }])
+  session.emit({ messages: [{ role: 'assistant', text: 'Message A' }] })
+  const otherSession = fakeSession()
+  const otherModel = createAgentPanelModel(otherSession as unknown as AgentSession)
+  otherModel.setDraft('Draft B')
+  component.update({ model: otherModel })
+  flushSync()
+  expect((ui.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Draft B')
+  expect(ui.queryByText('Message A')).toBeNull()
+  expect(ui.queryByText('File A')).toBeNull()
+  session.emit({ messages: [{ role: 'assistant', text: 'Late A' }] })
+  flushSync()
+  expect(ui.queryByText('Late A')).toBeNull()
+  component.update({ model })
+  flushSync()
+  expect((ui.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Draft A')
+  expect(ui.getByText('File A')).toBeTruthy()
+  expect(ui.getByRole('button', { name: 'Use Selection A' })).toBeTruthy()
+  expect(session.send).not.toHaveBeenCalled()
+})
+
+it('Enter sends, Shift+Enter and composition do not, and Escape stops', async () => {
+  const { session, model, ui } = setup()
+  const input = ui.getByRole('textbox')
+  model.setDraft('Keyboard request')
+  flushSync()
+  fireEvent.keyDown(input, { key: 'Enter', shiftKey: true })
+  fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+  fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+  expect(session.send).not.toHaveBeenCalled()
+  fireEvent.keyDown(input, { key: 'Enter' })
+  await settle()
+  expect(session.send).toHaveBeenCalledTimes(1)
+  session.emit({ status: 'running' })
+  flushSync()
+  fireEvent.keyDown(input, { key: 'Escape' })
+  expect(session.stop).toHaveBeenCalledTimes(1)
+})
+
+it('live locale and theme preserve focus and use RTL direction', () => {
+  const { session, model, component, ui } = setup()
+  model.setDraft('A draft that stays')
+  flushSync()
+  const input = ui.getByLabelText('Your message') as HTMLTextAreaElement
+  input.focus()
+  const synthetic = Object.fromEntries(
+    Object.entries(agentPanelEnglish).map(([key, value]) => [key, `Updated ${value}`]),
+  ) as { [K in keyof typeof agentPanelEnglish]: string }
+  for (const lang of ['ar', 'he', 'en']) {
+    component.update({ lang, theme: 'dark', strings: synthetic })
+    flushSync()
+    expect(ui.getByRole('complementary').getAttribute('dir')).toBe(lang === 'en' ? 'ltr' : 'rtl')
+    expect(ui.getByRole('complementary').getAttribute('data-theme')).toBe('dark')
+    expect(ui.getByLabelText('Updated Your message')).toBe(input)
+    expect(document.activeElement).toBe(input)
+    expect(input.value).toBe('A draft that stays')
+  }
+  expect(session.send).not.toHaveBeenCalled()
+})
+
+it('late attachment preparation after disposal does not populate another session', async () => {
+  const preparing = deferred<{ id: string; name: string }[]>()
+  const { model } = setup({ prepareAttachments: () => preparing.promise })
+  const task = model.prepareAttachments([new File(['local'], 'notes.txt')])
+  model.dispose()
+  preparing.resolve([{ id: 'local-1', name: 'notes.txt' }])
+  await task
+  expect(model.snapshot.attachments).toEqual([])
+  expect(model.snapshot.disposed).toBe(true)
+})
+
+it('panel text escapes model content and never starts resource requests', () => {
+  const { session, target, ui } = setup()
+  const untrusted = '<img src="https://invalid.example/private" onerror="alert(1)">'
+  session.emit({
+    messages: [{ role: 'assistant', text: untrusted }],
+    tools: [
+      {
+        call: { id: 'call-1', name: 'read', input: {} },
+        execution: {
+          output: untrusted,
+          summary: 'Read text',
+          display: { kind: 'images', items: [{ url: 'https://invalid.example/image.png' }] },
+        },
+      },
+    ],
+  })
+  flushSync()
+  expect(ui.getAllByText(untrusted)).toHaveLength(2)
+  expect(target.querySelector('img,iframe,script,a[href]')).toBeNull()
+})
+
+it('indeterminate settlement disables Send and Undo until explicit reconciliation', () => {
+  const { session, model, ui } = setup()
+  model.setDraft('Wait for certainty')
+  session.emit({ status: 'indeterminate', receipts: [receipt()] })
+  flushSync()
+  expect((ui.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((ui.getByRole('button', { name: 'Undo run' }) as HTMLButtonElement).disabled).toBe(true)
+  fireEvent.click(ui.getByRole('button', { name: 'Check change status' }))
+  expect(session.reconcile).toHaveBeenCalledTimes(1)
+})
+
+it('unconfigured empty sessions render no AI controls', () => {
+  const { session, target } = setup()
+  session.emit({ access: { available: false, generation: 2 } })
+  flushSync()
+  expect(target.querySelector('aside,button,textarea')).toBeNull()
+})
+
+it('clipboard and picker files use only the trusted local attachment port', async () => {
+  const prepareAttachments = vi.fn(async (files: readonly File[]) =>
+    files.map((file) => ({ id: `file-${file.name}`, name: file.name })),
+  )
+  const { session, ui, target } = setup({ prepareAttachments })
+  const pasted = new File(['image'], 'pasted.png', { type: 'image/png' })
+  fireEvent.paste(ui.getByRole('textbox'), { clipboardData: { files: [pasted] } })
+  await settle()
+  expect(prepareAttachments).toHaveBeenCalledWith([pasted])
+  expect(ui.getByText('pasted.png')).toBeTruthy()
+  const picked = new File(['notes'], 'picked.txt', { type: 'text/plain' })
+  fireEvent.change(target.querySelector('input[type="file"]')!, { target: { files: [picked] } })
+  await settle()
+  expect(prepareAttachments).toHaveBeenLastCalledWith([picked])
+  expect(ui.getByText('picked.txt')).toBeTruthy()
+  fireEvent.click(ui.getByRole('button', { name: 'Remove pasted.png' }))
+  flushSync()
+  expect(ui.queryByText('pasted.png')).toBeNull()
+  expect(session.send).not.toHaveBeenCalled()
+})
+
+it('an explicit focus request cannot steal a newer control focus', async () => {
+  const { component, ui } = setup()
+  const newer = document.createElement('button')
+  document.body.append(newer)
+  component.update({ focusRequest: 1 })
+  flushSync()
+  newer.focus()
+  await settle()
+  expect(document.activeElement).toBe(newer)
+  component.update({ focusRequest: 2 })
+  await settle()
+  await settle()
+  expect(document.activeElement).toBe(ui.getByRole('textbox'))
+})
+
+it('closing does not override the host focus target', () => {
+  const original = document.createElement('button')
+  const hostTarget = document.createElement('button')
+  document.body.append(original, hostTarget)
+  original.focus()
+  const { component, ui } = setup()
+  component.update({ onClose: () => hostTarget.focus() })
+  flushSync()
+  ui.getByRole('textbox').focus()
+  fireEvent.click(ui.getByRole('button', { name: 'Close AI panel' }))
+  expect(document.activeElement).toBe(hostTarget)
+})
+
+it('configuring a provider does not revive an unavailable focus request', async () => {
+  const { session, component } = setup()
+  const settingsInput = document.createElement('input')
+  document.body.append(settingsInput)
+  session.emit({ access: { available: false, generation: 2 } })
+  component.update({ focusRequest: 1 })
+  flushSync()
+  settingsInput.focus()
+  session.emit({ access: { available: true, generation: 3 } })
+  await settle()
+  await settle()
+  expect(document.activeElement).toBe(settingsInput)
+})
+
+it('a newer draft typed during preparation keeps its captured scope and attachments', async () => {
+  const { session, model } = setup()
+  const sending = deferred<AgentSessionRunResult>()
+  session.send.mockReturnValueOnce(sending.promise)
+  model.enqueue({
+    id: 'scope',
+    selectionId: 'original-scope',
+    summary: 'Captured target',
+    prompt: 'First request',
+  })
+  model.selectQueued('scope')
+  model.addAttachments([{ id: 'image', name: 'reference.png' }])
+  const task = model.send()
+  session.emit({ status: 'preparing', runId: 'run-1' })
+  model.setDraft('A newer request using the same target')
+  session.emit({ status: 'running' })
+  expect(model.snapshot.draft).toBe('A newer request using the same target')
+  expect(model.snapshot.activeId).toBe('scope')
+  expect(model.snapshot.attachments.map((item) => item.id)).toEqual(['image'])
+  sending.resolve(finished())
+  await task
+})
+
+it('queued selection removal and replacement stay disabled while a run is active', () => {
+  const { session, model, ui } = setup()
+  model.enqueue({ id: 'a', selectionId: 'selection-a', summary: 'Selection A', prompt: 'Edit A' })
+  model.enqueue({ id: 'b', selectionId: 'selection-b', summary: 'Selection B', prompt: 'Edit B' })
+  model.selectQueued('a')
+  session.emit({ status: 'running', runId: 'run-1' })
+  flushSync()
+  expect(
+    (ui.getByRole('button', { name: 'Remove queued selection Selection A' }) as HTMLButtonElement)
+      .disabled,
+  ).toBe(true)
+  expect((ui.getByRole('button', { name: 'Use Selection B' }) as HTMLButtonElement).disabled).toBe(
+    true,
+  )
+  model.removeQueued('a')
+  model.selectQueued('b')
+  expect(model.snapshot.queue).toHaveLength(2)
+  expect(model.snapshot.activeId).toBe('a')
+})
+
+it('editor-owned batch queue renders Locate, editable instructions, discard and confirmed Clear', async () => {
+  const port = {
+    snapshot: {
+      items: [
+        { id: 'live', summary: 'Live passage', instruction: 'Original instruction', live: true },
+        {
+          id: 'orphan',
+          summary: 'Captured orphan label',
+          instruction: 'Old instruction',
+          live: false,
+        },
+      ],
+      maxItems: 20,
+      maxInstructionLength: 200,
+    },
+    subscribe(listener: (value: any) => void) {
+      listener(this.snapshot)
+      return () => {}
+    },
+    locate: vi.fn(),
+    editInstruction: vi.fn(),
+    remove: vi.fn(),
+    clear: vi.fn(),
+    consume: vi.fn(),
+    releaseBatch: vi.fn(),
+    prepareBatch: vi.fn(async () => null),
+  }
+  const confirmClear = vi.fn(async () => false)
+  const { ui } = setup({ editQueue: { port, confirmClear } })
+  const queue = within(ui.getByRole('region', { name: 'Queued edits' }))
+  expect(queue.getByText('The original passage is no longer available.')).toBeTruthy()
+  fireEvent.click(queue.getAllByRole('button', { name: 'Locate passage' })[0])
+  await settle()
+  expect(port.locate).toHaveBeenCalledWith('live')
+  expect(
+    (queue.getAllByRole('button', { name: 'Locate passage' })[1] as HTMLButtonElement).disabled,
+  ).toBe(true)
+  fireEvent.click(queue.getAllByRole('button', { name: 'Edit instruction' })[0])
+  flushSync()
+  let input = queue.getByLabelText('Instruction')
+  fireEvent.input(input, { target: { value: 'Canceled instruction' } })
+  fireEvent.keyDown(input, { key: 'Escape' })
+  flushSync()
+  expect(port.editInstruction).not.toHaveBeenCalled()
+  fireEvent.click(queue.getAllByRole('button', { name: 'Edit instruction' })[0])
+  flushSync()
+  input = queue.getByLabelText('Instruction')
+  fireEvent.input(input, { target: { value: '  Updated instruction  ' } })
+  fireEvent.keyDown(input, { key: 'Enter' })
+  await settle()
+  expect(port.editInstruction).toHaveBeenCalledWith('live', 'Updated instruction')
+  fireEvent.click(queue.getAllByRole('button', { name: 'Discard queued edit' })[1])
+  await settle()
+  expect(port.remove).toHaveBeenCalledWith('orphan')
+  fireEvent.click(queue.getByRole('button', { name: 'Clear queue' }))
+  await settle()
+  expect(confirmClear).toHaveBeenCalledWith(2)
+  expect(port.clear).not.toHaveBeenCalled()
+})
+
+it('all 21 real locale bundles switch the live panel and queue without losing draft or focus', async () => {
+  const port = {
+    snapshot: {
+      items: [
+        {
+          id: 'live',
+          summary: 'Captured passage',
+          instruction: 'Keep this instruction',
+          live: true,
+        },
+      ],
+      maxItems: 20,
+      maxInstructionLength: 200,
+    },
+    subscribe(listener: (value: any) => void) {
+      listener(this.snapshot)
+      return () => {}
+    },
+    locate: vi.fn(),
+    editInstruction: vi.fn(),
+    remove: vi.fn(),
+    clear: vi.fn(),
+    consume: vi.fn(),
+    releaseBatch: vi.fn(),
+    prepareBatch: vi.fn(async () => null),
+  }
+  const { session, model, component, ui } = setup({
+    editQueue: { port, confirmClear: async () => false },
+  })
+  const locale = createAgentPanelLocale()
+  model.setDraft('Preserve this draft')
+  flushSync()
+  const input = ui.getByRole('textbox') as HTMLTextAreaElement
+  input.focus()
+  for (const lang of LANGS) {
+    expect(await locale.changeLanguage(lang)).toBe(true)
+    component.update(locale.snapshot)
+    flushSync()
+    expect(ui.getByLabelText(locale.snapshot.strings.prompt)).toBe(input)
+    expect(ui.getByRole('region', { name: locale.snapshot.queueStrings.title })).toBeTruthy()
+    expect(ui.getByRole('button', { name: locale.snapshot.queueStrings.send })).toBeTruthy()
+    expect(input.value).toBe('Preserve this draft')
+    expect(document.activeElement).toBe(input)
+    expect(ui.getByText('Keep this instruction')).toBeTruthy()
+    expect(ui.getByRole('complementary').getAttribute('dir')).toBe(
+      ['ar', 'he'].includes(lang) ? 'rtl' : 'ltr',
+    )
+  }
+  expect(session.send).not.toHaveBeenCalled()
+})
+
+it('streamed output follows the transcript end without overriding a manual scroll', async () => {
+  const { session, ui } = setup()
+  const log = ui.getByRole('log')
+  Object.defineProperties(log, {
+    scrollHeight: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 100 },
+  })
+  session.emit({ status: 'running', runId: 'run-1', text: 'First streamed part' })
+  await settle()
+  await settle()
+  expect(log.scrollTop).toBe(600)
+  log.scrollTop = 100
+  fireEvent.scroll(log)
+  session.emit({ text: 'Second streamed part' })
+  await settle()
+  await settle()
+  expect(log.scrollTop).toBe(100)
+})
+
+it('tool-call-only assistant messages do not render empty transcript bubbles', () => {
+  const { session, ui } = setup()
+  session.emit({
+    messages: [
+      { role: 'assistant', text: '', toolCalls: [{ id: 'call', name: 'read', input: {} }] },
+    ],
+  })
+  flushSync()
+  expect(ui.queryByRole('heading', { name: 'Assistant' })).toBeNull()
+})

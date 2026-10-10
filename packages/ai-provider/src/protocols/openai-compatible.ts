@@ -3,7 +3,7 @@
 import type { AgentMessage, AgentToolCall, AgentToolDef } from '@gladoffice/agent-core'
 import { aiFetch } from '../fetch'
 import { httpBodyDetail } from '../http-error'
-import { legacyCloudAttributionHeaders, opencodeSessionHeaders } from '../providers'
+import { opencodeSessionHeaders } from '../providers'
 import { modelEchoesReasoning } from '../registry'
 import type { AiChatResponse, AiProviderConfig } from '../types'
 import { createStreamWatchdog, type StreamWatchdog } from '../watchdog'
@@ -179,7 +179,6 @@ async function openAiCompatibleTurn(
     headers: {
       'Content-Type': 'application/json',
       ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
-      ...legacyCloudAttributionHeaders(baseUrl),
       ...opencodeSessionHeaders(baseUrl, cb.sessionId),
     },
     body: JSON.stringify({
@@ -360,7 +359,6 @@ export async function chatOpenAiCompatible(
     headers: {
       'Content-Type': 'application/json',
       ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
-      ...legacyCloudAttributionHeaders(baseUrl),
       ...opencodeSessionHeaders(baseUrl),
     },
     body: JSON.stringify({

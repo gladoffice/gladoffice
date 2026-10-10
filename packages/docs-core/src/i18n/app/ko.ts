@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/ko.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -93,6 +96,7 @@ export const ko = {
   appExportingPdf: 'PDF 내보내는 중…',
   appExportingHtml: 'HTML 내보내는 중…',
   appExportPdf: 'PDF 내보내기',
+  appExportHtml: 'HTML 내보내기…',
   appExportPdfFailed: 'PDF 내보내기 실패: {error}',
   appExportHtmlFailed: 'HTML 내보내기 실패: {error}',
   appPrintGroupFailed: '페이지 그룹 인쇄 실패',
@@ -175,6 +179,9 @@ export const ko = {
   appProtectPwdOptional: '보호 암호',
   appWrongPassword: '암호가 올바르지 않습니다',
   // Compare
+  appProtectFailed: '보호 설정을 업데이트할 수 없습니다: {error}',
+  appPasswordFailed: '암호를 확인할 수 없습니다: {error}',
+  appProtectPasswordUnavailable: '이 문서에서는 암호를 사용한 암호화를 사용할 수 없습니다.',
   appCompareFailed: '비교 실패: {error}',
   appCompareResult: '비교 결과',
   appCompareWithPrefix: '',
@@ -322,13 +329,13 @@ export const ko = {
   appTabClear: '지우기',
   // AI settings
   appAiSettings: 'AI 설정',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: '확인 중…',
   appLoggedIn: '로그인됨',
   appLoggedInEmail: '로그인됨: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: '브라우저 로그인 대기 중…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: '모델',
   // Context menu
   appCut: '잘라내기',
@@ -544,4 +551,29 @@ export const ko = {
   appUpdateStyleTip: '현재 선택 영역의 서식으로 이 스타일을 업데이트합니다(styles.xml에 기록)',
   appNewStyleFromSelection: '선택 영역에서 새 스타일 만들기',
   appStyleNamePlaceholder: '스타일 이름',
+  // Markdown block controls
+  appMdBlockStyle: '블록 스타일',
+  appMdText: '텍스트',
+  appMdCodeBlock: '코드 블록',
+  appMdInlineCode: '인라인 코드',
+  appMdTaskList: '작업 목록',
+  appMdTaskToggle: '작업 상태 전환',
+  appMdDivider: '구분선',
+  appMdSlashMenu: '블록 삽입',
+  appMdNoResults: '일치하는 명령 없음',
+  appMdBlockActions: '드래그하여 이동하거나 블록 작업 열기',
+  appMdAddBelow: '아래에 추가',
+  appMdDuplicate: '블록 복제',
+  appMdMoveUp: '블록 위로 이동',
+  appMdMoveDown: '블록 아래로 이동',
+  appMdDelete: '블록 삭제',
+  appMdOpenUnsupported:
+    '이 Markdown 문서에는 Docs에서 보존할 수 없는 콘텐츠가 있습니다. Code & Text에서 여세요.',
+  appMdSaveUnsupported:
+    '이 편집은 Markdown으로 저장할 수 없습니다. 실행 취소하거나 Word 사본을 내보내세요.',
+  appMdImportWarning:
+    '일부 Markdown 콘텐츠는 자리 표시자로 표시됩니다. 저장할 때 원본 소스는 보존됩니다.',
+  appDocsFormatOpenUnsupported: '이 문서 형식을 열지 못했습니다. 세부 정보: {details}',
+  appDocsFormatSaveUnsupported: '이 문서는 원본 형식으로 저장할 수 없습니다. 세부 정보: {details}',
+  appDocsFormatWarning: '형식 변환 참고 사항: {details}',
 } satisfies Record<keyof typeof zh, string>

@@ -33,6 +33,7 @@ function context(text?: string): EditorContext {
         open: vi.fn(async () => []),
         openHandles: vi.fn(async () => []),
         save: vi.fn(async (file) => file),
+        export: vi.fn(async () => 'download' as const),
         fromFile: vi.fn(),
         get: vi.fn(),
         recent: vi.fn(async () => []),

@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/es.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -89,6 +92,7 @@ export const es = {
   appExportingPdf: 'Exportando PDF…',
   appExportingHtml: 'Exportando HTML…',
   appExportPdf: 'Exportar PDF',
+  appExportHtml: 'Exportar HTML…',
   appExportPdfFailed: 'Error al exportar PDF: {error}',
   appExportHtmlFailed: 'Error al exportar HTML: {error}',
   appPrintGroupFailed: 'error al imprimir el grupo de páginas',
@@ -171,6 +175,10 @@ export const es = {
   appOpenReadOnly: 'Abrir como solo lectura',
   appProtectPwdOptional: 'Contraseña de protección',
   appWrongPassword: 'Contraseña incorrecta',
+  appProtectFailed: 'No se pudo actualizar la configuración de protección: {error}',
+  appPasswordFailed: 'No se pudo verificar la contraseña: {error}',
+  appProtectPasswordUnavailable:
+    'El cifrado con contraseña no está disponible para este documento.',
   appCompareFailed: 'Error al comparar: {error}',
   appCompareResult: 'Resultados de la comparación',
   appCompareWithPrefix: 'Comparado con ',
@@ -309,13 +317,13 @@ export const es = {
   appTabBar: 'Barra',
   appTabClear: 'Borrar',
   appAiSettings: 'Configuración de IA',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Comprobando…',
   appLoggedIn: 'Sesión iniciada',
   appLoggedInEmail: 'Sesión iniciada: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Esperando el inicio de sesión en el navegador…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Modelo',
   appCut: 'Cortar',
   appCopy: 'Copiar',
@@ -525,4 +533,30 @@ export const es = {
     'Actualizar este estilo con el formato de la selección actual (se escribe en styles.xml)',
   appNewStyleFromSelection: 'Nuevo estilo a partir de la selección actual',
   appStyleNamePlaceholder: 'Nombre del estilo',
+  // Markdown block controls
+  appMdBlockStyle: 'Estilo de bloque',
+  appMdText: 'Texto',
+  appMdCodeBlock: 'Bloque de código',
+  appMdInlineCode: 'Código en línea',
+  appMdTaskList: 'Lista de tareas',
+  appMdTaskToggle: 'Marcar/desmarcar tarea',
+  appMdDivider: 'Separador',
+  appMdSlashMenu: 'Insertar bloque',
+  appMdNoResults: 'No hay comandos coincidentes',
+  appMdBlockActions: 'Arrastrar para mover o abrir acciones del bloque',
+  appMdAddBelow: 'Añadir debajo',
+  appMdDuplicate: 'Duplicar bloque',
+  appMdMoveUp: 'Subir bloque',
+  appMdMoveDown: 'Bajar bloque',
+  appMdDelete: 'Eliminar bloque',
+  appMdOpenUnsupported:
+    'Este documento Markdown contiene contenido que Docs no puede conservar. Ábralo en Code & Text.',
+  appMdSaveUnsupported:
+    'Esta edición no se puede guardar como Markdown. Deshágala o exporte una copia de Word.',
+  appMdImportWarning:
+    'Parte del contenido Markdown se muestra como marcadores de posición. Su código fuente se conserva al guardar.',
+  appDocsFormatOpenUnsupported: 'No se pudo abrir este formato de documento. Detalles: {details}',
+  appDocsFormatSaveUnsupported:
+    'Este documento no se puede guardar en su formato de origen. Detalles: {details}',
+  appDocsFormatWarning: 'Notas sobre la conversión de formato: {details}',
 } satisfies Record<keyof typeof zh, string>

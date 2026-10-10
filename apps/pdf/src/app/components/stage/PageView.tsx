@@ -1,4 +1,17 @@
-import { memo, useEffect, useRef, useState } from 'react';
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: persistent Svelte comment margin and captured signature launch.
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SvelteFeature } from '../SvelteFeature';
+import CommentMargin from '@/web-svelte/CommentMargin.svelte';
+import DecorationSelection from '@/web-svelte/DecorationSelection.svelte';
+import type { DecorationSelectionProps } from '@/web-svelte/decoration-selection';
+import { readPageDecorationRegions } from '@/engine/pdfium/decoration-groups';
+import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
+import { decorationActions } from '@/app/document/decoration-actions';
+import { useDecorationSelectionStore } from '@/app/stores/decorationSelectionStore';
+import type { CommentMarginProps } from '@/app/annotations/comment-threads';
+import { useUiStore } from '@/app/stores/uiStore';
 import type { PageInfo } from '@/engine/pdfium/document';
 import { deviceScale, renderPage } from '@/engine/pdfium/render';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -26,9 +39,22 @@ export interface PageViewProps {
   dpr: number;
   /** Mount the editing overlay (edit mode). */
   editing: boolean;
+  commentMargin?: CommentMarginProps;
 }
 
-function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: PageViewProps) {
+function PageViewImpl({
+  info,
+  zoom,
+  revision,
+  active,
+  priority,
+  dpr,
+  editing,
+  commentMargin,
+}: PageViewProps) {
+  const { i18n } = useTranslation();
+  const doc = useDocumentStore((state) => state.doc);
+  const selectedDecoration = useDecorationSelectionStore((state) => state.selectedId);
   const tool = useViewStore((s) => s.tool);
   const tab = useViewStore((s) => s.tab);
   const hasHits = useAnnotationStore((s) => s.findHits.length > 0);
@@ -39,6 +65,42 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
   const [paintCount, setPaintCount] = useState(0);
   const cssWidth = Math.round(info.width * zoom);
   const cssHeight = Math.round(info.height * zoom);
+  const decorationRegions = useMemo(
+    () =>
+      doc && !doc.isDisposed && active && !editing && tool === 'hand'
+        ? readPageDecorationRegions(doc, info.index)
+        : [],
+    // PDFium can mutate in place; the page revision invalidates this native read.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [doc, info.index, revision, active, editing, tool],
+  );
+  const canModify = () =>
+    !!doc &&
+    !doc.isDisposed &&
+    useDocumentStore.getState().doc === doc &&
+    (isOwnerUnlocked(doc) || readPermissions(doc).modify);
+  const decorationProps: DecorationSelectionProps | null =
+    doc && decorationRegions.length
+      ? {
+          documentKey: doc,
+          lang: i18n.language,
+          regions: decorationRegions,
+          zoom: cssWidth / info.width,
+          selectedId: selectedDecoration,
+          canRemove: canModify(),
+          onSelect: (id) => useDecorationSelectionStore.getState().select(id),
+          async onRemove(id, signal) {
+            const ok = await decorationActions.remove(id, {
+              document: doc,
+              signal,
+              canApply: canModify,
+            });
+            if (ok && useDecorationSelectionStore.getState().selectedId === id)
+              useDecorationSelectionStore.getState().select(null);
+            return ok;
+          },
+        }
+      : null;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -97,6 +159,7 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
       className="pdf-paper relative mx-auto bg-white shadow-[0_1px_4px_rgba(0,0,0,0.25)]"
       style={{ width: cssWidth, height: cssHeight }}
     >
+      {commentMargin && <SvelteFeature component={CommentMargin} props={commentMargin} />}
       <canvas
         ref={canvasRef}
         data-page={info.index}
@@ -105,6 +168,15 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
       />
       {active && !rendered && (
         <div className="absolute inset-0 animate-pulse bg-slate-100" aria-hidden />
+      )}
+      {decorationProps && (
+        <div
+          className="absolute inset-0"
+          style={{ pointerEvents: 'none' }}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <SvelteFeature component={DecorationSelection} props={decorationProps} />
+        </div>
       )}
       {active && !editing && (tool === 'hand' || tool === 'select') && (
         <LinkLayer pageIndex={info.index} zoom={cssWidth / info.width} revision={revision} />
@@ -118,6 +190,7 @@ function PageViewImpl({ info, zoom, revision, active, priority, dpr, editing }: 
           zoom={cssWidth / info.width}
           revision={revision}
           design={tab === 'forms'}
+          onSignField={(target) => useUiStore.getState().openDialog('quickSign', { target })}
         />
       )}
       {active && !editing && (

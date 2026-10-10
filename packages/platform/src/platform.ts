@@ -274,6 +274,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
       if (!handle && picker) handle = await selectTarget()
     }
+    const sourceExtension = input.name.split('.').pop()?.toLowerCase()
+    const targetExtension = handle?.name.split('.').pop()?.toLowerCase()
+    if (
+      handle &&
+      sourceExtension &&
+      ['docx', 'docm', 'dotx', 'dotm'].includes(sourceExtension) &&
+      targetExtension !== sourceExtension
+    )
+      throw new PlatformError(
+        'Choose a filename with the same document extension. Changing the extension does not convert this file.',
+        'unsupported',
+        'Save file',
+      )
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
     if (handle) {

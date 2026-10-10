@@ -59,6 +59,7 @@ function replacesWholeDocument(tr: Transaction): boolean {
 export const StreamingTailGuardExtension = Extension.create({
   name: 'streamingTailGuard',
   addProseMirrorPlugins() {
+    const owner = () => this.editor.view
     // per editor: held text belongs to one document, never to two
     let held: HeldText | null = null
     const insertHeld = (view: EditorView): void => {
@@ -72,7 +73,7 @@ export const StreamingTailGuardExtension = Extension.create({
     }
     return [
       new Plugin({
-        filterTransaction: (tr) => !isPhasedContentPending() || !touchesStreamingTail(tr),
+        filterTransaction: (tr) => !isPhasedContentPending(owner()) || !touchesStreamingTail(tr),
         appendTransaction: (trs) => {
           if (!held) return null
           for (const tr of trs) {
@@ -90,7 +91,7 @@ export const StreamingTailGuardExtension = Extension.create({
         },
         props: {
           handleTextInput: (view, from, to, text) => {
-            if (!isPhasedContentPending()) {
+            if (!isPhasedContentPending(owner())) {
               // a cancelled stream never announces itself, so release what it
               // held the next time the user types in this editor
               insertHeld(view)
@@ -107,7 +108,9 @@ export const StreamingTailGuardExtension = Extension.create({
           },
         },
         view: (view) => {
-          const onSettled = (): void => insertHeld(view)
+          const onSettled = (): void => {
+            if (!isPhasedContentPending(owner())) insertHeld(view)
+          }
           document.addEventListener(PHASED_CONTENT_SETTLED_EVENT, onSettled)
           return {
             destroy: () => document.removeEventListener(PHASED_CONTENT_SETTLED_EVENT, onSettled),

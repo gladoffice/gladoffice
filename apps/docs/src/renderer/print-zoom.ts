@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: allow print scale correction to target the owning preview.
 /**
  * Chromium lays print jobs out at device scale 1, but pagination measured the
  * canvas at the screen's scale, and Blink rounds font ascent/descent to device
@@ -20,12 +22,12 @@ export function printZoom(dpr: number = window.devicePixelRatio): number {
 const previewRoot = () => document.querySelector<HTMLElement>('.pagination-preview')
 
 /** Zooms the preview sheets for print (print media only) and returns the job's print scale. */
-export function setPrintZoom(): number {
+export function setPrintZoom(root: HTMLElement | null = previewRoot()): number {
   const zoom = printZoom()
-  if (zoom !== 1) previewRoot()?.style.setProperty('--pv-print-zoom', String(zoom))
+  if (zoom !== 1) root?.style.setProperty('--pv-print-zoom', String(zoom))
   return 1 / zoom
 }
 
-export function clearPrintZoom(): void {
-  previewRoot()?.style.removeProperty('--pv-print-zoom')
+export function clearPrintZoom(root: HTMLElement | null = previewRoot()): void {
+  root?.style.removeProperty('--pv-print-zoom')
 }

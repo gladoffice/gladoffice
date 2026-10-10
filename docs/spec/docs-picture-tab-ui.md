@@ -1,0 +1,56 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs Picture Format tab in Svelte
+
+The contextual Picture Format tab uses Svelte with a thin React mounting adapter.
+Its audited controls remain: Remove Background, Crop, Replace Picture, Rotate
+Right/Left 90 degrees, Flip Horizontal/Vertical, the six Wrap Text modes, left/center/
+right alignment, height, width, Lock aspect ratio and Reset Size. Position and
+stacking commands remain in Layout. Existing Docs does not expose picture style,
+border, effect or transparency galleries in this tab.
+
+The host retains ownership of image pickers and picture dialog sessions. The tab
+calls guarded onOpenPictureDialog and onReplacePicture callbacks. Direct mutations
+use the shared captured picture target, rechecking editor identity, document,
+selection and permission. Each command creates a distinct undo step and preserves
+unrelated image attributes and source bytes. Stale field drafts and an open wrap
+menu never change another picture. Read-only states disable every control.
+
+Rotation normalizes into 0..359 degrees, with zero stored as null. Flip toggles its
+own axis. Left alignment and inline wrapping retain null attribute values. Picture
+lengths use existing exact-twip measurement controls and clamp to 14..31680 twips.
+Aspect lock starts enabled for each picture and document; its unlocked state remains
+while editing that same picture. With it enabled, the other dimension follows the
+current aspect ratio. Reset Size decodes the current image through the native image
+helper, fits it to the section's content width without enlarging, and rechecks the
+captured target and content width after decoding. Disposal cancels pending reset.
+Reset Size returns focus from a size field to the editor before decoding, so
+focused field drafts do not hide the resulting intrinsic dimensions.
+Cancelling Crop after a resize, intrinsic-size reset and successful save restores
+the editor focus and leaves Remove Background available for the same selected
+picture. Each launcher starts a fresh session; cancelling either dialog preserves
+the saved document bytes and does not change the selected picture.
+
+The browser fixture includes complete inline picture metadata and rectangular
+geometry with `pic:spPr/a:xfrm`; the minimal parser fixture alone cannot represent
+rotation or mirror transforms. Save/reopen assertions retain those transforms.
+
+The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
+current theme tokens and original ribbon glyphs. All labels use existing translation
+keys and update live in all 21 languages while focused drafts remain intact. Mouse
+commands keep the image selection; keyboard dropdown dismissal preserves focus.
+
+Acceptance tests:
+
+- `Svelte Picture Format preserves every launcher and guards read-only commands`
+- `Svelte Picture Format rotates and flips the selected picture with isolated undo`
+- `Svelte Picture Format preserves all six wrap modes and three alignments`
+- `Svelte Picture Format edits exact units with per-picture aspect lock`
+- `Svelte Picture Format rejects stale size drafts and wrap choices`
+- `Svelte Picture Format resets native dimensions and rejects stale decoding`
+- `Reset Size updates a focused dimension field and restores editor focus`
+- `Picture launchers remain usable after resetting, saving and cancelling Crop`
+- `Svelte Picture Format translates all 21 languages without losing focused drafts`
+- `picture attribute updates share the captured target guard and isolate undo`
+- `Docs Picture Format saves rotation flip alignment wrap and exact sizes`
+- `Docs Picture Format resets intrinsic size and preserves picture dialog launchers`

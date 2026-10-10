@@ -9,7 +9,7 @@ import {
   mergeBalloonLists,
   stackBalloons,
   type BalloonItem,
-} from '../src/renderer/components/PaginationPreview'
+} from '../src/renderer/pagination-preview-model'
 
 interface JsonNode {
   type: string

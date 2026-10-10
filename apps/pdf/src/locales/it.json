@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "Stampa…",
-    "properties": "Proprietà…"
+    "properties": "Proprietà…",
+    "cjkRegion": "Forme dei glifi CJK",
+    "cjkAuto": "Automatico",
+    "cjkSC": "Cinese semplificato",
+    "cjkTC": "Cinese tradizionale",
+    "cjkJP": "Giapponese"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "Segnalibri",
       "links": "Collegamenti",
       "attachments": "Allegati",
-      "compress": "Comprimi"
+      "compress": "Comprimi",
+      "reverse": "Inverti pagine",
+      "pageSize": "Adatta al formato carta",
+      "nup": "Più pagine per foglio",
+      "splitGrid": "Dividi in griglia"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "Normale (150 dpi)",
       "high": "Alta (300 dpi)",
       "hint": "Le pagine vengono renderizzate come immagini e passate alla finestra di stampa del sistema.",
-      "submit": "Stampa…"
+      "submit": "Stampa…",
+      "permissionDenied": "Questo documento non consente la stampa.",
+      "highQualityDenied": "Questo documento consente la stampa solo a 150 DPI o meno."
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "Scrivi una risposta…",
     "delete": "Elimina",
     "author": "Autore",
-    "contents": "Commento"
+    "contents": "Commento",
+    "marginLabel": "Commenti della pagina",
+    "edit": "Modifica commento",
+    "saveFailed": "Impossibile salvare il commento. La bozza è ancora qui.",
+    "unnamedThread": "Questo commento importato non ha un ID persistente. Puoi leggerlo qui."
   },
   "find": {
     "placeholder": "Trova nel documento…",
@@ -619,7 +634,10 @@
     "clear": "Cancella",
     "saved": "Firme salvate",
     "use": "Usa questa firma",
-    "place": "Inserisci firma"
+    "place": "Inserisci firma",
+    "blackAndWhite": "Bianco e nero",
+    "fillField": "Aggiungi firma visiva",
+    "visualHint": "Inserisce un segno visivo nel campo. Non firma digitalmente il PDF."
   },
   "forms": {
     "signatureHint": "Trascina per inserire un campo firma vuoto; firmalo con Proteggi ▸ Firma.",
@@ -641,6 +659,24 @@
     "none": "nessuno",
     "delete": "Elimina campo",
     "imported": "{{count}} campo/i compilato/i",
+    "fill": {
+      "group": "Compila modulo",
+      "previous": "Campo precedente",
+      "next": "Campo successivo",
+      "finish": "Completa compilazione",
+      "progress": "{{current}} / {{total}}",
+      "check": "Segno di spunta",
+      "cross": "Segno di croce",
+      "complete": "Tutti i campi obbligatori sono compilati.",
+      "missing_one": "Compila {{count}} campo obbligatorio.",
+      "missing_other": "Compila {{count}} campi obbligatori.",
+      "missing_zero": "Compila {{count}} campi obbligatori.",
+      "missing_two": "Compila {{count}} campi obbligatori.",
+      "missing_few": "Compila {{count}} campi obbligatori.",
+      "missing_many": "Compila {{count}} campi obbligatori.",
+      "rejected": "Il valore del campo non è stato accettato. Correggilo prima di completare la compilazione.",
+      "unavailable": "Al momento non è possibile compilare questo modulo."
+    },
     "scripts": {
       "hint": "Esegui gli script di calcolo e convalida di questo modulo. Vengono eseguiti in un ambiente isolato con limiti di tempo e memoria, e solo finché questa opzione è attiva.",
       "none": "Questo documento non contiene script di calcolo o convalida.",
@@ -651,6 +687,13 @@
       "rangeMin": "Il valore deve essere maggiore o uguale a {{min}}.",
       "rangeMax": "Il valore deve essere minore o uguale a {{max}}.",
       "error": "Errore dello script del modulo nel campo \"{{field}}\": {{message}}"
+    },
+    "xfa": {
+      "title": "Modulo XFA",
+      "openMessage": "Questo PDF contiene un modulo XFA. GladOffice supporta solo i campi AcroForm; i campi XFA potrebbero non essere visualizzati o funzionare correttamente.",
+      "saveTitle": "Salvare questo modulo XFA?",
+      "saveMessage": "Il salvataggio di questo PDF potrebbe causare la perdita dei dati del modulo XFA. Conserva una copia del file originale prima di continuare.",
+      "continueSave": "Salva comunque"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "Pagina {{page}} di {{total}}",
     "scannedNotice": "La maggior parte delle pagine sono immagini scansionate, quindi nel nuovo file restano immagini. Esegui prima l'OCR per ottenere testo modificabile.",
     "noImages": "Nessuna immagine trovata"
+  },
+  "imageTools": {
+    "crop": "Ritaglia immagine",
+    "cutout": "Rimuovi sfondo",
+    "opacity": "Opacità dell’immagine",
+    "cropHint": "Trascina le maniglie di ritaglio o usa i tasti freccia. Enter applica; Escape annulla.",
+    "preview": "Anteprima dell’immagine",
+    "cropSelection": "Area di ritaglio",
+    "topLeft": "Maniglia di ritaglio in alto a sinistra",
+    "topRight": "Maniglia di ritaglio in alto a destra",
+    "bottomLeft": "Maniglia di ritaglio in basso a sinistra",
+    "bottomRight": "Maniglia di ritaglio in basso a destra",
+    "tolerance": "Tolleranza",
+    "opacityValue": "Opacità",
+    "unavailable": "L’immagine non può più essere modificata. Selezionala di nuovo e riprova."
+  },
+  "pageTools": {
+    "paperHint": "Adatta tutte le {{count}} pagine al formato carta scelto.",
+    "nupHint": "Disponi tutte le {{count}} pagine su nuovi fogli.",
+    "perSheet": "Pagine per foglio",
+    "direction": "Ordine delle pagine",
+    "horizontal": "Orizzontale",
+    "vertical": "Verticale",
+    "separator": "Mostra linee di separazione",
+    "countError": "Inserisci un numero intero da 2 a 16.",
+    "gridHint": "Dividi ciascuna delle {{count}} pagine in una griglia.",
+    "perPage": "Pagine per pagina di origine",
+    "splitCount": "1 in {{count}}",
+    "openResult": "Apri risultato",
+    "preview": "Anteprima del layout",
+    "orientation": "Orientamento",
+    "portrait": "Verticale",
+    "landscape": "Orizzontale",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "Nel risultato, i campi del modulo diventano contenuto della pagina. Il documento di origine mantiene i campi modificabili."
+  },
+  "view": {
+    "resizeSidebar": "Ridimensiona la barra laterale",
+    "night": "Visualizzazione notturna",
+    "collapseRibbon": "Comprimi la barra multifunzione",
+    "expandRibbon": "Espandi la barra multifunzione",
+    "facingPages": "Pagine affiancate",
+    "headingOutline": "Titoli"
   }
 }

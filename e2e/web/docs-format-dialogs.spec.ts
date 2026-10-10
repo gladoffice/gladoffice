@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
+import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+
+async function openDocument(page: Page) {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Format target</w:t></w:r></w:p>' })
+  await dropFile(
+    page,
+    'Format dialogs.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toHaveText('Format target')
+  await content.click()
+  await content.press('ControlOrMeta+a')
+  return { frame, content }
+}
+async function pick(dialog: Locator, label: string, value: string) {
+  await dialog.getByRole('combobox', { name: label, exact: true }).click()
+  await dialog.locator(`.gs-dd-item[data-value="${value}"]`).click()
+}
+
+test('Docs Font dialog applies both tabs and saves character formatting', async ({
+  page,
+}, testInfo) => {
+  const { frame, content } = await openDocument(page)
+  await content.press('ControlOrMeta+d')
+  const dialog = frame.getByRole('dialog', { name: 'Font', exact: true })
+  await expect(dialog).toBeVisible()
+  const style = dialog.getByRole('combobox', { name: 'Font style', exact: true })
+  await style.click()
+  await style.press('Escape')
+  await expect(dialog).toBeVisible()
+  await style.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(content).toBeFocused()
+  await content.press('ControlOrMeta+d')
+  await pick(dialog, 'Font style', 'boldItalic')
+  await pick(dialog, 'Size', '14')
+  await dialog.getByRole('checkbox', { name: 'Small caps', exact: true }).check()
+  await dialog.getByRole('tab', { name: 'Advanced', exact: true }).click()
+  await dialog.getByRole('spinbutton', { name: 'Scale (%)', exact: true }).fill('150')
+  await pick(dialog, 'Spacing', 'expanded')
+  await dialog.getByRole('spinbutton', { name: 'By (pt)', exact: true }).first().fill('2')
+  await pick(dialog, 'Position', 'raised')
+  await dialog.getByRole('spinbutton', { name: 'By (pt)', exact: true }).nth(1).fill('3')
+  await expect(dialog.locator('.font-preview span')).toHaveCSS('vertical-align', '4px')
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(content.locator('strong em, em strong')).toContainText('Format target')
+  const saved = await saveDownload(page, testInfo, 'font-dialog.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.blocks[0].runs?.[0]).toMatchObject({
+    bold: true,
+    italic: true,
+    sizeHalfPoints: 28,
+    caps: 'small',
+    charScalePct: 150,
+    charSpacingTwips: 40,
+    positionHalfPoints: 6,
+  })
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(content.locator('strong, em')).toHaveCount(0)
+})
+
+test('Docs Paragraph dialog applies both tabs and restores them with one undo', async ({
+  page,
+}, testInfo) => {
+  const { frame, content } = await openDocument(page)
+  await content.press('ControlOrMeta+Alt+m')
+  const dialog = frame.getByRole('dialog', { name: 'Paragraph', exact: true })
+  await expect(dialog).toBeVisible()
+  await pick(dialog, 'Alignment', 'center')
+  await pick(dialog, 'Line spacing', 'exact')
+  await dialog.getByRole('spinbutton', { name: /^At/ }).fill('18.5')
+  await dialog.getByRole('textbox', { name: 'Left indent', exact: true }).fill('-0.25 in')
+  await pick(dialog, 'Special', 'hanging')
+  await dialog.getByRole('textbox', { name: 'By', exact: true }).fill('0.5 in')
+  await pick(dialog, 'Outline level', '3')
+  await dialog.getByRole('tab', { name: 'Line and Page Breaks', exact: true }).click()
+  await dialog.getByRole('checkbox', { name: 'Keep with next', exact: true }).check()
+  await dialog.getByRole('checkbox', { name: 'Keep lines together', exact: true }).check()
+  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(content.locator('h3')).toHaveCSS('text-align', 'center')
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(content.locator('h3')).toHaveCount(0)
+  const undone = await saveDownload(page, testInfo, 'paragraph-dialog-undo.docx')
+  const restored = await parseDocx(undone.bytes)
+  expect(restored.blocks[0].type).toBe('paragraph')
+  expect(restored.blocks[0].runs?.map((run) => run.text).join('')).toBe('Format target')
+  expect(restored.blocks[0].format?.align ?? 'left').toBe('left')
+  expect(restored.blocks[0].format?.indentLeft ?? 0).toBe(0)
+  expect(restored.blocks[0].format?.indentFirstLine ?? 0).toBe(0)
+  expect(restored.blocks[0].format?.lineRawTwips ?? 0).toBe(0)
+  expect(restored.blocks[0].format?.keepNext ?? false).toBe(false)
+  expect(restored.blocks[0].format?.keepLines ?? false).toBe(false)
+  await frame.getByRole('button', { name: 'Redo', exact: true }).click()
+  const saved = await saveDownload(page, testInfo, 'paragraph-dialog.docx')
+  const parsed = await parseDocx(saved.bytes)
+  expect(parsed.blocks[0].format).toMatchObject({
+    align: 'center',
+    lineRule: 'exact',
+    lineRawTwips: 370,
+    indentLeft: -360,
+    indentFirstLine: -720,
+    keepNext: true,
+    keepLines: true,
+  })
+  expect(parsed.blocks[0]).toMatchObject({ type: 'heading', level: 3, outlineOnly: true })
+})

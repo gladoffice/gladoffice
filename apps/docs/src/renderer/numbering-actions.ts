@@ -17,7 +17,7 @@ import {
   type NumberingLevel,
 } from '@gladoffice/docx-engine'
 import type { DocState, PendingNumbering } from './doc-state'
-import { t } from './i18n/locale'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 
 /** The App state the numbering actions need; built fresh per call. */
 export interface NumberingContext {

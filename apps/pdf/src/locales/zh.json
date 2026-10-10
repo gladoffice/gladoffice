@@ -12,7 +12,12 @@
   },
   "file": {
     "print": "打印…",
-    "properties": "属性…"
+    "properties": "属性…",
+    "cjkRegion": "CJK 字形",
+    "cjkAuto": "自动",
+    "cjkSC": "简体中文",
+    "cjkTC": "繁体中文",
+    "cjkJP": "日语"
   },
   "ribbon": {
     "tabs": {
@@ -140,7 +145,11 @@
       "bookmarks": "书签",
       "links": "链接",
       "attachments": "附件",
-      "compress": "压缩"
+      "compress": "压缩",
+      "reverse": "逆序排列页面",
+      "pageSize": "按纸张缩放",
+      "nup": "多页合一",
+      "splitGrid": "网格拆分"
     }
   },
   "panels": {
@@ -450,7 +459,9 @@
       "normal": "普通（150 dpi）",
       "high": "高（300 dpi）",
       "hint": "页面将渲染为图像并交给系统打印对话框。",
-      "submit": "打印…"
+      "submit": "打印…",
+      "permissionDenied": "此文档不允许打印。",
+      "highQualityDenied": "此文档仅允许以 150 DPI 或更低的分辨率打印。"
     }
   },
   "common": {
@@ -597,7 +608,11 @@
     "replyPlaceholder": "写下回复…",
     "delete": "删除",
     "author": "作者",
-    "contents": "批注内容"
+    "contents": "批注内容",
+    "marginLabel": "页面批注",
+    "edit": "编辑批注",
+    "saveFailed": "无法保存批注。你的草稿仍保留在这里。",
+    "unnamedThread": "这条导入的批注没有持久标识符。你可以在这里阅读。"
   },
   "find": {
     "placeholder": "在文档中查找…",
@@ -619,7 +634,10 @@
     "clear": "清除",
     "saved": "已保存的签名",
     "use": "使用此签名",
-    "place": "放置签名"
+    "place": "放置签名",
+    "blackAndWhite": "黑白",
+    "fillField": "添加可视签名",
+    "visualHint": "这会在字段中放置一个可视标记，不会对 PDF 进行数字签名。"
   },
   "forms": {
     "signatureHint": "拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。",
@@ -641,6 +659,24 @@
     "none": "无",
     "delete": "删除域",
     "imported": "已填写 {{count}} 个字段",
+    "fill": {
+      "group": "填写表单",
+      "previous": "上一个字段",
+      "next": "下一个字段",
+      "finish": "完成填写",
+      "progress": "{{current}} / {{total}}",
+      "check": "对勾",
+      "cross": "叉号",
+      "complete": "所有必填字段均已填写。",
+      "missing_one": "请填写 {{count}} 个必填字段。",
+      "missing_other": "请填写 {{count}} 个必填字段。",
+      "missing_zero": "请填写 {{count}} 个必填字段。",
+      "missing_two": "请填写 {{count}} 个必填字段。",
+      "missing_few": "请填写 {{count}} 个必填字段。",
+      "missing_many": "请填写 {{count}} 个必填字段。",
+      "rejected": "字段值未被接受。请修正后再完成填写。",
+      "unavailable": "目前无法填写此表单。"
+    },
     "scripts": {
       "hint": "运行此表单的计算和验证脚本。脚本在隔离的沙箱中运行，有时间和内存限制，且仅在开启时运行。",
       "none": "此文档没有计算或验证脚本。",
@@ -651,6 +687,13 @@
       "rangeMin": "值必须大于或等于 {{min}}。",
       "rangeMax": "值必须小于或等于 {{max}}。",
       "error": "字段“{{field}}”的表单脚本出错：{{message}}"
+    },
+    "xfa": {
+      "title": "XFA 表单",
+      "openMessage": "此 PDF 包含 XFA 表单。GladOffice 仅支持 AcroForm 字段；XFA 字段可能无法正常显示或工作。",
+      "saveTitle": "保存此 XFA 表单？",
+      "saveMessage": "保存此 PDF 可能导致 XFA 表单数据丢失。继续前请保留原始文件的副本。",
+      "continueSave": "仍然保存"
     }
   },
   "protect": {
@@ -786,5 +829,49 @@
     "pageProgress": "第 {{page}} 页，共 {{total}} 页",
     "scannedNotice": "大部分页面是扫描图像，在新文件中仍会保留为图像。请先运行 OCR 以获得可编辑的文字。",
     "noImages": "未找到图像"
+  },
+  "imageTools": {
+    "crop": "裁剪图像",
+    "cutout": "移除背景",
+    "opacity": "图像不透明度",
+    "cropHint": "拖动裁剪手柄或使用方向键。Enter 应用；Escape 取消。",
+    "preview": "图像预览",
+    "cropSelection": "裁剪选区",
+    "topLeft": "左上裁剪手柄",
+    "topRight": "右上裁剪手柄",
+    "bottomLeft": "左下裁剪手柄",
+    "bottomRight": "右下裁剪手柄",
+    "tolerance": "容差",
+    "opacityValue": "不透明度",
+    "unavailable": "此图像已无法编辑。请重新选择后重试。"
+  },
+  "pageTools": {
+    "paperHint": "将全部 {{count}} 页缩放至所选纸张尺寸。",
+    "nupHint": "将全部 {{count}} 页排入新的纸张。",
+    "perSheet": "每张纸的页数",
+    "direction": "页面排列顺序",
+    "horizontal": "横向",
+    "vertical": "纵向",
+    "separator": "显示分隔线",
+    "countError": "请输入 2 到 16 之间的整数。",
+    "gridHint": "将 {{count}} 页中的每一页按网格拆分。",
+    "perPage": "每个源页面拆分页数",
+    "splitCount": "1 页拆为 {{count}} 页",
+    "openResult": "打开结果",
+    "preview": "布局预览",
+    "orientation": "方向",
+    "portrait": "纵向",
+    "landscape": "横向",
+    "letter": "Letter",
+    "legal": "Legal",
+    "formsHint": "结果中的表单字段会变为页面内容。源文档保留可编辑的字段。"
+  },
+  "view": {
+    "resizeSidebar": "调整侧边栏大小",
+    "night": "夜间显示",
+    "collapseRibbon": "折叠功能区",
+    "expandRibbon": "展开功能区",
+    "facingPages": "对页",
+    "headingOutline": "标题"
   }
 }

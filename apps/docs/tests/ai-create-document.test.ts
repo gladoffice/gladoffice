@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeTool } from '@gladoffice/docs-core/ai/tools'
+import { bindDocsHost, type DocsHost } from '@gladoffice/docs-core/host'
 import { aiDocContentNodes } from '../src/renderer/file-actions'
 
 const editors = new Set<Editor>()
@@ -33,28 +34,24 @@ function createEditor(): Editor {
 
 const NUM_IDS = { bullet: null, ordered: null }
 
-type DesktopStub = { desktop?: unknown }
-
-/** run one create_document call with a stubbed desktop bridge */
-async function runWithDesktop(
-  createDocument: ReturnType<typeof vi.fn>,
+/** Run one create_document call with an injected host. */
+async function runWithHost(
+  createDocument: NonNullable<DocsHost['createDocument']>,
   input: Record<string, unknown>,
 ) {
   const editor = createEditor()
-  const w = window as unknown as DesktopStub
-  const saved = w.desktop
-  w.desktop = { createDocument }
+  const dispose = bindDocsHost(editor, { createDocument })
   try {
     return await executeTool(editor, { id: 't1', name: 'create_document', input }, NUM_IDS)
   } finally {
-    w.desktop = saved
+    dispose()
   }
 }
 
 describe('create_document tool', () => {
   it('defaults to docx and forwards the request', async () => {
     const createDocument = vi.fn(async () => ({ ok: true }))
-    const exec = await runWithDesktop(createDocument, {
+    const exec = await runWithHost(createDocument, {
       title: 'Summary',
       content: '<h1>Summary</h1><p>Body</p>',
     })
@@ -70,7 +67,7 @@ describe('create_document tool', () => {
 
   it('reports the written path for direct-write types', async () => {
     const createDocument = vi.fn(async () => ({ ok: true, path: '/tmp/Summary.pdf' }))
-    const exec = await runWithDesktop(createDocument, {
+    const exec = await runWithHost(createDocument, {
       type: 'pdf',
       title: 'Summary',
       content: '<p>Body</p>',
@@ -86,7 +83,7 @@ describe('create_document tool', () => {
       { title: '  ', content: '<p>x</p>' },
       { title: 'T', content: '   ' },
     ]) {
-      const exec = await runWithDesktop(createDocument, input)
+      const exec = await runWithHost(createDocument, input)
       expect(exec.isError).toBe(true)
     }
     expect(createDocument).not.toHaveBeenCalled()
@@ -94,14 +91,14 @@ describe('create_document tool', () => {
 
   it('rejects docx content that parses into no blocks, so the model can retry', async () => {
     const createDocument = vi.fn(async () => ({ ok: true }))
-    const exec = await runWithDesktop(createDocument, { title: 'T', content: '<p></p>' })
+    const exec = await runWithHost(createDocument, { title: 'T', content: '<p></p>' })
     expect(exec.isError).toBe(true)
     expect(createDocument).not.toHaveBeenCalled()
   })
 
   it('skips the HTML validation for markdown targets', async () => {
     const createDocument = vi.fn(async () => ({ ok: true, path: '/tmp/notes.md' }))
-    const exec = await runWithDesktop(createDocument, {
+    const exec = await runWithHost(createDocument, {
       type: 'md',
       title: 'notes',
       content: '# Notes\n\n- a\n- b',
@@ -112,7 +109,7 @@ describe('create_document tool', () => {
 
   it('surfaces a main-process failure', async () => {
     const createDocument = vi.fn(async () => ({ ok: false, error: 'disk full' }))
-    const exec = await runWithDesktop(createDocument, { title: 'T', content: '<p>x</p>' })
+    const exec = await runWithHost(createDocument, { title: 'T', content: '<p>x</p>' })
     expect(exec.isError).toBe(true)
     expect(exec.output).toContain('disk full')
   })

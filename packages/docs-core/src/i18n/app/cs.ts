@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: localized document format conversion diagnostics.
+// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
+// Modified by GladOffice: protection-setting and password-verification error labels.
 // Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/cs.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import type { zh } from './zh'
@@ -86,6 +89,7 @@ export const cs = {
   appExportingPdf: 'Exportování PDF…',
   appExportingHtml: 'Exportování HTML…',
   appExportPdf: 'Exportovat PDF',
+  appExportHtml: 'Exportovat HTML…',
   appExportPdfFailed: 'Export PDF se nezdařil: {error}',
   appExportHtmlFailed: 'Export HTML se nezdařil: {error}',
   appPrintGroupFailed: 'tisk skupiny stránek se nezdařil',
@@ -166,6 +170,9 @@ export const cs = {
   appOpenReadOnly: 'Otevřít jen pro čtení',
   appProtectPwdOptional: 'Heslo zámku',
   appWrongPassword: 'Nesprávné heslo',
+  appProtectFailed: 'Nastavení zámku se nepodařilo aktualizovat: {error}',
+  appPasswordFailed: 'Heslo se nepodařilo ověřit: {error}',
+  appProtectPasswordUnavailable: 'Šifrování heslem není pro tento dokument dostupné.',
   appCompareFailed: 'Porovnání se nezdařilo: {error}',
   appCompareResult: 'Výsledky porovnání',
   appCompareWithPrefix: 'Porovnáno s ',
@@ -303,13 +310,13 @@ export const cs = {
   appTabBar: 'Svislá čára',
   appTabClear: 'Vymazat',
   appAiSettings: 'Nastavení AI',
-  appLegacyCloudAccount: "Use your own AI provider and API key in Settings.",
+  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: 'Kontrola…',
   appLoggedIn: 'Přihlášeno',
   appLoggedInEmail: 'Přihlášeno: {email}',
-  appNotLoggedIn: "Use your own AI provider and API key in Settings.",
+  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'Čeká se na přihlášení v prohlížeči…',
-  appLoginLegacyCloud: "Use your own AI provider and API key in Settings.",
+  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'Model',
   appCut: 'Vyjmout',
   appCopy: 'Kopírovat',
@@ -518,4 +525,31 @@ export const cs = {
   appUpdateStyleTip: 'Aktualizovat tento styl podle aktuálního výběru (zapíše se do styles.xml)',
   appNewStyleFromSelection: 'Nový styl z aktuálního výběru',
   appStyleNamePlaceholder: 'Název stylu',
+  // Markdown block controls
+  appMdBlockStyle: 'Styl bloku',
+  appMdText: 'Text',
+  appMdCodeBlock: 'Blok kódu',
+  appMdInlineCode: 'Kód v textu',
+  appMdTaskList: 'Seznam úkolů',
+  appMdTaskToggle: 'Přepnout stav úkolu',
+  appMdDivider: 'Oddělovač',
+  appMdSlashMenu: 'Vložit blok',
+  appMdNoResults: 'Žádné odpovídající příkazy',
+  appMdBlockActions: 'Přetažením přesunout nebo otevřít akce bloku',
+  appMdAddBelow: 'Přidat pod',
+  appMdDuplicate: 'Duplikovat blok',
+  appMdMoveUp: 'Přesunout blok nahoru',
+  appMdMoveDown: 'Přesunout blok dolů',
+  appMdDelete: 'Smazat blok',
+  appMdOpenUnsupported:
+    'Tento dokument Markdown obsahuje obsah, který Docs nedokáže zachovat. Otevřete ho v Code & Text.',
+  appMdSaveUnsupported:
+    'Tuto úpravu nelze uložit jako Markdown. Vraťte ji zpět nebo exportujte kopii ve formátu Word.',
+  appMdImportWarning:
+    'Část obsahu Markdown se zobrazuje jako zástupné symboly. Zdrojový text se při uložení zachová.',
+  appDocsFormatOpenUnsupported:
+    'Tento formát dokumentu se nepodařilo otevřít. Podrobnosti: {details}',
+  appDocsFormatSaveUnsupported:
+    'Tento dokument nelze uložit v původním formátu. Podrobnosti: {details}',
+  appDocsFormatWarning: 'Poznámky k převodu formátu: {details}',
 } satisfies Record<keyof typeof zh, string>

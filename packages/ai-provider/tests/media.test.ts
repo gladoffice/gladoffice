@@ -40,11 +40,11 @@ function openaiSettings(apiKey = 'sk-test', imageModel = 'gpt-image-2'): AiSetti
 }
 
 describe('media settings', () => {
-  it('defaults every provider to its default models and legacyCloud as the active one', () => {
+  it('defaults to unconfigured direct providers with default models', () => {
     const media = defaultAiMediaSettings()
-    expect(media.imageProvider).toBe('legacyCloud')
-    expect(media.analysisProvider).toBe('legacyCloud')
-    expect(media.videoAnalysisProvider).toBe('legacyCloud')
+    expect(media.imageProvider).toBe('openai')
+    expect(media.analysisProvider).toBe('openai')
+    expect(media.videoAnalysisProvider).toBe('gemini')
     for (const meta of AI_MEDIA_PROVIDERS) {
       expect(media.providers[meta.id].imageModel).toBe(meta.defaultImageModel)
       expect(media.providers[meta.id].apiKey).toBe('')
@@ -55,7 +55,7 @@ describe('media settings', () => {
 
   it('is carried by defaultAiSettings and healed in from a pre-media settings file', () => {
     const defaults = defaultAiSettings()
-    expect(defaults.media?.imageProvider).toBe('legacyCloud')
+    expect(defaults.media?.imageProvider).toBe('openai')
     const resolved = resolveAiSettings(
       { provider: 'legacyCloud', providers: defaults.providers },
       defaultAiSettings(),
@@ -108,14 +108,14 @@ describe('media settings', () => {
   it('activates a BYOK media provider per capability, only when usable and capable', () => {
     expect(activeMediaProvider(openaiSettings(), 'image')).toBe('openai')
     expect(activeMediaProvider(openaiSettings(), 'analysis')).toBe('openai')
-    expect(activeMediaProvider(openaiSettings(''), 'image')).toBe('legacyCloud')
-    expect(activeMediaProvider(openaiSettings('   '), 'image')).toBe('legacyCloud')
+    expect(activeMediaProvider(openaiSettings(''), 'image')).toBeNull()
+    expect(activeMediaProvider(openaiSettings('   '), 'image')).toBeNull()
     const custom = defaultAiMediaSettings()
     custom.imageProvider = 'custom'
-    expect(activeMediaProvider(withMedia(custom), 'image')).toBe('legacyCloud')
+    expect(activeMediaProvider(withMedia(custom), 'image')).toBeNull()
     custom.providers.custom.baseUrl = 'http://localhost:1234/v1'
     expect(activeMediaProvider(withMedia(custom), 'image')).toBe('custom')
-    expect(activeMediaProvider(withMedia(custom), 'analysis')).toBe('legacyCloud')
+    expect(activeMediaProvider(withMedia(custom), 'analysis')).toBeNull()
     expect(activeMediaConfig(withMedia(custom), 'image')?.provider).toBe('custom')
     // MiniMax-M3 supports both image and video analysis
     const mm = defaultAiMediaSettings()
@@ -130,23 +130,23 @@ describe('media settings', () => {
     ds.providers.deepseek.apiKey = 'sk-ds'
     expect(activeMediaProvider(withMedia(ds), 'analysis')).toBe('deepseek')
     ds.videoAnalysisProvider = 'deepseek'
-    expect(activeMediaProvider(withMedia(ds), 'video')).toBe('legacyCloud')
+    expect(activeMediaProvider(withMedia(ds), 'video')).toBeNull()
     // OpenAI reads images but not video: as the video provider it falls back
     const oa = openaiSettings()
     oa.media!.videoAnalysisProvider = 'openai'
-    expect(activeMediaProvider(oa, 'video')).toBe('legacyCloud')
+    expect(activeMediaProvider(oa, 'video')).toBeNull()
     oa.media!.videoAnalysisProvider = 'gemini'
     oa.media!.providers.gemini.apiKey = 'AIza'
     expect(activeMediaProvider(oa, 'video')).toBe('gemini')
-    expect(activeMediaProvider({ media: undefined }, 'image')).toBe('legacyCloud')
+    expect(activeMediaProvider({ media: undefined }, 'image')).toBeNull()
     expect(
       activeMediaProvider({ media: { imageProvider: 'nope', providers: {} } as never }, 'image'),
-    ).toBe('legacyCloud')
+    ).toBeNull()
   })
 
-  it('gates the tools on gsk login + toggle without BYOK, and on the BYOK model with it', () => {
+  it('gates tools on a configured BYOK model regardless of old cloud login', () => {
     const legacyCloud = defaultAiSettings()
-    expect(imageGenerationAvailable(legacyCloud, true)).toBe(true)
+    expect(imageGenerationAvailable(legacyCloud, true)).toBe(false)
     expect(imageGenerationAvailable(legacyCloud, false)).toBe(false)
     expect(imageGenerationAvailable({ ...legacyCloud, gskToolsEnabled: false }, true)).toBe(false)
     expect(mediaAnalysisAvailable({ ...legacyCloud, gskToolsEnabled: false }, true)).toBe(false)
@@ -171,7 +171,7 @@ describe('media settings', () => {
     }
     expect(mediaAnalysisAvailable(withMedia(custom), false)).toBe(false)
     expect(imageGenerationAvailable(withMedia(custom), false)).toBe(true)
-    expect(imageGenerationAvailable(null, true)).toBe(true)
+    expect(imageGenerationAvailable(null, true)).toBe(false)
   })
 })
 

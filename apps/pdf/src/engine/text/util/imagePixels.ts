@@ -4,6 +4,7 @@
 // over the picture as it stands now, not the file it originally came from.
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
+import { readF32, readI32, withAlloc } from '@/engine/pdfium/memory';
 
 export interface ImagePixels {
   rgba: Uint8Array;
@@ -31,6 +32,8 @@ export function readImageObjectPixels(
   doc: EditorDocument,
   pageIndex: number,
   objPtr: number,
+  /** Source space retains masks without baking the placement matrix into the pixels. */
+  options: { pixelSpace?: 'source' | 'rendered' } = {},
 ): ImagePixels | null {
   if (!objPtr) return null;
   const m = doc.module;
@@ -42,8 +45,12 @@ export function readImageObjectPixels(
 
   let bitmap = 0;
   try {
-    bitmap = mod.FPDFImageObj_GetRenderedBitmap?.(doc.docPtr, page.pagePtr, objPtr) ?? 0;
-    if (!bitmap) bitmap = mod.FPDFImageObj_GetBitmap?.(objPtr) ?? 0;
+    bitmap =
+      options.pixelSpace === 'source'
+        ? sourceBitmap(doc, page.pagePtr, objPtr)
+        : (mod.FPDFImageObj_GetRenderedBitmap?.(doc.docPtr, page.pagePtr, objPtr) ?? 0);
+    if (!bitmap && options.pixelSpace !== 'source')
+      bitmap = mod.FPDFImageObj_GetBitmap?.(objPtr) ?? 0;
     if (!bitmap) return null;
 
     const width = mod.FPDFBitmap_GetWidth?.(bitmap) ?? 0;
@@ -88,6 +95,41 @@ export function readImageObjectPixels(
       }
     }
   }
+}
+
+/**
+ * PDFium's raw bitmap drops soft masks; its rendered bitmap includes placement.
+ * Render synchronously at intrinsic size, then restore the native (possibly
+ * form-local) matrix before returning. Never publish or generate this temporary
+ * placement. PDFium includes the image's existing mask and clipping in the alpha.
+ */
+function sourceBitmap(doc: EditorDocument, page: number, object: number): number {
+  const m = doc.module;
+  return withAlloc(m, 32, (ptr) => {
+    if (
+      !m.FPDFImageObj_GetImagePixelSize(object, ptr, ptr + 4) ||
+      !m.FPDFPageObj_GetMatrix(object, ptr + 8)
+    )
+      return 0;
+    const width = readI32(m, ptr),
+      height = readI32(m, ptr + 4);
+    if (width <= 0 || height <= 0) return 0;
+    const original = Array.from({ length: 6 }, (_, index) => readF32(m, ptr + 8 + index * 4));
+    if (!m.FPDFImageObj_SetMatrix(object, width, 0, 0, height, 0, 0)) return 0;
+    try {
+      return m.FPDFImageObj_GetRenderedBitmap(doc.docPtr, page, object);
+    } finally {
+      m.FPDFImageObj_SetMatrix(
+        object,
+        original[0],
+        original[1],
+        original[2],
+        original[3],
+        original[4],
+        original[5],
+      );
+    }
+  });
 }
 
 /** Re-acquired per call: growing the WASM memory detaches an older view. */

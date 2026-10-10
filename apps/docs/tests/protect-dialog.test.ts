@@ -1,24 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: exercise native Svelte protection without the retired React adapter.
 // Protect Document dialog (Review > Protect): the dialog turns form state into
 // a diff (ProtectDialogResult) — untouched sections must stay undefined, and
 // removing a password-protected restriction must verify the password first.
 import { describe, expect, it, vi } from 'vitest'
-import { act, createElement } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
+import { flushSync, type ComponentProps } from 'svelte'
 import { hashProtectionPassword, verifyProtectionPassword } from '@gladoffice/docx-engine'
-import { ProtectDialog, type ProtectDialogResult } from '../src/renderer/components/ProtectDialog'
+import ProtectDialog from '../src/web-svelte/ProtectDialog.svelte'
+import type { ProtectDialogResult } from '../src/web-svelte/protection-props'
+import { renderNative } from './helpers/native-component'
+
+vi.mock('react', () => {
+  throw new Error('Native protection dialog must not import React')
+})
 
 // Word-mandated 100,000-round SHA-512 hashing; see submit() below.
 vi.setConfig({ testTimeout: 60_000 })
 
-type Props = Parameters<typeof ProtectDialog>[0]
+type Props = ComponentProps<typeof ProtectDialog>
 
 const DEFAULTS: Omit<Props, 'onApply' | 'onCancel'> = {
   encrypted: false,
   writeProtection: null,
   protection: null,
   removePersonalInfo: false,
+  lang: 'en',
+  canEdit: true,
+  documentKey: 'test-document',
 }
 
 async function mount(partial: Partial<Props>) {
@@ -26,23 +34,19 @@ async function mount(partial: Partial<Props>) {
   document.body.appendChild(host)
   const onApply = vi.fn<(result: ProtectDialogResult) => void>()
   const onCancel = vi.fn()
-  let root: Root
-  await act(async () => {
-    root = createRoot(host)
-    root.render(createElement(ProtectDialog, { ...DEFAULTS, onApply, onCancel, ...partial }))
-  })
+  const view = renderNative(ProtectDialog, { ...DEFAULTS, onApply, onCancel, ...partial }, host)
   const passwordInputs = () => [
     ...host.querySelectorAll<HTMLInputElement>('input[type="password"]'),
   ]
   const setValue = async (input: HTMLInputElement, value: string) => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
-    await act(async () => {
+    flushSync(() => {
       setter.call(input, value)
       input.dispatchEvent(new Event('input', { bubbles: true }))
     })
   }
   const click = async (el: Element) => {
-    await act(async () => {
+    flushSync(() => {
       ;(el as HTMLElement).click()
     })
   }
@@ -54,17 +58,15 @@ async function mount(partial: Partial<Props>) {
     await click(host.querySelector('.btn-primary')!)
     const start = Date.now()
     while (!done() && Date.now() - start < 55_000) {
-      await act(async () => {
-        await new Promise((r) => setTimeout(r, 10))
-      })
+      await new Promise((r) => setTimeout(r, 10))
+      flushSync()
     }
     expect(done()).toBe(true)
   }
   const applied = () => onApply.mock.calls.length > 0
   const errorShown = () => host.querySelector('.fld-error') !== null
   const cleanup = async () => {
-    await act(async () => root.unmount())
-    host.remove()
+    await view.unmount()
   }
   return {
     host,

@@ -12,6 +12,7 @@
     "./ai-scope-quote.css": "./src/ai-scope-quote.css",
     "./color-palette": "./src/color-palette.ts",
     "./color-picker.css": "./src/color-picker.css",
+    "./cutout": "./src/cutout.ts",
     "./dropdown.css": "./src/dropdown.css",
     "./FileMenu.svelte": "./src/FileMenu.svelte",
     "./find-panel.css": "./src/find-panel.css",

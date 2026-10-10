@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: preserve live labels, visible-anchor cleanup and pointer-exit suppression.
 /* Office-style ScreenTips for ribbon/toolbar buttons: one delegated listener
  * drives a single fixed-position tip element, replacing the native `title`
  * attribute (whose ~1s delay is not adjustable and whose styling cannot show
@@ -40,6 +42,7 @@ let showTimer: number | null = null
 let autoHideTimer: number | null = null
 let anchor: Element | null = null
 let described: Element | null = null
+let visibleObserver: MutationObserver | null = null
 // clicked anchor: the tip stays hidden until the pointer leaves it (Office behavior)
 let suppressed: Element | null = null
 let warmUntil = 0
@@ -70,6 +73,8 @@ function cancelShow(): void {
 }
 
 function hide(): void {
+  visibleObserver?.disconnect()
+  visibleObserver = null
   cancelShow()
   if (autoHideTimer !== null) {
     window.clearTimeout(autoHideTimer)
@@ -84,9 +89,12 @@ function hide(): void {
   anchor = null
 }
 
-function show(el: Element, doc: Document): void {
+function show(el: Element, doc: Document, refresh = false): void {
   const text = el.getAttribute('data-tip')
-  if (!text) return
+  if (!text) {
+    hide()
+    return
+  }
   const t = ensureTip(doc)
   t.name.textContent = text
   const kbd = el.getAttribute('data-tip-kbd')
@@ -130,6 +138,28 @@ function show(el: Element, doc: Document): void {
   el.setAttribute('aria-describedby', t.el.id)
   described = el
 
+  if (refresh) return
+  visibleObserver?.disconnect()
+  visibleObserver = new MutationObserver((records) => {
+    if (described !== el) return
+    if (
+      !el.isConnected ||
+      records.some((record) => [...record.removedNodes].some((node) => node.contains(el)))
+    ) {
+      hide()
+      return
+    }
+    if (records.some((record) => record.type === 'attributes' && record.target === el))
+      show(el, doc, true)
+  })
+  visibleObserver.observe(el, {
+    attributes: true,
+    attributeFilter: ['data-tip', 'data-tip-kbd', 'data-tip-detail'],
+  })
+  // Watch only the anchor's ancestor chain for removal, not every document subtree.
+  for (let parent = el.parentNode; parent; parent = parent.parentNode)
+    visibleObserver.observe(parent, { childList: true })
+
   if (autoHideTimer !== null) window.clearTimeout(autoHideTimer)
   autoHideTimer = window.setTimeout(hide, AUTO_HIDE_MS)
 }
@@ -150,7 +180,10 @@ export function installScreenTips(doc: Document = document): () => void {
       if (anchor === el && el.isConnected) show(el, doc)
     }, delay)
   }
-  const onPointerOver = (e: PointerEvent): void => arm(e.target)
+  const onPointerOver = (e: PointerEvent): void => {
+    if (suppressed && e.target instanceof Node && !suppressed.contains(e.target)) suppressed = null
+    arm(e.target)
+  }
   const onFocusIn = (e: FocusEvent): void => arm(e.target)
   const onFocusOut = (e: FocusEvent): void => {
     if (anchor && e.target instanceof Node && anchor.contains(e.target)) hide()

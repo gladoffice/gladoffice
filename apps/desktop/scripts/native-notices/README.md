@@ -1,0 +1,42 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Version-bound native license supplements
+
+The locked Linux Cargo graph currently selects seven published crates whose crate
+archives omit a full conventional license file. `provenance.json` binds each
+supplement to its exact crate version, published Git revision, declared license
+expression and original text SHA-256. The generator verifies all four before using
+it and never fetches legal text during a build. Source texts are preserved as
+received; do not insert an GladOffice MIT header into third-party license files.
+
+- alloc-stdlib 0.3.0: upstream repository-root BSD-3-Clause text at the published
+  revision, fetched from the official Dropbox repository.
+- defmt-parser 1.0.0: upstream repository-root MIT and Apache texts at the published
+  revision, fetched from the official knurling-rs repository.
+- dlopen2 0.8.2 and dlopen2_derive 0.4.3: shared upstream repository-root MIT text
+  at their identical published revision, retaining all three copyright holders.
+- libappindicator-sys 0.9.0: MIT and Apache texts copied from the cached
+  libappindicator 0.9.0 archive. Both packages declare the same dual-license
+  expression and their `.cargo_vcs_info.json` files identify the same revision.
+- tauri-plugin 2.7.1: MIT and Apache texts copied from the cached tauri 2.12.1
+  archive, which shares the exact upstream revision and declared dual-license
+  expression. Repository-root source URLs are included in the manifest.
+- selectors 0.38.0: its published `lib.rs` explicitly applies MPL 2.0 and names
+  Mozilla's license URL. The full unchanged text comes from Mozilla's official
+  plaintext license. The crate's exact published revision is still required.
+
+The generator preserves all other legal notices found in these crates. These
+supplements do not relabel dependency code as MIT or assert that distribution
+obligations are complete. A crate update requires renewed review, not loosening
+its version/revision/hash checks. The generated inventory includes exact crate
+source archive URLs for all registry components, with an explicit MPL source
+availability section. Public release must ensure the corresponding source remains
+available and any covered modifications are included.
+
+Authoritative MPL references:
+
+- https://www.mozilla.org/media/MPL/2.0/index.txt (full license, especially 3.1–3.4)
+- https://www.mozilla.org/en-US/MPL/2.0/FAQ/ (questions 8–11)
+
+System libraries, linker choices, packaging helpers and non-Linux installers
+remain separate review; this directory is not a complete legal-compliance signoff.

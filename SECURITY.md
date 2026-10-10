@@ -1,96 +1,145 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: document the current browser, Tauri and BYOK trust boundaries. -->
 
-# Security Policy
+# Security policy and boundaries
 
-## Reporting a Vulnerability
+This describes the current source, not a security certification or a completed
+release audit. GladOffice is a local-first static web/PWA application, with a Tauri 2
+wrapper for desktop. It does not use an Electron main process, signed-in GladOffice
+account, or GladOffice AI proxy. See [the handover](docs/HANDOVER.md) for verification
+that remains open.
 
-Please report suspected vulnerabilities privately via GitHub's
-[private vulnerability reporting](about:blank#removed-cloud-service
-on this repository. Do not open public issues for security reports. We aim to
-acknowledge reports within 72 hours.
+## Reporting a vulnerability
 
-## Process Security Posture
+This checkout does not establish a verified private reporting address or an
+operational hosted security-reporting channel. Maintainers must publish and
+verify one before a public release. The former removed-service link was not a
+working reporting destination; no response-time commitment is made here.
 
-All application windows run with the full Electron renderer lockdown:
+Do not publish credentials, private documents, or working exploit details in a
+public issue. Use an existing trusted private contact with a maintainer to agree
+on a reporting destination. A useful report includes the commit/build version,
+operating system and browser/webview, affected entry point, reproduction steps,
+and a minimal synthetic file when possible. Remove personal data and keys.
 
-- `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true` for every
-  document window and tab view (docs, sheets, slides, pdf, markdown, shell, updater).
-- Renderers reach the main process only through typed, validated IPC channels
-  (payloads are schema-checked in the main process; sheets uses zod end to end).
-- Every `shell.openExternal` call goes through a single shared gate
-  (`@gladoffice/ui/safe-external-url` → `safeExternalUrl`) that parses the URL and
-  enforces a protocol allowlist (http/https; pdf link annotations additionally
-  allow mailto). `file:`, `javascript:`, and custom schemes are always rejected.
-- No API keys are hardcoded. AI requests are proxied through the signed-in
-  account by default; user-supplied keys stay in the OS-level settings store.
+## Local files, storage and offline use
 
-## Threat Model: AI-Generated Layout Scripts (slides)
+- Document parsing and editing run in the browser or desktop webview. Browser
+  file selection and File System Access, where available, are implemented by
+  `packages/platform`; other browsers use selection/download fallbacks.
+- Recent documents, recovery copies, settings and saved handle information use
+  IndexedDB (`packages/platform/src/storage.ts`). GladOffice does not add encryption
+  to this store. Code running with the application's origin can access it;
+  browser profiles, extensions and a compromised device are additional risks.
+- Offline use depends on assets having been loaded and cached. Initial loads and
+  application updates contact the hosting origin. Browser storage can be cleared
+  or evicted; it is not a backup or a guarantee that every editor is available
+  offline. Save important files independently.
+- Local-first does not mean that arbitrary document content is safe. Parsers,
+  WASM engines, preview sanitizers and their dependencies are part of the attack
+  surface. Malformed-file handling, unintended network activity and access to
+  another document or native file are relevant security findings.
 
-The slides AI can adjust slide layouts by emitting a small script that is
-parsed with Acorn and evaluated by a constrained AST interpreter
-(`apps/slides/src/renderer/ai/layout-script-interpreter.ts`). The source looks
-like a small, synchronous subset of JavaScript for model compatibility, but it
-is not passed to `eval`, `Function`, a VM context, a worker, or the JavaScript
-engine as executable source.
+## Web origin and content boundaries
 
-**What the script can do by design:** read prototype-free JSON copies of
-`els`/`canvas`, perform bounded arithmetic/control flow, use explicitly
-implemented string/array/regular-expression/Math helpers, and call
-`setBox/moveBy/resizeBy/setText/setStyle/setFill/setStroke/log`. Every edit
-primitive validates its arguments (element existence, read-only flags, finite
-numbers, hex colors) and writes only into an op buffer that is applied through
-the same command pipeline as manual edits.
+The shell and editor islands are trusted application code. Editor iframes use
+`editor.html` on the same origin and are not a security boundary against a
+compromised editor. The initial editor handshake checks the parent and origin
+(`apps/web/src/editor-runtime.ts`); typed MessagePort protocols and agent request
+validation do not turn same-origin code into an isolated principal.
 
-**Interpreter boundary:**
+`apps/web/public/_headers` supplies the static-host CSP and other response
+headers. The deployment must actually serve these headers; merely copying the
+HTML is insufficient. The Tauri CSP is separately configured in
+`apps/desktop/src-tauri/tauri.conf.json`. Both permit HTTPS connections broadly,
+and the web policy also permits HTTP localhost/127.0.0.1 endpoints. They are not
+an allowlist of the single configured AI provider. Application-level request
+controls and input handling remain necessary.
 
-1. Identifiers resolve only in interpreter-owned lexical scopes seeded with the
-   documented data and callables. There are no ambient globals, module loader,
-   DOM, network, IPC bridge, timers, process APIs, or dynamic code primitives.
-2. Property reads are dispatched by value type. Data objects expose own JSON
-   fields only; arrays, strings, and regexes expose a small method allowlist.
-   Host prototypes and function properties are never traversed, including
-   through computed property names.
-3. Calls accept only interpreter-created functions or explicit builtins. A host
-   function obtained through a constructor/prototype chain cannot be
-   represented.
-4. Inputs and values crossing into edit primitives are recursively copied as
-   JSON-like, prototype-free data. Errors discard all buffered operations;
-   logs are capped.
-5. Execution has statement/expression and call-depth limits to bound runaway
-   loops or recursion. Regular expressions run on an interpreter-owned matcher
-   with its own step budget (a supported subset; no native backtracking), so a
-   catastrophic pattern cannot stall the renderer past those limits.
+Untrusted previews have narrower, route-specific controls:
 
-The Electron renderer sandbox remains defense in depth, but it is not the
-layout-script security boundary. The interpreter is designed so a layout
-script cannot obtain renderer capabilities in the first place.
+- Code & Text Markdown/HTML previews use a frame without script permission and a
+  document CSP with `script-src 'none'`; Markdown and SVG also use DOMPurify
+  (`apps/code/src/preview.ts`, `CodeEditor.svelte`). SVG previews are images.
+- PDF HTML conversion sanitizes markup, filters CSS/resources and supplies a
+  restrictive conversion-document CSP (`apps/pdf/src/engine/convert/html/`).
+  Its frame permits scripts for trusted renderer callbacks, while the input
+  document CSP forbids input scripts. The frame flags alone are not the boundary.
+- Docs format imports and other conversion/export routes have their own guards.
+  Do not infer that one sanitizer protects every editor or that an exported HTML
+  file retains the application's browser protections when opened elsewhere.
 
-If you find a way for a layout script to reach anything beyond the injected
-primitives (network, storage, IPC channels not reachable by design, or the
-main process), that is a vulnerability — please report it.
+## Optional AI and key handling
 
-## Threat Model: Rendering AI-Generated HTML
+`packages/ai-web/src/settings.ts` and `client.ts` implement direct BYOK requests
+for Anthropic, OpenAI, Gemini and a custom OpenAI-compatible endpoint. There is no
+account-proxy fallback. The configured provider receives request content, which
+can include document context, selections, attachments, images and tool results.
+Its data handling, charges and availability are outside this repository.
 
-Three pipelines render AI-generated or untrusted HTML in a hidden
-`BrowserWindow`. Every window is treated as hostile content: full renderer
-lockdown (`sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`),
-no preload script, no IPC surface. The slides export drives the window
-exclusively through `executeJavaScript` and destroys it under a watchdog
-timeout; the HTML app's DOCX export and the docs altChunk conversion now do
-the same (`Promise.race` against a fixed timeout, then `destroy()`), so a
-page whose scripts never yield cannot strand the hidden window. HTML→DOCX
-conversion renders the page with scripts enabled and does not sanitize the
-markup before conversion — the output is a document, not a sandbox escape;
-report it as a vulnerability if you find a way from the converted page into
-the main process.
+- Keys default to a memory-only vault shared by trusted same-origin editor
+  frames. They are not sent through the agent MessagePort protocol, but this is
+  not protection from arbitrary code already running in the same origin.
+- Explicitly choosing Remember stores the configuration, including the key,
+  **unencrypted in IndexedDB**, including in the Tauri platform's current storage
+  implementation. This is not an OS keychain or encrypted credential store.
+- Forget revokes the in-memory configuration immediately and attempts to remove
+  the stored configuration. Storage failures produce a warning; successful local
+  removal does not revoke a provider key or erase content already sent.
+- Custom endpoints require HTTPS, except HTTP `localhost` and `127.0.0.1`.
+  Embedded credentials, query strings and fragments are rejected. The user must
+  trust the endpoint; local HTTP is unencrypted and is not permitted by every
+  deployment's CSP. Do not enter keys on an untrusted GladOffice host.
+- The shared runtime starts provider calls on explicit Send/action, not on
+  settings, context inspection or editor opening. It validates operation
+  contracts and guards source/session/access generations. Cancellation cannot
+  retract a request already sent or undo an edit already committed.
+- AI has no save/export authority in the shared agent contract. Undo support is
+  capability-specific, not a promise of universal rollback. Production panel
+  wiring and strong Sheets mixed source/output undo are still incomplete; mock
+  provider tests do not establish paid-provider CORS or full product acceptance.
 
-## Out of Scope
+There is another explicit network feature: optional PDF digital-signature
+**timestamping** sends a SHA-256 signature message imprint and request metadata
+to the user-selected HTTPS RFC 3161 service. It requires imported trusted roots,
+omits browser credentials, rejects redirects and bounds the response
+(`apps/pdf/src/engine/sign/pki.ts`). It does not send the full PDF in that request.
+Opening external links also leaves the application. The source therefore must
+not be described as having an unconditional ban on all non-AI external traffic.
 
-- The cloud AI services this client talks to are operated separately and are
-  not part of this repository; issues with them should be reported through the
-  service provider's channels.
-- Vulnerabilities that require an already-compromised machine or a modified
-  binary. This includes the deliberate environment-variable override points
-  for local development (`GSK_CLI_PATH`, `XLSX_SIDECAR_PATH`): setting them
-  requires control of the process environment, which is equivalent to code
-  execution on the machine.
+## Tauri desktop boundary
+
+The desktop app embeds the static frontend and uses native dialogs and custom
+Rust commands (`apps/desktop/src-tauri/src/lib.rs`). The main-window capability
+file allows core, open/save dialogs and window-state functionality. This is a
+Tauri/webview application; Electron renderer flags and BrowserWindow watchdogs
+are not its security model.
+
+The platform normally obtains paths from a picker, a remembered handle or an OS
+open event. However, the current native `read_file` and `write_file` commands
+accept paths supplied by the webview and do **not** independently enforce a
+selected-path allowlist. Trusted frontend execution is therefore a significant
+native-file trust boundary: a frontend compromise must not be assumed confined
+to the currently open document. Native path scoping is a hardening gap, not a
+protection supplied by the dialog permissions.
+
+Writes use a sibling temporary file followed by rename. This is a save-integrity
+mechanism, not encryption, path authorization or a general crash-durability
+proof. Installation, OS file associations, signing/notarization and supported-OS
+runtime acceptance are separate release gates.
+
+## Retained compatibility code and outside agents
+
+The temporary Slides compatibility editor retains a bounded layout-script AST
+interpreter (`apps/slides/src/renderer/ai/layout-script-interpreter.ts`). It parses
+with Acorn and evaluates supported nodes with explicit data/callables, property
+rules, operation buffering, step/depth limits and a bounded regex matcher instead
+of evaluating the supplied text as JavaScript. Escaping those supplied
+capabilities is a security concern. These controls do not describe the new
+artboard-based Slides editor or establish whole-application isolation.
+
+The Node CLI and MCP server (`packages/cli`) run outside the browser. They can
+read/write files with the invoking user's permissions; a browser sandbox does
+not constrain them. Only connect trusted agents/clients, and review the scope
+and network exposure of an MCP configuration before enabling it. Provider,
+browser, webview and OS vulnerabilities may also need reporting upstream; a
+related failure in GladOffice's handling remains relevant here.

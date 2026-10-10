@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: browser adaptation and branding; the framework-free half
 // (string tables, module-level language, t) moved to @gladoffice/docs-core.
+// Modified by GladOffice: controlled locale for the temporary Svelte-hosted AI boundary.
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
@@ -9,6 +10,10 @@ import { DATE_LOCALES, setModuleLang, translate, type I18n } from '@gladoffice/d
 export * from '@gladoffice/docs-core/i18n/locale'
 
 const LocaleContext = createContext<Lang>('zh')
+
+export function ControlledLocaleProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+  return <LocaleContext.Provider value={lang}>{children}</LocaleContext.Provider>
+}
 
 export function LocaleProvider({ initial, children }: { initial: Lang; children: ReactNode }) {
   const [lang, setLang] = useState<Lang>(initial)

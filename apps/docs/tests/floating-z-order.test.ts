@@ -14,7 +14,7 @@ import {
   buildDocx,
   IMAGE_PARAGRAPH_XML,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
-import { insertShapeAt } from '../src/renderer/components/ribbon-tabs'
+import { insertShapeAt } from '../src/renderer/insert-actions'
 import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {

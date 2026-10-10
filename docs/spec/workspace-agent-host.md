@@ -1,0 +1,183 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Workspace agent sessions and output host
+
+Each editor mount receives a fresh shell identity and one RPC client. Direct and
+iframe mounts share the same endpoint contract. Agent readiness belongs to that
+identity; old or foreign replies cannot attach a session. The provider vault's
+key-free generation is authoritative even when availability remains true. The
+boolean UI gate never invents epochs. Sessions load lazily, retain per-tab history,
+stop on deactivation and settle before editor disposal. Opening and launching the
+composer do not send provider requests. Claude owns the production visual dock.
+
+The shell injects the exact public AgentHostPort in direct and iframe contexts.
+Output publication is authorized only inside the source session's accepted run
+and currently executing operation. It rechecks run, source stamp, provider epoch,
+and shell-observed source mutations after asynchronous inspection. The final
+inspected manifest must still advertise the exact executing output tool under
+the accepted policy revision; unchanged bytes do not preserve revoked permission. The final
+workspace adoption is synchronous: one freshly identified, dirty, background tab
+owns copied output bytes. Its output stamp is a shell-owned adoption revision,
+not an editor content revision. Publication neither activates a different source
+nor saves, exports, downloads, updates recents, or writes recovery. Output tabs
+remain memory-only until an explicit user save; this also excludes them from
+session persistence and automatic recovery. Manual openNew behavior is unchanged.
+A duplicate operation returns the same receipt; changed retry payloads reject.
+
+Output undo has an optimistic prepareOutputUndo followed by undoOutputs. A
+reservation is a checked plan, not a lock. Commit rechecks every target before
+synchronously removing any: all must remain open, unsaved, unmodified, and in the
+same mount. A saved, saving, edited, remounted or independently closed target is a
+conflict, with every other tab preserved. Undo requires no provider. Replayed
+commit requests return the established result. Mixed source/output undo remains
+unsupported until a cross-editor reservation protocol can guarantee all effects;
+an adapter must refuse it before any mutation.
+
+Host messages use the already-owned MessagePort, never global message handlers.
+They are scoped by session and request identity, validate data shapes, copy bytes
+without transferring buffers, bound memory, sanitize failures and mark lost
+mutation acknowledgements indeterminate. Neither credentials nor file platform
+capabilities cross this boundary.
+
+Acceptance names:
+
+- `workspace mounts mint identities and attach only matching ready sessions`
+- `workspace forwards authoritative epochs independently from UI availability`
+- `workspace stops the previous tab and settles cancellation before disposal`
+- `workspace late direct mounts cannot revive a closed tab`
+- `host publishes one copied unsaved output and reconciles exact retries`
+- `host rejects publication after cancellation source mutation or provider replacement`
+- `host output undo preserves edited saved remounted and independently closed targets`
+- `host output undo preflights all targets before removing any and replays one commit`
+- `workspace output adoption never saves exports recents or recovery`
+- `iframe host transport validates identity and retains indeterminate lost acknowledgements`
+
+Focused mock-provider and actual workspace lifecycle tests establish these shell
+boundaries. They do not establish actual PDF/Docs operations, production visual
+mounting, full browser acceptance or provider CORS.
+
+## Iframe discard and remaining transaction boundary
+
+Shell-observed generations alone cannot prove an iframe is unchanged: its dirty
+message may still be in flight. A single iframe output therefore receives a
+session-bound guarded discard. The editor runtime checks its own dirty/save
+counter immediately before disposal and acknowledges the outcome. The shell
+removes that tab only after an acknowledged discard. A lost acknowledgement stays
+indeterminate; its exact request ID is retained and replayed while the frame and
+its response ledger remain alive. Beginning a user save invalidates the guard,
+including while a picker or serialization is pending.
+
+A collection of direct or not-yet-mounted targets can be synchronously checked
+and discarded in one shell turn. A multi-output transaction containing an
+iframe requires each remote editor to expose the real mutation reservation below.
+The host acquires every lock, checks all targets again and removes all shell tabs
+synchronously; unsupported editors fail before any target is removed. Concrete
+editor adoption remains separately verified. Mixed source/output coordination is
+still required unfinished work until it gains equivalent source reservations.
+
+## Reserved output removal
+
+A remote output may opt into a real editor-owned mutation reservation through
+`EditorHandle.reserveAgentOutput`. Success means pending mutations are quiescent
+and all document mutation, replacement and save authorities are blocked until
+release or disposal. An inert UI or dirty counter does not satisfy this contract.
+Editors without this capability retain single-frame guarded discard and refuse
+multi-frame removal before changing anything.
+
+The shell acquires reservations in stable output order, rechecks every target,
+then removes all tabs synchronously in one shell turn. It never discards one
+remote editor before learning whether another participant can prepare. A failed
+prepare releases every acquired lock. Transport timeout sends an idempotent abort
+using the same reservation identity; a late acquisition must immediately release.
+User save/close during preparation invalidates the plan before any removal.
+Successful remote reservations stay held until the shell has removed all targets;
+there is no remote mutation acknowledgement to lose during the atomic shell commit.
+
+Acceptance additions:
+
+- `reserved multi-frame output undo removes all targets in one shell turn`
+- `failed remote prepare releases earlier locks and preserves every output`
+- `reservation abort before a late acquisition releases the eventual lock`
+- `reservation blocks mutations while another frame is preparing`
+- `reserved output replay never acquires or releases a different reservation`
+
+Multi-target removal requires the shell's explicit atomic batch authority. It
+validates all target identities, replaces the tab list once, then performs
+per-target cleanup. A thrown teardown callback cannot leave only the earlier
+tabs removed or change an established receipt to unchanged. Lock-release failures
+are contained per participant so every other lock still receives release; retained
+editor locks remain available to exact release/disposal retries. Reply-send failures
+retain their ledger and never produce detached unhandled promise rejections.
+
+## Strong reservation for mixed undo
+
+An optional `reserveOutputUndo` operation returns a reservation explicitly marked
+`locked: true`. Unlike optimistic preparation, it holds both source/target shell
+command barriers and every mounted output's editor mutation reservation. Initial
+mounts of unopened outputs wait behind the barrier too. Save, close and remount
+requests wait until commit or explicit `releaseOutputUndo`; they cannot revoke an
+acknowledged strong reservation while a source inverse may already have committed.
+Acquisition errors release all acquired resources without removing anything.
+
+The source adapter must stage its inverse under its own real mutation reservation,
+then record its source commit before observer notification and reconcile that
+exact commit before asking the host to remove outputs. The host strong commit is
+synchronous and replays one retained result. A source failure before commitment
+must explicitly release outputs. An uncertain source commit must retain all locks
+and reconcile; it cannot be treated as unchanged or release outputs optimistically.
+No adapter gains mixed support merely because these host methods exist.
+
+Receipts and reservations are memory-only. Whole-page termination loses the
+entire unsaved workspace; this contract does not claim durable distributed
+transactions across process crashes. In-session lost acknowledgements retain
+exact identities and must reconcile before another inverse or release.
+
+After strong commit, the source shell barrier remains held until the adapter has
+recorded its complete receipt and released its private source lock. It then calls
+`releaseOutputUndo` to finalize; `false` means outputs were already committed and
+finalization succeeded. Exact finalization retries are idempotent. This avoids a
+queued save/close resuming before the private source transaction is released.
+
+Strong abort release awaits confirmed remote lock release. A thrown local release,
+negative remote acknowledgement or lost release reply returns `indeterminate` and
+retains only failed leases for exact retry. Failed preparation uses its original
+request identity to reconcile cleanup rather than acquiring another transaction.
+
+An abort while editor reservation acquisition is pending records the request but
+does not acknowledge release yet. Only settlement of that acquisition and actual
+successful cleanup can produce `released`. A failed or unknown late cleanup
+remains `indeterminate` and keeps its exact retry identity.
+
+An indeterminate acquisition returns a local-only cleanup lease to the shell.
+The shell retains that lease and its command barrier in failed-preparation
+reconciliation; callback-bearing cleanup data is stripped before any RPC result.
+A prepare retry cleans the original participant and never reacquires another one.
+If immediate cleanup confirms every lease released, an indeterminate acquisition
+with that exact cleanup lease becomes terminal `aborted`, including the initial
+result and all exact replays. An unknown acquisition without a cleanup capability
+remains indeterminate; releasing other participants cannot resolve its outcome.
+That uncertainty is retained separately from failed known-lease cleanup. Recovery
+of a different lease, including on an exact prepare retry or disposal, must never
+convert the unknown participant to a terminal abort or reacquire it.
+
+Acceptance: `strong preparation caches terminal abort after immediate acquisition
+cleanup`; `unknown acquisition without cleanup remains indeterminate`;
+`unknown acquisition survives recovery of a separate known lease`.
+
+During strong commitment, reentrant undo/release calls return indeterminate without
+aborting or finalizing. The workspace records the durable host decision immediately
+after its one tab-list assignment, before teardown callbacks. The committing guard
+also covers output-lock cleanup; only the source adapter finalizes afterward.
+
+## Editor export lifetime
+
+The iframe runtime scopes export requests and manual `openNew` callbacks to their
+mount attempt. Disposing or replacing that attempt settles every pending export
+as `false`, clears request ownership, and makes retained callbacks inert. Late
+shell acknowledgements cannot revive closed work or satisfy another attempt.
+Live picker cancellation remains `false`; acknowledged success remains `true`;
+live failures still reject. The lifecycle bridge creates no save/dirty receipt and
+does not claim cancellation of an external file write that was already dispatched.
+
+Acceptance: `runtime disposal settles pending exports and rejects late output
+requests`; `replacement mounts cannot consume old export acknowledgements`.

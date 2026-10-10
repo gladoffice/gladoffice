@@ -1,0 +1,776 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Modified by GladOffice: compose the complete Docs ribbon in Svelte with explicit host capabilities and scoped lifecycle. -->
+<script lang="ts">
+  import { onDestroy, onMount, untrack, type Snippet } from 'svelte'
+  import { createCommandRegistry } from '@gladoffice/docs-core/commands'
+  import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import { isRtlUiLang } from '@gladoffice/docs-core/editor/direction'
+  import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
+  import type { RibbonActions, RibbonProps } from '../renderer/ribbon-props'
+  import {
+    readRibbonDensity,
+    writeRibbonDensity,
+    ribbonDensityShortcut,
+    type RibbonDensity,
+  } from '../renderer/ribbon-density'
+  import { homeCommandDefinitions } from '../renderer/home-commands'
+  import { createFontStepper } from '../renderer/font-step'
+  import { stepFontSize as stepSizeInList } from '../renderer/font-sizes'
+  import {
+    createFormatPainter,
+    formatPainterCommands,
+    type PainterState,
+  } from '../renderer/format-painter'
+  import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { capturePictureTarget } from './picture-edit-target'
+  import { createRibbonLayout } from './ribbon-layout.svelte'
+  import DocumentMenu from './DocumentMenu.svelte'
+  import Clipboard from './Clipboard.svelte'
+  import FontGroup from './FontGroup.svelte'
+  import ParagraphGroup from './ParagraphGroup.svelte'
+  import StyleGallery from './StyleGallery.svelte'
+  import Insert from './Insert.svelte'
+  import Draw from './Draw.svelte'
+  import Design from './Design.svelte'
+  import Layout from './Layout.svelte'
+  import References from './References.svelte'
+  import Review from './Review.svelte'
+  import View from './View.svelte'
+  import HeaderFooterTools from './HeaderFooterTools.svelte'
+  import TableDesign from './TableDesign.svelte'
+  import TableLayout from './TableLayout.svelte'
+  import PictureTab from './PictureTab.svelte'
+  import ShapeFormatTab from './ShapeFormatTab.svelte'
+  import CropDialog from './CropDialog.svelte'
+  import CutoutDialog from './CutoutDialog.svelte'
+  import Icon from './RibbonIcon.svelte'
+  import ViewIcon from './ViewIcon.svelte'
+  import './ribbon.css'
+
+  let props: RibbonProps & { quickActions?: Snippet; trailingActions?: Snippet } = $props()
+  const id = $props.id()
+  const t: TFunc = (key, values) => translate(props.lang, key, values)
+  const regularTabs = [
+    'home',
+    'insert',
+    'draw',
+    'design',
+    'layout',
+    'references',
+    'review',
+    'view',
+  ] as const
+  type RegularTab = (typeof regularTabs)[number]
+  type Tab =
+    RegularTab | 'tableDesign' | 'tableLayout' | 'pictureFormat' | 'shapeFormat' | 'headerFooter'
+  const labels: Record<Tab, StringKey> = {
+    home: 'ribbonTabHome',
+    insert: 'ribbonTabInsert',
+    draw: 'ribbonTabDraw',
+    design: 'ribbonTabDesign',
+    layout: 'ribbonTabLayout',
+    references: 'ribbonTabReferences',
+    review: 'ribbonTabReview',
+    view: 'ribbonTabView',
+    tableDesign: 'ribbonTabTableDesign',
+    tableLayout: 'ribbonTabTableLayout',
+    pictureFormat: 'ribbonTabPictureFormat',
+    shapeFormat: 'ribbonTabShapeFormat',
+    headerFooter: 'ribbonTabHeaderFooter',
+  }
+  const isMac = typeof navigator !== 'undefined' && navigator.platform.toLowerCase().includes('mac')
+  let root: HTMLDivElement
+  let body: HTMLDivElement
+  let content: HTMLDivElement
+  let quickHost: HTMLDivElement
+  let trailingHost: HTMLDivElement
+  let disposed = false
+  let tab = $state<Tab>('home')
+  let density = $state<RibbonDensity>(untrack(readRibbonDensity))
+  let internalDropdown = $state<string | null>(null)
+  let penColor = $state<string | null>('FF0000')
+  let penHighlight = $state('yellow')
+  let painter = $state.raw<PainterState | null>(null)
+  let editorRevision = $state(0)
+  let lastRegular: RegularTab = 'home'
+  let pressHistory: RibbonDensity[] = []
+  let fontStepper: ReturnType<typeof createFontStepper> | null = null
+  let painterControl: ReturnType<typeof createFormatPainter> | null = null
+  let pictureSession = $state.raw<ReturnType<typeof capturePictureTarget> | null>(null)
+  let pictureDialog = $state<'crop' | 'cutout' | null>(null)
+  // The controller's editor getter also tracks transactions, including dialog focus.
+  // Ownership effects must react only to actual editor or document replacements.
+  const ownerIdentity = $derived(props.editor)
+  const documentIdentity = $derived(props.documentKey)
+  const fs = $derived(props.formatState)
+  const active = $derived(props.active !== false)
+  const loaded = $derived.by(() => {
+    void editorRevision
+    return active && props.hasDoc && !props.editor.isDestroyed
+  })
+  const target = $derived(fs.sub ?? props.editor)
+  const canEdit = $derived.by(() => {
+    void editorRevision
+    return (
+      loaded &&
+      fs.editable &&
+      !props.readMode &&
+      !props.isProtected &&
+      !target.isDestroyed &&
+      target.isEditable &&
+      props.editor.isEditable
+    )
+  })
+  const dropdown = $derived(props.dropdown === undefined ? internalDropdown : props.dropdown)
+  const inImage = $derived(!fs.sub && fs.imageSelected)
+  const tabs = $derived<Tab[]>([
+    ...regularTabs,
+    ...(fs.inTable ? (['tableDesign', 'tableLayout'] as const) : []),
+    ...(inImage ? (['pictureFormat'] as const) : []),
+    ...(fs.textboxSelected ? (['shapeFormat'] as const) : []),
+    ...(props.hfEditing ? (['headerFooter'] as const) : []),
+  ])
+  const sectionContentWidthPx = $derived(
+    props.section
+      ? Math.max(
+          1,
+          (props.section.pageWidth - props.section.marginLeft - props.section.marginRight) / 15,
+        )
+      : 624,
+  )
+  const maxRowHeightTwips = $derived(
+    props.section
+      ? Math.max(1, props.section.pageHeight - props.section.marginTop - props.section.marginBottom)
+      : 13200,
+  )
+  const layout = createRibbonLayout({
+    id,
+    root: () => root,
+    body: () => body,
+    content: () => content,
+    tab: () => tab,
+    density: () => density,
+    language: () => props.lang,
+    label: (node) => t(node.hasAttribute('data-font-group') ? 'ribbonFontFamilyTip' : labels[tab]),
+    closeDropdown: () => setDropdown(() => null),
+    hasDropdown: () => dropdown !== null,
+  })
+
+  function setDropdown(update: (previous: string | null) => string | null) {
+    if (disposed) return
+    const next = update(dropdown)
+    if (next === dropdown) return
+    if (props.dropdown === undefined) internalDropdown = next
+    props.onDropdownChange?.(next)
+  }
+  function report(error: unknown) {
+    props.onError?.(error)
+  }
+  function chooseTab(next: Tab) {
+    if ((regularTabs as readonly string[]).includes(next)) lastRegular = next as RegularTab
+    tab = next
+    setDropdown(() => null)
+    layout.close()
+  }
+  function setDensity(next: RibbonDensity) {
+    density = next
+    writeRibbonDensity(next)
+    if (next === 'collapsed') {
+      setDropdown(() => null)
+      layout.close()
+    }
+  }
+  function toggleDensity() {
+    setDensity(density === 'collapsed' ? 'full' : 'collapsed')
+  }
+  function pressTab(next: Tab) {
+    pressHistory = [...pressHistory.slice(-1), density]
+    if (density === 'collapsed' || tab === next) toggleDensity()
+    chooseTab(next)
+  }
+  function doubleTab(event: MouseEvent) {
+    if (!(event.target as Element).closest('[data-ribbon-tab]')) return
+    const before = pressHistory[0] ?? density
+    pressHistory = []
+    setDensity(before === 'collapsed' ? 'full' : 'collapsed')
+  }
+  function tabTip(selected: boolean) {
+    if (density === 'collapsed') return `${t('ribbonExpand')} (${isMac ? '⌥⌘R' : 'Ctrl+F1'})`
+    if (!selected) return undefined
+    return density === 'compact'
+      ? `${t('ribbonExpandFull')} (${isMac ? '⌥⌘K' : 'Ctrl+Alt+K'})`
+      : `${t('ribbonCollapse')} (${isMac ? '⌥⌘R' : 'Ctrl+F1'}) · ${t('ribbonCompact')} (${isMac ? '⌥⌘K' : 'Ctrl+Alt+K'})`
+  }
+  function tabKey(event: KeyboardEvent) {
+    if (event.isComposing || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-ribbon-tab]')
+    if (!button) return
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-ribbon-tab]')]
+    let next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? buttons.length - 1
+          : buttons.indexOf(button) +
+            ((event.key === 'ArrowRight') !== isRtlUiLang(props.lang) ? 1 : -1)
+    next = (next + buttons.length) % buttons.length
+    event.preventDefault()
+    buttons[next].focus()
+  }
+  const homeCommands = $derived(
+    createCommandRegistry(
+      homeCommandDefinitions({
+        editor: props.editor,
+        target: () => target,
+        hasDocument: () => loaded,
+        find: () => props.onFind?.(),
+        replace: () => {
+          if (canEdit) props.onReplace?.()
+        },
+        stylesVisible: () => !!props.showStylesPane,
+        showStyles: (visible) => props.onShowStylesPane?.(visible),
+        marksVisible: () => props.showMarks,
+        showMarks: (visible) => props.onShowMarks(visible),
+      }),
+    ),
+  )
+  function editing(command: 'find' | 'replace' | 'select-all') {
+    if (!loaded || (command === 'replace' && !canEdit)) return
+    void homeCommands.execute(command).catch(report)
+  }
+  function applyFontStep(change: (base: number) => number) {
+    if (!canEdit || disposed) return
+    setDropdown(() => null)
+    fontStepper?.step(change)
+  }
+  const actions: RibbonActions = {
+    stepFontSize: (direction) =>
+      applyFontStep((base) => stepSizeInList(base, direction, props.lang)),
+    nudgeFontSize: (direction) =>
+      applyFontStep((base) => Math.max(1, Math.min(1638, Math.round(base) + direction))),
+  }
+  $effect(() => {
+    const notify = props.onActionsChange
+    notify?.(actions)
+    return () => notify?.(null)
+  })
+  $effect(() => {
+    const notify = props.onSlotHosts
+    if (quickHost && trailingHost) {
+      notify?.({ quickActions: quickHost, trailingActions: trailingHost })
+      return () => notify?.(null)
+    }
+  })
+  $effect(() => {
+    const owner = props.editor
+    const key = props.documentKey
+    void canEdit
+    const stepper = createFontStepper({
+      target: () => target,
+      canEdit: () => !disposed && canEdit && props.editor === owner && props.documentKey === key,
+      size: () => fs.fontSizePt,
+    })
+    fontStepper = stepper
+    return () => {
+      stepper.dispose()
+      if (fontStepper === stepper) fontStepper = null
+    }
+  })
+  $effect(() => {
+    const owner = ownerIdentity
+    const key = documentIdentity
+    const control = createFormatPainter({
+      editor: owner,
+      source: () => ({
+        canEdit,
+        sub: fs.sub,
+        styles: props.styles,
+        docDefaults: props.docDefaults,
+      }),
+      canEdit: () =>
+        !disposed &&
+        canEdit &&
+        props.editor === owner &&
+        props.documentKey === key &&
+        !fs.sub &&
+        !getActiveSubEditor(),
+      changed: (value) => {
+        painter = value
+      },
+    })
+    painterControl = control
+    const commands = createCommandRegistry(formatPainterCommands(control, isMac))
+    const keydown = (event: KeyboardEvent) => {
+      if (!active || owner.isDestroyed) return
+      const focused = document.activeElement
+      void commands
+        .dispatchShortcut(event, {
+          inEditor: !focused || focused === document.body || owner.view.dom.contains(focused),
+        })
+        .catch(report)
+    }
+    window.addEventListener('keydown', keydown)
+    return () => {
+      window.removeEventListener('keydown', keydown)
+      control.dispose()
+      if (painterControl === control) painterControl = null
+    }
+  })
+  $effect(() => {
+    void canEdit
+    void fs.sub
+    untrack(() => painterControl?.refresh())
+  })
+  $effect(() => {
+    const owner = props.editor
+    const current = target
+    const changed = () => {
+      editorRevision++
+    }
+    owner.on('transaction', changed).on('update', changed).on('destroy', changed)
+    if (current !== owner)
+      current.on('transaction', changed).on('update', changed).on('destroy', changed)
+    return () => {
+      owner.off('transaction', changed).off('update', changed).off('destroy', changed)
+      if (current !== owner)
+        current.off('transaction', changed).off('update', changed).off('destroy', changed)
+    }
+  })
+  let wasInTable = false
+  let wasInImage = false
+  let wasInShape = false
+  let wasInHf = false
+  $effect(() => {
+    const table = fs.inTable
+    const image = inImage
+    const shape = fs.textboxSelected
+    const hf = props.hfEditing !== null
+    untrack(() => {
+      if (!table && wasInTable) {
+        setDropdown(() => null)
+        if (tab === 'tableDesign' || tab === 'tableLayout') chooseTab(lastRegular)
+      }
+      if (hf && !wasInHf) chooseTab('headerFooter')
+      else if (!hf && wasInHf && tab === 'headerFooter') chooseTab(lastRegular)
+      if (image && !wasInImage) chooseTab('pictureFormat')
+      else if (!image && wasInImage) {
+        closePictureDialog()
+        if (tab === 'pictureFormat') chooseTab(lastRegular)
+      }
+      if (shape && !wasInShape) chooseTab('shapeFormat')
+      else if (!shape && wasInShape && tab === 'shapeFormat') chooseTab(lastRegular)
+      wasInTable = table
+      wasInImage = image
+      wasInShape = shape
+      wasInHf = hf
+    })
+  })
+  let lastRequest: { tab: string; nonce: number } | null = null
+  $effect(() => {
+    const request = props.tabRequest
+    if (!request || (request.tab === lastRequest?.tab && request.nonce === lastRequest?.nonce))
+      return
+    lastRequest = { tab: request.tab, nonce: request.nonce }
+    if (Object.hasOwn(labels, request.tab)) untrack(() => chooseTab(request.tab as Tab))
+  })
+  $effect(() => {
+    if (tab !== 'draw' && props.inkTool !== 'select') props.onInkTool('select')
+  })
+  $effect(() => {
+    void ownerIdentity
+    void documentIdentity
+    untrack(() => {
+      setDropdown(() => null)
+      layout.close()
+      closePictureDialog()
+    })
+  })
+  $effect(() => {
+    if (!active)
+      untrack(() => {
+        setDropdown(() => null)
+        layout.close()
+        closePictureDialog()
+      })
+  })
+  function closePictureDialog() {
+    pictureSession?.dispose()
+    pictureSession = null
+    pictureDialog = null
+  }
+  function cancelPictureDialog() {
+    // Restore the model selection before native modal focus cleanup can collapse it.
+    if (pictureSession?.canApply()) pictureSession.editor.view.focus()
+    closePictureDialog()
+  }
+  $effect(() => {
+    if (!canEdit) untrack(() => pictureSession?.dispose())
+  })
+  function capturePicture() {
+    closePictureDialog()
+    const owner = props.editor
+    const key = props.documentKey
+    const session = capturePictureTarget(owner, {
+      canEdit: () => !disposed && canEdit && props.documentKey === key,
+      currentEditor: () => props.editor,
+    })
+    pictureSession = session
+    return session
+  }
+  function openPictureDialog(kind: 'crop' | 'cutout') {
+    const session = capturePicture()
+    if (session.canApply() && session.dataUrl) pictureDialog = kind
+  }
+  async function applyPicture(dataUrl: string) {
+    const session = pictureSession
+    if (session && (await session.apply(dataUrl)) && pictureSession === session)
+      closePictureDialog()
+  }
+  async function replacePicture() {
+    const session = capturePicture()
+    if (!session.canApply()) return
+    try {
+      const picked = await props.pickImage()
+      if (picked) await session.apply(`data:${picked.mime};base64,${picked.base64}`)
+    } catch (error) {
+      if (!disposed && pictureSession === session) report(error)
+    } finally {
+      session.dispose()
+      if (pictureSession === session) pictureSession = null
+    }
+  }
+  function ai(kind: 'open' | 'summarize' | 'polish' | 'tidy') {
+    if (!active || !props.aiAvailable || disposed) return
+    if (kind === 'open') {
+      props.onToggleAi()
+      return
+    }
+    if (!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)) return
+    const key =
+      kind === 'summarize'
+        ? 'aiSummarizePrompt'
+        : kind === 'tidy'
+          ? 'aiTidyPrompt'
+          : target.state.selection.empty
+            ? 'aiPolishPrompt'
+            : 'aiPolishSelectionPrompt'
+    props.onAiPreset(t(key))
+  }
+  onMount(() => {
+    const keydown = (event: KeyboardEvent) => {
+      if (!active) return
+      const shortcut = ribbonDensityShortcut(event, isMac)
+      if (shortcut) {
+        event.preventDefault()
+        if (shortcut === 'collapse') toggleDensity()
+        else setDensity(density === 'compact' ? 'full' : 'compact')
+        return
+      }
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented || !dropdown) return
+      const trigger = root.querySelector<HTMLButtonElement>(
+        '[aria-expanded="true"]:not([data-ribbon-fold])',
+      )
+      event.preventDefault()
+      setDropdown(() => null)
+      trigger?.focus({ preventScroll: true })
+    }
+    const pointer = (event: PointerEvent) => {
+      if (!dropdown) return
+      const node = event.target as Node
+      const inside = [...root.querySelectorAll<HTMLElement>('[data-rb-panel]')].some(
+        (panel) => panel.contains(node) || panel.parentElement?.contains(node),
+      )
+      if (!inside) setDropdown(() => null)
+    }
+    const blur = () => setDropdown(() => null)
+    document.addEventListener('pointerdown', pointer, true)
+    window.addEventListener('keydown', keydown)
+    window.addEventListener('blur', blur)
+    return () => {
+      document.removeEventListener('pointerdown', pointer, true)
+      window.removeEventListener('keydown', keydown)
+      window.removeEventListener('blur', blur)
+    }
+  })
+  onDestroy(() => {
+    disposed = true
+    closePictureDialog()
+  })
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  bind:this={root}
+  class="ribbon docs-ribbon ribbon-collapsible"
+  class:ribbon-collapsed={density === 'collapsed'}
+  class:ribbon-compact={density === 'compact' || layout.autoCompact}
+  class:docs-ribbon-has-folds={layout.folded.length > 0}
+  data-density={density}
+  data-auto-compact={layout.autoCompact}
+  dir={isRtlUiLang(props.lang) ? 'rtl' : 'ltr'}
+  onpointerdown={(event) => keepDocumentFocus(target, event)}
+  onmousedown={(event) => keepDocumentFocus(target, event)}
+>
+  <div class="ribbon-tabs">
+    <DocumentMenu
+      commands={props.documentCommands}
+      lang={props.lang}
+      canSave={loaded}
+      onOpen={props.onOpen}
+      onSave={props.onSave}
+      onSaveAs={props.onSaveAs}
+      onError={report}
+    />
+    <div class="docs-ribbon-slot" bind:this={quickHost}>{@render props.quickActions?.()}</div>
+    <div
+      class="docs-ribbon-tab-list"
+      role="tablist"
+      tabindex="-1"
+      aria-label={t(labels[tab])}
+      ondblclick={doubleTab}
+      onkeydown={tabKey}
+    >
+      {#each tabs as name (name)}
+        <button
+          role="tab"
+          class="ribbon-tab"
+          class:active={tab === name && density !== 'collapsed'}
+          data-ribbon-tab={name}
+          aria-selected={tab === name}
+          aria-controls={`${id}-body`}
+          tabindex={tab === name ? 0 : -1}
+          data-tip={tabTip(tab === name)}
+          onclick={() => pressTab(name)}>{t(labels[name])}</button
+        >
+      {/each}
+    </div>
+    <div class="docs-ribbon-slot docs-ribbon-slot-trailing" bind:this={trailingHost}>
+      {@render props.trailingActions?.()}
+    </div>
+  </div>
+  <div
+    bind:this={body}
+    class="ribbon-body"
+    data-ribbon-body=""
+    id={`${id}-body`}
+    hidden={density === 'collapsed'}
+  >
+    <div bind:this={content} class="docs-ribbon-content">
+      {#if tab === 'home'}
+        {#if props.aiAvailable}
+          <div class="ribbon-group gladoffice-ai">
+            <div class="ribbon-group-items">
+              <button
+                class="rb-big ai-entry"
+                class:active={props.showAi}
+                disabled={!active}
+                data-tip={t('aiOpenAssistant')}
+                onclick={() => ai('open')}
+                ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
+                  >{t('ribbonAiPanel')}</span
+                ></button
+              >
+              {#each [['summarize', 'aiSummarizeBtn'], ['polish', 'aiPolishBtn'], ['tidy', 'aiTidyBtn']] as [kind, key]}
+                <button
+                  class="rb-big ai-entry"
+                  disabled={!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)}
+                  data-tip={t(key as StringKey)}
+                  onclick={() => ai(kind as 'summarize' | 'polish' | 'tidy')}
+                  ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
+                    >{t(key as StringKey)}</span
+                  ></button
+                >
+              {/each}
+            </div>
+            <div class="ribbon-group-label">{t('ribbonAiPanel')}</div>
+          </div>
+          <div class="ribbon-sep"></div>
+        {/if}
+        <div class="ribbon-group">
+          <Clipboard
+            editor={target}
+            lang={props.lang}
+            hasDoc={loaded}
+            {canEdit}
+            {painter}
+            painterAllowed={!fs.sub}
+            onPainterClick={() => painterControl?.click()}
+            onPainterDoubleClick={() => painterControl?.doubleClick()}
+            open={dropdown === 'paste'}
+            onOpen={(open) => setDropdown(() => (open ? 'paste' : null))}
+            onPasteDefaults={props.onPasteDefaults}
+          />
+        </div>
+        <div class="ribbon-sep"></div>
+        <FontGroup
+          {...props}
+          activeEditor={target}
+          {fs}
+          hasDoc={loaded}
+          {canEdit}
+          readOnly={props.readMode}
+          {dropdown}
+          {setDropdown}
+          stepFontSize={actions.stepFontSize}
+          {penColor}
+          onPenColorChange={(value) => (penColor = value)}
+          {penHighlight}
+          onPenHighlightChange={(value) => (penHighlight = value)}
+        />
+        <div class="ribbon-sep"></div>
+        <ParagraphGroup {...props} hasDoc={loaded} {canEdit} {dropdown} {setDropdown} />
+        <div class="ribbon-sep"></div>
+        <div class="ribbon-group ribbon-group-styles">
+          <StyleGallery
+            {...props}
+            {fs}
+            {canEdit}
+            hasDoc={loaded}
+            commands={homeCommands}
+            open={dropdown === 'styleGallery'}
+            onOpen={(open) => setDropdown(() => (open ? 'styleGallery' : null))}
+          />
+        </div>
+        <div class="ribbon-sep"></div>
+        <div class="ribbon-group">
+          <div class="ribbon-group-items rb-col rb-editing">
+            <button
+              class="rb-small"
+              disabled={!loaded || !props.onFind}
+              data-tip={t('ribbonFindTip')}
+              onclick={() => editing('find')}><Icon kind="find" />{t('ribbonFind')}</button
+            >
+            <button
+              class="rb-small"
+              disabled={!canEdit || !props.onReplace}
+              data-tip={t('ribbonReplaceTip')}
+              onclick={() => editing('replace')}><Icon kind="replace" />{t('ribbonReplace')}</button
+            >
+            <button
+              class="rb-small"
+              disabled={!loaded}
+              data-tip={t('ribbonSelectAllTip')}
+              onclick={() => editing('select-all')}
+              ><Icon kind="select-all" />{t('ribbonSelectAll')}</button
+            >
+          </div>
+          <div class="ribbon-group-label">{t('ribbonGroupEditing')}</div>
+        </div>
+      {:else if tab === 'insert'}
+        <Insert
+          {...props}
+          hasDoc={loaded}
+          readOnly={props.readMode}
+          {dropdown}
+          {setDropdown}
+          onTableInserted={() => chooseTab('tableDesign')}
+        />
+      {:else if tab === 'draw'}
+        <Draw
+          lang={props.lang}
+          hasDoc={canEdit}
+          tool={props.inkTool}
+          onTool={props.onInkTool}
+          pen={props.inkPen}
+          onPen={props.onInkPen}
+          highlighter={props.inkHighlighter}
+          onHighlighter={props.onInkHighlighter}
+          annotationCount={props.inkCount}
+          onClearAll={props.onInkClearAll}
+        />
+      {:else if tab === 'design'}
+        <Design {...props} hasDoc={canEdit} {dropdown} {setDropdown} />
+      {:else if tab === 'layout'}
+        <Layout {...props} hasDoc={canEdit} {dropdown} {setDropdown} />
+      {:else if tab === 'references'}
+        <References
+          {...props}
+          activeEditor={target}
+          hasDoc={loaded}
+          {canEdit}
+          readOnly={props.readMode}
+          {dropdown}
+          {setDropdown}
+          zoteroAvailable={props.zoteroAvailable && !!props.onZoteroCommand}
+        />
+      {:else if tab === 'review'}
+        <Review
+          {...props}
+          hasDoc={loaded}
+          aiAvailable={active && props.aiAvailable}
+          readOnly={props.readMode}
+          {dropdown}
+          {setDropdown}
+        />
+      {:else if tab === 'view'}
+        <View {...props} hasDoc={loaded} aiAvailable={active && props.aiAvailable} />
+      {:else if tab === 'headerFooter' && props.hfEditing}
+        <HeaderFooterTools
+          lang={props.lang}
+          info={props.hfEditing}
+          {canEdit}
+          {dropdown}
+          {setDropdown}
+          onAction={props.onHfAction}
+        />
+      {:else if tab === 'tableDesign' && fs.inTable}
+        <TableDesign
+          {...props}
+          {canEdit}
+          {dropdown}
+          {setDropdown}
+          documentKey={props.documentKey}
+        />
+      {:else if tab === 'tableLayout' && fs.inTable}
+        <TableLayout
+          {...props}
+          {canEdit}
+          {dropdown}
+          {setDropdown}
+          documentKey={props.documentKey}
+          {sectionContentWidthPx}
+          {maxRowHeightTwips}
+          tableGridlines={props.tableGridlines ?? false}
+          onToggleTableGridlines={() => props.onToggleTableGridlines?.()}
+        />
+      {:else if tab === 'pictureFormat' && inImage}
+        <PictureTab
+          {...props}
+          mainEditor={props.editor}
+          {canEdit}
+          {sectionContentWidthPx}
+          onOpenPictureDialog={openPictureDialog}
+          onReplacePicture={() => void replacePicture()}
+        />
+      {:else if tab === 'shapeFormat' && fs.textboxSelected}
+        <ShapeFormatTab {...props} mainEditor={props.editor} {canEdit} />
+      {/if}
+    </div>
+    <div class="docs-ribbon-folds">
+      {#each layout.folded as group (group.key)}
+        <button
+          class="docs-ribbon-fold-button"
+          data-ribbon-fold={group.key}
+          aria-controls={group.node.id}
+          aria-expanded={layout.open?.key === group.key}
+          aria-label={group.label}
+          onclick={(event) => void layout.toggle(group, event.currentTarget, event.detail === 0)}
+          ><span>{group.label}</span><Icon kind="fold" /></button
+        >
+      {/each}
+    </div>
+  </div>
+</div>
+{#if pictureDialog && pictureSession?.dataUrl}
+  {@const PictureDialog = pictureDialog === 'crop' ? CropDialog : CutoutDialog}
+  <PictureDialog
+    dataUrl={pictureSession.dataUrl}
+    lang={props.lang}
+    {canEdit}
+    documentKey={props.documentKey}
+    canApply={pictureSession.canApply}
+    returnFocus={pictureSession.editor.view.dom}
+    onApply={applyPicture}
+    onCancel={cancelPictureDialog}
+  />
+{/if}
