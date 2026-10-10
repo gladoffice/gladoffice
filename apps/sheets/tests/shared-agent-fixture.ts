@@ -35,7 +35,7 @@ import {
 } from '../src/renderer/univer-state'
 import { ensureLazyRangeLoaded } from '../src/renderer/univer-sync'
 import type { OpExecutorContext } from '../src/renderer/op-executor'
-import type { AgentContext, Reply } from '@gladoffice/platform'
+import type { AgentContext, AgentHostPort, Reply } from '@gladoffice/platform'
 export function value<T>(reply: Reply<T>): T {
   if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
   return reply.value
@@ -45,6 +45,7 @@ export function workbookFixture(
   realRangeLoading = false,
   beforeJournal?: (commands: ICommandService) => void,
   configure?: (univer: Univer) => void,
+  outputs?: AgentHostPort,
 ) {
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
   univer.registerPlugin(UniverFormulaEnginePlugin)
@@ -268,7 +269,11 @@ export function workbookFixture(
       proposeOperations: () => ({ ok: false, error: 'Use the guarded controller' }),
     }),
   })
-  const surface = createSheetsAgentSurface({ sessionId: 'tab', host })
+  const surface = createSheetsAgentSurface({
+    sessionId: 'tab',
+    host,
+    ...(outputs ? { outputs } : {}),
+  })
   let n = 0
   const request = () => ({ sessionId: 'tab', requestId: `req-${++n}` })
   const begin = async (runId = 'run'): Promise<AgentContext> => {
