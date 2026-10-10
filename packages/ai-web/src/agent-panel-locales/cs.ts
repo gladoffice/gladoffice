@@ -48,9 +48,9 @@ export default {
   toolFailed: 'Nástroj selhal',
   keyboardHint: 'Enter pro odeslání · Shift+Enter pro nový řádek · Esc pro zastavení',
   noSaveNote: 'Změny AI se neukládají automaticky.',
-  copyReply: 'Copy reply', // i18n: untranslated
-  copied: 'Copied', // i18n: untranslated
-  continue: 'Continue', // i18n: untranslated
-  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
-  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
+  copyReply: 'Kopírovat odpověď',
+  copied: 'Zkopírováno',
+  continue: 'Pokračovat',
+  incomplete: 'Odpověď se zastavila před dokončením.',
+  trackRevisions: 'Sledovat úpravy AI jako změny',
 } satisfies AgentPanelStrings

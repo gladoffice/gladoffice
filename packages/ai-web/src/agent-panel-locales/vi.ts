@@ -48,9 +48,9 @@ export default {
   toolFailed: 'Công cụ thất bại',
   keyboardHint: 'Enter để gửi · Shift+Enter để xuống dòng · Esc để dừng',
   noSaveNote: 'Các thay đổi của AI không được lưu tự động.',
-  copyReply: 'Copy reply', // i18n: untranslated
-  copied: 'Copied', // i18n: untranslated
-  continue: 'Continue', // i18n: untranslated
-  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
-  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
+  copyReply: 'Sao chép câu trả lời',
+  copied: 'Đã sao chép',
+  continue: 'Tiếp tục',
+  incomplete: 'Câu trả lời đã dừng trước khi hoàn tất.',
+  trackRevisions: 'Theo dõi chỉnh sửa của AI dưới dạng thay đổi',
 } satisfies AgentPanelStrings

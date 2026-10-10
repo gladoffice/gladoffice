@@ -49,9 +49,9 @@ export default {
   toolFailed: 'Tool mislukt',
   keyboardHint: 'Enter om te versturen · Shift+Enter voor een nieuwe regel · Esc om te stoppen',
   noSaveNote: 'AI-wijzigingen worden niet automatisch opgeslagen.',
-  copyReply: 'Copy reply', // i18n: untranslated
-  copied: 'Copied', // i18n: untranslated
-  continue: 'Continue', // i18n: untranslated
-  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
-  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
+  copyReply: 'Antwoord kopiëren',
+  copied: 'Gekopieerd',
+  continue: 'Doorgaan',
+  incomplete: 'Het antwoord is gestopt voordat het klaar was.',
+  trackRevisions: 'AI-bewerkingen als wijzigingen bijhouden',
 } satisfies AgentPanelStrings

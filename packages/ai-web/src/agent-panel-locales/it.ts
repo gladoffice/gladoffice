@@ -49,9 +49,9 @@ export default {
   toolFailed: 'Errore dello strumento',
   keyboardHint: 'Enter per inviare · Shift+Enter per una nuova riga · Esc per interrompere',
   noSaveNote: 'Le modifiche dell’IA non vengono salvate automaticamente.',
-  copyReply: 'Copy reply', // i18n: untranslated
-  copied: 'Copied', // i18n: untranslated
-  continue: 'Continue', // i18n: untranslated
-  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
-  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
+  copyReply: 'Copia risposta',
+  copied: 'Copiato',
+  continue: 'Continua',
+  incomplete: 'La risposta si è interrotta prima di essere completata.',
+  trackRevisions: 'Registra le modifiche dell’IA come revisioni',
 } satisfies AgentPanelStrings

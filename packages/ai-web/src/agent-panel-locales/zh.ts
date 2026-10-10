@@ -48,9 +48,9 @@ export default {
   toolFailed: '工具运行失败',
   keyboardHint: 'Enter发送 · Shift+Enter换行 · Esc停止',
   noSaveNote: 'AI更改不会自动保存。',
-  copyReply: 'Copy reply', // i18n: untranslated
-  copied: 'Copied', // i18n: untranslated
-  continue: 'Continue', // i18n: untranslated
-  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
-  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
+  copyReply: '复制回复',
+  copied: '已复制',
+  continue: '继续',
+  incomplete: '回复在完成前已中断。',
+  trackRevisions: '将AI编辑记录为修订',
 } satisfies AgentPanelStrings

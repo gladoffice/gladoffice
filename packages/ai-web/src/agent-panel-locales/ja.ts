@@ -48,9 +48,9 @@ export default {
   toolFailed: 'ツールの実行に失敗',
   keyboardHint: 'Enterで送信 · Shift+Enterで改行 · Escで停止',
   noSaveNote: 'AIによる変更は自動保存されません。',
-  copyReply: 'Copy reply', // i18n: untranslated
-  copied: 'Copied', // i18n: untranslated
-  continue: 'Continue', // i18n: untranslated
-  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
-  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
+  copyReply: '回答をコピー',
+  copied: 'コピーしました',
+  continue: '続ける',
+  incomplete: '回答が完了する前に停止しました。',
+  trackRevisions: 'AIの編集を変更履歴として記録',
 } satisfies AgentPanelStrings

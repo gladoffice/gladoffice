@@ -48,9 +48,9 @@ export default {
   toolFailed: 'Falha na ferramenta',
   keyboardHint: 'Enter para enviar · Shift+Enter para uma nova linha · Esc para parar',
   noSaveNote: 'As alterações da IA não são salvas automaticamente.',
-  copyReply: 'Copy reply', // i18n: untranslated
-  copied: 'Copied', // i18n: untranslated
-  continue: 'Continue', // i18n: untranslated
-  incomplete: 'The answer stopped before it was finished.', // i18n: untranslated
-  trackRevisions: 'Track AI edits as revisions', // i18n: untranslated
+  copyReply: 'Copiar resposta',
+  copied: 'Copiado',
+  continue: 'Continuar',
+  incomplete: 'A resposta parou antes de terminar.',
+  trackRevisions: 'Controlar edições da IA como alterações',
 } satisfies AgentPanelStrings
