@@ -589,3 +589,79 @@ it('a stale clean-failure request cannot disturb a newer transaction for the sam
   expect(m.cell('data', 'A1').getValue()).toBe(2)
   expect(m.barrier()).toBe(0)
 })
+
+it.each(['formula-rewrite', 'second-rename'] as const)(
+  'mixed undo never reports a clean failure while a rename-rewritten formula is wrong (%s)',
+  async (where) => {
+    let armed = false
+    const m = mixedFixture({
+      beforeJournal: (commands) =>
+        commands.onCommandExecuted((event) => {
+          if (!armed) return
+          const params = event.params as { subUnitId?: string; name?: string }
+          const hit =
+            where === 'formula-rewrite'
+              ? event.id === 'sheet.mutation.set-range-values' &&
+                cellAt('total', 0, 0)(params as { subUnitId: string })
+              : event.id === 'sheet.mutation.set-worksheet-name' &&
+                params.subUnitId === 'total' &&
+                params.name === 'Total'
+          if (!hit) return
+          armed = false
+          throw new Error('Injected observer failure inside the rename cycle')
+        }),
+    })
+    await m.begin()
+    for (const [sheetId, name] of [
+      ['data', 'Staging'],
+      ['total', 'Data'],
+      ['data', 'Total'],
+    ])
+      await m.edit([{ op: 'rename_sheet', sheetId, name }])
+    await m.edit([{ op: 'set_cell', sheetId: 'data', address: 'A1', value: 7 }])
+    await m.output('total')
+    await m.finish()
+    const data = m.f.workbook.getSheetBySheetId('data')!
+    const total = m.f.workbook.getSheetBySheetId('total')!
+    total.getRange('B1').setFormula('=Total!A1+Data!A1')
+    const history = m.history()
+    armed = true
+    const request = m.undoRequest()
+    const first = await m.undo(request)
+    expect(armed).toBe(false)
+    const state = () => ({
+      names: [data.getSheetName(), total.getSheetName()],
+      imported: total.getRange('A1').getFormula(),
+      manual: total.getRange('B1').getFormula(),
+      journal: m.journal('total', '0:1')?.formula,
+      value: data.getRange('A1').getValue(),
+      output: m.targets[0]!.closed,
+    })
+    const unchanged = {
+      names: ['Total', 'Data'],
+      imported: '=Total!A1*2',
+      manual: '=Total!A1+Data!A1',
+      journal: '=Total!A1+Data!A1',
+      value: 7,
+      output: false,
+    }
+    if (first.ok || first.code !== 'aborted') {
+      // Not proven clean on the first pass: every lock stays until reconciliation.
+      expect(first).toMatchObject({ ok: false, code: 'indeterminate' })
+      expect(m.barrier()).toBe(1)
+      expect(await m.source.reconcileUndo!(request)).toMatchObject({ ok: false, code: 'aborted' })
+    }
+    expect(state()).toEqual(unchanged)
+    expect(m.history().undo).toEqual(history.undo)
+    expect(m.barrier()).toBe(0)
+    expect(await m.undo()).toMatchObject({ ok: true, value: { status: 'undone' } })
+    expect(state()).toEqual({
+      names: ['Data', 'Total'],
+      imported: '=Data!A1*2',
+      manual: '=Data!A1+Total!A1',
+      journal: '=Data!A1+Total!A1',
+      value: 2,
+      output: true,
+    })
+  },
+)

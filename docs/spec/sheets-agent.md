@@ -497,8 +497,9 @@ The coordinator, in the editor's serialized queue, runs these steps:
    reserved now conflict before any write), and capture a canonical pre-adoption
    snapshot: every target's grid content and content journal, owned format grid and
    journal fields, sheet properties, the full sheet-name map, the row/column
-   structure key, the canonical edit journal and the workbook's native undo and redo
-   stacks. The inverse is then applied under the existing held native/journal
+   structure key, the canonical (entry-order-insensitive) edit journal, every
+   resident formula when a rename takes part, and the workbook's native undo and
+   redo stacks. The inverse is then applied under the existing held native/journal
    authority inside one native undo batch, and the result is verified against the
    desired state.
 4. **Compensate on any failure.** If any step throws (including a native observer
@@ -517,8 +518,12 @@ The coordinator, in the editor's serialized queue, runs these steps:
    New runs and other undos are refused. The exact request (or a new undo request
    for the same receipts) retries compensation only when every target still equals
    either its snapshot or the state observed after the failed attempt, so a manual
-   edit made in between is never overwritten. Nothing is reported clean or done
-   until a verified compensation or a verified completion exists.
+   edit made in between is never overwritten. Because unrelated manual work may
+   have happened, a retry verifies the targets, sheet names, structure and
+   rename-affected resident formulas (not the whole journal), removes only this
+   transaction's native history items, and restores the redo stack only when no
+   other history was added. Nothing is reported clean or done until a verified
+   compensation or a verified completion exists.
 6. **Commit outputs.** After a verified source inverse, the coordinator records the
    source decision before any await, then calls `undoOutputs` with the retained
    reservation. A lost or failed reply returns `indeterminate`; reconciliation
@@ -546,9 +551,10 @@ Every mixed undo ends in exactly one of these reported states:
 - `undone`: every selective source target is restored and the host acknowledged
   removal of every output and finalization.
 - A clean failure (`conflict` result, or `aborted`/`forbidden`/`stale`/`unsupported`
-  reply): the workbook targets, journal, sheet names, structure and native
-  undo/redo stacks equal the pre-adoption snapshot, every output is still open, and
-  the output reservation release was acknowledged.
+  reply): the workbook targets, journal, sheet names, structure, rename-affected
+  formulas and native undo/redo stacks equal the pre-adoption snapshot (after a
+  reconciliation retry: the reduced comparison of step 5), every output is still
+  open, and the output reservation release was acknowledged.
 - `indeterminate`: locks and the exact transaction identity are retained for
   reconciliation; the workbook may contain a partial inverse, but no later
   operation treats it as clean, done or released.
@@ -567,7 +573,9 @@ It never reports `undone` or a clean failure for a partially applied state.
   calculation and selection commands. Across the host awaits, only the private
   source hold and the strong host barriers are held. Manual grid edits in those
   windows are ordinary later edits: before adoption they cause a clean conflict,
-  after the source decision they keep their own history and are preserved.
+  after the source decision they keep their own history and are preserved. While
+  the hold is held, lazy range loading and full preload return without loading
+  (the existing reserved-source behavior) and resume on the next request.
 - The strong host locks a mounted output only if its editor implements
   `EditorHandle.reserveAgentOutput`. The Sheets editor does not; once a CSV output
   tab has been mounted (opened), mixed undo fails closed with `unsupported` and
@@ -598,6 +606,9 @@ It never reports `undone` or a clean failure for a partially applied state.
 - `mixed undo keeps native undo redo movement and complete journal callbacks at %s format targets` (99, 100, 104)
 - `shared runtime sends a mixed Sheets run and reconciles its whole-run undo after a lost output acknowledgement`
 - `mixed undo never overwrites a manual edit made to a target while unresolved`
+- `mixed undo never reports a clean failure while a rename-rewritten formula is wrong` (throw in a rename's formula rewrite, and in the second step of a rename cycle)
+- `a stale clean-failure request cannot disturb a newer transaction for the same receipts`
+- `output-only undo removes an unchanged output and leaves an edited one with the workbook untouched`
 
 These run against real Univer commands and the real `createAgentOutputHost` strong
 host (`apps/sheets/tests/shared-agent-mixed-*.test.ts`); the runtime case uses a mock

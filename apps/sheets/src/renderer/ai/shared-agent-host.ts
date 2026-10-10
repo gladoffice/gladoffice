@@ -118,6 +118,8 @@ interface SourceTargets {
   protections: string[]
   renames: boolean
 }
+/** JSON [sheetId, row, column] key -> [formula, shared formula id]. */
+type FormulaIndex = Record<string, [string | null, string | null]>
 /** Canonical pre-adoption state compared after compensation. */
 interface SourceSnapshot {
   targets: SourceTargets
@@ -127,7 +129,8 @@ interface SourceSnapshot {
   names: string
   structure: string
   journal?: string
-  formulas?: string | null
+  /** Resident formulas when renames take part: an interceptor may rewrite any of them. */
+  formulas: FormulaIndex | null
   undo?: HistoryItem[]
   redo?: HistoryItem[]
   marks?: number[][]
@@ -851,18 +854,34 @@ export function createSheetsAgentHost(
           : entry,
     )
   /** Every resident formula; a rename interceptor may rewrite any of them. */
-  const formulaIndex = (ctx: OpExecutorContext) => {
-    const formulas: unknown[] = []
+  const formulaIndex = (ctx: OpExecutorContext): FormulaIndex => {
+    const formulas: FormulaIndex = {}
     for (const sheet of ctx.workbook.getSheets())
       sheet
         .getSheet()
         .getCellMatrix()
         .forValue((row, column, cell) => {
           if (cell?.f || cell?.si)
-            formulas.push([sheet.getSheetId(), row, column, cell.f ?? null, cell.si ?? null])
+            formulas[JSON.stringify([sheet.getSheetId(), row, column])] = [
+              cell.f ?? null,
+              cell.si ?? null,
+            ]
         })
-    return serialize(formulas)
+    return formulas
   }
+  /** Exact: identical index. Otherwise every captured formula equals one accepted state. */
+  const formulasMatch = (
+    live: FormulaIndex,
+    before: FormulaIndex,
+    exact: boolean,
+    observed?: FormulaIndex | null,
+  ) =>
+    (!exact || Object.keys(live).length === Object.keys(before).length) &&
+    Object.entries(before).every(
+      ([key, value]) =>
+        serialize(live[key] ?? null) === serialize(value) ||
+        (!!observed && serialize(live[key] ?? null) === serialize(observed[key] ?? null)),
+    )
   const sourceWritable = (ctx: OpExecutorContext) => {
     const planContext = options.planContext()
     return (
@@ -892,10 +911,10 @@ export function createSheetsAgentHost(
       ),
       names: serialize(sheetNames(ctx)),
       structure: structure(ctx),
+      formulas: targets.renames ? formulaIndex(ctx) : null,
       ...(exact
         ? {
             journal: canonicalJournal(ctx.state.editJournal),
-            formulas: targets.renames ? formulaIndex(ctx) : null,
             undo,
             redo: [...(service._redoStacks?.get(unit) ?? [])],
             marks: undo.map((item) => [item.undoMutations.length, item.redoMutations.length]),
@@ -917,9 +936,9 @@ export function createSheetsAgentHost(
         serialize(live.protections) === serialize(snapshot.protections) &&
         live.names === snapshot.names &&
         live.structure === snapshot.structure &&
+        (!snapshot.formulas || formulasMatch(live.formulas!, snapshot.formulas, exact)) &&
         (!exact ||
           (live.journal === snapshot.journal &&
-            live.formulas === snapshot.formulas &&
             snapshot.undo!.every(
               (item, index) =>
                 item.undoMutations.length === snapshot.marks![index]![0] &&
@@ -954,53 +973,26 @@ export function createSheetsAgentHost(
             value === before.protections[index] || value === observed.protections[index],
         ) &&
         (live.names === before.names || live.names === observed.names) &&
-        live.structure === before.structure
+        live.structure === before.structure &&
+        (!before.formulas ||
+          formulasMatch(live.formulas!, before.formulas, false, observed.formulas))
       )
     } catch {
       return false
     }
   }
-  /** Forward writes back to the snapshot under a fresh exact lease nested in the hold. */
-  const restoreSource = (
+  const restoreTargets = (
     ctx: OpExecutorContext,
-    snapshot: SourceSnapshot,
+    writes: {
+      renames: PropertyStep[]
+      protections: { sheetId: string; value: boolean }[]
+      formats: { target: FormatTarget; value: FormatSnapshot }[]
+      cells: { target: { sheetId: string; address: string }; grid: Content }[]
+    },
+    guard: SheetsAgentGuard,
     hold: SheetsSourceHold,
   ) => {
-    const { targets } = snapshot
-    const desiredNames = new Map(JSON.parse(snapshot.names) as [string, string][])
-    const liveNames = sheetNames(ctx)
-    const renames = planRenameSteps(
-      liveNames,
-      [...desiredNames]
-        .filter(([sheetId, name]) => liveNames.get(sheetId) !== name)
-        .map(([sheetId, name]) => ({
-          property: { kind: 'sheet-name' as const, sheetId, before: name, after: name },
-          value: name,
-        })),
-    )
-    const protections = targets.protections
-      .map((sheetId, index) => ({ sheetId, value: snapshot.protections[index]! }))
-      .filter(
-        ({ sheetId, value }) => readProperty(ctx, { kind: 'sheet-protection', sheetId }) !== value,
-      )
-    const formats = targets.formats
-      .map((target, index) => ({ target, value: snapshot.formats[index]! }))
-      .filter(({ target, value }) => !sameFormat(readFormatSnapshot(ctx, target), value))
-    const cells = targets.cells
-      .map((target, index) => ({ target, ...snapshot.cells[index]! }))
-      .filter(
-        ({ target, grid, journal }) =>
-          !sameContent(readContent(ctx, target), grid) ||
-          serialize(readJournalContent(ctx, target)) !== serialize(journal),
-      )
-    if (!renames.length && !protections.length && !formats.length && !cells.length) return
-    const guard: SheetsAgentGuard = {
-      assertCurrent() {
-        if (!sourceWritable(ctx))
-          throw new SheetsAgentError('stale', 'The workbook source is unavailable for rollback')
-      },
-      committed() {},
-    }
+    const { renames, protections, formats, cells } = writes
     const lease = reserveSheetsSourceSequence(
       ctx,
       [
@@ -1070,6 +1062,49 @@ export function createSheetsAgentHost(
       }
     }
   }
+  /** Forward writes back to the snapshot under a fresh exact lease nested in the hold. */
+  const restoreSource = (
+    ctx: OpExecutorContext,
+    snapshot: SourceSnapshot,
+    hold: SheetsSourceHold,
+  ) => {
+    const { targets } = snapshot
+    const desiredNames = new Map(JSON.parse(snapshot.names) as [string, string][])
+    const liveNames = sheetNames(ctx)
+    const renames = planRenameSteps(
+      liveNames,
+      [...desiredNames]
+        .filter(([sheetId, name]) => liveNames.get(sheetId) !== name)
+        .map(([sheetId, name]) => ({
+          property: { kind: 'sheet-name' as const, sheetId, before: name, after: name },
+          value: name,
+        })),
+    )
+    const protections = targets.protections
+      .map((sheetId, index) => ({ sheetId, value: snapshot.protections[index]! }))
+      .filter(
+        ({ sheetId, value }) => readProperty(ctx, { kind: 'sheet-protection', sheetId }) !== value,
+      )
+    const formats = targets.formats
+      .map((target, index) => ({ target, value: snapshot.formats[index]! }))
+      .filter(({ target, value }) => !sameFormat(readFormatSnapshot(ctx, target), value))
+    const cells = targets.cells
+      .map((target, index) => ({ target, ...snapshot.cells[index]! }))
+      .filter(
+        ({ target, grid, journal }) =>
+          !sameContent(readContent(ctx, target), grid) ||
+          serialize(readJournalContent(ctx, target)) !== serialize(journal),
+      )
+    const guard: SheetsAgentGuard = {
+      assertCurrent() {
+        if (!sourceWritable(ctx))
+          throw new SheetsAgentError('stale', 'The workbook source is unavailable for rollback')
+      },
+      committed() {},
+    }
+    if (renames.length || protections.length || formats.length || cells.length)
+      restoreTargets(ctx, { renames, protections, formats, cells }, guard, hold)
+  }
   /** Removes only this transaction's native items; exact mode restores both stacks. */
   const restoreHistory = (
     ctx: OpExecutorContext,
@@ -1087,6 +1122,13 @@ export function createSheetsAgentHost(
     } else if (undo) {
       const kept = undo.filter((item) => !ours.has(item))
       undo.splice(0, undo.length, ...kept)
+      // No manual history was added meanwhile: the redo stack is restored too.
+      if (
+        redo &&
+        kept.length === snapshot.undo!.length &&
+        kept.every((item, index) => item === snapshot.undo![index])
+      )
+        redo.splice(0, redo.length, ...snapshot.redo!)
     }
     service._updateStatus?.()
   }
