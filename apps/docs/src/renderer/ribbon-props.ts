@@ -93,7 +93,7 @@ export interface RibbonProps {
   onSave: () => void
   onSaveAs: () => void
   documentCommands?: DocsCommandRegistry
-  showAi: boolean
+  /** Opens the shell's AI assistant dock with the current selection. */
   onToggleAi: () => void
   section: SectionSettings | null
   onSection: (next: SectionSettings) => void

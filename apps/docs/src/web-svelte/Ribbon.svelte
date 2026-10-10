@@ -556,7 +556,6 @@
             <div class="ribbon-group-items">
               <button
                 class="rb-big ai-entry"
-                class:active={props.showAi}
                 disabled={!active}
                 data-tip={t('aiOpenAssistant')}
                 onclick={() => ai('open')}
