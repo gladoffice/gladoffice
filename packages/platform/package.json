@@ -6,7 +6,8 @@
   "license": "Apache-2.0",
   "description": "Browser-only files, recovery, settings and operating-system capabilities for GladOffice",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./op-catalog": "./src/op-catalog.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -1,54 +1,22 @@
 import { createHash } from 'node:crypto'
 
-export type GuideDomain = 'slides' | 'docs' | 'sheets' | 'design' | 'text'
+import {
+  canonicalJson,
+  type GuideDomain,
+  type JsonSchema,
+  type OpCatalogBody,
+  type OpEntry,
+  type OpGroupEntry,
+} from '../../platform/src/op-catalog'
 
-/** The subset of JSON Schema the op catalogs use (zod's output and the docs tool schemas). */
-export interface JsonSchema {
-  type?: string | string[]
-  const?: unknown
-  enum?: unknown[]
-  properties?: Record<string, JsonSchema>
-  required?: string[]
-  items?: JsonSchema
-  anyOf?: JsonSchema[]
-  oneOf?: JsonSchema[]
-  description?: string
-  [key: string]: unknown
-}
+// The catalog types are shared with the in-app agent (packages/platform/src/op-catalog.ts).
+export type { GuideDomain, JsonSchema, OpEntry, OpGroupEntry }
 
-export interface OpEntry {
-  op: string
-  group: string
-  /** the fields as an agent writes them; printed after the op name */
-  signature: string
-  note?: string
-  /** false: the app accepts the op but the CLI cannot run it headless */
-  available?: false
-  reason?: string
-  /** input schema of the op object (sheets, docs content ops) */
-  schema?: JsonSchema
-  /** docs block ops: whether `target` is required, optional or refused */
-  target?: 'required' | 'optional' | 'none'
-  keys?: string[]
-  /** slides: the group guide's markdown for this op */
-  doc?: string
-  examples?: string[]
-}
-
-export interface OpGroupEntry {
-  name: string
-  summary?: string
-  ops: string[]
-}
-
-export interface OpCatalog {
-  domain: GuideDomain
+export interface OpCatalog extends OpCatalogBody {
   fingerprint: string
-  groups: OpGroupEntry[]
-  ops: OpEntry[]
 }
 
-export function withFingerprint(catalog: Omit<OpCatalog, 'fingerprint'>): OpCatalog {
+export function withFingerprint(catalog: OpCatalogBody): OpCatalog {
   return {
     domain: catalog.domain,
     fingerprint: fingerprint(catalog),
@@ -58,18 +26,7 @@ export function withFingerprint(catalog: Omit<OpCatalog, 'fingerprint'>): OpCata
 }
 
 export function fingerprint(value: unknown): string {
-  return createHash('sha256').update(canonical(value)).digest('hex').slice(0, 12)
-}
-
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
-  if (value && typeof value === 'object') {
-    const keys = Object.keys(value as Record<string, unknown>).sort()
-    return `{${keys
-      .map((k) => `${JSON.stringify(k)}:${canonical((value as Record<string, unknown>)[k])}`)
-      .join(',')}}`
-  }
-  return JSON.stringify(value) ?? 'null'
+  return createHash('sha256').update(canonicalJson(value)).digest('hex').slice(0, 12)
 }
 
 const WIDTH = 110

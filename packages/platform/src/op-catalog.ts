@@ -1,0 +1,300 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Browser-safe helpers shared by the op catalogs (text, design) that the CLI, the
+ * MCP server and the in-app agent all use. No Node APIs, no zod: the catalogs
+ * bring their own schemas. Not re-exported by the package index, so the shell's
+ * initial bundle never carries it (import `@gladoffice/platform/op-catalog`).
+ */
+
+export type GuideDomain = 'slides' | 'docs' | 'sheets' | 'design' | 'text'
+
+/** The subset of JSON Schema the op catalogs use (zod's output and the docs tool schemas). */
+export interface JsonSchema {
+  type?: string | string[]
+  const?: unknown
+  enum?: unknown[]
+  properties?: Record<string, JsonSchema>
+  required?: string[]
+  items?: JsonSchema
+  anyOf?: JsonSchema[]
+  oneOf?: JsonSchema[]
+  description?: string
+  [key: string]: unknown
+}
+
+export interface OpEntry {
+  op: string
+  group: string
+  /** the fields as an agent writes them; printed after the op name */
+  signature: string
+  note?: string
+  /** false: the app accepts the op but the CLI cannot run it headless */
+  available?: false
+  reason?: string
+  /** input schema of the op object (sheets, docs content ops) */
+  schema?: JsonSchema
+  /** docs block ops: whether `target` is required, optional or refused */
+  target?: 'required' | 'optional' | 'none'
+  keys?: string[]
+  /** slides: the group guide's markdown for this op */
+  doc?: string
+  examples?: string[]
+}
+
+export interface OpGroupEntry {
+  name: string
+  summary?: string
+  ops: string[]
+}
+
+/** A catalog before the CLI adds its fingerprint. */
+export interface OpCatalogBody {
+  domain: GuideDomain
+  groups: OpGroupEntry[]
+  ops: OpEntry[]
+}
+
+/** Reasons an op batch fails (a subset of the CLI's error reasons). */
+export type OpFailureReason = 'unknown_op' | 'op_rejected' | 'out_of_range' | 'target_not_found'
+
+export interface OpFailure {
+  index: number
+  op: string
+  error: string
+  reason: OpFailureReason
+  valid_range?: [number, number]
+  available?: string[]
+  supported?: string[]
+  usage?: string
+  did_you_mean?: string
+}
+
+/** A rejected op inside a batch; the batch runner turns it into an `OpFailure`. */
+export class OpError extends Error {
+  constructor(
+    message: string,
+    readonly reason: OpFailureReason = 'op_rejected',
+    readonly extra: Partial<OpFailure> = {},
+  ) {
+    super(message)
+  }
+}
+
+/** `{a, b?}`: the op's fields (without `op`), optional ones marked. */
+export function signatureOf(schema: JsonSchema): string {
+  const required = new Set(schema.required ?? [])
+  const fields = Object.keys(schema.properties ?? {})
+    .filter((k) => k !== 'op')
+    .map((k) => `${k}${required.has(k) ? '' : '?'}`)
+  return `{${fields.join(', ')}}`
+}
+
+/** Sorted-key JSON, so equal values give equal text whatever their key order. */
+export function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
+  if (value && typeof value === 'object') {
+    const keys = Object.keys(value as Record<string, unknown>).sort()
+    return `{${keys
+      .map((k) => `${JSON.stringify(k)}:${canonicalJson((value as Record<string, unknown>)[k])}`)
+      .join(',')}}`
+  }
+  return JSON.stringify(value) ?? 'null'
+}
+
+/** A short, synchronous revision tag for a catalog (FNV-1a; not a security hash). */
+export function catalogRevision(value: unknown): string {
+  let hash = 0x811c9dc5
+  for (const ch of canonicalJson(value)) {
+    hash ^= ch.codePointAt(0)!
+    hash = Math.imul(hash, 0x01000193) >>> 0
+  }
+  return hash.toString(16).padStart(8, '0')
+}
+
+// ── typo suggestions ──────────────────────────────────────────────────
+
+/** Optimal-string-alignment distance: one transposition counts as one edit, so "blod" is one step from "bold". */
+function distance(a: string, b: string): number {
+  const rows = a.length + 1
+  const cols = b.length + 1
+  const d: number[] = new Array(rows * cols)
+  for (let i = 0; i < rows; i++) d[i * cols] = i
+  for (let j = 0; j < cols; j++) d[j] = j
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1
+      let v = Math.min(
+        d[(i - 1) * cols + j]! + 1,
+        d[i * cols + j - 1]! + 1,
+        d[(i - 1) * cols + j - 1]! + cost,
+      )
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        v = Math.min(v, d[(i - 2) * cols + j - 2]! + 1)
+      }
+      d[i * cols + j] = v
+    }
+  }
+  return d[rows * cols - 1]!
+}
+
+/** Bounds for typo suggestion: distance() is quadratic, so cap inputs. */
+export const MAX_SUGGEST_INPUT_CHARS = 64
+export const MAX_SUGGEST_CANDIDATES = 500
+export const MAX_SUGGEST_CANDIDATE_CHARS = 128
+
+/** The closest candidate when the typo is small enough to be a typo; undefined when nothing is near. */
+export function didYouMean(input: string, candidates: Iterable<string>): string | undefined {
+  const needle = input.toLowerCase().slice(0, MAX_SUGGEST_INPUT_CHARS)
+  if (!needle) return undefined
+  const budget = Math.max(2, Math.floor(needle.length / 3))
+  let best: { name: string; d: number } | undefined
+  let scanned = 0
+  for (const name of candidates) {
+    if (scanned >= MAX_SUGGEST_CANDIDATES) break
+    scanned += 1
+    if (name.length > MAX_SUGGEST_CANDIDATE_CHARS) continue
+    const d = distance(needle, name.toLowerCase())
+    if (d > budget || d >= needle.length || (best && d >= best.d)) continue
+    best = { name, d }
+  }
+  return best?.name
+}
+
+// ── compact tool schemas ───────────────────────────────────────────────
+
+/** Longest op description kept in a tool schema. */
+export const DESCRIPTION_CHARS = 60
+
+/** Keys that only constrain or annotate; the op runner rejects the value with a better message. */
+const DROPPED_KEYS = new Set([
+  'description',
+  'title',
+  'default',
+  'examples',
+  'pattern',
+  'format',
+  'minLength',
+  'maxLength',
+  'minimum',
+  'maximum',
+  'exclusiveMinimum',
+  'exclusiveMaximum',
+  'multipleOf',
+  'minItems',
+  'maxItems',
+  'uniqueItems',
+  'propertyNames',
+  'additionalProperties',
+  '$schema',
+  'id',
+  '$id',
+])
+
+/** Object nesting kept under an op; deeper objects are a bare `object` (the guide and the usage line of a rejected op have the rest). */
+export const MAX_DEPTH = 2
+
+/**
+ * The client-safe subset of JSON Schema: no `type` arrays, no `const`, no `$ref`, no
+ * leaf descriptions; `oneOf` becomes `anyOf`, nested unions are flattened and deduplicated.
+ */
+export function compactSchema(schema: JsonSchema, depth = 0): JsonSchema {
+  const variants = unionVariants(schema, depth)
+  if (variants) return variants.length === 1 ? variants[0]! : { anyOf: variants }
+  if (Array.isArray(schema.type)) {
+    if (schema.type.length !== 1) {
+      const split = dedupeSchemas(
+        schema.type.map((t) => compactSchema({ ...schema, type: t }, depth)),
+      )
+      return split.length === 1 ? split[0]! : { anyOf: split }
+    }
+    return compactSchema({ ...schema, type: schema.type[0] }, depth)
+  }
+  const out: JsonSchema = {}
+  for (const [key, value] of Object.entries(schema)) {
+    if (DROPPED_KEYS.has(key) || value === undefined) continue
+    if (key === 'const') {
+      out.enum = [value]
+    } else if (key === 'properties') {
+      if (depth >= MAX_DEPTH) continue
+      out.properties = Object.fromEntries(
+        Object.entries(value as Record<string, JsonSchema>).map(([k, v]) => [
+          k,
+          compactSchema(v, depth + 1),
+        ]),
+      )
+    } else if (key === 'items') {
+      out.items = compactSchema(value as JsonSchema, depth)
+    } else if (key === 'required') {
+      if (depth < MAX_DEPTH && (value as string[]).length) out.required = value as string[]
+    } else if (key === 'enum') {
+      out.enum = value as unknown[]
+    } else if (key === 'type') {
+      out.type = value as string
+    }
+  }
+  if (out.enum) delete out.type
+  return out
+}
+
+function unionVariants(schema: JsonSchema, depth: number): JsonSchema[] | undefined {
+  const raw = schema.anyOf ?? schema.oneOf
+  if (!raw) return undefined
+  const flat: JsonSchema[] = []
+  for (const v of raw) {
+    const c = compactSchema(v, depth)
+    if (c.anyOf && Object.keys(c).length === 1) flat.push(...c.anyOf)
+    else flat.push(c)
+  }
+  return dedupeSchemas(flat)
+}
+
+/** Drops schemas equal to an earlier one (by JSON text). */
+export function dedupeSchemas(schemas: JsonSchema[]): JsonSchema[] {
+  const seen = new Set<string>()
+  return schemas.filter((s) => {
+    const key = JSON.stringify(s)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+/** The first line of a note, cut at a word near DESCRIPTION_CHARS. */
+export function shortDescription(text: string | undefined): string | undefined {
+  if (!text) return undefined
+  const line = text.replace(/\s+/g, ' ').trim()
+  if (!line) return undefined
+  if (line.length <= DESCRIPTION_CHARS) return line
+  const cut = line.slice(0, DESCRIPTION_CHARS - 1)
+  const space = cut.lastIndexOf(' ')
+  return `${space > DESCRIPTION_CHARS / 2 ? cut.slice(0, space) : cut}…`
+}
+
+/** One `anyOf` variant of an ops array: the `op` literal, its fields and a short description. */
+export function opVariant(
+  entry: OpEntry,
+  fields: { properties: Record<string, JsonSchema>; required: string[] },
+  description: string | undefined,
+): JsonSchema {
+  const out: JsonSchema = {
+    type: 'object',
+    properties: { op: { enum: [entry.op] }, ...fields.properties },
+    required: ['op', ...fields.required],
+  }
+  if (description) out.description = description
+  return out
+}
+
+/** The variant of an op whose catalog entry carries a JSON schema (sheets, text, design). */
+export function schemaVariant(entry: OpEntry): JsonSchema {
+  const schema = compactSchema(entry.schema ?? { type: 'object' })
+  const { op: _op, ...properties } = schema.properties ?? {}
+  const required = (schema.required ?? []).filter((k) => k !== 'op')
+  return opVariant(entry, { properties, required }, shortDescription(entry.note))
+}
+
+/** `{ type: "array", items: { anyOf: [one object per callable op] } }` for a schema catalog. */
+export function schemaOpsArray(catalog: Pick<OpCatalogBody, 'ops'>): JsonSchema {
+  const items = catalog.ops.filter((e) => e.available !== false).map(schemaVariant)
+  return { type: 'array', items: { anyOf: items } }
+}

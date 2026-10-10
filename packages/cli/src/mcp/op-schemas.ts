@@ -1,3 +1,12 @@
+import {
+  compactSchema,
+  dedupeSchemas,
+  DESCRIPTION_CHARS,
+  MAX_DEPTH,
+  opVariant,
+  schemaVariant,
+  shortDescription,
+} from '../../../platform/src/op-catalog'
 import { loadCatalog } from '../commands/guide'
 import type { GuideDomain, JsonSchema, OpCatalog, OpEntry } from '../op-catalog'
 
@@ -10,108 +19,8 @@ import type { GuideDomain, JsonSchema, OpCatalog, OpEntry } from '../op-catalog'
  * is used to validate a call; that stays with the CLI's structured op errors.
  */
 
-export const DESCRIPTION_CHARS = 60
-
-/** Keys that only constrain or annotate; the CLI rejects the value with a better message. */
-const DROPPED_KEYS = new Set([
-  'description',
-  'title',
-  'default',
-  'examples',
-  'pattern',
-  'format',
-  'minLength',
-  'maxLength',
-  'minimum',
-  'maximum',
-  'exclusiveMinimum',
-  'exclusiveMaximum',
-  'multipleOf',
-  'minItems',
-  'maxItems',
-  'uniqueItems',
-  'propertyNames',
-  'additionalProperties',
-  '$schema',
-  'id',
-  '$id',
-])
-
-/**
- * The client-safe subset of JSON Schema: no `type` arrays, no `const`, no `$ref`, no
- * leaf descriptions; `oneOf` becomes `anyOf`, nested unions are flattened and deduplicated.
- */
-/** Object nesting kept under an op; deeper objects are a bare `object` (the guide and the usage line of a rejected op have the rest). */
-export const MAX_DEPTH = 2
-
-export function compactSchema(schema: JsonSchema, depth = 0): JsonSchema {
-  const variants = unionVariants(schema, depth)
-  if (variants) return variants.length === 1 ? variants[0]! : { anyOf: variants }
-  if (Array.isArray(schema.type)) {
-    if (schema.type.length !== 1) {
-      const split = dedupe(schema.type.map((t) => compactSchema({ ...schema, type: t }, depth)))
-      return split.length === 1 ? split[0]! : { anyOf: split }
-    }
-    return compactSchema({ ...schema, type: schema.type[0] }, depth)
-  }
-  const out: JsonSchema = {}
-  for (const [key, value] of Object.entries(schema)) {
-    if (DROPPED_KEYS.has(key) || value === undefined) continue
-    if (key === 'const') {
-      out.enum = [value]
-    } else if (key === 'properties') {
-      if (depth >= MAX_DEPTH) continue
-      out.properties = Object.fromEntries(
-        Object.entries(value as Record<string, JsonSchema>).map(([k, v]) => [
-          k,
-          compactSchema(v, depth + 1),
-        ]),
-      )
-    } else if (key === 'items') {
-      out.items = compactSchema(value as JsonSchema, depth)
-    } else if (key === 'required') {
-      if (depth < MAX_DEPTH && (value as string[]).length) out.required = value as string[]
-    } else if (key === 'enum') {
-      out.enum = value as unknown[]
-    } else if (key === 'type') {
-      out.type = value as string
-    }
-  }
-  if (out.enum) delete out.type
-  return out
-}
-
-function unionVariants(schema: JsonSchema, depth: number): JsonSchema[] | undefined {
-  const raw = schema.anyOf ?? schema.oneOf
-  if (!raw) return undefined
-  const flat: JsonSchema[] = []
-  for (const v of raw) {
-    const c = compactSchema(v, depth)
-    if (c.anyOf && Object.keys(c).length === 1) flat.push(...c.anyOf)
-    else flat.push(c)
-  }
-  return dedupe(flat)
-}
-
-function dedupe(schemas: JsonSchema[]): JsonSchema[] {
-  const seen = new Set<string>()
-  return schemas.filter((s) => {
-    const key = JSON.stringify(s)
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-}
-
-export function shortDescription(text: string | undefined): string | undefined {
-  if (!text) return undefined
-  const line = text.replace(/\s+/g, ' ').trim()
-  if (!line) return undefined
-  if (line.length <= DESCRIPTION_CHARS) return line
-  const cut = line.slice(0, DESCRIPTION_CHARS - 1)
-  const space = cut.lastIndexOf(' ')
-  return `${space > DESCRIPTION_CHARS / 2 ? cut.slice(0, space) : cut}…`
-}
+// The compaction is shared with the in-app agent catalogs (packages/platform/src/op-catalog.ts).
+export { compactSchema, DESCRIPTION_CHARS, MAX_DEPTH, shortDescription }
 
 interface ParsedFields {
   properties: Record<string, JsonSchema>
@@ -213,7 +122,7 @@ function typeSchema(text: string): JsonSchema {
   } else if (literals.length) {
     others.unshift({ enum: literals })
   }
-  const all = dedupe(others)
+  const all = dedupeSchemas(others)
   if (all.length === 0) return {}
   return all.length === 1 ? all[0]! : { anyOf: all }
 }
@@ -249,26 +158,8 @@ const TARGET: JsonSchema = { type: 'object' }
 /** Groups whose ops act on the whole deck or pick their own page; the others address target.slide (+ el). */
 const SLIDES_TARGET_OPTIONAL = new Set(['deck', 'slide'])
 
-function variant(
-  entry: OpEntry,
-  fields: ParsedFields,
-  description: string | undefined,
-): JsonSchema {
-  const out: JsonSchema = {
-    type: 'object',
-    properties: { op: { enum: [entry.op] }, ...fields.properties },
-    required: ['op', ...fields.required],
-  }
-  if (description) out.description = description
-  return out
-}
-
-function sheetsVariant(entry: OpEntry): JsonSchema {
-  const schema = compactSchema(entry.schema ?? { type: 'object' })
-  const { op: _op, ...properties } = schema.properties ?? {}
-  const required = (schema.required ?? []).filter((k) => k !== 'op')
-  return variant(entry, { properties, required }, shortDescription(entry.note))
-}
+const variant = opVariant
+const sheetsVariant = schemaVariant
 
 function docsVariant(entry: OpEntry): JsonSchema {
   if (entry.schema) return sheetsVariant(entry)
