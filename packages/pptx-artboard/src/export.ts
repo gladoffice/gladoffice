@@ -630,11 +630,11 @@ export async function writeElements(
               ),
             )
       } else if (el.type === 'table') {
-        writeTableStyle(el, opened.archive)
+        const styleId = writeTableStyle(el, opened.archive, slide.path)
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
         appendRawElements(opened, index, [
           tableXml(
-            el,
+            styleId && styleId !== el.styleId ? { ...el, styleId } : el,
             Math.max(1, ...ids) + 1,
             (text) =>
               paragraphs(text, (href) => {

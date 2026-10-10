@@ -77,3 +77,23 @@ corners, background compositing, text editing, malformed metadata, hyperlinks an
 mixed run/break order. An unedited patch save preserves every input package part.
 This is unit-level interoperability validation, not an interactive Microsoft
 PowerPoint or browser-rendering acceptance run.
+
+## Multiple themes using the same style GUID
+
+A table style part is global to the presentation. If two slide themes resolve the
+same source GUID to different definitions, writing both under that GUID makes the
+second table adopt the first table's colors. Export compares resolved definitions
+against the destination slide theme. Compatible definitions keep their original GUID;
+only a conflicting definition receives a deterministic custom GUID. The in-memory
+source table identity is not mutated. Re-import preserves the exported custom GUID
+and its conditional styling. This exception preserves both looks without baking
+inherited colors into cells; exact original GUID identity for the conflicting table
+requires a future full theme round trip.
+
+Acceptance: `conflicting resolved definitions from different slide themes preserve
+both table looks` uses a schema-valid deck with distinct slide masters and themes.
+
+Compatible built-in definitions retain their theme references in the destination,
+so rewriting one table on an original-package save cannot recolor an untouched table
+that uses the same GUID under another theme. The regression also checks the untouched
+slide XML remains byte-identical.

@@ -544,24 +544,69 @@ export function keepTableStyle(
   }
 }
 
-/** Add a definition and the required OPC links without changing an existing definition. */
-export function writeTableStyle(t: TableElement, archive: PackageArchive): void {
-  const styleId = tableStyleId(t.styleId)
-  if (!styleId) return
+/** Semantic style contents for comparing equivalent definitions across theme contexts. */
+function definitionKey(definition: Node, theme: Theme | undefined): string {
+  const resolved = node(materialize(definition, theme))
+  return JSON.stringify(resolved, (key, value: unknown) => {
+    if (key === '@_styleId' || key === '@_styleName' || key.startsWith('@_xmlns')) return undefined
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
+      : value
+  })
+}
+
+/** A stable local identifier; collisions are checked against the destination style list. */
+function definitionGuid(value: string): string {
+  const chunks = [0x811c9dc5, 0x9e3779b9, 0x85ebca6b, 0xc2b2ae35]
+    .map((seed) => {
+      let hash = seed
+      for (let i = 0; i < value.length; i++)
+        hash = Math.imul(hash ^ value.charCodeAt(i), 0x01000193)
+      return (hash >>> 0).toString(16).padStart(8, '0')
+    })
+    .join('')
+    .toUpperCase()
+  return `{${chunks.slice(0, 8)}-${chunks.slice(8, 12)}-${chunks.slice(12, 16)}-${chunks.slice(16, 20)}-${chunks.slice(20)}}`
+}
+
+/**
+ * Ensure the destination definition and return its exported GUID. Keep the source GUID
+ * unless another table has already used it for a different resolved theme definition.
+ */
+export function writeTableStyle(
+  t: TableElement,
+  archive: PackageArchive,
+  slidePath?: string,
+): string | undefined {
+  const sourceId = tableStyleId(t.styleId)
+  if (!sourceId) return undefined
   const def =
-    tableStyleId(t.pptxStyle?.styleId) === styleId ? t.pptxStyle?.definitionXml : undefined
+    tableStyleId(t.pptxStyle?.styleId) === sourceId ? t.pptxStyle?.definitionXml : undefined
   const definition =
     typeof def === 'string' && fragment(def, ['a:tblStyle'])
       ? def
-      : getBuiltinTableStyleXml(styleId)
-  if (!definition) return
+      : getBuiltinTableStyleXml(sourceId)
+  if (!definition) return sourceId
   const path = 'ppt/tableStyles.xml'
-  const before = archive.readText(path)
-  const root = node(parse(before ?? '')['a:tblStyleLst'])
+  const root = node(parse(archive.readText(path) ?? '')['a:tblStyleLst'])
   const styles = array(root['a:tblStyle'])
-  if (styles.some((s) => String(s['@_styleId']).toUpperCase() === styleId)) return
-  const added = node(parse(definition)['a:tblStyle'])
-  if (String(added['@_styleId']).toUpperCase() !== styleId) return
+  let added = node(parse(definition)['a:tblStyle'])
+  if (tableStyleId(added['@_styleId']) !== sourceId) return sourceId
+  const theme = slidePath ? tableStyleContext(archive, slidePath).theme : undefined
+  const key = definitionKey(added, theme)
+  // Keep a compatible built-in theme reference dynamic, especially on patch saves:
+  // another untouched slide may use the same GUID with a different theme.
+  const builtin = getBuiltinTableStyleXml(sourceId)
+  const themed = builtin ? node(parse(builtin)['a:tblStyle']) : undefined
+  if (themed && definitionKey(themed, theme) === key) added = themed
+  let styleId = sourceId
+  let attempt = 0
+  for (;;) {
+    const existing = styles.find((s) => tableStyleId(s['@_styleId']) === styleId)
+    if (!existing) break
+    if (definitionKey(existing, theme) === key) return styleId
+    styleId = definitionGuid(sourceId + key + String(attempt++))
+  }
   added['@_styleId'] = styleId
   root['@_xmlns:a'] ??= A
   root['@_def'] ??= styleId
@@ -596,4 +641,5 @@ export function writeTableStyle(t: TableElement, archive: PackageArchive): void 
     types.Override = overrides
     set('[Content_Types].xml', xml('Types', types))
   }
+  return styleId
 }
