@@ -943,6 +943,14 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
     const zoom = zoomOf(src)
     if (zoom) el.zoom = zoom
   }
+  // an equation GladOffice saved: a picture named Equation, its LaTeX the alternative text
+  if (
+    el?.type === 'image' &&
+    src?.type === 'picture' &&
+    /^Equation\b/.test(src.name ?? '') &&
+    src.descr
+  )
+    el.equation = src.descr
   return el
 }
 

@@ -337,6 +337,8 @@ export interface ImageElement extends ElementBase, Effects {
   src: string
   /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
   zoom?: ImageZoom
+  /** an equation: its LaTeX (the picture is the formula drawn) */
+  equation?: string
   /** natural aspect used by crop math (w/h), 0 when unknown */
   naturalAspect?: number
   /** crop pan offsets, 0..1 fraction of the overflow */

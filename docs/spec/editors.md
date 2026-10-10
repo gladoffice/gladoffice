@@ -797,6 +797,22 @@ on its own`.
 - **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
 round-trip through PowerPoint`.
 
+### Equations (new Slides P3)
+
+- **Model:** an equation is a picture with `ImageElement.equation`, its LaTeX. The
+  picture is the formula drawn by the browser's MathML (the same LaTeX → OMML → MathML
+  path as Docs and Sheets), black on transparent, at twice its size.
+- **Insert › Equation** (the Elements panel): the Equation dialog with PowerPoint's
+  common formulas, a LaTeX box and a live preview; Insert puts the formula on the slide.
+  Edit Equation (the picture toolbar, or a double-click) opens it again; Update redraws
+  the picture where it is.
+- **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
+  picture's alternative text, so it comes back as an equation; OMML is not written
+  (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
+  still open in compatibility mode.
+- **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
+  `the equation dialog inserts and updates a formula`.
+
 ### Zoom (new Slides P3)
 
 - **Model:** a zoom is a picture of its target with a page link and `ImageElement.zoom`

@@ -322,7 +322,9 @@ function flatten(group: Extract<CanvasElement, { type: 'group' }>): CanvasElemen
 const zoomName = (el: CanvasElement, n: number) =>
   el.type === 'image' && el.zoom
     ? `${el.zoom.kind === 'section' ? 'Section' : 'Slide'} Zoom ${n + 1}`
-    : undefined
+    : el.type === 'image' && el.equation !== undefined
+      ? `Equation ${n + 1}`
+      : undefined
 
 /** artboard effects as PowerPoint presets */
 const EFFECTS: Record<ElementAnimation['effect'], Pick<SlideAnimation, 'effect' | 'direction'>> = {
@@ -569,6 +571,8 @@ async function picture(
     ext: image.ext,
     offset: offset(el),
     ...(name ? { name } : {}),
+    // an equation's LaTeX is its alternative text, and how it comes back
+    ...(el.equation ? { descr: el.equation } : {}),
   })
   if (!added) return false
   // the artboard's cover-fit crop as the fraction cut from each edge

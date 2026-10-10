@@ -124,6 +124,18 @@
       }}
     />
   </div>
+  {@render sectionLabel(t('Symbols'))}
+  <div class="px-3">
+    <button
+      type="button"
+      data-insert-equation
+      class="{ZOOM_BTN} w-full"
+      onclick={() => {
+        editor.clearSelection()
+        ui.dialog = 'equation'
+      }}>{t('Equation')}</button
+    >
+  </div>
   {#if resolveKind(editor.doc) === 'deck'}
     <!-- Insert › Zoom: pictures of slides or sections the show zooms into -->
     {@render sectionLabel(t('Zoom'))}

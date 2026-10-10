@@ -551,6 +551,9 @@
 .gladoffice-artboard .h-12 {
     height: calc(var(--spacing) * 12);
   }
+.gladoffice-artboard .h-14 {
+    height: calc(var(--spacing) * 14);
+  }
 .gladoffice-artboard .h-16 {
     height: calc(var(--spacing) * 16);
   }
@@ -592,6 +595,9 @@
   }
 .gladoffice-artboard .min-h-0 {
     min-height: 0px;
+  }
+.gladoffice-artboard .min-h-24 {
+    min-height: calc(var(--spacing) * 24);
   }
 .gladoffice-artboard .min-h-\[45\%\] {
     min-height: 45%;

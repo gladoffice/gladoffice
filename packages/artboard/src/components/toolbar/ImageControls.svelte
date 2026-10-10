@@ -14,6 +14,7 @@
   import GeneratedControls from './GeneratedControls.svelte'
   import SliderRow from './SliderRow.svelte'
   import { GHOST_BTN } from './shared'
+  import { ui } from '../uiState.svelte'
 
   let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
 
@@ -146,6 +147,14 @@
       e.currentTarget.value = ''
     }}
   />
+{/if}
+{#if single && img.equation !== undefined}
+  <button
+    type="button"
+    data-edit-equation
+    class={GHOST_BTN}
+    onclick={() => (ui.dialog = 'equation')}>{t('Edit equation')}</button
+  >
 {/if}
 {#if single && img.zoom}
   <!-- Zoom Tools › Return to Zoom -->

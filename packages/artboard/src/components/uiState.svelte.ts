@@ -13,6 +13,7 @@ type EditorDialog =
   | 'custom-shows'
   | 'zoom-slide'
   | 'zoom-section'
+  | 'equation'
   | null
 
 const PAGES_KEY = 'oab:pages-collapsed'
