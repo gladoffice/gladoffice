@@ -101,6 +101,7 @@ export const PARAGRAPH_KEYS = [
   'spaceBefore',
   'spaceAfter',
   'level',
+  'rtl',
 ] as const satisfies readonly (keyof ParagraphProps)[]
 
 /** A paragraph's own properties: valid ones that differ from the box (`el`), if given. */
@@ -119,6 +120,7 @@ export function paragraphProps(
   const level = p.level
   if (typeof level === 'number' && Number.isInteger(level) && level > 0 && level <= 8)
     out.level = level
+  if (p.rtl === true) out.rtl = true
   return out
 }
 const ALIGNS = new Set(['left', 'center', 'right', 'justify'])

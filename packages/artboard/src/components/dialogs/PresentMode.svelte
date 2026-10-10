@@ -4,11 +4,14 @@
   import { ChevronLeft, ChevronRight, MonitorOff, PenLine, Pointer, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { pageHeight, stepShown } from '../../utils/pages'
+  import { pageHeight, showOrder, stepShown } from '../../utils/pages'
   import { safeLinkUrl } from '../../utils/links'
+  import { sectionRanges } from '../../sections/sections'
   import { ANIMATION_CSS, transitionAnimation } from '../../animation/keyframes'
   import { oabPlayer } from '../../animation/player'
   import { buildTimeline } from '../../animation/timeline'
+  import { morphPairs, playMorph } from '../../animation/morph'
+  import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
@@ -25,7 +28,13 @@
    */
   type Nav = 'forward' | 'back'
 
-  let index = $state(editor.pageIndex)
+  /** a custom show plays only its slides, in its order, from its first */
+  const order = untrack(() => showOrder(editor.doc, ui.customShow))
+  let index = $state(order?.[0] ?? untrack(() => editor.pageIndex))
+  // however the show ends, the next one plays every slide again
+  $effect(() => () => {
+    ui.customShow = null
+  })
   let nav = $state<Nav>('forward')
   let size = $state({ w: window.innerWidth, h: window.innerHeight })
   let chrome = $state(true)
@@ -64,6 +73,7 @@
     }
     ui.presenting = false
     ui.reading = false
+    ui.customShow = null
     // leave the editor on the page the talk ended on
     editor.setPageIndex(index)
   }
@@ -94,21 +104,48 @@
     return () => clearInterval(t)
   })
 
+  /** the zooms being followed: where to come back to, after which slide */
+  const returns: { to: number; after: number }[] = []
+  /** this turn zooms into its slide */
+  let zooming = $state(false)
+  /** the slide a Morph comes from, while it plays */
+  let morphFrom = $state.raw<Page | null>(null)
   const go = (i: number, how: Nav = i < index ? 'back' : 'forward') => {
     record()
     const next = Math.max(0, Math.min(count - 1, i))
     ended = false
+    morphFrom =
+      how === 'forward' && next !== index && doc.pages[next]?.transition?.effect === 'morph'
+        ? page
+        : null
     if (next !== index) lastViewed = index
     nav = how
+    zooming = false
     index = next
   }
+  /** follow a zoom: into its slide (or its section's first), coming back when it returns */
+  const zoomInto = (i: number, zoom: HTMLElement) => {
+    const range = sectionRanges(doc).find(
+      (r) => r.section.id === zoom.getAttribute('data-zoom-section'),
+    )
+    const after = zoom.getAttribute('data-zoom') === 'section' ? (range?.pages.at(-1) ?? i) : i
+    if (zoom.hasAttribute('data-zoom-return')) returns.push({ to: index, after })
+    go(i, 'forward')
+    zooming = true
+  }
   /** the next or previous page the talk shows (hidden slides are skipped) */
-  const nextIndex = $derived(stepShown(doc.pages, index, 1))
-  const prevIndex = $derived(stepShown(doc.pages, index, -1))
+  const nextIndex = $derived(stepShown(doc.pages, index, 1, order))
+  const prevIndex = $derived(stepShown(doc.pages, index, -1, order))
   /** the next click build, or the next page once the builds are used up */
   const forward = () => {
     if (ended) return exit()
     if (player?.next()) return
+    // the end of a zoom's slide or section: back to the zoom's slide, shown finished
+    const back = returns.at(-1)
+    if (back && back.after === index) {
+      returns.pop()
+      return go(back.to, 'back')
+    }
     if (nextIndex !== index) go(nextIndex, 'forward')
     else ended = true
   }
@@ -166,8 +203,8 @@
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
       else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) back()
-      else if (e.key === 'Home') go(stepShown(doc.pages, -1, 1))
-      else if (e.key === 'End') go(stepShown(doc.pages, doc.pages.length, -1), 'back')
+      else if (e.key === 'Home') go(stepShown(doc.pages, -1, 1, order))
+      else if (e.key === 'End') go(stepShown(doc.pages, doc.pages.length, -1, order), 'back')
       else if (e.key === 'Escape') exit()
       else return
       e.preventDefault()
@@ -193,6 +230,10 @@
       root.scrollTop = 0
       const p = oabPlayer(node, buildTimeline(page))
       player = p
+      // Morph: the elements both slides have travel from the old slide's places
+      const from = morphFrom
+      if (from && nav === 'forward' && page.transition?.effect === 'morph')
+        playMorph(node, morphPairs(from, page), page, page.transition.duration)
       // Advance Slide › After: once its own animations have played, the slide moves on by
       // itself (to its next click build, then the next slide); not while rehearsing
       let timer: ReturnType<typeof setTimeout> | undefined
@@ -248,6 +289,7 @@
     if (target) {
       const i = doc.pages.findIndex((p) => p.id === target)
       // a link to a deleted page is ignored
+      if (i >= 0 && linked?.hasAttribute('data-zoom')) return zoomInto(i, linked as HTMLElement)
       if (i >= 0) return go(i, 'forward')
     } else if (url) {
       const safe = safeLinkUrl(url)
@@ -283,11 +325,44 @@
       style:position="relative"
       style:width="{doc.width * scale}px"
       style:height="{ph * scale}px"
-      style:animation={page.transition && nav === 'forward'
-        ? transitionAnimation(page.transition.effect, page.transition.duration)
-        : undefined}
+      style:animation={zooming
+        ? transitionAnimation('zoom', 700)
+        : page.transition && nav === 'forward' && !(page.transition.effect === 'morph' && morphFrom)
+          ? transitionAnimation(page.transition.effect, page.transition.duration)
+          : undefined}
     >
-      <div bind:this={pageNode} style:transform="scale({scale})" style:transform-origin="0 0">
+      {#if morphFrom && page.transition?.effect === 'morph' && nav === 'forward'}
+        {@const from = morphFrom}
+        {@const kept = new Set(morphPairs(from, page).map((m) => m.from.id))}
+        <!-- Morph: the old slide's other elements fade out under the new one -->
+        <div
+          data-morph-from
+          aria-hidden="true"
+          style:position="absolute"
+          style:inset="0"
+          style:transform="scale({scale})"
+          style:transform-origin="0 0"
+          style:animation="oab-tr-dissolve {page.transition.duration}ms ease-in reverse both"
+        >
+          <PageRenderer
+            page={{
+              ...from,
+              background: 'transparent',
+              backgroundImage: undefined,
+              elements: from.elements.filter((e) => !kept.has(e.id)),
+            }}
+            width={doc.width}
+            height={ph}
+          />
+        </div>
+      {/if}
+      <!-- positioned, so it paints over a Morph's fading layer -->
+      <div
+        bind:this={pageNode}
+        style:position="relative"
+        style:transform="scale({scale})"
+        style:transform-origin="0 0"
+      >
         <PageRenderer
           {page}
           width={doc.width}

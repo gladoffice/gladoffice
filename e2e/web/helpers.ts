@@ -112,3 +112,18 @@ export async function dropFile(
   await page.dispatchEvent('body', 'drop', { dataTransfer: data })
   await data.dispose()
 }
+
+/**
+ * Insert › Shapes in a presentation: pick the shape (it is armed, as in PowerPoint), then
+ * click the slide at `at` (fractions of the slide) to place it at the default size.
+ */
+export async function insertSlideShape(
+  frame: FrameLocator,
+  shapeId: string,
+  at: { x: number; y: number } = { x: 0.3, y: 0.3 },
+): Promise<void> {
+  await frame.locator(`[data-shape="${shapeId}"]`).first().click()
+  const slide = frame.locator('[data-oab-page]:not([data-page-thumb] *)').first()
+  const box = (await slide.boundingBox())!
+  await slide.click({ position: { x: box.width * at.x, y: box.height * at.y }, force: true })
+}

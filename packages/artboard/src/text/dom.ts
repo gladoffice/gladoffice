@@ -54,6 +54,7 @@ export function paragraphCss(p: ParagraphProps): string {
     p.spaceBefore && `padding-top:${p.spaceBefore}px`,
     p.spaceAfter && `padding-bottom:${p.spaceAfter}px`,
     p.level && `padding-inline-start:${p.level * 1.4}em`,
+    p.rtl && 'direction:rtl',
   ]
     .filter(Boolean)
     .join(';')

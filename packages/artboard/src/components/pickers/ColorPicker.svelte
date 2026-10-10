@@ -5,7 +5,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { documentColors, DEFAULT_SWATCHES, formatColor, parseColor } from '../../utils/color'
-  import { fillToCss, isGradient } from '../../utils/fills'
+  import { fillToCss, gradientVariation, isGradient, VARIATION_DIRECTIONS } from '../../utils/fills'
   import { clamp } from '../../utils/geometry'
   import type { Fill, GradientFill } from '../../types'
   import Icon from '../ui/Icon.svelte'
@@ -28,6 +28,17 @@
   )
   let tab = $state<'solid' | 'gradient'>(untrack(() => (isGradient(value) ? 'gradient' : 'solid')))
   let stopIndex = $state(0)
+  /** the colour PowerPoint's gradient variations are made from: the one the picker opened with */
+  const variationBase = untrack(() => solidColor)
+  const DIRECTIONS = [
+    'down',
+    'right',
+    'up',
+    'left',
+  ] as const satisfies readonly (keyof typeof VARIATION_DIRECTIONS)[]
+  const VARIATIONS = (['light', 'dark'] as const).flatMap((tone) =>
+    DIRECTIONS.map((direction) => ({ tone, direction })),
+  )
   const docColors = $derived(documentColors(editor.doc))
   const canEyeDrop = typeof window !== 'undefined' && 'EyeDropper' in window
 
@@ -233,6 +244,24 @@
       >
         {t('Radial')}
       </button>
+    </div>
+
+    <!-- PowerPoint's Light and Dark Variations, four directions each -->
+    <div class={SECTION}>{t('Variations')}</div>
+    <div class="grid grid-cols-8 gap-1.5" data-gradient-variations>
+      {#each VARIATIONS as v (v.tone + v.direction)}
+        {@const fill = gradientVariation(variationBase, v.tone, v.direction)}
+        <button
+          type="button"
+          data-gradient-variation="{v.tone}-{v.direction}"
+          title="{v.tone === 'light' ? t('Light variation') : t('Dark variation')}: {t(
+            v.direction,
+          )}"
+          class="h-6 w-6 rounded-md border border-ink-200/70 transition-transform hover:scale-110"
+          style:background={fillToCss(fill)}
+          onclick={() => onChange(fill)}
+        ></button>
+      {/each}
     </div>
   {/if}
 

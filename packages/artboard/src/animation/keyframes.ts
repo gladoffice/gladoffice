@@ -55,7 +55,13 @@ const PLAYED = ['fade', 'push', 'zoom', 'wipe', 'split', 'circle', 'cover', 'unc
 
 /** CSS `animation` value for a page transition (`random` picks one each time) */
 export function transitionAnimation(effect: TransitionEffect, duration: number): string {
-  const played = effect === 'random' ? PLAYED[Math.floor(Math.random() * PLAYED.length)] : effect
+  // Morph tweens the shared elements in the show; anywhere else it is a fade
+  const played =
+    effect === 'random'
+      ? PLAYED[Math.floor(Math.random() * PLAYED.length)]
+      : effect === 'morph'
+        ? 'fade'
+        : effect
   // a dissolve appears in coarse steps, as PowerPoint's speckles do
   const easing = played === 'dissolve' ? 'steps(8,end)' : 'cubic-bezier(.2,.7,.2,1)'
   return `oab-tr-${played} ${duration}ms ${easing} both`

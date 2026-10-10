@@ -229,7 +229,7 @@ const PAGE_RUNTIME = `
   steps.forEach(function (step) {
     var el = inner.querySelector('[data-el-id="' + step.id + '"]');
     if (!el) return;
-    var p = oabPlayer(inner, { auto: [{ id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400) }], clicks: [] });
+    var p = oabPlayer(inner, { auto: [{ id: step.id, effect: step.effect, duration: step.duration, delay: Math.min(step.delay, 400), paragraph: step.paragraph }], clicks: [] });
     p.reset();
     var io = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;
