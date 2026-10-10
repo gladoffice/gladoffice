@@ -46,6 +46,7 @@ export function workbookFixture(
   beforeJournal?: (commands: ICommandService) => void,
   configure?: (univer: Univer) => void,
   outputs?: AgentHostPort,
+  canStart?: () => boolean,
 ) {
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
   univer.registerPlugin(UniverFormulaEnginePlugin)
@@ -245,6 +246,7 @@ export function workbookFixture(
         },
       }) as OpExecutorContext,
     permissions: () => ({ read: true, edit: editable }),
+    ...(canStart ? { canStart } : {}),
     selection: () => ({ sheetId: 'data', a1: 'A1' }),
     readers: () => ({
       getActiveSheetInfo: () => getActiveSheetInfo(refs),

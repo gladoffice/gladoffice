@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import type { EditorContext, EditorHandle } from '@gladoffice/platform'
+import type { EditorContext, EditorHandle, EditorOutputReservation, Reply } from '@gladoffice/platform'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
 import { App } from '../renderer/App'
@@ -74,11 +74,37 @@ export async function mountEditor(
       }),
     }),
   )
+  // While an AI output reservation is held the editor is inert: input waits
+  // visibly instead of being dropped by the command gate.
+  const initialInert = container.inert
+  const outputLocks = new Set<EditorOutputReservation>()
+  const updateInert = () => {
+    container.inert = initialInert || outputLocks.size > 0
+  }
   return {
     ...(agentBinding ? { agent: agentBinding.surface } : {}),
+    ...(agentBinding
+      ? {
+          async reserveAgentOutput(): Promise<Reply<EditorOutputReservation>> {
+            const reserved = agentBinding.reserveOutput()
+            if (!reserved.ok) return reserved
+            const lock: EditorOutputReservation = {
+              release() {
+                if (!outputLocks.delete(lock)) return
+                updateInert()
+                reserved.value.release()
+              },
+            }
+            outputLocks.add(lock)
+            updateInert()
+            return { ok: true, value: lock }
+          },
+        }
+      : {}),
     save: bridge.save,
     focus: () => window.focus(),
     dispose: () => {
+      for (const lock of [...outputLocks]) lock.release()
       agentBinding?.dispose()
       stopLang()
       root.unmount()

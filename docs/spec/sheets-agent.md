@@ -195,13 +195,28 @@ owned cells remain outside the receipt and survive its inverse.
 
 ## Mutation reservation coverage and remaining audit
 
-Sheets does not advertise `EditorHandle.reserveAgentOutput`, so a mounted Sheets
-output cannot join a strong output reservation. Mixed source/output undo of a
-Sheets source uses its private source authority, not this hook. An output-target reservation must first quiesce existing work, then
-block every source mutation/replacement/save-capture authority until release.
-This must preserve the user's autosave preference, with an overlapping save
-returning busy or waiting under the existing policy; no external persistence
-atomicity is implied.
+A workbook opened as an AI output advertises `EditorHandle.reserveAgentOutput`
+(`shared-agent-output-reservation.ts`), so a mounted Sheets output joins strong and
+multi-frame output reservations. Mixed source/output undo of a Sheets source uses
+its private source authority, not this hook. The output reservation is the same
+private mutation authority holding an empty mutation list: every Univer command
+(including undo/redo and selection operations) and every journal helper is
+rejected, and its source hold refuses save, recovery capture, close-save, lazy
+loading and replacement until release. Acquisition is refused (`conflict`) unless
+the workbook is quiescent (no preload, range loading, recalculation, open cell
+editor, save in flight, other hold or source activity) and its journal is empty:
+an edit whose dirty report has not reached the shell yet still refuses. While held
+the editor frame is `inert`, so user input waits visibly instead of being dropped.
+Release is idempotent; controller change, binding disposal and editor disposal
+release every held lock. The autosave preference is unchanged; a tick during the
+hold is skipped like any reserved source. No external persistence atomicity is
+implied.
+
+Acceptance: `Sheets output reservation blocks commands, journal writes, saves and
+loading until release`; `Sheets output reservation is acquired only when quiescent
+and unedited`; `Sheets output reservation is released when the controller is
+disposed`; `Sheets binding forwards output reservations and releases them on
+dispose`.
 
 The existing App `BeforeCommandExecute` event is a genuine pre-mutation gate. A
 reservation check must precede its `journalSuppression` escape hatch: loading and
@@ -268,8 +283,8 @@ save/recovery capture and loading, block visual journal restoration, and defer
 source teardown; App open/close paths also check the authority. Enabled autosave
 and recovery preferences stay unchanged and skip only a held reservation.
 
-Broader direct-store/callback coverage remains necessary before Sheets can offer
-`reserveAgentOutput` as an output editor. Mixed source/output undo holds this
+The output reservation reuses this authority (see "Mutation reservation coverage"
+above). Mixed source/output undo holds this
 source-activity reservation from adoption to finalization. External persistence is
 outside this in-memory claim.
 
@@ -576,11 +591,16 @@ It never reports `undone` or a clean failure for a partially applied state.
   after the source decision they keep their own history and are preserved. While
   the hold is held, lazy range loading and full preload return without loading
   (the existing reserved-source behavior) and resume on the next request.
-- The strong host locks a mounted output only if its editor implements
-  `EditorHandle.reserveAgentOutput`. The Sheets editor does not; once a CSV output
-  tab has been mounted (opened), mixed undo fails closed with `unsupported` and
-  changes nothing. Background outputs that were never mounted are locked by the
-  shell barrier alone.
+- The strong host locks a mounted output through its editor's
+  `EditorHandle.reserveAgentOutput`. A CSV output opened in Sheets (the default)
+  or Code & Text implements it, so mixed undo also succeeds after the user opened
+  the output: the output editor stays locked until the shell removed the tab. If
+  the user edited the opened output, mixed undo answers `conflict` and changes
+  nothing, even when the edit's dirty report has not reached the shell yet.
+  Background outputs that were never mounted are locked by the shell barrier
+  alone. Acceptance: `mixed undo locks an opened output editor, restores the source
+  and closes the output`; `mixed undo refuses an opened output the user edited
+  (reported|unreported) and changes nothing`.
 - An unresolved compensation keeps its locks until a reconciliation succeeds. A
   persistently failing observer therefore keeps the source save barrier and the
   outputs locked until the page is closed. Receipts and decisions are memory-only;

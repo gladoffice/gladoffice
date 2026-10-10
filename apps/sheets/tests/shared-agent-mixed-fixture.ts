@@ -55,6 +55,12 @@ interface Hooks {
     next: Next<'undoOutputs'>,
   ) => ReturnType<Next<'undoOutputs'>>
 }
+/** The shell's view of a mounted output editor: its reported dirty state and lock. */
+export interface OpenedOutput {
+  /** False once the editor reported a change to the shell. */
+  reported(): boolean
+  reserve(): Reply<EditorOutputReservation>
+}
 /** Fixtures created since the last cleanup; tests dispose them in afterEach. */
 export const mixedFixtures: { dispose(): void }[] = []
 
@@ -64,6 +70,8 @@ export function mixedFixture(
     strong?: boolean
     beforeJournal?: (commands: ICommandService) => void
     access?: () => AgentAccess
+    /** The output was opened (mounted) in a real editor that owns its lock. */
+    openOutput?: (file: OfficeFile) => OpenedOutput
   } = {},
 ) {
   const hooks: Hooks = {}
@@ -132,10 +140,23 @@ export function mixedFixture(
     adopt: (file) => {
       const target = { file, closed: false, edited: false }
       targets.push(target)
+      const opened = options.openOutput?.(file)
+      const unchanged = () => !target.closed && !target.edited && !opened?.reported()
       return {
         stamp: { sessionId: `output-${targets.length}`, sourceGeneration: 0, revision: 'adopted' },
-        unchanged: () => !target.closed && !target.edited,
-        reserve: async () => ({ ok: true, value: { release() {} } }),
+        unchanged,
+        // Like the shell: an unmounted output needs only the shell barrier; a
+        // mounted one must also hold its editor's real mutation reservation.
+        reserve: async () => {
+          if (!opened) return { ok: true, value: { release() {} } }
+          const locked = opened.reserve()
+          if (!locked.ok) return locked
+          if (!unchanged()) {
+            locked.value.release()
+            return { ok: false, code: 'conflict', message: 'Output changed during reservation' }
+          }
+          return locked
+        },
         discard: () => {
           target.closed = true
         },
