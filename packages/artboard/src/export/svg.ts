@@ -6,7 +6,7 @@ import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
 import { fitted } from '../text/autofit'
-import { warpDrawn, warpLength, warpPath } from '../text/warp'
+import { warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
 import { isPlainShadow, shadowMatrix } from '../utils/shadow'
 import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../utils/outline'
 import type {
@@ -500,11 +500,27 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
   return `<text font-family="'${esc(el.fontFamily)}', sans-serif" font-size="${n(el.fontSize)}" font-weight="${el.fontWeight}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
+/** WordArt envelope warp: each glyph stretched between the preset's lines */
+function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
+  const stroke =
+    el.strokeWidth && el.strokeColor
+      ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
+      : ''
+  return `<g${shadowFilter(defs, el.shadow)}>${glyphs
+    .map(
+      (g) =>
+        `<text transform="matrix(${g.matrix.join(' ')})" font-family="'${esc(g.style.fontFamily)}', sans-serif" font-size="${n(g.style.fontSize)}" font-weight="${g.style.fontWeight}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
+    )
+    .join('')}</g>`
+}
+
 function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
   // a shrinking box draws at its scale
   const el = fitted(box)
-  const warp = warpDrawn(el.warp?.preset) ? warpPath(el) : null
+  const warp = el.warp ? warpPath(el) : null
   if (warp) return warpSvg(el, defs, warp)
+  const glyphs = el.warp ? warpGlyphs(el) : null
+  if (glyphs) return envelopeSvg(el, defs, glyphs)
   const lines = measure ? measure(el) : simpleLines(el)
   const anchor = measure
     ? 'start'

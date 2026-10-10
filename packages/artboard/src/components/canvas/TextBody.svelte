@@ -17,7 +17,7 @@
   import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
   import { listMarker, markerCss } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
-  import { warpDrawn, warpLength, warpPath } from '../../text/warp'
+  import { warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
 
   let { el }: { el: TextElement } = $props()
@@ -28,7 +28,9 @@
   const view = $derived(editing ? el : fitted(el))
   const list = $derived(el.listStyle && el.listStyle !== 'none' ? el.listStyle : null)
   /** WordArt warp: the text along its path (docs/spec/editors.md, WordArt) */
-  const warp = $derived(!editing && warpDrawn(el.warp?.preset) ? warpPath(view) : null)
+  const warp = $derived(!editing && el.warp ? warpPath(view) : null)
+  /** an envelope warp: each glyph stretched between the preset's lines */
+  const glyphs = $derived(!editing && el.warp && !warp ? warpGlyphs(view) : null)
   const uid = $props.id()
   const warpId = `oabw-${uid}`
   /** styled paragraphs (null for plain text, which renders as one string) */
@@ -340,6 +342,32 @@
               >{/if}{/each}{/each}</textPath
       ></text
     >
+  </svg>
+{:else if glyphs}
+  <svg
+    data-warp={el.warp?.preset}
+    viewBox="0 0 {el.width} {el.height}"
+    style:width="100%"
+    style:height="100%"
+    style:display="block"
+    style:overflow="visible"
+    style:filter={view.shadow
+      ? `drop-shadow(${view.shadow.x}px ${view.shadow.y}px ${view.shadow.blur}px ${view.shadow.color})`
+      : undefined}
+  >
+    {#each glyphs as g, i (i)}
+      <text
+        transform="matrix({g.matrix.join(' ')})"
+        font-family="'{g.style.fontFamily}', sans-serif"
+        font-size={g.style.fontSize}
+        font-weight={g.style.fontWeight}
+        font-style={g.style.italic ? 'italic' : 'normal'}
+        fill={g.style.color}
+        stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
+        stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
+        paint-order="stroke">{g.char}</text
+      >
+    {/each}
   </svg>
 {:else if list}
   <div bind:this={node} style={textCss(view)}>

@@ -864,15 +864,25 @@ unless the theme changed`.
   `adj`; schema 3). Arch up, arch down, circle (and their pour forms), wave 1, wave 2,
   wave 4 and double wave draw the text along their line, stretched over it (an SVG
   `textPath`; `text/warp.ts`), on the canvas and in the SVG export; the in-place editor
-  shows the text unwarped. The envelope presets (inflate, deflate, chevron, triangle,
-  slant, fade, cascade, can, button…) still send a deck to compatibility mode; opened
-  anyway, they draw the text unwarped (approx) and keep their preset. `<a:prstTxWarp>`
-  imports and exports both ways; a warped box keeps its size.
+  shows the text unwarped. The 28 envelope presets (plain, stop, triangles, chevrons,
+  rings, curves, cans, inflates, deflates, fades, slants, cascades) stretch each
+  paragraph over the box's width between the preset's top and bottom lines
+  (ECMA-376's presetTextWarpDefinitions, `data/ooxml-warps.ts`), glyph by glyph: each
+  glyph is scaled to the band's height at its middle and slanted with it (approx: its
+  sides stay straight). Paragraphs share a band from top to bottom; a preset with
+  several bands (deflate-inflate, deflate-inflate-deflate) gives the paragraphs to them
+  in turn, so fewer paragraphs than bands leave the last bands empty. The two buttons
+  draw unwarped (approx) and still send a deck to compatibility mode. Text Effects ›
+  Transform (text toolbar) offers PowerPoint's warp gallery, each warp previewed by its
+  lines, and No Transform. `<a:prstTxWarp>` imports and exports both ways; a warped box
+  keeps its size.
 - **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
 colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
 round-trip through PowerPoint`, `arches, circles and waves draw along their path`,
   `a warped box draws its text on a textPath in the SVG export`, `WordArt warps
-round-trip through PowerPoint`.
+round-trip through PowerPoint`, `envelope warps stretch each glyph between the preset's
+lines`, `an envelope warp exports its glyphs, each with its own transform`, `the
+Transform gallery warps WordArt` (E2E).
 
 ### Shape Styles (new Slides P3)
 
