@@ -26,7 +26,7 @@ export async function exportPdf(
   } = {},
 ): Promise<Blob> {
   // loaded only when someone exports
-  const [{ PDFDocument, PDFString }, text, { domToJpeg }] = await Promise.all([
+  const [{ PDFDocument, PDFString }, text, { domToForeignObjectSvg }] = await Promise.all([
     import('pdf-lib'),
     import('@gladoffice/pdf-text'),
     import('modern-screenshot'),
@@ -49,12 +49,8 @@ export async function exportPdf(
       async (node) => {
         const links = linkBoxes(page, node)
         const words = await text.readWords(node, pdfFaces, load)
-        const url = await domToJpeg(node, {
-          scale: opts.scale ?? 2,
-          quality: 0.92,
-          backgroundColor: '#ffffff',
-        })
-        return { words, jpeg: dataUrlBytes(url), links }
+        const svg = await domToForeignObjectSvg(node)
+        return { words, jpeg: await text.pagePicture(node, svg, opts.scale ?? 2), links }
       },
       i + 1,
     )
@@ -118,9 +114,4 @@ function linkBoxes(page: Page, node: HTMLElement) {
   }
   visit(page.elements)
   return out
-}
-
-/** A data URL's bytes (the app's CSP keeps fetch away from data: URLs). */
-function dataUrlBytes(url: string): Uint8Array {
-  return Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0))
 }
