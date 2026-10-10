@@ -211,7 +211,6 @@ export function workbookFixture(
     planContext: () => ({
       ...refs,
       lazyPreviewRef: { current: null },
-      setPreview() {},
       autoApplySafePlan: async () => ({ ok: false }),
     }),
     executorContext: () =>
@@ -237,7 +236,6 @@ export function workbookFixture(
             shapeEditRef: { current() {} },
             setMessage() {},
             setRevision() {},
-            setPreview() {},
             setPendingEdits() {},
             refreshLazyVisuals() {},
           }) as never,

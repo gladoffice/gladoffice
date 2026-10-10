@@ -25,7 +25,6 @@ function demoContext(): PlanContext {
     univerRef: { current: null },
     lazyWorkbookRef: { current: null },
     lazyPreviewRef: { current: null },
-    setPreview: vi.fn(),
     autoApplySafePlan: vi.fn().mockResolvedValue({ ok: true }),
   }
 }

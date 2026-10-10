@@ -1311,7 +1311,6 @@ export function createSheetsAgentHost(
         {
           ...planContext,
           lazyPreviewRef: { current: null },
-          setPreview() {},
           autoApplySafePlan: async (plan: ChangePlan): Promise<ApplyOutcome> => {
             guard.assertCurrent()
             const beforeStamp = current()!

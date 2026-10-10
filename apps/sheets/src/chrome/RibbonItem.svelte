@@ -191,7 +191,6 @@
   {:else if item.kind === 'ai-button'}
     <button
       class="ribbon-tool as-button large ai-entry"
-      class:active={item.run === 'toggle' && c.s.aiOpen}
       disabled={item.run !== 'toggle' && !c.s.sheetHasContent}
       data-tip={text(item.tip)}
       onclick={() =>

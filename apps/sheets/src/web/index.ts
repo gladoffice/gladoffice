@@ -69,7 +69,6 @@ export async function mountEditor(
       children: React.createElement(App, {
         queuedWorkbookAtBoot: true,
         chrome: frame.chrome,
-        sheetBody: frame.sheetBody,
         ...(agentBinding ? { agentBinding } : {}),
       }),
     }),
