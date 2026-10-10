@@ -31,10 +31,10 @@ Menus, input focus, live language, and browser-only state remain separate gates.
 | 75         | Home › Font            | Font colour (split button, Automatic, palette, More colours)                          | Font color: explicit/custom/Automatic action and history; picker UI remains separate |
 | 78         | Home › Font            | Border colour                                                                         | Border color: selected colors/edge styles and history; picker state remains separate |
 | 83         | Home › Alignment       | Merge menu: Merge & Center, Merge Across, Merge Cells, Unmerge                        | Merge actions: four modes plus formula history                                       |
-| 86         | Home › Number          | Increase / Decrease decimal                                                           | Not added by this branch                                                             |
+| 86         | Home › Number          | Increase / Decrease decimal                                                           | Six real format/history/file cases; selected values and formulas preserved           |
 | 89         | Home › Styles          | Cell Styles: 14 presets                                                               | Cell Styles: fourteen presets plus formula history (one audit row)                   |
 | 111        | Insert › Illustrations | Icons dialog (search, colour, rasterised to PNG)                                      | Not added by this branch                                                             |
-| 113        | Insert › Checkbox      | Checkbox at the selection                                                             | Not added by this branch                                                             |
+| 113        | Insert › Checkbox      | Checkbox at the selection                                                             | Three real validation/history/export/import-mapper cases; renderer pending           |
 | 124        | Insert › Symbols       | Equation (LaTeX-style input rendered to an image)                                     | Not added by this branch                                                             |
 | 155        | Formulas › Auditing    | Show Formulas (Ctrl+`)                                                                | Not added by this branch                                                             |
 | 157        | Formulas › Auditing    | Watch Window panel                                                                    | Not added by this branch                                                             |
@@ -87,3 +87,36 @@ existing safe history helper. Across both batches, 51 new cases add action
 evidence to nine of the original 38 rows; 29 rows remain, including four AI rows
 reserved for phase 9b. The focused formatting regression run passes 38 cases
 across three files. UI completion is not inferred from these counts.
+
+## Decimal and checkbox actions
+
+The next boundary registers the actual number-format and data-validation
+plugins in the existing workbook harness. It invokes the existing ribbon
+actions, inspects native state/history, and writes real XLSX bytes. No App or
+component extraction is needed.
+
+Acceptance criteria:
+
+- Increase and decrease decimal adjust General, percentage, and currency
+  formats only in the selection, preserving numeric values and formulas.
+- Decimal changes survive one-step Undo, Redo, and XLSX style serialization.
+- Insert Checkbox applies a checkbox rule to the selected range without
+  changing its values or neighboring validation.
+- Insert Checkbox undoes and redoes the complete rule change in one step.
+- Checkbox export writes the existing two-value XLSX list representation, and
+  the existing import mapper restores a checkbox rule in a real workbook.
+- Replacing existing validation with checkboxes restores the original rule
+  on Undo and preserves neighboring rules in the saved file.
+
+These cases add action evidence to audit lines 86 and 113. Checkbox export uses
+the production validation collector and gateway; reopening validation tests the
+existing import mapper using the emitted XML fields. It does not run the native
+file parser, App streaming gate, checkbox pointer renderer, or full Save/Open
+lifecycle. The XLSX representation remains a list validation, not an Excel form
+control. The harness explicitly snapshots all validation rules; it does not
+claim to test App dirty tracking.
+
+Decimal and checkbox evidence: all nine new cases pass without production
+changes. The combined workbook cases pass 60 tests across four files. These
+60 cases add action evidence to 11 of the original 38 rows; 27 remain without
+added evidence from this branch, including four AI rows reserved for phase 9b.

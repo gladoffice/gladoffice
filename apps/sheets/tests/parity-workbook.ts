@@ -11,16 +11,28 @@ import { UniverRenderEnginePlugin } from '@univerjs/engine-render'
 import { UniverFormulaEnginePlugin } from '@univerjs/engine-formula'
 import { UniverSheetsPlugin } from '@univerjs/sheets'
 import { UniverSheetsFormulaPlugin } from '@univerjs/sheets-formula'
+import { UniverSheetsNumfmtPlugin } from '@univerjs/sheets-numfmt'
+import { UniverDataValidationPlugin } from '@univerjs/data-validation'
+import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import { FUniver } from '@univerjs/core/lib/facade'
 import '@univerjs/sheets/facade'
 import '@univerjs/sheets-formula/facade'
+import '@univerjs/sheets-numfmt/facade'
+import '@univerjs/sheets-data-validation/facade'
 import JSZip from 'jszip'
 import {
   applyCellEditsToXlsx,
   readBasicWorkbook,
   type SheetStructuralOps,
+  type SheetDvState,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
-import { createEditJournal, recordSetRangeValues, toSaveEdits } from '../src/renderer/edit-journal'
+import {
+  createEditJournal,
+  recordDvChange,
+  recordSetRangeValues,
+  toSaveEdits,
+} from '../src/renderer/edit-journal'
+import { collectDvStates } from '../src/renderer/univer-sync'
 import type { DataToolsContext } from '../src/renderer/data-tools-actions'
 import type { RibbonCommandContext } from '../src/renderer/ribbon-actions'
 import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
@@ -29,12 +41,18 @@ import { buildEditFixture } from './fixture-builder'
 export function parityWorkbook(
   cells: Record<number, Record<number, ICellData>> = {},
   formulas = false,
+  features: { numberFormats?: boolean; validation?: boolean } = {},
 ) {
   const univer = new Univer({ logLevel: LogLevel.SILENT, locale: LocaleType.EN_US, locales: {} })
   univer.registerPlugin(UniverRenderEnginePlugin)
   if (formulas) univer.registerPlugin(UniverFormulaEnginePlugin)
   univer.registerPlugin(UniverSheetsPlugin)
   if (formulas) univer.registerPlugin(UniverSheetsFormulaPlugin)
+  if (features.numberFormats) univer.registerPlugin(UniverSheetsNumfmtPlugin)
+  if (features.validation) {
+    univer.registerPlugin(UniverDataValidationPlugin)
+    univer.registerPlugin(UniverSheetsDataValidationPlugin)
+  }
   const univerAPI = FUniver.newAPI(univer)
   const workbook = univerAPI.createWorkbook({
     id: 'parity-workbook',
@@ -101,14 +119,25 @@ export function parityWorkbook(
     select,
     dispose: () => univer.dispose(),
     async save() {
-      return saveParityWorkbook(workbook.save(), state)
+      if (features.validation) recordDvChange(state.editJournal, sheet.getSheetId())
+      const validations = features.validation
+        ? collectDvStates(runtime, state).map((entry) => ({
+            sheetName: 'Data',
+            rules: entry.rules,
+          }))
+        : []
+      return saveParityWorkbook(workbook.save(), state, validations)
     },
   }
 }
 
 /** Serialize the actual final model using production journal/style conversion
  * and XLSX writing. This intentionally does not stand in for the App listener. */
-async function saveParityWorkbook(snapshot: IWorkbookData, state: LazyWorkbookState) {
+async function saveParityWorkbook(
+  snapshot: IWorkbookData,
+  state: LazyWorkbookState,
+  validations: SheetDvState[],
+) {
   const model = snapshot.sheets['sheet-1']!
   const journal = createEditJournal()
   const cells: Record<number, Record<number, ICellData>> = {}
@@ -159,6 +188,12 @@ async function saveParityWorkbook(snapshot: IWorkbookData, state: LazyWorkbookSt
       styleReset: edit.styleReset,
     })),
     [{ sheetName: 'Data', ops }],
+    [],
+    undefined,
+    [],
+    [],
+    [],
+    validations,
   )
   const reopened = await readBasicWorkbook(saved.buffer)
   const output = await JSZip.loadAsync(saved.buffer)
