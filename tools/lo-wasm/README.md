@@ -18,6 +18,27 @@ formats; results in `docs/HANDOVER.md` §4.11). Nothing here ships yet.
   and ninja). On a machine with those installed, drop that line.
 - A build takes about 75 minutes on 20 cores and 4 GB of `workdir`.
 
+## Patches
+
+`patches/*.patch` are applied to the LibreOffice checkout by `build-writer.sh` (the other
+modules reuse that checkout). `no-dynamic-execution.patch` links with
+`-sDYNAMIC_EXECUTION=0`: embind then calls through closures instead of `new Function`, so
+the converter runs under the site's Content-Security-Policy, which has no `'unsafe-eval'`.
+
+## Package for the web build
+
+```bash
+node package.mjs out/convert writer=~/build/lo-wasm/core/instdir:~/build/lo-wasm/trimmed3 \
+  impress=~/build/lo-wasm/build-impress/instdir:~/build/lo-wasm/trimmed-impress \
+  calc=~/build/lo-wasm/build-calc/instdir:~/build/lo-wasm/trimmed-calc
+GLADOFFICE_CONVERT_DIR=$PWD/out/convert npm run build:web
+```
+
+Each module goes into `convert/<module>.<hash>/`: the wasm in parts under 24 MiB (Cloudflare
+Pages serves files up to 25 MiB), the trimmed data file, `runner.html`/`runner.js` (the
+hidden converter frame `packages/office-convert` opens) and one `convert-<format>.js` per
+target format. `convert/manifest.json` lists the modules.
+
 ## Trim the data file
 
 `soffice.data` holds the in-memory file system. Its fonts (we serve our own), icon

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # LibreOffice WASM spike: Writer-only, headless (docs/spec/architecture.md, File formats)
 set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
 B=$HOME/build/lo-wasm
 log() { echo "[$(date '+%F %T')] $*" | tee -a $B/progress.log; }
 . $HOME/.local/share/gladoffice-sysdeps/lo-build-env.sh
@@ -12,6 +13,10 @@ log "emsdk: install 4.0.10"
 . $B/emsdk/emsdk_env.sh >> $B/emsdk.log 2>&1
 log "emcc: $(emcc --version | head -1)"
 if [ ! -d core ]; then log "core: clone (shallow)"; git clone -q --depth 1 https://github.com/LibreOffice/core.git core; fi
+# GladOffice patches (patches/*.patch): applied once, skipped when already in
+for p in "$HERE"/patches/*.patch; do
+  git -C core apply --check "$p" 2>/dev/null && git -C core apply "$p" && log "patch: $(basename "$p")"
+done
 cd core
 log "core: $(git log -1 --format='%h %cd' --date=short)"
 cat > autogen.input <<'IN'

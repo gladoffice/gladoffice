@@ -453,6 +453,18 @@ function staticOutput(): Plugin {
       console.log(
         `\nGladOffice shell: ${(report.initialJavaScriptBrotli / 1024).toFixed(1)} KB Brotli JS. Static output: ${outDir}`,
       )
+      // The office-format converter (tools/lo-wasm/package.mjs output), when given: copied
+      // last, so it is not precached for offline use, not hashed into the build version
+      // and not measured (hundreds of MB, loaded only when a legacy file is opened).
+      const convert = process.env.GLADOFFICE_CONVERT_DIR
+      if (convert) {
+        if (!existsSync(resolve(convert, 'manifest.json')))
+          throw new Error(`GLADOFFICE_CONVERT_DIR has no manifest.json: ${convert}`)
+        cpSync(convert, resolve(outDir, 'convert'), {
+          recursive: true,
+          filter: (path) => !/[/\\]\.[^/\\]+$/.test(path),
+        })
+      }
     },
   }
 }
