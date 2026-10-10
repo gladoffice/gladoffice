@@ -20,11 +20,14 @@ Task 4 extends `packages/pptx-artboard`; the upstream engines stay unchanged.
   gets a media timeline node whose start condition is indefinite; writing loop
   must not manufacture an autoplay command. Click-triggered play stays on click.
 - A new media node lives beside the main sequence inside the timing root's
-  `p:childTnLst`. Allocate its `p:cTn` ID above all existing time-node IDs.
+  `p:childTnLst`. Allocate its `p:cTn` ID above existing time-node IDs when
+  possible, or reuse an unoccupied unsigned integer if the maximum is exhausted.
 - Timing patches target only the matching media node and preserve unrelated
   animation XML. Preserve loop metadata around main-sequence rewrites, including
   when the engine rebuilds an unfamiliar timing root from scratch. This also
-  covers looping clips without any animation.
+  covers looping clips without any animation. Retain the complete original media
+  node, including volume and end conditions, and allocate fresh timing IDs if a
+  rebuilt tree requires restoring it. Restore only surviving shape targets.
 - Import reads only `repeatCount="indefinite"` as the boolean loop option.
   Token and integer attribute values accept XML Schema whitespace normalization
   for surrounding whitespace on tokens and shape IDs.
@@ -56,6 +59,15 @@ and [CommonTimeNode.RepeatCount reference](https://learn.microsoft.com/en-us/dot
 - `loop timing patches preserve unrelated timing bytes and use unique IDs`
 - `media timing accepts schema-normalized token and integer attributes`
 - `a timing rebuild keeps loops from a whitespace-normalized root`
+- `fallback timing rebuilds preserve complete media node settings`
+- `timing rebuilds do not restore removed or orphaned media targets`
+- `autoplay imports equivalent token and quote spellings without rewriting source bytes`
+- `media timing ignores commented-out nodes`
+- `restored media nodes remap their local timing references`
+- `new media timing is a slide sibling of transition extensions`
+- `new timing IDs remain within the unsigned integer range`
+- `editing loop or autoplay preserves original media volume and mute settings`
+- `removing or replacing media with padded targets leaves no dangling timing references`
 
 The focused tests build their decks in memory. Schema validation runs when the
 repository validator's `xmllint` dependency is available; desktop PowerPoint

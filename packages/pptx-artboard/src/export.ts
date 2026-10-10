@@ -690,7 +690,18 @@ export function writeTiming(
   notice: ExportNotice[],
 ): void {
   const slide = opened.deck.slides[index]!
-  const media = readMediaTiming(slide.bodySuffix).filter((m) => m.loop)
+  const targets = new Set<number>()
+  const collect = (elements: SlideElement[]) => {
+    for (const element of elements) {
+      const spid = elementSpid(element)
+      if (spid != null) targets.add(spid)
+      if (element.type === 'group') collect(element.children)
+    }
+  }
+  collect(slide.elements)
+  const media = readMediaTiming(slide.bodySuffix, { preserveXml: true }).filter((m) =>
+    targets.has(m.spid),
+  )
   setSlideAnimations(
     slide,
     timing(

@@ -88,6 +88,30 @@ for (const kind of ['video', 'audio'] as const) {
 }
 
 describe('independent loop and playback options', () => {
+  it.each(['mainSeq', 'afterEffect', 'mediacall', 'single quotes'])(
+    'autoplay imports equivalent token and quote spellings without rewriting source bytes: %s',
+    async (variant) => {
+      const media = clip()
+      media.loop = true
+      media.animation = play()
+      const opened = await openPptx((await exportPptx(deck(media))).bytes)
+      const slide = opened.deck.slides[0]!
+      slide.bodySuffix =
+        variant === 'single quotes'
+          ? slide.bodySuffix.replace(/="([^"<>]*)"/g, "='$1'")
+          : slide.bodySuffix.replace(`="${variant}"`, `=" ${variant} "`)
+      slide.structureDirty = true
+      const bytes = await savePptx(opened)
+      await schema(bytes)
+      const { doc, base } = await load(bytes)
+      expect(doc.pages[0]!.elements[0]).toMatchObject({ loop: true, animation: play() })
+      const saved = (await savePptxOnto(doc, base)).bytes
+      expect(unzipSync(saved)['ppt/slides/slide1.xml']).toEqual(
+        unzipSync(bytes)['ppt/slides/slide1.xml'],
+      )
+    },
+  )
+
   it('loop without autoplay does not add a play command', async () => {
     const media = clip()
     media.loop = true
@@ -151,6 +175,120 @@ describe('independent loop and playback options', () => {
 })
 
 describe('media timing when saving onto the original package', () => {
+  it.each(['delete', 'replace'])(
+    'removing or replacing media with padded targets leaves no dangling timing references: %s',
+    async (action) => {
+      const media = clip()
+      media.loop = true
+      media.animation = play()
+      const opened = await openPptx((await exportPptx(deck(media, entrance()))).bytes)
+      const slide = opened.deck.slides[0]!
+      const spid = elementSpid(slide.elements[0]!)!
+      slide.bodySuffix = slide.bodySuffix.replaceAll(`spid="${spid}"`, `spid=" ${spid} "`)
+      slide.structureDirty = true
+      const { doc, base } = await load(await savePptx(opened))
+      if (action === 'delete') doc.pages[0]!.elements.shift()
+      else doc.pages[0]!.elements[0]!.x += 10
+      const { bytes } = await savePptxOnto(doc, base)
+      const xml = (await openPptx(bytes)).deck.slides[0]!.originalXml
+      const ids = new Set(nodes(xml, 'cNvPr').map((node) => Number(node.getAttribute('id'))))
+      for (const target of nodes(xml, 'spTgt'))
+        expect(ids.has(Number(target.getAttribute('spid')))).toBe(true)
+      expect(nodes(xml, 'cMediaNode')).toHaveLength(action === 'delete' ? 0 : 1)
+      await schema(bytes)
+    },
+  )
+
+  it.each(['loop', 'autoplay', 'both'])(
+    'editing loop or autoplay preserves original media volume and mute settings: %s',
+    async (option) => {
+      const media = clip()
+      media.loop = true
+      media.animation = play()
+      const opened = await openPptx((await exportPptx(deck(media, entrance()))).bytes)
+      const slide = opened.deck.slides[0]!
+      slide.bodySuffix = slide.bodySuffix.replace(
+        '<p:cMediaNode vol="80000">',
+        '<p:cMediaNode vol="12345" mute="1" numSld="2" showWhenStopped="0">',
+      )
+      slide.structureDirty = true
+      const { doc, base } = await load(await savePptx(opened))
+      const changed = doc.pages[0]!.elements[0] as MediaElement
+      if (option !== 'autoplay') changed.loop = false
+      if (option !== 'loop') delete changed.animation
+      const { bytes } = await savePptxOnto(doc, base)
+      const xml = (await openPptx(bytes)).deck.slides[0]!.originalXml
+      const clips = nodes(xml, 'cMediaNode')
+      expect(clips).toHaveLength(1)
+      expect(clips[0]!.getAttribute('vol')).toBe('12345')
+      expect(clips[0]!.getAttribute('mute')).toBe('1')
+      expect(clips[0]!.getAttribute('numSld')).toBe('2')
+      expect(clips[0]!.getAttribute('showWhenStopped')).toBe('0')
+      const restored = (await importPptx(bytes)).doc.pages[0]!.elements[0] as MediaElement
+      expect(!!restored.loop).toBe(option === 'autoplay')
+      expect(restored.animation).toEqual(option === 'loop' ? play() : undefined)
+      await schema(bytes)
+    },
+  )
+
+  it.each([false, true])(
+    'fallback timing rebuilds preserve complete media node settings (autoplay=%s)',
+    async (autoplay) => {
+      const media = clip()
+      media.loop = true
+      if (autoplay) media.animation = play()
+      const shape = entrance()
+      delete shape.animation
+      const opened = await openPptx((await exportPptx(deck(media, shape))).bytes)
+      const slide = opened.deck.slides[0]!
+      slide.bodySuffix = slide.bodySuffix
+        .replace('nodeType="tmRoot"', 'nodeType=" tmRoot "')
+        .replace('nodeType="mainSeq"', 'nodeType=" mainSeq "')
+        .replace(
+          '<p:cMediaNode vol="80000">',
+          '<p:cMediaNode vol="50000" mute="1" numSld="3" showWhenStopped="0">',
+        )
+        .replace('<p:endCondLst><p:cond evt="onNext"', '<p:endCondLst><p:cond evt="onPrev"')
+      slide.structureDirty = true
+      const originalNode = /<p:video>[\s\S]*?<\/p:video>/.exec(slide.bodySuffix)![0]
+      const { doc, base } = await load(await savePptx(opened))
+      doc.pages[0]!.elements[1]!.animation = entrance().animation
+      const { bytes } = await savePptxOnto(doc, base)
+      const xml = (await openPptx(bytes)).deck.slides[0]!.originalXml
+      const withoutIds = (node: string) => node.replace(/\bid="[^"]*"/g, 'id="N"')
+      expect(withoutIds(/<p:video>[\s\S]*?<\/p:video>/.exec(xml)![0])).toBe(
+        withoutIds(originalNode),
+      )
+      const ids = nodes(xml, 'cTn').map((n) => n.getAttribute('id'))
+      expect(new Set(ids).size).toBe(ids.length)
+      await schema(bytes)
+    },
+  )
+
+  it('timing rebuilds do not restore removed or orphaned media targets', async () => {
+    const { patchMediaTimingXml } = await import('../src/media-timing')
+    const media = clip()
+    media.loop = true
+    const shape = entrance()
+    delete shape.animation
+    const opened = await openPptx((await exportPptx(deck(media, shape))).bytes)
+    const slide = opened.deck.slides[0]!
+    slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, [
+      { spid: 900, kind: 'audio', loop: true },
+    ]).replace('nodeType="tmRoot"', 'nodeType=" tmRoot "')
+    slide.structureDirty = true
+    const { doc, base } = await load(await savePptx(opened))
+    doc.pages[0]!.elements.shift()
+    doc.pages[0]!.elements[0]!.animation = entrance().animation
+    const { bytes } = await savePptxOnto(doc, base)
+    const xml = (await openPptx(bytes)).deck.slides[0]!.originalXml
+    expect(nodes(xml, 'cMediaNode')).toHaveLength(0)
+    expect((await importPptx(bytes)).doc.pages[0]!.elements[0]!.animation).toEqual(
+      entrance().animation,
+    )
+    await schema(bytes)
+  })
+
   it('a timing rebuild keeps loops from a whitespace-normalized root', async () => {
     const media = clip()
     media.loop = true
@@ -221,6 +359,74 @@ describe('media timing when saving onto the original package', () => {
 })
 
 describe('media timing byte patches', () => {
+  it('new timing IDs remain within the unsigned integer range', async () => {
+    const { patchMediaTimingXml } = await import('../src/media-timing')
+    const original =
+      '<p:timing><p:tnLst><p:par><p:cTn id="4294967295" nodeType="tmRoot"><p:childTnLst/></p:cTn></p:par></p:tnLst></p:timing></p:sld>'
+    const patched = patchMediaTimingXml(original, [{ spid: 2, kind: 'video', loop: true }])
+    const ids = nodes(`<p:sld xmlns:p="${NS}">${patched}`, 'cTn').map((node) =>
+      Number(node.getAttribute('id')),
+    )
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(ids.every((id) => Number.isInteger(id) && id >= 0 && id <= 0xffffffff)).toBe(true)
+  })
+
+  it('new media timing is a slide sibling of transition extensions', async () => {
+    const { patchMediaTimingXml } = await import('../src/media-timing')
+    const opened = await openPptx((await exportPptx(deck(clip()))).bytes)
+    const slide = opened.deck.slides[0]!
+    const spid = elementSpid(slide.elements[0]!)!
+    const transition =
+      '<p:transition><p:fade/><p:extLst><p:ext uri="urn:test"/></p:extLst></p:transition>'
+    slide.bodySuffix = slide.bodySuffix.replace('</p:sld>', `${transition}</p:sld>`)
+    slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, [{ spid, kind: 'video', loop: true }])
+    expect(slide.bodySuffix).toContain(transition)
+    expect(slide.bodySuffix.indexOf('</p:transition>')).toBeLessThan(
+      slide.bodySuffix.indexOf('<p:timing>'),
+    )
+    slide.structureDirty = true
+    await schema(await savePptx(opened))
+  })
+
+  it('media timing ignores commented-out nodes', async () => {
+    const { patchMediaTimingXml, readMediaTiming } = await import('../src/media-timing')
+    const comment =
+      '<!--<p:video><p:cMediaNode><p:cTn id="3" repeatCount="indefinite"/><p:tgtEl><p:spTgt spid="2"/></p:tgtEl></p:cMediaNode></p:video>-->'
+    const original = `<p:timing><p:tnLst><p:par><p:cTn id="1" nodeType="tmRoot"><p:childTnLst>${comment}</p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>`
+    expect(readMediaTiming(original)).toEqual([])
+    const options = [{ spid: 2, kind: 'video' as const, loop: true }]
+    const changed = patchMediaTimingXml(original, options)
+    expect(changed).toContain(comment)
+    expect(readMediaTiming(changed)).toEqual(options)
+    const internalComment = changed.replace(
+      '<p:cMediaNode vol="80000">',
+      '<p:cMediaNode vol="80000"><!-- </p:video> -->',
+    )
+    expect(readMediaTiming(internalComment)).toEqual(options)
+    const cleared = patchMediaTimingXml(internalComment, [{ ...options[0]!, loop: false }])
+    expect(readMediaTiming(cleared)).toEqual([{ ...options[0]!, loop: false }])
+    expect(cleared).toContain('<!-- </p:video> -->')
+  })
+
+  it('restored media nodes remap their local timing references', async () => {
+    const { patchMediaTimingXml, readMediaTiming } = await import('../src/media-timing')
+    const original =
+      '<p:timing><p:tnLst><p:video><p:cMediaNode vol="50000"><p:cTn id="7" repeatCount="indefinite"><p:endCondLst><p:cond evt="onEnd" delay="0"><p:tn val="8"/></p:cond></p:endCondLst><p:childTnLst><p:par><p:cTn id="8" dur="1"/></p:par></p:childTnLst></p:cTn><p:tgtEl><p:spTgt spid="2"/></p:tgtEl></p:cMediaNode></p:video></p:tnLst></p:timing></p:sld>'
+    const before = readMediaTiming(original, { preserveXml: true })
+    const rebuilt =
+      '<p:timing><p:tnLst><p:par><p:cTn id="7" nodeType="tmRoot"><p:childTnLst><p:par><p:cTn id="8" dur="1"/></p:par></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>'
+    const restored = patchMediaTimingXml(rebuilt, before)
+    const xml = `<p:sld xmlns:p="${NS}">${restored}`
+    const ids = nodes(xml, 'cTn').map((n) => n.getAttribute('id'))
+    expect(new Set(ids).size).toBe(ids.length)
+    const media = nodes(xml, 'cMediaNode')[0]!
+    expect(media.getAttribute('vol')).toBe('50000')
+    expect(media.getElementsByTagNameNS(NS, 'cTn')[1]!.hasAttribute('repeatCount')).toBe(false)
+    expect(media.getElementsByTagNameNS(NS, 'tn')[0]!.getAttribute('val')).toBe(
+      media.getElementsByTagNameNS(NS, 'cTn')[1]!.getAttribute('id'),
+    )
+  })
+
   it('media timing accepts schema-normalized token and integer attributes', async () => {
     const { patchMediaTimingXml, readMediaTiming } = await import('../src/media-timing')
     const video = clip()

@@ -79,7 +79,7 @@ import { chartSvg } from './chart-svg'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
-import { readMediaTiming } from './media-timing'
+import { normalizedTimingXml, readMediaTiming } from './media-timing'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import {
@@ -1165,7 +1165,8 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
   let order = 0
   let prev: { start: number; end: number } | null = null
   let anchor = 0
-  for (const a of getSlideAnimations(slide)) {
+  const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
+  for (const a of getSlideAnimations(readable)) {
     const el = ctx.bySpid.get(a.spid)
     if (a.trigger === 'onClick') {
       order += 1

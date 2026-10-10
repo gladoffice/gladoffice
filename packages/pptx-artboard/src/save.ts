@@ -41,6 +41,12 @@ import {
 import type { PptxSource } from './import'
 import { writeComments } from './comments'
 import { emu } from './units'
+import {
+  canonicalMediaTargetXml,
+  patchMediaTimingXml,
+  readMediaTiming,
+  retargetMediaTiming,
+} from './media-timing'
 
 /** The package a deck was opened from, what each page came from, and the deck as loaded. */
 export interface PptxBase {
@@ -162,6 +168,12 @@ export async function savePptxOnto(
 
     // which elements stay as they are, and which the user changed, added or removed
     const oldById = new Map(old.elements.map((e) => [e.id, e]))
+    const originalMedia = new Map(
+      readMediaTiming(opened.deck.slides[index]!.bodySuffix, { preserveXml: true }).map((m) => [
+        m.spid,
+        m,
+      ]),
+    )
     const kept = new Set<string>()
     for (const el of page.elements) {
       const was = oldById.get(el.id)
@@ -177,7 +189,12 @@ export async function savePptxOnto(
       if (kept.has(el.id) || !Array.isArray(mapped)) continue
       for (const spid of mapped) {
         const live = findBySpid(opened, index, spid)
-        if (live) deleteElement(opened, opened.deck.slides[index]!, live.id)
+        if (live) {
+          const slide = opened.deck.slides[index]!
+          if (originalMedia.has(spid))
+            slide.bodySuffix = canonicalMediaTargetXml(slide.bodySuffix, spid)
+          deleteElement(opened, slide, live.id)
+        }
       }
     }
     if (decorationsChanged) {
@@ -238,6 +255,22 @@ export async function savePptxOnto(
         return Array.isArray(spids) && spids[0] != null ? animatedOf(spids[0], e) : []
       })
       writeTiming(opened, index, animated, notice)
+    }
+    // Replacing a clip must not reset unmodeled playback settings such as mute.
+    const media = page.elements.flatMap((el) => {
+      if (el.type !== 'media') return []
+      const before = from.elements[el.id]
+      const after = map[el.id]
+      const previous = Array.isArray(before) ? originalMedia.get(before[0]!) : undefined
+      return previous && previous.kind === el.kind && Array.isArray(after) && after[0] != null
+        ? [retargetMediaTiming(previous, after[0], !!el.loop)]
+        : []
+    })
+    const live = opened.deck.slides[index]!
+    const timing = patchMediaTimingXml(live.bodySuffix, media)
+    if (timing !== live.bodySuffix) {
+      live.bodySuffix = timing
+      live.structureDirty = true
     }
     if (!same(page.transition, old.transition)) writeTransition(opened, index, page.transition)
     if (page.advanceAfter !== old.advanceAfter)
