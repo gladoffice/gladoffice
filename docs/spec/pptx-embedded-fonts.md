@@ -1,0 +1,62 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PPTX embedded fonts
+
+`packages/pptx-artboard/src/embedded-fonts.ts` owns the new Slides font-container
+adapter. Upstream engine code remains unchanged. The binary layout and processing
+order follow Microsoft's [EOT submission](https://www.w3.org/submissions/EOT/),
+sections 3 and 4.4.
+
+## Decoder
+
+`decodeEmbeddedFont(bytes: Uint8Array): Uint8Array | null` returns independent,
+single-face sfnt bytes (TrueType, including the legacy `true` signature, or OpenType
+with CFF outlines). Bare sfnt parts are accepted too. Collections are not single
+faces and are unsupported.
+
+- Read little-endian EOT versions `0x00010000`, `0x00020001` and `0x00020002`.
+  Validate the file length, magic, font-data size, string lengths and padding.
+  Walk the version-specific fields, including root strings, signatures and EUDC
+  data, rather than trusting a font-looking suffix. Return the primary font only.
+- The 2.2 root-string checksum must match. EUDC font data is bounded and skipped;
+  merging an EUDC face is outside this adapter's scope.
+- De-obfuscate font data when flag `0x10000000` is set by XORing each byte with
+  `0x50`. This happens before any decompression and never changes the input.
+- MTX flag `0x4` requires the separate `decodeMtx` implementation. Until that module
+  is integrated, return null for compressed fonts, even if their bytes happen to
+  resemble sfnt data. Never pass compressed bytes off as a decoded font.
+- Validate the sfnt signature, table-directory extent and table ranges. Do not
+  claim to replace a browser font sanitizer or enforce font licensing through
+  binary decoding. There is no font registration, installation or network access.
+- Truncated, malformed and unsupported input returns null without throwing.
+
+## Presentation import
+
+`importPptx` additionally returns `fonts: EmbeddedFont[]`, always an array. Each
+face has `family: string`, `bold: boolean`, `italic: boolean`, and
+`bytes: Uint8Array`. The family comes from `p:font/@typeface`; the style comes from
+the `regular`, `bold`, `italic` or `boldItalic` relationship, not a guess from the
+font filename or font weight. Missing styles are not synthesized.
+
+Resolve only internal font relationships on `ppt/presentation.xml`. Missing,
+external, non-font and undecodable parts are skipped independently, preserving
+other usable faces. Read-only extraction does not edit archive bytes. Returning
+faces does not add them to the artboard model or embed them in a fresh export.
+Rendering registration and temporary-font lifetime remain UI work; parity row 48
+is partial until that wiring and MTX support are complete.
+
+## Acceptance tests
+
+- `an EOT built from the repository TTF decodes back to the same bytes`
+- `all supported EOT versions locate the font after variable metadata`
+- `obfuscated EOT decodes without changing the input`
+- `bare single-face sfnt data decodes from a nonzero byte offset`
+- `corrupt input returns null without throwing`
+- `compressed bytes are not mistaken for an uncompressed font`
+- `import returns every declared embedded face with its family and style`
+- `bad font relationships do not discard other embedded faces`
+- `a presentation without embedded fonts returns an empty font list`
+- `embedded font extraction leaves an unchanged package byte-identical`
+
+Tests construct EOT containers around the existing Carlito TTF and minimal PPTX
+archives in memory. No binary fixture or copied implementation is introduced.

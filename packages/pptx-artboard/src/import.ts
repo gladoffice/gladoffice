@@ -84,6 +84,7 @@ import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
 import { pictureRecolor } from './recolor'
+import { readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
 
 export interface ImportReportItem {
   /** e.g. 'text.vertical-align', 'picture.stretched-crop' */
@@ -1269,7 +1270,12 @@ function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undef
 export async function importPptx(
   bytes: Uint8Array,
   opts: ImportOptions = {},
-): Promise<{ doc: ArtboardDocument; report: ImportReport; source: PptxSource }> {
+): Promise<{
+  doc: ArtboardDocument
+  report: ImportReport
+  source: PptxSource
+  fonts: EmbeddedFont[]
+}> {
   const opened = await openPptx(bytes)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
@@ -1447,5 +1453,6 @@ export async function importPptx(
     doc,
     report: { compat: compatReasons(opened), items: [...report.values()] },
     source,
+    fonts: readEmbeddedFonts(archive),
   }
 }
