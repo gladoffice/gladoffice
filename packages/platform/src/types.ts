@@ -80,6 +80,11 @@ export interface EditorSaveOptions {
   background?: boolean
   /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
   format?: string
+  /**
+   * A slow step (a format conversion downloading, starting or running) is still moving;
+   * each call restarts the shell's capture timeout, so only a stalled save times out.
+   */
+  onProgress?(): void
 }
 
 /** A file type an editor can write on Save As (docs/spec/shell.md, Save as type). */
