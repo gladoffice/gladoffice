@@ -386,7 +386,8 @@ function exportInline(
     }
     if (node.type !== 'text') {
       diagnostics.push(diagnostic('unsupported-node', path))
-      return []
+      const text = plain(node)
+      return text ? [{ type: 'text', text }] : []
     }
     const image = node.marks?.find((mark) => mark.type === 'markdownImage')
     if (image) {
@@ -397,7 +398,10 @@ function exportInline(
     const marks = (node.marks ?? []).flatMap((mark) => {
       if (mark.type === 'markdownCode') return [{ type: 'code' }]
       if (mark.type === 'link') {
-        if (unsafeLink(mark.attrs?.href)) diagnostics.push(diagnostic('unsafe-link', path))
+        if (unsafeLink(mark.attrs?.href)) {
+          diagnostics.push(diagnostic('unsafe-link', path))
+          return []
+        }
         return [
           { type: 'link', attrs: { href: mark.attrs?.href, title: mark.attrs?.tooltip ?? null } },
         ]
@@ -409,6 +413,12 @@ function exportInline(
     })
     return [{ type: 'text', text: node.text, ...(marks.length ? { marks } : {}) }]
   })
+}
+
+/** What a format cannot hold is reduced to its text, never silently dropped. */
+const textParagraph = (node: JSONContent): JSONContent => {
+  const text = plain(node)
+  return { type: 'paragraph', ...(text ? { content: [{ type: 'text', text }] } : {}) }
 }
 
 function exportBlock(
@@ -449,8 +459,10 @@ function exportBlock(
       const src = replacement
         ? `data:${replacement.mime};base64,${replacement.base64}`
         : (original?.src ?? node.attrs.imageDataUrl)
-      if (!src || String(src).startsWith('blob:'))
+      if (!src || String(src).startsWith('blob:')) {
         diagnostics.push(diagnostic('unsupported-image-source', path))
+        return textParagraph({ type: 'text', text: original?.alt ?? node.attrs.label ?? '' })
+      }
       return {
         type: 'image',
         attrs: {
@@ -464,11 +476,11 @@ function exportBlock(
     if (node.attrs?.formulaDisplay?.latex)
       return { type: 'blockMath', attrs: { latex: node.attrs.formulaDisplay.latex } }
     diagnostics.push(diagnostic('unsupported-node', path))
-    return { type: 'paragraph' }
+    return textParagraph(node)
   }
   if (!['docParagraph', 'docHeading', 'docListItem'].includes(node.type ?? '')) {
     diagnostics.push(diagnostic('unsupported-node', path))
-    return { type: 'paragraph' }
+    return textParagraph(node)
   }
   if (metadata?.kind === 'horizontalRule') {
     if (plain(node)) diagnostics.push(diagnostic('edited-divider', path))
@@ -503,13 +515,19 @@ function exportBlock(
   }
 }
 
-/** Serialize the live enriched document. Unsupported content returns no replacement bytes. */
+/**
+ * Serialize the live enriched document. Unsupported content returns no replacement bytes,
+ * unless the export is `lossy` (Save As in another format, docs/spec/docs-format-entry.md):
+ * then it is reduced to its text and every finding is a warning.
+ */
 export async function exportMarkdownFile(
   document: JSONContent,
   source: MarkdownSource,
+  options: { lossy?: boolean } = {},
 ): Promise<MarkdownExportResult> {
   const diagnostics: MarkdownDiagnostic[] = [...(source.warnings ?? [])]
-  if (document.attrs?.markdownId !== source.id) return failed([diagnostic('missing-metadata', '')])
+  if (!options.lossy && document.attrs?.markdownId !== source.id)
+    return failed([diagnostic('missing-metadata', '')])
   const root: JSONContent = { type: 'doc', content: [] }
   let stack: { id: string; node: JSONContent }[] = []
   let lastGroup: string | undefined
@@ -584,7 +602,18 @@ export async function exportMarkdownFile(
     }
     lastGroup = metadata?.group
   }
-  if (hasErrors(diagnostics)) return failed(diagnostics)
+  if (options.lossy) {
+    const seen = new Set<string>()
+    const findings = diagnostics.filter((item) => {
+      const key = `${item.code} ${item.path}`
+      return !seen.has(key) && !!seen.add(key)
+    })
+    diagnostics.splice(
+      0,
+      diagnostics.length,
+      ...findings.map((item) => ({ ...item, severity: 'warning' as const })),
+    )
+  } else if (hasErrors(diagnostics)) return failed(diagnostics)
   try {
     const body = await serializeMarkdown(root)
     const markdown =

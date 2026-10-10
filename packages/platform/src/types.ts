@@ -76,6 +76,19 @@ export interface DesignBlank {
 export interface EditorSaveOptions {
   /** Recovery capture only; false or omission identifies a user save. */
   background?: boolean
+  /** A user Save As in this format (a `SaveFormat.id`); omission keeps the current one. */
+  format?: string
+}
+
+/** A file type an editor can write on Save As (docs/spec/shell.md, Save as type). */
+export interface SaveFormat {
+  /** e.g. 'docx' or 'md'; the shell's label is `saveFormat_<id>` */
+  id: string
+  /** extensions without the dot; the first names the saved file */
+  extensions: string[]
+  mimeType: string
+  /** what the chooser says before saving: macros removed, formatting lost, converted */
+  notice?: 'macros' | 'lossy' | 'converter'
 }
 
 /** A real editor mutation lock, never merely a revision snapshot or disabled UI. */
@@ -96,6 +109,8 @@ export interface EditorHandle {
   /** Drop one captured agent selection the shell no longer holds; unknown IDs are ignored. */
   releaseAgentSelection?(selectionId: string): void
   save(options?: EditorSaveOptions): Promise<OfficeFile>
+  /** The formats Save As offers, the current one included; omitted = only the current one. */
+  saveFormats?(): SaveFormat[]
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void
   dispose(): void
@@ -112,6 +127,11 @@ export interface OpenOptions {
 }
 export interface SaveOptions {
   saveAs?: boolean
+  /**
+   * The chosen format's extensions: the picker offers only these, and a picked name
+   * with another extension is rejected before anything is written.
+   */
+  extensions?: string[]
 }
 export interface SaveResult {
   file: OfficeFile

@@ -576,4 +576,10 @@ export const ko = {
   appDocsFormatOpenUnsupported: '이 문서 형식을 열지 못했습니다. 세부 정보: {details}',
   appDocsFormatSaveUnsupported: '이 문서는 원본 형식으로 저장할 수 없습니다. 세부 정보: {details}',
   appDocsFormatWarning: '형식 변환 참고 사항: {details}',
+  appDocsConverterUnavailable:
+    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
+  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
+  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
+  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
+  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
 } satisfies Record<keyof typeof zh, string>

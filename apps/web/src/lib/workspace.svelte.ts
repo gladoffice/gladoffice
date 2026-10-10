@@ -12,6 +12,8 @@ import {
   type EditorContext,
   type ImportSummary,
   type OfficeFile,
+  type SaveFormat,
+  type SaveOptions,
   type SlidesMode,
 } from '@gladoffice/platform'
 
@@ -41,13 +43,18 @@ import {
   persistentStorageRequest,
   saveBeforeClose,
 } from '../recovery'
-import { needsFreshSaveGesture } from '../save-intent'
+import {
+  currentSaveFormat,
+  needsFreshSaveGesture,
+  needsSaveFormatChoice,
+  saveFormatList,
+} from '../save-intent'
 import { BackgroundCaptureDeferred } from '../capture-state'
 import { captureEditor } from '../capture-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
 import { theme } from './theme.svelte'
-import { askClose, askGesture, askSaveGesture } from './dialogs.svelte'
+import { askClose, askGesture, askSaveFormat, askSaveGesture } from './dialogs.svelte'
 import { ui } from './ui.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
@@ -119,6 +126,8 @@ export class Tab {
   importSummary = $state<ImportSummary | undefined>()
   /** the next save asks where, even for an opened file (a rebuilt .pptx) */
   saveAsFirst = false
+  /** the formats Save As offers, when the editor writes more than its own */
+  saveFormats?: SaveFormat[]
 
   constructor(
     readonly id: string,
@@ -231,8 +240,9 @@ function scheduleSession(): void {
   sessionTimer = window.setTimeout(() => void saveSession(), 250)
 }
 
-function serialize(tab: Tab, background = false): Promise<OfficeFile> {
-  if (tab.serialization) return tab.serialization
+function serialize(tab: Tab, background = false, format?: string): Promise<OfficeFile> {
+  // a capture in a chosen format is never shared with another request
+  if (tab.serialization && !format) return tab.serialization
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
@@ -242,7 +252,7 @@ function serialize(tab: Tab, background = false): Promise<OfficeFile> {
       reject(new Error(t('editorTimeout')))
     }, 120_000)
     requests.set(requestId, { tabId: tab.id, resolve, reject, timer })
-    tab.send({ type: 'serialize', requestId, background })
+    tab.send({ type: 'serialize', requestId, background, ...(format ? { format } : {}) })
   })
   tab.serialization = promise
   void promise
@@ -279,12 +289,12 @@ async function persistRecovery(tab: Tab): Promise<void> {
   }
 }
 
-function saveWithUserGesture(file: OfficeFile, saveAs: boolean): Promise<OfficeFile> {
+function saveWithUserGesture(file: OfficeFile, options: SaveOptions): Promise<OfficeFile> {
   const nativePicker =
     typeof (window as Window & { showSaveFilePicker?: unknown }).showSaveFilePicker === 'function'
   if (!needsFreshSaveGesture(nativePicker, navigator.userActivation))
-    return platform.files.save(file, { saveAs })
-  return askSaveGesture(file, saveAs)
+    return platform.files.save(file, options)
+  return askSaveGesture(file, options)
 }
 
 function exportWithUserGesture(file: OfficeFile): Promise<'file-system' | 'download'> {
@@ -321,13 +331,29 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   tab.saving = true
   // A write can succeed even if the subsequent local recovery update fails.
   tab.saveVersion += 1
+  let reopen: OfficeFile | undefined
   try {
+    // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
+    // an unsaved document is in the editor's first (default) format
+    const current =
+      tab.saveFormats && (currentSaveFormat(tab.saveFormats, tab.file?.name) ?? tab.saveFormats[0])
+    const format = needsSaveFormatChoice(saveAs, tab.saveFormats)
+      ? await askSaveFormat(tab.title, tab.saveFormats!, current)
+      : undefined
     await tab.recovery.pause()
     if (tab.serialization) await tab.serialization
     const generation = tab.generation
-    const file = await serialize(tab)
-    const saved = await saveWithUserGesture(file, saveAs || tab.saveAsFirst)
+    const file = await serialize(tab, false, format?.id)
+    const saved = await saveWithUserGesture(file, {
+      saveAs: saveAs || tab.saveAsFirst,
+      ...(format ? { extensions: format.extensions } : {}),
+    })
     tab.saveAsFirst = false
+    // another format: the tab now edits the saved file, reopened in its place
+    if (format && current && format.id !== current.id) {
+      if (tab.generation === generation) reopen = saved
+      else tab.saveAsFirst = true
+    }
     tab.agentOutput = false
     tab.file = saved
     tab.title = saved.name
@@ -359,6 +385,7 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     tab.saving = false
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
+    if (reopen) void reopenTab(tab, tab.kind, undefined, reopen)
   }
 }
 
@@ -613,6 +640,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     const created = createTab((data.file && kindForFile(data.file)) || data.kind, data.file)
     // A derived copy exists nowhere yet: closing it asks to save.
     if (data.file) created.dirty = true
+  } else if (data.type === 'save-formats') {
+    tab.saveFormats = saveFormatList(data.formats)
   } else if (data.type === 'import-report') {
     tab.importSummary = data.summary
     // the new Slides rebuilds the file: the first save never overwrites it unasked
@@ -918,6 +947,8 @@ export async function mountInPage(
     if (disposed) return handle.dispose()
     handle.setTheme?.(theme.effective)
     endpoint.ready()
+    const formats = handle.saveFormats?.()
+    if (formats) receiveMounted({ type: 'save-formats', formats })
     receiveMounted({ type: 'mounted' })
   } catch (error) {
     receiveMounted({ type: 'failed', message: messageForError(error) })

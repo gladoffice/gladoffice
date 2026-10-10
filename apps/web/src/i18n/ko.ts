@@ -72,6 +72,23 @@ export default {
   saveReadyMessage:
     '“{name}” 준비가 끝났습니다. 계속하면 브라우저에서 저장 위치를 고르거나 파일 접근을 확인합니다.',
   continueSaving: '계속 저장',
+  saveFormatTitle: 'Save As', // i18n: untranslated
+  saveFormatLabel: 'Save as type', // i18n: untranslated
+  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatNoticeLossy:
+    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+  saveFormatNoticeConverter:
+    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
+  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
+  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
+  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
+  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
+  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
+  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
+  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
+  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
+  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
+  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
   aiDialogTitle: '내 키로 쓰는 AI',
   closeAiSettings: 'AI 설정 닫기',
   aiLoading: '로컬 AI 설정을 불러오는 중…',

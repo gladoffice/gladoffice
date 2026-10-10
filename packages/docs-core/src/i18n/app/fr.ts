@@ -563,4 +563,10 @@ export const fr = {
   appDocsFormatSaveUnsupported:
     'Ce document ne peut pas être enregistré dans son format d’origine. Détails : {details}',
   appDocsFormatWarning: 'Notes sur la conversion de format : {details}',
+  appDocsConverterUnavailable:
+    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
+  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
+  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
+  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
+  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
 } satisfies Record<keyof typeof zh, string>

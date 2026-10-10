@@ -544,4 +544,10 @@ export const en = {
   appDocsFormatSaveUnsupported:
     'This document cannot be saved in its source format. Details: {details}',
   appDocsFormatWarning: 'Format conversion notes: {details}',
+  appDocsConverterUnavailable:
+    'This format needs the document converter, which is not available in this build.',
+  appDocsConverterDownload: 'Downloading the document converter… {percent}',
+  appDocsConverterStart: 'Starting the document converter…',
+  appDocsConverterConvert: 'Converting the document… {percent}',
+  appDocsConverterCancelled: 'The document conversion was cancelled.',
 } satisfies Record<keyof typeof zh, string>

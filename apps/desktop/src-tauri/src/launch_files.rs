@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /// Extensions the suite opens; matches the file associations in tauri.conf.json.
 const OPENABLE: &[&str] = &[
-    "docx", "docm", "dotx", "dotm", "xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv", "pptx", "pdf", "oab", "md",
-    "markdown", "txt", "html", "htm", "svg", "json",
+    "docx", "docm", "dotx", "dotm", "doc", "odt", "rtf", "xlsx", "xlsm", "xls", "xlsb", "ods",
+    "csv", "tsv", "pptx", "pdf", "oab", "md", "markdown", "txt", "html", "htm", "svg", "json",
 ];
 
 /// Keep only arguments that name existing files the suite can open.
@@ -67,10 +67,12 @@ mod tests {
     #[test]
     fn accepts_word_macro_and_template_families() {
         let scratch = Scratch::new();
-        let files: Vec<String> = ["docx", "docm", "dotx", "dotm", "DOCM", "DOTX", "DOTM"]
-            .into_iter()
-            .map(|extension| scratch.file(&format!("document.{extension}")))
-            .collect();
+        let files: Vec<String> = [
+            "docx", "docm", "dotx", "dotm", "DOCM", "DOTX", "DOTM", "doc", "odt", "rtf", "RTF",
+        ]
+        .into_iter()
+        .map(|extension| scratch.file(&format!("document.{extension}")))
+        .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
         assert_eq!(openable_paths(args), files);
     }

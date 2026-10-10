@@ -322,6 +322,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     window.dispatchEvent(
       new CustomEvent('gladoffice-theme-changed', { detail: { theme: currentTheme } }),
     )
+    // Save As › Save as type (docs/spec/shell.md)
+    const formats = handle?.saveFormats?.()
+    if (formats) send({ type: 'save-formats', formats })
     send({ type: 'mounted' })
   } catch (error) {
     files?.dispose()

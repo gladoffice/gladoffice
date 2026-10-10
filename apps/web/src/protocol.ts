@@ -6,6 +6,7 @@ import type {
   EditorKind,
   ImportSummary,
   OfficeFile,
+  SaveFormat,
   SaveResult,
   SlidesMode,
 } from '@gladoffice/platform'
@@ -42,7 +43,8 @@ export type ShellToEditor =
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId?: string
     }
-  | { type: 'serialize'; requestId: string; background?: boolean }
+  /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
+  | { type: 'serialize'; requestId: string; background?: boolean; format?: string }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   /** the shell's answer to an editor's `export` */
   | {
@@ -85,6 +87,8 @@ export type EditorToShell =
   | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
+  /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */
+  | { type: 'save-formats'; formats: SaveFormat[] }
 
 /** Editor frames hide every AI surface until a provider is configured. */
 export function setAiAvailable(available: boolean): void {

@@ -70,6 +70,23 @@ export const en = {
   saveReadyMessage:
     '“{name}” is ready. Continue to let your browser choose a location or confirm file access.',
   continueSaving: 'Continue saving',
+  saveFormatTitle: 'Save As',
+  saveFormatLabel: 'Save as type',
+  saveFormatNoticeMacros: 'Macros are not saved in this format.',
+  saveFormatNoticeLossy:
+    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.',
+  saveFormatNoticeConverter:
+    'The document converter writes this format. Some formatting may change.',
+  saveFormat_docx: 'Word Document (.docx)',
+  saveFormat_docm: 'Word Macro-Enabled Document (.docm)',
+  saveFormat_dotx: 'Word Template (.dotx)',
+  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)',
+  saveFormat_doc: 'Word 97–2003 Document (.doc)',
+  saveFormat_odt: 'OpenDocument Text (.odt)',
+  saveFormat_rtf: 'Rich Text Format (.rtf)',
+  saveFormat_txt: 'Plain Text (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'Web Page (.html)',
   aiDialogTitle: 'AI with your own key',
   closeAiSettings: 'Close AI settings',
   aiLoading: 'Loading local AI settings…',

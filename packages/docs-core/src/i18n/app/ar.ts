@@ -543,4 +543,10 @@ export const ar = {
   appDocsFormatOpenUnsupported: 'تعذّر فتح هذا المستند بهذه الصيغة. التفاصيل: {details}',
   appDocsFormatSaveUnsupported: 'لا يمكن حفظ هذا المستند بصيغته الأصلية. التفاصيل: {details}',
   appDocsFormatWarning: 'ملاحظات تحويل الصيغة: {details}',
+  appDocsConverterUnavailable:
+    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
+  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
+  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
+  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
+  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
 } satisfies Record<keyof typeof zh, string>

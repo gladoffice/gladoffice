@@ -67,6 +67,24 @@
         "role": "Editor"
       },
       {
+        "ext": ["doc"],
+        "name": "Word 97-2003 document",
+        "mimeType": "application/msword",
+        "role": "Editor"
+      },
+      {
+        "ext": ["odt"],
+        "name": "OpenDocument text",
+        "mimeType": "application/vnd.oasis.opendocument.text",
+        "role": "Editor"
+      },
+      {
+        "ext": ["rtf"],
+        "name": "Rich Text Format document",
+        "mimeType": "application/rtf",
+        "role": "Editor"
+      },
+      {
         "ext": ["xlsx"],
         "name": "Excel workbook",
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

@@ -10,9 +10,33 @@ Templates retain their identity on open/save/recovery. Explicit copies get new I
 Clean saves are exact; edited archives use the existing engine and retain macro
 payloads, relationships, main content types and unrelated parts.
 
-Save As under the existing shell contract is a same-format rename. Cross-format
-Save As needs a destination selected before serialization, which the shell cannot
-yet supply. Do not advertise that absent capability.
+Save As offers a "Save as type" choice, as Word does (shell.md, Files). The editor
+lists its formats (`EditorHandle.saveFormats`): docx, docm, dotx and dotm always;
+doc, odt and rtf only while the converter can write them; txt, md and html. The
+shell asks for the type before serialization and passes it in the capture request
+(`save({ format })`); Docs encodes in that format and names the file with its
+extension. Choosing the current format is the same-format Save As above.
+
+- OOXML to OOXML rewrites the main content type. Macros are kept, as data, only by
+  docm and dotm; saving a document with macros as docx or dotx removes the VBA parts
+  and their relationships, and the chooser says so before saving (Word's warning).
+- txt, md and html are lossy: the chooser says so before saving, and the details
+  (unsupported marks, nodes, merged cells, images) appear as format conversion notes
+  after saving. Unlike a same-format text session, a cross-format conversion never
+  refuses: what a format cannot hold is dropped or reduced to its text, never
+  silently. Markdown reuses the native session exporter; html is that Markdown as a
+  standalone semantic page; txt is the text of each block (table cells separated by
+  tabs), UTF-8, without tracked deletions.
+- doc, odt and rtf go through the converter from the current DOCX.
+
+Capture requests without a format, and every background capture, use the current
+source format. A save acknowledgement whose extension is not the session's format is
+ignored, so encoded bytes are never relabeled. After a successful cross-format Save
+As the shell reopens the tab on the saved file in the same place: the tab now edits
+the new file, shows exactly what that format holds, and later saves write that
+format. Undo history and the tab's AI conversation do not survive this reopen (a
+same-format Save As keeps both). If the document changed while saving, the tab is
+not reopened and its next save asks where.
 
 Markdown reuses its existing native session and shared converter. Plain text uses
 the same guarded session with literal paragraphs, preserving UTF-8/UTF-16, BOM,
@@ -32,8 +56,18 @@ Code & Text remains available and is not silently displaced.
 The doc/odt/rtf consumer requires an injected converter, cancellation signal and
 explicit diagnostics. Without it these formats fail explicitly. Import validates
 DOCX; export validates the requested family. No second LibreOffice or RTF engine
-is created. Runtime, deployment, fidelity corpus, licensing and production provider
-injection remain Claude-owned dependencies.
+is created. The production converter is the `@gladoffice/office-convert` API
+(`canConvert`, `convert(bytes, from, to, { signal, onProgress })`,
+`ConverterUnavailableError`); until that package lands, `apps/docs/src/web/office-convert.ts`
+declares the same API and reports the converter unavailable, and swapping in the
+package is one import. While converting, the editor shows the phase (downloading the
+converter with its percentage, starting it, converting) with a Cancel button;
+cancelling, closing the tab or replacing the document discards a late result. The
+converter's warnings appear as format conversion notes. An unavailable converter
+shows "This format needs the document converter, which is not available in this
+build." in the user's language: on open in the tab's failure panel, on save as the
+save failure. Runtime, deployment, fidelity corpus and licensing of the converter
+remain with its package.
 
 Acceptance criteria:
 
@@ -46,19 +80,46 @@ Acceptance criteria:
 - `Docs browser entry preserves source-format identity through save and copies`
 - `Docs legacy converter consumer refuses unavailable, invalid and aborted output`
 - `Docs legacy converter consumer retains diagnostics and guards source identity`
+- `Docs save formats list OOXML, text and converter formats with their notices`
+- `Docs encodes OOXML targets by content type and drops macros only for docx and dotx`
+- `Docs encodes txt, md and html targets from a rich document without refusing`
+- `Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement`
+- `Docs office converter adapter maps directions, warnings, progress and cancellation`
+- `Docs office converter adapter reports an unavailable converter in the user's language`
+- `Docs browser entry shows converter progress and cancels an opening conversion`
+- `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
 
 ## Shell format routing
 
-The shared registry routes docm, dotx and dotm extensions and their standard MIME
-types to Docs alongside docx. The file picker includes those extensions. Plain
-text, Markdown and HTML keep the existing Code default; visual Docs choice
-requires explicit shell integration. Missing legacy converters are not advertised.
+The shared registry routes docm, dotx, dotm, doc, odt and rtf extensions and their
+standard MIME types (including `text/rtf`) to Docs alongside docx. The file picker,
+the PWA file handlers and the desktop associations include them. Plain text,
+Markdown and HTML keep the existing Code default; Markdown offers Docs as the
+explicit visual choice, and a Docs tab whose Save As produced a txt, md or html file
+stays a Docs tab (also after a reload). Save As lists doc, odt and rtf only while the
+converter can write them.
 
-Saving an already-serialized Word family file to a picked name with another
-extension is rejected before createWritable. Renaming bytes is not format
-conversion; this protects macros and template identity until explicit target
-serialization exists. Matching extensions are case-insensitive.
+Saving an already-serialized Word family, doc, odt or rtf file to a picked name with
+another extension is rejected before createWritable. A Save As with a chosen format
+restricts the picker to that format's extensions and rejects any other picked
+extension before writing. Renaming bytes is not format conversion. Matching
+extensions are case-insensitive.
 
-Desktop launch argument filtering and declared file associations include all four
-Word families. Native routing tests verify upper-case extensions and existing
-files; installing associations on each operating system remains platform QA.
+Desktop launch argument filtering and declared file associations include all Docs
+formats. Native routing tests verify upper-case extensions and existing files;
+installing associations on each operating system remains platform QA.
+
+Acceptance (shell and platform):
+
+- `Save As with a chosen format restricts the picker and rejects another extension before writing`
+- `the save format chooser preselects the current format by extension`
+- `asks for a type only on Save As with more than one format`
+- `a cross-format Save As reopens the tab on the saved file`
+- `doc, odt and rtf open in Docs`
+
+Browser acceptance (`e2e/web/docs-save-as-formats.spec.ts`):
+
+- `docx saves as md, txt and html with the right content and reopens`
+- `docx saves as dotx with the template content type and reopens`
+- `the Save as type chooser cancels cleanly and names what a format loses`
+- `rtf and odt show the unavailable converter message cleanly`

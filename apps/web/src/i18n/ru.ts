@@ -71,6 +71,23 @@ export default {
   saveReadyMessage:
     '«{name}» готов. Продолжите, чтобы браузер выбрал место сохранения или подтвердил доступ к файлу.',
   continueSaving: 'Продолжить сохранение',
+  saveFormatTitle: 'Save As', // i18n: untranslated
+  saveFormatLabel: 'Save as type', // i18n: untranslated
+  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatNoticeLossy:
+    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+  saveFormatNoticeConverter:
+    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
+  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
+  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
+  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
+  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
+  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
+  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
+  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
+  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
+  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
+  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
   aiDialogTitle: 'ИИ с вашим собственным ключом',
   closeAiSettings: 'Закрыть настройки ИИ',
   aiLoading: 'Загрузка локальных настроек ИИ…',

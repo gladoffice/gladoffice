@@ -24,6 +24,7 @@ import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { mountEditor } from '../src/web/mount'
 import { getDocsWebHost, setDocsWebHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { validateDocsFamily } from '../src/web/docs-formats'
 
 // These tests mount the production entry and its real document/editor tree.
 // Only unavailable browser layout/font APIs and local source URLs are shimmed.
@@ -1043,3 +1044,136 @@ it('Docs browser entry binds image exports to the owning source generation', asy
   expect(view.ctx.exportFile).not.toHaveBeenCalled()
   expect(view.ctx.platform.files.export).not.toHaveBeenCalled()
 })
+
+it('Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  expect(view.handle.saveFormats!().map((format) => format.id)).toEqual([
+    'docx',
+    'docm',
+    'dotx',
+    'dotm',
+    'txt',
+    'md',
+    'html',
+  ])
+  append(editor, ' Chosen format.')
+  const markdown = await view.handle.save({ format: 'md' })
+  expect(markdown).toMatchObject({
+    id: 'entry-source',
+    name: 'Source.md',
+    mimeType: 'text/markdown',
+  })
+  expect(new TextDecoder().decode(markdown.bytes)).toContain('Original document. Chosen format.')
+  const template = await view.handle.save({ format: 'dotx' })
+  expect(template.name).toBe('Source.dotx')
+  expect(
+    await (await JSZip.loadAsync(template.bytes)).file('[Content_Types].xml')!.async('string'),
+  ).toContain('wordprocessingml.template.main+xml')
+  expect(await xml(template)).toContain('Chosen format.')
+  // the Markdown bytes are never adopted as this Word session's file
+  acknowledge(view.handle, markdown)
+  await Promise.resolve()
+  expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Source.md')
+  const docx = await view.handle.save()
+  expect(docx.name).toBe('Source.docx')
+  expect(await xml(docx)).toContain('Chosen format.')
+  await expect(view.handle.save({ format: 'exe' })).rejects.toThrow('exe')
+})
+
+it('Docs browser entry shows converter progress and cancels an opening conversion', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-odt',
+    name: 'source.odt',
+    mimeType: 'application/vnd.oasis.opendocument.text',
+    bytes: new Uint8Array([80, 75, 3, 4]),
+    lastModified: 1,
+  }
+  let report!: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+  let signal: AbortSignal | undefined
+  const late = await docx()
+  let finish!: () => void
+  const converter = {
+    convert: vi.fn(
+      (request: {
+        signal?: AbortSignal
+        onProgress?: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+      }) =>
+        new Promise<{ bytes: Uint8Array; diagnostics: [] }>((resolve) => {
+          signal = request.signal
+          report = request.onProgress!
+          finish = () => resolve({ bytes: late.bytes, diagnostics: [] })
+        }),
+    ),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  const mounting = mountEditor(target, context(file), { converter })
+  await vi.waitFor(() => expect(report).toBeTypeOf('function'))
+  const status = () => target.querySelector('.docs-conversion[role="status"]')
+  expect(status()?.textContent).toContain(translate('en', 'appDocsConverterStart'))
+  report('download', 0.42)
+  expect(status()?.querySelector('p')?.textContent).toBe(
+    translate('en', 'appDocsConverterDownload', { percent: '42%' }),
+  )
+  report('convert')
+  expect(status()?.querySelector('p')?.textContent).toBe(
+    translate('en', 'appDocsConverterConvert', { percent: '' }).trim(),
+  )
+  status()!.querySelector('button')!.click()
+  expect(signal?.aborted).toBe(true)
+  finish()
+  await expect(mounting).rejects.toMatchObject({
+    name: 'AbortError',
+    message: translate('en', 'appDocsConverterCancelled'),
+  })
+  expect(status()).toBeNull()
+  expect(target.querySelector('.tiptap')).toBeNull()
+})
+
+it.each(['odt', 'rtf', 'doc'])(
+  'Docs browser entry reports an unavailable converter when opening %s',
+  async (extension) => {
+    const file: OfficeFile = {
+      id: `legacy-${extension}`,
+      name: `source.${extension}`,
+      mimeType: 'application/octet-stream',
+      bytes: new Uint8Array([1, 2, 3]),
+      lastModified: 1,
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const ctx = context(file)
+    ctx.lang = 'fr'
+    await expect(mountEditor(target, ctx)).rejects.toThrow(
+      translate('fr', 'appDocsConverterUnavailable'),
+    )
+    expect(target.querySelector('.docs-conversion')).toBeNull()
+  },
+)
+
+it.each(['md', 'txt'] as const)(
+  'Docs browser entry saves a %s session as a Word document',
+  async (extension) => {
+    const file: OfficeFile = {
+      id: `native-${extension}-to-docx`,
+      name: `source.${extension}`,
+      bytes: new TextEncoder().encode('Plain source text\n'),
+      mimeType: extension === 'md' ? 'text/markdown' : 'text/plain',
+      lastModified: 1,
+    }
+    const view = await open(file)
+    const editor = await editorReady('Plain source text')
+    const own = view.handle.saveFormats!().find((format) => format.id === extension)
+    expect(own).toBeDefined()
+    expect(own!.notice).toBeUndefined()
+    append(editor, ' Typed in Docs.')
+    const docx = await view.handle.save({ format: 'docx' })
+    expect(docx.name).toBe('source.docx')
+    expect(docx.mimeType).toBe(DOCX_MIME)
+    await expect(validateDocsFamily(docx.bytes, 'docx')).resolves.toBeUndefined()
+    expect(await xml(docx)).toContain('Typed in Docs.')
+    // the session still saves its own format
+    const source = await view.handle.save()
+    expect(source.name).toBe(file.name)
+    expect(new TextDecoder().decode(source.bytes)).toContain('Typed in Docs.')
+  },
+)
