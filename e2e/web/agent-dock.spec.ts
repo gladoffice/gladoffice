@@ -3,6 +3,7 @@
 // against a mocked Anthropic endpoint: no request leaves the machine.
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { openPdf } from './pdf-helpers'
 
 const cors = {
   'access-control-allow-origin': '*',
@@ -213,4 +214,25 @@ test('the agent dock fits a phone screen as a bottom sheet', async ({ page }) =>
   expect(box.height).toBeLessThanOrEqual(844 * 0.6 + 1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeInViewport()
+})
+
+test('a PDF AI action opens the dock and its trusted preset sends', async ({ page }) => {
+  const requests = await mockProvider(page, [text('A short summary of the PDF.')])
+  await configureProvider(page)
+  const frame = await openPdf(page)
+  const actions = frame.getByTestId('pdf-ai-ribbon')
+  // Compose opens the dock and focuses the composer without a provider request.
+  await actions.getByRole('button', { name: 'Ask AI', exact: true }).click()
+  await expect(dock(page)).toBeVisible()
+  await expect(composer(page)).toBeFocused()
+  expect(requests).toHaveLength(0)
+  await composer(page).press('Escape')
+  await expect(dock(page)).toBeHidden()
+  // A trusted preset is an explicit send.
+  await actions.locator('summary').click()
+  await frame.getByTestId('pdf-ai-preset-pdf.summarize').click()
+  await expect(dock(page)).toBeVisible()
+  await expect(transcript(page)).toContainText('A short summary of the PDF.')
+  expect(requests).toHaveLength(1)
+  expect(requests[0]).toContain('Summarize the captured selection, or the PDF')
 })

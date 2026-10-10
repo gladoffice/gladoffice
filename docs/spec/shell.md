@@ -171,7 +171,7 @@ lasts as long as its editor mount, and editors bound their own capture maps.
 - `the agent dock runs a mocked Docs edit and undoes the whole run`
 - `Stop cancels a slow agent stream`
 - `each tab keeps its own agent conversation and closing a tab disposes it`
-- `an editor AI action opens the dock with the captured selection`
+- `a PDF AI action opens the dock and its trusted preset sends`
 - `the agent dock fits a phone screen as a bottom sheet`
 
 Unit tests (`apps/web/tests/agent-dock.test.ts`, component tests in
