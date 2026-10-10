@@ -130,18 +130,23 @@ surface until a provider is configured.
 
 Acceptance (apps/web): `writer host streams one authorized write with captured
 language and coalesced progress`, `writer host rejects writes outside the running
-session run`, `writer host hard-cancels on run stop access change deactivate and
-dispose`, `writer host rejects stale and duplicate decisions`, `writer channel
+session run`, `Stop offers the partial and Keep returns it as truncated`, `writer
+host hard-cancels on <run stop, run replaced, access change, Forget, abandon,
+dispose>`, `writer host rejects stale and duplicate decisions`, `writer channel
 messages never carry provider configuration or raw diagnostics`, `writer client
 settles locally on abort and ignores late shell events`, `workspace routes writer
-messages and disposes the host before the channel`.
+messages and disposes the host before the channel`, `editor runtime injects the
+writer port, routes its events and settles it on disposal`.
 
 Acceptance (Docs, real editor): `the production mount advertises write_document
 only with a writer port`, `a mounted write streams a visible live draft and
 installs one undoable edit`, `Stop then Keep adopts the partial through the
 guarded surface`, `Stop then Discard leaves the document unchanged`, `canceling
-the run mid-stream removes the draft without late application`, `the writer card
-renders progress Stop and Keep Discard in the live language`.
+the run mid-stream removes the draft without late application: <endRun, session
+stop, read only, dispose>`, `a manual edit during the draft makes Keep stale
+instead of adopting`, `the writer card renders progress Stop and Keep Discard in
+the live language`, `Docs browser entry advertises write_document and shows the
+live draft card with a shell writer port`.
 
 The browser acceptance (`e2e/web/docs-writer.spec.ts`, mocked SSE provider) needs
 the shared dock to start a run from the page; it is added when the dock lands.
