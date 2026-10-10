@@ -111,6 +111,8 @@ export const he = {
   appExportImagesProgress: 'מייצא {count} תמונות…',
   appExportImagesDone: '{count} תמונות יוצאו אל {dir}',
   appExportImagesFailed: 'ייצוא התמונות נכשל: {error}',
+  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
+  appExportImages: 'Export Pages as Images…', // i18n: untranslated
   appMixedExportOpening:
     'גודלי נייר מעורבים: נפתחת תצוגה מקדימה של עימוד לייצוא עם איחוד לפי עמודים…',
   appSelectTextToComment: 'תחילה סמנו את הטקסט שעליו תרצו להעיר',

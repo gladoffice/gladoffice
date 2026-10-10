@@ -117,6 +117,8 @@ export const pl = {
   appExportImagesProgress: 'Eksportowanie {count} obrazów…',
   appExportImagesDone: 'Wyeksportowano {count} obrazów do {dir}',
   appExportImagesFailed: 'Eksport obrazów nie powiódł się: {error}',
+  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
+  appExportImages: 'Export Pages as Images…', // i18n: untranslated
   appMixedExportOpening:
     'Mieszane rozmiary papieru: otwieranie podglądu podziału na strony w celu eksportu ze scaleniem według stron…',
   appSelectTextToComment: 'Najpierw zaznacz tekst do skomentowania',

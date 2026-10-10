@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice: injected file hosts and editor-owned load generations, save queues and streaming.
+// Modified by GladOffice: browser PDF and page-image export through the host's preview renderer.
 /**
  * Document lifecycle: open/new (full state reset from a parsed docx), the
  * save pipeline (PM doc → save plan → docx bytes → reparse), and PDF export.
@@ -110,25 +111,34 @@ import { buildStandaloneHtml } from './html-export'
 export type PendingPdfExport = { outPath?: string; resolve: (ok: boolean) => void }
 
 /** File capabilities supplied by the current editor's host. */
-export type DocsFileHost = Pick<
-  DesktopApi,
-  | 'discardDocPasswordIntents'
-  | 'docPasswordIntentRevision'
-  | 'exportHtml'
-  | 'exportPdf'
-  | 'getRecentFiles'
-  | 'getSystemLocale'
-  | 'pickExportImagesTarget'
-  | 'printPdfBuffer'
-  | 'saveDocx'
-  | 'saveDocxAs'
-  | 'saveDocxNew'
-  | 'saveDocxTo'
-  | 'saveMergedPdf'
-  | 'takeExportPdf'
-  | 'writeExportImage'
-  | 'writeRecoveryCopy'
->
+export type DocsFileHost = BrowserPdfHost &
+  Pick<
+    DesktopApi,
+    | 'discardDocPasswordIntents'
+    | 'docPasswordIntentRevision'
+    | 'exportHtml'
+    | 'exportPdf'
+    | 'getRecentFiles'
+    | 'getSystemLocale'
+    | 'pickExportImagesTarget'
+    | 'printPdfBuffer'
+    | 'saveDocx'
+    | 'saveDocxAs'
+    | 'saveDocxNew'
+    | 'saveDocxTo'
+    | 'saveMergedPdf'
+    | 'takeExportPdf'
+    | 'writeExportImage'
+    | 'writeRecoveryCopy'
+  >
+
+/** Browser-only export capabilities (docs/spec/docs-pdf-export.md). */
+interface BrowserPdfHost {
+  /** no printToPDF: the host renders the preview's sheets itself, all in one pass */
+  readonly pdfFromPreview?: boolean
+  /** writes the page images collected by writeExportImage (one PNG or one ZIP) */
+  finishExportImages?(dir: string): Promise<{ ok: boolean; path?: string; error?: string }>
+}
 
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
 
@@ -1351,6 +1361,56 @@ async function printGroupsMerged(
   return result.ok
 }
 
+/** Browser host: the preview's sheets rendered and exported by the host in one call. */
+async function exportPreviewPdf(
+  ctx: FileActionContext,
+  fileName: string,
+  sheets: HTMLElement[],
+  outPath?: string,
+): Promise<boolean> {
+  const editor = ctx.editor
+  const lifecycle = fileLifecycle(editor)
+  const generation = lifecycle.docGeneration
+  const openGeneration = lifecycle.openGeneration
+  const isCurrent = () =>
+    !editor?.isDestroyed &&
+    lifecycle.docGeneration === generation &&
+    lifecycle.openGeneration === openGeneration
+  const pxToTwips = (px: string) => Math.round((Number.parseFloat(px) / 96) * 1440)
+  const sizes = sheets.map((page) => `${page.style.width}x${page.style.height}`)
+  const groups = sizes.filter((size, i) => i === 0 || size !== sizes[i - 1]).length
+  try {
+    const result = await ctx.host.exportPdf(
+      fileName,
+      pxToTwips(sheets[0].style.width),
+      pxToTwips(sheets[0].style.height),
+      outPath,
+    )
+    // closed or replaced while rendering: nothing to report to another document
+    if (!isCurrent()) return false
+    ctx.setStatus(
+      result.ok
+        ? groups > 1
+          ? t('appExportedPdfMixed', { path: result.path ?? '', n: groups })
+          : t('appExportedPdf', { path: result.path ?? '' })
+        : result.error
+          ? t('appExportPdfFailed', { error: result.error })
+          : t('appExportPdfCanceled'),
+    )
+    return result.ok
+  } catch (error) {
+    if (!isCurrent()) return false
+    ctx.setStatus(
+      isPlatformCancellation(error)
+        ? t('appExportPdfCanceled')
+        : t('appExportPdfFailed', {
+            error: error instanceof Error ? error.message : String(error),
+          }),
+    )
+    return false
+  }
+}
+
 /** Park the export until the preview mounts; the App effect re-runs it and settles the promise. */
 function deferExportToPreview(ctx: FileActionContext, outPath?: string): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
@@ -1381,6 +1441,15 @@ export async function exportPdf(ctx: FileActionContext, outPath?: string): Promi
   printJobActive = true
   try {
     ctx.setStatus(t('appExportingPdf'))
+    // browser host: every sheet of the preview at its own paper size, in one pass
+    // (no chunking, so each face is embedded once); a closed preview opens first
+    if (ctx.host.pdfFromPreview) {
+      const sheets = [
+        ...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page'),
+      ].filter((page) => !page.classList.contains('pv-print-skip'))
+      if (sheets.length === 0) return deferExportToPreview(ctx, outPath)
+      return await exportPreviewPdf(ctx, doc.fileName, sheets, outPath)
+    }
     // with the pagination preview open: group by actual pv-page size. Mixed paper →
     // print group by group (other pages hidden for printing), then merge in page order
     // with pdf-lib; each page keeps its section's paper size
@@ -1504,13 +1573,20 @@ const IMAGE_EXPORT_DPI = 192
     runs against a temp file, which pdf.js then rasterizes one page per PNG into
     the picked folder. Resolves true only when every page was written. */
 export async function exportImages(ctx: FileActionContext): Promise<boolean> {
-  const { doc } = ctx
+  const { doc, editor } = ctx
   if (!doc) return false
+  const lifecycle = fileLifecycle(editor)
+  const generation = lifecycle.docGeneration
+  const openGeneration = lifecycle.openGeneration
+  const isCurrent = () =>
+    !editor?.isDestroyed &&
+    lifecycle.docGeneration === generation &&
+    lifecycle.openGeneration === openGeneration
   const target = await ctx.host.pickExportImagesTarget()
   if (!target) return false
   ctx.setStatus(t('appExportingImages'))
   const fail = (error: string) => {
-    ctx.setStatus(t('appExportImagesFailed', { error }))
+    if (isCurrent()) ctx.setStatus(t('appExportImagesFailed', { error }))
     return false
   }
   // The PDF stage keeps its own status lines (progress, busy, cancel, failure
@@ -1572,8 +1648,21 @@ export async function exportImages(ctx: FileActionContext): Promise<boolean> {
           btoa(b64),
         )
         if (!r.ok) return fail(r.error ?? '')
+        if (!isCurrent()) return false
       }
-      ctx.setStatus(t('appExportImagesDone', { count, dir: target.dir }))
+      // browser host: the collected images go to one destination (a PNG or a ZIP)
+      let dir = target.dir
+      if (ctx.host.finishExportImages) {
+        const written = await ctx.host.finishExportImages(target.dir)
+        if (!isCurrent()) return false
+        if (!written.ok) {
+          if (written.error) return fail(written.error)
+          ctx.setStatus(t('appExportImagesCanceled'))
+          return false
+        }
+        dir = written.path ?? dir
+      }
+      ctx.setStatus(t('appExportImagesDone', { count, dir }))
       return true
     } finally {
       await task.destroy()

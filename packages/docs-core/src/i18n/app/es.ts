@@ -119,6 +119,8 @@ export const es = {
   appExportImagesProgress: 'Exportando {count} imágenes…',
   appExportImagesDone: 'Se exportaron {count} imágenes a {dir}',
   appExportImagesFailed: 'Error al exportar imágenes: {error}',
+  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
+  appExportImages: 'Export Pages as Images…', // i18n: untranslated
   appMixedExportOpening:
     'Tamaños de papel mixtos: abriendo la vista previa de paginación para exportar las páginas combinadas…',
   appSelectTextToComment: 'Seleccione primero el texto que desea comentar',

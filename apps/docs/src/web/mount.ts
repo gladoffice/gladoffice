@@ -33,6 +33,7 @@ import {
 import type { DocsSerialization, DocsWebHost } from './host'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
+import { createPdfExportHost } from './pdf-export/host'
 import {
   docsFormatForName,
   docsMimeType,
@@ -199,6 +200,21 @@ export async function mountEditor(
         ? { path: session.path, name: session.name, dataUrl: dataUrl!, hash: context.file.id }
         : null
     let pending = open
+    // File > Export PDF and page images: real bytes from the preview's sheets
+    const pdfExport = createPdfExportHost({
+      context,
+      root: () => container,
+      owner: () => {
+        const editor = controller?.editor
+        if (disposed || !editor || editor.isDestroyed) return null
+        const generation = currentDocGeneration(editor)
+        return () =>
+          !disposed &&
+          !editor.isDestroyed &&
+          controller?.editor === editor &&
+          currentDocGeneration(editor) === generation
+      },
+    })
     const requestSave = async (_name?: unknown, _bytes?: unknown, auto?: unknown) => {
       if (auto !== true) {
         if (context.request) context.request('save')
@@ -300,7 +316,7 @@ export async function mountEditor(
         window.print()
         return { ok: true }
       },
-      exportPdf: async () => failure('Automatic PDF export; use Print and choose Save as PDF'),
+      ...pdfExport,
       exportHtml: async (defaultName: string, html: string) => {
         const editor = controller?.editor
         if (disposed || !editor || editor.isDestroyed) return { ok: false }
@@ -331,16 +347,6 @@ export async function mountEditor(
           throw error
         }
       },
-      printPdfBuffer: async () => failure('Automatic PDF byte export; use Print and Save as PDF'),
-      saveMergedPdf: async () => failure('Automatic mixed-paper PDF export'),
-      pickExportImagesTarget: async () => {
-        await context.platform.dialogs.alert(
-          'Page-image export requires native PDF rendering and is unavailable. Use Print instead.',
-        )
-        return null
-      },
-      takeExportPdf: async () => failure('Native PDF byte export'),
-      writeExportImage: async () => failure('Writing an OS folder'),
       async copyImageToClipboard(src: string) {
         try {
           if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')

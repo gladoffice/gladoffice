@@ -118,6 +118,8 @@ export const id = {
   appExportImagesProgress: 'Mengekspor {count} gambar…',
   appExportImagesDone: '{count} gambar diekspor ke {dir}',
   appExportImagesFailed: 'Gagal mengekspor gambar: {error}',
+  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
+  appExportImages: 'Export Pages as Images…', // i18n: untranslated
   appMixedExportOpening:
     'Ukuran kertas campuran: membuka pratinjau paginasi untuk mengekspor halaman yang digabungkan…',
   appSelectTextToComment: 'Pilih teks yang ingin dikomentari terlebih dahulu',

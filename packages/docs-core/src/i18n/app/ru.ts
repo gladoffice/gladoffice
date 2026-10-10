@@ -118,6 +118,8 @@ export const ru = {
   appExportImagesProgress: 'Экспорт {count} изображений…',
   appExportImagesDone: 'Экспортировано {count} изображений в {dir}',
   appExportImagesFailed: 'Не удалось экспортировать изображения: {error}',
+  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
+  appExportImages: 'Export Pages as Images…', // i18n: untranslated
   appMixedExportOpening:
     'Смешанные форматы бумаги: открывается предварительный просмотр страниц для постраничного объединения при экспорте…',
   appSelectTextToComment: 'Сначала выделите текст для примечания',

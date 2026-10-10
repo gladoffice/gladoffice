@@ -5,6 +5,9 @@ import { SHORTCUTS } from './shortcuts'
 export interface DocumentActions {
   hasDocument(): boolean
   print(): void
+  /** Hosts that write PDF bytes themselves (docs/spec/docs-pdf-export.md) */
+  exportPdf?(): Promise<boolean | void>
+  exportImages?(): Promise<boolean | void>
   exportHtml(): Promise<boolean | void>
   preferences(): void
   shortcuts(): void
@@ -25,6 +28,30 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
       enabled: actions.hasDocument,
       run: actions.print,
     },
+    ...(actions.exportPdf
+      ? [
+          {
+            id: 'export-pdf',
+            labelKey: 'appExportPdf' as const,
+            group: 'file',
+            scope: 'document' as const,
+            enabled: actions.hasDocument,
+            run: actions.exportPdf,
+          },
+        ]
+      : []),
+    ...(actions.exportImages
+      ? [
+          {
+            id: 'export-images',
+            labelKey: 'appExportImages' as const,
+            group: 'file',
+            scope: 'document' as const,
+            enabled: actions.hasDocument,
+            run: actions.exportImages,
+          },
+        ]
+      : []),
     {
       id: 'export-html',
       labelKey: 'appExportHtml',
@@ -79,14 +106,27 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
   ])
 }
 
+const FILE_ITEMS = [
+  'print',
+  'export-pdf',
+  'export-images',
+  'export-html',
+  'preferences',
+  'shortcuts',
+]
+/** File menu items that act on the open document (the rest work without one). */
+const DOCUMENT_ITEMS = new Set(['print', 'export-pdf', 'export-images', 'export-html'])
+
 export function documentFileItems(commands: DocsCommandRegistry) {
-  return ['print', 'export-html', 'preferences', 'shortcuts'].map((id, index) => {
+  const present = new Set(commands.list().map((state) => state.id))
+  return FILE_ITEMS.filter((id) => present.has(id)).map((id, index) => {
     const state = commands.state(id)
     return {
       label: state.label,
       disabled: !state.enabled,
       shortcut: SHORTCUTS.find((shortcut) => shortcut.id === id)?.keys,
-      separatorBefore: index === 0 || index === 2,
+      separatorBefore: index === 0 || id === 'preferences',
+      document: DOCUMENT_ITEMS.has(id),
       onSelect: () => commands.execute(id),
     }
   })

@@ -117,6 +117,8 @@ export const zh = {
   appExportImagesProgress: '正在导出 {count} 张图片…',
   appExportImagesDone: '已导出 {count} 张图片到 {dir}',
   appExportImagesFailed: '导出图片失败：{error}',
+  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
+  appExportImages: 'Export Pages as Images…', // i18n: untranslated
   appMixedExportOpening: '混合纸张文档:正在打开分页预览并按页合并导出…',
   // Comments
   appSelectTextToComment: '先选中要批注的文字',

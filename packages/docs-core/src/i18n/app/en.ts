@@ -113,6 +113,8 @@ export const en = {
   appExportImagesProgress: 'Exporting {count} images…',
   appExportImagesDone: 'Exported {count} images to {dir}',
   appExportImagesFailed: 'Image export failed: {error}',
+  appExportImagesCanceled: 'Image export canceled',
+  appExportImages: 'Export Pages as Images…',
   appMixedExportOpening: 'Mixed paper sizes: opening pagination preview to export pages merged…',
   appSelectTextToComment: 'Select the text to comment on first',
   appCommentSelectionLost: 'The selection is no longer valid; reselect the text to comment on',

@@ -40,18 +40,20 @@ The faces are the app's own TTF files, fetched from our origin only when a page 
 them; the build ships one copy of each, shared with Sheets and the PDF editor. Each
 family in an element's computed `font-family` maps to a face family, in order:
 
-| Document family                                                   | Embedded face                    |
-| ----------------------------------------------------------------- | -------------------------------- |
-| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito                          |
-| Cambria, Caladea                                                  | Caladea                          |
-| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono                  |
-| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans                  |
-| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif                 |
-| CJK families (Noto Sans/Serif CJK, DengXian, YaHei, SimSun, …)    | Noto Sans SC                     |
+| Document family                                                   | Embedded face    |
+| ----------------------------------------------------------------- | ---------------- |
+| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito          |
+| Cambria, Caladea                                                  | Caladea          |
+| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono  |
+| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans  |
+| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif |
+| CJK families (Noto Sans/Serif CJK, DengXian, YaHei, SimSun, …)    | Noto Sans SC     |
 
 Bold and italic pick the matching style; a face without one is drawn with synthetic
 bold. After the document's own families come Carlito, Liberation Sans, then Noto Sans
-SC, JP and TC; each word uses the first face that has all its characters.
+SC (which also draws kana and traditional characters); each word uses the first face
+that has all its characters. Hangul and other scripts without a shipped TTF stay in the
+picture.
 
 ## Destinations and lifecycle
 
@@ -100,8 +102,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs PDF export host drops renders whose document closed or changed`
 - `Docs page-image export stages the PDF in memory and writes one PNG or one ZIP`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
-- `Docs document command launchers share enabled state and dispatch` (Export PDF and
-  Export Pages as Images in the File menu)
+- `Docs File menu offers Export PDF and Export Pages as Images when the host can`
 
 Browser (`e2e/web/docs-pdf-export.spec.ts`, Chromium):
 

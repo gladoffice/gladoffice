@@ -4130,11 +4130,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   const documentCommands = $derived.by(() => {
-    void [exportHtml, printDoc]
+    void [exportHtml, printDoc, exportPdf, exportImages]
+    // a browser host writes PDF and page-image bytes itself (docs-pdf-export.md)
+    const pdfExport = (host as { pdfFromPreview?: boolean }).pdfFromPreview === true
     return (() =>
       createDocumentCommands({
         hasDocument: () => !!fileCtxRef.current.doc,
         print: printDoc,
+        ...(pdfExport ? { exportPdf: () => exportPdf(), exportImages: () => exportImages() } : {}),
         exportHtml: () => exportHtml(),
         preferences: () => setShowPreferences(true),
         shortcuts: () => setShowShortcuts(true),

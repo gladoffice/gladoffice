@@ -26,9 +26,9 @@
   let extraItems = $state<ReturnType<typeof documentFileItems>>([])
   $effect(() => {
     setModuleLang(lang)
-    extraItems = (commands ? documentFileItems(commands) : []).map((item, index) => ({
+    extraItems = (commands ? documentFileItems(commands) : []).map((item) => ({
       ...item,
-      disabled: item.disabled || (!canSave && index < 2),
+      disabled: item.disabled || (!canSave && item.document),
       onSelect: () =>
         item.onSelect().catch((error) => {
           onError(error)

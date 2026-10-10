@@ -47,7 +47,11 @@
     "@gladoffice/ai-web": "*",
     "@gladoffice/docs-core": "*",
     "@gladoffice/markdown-docx": "*",
-    "svelte": "^5.57.2"
+    "svelte": "^5.57.2",
+    "@gladoffice/pdf-text": "*",
+    "jszip": "^3.10.1",
+    "modern-screenshot": "^4.7.0",
+    "pdf-lib": "^1.17.1"
   },
   "x-gladoffice-modified": "Browser editor adapter and platform dependencies; upstream Apache-2.0 preserved.",
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
