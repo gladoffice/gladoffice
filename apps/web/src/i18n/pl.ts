@@ -151,6 +151,11 @@ export default {
   importDetails: 'Szczegóły',
   importHideDetails: 'Ukryj szczegóły',
   importOpenCompat: 'Otwórz w trybie zgodności',
+  markdownStripLabel: 'Edytor Markdown',
+  markdownAsSource: 'Edycja źródła Markdown.',
+  markdownAsDocument: 'Edycja Markdown jako dokumentu.',
+  markdownEditDocument: 'Edytuj jako dokument',
+  markdownEditSource: 'Edytuj źródło',
   importCompat:
     'Ta prezentacja używa funkcji, których nowy edytor prezentacji nie potrafi jeszcze edytować: {features}. Została otwarta w trybie zgodności.',
   importCompatChosen: 'Ta prezentacja jest otwarta w trybie zgodności.',

@@ -152,6 +152,11 @@ export default {
   importDetails: '詳細',
   importHideDetails: '詳細を非表示',
   importOpenCompat: '互換モードで開く',
+  markdownStripLabel: 'Markdown エディター',
+  markdownAsSource: 'Markdown のソースを編集しています。',
+  markdownAsDocument: 'Markdown をドキュメントとして編集しています。',
+  markdownEditDocument: 'ドキュメントとして編集',
+  markdownEditSource: 'ソースを編集',
   importCompat:
     'このプレゼンテーションには、新しいスライドエディターではまだ編集できない機能が含まれています：{features}。互換モードで開きました。',
   importCompatChosen: 'このプレゼンテーションは互換モードで開いています。',

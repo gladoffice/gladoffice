@@ -151,6 +151,11 @@ export default {
   importDetails: 'Detail',
   importHideDetails: 'Sembunyikan detail',
   importOpenCompat: 'Buka dalam mode kompatibilitas',
+  markdownStripLabel: 'Editor Markdown',
+  markdownAsSource: 'Mengedit sumber Markdown.',
+  markdownAsDocument: 'Mengedit Markdown sebagai dokumen.',
+  markdownEditDocument: 'Edit sebagai dokumen',
+  markdownEditSource: 'Edit sumber',
   importCompat:
     'Presentasi ini menggunakan fitur yang belum dapat diedit oleh editor presentasi baru: {features}. Presentasi dibuka dalam mode kompatibilitas.',
   importCompatChosen: 'Presentasi ini dibuka dalam mode kompatibilitas.',

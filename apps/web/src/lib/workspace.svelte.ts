@@ -22,6 +22,7 @@ import {
   editorKinds,
   fileKind,
   kindForFile,
+  rememberMarkdownEditor,
   messageForError,
   supportedExtensions,
 } from '../file-kind'
@@ -359,16 +360,27 @@ export async function closeTab(tab: Tab): Promise<void> {
  * Open a Slides tab's file again in the other Slides editor, in the same place in the
  * tab bar. Closing asks about unsaved changes first.
  */
-export async function reopenSlides(tab: Tab, mode: 'new' | 'compat'): Promise<void> {
+/** Close a tab (asking about unsaved changes) and open its file again in its place. */
+async function reopenTab(tab: Tab, kind: EditorKind, setup?: (next: Tab) => void): Promise<void> {
   const { file } = tab
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   await closeTab(tab)
   if (findTab(tab.id)) return
-  const next = createTab('slides', tab.file ?? file)
-  next.slidesMode = mode
+  const next = createTab(kind, tab.file ?? file)
+  setup?.(next)
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
+}
+
+export const reopenSlides = (tab: Tab, mode: 'new' | 'compat') =>
+  reopenTab(tab, 'slides', (next) => (next.slidesMode = mode))
+
+/** Open a Markdown file in the other editor, and open Markdown there from now on. */
+export async function reopenMarkdown(tab: Tab, kind: EditorKind): Promise<void> {
+  await reopenTab(tab, kind)
+  if (workspace.tabs.some((other) => other.kind === kind && other.file?.id === tab.file?.id))
+    rememberMarkdownEditor(kind)
 }
 
 /** Close a tab that failed to start and open the same file again. */

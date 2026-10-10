@@ -146,6 +146,11 @@ export default {
   importDetails: 'التفاصيل',
   importHideDetails: 'إخفاء التفاصيل',
   importOpenCompat: 'فتح في وضع التوافق',
+  markdownStripLabel: 'محرر Markdown',
+  markdownAsSource: 'تحرير مصدر Markdown.',
+  markdownAsDocument: 'تحرير Markdown كمستند.',
+  markdownEditDocument: 'تحرير كمستند',
+  markdownEditSource: 'تحرير المصدر',
   importCompat:
     'يستخدم هذا العرض التقديمي ميزات لا يستطيع محرر العروض التقديمية الجديد تحريرها بعد: {features}. تم فتحه في وضع التوافق.',
   importCompatChosen: 'هذا العرض التقديمي مفتوح في وضع التوافق.',
