@@ -74,6 +74,7 @@ export type EditorToShell =
   | { type: 'ready' }
   | { type: 'mounted' }
   | { type: 'capture-deferred'; requestId: string }
+  | { type: 'capture-progress'; requestId: string }
   | { type: 'capture-ready' }
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }

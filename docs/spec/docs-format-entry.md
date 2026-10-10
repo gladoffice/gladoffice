@@ -63,7 +63,9 @@ show the same unavailable message. Save as type offers doc, odt and rtf only whe
 `available('docx', format)` resolved true at mount (module deployed, page cross-origin
 isolated, runner set); until the modules are hosted it is false. While converting, the editor shows the phase (downloading the
 converter with its percentage, starting it, converting) with a Cancel button;
-cancelling, closing the tab or replacing the document discards a late result. The
+cancelling, closing the tab or replacing the document discards a late result. Each
+progress report also restarts the shell's capture timeout, so a slow first download
+of the converter never fails a save while it is still moving. The
 converter's warnings appear as format conversion notes. An unavailable converter
 shows "This format needs the document converter, which is not available in this
 build." in the user's language: on open in the tab's failure panel, on save as the
@@ -88,6 +90,7 @@ Acceptance criteria:
 - `Docs office converter adapter maps directions, warnings, progress and cancellation`
 - `Docs office converter adapter reports an unavailable converter in the user's language`
 - `Docs browser entry shows converter progress and cancels an opening conversion`
+- `Docs browser entry reports conversion progress to the saving shell`
 - `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
 
 ## Shell format routing
