@@ -19,6 +19,13 @@ export interface AgentWriterHostOptions {
   access?(): AgentAccess
   onAccessChange?(listener: (access: AgentAccess) => void): () => void
   createTransport?(accessGeneration: number): AgentTransport
+  /**
+   * Liveness for the editor's pending write_document call: invoked at the start
+   * and every `heartbeatMs` while a write is active, so its RPC acknowledgement
+   * deadline does not expire during a long stream or an open Keep/Discard choice.
+   */
+  onActivity?(runId: string): void
+  heartbeatMs?: number
   progressMs?: number
 }
 export interface AgentWriterHost {
@@ -144,14 +151,26 @@ export function createAgentWriterHost(options: AgentWriterHostOptions): AgentWri
     )
       return reply({ ok: false, error: 'Document writing is unavailable.' })
     let unsubscribe = () => {}
+    const beat = () => {
+      try {
+        options.onActivity?.(request.runId)
+      } catch {
+        /* Liveness is best effort; the RPC deadline remains authoritative. */
+      }
+    }
+    const heartbeat = setInterval(beat, options.heartbeatMs ?? 10_000)
     const write: Active = {
       requestId: request.requestId,
       runId: request.runId,
       generation: now.generation,
       abort: new AbortController(),
-      release: () => unsubscribe(),
+      release: () => {
+        clearInterval(heartbeat)
+        unsubscribe()
+      },
     }
     active = write
+    beat()
     // Stopping, finishing or replacing the shared run is terminal for its write.
     const stopWatching = session.subscribe((state) => {
       if (state.status !== 'running' || state.runId !== write.runId) cancel(write)

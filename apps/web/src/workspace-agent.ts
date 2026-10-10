@@ -67,6 +67,14 @@ export function createWorkspaceAgentMount(
           send: options.send,
           session: () => session,
           getLang,
+          // A streaming write keeps its own pending execute acknowledgement alive.
+          onActivity: (runId) =>
+            client.extend(
+              (request) =>
+                request.method === 'execute' &&
+                request.args.runId === runId &&
+                request.args.call.name === 'write_document',
+            ),
         })
         options.changed(session)
       })

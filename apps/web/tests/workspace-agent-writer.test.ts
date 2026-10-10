@@ -6,7 +6,8 @@ import type { ShellToEditor } from '../src/protocol'
 const f = vi.hoisted(() => ({
   order: [] as string[],
   received: [] as unknown[],
-  hostOptions: undefined as undefined | { getLang(): string; session(): unknown },
+  hostOptions: undefined as
+    undefined | { getLang(): string; session(): unknown; onActivity(runId: string): void },
 }))
 vi.mock('@gladoffice/ai-web/agent-session', () => ({
   createAgentSession: () => ({
@@ -21,7 +22,7 @@ vi.mock('@gladoffice/ai-web/agent-session', () => ({
   }),
 }))
 vi.mock('../src/agent-writer-host', () => ({
-  createAgentWriterHost: (options: { getLang(): string; session(): unknown }) => {
+  createAgentWriterHost: (options: NonNullable<typeof f.hostOptions>) => {
     f.hostOptions = options
     return {
       receive: (message: unknown) => {
@@ -93,4 +94,50 @@ it('workspace routes writer messages and disposes the host before the channel', 
     'session.dispose',
     'changed:none',
   ])
+})
+
+it('writer liveness extends only the pending write_document acknowledgement', async () => {
+  const sent: ShellToEditor[] = []
+  let session: unknown
+  const mount = createWorkspaceAgentMount({
+    sessionId: 'live-session',
+    send: (message) => sent.push(structuredClone(message)),
+    alive: () => true,
+    sourceEpoch: () => 1,
+    adopt: () => {
+      throw new Error('unused')
+    },
+    changed: (value) => {
+      session = value
+    },
+    launch: () => {},
+  })
+  mount.receive({ type: 'agent-ready', sessionId: 'live-session', available: true })
+  await vi.waitFor(() => expect(session).toBeDefined())
+  vi.useFakeTimers()
+  try {
+    const call = (operationId: string, name: string) =>
+      mount.surface.execute({
+        sessionId: 'live-session',
+        requestId: `request-${operationId}`,
+        runId: 'run',
+        operationId,
+        expected: { sessionId: 'live-session', sourceGeneration: 1, revision: 'r' },
+        call: { id: operationId, name, input: {} },
+      })
+    const settled: string[] = []
+    const write = call('write', 'write_document')
+    void write.then(() => settled.push('write'))
+    void call('edit', 'replace_blocks').then(() => settled.push('edit'))
+    await vi.advanceTimersByTimeAsync(25_000)
+    f.hostOptions!.onActivity('other-run')
+    f.hostOptions!.onActivity('run')
+    await vi.advanceTimersByTimeAsync(25_000)
+    expect(settled).toEqual(['edit'])
+    await vi.advanceTimersByTimeAsync(6_000)
+    expect(await write).toMatchObject({ ok: false, code: 'indeterminate' })
+  } finally {
+    vi.useRealTimers()
+    await mount.dispose()
+  }
 })
