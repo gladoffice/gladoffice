@@ -7,6 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
 import { editor, fallbackFileApis, openFile, saveDownload } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
 
 type Prints = Window & { __prints?: string[] }
 
@@ -93,6 +94,10 @@ test('File › Export PDF saves one PDF page per print page', async ({ page }, t
   const { width, height } = pdf.getPage(0).getSize()
   expect(Math.round(width)).toBe(595)
   expect(Math.round(height)).toBe(842)
+  // the text is real PDF text, not part of the page picture
+  const text = await independentlyReadPdfText(bytes)
+  expect(text).toContain('Item 1')
+  expect(text).toContain('Item 120')
   await expect(frame.locator('.status-msg')).toContainText('ledger.pdf')
 })
 
