@@ -548,6 +548,9 @@
 .gladoffice-artboard .h-10 {
     height: calc(var(--spacing) * 10);
   }
+.gladoffice-artboard .h-11 {
+    height: calc(var(--spacing) * 11);
+  }
 .gladoffice-artboard .h-12 {
     height: calc(var(--spacing) * 12);
   }
@@ -1435,6 +1438,9 @@
   }
 .gladoffice-artboard .text-\[15px\] {
     font-size: 15px;
+  }
+.gladoffice-artboard .text-\[30px\] {
+    font-size: 30px;
   }
 .gladoffice-artboard .leading-none {
     --tw-leading: 1;

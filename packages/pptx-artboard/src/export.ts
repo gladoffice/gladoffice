@@ -532,6 +532,15 @@ export function paragraphs(
         ...(style.highlight && hexColor(style.highlight)
           ? { highlight: hexColor(style.highlight)!.slice(0, 7) }
           : {}),
+        // the box's text outline (WordArt) on every run
+        ...(el.strokeWidth && el.strokeColor && hexColor(el.strokeColor)
+          ? {
+              outline: {
+                color: hexColor(el.strokeColor)!.slice(0, 7),
+                widthEmu: emu(el.strokeWidth),
+              },
+            }
+          : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
     }),

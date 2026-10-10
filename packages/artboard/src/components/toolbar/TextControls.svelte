@@ -40,6 +40,9 @@
   import ToolbarDivider from '../ui/ToolbarDivider.svelte'
   import EffectsPopover from './EffectsPopover.svelte'
   import TextBoxOptions from './TextBoxOptions.svelte'
+  import WordArtGallery from '../pickers/WordArtGallery.svelte'
+  import { applyWordArt, wordArtLook } from '../../text/wordArt'
+  import { themeOf } from '../../utils/theme'
   import SliderRow from './SliderRow.svelte'
   import { BULLETS, NUMBER_STYLES, formatNumber } from '../../text/list'
   import {
@@ -505,4 +508,22 @@
 </Popover>
 
 <ToolbarDivider />
+<!-- PowerPoint's WordArt Styles: fill, outline and shadow together -->
+<Popover width={232}>
+  {#snippet trigger(open)}
+    <IconBtn label={t('WordArt styles')} active={open}>
+      <span class="text-[15px] font-bold italic leading-none">A</span>
+    </IconBtn>
+  {/snippet}
+  {#snippet children(close)}
+    <div class="p-3">
+      <WordArtGallery
+        onPick={(i) => {
+          update((el) => applyWordArt(el, wordArtLook(i, themeOf(editor.doc), el.fontSize)))
+          close()
+        }}
+      />
+    </div>
+  {/snippet}
+</Popover>
 <EffectsPopover {els} />

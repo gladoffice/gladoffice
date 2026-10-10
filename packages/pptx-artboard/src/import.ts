@@ -611,6 +611,15 @@ function textElement(
     ...(caps ? { textTransform: 'uppercase' as const } : {}),
     ...(name ? { name } : {}),
   })
+  // a text outline (WordArt) all the text shares is the box's
+  const outline = runs[0]?.outline
+  if (
+    outline &&
+    runs.every((r) => r.outline?.color === outline.color && r.outline.widthEmu === outline.widthEmu)
+  ) {
+    el.strokeColor = css(outline.color)
+    el.strokeWidth = round(outline.widthEmu / EMU_PER_PX)
+  } else if (runs.some((r) => r.outline)) note(ctx, 'text.outline', 'approx', name)
   const link = textLink(body, ctx)
   if (link) el.link = link
   if (slideNumber) el.field = 'slide-number'

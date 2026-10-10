@@ -986,6 +986,10 @@ export const en = {
   'Moderate effect': 'Moderate effect',
   'Intense effect': 'Intense effect',
   'Dashed outline': 'Dashed outline',
+  // ── WordArt
+  WordArt: 'WordArt',
+  'WordArt styles': 'WordArt styles',
+  'Your text here': 'Your text here',
 }
 
 export type MessageKey = keyof typeof en

@@ -740,6 +740,22 @@ the slides` (E2E).
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
 small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
 
+### WordArt (new Slides P3)
+
+- **Twelve WordArt styles** (`text/wordArt.ts`): fill, outline and shadow combinations in
+  the deck's theme colours (Dark 1, Light 1, Dark 2 and the accents, with tints and
+  shades), PowerPoint's gallery as far as text boxes draw it; the outline and shadow
+  follow the text size. Gradient text fills, bevels, glow and reflection on text are
+  not part of them.
+- **Insert › WordArt** (the Text panel) adds "Your text here" in the heading font at
+  80 px, centred, in the chosen style, ready to type over. **WordArt Styles** (the text
+  toolbar) restyles the selected boxes: the colour replaces the runs' own.
+- **PowerPoint:** the box's outline is every run's `<a:ln>` and its shadow the box's
+  `outerShdw`, both ways (an outline all runs share imports as the box's).
+- **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
+colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
+round-trip through PowerPoint`.
+
 ### Shape Styles (new Slides P3)
 
 - **Model:** `ArtboardDocument.theme` (schema 3): the deck's colour scheme (`dk1`, `lt1`,

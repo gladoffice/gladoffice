@@ -94,4 +94,25 @@ describe('text box options', () => {
     expect(el.insets).toEqual({ l: 14.4, t: 7.2, r: 14.4, b: 7.2 })
     expect(el.wrap).toBeUndefined()
   })
+
+  it('a WordArt outline and shadow round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'WordArt' })
+    doc.pages[0]!.elements.push(
+      createText({
+        text: 'WordArt',
+        fontSize: 96,
+        color: '#ffffff',
+        strokeColor: '#4472c4',
+        strokeWidth: 2,
+        shadow: { x: 4, y: 4, blur: 5.33, color: '#00000066' },
+      }),
+    )
+    const { back } = await roundTrip(doc)
+    expect(back[0]).toMatchObject({
+      color: '#ffffff',
+      strokeColor: '#4472c4',
+      strokeWidth: 2,
+      shadow: { x: 4, y: 4, color: '#00000066' },
+    })
+  })
 })
