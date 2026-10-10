@@ -12,6 +12,7 @@ import type {
 } from '../types'
 import { NEUTRAL_FILTERS } from '../types'
 import { uid } from './id'
+import { shapeById } from '../data/shapes'
 import { docKindFor, remapPageLinks } from './pages'
 
 export function createDocument(opts: {
@@ -112,6 +113,8 @@ export function createImage(partial: Partial<ImageElement> = {}): ImageElement {
 }
 
 export function createShape(partial: Partial<ShapeElement> = {}): ShapeElement {
+  // a line-like preset (brackets, braces, arcs) comes as a line: an outline and no fill
+  const line = !!partial.shapeId && !!shapeById(partial.shapeId).outline
   return {
     id: uid(),
     type: 'shape',
@@ -121,8 +124,9 @@ export function createShape(partial: Partial<ShapeElement> = {}): ShapeElement {
     height: 200,
     ...baseDefaults,
     shapeId: 'rect',
-    fill: '#5b6cf4',
-    strokeWidth: 0,
+    ...(line
+      ? { fill: 'transparent', stroke: '#1f232d', strokeWidth: 3 }
+      : { fill: '#5b6cf4', strokeWidth: 0 }),
     ...partial,
   }
 }

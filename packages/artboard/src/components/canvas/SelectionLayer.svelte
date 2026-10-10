@@ -152,11 +152,15 @@
         let dy = (p.x - cx) * Math.sin(a) + (p.y - cy) * Math.cos(a)
         if (el.flipH) dx = -dx
         if (el.flipV) dy = -dy
-        const value = Math.round(def.set(name, dx + box.w / 2, dy + box.h / 2, box.w, box.h))
+        const x = dx + box.w / 2
+        const y = dy + box.h / 2
+        const values = def.move
+          ? def.move(name, x, y, box.w, box.h, { ...def.defaults, ...el.adjust })
+          : { [name]: Math.round(def.set!(name, x, y, box.w, box.h)) }
         editor.updateElements(
           [el.id],
           (d) => {
-            if (d.type === 'shape') d.adjust = { ...def.defaults, ...d.adjust, [name]: value }
+            if (d.type === 'shape') d.adjust = { ...def.defaults, ...d.adjust, ...values }
           },
           { transient: true },
         )

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from '@playwright/test'
+import { keepColorScheme } from './helpers'
 
 test.describe('with a dark system theme', () => {
   test.use({ colorScheme: 'dark' })
+  test.beforeEach(({ page, colorScheme }) => keepColorScheme(page, colorScheme))
 
   test('a first visit follows the system and shows the moon', async ({ page }) => {
     await page.goto('/')

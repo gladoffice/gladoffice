@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { ShapeElement } from '../../types'
-  import { shapeGeometry } from '../../data/shapes'
-  import { gradientSvgCoords, gradientSvgStops, isGradient } from '../../utils/fills'
+  import { shapeGeometry, SHADES } from '../../data/shapes'
+  import { BEVEL_LIGHT, gradientSvgCoords, gradientSvgStops, isGradient } from '../../utils/fills'
+  import { PATTERN_CELL, patternPath } from '../../utils/patterns'
   import { shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { compoundBands, strokeDash, strokeLinecap, strokeLinejoin } from '../../utils/outline'
@@ -20,22 +21,31 @@
       `translate(${-el.width / 2} ${-el.height / 2}) scale(${el.width / 100} ${el.height / 100})`,
   )
   const filled = $derived(
-    !!el.fillImage || typeof el.fill !== 'string' || !/^(transparent|none)$/i.test(el.fill),
+    !!el.fillImage ||
+      !!el.fillPattern ||
+      typeof el.fill !== 'string' ||
+      !/^(transparent|none)$/i.test(el.fill),
   )
   /** how far the inner shadow's surround reaches past the box */
   const pad = $derived(
     special ? special.blur * 2 + Math.abs(special.x) + Math.abs(special.y) + 4 : 0,
   )
   const geometry = $derived(shapeGeometry(el))
+  /** the outline stroked: a preset's own line (brackets, a cube's edges), else the filled outline */
+  const outline = $derived(geometry.line ?? geometry.d)
   const gradient = $derived(isGradient(el.fill) ? el.fill : null)
   /** a picture or texture fill: stretched over the box, or tiles at their size */
   const picture = $derived(el.fillImage ?? null)
+  /** a pattern fill: PowerPoint's 8 × 8 cell in its two colours */
+  const pattern = $derived(picture ? null : (el.fillPattern ?? null))
   const fillPaint = $derived(
     picture
       ? `url(#${gradientId}-picture)`
-      : gradient
-        ? `url(#${gradientId})`
-        : (el.fill as string),
+      : pattern
+        ? `url(#${gradientId}-pattern)`
+        : gradient
+          ? `url(#${gradientId})`
+          : (el.fill as string),
   )
   const dash = $derived(strokeDash(el))
   /** the outline's paint: its gradient, or its colour */
@@ -125,6 +135,34 @@
       {/if}
     </defs>
   {/if}
+  {#if pattern}
+    <defs>
+      <!-- the 0–100 box is the shape's px stretched: the cell's size in its units -->
+      <pattern
+        id="{gradientId}-pattern"
+        patternUnits="userSpaceOnUse"
+        width={(PATTERN_CELL * 100) / Math.max(1, el.width)}
+        height={(PATTERN_CELL * 100) / Math.max(1, el.height)}
+        viewBox="0 0 8 8"
+        preserveAspectRatio="none"
+      >
+        <rect width="8" height="8" fill={pattern.bg} />
+        <path d={patternPath(pattern.preset)} fill={pattern.fg} shape-rendering="crispEdges" />
+      </pattern>
+    </defs>
+  {/if}
+  {#if el.bevel && filled}
+    <defs>
+      <clipPath id="{gradientId}-bevel-clip">
+        <path d={geometry.d} fill-rule={geometry.fillRule} />
+      </clipPath>
+      <linearGradient id="{gradientId}-bevel" x1="0" y1="0" x2="1" y2="1">
+        {#each BEVEL_LIGHT as s, i (i)}
+          <stop offset={s.offset} stop-color={s.color} stop-opacity={s.opacity} />
+        {/each}
+      </linearGradient>
+    </defs>
+  {/if}
   {#if lineGradient}
     <defs>
       {#if lineGradient.type === 'radial'}
@@ -154,7 +192,7 @@
       >
         {#each bands as band, i (i)}
           <path
-            d={geometry.d}
+            d={outline}
             fill="none"
             stroke={band.keep ? '#fff' : '#000'}
             stroke-width={el.strokeWidth * band.width}
@@ -187,16 +225,47 @@
     d={geometry.d}
     fill={fillPaint}
     fill-rule={geometry.fillRule}
-    stroke={bands.length ? 'none' : strokePaint}
+    stroke={bands.length || geometry.line !== undefined ? 'none' : strokePaint}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
     stroke-linecap={strokeLinecap(el)}
     stroke-linejoin={strokeLinejoin(el)}
   />
+  {#if filled}
+    <!-- a preset's shaded parts: its fill, darker or lighter -->
+    {#each geometry.shades ?? [] as part, i (i)}
+      <path d={part.d} fill={SHADES[part.shade].color} fill-opacity={SHADES[part.shade].opacity} />
+    {/each}
+  {/if}
+  {#if el.bevel && filled}
+    <!-- PowerPoint's top bevel, approximated: a lit band inside the edge -->
+    <path
+      data-bevel={el.bevel.preset}
+      d={geometry.d}
+      fill="none"
+      stroke="url(#{gradientId}-bevel)"
+      stroke-width={el.bevel.width * 2}
+      stroke-linejoin="round"
+      vector-effect="non-scaling-stroke"
+      clip-path="url(#{gradientId}-bevel-clip)"
+    />
+  {/if}
+  {#if geometry.line !== undefined && !bands.length}
+    <path
+      d={geometry.line}
+      fill="none"
+      stroke={strokePaint}
+      stroke-width={el.strokeWidth}
+      stroke-dasharray={dash}
+      vector-effect="non-scaling-stroke"
+      stroke-linecap={strokeLinecap(el)}
+      stroke-linejoin={strokeLinejoin(el)}
+    />
+  {/if}
   {#if bands.length}
     <path
-      d={geometry.d}
+      d={outline}
       fill="none"
       stroke={strokePaint}
       stroke-width={el.strokeWidth}

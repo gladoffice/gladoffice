@@ -7,7 +7,9 @@
   import { documentColors, DEFAULT_SWATCHES, formatColor, parseColor } from '../../utils/color'
   import { fillToCss, gradientVariation, isGradient, VARIATION_DIRECTIONS } from '../../utils/fills'
   import { clamp } from '../../utils/geometry'
-  import type { Fill, GradientFill } from '../../types'
+  import type { Fill, GradientFill, PatternFill } from '../../types'
+  import { PATTERNS, patternName } from '../../utils/patternNames'
+  import { patternPath } from '../../utils/patterns'
   import Icon from '../ui/Icon.svelte'
   import HexAlphaPicker from './HexAlphaPicker.svelte'
   import HexInput from './HexInput.svelte'
@@ -20,13 +22,36 @@
     value,
     onChange,
     allowGradient,
-  }: { value: Fill; onChange: (fill: Fill) => void; allowGradient: boolean } = $props()
+    pattern = null,
+    onPattern,
+  }: {
+    value: Fill
+    onChange: (fill: Fill) => void
+    allowGradient: boolean
+    /** a shape's pattern fill; with `onPattern` the picker offers PowerPoint's patterns */
+    pattern?: PatternFill | null
+    onPattern?: (pattern: PatternFill | null) => void
+  } = $props()
 
   const gradient = $derived(isGradient(value) ? value : null)
   const solidColor = $derived(
     gradient ? (gradient.stops[0]?.color ?? '#5b6cf4') : (value as string),
   )
-  let tab = $state<'solid' | 'gradient'>(untrack(() => (isGradient(value) ? 'gradient' : 'solid')))
+  let tab = $state<'solid' | 'gradient' | 'pattern'>(
+    untrack(() => (pattern ? 'pattern' : isGradient(value) ? 'gradient' : 'solid')),
+  )
+  const TABS = $derived(
+    onPattern ? (['solid', 'gradient', 'pattern'] as const) : (['solid', 'gradient'] as const),
+  )
+  /** the pattern colour the picker edits: its foreground or its background */
+  let side = $state<'fg' | 'bg'>('fg')
+  const switchToPattern = () => {
+    tab = 'pattern'
+    if (!pattern) onPattern?.({ preset: PATTERNS[0]!, fg: solidColor, bg: '#ffffff' })
+  }
+  /** the colour picked: the pattern's side being edited, else the fill */
+  const pick = (c: string) =>
+    tab === 'pattern' && pattern ? onPattern?.({ ...pattern, [side]: c }) : onChange(c)
   let stopIndex = $state(0)
   /** the colour PowerPoint's gradient variations are made from: the one the picker opened with */
   const variationBase = untrack(() => solidColor)
@@ -102,7 +127,7 @@
         type="button"
         title={c}
         class="oab-checker h-6 w-6 rounded-md border border-ink-200/70 transition-transform hover:scale-110"
-        onclick={() => onChange(c)}
+        onclick={() => pick(c)}
       >
         <span class="block h-full w-full rounded-[5px]" style:background={c}></span>
       </button>
@@ -118,17 +143,19 @@
 >
   {#if allowGradient}
     <div class="mb-3 flex rounded-lg bg-ink-100 p-0.5">
-      {#each ['solid', 'gradient'] as const as mode (mode)}
+      {#each TABS as mode (mode)}
         <button
           type="button"
+          data-fill-tab={mode}
           class="flex-1 rounded-md py-1 text-xs font-semibold capitalize {tab === mode
             ? 'bg-surface text-ink-900 shadow-sm'
             : 'text-ink-500'}"
           onclick={() => {
             if (mode === 'gradient') switchToGradient()
+            else if (mode === 'pattern') switchToPattern()
             else {
               tab = 'solid'
-              onChange(solidColor)
+              onChange(pattern ? pattern.fg : solidColor)
             }
           }}
         >
@@ -138,7 +165,57 @@
     </div>
   {/if}
 
-  {#if tab === 'solid' || !gradient}
+  {#if tab === 'pattern' && pattern}
+    <!-- PowerPoint's Pattern fill: its 48 patterns, then the foreground or background -->
+    <div class="grid grid-cols-8 gap-1.5" data-patterns>
+      {#each PATTERNS as preset (preset)}
+        <button
+          type="button"
+          data-pattern={preset}
+          title={patternName(preset)}
+          aria-label={patternName(preset)}
+          aria-pressed={pattern.preset === preset}
+          class="h-6 w-6 overflow-hidden rounded-md border transition-transform hover:scale-110 {pattern.preset ===
+          preset
+            ? 'border-brand-500 ring-2 ring-brand-300'
+            : 'border-ink-200/70'}"
+          onclick={() => onPattern?.({ ...pattern, preset })}
+        >
+          <svg viewBox="0 0 16 16" class="block h-full w-full" aria-hidden="true">
+            <defs>
+              <pattern id="oab-pattern-{preset}" patternUnits="userSpaceOnUse" width="8" height="8">
+                <rect width="8" height="8" fill={pattern.bg} />
+                <path d={patternPath(preset)} fill={pattern.fg} shape-rendering="crispEdges" />
+              </pattern>
+            </defs>
+            <rect width="16" height="16" fill="url(#oab-pattern-{preset})" />
+          </svg>
+        </button>
+      {/each}
+    </div>
+    <div class="mt-3 mb-2 flex rounded-lg bg-ink-100 p-0.5">
+      {#each ['fg', 'bg'] as const as which (which)}
+        <button
+          type="button"
+          data-pattern-side={which}
+          class="flex flex-1 items-center justify-center gap-1.5 rounded-md py-1 text-xs font-semibold {side ===
+          which
+            ? 'bg-surface text-ink-900 shadow-sm'
+            : 'text-ink-500'}"
+          onclick={() => (side = which)}
+        >
+          <span class="h-3 w-3 rounded-sm border border-ink-200" style:background={pattern[which]}
+          ></span>
+          {which === 'fg' ? t('Foreground') : t('Background')}
+        </button>
+      {/each}
+    </div>
+    <HexAlphaPicker color={normalizeHex(pattern[side])} onChange={pick} height={120} />
+    <div class="mt-2 flex items-center gap-2">
+      <span class="text-xs font-medium text-ink-400">HEX</span>
+      <HexInput color={normalizeHex(pattern[side])} onChange={pick} />
+    </div>
+  {:else if tab === 'solid' || !gradient}
     <HexAlphaPicker color={normalizeHex(solidColor)} {onChange} height={168} />
     <div class="mt-2 flex items-center gap-2">
       <span class="text-xs font-medium text-ink-400">HEX</span>

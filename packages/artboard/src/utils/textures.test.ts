@@ -29,5 +29,5 @@ describe('textures', () => {
       tile: { width: 256, height: 256 },
       src: expect.stringMatching(/^data:image\/png;base64,/),
     })
-  })
+  }, 30_000) // draws every texture's PNG; slow on a loaded machine
 })

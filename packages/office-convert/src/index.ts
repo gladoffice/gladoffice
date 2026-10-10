@@ -10,6 +10,8 @@
  * `ConverterUnavailableError`, which callers show as a message, not a failure.
  */
 
+import { frameRunner } from './frame'
+
 export type ConvertFormat =
   'doc' | 'docx' | 'odt' | 'rtf' | 'ppt' | 'pptx' | 'odp' | 'xls' | 'xlsx' | 'ods'
 
@@ -92,8 +94,8 @@ export interface Runner {
 
 let manifest: Promise<Manifest | null> | null = null
 
-/** The runner the app uses (set once the worker runner lands; none until then). */
-let defaultRunner: Runner | undefined
+/** The runner the app uses: a hidden converter frame in a browser (frame.ts). */
+let defaultRunner: Runner | undefined = typeof document === 'undefined' ? undefined : frameRunner()
 
 export function setRunner(runner: Runner | undefined): void {
   defaultRunner = runner

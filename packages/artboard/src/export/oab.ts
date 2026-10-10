@@ -516,6 +516,37 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.fillRule !== undefined && el.fillRule !== 'evenodd') delete el.fillRule
         if (el.ink !== undefined && el.ink !== true) delete el.ink
         if (el.fillImage !== undefined && !validBackgroundImage(el.fillImage)) delete el.fillImage
+        // a pattern fill: a preset in two colours; a bevel: its size and preset
+        const pf = el.fillPattern as unknown as Record<string, unknown> | undefined
+        if (
+          pf !== undefined &&
+          !(
+            pf &&
+            typeof pf.preset === 'string' &&
+            /^[a-zA-Z0-9]{2,16}$/.test(pf.preset) &&
+            typeof pf.fg === 'string' &&
+            COLOR.test(pf.fg) &&
+            typeof pf.bg === 'string' &&
+            COLOR.test(pf.bg)
+          )
+        )
+          delete el.fillPattern
+        const bv = el.bevel as unknown as Record<string, unknown> | undefined
+        if (
+          bv !== undefined &&
+          !(
+            bv &&
+            isFiniteNumber(bv.width) &&
+            bv.width >= 0 &&
+            bv.width <= 2000 &&
+            isFiniteNumber(bv.height) &&
+            bv.height >= 0 &&
+            bv.height <= 2000 &&
+            typeof bv.preset === 'string' &&
+            /^[a-zA-Z]{1,16}$/.test(bv.preset)
+          )
+        )
+          delete el.bevel
         // the outline's gradient, cap, join and compound type
         const g = el.strokeGradient as unknown as Record<string, unknown> | undefined
         if (

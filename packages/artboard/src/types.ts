@@ -23,6 +23,13 @@ export interface GradientFill {
   stops: GradientStop[]
 }
 
+/** PowerPoint's pattern fill: a preset (`a:pattFill prst`, utils/patterns.ts) in two colours */
+export interface PatternFill {
+  preset: string
+  fg: string
+  bg: string
+}
+
 /** a page's background picture (Format Background) */
 export interface BackgroundImage {
   src: string
@@ -422,6 +429,11 @@ export interface ShapeElement extends ElementBase, Effects {
   fill: Fill
   /** a picture or texture fill (schema 3), drawn inside the outline instead of `fill` */
   fillImage?: BackgroundImage
+  /** a pattern fill (schema 3), drawn instead of `fill`, which keeps its foreground */
+  fillPattern?: PatternFill
+  /** PowerPoint's top bevel (schema 3; `a:sp3d/a:bevelT`), its size in px: drawn as a
+   * lighting gradient round the edge (approx) */
+  bevel?: { width: number; height: number; preset: string }
   stroke?: string
   strokeWidth: number
   /** dash pattern preset */

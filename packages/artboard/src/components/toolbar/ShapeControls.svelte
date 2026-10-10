@@ -105,6 +105,8 @@
         onPick={(shapeId) => {
           editor.updateElements(ids, (el) => {
             if (el.type !== 'shape') return
+            // another shape's yellow handles start from its own defaults
+            if (el.shapeId !== shapeId) delete el.adjust
             el.shapeId = shapeId
             // an imported outline gives way to the chosen shape
             delete el.path
@@ -120,7 +122,31 @@
   label="Fill color"
   allowGradient
   value={s.fill}
-  onChange={(fill) => set({ fill }, true)}
+  onChange={(fill) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type !== 'shape') return
+        el.fill = fill
+        delete el.fillPattern
+      },
+      { transient: true },
+    )}
+  pattern={s.fillPattern ?? null}
+  onPattern={(pattern) =>
+    editor.updateElements(
+      ids,
+      (el) => {
+        if (el.type !== 'shape') return
+        // a pattern replaces a picture fill; the fill keeps its foreground
+        if (pattern) {
+          el.fillPattern = { ...pattern }
+          el.fill = pattern.fg
+          delete el.fillImage
+        } else delete el.fillPattern
+      },
+      { transient: true },
+    )}
 />
 <PictureFillPopover {els} {ids} />
 <Popover width={264}>
