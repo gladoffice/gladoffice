@@ -575,6 +575,9 @@
 .gladoffice-artboard .max-h-56 {
     max-height: calc(var(--spacing) * 56);
   }
+.gladoffice-artboard .max-h-72 {
+    max-height: calc(var(--spacing) * 72);
+  }
 .gladoffice-artboard .max-h-80 {
     max-height: calc(var(--spacing) * 80);
   }
@@ -755,6 +758,9 @@
   }
 .gladoffice-artboard .animate-spin {
     animation: var(--animate-spin);
+  }
+.gladoffice-artboard .cursor-crosshair {
+    cursor: crosshair;
   }
 .gladoffice-artboard .cursor-pointer {
     cursor: pointer;

@@ -148,6 +148,14 @@
     }}
   />
 {/if}
+{#if single && img.src && !img.generated && img.equation === undefined}
+  <button
+    type="button"
+    data-remove-background-open
+    class={GHOST_BTN}
+    onclick={() => (ui.dialog = 'remove-background')}>{t('Remove background')}</button
+  >
+{/if}
 {#if single && img.equation !== undefined}
   <button
     type="button"

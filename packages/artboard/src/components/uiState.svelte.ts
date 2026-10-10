@@ -14,6 +14,7 @@ type EditorDialog =
   | 'zoom-slide'
   | 'zoom-section'
   | 'equation'
+  | 'remove-background'
   | null
 
 const PAGES_KEY = 'oab:pages-collapsed'

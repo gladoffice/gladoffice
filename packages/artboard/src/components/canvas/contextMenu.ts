@@ -104,7 +104,10 @@ export function openCanvasMenu(
       onClick: () => void pickAndFillImage(single.id),
     })
     if (single.src)
-      items.push({ label: t('Crop image'), onClick: () => editor.startCrop(single.id) })
+      items.push(
+        { label: t('Crop image'), onClick: () => editor.startCrop(single.id) },
+        { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
+      )
   }
   if (single?.type === 'shape')
     items.push({ label: t('Set as default shape'), onClick: () => setDefaultShape(single) })

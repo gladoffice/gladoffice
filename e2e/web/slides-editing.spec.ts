@@ -2,8 +2,9 @@
 // Editing in the new Slides (docs/spec/parity/slides-replacement.md): superscript and
 // subscript, slide number fields, Enter to edit a text box, Change Shape, transitions
 // applied to all slides.
+import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { editor, fallbackFileApis, repoRoot } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -254,4 +255,23 @@ test('SmartArt inserts a group of shapes with text', async ({ page }) => {
   await expect(group).toHaveCount(1)
   await expect(group.locator('[data-el-type="text"]')).toHaveCount(3)
   await expect(group.locator('[data-el-type="shape"]')).toHaveCount(5)
+})
+
+test('remove background makes a transparent picture', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+  const uploads = frame.locator('[aria-label="Uploads"]')
+  await uploads
+    .locator('input[type="file"]')
+    .setInputFiles(resolve(repoRoot, 'apps/web/public/icon-192.png'))
+  await uploads.locator('[role="button"][draggable="true"]').first().click()
+  const picture = frame.locator(`${canvas} [data-el-type="image"] img`)
+  await expect(picture).toHaveCount(1)
+  const before = await picture.getAttribute('src')
+  await frame.locator('[data-remove-background-open]').click()
+  const apply = frame.locator('[data-cutout-apply]')
+  await expect(apply).toBeEnabled()
+  await apply.click()
+  await expect.poll(() => picture.getAttribute('src')).not.toBe(before)
+  expect(await picture.getAttribute('src')).toMatch(/^data:image\/png;base64,/)
 })

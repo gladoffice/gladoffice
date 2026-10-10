@@ -797,6 +797,21 @@ on its own`.
 - **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
 round-trip through PowerPoint`.
 
+### Remove Background (new Slides P3)
+
+- **Picture Tools › Remove Background** (the picture toolbar and its menu): a dialog with
+  the picture on a checkerboard, the colour to remove (its corners' to start with; a click
+  on the picture picks another), a tolerance, and Only Where It Touches The Edges (on: a
+  subject in the background colour keeps its inside). Pixels just past the tolerance
+  beside removed ones fade, so the cut is not jagged. Apply replaces the picture with a
+  transparent PNG (one undo step); pictures from other sites that the browser will not
+  let us read say so.
+- **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
+  removal is not written).
+- **Acceptance:** `clears the background from the edges, keeping the subject and its
+inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
+transparent picture` (E2E).
+
 ### SmartArt (new Slides P3)
 
 - **Insert › SmartArt** (the Elements panel): Vertical List, Basic Process, Basic Cycle,

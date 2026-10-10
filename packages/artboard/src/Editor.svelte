@@ -19,6 +19,7 @@
   import CustomShowsDialog from './components/dialogs/CustomShowsDialog.svelte'
   import ZoomDialog from './components/dialogs/ZoomDialog.svelte'
   import EquationDialog from './components/dialogs/EquationDialog.svelte'
+  import RemoveBackgroundDialog from './components/dialogs/RemoveBackgroundDialog.svelte'
   import PresentMode from './components/dialogs/PresentMode.svelte'
   import PresenterView from './components/dialogs/PresenterView.svelte'
   import ResizeDialog from './components/dialogs/ResizeDialog.svelte'
@@ -122,6 +123,7 @@
     <CustomShowsDialog />
     <ZoomDialog />
     <EquationDialog />
+    <RemoveBackgroundDialog />
     <ResizeDialog />
     <BulkCreateDialog />
     {#if ui.dialog === 'commands'}<CommandPalette />{/if}
