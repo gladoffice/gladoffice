@@ -1,56 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Temporary Docs AI boundary
+# Docs and Sheets AI: retired React panels and the dock parity contract
 
-Phase 6b uses native Svelte editor chrome and a host-injected document controller.
-The existing React AI panel and selection popover remain behind a small Svelte
-boundary until their phase 9b replacement, following the phased Sheets approach.
-This boundary introduces no AI prompts, tools, transport or provider behavior.
-
-`LegacyAiSurfaces` receives a structural subset of the document controller, the
-live language, an explicit `aiAvailable` gate and a `panel` or `ask` mode. Each
-surface receives the same props and callbacks as the existing App composition.
-Blank documents keep their numbering fallback, queue capacity uses the existing
-limit, and comments, notes, page setup, header/footer and document extras retain
-their existing access objects. Settings, presets, queue entries and file paths
-update without rebuilding the panel.
-
-The AI panel remains mounted while collapsed so its draft, transcript and active
-run survive. A changed `aiPanelKey` or editor owner remounts the surface; changing
-language or save path does not. A controlled provider uses the existing React
-locale context; the boundary sets the module translator before rendering. It does
-not add language listeners or replace the host API.
-
-No AI surface is mounted without a configured provider and an open document.
-Revoking availability, destroying the editor, or disposing the Svelte owner
-unmounts the React surface and releases its existing effects and listeners.
-Late updates to a disposed boundary are ignored.
-
-The temporary React AI code still uses its existing iframe-local `window.desktop`
-and project API. The editor entrypoint binds these APIs in that iframe before
-mounting; this boundary never installs globals, and refuses a target from another
-document. The native controller and editor chrome continue to receive their host
-explicitly. Delete the boundary and controlled compatibility provider when phase
-9b replaces the AI surfaces; do not grow new editor chrome inside it.
-
-## Acceptance criteria
-
-- `AI surfaces stay absent until availability and an open document are present`
-- `all 21 live languages preserve the real AI composer draft and focused element`
-- `collapsing and expanding preserves the real AI composer state`
-- `save paths and provider settings refresh without remounting the conversation`
-- `a stable reactive controller updates AI props without replacing its identity`
-- `a changed key remounts the real AI surface`
-- `a changed editor remounts the real AI surface`
-- `panel props preserve every existing action access object and blank numbering fallback`
-- `ask props preserve queue capacity and all selection actions`
-- `disposing panel releases its React effects and editor listeners`
-- `disposing ask releases its React effects and editor listeners`
-- `editor destruction unmounts the AI surface and disposed boundaries ignore late updates`
-- `the legacy boundary refuses another document and never overwrites its host API`
-
-Tests use local mocked host/provider services only. Existing AI user-behavior
-tests remain authoritative for prompts, queued edits, rollback and tool execution.
+The temporary Docs AI boundary (`LegacyAiSurfaces`, the React `AiPanel`,
+`EditQueueCard` and `AiAskPopover`) and the Sheets React `AiChatPanel` with its
+private agent loop were retired on 2026-10-10. Every entry point now reaches the
+shell's shared agent dock (`apps/web/src/components/AgentDock.svelte`) through the
+contract below; the table at the end maps each old feature to its dock path. The
+boundary's former acceptance names went with the deleted code; the dock suites
+named below replace them.
 
 ## Dock parity contract (2026-10-10)
 
@@ -115,7 +73,8 @@ Ask AI popover all launch into the dock. Sheets ribbon AI assistant, Check,
 Analyze, Review Translate and the selection Ask popover do too. The Ask AI popovers
 render only while a provider is configured.
 
-Acceptance:
+Acceptance (ai-web, web, docs-core, Docs and Sheets unit suites, and
+`e2e/web/agent-dock.spec.ts`):
 
 - `compose carries a typed instruction into the draft without a provider request`
 - `send launches the typed instruction once with the captured selection`
@@ -126,24 +85,20 @@ Acceptance:
 - `host RPC accepts instruction launches and rejects unknown fields`
 - `Docs launches omit the selection when nothing is selected`
 - `Docs ribbon, review and context menu AI actions launch trusted presets`
-- `Docs Ask AI popover sends now or queues and stays hidden without a provider`
+- `Docs Ask AI Send now sends the typed instruction with the selection through the dock`
+  (the native popover keeps the React suite's assertions in `ai-ask-popover-ui.test.ts`)
 - `Sheets AI ribbon actions and the selection Ask launch into the dock`
 - `the dock copies a reply and continues a truncated run`
 - `citation links navigate the editor and never render other markup`
 - `the dock track toggle follows the document and overrides it per tab`
 
-## Replacement status against the shell agent dock (2026-10-10)
+## Replacement status (complete, 2026-10-10)
 
-The shell dock (`apps/web/src/components/AgentDock.svelte`) is connected for Docs
-and Sheets, but it does not yet replace every entry point of the old per-editor
-React panels. A compose launch carries only a captured selection; presets are
-resolved by the dock for PDF only, so a Docs or Sheets prompt cannot reach it. The
-old surfaces therefore stay until each gap below has a dock path. Old feature →
-dock path, or **gap**:
+Old feature → dock path. No gap remains.
 
 | Old entry point (Docs)                                                                   | Dock path                                                                     |
 | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| AI sidebar toggle (Home ribbon AI button, View tab, View menu `toggle-ai`)               | Header toggle and palette entry open the dock; the Docs buttons do not.       |
+| AI sidebar toggle (Home ribbon AI button, View tab, View menu `toggle-ai`)               | Opens the dock with the selection (compose launch)                            |
 | Chat, Stop, New chat                                                                     | Composer, Stop, New chat                                                      |
 | Attachments (images, files)                                                              | Attach and paste (Office, PDF, OCR)                                           |
 | Document writer progress, partial Keep/Discard                                           | Writer status with Keep/Discard (`AiWriterStatus.svelte`)                     |
@@ -160,18 +115,18 @@ dock path, or **gap**:
 
 | Old entry point (Sheets)                                         | Dock path                                                       |
 | ---------------------------------------------------------------- | --------------------------------------------------------------- |
-| AI assistant ribbon toggle                                       | Header toggle and palette entry; the ribbon button does not.    |
+| AI assistant ribbon toggle                                       | Opens the dock with the selection (compose launch)              |
 | Chat, Stop, New chat, attachments, undo                          | Dock composer, Stop, New chat, Attach, receipt Undo             |
 | Ribbon Check and Analyze; Review Translate (`ai-run:<language>`) | `sheets.check`, `sheets.analyze`, `sheets.translate:<language>` |
 | Selection Ask popover (`AiSelectionAsk`)                         | `send` launch with the typed instruction and selected range     |
 | Citation links that select the cited range                       | `sheetnav://` citation buttons in the dock select the range     |
 
-Retiring the React panels needs, at minimum: trusted Docs and Sheets preset
-registries resolved by the dock (including selection-derived Translate and
-Synonyms prompts), each editor button routed through its mount's `launch`, a
-native Svelte Ask AI popover that queues edits, and a decision on reply links and
-Continue. Until then `AiPanel.tsx`, `EditQueueCard.tsx`, `AiAskPopover.tsx`,
-`legacy-ai-surfaces.tsx`, `LegacyAiSurfaces.svelte`, the React locale provider and
-Sheets `AiChatPanel.tsx`/`AiSelectionAsk.tsx` stay. Sheets now draws its own copy
-of the mark glyph instead of importing `apps/docs/src/web/GladOfficeMark.tsx`, which
-the Docs panel and compatibility Slides still use.
+Deliberate differences: the dock keeps an unsent draft and attachments on New
+chat; "Regenerate" is Use last prompt; model switching lives in AI settings (the
+dock footer link); AI runs never save or auto-rename a workbook (the old Sheets
+loop's post-run auto-save and rename are gone, as the AI specification requires);
+the old Sheets offline regex planner and its private attachment skills (files,
+merge, search, image generation) were reachable only from the removed panel.
+The Sheets selection Ask popover stays React (`AiSelectionAsk.tsx`) inside the
+React controller, sending through the dock; Sheets i18n keys used only by the old
+chat UI remain in the dictionaries until a dictionary cleanup.
