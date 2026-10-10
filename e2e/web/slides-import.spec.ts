@@ -7,6 +7,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { resolve } from 'node:path'
 import { fallbackFileApis, openFile, repoRoot } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
 
 const simple = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
 const chart = resolve(repoRoot, 'fixtures/generated/chart-deck.pptx')
@@ -47,6 +48,23 @@ test('placeholder-only deck opens in the new Slides', async ({ page }) => {
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
     '01_standard_business.pptx',
   )
+})
+
+test('Export as PDF keeps a deck’s text as real text', async ({ page }, testInfo) => {
+  await openFile(page, simple)
+  const frame = await slidesReady(page)
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  await frame.getByRole('button', { name: 'Export', exact: true }).first().click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle('Export as PDF').click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toMatch(/\.pdf$/)
+  const path = testInfo.outputPath('deck.pdf')
+  await download.saveAs(path)
+  // Calibri text is drawn as PDF text in its metric-compatible face, not as a picture
+  expect(await independentlyReadPdfText(await readFile(path))).toContain('Q3 Business Review')
 })
 
 test('Office fonts draw in metric-compatible faces; fonts the app lacks are named', async ({
