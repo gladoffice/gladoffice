@@ -372,6 +372,13 @@ everything the new Slides does not change keeps its bytes.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and
   the snapshot becomes the saved document, so a slide changed once is not rewritten
   again by later saves.
+- **Off the main thread.** The save runs in a Web Worker (`gladoffice-pptx-save`) that
+  keeps the base between saves, so a large deck does not freeze the editor. It starts
+  with the first save, so a deck only read never loads it. Pictures are drawn by the
+  page on request (SVG and WebP become PNG; a worker has no `Image`). Where workers are
+  missing, or the worker fails, saves run on the page from the base the page also
+  keeps. Acceptance: `saves in the worker and falls back to the page when it fails`
+  (unit), and every Slides save E2E runs through the worker.
 - A deck without a source (blank, template, `.oab`) exports from a blank package as
   before.
 - The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original
