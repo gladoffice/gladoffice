@@ -165,9 +165,7 @@ describe('agent dock controller', () => {
     expect(model.snapshot.canAttach).toBe(true)
     await model.prepareAttachments([new File(['hello'], 'notes.txt', { type: 'text/plain' })])
     expect(register).toHaveBeenCalledTimes(1)
-    expect(model.snapshot.attachments).toEqual([
-      { id: expect.any(String), name: 'notes.txt' },
-    ])
+    expect(model.snapshot.attachments).toEqual([{ id: expect.any(String), name: 'notes.txt' }])
     // An unsupported file is an explicit error, never a silent drop or a partial attach.
     await model.prepareAttachments([
       new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'photo.png', { type: 'image/png' }),
@@ -176,7 +174,10 @@ describe('agent dock controller', () => {
     expect(model.snapshot.attachments).toHaveLength(1)
     // A session without a registry offers no picker.
     const b = fakeSession('s-b')
-    controller.sync([source('a', a.session, { attachments: registry }), source('b', b.session)], 'b')
+    controller.sync(
+      [source('a', a.session, { attachments: registry }), source('b', b.session)],
+      'b',
+    )
     expect(controller.model('b')!.snapshot.canAttach).toBe(false)
     expect(a.session.send).not.toHaveBeenCalled()
   })
