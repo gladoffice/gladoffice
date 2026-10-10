@@ -149,7 +149,7 @@ text registry.
 - `Stop and the time budget cancel extraction and keep the charge until settled`
 - `attachment error codes have localized messages in every language`
 - E2E (`e2e/web/agent-attachments.spec.ts`): `docx and pdf attachments reach the
-  mocked provider as extracted text only`
+mocked provider as extracted text only`
 - `abort and disposal settle pending reads and discard late bytes`
 - `read errors never expose host exception details`
 - `explicit Send composes local attachment reads without editor effects`
