@@ -363,6 +363,21 @@ formats):
 GenOffice itself only opened xls/csv/tsv (desktop Sheets, through calamine); it never
 opened doc, ppt, ODF or rtf.
 
+### 4.13 LibreOffice hosting and cross-origin isolation (decided 2026-10-10)
+
+- **Hosting:** the LibreOffice modules are served from Cloudflare Pages as chunks under
+  its 25 MiB per-file limit (`soffice.wasm` is about 110 MB raw per module), named by
+  content hash, fetched and reassembled in the browser, then compiled. One static
+  deploy, no Worker or R2. Cost: no streaming compilation, so a slower first start and
+  about twice the memory while it compiles; only files in legacy formats load it. If
+  the start proves too slow, move the modules to R2 behind a same-origin route.
+- **Cross-origin isolation:** the whole site is served with
+  `Cross-Origin-Opener-Policy: same-origin` and
+  `Cross-Origin-Embedder-Policy: require-corp`, because the threaded build needs
+  `SharedArrayBuffer` and an isolated page (a frame or a popup cannot get it on its
+  own). The site loads nothing from other origins, and AI providers are called with
+  CORS, which COEP does not block. Removing the two headers undoes it.
+
 ### 4.12 Native speed on the desktop (decided 2026-10-10: WebAssembly; desktop on hold)
 
 The owner's first and full goal is the web app: a static, serverless, account-free,

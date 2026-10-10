@@ -64,3 +64,18 @@ for (const kind of EDITORS)
     expect(box.x).toBeGreaterThanOrEqual(-1)
     expect(box.x + box.width).toBeLessThanOrEqual(390 + 1)
   })
+
+test('Sheets dialogs fit a phone', async ({ page }) => {
+  await page.locator('.create-card.sheets').click()
+  const frame = page.frameLocator('iframe[data-editor-kind="sheets"]').last()
+  await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
+  // a cell in the grid takes the keyboard (the grid draws on canvases under overlays)
+  await page.waitForTimeout(1500)
+  await page.mouse.click(200, 520)
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+f' : 'Control+f')
+  const find = frame.locator('.find-replace-panel')
+  await expect(find).toBeVisible()
+  const box = (await find.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+})
