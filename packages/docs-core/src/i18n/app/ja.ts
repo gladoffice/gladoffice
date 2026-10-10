@@ -576,4 +576,10 @@ export const ja = {
   appDocsFormatOpenUnsupported: 'この文書形式を開けませんでした。詳細：{details}',
   appDocsFormatSaveUnsupported: 'この文書は元の形式では保存できません。詳細：{details}',
   appDocsFormatWarning: '形式変換に関する注記：{details}',
+  appDocsConverterUnavailable:
+    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
+  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
+  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
+  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
+  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
 } satisfies Record<keyof typeof zh, string>

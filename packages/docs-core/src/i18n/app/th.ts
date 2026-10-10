@@ -547,4 +547,10 @@ export const th = {
   appDocsFormatOpenUnsupported: 'ไม่สามารถเปิดเอกสารรูปแบบนี้ได้ รายละเอียด: {details}',
   appDocsFormatSaveUnsupported: 'ไม่สามารถบันทึกเอกสารนี้ในรูปแบบต้นฉบับได้ รายละเอียด: {details}',
   appDocsFormatWarning: 'หมายเหตุเกี่ยวกับการแปลงรูปแบบ: {details}',
+  appDocsConverterUnavailable:
+    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
+  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
+  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
+  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
+  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
 } satisfies Record<keyof typeof zh, string>

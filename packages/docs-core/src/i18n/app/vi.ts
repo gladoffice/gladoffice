@@ -548,4 +548,10 @@ export const vi = {
   appDocsFormatOpenUnsupported: 'Không thể mở định dạng tài liệu này. Chi tiết: {details}',
   appDocsFormatSaveUnsupported: 'Không thể lưu tài liệu này ở định dạng gốc. Chi tiết: {details}',
   appDocsFormatWarning: 'Ghi chú về chuyển đổi định dạng: {details}',
+  appDocsConverterUnavailable:
+    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
+  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
+  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
+  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
+  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
 } satisfies Record<keyof typeof zh, string>

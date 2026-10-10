@@ -1,0 +1,115 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Docs consumer of the office converter (docs/spec/docs-format-entry.md).
+import { expect, it, vi } from 'vitest'
+import { buildBlankDocx } from '@gladoffice/docx-engine'
+import * as standIn from '../src/web/office-convert'
+import { createDocsConverter, type OfficeConvertApi } from '../src/web/docs-converter'
+import { convertLegacyDocs, DocsConverterUnavailableError } from '../src/web/docs-formats'
+
+class Unavailable extends Error {}
+function fakeApi(overrides: Partial<OfficeConvertApi> = {}): OfficeConvertApi {
+  return {
+    canConvert: vi.fn(() => true),
+    convert: vi.fn(async (_bytes, _from, to) => ({
+      bytes: to === 'docx' ? await buildBlankDocx() : new TextEncoder().encode('{\\rtf1 x}'),
+      format: to,
+      warnings: ['Embedded object omitted'],
+    })),
+    ConverterUnavailableError: Unavailable,
+    ...overrides,
+  }
+}
+
+it('Docs office converter adapter maps directions, warnings, progress and cancellation', async () => {
+  const api = fakeApi()
+  const converter = createDocsConverter(api)
+  const onProgress = vi.fn()
+  const source = new Uint8Array([1, 2, 3])
+  const imported = await convertLegacyDocs(
+    { direction: 'import', format: 'rtf', bytes: source, onProgress },
+    converter,
+  )
+  expect(vi.mocked(api.convert).mock.calls[0].slice(1, 3)).toEqual(['rtf', 'docx'])
+  expect(vi.mocked(api.convert).mock.calls[0][0]).toEqual(source)
+  expect(vi.mocked(api.convert).mock.calls[0][0]).not.toBe(source)
+  expect(vi.mocked(api.convert).mock.calls[0][3]?.onProgress).toBe(onProgress)
+  expect(imported.diagnostics).toEqual([
+    { code: 'Embedded object omitted', path: 'doc', severity: 'warning' },
+  ])
+  const exported = await convertLegacyDocs(
+    { direction: 'export', format: 'rtf', bytes: await buildBlankDocx() },
+    converter,
+  )
+  expect(vi.mocked(api.convert).mock.calls[1].slice(1, 3)).toEqual(['docx', 'rtf'])
+  expect(new TextDecoder().decode(exported.bytes)).toBe('{\\rtf1 x}')
+  expect(converter.canExport!('odt')).toBe(true)
+  expect(api.canConvert).toHaveBeenLastCalledWith('docx', 'odt')
+
+  // a cancelled conversion discards its late result
+  const abort = new AbortController()
+  let finish!: () => void
+  const slow = fakeApi({
+    convert: vi.fn(
+      (_bytes, _from, to, options) =>
+        new Promise<standIn.ConvertResult>((resolve) => {
+          expect(options?.signal).toBe(abort.signal)
+          finish = async () => resolve({ bytes: await buildBlankDocx(), format: to, warnings: [] })
+        }),
+    ),
+  })
+  const pending = convertLegacyDocs(
+    { direction: 'import', format: 'odt', bytes: source, signal: abort.signal },
+    createDocsConverter(slow),
+  )
+  await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+  abort.abort()
+  finish()
+  await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+})
+
+it('Docs office converter adapter refuses output in another format', async () => {
+  const api = fakeApi({
+    convert: vi.fn(async () => ({
+      bytes: await buildBlankDocx(),
+      format: 'odt' as const,
+      warnings: [],
+    })),
+  })
+  await expect(
+    convertLegacyDocs(
+      { direction: 'import', format: 'doc', bytes: new Uint8Array([1]) },
+      createDocsConverter(api),
+    ),
+  ).rejects.toThrow('format')
+})
+
+it("Docs office converter adapter reports an unavailable converter in the user's language", async () => {
+  const thrown = fakeApi({
+    convert: vi.fn(async () => {
+      throw new Unavailable('binaries are not hosted')
+    }),
+  })
+  const request = {
+    direction: 'import' as const,
+    format: 'odt' as const,
+    bytes: new Uint8Array([1]),
+  }
+  await expect(convertLegacyDocs(request, createDocsConverter(thrown))).rejects.toBeInstanceOf(
+    DocsConverterUnavailableError,
+  )
+  const unsupported = fakeApi({ canConvert: vi.fn(() => false) })
+  await expect(convertLegacyDocs(request, createDocsConverter(unsupported))).rejects.toBeInstanceOf(
+    DocsConverterUnavailableError,
+  )
+  expect(unsupported.convert).not.toHaveBeenCalled()
+  await expect(convertLegacyDocs(request)).rejects.toBeInstanceOf(DocsConverterUnavailableError)
+  // this build's stand-in for @gladoffice/office-convert has no converter yet
+  expect(standIn.canConvert('docx', 'odt')).toBe(false)
+  await expect(standIn.convert(new Uint8Array([1]), 'odt', 'docx')).rejects.toBeInstanceOf(
+    standIn.ConverterUnavailableError,
+  )
+  await expect(convertLegacyDocs(request, createDocsConverter())).rejects.toBeInstanceOf(
+    DocsConverterUnavailableError,
+  )
+  expect(createDocsConverter().canExport!('rtf')).toBe(false)
+})
