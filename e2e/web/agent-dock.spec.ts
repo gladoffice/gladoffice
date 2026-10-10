@@ -466,3 +466,50 @@ test('a Sheets ribbon AI Check opens the dock and sends its trusted prompt', asy
   expect(requests).toHaveLength(1)
   expect(requests[0]).toContain('Check this sheet for problems')
 })
+
+test('the dock merges attached spreadsheets into the open workbook', async ({ page }) => {
+  const requests = await mockProvider(page, [
+    {
+      content: [
+        { type: 'tool_use', id: 'toolu_merge', name: 'merge_attached_workbooks', input: {} },
+      ],
+      stop_reason: 'tool_use',
+    },
+    text('Merged both files.'),
+  ])
+  await configureProvider(page)
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await page.locator('#agent-dock-button').click()
+  await expect(dock(page)).toBeVisible()
+  const chooser = page.waitForEvent('filechooser')
+  await dock(page).getByRole('button', { name: 'Attach files' }).click()
+  await (
+    await chooser
+  ).setFiles([
+    { name: 'Regions.csv', mimeType: 'text/csv', buffer: Buffer.from('Region,Total\nNorth,5\n') },
+    { name: 'Costs.csv', mimeType: 'text/csv', buffer: Buffer.from('Item,Cost\nPaper,3\n') },
+  ])
+  await composer(page).fill('Merge the attached files into this workbook.')
+  await composer(page).press('Enter')
+  await expect(transcript(page)).toContainText('Merged both files.')
+  expect(requests[0]).toContain('merge_attached_workbooks')
+  expect(requests[1]).toContain('Merged 2 sheets from 2 files')
+  const names = () =>
+    frame.locator('body').evaluate(() =>
+      (
+        window as Window & {
+          __gladofficeDebug?: {
+            univerAPI?: { getActiveWorkbook(): { getSheets(): { getSheetName(): string }[] } }
+          }
+        }
+      ).__gladofficeDebug?.univerAPI
+        ?.getActiveWorkbook()
+        .getSheets()
+        .map((sheet) => sheet.getSheetName()),
+    )
+  await expect.poll(names).toEqual(expect.arrayContaining(['Regions', 'Costs']))
+  // The merge is one undoable run in the dock.
+  await dock(page).getByRole('button', { name: 'Undo run' }).click()
+  await expect.poll(names).not.toEqual(expect.arrayContaining(['Regions']))
+})

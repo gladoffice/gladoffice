@@ -119,14 +119,20 @@ Old feature → dock path. No gap remains.
 | Chat, Stop, New chat, attachments, undo                          | Dock composer, Stop, New chat, Attach, receipt Undo             |
 | Ribbon Check and Analyze; Review Translate (`ai-run:<language>`) | `sheets.check`, `sheets.analyze`, `sheets.translate:<language>` |
 | Selection Ask popover (`AiSelectionAsk`)                         | `send` launch with the typed instruction and selected range     |
+| Merge attached workbooks (`merge_attached_workbooks`)            | Same tool on the dock path; tail-only receipt Undo              |
 | Citation links that select the cited range                       | `sheetnav://` citation buttons in the dock select the range     |
 
 Deliberate differences: the dock keeps an unsent draft and attachments on New
 chat; "Regenerate" is Use last prompt; model switching lives in AI settings (the
 dock footer link); AI runs never save or auto-rename a workbook (the old Sheets
 loop's post-run auto-save and rename are gone, as the AI specification requires);
-the old Sheets offline regex planner and its private attachment skills (files,
-merge, search, image generation) were reachable only from the removed panel.
+the old Sheets offline regex planner is gone (it ran only when no provider was
+configured, and the panel was hidden then). Of the old panel's private skills,
+reading attachments is the dock's `read_attachment`, and merging attached
+workbooks is the Sheets dock tool `merge_attached_workbooks` (`sheets-agent.md`). Web search
+and image generation were never available in the web build (the browser services
+mark them unsupported) and the hosted service behind them is retired by owner
+decision, so they stay out.
 The Sheets selection Ask popover stays React (`AiSelectionAsk.tsx`) inside the
 React controller, sending through the dock; Sheets i18n keys used only by the old
 chat UI remain in the dictionaries until a dictionary cleanup.

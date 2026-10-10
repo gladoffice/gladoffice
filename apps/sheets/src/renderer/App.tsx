@@ -1031,8 +1031,13 @@ export function App({
 
   useEffect(() => {
     if (!agentBinding) return
+    const openWorkbookFiles = window.desktopApi?.openWorkbookFilesForMerge
     const host = createSheetsAgentHost({
       sessionId: agentBinding.sessionId,
+      // merge_attached_workbooks: dock attachments open as merge sources.
+      ...(openWorkbookFiles
+        ? { openForMerge: (files) => openWorkbookFiles.call(window.desktopApi, files) }
+        : {}),
       planContext,
       readers: sheetsSkillDeps,
       selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),

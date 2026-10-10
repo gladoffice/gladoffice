@@ -174,8 +174,22 @@ export interface AgentOutputUndoResult {
   undoneReceiptIds: string[]
 }
 /** Optional shell-injected port; never expose the full file platform to a tool. */
+/** One file the user attached to this run, read by an executing editor tool. */
+export interface AgentAttachmentRequest extends RunRequest {
+  operationId: string
+  /** An ID from the run's `BeginRequest.attachmentIds`. */
+  attachmentId: string
+  /** Lower-case extensions the tool accepts; any other file is refused unread. */
+  accept: string[]
+}
+export interface AgentAttachmentFile {
+  name: string
+  bytes: Uint8Array
+}
 export interface AgentHostPort {
   requestAgent(request: AgentLaunchRequest): void
+  /** Bytes of a run attachment, only while one of that run's operations executes. */
+  readAttachment?(request: AgentAttachmentRequest): Promise<Reply<AgentAttachmentFile>>
   publishOutput(request: AgentOutputRequest): Promise<Reply<AgentOutputReceipt>>
   /** Optimistic preflight; commit must recheck every target before removing any. */
   prepareOutputUndo(request: AgentOutputUndoRequest): Promise<Reply<AgentOutputUndoReservation>>

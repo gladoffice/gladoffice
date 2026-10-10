@@ -36,6 +36,36 @@ an explicit attachment resolver exists. No hosted search/media tools are exposed
 The existing temporary demo workbook is not a file-backed agent target; new blank
 files created by the browser bridge use the ordinary workbook session.
 
+## Merging attached workbooks
+
+`merge_attached_workbooks` (source edit, tail-only undo) imports every sheet of
+the run's spreadsheet attachments (xlsx, xlsm, xls, csv, tsv) into the current
+workbook through the Data > Merge Workbooks core (`mergeSourcesIntoCurrent`).
+Input `indexes` names attachments by their zero-based place in the Send's
+attachment list; without it every attachment is tried and the others are skipped
+by index ("not a spreadsheet"). The structure lock is checked before any
+attachment is read. Bytes come only from the shell host's `readAttachment` (see
+`workspace-agent-host.md`, Run attachments): the files the user attached to that
+run, while this operation executes. Each source opens as a secondary session
+(csv/tsv/xls convert as a normal open does) and closes afterwards; formulas
+arrive as computed values.
+
+Undo follows Data > Merge Workbooks: the import is native journaled commands, so
+the receipt is one tail-only inverse over the native history items it created.
+Receipt Undo replays native undo while those items are still the top of history;
+later edits make it a conflict. A merge that fails part-way keeps a receipt for
+the sheets it already added. Merge does not join mixed source/output undo
+(`prepareMixedUndo` refuses tail-only inverses).
+
+The manifest lists the tool, and the system prompt the old guidance (call it
+first, never rebuild sheets from extracted attachment text), only when the
+workbook is editable and the shell host can read run attachments.
+
+Acceptance: `imports every sheet of the attached spreadsheets and undoes as one
+tail-only run`; `chosen indexes refuse a non-spreadsheet attachment without opening
+anything`; `a locked workbook structure refuses the merge before reading or
+importing`; Chromium `the dock merges attached spreadsheets into the open workbook`.
+
 ## Acceptance names
 
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`

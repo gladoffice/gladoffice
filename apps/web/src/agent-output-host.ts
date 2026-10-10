@@ -48,6 +48,12 @@ export interface AgentOutputHostOptions {
   adopt(file: OfficeFile): AgentOutputTarget
   /** Atomic shell resource commit: false changes nothing; true removes every target. */
   commitOutputs?(targets: AgentOutputTarget[], onCommitted?: () => void): boolean
+  /** The session's bytes for a file the user attached to this run (Sheets merge). */
+  readAttachment?(
+    runId: string,
+    attachmentId: string,
+    accept: string[],
+  ): Promise<Reply<{ name: string; bytes: Uint8Array }>>
 }
 const failure = <T>(
   code:
@@ -87,7 +93,10 @@ function sameOutput(a: AgentOutputRequest, b: AgentOutputRequest) {
 
 /** Coordinates shell-owned resources; editor content and inverses stay with the editor. */
 export function createAgentOutputHost(options: AgentOutputHostOptions) {
-  const runs = new Map<string, { generation: number; policyRevision: number; active: boolean }>()
+  const runs = new Map<
+    string,
+    { generation: number; policyRevision: number; active: boolean; attachmentIds: string[] }
+  >()
   const executing = new Map<string, { request: CallRequest; epoch: number }>()
   const outputs = new Map<
     string,
@@ -175,6 +184,7 @@ export function createAgentOutputHost(options: AgentOutputHostOptions) {
           generation: request.accessGeneration,
           policyRevision: request.policyRevision,
           active: true,
+          attachmentIds: [...request.attachmentIds],
         })
       return result
     },
@@ -235,6 +245,37 @@ export function createAgentOutputHost(options: AgentOutputHostOptions) {
         options.launch(structuredClone(request))
       else if (request?.sessionId === options.sessionId && id(request.selectionId))
         options.release?.(request.selectionId)
+    },
+    async readAttachment(request) {
+      if (
+        !request ||
+        !validRequest(request) ||
+        !id(request.runId) ||
+        !id(request.operationId) ||
+        !id(request.attachmentId) ||
+        !Array.isArray(request.accept) ||
+        request.accept.length === 0 ||
+        request.accept.length > 16 ||
+        !request.accept.every((value) => typeof value === 'string' && /^[a-z0-9]{1,8}$/.test(value))
+      )
+        return failure('invalid', 'Invalid attachment request')
+      const access = options.access(),
+        run = runs.get(request.runId)
+      // Only the user's own files for this run, while one of its operations executes.
+      if (
+        !options.readAttachment ||
+        !access.available ||
+        !run?.active ||
+        run.generation !== access.generation ||
+        !executing.has(key(request.runId, request.operationId)) ||
+        !run.attachmentIds.includes(request.attachmentId)
+      )
+        return failure('forbidden', 'The attachment is not available to this operation')
+      const reply = await options.readAttachment(request.runId, request.attachmentId, [
+        ...request.accept,
+      ])
+      if (!reply.ok) return reply
+      return { ok: true, value: { name: reply.value.name, bytes: reply.value.bytes.slice() } }
     },
     publishOutput(request) {
       if (

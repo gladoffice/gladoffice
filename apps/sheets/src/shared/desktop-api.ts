@@ -2605,8 +2605,10 @@ export interface DesktopApi {
   selectWorkbook(): Promise<WorkbookFile | null>
   /** multi-select xlsx picker; each file opens a secondary sidecar session for merge reads */
   selectWorkbooksForMerge(): Promise<WorkbookFile[] | null>
-  /** open explicit spreadsheet paths (chat attachments) as merge-source sessions */
-  openWorkbooksForMerge(paths: string[]): Promise<WorkbookFile[] | null>
+  /** Open dock run attachments (xlsx/xlsm/xls/csv/tsv bytes) as merge-source sessions. */
+  openWorkbookFilesForMerge?(
+    files: { name: string; bytes: Uint8Array }[],
+  ): Promise<WorkbookFile[] | null>
   /// Re-open a known path through the normal open path (the pipeline
   /// selectWorkbook runs) to adopt a live session after a sidecar crash.
   /// Not the merge-source open: a recovered workbook is a normal session, and

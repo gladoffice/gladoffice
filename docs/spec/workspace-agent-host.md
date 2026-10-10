@@ -271,6 +271,24 @@ Acceptance: `endpoint routes citation navigation and the track toggle to the
 editor handle`, `the dock track toggle follows the document and overrides it per
 tab; citations reach the editor`.
 
+## Run attachments
+
+`AgentHostPort.readAttachment` (`sessionId`, `requestId`, `runId`,
+`operationId`, `attachmentId`, `accept`) gives an executing editor tool the bytes
+of one file the user attached to that run. The shell host answers only while the
+run is active under the current provider generation, the named operation is
+executing, and the ID is in the run's `BeginRequest.attachmentIds`; the session
+reads it from that run's own attachment capture. A name whose lower-case extension
+is not in `accept` (at most 16 entries of 1 to 8 letters or digits) is refused
+unread. The reply carries `name` and a copied `bytes` buffer (up to 64 MiB, within
+the registry's per-file limits). The iframe RPC validates the exact shapes. Only
+Sheets `merge_attached_workbooks` uses it.
+
+Acceptance: `the host reads a run attachment only during an executing operation of
+that run`; `host RPC carries run attachment reads and copies the bytes`; ai-web `a
+run capture hands an executing tool the exact bytes of an accepted attachment
+only`, `the session reads attachment files only for its active run`.
+
 ## Selection release
 
 `agent-selection-release` (`sessionId`, `selectionId`) asks the editor to drop one

@@ -30,6 +30,8 @@ import {
 } from '../edit-journal'
 import { sharedFormulaResolverFor } from '../shared-formula-journal'
 import { csvSheetById, serializeActiveSheetCsv } from '../csv-export'
+import { mergeAttachedWorkbooks, type MergeSourcesResult } from '../merge-workbooks'
+import type { WorkbookFile } from '../../shared/desktop-api'
 import type { FrozenSelection, SheetsSkillDeps } from './tools'
 import {
   SheetsAgentError,
@@ -145,6 +147,8 @@ export interface SheetsAgentHostOptions {
   permissions?(): { read: boolean; edit: boolean }
   /** Explicit source edits outside the command bus can invalidate queued work. */
   canStart?(): boolean
+  /** Opens attached spreadsheet bytes as secondary merge sources (web bridge). */
+  openForMerge?(files: { name: string; bytes: Uint8Array }[]): Promise<WorkbookFile[] | null>
 }
 const serialize = (value: unknown): string =>
   JSON.stringify(value, (_key, entry: unknown) =>
@@ -1666,6 +1670,77 @@ export function createSheetsAgentHost(
         summary,
       )
     },
+    /**
+     * Data > Merge Workbooks for run attachments: the same core and journaled native
+     * commands, recorded as one tail-only inverse (native undo while still on top).
+     */
+    ...(options.openForMerge
+      ? {
+          async mergeWorkbooks(
+            load: () => Promise<{ name: string; bytes: Uint8Array }[]>,
+            guard: SheetsAgentGuard,
+            committed: (inverse: SheetsAgentInverse, after: DocumentStamp) => void,
+          ): Promise<{ ok: true; result: MergeSourcesResult } | { ok: false; error: string }> {
+            guard.assertCurrent()
+            const ctx = required()
+            const beforeStamp = current()!
+            const beforeSheetNames = sheetNames(ctx)
+            const beforeItems = new Set(history(ctx.runtime, ctx.workbook.getId()))
+            let result: MergeSourcesResult | undefined
+            let failure: unknown
+            try {
+              result = await mergeAttachedWorkbooks(
+                {
+                  runtime: ctx.runtime,
+                  lazyWorkbookRef: ctx.lazyWorkbookRef,
+                  setMessage: ctx.setMessage,
+                },
+                // The structure lock is checked first, so nothing is read when locked.
+                async () => options.openForMerge!(await load()),
+              )
+            } catch (error) {
+              failure = error
+            }
+            const after = current()
+            if (!after || after.sourceGeneration !== beforeStamp.sourceGeneration)
+              throw new SheetsAgentError(
+                'indeterminate',
+                'The workbook was replaced during a merge',
+              )
+            const items = history(ctx.runtime, ctx.workbook.getId()).filter(
+              (item) => !beforeItems.has(item),
+            )
+            // A partial import still owns the sheets it added: record them before failing.
+            if (items.length) {
+              const inverse: Inverse = {
+                id: `sheets-inverse-${++sequence}`,
+                undo: 'tail-only',
+                state: ctx.state,
+                cells: [],
+                properties: [],
+                formats: [],
+                structure: structure(ctx),
+                items,
+                journalBefore: null,
+                beforeRevision: beforeStamp.revision,
+                beforeSheetNames,
+                afterSheetNames: sheetNames(ctx),
+                afterRevision: after.revision,
+              }
+              inverses.set(inverse.id, inverse)
+              committed(inverse, after)
+            }
+            ctx.setPendingEdits(journalSize(ctx.state.editJournal))
+            guard.committed()
+            return result
+              ? { ok: true, result }
+              : {
+                  ok: false,
+                  error: failure instanceof Error ? failure.message : 'The merge failed',
+                }
+          },
+        }
+      : {}),
     async undo(requested, guard) {
       guard.assertCurrent()
       const ctx = required()

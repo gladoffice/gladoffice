@@ -105,6 +105,15 @@ export function createWorkspaceAgentMount(
     surface: client.surface,
     access: getAgentAccess,
     release,
+    // Run attachments come from this mount's own session, never another tab's.
+    readAttachment: (runId, attachmentId, accept) =>
+      session && !disposed
+        ? session.readAttachmentFile(runId, attachmentId, accept)
+        : Promise.resolve({
+            ok: false,
+            code: 'stale',
+            message: 'The agent session is not ready.',
+          }),
   })
   const server = createAgentHostServer({
     sessionId: options.sessionId,
