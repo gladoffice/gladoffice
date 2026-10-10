@@ -577,9 +577,9 @@ export const ko = {
   appDocsFormatSaveUnsupported: '이 문서는 원본 형식으로 저장할 수 없습니다. 세부 정보: {details}',
   appDocsFormatWarning: '형식 변환 참고 사항: {details}',
   appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+    '이 형식에는 문서 변환기가 필요하지만 이 빌드에서는 사용할 수 없습니다.',
+  appDocsConverterDownload: '문서 변환기를 다운로드하는 중… {percent}',
+  appDocsConverterStart: '문서 변환기를 시작하는 중…',
+  appDocsConverterConvert: '문서를 변환하는 중… {percent}',
+  appDocsConverterCancelled: '문서 변환이 취소되었습니다.',
 } satisfies Record<keyof typeof zh, string>

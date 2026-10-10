@@ -72,23 +72,23 @@ export default {
   saveReadyMessage:
     '‘{name}’ is klaar. Ga verder om je browser een locatie te laten kiezen of bestandstoegang te laten bevestigen.',
   continueSaving: 'Doorgaan met opslaan',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: 'Opslaan als',
+  saveFormatLabel: 'Opslaan als type',
+  saveFormatNoticeMacros: 'Macro’s worden in deze indeling niet opgeslagen.',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+    'Deze indeling bewaart alleen de tekst en de basisstructuur. Overige opmaak, lay-out en sommige objecten gaan verloren.',
   saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'De documentconverter schrijft deze indeling. Een deel van de opmaak kan veranderen.',
+  saveFormat_docx: 'Word-document (.docx)',
+  saveFormat_docm: 'Word-document met macro’s (.docm)',
+  saveFormat_dotx: 'Word-sjabloon (.dotx)',
+  saveFormat_dotm: 'Word-sjabloon met macro’s (.dotm)',
+  saveFormat_doc: 'Word 97-2003-document (.doc)',
+  saveFormat_odt: 'OpenDocument-tekst (.odt)',
+  saveFormat_rtf: 'Rich Text Format (.rtf)',
+  saveFormat_txt: 'Tekst zonder opmaak (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'Webpagina (.html)',
   aiDialogTitle: 'AI met je eigen sleutel',
   closeAiSettings: 'AI-instellingen sluiten',
   aiLoading: 'Lokale AI-instellingen worden geladen…',

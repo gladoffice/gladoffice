@@ -577,9 +577,9 @@ export const ja = {
   appDocsFormatSaveUnsupported: 'この文書は元の形式では保存できません。詳細：{details}',
   appDocsFormatWarning: '形式変換に関する注記：{details}',
   appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+    'この形式にはドキュメントコンバーターが必要ですが、このビルドでは利用できません。',
+  appDocsConverterDownload: 'ドキュメントコンバーターをダウンロードしています… {percent}',
+  appDocsConverterStart: 'ドキュメントコンバーターを起動しています…',
+  appDocsConverterConvert: 'ドキュメントを変換しています… {percent}',
+  appDocsConverterCancelled: 'ドキュメントの変換がキャンセルされました。',
 } satisfies Record<keyof typeof zh, string>

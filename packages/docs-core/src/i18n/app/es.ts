@@ -560,9 +560,9 @@ export const es = {
     'Este documento no se puede guardar en su formato de origen. Detalles: {details}',
   appDocsFormatWarning: 'Notas sobre la conversión de formato: {details}',
   appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+    'Este formato necesita el convertidor de documentos, que no está disponible en esta compilación.',
+  appDocsConverterDownload: 'Descargando el convertidor de documentos… {percent}',
+  appDocsConverterStart: 'Iniciando el convertidor de documentos…',
+  appDocsConverterConvert: 'Convirtiendo el documento… {percent}',
+  appDocsConverterCancelled: 'Se canceló la conversión del documento.',
 } satisfies Record<keyof typeof zh, string>

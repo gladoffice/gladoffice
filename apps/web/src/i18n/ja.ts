@@ -71,23 +71,23 @@ export default {
   saveReadyMessage:
     '「{name}」の準備ができました。続行すると、ブラウザーで保存場所を選ぶか、ファイルへのアクセスを確認します。',
   continueSaving: '保存を続ける',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: '名前を付けて保存',
+  saveFormatLabel: 'ファイルの種類',
+  saveFormatNoticeMacros: 'この形式ではマクロは保存されません。',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+    'この形式ではテキストと基本構造のみが保持されます。その他の書式、レイアウト、一部のオブジェクトは失われます。',
   saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'この形式はドキュメントコンバーターで書き出されます。一部の書式が変わる場合があります。',
+  saveFormat_docx: 'Word 文書 (.docx)',
+  saveFormat_docm: 'Word マクロ有効文書 (.docm)',
+  saveFormat_dotx: 'Word テンプレート (.dotx)',
+  saveFormat_dotm: 'Word マクロ有効テンプレート (.dotm)',
+  saveFormat_doc: 'Word 97-2003 文書 (.doc)',
+  saveFormat_odt: 'OpenDocument テキスト (.odt)',
+  saveFormat_rtf: 'リッチ テキスト形式 (.rtf)',
+  saveFormat_txt: 'テキスト (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'Web ページ (.html)',
   aiDialogTitle: '自分のキーで使う AI',
   closeAiSettings: 'AI 設定を閉じる',
   aiLoading: 'ローカルの AI 設定を読み込んでいます…',

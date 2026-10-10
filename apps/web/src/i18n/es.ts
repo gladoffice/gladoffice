@@ -72,23 +72,23 @@ export default {
   saveReadyMessage:
     '«{name}» está listo. Continúa para que tu navegador elija una ubicación o confirme el acceso al archivo.',
   continueSaving: 'Continuar guardando',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: 'Guardar como',
+  saveFormatLabel: 'Guardar como tipo',
+  saveFormatNoticeMacros: 'Las macros no se guardan en este formato.',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+    'Este formato conserva solo el texto y la estructura básica. Se pierden el resto del formato, el diseño y algunos objetos.',
   saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'El convertidor de documentos escribe este formato. Es posible que cambie parte del formato.',
+  saveFormat_docx: 'Documento de Word (.docx)',
+  saveFormat_docm: 'Documento de Word habilitado para macros (.docm)',
+  saveFormat_dotx: 'Plantilla de Word (.dotx)',
+  saveFormat_dotm: 'Plantilla de Word habilitada para macros (.dotm)',
+  saveFormat_doc: 'Documento de Word 97-2003 (.doc)',
+  saveFormat_odt: 'Texto de OpenDocument (.odt)',
+  saveFormat_rtf: 'Formato de texto enriquecido (.rtf)',
+  saveFormat_txt: 'Texto sin formato (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'Página web (.html)',
   aiDialogTitle: 'IA con tu propia clave',
   closeAiSettings: 'Cerrar los ajustes de IA',
   aiLoading: 'Cargando los ajustes locales de IA…',

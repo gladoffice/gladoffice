@@ -553,9 +553,9 @@ export const cs = {
     'Tento dokument nelze uložit v původním formátu. Podrobnosti: {details}',
   appDocsFormatWarning: 'Poznámky k převodu formátu: {details}',
   appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+    'Tento formát vyžaduje převodník dokumentů, který v tomto sestavení není k dispozici.',
+  appDocsConverterDownload: 'Stahování převodníku dokumentů… {percent}',
+  appDocsConverterStart: 'Spouštění převodníku dokumentů…',
+  appDocsConverterConvert: 'Převod dokumentu… {percent}',
+  appDocsConverterCancelled: 'Převod dokumentu byl zrušen.',
 } satisfies Record<keyof typeof zh, string>

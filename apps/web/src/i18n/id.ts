@@ -71,23 +71,23 @@ export default {
   saveReadyMessage:
     '“{name}” sudah siap. Lanjutkan agar browser memilih lokasi atau mengonfirmasi akses file.',
   continueSaving: 'Lanjutkan menyimpan',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: 'Simpan Sebagai',
+  saveFormatLabel: 'Simpan sebagai jenis',
+  saveFormatNoticeMacros: 'Makro tidak disimpan dalam format ini.',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+    'Format ini hanya mempertahankan teks dan struktur dasar. Pemformatan lain, tata letak, dan beberapa objek akan hilang.',
   saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'Konverter dokumen menulis format ini. Sebagian pemformatan mungkin berubah.',
+  saveFormat_docx: 'Dokumen Word (.docx)',
+  saveFormat_docm: 'Dokumen Word Berkemampuan Makro (.docm)',
+  saveFormat_dotx: 'Templat Word (.dotx)',
+  saveFormat_dotm: 'Templat Word Berkemampuan Makro (.dotm)',
+  saveFormat_doc: 'Dokumen Word 97–2003 (.doc)',
+  saveFormat_odt: 'Teks OpenDocument (.odt)',
+  saveFormat_rtf: 'Rich Text Format (.rtf)',
+  saveFormat_txt: 'Teks Biasa (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'Halaman Web (.html)',
   aiDialogTitle: 'AI dengan kunci Anda sendiri',
   closeAiSettings: 'Tutup pengaturan AI',
   aiLoading: 'Memuat pengaturan AI lokal…',

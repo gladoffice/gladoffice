@@ -69,23 +69,22 @@ export default {
   saveReadyTitle: 'הקובץ שלך מוכן',
   saveReadyMessage: '„{name}” מוכן. המשך כדי שהדפדפן יבחר מיקום או יאשר גישה לקובץ.',
   continueSaving: 'המשך שמירה',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: 'שמירה בשם',
+  saveFormatLabel: 'שמירה כסוג',
+  saveFormatNoticeMacros: 'פקודות מאקרו אינן נשמרות בפורמט זה.',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
-  saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'פורמט זה שומר רק את הטקסט ואת המבנה הבסיסי. עיצוב אחר, פריסה וחלק מהאובייקטים יאבדו.',
+  saveFormatNoticeConverter: 'ממיר המסמכים כותב פורמט זה. ייתכן שחלק מהעיצוב ישתנה.',
+  saveFormat_docx: 'מסמך Word (.docx)',
+  saveFormat_docm: 'מסמך Word התומך במאקרו (.docm)',
+  saveFormat_dotx: 'תבנית Word (.dotx)',
+  saveFormat_dotm: 'תבנית Word התומכת במאקרו (.dotm)',
+  saveFormat_doc: 'מסמך Word 97–2003 (.doc)',
+  saveFormat_odt: 'טקסט OpenDocument (.odt)',
+  saveFormat_rtf: 'תבנית טקסט עשיר (.rtf)',
+  saveFormat_txt: 'טקסט פשוט (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'דף אינטרנט (.html)',
   aiDialogTitle: 'AI עם מפתח משלך',
   closeAiSettings: 'סגירת הגדרות AI',
   aiLoading: 'הגדרות ה-AI המקומיות נטענות…',

@@ -534,10 +534,9 @@ export const zhTW = {
   appDocsFormatOpenUnsupported: '無法開啟此格式的文件。詳細資訊：{details}',
   appDocsFormatSaveUnsupported: '無法將此文件儲存為其原始格式。詳細資訊：{details}',
   appDocsFormatWarning: '格式轉換說明：{details}',
-  appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+  appDocsConverterUnavailable: '此格式需要文件轉換器，但目前的版本無法使用。',
+  appDocsConverterDownload: '正在下載文件轉換器… {percent}',
+  appDocsConverterStart: '正在啟動文件轉換器…',
+  appDocsConverterConvert: '正在轉換文件… {percent}',
+  appDocsConverterCancelled: '文件轉換已取消。',
 } satisfies Record<keyof typeof zh, string>

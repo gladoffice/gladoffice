@@ -552,9 +552,9 @@ export const hi = {
     'इस दस्तावेज़ को इसके मूल प्रारूप में सहेजा नहीं जा सकता। विवरण: {details}',
   appDocsFormatWarning: 'प्रारूप रूपांतरण संबंधी टिप्पणियाँ: {details}',
   appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+    'इस फ़ॉर्मेट के लिए दस्तावेज़ कनवर्टर चाहिए, जो इस बिल्ड में उपलब्ध नहीं है।',
+  appDocsConverterDownload: 'दस्तावेज़ कनवर्टर डाउनलोड हो रहा है… {percent}',
+  appDocsConverterStart: 'दस्तावेज़ कनवर्टर शुरू हो रहा है…',
+  appDocsConverterConvert: 'दस्तावेज़ को कनवर्ट किया जा रहा है… {percent}',
+  appDocsConverterCancelled: 'दस्तावेज़ का रूपांतरण रद्द कर दिया गया।',
 } satisfies Record<keyof typeof zh, string>

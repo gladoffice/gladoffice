@@ -70,23 +70,23 @@ export default {
   saveReadyMessage:
     '“{name}” đã sẵn sàng. Tiếp tục để trình duyệt chọn vị trí hoặc xác nhận quyền truy cập tệp.',
   continueSaving: 'Tiếp tục lưu',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: 'Lưu dưới dạng',
+  saveFormatLabel: 'Lưu dưới dạng loại',
+  saveFormatNoticeMacros: 'Định dạng này không lưu macro.',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+    'Định dạng này chỉ giữ lại văn bản và cấu trúc cơ bản. Các định dạng khác, bố cục và một số đối tượng sẽ bị mất.',
   saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'Trình chuyển đổi tài liệu ghi định dạng này. Một số định dạng có thể thay đổi.',
+  saveFormat_docx: 'Tài liệu Word (.docx)',
+  saveFormat_docm: 'Tài liệu Word có bật macro (.docm)',
+  saveFormat_dotx: 'Mẫu Word (.dotx)',
+  saveFormat_dotm: 'Mẫu Word có bật macro (.dotm)',
+  saveFormat_doc: 'Tài liệu Word 97–2003 (.doc)',
+  saveFormat_odt: 'Văn bản OpenDocument (.odt)',
+  saveFormat_rtf: 'Định dạng Rich Text (.rtf)',
+  saveFormat_txt: 'Văn bản thuần (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'Trang web (.html)',
   aiDialogTitle: 'AI với khóa của riêng bạn',
   closeAiSettings: 'Đóng cài đặt AI',
   aiLoading: 'Đang tải cài đặt AI cục bộ…',

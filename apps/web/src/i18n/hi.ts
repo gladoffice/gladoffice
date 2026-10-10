@@ -70,23 +70,22 @@ export default {
   saveReadyMessage:
     '“{name}” तैयार है। जारी रखें ताकि आपका ब्राउज़र जगह चुन सके या फ़ाइल ऐक्सेस की पुष्टि कर सके।',
   continueSaving: 'सेव करना जारी रखें',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: 'इस रूप में सहेजें',
+  saveFormatLabel: 'इस प्रकार सहेजें',
+  saveFormatNoticeMacros: 'इस फ़ॉर्मेट में मैक्रो नहीं सहेजे जाते।',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
-  saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'यह फ़ॉर्मेट केवल टेक्स्ट और मूल संरचना को रखता है। अन्य फ़ॉर्मेटिंग, लेआउट और कुछ ऑब्जेक्ट खो जाते हैं।',
+  saveFormatNoticeConverter: 'यह फ़ॉर्मेट दस्तावेज़ कनवर्टर लिखता है। कुछ फ़ॉर्मेटिंग बदल सकती है।',
+  saveFormat_docx: 'Word दस्तावेज़ (.docx)',
+  saveFormat_docm: 'Word मैक्रो-सक्षम दस्तावेज़ (.docm)',
+  saveFormat_dotx: 'Word टेम्पलेट (.dotx)',
+  saveFormat_dotm: 'Word मैक्रो-सक्षम टेम्पलेट (.dotm)',
+  saveFormat_doc: 'Word 97–2003 दस्तावेज़ (.doc)',
+  saveFormat_odt: 'OpenDocument टेक्स्ट (.odt)',
+  saveFormat_rtf: 'रिच टेक्स्ट फ़ॉर्मेट (.rtf)',
+  saveFormat_txt: 'सादा टेक्स्ट (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'वेब पेज (.html)',
   aiDialogTitle: 'अपनी कुंजी के साथ AI',
   closeAiSettings: 'AI सेटिंग बंद करें',
   aiLoading: 'लोकल AI सेटिंग लोड हो रही हैं…',

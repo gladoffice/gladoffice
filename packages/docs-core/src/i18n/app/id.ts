@@ -555,9 +555,9 @@ export const id = {
     'Dokumen ini tidak dapat disimpan dalam format asalnya. Detail: {details}',
   appDocsFormatWarning: 'Catatan konversi format: {details}',
   appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+    'Format ini memerlukan konverter dokumen, yang tidak tersedia di build ini.',
+  appDocsConverterDownload: 'Mengunduh konverter dokumen… {percent}',
+  appDocsConverterStart: 'Memulai konverter dokumen…',
+  appDocsConverterConvert: 'Mengonversi dokumen… {percent}',
+  appDocsConverterCancelled: 'Konversi dokumen dibatalkan.',
 } satisfies Record<keyof typeof zh, string>

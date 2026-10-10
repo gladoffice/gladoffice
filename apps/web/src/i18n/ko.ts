@@ -72,23 +72,23 @@ export default {
   saveReadyMessage:
     '“{name}” 준비가 끝났습니다. 계속하면 브라우저에서 저장 위치를 고르거나 파일 접근을 확인합니다.',
   continueSaving: '계속 저장',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: '다른 이름으로 저장',
+  saveFormatLabel: '파일 형식',
+  saveFormatNoticeMacros: '이 형식에서는 매크로가 저장되지 않습니다.',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
+    '이 형식은 텍스트와 기본 구조만 유지합니다. 그 밖의 서식, 레이아웃 및 일부 개체는 손실됩니다.',
   saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    '문서 변환기가 이 형식으로 저장합니다. 일부 서식이 변경될 수 있습니다.',
+  saveFormat_docx: 'Word 문서 (.docx)',
+  saveFormat_docm: 'Word 매크로 사용 문서 (.docm)',
+  saveFormat_dotx: 'Word 서식 파일 (.dotx)',
+  saveFormat_dotm: 'Word 매크로 사용 서식 파일 (.dotm)',
+  saveFormat_doc: 'Word 97-2003 문서 (.doc)',
+  saveFormat_odt: 'OpenDocument 텍스트 (.odt)',
+  saveFormat_rtf: '서식 있는 텍스트 형식 (.rtf)',
+  saveFormat_txt: '일반 텍스트 (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: '웹 페이지 (.html)',
   aiDialogTitle: '내 키로 쓰는 AI',
   closeAiSettings: 'AI 설정 닫기',
   aiLoading: '로컬 AI 설정을 불러오는 중…',

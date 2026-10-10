@@ -70,23 +70,22 @@ export default {
   saveReadyMessage:
     '“{name}” พร้อมแล้ว ดำเนินการต่อเพื่อให้เบราว์เซอร์เลือกตำแหน่งหรือยืนยันสิทธิ์เข้าถึงไฟล์',
   continueSaving: 'บันทึกต่อ',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
+  saveFormatTitle: 'บันทึกเป็น',
+  saveFormatLabel: 'บันทึกเป็นชนิด',
+  saveFormatNoticeMacros: 'รูปแบบนี้ไม่บันทึกแมโคร',
   saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
-  saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+    'รูปแบบนี้เก็บเฉพาะข้อความและโครงสร้างพื้นฐาน การจัดรูปแบบอื่น เค้าโครง และวัตถุบางอย่างจะสูญหาย',
+  saveFormatNoticeConverter: 'ตัวแปลงเอกสารเป็นผู้เขียนรูปแบบนี้ การจัดรูปแบบบางอย่างอาจเปลี่ยนไป',
+  saveFormat_docx: 'เอกสาร Word (.docx)',
+  saveFormat_docm: 'เอกสาร Word ที่เปิดใช้งานแมโคร (.docm)',
+  saveFormat_dotx: 'เทมเพลต Word (.dotx)',
+  saveFormat_dotm: 'เทมเพลต Word ที่เปิดใช้งานแมโคร (.dotm)',
+  saveFormat_doc: 'เอกสาร Word 97–2003 (.doc)',
+  saveFormat_odt: 'ข้อความ OpenDocument (.odt)',
+  saveFormat_rtf: 'รูปแบบริชเท็กซ์ (.rtf)',
+  saveFormat_txt: 'ข้อความธรรมดา (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: 'หน้าเว็บ (.html)',
   aiDialogTitle: 'AI ด้วยคีย์ของคุณเอง',
   closeAiSettings: 'ปิดการตั้งค่า AI',
   aiLoading: 'กำลังโหลดการตั้งค่า AI ในเครื่อง…',

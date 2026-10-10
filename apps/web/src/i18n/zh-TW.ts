@@ -69,23 +69,21 @@ export default {
   saveReadyTitle: '檔案已準備好',
   saveReadyMessage: '「{name}」已準備好。繼續後，由瀏覽器選擇儲存位置或確認檔案存取權限。',
   continueSaving: '繼續儲存',
-  saveFormatTitle: 'Save As', // i18n: untranslated
-  saveFormatLabel: 'Save as type', // i18n: untranslated
-  saveFormatNoticeMacros: 'Macros are not saved in this format.', // i18n: untranslated
-  saveFormatNoticeLossy:
-    'This format keeps the text and basic structure only. Other formatting, layout and some objects are lost.', // i18n: untranslated
-  saveFormatNoticeConverter:
-    'The document converter writes this format. Some formatting may change.', // i18n: untranslated
-  saveFormat_docx: 'Word Document (.docx)', // i18n: untranslated
-  saveFormat_docm: 'Word Macro-Enabled Document (.docm)', // i18n: untranslated
-  saveFormat_dotx: 'Word Template (.dotx)', // i18n: untranslated
-  saveFormat_dotm: 'Word Macro-Enabled Template (.dotm)', // i18n: untranslated
-  saveFormat_doc: 'Word 97–2003 Document (.doc)', // i18n: untranslated
-  saveFormat_odt: 'OpenDocument Text (.odt)', // i18n: untranslated
-  saveFormat_rtf: 'Rich Text Format (.rtf)', // i18n: untranslated
-  saveFormat_txt: 'Plain Text (.txt)', // i18n: untranslated
-  saveFormat_md: 'Markdown (.md)', // i18n: untranslated
-  saveFormat_html: 'Web Page (.html)', // i18n: untranslated
+  saveFormatTitle: '另存新檔',
+  saveFormatLabel: '存檔類型',
+  saveFormatNoticeMacros: '此格式不會儲存巨集。',
+  saveFormatNoticeLossy: '此格式僅保留文字和基本結構，其他格式設定、版面配置和部分物件會遺失。',
+  saveFormatNoticeConverter: '此格式由文件轉換器寫入，部分格式可能會有所變動。',
+  saveFormat_docx: 'Word 文件 (.docx)',
+  saveFormat_docm: '啟用巨集的 Word 文件 (.docm)',
+  saveFormat_dotx: 'Word 範本 (.dotx)',
+  saveFormat_dotm: '啟用巨集的 Word 範本 (.dotm)',
+  saveFormat_doc: 'Word 97-2003 文件 (.doc)',
+  saveFormat_odt: 'OpenDocument 文字 (.odt)',
+  saveFormat_rtf: 'Rich Text 格式 (.rtf)',
+  saveFormat_txt: '純文字 (.txt)',
+  saveFormat_md: 'Markdown (.md)',
+  saveFormat_html: '網頁 (.html)',
   aiDialogTitle: '使用你自己金鑰的 AI',
   closeAiSettings: '關閉 AI 設定',
   aiLoading: '正在載入本機 AI 設定…',

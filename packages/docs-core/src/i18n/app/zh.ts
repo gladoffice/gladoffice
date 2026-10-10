@@ -560,10 +560,9 @@ export const zh = {
   appDocsFormatOpenUnsupported: '无法打开此格式的文档。详细信息：{details}',
   appDocsFormatSaveUnsupported: '无法将此文档保存为其原始格式。详细信息：{details}',
   appDocsFormatWarning: '格式转换说明：{details}',
-  appDocsConverterUnavailable:
-    'This format needs the document converter, which is not available in this build.', // i18n: untranslated
-  appDocsConverterDownload: 'Downloading the document converter… {percent}', // i18n: untranslated
-  appDocsConverterStart: 'Starting the document converter…', // i18n: untranslated
-  appDocsConverterConvert: 'Converting the document… {percent}', // i18n: untranslated
-  appDocsConverterCancelled: 'The document conversion was cancelled.', // i18n: untranslated
+  appDocsConverterUnavailable: '此格式需要文档转换器，但当前版本不提供。',
+  appDocsConverterDownload: '正在下载文档转换器… {percent}',
+  appDocsConverterStart: '正在启动文档转换器…',
+  appDocsConverterConvert: '正在转换文档… {percent}',
+  appDocsConverterCancelled: '文档转换已取消。',
 }
