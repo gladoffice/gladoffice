@@ -52,7 +52,7 @@ In right-to-left languages the order mirrors.
 
   | Types                                                              | Editor      |
   | ------------------------------------------------------------------ | ----------- |
-  | docx                                                               | Docs        |
+  | docx, docm, dotx, dotm, doc, odt, rtf                              | Docs        |
   | xlsx                                                               | Sheets      |
   | pptx                                                               | Slides      |
   | pdf                                                                | PDF         |
@@ -68,6 +68,17 @@ In right-to-left languages the order mirrors.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
+- **Save as type.** An editor that writes more than one format lists them
+  (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
+  Save As then first shows a dialog with a "Save as type" list, preselected on the
+  current format, and the selected type's caution (macros removed, formatting lost,
+  converted). The chosen format travels in the capture request (`serialize.format`,
+  `EditorSaveOptions.format`) so the editor encodes in it; the save picker offers only
+  that format's extensions, and a picked name with another extension is rejected
+  before anything is written (`SaveOptions.extensions`). A save in another format
+  than the tab's reopens the tab on the saved file in the same place
+  (docs/spec/docs-format-entry.md). Save, background recovery and editors without a
+  format list are unchanged. Docs is the only editor with a list today.
 - **Recovery.**
   - A recovery copy is written within seconds of each edit.
   - Open tabs come back after a reload.
