@@ -79,6 +79,7 @@ import { chartSvg } from './chart-svg'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
+import { readMediaTiming } from './media-timing'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
 import {
@@ -1395,6 +1396,10 @@ export async function importPptx(
       elements.push(el)
     }
     importAnimations(slide, ctx)
+    for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
+      const el = ctx.bySpid.get(spid)
+      if (el?.type === 'media' && loop) el.loop = true
+    }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     const page: Page = { id: pageIds[index]!, background, elements }
     if (backgroundImage) page.backgroundImage = backgroundImage

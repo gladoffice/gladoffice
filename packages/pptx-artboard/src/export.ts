@@ -66,6 +66,7 @@ import { tableXml } from './table'
 import { writeTableStyle } from './table-styles'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
+import { patchMediaTimingXml } from './media-timing'
 import { writeComments } from './comments'
 import { recolorXml } from './recolor'
 import { EMU_PER_PX, emu, hexColor, ooxmlAngle, ptFromPx } from './units'
@@ -653,7 +654,15 @@ export async function writeElements(
       const live = opened.deck.slides[index]!
       const added = live.elements.length > count ? live.elements.at(-1) : undefined
       const spid = added ? elementSpid(added) : null
-      if (spid != null) written.push({ spid, el, top: top.id })
+      if (spid != null) {
+        written.push({ spid, el, top: top.id })
+        if (el.type === 'media' && el.loop) {
+          live.bodySuffix = patchMediaTimingXml(live.bodySuffix, [
+            { spid, kind: el.kind, loop: true },
+          ])
+          live.structureDirty = true
+        }
+      }
     }
   }
   return written
