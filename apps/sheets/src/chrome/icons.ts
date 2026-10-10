@@ -2,11 +2,11 @@
 // Modified by GladOffice: the ribbon icon set (ribbon-icons.tsx) as static SVG markup for the
 // Svelte chrome. Drawn to the shared icon standard: 24x24 canvas, 1.5-unit strokes, round
 // caps and joins; styles.css pins the painted stroke width per rendered size.
+import { CARET_SVG } from '@gladoffice/ui/svelte/menu'
 
 /** Named chrome icons (carets, border menu, quick-access toolbar, the AI mark). */
 export const ICONS = {
-  caret:
-    '<svg class="chev" width="10" height="10" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.5 9.25 12 15.75l6.5-6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
+  caret: CARET_SVG,
   borderAll:
     '<svg class="border-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.02" y="3.02" width="9.96" height="9.96" rx="0.42"></rect><path d="M 3.02 8 h 9.96 M 8 3.02 v 9.96"></path></svg>',
   borderOuter:

@@ -10,6 +10,7 @@
     "./ai-panel-prefs": "./src/ai-panel-prefs.ts",
     "./ai-panel-prefs.css": "./src/ai-panel-prefs.css",
     "./ai-scope-quote.css": "./src/ai-scope-quote.css",
+    "./color-palette": "./src/color-palette.ts",
     "./color-picker.css": "./src/color-picker.css",
     "./dropdown.css": "./src/dropdown.css",
     "./FileMenu.svelte": "./src/FileMenu.svelte",
@@ -20,15 +21,25 @@
     "./image-dialogs.css": "./src/image-dialogs.css",
     "./image-viewer.css": "./src/image-viewer.css",
     "./markdown.css": "./src/markdown.css",
+    "./popover-dismiss": "./src/popover-dismiss.ts",
     "./ribbon-collapse.css": "./src/ribbon-collapse.css",
     "./safe-external-url": "./src/safe-external-url.ts",
     "./screentip.css": "./src/screentip.css",
     "./shape-clip": "./src/shape-clip.ts",
+    "./shape-library": "./src/shape-library.ts",
+    "./svelte/ColorDropdown.svelte": "./src/svelte/ColorDropdown.svelte",
+    "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
+    "./svelte/Dropdown.svelte": "./src/svelte/Dropdown.svelte",
+    "./svelte/EditableMenuSelect.svelte": "./src/svelte/EditableMenuSelect.svelte",
+    "./svelte/menu": "./src/svelte/menu.ts",
+    "./svelte/MenuSelect.svelte": "./src/svelte/MenuSelect.svelte",
+    "./symbol-fonts": "./src/symbol-fonts.ts",
     "./tokens.css": "./src/tokens.css",
+    "./wheel-zoom": "./src/wheel-zoom.ts",
     "./wordart-presets": "./src/wordart-presets.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run"
   },
   "peerDependencies": {
@@ -45,6 +56,8 @@
   },
   "devDependencies": {
     "@types/react": "^19.2.14",
+    "svelte": "^5.57.2",
+    "svelte-check": "^4.7.6",
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
   },

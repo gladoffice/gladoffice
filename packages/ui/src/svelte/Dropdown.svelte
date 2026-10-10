@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the shared Dropdown (@gladoffice/ui dropdown.tsx). -->
+<!-- Modified by GladOffice: Svelte port of the shared Dropdown (@gladoffice/ui dropdown.tsx),
+     moved from the Sheets chrome (@gladoffice/ui/svelte/Dropdown.svelte). -->
 <!-- A themed select: a framed trigger with the current option and a caret opening
      an anchored list (dropdown.css, gs-dd classes). Focus stays on the trigger;
      arrows, Home, End, Enter and Escape operate the open list. -->
 <script lang="ts" generics="K extends string">
-  import { installPopoverDismiss } from '@gladoffice/ui'
+  import { installPopoverDismiss } from '../popover-dismiss'
 
   interface Option {
     readonly value: K

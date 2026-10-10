@@ -1,16 +1,18 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of ColorDropdown.tsx for the chrome. -->
-<!-- A colour tool and the Word-style palette anchored below it (.menu-select /
-     .sheets-color-pop). The ribbon passes a glyph with a colour bar as `children`;
+<!-- Modified by GladOffice: Svelte port of ColorDropdown.tsx for the chrome, moved from the
+     Sheets chrome (@gladoffice/ui/svelte/ColorDropdown.svelte); labels and palette come in
+     as props. -->
+<!-- A colour tool and the Word-style palette anchored below it (.menu-select and the
+     `popClass` panel). A ribbon passes a glyph with a colour bar as `children`;
      dialogs get a plain colour well. As an Excel split button the face applies the
      current colour and the caret opens the palette. No close on window blur: the
      native "More Colors" dialog blurs the window while it is open. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { getChrome } from '../context'
-  import { ICONS } from '../icons'
-  import { dismissPopover } from '../popover'
+  import type { ColorSwatch } from '../color-palette'
+  import { dismissPopover } from '../popover-dismiss'
   import ColorPicker from './ColorPicker.svelte'
+  import { CARET_SVG } from './menu'
 
   let {
     label,
@@ -19,6 +21,14 @@
     auto,
     disabled = false,
     split = false,
+    caretLabel,
+    themeColors,
+    standardColors,
+    moreColors,
+    themeSwatches,
+    themeShades,
+    standardSwatches,
+    popClass = '',
     onPick,
     children,
   }: {
@@ -30,11 +40,23 @@
     auto?: string | undefined
     disabled?: boolean
     split?: boolean
+    /** aria-label of the split button's caret (e.g. "Font Color options"); defaults to `label` */
+    caretLabel?: string | undefined
+    /** palette section titles (see ColorPicker) */
+    themeColors: string
+    standardColors: string
+    /** label of the native-picker row; omitted hides it */
+    moreColors?: string | undefined
+    /** palette overrides (see ColorPicker); default to the Office palette */
+    themeSwatches?: readonly ColorSwatch[] | undefined
+    themeShades?: readonly (readonly string[])[] | undefined
+    standardSwatches?: readonly ColorSwatch[] | undefined
+    /** classes of the palette panel (the app's anchoring class) */
+    popClass?: string
     onPick: (hex: string | null) => void
     children?: Snippet
   } = $props()
 
-  const chrome = getChrome()
   let open = $state(false)
   let wrap: HTMLDivElement | undefined = $state()
 
@@ -67,23 +89,26 @@
       type="button"
       class="color-tool-caret"
       class:is-active={open}
-      aria-label={chrome.t('colorOptions', { label })}
+      aria-label={caretLabel ?? label}
       aria-haspopup="dialog"
       aria-expanded={open}
       {disabled}
       onclick={() => (open = !open)}
     >
-      {@html ICONS.caret}
+      {@html CARET_SVG}
     </button>
   {/if}
   {#if open}
     <ColorPicker
-      className="sheets-color-pop"
+      className={popClass}
       {value}
       {auto}
-      themeColors={chrome.t('appThemeColors')}
-      standardColors={chrome.t('appStandardColors')}
-      moreColors={chrome.t('appMoreColors')}
+      {themeColors}
+      {standardColors}
+      {moreColors}
+      {themeSwatches}
+      {themeShades}
+      {standardSwatches}
       onPick={(hex) => {
         onPick(hex ? hex.toLowerCase() : null)
         open = false

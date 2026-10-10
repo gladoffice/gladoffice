@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: the React popover hook now comes from use-dismissable-popover.ts.
 /**
  * Shared select replacement: a framed trigger (current option + caret) opening
  * a themed, anchored popover of options — native <select> popups are OS-drawn
@@ -11,7 +13,7 @@
  * size the control via `className` on the wrapper.
  */
 import React, { useEffect, useId, useRef, useState } from 'react'
-import { useDismissablePopover } from './popover-dismiss'
+import { useDismissablePopover } from './use-dismissable-popover'
 
 export interface DropdownOption<K extends string = string> {
   readonly value: K

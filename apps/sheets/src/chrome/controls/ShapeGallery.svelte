@@ -4,10 +4,14 @@
      draws shapes as filled paths and cannot show stroke-only connectors). The
      trigger is an invisible cover over its row. -->
 <script lang="ts">
-  import { SHAPE_GALLERY_GROUPS, shapePreviewBox, shapePreviewPath } from '@gladoffice/ui'
+  import { dismissPopover } from '@gladoffice/ui/popover-dismiss'
+  import {
+    SHAPE_GALLERY_GROUPS,
+    shapePreviewBox,
+    shapePreviewPath,
+  } from '@gladoffice/ui/shape-library'
   import { getChrome } from '../context'
   import type { ChromeKey } from '../i18n'
-  import { dismissPopover } from '../popover'
 
   let { label, onPick }: { label: string; onPick: (prst: string) => void } = $props()
 

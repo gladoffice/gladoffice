@@ -5,7 +5,7 @@
 <script lang="ts">
   import type { SubtotalConfig } from '../../renderer/dialog-models'
   import { getChrome } from '../context'
-  import Dropdown from '../controls/Dropdown.svelte'
+  import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import Dialog from './Dialog.svelte'
 
   const chrome = getChrome()
