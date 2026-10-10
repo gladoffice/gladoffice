@@ -53,7 +53,9 @@
   - [ ] LibreOffice：Writer 版裁剪 ICU（含字符集表）后约 24.4 MB（brotli，35 份结果和裁剪前一致）；Impress、Calc 版已编译并实测（ppt/odp/xls/ods 往返都正确）；继续：Impress/Calc 同样裁剪、去掉 JS↔UNO 绑定、试按需加载；转换器接入应用（doc/ppt/xls/odt/odp/ods/rtf 打开时转换；二进制放哪里需要用户定）
   - [x] 转换器接口 `@gladoffice/office-convert`（2026-10-10）：`convert(bytes, from, to)`、`canConvert`、`ConverterUnavailableError`，按格式族选 Writer/Impress/Calc；Docs 那边（gladoffice-e7）照此接口接入。实际运行（worker、字体挂载）待下面两项决定后接
   - [x] 用户已决定（2026-10-10）：LibreOffice 的 WASM 拆成分片放 Pages（每片 < 25 MiB，按内容哈希命名，浏览器里拼回再编译）；整站开启跨源隔离（COOP same-origin + COEP require-corp）。见 `docs/HANDOVER.md` §4.13
-  - [ ] 执行：整站加 COOP/COEP 并跑全部 E2E（三浏览器）；office-convert 的分片加载器和 worker runner；部署脚本把各模块切片并写 `convert/manifest.json`
+  - [x] 整站 COOP/COEP（2026-10-10）：`_headers` 已加；编辑器改为接收外壳算好的实际主题（Firefox 隔离 frame 读不到系统深色模式）；`e2e/web/isolation.spec.ts`
+  - [x] LibreOffice 转换器接入（2026-10-10）：`tools/lo-wasm/runtime`（隐藏 frame、wasm 分片拼回、每种格式一个转换脚本）、`package.mjs`（分片 < 24 MiB，目录带内容哈希，`convert/manifest.json`）、`patches/no-dynamic-execution.patch`（不用 eval，符合 CSP）、`@gladoffice/office-convert` 默认 frame 运行器；`GLADOFFICE_CONVERT_DIR` 时构建把它复制进 dist（不进离线预缓存）。三浏览器 docx→doc/odt 通过（`e2e/web/convert.spec.ts`）
+  - [ ] 转换器余项：Impress、Calc 的 ICU 裁剪（现 wasm 123/127 MiB，Writer 裁剪后 103 MiB）；部署流程（CI 里构建或下载 LibreOffice 模块并运行 package.mjs）；LibreOffice 的 MPL-2.0 源码提供义务：发布时附上源码链接和 `tools/lo-wasm/patches`
   - [ ] .pptx 保存移到 Worker；大文件自动保存放后台
   - [ ] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）
   - [x] 新 Slides P2 完成一批（2026-10-10）：打印和 ⌘P（经外壳转发）、设置背景格式（图片拉伸/平铺/透明度、隐藏背景图形、重置、全部应用）、段落（缩进、按段落对齐、段前段后）、强调和退出动画与“添加动画”、放映的笔/激光笔/黑白屏、演讲者视图计时暂停/时钟/缩略图条、右键菜单（PowerPoint 顺序、另存为图片、文字菜单）、SmartArt 和 OLE 按后备图形导入、chartex 图表

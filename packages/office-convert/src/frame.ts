@@ -13,8 +13,11 @@ type FromFrame =
   | { type: 'done'; bytes: Uint8Array }
   | { type: 'error'; message: string }
 
-/** No answer in this long and the frame is given up (a first run downloads ~25 MB). */
-const TIMEOUT_MS = 180_000
+/**
+ * No word from the frame in this long and it is given up. It counts from the last progress
+ * report, so a slow first download (about 25 MB compressed) never runs out of time.
+ */
+const QUIET_MS = 180_000
 
 export function frameRunner(): Runner {
   return {
@@ -25,6 +28,7 @@ export function frameRunner(): Runner {
         frame.setAttribute('aria-hidden', 'true')
         frame.tabIndex = -1
         frame.src = new URL('runner.html', base).href
+        let timer = 0
         const end = () => {
           clearTimeout(timer)
           removeEventListener('message', onMessage)
@@ -36,10 +40,18 @@ export function frameRunner(): Runner {
           reject(error)
         }
         const onAbort = () => fail(new DOMException('The conversion was cancelled.', 'AbortError'))
-        const timer = setTimeout(() => fail(new Error('The conversion took too long.')), TIMEOUT_MS)
+        const quiet = () => {
+          clearTimeout(timer)
+          timer = window.setTimeout(
+            () => fail(new Error('The conversion stopped responding.')),
+            QUIET_MS,
+          )
+        }
+        quiet()
         const onMessage = (event: MessageEvent<FromFrame>) => {
           if (event.source !== frame.contentWindow || event.origin !== location.origin) return
           const data = event.data
+          quiet()
           if (data.type === 'ready') {
             const bytes = job.bytes.slice()
             frame.contentWindow!.postMessage({ type: 'job', bytes, to: job.to }, location.origin, [
