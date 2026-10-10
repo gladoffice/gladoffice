@@ -129,6 +129,9 @@ Source tests and independent inverse review do not substitute for production-bro
 - [Local attachment reader contract](ai-local-attachments.md)
 - [Reusable Docs writer controller](docs-writer-controller.md)
 - [Sheets source and mixed-output authority](sheets-agent.md)
+- [Sheets action parity and one-step undo](sheets-priority-parity.md), with the
+  [parity test coverage map](sheets-parity-test-inventory.md) and
+  [chart Quick Layout parity](sheets-chart-parity.md)
 - [Code & Text, Design and new Slides agent surfaces](agent-editors.md)
 - [Native atomic-save contract](desktop-atomic-save.md)
 - [Linux native notice inventory](desktop-native-notices.md)
