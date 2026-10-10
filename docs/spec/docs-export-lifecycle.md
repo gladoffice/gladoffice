@@ -26,8 +26,9 @@ Ordinary IO errors remain visible while the owning editor is live.
 The platform export capability writes via a selected File System Access handle,
 a native Tauri path-backed handle, or the normal download fallback. It does not
 create a file-save receipt or touch recents/recovery. Browser Print/Save as PDF
-remains the system-print route; native automatic PDF/page-image and headless
-capabilities are separate existing limits, not additional download fallbacks.
+remains the system-print route. Automatic PDF and page-image export follow
+[docs-pdf-export.md](docs-pdf-export.md) with the same destination and lifecycle
+rules; headless export remains a desktop capability.
 
 Acceptance criteria:
 

@@ -111,6 +111,8 @@ export const zhTW = {
   appExportImagesProgress: '正在匯出 {count} 張圖片…',
   appExportImagesDone: '已匯出 {count} 張圖片到 {dir}',
   appExportImagesFailed: '匯出圖片失敗：{error}',
+  appExportImagesCanceled: 'Image export canceled', // i18n: untranslated
+  appExportImages: 'Export Pages as Images…', // i18n: untranslated
   appMixedExportOpening: '混合紙張文件:正在開啟分頁預覽並按頁合併匯出…',
   appSelectTextToComment: '請先選取要加註解的文字',
   appCommentSelectionLost: '選取範圍已失效,請重新選取要加註解的文字',

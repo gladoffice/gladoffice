@@ -131,3 +131,56 @@ it('Docs hanging indent claims editor keys while leaving browser tab shortcuts a
   expect(await commands.dispatchShortcut(key('BracketRight'), { inEditor: true })).toBe(false)
   expect(actions.hangingIndent).toHaveBeenCalledTimes(2)
 })
+
+it('Docs File menu offers Export PDF and Export Pages as Images when the host can', async () => {
+  setModuleLang('en')
+  let loaded = true
+  const actions = {
+    hasDocument: () => loaded,
+    print: vi.fn(),
+    exportPdf: vi.fn(async () => true),
+    exportImages: vi.fn(async () => true),
+    exportHtml: vi.fn(async () => {}),
+    preferences: vi.fn(),
+    shortcuts: vi.fn(),
+    zoom: vi.fn(),
+    canIndent: () => loaded,
+    hangingIndent: vi.fn(),
+  }
+  const commands = createDocumentCommands(actions)
+  const items = documentFileItems(commands)
+  expect(items.map((item) => item.label)).toEqual([
+    'Print',
+    'Export PDF',
+    'Export Pages as Images…',
+    'Export HTML…',
+    'Preferences',
+    'Keyboard Shortcuts',
+  ])
+  expect(items.map((item) => item.document)).toEqual([true, true, true, true, false, false])
+  expect(items.map((item) => item.separatorBefore)).toEqual([
+    true,
+    false,
+    false,
+    false,
+    true,
+    false,
+  ])
+  await items[1]!.onSelect()
+  await items[2]!.onSelect()
+  expect(actions.exportPdf).toHaveBeenCalledOnce()
+  expect(actions.exportImages).toHaveBeenCalledOnce()
+  loaded = false
+  expect(documentFileItems(commands).map((item) => item.disabled)).toEqual([
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+  ])
+  expect(await commands.execute('export-pdf')).toBe(false)
+  expect(await commands.execute('export-images')).toBe(false)
+  expect(actions.exportPdf).toHaveBeenCalledOnce()
+  expect(actions.exportImages).toHaveBeenCalledOnce()
+})
