@@ -38,16 +38,14 @@ test('placeholder-only deck opens in the new Slides', async ({ page }) => {
   const frame = await slidesReady(page)
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(5)
   await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
-  // the titles' vertical centring is approximated: the strip says so, with details
+  // its text boxes keep their margins and shrink autofit now: nothing is approximated, so
+  // the strip has no details to show
   const strip = page.locator('[data-import-strip="imported"]')
   await expect(strip).toBeVisible()
-  await strip.getByRole('button', { name: 'Details' }).click()
-  await expect(strip.getByText('Text layout and formatting')).toBeVisible()
+  await expect(strip.getByRole('button', { name: 'Details' })).toHaveCount(0)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
     '01_standard_business.pptx',
   )
-  // slide numbers are listed with separators in every language
-  await expect(strip.getByText('Slides 3').first()).toBeVisible()
 })
 
 test('a complex pptx opens in compatibility mode with a way back', async ({ page }) => {

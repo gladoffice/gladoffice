@@ -47,8 +47,9 @@ describe('text box options', () => {
       autoHeight: false,
     })
     // a shrinking box at full size writes a bare normAutofit
-    delete doc.pages[0]!.elements[0]!.fontScale
-    delete doc.pages[0]!.elements[0]!.lnSpcReduction
+    const shrinking = doc.pages[0]!.elements[0] as TextElement
+    delete shrinking.fontScale
+    delete shrinking.lnSpcReduction
     const plain = await roundTrip(doc)
     expect(slideXml(plain.bytes)).toContain('<a:normAutofit/>')
     expect(plain.back[0]).toMatchObject({ autofit: 'shrink', fontSize: 80 })
