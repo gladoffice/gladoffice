@@ -23,8 +23,7 @@
   )
 
   function create({ id, kind, blank }: (typeof homeCategories)[number]): void {
-    if (kind === 'pdf') void openFiles(['.pdf'])
-    else if (blank)
+    if (blank)
       createTab(kind, undefined, undefined, true, undefined, {
         ...blank,
         name: t(`untitled_${id}`),
