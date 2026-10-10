@@ -11,6 +11,7 @@ import type { DesktopApi, OpenDocxResult } from '@gladoffice/docs-core/shared/ip
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
+import { createDocsOutputReservation } from '../renderer/ai/output-reservation'
 import { currentDocGeneration } from '../renderer/file-actions'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
@@ -33,6 +34,7 @@ import {
 import type { DocsSerialization, DocsWebHost } from './host'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
+import { createPdfExportHost } from './pdf-export/host'
 import {
   docsFormatForName,
   docsMimeType,
@@ -40,9 +42,16 @@ import {
   isDocsLegacy,
   validateDocsFamily,
   convertLegacyDocs,
+  DocsConverterUnavailableError,
+  type DocsConversionRequest,
+  type DocsConversionResult,
   type DocsLegacyConverter,
 } from './docs-formats'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
+import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { createDocsConverter } from './docs-converter'
+import { showConversionProgress } from './convert-progress'
+import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
 
 export interface DocsFormatOptions {
   converter?: DocsLegacyConverter
@@ -110,24 +119,69 @@ export async function mountEditor(
     const textFile = markdownFile || sourceFormat === 'txt' || sourceFormat === 'html'
     const conversion = new AbortController()
     cleanups.push(() => conversion.abort())
+    const converter = formats.converter ?? createDocsConverter()
+    let currentLanguage = isLang(context.lang) ? context.lang : 'en'
+    /**
+     * One conversion through the office converter. A visible one shows its phase with
+     * Cancel; cancelling, closing or replacing the document discards a late result.
+     */
+    const convert = async (
+      request: Omit<DocsConversionRequest, 'signal' | 'onProgress'>,
+      visible: boolean,
+    ): Promise<DocsConversionResult> => {
+      const operation = new AbortController()
+      const stop = () => operation.abort()
+      conversion.signal.addEventListener('abort', stop, { once: true })
+      const progress = visible
+        ? showConversionProgress(container, () => currentLanguage, stop)
+        : undefined
+      try {
+        return await convertLegacyDocs(
+          {
+            ...request,
+            signal: operation.signal,
+            ...(progress ? { onProgress: progress.update } : {}),
+          },
+          converter,
+        )
+      } catch (error) {
+        if (error instanceof DocsConverterUnavailableError)
+          throw new Error(translate(currentLanguage, 'appDocsConverterUnavailable'), {
+            cause: error,
+          })
+        if (isPlatformCancellation(error) && operation.signal.aborted && !disposed)
+          throw new DOMException(
+            translate(currentLanguage, 'appDocsConverterCancelled'),
+            'AbortError',
+          )
+        throw error
+      } finally {
+        conversion.signal.removeEventListener('abort', stop)
+        progress?.close()
+      }
+    }
     let editingBytes = context.file?.bytes
     let importedDiagnostics: MarkdownDiagnostic[] = []
     if (context.file && isDocsFamily(sourceFormat))
       await validateDocsFamily(context.file.bytes, sourceFormat)
     if (context.file && isDocsLegacy(sourceFormat)) {
-      const result = await convertLegacyDocs(
+      const result = await convert(
         {
           direction: 'import',
           format: sourceFormat,
           bytes: context.file.bytes,
-          signal: conversion.signal,
           isCurrent: () => !disposed,
         },
-        formats.converter,
+        true,
       )
       editingBytes = result.bytes
       importedDiagnostics = result.diagnostics
     }
+    // Word families keep macros only as data; Save As says when a format drops them.
+    const macros =
+      !!editingBytes?.length &&
+      (isDocsFamily(sourceFormat) || isDocsLegacy(sourceFormat)) &&
+      !!(await readDocxPartBase64(editingBytes, 'word/vbaProject.bin'))
     const previousWeb = document.documentElement.dataset.gladofficeWeb
     document.documentElement.dataset.gladofficeWeb = 'true'
     cleanups.push(() => {
@@ -144,7 +198,6 @@ export async function mountEditor(
         : undefined,
     )
     cleanups.push(() => common.dispose())
-    let currentLanguage = isLang(context.lang) ? context.lang : 'en'
     const live = { props: undefined as BrowserDocsProps | undefined }
     let controller: DocumentController | undefined
     let formatDiagnostics: MarkdownDiagnostic[] = []
@@ -199,6 +252,21 @@ export async function mountEditor(
         ? { path: session.path, name: session.name, dataUrl: dataUrl!, hash: context.file.id }
         : null
     let pending = open
+    // File > Export PDF and page images: real bytes from the preview's sheets
+    const pdfExport = createPdfExportHost({
+      context,
+      root: () => container,
+      owner: () => {
+        const editor = controller?.editor
+        if (disposed || !editor || editor.isDestroyed) return null
+        const generation = currentDocGeneration(editor)
+        return () =>
+          !disposed &&
+          !editor.isDestroyed &&
+          controller?.editor === editor &&
+          currentDocGeneration(editor) === generation
+      },
+    })
     const requestSave = async (_name?: unknown, _bytes?: unknown, auto?: unknown) => {
       if (auto !== true) {
         if (context.request) context.request('save')
@@ -252,6 +320,7 @@ export async function mountEditor(
       saveDocxNew: requestSave,
       saveDocxTo: async () => failure('Saving to an OS path'),
       writeRecoveryCopy: async (_path: string, data: ArrayBuffer) => {
+        if (outputReservation.held) return { ok: false }
         if (markdown) {
           const capture = await markdown.serialize()
           if (!capture.ok) return { ok: false }
@@ -260,15 +329,14 @@ export async function mountEditor(
         }
         if (isDocsLegacy(sourceFormat)) {
           const source = session.file
-          const converted = await convertLegacyDocs(
+          const converted = await convert(
             {
               direction: 'export',
               format: sourceFormat,
               bytes: new Uint8Array(data),
-              signal: conversion.signal,
               isCurrent: () => !disposed && session.file === source,
             },
-            formats.converter,
+            false,
           )
           await session.recover(converted.bytes)
         } else await session.recover(new Uint8Array(data))
@@ -300,7 +368,7 @@ export async function mountEditor(
         window.print()
         return { ok: true }
       },
-      exportPdf: async () => failure('Automatic PDF export; use Print and choose Save as PDF'),
+      ...pdfExport,
       exportHtml: async (defaultName: string, html: string) => {
         const editor = controller?.editor
         if (disposed || !editor || editor.isDestroyed) return { ok: false }
@@ -331,16 +399,6 @@ export async function mountEditor(
           throw error
         }
       },
-      printPdfBuffer: async () => failure('Automatic PDF byte export; use Print and Save as PDF'),
-      saveMergedPdf: async () => failure('Automatic mixed-paper PDF export'),
-      pickExportImagesTarget: async () => {
-        await context.platform.dialogs.alert(
-          'Page-image export requires native PDF rendering and is unavailable. Use Print instead.',
-        )
-        return null
-      },
-      takeExportPdf: async () => failure('Native PDF byte export'),
-      writeExportImage: async () => failure('Writing an OS folder'),
       async copyImageToClipboard(src: string) {
         try {
           if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
@@ -412,9 +470,11 @@ export async function mountEditor(
       lang: currentLanguage,
       markdown: markdownFile,
       aiAvailable: document.documentElement.dataset.gladofficeAi === 'on',
+      agentWriter: undefined,
       onReady: (value) => {
         controller = value
         agent = createDocsAgentMount(value, context)
+        if (agent?.writer) props.agentWriter = agent.writer
       },
     })
     live.props = props
@@ -470,11 +530,20 @@ export async function mountEditor(
     }
     type Capture = { receipt: DocumentSaveReceipt; markdownReceipt?: MarkdownSaveReceipt }
     let operation: Promise<unknown> = Promise.resolve()
+    let queued = 0
     const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
-      const result = operation.then(work)
+      queued++
+      const result = operation.then(work).finally(() => queued--)
       operation = result.catch(() => {})
       return result
     }
+    const outputReservation = createDocsOutputReservation({
+      editor: () => controller?.editor,
+      idle: () => !!serializer && !!controller && !controller.docLoading && !queued,
+      dirty: () => (markdown ? markdown.dirty : (controller?.hasUnsavedChanges ?? true)),
+      container,
+    })
+    cleanups.push(() => outputReservation.dispose())
     const captures = new Map<string, Capture>()
     cleanups.push(() => captures.clear())
     const digest = async (bytes: Uint8Array) => {
@@ -528,8 +597,57 @@ export async function mountEditor(
     }
     window.addEventListener('gladoffice-save-complete', saveComplete)
     cleanups.push(() => window.removeEventListener('gladoffice-save-complete', saveComplete))
-    async function captureCurrent(background = false, preserveName = false): Promise<OfficeFile> {
+    /**
+     * Save As in another format (docs/spec/docs-format-entry.md): the current document
+     * encoded as `target`. Nothing is remembered for adoption: the shell reopens the
+     * saved file, and an acknowledgement in another format never relabels this session.
+     */
+    async function captureAs(target: NonNullable<ReturnType<typeof docsFormatForName>>) {
+      await waitUntilReady()
+      if (disposed || !controller) throw new Error('This document is closed')
+      flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
+      const owner = controller.doc?.parsed
+      const name = savedName(
+        session.file ? session.name : (controller.doc?.fileName ?? session.name),
+        target,
+      )
+      const encoded = await encodeDocsAs(target, {
+        title: name.replace(/\.[^.]+$/, ''),
+        docx: async () =>
+          isDocsFamily(sourceFormat) && session.file && !controller!.hasUnsavedChanges
+            ? session.file.bytes
+            : (await controller!.serializeDocument()).bytes,
+        document: () => controller!.editor.getJSON(),
+        convert: (format, bytes) =>
+          convert(
+            {
+              direction: 'export',
+              format,
+              bytes,
+              isCurrent: () => !disposed && controller?.doc?.parsed === owner,
+            },
+            true,
+          ),
+      })
       if (disposed) throw new Error('This document is closed')
+      reportFormat(encoded.diagnostics)
+      return {
+        id: session.id,
+        name,
+        bytes: encoded.bytes.slice(),
+        mimeType: docsMimeType(target),
+        lastModified: Date.now(),
+      }
+    }
+    async function captureCurrent(
+      background = false,
+      preserveName = false,
+      format?: string,
+    ): Promise<OfficeFile> {
+      if (disposed) throw new Error('This document is closed')
+      const target = format === undefined ? sourceFormat : docsFormatForName(`.${format}`)
+      if (!target) throw new Error(`Docs cannot save as ${format}.`)
+      if (!background && target !== sourceFormat) return captureAs(target)
       await waitUntilReady()
       if (disposed || !controller) throw new Error('This document is closed')
       if (markdown) {
@@ -563,15 +681,14 @@ export async function mountEditor(
       const result = await controller.serializeDocument()
       let bytes = result.bytes
       if (isDocsLegacy(sourceFormat)) {
-        const converted = await convertLegacyDocs(
+        const converted = await convert(
           {
             direction: 'export',
             format: sourceFormat,
             bytes,
-            signal: conversion.signal,
             isCurrent: () => !disposed && controller?.doc?.parsed === owner,
           },
-          formats.converter,
+          !background,
         )
         bytes = converted.bytes
         reportFormat(converted.diagnostics)
@@ -591,8 +708,29 @@ export async function mountEditor(
       get agent() {
         return agent?.surface
       },
-      save(options?: { background?: boolean }) {
-        return enqueue(() => captureCurrent(options?.background))
+      async reserveAgentOutput() {
+        return outputReservation.reserve()
+      },
+      // The shell dock drives this editor-owned queue across the tab channel.
+      get agentQueue() {
+        return agent?.queue
+      },
+      releaseAgentSelection(selectionId) {
+        if (!disposed) agent?.releaseSelection(selectionId)
+      },
+      save(options?: { background?: boolean; format?: string }) {
+        try {
+          outputReservation.assertWritable()
+        } catch (error) {
+          return Promise.reject(error)
+        }
+        return enqueue(() => captureCurrent(options?.background, false, options?.format))
+      },
+      saveFormats() {
+        return docsSaveFormats(sourceFormat, {
+          macros,
+          canExport: (format) => converter.canExport?.(format) ?? true,
+        })
       },
       saved(file) {
         return saved(file)

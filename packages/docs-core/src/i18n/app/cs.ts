@@ -116,6 +116,8 @@ export const cs = {
   appExportImagesProgress: 'Exportuje se {count} obrázků…',
   appExportImagesDone: 'Exportováno {count} obrázků do {dir}',
   appExportImagesFailed: 'Export obrázků se nezdařil: {error}',
+  appExportImagesCanceled: 'Export obrázků zrušen',
+  appExportImages: 'Exportovat stránky jako obrázky…',
   appMixedExportOpening:
     'Různé velikosti papíru: otevírá se náhled stránkování pro sloučený export stránek…',
   appSelectTextToComment: 'Nejprve vyberte text, ke kterému chcete přidat komentář',
@@ -552,4 +554,10 @@ export const cs = {
   appDocsFormatSaveUnsupported:
     'Tento dokument nelze uložit v původním formátu. Podrobnosti: {details}',
   appDocsFormatWarning: 'Poznámky k převodu formátu: {details}',
+  appDocsConverterUnavailable:
+    'Tento formát vyžaduje převodník dokumentů, který v tomto sestavení není k dispozici.',
+  appDocsConverterDownload: 'Stahování převodníku dokumentů… {percent}',
+  appDocsConverterStart: 'Spouštění převodníku dokumentů…',
+  appDocsConverterConvert: 'Převod dokumentu… {percent}',
+  appDocsConverterCancelled: 'Převod dokumentu byl zrušen.',
 } satisfies Record<keyof typeof zh, string>

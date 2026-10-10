@@ -16,7 +16,7 @@ describe('the strip above an opened .pptx', () => {
         compat: [],
         items: [{ code: 'placeholder.flattened', severity: 'info', slide: 0, count: 2 }],
       }),
-    ).toEqual({ kind: 'imported', features: [], details: [] })
+    ).toEqual({ kind: 'imported', features: [], details: [], fonts: [] })
   })
 
   it('groups what looks different, with slide numbers from 1', () => {
@@ -38,6 +38,7 @@ describe('the strip above an opened .pptx', () => {
         { key: 'importText', slides: [1, 3] },
         { key: 'importPictures', slides: [1] },
       ],
+      fonts: [],
     })
   })
 
@@ -52,12 +53,18 @@ describe('the strip above an opened .pptx', () => {
         ],
         items: [],
       }),
-    ).toEqual({ kind: 'compat', features: ['compat_chart', 'compat_morph'], details: [] })
+    ).toEqual({
+      kind: 'compat',
+      features: ['compat_chart', 'compat_morph'],
+      details: [],
+      fonts: [],
+    })
     // chosen by the user: nothing to name
     expect(importStrip({ mode: 'compat', compat: [], items: [] })).toEqual({
       kind: 'compat',
       features: [],
       details: [],
+      fonts: [],
     })
   })
 
@@ -65,5 +72,11 @@ describe('the strip above an opened .pptx', () => {
     expect(
       importStrip({ mode: 'new', compat: [{ code: 'chart', slide: 3 }], items: [] })?.details,
     ).toEqual([{ key: 'importObjects', slides: [4] }])
+  })
+
+  it('names the fonts shown in a similar font', () => {
+    expect(
+      importStrip({ mode: 'new', compat: [], items: [], fonts: ['Aptos', 'Segoe UI'] }),
+    ).toEqual({ kind: 'imported', features: [], details: [], fonts: ['Aptos', 'Segoe UI'] })
   })
 })

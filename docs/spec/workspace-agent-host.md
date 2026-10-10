@@ -29,9 +29,10 @@ reservation is a checked plan, not a lock. Commit rechecks every target before
 synchronously removing any: all must remain open, unsaved, unmodified, and in the
 same mount. A saved, saving, edited, remounted or independently closed target is a
 conflict, with every other tab preserved. Undo requires no provider. Replayed
-commit requests return the established result. Mixed source/output undo remains
-unsupported until a cross-editor reservation protocol can guarantee all effects;
-an adapter must refuse it before any mutation.
+commit requests return the established result. Mixed source/output undo is
+available only to an adapter that implements a source transaction on top of the
+strong reservation below (Sheets does, see `sheets-agent.md`); every other adapter
+must refuse it before any mutation.
 
 Host messages use the already-owned MessagePort, never global message handlers.
 They are scoped by session and request identity, validate data shapes, copy bytes
@@ -51,6 +52,7 @@ Acceptance names:
 - `host output undo preflights all targets before removing any and replays one commit`
 - `workspace output adoption never saves exports recents or recovery`
 - `iframe host transport validates identity and retains indeterminate lost acknowledgements`
+- `workspace sessions get their own trusted attachment registry`
 
 Focused mock-provider and actual workspace lifecycle tests establish these shell
 boundaries. They do not establish actual PDF/Docs operations, production visual
@@ -72,8 +74,8 @@ and discarded in one shell turn. A multi-output transaction containing an
 iframe requires each remote editor to expose the real mutation reservation below.
 The host acquires every lock, checks all targets again and removes all shell tabs
 synchronously; unsupported editors fail before any target is removed. Concrete
-editor adoption remains separately verified. Mixed source/output coordination is
-still required unfinished work until it gains equivalent source reservations.
+editor adoption remains separately verified. Mixed source/output coordination uses
+the strong reservation below together with the source editor's own transaction.
 
 ## Reserved output removal
 
@@ -83,6 +85,34 @@ and all document mutation, replacement and save authorities are blocked until
 release or disposal. An inert UI or dirty counter does not satisfy this contract.
 Editors without this capability retain single-frame guarded discard and refuse
 multi-frame removal before changing anything.
+
+The editors that can host AI outputs implement it, each with its own existing
+mutation authority and an `inert` editor root while held (input waits visibly):
+
+- **Sheets** (CSV/xlsx outputs open here by default): the private Univer command
+  and journal gate with an empty mutation list plus the source hold that refuses
+  save, recovery, close-save, loading and replacement (`sheets-agent.md`).
+- **Code & Text** (direct mount): a CodeMirror compartment with read-only,
+  non-editable state and a transaction filter dropping document changes; save
+  refuses (`apps/code/src/output-reservation.ts`).
+- **Docs**: a ProseMirror plugin filtering every transaction that carries a step;
+  save and recovery capture refuse (`apps/docs/src/renderer/ai/output-reservation.ts`).
+  Controller stores changed by dialog setters outside editor transactions are
+  covered by the inert root only.
+- **PDF**: the document mutation gate over document, history, editor-session and
+  save authorities (`pdf-agent-*.md`).
+
+Each acquires only when quiescent (no load, save, capture or other holder in
+flight) and unedited: the editor's own dirty state refuses even when its dirty
+message has not reached the shell. Release is idempotent; disposal releases.
+
+Acceptance (real editor locks): `strong multi-output undo locks real mounted
+editors and removes every output in one shell turn`; `strong multi-output undo
+refuses an edited mounted output and releases the other editor`; Code `Code output
+reservation blocks edits and saves until release`; Docs `Docs browser entry output
+reservation blocks edits, saves and recovery until release`. Chromium E2E
+(`e2e/web/agent-output-undo.spec.ts`): `Undo run restores the sheet and closes an
+opened CSV output`; `Undo run refuses after the user edited the opened output`.
 
 The shell acquires reservations in stable output order, rechecks every target,
 then removes all tabs synchronously in one shell turn. It never discards one
@@ -181,3 +211,58 @@ does not claim cancellation of an external file write that was already dispatche
 
 Acceptance: `runtime disposal settles pending exports and rejects late output
 requests`; `replacement mounts cannot consume old export acknowledgements`.
+
+## Docs writer host
+
+Each workspace agent mount also routes `agent-writer-request` messages to a
+shell-owned writer host, loaded lazily together with the agent session. The host
+is the only owner of the Docs writer controller, the configured provider
+transport and the live shell language; see
+[the writer controller](docs-writer-controller.md#production-integration) for the
+message contract. Before the session exists every write is answered with a
+fixed failure. `deactivate()` abandons an active write before stopping the
+session; `dispose()` disposes the host synchronously before the session, RPC
+server and client are retired. `abandonWriter()` is the hook for New chat and
+other shell-side source invalidation. Writer messages contain no provider
+configuration or credentials.
+
+## Edit queue channel
+
+An editor that owns a batch edit queue exposes it as `EditorHandle.agentQueue`
+(the `AgentEditQueuePort` contract in `@gladoffice/platform`, re-exported by
+`@gladoffice/ai-web` as `AgentPanelEditQueuePort`), and its endpoint announces it with
+`queue: true` on `agent-ready`. The workspace mount then creates a shell-side remote
+port before the session, so the dock's model is created with it. Messages use the
+tab's existing MessagePort and are scoped by the mount session ID:
+
+- shell to editor `agent-queue-request` (`requestId`, `action`: `locate`, `edit`,
+  `remove`, `clear`, `prepare`, `consume`, `release`, with `id`, `instruction` or
+  `batchId` as the action needs);
+- editor to shell `agent-queue-event`: `snapshot` (pushed on subscription and
+  whenever the rows change; identical snapshots are not resent) and `reply`
+  (`requestId`, `ok`, and for `prepare` the prepared batch or none).
+
+Both ends validate exact shapes and bounds (at most 64 rows and batch item IDs,
+identifiers up to 256 characters, summaries and instructions up to 4,096, a
+batch instruction or display text up to 100,000) and ignore foreign sessions and
+unknown fields. No provider configuration, key or document bytes cross; the batch
+carries only the editor's opaque selection handle and its model instruction.
+A request without a reply within 30 seconds fails, and disposal fails every
+pending request, so the panel's pending state cannot stick.
+
+## Selection release
+
+`agent-selection-release` (`sessionId`, `selectionId`) asks the editor to drop one
+captured selection through `EditorHandle.releaseAgentSelection`. It is
+fire-and-forget and idempotent; an unknown or already expired ID is ignored. The
+host sends it for a launch it refuses (no configured provider, inactive mount) as
+well as for the shell-side cases in docs/spec/shell.md (Released captures).
+Docs and PDF implement it; editors without it bound their own capture maps.
+
+Acceptance: `queue channel validates shapes and scopes requests by session`,
+`queue snapshots are pushed live and not repeated`, `remote queue requests fail
+on timeout and disposal`, `endpoint routes queue requests and selection release to
+the editor handle`, `workspace releases the selection of a dropped launch`,
+`workspace mount exposes a remote edit queue only when the editor announces one`,
+`Docs browser entry exposes its batch edit queue and releases captured selections`,
+`PDF agent releases a captured selection the shell no longer holds`.

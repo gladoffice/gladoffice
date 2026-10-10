@@ -119,3 +119,20 @@ Additional acceptance names:
 - `keeps batch display summaries separate from repeated model instructions and context`
 - `reports cancellation from the authoritative end ledger even without a local Stop`
 - `coalesces concurrent reconciliation so a late duplicate cannot overwrite a newer run`
+
+## New chat
+
+`clear()` starts a new conversation in the same session. It is refused (returns
+`false`, changes nothing) while a run is preparing, running or stopping, while an
+undo or reconciliation is pending, and while a run or undo outcome is
+indeterminate: the caller stops the run first and an uncertain state must be
+reconciled. Otherwise it synchronously drops the model history, the transcript and
+its display projection, streaming text, tool activity, the last error and the stored
+editor context (a prepared `contextId` can no longer be sent), and invalidates
+in-flight inspections. Receipts and undone receipt IDs are kept: every earlier
+change stays listed and undoable through `undo`, exactly as after Forget. Clearing
+never contacts the provider or the editor, never undoes and never saves. A later
+Send starts a fresh model history.
+
+- `clear drops the conversation and keeps receipts undoable`
+- `clear is refused while a run or an uncertain outcome is pending`

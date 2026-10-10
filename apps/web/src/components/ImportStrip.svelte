@@ -31,11 +31,11 @@
               })
             : t('importCompatChosen')}
         {:else}
-          {strip.details.length ? t('importImported') : t('importOpened')}
+          {strip.details.length || strip.fonts.length ? t('importImported') : t('importOpened')}
         {/if}
       </p>
       {#if strip.kind === 'imported'}
-        {#if strip.details.length}
+        {#if strip.details.length || strip.fonts.length}
           <button class="quiet-button" aria-expanded={open} onclick={() => (open = !open)}
             >{open ? t('importHideDetails') : t('importDetails')}</button
           >
@@ -64,6 +64,12 @@
             >
           </li>
         {/each}
+        {#if strip.fonts.length}
+          <li data-import-fonts>
+            <span>{t('importFonts')}</span>
+            <span class="import-strip-slides">{list(strip.fonts)}</span>
+          </li>
+        {/if}
       </ul>
     {/if}
   </div>

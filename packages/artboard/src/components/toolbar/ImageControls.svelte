@@ -14,6 +14,7 @@
   import GeneratedControls from './GeneratedControls.svelte'
   import SliderRow from './SliderRow.svelte'
   import { GHOST_BTN } from './shared'
+  import { ui } from '../uiState.svelte'
 
   let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
 
@@ -146,4 +147,37 @@
       e.currentTarget.value = ''
     }}
   />
+{/if}
+{#if single && img.src && !img.generated && img.equation === undefined}
+  <button
+    type="button"
+    data-remove-background-open
+    class={GHOST_BTN}
+    onclick={() => (ui.dialog = 'remove-background')}>{t('Remove background')}</button
+  >
+{/if}
+{#if single && img.equation !== undefined}
+  <button
+    type="button"
+    data-edit-equation
+    class={GHOST_BTN}
+    onclick={() => (ui.dialog = 'equation')}>{t('Edit equation')}</button
+  >
+{/if}
+{#if single && img.zoom}
+  <!-- Zoom Tools › Return to Zoom -->
+  <button
+    type="button"
+    data-zoom-return-toggle
+    aria-pressed={!!img.zoom.return}
+    class="{GHOST_BTN} {img.zoom.return ? 'text-brand-700' : ''}"
+    onclick={() =>
+      editor.updateElements([img.id], (el) => {
+        if (el.type !== 'image' || !el.zoom) return
+        if (el.zoom.return) delete el.zoom.return
+        else el.zoom.return = true
+      })}
+  >
+    {t('Return to zoom')}
+  </button>
 {/if}

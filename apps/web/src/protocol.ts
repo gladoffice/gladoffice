@@ -6,10 +6,13 @@ import type {
   EditorKind,
   ImportSummary,
   OfficeFile,
+  SaveFormat,
   SaveResult,
   SlidesMode,
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
+import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
+import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
 import type { AgentOutputDiscardRequest, AgentOutputDiscardResponse } from './agent-output-discard'
 import type {
   AgentOutputReservationRequest,
@@ -21,6 +24,9 @@ import { isPlatformCancellation } from '@gladoffice/platform'
 export type ShellToEditor =
   | AgentRpcRequest
   | AgentHostResponse
+  | AgentWriterEvent
+  | AgentQueueRequest
+  | AgentSelectionRelease
   | AgentOutputDiscardRequest
   | AgentOutputReservationRequest
   | {
@@ -37,7 +43,8 @@ export type ShellToEditor =
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId?: string
     }
-  | { type: 'serialize'; requestId: string; background?: boolean }
+  /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
+  | { type: 'serialize'; requestId: string; background?: boolean; format?: string }
   | { type: 'saved'; file: OfficeFile; result?: SaveResult; clean: boolean }
   /** the shell's answer to an editor's `export` */
   | {
@@ -58,9 +65,12 @@ export type EditorToShell =
   | AgentRpcResponse
   | AgentHostRequest
   | AgentHostLaunch
+  | AgentWriterRequest
+  | AgentQueueEvent
   | AgentOutputDiscardResponse
   | AgentOutputReservationResponse
-  | { type: 'agent-ready'; sessionId: string; available: boolean }
+  /** `queue`: the editor exposes a batch edit queue (docs/spec/workspace-agent-host.md). */
+  | { type: 'agent-ready'; sessionId: string; available: boolean; queue?: boolean }
   | { type: 'ready' }
   | { type: 'mounted' }
   | { type: 'capture-deferred'; requestId: string }
@@ -77,6 +87,8 @@ export type EditorToShell =
   | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }
+  /** the formats Save As offers (`EditorHandle.saveFormats`), sent once mounted */
+  | { type: 'save-formats'; formats: SaveFormat[] }
 
 /** Editor frames hide every AI surface until a provider is configured. */
 export function setAiAvailable(available: boolean): void {

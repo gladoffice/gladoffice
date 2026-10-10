@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { Page } from '../types'
+import type { Guide, Page } from '../types'
 import { elementAabb, type Rect } from './geometry'
 
 export interface SnapLine {
@@ -31,15 +31,18 @@ interface SnapCandidates {
   boxes: Rect[]
 }
 
-/** Snap positions from the page itself and from sibling elements */
+/** Snap positions from the page itself, its guides and sibling elements */
 export function collectSnapCandidates(
   page: Page,
   pageWidth: number,
   pageHeight: number,
   excludeIds: Set<string>,
+  /** the ruler guides on show */
+  guides: readonly Guide[] = [],
 ): SnapCandidates {
   const v: number[] = [0, pageWidth / 2, pageWidth]
   const h: number[] = [0, pageHeight / 2, pageHeight]
+  for (const g of guides) (g.orient === 'v' ? v : h).push(g.pos)
   const boxes: Rect[] = []
   for (const el of page.elements) {
     if (excludeIds.has(el.id) || el.hidden) continue

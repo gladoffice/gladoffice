@@ -118,6 +118,8 @@ export const ru = {
   appExportImagesProgress: 'Экспорт {count} изображений…',
   appExportImagesDone: 'Экспортировано {count} изображений в {dir}',
   appExportImagesFailed: 'Не удалось экспортировать изображения: {error}',
+  appExportImagesCanceled: 'Экспорт изображений отменен',
+  appExportImages: 'Экспорт страниц в виде изображений…',
   appMixedExportOpening:
     'Смешанные форматы бумаги: открывается предварительный просмотр страниц для постраничного объединения при экспорте…',
   appSelectTextToComment: 'Сначала выделите текст для примечания',
@@ -557,4 +559,10 @@ export const ru = {
   appDocsFormatSaveUnsupported:
     'Этот документ нельзя сохранить в исходном формате. Подробности: {details}',
   appDocsFormatWarning: 'Примечания к преобразованию формата: {details}',
+  appDocsConverterUnavailable:
+    'Для этого формата нужен конвертер документов, который недоступен в этой сборке.',
+  appDocsConverterDownload: 'Загрузка конвертера документов… {percent}',
+  appDocsConverterStart: 'Запуск конвертера документов…',
+  appDocsConverterConvert: 'Преобразование документа… {percent}',
+  appDocsConverterCancelled: 'Преобразование документа отменено.',
 } satisfies Record<keyof typeof zh, string>

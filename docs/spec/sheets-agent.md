@@ -28,8 +28,10 @@ all its receipts before changing the workbook.
 
 Both streaming and fully loaded imported workbooks use the real edit journal and
 formula engine. An edit is not a save: this adapter never calls save, Save As,
-auto-rename, download, file creation or export. Legacy `create_document` is not
-advertised because it persists files. External image paths are unavailable until
+auto-rename, download, file creation or export. The legacy `create_document`
+path persists files and is not used; the shared adapter advertises only an
+unsaved CSV output published through the shell host (see "Mixed source/output
+whole-run undo"). External image paths are unavailable until
 an explicit attachment resolver exists. No hosted search/media tools are exposed.
 The existing temporary demo workbook is not a file-backed agent target; new blank
 files created by the browser bridge use the ordinary workbook session.
@@ -104,7 +106,7 @@ budgets retain native tail-only fallback`.
 - Coordinate-changing rows/columns and sheet creation/deletion/move need selective
   structural inverses plus ownership of App's lazy range, formula, visual and
   journal mappings. Existing native-tail receipts remain conservative. This is
-  controller/operation work, not the proposed mixed-output engine transaction.
+  controller/operation work; mixed undo refuses these tail-only participants.
 - Scalar layout (sheet visibility, line dimensions/hiding and freeze panes) can
   gain operation-specific selective inverses. Real native roots and App's
   `recordSheetHidden`, `recordStructuralOp` and `recordPageSetup` paths need exact
@@ -181,7 +183,8 @@ Borders, rich fills, larger format ranges, bulk range
 operations and other layout/structural families still use tail-only fallback.
 Those families do not yet meet whole-run selective preservation, and their native
 history batching is not an atomic reservation against reentrant manual commands.
-No mixed source/output atomic undo capability is advertised.
+Mixed source/output undo accepts only the selective families listed in
+"Mixed source/output whole-run undo"; tail-only participants are refused.
 
 Shared AI format application guards and acknowledges each style field separately;
 legacy/manual callers keep the existing bulk helper behavior. A synchronous
@@ -192,12 +195,35 @@ owned cells remain outside the receipt and survive its inverse.
 
 ## Mutation reservation coverage and remaining audit
 
-Sheets does not advertise `EditorHandle.reserveAgentOutput` or mixed source/output
-atomic undo. An output-target reservation must first quiesce existing work, then
-block every source mutation/replacement/save-capture authority until release.
-This must preserve the user's autosave preference, with an overlapping save
-returning busy or waiting under the existing policy; no external persistence
-atomicity is implied.
+A workbook opened as an AI output advertises `EditorHandle.reserveAgentOutput`
+(`shared-agent-output-reservation.ts`), so a mounted Sheets output joins strong and
+multi-frame output reservations. Mixed source/output undo of a Sheets source uses
+its private source authority, not this hook. The output reservation is the same
+private mutation authority holding an empty mutation list: every Univer command
+(including undo/redo and selection operations) and every journal helper is
+rejected, and its source hold refuses save, recovery capture, close-save, lazy
+loading and replacement until release. Acquisition is refused (`conflict`) unless
+the workbook is quiescent (no preload, range loading, recalculation, open cell
+editor, save in flight, other hold or source activity) and its journal is empty:
+an edit whose dirty report has not reached the shell yet still refuses. While held
+the editor frame is `inert`, so user input waits visibly instead of being dropped.
+Release is idempotent; controller change, binding disposal and editor disposal
+release every held lock. The autosave preference is unchanged; a tick during the
+hold is skipped like any reserved source. No external persistence atomicity is
+implied.
+
+The Sheets handle also implements `EditorHandle.releaseAgentSelection`: the
+binding forwards the shell's selection release to the surface, which drops that
+captured selection (unknown IDs, releases before the controller starts and after
+disposal are ignored); a later inspect of a released ID answers `expired`.
+Acceptance: `releases a captured selection the shell dropped and ignores unknown or
+late releases`.
+
+Acceptance: `Sheets output reservation blocks commands, journal writes, saves and
+loading until release`; `Sheets output reservation is acquired only when quiescent
+and unedited`; `Sheets output reservation is released when the controller is
+disposed`; `Sheets binding forwards output reservations and releases them on
+dispose`.
 
 The existing App `BeforeCommandExecute` event is a genuine pre-mutation gate. A
 reservation check must precede its `journalSuppression` escape hatch: loading and
@@ -214,11 +240,11 @@ must cover those stores and outstanding work, not merely disable visible buttons
 
 A general synchronous bypass depth is not ownership: an observer can reenter inside
 an owned command and inherit it. Source inverse adoption needs a private staged
-transaction and exact owned command/journal permits, with authoritative settlement
+adoption under exact owned command/journal permits, with authoritative settlement
 recorded before observers can make the acknowledgement ambiguous. The optional
-output-target reservation hook does not authorize source inverse adoption. Until
-this is proved with native and journal-only contention tests, unsupported/conflict
-is the safe outcome, rather than claiming a revision check is a lock.
+output-target reservation hook does not authorize source inverse adoption. Families
+without such permits remain unsupported/conflict, rather than claiming a revision
+check is a lock.
 
 ### Formula references across selective sheet renames
 
@@ -242,8 +268,8 @@ Formula rebinding alone did not close the native rename observer window: Univer
 precomputes formula-rewrite mutations before applying the name mutation. The public
 shared rename and selective rename inverse now reserve their captured native
 sequence and reject unowned reentrant writes. The formerly failing overwrite test
-passes. Other selective inverse families still need equivalent whole-transaction
-reservation; no broad mixed source/output capability is advertised.
+passes. Families without equivalent whole-transaction reservation stay tail-only
+and are refused by mixed source/output undo.
 
 ### Reserved rename and source-activity acceptance
 
@@ -264,9 +290,10 @@ save/recovery capture and loading, block visual journal restoration, and defer
 source teardown; App open/close paths also check the authority. Enabled autosave
 and recovery preferences stay unchanged and skip only a held reservation.
 
-Broader direct-store/callback coverage and whole-inverse staging remain necessary
-before reserveAgentOutput or mixed source/output undo can be advertised. External
-persistence is outside this in-memory claim.
+The output reservation reuses this authority (see "Mutation reservation coverage"
+above). Mixed source/output undo holds this
+source-activity reservation from adoption to finalization. External persistence is
+outside this in-memory claim.
 
 #### Native integration and retained uncertainty
 
@@ -284,8 +311,9 @@ followed by journal/notification failure yields a retained indeterminate run, ev
 when the receipt ledger is empty; it is never a finished empty-ledger success.
 Wrappers restore the exact original descriptors in finally, including failures.
 Only the captured cell/name mutation families are supported here; additional
-interceptor mutation families fail before rename adoption. This does not imply
-rollback after a partial native commit or general mixed-output settlement.
+interceptor mutation families fail before rename adoption. Source-only undo does
+not roll back after a partial native commit; mixed undo compensates as described
+in "Mixed source/output whole-run undo".
 
 ### Selective inverse observer checkpoints
 
@@ -302,10 +330,9 @@ Basic-format inverse code validates the native grid and expected native journal
 delta before restoring the prior owned journal fields. It cannot erase a reentrant
 manual style while cleaning up its own journal. These checkpoints prevent silent
 loss but do not make partially applied inverses roll back atomically: a conflict
-after adoption remains indeterminate and blocks unsafe retry. Complete staged
-source/output undo remains pending; this is not a new advertised reservation
-capability. Repeated all-target checks also need replacement by the complete
-staged authority for efficient large inverse batches.
+after adoption remains indeterminate and blocks unsafe retry for source-only undo;
+mixed undo adds verified compensation. Repeated all-target checks still need a
+cheaper representation for efficient large inverse batches.
 
 ### Held selective cell inverse authority
 
@@ -323,10 +350,10 @@ payload with a one-use source-bound permit; no callback inherits authorization.
 Univer computes these derived mutations after its primary cell mutation, so this
 is serialized adoption, not a claim that every effect was staged before mutation
 or can roll back after failure. Unknown derived families and throwing observers
-retain indeterminate state after a known commit. Mixed source/output atomic undo
-remains unavailable. Property-containing sequences use the same lease with actual native rename roots
-and exact protection journal permits. Fully staged source/output adoption remains
-a separate, unimplemented boundary.
+retain indeterminate state after a known commit in source-only undo. Property-containing
+sequences use the same lease with actual native rename roots and exact protection
+journal permits. Mixed source/output undo reuses this authority and adds verified
+compensation; it is not a staged engine transaction.
 
 The inverse controller retains each real native history push and status
 notification. Within the held inverse batch, reverse the order
@@ -431,23 +458,14 @@ transfer or retargetable declarative inverse representation including existing
 closure-backed manual history; and a durable whole-source decision before lifecycle
 observers can fail, with retryable post-adoption attachment and exact replay.
 
-This needs a dedicated source-adoption controller seam and engine-supported model /
-notification boundary, plus coordination with owners of existing visual and other
-plugin histories. No upstream internals will be patched merely to claim completion.
-The remaining limitation is an explicit engineering and ownership boundary, not an
-environment problem. No public host interface change is currently required or
-proposed; the canonical strong host protocol can remain unused until the concrete
-source preparation/adoption contract is genuinely implemented.
+That would need an engine-supported model/notification boundary. No upstream
+internals are patched. Mixed undo instead uses verified compensation on the live
+workbook with the unchanged canonical strong host protocol; no public host
+interface change was needed.
 
-### Proposal: retained source decision without workbook replacement
+### Native continuation gap (why staging is not used)
 
-Status: design requirement only. The existing source-only selective authority is
-implemented and tested; this proposed mixed-output source transaction is neither
-implemented nor advertised. A retained, retryable decision can preserve the live
-workbook identity, but recording an intention to commit cannot itself supply that
-decision.
-
-The current native execution path has a concrete continuation gap:
+The installed native execution path cannot stage a source inverse:
 
 1. `SetRangeValuesCommand.handler` computes the primary undo payload, then calls
    `SetRangeValuesMutation` against the live workbook.
@@ -460,147 +478,166 @@ The current native execution path has a concrete continuation gap:
    flag proves a prefix changed, not that all native effects, journal changes and
    history are installed.
 
-An intent ledger cannot resume that lost JavaScript continuation. Re-executing the
-root command re-runs interceptors/listeners and computes the undo payload against
-the already changed workbook. Marking the intent complete before this execution
-would permit output removal after only a partial source inverse. Marking it
-aborted after an observer throws would release locks around a known mutation.
-Neither is compatible with the strong host contract.
+An intent ledger cannot resume that lost JavaScript continuation, and re-executing
+the root command would derive its undo payload from the already changed workbook.
+The installed `ICommandService` and `IUndoRedoService` declarations expose no
+prepared command, resumable dispatch or atomic publication. Univer internals are
+not patched. Mixed undo therefore uses a saga with verified compensation over the
+live workbook, described next, instead of a prepared engine transaction.
 
-The installed `ICommandService` declaration has command registration and ordinary
-before/after listener APIs, but no prepared-command, resumable dispatch or atomic
-publication API. `IUndoRedoService.__tempBatchingUndoRedo` groups history; it does
-not stage workbook/journal changes or provide a commit decision. These conclusions
-come from the installed `@univerjs/core/lib/types/services/{command,undoredo}`
-declarations and the real core/sheets handlers, not from missing tooling. Catching
-the outer exception, bypassing the registered service to run a raw handler, or
-patching its private listener arrays is not an adequate substitute.
+### Mixed source/output whole-run undo: saga with verified compensation
 
-#### Minimum required source-owner and engine contract
+A Sheets run can create unsaved CSV outputs through the shell's `AgentHostPort`
+(`create_document` with `type: 'csv'`, effect `new-document`). The tool copies one
+worksheet's displayed values into `<title>.csv` bytes and calls `publishOutput`;
+nothing is saved, exported or downloaded, and the workbook is not modified. Other
+output types (xlsx, docx, pdf, md, html) are refused by the shared adapter.
+Output-only undo uses the optimistic `prepareOutputUndo`/`undoOutputs` path.
 
-Prefer an engine-supported transaction over replacement if it can keep existing
-Workbook/Worksheet, file-session and native-history identities intact. The API
-name is for future owner review; no new public interface is introduced here.
-It must provide all of these semantics:
+A whole-run undo whose pending receipts contain both selective source edits and
+outputs is a mixed undo. Supported source participants are exactly the selective
+families: cell content and formulas, bounded basic formats and number formats,
+sheet names (including rename cycles) and sheet protection. A tail-only receipt,
+a host without `reserveOutputUndo`/`releaseOutputUndo`, or a receipt from another
+source generation is refused before any host call or workbook write.
 
-- **Prepare under exact source authority.** Capture the complete supported native
-  mutation, journal and history plan through the actual engine/plugin behavior,
-  against transaction-local state. Include primary cells, formula rebinding,
-  styles, auto-height, sheet properties and every admitted interceptor effect.
-  Preparation must have no live source, file or output side effects. Use the real
-  lazy loader before reservation with exact post-await checks, or an explicitly
-  transaction-aware loader, never a second mock workbook model.
-- **Enroll stateful participants explicitly.** Formula, selection, rendering and
-  journal listeners may derive state or additional effects, rather than merely
-  observe them. The engine/controller owners must identify which work executes
-  against staged state and which notifications publish afterward. A blanket delay
-  of every existing callback is not sufficient: callbacks that formerly observed
-  an intermediate mutation cannot silently receive different state and be called
-  equivalent. Unsupported participants must fail preparation without live writes.
-- **Publish one complete in-session decision.** A synchronous, idempotent commit
-  installs the prepared model changes, original journal updates and one correctly
-  ordered native history item, then records a complete decision before external
-  publication. All fallible planning/allocation/validation precedes publication;
-  the engine must define the all-or-nothing installation boundary. Source identity,
-  permission and cancellation checks still apply immediately before it.
-- **Keep exact histories and identities.** Retain earlier unrelated manual/native
-  history, including closure-backed visual/journal entries and valid style-pool
-  references. Preserve loaded/lazy mappings, stable worksheet/formula unit IDs,
-  existing file session and calculation/recovery policy. Redo invalidation follows
-  ordinary native edit semantics; it must not discard additional prior history or
-  use save/reopen as a shortcut. Future mutations use the same live authority.
-- **Publish callbacks with retained outcomes.** Deliver every supported observer
-  once in its defined order, retaining per-notification delivery state and reported
-  failures. A throwing observer cannot erase the source decision, skip all later
-  observers, or authorize unrelated reentrant writes. Read-only observers must
-  never see an adopted prefix represented as a complete transaction. This needs an
-  explicit supported engine publication mode, not suppressed callbacks or a hidden
-  change to ordinary command delivery.
-- **Reconcile, do not repeat.** Retain a private operation identity and immutable
-  committed decision independently of a caller's acknowledgement. Exact commit or
-  query replay returns that decision without invoking native handlers, appending
-  history or delivering completed notifications again. Before adoption, abort is
-  provably unchanged; after adoption, cancellation/disposal cannot turn the result
-  into an abort. Uncertain outcomes retain the source lease until reconciled.
-- **Release and cleanup are separate.** Release/attachment cleanup is retryable and
-  cannot revoke a committed decision. An observer must not release the private
-  source permit during publication. Keep queued load/save/close/replacement work
-  outside the private authority until final settlement. No AI operation initiates
-  saving; existing user-enabled autosave resumes according to its normal policy.
+The coordinator, in the editor's serialized queue, runs these steps:
 
-The source ledger here is retained in memory, as are canonical host receipts. It
-does not promise crash recovery or external persistence atomicity and does not
-write a file to make its decision durable. A journaled design satisfying these
-requirements would avoid full workbook replacement, but still needs a supported
-native model/history/publication transaction. The current held sequential inverse
-does not have that engine primitive.
+1. **Prepare (async, read-only).** Load evicted lazy targets with the existing
+   bounded one-cell reads, rechecking source/revision/permission after each await,
+   then simulate every inverse (overlap, journal ownership, formula rebinding,
+   duplicate final names). A failure here is a clean `conflict`; nothing is locked.
+2. **Reserve outputs.** Call `reserveOutputUndo` once with a transaction-owned
+   request ID and require an acknowledged `locked: true` reservation. A known
+   failure (conflict, unsupported, expired) is a clean refusal with no change. An
+   unknown acquisition returns `indeterminate` and retains the original request ID;
+   retries reuse it and never acquire another reservation.
+3. **Adopt (one synchronous section).** Recheck cancellation, disposal, read-only
+   policy and source identity, then take the private source hold (save capture,
+   recovery capture, lazy loading and source teardown wait or refuse), re-run the
+   complete simulation against the live workbook (manual edits made while the host
+   reserved now conflict before any write), and capture a canonical pre-adoption
+   snapshot: every target's grid content and content journal, owned format grid and
+   journal fields, sheet properties, the full sheet-name map, the row/column
+   structure key, the canonical (entry-order-insensitive) edit journal, every
+   resident formula when a rename takes part, and the workbook's native undo and
+   redo stacks. The inverse is then applied under the existing held native/journal
+   authority inside one native undo batch, and the result is verified against the
+   desired state.
+4. **Compensate on any failure.** If any step throws (including a native observer
+   that throws after its primary mutation, the continuation gap above), the inverse
+   lease is released and, with no intervening task, a second exact lease applies
+   forward writes for every target whose grid, journal or property still differs
+   from the snapshot: original sheet names through the collision-free rename plan,
+   owned format fields, then cell contents. The workbook is then compared with the
+   snapshot. Only if every compared part is equal are the native undo/redo stacks
+   reset to their captured items, the private hold released, and the output
+   reservation released with `releaseOutputUndo`. Then the undo reports a clean
+   failure (`aborted`, nothing changed) and can be retried with a new request.
+5. **Unresolved.** If compensation throws or verification fails, or the source was
+   replaced or became read-only during adoption, the undo reports `indeterminate`
+   and retains the output reservation, the private source hold and the transaction.
+   New runs and other undos are refused. The exact request (or a new undo request
+   for the same receipts) retries compensation only when every target still equals
+   either its snapshot or the state observed after the failed attempt, so a manual
+   edit made in between is never overwritten. Because unrelated manual work may
+   have happened, a retry verifies the targets, sheet names, structure and
+   rename-affected resident formulas (not the whole journal), removes only this
+   transaction's native history items, and restores the redo stack only when no
+   other history was added. Nothing is reported clean or done until a verified
+   compensation or a verified completion exists.
+6. **Commit outputs.** After a verified source inverse, the coordinator records the
+   source decision before any await, then calls `undoOutputs` with the retained
+   reservation. A lost or failed reply returns `indeterminate`; reconciliation
+   replays the same commit request and never applies the source inverse again. A
+   conflict or expiry after the source decision is also `indeterminate` (never a
+   clean abort). An acknowledgement must list exactly the requested output receipts.
+7. **Finalize.** After the host acknowledges output removal, the receipts are
+   marked undone, the private source hold is released and `releaseOutputUndo`
+   finalizes the shell source barrier; it must answer `false` (outputs already
+   committed). A failed finalization returns `indeterminate` and is retried alone.
 
-#### Reconciliation with the canonical strong host
+The native batch is a single history item while the inverse succeeds. Native undo
+of that item restores the AI edit and redo reapplies the inverse, exactly as for a
+source-only selective undo. Later manual native history, lazy range mappings,
+formula units, worksheet identities and the file session are untouched: the
+workbook is never replaced and no file lifecycle function is called. The private
+source hold blocks save capture during the whole operation, the strong reservation
+queues shell save/close/remount of the source and outputs until finalization, and
+mixed undo itself never saves, exports or writes recovery data.
 
-No shared host API change is currently needed. The private source transaction must
-fit the existing `AgentHostPort` strong protocol in this order:
+#### Guarantee
 
-1. Prepare and retain the real source transaction under its source-specific lease.
-   `EditorHandle.reserveAgentOutput` is an output-target lock and cannot authorize
-   source adoption. Assign exact source-operation and host-request identities.
-2. Call `reserveOutputUndo` once for the captured output receipts. Require an
-   acknowledged `locked: true` reservation before source adoption. Known-clean
-   failure can abort the unchanged source. Unknown acquisition retains its exact
-   preparation identity and source authority for reconciliation; cleanup of a
-   different known lease cannot resolve it.
-3. Commit the prepared source and query its retained complete decision if the
-   acknowledgement is lost or publication throws. Only that complete decision
-   authorizes `undoOutputs`. A source outcome that remains uncertain retains all
-   locks; it must not use `releaseOutputUndo` as optimistic cleanup.
-4. Commit outputs with the exact reservation. Lost output acknowledgement retries
-   the same `undoOutputs` identity without applying the source inverse again. A
-   host error or conflict after source commitment cannot be converted to a clean
-   abort or a successful whole-run undo; retain the decision and barriers for exact
-   reconciliation or a surfaced unresolved failure.
-5. Once the host decision is known, retain the complete source/output receipt,
-   finish source publication, release the private source lease and perform any
-   required retryable attachment work. Then `releaseOutputUndo` finalizes the shell
-   source barrier; `false` means outputs already committed and finalization
-   succeeded. A failed release keeps the exact identity for retry.
+Every mixed undo ends in exactly one of these reported states:
 
-If adoption provably never occurred, abort the prepared source and release the
-acknowledged output reservation with the canonical abort path. Do not report
-terminal abort until required cleanup is confirmed. For an in-flight or uncertain
-host acquisition, reconcile its original preparation identity instead of acquiring
-a replacement or assuming an absent reservation ID means no participant is locked.
+- `undone`: every selective source target is restored and the host acknowledged
+  removal of every output and finalization.
+- A clean failure (`conflict` result, or `aborted`/`forbidden`/`stale`/`unsupported`
+  reply): the workbook targets, journal, sheet names, structure, rename-affected
+  formulas and native undo/redo stacks equal the pre-adoption snapshot (after a
+  reconciliation retry: the reduced comparison of step 5), every output is still
+  open, and the output reservation release was acknowledged.
+- `indeterminate`: locks and the exact transaction identity are retained for
+  reconciliation; the workbook may contain a partial inverse, but no later
+  operation treats it as clean, done or released.
 
-#### Required acceptance before enabling mixed source/output undo
+It never reports `undone` or a clean failure for a partially applied state.
 
-These are proposed test names, not claims of tests already implemented or passed.
-They require actual supported native Sheets commands and a real strong host fixture
-with mocked provider/transport failures, rather than a fake transactional adapter:
+#### Honest limits
 
-- `prepared mixed undo rejects unsupported native participants without changing
-  source journal history or output tabs`
-- `mixed undo holds native journal and lifecycle authority before interceptor
-  capture and throughout source and output settlement`
-- `mixed cell format rename and protection undo preserves manual native history
-  stable formula units lazy mappings and file identity`
-- `source publication records the complete decision before observers and drains
-  later observers after a throw without authorizing reentrant mutation`
-- `lost source acknowledgement replays one source decision without duplicate
-  native effects history entries or observer delivery`
-- `cancellation readonly and disposal before adoption abort unchanged while
-  cancellation after adoption retains the committed decision`
-- `known clean host preparation failure aborts while unknown acquisition retains
-  source authority and the original preparation identity`
-- `lost output acknowledgement replays the same reservation without another source
-  inverse and release failure retains the finalization barrier`
-- `queued manual save close and replacement resume only after private and shell
-  release and mixed undo never initiates persistence`
-- `mixed undo keeps native undo redo movement and complete journal callbacks at
-  ninety nine one hundred and one hundred four format targets`
+- This is forward compensation on the live model, not an engine rollback.
+  Synchronous observers can see intermediate states during the adoption section,
+  and asynchronous formula recalculation runs after it. Effects outside the compared
+  snapshot (render caches, plugin stores outside the edit journal, derived row
+  auto-heights) are recomputed by the native commands, not compared.
+- The private native/journal gate is held only during the synchronous adoption
+  and compensation sections; holding it across awaits would also block formula
+  calculation and selection commands. Across the host awaits, only the private
+  source hold and the strong host barriers are held. Manual grid edits in those
+  windows are ordinary later edits: before adoption they cause a clean conflict,
+  after the source decision they keep their own history and are preserved. While
+  the hold is held, lazy range loading and full preload return without loading
+  (the existing reserved-source behavior) and resume on the next request.
+- The strong host locks a mounted output through its editor's
+  `EditorHandle.reserveAgentOutput`. A CSV output opened in Sheets (the default)
+  or Code & Text implements it, so mixed undo also succeeds after the user opened
+  the output: the output editor stays locked until the shell removed the tab. If
+  the user edited the opened output, mixed undo answers `conflict` and changes
+  nothing, even when the edit's dirty report has not reached the shell yet.
+  Background outputs that were never mounted are locked by the shell barrier
+  alone. Acceptance:
+  - `mixed undo locks an opened output editor, restores the source and closes the output`
+  - `mixed undo refuses an opened output the user edited (reported) and changes nothing`
+  - `mixed undo refuses an opened output the user edited (unreported) and changes nothing`
+- An unresolved compensation keeps its locks until a reconciliation succeeds. A
+  persistently failing observer therefore keeps the source save barrier and the
+  outputs locked until the page is closed. Receipts and decisions are memory-only;
+  there is no crash recovery or external persistence atomicity.
+- Source-only selective undo keeps its existing semantics: a partial native commit
+  is reported `indeterminate` without compensation.
 
-Required ownership is explicit: the native engine owner must supply/review the
-transactional model/history/publication API and participant rules; Sheets source
-and plugin-controller owners must implement real preparation, journal/lazy/formula
-integration and any attachment lifecycle; this adapter lane can then implement
-the private decision/replay coordinator against the unchanged root-owned strong
-host. Visual/format/plugin internals outside this lane need owner allocation before
-edits. This is remaining engineering, not a reason to weaken the host guarantee or
-advertise mixed undo on the existing source-only lease.
+#### Acceptance
+
+- `Sheets CSV output publishes an unsaved worksheet copy only after host acknowledgement`
+- `mixed undo restores the source and removes the output in one decision in lazy and full mode`
+- `mixed undo refuses tail-only participants and hosts without strong reservations before any change`
+- `mixed undo compensates a throwing native observer and reports a clean unchanged failure`
+- `mixed undo keeps every lock when compensation cannot be verified and reconciles without overwriting manual edits`
+- `mixed undo replays one source decision after a lost source acknowledgement`
+- `mixed undo aborts unchanged on cancellation readonly or disposal before adoption`
+- `mixed undo keeps the committed decision when disposed after adoption`
+- `mixed undo treats a known host preparation failure as clean and retains an unknown acquisition`
+- `mixed undo replays the same reservation after a lost output acknowledgement and retries finalization`
+- `mixed undo holds the source save barrier until finalization and never saves`
+- `mixed undo restores a sheet-name cycle through compensation without corrupting formula identity`
+- `mixed undo rejects a later overlapping manual edit and preserves later unrelated history`
+- `mixed undo keeps native undo redo movement and complete journal callbacks at %s format targets` (99, 100, 104)
+- `shared runtime sends a mixed Sheets run and reconciles its whole-run undo after a lost output acknowledgement`
+- `mixed undo never overwrites a manual edit made to a target while unresolved`
+- `mixed undo never reports a clean failure while a rename-rewritten formula is wrong` (throw in a rename's formula rewrite, and in the second step of a rename cycle)
+- `a stale clean-failure request cannot disturb a newer transaction for the same receipts`
+- `output-only undo removes an unchanged output and leaves an edited one with the workbook untouched`
+
+These run against real Univer commands and the real `createAgentOutputHost` strong
+host (`apps/sheets/tests/shared-agent-mixed-*.test.ts`); the runtime case uses a mock
+provider over a real MessageChannel RPC.

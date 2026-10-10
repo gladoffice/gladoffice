@@ -278,6 +278,9 @@ export async function mountEditor(
 
   return {
     ...(agent ? { agent: entry?.surface ?? agent } : {}),
+    releaseAgentSelection(selectionId: string) {
+      if (!disposed) agent?.releaseSelection(selectionId);
+    },
     async reserveAgentOutput() {
       if (disposed || getPlatform() !== platform)
         return {

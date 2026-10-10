@@ -1,10 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { t } from '../i18n/runtime.svelte'
+  import type { SaveFormat } from '@gladoffice/platform'
+  import { en, type ShellKey } from '../i18n/en'
   import { dialogs, type CloseAnswer } from '../lib/dialogs.svelte'
 
   let closeDialog = $state<HTMLDialogElement>()
   let saveDialog = $state<HTMLDialogElement>()
+  let confirmDialog = $state<HTMLDialogElement>()
+  let formatDialog = $state<HTMLDialogElement>()
 
   $effect(() => {
     if (!dialogs.close || !closeDialog || closeDialog.open) return
@@ -15,6 +19,29 @@
   $effect(() => {
     if (dialogs.saveReady && !saveDialog?.open) saveDialog?.showModal()
   })
+  $effect(() => {
+    if (!dialogs.confirm || !confirmDialog || confirmDialog.open) return
+    confirmDialog.returnValue = 'cancel'
+    confirmDialog.showModal()
+  })
+  $effect(() => {
+    if (!dialogs.saveFormat || !formatDialog || formatDialog.open) return
+    formatDialog.returnValue = 'cancel'
+    formatDialog.showModal()
+  })
+  const chosenFormat = $derived(
+    dialogs.saveFormat?.formats.find((format) => format.id === dialogs.saveFormat?.selected),
+  )
+  // Shell labels name the types editors write today; another type shows its extension.
+  const formatLabel = (format: SaveFormat) =>
+    `saveFormat_${format.id}` in en
+      ? t(`saveFormat_${format.id}` as ShellKey)
+      : `.${format.extensions[0]}`
+  const notices = {
+    macros: 'saveFormatNoticeMacros',
+    lossy: 'saveFormatNoticeLossy',
+    converter: 'saveFormatNoticeConverter',
+  } as const
 </script>
 
 <dialog
@@ -59,6 +86,52 @@
           saveDialog?.close()
         }}>{t('continueSaving')}</button
       >
+    </div>
+  </form>
+</dialog>
+
+<dialog
+  id="confirm-dialog"
+  class="shell-dialog"
+  bind:this={confirmDialog}
+  onclose={() => dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')}
+>
+  <form method="dialog">
+    <h2>{dialogs.confirm?.title ?? ''}</h2>
+    <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+    <div class="dialog-actions">
+      <button value="cancel" class="quiet-button">{t('cancel')}</button>
+      <button value="confirm" class="primary-button">{dialogs.confirm?.confirm ?? ''}</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog
+  id="save-format-dialog"
+  class="shell-dialog"
+  aria-labelledby="save-format-title"
+  bind:this={formatDialog}
+  onclose={() =>
+    dialogs.saveFormat?.answer(formatDialog!.returnValue === 'save' ? chosenFormat : undefined)}
+>
+  <form method="dialog">
+    <h2 id="save-format-title">{t('saveFormatTitle')}</h2>
+    {#if dialogs.saveFormat}
+      <label class="save-format-field">
+        <span>{t('saveFormatLabel')}</span>
+        <select bind:value={dialogs.saveFormat.selected}>
+          {#each dialogs.saveFormat.formats as format (format.id)}
+            <option value={format.id}>{formatLabel(format)}</option>
+          {/each}
+        </select>
+      </label>
+      <p class="save-format-notice" role="status">
+        {chosenFormat?.notice ? t(notices[chosenFormat.notice]) : ''}
+      </p>
+    {/if}
+    <div class="dialog-actions">
+      <button value="cancel" class="quiet-button">{t('cancel')}</button>
+      <button value="save" class="primary-button">{t('save')}</button>
     </div>
   </form>
 </dialog>

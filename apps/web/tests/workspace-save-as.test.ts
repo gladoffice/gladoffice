@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Save As › Save as type in the shell (docs/spec/shell.md): the type is chosen before
+// the editor serializes, travels in the capture, restricts the picker, and a save in
+// another format reopens the tab on the saved file.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type {
+  EditorContext,
+  EditorHandle,
+  EditorSaveOptions,
+  OfficeFile,
+  SaveFormat,
+} from '@gladoffice/platform'
+
+const f = vi.hoisted(() => ({
+  settings: {
+    get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+    set: vi.fn(async () => {}),
+  },
+  autosave: {
+    put: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+    get: vi.fn(),
+    list: vi.fn(async () => []),
+  },
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    export: vi.fn(),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+  },
+  askSaveFormat: vi.fn(),
+  notify: vi.fn(),
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: vi.fn(async () => 'discard'),
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: f.askSaveFormat,
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/prefetch', () => ({ prefetchEditor: vi.fn() }))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+const formats: SaveFormat[] = [
+  { id: 'docx', extensions: ['docx'], mimeType: 'application/docx' },
+  { id: 'md', extensions: ['md', 'markdown'], mimeType: 'text/markdown', notice: 'lossy' },
+]
+const source: OfficeFile = {
+  id: 'report',
+  name: 'Report.docx',
+  bytes: new Uint8Array([80, 75]),
+  mimeType: 'application/docx',
+  lastModified: 1,
+}
+let save: ReturnType<typeof vi.fn<(options?: EditorSaveOptions) => Promise<OfficeFile>>>
+let contexts: EditorContext[]
+function loader() {
+  return async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      contexts.push(context)
+      return { save, saveFormats: () => formats, dispose: vi.fn() }
+    },
+  })
+}
+async function mounted(file = source) {
+  const tab = workspace.createTab('docs', file)
+  await workspace.mountInPage(tab, document.createElement('div'), loader())
+  expect(tab.mounted).toBe(true)
+  return tab
+}
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  contexts = []
+  vi.stubGlobal('$state', (value: unknown) => value)
+  save = vi.fn(async (options?: EditorSaveOptions) => {
+    const format = options?.format ?? 'docx'
+    return {
+      ...source,
+      name: `Report.${format}`,
+      mimeType: format,
+      bytes: Uint8Array.from(new TextEncoder().encode(format)),
+    }
+  })
+  workspace = await import('../src/lib/workspace.svelte')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs]) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+})
+
+it('an editor format list reaches the tab once mounted', async () => {
+  const tab = await mounted()
+  expect(tab.saveFormats).toEqual(formats)
+})
+
+it('a cross-format Save As reopens the tab on the saved file', async () => {
+  const tab = await mounted()
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.askSaveFormat).toHaveBeenCalledWith('Report.docx', formats, formats[0])
+  expect(save).toHaveBeenCalledExactlyOnceWith({ background: false, format: 'md' })
+  expect(f.files.save).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({ name: 'Report.md' }),
+    { saveAs: true, extensions: ['md', 'markdown'] },
+  )
+  await vi.waitFor(() => expect(workspace.workspace.tabs.includes(tab)).toBe(false))
+  const reopened = workspace.workspace.tabs.find((other) => other.file?.id === source.id)!
+  expect(reopened.kind).toBe('docs')
+  expect(reopened.file?.name).toBe('Report.md')
+  expect(reopened.title).toBe('Report.md')
+  expect(reopened.dirty).toBe(false)
+  expect(workspace.workspace.active).toBe(reopened.id)
+})
+
+it('a same-format Save As keeps the mounted editor', async () => {
+  const tab = await mounted()
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(save).toHaveBeenCalledExactlyOnceWith({ background: false, format: 'docx' })
+  expect(f.files.save).toHaveBeenCalledWith(expect.anything(), {
+    saveAs: true,
+    extensions: ['docx'],
+  })
+  await Promise.resolve()
+  expect(workspace.workspace.tabs).toContain(tab)
+})
+
+it('Save never asks for a type and a closed chooser cancels without serializing', async () => {
+  const tab = await mounted()
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(f.askSaveFormat).not.toHaveBeenCalled()
+  expect(save).toHaveBeenCalledExactlyOnceWith({ background: false })
+  expect(f.files.save).toHaveBeenCalledWith(expect.anything(), { saveAs: false })
+  save.mockClear()
+  f.askSaveFormat.mockRejectedValueOnce(new DOMException('Save canceled', 'AbortError'))
+  expect(await workspace.saveTab(tab, true)).toBe(false)
+  expect(save).not.toHaveBeenCalled()
+  expect(f.notify).toHaveBeenCalledTimes(1) // only the earlier "saved" notice
+})
+
+it('a document edited during a cross-format save stays mounted and asks where next time', async () => {
+  const tab = await mounted()
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  save.mockImplementationOnce(async (options) => {
+    contexts[0].onDirty(true)
+    return { ...source, name: `Report.${options!.format}`, bytes: new Uint8Array([1]) }
+  })
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  await Promise.resolve()
+  expect(workspace.workspace.tabs).toContain(tab)
+  expect(tab.dirty).toBe(true)
+  expect(tab.saveAsFirst).toBe(true)
+})

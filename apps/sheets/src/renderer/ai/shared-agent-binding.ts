@@ -1,12 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentAccess, AgentHostPort, AgentSurface, Reply, RunState } from '@gladoffice/platform'
+import type {
+  AgentAccess,
+  AgentHostPort,
+  AgentSurface,
+  EditorOutputReservation,
+  Reply,
+  RunState,
+} from '@gladoffice/platform'
 import type { FrozenSelection } from './tools'
 import type { SheetsAgentSurface } from './shared-agent'
 
 export interface SheetsAgentBinding {
   readonly sessionId: string
+  /** Shell output host for unsaved new documents, when the shell provides one. */
+  readonly outputHost?: AgentHostPort
   readonly surface: AgentSurface
   register(surface: SheetsAgentSurface | null): void
+  /** EditorHandle.reserveAgentOutput: released on controller change and disposal. */
+  reserveOutput(): Reply<EditorOutputReservation>
+  /** EditorHandle.releaseAgentSelection: drop a capture the shell no longer holds. */
+  releaseSelection(selectionId: string): void
   /** Trusted controller hook. Launching alone never begins an AI run. */
   launch(options?: { selection?: FrozenSelection | null; presetId?: string }): boolean
   dispose(): void
@@ -19,6 +32,10 @@ export function createSheetsAgentBinding(
   let controller: SheetsAgentSurface | null = null
   let disposed = false
   let access: AgentAccess = { generation: 0, available: false }
+  const outputLocks = new Set<EditorOutputReservation>()
+  const releaseOutputs = () => {
+    for (const lock of [...outputLocks]) lock.release()
+  }
   const unavailable = <T>(): Reply<T> => ({
     ok: false,
     code: disposed ? 'disposed' : 'stale',
@@ -30,6 +47,7 @@ export function createSheetsAgentBinding(
     !disposed && controller ? action(controller) : Promise.resolve(unavailable())
   return {
     sessionId,
+    ...(host ? { outputHost: host } : {}),
     surface: {
       inspect: (request) => forward((surface) => surface.inspect(request)),
       async setAccess(next): Promise<Reply<RunState[]>> {
@@ -53,6 +71,16 @@ export function createSheetsAgentBinding(
       endRun: (request) => forward((surface) => surface.endRun(request)),
       queryRun: (request) => forward((surface) => surface.queryRun(request)),
       undo: (request) => forward((surface) => surface.undo(request)),
+      reconcileUndo: (request) =>
+        forward(
+          (surface) =>
+            surface.reconcileUndo?.(request) ??
+            Promise.resolve({
+              ok: false,
+              code: 'unsupported',
+              message: 'Undo reconciliation is unavailable',
+            }),
+        ),
       verifyResponse: (request) =>
         forward(
           (surface) =>
@@ -61,9 +89,30 @@ export function createSheetsAgentBinding(
     },
     register(next) {
       if (controller === next) return
+      releaseOutputs()
       controller?.dispose()
       controller = disposed ? null : next
       if (controller) void controller.setAccess(access)
+    },
+    releaseSelection(selectionId) {
+      if (!disposed) controller?.releaseSelection(selectionId)
+    },
+    reserveOutput() {
+      if (disposed || !controller) return unavailable()
+      const reserved = controller.reserveOutput?.() ?? {
+        ok: false,
+        code: 'unsupported',
+        message: 'Output reservations are unavailable',
+      }
+      if (!reserved.ok) return reserved
+      const lock: EditorOutputReservation = {
+        release() {
+          outputLocks.delete(lock)
+          reserved.value.release()
+        },
+      }
+      outputLocks.add(lock)
+      return { ok: true, value: lock }
     },
     launch(options = {}) {
       if (!host || !controller || disposed) return false
@@ -80,6 +129,7 @@ export function createSheetsAgentBinding(
     },
     dispose() {
       disposed = true
+      releaseOutputs()
       controller?.dispose()
       controller = null
     },

@@ -111,6 +111,8 @@ export const zhTW = {
   appExportImagesProgress: '正在匯出 {count} 張圖片…',
   appExportImagesDone: '已匯出 {count} 張圖片到 {dir}',
   appExportImagesFailed: '匯出圖片失敗：{error}',
+  appExportImagesCanceled: '已取消匯出圖片',
+  appExportImages: '將頁面匯出為圖片…',
   appMixedExportOpening: '混合紙張文件:正在開啟分頁預覽並按頁合併匯出…',
   appSelectTextToComment: '請先選取要加註解的文字',
   appCommentSelectionLost: '選取範圍已失效,請重新選取要加註解的文字',
@@ -534,4 +536,9 @@ export const zhTW = {
   appDocsFormatOpenUnsupported: '無法開啟此格式的文件。詳細資訊：{details}',
   appDocsFormatSaveUnsupported: '無法將此文件儲存為其原始格式。詳細資訊：{details}',
   appDocsFormatWarning: '格式轉換說明：{details}',
+  appDocsConverterUnavailable: '此格式需要文件轉換器，但目前的版本無法使用。',
+  appDocsConverterDownload: '正在下載文件轉換器… {percent}',
+  appDocsConverterStart: '正在啟動文件轉換器…',
+  appDocsConverterConvert: '正在轉換文件… {percent}',
+  appDocsConverterCancelled: '文件轉換已取消。',
 } satisfies Record<keyof typeof zh, string>

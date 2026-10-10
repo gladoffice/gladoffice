@@ -22,7 +22,8 @@ export const homeCategories: {
 ]
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {
-  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm'] },
+  // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
+  docs: { extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'] },
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
   sheets: { extensions: ['xlsx', 'xlsm', 'xltx', 'xltm', 'xls', 'xlsb', 'ods', 'csv', 'tsv'] },
@@ -64,7 +65,7 @@ const binaryExtensions = new Set(
   (
     'zip gz tgz bz2 xz 7z rar exe dll so dylib bin iso dmg msi apk jar class wasm png jpg jpeg ' +
     'gif webp bmp ico tif tiff heic avif psd mp3 wav ogg flac m4a mp4 mov avi mkv webm woff ' +
-    'woff2 ttf otf doc ppt odt odp odg epub sqlite db'
+    'woff2 ttf otf ppt odp odg epub sqlite db'
   ).split(' '),
 )
 // MIME types that still deserve a look at the bytes; any other declared type is not text.
@@ -84,6 +85,10 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.ms-word.document.macroenabled.12': 'docs',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.template': 'docs',
     'application/vnd.ms-word.template.macroenabled.12': 'docs',
+    'application/msword': 'docs',
+    'application/vnd.oasis.opendocument.text': 'docs',
+    'application/rtf': 'docs',
+    'text/rtf': 'docs',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'sheets',
     'application/vnd.ms-excel.sheet.macroenabled.12': 'sheets',
     'application/vnd.ms-excel': 'sheets',
@@ -107,11 +112,11 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
  * Formats two editors open, the first being the default (docs/spec/editors.md, Code &
  * Text › Editor choice). With more than one editor, the tab offers the other and the
  * choice is remembered per format.
- * - Markdown: Code & Text edits the source; Docs joins with phase 6b for WYSIWYG editing.
+ * - Markdown: Code & Text edits the source, Docs edits it as a document (WYSIWYG).
  * - CSV and TSV: Sheets edits them as a spreadsheet, Code & Text as text with a table
  *   preview.
  */
-export const markdownEditors: EditorKind[] = ['code']
+export const markdownEditors: EditorKind[] = ['code', 'docs']
 export const delimitedEditors: EditorKind[] = ['sheets', 'code']
 
 export const isMarkdown = (name: string) => /\.(?:md|markdown)$/i.test(name)

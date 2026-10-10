@@ -13,7 +13,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | Spec                               | Covers                                                            |
 | ---------------------------------- | ----------------------------------------------------------------- |
 | [architecture.md](architecture.md) | Repository layout, editor contract, build, hosting, packaging     |
-| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, settings     |
+| [shell.md](shell.md)               | Home, tabs, files, theme, language, command palette, agent dock   |
 | [editors.md](editors.md)           | Each editor category: scope, sources, acceptance                  |
 | [i18n.md](i18n.md)                 | Languages, live switching, glossary, translation process          |
 | [ai.md](ai.md)                     | In-app BYOK agent, operation catalogs, CLI/MCP, authoring prompts |
@@ -129,6 +129,7 @@ Source tests and independent inverse review do not substitute for production-bro
 - [Local attachment reader contract](ai-local-attachments.md)
 - [Reusable Docs writer controller](docs-writer-controller.md)
 - [Sheets source and mixed-output authority](sheets-agent.md)
+- [Code & Text, Design and new Slides agent surfaces](agent-editors.md)
 - [Native atomic-save contract](desktop-atomic-save.md)
 - [Linux native notice inventory](desktop-native-notices.md)
 - [Desktop verification gates](desktop-verification.md)

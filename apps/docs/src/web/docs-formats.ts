@@ -30,6 +30,7 @@ export function docsFormatForName(name: string): DocsFormat | null {
   return extension && Object.hasOwn(mimeTypes, extension) ? (extension as DocsFormat) : null
 }
 export const docsMimeType = (format: DocsFormat): string => mimeTypes[format]
+export const docsMainContentType = (format: DocsFamily): string => mainTypes[format]
 export const isDocsFamily = (format: DocsFormat): format is DocsFamily =>
   Object.hasOwn(mainTypes, format)
 export const isDocsLegacy = (format: DocsFormat): format is DocsLegacyFormat =>
@@ -55,14 +56,25 @@ export interface DocsConversionRequest {
   bytes: Uint8Array
   signal?: AbortSignal
   isCurrent?(): boolean
+  /** the converter's phase: downloading itself, starting, converting */
+  onProgress?(phase: 'download' | 'start' | 'convert', fraction?: number): void
 }
 export interface DocsConversionResult {
   bytes: Uint8Array
   diagnostics: MarkdownDiagnostic[]
 }
-/** Consumer contract only: Claude supplies the self-hosted converter implementation. */
+/** Consumer contract; `docs-converter.ts` adapts the office converter package to it. */
 export interface DocsLegacyConverter {
   convert(request: Omit<DocsConversionRequest, 'isCurrent'>): Promise<DocsConversionResult>
+  /** whether Save As can offer this format; omitted = yes */
+  canExport?(format: DocsLegacyFormat): boolean
+}
+/** This build has no converter for the format; the editor says so in the user's language. */
+export class DocsConverterUnavailableError extends Error {
+  constructor(options?: ErrorOptions) {
+    super('The document converter is unavailable in this build.', options)
+    this.name = 'DocsConverterUnavailableError'
+  }
 }
 export async function convertLegacyDocs(
   request: DocsConversionRequest,
@@ -73,7 +85,7 @@ export async function convertLegacyDocs(
       throw new DOMException('The document conversion was cancelled or superseded.', 'AbortError')
   }
   guard()
-  if (!converter) throw new Error(`The ${request.format} document converter is unavailable.`)
+  if (!converter) throw new DocsConverterUnavailableError()
   let result: DocsConversionResult
   try {
     result = await converter.convert({
@@ -81,6 +93,7 @@ export async function convertLegacyDocs(
       format: request.format,
       bytes: request.bytes.slice(),
       signal: request.signal,
+      ...(request.onProgress ? { onProgress: request.onProgress } : {}),
     })
   } catch (error) {
     guard()

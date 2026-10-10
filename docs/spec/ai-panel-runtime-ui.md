@@ -2,9 +2,9 @@
 
 # Shared agent panel runtime UI
 
-This provisional 9b implementation adds a new Svelte panel in `packages/ai-web`.
-It does not mount or replace any production editor or shell component. Production
-6b acceptance remains a separate blocked gate. The accepted shared agent contract
+This 9b implementation adds a new Svelte panel in `packages/ai-web`. The shell
+mounts it in its agent dock (docs/spec/shell.md, Agent dock); it does not replace
+any editor's own legacy AI component. Production 6b acceptance remains a separate gate. The accepted shared agent contract
 and `ai.md` govern execution; this panel is a view of `AgentSession`, never a second
 agent loop, provider vault, document history, file saver or exporter.
 
@@ -106,6 +106,24 @@ server rendering or compile-only tests cannot establish those behaviors. Real
 browser narrow/RTL geometry, focus with an editor iframe, active-tab shell
 integration, production build and full language matrices are separate required
 checks. No unrun browser gate or production mount is implied by isolated tests.
+
+### New chat and released selections
+
+`createAgentPanelModel` accepts an optional trusted `releaseSelection(selectionId)`
+port. The model calls it when the user removes a captured selection chip, and on
+`newChat()` for every chip still queued. A selection consumed by an accepted Send is
+not released, since "Use last prompt" can restore it.
+
+`model.newChat()` invalidates pending batch preparation, stops an active run and
+waits for its settlement, then calls `session.clear()`; once that succeeds it
+forgets the last request and drops and releases the selection chips. The unsent draft and its attachments are kept,
+and the editor-owned batch queue is untouched. It returns `false` and keeps the
+conversation when the session refuses to clear (an indeterminate outcome). The host
+abandons any editor-side long write before calling it. The New chat control is the
+host's (the shell dock footer); the panel adds no label for it.
+
+- `newChat stops the run, releases queued selections and clears the session`
+- `removing a selection chip releases its capture`
 
 ### Lazy locale port
 
@@ -302,5 +320,6 @@ The browser-only registry and Send-time `read_attachment` contract are specified
 in [Shared local text attachments](ai-local-attachments.md). A host can pass
 `createAgentAttachmentRegistry(sessionId)` as `AgentSessionOptions.attachments`
 and adapt `prepareAttachments(files)` to its `register(files)` result. The session
-owns capture cancellation and final registry disposal. Production picker/dock
-wiring and richer Office/PDF extraction remain separate integration gaps.
+owns capture cancellation and final registry disposal. The registry also extracts
+Office and PDF text lazily, with opt-in OCR for images and scanned pages (same
+spec).

@@ -54,3 +54,13 @@ it('editor capture preserves serialization failures for the host', async () => {
   await expect(captureEditor(handle, { background: true })).rejects.toBe(error)
   expect(handle.save).toHaveBeenCalledOnce()
 })
+
+it('editor capture forwards a chosen Save As format only when one was chosen', async () => {
+  const handle = { save: vi.fn(async () => file) }
+  expect(await captureEditor(handle, { background: false, format: 'md' })).toBe(file)
+  expect(await captureEditor(handle, { background: false })).toBe(file)
+  expect(handle.save.mock.calls).toEqual([
+    [{ background: false, format: 'md' }],
+    [{ background: false }],
+  ])
+})

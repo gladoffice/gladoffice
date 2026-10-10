@@ -48,6 +48,15 @@ export interface Shadow {
   y: number
   blur: number
   color: string
+  /** PowerPoint's inner shadow: cast inside the edges (schema 3) */
+  inner?: boolean
+  /** a perspective silhouette (schema 3): scale (1 = 100 %; `sy` < 0 lays it on the
+   * ground) and skew (degrees) around `align` (t, b, l, r, tl, tr, bl, br, ctr; b) */
+  sx?: number
+  sy?: number
+  kx?: number
+  ky?: number
+  align?: string
 }
 
 /** where clicking an element goes: another page of this document, or a URL */
@@ -97,6 +106,8 @@ export interface ElementAnimation {
   order: number
   /** effect `path`: SVG path data (M, L, C, Z) in page px from the element's position */
   path?: string
+  /** a text box's effect plays paragraph by paragraph (PowerPoint's Sequence › By Paragraph) */
+  byParagraph?: boolean
 }
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
@@ -111,6 +122,8 @@ export type TransitionEffect =
   | 'uncover'
   | 'dissolve'
   | 'random'
+  /** PowerPoint's Morph: what the slides share moves between them (a fade elsewhere) */
+  | 'morph'
 
 interface PageTransition {
   effect: TransitionEffect
@@ -192,6 +205,8 @@ export interface ParagraphProps {
   spaceAfter?: number
   /** list indent level, 0–8 (1.4 em per level) */
   level?: number
+  /** right to left (PowerPoint's paragraph direction); left to right when absent */
+  rtl?: boolean
 }
 
 /** one line of the element's text (lists number paragraphs) */
@@ -232,6 +247,19 @@ export interface TextElement extends ElementBase {
   strokeWidth?: number
   /** when true, height follows content (the default for new text) */
   autoHeight?: boolean
+  /**
+   * PowerPoint's Shrink text on overflow (a fixed-height box, schema 3): sizes stay nominal
+   * and the box draws at `fontScale` (0–1) with `lnSpcReduction` (0–0.2) off the line height
+   */
+  autofit?: 'shrink'
+  fontScale?: number
+  lnSpcReduction?: number
+  /** WordArt's text warp (PowerPoint's `prstTxWarp` preset and its adjustments; schema 3) */
+  warp?: { preset: string; adj?: Record<string, number> }
+  /** internal margins between the box and its text, px (schema 3); none when absent */
+  insets?: { l: number; t: number; r: number; b: number }
+  /** false: paragraphs stay on one line (PowerPoint's Wrap text in shape off; schema 3) */
+  wrap?: boolean
   /** where the text sits in a fixed-height box (schema 3); top when absent */
   verticalAlign?: 'top' | 'middle' | 'bottom'
   /** a bulleted list's symbol, colour and size (% of the text) (schema 3) */
@@ -333,6 +361,10 @@ export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
+  /** a zoom: the picture of its target slide (`link`) or section, played as a zoom */
+  zoom?: ImageZoom
+  /** an equation: its LaTeX (the picture is the formula drawn) */
+  equation?: string
   /** natural aspect used by crop math (w/h), 0 when unknown */
   naturalAspect?: number
   /** crop pan offsets, 0..1 fraction of the overflow */
@@ -383,20 +415,81 @@ export interface ShapeElement extends ElementBase, Effects {
    * stretches with the box and overrides `shapeId` (PowerPoint presets, freeforms) */
   path?: string
   fillRule?: 'evenodd'
+  /** a pen or highlighter stroke from the Draw tab: the eraser removes it (utils/ink.ts) */
+  ink?: boolean
+  /** the yellow handles' values, PowerPoint's own (`a:avLst`; data/adjust.ts) */
+  adjust?: Record<string, number>
   fill: Fill
+  /** a picture or texture fill (schema 3), drawn inside the outline instead of `fill` */
+  fillImage?: BackgroundImage
   stroke?: string
   strokeWidth: number
   /** dash pattern preset */
   strokeStyle?: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  /** a gradient outline (schema 3); `stroke` keeps its first stop */
+  strokeGradient?: GradientFill
+  /** PowerPoint's cap, join and compound types (schema 3); flat, round and single when absent */
+  strokeCap?: 'flat' | 'round' | 'square'
+  strokeJoin?: 'round' | 'bevel' | 'miter'
+  strokeCompound?: 'dbl' | 'thickThin' | 'thinThick' | 'tri'
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
 }
 
+/** PowerPoint's Slide Zoom and Section Zoom (`section`: the section's id) */
+export interface ImageZoom {
+  kind: 'slide' | 'section'
+  section?: string
+  /** Return to Zoom: back to the zoom's slide after the target */
+  return?: boolean
+}
+
+/** a custom slide show: its slides as page ids, in play order */
+export interface CustomShow {
+  id: string
+  name: string
+  pages: string[]
+}
+
+/** a ruler guide: a vertical line at x = `pos`, or a horizontal one at y = `pos` (page px) */
+export interface Guide {
+  orient: 'v' | 'h'
+  pos: number
+}
+
+/** the look of a default shape (PowerPoint's theme `objectDefaults/spDef`) */
+export type ShapeDefaults = Partial<
+  Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle' | 'shadow'>
+>
+
 export type LineCap = 'none' | 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
+
+/** A connector end glued to an element: its id and connection site (`connectionSites`). */
+export interface ConnectorEnd {
+  id: string
+  site: number
+}
+
+/**
+ * PowerPoint's connector: the line runs from the box's top left to its bottom right
+ * (flipped: from the other corners), straight, elbow or curved; glued ends follow their
+ * elements (utils/connectors.ts).
+ */
+export interface Connector {
+  kind: 'straight' | 'elbow' | 'curved'
+  /** an elbow or curve that leaves and arrives vertically (PowerPoint: turned 90°) */
+  vertical?: boolean
+  flipH?: boolean
+  flipV?: boolean
+  start?: ConnectorEnd
+  end?: ConnectorEnd
+}
 
 export interface LineElement extends ElementBase {
   type: 'line'
+  /** a connector, drawn between its box's corners; otherwise (below) a plain line */
+  connector?: Connector
   /** the segment runs horizontally through the box center; rotate to angle it */
   stroke: string
   strokeWidth: number
@@ -578,6 +671,28 @@ export interface Page {
   layout?: string
 }
 
+/** PowerPoint's colour scheme slots */
+export type ThemeColorSlot =
+  | 'dk1'
+  | 'lt1'
+  | 'dk2'
+  | 'lt2'
+  | 'accent1'
+  | 'accent2'
+  | 'accent3'
+  | 'accent4'
+  | 'accent5'
+  | 'accent6'
+  | 'hlink'
+  | 'folHlink'
+
+/** a deck's theme: its colour scheme (#rrggbb) and its heading (major) and body (minor) fonts */
+export interface DocTheme {
+  name?: string
+  colors: Record<ThemeColorSlot, string>
+  fonts: { major: string; minor: string }
+}
+
 export interface ArtboardDocument {
   /** schema version (2 added text runs, 3 vertical alignment and hidden slides);
    * `parseOab` migrates older ones */
@@ -594,6 +709,14 @@ export interface ArtboardDocument {
   masters?: MasterPage[]
   /** sections of the deck, in order; each starts at a slide and runs to the next one */
   sections?: Section[]
+  /** the deck's theme (schema 3); absent = Office's */
+  theme?: DocTheme
+  /** Set as Default Shape: the look shapes inserted from now on take */
+  defaultShape?: ShapeDefaults
+  /** ruler guides over every slide (PowerPoint's Guides) */
+  guides?: Guide[]
+  /** Custom Slide Shows: named runs of some of the slides, in an order of their own */
+  customShows?: CustomShow[]
   kind?: DocKind
   createdAt: number
   updatedAt: number

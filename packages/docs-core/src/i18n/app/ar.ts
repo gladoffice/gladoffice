@@ -113,6 +113,8 @@ export const ar = {
   appExportImagesProgress: 'جارٍ تصدير {count} صورة…',
   appExportImagesDone: 'تم تصدير {count} صورة إلى {dir}',
   appExportImagesFailed: 'فشل تصدير الصور: {error}',
+  appExportImagesCanceled: 'تم إلغاء تصدير الصور',
+  appExportImages: 'تصدير الصفحات كصور…',
   appMixedExportOpening:
     'أحجام ورق مختلطة: جارٍ فتح معاينة ترقيم الصفحات للتصدير مع الدمج حسب الصفحات…',
   appSelectTextToComment: 'حدد النص المراد التعليق عليه أولاً',
@@ -543,4 +545,10 @@ export const ar = {
   appDocsFormatOpenUnsupported: 'تعذّر فتح هذا المستند بهذه الصيغة. التفاصيل: {details}',
   appDocsFormatSaveUnsupported: 'لا يمكن حفظ هذا المستند بصيغته الأصلية. التفاصيل: {details}',
   appDocsFormatWarning: 'ملاحظات تحويل الصيغة: {details}',
+  appDocsConverterUnavailable:
+    'يحتاج هذا التنسيق إلى محوّل المستندات، وهو غير متوفر في هذا الإصدار.',
+  appDocsConverterDownload: 'جارٍ تنزيل محوّل المستندات… {percent}',
+  appDocsConverterStart: 'جارٍ تشغيل محوّل المستندات…',
+  appDocsConverterConvert: 'جارٍ تحويل المستند… {percent}',
+  appDocsConverterCancelled: 'تم إلغاء تحويل المستند.',
 } satisfies Record<keyof typeof zh, string>

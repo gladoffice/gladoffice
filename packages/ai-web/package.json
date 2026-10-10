@@ -10,6 +10,7 @@
     "./settings": "./src/settings.ts",
     "./agent-session": "./src/agent-session.ts",
     "./agent-attachments": "./src/agent-attachments.ts",
+    "./agent-attachments-strings": "./src/agent-attachments-strings.ts",
     "./agent-skill": "./src/agent-skill.ts",
     "./agent-transport": "./src/agent-transport.ts",
     "./agent-panel": "./src/agent-panel.ts",
@@ -27,13 +28,19 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.11",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
-    "@testing-library/dom": "^10.4.2"
+    "@testing-library/dom": "^10.4.2",
+    "jszip": "^3.10.1"
   },
   "dependencies": {
+    "@gladoffice/agent-core": "*",
+    "@gladoffice/file-parse": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
-    "@gladoffice/agent-core": "*",
-    "svelte": "^5.57.2"
+    "@gladoffice/xlsx-wasm": "*",
+    "pdfjs-dist": "^6.2.108",
+    "svelte": "^5.57.2",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
   },
   "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
 }

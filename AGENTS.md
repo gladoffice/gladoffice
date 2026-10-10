@@ -65,6 +65,9 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test -c e2e/web/playwri
   Chromium cannot write there. Run E2E with `TMPDIR=~/.cache/gladoffice-e2e-tmp`.
 - WebKit on this Linux box needs
   `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`.
+- The OOXML schema checks in the pptx tests (`tools/ooxml-validate`) skip silently without
+  `xmllint`. On this Linux box run them with
+  `PATH=~/.local/share/gladoffice-sysdeps/root/usr/bin:$PATH` and the same `LD_LIBRARY_PATH`.
 - Stop servers by port (`ss -ltnp | grep ':4174 '`, then `kill <pid>`), never with
   `pkill -f`.
 - macOS and Windows run in CI only (`.github/workflows`); keep tests portable

@@ -117,6 +117,8 @@ export const zh = {
   appExportImagesProgress: '正在导出 {count} 张图片…',
   appExportImagesDone: '已导出 {count} 张图片到 {dir}',
   appExportImagesFailed: '导出图片失败：{error}',
+  appExportImagesCanceled: '已取消导出图片',
+  appExportImages: '将页面导出为图片…',
   appMixedExportOpening: '混合纸张文档:正在打开分页预览并按页合并导出…',
   // Comments
   appSelectTextToComment: '先选中要批注的文字',
@@ -560,4 +562,9 @@ export const zh = {
   appDocsFormatOpenUnsupported: '无法打开此格式的文档。详细信息：{details}',
   appDocsFormatSaveUnsupported: '无法将此文档保存为其原始格式。详细信息：{details}',
   appDocsFormatWarning: '格式转换说明：{details}',
+  appDocsConverterUnavailable: '此格式需要文档转换器，但当前版本不提供。',
+  appDocsConverterDownload: '正在下载文档转换器… {percent}',
+  appDocsConverterStart: '正在启动文档转换器…',
+  appDocsConverterConvert: '正在转换文档… {percent}',
+  appDocsConverterCancelled: '文档转换已取消。',
 }

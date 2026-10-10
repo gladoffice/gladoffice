@@ -9,6 +9,8 @@ import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { htmlDir, htmlLang } from '@gladoffice/i18n'
 import type {
+  AgentWriterPort,
+  AgentWriterUpdate,
   BrowserFileHandle,
   EditorContext,
   EditorHandle,
@@ -22,6 +24,7 @@ import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { mountEditor } from '../src/web/mount'
 import { getDocsWebHost, setDocsWebHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
+import { validateDocsFamily } from '../src/web/docs-formats'
 
 // These tests mount the production entry and its real document/editor tree.
 // Only unavailable browser layout/font APIs and local source URLs are shimmed.
@@ -126,7 +129,11 @@ afterEach(async () => {
     .mock.calls.map(([input]) =>
       typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
     )
-  expect(requestedUrls.every((url) => url.startsWith('blob:docs-entry-'))).toBe(true)
+  // only local blobs, and the converter's same-origin deployment manifest
+  const manifest = new URL('convert/manifest.json', document.baseURI).href
+  expect(requestedUrls.every((url) => url.startsWith('blob:docs-entry-') || url === manifest)).toBe(
+    true,
+  )
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.body.replaceChildren()
@@ -645,6 +652,112 @@ it('Docs browser entry exposes guarded real tools and revokes before controller 
   await closing
 })
 
+it('Docs browser entry advertises write_document and shows the live draft card with a shell writer port', async () => {
+  let onUpdate: ((update: AgentWriterUpdate) => void) | undefined
+  let writeSignal: AbortSignal | undefined
+  const agentWriter: AgentWriterPort = {
+    write(_request, listener, signal) {
+      onUpdate = listener
+      writeSignal = signal
+      return { result: new Promise(() => {}), stop: vi.fn(), decide: vi.fn(async () => false) }
+    },
+  }
+  const previous = document.documentElement.dataset.gladofficeAi
+  document.documentElement.dataset.gladofficeAi = 'on'
+  cleanups.push(() => {
+    if (previous === undefined) delete document.documentElement.dataset.gladofficeAi
+    else document.documentElement.dataset.gladofficeAi = previous
+  })
+  const file = await docx()
+  const ctx = context(file)
+  ctx.agentSessionId = 'docs-native-writer'
+  ctx.agentWriter = agentWriter
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  const editor = await editorReady()
+  const surface = handle.agent!
+  const request = { sessionId: 'docs-native-writer', requestId: 'writer-request' }
+  const inspected = await surface.inspect(request)
+  if (!inspected.ok) throw new Error(inspected.message)
+  expect(inspected.value.manifest.tools.map(({ tool }) => tool.name)).toContain('write_document')
+  await surface.setAccess({ generation: 1, available: true })
+  await surface.beginRun({
+    ...request,
+    runId: 'writer-run',
+    contextId: inspected.value.contextId,
+    expected: inspected.value.stamp,
+    policyRevision: inspected.value.manifest.policyRevision,
+    accessGeneration: 1,
+    attachmentIds: [],
+  })
+  const pending = surface.execute({
+    ...request,
+    runId: 'writer-run',
+    operationId: 'writer-op',
+    expected: inspected.value.stamp,
+    call: {
+      id: 'writer-call',
+      name: 'write_document',
+      input: { plan: 'A paragraph', afterBlockIndex: 0 },
+    },
+  })
+  await vi.waitFor(() => expect(onUpdate).toBeDefined())
+  onUpdate!({ status: 'writing', writeId: 1, html: '<p>Streaming draft</p>', blocks: 1 })
+  flushSync()
+  await vi.waitFor(() => expect(editor.state.doc.textContent).toContain('Streaming draft'))
+  expect(target.querySelector('.ai-writer-card')?.textContent).toContain(
+    translate('en', 'aiWritingDocument', { blocks: 1 }),
+  )
+  await surface.endRun({ ...request, runId: 'writer-run', outcome: 'canceled' })
+  expect((await pending).ok).toBe(false)
+  expect(writeSignal?.aborted).toBe(true)
+  flushSync()
+  expect(editor.state.doc.textContent).toBe('Original document.')
+  expect(target.querySelector('.ai-writer-card')).toBeNull()
+})
+
+it('Docs browser entry exposes its batch edit queue and releases captured selections', async () => {
+  const requestAgent = vi.fn()
+  const file = await docx()
+  const ctx = context(file)
+  ctx.agentSessionId = 'docs-native-queue'
+  ctx.agentHost = { requestAgent } as unknown as NonNullable<typeof ctx.agentHost>
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  const editor = await editorReady()
+  expect(handle.agentQueue).toBeDefined()
+  const rows = vi.fn()
+  const unsubscribe = handle.agentQueue!.subscribe(rows)
+  expect(rows).toHaveBeenLastCalledWith(expect.objectContaining({ items: [] }))
+  const surface = handle.agent!
+  const request = { sessionId: 'docs-native-queue', requestId: 'queue-request' }
+  editor.commands.setTextSelection({ from: 1, to: 9 })
+  const captured = await surface.inspect(request)
+  if (!captured.ok) throw new Error(captured.message)
+  const selectionId = captured.value.selection!.id
+  expect(await surface.inspect({ ...request, requestId: 'again', selectionId })).toMatchObject({
+    ok: true,
+  })
+  handle.releaseAgentSelection!(selectionId)
+  expect(await surface.inspect({ ...request, requestId: 'released', selectionId })).toMatchObject({
+    ok: false,
+    code: 'expired',
+  })
+  // Unknown IDs are ignored.
+  handle.releaseAgentSelection!('unknown')
+  unsubscribe()
+})
+
 it.each(['docm', 'dotx', 'dotm'] as const)(
   'Docs browser entry preserves source-format identity through save and copies: %s',
   async (extension) => {
@@ -934,4 +1047,168 @@ it('Docs browser entry binds image exports to the owning source generation', asy
   expect(await exporting).toEqual({ ok: false })
   expect(view.ctx.exportFile).not.toHaveBeenCalled()
   expect(view.ctx.platform.files.export).not.toHaveBeenCalled()
+})
+
+it('Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  expect(view.handle.saveFormats!().map((format) => format.id)).toEqual([
+    'docx',
+    'docm',
+    'dotx',
+    'dotm',
+    'txt',
+    'md',
+    'html',
+  ])
+  append(editor, ' Chosen format.')
+  const markdown = await view.handle.save({ format: 'md' })
+  expect(markdown).toMatchObject({
+    id: 'entry-source',
+    name: 'Source.md',
+    mimeType: 'text/markdown',
+  })
+  expect(new TextDecoder().decode(markdown.bytes)).toContain('Original document. Chosen format.')
+  const template = await view.handle.save({ format: 'dotx' })
+  expect(template.name).toBe('Source.dotx')
+  expect(
+    await (await JSZip.loadAsync(template.bytes)).file('[Content_Types].xml')!.async('string'),
+  ).toContain('wordprocessingml.template.main+xml')
+  expect(await xml(template)).toContain('Chosen format.')
+  // the Markdown bytes are never adopted as this Word session's file
+  acknowledge(view.handle, markdown)
+  await Promise.resolve()
+  expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Source.md')
+  const docx = await view.handle.save()
+  expect(docx.name).toBe('Source.docx')
+  expect(await xml(docx)).toContain('Chosen format.')
+  await expect(view.handle.save({ format: 'exe' })).rejects.toThrow('exe')
+})
+
+it('Docs browser entry shows converter progress and cancels an opening conversion', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-odt',
+    name: 'source.odt',
+    mimeType: 'application/vnd.oasis.opendocument.text',
+    bytes: new Uint8Array([80, 75, 3, 4]),
+    lastModified: 1,
+  }
+  let report!: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+  let signal: AbortSignal | undefined
+  const late = await docx()
+  let finish!: () => void
+  const converter = {
+    convert: vi.fn(
+      (request: {
+        signal?: AbortSignal
+        onProgress?: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+      }) =>
+        new Promise<{ bytes: Uint8Array; diagnostics: [] }>((resolve) => {
+          signal = request.signal
+          report = request.onProgress!
+          finish = () => resolve({ bytes: late.bytes, diagnostics: [] })
+        }),
+    ),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  const mounting = mountEditor(target, context(file), { converter })
+  await vi.waitFor(() => expect(report).toBeTypeOf('function'))
+  const status = () => target.querySelector('.docs-conversion[role="status"]')
+  expect(status()?.textContent).toContain(translate('en', 'appDocsConverterStart'))
+  report('download', 0.42)
+  expect(status()?.querySelector('p')?.textContent).toBe(
+    translate('en', 'appDocsConverterDownload', { percent: '42%' }),
+  )
+  report('convert')
+  expect(status()?.querySelector('p')?.textContent).toBe(
+    translate('en', 'appDocsConverterConvert', { percent: '' }).trim(),
+  )
+  status()!.querySelector('button')!.click()
+  expect(signal?.aborted).toBe(true)
+  finish()
+  await expect(mounting).rejects.toMatchObject({
+    name: 'AbortError',
+    message: translate('en', 'appDocsConverterCancelled'),
+  })
+  expect(status()).toBeNull()
+  expect(target.querySelector('.tiptap')).toBeNull()
+})
+
+it.each(['odt', 'rtf', 'doc'])(
+  'Docs browser entry reports an unavailable converter when opening %s',
+  async (extension) => {
+    const file: OfficeFile = {
+      id: `legacy-${extension}`,
+      name: `source.${extension}`,
+      mimeType: 'application/octet-stream',
+      bytes: new Uint8Array([1, 2, 3]),
+      lastModified: 1,
+    }
+    const target = document.body.appendChild(document.createElement('div'))
+    const ctx = context(file)
+    ctx.lang = 'fr'
+    await expect(mountEditor(target, ctx)).rejects.toThrow(
+      translate('fr', 'appDocsConverterUnavailable'),
+    )
+    expect(target.querySelector('.docs-conversion')).toBeNull()
+  },
+)
+
+it.each(['md', 'txt'] as const)(
+  'Docs browser entry saves a %s session as a Word document',
+  async (extension) => {
+    const file: OfficeFile = {
+      id: `native-${extension}-to-docx`,
+      name: `source.${extension}`,
+      bytes: new TextEncoder().encode('Plain source text\n'),
+      mimeType: extension === 'md' ? 'text/markdown' : 'text/plain',
+      lastModified: 1,
+    }
+    const view = await open(file)
+    const editor = await editorReady('Plain source text')
+    const own = view.handle.saveFormats!().find((format) => format.id === extension)
+    expect(own).toBeDefined()
+    expect(own!.notice).toBeUndefined()
+    append(editor, ' Typed in Docs.')
+    const docx = await view.handle.save({ format: 'docx' })
+    expect(docx.name).toBe('source.docx')
+    expect(docx.mimeType).toBe(DOCX_MIME)
+    await expect(validateDocsFamily(docx.bytes, 'docx')).resolves.toBeUndefined()
+    expect(await xml(docx)).toContain('Typed in Docs.')
+    // the session still saves its own format
+    const source = await view.handle.save()
+    expect(source.name).toBe(file.name)
+    expect(new TextDecoder().decode(source.bytes)).toContain('Typed in Docs.')
+  },
+)
+it('Docs browser entry output reservation blocks edits, saves and recovery until release', async () => {
+  const { handle, target } = await open(undefined, 'output-session')
+  const editor = await editorReady()
+  const reserved = await handle.reserveAgentOutput!()
+  if (!reserved.ok) throw new Error(reserved.message)
+  expect(target.inert).toBe(true)
+  append(editor, ' Blocked.')
+  expect(editor.state.doc.textContent).not.toContain('Blocked')
+  await expect(handle.save()).rejects.toThrow(/reserved/)
+  await expect(handle.save({ background: true })).rejects.toThrow(/reserved/)
+  expect(await window.desktop.writeRecoveryCopy('', new ArrayBuffer(0))).toEqual({ ok: false })
+  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'conflict' })
+  reserved.value.release()
+  reserved.value.release()
+  expect(target.inert).toBe(false)
+  append(editor, ' Allowed.')
+  expect(editor.state.doc.textContent).toContain('Allowed.')
+  // The editor's own dirty state refuses before any dirty message reaches the shell.
+  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'conflict' })
+  expect((await handle.save()).mimeType).toBe(DOCX_MIME)
+})
+
+it('Docs browser entry releases an output reservation on dispose', async () => {
+  const { handle, target, dispose } = await open(undefined, 'output-session')
+  await editorReady()
+  const reserved = await handle.reserveAgentOutput!()
+  expect(reserved.ok).toBe(true)
+  await dispose()
+  expect(target.inert).toBe(false)
+  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'disposed' })
 })

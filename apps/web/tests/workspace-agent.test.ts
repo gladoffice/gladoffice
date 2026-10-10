@@ -161,6 +161,24 @@ it('workspace mounts mint identities and expose real isolated sessions without p
   expect(fetch).not.toHaveBeenCalled()
 })
 
+it('workspace sessions get their own trusted attachment registry', async () => {
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  await workspace.mountInPage(a, document.createElement('div'), loader())
+  await workspace.mountInPage(b, document.createElement('div'), loader())
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  const registry = a.agentMount!.attachments!
+  expect(registry.sessionId).toBe(a.agentSessionId)
+  expect(b.agentMount!.attachments).not.toBe(registry)
+  const [file] = registry.register([new File(['notes'], 'notes.txt', { type: 'text/plain' })])
+  expect(file.name).toBe('notes.txt')
+  // The session owns the registry: disposing the tab closes it.
+  await workspace.closeTab(a)
+  expect(() => registry.register([new File(['x'], 'x.txt', { type: 'text/plain' })])).toThrow()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
 it('workspace forwards authoritative epochs independently from UI availability', async () => {
   const tab = workspace.createTab('code')
   await workspace.mountInPage(tab, document.createElement('div'), loader())
@@ -1025,4 +1043,195 @@ it('workspace retains a failed acquisition cleanup lease and its shell barrier u
   expect(acquire).toHaveBeenCalledOnce()
   expect(await saving).toBe(true)
   expect(output.closed).toBe(false)
+})
+
+/**
+ * Mount an output in a real CodeMirror view holding the real Code & Text output
+ * reservation, wired as apps/code/src/mount.svelte.ts wires it. (The shell test
+ * project has no Svelte compiler for the editor's component.)
+ */
+async function mountCode(tab: import('../src/lib/workspace.svelte').Tab) {
+  const { EditorView } = await import('@codemirror/view')
+  const { createCodeOutputReservation } = await import('../../code/src/output-reservation')
+  let view!: InstanceType<typeof EditorView>
+  const container = document.body.appendChild(document.createElement('div'))
+  await workspace.mountInPage(tab, container, async () => ({
+    mountEditor: async (parent: HTMLElement, context: EditorContext) => {
+      let edited = false
+      view = new EditorView({
+        parent,
+        doc: new TextDecoder().decode(context.file!.bytes),
+        extensions: EditorView.updateListener.of((update) => {
+          if (!update.docChanged) return
+          edited = true
+          context.onDirty(true)
+        }),
+      })
+      const reservation = createCodeOutputReservation({ view: () => view, edited: () => edited })
+      return {
+        reserveAgentOutput: async () => reservation.reserve(),
+        async save() {
+          reservation.assertWritable()
+          return { ...context.file!, bytes: new TextEncoder().encode(view.state.doc.toString()) }
+        },
+        dispose() {
+          reservation.dispose()
+          view.destroy()
+        },
+      }
+    },
+  }))
+  await vi.waitFor(() => expect(tab.mounted).toBe(true))
+  return view
+}
+async function twoOutputs() {
+  const published = await publish()
+  const { source, output, context, receipt } = published
+  const result = await source.agentMount!.surface.execute({
+    sessionId: source.agentSessionId,
+    requestId: 'execute-2',
+    runId: 'run',
+    operationId: 'output-2',
+    expected: receipt.source,
+    call: { id: 'call-2', name: 'create', input: {} },
+  })
+  if (!result.ok) throw new Error('Expected second output')
+  const second = workspace.workspace.tabs.find((tab) => tab !== source && tab !== output)!
+  return { ...published, second, context, receiptIds: [receipt.id, result.value.receipts[0].id] }
+}
+
+it('strong multi-output undo locks real mounted editors and removes every output in one shell turn', async () => {
+  const { source, output, second, context, receiptIds } = await twoOutputs()
+  const first = await mountCode(output),
+    other = await mountCode(second)
+  const prepared = await context.agentHost!.reserveOutputUndo!({
+    sessionId: source.agentSessionId,
+    requestId: 'strong-both',
+    receiptIds,
+  })
+  if (!prepared.ok) throw new Error(prepared.message)
+  for (const view of [first, other]) {
+    expect(view.state.readOnly).toBe(true)
+    view.dispatch({ changes: { from: 0, insert: 'late ' } })
+    expect(view.state.doc.toString()).toBe('AB')
+  }
+  expect(output.generation).toBe(0)
+  // A user save waits behind the strong barrier and never runs for a removed output.
+  const save = workspace.saveTab(second)
+  const commit = {
+    sessionId: source.agentSessionId,
+    requestId: 'commit-both',
+    reservationId: prepared.value.reservationId,
+  }
+  expect(await context.agentHost!.undoOutputs(commit)).toMatchObject({
+    ok: true,
+    value: { status: 'undone', undoneReceiptIds: receiptIds },
+  })
+  expect(workspace.workspace.tabs).toEqual([source])
+  expect(await save).toBe(false)
+  expect(await context.agentHost!.releaseOutputUndo!(commit)).toEqual({ ok: true, value: false })
+  expect(f.files.save).not.toHaveBeenCalled()
+})
+
+it('strong multi-output undo refuses an edited mounted output and releases the other editor', async () => {
+  const { source, output, second, context, receiptIds } = await twoOutputs()
+  const first = await mountCode(output),
+    other = await mountCode(second)
+  other.dispatch({ changes: { from: 0, insert: 'user ' } })
+  expect(
+    await context.agentHost!.reserveOutputUndo!({
+      sessionId: source.agentSessionId,
+      requestId: 'strong-edited',
+      receiptIds,
+    }),
+  ).toMatchObject({ ok: false, code: 'conflict' })
+  expect(workspace.workspace.tabs).toEqual([source, output, second])
+  expect(first.state.readOnly).toBe(false)
+  first.dispatch({ changes: { from: 0, insert: 'ok ' } })
+  expect(first.state.doc.toString()).toBe('ok AB')
+  expect(other.state.doc.toString()).toBe('user AB')
+})
+
+it('workspace releases the selection of a dropped launch', async () => {
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  let context: EditorContext | undefined
+  await workspace.mountInPage(
+    a,
+    document.createElement('div'),
+    loader((value) => {
+      context = value
+    }),
+  )
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  const released = vi.fn()
+  ;(handles.at(-1) as EditorHandle).releaseAgentSelection = released
+  // Without a provider the host refuses the launch and the capture is released.
+  context!.agentHost!.requestAgent({
+    sessionId: a.agentSessionId,
+    requestId: 'refused',
+    intent: 'compose',
+    selectionId: 'sel-refused',
+  })
+  expect(released).toHaveBeenCalledExactlyOnceWith('sel-refused')
+  released.mockClear()
+  await settings.setConfiguration({
+    provider: 'openai',
+    model: 'test',
+    apiKey: 'mock',
+    remember: false,
+  })
+  const launch = (requestId: string, selectionId?: string) =>
+    context!.agentHost!.requestAgent({
+      sessionId: a.agentSessionId,
+      requestId,
+      intent: 'compose',
+      ...(selectionId ? { selectionId } : {}),
+    })
+  // A launch for an inactive tab is dropped and its capture released.
+  workspace.activate(b.id, false)
+  launch('inactive', 'sel-inactive')
+  await vi.waitFor(() => expect(released).toHaveBeenCalledWith('sel-inactive'))
+  expect(a.agentLaunch).toBeUndefined()
+  // A newer unrouted launch replaces the older one, releasing it.
+  workspace.activate(a.id, false)
+  launch('first', 'sel-first')
+  await vi.waitFor(() => expect(a.agentLaunch?.requestId).toBe('first'))
+  launch('second', 'sel-second')
+  await vi.waitFor(() => expect(a.agentLaunch?.requestId).toBe('second'))
+  expect(released).toHaveBeenCalledWith('sel-first')
+  // Switching tabs before the dock routes it drops and releases the pending launch.
+  workspace.activate(b.id, false)
+  expect(a.agentLaunch).toBeUndefined()
+  expect(released).toHaveBeenCalledWith('sel-second')
+  expect(released).toHaveBeenCalledTimes(3)
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+it('workspace OCR is off by default and set per session with the UI language', async () => {
+  const { ocrLanguagesFor } = await import('../src/workspace-agent')
+  expect(ocrLanguagesFor('en')).toEqual(['eng'])
+  expect(ocrLanguagesFor('zh-TW')).toEqual(['chi_tra', 'eng'])
+  expect(ocrLanguagesFor('ms')).toEqual(['msa', 'eng'])
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  await workspace.mountInPage(a, document.createElement('div'), loader())
+  await workspace.mountInPage(b, document.createElement('div'), loader())
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  const image = () =>
+    new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'scan.png', { type: 'image/png' })
+  // An image needs the opt-in.
+  expect(() => a.agentMount!.attachments!.register([image()])).toThrow(
+    expect.objectContaining({ code: 'needsOcr' }),
+  )
+  a.agentMount!.setOcr(true)
+  expect(a.agentMount!.attachments!.register([image()])[0]!.name).toBe('scan.png')
+  // The other tab's session keeps its own choice.
+  expect(() => b.agentMount!.attachments!.register([image()])).toThrow(
+    expect.objectContaining({ code: 'needsOcr' }),
+  )
+  a.agentMount!.setOcr(false)
+  expect(() => a.agentMount!.attachments!.register([image()])).toThrow()
+  expect(fetch).not.toHaveBeenCalled()
 })

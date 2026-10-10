@@ -24,12 +24,15 @@ import { clonePageWithNewIds, resizePageContent } from '../utils/resize'
 import { copiedSlides, copySlides } from './slideClipboard'
 import { applyStyle, extractStyle, type CopiedStyle } from '../utils/style'
 import { pageHeight } from '../utils/pages'
+import { absoluteCommands, commandsPath, moveVertex } from '../utils/pathCommands'
+import { shapeGeometry } from '../data/shapes'
 import { mastersOf, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
   moveSection as moveSectionIn,
   removeSection as removeSectionFrom,
 } from '../sections/sections'
+import { routeConnectors } from '../utils/connectors'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
@@ -38,7 +41,7 @@ export const FIT_MARGIN = 56
 export type AlignOp = 'left' | 'centerH' | 'right' | 'top' | 'centerV' | 'bottom'
 export type ReorderOp = 'front' | 'back' | 'forward' | 'backward'
 export type PanelId =
-  'templates' | 'elements' | 'text' | 'uploads' | 'animate' | 'layers' | 'comments'
+  'templates' | 'elements' | 'text' | 'uploads' | 'draw' | 'animate' | 'layers' | 'comments'
 
 interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
@@ -124,6 +127,8 @@ class EditorStore {
    * command), so the box re-renders its runs; typing never bumps it */
   textRevision = $state(0)
   croppingId = $state<string | null>(null)
+  /** the shape whose outline Edit Points is editing */
+  pointsId = $state<string | null>(null)
   zoom = $state(1)
   pan = $state.raw({ x: 0, y: 0 })
   /** on-screen canvas viewport size (px), kept current by the viewport */
@@ -170,6 +175,9 @@ class EditorStore {
     if (!opts.noHistory && !opts.transient) this.#checkpoint()
     this.doc = produce(this.doc, (draft) => {
       fn(draft)
+      // glued connector ends follow the elements they join
+      const page = draft.pages[this.pageIndex]
+      if (page) routeConnectors(page)
       if (!opts.noHistory) draft.updatedAt = Date.now()
     })
     // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
@@ -180,6 +188,7 @@ class EditorStore {
     this.editingTextId = null
     this.textSelection = null
     this.croppingId = null
+    this.pointsId = null
   }
 
   // ───────────────────────── document lifecycle
@@ -814,6 +823,7 @@ class EditorStore {
     if (gone.size >= this.doc.pages.length) return
     this.#mutate((d) => {
       d.pages = d.pages.filter((p) => !gone.has(p.id))
+      dropFromShows(d, gone)
     })
     this.pageIndex = clamp(Math.min(...indexes), 0, this.doc.pages.length - 1)
     this.pageRange = []
@@ -845,14 +855,33 @@ class EditorStore {
   }
 
   /** Paste copied slides after `i`, scaled from their deck's size (Keep Source Formatting) */
-  pastePages(i = this.pageIndex): boolean {
+  /**
+   * Paste the copied slides after slide `i`. PowerPoint's paste options: `theme` (Use
+   * Destination Theme, the default) gives them the background and master graphics of
+   * slide `i`; `source` (Keep Source Formatting) keeps their own.
+   */
+  pastePages(i = this.pageIndex, mode: 'theme' | 'source' = 'theme'): boolean {
     const slides = copiedSlides()
     if (!slides?.pages.length) return false
     const to = { width: this.doc.width, height: this.doc.height }
     this.#mutate((d) => {
+      const here = d.pages[i] ?? d.pages[0]!
       const pages = slides.pages.map((p) => {
         const copy = clonePageWithNewIds(p)
         resizePageContent(copy, slides, to)
+        if (mode === 'theme') {
+          // (JSON: the destination slide is a draft, which structuredClone refuses)
+          copy.background = JSON.parse(JSON.stringify(here.background)) as Page['background']
+          if (here.backgroundImage)
+            copy.backgroundImage = JSON.parse(JSON.stringify(here.backgroundImage)) as NonNullable<
+              Page['backgroundImage']
+            >
+          else delete copy.backgroundImage
+          copy.elements = [
+            ...here.elements.filter((e) => e.master).map((e) => cloneElement(e)),
+            ...copy.elements.filter((e) => !e.master),
+          ]
+        }
         // a layout of the other deck means nothing here
         if (!layoutsOf(d).some((l) => l.id === copy.layout)) delete copy.layout
         return copy
@@ -884,7 +913,8 @@ class EditorStore {
   deletePage(i: number) {
     if (this.doc.pages.length <= 1) return
     this.#mutate((d) => {
-      d.pages.splice(i, 1)
+      const [gone] = d.pages.splice(i, 1)
+      dropFromShows(d, new Set([gone!.id]))
     })
     this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
@@ -1054,6 +1084,85 @@ class EditorStore {
     this.croppingId = null
     this.endGesture()
   }
+
+  /** Edit Points: the shape's outline becomes its own path of absolute commands */
+  startEditPoints(id: string) {
+    const el = findElement(this.page, id)
+    if (el?.type !== 'shape') return
+    this.beginGesture()
+    this.selection = [id]
+    this.editingTextId = null
+    this.croppingId = null
+    this.pointsId = id
+    this.updateElements([id], (e) => {
+      if (e.type === 'shape') e.path = commandsPath(absoluteCommands(shapeGeometry(e).d))
+    })
+  }
+
+  /** move one vertex of the shape's path (page px are the caller's business: viewBox units) */
+  moveShapeVertex(id: string, index: number, x: number, y: number) {
+    this.updateElements(
+      [id],
+      (e) => {
+        if (e.type === 'shape' && e.path)
+          e.path = commandsPath(moveVertex(absoluteCommands(e.path), index, x, y))
+      },
+      { transient: true },
+    )
+  }
+
+  // ───────────────────────── ruler guides (docs/spec/editors.md, Slides rail and views)
+
+  /** Guides shown in a deck without any: PowerPoint's vertical and horizontal centre */
+  showGuides() {
+    if (this.doc.guides?.length) return
+    this.#mutate((d) => {
+      d.guides = [
+        { orient: 'v', pos: d.width / 2 },
+        { orient: 'h', pos: d.height / 2 },
+      ]
+    })
+  }
+
+  /** Add Vertical or Horizontal Guide: one more, at the centre */
+  addGuide(orient: 'v' | 'h') {
+    this.#mutate((d) => {
+      ;(d.guides ??= []).push({ orient, pos: orient === 'v' ? d.width / 2 : d.height / 2 })
+    })
+  }
+
+  /** a guide on its way (inside a drag gesture) */
+  moveGuide(i: number, pos: number) {
+    this.#mutate(
+      (d) => {
+        const g = d.guides?.[i]
+        if (g) g.pos = Math.round(pos * 4) / 4
+      },
+      { transient: true },
+    )
+  }
+
+  /** a guide let go: where it is, or gone when it left the slide */
+  dropGuide(i: number, pos: number) {
+    this.#mutate((d) => {
+      const g = d.guides?.[i]
+      if (!g) return
+      const size = g.orient === 'v' ? d.width : pageHeight(d, d.pages[this.pageIndex]!)
+      if (pos < 0 || pos > size) d.guides!.splice(i, 1)
+      else g.pos = Math.round(pos * 4) / 4
+    })
+  }
+
+  stopEditPoints() {
+    if (!this.pointsId) return
+    this.pointsId = null
+    this.endGesture()
+  }
+}
+
+/** deleted slides drop out of every custom show */
+function dropFromShows(d: ArtboardDocument, gone: Set<string | undefined>) {
+  for (const show of d.customShows ?? []) show.pages = show.pages.filter((id) => !gone.has(id))
 }
 
 export const editor = new EditorStore()

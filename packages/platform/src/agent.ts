@@ -183,3 +183,83 @@ export interface AgentHostPort {
   /** Commit output resources, reconciling the exact reservation after a lost reply. */
   undoOutputs(request: AgentOutputUndoCommit): Promise<Reply<AgentOutputUndoResult>>
 }
+
+/** One editor-owned queued edit; the editor resolves its live anchor (docs/spec/docs-ai-queue-ui.md). */
+export interface AgentEditQueueItem {
+  id: string
+  summary: string
+  instruction: string
+  live: boolean
+}
+export interface AgentEditQueueSnapshot {
+  items: readonly AgentEditQueueItem[]
+  maxItems: number
+  maxInstructionLength: number
+}
+export interface AgentEditQueueBatch {
+  id: string
+  /** An opaque editor-owned multi-range capture, never model-supplied target authority. */
+  selectionId: string
+  instruction: string
+  displayText: string
+  /** Includes consumed orphaned entries; the port preserves entries changed after preparation. */
+  itemIds: readonly string[]
+}
+/** An editor's batch edit queue, driven by the shared agent panel (possibly across frames). */
+export interface AgentEditQueuePort {
+  readonly snapshot: AgentEditQueueSnapshot
+  subscribe(listener: (snapshot: AgentEditQueueSnapshot) => void): () => void
+  locate(id: string): void | Promise<void>
+  editInstruction(id: string, instruction: string): void | Promise<void>
+  remove(id: string): void | Promise<void>
+  clear(): void | Promise<void>
+  /** Resolve live anchors at activation, order execution bottom-up and capture immutable scope. */
+  prepareBatch(): Promise<AgentEditQueueBatch | null>
+  /** Consume only the exact prepared entries, after the runtime accepts the batch. */
+  consume(batchId: string): void | Promise<void>
+  /** Release the temporary capture after rejection or run settlement, never while it is active. */
+  releaseBatch(batchId: string): void | Promise<void>
+}
+
+/** Bounded long-form writer plan; the shell adds the language, provider and model. */
+export interface AgentWriterSpec {
+  plan: string
+  title?: string
+  context?: string
+}
+/** Cumulative writer snapshot. `writeId` is the shell controller's local write identity. */
+export type AgentWriterUpdate =
+  | { status: 'writing'; writeId: number; html: string; blocks: number }
+  | {
+      status: 'partial'
+      writeId: number
+      html: string
+      blocks: number
+      reason: 'error' | 'stopped' | 'max_tokens'
+    }
+export interface AgentWriterResult {
+  ok: boolean
+  html?: string
+  truncated?: boolean
+  /** A fixed, credential-free message; never a raw provider diagnostic. */
+  error?: string
+}
+export interface AgentWriterHandle {
+  readonly result: Promise<AgentWriterResult>
+  /** Stop the stream only; partial output may still be kept. */
+  stop(): void
+  /** Keep or discard pending partial output; false when stale or already decided. */
+  decide(writeId: number, keep: boolean): Promise<boolean>
+}
+/**
+ * Optional shell-injected Docs writer port (docs/spec/docs-writer-controller.md).
+ * It carries no provider configuration; the shell authorizes each write against
+ * its own running session. Aborting `signal` is a hard cancel.
+ */
+export interface AgentWriterPort {
+  write(
+    request: { runId: string; spec: AgentWriterSpec },
+    onUpdate: (update: AgentWriterUpdate) => void,
+    signal: AbortSignal,
+  ): AgentWriterHandle
+}

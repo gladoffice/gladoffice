@@ -5,7 +5,7 @@ import {
   type ICommandService,
   type IExecutionOptions,
 } from '@univerjs/core'
-import { reserveSheetsSourceActivity } from './shared-agent-source-activity'
+import { reserveSheetsSourceActivity, type SheetsSourceHold } from './shared-agent-source-activity'
 import type { EditJournal } from '../edit-journal'
 
 /** Private source authority. This alone is NOT an editor output reservation. */
@@ -95,6 +95,8 @@ export function reserveSheetsMutations(options: {
   mutations: readonly CapturedMutation[]
   isCurrent(): boolean
   assertCurrent(): void
+  /** Nest inside a transaction-owned source hold instead of taking a new one. */
+  hold?: SheetsSourceHold
 }): {
   execute(index: number): boolean
   executeCaptured(mutation: CapturedMutation): boolean
@@ -124,7 +126,7 @@ export function reserveSheetsMutations(options: {
     return { id: mutation.id, params, type: mutation.type ?? CommandType.MUTATION }
   }
   const mutations = options.mutations.map(capture)
-  const releaseActivity = reserveSheetsSourceActivity(options.journal)
+  const releaseActivity = reserveSheetsSourceActivity(options.journal, options.hold)
   const reservation: Reservation = {
     journal: options.journal,
     current: options.isCurrent,

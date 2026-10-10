@@ -41,6 +41,8 @@ export interface AgentOutputHostOptions {
   alive(): boolean
   reserveSource?(): Reply<EditorOutputReservation>
   launch(request: AgentLaunchRequest): void
+  /** A refused launch for this session: release its captured selection in the editor. */
+  release?(selectionId: string): void
   /** Atomic in-memory adoption; never save, activate or await an editor mount. */
   adopt(file: OfficeFile): AgentOutputTarget
   /** Atomic shell resource commit: false changes nothing; true removes every target. */
@@ -229,6 +231,8 @@ export function createAgentOutputHost(options: AgentOutputHostOptions) {
         (request.presetId === undefined || id(request.presetId))
       )
         options.launch(structuredClone(request))
+      else if (request?.sessionId === options.sessionId && id(request.selectionId))
+        options.release?.(request.selectionId)
     },
     publishOutput(request) {
       if (

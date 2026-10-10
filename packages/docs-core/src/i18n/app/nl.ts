@@ -119,6 +119,8 @@ export const nl = {
   appExportImagesProgress: '{count} afbeeldingen exporteren…',
   appExportImagesDone: '{count} afbeeldingen geëxporteerd naar {dir}',
   appExportImagesFailed: 'Exporteren van afbeeldingen mislukt: {error}',
+  appExportImagesCanceled: 'Export van afbeeldingen geannuleerd',
+  appExportImages: "Pagina's exporteren als afbeeldingen…",
   appMixedExportOpening:
     'Gemengde papierformaten: pagineringsvoorbeeld wordt geopend om per pagina samengevoegd te exporteren…',
   appSelectTextToComment: 'Selecteer eerst de tekst waarop je een opmerking wilt plaatsen',
@@ -563,4 +565,10 @@ export const nl = {
   appDocsFormatSaveUnsupported:
     'Dit document kan niet in het oorspronkelijke formaat worden opgeslagen. Details: {details}',
   appDocsFormatWarning: 'Opmerkingen over formaatconversie: {details}',
+  appDocsConverterUnavailable:
+    'Voor deze indeling is de documentconverter nodig, die in deze build niet beschikbaar is.',
+  appDocsConverterDownload: 'Documentconverter downloaden… {percent}',
+  appDocsConverterStart: 'Documentconverter starten…',
+  appDocsConverterConvert: 'Document converteren… {percent}',
+  appDocsConverterCancelled: 'De documentconversie is geannuleerd.',
 } satisfies Record<keyof typeof zh, string>

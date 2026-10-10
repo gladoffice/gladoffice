@@ -16,18 +16,30 @@
   } from '../../text/dom'
   import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
   import { listMarker, markerCss } from '../../text/list'
+  import { fitted, nextShrinkStep } from '../../text/autofit'
+  import { warpDrawn, warpLength, warpPath } from '../../text/warp'
+  import { effectsOf } from '../../animation/effects'
 
   let { el }: { el: TextElement } = $props()
 
   const bridge = hasRenderBridge() ? getRenderBridge() : undefined
   const editing = $derived(bridge?.editingTextId === el.id)
+  /** the box as it draws: a shrinking box at its scale (the editor shows nominal sizes) */
+  const view = $derived(editing ? el : fitted(el))
   const list = $derived(el.listStyle && el.listStyle !== 'none' ? el.listStyle : null)
+  /** WordArt warp: the text along its path (docs/spec/editors.md, WordArt) */
+  const warp = $derived(!editing && warpDrawn(el.warp?.preset) ? warpPath(view) : null)
+  const uid = $props.id()
+  const warpId = `oabw-${uid}`
   /** styled paragraphs (null for plain text, which renders as one string) */
-  const paragraphs = $derived(el.paragraphs ? textParagraphs(el) : null)
+  const paragraphs = $derived(view.paragraphs ? textParagraphs(view) : null)
+  /** a By Paragraph build: one block per paragraph, so the show can play each */
+  const builds = $derived(effectsOf(el).some((a) => a.byParagraph))
+  const blocks = $derived(builds ? textParagraphs(view) : paragraphs)
   /** list rows: blank lines separate items without consuming a number */
   const rows = $derived.by(() => {
     let n = 0
-    return textParagraphs(el).map((p) => {
+    return textParagraphs(view).map((p) => {
       const line = p.runs.map((r) => r.text).join('')
       const blank = !line.trim()
       if (!blank) n++
@@ -35,7 +47,7 @@
         line,
         runs: p.runs,
         para: paragraphCss(p) || undefined,
-        marker: blank ? '' : listMarker(el, n),
+        marker: blank ? '' : listMarker(view, n),
       }
     })
   })
@@ -67,6 +79,45 @@
     const ro = new ResizeObserver(sync)
     ro.observe(box)
     return () => ro.disconnect()
+  })
+
+  // Shrink text on overflow (docs/spec/editors.md, Text box options): once the text, size
+  // or style changed since the box opened, step through PowerPoint's shrink steps until it
+  // fits. An untouched box keeps the scale PowerPoint cached.
+  const fitKey = $derived(
+    JSON.stringify([
+      el.autofit,
+      el.text,
+      el.paragraphs,
+      el.width,
+      el.height,
+      el.fontSize,
+      el.fontFamily,
+      el.lineHeight,
+      el.letterSpacing,
+      el.listStyle,
+    ]),
+  )
+  let openedWith: string | undefined
+  let fitFor = ''
+  let fitSteps = 0
+  $effect(() => {
+    const key = fitKey
+    const scale = el.fontScale
+    if (!bridge?.onTextFit || editing || !node) return
+    openedWith ??= key
+    if (key === openedWith || el.autofit !== 'shrink' || el.vertical || (el.columns ?? 1) > 1)
+      return
+    openedWith = ''
+    if (fitFor !== key) [fitFor, fitSteps] = [key, 0]
+    // a guard against steps that never settle
+    if (++fitSteps > 24) return
+    const box = node
+    const id = untrack(() => el.id)
+    const current = untrack(() => ({ ...el, fontScale: scale }))
+    const content = box.getBoundingClientRect().height / zoomCompensation(box)
+    const next = nextShrinkStep(current, content, current.height)
+    if (next) bridge.onTextFit(id, next)
   })
 
   /** measured rect is in screen px; divide out the page zoom (CSS transform scale) */
@@ -241,7 +292,7 @@
     style:outline="none"
     style:cursor="text"
     style:min-height="1em"
-    style:padding-left={list ? LIST_INDENT : undefined}
+    style:padding-left={list ? `calc(${LIST_INDENT} + ${el.insets?.l ?? 0}px)` : undefined}
     oninput={(e) => {
       if (!composing && !(e as unknown as InputEvent).isComposing) push(e.currentTarget)
     }}
@@ -254,48 +305,85 @@
     onpointerdown={(e) => e.stopPropagation()}
     onkeydown={onKeyDown}
   ></div>
+{:else if warp}
+  <svg
+    data-warp={el.warp?.preset}
+    viewBox="0 0 {el.width} {el.height}"
+    style:width="100%"
+    style:height="100%"
+    style:display="block"
+    style:overflow="visible"
+    style:filter={view.shadow
+      ? `drop-shadow(${view.shadow.x}px ${view.shadow.y}px ${view.shadow.blur}px ${view.shadow.color})`
+      : undefined}
+  >
+    <defs><path id={warpId} d={warp} /></defs>
+    <text
+      font-family="'{view.fontFamily}', sans-serif"
+      font-size={view.fontSize}
+      font-weight={view.fontWeight}
+      font-style={view.italic ? 'italic' : 'normal'}
+      fill={view.color}
+      stroke={view.strokeWidth && view.strokeColor ? view.strokeColor : undefined}
+      stroke-width={view.strokeWidth && view.strokeColor ? view.strokeWidth : undefined}
+      paint-order="stroke"
+      ><textPath
+        href="#{warpId}"
+        textLength={warpLength(view) * 0.98}
+        lengthAdjust="spacingAndGlyphs"
+        >{#each textParagraphs(view) as p, i (i)}{#each p.runs as run, j (j)}{#if run.text}<tspan
+                fill={run.color}
+                font-weight={run.fontWeight}
+                font-style={run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal'}
+                >{(i > 0 && j === 0 ? ' ' : '') +
+                  (view.textTransform === 'uppercase' ? run.text.toUpperCase() : run.text)}</tspan
+              >{/if}{/each}{/each}</textPath
+      ></text
+    >
+  </svg>
 {:else if list}
-  <div bind:this={node} style={textCss(el)}>
-    {#each rows as row, i (i)}<div style={row.para} style:display="flex">
+  <div bind:this={node} style={textCss(view)}>
+    {#each rows as row, i (i)}<div data-para-index={i} style={row.para} style:display="flex">
         <span
           style:width={LIST_INDENT}
           style:flex-shrink="0"
           style:text-align="left"
-          style={markerCss(el) || undefined}>{row.marker}</span
+          style={markerCss(view) || undefined}>{row.marker}</span
         ><span style:flex="1" style:min-width="0"
           >{#if paragraphs && row.line}{#each row.runs as run, j (j)}{#if run.text}<span
                   data-run={runData(run)}
-                  data-link-page={runLinkAttrs(el, run).page}
-                  data-link-url={runLinkAttrs(el, run).url}
-                  style={runCss(el, run) || undefined}>{run.text}</span
+                  data-link-page={runLinkAttrs(view, run).page}
+                  data-link-url={runLinkAttrs(view, run).url}
+                  style={runCss(view, run) || undefined}>{run.text}</span
                 >{/if}{/each}{:else}{row.line || ' '}{/if}</span
         >
       </div>{/each}
   </div>
-{:else if paragraphs && paragraphs.some((p) => paragraphData(p))}
+{:else if blocks && (builds || blocks.some((p) => paragraphData(p)))}
   <!-- paragraphs with their own alignment, spacing or level are blocks -->
-  <div bind:this={node} style={textCss(el)}>
-    {#each paragraphs as p, i (i)}<div
+  <div bind:this={node} style={textCss(view)}>
+    {#each blocks as p, i (i)}<div
         data-para={paragraphData(p)}
+        data-para-index={i}
         style={paragraphCss(p) || undefined}
       >
         {#each p.runs as run, j (j)}{#if run.text}<span
               data-run={runData(run)}
-              data-link-page={runLinkAttrs(el, run).page}
-              data-link-url={runLinkAttrs(el, run).url}
-              style={runCss(el, run) || undefined}>{run.text}</span
+              data-link-page={runLinkAttrs(view, run).page}
+              data-link-url={runLinkAttrs(view, run).url}
+              style={runCss(view, run) || undefined}>{run.text}</span
             >{/if}{/each}{#if !p.runs.some((r) => r.text)}{BLANK}{/if}
       </div>{/each}
   </div>
 {:else if paragraphs}
-  <div bind:this={node} style={textCss(el)}>
+  <div bind:this={node} style={textCss(view)}>
     {#each paragraphs as p, i (i)}{#if i > 0}{LINE_BREAK}{/if}{#each p.runs as run, j (j)}{#if run.text}<span
             data-run={runData(run)}
-            data-link-page={runLinkAttrs(el, run).page}
-            data-link-url={runLinkAttrs(el, run).url}
-            style={runCss(el, run) || undefined}>{run.text}</span
+            data-link-page={runLinkAttrs(view, run).page}
+            data-link-url={runLinkAttrs(view, run).url}
+            style={runCss(view, run) || undefined}>{run.text}</span
           >{/if}{/each}{/each}{#if !el.text}{BLANK}{/if}
   </div>
 {:else}
-  <div bind:this={node} style={textCss(el)}>{el.text || ' '}</div>
+  <div bind:this={node} style={textCss(view)}>{el.text || ' '}</div>
 {/if}

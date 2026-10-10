@@ -39,7 +39,7 @@ import {
 import type { AiPageSetupAccess } from '@gladoffice/docs-core/ai/page-setup'
 import { buildNotesContext, type AiNotesAccess } from '@gladoffice/docs-core/ai/note-ops'
 import { describeStyles } from '@gladoffice/docs-core/ai/style-ops'
-import type { AiDocWriter } from '@gladoffice/docs-core/ai/doc-writer'
+import { DRAFT_META, type AiDocWriter } from '@gladoffice/docs-core/ai/doc-writer'
 import {
   buildQueueInstruction,
   buildQueueSummary,
@@ -81,7 +81,12 @@ export interface DocsAgentOptions {
   /** Trusted resolver, called only for an ID explicitly attached to this run. */
   resolveAttachment?(id: string, signal: AbortSignal): Promise<{ dataUrl: string }>
   /** Uses the current provider's existing writer; never receives file/save APIs. */
-  getWriter?(run: { runId: string; attachmentIds: readonly string[] }): AiDocWriter | undefined
+  getWriter?(run: {
+    runId: string
+    attachmentIds: readonly string[]
+    /** The validated write_document input, for the live draft position. */
+    input: Record<string, unknown>
+  }): AiDocWriter | undefined
   verifyResponse?(request: VerifyResponseRequest, signal: AbortSignal): Promise<string | null>
 }
 interface Captured {
@@ -249,7 +254,9 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     }
     for (const tr of [transaction, ...appendedTransactions]) {
       if (!tr.docChanged) continue
-      bodyRevision++
+      // A history-free writer draft is removed before its run commits; its maps
+      // stay in the journal, but only real content changes advance the revision.
+      if (!tr.getMeta(DRAFT_META)) bodyRevision++
       maps.push(...tr.mapping.maps)
     }
     observedDoc = editor.state.doc
@@ -702,6 +709,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
               ? options.getWriter?.({
                   runId: run.begin.runId,
                   attachmentIds: run.begin.attachmentIds,
+                  input: clone(call.input),
                 })
               : undefined,
             reads.pageSetup,

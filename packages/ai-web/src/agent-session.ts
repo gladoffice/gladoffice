@@ -83,6 +83,11 @@ export interface AgentSession {
   dispose(): Promise<void>
   reconcile(): Promise<void>
   undo(target: UndoRequest['target']): Promise<Reply<UndoResult>>
+  /**
+   * New chat: drop the conversation and the stored context; receipts stay undoable.
+   * Refused (false) while a run, undo or reconciliation is pending or uncertain.
+   */
+  clear(): Promise<boolean>
 }
 export interface AgentSessionOptions {
   surface: AgentSurface
@@ -699,6 +704,28 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     deactivate: stop,
     reconcile,
     undo,
+    async clear() {
+      if (disposed || active || undoing || reconciliation || uncertainRunId || uncertainUndo)
+        return false
+      // Invalidate in-flight inspections and any prepared context of the old chat.
+      token++
+      inspectSequence++
+      contextToken = -1
+      history = []
+      state = {
+        ...state,
+        status: 'idle',
+        context: null,
+        messages: [],
+        displayMessages: [],
+        runId: null,
+        text: '',
+        error: null,
+        tools: [],
+      }
+      notify()
+      return true
+    },
     async dispose() {
       if (disposed) return
       disposed = true

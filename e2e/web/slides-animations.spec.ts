@@ -2,7 +2,15 @@
 // Emphasis and exit animations, several on one element (docs/spec/editors.md).
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'
-import { closeActive, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import {
+  closeActive,
+  editor,
+  fallbackFileApis,
+  insertSlideShape,
+  openFile,
+  repoRoot,
+  saveDownload,
+} from './helpers'
 
 const blank = resolve(repoRoot, 'fixtures/blank/blank.pptx')
 const canvas = '[data-oab-page]:not([data-page-thumb] *)'
@@ -16,7 +24,7 @@ test('add animation lists several effects on one element', async ({ page }, test
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await frame.locator('[data-shape="rect"]').first().click()
+  await insertSlideShape(frame, 'rect')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   const panel = frame.locator('[data-animate-selection]')
   await panel.locator('[data-pick-effect="fade"]').click()
@@ -53,7 +61,7 @@ test('a motion path from the gallery saves as a PowerPoint path', async ({ page 
   await openFile(page, blank)
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
-  await frame.locator('[data-shape="rect"]').first().click()
+  await insertSlideShape(frame, 'rect')
   await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
   const panel = frame.locator('[data-animate-selection]')
   await panel.getByRole('button', { name: 'Motion paths', exact: true }).click()
@@ -66,4 +74,31 @@ test('a motion path from the gallery saves as a PowerPoint path', async ({ page 
   const xml = strFromU8(unzipSync(new Uint8Array(saved.bytes))['ppt/slides/slide1.xml']!)
   expect(xml).toContain('presetClass="path"')
   expect(xml).toMatch(/<p:animMotion[^>]*path="M\s?0 0 L\s?0\.25 0\.4/)
+})
+
+test('a by-paragraph build plays paragraph by paragraph in the show', async ({ page }) => {
+  await page.getByRole('button', { name: 'New Slides', exact: true }).click()
+  const frame = await editor(page, 'slides')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('t')
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('One')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('Two')
+  await page.keyboard.press('Escape')
+  await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
+  const panel = frame.locator('[data-animate-selection]')
+  await panel.locator('[data-pick-effect="fade"]').click()
+  await panel.getByRole('button', { name: 'On click', exact: true }).click()
+  await panel.locator('[data-sequence]').getByRole('button', { name: 'By paragraph' }).click()
+
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  const para = (i: number) => frame.locator(`.oab-tr [data-para-index="${i}"]`)
+  await expect(para(0)).toHaveClass(/oab-anim-hidden/)
+  await expect(para(1)).toHaveClass(/oab-anim-hidden/)
+  await page.keyboard.press('ArrowRight')
+  await expect(para(0)).not.toHaveClass(/oab-anim-hidden/)
+  await expect(para(1)).toHaveClass(/oab-anim-hidden/)
+  await page.keyboard.press('ArrowRight')
+  await expect(para(1)).not.toHaveClass(/oab-anim-hidden/)
 })

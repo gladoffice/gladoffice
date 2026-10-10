@@ -22,6 +22,10 @@ export default defineConfig({
         replacement: join(svelteRoot, 'src/reactivity/index-client.js'),
       },
       {
+        find: /^@gladoffice\/ui\/fonts\/(.+)$/,
+        replacement: local('../../packages/ui/src/fonts/$1'),
+      },
+      {
         find: /^@gladoffice\/ui\/(.+\.css)$/,
         replacement: local('../../packages/ui/src/$1'),
       },
@@ -32,6 +36,7 @@ export default defineConfig({
         '@gladoffice/ai-provider/browser': local('../../packages/ai-provider/src/browser.ts'),
         '@gladoffice/ai-provider': local('../../packages/ai-provider/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
+        '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
         // the framework-free Docs core (packages/docs-core), by subpath
         '@gladoffice/docs-core': local('../../packages/docs-core/src'),
         // subpath before the bare name: string aliases are prefix replacements

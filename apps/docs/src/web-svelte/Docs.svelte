@@ -943,8 +943,7 @@
           vm.clearFloatShifts(wrap as HTMLElement)
         }
       }}
-      onExportPdf={() =>
-        void ((() => vm.webHost)() ? vm.documentCommands.execute('print') : vm.exportPdf())}
+      onExportPdf={() => void vm.exportPdf()}
       onClose={() => vm.setShowPagePreview(false)}
       suppressEscape={vm.showPrintDialog}
       {lang}

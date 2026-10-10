@@ -119,6 +119,8 @@ export const ms = {
   appExportImagesProgress: 'Mengeksport {count} imej…',
   appExportImagesDone: '{count} imej dieksport ke {dir}',
   appExportImagesFailed: 'Eksport imej gagal: {error}',
+  appExportImagesCanceled: 'Eksport imej dibatalkan',
+  appExportImages: 'Eksport halaman sebagai imej…',
   appMixedExportOpening:
     'Saiz kertas bercampur: membuka pratonton penomboran halaman untuk eksport dengan gabungan mengikut halaman…',
   appSelectTextToComment: 'Pilih dahulu teks yang hendak dikomen',
@@ -556,4 +558,10 @@ export const ms = {
   appDocsFormatSaveUnsupported:
     'Dokumen ini tidak boleh disimpan dalam format asalnya. Butiran: {details}',
   appDocsFormatWarning: 'Nota penukaran format: {details}',
+  appDocsConverterUnavailable:
+    'Format ini memerlukan penukar dokumen, yang tidak tersedia dalam binaan ini.',
+  appDocsConverterDownload: 'Memuat turun penukar dokumen… {percent}',
+  appDocsConverterStart: 'Memulakan penukar dokumen…',
+  appDocsConverterConvert: 'Menukar dokumen… {percent}',
+  appDocsConverterCancelled: 'Penukaran dokumen telah dibatalkan.',
 } satisfies Record<keyof typeof zh, string>

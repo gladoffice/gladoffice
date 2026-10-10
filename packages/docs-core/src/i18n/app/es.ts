@@ -119,6 +119,8 @@ export const es = {
   appExportImagesProgress: 'Exportando {count} imágenes…',
   appExportImagesDone: 'Se exportaron {count} imágenes a {dir}',
   appExportImagesFailed: 'Error al exportar imágenes: {error}',
+  appExportImagesCanceled: 'Exportación de imágenes cancelada',
+  appExportImages: 'Exportar páginas como imágenes…',
   appMixedExportOpening:
     'Tamaños de papel mixtos: abriendo la vista previa de paginación para exportar las páginas combinadas…',
   appSelectTextToComment: 'Seleccione primero el texto que desea comentar',
@@ -559,4 +561,10 @@ export const es = {
   appDocsFormatSaveUnsupported:
     'Este documento no se puede guardar en su formato de origen. Detalles: {details}',
   appDocsFormatWarning: 'Notas sobre la conversión de formato: {details}',
+  appDocsConverterUnavailable:
+    'Este formato necesita el convertidor de documentos, que no está disponible en esta compilación.',
+  appDocsConverterDownload: 'Descargando el convertidor de documentos… {percent}',
+  appDocsConverterStart: 'Iniciando el convertidor de documentos…',
+  appDocsConverterConvert: 'Convirtiendo el documento… {percent}',
+  appDocsConverterCancelled: 'Se canceló la conversión del documento.',
 } satisfies Record<keyof typeof zh, string>

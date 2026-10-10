@@ -114,6 +114,8 @@ export const th = {
   appExportImagesProgress: 'กำลังส่งออกรูปภาพ {count} รูป…',
   appExportImagesDone: 'ส่งออกรูปภาพ {count} รูปไปยัง {dir} แล้ว',
   appExportImagesFailed: 'ส่งออกรูปภาพไม่สำเร็จ: {error}',
+  appExportImagesCanceled: 'ยกเลิกการส่งออกรูปภาพแล้ว',
+  appExportImages: 'ส่งออกหน้าเป็นรูปภาพ…',
   appMixedExportOpening:
     'เอกสารมีขนาดกระดาษผสม: กำลังเปิดตัวอย่างการแบ่งหน้าเพื่อส่งออกแบบรวมทีละหน้า…',
   appSelectTextToComment: 'เลือกข้อความที่ต้องการใส่ข้อคิดเห็นก่อน',
@@ -547,4 +549,9 @@ export const th = {
   appDocsFormatOpenUnsupported: 'ไม่สามารถเปิดเอกสารรูปแบบนี้ได้ รายละเอียด: {details}',
   appDocsFormatSaveUnsupported: 'ไม่สามารถบันทึกเอกสารนี้ในรูปแบบต้นฉบับได้ รายละเอียด: {details}',
   appDocsFormatWarning: 'หมายเหตุเกี่ยวกับการแปลงรูปแบบ: {details}',
+  appDocsConverterUnavailable: 'รูปแบบนี้ต้องใช้ตัวแปลงเอกสาร ซึ่งไม่มีในบิลด์นี้',
+  appDocsConverterDownload: 'กำลังดาวน์โหลดตัวแปลงเอกสาร… {percent}',
+  appDocsConverterStart: 'กำลังเริ่มตัวแปลงเอกสาร…',
+  appDocsConverterConvert: 'กำลังแปลงเอกสาร… {percent}',
+  appDocsConverterCancelled: 'ยกเลิกการแปลงเอกสารแล้ว',
 } satisfies Record<keyof typeof zh, string>

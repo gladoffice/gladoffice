@@ -123,6 +123,8 @@ export const ko = {
   appExportImagesProgress: '이미지 {count}장 내보내는 중…',
   appExportImagesDone: '이미지 {count}장을 {dir}에 내보냈습니다',
   appExportImagesFailed: '이미지 내보내기 실패: {error}',
+  appExportImagesCanceled: '이미지 내보내기를 취소했습니다',
+  appExportImages: '페이지를 이미지로 내보내기…',
   appMixedExportOpening:
     '용지 크기가 혼합된 문서: 페이지 미리 보기를 열어 페이지별로 병합하여 내보내는 중…',
   // Comments
@@ -576,4 +578,10 @@ export const ko = {
   appDocsFormatOpenUnsupported: '이 문서 형식을 열지 못했습니다. 세부 정보: {details}',
   appDocsFormatSaveUnsupported: '이 문서는 원본 형식으로 저장할 수 없습니다. 세부 정보: {details}',
   appDocsFormatWarning: '형식 변환 참고 사항: {details}',
+  appDocsConverterUnavailable:
+    '이 형식에는 문서 변환기가 필요하지만 이 빌드에서는 사용할 수 없습니다.',
+  appDocsConverterDownload: '문서 변환기를 다운로드하는 중… {percent}',
+  appDocsConverterStart: '문서 변환기를 시작하는 중…',
+  appDocsConverterConvert: '문서를 변환하는 중… {percent}',
+  appDocsConverterCancelled: '문서 변환이 취소되었습니다.',
 } satisfies Record<keyof typeof zh, string>

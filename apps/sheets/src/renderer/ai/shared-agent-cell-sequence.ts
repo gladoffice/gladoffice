@@ -20,7 +20,7 @@ import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-a
 import { MAX_RANGE_OP_CELLS } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { OpExecutorContext } from '../op-executor'
 import { SheetsAgentError, type SheetsAgentGuard } from './shared-agent'
-import { assertSheetsSourceQuiescent } from './shared-agent-source-activity'
+import { assertSheetsSourceQuiescent, type SheetsSourceHold } from './shared-agent-source-activity'
 import { isSheetsOwnedExecution, reserveSheetsMutations } from './shared-agent-mutation-authority'
 
 export type SheetsSourceCommand =
@@ -62,6 +62,7 @@ export function reserveSheetsSourceSequence(
   ctx: OpExecutorContext,
   roots: readonly SheetsSourceCommand[],
   guard: SheetsAgentGuard,
+  hold?: SheetsSourceHold,
 ) {
   guard.assertCurrent()
   const commands = ctx.runtime.univer.__getInjector().get(ICommandService)
@@ -76,7 +77,7 @@ export function reserveSheetsSourceSequence(
   if (ctx.state.flags.preloadRunning || ctx.state.loadingKeys.size || ctx.state.recalc.running)
     throw new SheetsAgentError('conflict', 'Workbook loading or recalculation is still active')
   try {
-    assertSheetsSourceQuiescent(ctx.state.editJournal)
+    assertSheetsSourceQuiescent(ctx.state.editJournal, hold)
   } catch {
     throw new SheetsAgentError('conflict', 'Workbook save or loading work is still active')
   }
@@ -114,6 +115,7 @@ export function reserveSheetsSourceSequence(
     mutations: captured,
     isCurrent: sourceCurrent,
     assertCurrent: checkSource,
+    ...(hold ? { hold } : {}),
   })
   let released = false
   const restore = () => {

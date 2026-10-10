@@ -114,6 +114,8 @@ export const vi = {
   appExportImagesProgress: 'Đang xuất {count} hình ảnh…',
   appExportImagesDone: 'Đã xuất {count} hình ảnh tới {dir}',
   appExportImagesFailed: 'Xuất hình ảnh thất bại: {error}',
+  appExportImagesCanceled: 'Đã hủy xuất hình ảnh',
+  appExportImages: 'Xuất các trang thành hình ảnh…',
   appMixedExportOpening:
     'Nhiều khổ giấy: đang mở bản xem trước phân trang để xuất các trang đã gộp…',
   appSelectTextToComment: 'Chọn đoạn văn bản cần bình luận trước',
@@ -548,4 +550,10 @@ export const vi = {
   appDocsFormatOpenUnsupported: 'Không thể mở định dạng tài liệu này. Chi tiết: {details}',
   appDocsFormatSaveUnsupported: 'Không thể lưu tài liệu này ở định dạng gốc. Chi tiết: {details}',
   appDocsFormatWarning: 'Ghi chú về chuyển đổi định dạng: {details}',
+  appDocsConverterUnavailable:
+    'Định dạng này cần trình chuyển đổi tài liệu, nhưng bản dựng này không có.',
+  appDocsConverterDownload: 'Đang tải trình chuyển đổi tài liệu… {percent}',
+  appDocsConverterStart: 'Đang khởi động trình chuyển đổi tài liệu…',
+  appDocsConverterConvert: 'Đang chuyển đổi tài liệu… {percent}',
+  appDocsConverterCancelled: 'Đã hủy chuyển đổi tài liệu.',
 } satisfies Record<keyof typeof zh, string>

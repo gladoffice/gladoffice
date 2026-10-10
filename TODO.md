@@ -8,12 +8,11 @@
 - 本文件记录每个阶段的状态和下一步。接手的 agent 先读这里，再读 `docs/spec/README.md`。
 - **禁止 push，禁止部署。**
 
-## Dot 返回包本机核查（2026-10-10）
+## Dot 成果整合与接管（2026-10-10，Claude）
 
-- 已恢复 51 分支和 5 工作区，导入 `codex/6b-dot-import`，未合回 `next`；原工作区和 Claude 工作保留。详情见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)。
-- 本机复跑：AI 495/495、Docs-core 464/464、Docs 格式/入口 21/21、PDF 1,580/1,580、桌面检查脚本 57/57；整仓类型检查、英文及主题颜色检查通过，lint 0 错误/10 项已有警告。这些不是浏览器或安装后的桌面验收。
-- [ ] 整合最新 `next`：冻结基线三方预演有 6 个代码/台账文件及 19 份翻译 README 冲突。翻译交 Sol 6.1 high，保留双方有效改动；恢复提交不含完整云端合并祖先，勿用普通 merge 的额外假冲突覆盖 Claude 文件。
-- [ ] 真实实现缺口：生产共享 AI 面板与附件入口、Docs writer 注入/草稿交互、Sheets 混合源/输出原子撤销、Docs 分页 PDF/图片导出、跨格式另存及真实转换器接入、富附件读取。按现有分工完成，不能统称环境待验。
+- 原 Codex/Dot 剩余任务由 Claude 接管（交接说明见 [`handoff/dot/CLAUDE-CONTINUE.zh.md`](handoff/dot/CLAUDE-CONTINUE.zh.md)；Dot 导入核查见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)）。
+- [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
+- [ ] 真实实现缺口（进行中）：生产共享 AI 面板与附件入口、Docs writer 注入/草稿交互、Sheets 混合源/输出原子撤销、Docs 分页 PDF/图片导出、跨格式另存及真实转换器接入、Office/PDF 附件提取、Code/Design/新 Slides 的 AI 接口。
 - [ ] 最终集成树的 Docs 三引擎/21 语言里程碑、PDF 保存重开/AI 工作流、桌面 GUI/文件关联/PWA 与剩余清理；云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
 
 ## 阶段台账
@@ -59,16 +58,20 @@
   - [x] 同类格式：pptm/ppsx（保存仍为原类型、保留宏）、potx/xltx/xltm（作为新文档打开）
   - [ ] Sheets 导出 PDF 改为真文字（现在是图片）
   - [ ] LibreOffice：Writer 版裁剪 ICU（含字符集表）后约 24.4 MB（brotli，35 份结果和裁剪前一致）；Impress、Calc 版已编译并实测（ppt/odp/xls/ods 往返都正确）；继续：Impress/Calc 同样裁剪、去掉 JS↔UNO 绑定、试按需加载；转换器接入应用（doc/ppt/xls/odt/odp/ods/rtf 打开时转换；二进制放哪里需要用户定）
+  - [x] 转换器接口 `@gladoffice/office-convert`（2026-10-10）：`convert(bytes, from, to)`、`canConvert`、`ConverterUnavailableError`，按格式族选 Writer/Impress/Calc；Docs 那边（gladoffice-e7）照此接口接入。实际运行（worker、字体挂载）待下面两项决定后接
+  - [ ] 待用户决定：①LibreOffice 的 WASM 放哪：`soffice.wasm` 解压后约 110 MB，超过 Cloudflare Pages 免费版单文件 25 MiB 上限，需要拆分片或放 R2（同域路由）；②多线程版需要跨源隔离（COOP/COEP），建议整站开启（我们本来就不加载第三方资源），需实测各编辑器
   - [ ] .pptx 保存移到 Worker；大文件自动保存放后台
-  - [ ] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）
+  - [x] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）: agent surfaces for Code & Text, Design and the new Slides, see `docs/spec/agent-editors.md`
   - [x] 新 Slides P2 完成一批（2026-10-10）：打印和 ⌘P（经外壳转发）、设置背景格式（图片拉伸/平铺/透明度、隐藏背景图形、重置、全部应用）、段落（缩进、按段落对齐、段前段后）、强调和退出动画与“添加动画”、放映的笔/激光笔/黑白屏、演讲者视图计时暂停/时钟/缩略图条、右键菜单（PowerPoint 顺序、另存为图片、文字菜单）、SmartArt 和 OLE 按后备图形导入、chartex 图表
   - [x] 幻灯片母版视图（150）：母版和版式作为页面编辑，关闭时把占位符、背景图形、背景传到幻灯片；pptx 母版/版式部件写回背景、移动、缩放、删除（2026-10-10）
   - [ ] 新 Slides 剩余 P2：母版继承仍是“展开 + 关闭时传播”，没有渲染时链接（243）；右键菜单余项（编辑顶点、设为默认形状、大小和位置、设置格式）（229）；“导出为 PDF”保持图片，带真文字的 PDF 走“打印 › 另存为 PDF”（36，原因见规范）
   - [x] 新 Slides P3：批注（90、145）：批注窗格（列表、⌘Enter 发布、删除、计数）、元素和幻灯片右键菜单“新建批注”、画布标记、PowerPoint 经典批注读写（2026-10-10）
   - [ ] 新 Slides P3（剩 39 项未完成），见 `docs/spec/parity/slides-replacement.md`
-  - [ ] 待用户决定（2026-10-10 讨论）：桌面版目前与网页版是同一份 WASM 代码跑在系统 WebView 里（Rust 只有窗口和文件对话框）。候选的原生加速：本机装了 LibreOffice 时桌面版直接用它转换；Sheets 大表重算用原生 IronCalc；PDF 渲染用原生 PDFium。Linux 的 WebKitGTK 比 Chrome 慢，需要实测
-  - [ ] 兼容模式退役：语料不再需要兼容模式后，经用户同意删除 `apps/slides`
+  - [x] 用户已决定（2026-10-10）：首要目标是网页版（静态、无后端、无账号、免费）；桌面版近期不做，以后做时继续用同一份 WASM，只在本机装了 LibreOffice 时用它转换（见 `docs/HANDOVER.md` §4.12）
+  - [ ] 兼容模式退役：用户决定（2026-10-10）等新 Slides 覆盖语料里仍需兼容模式的文稿后再删 `apps/slides`；剩余各项做完后重扫语料，再请用户确认
+  - [ ] 新 Slides 剩余项并行（2026-10-10 起）：Opus 子代理 `slides-text`（文字和格式：200、201、192、189、190、188、187、210、92、185、104、70）和 `slides-show`（放映、动画、视图、右键菜单、插入：121、229、233、232、153、128、89、96、85、203、99、109）各用独立工作树；Claude 做画布交互（82、84、175、176、178、179、83、101–103）；pptx 读写的单元可测项（48、243、209、245）写成任务清单交给 Dot
   - [ ] 手机窄屏（用户要求 2026-10-10，后半段做）：所有界面在 390×844 下可用。现状：外壳首页有窄屏 E2E（`shell.spec.ts`、`layout.spec.ts`）；Design/新 Slides 有手机布局（底部标签加面板抽屉），但 2026-10 新加的表格、图表、媒体、版式、幻灯片浏览、打印等对话框和工具栏没有在窄屏下测过；Sheets、Code & Text 未系统检查；Docs 和 PDF 归 Codex（见下方 Codex ⑥）；兼容模式 Slides 要退役，不做窄屏。Claude 负责外壳、新 Slides、Design、Web & App、Sheets、Code & Text。做法：每个编辑器加一条 390×844 的 E2E（打开、主要工具栏可达、对话框不超出屏幕、无横向滚动），逐个修
+  - [ ] 需要你在本机 Safari（macOS）手动验证：Sheets「插入 › 屏幕截图」。本机 Linux 的 Playwright WebKit 播放不了 MediaStream（`video.play()` 一直不返回），对应 E2E 在 WebKit 下跳过（`e2e/web/sheets-output.spec.ts`）。步骤：打开任意表格 → 插入 › 屏幕截图 → 选一个窗口 → 状态栏显示“Picture inserted”，图片出现在活动单元格
 - **原 Codex 任务（2026-10-10 起由 Claude 接管，见文件顶部「Dot 成果整合与接管」）：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项验收；③ 9b 应用内 AI 正式接入；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ Docs 的格式入口（docm/dotx/dotm、txt/md/html 已完成，转换器就绪后接 doc/odt/rtf，跨格式另存）；⑥ Docs 和 PDF 手机窄屏（云端 32 项有范围验收已过）。Slides 兼容模式的桥接停做。
 - **Codex 提给 Claude 的需求（2026-10-10）：** New PDF 入口（PDF-030）已完成；`@gladoffice/ui` 无 React 子路径已完成（`@gladoffice/ui/svelte/{Dropdown,MenuSelect,EditableMenuSelect,ColorPicker,ColorDropdown}.svelte`、`svelte/menu`、`popover-dismiss`、`wheel-zoom`、`symbol-fonts`、`color-palette`、`shape-library`；见 `docs/spec/architecture.md`。Docs 字体框用 `EditableMenuSelect commitOn="enter"`：失焦丢弃草稿但不关列表，Enter/Escape 不阻止冒泡，用 `onDone` 把焦点还给编辑器；颜色控件需传 `themeColors`/`standardColors`；`menu-select*`、`color-tool*` 的样式目前只在 Sheets，Docs 需自带）；Docs 打开和另存 `.md` 的路由与编辑器选择入口外壳侧已完成：Codex 合并 6b 时在 `apps/web/src/file-kind.ts` 的 `markdownEditors` 里加上 `'docs'`，`e2e/web/shell-markdown.spec.ts` 的切换测试就会启用（现在跳过）。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
@@ -399,9 +402,9 @@
 - [ ] DOCS-303：补行为测试 — ⌘8 formatting marks。
 - [x] DOCS-304：补功能及入口测试 — ⌘= / ⌘- / ⌘0 zoom in / out / 100%。
 - [x] DOCS-306：补功能及入口测试 — Print… dialog (all / current / custom range, page preview, browser print)。
-- [ ] DOCS-307：明确浏览器或桌面归属并补测试 — Export PDF (incl. mixed paper sizes merged by page)。
+- [x] DOCS-307：明确浏览器或桌面归属并补测试 — Export PDF (incl. mixed paper sizes merged by page)。 Browser: File › Export PDF renders the preview's sheets with real text (docs/spec/docs-pdf-export.md; e2e/web/docs-pdf-export.spec.ts, Chromium).
 - [x] DOCS-308：补功能及入口测试 — Export HTML (standalone HTML)。
-- [ ] DOCS-309：明确浏览器或桌面归属并补测试 — Export pages as images。
+- [x] DOCS-309：明确浏览器或桌面归属并补测试 — Export pages as images。 Browser: File › Export Pages as Images writes 192 dpi PNGs (one PNG or one ZIP; docs/spec/docs-pdf-export.md).
 - [x] DOCS-310：补功能及入口测试 — Preferences (measurement units: in / cm / mm / pt / pi)。
 - [x] DOCS-311：补功能及入口测试 — Keyboard Shortcuts reference (searchable)。
 - [ ] DOCS-316：明确浏览器或桌面归属并补测试 — w:altChunk embedded HTML converted to native content。

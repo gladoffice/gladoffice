@@ -170,3 +170,26 @@ it('PWA file handlers advertise every supported Word family', () => {
   for (const extension of ['.docx', '.docm', '.dotx', '.dotm'])
     expect(extensions).toContain(extension)
 })
+
+it('doc, odt and rtf open in Docs', () => {
+  for (const name of ['Old.doc', 'Libre.ODT', 'Rich.rtf']) expect(fileKind(name)).toBe('docs')
+  for (const mime of [
+    'application/msword',
+    'application/vnd.oasis.opendocument.text',
+    'application/rtf',
+    'text/rtf',
+  ])
+    expect(fileKind('download', mime)).toBe('docs')
+  // their bytes are never mistaken for text, and text keeps Code & Text
+  const rtf = new TextEncoder().encode('{\\rtf1 text}')
+  expect(kindForFile({ name: 'notes.rtf', mimeType: 'text/rtf', bytes: rtf })).toBe('docs')
+  expect(kindForFile({ name: 'notes.txt', mimeType: 'text/plain', bytes: rtf })).toBe('code')
+  expect(supportedExtensions).toEqual(expect.arrayContaining(['.doc', '.odt', '.rtf']))
+  const manifest = JSON.parse(
+    readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+  )
+  const accept = manifest.file_handlers[0].accept as Record<string, string[]>
+  expect(accept['application/msword']).toEqual(['.doc'])
+  expect(accept['application/vnd.oasis.opendocument.text']).toEqual(['.odt'])
+  expect(accept['application/rtf']).toEqual(['.rtf'])
+})

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
 
 async function openDocument(page: Page, readOnly = false) {
   await fallbackFileApis(page)
@@ -94,7 +96,9 @@ test('Docs print browser preserves ranges and cancellation without changing cont
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })
 
-test('Docs preview browser keeps rich page content and the PDF print route', async ({ page }) => {
+test('Docs preview browser keeps rich page content, exports a PDF and prints', async ({
+  page,
+}, testInfo) => {
   const { frame } = await openDocument(page)
   await frame.locator('.app').evaluate((app) => {
     window.print = () => {
@@ -114,7 +118,22 @@ test('Docs preview browser keeps rich page content and the PDF print route', asy
   await expect(preview.locator('.pv-page').first()).toHaveAttribute('inert', '')
   await expect(preview.locator('.pv-scroll')).toHaveAttribute('aria-hidden', 'true')
   await expect(preview.locator('.pv-content strong').first()).toContainText('First printed page')
+  // the preview's Export PDF writes the PDF itself, the same as File › Export PDF
+  const next = page.waitForEvent('download', { timeout: 150_000 })
   await preview.getByRole('button', { name: 'Export PDF', exact: true }).click()
+  const download = await next
+  expect(download.suggestedFilename()).toBe('Print.pdf')
+  const path = testInfo.outputPath('Print.pdf')
+  await download.saveAs(path)
+  const bytes = await readFile(path)
+  expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-')
+  const text = await independentlyReadPdfText(bytes)
+  expect(text).toContain('First printed page')
+  expect(text).toContain('Second printed page')
+  await expect(frame.locator('.status-msg')).toContainText('Print.pdf')
+  await expect(preview).toBeVisible()
+  // Print stays reachable from the open preview
+  await page.keyboard.press('ControlOrMeta+p')
   const dialog = frame.getByRole('dialog', { name: 'Print', exact: true })
   await dialog.getByRole('button', { name: 'Next page', exact: true }).click()
   await dialog.getByRole('radio', { name: 'Current page', exact: true }).check()

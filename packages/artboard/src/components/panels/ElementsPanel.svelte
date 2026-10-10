@@ -11,12 +11,18 @@
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { createLine, createShape } from '../../utils/factory'
-  import { designScale, insertElements } from '../actions'
+  import { designScale, insertElements, shapeSize } from '../actions'
+  import { armsShapes } from '../canvas/drawShape'
+  import { resolveKind } from '../../export/html/kind'
+  import { ui } from '../uiState.svelte'
   import IconsSection from './IconsSection.svelte'
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
-  import { Film, Music, Table } from 'lucide'
+  import { Film, MonitorUp, Music, Table } from 'lucide'
+  import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
+  import { insertSummaryZoom } from '../dialogs/zoom'
+  import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
   import Icon from '../ui/Icon.svelte'
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
@@ -35,13 +41,30 @@
       partial: { startCap: 'arrow', endCap: 'arrow' },
     },
     { id: 'dotted', name: 'Dotted line', partial: { strokeStyle: 'dotted' } },
+    {
+      id: 'elbow',
+      name: 'Elbow connector',
+      partial: { connector: { kind: 'elbow' }, endCap: 'arrow' },
+    },
+    {
+      id: 'curved',
+      name: 'Curved connector',
+      partial: { connector: { kind: 'curved' }, endCap: 'arrow' },
+    },
   ]
 
   const addLine = (preset: LinePreset) => {
     const k = designScale()
     const width = Math.round(Math.min(400 * k, editor.doc.width * 0.6))
+    // a connector's box spans both ends: it runs corner to corner
+    const height = preset.partial.connector ? Math.round(width / 2) : undefined
     insertElements([
-      createLine({ ...preset.partial, width, strokeWidth: Math.max(2, Math.round(3 * k)) }),
+      createLine({
+        ...preset.partial,
+        width,
+        ...(height ? { height } : {}),
+        strokeWidth: Math.max(2, Math.round(3 * k)),
+      }),
     ])
   }
 
@@ -66,6 +89,15 @@
     // the input's accept list follows the kind; open it once that has rendered
     queueMicrotask(() => mediaInput?.click())
   }
+  /** Insert › Screen Recording: what the user shares, inserted as a video once stopped */
+  const recordScreen = async () => {
+    const recording = await startScreenRecording().catch(() => null)
+    if (!recording) return
+    ui.recording = recording
+    const file = await recording.done
+    ui.recording = null
+    if (file) await addMedia(file)
+  }
   const addMedia = async (file: File) => {
     const el = await mediaFromFile(file, editor.doc.width).catch(() => null)
     if (el) insertElements([el])
@@ -78,10 +110,22 @@
   let tableDialog = $state(false)
 
   const addShape = (shapeId: string) => {
-    const { doc } = editor
-    const size = Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
+    // a presentation arms the shape: it is drawn on the slide next (PowerPoint)
+    if (armsShapes(resolveKind(editor.doc) === 'deck')) {
+      ui.drawShape = ui.drawShape === shapeId ? null : shapeId
+      return
+    }
+    const size = shapeSize()
     insertElements([createShape({ shapeId, width: size, height: size })])
   }
+
+  /** Insert › SmartArt: the layout as a group of shapes and text, centred */
+  const addSmartArt = (layout: SmartArtLayout) => {
+    const { width, height } = editor.doc
+    insertElements([smartArt(layout, width * 0.6, height * 0.55, t('Text'))])
+  }
+  const ZOOM_BTN =
+    'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40'
 </script>
 
 {#snippet sectionLabel(text: string)}
@@ -105,6 +149,18 @@
         {t(label)}
       </button>
     {/each}
+    {#if canRecordScreen()}
+      <button
+        type="button"
+        data-screen-recording
+        disabled={!!ui.recording}
+        onclick={() => void recordScreen()}
+        class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40"
+      >
+        <Icon icon={MonitorUp} size={16} />
+        {t('Screen recording')}
+      </button>
+    {/if}
     <input
       bind:this={mediaInput}
       type="file"
@@ -118,6 +174,50 @@
       }}
     />
   </div>
+  {@render sectionLabel(t('SmartArt'))}
+  <div class="grid grid-cols-2 gap-2 px-3" data-insert-smartart>
+    {#each SMARTART_LAYOUTS as layout (layout.id)}
+      <button
+        type="button"
+        data-smartart={layout.id}
+        class={ZOOM_BTN}
+        onclick={() => addSmartArt(layout.id)}>{t(layout.label)}</button
+      >
+    {/each}
+  </div>
+  {@render sectionLabel(t('Symbols'))}
+  <div class="px-3">
+    <button
+      type="button"
+      data-insert-equation
+      class="{ZOOM_BTN} w-full"
+      onclick={() => {
+        editor.clearSelection()
+        ui.dialog = 'equation'
+      }}>{t('Equation')}</button
+    >
+  </div>
+  {#if resolveKind(editor.doc) === 'deck'}
+    <!-- Insert › Zoom: pictures of slides or sections the show zooms into -->
+    {@render sectionLabel(t('Zoom'))}
+    <div class="grid grid-cols-3 gap-2 px-3" data-insert-zoom>
+      <button type="button" class={ZOOM_BTN} onclick={() => (ui.dialog = 'zoom-slide')}
+        >{t('Slide Zoom')}</button
+      >
+      <button
+        type="button"
+        class={ZOOM_BTN}
+        disabled={!editor.doc.sections?.length}
+        onclick={() => (ui.dialog = 'zoom-section')}>{t('Section Zoom')}</button
+      >
+      <button
+        type="button"
+        class={ZOOM_BTN}
+        disabled={!editor.doc.sections?.length}
+        onclick={() => void insertSummaryZoom()}>{t('Summary Zoom')}</button
+      >
+    </div>
+  {/if}
   {@render sectionLabel(t('Chart'))}
   <div class="grid grid-cols-4 gap-1 px-3">
     {#each CHART_TYPES as type (type)}
@@ -187,9 +287,10 @@
   {@render sectionLabel(t('Lines'))}
   <div class="grid grid-cols-4 gap-1 px-3">
     {#each LINE_PRESETS as preset (preset.id)}
-      {@const { startCap, endCap, strokeStyle } = preset.partial}
+      {@const { startCap, endCap, strokeStyle, connector } = preset.partial}
       <button
         type="button"
+        data-line-preset={preset.id}
         title={t(preset.name)}
         draggable="true"
         ondragstart={dragPayload({ kind: 'line', props: preset.partial })}
@@ -197,40 +298,59 @@
         class="group aspect-square rounded-lg p-1.5 text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-600"
       >
         <svg viewBox="0 0 32 32" class="h-full w-full" preserveAspectRatio="xMidYMid meet">
-          <line
-            x1={startCap === 'arrow' ? 8 : 4}
-            y1="16"
-            x2={endCap === 'arrow' ? 24 : 28}
-            y2="16"
-            stroke="currentColor"
-            stroke-width="2.5"
-            stroke-linecap="round"
-            stroke-dasharray={strokeStyle === 'dotted' ? '0.1 5' : undefined}
-          />
-          {#if startCap === 'arrow'}
+          {#if connector}
             <path
-              d="M9,11 L4,16 L9,21"
+              d={connector.kind === 'elbow' ? 'M4,8 H16 V24 H26' : 'M4,8 C16,8 16,24 26,24'}
               fill="none"
               stroke="currentColor"
               stroke-width="2.5"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
-          {/if}
-          {#if endCap === 'arrow'}
             <path
-              d="M23,11 L28,16 L23,21"
+              d="M22,20 L27,24 L22,28"
               fill="none"
               stroke="currentColor"
               stroke-width="2.5"
               stroke-linecap="round"
               stroke-linejoin="round"
             />
+          {:else}
+            <line
+              x1={startCap === 'arrow' ? 8 : 4}
+              y1="16"
+              x2={endCap === 'arrow' ? 24 : 28}
+              y2="16"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-dasharray={strokeStyle === 'dotted' ? '0.1 5' : undefined}
+            />
+            {#if startCap === 'arrow'}
+              <path
+                d="M9,11 L4,16 L9,21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            {/if}
+            {#if endCap === 'arrow'}
+              <path
+                d="M23,11 L28,16 L23,21"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            {/if}
           {/if}
         </svg>
       </button>
     {/each}
   </div>
 
-  <ShapeGrid onPick={addShape} draggable />
+  <ShapeGrid onPick={addShape} draggable current={ui.drawShape ?? undefined} />
 </div>

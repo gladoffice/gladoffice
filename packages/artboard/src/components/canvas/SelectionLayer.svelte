@@ -2,6 +2,8 @@
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
   import type { CanvasElement, TableElement } from '../../types'
+  import { connectorBox, connectorEnds, nearestSite } from '../../utils/connectors'
+  import { ADJUSTABLE, adjustmentsOf } from '../../data/adjust'
   import { resizeColumn, resizeRow, scaleTable, scaleTableFrom } from '../../utils/table'
   import { scaleRunSizes, scaleTextFrom } from '../../text/runs'
   import {
@@ -32,7 +34,8 @@
           ? ['nw', 'ne', 'se', 'sw', 'e', 'w', 'n', 's']
           : ['nw', 'ne', 'se', 'sw', 'e', 'w']
       case 'line':
-        return ['e', 'w']
+        // a connector is edited by its ends
+        return el.connector ? [] : ['e', 'w']
       case 'group':
         return ['nw', 'ne', 'se', 'sw']
       default:
@@ -89,10 +92,12 @@
   }
 
   let rotatingAngle = $state<number | null>(null)
+  /** the site a dragged connector end is about to glue to (page px) */
+  let glueAt = $state<{ x: number; y: number } | null>(null)
   let liveSize = $state<{ width: number; height: number } | null>(null)
 
   const placements = $derived(
-    editor.croppingId
+    editor.croppingId || editor.pointsId
       ? []
       : editor.selection
           .map((id) => ({ id, p: pagePlacement(editor.page, id) }))
@@ -117,7 +122,84 @@
     ].join(';')
   }
 
+  // ─────────────────────────── adjustment handles
+
+  /** the shape's yellow handles (a shape from the library with a parameter) */
+  const adjustHandles = $derived.by(() => {
+    const el = singleEl
+    if (el?.type !== 'shape' || el.path || !single || single.p.nested) return []
+    const a = adjustmentsOf(el.shapeId, el.adjust)
+    return a ? ADJUSTABLE[el.shapeId]!.handles(a, el.width, el.height) : []
+  })
+
+  /** drags a yellow handle: the shape's adjustment follows (PowerPoint) */
+  const beginAdjust = (name: string, e: PointerEvent) => {
+    const el = singleEl
+    if (el?.type !== 'shape') return
+    e.stopPropagation()
+    const def = ADJUSTABLE[el.shapeId]!
+    const box = { x: el.x, y: el.y, w: el.width, h: el.height, rotation: el.rotation ?? 0 }
+    startDrag(e, {
+      threshold: 1,
+      onStart: () => editor.beginGesture(),
+      onMove: (_dx, _dy, ev) => {
+        // the pointer in the shape's own px: turned back about its center, unflipped
+        const p = toPagePoint(ev.clientX, ev.clientY)
+        const a = (-box.rotation * Math.PI) / 180
+        const cx = box.x + box.w / 2
+        const cy = box.y + box.h / 2
+        let dx = (p.x - cx) * Math.cos(a) - (p.y - cy) * Math.sin(a)
+        let dy = (p.x - cx) * Math.sin(a) + (p.y - cy) * Math.cos(a)
+        if (el.flipH) dx = -dx
+        if (el.flipV) dy = -dy
+        const value = Math.round(def.set(name, dx + box.w / 2, dy + box.h / 2, box.w, box.h))
+        editor.updateElements(
+          [el.id],
+          (d) => {
+            if (d.type === 'shape') d.adjust = { ...def.defaults, ...d.adjust, [name]: value }
+          },
+          { transient: true },
+        )
+      },
+      onEnd: () => editor.endGesture(),
+    })
+  }
+
   // ─────────────────────────── single-element transforms
+
+  /** drags one end of a connector; near a connection site it glues there */
+  const beginConnectorEnd = (which: 'start' | 'end', e: PointerEvent) => {
+    const el = singleEl
+    if (el?.type !== 'line' || !el.connector) return
+    e.stopPropagation()
+    const fixed = connectorEnds(el)[which === 'start' ? 'end' : 'start']
+    startDrag(e, {
+      onStart: () => editor.beginGesture(),
+      onMove: (_dx, _dy, ev) => {
+        const pointer = toPagePoint(ev.clientX, ev.clientY)
+        const snap = nearestSite(editor.page, pointer, 14 / editor.zoom, el.id)
+        glueAt = snap?.at ?? null
+        const moved = snap?.at ?? pointer
+        const box = which === 'start' ? connectorBox(moved, fixed) : connectorBox(fixed, moved)
+        editor.updateElements(
+          [el.id],
+          (d) => {
+            if (d.type !== 'line' || !d.connector) return
+            Object.assign(d, { x: box.x, y: box.y, width: box.width, height: box.height })
+            d.connector.flipH = box.flipH || undefined
+            d.connector.flipV = box.flipV || undefined
+            if (snap) d.connector[which] = { id: snap.id, site: snap.site }
+            else delete d.connector[which]
+          },
+          { transient: true },
+        )
+      },
+      onEnd: () => {
+        glueAt = null
+        editor.endGesture()
+      },
+    })
+  }
 
   const beginResize = (handle: HandleId, e: PointerEvent) => {
     const el = singleEl
@@ -355,7 +437,20 @@
       {#if !locked}
         {#if singleEl.type === 'table' && !single.p.nested}{@render tableBorders(singleEl)}{/if}
         {@render handles(handlesFor(singleEl, single.p.nested), beginResize)}
-        {#if singleEl.type === 'line'}
+        {#each adjustHandles as h (h.name)}
+          <div
+            role="presentation"
+            class="oab-adjust-handle"
+            data-adjust={h.name}
+            style="left:{singleEl.type === 'shape' && singleEl.flipH
+              ? 100 - h.x
+              : h.x}%;top:{singleEl.type === 'shape' && singleEl.flipV ? 100 - h.y : h.y}%"
+            onpointerdown={(e) => beginAdjust(h.name, e)}
+          ></div>
+        {/each}
+        {#if singleEl.type === 'line' && singleEl.connector}
+          <!-- a connector has no rotate handle: its ends are dragged -->
+        {:else if singleEl.type === 'line'}
           <div
             role="presentation"
             class="oab-rotate-handle"
@@ -385,6 +480,30 @@
       {/if}
       {#if locked}<div class="oab-lock-hint">🔒</div>{/if}
     </div>
+  {/if}
+  {#if singleEl.type === 'line' && singleEl.connector && !single.p.nested && !singleEl.locked}
+    {@const ends = connectorEnds(singleEl)}
+    {#each [['start', ends.start] as const, ['end', ends.end] as const] as [which, at] (which)}
+      <div
+        role="presentation"
+        class="oab-handle oab-connector-end"
+        class:glued={!!singleEl.connector[which]}
+        data-connector-end={which}
+        style="left:{editor.pan.x + at.x * editor.zoom - HANDLE / 2}px;top:{editor.pan.y +
+          at.y * editor.zoom -
+          HANDLE / 2}px;width:{HANDLE}px;height:{HANDLE}px"
+        onpointerdown={(e) => beginConnectorEnd(which, e)}
+      ></div>
+    {/each}
+  {/if}
+  {#if glueAt}
+    <div
+      class="oab-glue-site"
+      data-glue-site
+      style="left:{editor.pan.x + glueAt.x * editor.zoom - 8}px;top:{editor.pan.y +
+        glueAt.y * editor.zoom -
+        8}px;width:16px;height:16px"
+    ></div>
   {/if}
 {:else if placements.length > 1}
   {#each placements as { id, p } (id)}

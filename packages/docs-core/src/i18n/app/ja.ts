@@ -122,6 +122,8 @@ export const ja = {
   appExportImagesProgress: '{count} 枚の画像をエクスポート中…',
   appExportImagesDone: '{count} 枚の画像を {dir} にエクスポートしました',
   appExportImagesFailed: '画像のエクスポートに失敗しました：{error}',
+  appExportImagesCanceled: '画像のエクスポートをキャンセルしました',
+  appExportImages: 'ページを画像としてエクスポート…',
   appMixedExportOpening:
     '用紙サイズが混在する文書:ページ プレビューを開き、ページごとに結合してエクスポートしています…',
   // Comments
@@ -576,4 +578,10 @@ export const ja = {
   appDocsFormatOpenUnsupported: 'この文書形式を開けませんでした。詳細：{details}',
   appDocsFormatSaveUnsupported: 'この文書は元の形式では保存できません。詳細：{details}',
   appDocsFormatWarning: '形式変換に関する注記：{details}',
+  appDocsConverterUnavailable:
+    'この形式にはドキュメントコンバーターが必要ですが、このビルドでは利用できません。',
+  appDocsConverterDownload: 'ドキュメントコンバーターをダウンロードしています… {percent}',
+  appDocsConverterStart: 'ドキュメントコンバーターを起動しています…',
+  appDocsConverterConvert: 'ドキュメントを変換しています… {percent}',
+  appDocsConverterCancelled: 'ドキュメントの変換がキャンセルされました。',
 } satisfies Record<keyof typeof zh, string>

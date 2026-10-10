@@ -3,11 +3,15 @@
   import type { ImageElement } from '../../types'
   import { cropGeometry } from '../../utils/crop'
   import { getRenderBridge, hasRenderBridge, shadowFilter } from './bridge'
+  import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
 
   let { el }: { el: ImageElement } = $props()
 
   const bridge = hasRenderBridge() ? getRenderBridge() : undefined
   const crop = $derived(cropGeometry(el))
+  /** inner and perspective shadows are layers; a plain outer one is a drop shadow */
+  const special = $derived(el.shadow && !isPlainShadow(el.shadow) ? el.shadow : null)
+  const radius = $derived(el.radius === 'circle' ? '50%' : `${el.radius}px`)
 
   const filter = $derived.by(() => {
     const f = el.filters
@@ -23,11 +27,33 @@
   })
 </script>
 
-<div style:width="100%" style:height="100%" style:filter={shadowFilter(el.shadow)}>
+<div
+  style:width="100%"
+  style:height="100%"
+  style:position="relative"
+  style:filter={special ? undefined : shadowFilter(el.shadow)}
+>
+  {#if special && !special.inner}
+    <!-- a scaled or skewed shadow: the picture's blurred silhouette beneath it -->
+    <div
+      aria-hidden="true"
+      data-shadow="perspective"
+      style:position="absolute"
+      style:left="0"
+      style:top="0"
+      style:width="100%"
+      style:height="100%"
+      style:border-radius={radius}
+      style:background={special.color}
+      style:transform-origin="0 0"
+      style:transform={shadowMatrix(special, el.width, el.height)}
+      style:filter={special.blur ? `blur(${special.blur / 2}px)` : undefined}
+    ></div>
+  {/if}
   <div
     style:width="100%"
     style:height="100%"
-    style:border-radius={el.radius === 'circle' ? '50%' : `${el.radius}px`}
+    style:border-radius={radius}
     style:overflow="hidden"
     style:position="relative"
     style:border={el.borderWidth && el.borderColor
@@ -75,6 +101,18 @@
         <circle cx="9" cy="9" r="2" />
         <path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21" />
       </svg>
+    {/if}
+    {#if special?.inner}
+      <!-- an inner shadow, cast inside the picture's edges -->
+      <div
+        aria-hidden="true"
+        data-shadow="inner"
+        style:position="absolute"
+        style:inset="0"
+        style:border-radius={radius}
+        style:pointer-events="none"
+        style:box-shadow="inset {special.x}px {special.y}px {special.blur}px {special.color}"
+      ></div>
     {/if}
   </div>
 </div>

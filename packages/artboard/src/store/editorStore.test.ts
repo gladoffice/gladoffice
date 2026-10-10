@@ -282,3 +282,41 @@ describe('rich text editing', () => {
     expect(styled.paragraphs).toBeUndefined()
   })
 })
+
+describe('Edit Points', () => {
+  it('turns the outline into a path and edits it as one undo step', () => {
+    const el = createShape({ shapeId: 'circle' })
+    store().addElements([el])
+    const before = store().doc
+    store().startEditPoints(el.id)
+    expect(store().pointsId).toBe(el.id)
+    const path = (findElement(store().doc.pages[0], el.id) as ShapeElement).path!
+    // absolute commands only: the circle's arcs became curves
+    expect(path).toMatch(/^M[-\d. ]+(C[-\d. ]+)+Z$/)
+    store().moveShapeVertex(el.id, 0, 50, 10)
+    store().stopEditPoints()
+    expect(store().pointsId).toBeNull()
+    expect((findElement(store().doc.pages[0], el.id) as ShapeElement).path).not.toBe(path)
+    store().undo()
+    expect(store().doc).toBe(before)
+  })
+})
+
+describe('guides', () => {
+  it("showing guides adds PowerPoint's centre guides; moving off the slide removes one", () => {
+    store().showGuides()
+    expect(store().doc.guides).toEqual([
+      { orient: 'v', pos: 500 },
+      { orient: 'h', pos: 400 },
+    ])
+    store().addGuide('v')
+    expect(store().doc.guides).toHaveLength(3)
+    store().moveGuide(2, 120)
+    expect(store().doc.guides![2]).toEqual({ orient: 'v', pos: 120 })
+    // dropped beyond the slide: gone
+    store().dropGuide(2, -10)
+    expect(store().doc.guides).toHaveLength(2)
+    store().dropGuide(1, 300)
+    expect(store().doc.guides![1]).toEqual({ orient: 'h', pos: 300 })
+  })
+})

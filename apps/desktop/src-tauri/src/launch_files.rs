@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /// Extensions the suite opens; matches the file associations in tauri.conf.json.
 const OPENABLE: &[&str] = &[
-    "docx", "docm", "dotx", "dotm", "xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv", "pptx", "pdf", "oab", "md",
-    "markdown", "txt", "html", "htm", "svg", "json",
+    "docx", "docm", "dotx", "dotm", "doc", "odt", "rtf", "xlsx", "xlsm", "xltx", "xltm", "xls",
+    "xlsb", "ods", "csv", "tsv", "pptx", "pptm", "ppsx", "potx", "pdf", "oab", "md", "markdown",
+    "txt", "html", "htm", "svg", "json",
 ];
 
 /// Keep only arguments that name existing files the suite can open.
@@ -55,7 +56,7 @@ mod tests {
     #[test]
     fn accepts_every_advertised_spreadsheet_extension_and_case_variant() {
         let scratch = Scratch::new();
-        let files: Vec<String> = ["xlsx", "xlsm", "xls", "xlsb", "ods", "csv", "tsv"]
+        let files: Vec<String> = ["xlsx", "xlsm", "xltx", "xltm", "xls", "xlsb", "ods", "csv", "tsv"]
             .into_iter()
             .flat_map(|extension| [extension.to_string(), extension.to_uppercase()])
             .map(|extension| scratch.file(&format!("report.{extension}")))
@@ -67,10 +68,12 @@ mod tests {
     #[test]
     fn accepts_word_macro_and_template_families() {
         let scratch = Scratch::new();
-        let files: Vec<String> = ["docx", "docm", "dotx", "dotm", "DOCM", "DOTX", "DOTM"]
-            .into_iter()
-            .map(|extension| scratch.file(&format!("document.{extension}")))
-            .collect();
+        let files: Vec<String> = [
+            "docx", "docm", "dotx", "dotm", "DOCM", "DOTX", "DOTM", "doc", "odt", "rtf", "RTF",
+        ]
+        .into_iter()
+        .map(|extension| scratch.file(&format!("document.{extension}")))
+        .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
         assert_eq!(openable_paths(args), files);
     }
@@ -79,7 +82,8 @@ mod tests {
     fn preserves_existing_supported_formats_and_argument_order() {
         let scratch = Scratch::new();
         let files: Vec<String> = [
-            "docx", "pptx", "pdf", "oab", "md", "markdown", "txt", "html", "htm", "svg", "json",
+            "docx", "pptx", "pptm", "ppsx", "potx", "pdf", "oab", "md", "markdown", "txt", "html",
+            "htm", "svg", "json",
         ]
         .into_iter()
         .map(|extension| scratch.file(&format!("document.{extension}")))

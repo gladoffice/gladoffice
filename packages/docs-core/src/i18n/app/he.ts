@@ -111,6 +111,8 @@ export const he = {
   appExportImagesProgress: 'מייצא {count} תמונות…',
   appExportImagesDone: '{count} תמונות יוצאו אל {dir}',
   appExportImagesFailed: 'ייצוא התמונות נכשל: {error}',
+  appExportImagesCanceled: 'ייצוא התמונות בוטל',
+  appExportImages: 'ייצוא עמודים כתמונות…',
   appMixedExportOpening:
     'גודלי נייר מעורבים: נפתחת תצוגה מקדימה של עימוד לייצוא עם איחוד לפי עמודים…',
   appSelectTextToComment: 'תחילה סמנו את הטקסט שעליו תרצו להעיר',
@@ -540,4 +542,9 @@ export const he = {
   appDocsFormatOpenUnsupported: 'לא ניתן היה לפתוח פורמט מסמך זה. פרטים: {details}',
   appDocsFormatSaveUnsupported: 'לא ניתן לשמור מסמך זה בפורמט המקור שלו. פרטים: {details}',
   appDocsFormatWarning: 'הערות על המרת פורמט: {details}',
+  appDocsConverterUnavailable: 'פורמט זה דורש את ממיר המסמכים, שאינו זמין בגרסה זו.',
+  appDocsConverterDownload: 'מוריד את ממיר המסמכים… {percent}',
+  appDocsConverterStart: 'מפעיל את ממיר המסמכים…',
+  appDocsConverterConvert: 'ממיר את המסמך… {percent}',
+  appDocsConverterCancelled: 'המרת המסמך בוטלה.',
 } satisfies Record<keyof typeof zh, string>

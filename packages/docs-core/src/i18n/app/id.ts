@@ -118,6 +118,8 @@ export const id = {
   appExportImagesProgress: 'Mengekspor {count} gambar…',
   appExportImagesDone: '{count} gambar diekspor ke {dir}',
   appExportImagesFailed: 'Gagal mengekspor gambar: {error}',
+  appExportImagesCanceled: 'Ekspor gambar dibatalkan',
+  appExportImages: 'Ekspor halaman sebagai gambar…',
   appMixedExportOpening:
     'Ukuran kertas campuran: membuka pratinjau paginasi untuk mengekspor halaman yang digabungkan…',
   appSelectTextToComment: 'Pilih teks yang ingin dikomentari terlebih dahulu',
@@ -554,4 +556,10 @@ export const id = {
   appDocsFormatSaveUnsupported:
     'Dokumen ini tidak dapat disimpan dalam format asalnya. Detail: {details}',
   appDocsFormatWarning: 'Catatan konversi format: {details}',
+  appDocsConverterUnavailable:
+    'Format ini memerlukan konverter dokumen, yang tidak tersedia di build ini.',
+  appDocsConverterDownload: 'Mengunduh konverter dokumen… {percent}',
+  appDocsConverterStart: 'Memulai konverter dokumen…',
+  appDocsConverterConvert: 'Mengonversi dokumen… {percent}',
+  appDocsConverterCancelled: 'Konversi dokumen dibatalkan.',
 } satisfies Record<keyof typeof zh, string>

@@ -685,3 +685,46 @@ it('agent RPC sanitizes a failed safe undo reconciliation without retrying the i
   expect(backend.undo).toHaveBeenCalledTimes(1)
   client.dispose()
 })
+
+it('agent RPC extends only matching pending acknowledgements and still times out after liveness stops', async () => {
+  vi.useFakeTimers()
+  try {
+    const sent: unknown[] = []
+    const client = createAgentRpcClient({
+      sessionId: 'mount-a',
+      send: (message) => sent.push(message),
+      timeoutMs: 1000,
+    })
+    const call = (operationId: string, name: string): CallRequest => ({
+      sessionId: 'mount-a',
+      requestId: `request-${operationId}`,
+      runId: 'run-a',
+      operationId,
+      expected: stamp,
+      call: { id: operationId, name, input: {} },
+    })
+    const writing = client.surface.execute(call('write', 'write_document'))
+    const other = client.surface.execute(call('other', 'rotate'))
+    const settled: string[] = []
+    void writing.then(() => settled.push('write'))
+    void other.then(() => settled.push('other'))
+    const isWrite = (request: { method: string; args: unknown }) =>
+      request.method === 'execute' && (request.args as CallRequest).call.name === 'write_document'
+    await vi.advanceTimersByTimeAsync(900)
+    expect(client.extend(isWrite)).toBe(1)
+    await vi.advanceTimersByTimeAsync(900)
+    expect(settled).toEqual(['other'])
+    expect(
+      client.extend(() => {
+        throw new Error('broken predicate')
+      }),
+    ).toBe(0)
+    await vi.advanceTimersByTimeAsync(200)
+    expect(await writing).toMatchObject({ ok: false, code: 'indeterminate' })
+    expect(sent).toHaveLength(2)
+    client.dispose()
+    expect(client.extend(() => true)).toBe(0)
+  } finally {
+    vi.useRealTimers()
+  }
+})
