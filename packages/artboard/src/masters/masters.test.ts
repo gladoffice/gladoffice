@@ -2,7 +2,7 @@
 // Slide Master view (docs/spec/editors.md, Slide Master view).
 import { describe, expect, it } from 'vitest'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
-import type { TextElement } from '../types'
+import type { CanvasElement, TextElement } from '../types'
 import { createDocument, createPage, createShape } from '../utils/factory'
 import { layoutOfPage, mastersOf, propagateMasters } from './masters'
 
@@ -58,6 +58,34 @@ describe('closing master view moves placeholders and replaces background graphic
     expect(doc.pages[0]!.elements[0]!.hidden).toBeUndefined()
     expect(doc.pages[1]!.elements[0]!.hidden).toBe(true)
     expect(doc.layouts!.find((l) => l.id === 'title-content')!.placeholders[0]!.y).toBe(500)
+  })
+
+  it("the master title's font and colour reach every layout and slide, but not a slide's own", () => {
+    const doc = deck()
+    const title = (els: CanvasElement[]) =>
+      els.find((e) => (e as TextElement).placeholder === 'title') as TextElement
+    // a run with the inherited colour spelled out (as PowerPoint files bring it)
+    const first = title(doc.pages[0]!.elements)
+    first.paragraphs = [
+      { runs: [{ text: first.text, color: first.color }] },
+    ] as TextElement['paragraphs']
+    // the second slide's title has a colour of its own
+    title(doc.pages[1]!.elements).color = '#00aa00'
+    const before = structuredClone(doc.masters!)
+    const master = doc.masters!.find((m) => m.kind === 'master')!
+    const mt = title(master.page.elements)
+    mt.fontFamily = 'Georgia'
+    mt.color = '#c00000'
+
+    propagateMasters(doc, before)
+    for (const lp of doc.masters!.filter((m) => m.kind === 'layout')) {
+      const t = title(lp.page.elements)
+      if (t) expect(t).toMatchObject({ fontFamily: 'Georgia', color: '#c00000' })
+    }
+    const t0 = title(doc.pages[0]!.elements)
+    expect(t0).toMatchObject({ fontFamily: 'Georgia', color: '#c00000' })
+    expect(t0.paragraphs![0]!.runs[0]!.color).toBe('#c00000')
+    expect(title(doc.pages[1]!.elements)).toMatchObject({ fontFamily: 'Georgia', color: '#00aa00' })
   })
 
   it('nothing changed: slides stay exactly as they were', () => {

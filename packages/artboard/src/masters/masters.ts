@@ -76,6 +76,29 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const placement = (b: TextElement | undefined) =>
   b && [b.x, b.y, b.width, b.height, b.fontSize, b.fontWeight, b.align, b.verticalAlign]
 
+/** text styles a placeholder passes down (font size and weight go with its placement) */
+type Inherited = 'fontFamily' | 'color' | 'italic' | 'fontSize' | 'fontWeight'
+
+/**
+ * A placeholder takes its parent's new text style where it still had the parent's old
+ * one (it was inherited, not set), runs included; a value of its own stays.
+ */
+function inherit(
+  child: TextElement,
+  was: TextElement | undefined,
+  now: TextElement | undefined,
+  keys: Inherited[],
+): void {
+  if (!was || !now) return
+  for (const key of keys) {
+    if (same(was[key], now[key])) continue
+    if (same(child[key], was[key])) Object.assign(child, { [key]: now[key] })
+    for (const p of child.paragraphs ?? [])
+      for (const r of p.runs as Array<Partial<Record<Inherited, unknown>>>)
+        if (key in r && same(r[key], was[key])) r[key] = now[key]
+  }
+}
+
 /** the background a slide of a layout inherits: the layout's own, else the master's */
 function inheritedBackground(masters: MasterPage[], layout: string | undefined) {
   const lp = masters.find((m) => m.kind === 'layout' && m.layout === layout)
@@ -99,6 +122,21 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
   const master = masters.find((m) => m.kind === 'master')
   const layoutPage = (id: string | undefined) =>
     masters.find((m) => m.kind === 'layout' && m.layout === id)
+  // the master's placeholders pass their text style to the layouts' of the same role
+  const oldMaster = before.find((m) => m.kind === 'master')
+  const role = (mp: MasterPage | undefined, r: TextElement['placeholder']) =>
+    mp?.page.elements.find((el): el is TextElement => isPlaceholder(el) && el.placeholder === r)
+  for (const lp of masters)
+    if (lp.kind === 'layout')
+      for (const el of lp.page.elements)
+        if (isPlaceholder(el))
+          inherit(el, role(oldMaster, el.placeholder), role(master, el.placeholder), [
+            'fontFamily',
+            'color',
+            'italic',
+            'fontSize',
+            'fontWeight',
+          ])
   doc.layouts = masters.filter((m) => m.kind === 'layout').map(layoutOfPage)
   // a layout whose background was changed in the view has its own; the others show the
   // master's
@@ -120,7 +158,6 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
 
     // background graphics: replaced when the master's or the layout's changed (hidden
     // ones stay hidden); untouched slides keep their copies as they are
-    const oldMaster = before.find((m) => m.kind === 'master')
     const oldLayout = before.find((m) => m.kind === 'layout' && m.layout === page.layout)
     const graphicsChanged =
       !same(graphics(oldMaster), graphics(master)) || !same(graphics(oldLayout), graphics(lp))
@@ -144,6 +181,7 @@ export function propagateMasters(doc: ArtboardDocument, before: MasterPage[]): v
     for (const el of page.elements) {
       if (!isPlaceholder(el)) continue
       const box = boxes.find((b) => b.placeholder === el.placeholder)
+      if (box) inherit(el, oldBoxes.get(box.placeholder), box, ['fontFamily', 'color', 'italic'])
       if (!box || same(placement(box), placement(oldBoxes.get(box.placeholder)))) continue
       Object.assign(el, {
         x: box.x,
