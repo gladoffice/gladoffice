@@ -213,6 +213,7 @@ Unit tests (`apps/web/tests/agent-dock.test.ts`):
 - `a failed launch releases its captured selection`
 - `New chat abandons the writer, releases queued selections and clears the session`
 - `a Docs tab's model drives the remote edit queue and confirms Clear`
+- `the OCR toggle reaches only its own tab session`
 
 Component tests (`apps/web/tests/components/agent-dock.test.ts`, client-compiled
 Svelte in jsdom):

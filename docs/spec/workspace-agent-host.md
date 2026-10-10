@@ -234,4 +234,7 @@ Docs and PDF implement it; editors without it bound their own capture maps.
 Acceptance: `queue channel validates shapes and scopes requests by session`,
 `queue snapshots are pushed live and not repeated`, `remote queue requests fail
 on timeout and disposal`, `endpoint routes queue requests and selection release to
-the editor handle`, `workspace releases the selection of a dropped launch`.
+the editor handle`, `workspace releases the selection of a dropped launch`,
+`workspace mount exposes a remote edit queue only when the editor announces one`,
+`Docs browser entry exposes its batch edit queue and releases captured selections`,
+`PDF agent releases a captured selection the shell no longer holds`.

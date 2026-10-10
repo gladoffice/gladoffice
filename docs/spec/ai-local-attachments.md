@@ -184,6 +184,8 @@ failure keeps the panel's generic attachment error.
 
 - `the OCR toggle is off by default and forwards the per-session choice`
 - `attachment failures show the localized reason for their code`
+- `a panel without an OCR port shows no toggle`
+- `without localized attachment strings the English reason is shown`
 - `workspace OCR is off by default and set per session with the UI language`
 - `an image needs the OCR opt-in, and with OCR on its recognized text reaches the provider`
 
