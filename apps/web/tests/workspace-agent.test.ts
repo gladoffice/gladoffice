@@ -1044,3 +1044,110 @@ it('workspace retains a failed acquisition cleanup lease and its shell barrier u
   expect(await saving).toBe(true)
   expect(output.closed).toBe(false)
 })
+
+/**
+ * Mount an output in a real CodeMirror view holding the real Code & Text output
+ * reservation, wired as apps/code/src/mount.svelte.ts wires it. (The shell test
+ * project has no Svelte compiler for the editor's component.)
+ */
+async function mountCode(tab: import('../src/lib/workspace.svelte').Tab) {
+  const { EditorView } = await import('@codemirror/view')
+  const { createCodeOutputReservation } = await import('../../code/src/output-reservation')
+  let view!: InstanceType<typeof EditorView>
+  const container = document.body.appendChild(document.createElement('div'))
+  await workspace.mountInPage(tab, container, async () => ({
+    mountEditor: async (parent: HTMLElement, context: EditorContext) => {
+      let edited = false
+      view = new EditorView({
+        parent,
+        doc: new TextDecoder().decode(context.file!.bytes),
+        extensions: EditorView.updateListener.of((update) => {
+          if (!update.docChanged) return
+          edited = true
+          context.onDirty(true)
+        }),
+      })
+      const reservation = createCodeOutputReservation({ view: () => view, edited: () => edited })
+      return {
+        reserveAgentOutput: async () => reservation.reserve(),
+        async save() {
+          reservation.assertWritable()
+          return { ...context.file!, bytes: new TextEncoder().encode(view.state.doc.toString()) }
+        },
+        dispose() {
+          reservation.dispose()
+          view.destroy()
+        },
+      }
+    },
+  }))
+  await vi.waitFor(() => expect(tab.mounted).toBe(true))
+  return view
+}
+async function twoOutputs() {
+  const published = await publish()
+  const { source, output, context, receipt } = published
+  const result = await source.agentMount!.surface.execute({
+    sessionId: source.agentSessionId,
+    requestId: 'execute-2',
+    runId: 'run',
+    operationId: 'output-2',
+    expected: receipt.source,
+    call: { id: 'call-2', name: 'create', input: {} },
+  })
+  if (!result.ok) throw new Error('Expected second output')
+  const second = workspace.workspace.tabs.find((tab) => tab !== source && tab !== output)!
+  return { ...published, second, context, receiptIds: [receipt.id, result.value.receipts[0].id] }
+}
+
+it('strong multi-output undo locks real mounted editors and removes every output in one shell turn', async () => {
+  const { source, output, second, context, receiptIds } = await twoOutputs()
+  const first = await mountCode(output),
+    other = await mountCode(second)
+  const prepared = await context.agentHost!.reserveOutputUndo!({
+    sessionId: source.agentSessionId,
+    requestId: 'strong-both',
+    receiptIds,
+  })
+  if (!prepared.ok) throw new Error(prepared.message)
+  for (const view of [first, other]) {
+    expect(view.state.readOnly).toBe(true)
+    view.dispatch({ changes: { from: 0, insert: 'late ' } })
+    expect(view.state.doc.toString()).toBe('AB')
+  }
+  expect(output.generation).toBe(0)
+  // A user save waits behind the strong barrier and never runs for a removed output.
+  const save = workspace.saveTab(second)
+  const commit = {
+    sessionId: source.agentSessionId,
+    requestId: 'commit-both',
+    reservationId: prepared.value.reservationId,
+  }
+  expect(await context.agentHost!.undoOutputs(commit)).toMatchObject({
+    ok: true,
+    value: { status: 'undone', undoneReceiptIds: receiptIds },
+  })
+  expect(workspace.workspace.tabs).toEqual([source])
+  expect(await save).toBe(false)
+  expect(await context.agentHost!.releaseOutputUndo!(commit)).toEqual({ ok: true, value: false })
+  expect(f.files.save).not.toHaveBeenCalled()
+})
+
+it('strong multi-output undo refuses an edited mounted output and releases the other editor', async () => {
+  const { source, output, second, context, receiptIds } = await twoOutputs()
+  const first = await mountCode(output),
+    other = await mountCode(second)
+  other.dispatch({ changes: { from: 0, insert: 'user ' } })
+  expect(
+    await context.agentHost!.reserveOutputUndo!({
+      sessionId: source.agentSessionId,
+      requestId: 'strong-edited',
+      receiptIds,
+    }),
+  ).toMatchObject({ ok: false, code: 'conflict' })
+  expect(workspace.workspace.tabs).toEqual([source, output, second])
+  expect(first.state.readOnly).toBe(false)
+  first.dispatch({ changes: { from: 0, insert: 'ok ' } })
+  expect(first.state.doc.toString()).toBe('ok AB')
+  expect(other.state.doc.toString()).toBe('user AB')
+})
