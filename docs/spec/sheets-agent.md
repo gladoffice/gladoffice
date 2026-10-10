@@ -607,7 +607,8 @@ It never reports `undone` or a clean failure for a partially applied state.
   Background outputs that were never mounted are locked by the shell barrier
   alone. Acceptance:
   - `mixed undo locks an opened output editor, restores the source and closes the output`
-  - `mixed undo refuses an opened output the user edited (reported|unreported) and changes nothing`
+  - `mixed undo refuses an opened output the user edited (reported) and changes nothing`
+  - `mixed undo refuses an opened output the user edited (unreported) and changes nothing`
 - An unresolved compensation keeps its locks until a reconciliation succeeds. A
   persistently failing observer therefore keeps the source save barrier and the
   outputs locked until the page is closed. Receipts and decisions are memory-only;
