@@ -6,7 +6,7 @@ import {
   createImage,
   createLine,
   ADJUSTABLE,
-  adjustableFor,
+  shapeForPreset,
   connectionSites,
   connectorBox,
   connectorEnds,
@@ -17,6 +17,7 @@ import {
   safeLinkUrl,
   uid,
   warpDrawn,
+  warpEnvelope,
   type ArtboardDocument,
   type BackgroundImage,
   type Effects,
@@ -165,47 +166,6 @@ function toBase64(bytes: Uint8Array): string {
 /** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
 const css = (color: string | undefined, fallback = '#000000') => (color ?? fallback).toLowerCase()
 const round = (n: number) => Math.round(n * 100) / 100
-
-/** library shapes that match a preset at any size, and the nearest ones for the rest */
-const PRESET_SHAPES: Record<string, string> = {
-  rect: 'rect',
-  ellipse: 'circle',
-  triangle: 'triangle',
-  rtTriangle: 'right-triangle',
-  diamond: 'diamond',
-  roundRect: 'rounded-rect',
-  pentagon: 'pentagon',
-  hexagon: 'hexagon',
-  octagon: 'octagon',
-  parallelogram: 'parallelogram',
-  trapezoid: 'trapezoid',
-  plus: 'cross',
-  pie: 'pie',
-  moon: 'crescent',
-  donut: 'ring',
-  rightArrow: 'arrow-right',
-  leftArrow: 'arrow-left',
-  upArrow: 'arrow-up',
-  downArrow: 'arrow-down',
-  leftRightArrow: 'arrow-double',
-  chevron: 'chevron-right',
-  star4: 'star-4',
-  star5: 'star-5',
-  star6: 'star-6',
-  star8: 'star-8',
-  star12: 'burst-12',
-  star16: 'burst-16',
-  heart: 'heart',
-  cloud: 'cloud',
-  lightningBolt: 'lightning',
-  wedgeRectCallout: 'speech-bubble',
-  wedgeRoundRectCallout: 'speech-bubble',
-  wedgeEllipseCallout: 'speech-round',
-  cloudCallout: 'thought-bubble',
-  sun: 'sun',
-}
-/** presets whose library twin is exact; the rest of the table is the nearest look */
-const EXACT_PRESETS = new Set(['rect', 'ellipse', 'triangle', 'rtTriangle', 'diamond'])
 
 const ARROW_CAPS: Record<ArrowEndRender['type'], LineCap> = {
   arrow: 'arrow',
@@ -528,9 +488,11 @@ function textElement(
 ): TextElement | null {
   if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
   if (body.extrusion3d) note(ctx, 'text.layout', 'approx', name)
-  // WordArt warp: arches, circles and waves draw along their path, the rest unwarped
+  // WordArt warp: arches, circles and waves draw along their path, envelopes glyph by
+  // glyph (approx), the buttons unwarped (approx)
   const warp = body.txWarp && body.txWarp.prst !== 'textNoShape' ? body.txWarp : undefined
-  if (warp && !warpDrawn(warp.prst)) note(ctx, 'text.warp', 'approx', name)
+  if (warp && (!warpDrawn(warp.prst) || warpEnvelope(warp.prst)))
+    note(ctx, 'text.warp', 'approx', name)
   // text direction and columns (schema 3)
   const vertical: TextElement['vertical'] =
     body.vert === 'vert'
@@ -690,7 +652,13 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     effects(node, ctx, name)
     return lineNode(node, ctx)
   }
-  if (node.extrusion) note(ctx, 'shape.3d', 'approx', name)
+  // a straight-on top bevel draws as a lighting gradient; other 3-D draws flat
+  const scene = src?.scene3d
+  const bevel = scene?.bevelTop
+  const flatBevel =
+    !!bevel && !scene!.extrusionEmu && !scene!.cameraRot && /Front$/.test(scene!.cameraPreset)
+  if (bevel) note(ctx, 'shape.bevel', 'approx', name)
+  if (node.extrusion && !flatBevel) note(ctx, 'shape.3d', 'approx', name)
   if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx', name)
   const body = src?.text
   const local = { x: 0, y: 0, w, h }
@@ -708,21 +676,23 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
 
   const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
   const pill = prst === 'roundRect' && (node.cornerRadiusPx ?? 0) >= Math.min(w, h) / 2 - 0.5
-  // a preset with yellow handles here keeps its adjustments and draws from them
-  const adjustable = !pill && prst ? adjustableFor(prst) : undefined
-  const exact =
-    pill ||
-    !!adjustable ||
-    (!!prst &&
-      EXACT_PRESETS.has(prst) &&
-      (prst !== 'triangle' || (src?.adjust?.adj ?? 50000) === 50000))
-  // the panel shows the nearest library shape; the outline itself comes as a path
-  const shapeId = pill ? 'pill' : (adjustable ?? (prst && PRESET_SHAPES[prst]) ?? 'rect')
+  // a preset the library draws (all of PowerPoint's) keeps its adjustments and draws from
+  // them; a freeform comes as its path
+  const library = !pill && prst ? shapeForPreset(prst) : undefined
+  const adjustable = library ? ADJUSTABLE[library] : undefined
+  const exact = pill || !!library
+  const shapeId = pill ? 'pill' : (library ?? 'rect')
   const path = exact ? undefined : outline(node, w, h)
   if (!exact && !path) note(ctx, 'shape.preset', 'approx', name)
-  if (node.fillPathData || node.strokePathData) note(ctx, 'shape.open-path', 'approx', name)
+  if (!exact && (node.fillPathData || node.strokePathData))
+    note(ctx, 'shape.open-path', 'approx', name)
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
   const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill', name) : undefined
+  // a pattern fill: PowerPoint's preset in its two colours
+  const pattern =
+    node.fill.kind === 'pattern'
+      ? { preset: node.fill.preset, fg: css(node.fill.fg), bg: css(node.fill.bg) }
+      : undefined
   const stroke = node.stroke && node.stroke.widthPx > 0 ? node.stroke : undefined
   const shape = createShape({
     shapeId,
@@ -731,8 +701,18 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     y: round(y),
     width: round(w),
     height: round(h),
-    fill: picture ? 'transparent' : fill(node.fill, ctx, name),
+    fill: picture ? 'transparent' : pattern ? pattern.fg : fill(node.fill, ctx, name),
     ...(picture ? { fillImage: picture } : {}),
+    ...(pattern ? { fillPattern: pattern } : {}),
+    ...(bevel
+      ? {
+          bevel: {
+            width: round(bevel.wEmu / EMU_PER_PX),
+            height: round(bevel.hEmu / EMU_PER_PX),
+            preset: bevel.preset,
+          },
+        }
+      : {}),
     strokeWidth: stroke ? round(stroke.widthPx) : 0,
     ...(stroke
       ? { stroke: css(stroke.color), strokeStyle: strokeStyle(stroke), ...strokeLook(stroke) }
@@ -741,12 +721,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     ...(node.box.flipV ? { flipV: true } : {}),
     ...(name ? { name } : {}),
     ...(adjustable
-      ? {
-          adjust: {
-            ...ADJUSTABLE[adjustable]!.defaults,
-            ...pick(src?.adjust, ADJUSTABLE[adjustable]!.defaults),
-          },
-        }
+      ? { adjust: { ...adjustable.defaults, ...pick(src?.adjust, adjustable.defaults) } }
       : {}),
   })
   const sh = shadow(node.shadow)

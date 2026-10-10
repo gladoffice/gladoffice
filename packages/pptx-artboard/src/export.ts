@@ -25,9 +25,11 @@ import {
   type ImageElement,
   type LineCap,
   type LineElement,
+  type PatternFill,
   type Shadow,
   type ShapeElement,
   type TextElement,
+  shapeById,
   shapeGeometry,
 } from '@gladoffice/artboard/model'
 import {
@@ -223,6 +225,12 @@ const PRESETS: Record<
   pill: { kind: 'roundRect', adjustments: { adj: 50000 } },
 }
 
+/** a PowerPoint preset the library draws from its definition saves as that preset */
+const presetOf = (shapeId: string) => {
+  const kind = shapeById(shapeId).preset
+  return kind ? { kind } : undefined
+}
+
 /** a colour as `<a:srgbClr>`, its alpha as `<a:alpha>` */
 function colorXml(css: string): string | null {
   const c = hexColor(css)
@@ -290,7 +298,7 @@ async function shape(
     ? undefined
     : adjustable
       ? { kind: adjustable.preset, adjustments: { ...adjustable.defaults, ...el.adjust } }
-      : PRESETS[el.shapeId]
+      : (PRESETS[el.shapeId] ?? presetOf(el.shapeId))
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
   const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha
@@ -339,6 +347,8 @@ async function shape(
   }
   rotate(added, el.rotation)
   addEffects(slide, added.id, el)
+  if (el.fillPattern) patternFill(slide, added.id, el.fillPattern, el.opacity)
+  if (el.bevel) addBevel(slide, added.id, el.bevel)
   if (typeof el.fill !== 'string') {
     const patch = gradient(el.fill)
     if (patch) setElementFill(opened, slide, added.id, patch)
@@ -346,6 +356,29 @@ async function shape(
   // a picture or texture fill replaces the colour (the notice names a missing picture)
   if (el.fillImage) return shapePicture(opened, slide, added.id, el.fillImage, load)
   return true
+}
+
+/** a pattern fill as `<a:pattFill>` in place of the shape's solid fill */
+function patternFill(slide: Slide, id: string, pattern: PatternFill, opacity: number): void {
+  const live = slide.elements.find((e) => e.id === id)
+  const fg = colorXml(withOpacity(pattern.fg, opacity) ?? '#000000')
+  const bg = colorXml(withOpacity(pattern.bg, opacity) ?? '#ffffff')
+  if (!live || !fg || !bg) return
+  const xml = `<a:pattFill prst="${pattern.preset}"><a:fgClr>${fg}</a:fgClr><a:bgClr>${bg}</a:bgClr></a:pattFill>`
+  live.anchor.originalXml = live.anchor.originalXml.replace(
+    /(<\/a:prstGeom>|<\/a:custGeom>)(<a:solidFill>(?:(?!<\/a:solidFill>)[\s\S])*<\/a:solidFill>|<a:noFill\/>)?/,
+    `$1${xml}`,
+  )
+}
+
+/** PowerPoint's top bevel: a straight-on scene and the shape's `<a:sp3d><a:bevelT>` */
+function addBevel(slide: Slide, id: string, bevel: NonNullable<ShapeElement['bevel']>): void {
+  const live = slide.elements.find((e) => e.id === id)
+  if (!live) return
+  const xml =
+    '<a:scene3d><a:camera prst="orthographicFront"/><a:lightRig rig="threePt" dir="t"/></a:scene3d>' +
+    `<a:sp3d><a:bevelT w="${emu(bevel.width)}" h="${emu(bevel.height)}" prst="${bevel.preset}"/></a:sp3d>`
+  live.anchor.originalXml = live.anchor.originalXml.replace('</p:spPr>', `${xml}</p:spPr>`)
 }
 
 /** Arrowheads PowerPoint can draw; square and bar caps have no equivalent. */

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocument, createText } from '../utils/factory'
 import { pageToSvg } from '../export/svg'
 import { parseOab, serializeDoc } from '../export/oab'
-import { warpDrawn, warpLength, warpPath } from './warp'
+import { warpDrawn, warpGlyphs, warpLength, warpPath, WARP_GALLERY } from './warp'
 
 const box = (preset: string) => ({
   warp: { preset },
@@ -17,7 +17,8 @@ const box = (preset: string) => ({
 describe('WordArt warp', () => {
   it('arches, circles and waves draw along their path', () => {
     expect(warpDrawn('textArchUp')).toBe(true)
-    expect(warpDrawn('textInflate')).toBe(false)
+    expect(warpDrawn('textInflate')).toBe(true)
+    expect(warpDrawn('textButton')).toBe(false)
     // an arch up: the upper half of an ellipse one ascent inside the box
     expect(warpPath(box('textArchUp'))).toBe('M 32 100 A 168 68 0 0 1 368 100')
     expect(warpPath(box('textArchDown'))).toMatch(/^M 8 100 A 192 92 0 0 0 392 100$/)
@@ -27,6 +28,51 @@ describe('WordArt warp', () => {
     // half an ellipse's perimeter, and a full one for the circle
     expect(warpLength(box('textArchUp'))).toBeCloseTo(387.5, 0)
     expect(warpLength(box('textCircle'))).toBeCloseTo(775.1, 0)
+  })
+
+  it('envelope warps stretch each glyph between the preset’s lines', () => {
+    const el = createText({
+      text: 'AAAAA',
+      width: 400,
+      height: 200,
+      fontSize: 40,
+      autoHeight: false,
+      warp: { preset: 'textInflate' },
+    })
+    const same = () => 20
+    const glyphs = warpGlyphs(el, same)!
+    expect(glyphs.map((g) => g.char).join('')).toBe('AAAAA')
+    // the line fills the box's width
+    expect(glyphs[0]!.matrix[4]).toBe(0)
+    expect(glyphs[4]!.matrix[4] + glyphs[4]!.matrix[0] * 20).toBeCloseTo(400)
+    // inflate: the middle glyph is the tallest, the ends alike and upright
+    const heights = glyphs.map((g) => g.matrix[3])
+    expect(heights[2]).toBeGreaterThan(heights[0]!)
+    expect(heights[0]).toBeCloseTo(heights[4]!)
+    expect(glyphs[0]!.matrix[1]).toBeCloseTo(0)
+    // a slant leans every glyph the same way
+    const slant = warpGlyphs({ ...el, warp: { preset: 'textSlantUp' } }, same)!
+    expect(slant.every((g) => g.matrix[1] < 0)).toBe(true)
+    // two paragraphs share the band, the first above the second
+    const two = warpGlyphs({ ...el, text: 'AB\nCD', paragraphs: undefined }, same)!
+    expect(two.map((g) => g.char).join('')).toBe('ABCD')
+    expect(two[2]!.matrix[5]).toBeGreaterThan(two[0]!.matrix[5])
+    // a path warp has no envelope
+    expect(warpGlyphs({ ...el, warp: { preset: 'textArchUp' } })).toBeNull()
+  })
+
+  it('an envelope warp exports its glyphs, each with its own transform', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    doc.pages[0]!.elements.push(
+      createText({ text: 'Wide', autoHeight: false, height: 200, warp: { preset: 'textChevron' } }),
+    )
+    const svg = new DOMParser().parseFromString(pageToSvg(doc, 0), 'image/svg+xml')
+    const texts = [...svg.querySelectorAll('text[transform^="matrix("]')]
+    expect(texts.map((t) => t.textContent).join('')).toBe('Wide')
+  })
+
+  it('the warp gallery offers PowerPoint’s Transform presets', () => {
+    expect(WARP_GALLERY.map((g) => g.presets.length)).toEqual([4, 36])
   })
 
   it('a warped box draws its text on a textPath in the SVG export', () => {

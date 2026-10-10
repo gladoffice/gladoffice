@@ -8,6 +8,9 @@
  * 0–100 view box.
  */
 
+import { presetDrawing, presetHandles, presetMove } from './ooxml-geometry'
+import { OOXML_SHAPES } from './ooxml-shapes'
+
 export interface AdjustHandle {
   /** the adjustment this handle sets */
   name: string
@@ -24,7 +27,16 @@ export interface Adjustable {
   path(a: Record<string, number>, w: number, h: number): string
   handles(a: Record<string, number>, w: number, h: number): AdjustHandle[]
   /** the value an adjustment takes with its handle dragged to (x, y) px */
-  set(name: string, x: number, y: number, w: number, h: number): number
+  set?(name: string, x: number, y: number, w: number, h: number): number
+  /** the adjustments a handle (named by its first adjustment) dragged to (x, y) px sets */
+  move?(
+    name: string,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    a: Record<string, number>,
+  ): Record<string, number>
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
@@ -214,6 +226,22 @@ export const ADJUSTABLE: Record<string, Adjustable> = {
     handles: (a, w, h) => [at('adj', (Math.min(w, h) * a.adj!) / 100000, h / 2, w, h)],
     set: (_n, x, _y, w, h) => clamp((x / Math.min(w, h)) * 100000, 0, 50000),
   },
+}
+
+// every other preset with adjustments: its handles from its ECMA-376 definition
+const written = new Set(Object.values(ADJUSTABLE).map((a) => a.preset))
+for (const [preset, def] of Object.entries(OOXML_SHAPES)) {
+  if (!def.av || written.has(preset)) continue
+  const index = (name: string, w: number, h: number, a: Record<string, number>) =>
+    presetHandles(def, w, h, a).findIndex((hd) => hd.refs[0] === name)
+  ADJUSTABLE[`prst:${preset}`] = {
+    preset,
+    defaults: { ...def.av },
+    path: (a, w, h) => presetDrawing(def, w, h, a).d,
+    handles: (a, w, h) =>
+      presetHandles(def, w, h, a).map((hd) => at(hd.refs[0]!, hd.x, hd.y, w, h)),
+    move: (name, x, y, w, h, a) => presetMove(def, index(name, w, h, a), x, y, w, h, a),
+  }
 }
 
 /** A shape's adjustments: its own values over the preset's defaults. */
