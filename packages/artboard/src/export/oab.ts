@@ -7,7 +7,6 @@ import type {
   MediaElement,
   TableCell,
   TableElement,
-  TextElement,
 } from '../types'
 import { cleanParagraphs, sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
