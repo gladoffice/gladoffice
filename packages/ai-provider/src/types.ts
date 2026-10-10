@@ -62,16 +62,7 @@ export interface AiProviderMeta {
 
 /** Image generation / media analysis backends (separate from the chat provider) */
 export type AiMediaProviderId =
-  | 'legacyCloud'
-  | 'openai'
-  | 'gemini'
-  | 'doubao'
-  | 'glm'
-  | 'xai'
-  | 'qwen'
-  | 'minimax'
-  | 'deepseek'
-  | 'custom'
+  'openai' | 'gemini' | 'doubao' | 'glm' | 'xai' | 'qwen' | 'minimax' | 'deepseek' | 'custom'
 
 /** wire shape of the image endpoint */
 export type AiImageProtocol = 'openai-images' | 'gemini' | 'dashscope' | 'minimax'
@@ -121,30 +112,11 @@ export interface AiMediaSettings {
   provider?: AiMediaProviderId | undefined
 }
 
-/** web/image search backends; Parallel supports both a user key and free keyless search */
-export type AiSearchProviderId =
-  'legacyCloud' | 'serper' | 'serply' | 'tavily' | 'parallel' | 'exa' | 'firecrawl'
-
-export interface AiSearchProviderMeta {
-  id: AiSearchProviderId
-  label: string
-  keyPlaceholder: string
-  /** the backend also serves image search (otherwise image search falls back to free sources) */
-  imageSearch: boolean
-}
-
-export interface AiSearchSettings {
-  provider: AiSearchProviderId
-  providers: Record<Exclude<AiSearchProviderId, 'legacyCloud'>, { apiKey: string }>
-}
-
 export interface AiSettings {
   provider: AiProviderId
   providers: Record<AiProviderId, AiProviderConfig>
   /** Optional direct-provider image generation and media analysis settings. */
   media?: AiMediaSettings | undefined
-  /** Optional explicitly selected search backend; absent disables search. */
-  search?: AiSearchSettings | undefined
   /** Deprecated compatibility flag. Hosted cloud tools are always disabled. */
   gskToolsEnabled?: boolean
   /**
