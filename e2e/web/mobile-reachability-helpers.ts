@@ -231,7 +231,24 @@ export async function saveMobileBytes(
   await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
   const item = frame.getByRole('menuitem', { name: FILE_MENU_LABELS[lang].saveAs, exact: false })
   await expectReachable(item)
-  const [download] = await Promise.all([page.waitForEvent('download'), item.click()])
+  const next = page.waitForEvent('download')
+  await item.click()
+  // Editors that write several formats first ask for the type (docs/spec/shell.md,
+  // Save as type); keep the current one and require the chooser to be reachable too.
+  const chooser = page.locator('#save-format-dialog')
+  const first = await Promise.race([
+    next.then(() => 'download' as const),
+    chooser.waitFor({ state: 'visible' }).then(
+      () => 'chooser' as const,
+      () => 'download' as const,
+    ),
+  ])
+  if (first === 'chooser') {
+    await expectChromeRegion(chooser)
+    await inspectControls(chooser)
+    await clickReachable(chooser.locator('button[value="save"]'))
+  }
+  const download = await next
   const path = info.outputPath(filename)
   await download.saveAs(path)
   expect(await download.failure()).toBeNull()
