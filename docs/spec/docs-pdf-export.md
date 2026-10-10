@@ -22,7 +22,8 @@ export waits or renders cancels it.
 - Each sheet is copied into an invisible holder inside the preview, so neither the
   editor nor the visible preview changes during an export. Editor-only chrome that
   the print stylesheet hides (section-break and protected-block labels, content-control
-  boxes, page-break bands, resize handles and anchor markers) is hidden in the copy too;
+  boxes, page-break bands, header and footer guide lines, resize handles and anchor
+  markers) is hidden in the copy too;
   the sheet's on-screen page number is removed.
 - The page is a picture of everything but its text (`modern-screenshot`'s
   foreignObject SVG, drawn at 192 dpi into a JPEG, on white in either theme). The text

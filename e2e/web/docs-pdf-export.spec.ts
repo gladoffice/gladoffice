@@ -153,8 +153,11 @@ function pagePicture(pdf: PDFDocument, page: PDFPage): Uint8Array {
   throw new Error('the page has no picture')
 }
 
-/** Pixels of a JPEG close to the picture's red, decoded by the browser. */
-async function redPixels(page: Page, jpeg: Uint8Array): Promise<number> {
+/** Pixels of a JPEG close to the picture's red and to white, decoded by the browser. */
+async function pictureColours(
+  page: Page,
+  jpeg: Uint8Array,
+): Promise<{ red: number; white: number; total: number }> {
   return page.evaluate(async (base64) => {
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
     const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }))
@@ -163,9 +166,12 @@ async function redPixels(page: Page, jpeg: Uint8Array): Promise<number> {
     context.drawImage(bitmap, 0, 0)
     const { data } = context.getImageData(0, 0, bitmap.width, bitmap.height)
     let red = 0
-    for (let i = 0; i < data.length; i += 4)
+    let white = 0
+    for (let i = 0; i < data.length; i += 4) {
       if (data[i]! > 170 && data[i + 1]! < 90 && data[i + 2]! < 90) red += 1
-    return red
+      if (data[i]! > 245 && data[i + 1]! > 245 && data[i + 2]! > 245) white += 1
+    }
+    return { red, white, total: data.length / 4 }
   }, Buffer.from(jpeg).toString('base64'))
 }
 
@@ -192,6 +198,9 @@ test.describe('with downloads', () => {
     page,
   }, testInfo) => {
     const frame = await openSections(page)
+    // document content, not chrome: the dark theme exports the same white paper
+    await page.getByRole('button', { name: 'Theme: light', exact: true }).click()
+    await expect(page.locator('#theme-button')).toHaveAccessibleName('Theme: dark')
     const next = page.waitForEvent('download', { timeout: 150_000 })
     await fileMenu(frame, 'Export PDF')
     const download = await next
@@ -222,7 +231,11 @@ test.describe('with downloads', () => {
     expect(bytes.length).toBeLessThan(3_000_000)
 
     // the picture shows the embedded image: 2 × 1 inch at 192 dpi is 73,728 pixels
-    expect(await redPixels(page, pagePicture(pdf, pdf.getPage(0)))).toBeGreaterThan(60_000)
+    const picture = pagePicture(pdf, pdf.getPage(0))
+    const pixels = await pictureColours(page, picture)
+    expect(pixels.red).toBeGreaterThan(60_000)
+    // on white paper (2112 × 1632 pixels), with no editor guide lines or chrome
+    expect(pixels.white / pixels.total).toBeGreaterThan(0.95)
     // the hyperlink is a link annotation
     expect(linkUris(pdf.getPage(0))).toEqual([LINK])
 

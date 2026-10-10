@@ -400,9 +400,9 @@
 - [ ] DOCS-303：补行为测试 — ⌘8 formatting marks。
 - [x] DOCS-304：补功能及入口测试 — ⌘= / ⌘- / ⌘0 zoom in / out / 100%。
 - [x] DOCS-306：补功能及入口测试 — Print… dialog (all / current / custom range, page preview, browser print)。
-- [ ] DOCS-307：明确浏览器或桌面归属并补测试 — Export PDF (incl. mixed paper sizes merged by page)。
+- [x] DOCS-307：明确浏览器或桌面归属并补测试 — Export PDF (incl. mixed paper sizes merged by page)。 Browser: File › Export PDF renders the preview's sheets with real text (docs/spec/docs-pdf-export.md; e2e/web/docs-pdf-export.spec.ts, Chromium).
 - [x] DOCS-308：补功能及入口测试 — Export HTML (standalone HTML)。
-- [ ] DOCS-309：明确浏览器或桌面归属并补测试 — Export pages as images。
+- [x] DOCS-309：明确浏览器或桌面归属并补测试 — Export pages as images。 Browser: File › Export Pages as Images writes 192 dpi PNGs (one PNG or one ZIP; docs/spec/docs-pdf-export.md).
 - [x] DOCS-310：补功能及入口测试 — Preferences (measurement units: in / cm / mm / pt / pi)。
 - [x] DOCS-311：补功能及入口测试 — Keyboard Shortcuts reference (searchable)。
 - [ ] DOCS-316：明确浏览器或桌面归属并补测试 — w:altChunk embedded HTML converted to native content。

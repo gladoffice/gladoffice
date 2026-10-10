@@ -41,7 +41,10 @@ const CHROME_CSS = `
 .docs-pdf-copy .doc-sectbreak-label,
 .docs-pdf-copy .doc-field-pagebreak { visibility: hidden !important; }
 .docs-pdf-copy .has-sdt { outline: none !important; background: none !important; }
-.docs-pdf-copy .doc-protected { border-color: transparent !important; background: none !important; }
+.docs-pdf-copy .doc-protected,
+.docs-pdf-copy .page-hf-header,
+.docs-pdf-copy .page-hf-footer { border-color: transparent !important; }
+.docs-pdf-copy .doc-protected { background: none !important; }
 .docs-pdf-copy .pv-page { margin: 0 !important; box-shadow: none !important; }
 `
 
