@@ -153,7 +153,8 @@ function timeOpen(opener: Locator) {
 /** Scroll a font list 20 screens and check only the rows on screen show their faces. */
 async function expectPreviewsNearView(list: Locator, rowSelector: string, label: string) {
   const rows = list.locator(rowSelector)
-  await expect(rows).not.toHaveCount(0)
+  // the machine's families arrive asynchronously after the list opens
+  await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(300)
   const total = await rows.count()
   const previewed = () =>
     list.evaluate(
@@ -164,7 +165,6 @@ async function expectPreviewsNearView(list: Locator, rowSelector: string, label:
   const result = await scrollAndTime(list, 20)
   const live = await previewed()
   console.log(label, JSON.stringify({ rows: total, ...result, live }))
-  expect(total).toBeGreaterThanOrEqual(300)
   expect(result.scrollTop).toBeGreaterThan(0)
   // The rows on screen show their faces once scrolling rests; the rest stay plain.
   await expect.poll(previewed).toBeGreaterThan(0)

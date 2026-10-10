@@ -126,7 +126,7 @@ render is cancelled and its canvas is released back to an empty, correctly sized
 placeholder; scrolling back renders it again through the shared render queue.
 The panel's height, order, selection, drag and context-menu behaviour do not
 change. Before this, every thumbnail passed kept its bitmap: 186 live canvases
-(61 MB) after 75 screens of a 320-page document at 2x; now 3 (1 MB).
+(61 MB) after 75 screens of a 320-page document at 2x; now 6 (2 MB).
 
 - `PDF thumbnail releases its render when it leaves the viewport and renders again on return`
 - `PDF page thumbnails keep live renders near the viewport on a 320-page document`

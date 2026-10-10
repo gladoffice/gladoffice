@@ -46,7 +46,9 @@ const Thumb = memo(function Thumb({
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
-    return nearView(setVisible, { rootMargin: '300px 0px' })(el) ?? undefined;
+    // The panel scrolls on its own: measure the margin from it, not from the window.
+    const root = el.closest('[data-testid="pages-panel"]');
+    return nearView(setVisible, { root, rootMargin: '300px 0px' })(el) ?? undefined;
   }, []);
 
   useEffect(() => {

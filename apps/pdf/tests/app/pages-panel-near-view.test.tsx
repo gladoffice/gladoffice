@@ -3,6 +3,7 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { initI18n } from '@/app/i18n';
 import { useDocumentStore } from '@/app/stores/documentStore';
+import { PagesPanel } from '@/app/components/panels/PagesPanel';
 
 const queue = vi.hoisted(() => ({
   enqueueRender: vi.fn((_key: string, _priority: number, run: () => unknown) =>
@@ -19,11 +20,18 @@ vi.mock('@/engine/pdfium/render', () => ({
 }));
 
 /** One observer per thumbnail; `report` plays the browser telling it where its node is. */
-const observers: { node: Element; callback: IntersectionObserverCallback }[] = [];
+const observers: {
+  node: Element;
+  callback: IntersectionObserverCallback;
+  options?: IntersectionObserverInit;
+}[] = [];
 class FakeObserver {
-  constructor(private callback: IntersectionObserverCallback) {}
+  constructor(
+    private callback: IntersectionObserverCallback,
+    private options?: IntersectionObserverInit,
+  ) {}
   observe(node: Element) {
-    observers.push({ node, callback: this.callback });
+    observers.push({ node, callback: this.callback, options: this.options });
   }
   unobserve() {}
   disconnect() {}
@@ -63,9 +71,12 @@ it('PDF thumbnail releases its render when it leaves the viewport and renders ag
     ],
     pageRevisions: [1, 1],
   });
-  const { PagesPanel } = await import('@/app/components/panels/PagesPanel');
   render(<PagesPanel />);
   const canvas = screen.getByTestId('thumb-0').querySelector('canvas')!;
+  // The margin is measured from the scrolling panel, not the window.
+  const options = observers.find((o) => o.node === canvas)?.options;
+  expect(options?.root === screen.getByTestId('pages-panel')).toBe(true);
+  expect(options?.rootMargin).toBe('300px 0px');
 
   await act(async () => report(canvas, true));
   expect(queue.enqueueRender).toHaveBeenCalledTimes(1);
