@@ -797,6 +797,18 @@ on its own`.
 - **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
 round-trip through PowerPoint`.
 
+### SmartArt (new Slides P3)
+
+- **Insert › SmartArt** (the Elements panel): Vertical List, Basic Process, Basic Cycle,
+  Organization Chart, Basic Pyramid, Basic Matrix and Basic Venn, each a group of shapes
+  with their own text boxes in PowerPoint's default look (Office accents, white text and
+  outlines; Venn circles half transparent with dark text), every text "Text" to type over.
+- **PowerPoint:** saved as its shapes and text boxes (groups flatten, as every group
+  does), not as a diagram part. Diagrams in opened files import from their stored
+  drawing as shapes (see PPTX fidelity).
+- **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
+SmartArt round-trips through PowerPoint as its shapes and text`.
+
 ### Equations (new Slides P3)
 
 - **Model:** an equation is a picture with `ImageElement.equation`, its LaTeX. The

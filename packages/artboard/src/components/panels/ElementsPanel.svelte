@@ -19,6 +19,7 @@
   import { Film, Music, Table } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { insertSummaryZoom } from '../dialogs/zoom'
+  import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
   import { ui } from '../uiState.svelte'
   import Icon from '../ui/Icon.svelte'
 
@@ -86,6 +87,11 @@
     insertElements([createShape({ shapeId, width: size, height: size })])
   }
 
+  /** Insert › SmartArt: the layout as a group of shapes and text, centred */
+  const addSmartArt = (layout: SmartArtLayout) => {
+    const { width, height } = editor.doc
+    insertElements([smartArt(layout, width * 0.6, height * 0.55, t('Text'))])
+  }
   const ZOOM_BTN =
     'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40'
 </script>
@@ -123,6 +129,17 @@
         e.currentTarget.value = ''
       }}
     />
+  </div>
+  {@render sectionLabel(t('SmartArt'))}
+  <div class="grid grid-cols-2 gap-2 px-3" data-insert-smartart>
+    {#each SMARTART_LAYOUTS as layout (layout.id)}
+      <button
+        type="button"
+        data-smartart={layout.id}
+        class={ZOOM_BTN}
+        onclick={() => addSmartArt(layout.id)}>{t(layout.label)}</button
+      >
+    {/each}
   </div>
   {@render sectionLabel(t('Symbols'))}
   <div class="px-3">

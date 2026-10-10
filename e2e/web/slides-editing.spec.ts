@@ -245,3 +245,13 @@ test('the equation dialog inserts and updates a formula', async ({ page }) => {
   await expect(pictures).toHaveCount(1)
   await expect.poll(() => pictures.locator('img').getAttribute('src')).not.toBe(before)
 })
+
+test('SmartArt inserts a group of shapes with text', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-smartart="basic-process"]').click()
+  const group = frame.locator(`${canvas} [data-el-type="group"]`)
+  await expect(group).toHaveCount(1)
+  await expect(group.locator('[data-el-type="text"]')).toHaveCount(3)
+  await expect(group.locator('[data-el-type="shape"]')).toHaveCount(5)
+})
