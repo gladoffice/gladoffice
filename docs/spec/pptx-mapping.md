@@ -553,7 +553,7 @@ non-empty result means **hard**: the file opens in GenOffice Slides, and a banne
 | `unknown-object` | passthrough with `kind` in `unknown`, `media` or `connector`, and `!el.noChip`                                                                                                                                         |
 | `media`          | `el.type === 'picture' && el.media` and the clip is linked or not one the browser plays                                                                                                                                |
 | `complex-table`  | `el.type === 'table'` and any of: a cell with `bevel`; a cell whose `text.vert` is set. Merged cells and large tables import as tables                                                                                 |
-| `text-layout`    | a text body with `vert`, `numCol > 1`, `txWarp` or `extrusion3d`; or a run with `rawXml`                                                                                                                               |
+| `text-layout`    | a text body with a `txWarp` the artboard does not draw along a path (`!warpDrawn`: the envelope warps); or a run with `rawXml`                                                                                         |
 | `animation`      | `getSlideAnimations(slide)` has a media command for a clip the browser cannot play, or a paragraph build (`paragraph != null`)                                                                                         |
 | `morph`          | `getSlideTransition(slide) === 'morph'`                                                                                                                                                                                |
 
@@ -573,8 +573,8 @@ sending the whole deck away. Charts are the largest remaining gap.
 - other transitions, auto-advance, hidden slides (until `Page.hidden`), sections and
   comments;
 - run links, fields, bullets other than "•" or "1.", paragraph spacing,
-  super- and subscript, tabs, `wrap === false` and shrink autofit;
-- glow, reflection, soft edge, inner shadow, pattern fills, recoloured pictures,
+  super- and subscript and tabs;
+- pattern fills, recoloured pictures,
   stretched crops, metafiles without a raster callback and gradient cell fills.
 
 The report has this shape:

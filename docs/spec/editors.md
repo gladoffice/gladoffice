@@ -777,8 +777,9 @@ unless the theme changed`.
   wave 4 and double wave draw the text along their line, stretched over it (an SVG
   `textPath`; `text/warp.ts`), on the canvas and in the SVG export; the in-place editor
   shows the text unwarped. The envelope presets (inflate, deflate, chevron, triangle,
-  slant, fade, cascade, can, button…) draw the text unwarped (approx) and keep their
-  preset. `<a:prstTxWarp>` imports and exports both ways; a warped box keeps its size.
+  slant, fade, cascade, can, button…) still send a deck to compatibility mode; opened
+  anyway, they draw the text unwarped (approx) and keep their preset. `<a:prstTxWarp>`
+  imports and exports both ways; a warped box keeps its size.
 - **Acceptance:** `twelve WordArt styles combine fill, outline and shadow in theme
 colours`, `a WordArt style restyles the whole box`, `a WordArt outline and shadow
 round-trip through PowerPoint`, `arches, circles and waves draw along their path`,

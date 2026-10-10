@@ -23,6 +23,7 @@ import {
   createDocument,
   createImage,
   createShape,
+  createText,
   type ImageElement,
 } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -179,6 +180,16 @@ describe('compatibility mode', () => {
     expect(compatReasons(await openPptx(new Uint8Array(bytes)))).toEqual([])
     const { report } = await importPptx(new Uint8Array(bytes))
     expect(report.compat).toEqual([])
+  })
+
+  it('WordArt drawn along a path imports; envelope warps are a reason', async () => {
+    const deck = async (preset: string) => {
+      const doc = createDocument({ width: 1920, height: 1080 })
+      doc.pages[0]!.elements.push(createText({ text: 'Art', warp: { preset } }))
+      return compatReasons(await openPptx((await exportPptx(doc)).bytes))
+    }
+    expect(await deck('textArchUp')).toEqual([])
+    expect((await deck('textInflate')).map((r) => r.code)).toEqual(['text-layout'])
   })
 
   it('entrance animations import; paragraph builds are a reason', async () => {
