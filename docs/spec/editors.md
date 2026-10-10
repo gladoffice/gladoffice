@@ -142,6 +142,11 @@ provider is configured.
   - Page transitions are fade, push, zoom, wipe and split, PowerPoint's most used ones
     (split alone covered 304 of 776 slides in the local corpus); other kinds import as
     fade.
+  - **The goal is one Slides editor** (user decision, 2026-10-10): the new Slides
+    replaces GenOffice Slides entirely, and `apps/slides` is deleted once it does (the
+    pptx engines stay). That needs editable tables and charts, media, emphasis and exit
+    animations, masters and layouts, and saving onto the original file so the parts the
+    editor does not change (masters, layouts, theme, embedded objects) survive.
   - Compatibility mode retires when the corpus sweep (`CORPUS_DIRS`) sends no deck to
     it and the owner agrees. Until then it stays as it is: it gets no new features, and
     `parity/slides.md` rows are kept, dropped with a reason, or left to it (user
