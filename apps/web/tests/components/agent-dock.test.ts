@@ -170,7 +170,10 @@ describe('AgentDock', () => {
     })
     fireEvent.change(input)
     await vi.waitFor(() =>
-      expect(within(dock()).getByText('The attachments could not be prepared.')).toBeTruthy(),
+      // The registry's reason is shown: images need the OCR opt-in.
+      expect(
+        within(dock()).getByText('Turn on text recognition (OCR) to attach images.'),
+      ).toBeTruthy(),
     )
     expect(within(dock()).queryByText('photo.png')).toBeNull()
     expect(fake.session.send).not.toHaveBeenCalled()

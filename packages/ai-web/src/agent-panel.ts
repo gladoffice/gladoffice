@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentSession, AgentSessionAttachment, AgentSessionSnapshot } from './agent-session'
 import type { AgentPanelStrings } from './agent-panel-strings'
+import {
+  agentAttachmentEnglish,
+  attachmentErrorMessage,
+  type AgentAttachmentStrings,
+} from './agent-attachments-strings'
+import type { AgentAttachmentErrorCode } from './agent-attachments'
 import type { AgentPanelQueueStrings } from './agent-panel-queue-strings'
 import type {
   AgentPanelEditQueuePort,
@@ -34,6 +40,8 @@ export interface AgentPanelModelOptions {
   prepareAttachments?: (files: readonly File[]) => Promise<readonly AgentSessionAttachment[]>
   /** Tell the editor to drop a captured selection the composer no longer holds. */
   releaseSelection?: (selectionId: string) => void
+  /** The session's opt-in to on-device text recognition for attachments; off at first. */
+  ocr?: { set(enabled: boolean): void }
 }
 export interface AgentPanelSnapshot {
   session: AgentSessionSnapshot
@@ -54,11 +62,18 @@ export interface AgentPanelSnapshot {
   queueCanceled: boolean
   queueError: boolean
   canClearQueue: boolean
+  /** The host offers on-device OCR for attachments. */
+  canOcr: boolean
+  ocrEnabled: boolean
+  /** Why the last attachment failed, when it was a registry refusal. */
+  attachmentError: AgentAttachmentErrorCode | null
 }
 export interface AgentPanelProps {
   model: AgentPanelModel
   strings: AgentPanelStrings
   queueStrings: AgentPanelQueueStrings
+  /** Localized attachment reasons and the OCR toggle label; English when absent. */
+  attachmentStrings?: AgentAttachmentStrings
   lang: string
   theme: 'light' | 'dark'
   presets?: readonly AgentPanelPreset[]
@@ -98,6 +113,9 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     queueCanceled: false,
     queueError: false,
     canClearQueue: !!options.editQueue?.confirmClear,
+    canOcr: !!options.ocr,
+    ocrEnabled: false,
+    attachmentError: null,
   }
   const listeners = new Set<(snapshot: AgentPanelSnapshot) => void>()
   let actionGeneration = 0
@@ -254,6 +272,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         .map(cloneAttachment)
       emit({ attachments: [...state.attachments, ...added], notice: null })
     },
+    /** Explicit user choice; sampled by the host's registry at registration and Send. */
+    setOcr(enabled: boolean) {
+      if (state.disposed || !options.ocr) return
+      options.ocr.set(enabled)
+      emit({ ocrEnabled: enabled, attachmentError: null })
+    },
     removeAttachment(id: string) {
       attachmentVersion++
       emit({ attachments: state.attachments.filter((item) => item.id !== id) })
@@ -268,12 +292,19 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       )
         return
       const task = ++attachmentTask
-      emit({ preparingAttachments: true, notice: null })
+      emit({ preparingAttachments: true, notice: null, attachmentError: null })
       try {
         const attachments = await options.prepareAttachments(files)
         if (!state.disposed && task === attachmentTask) model.addAttachments(attachments)
-      } catch {
-        if (!state.disposed && task === attachmentTask) emit({ notice: 'attachmentFailed' })
+      } catch (error) {
+        if (!state.disposed && task === attachmentTask)
+          emit({
+            notice: 'attachmentFailed',
+            attachmentError:
+              attachmentErrorMessage(error, agentAttachmentEnglish) !== null
+                ? ((error as { code: AgentAttachmentErrorCode }).code ?? null)
+                : null,
+          })
       } finally {
         if (!state.disposed && task === attachmentTask) emit({ preparingAttachments: false })
       }

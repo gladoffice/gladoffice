@@ -28,6 +28,8 @@ export interface AgentDockSource {
   releaseSelection?(selectionId: string): void
   /** Hard-cancel the tab's Docs write (New chat). */
   abandonWriter?(): void
+  /** The session's opt-in to on-device OCR for attachments. */
+  setOcr?(enabled: boolean): void
 }
 export interface AgentDockDependencies {
   createModel(session: AgentSession, options: AgentPanelModelOptions): AgentPanelModel
@@ -75,6 +77,9 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     const release = source.releaseSelection
     const model = deps.createModel(source.session, {
       ...(release ? { releaseSelection: (id: string) => release(id) } : {}),
+      ...(registry && source.setOcr
+        ? { ocr: { set: (enabled: boolean) => source.setOcr!(enabled) } }
+        : {}),
       ...(source.editQueue
         ? {
             editQueue: {

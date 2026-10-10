@@ -1100,3 +1100,31 @@ it('workspace releases the selection of a dropped launch', async () => {
   expect(released).toHaveBeenCalledTimes(3)
   expect(fetch).not.toHaveBeenCalled()
 })
+
+it('workspace OCR is off by default and set per session with the UI language', async () => {
+  const { ocrLanguagesFor } = await import('../src/workspace-agent')
+  expect(ocrLanguagesFor('en')).toEqual(['eng'])
+  expect(ocrLanguagesFor('zh-TW')).toEqual(['chi_tra', 'eng'])
+  expect(ocrLanguagesFor('ms')).toEqual(['msa', 'eng'])
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  await workspace.mountInPage(a, document.createElement('div'), loader())
+  await workspace.mountInPage(b, document.createElement('div'), loader())
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  await vi.waitFor(() => expect(b.agentSession).toBeDefined())
+  const image = () =>
+    new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'scan.png', { type: 'image/png' })
+  // An image needs the opt-in.
+  expect(() => a.agentMount!.attachments!.register([image()])).toThrow(
+    expect.objectContaining({ code: 'needsOcr' }),
+  )
+  a.agentMount!.setOcr(true)
+  expect(a.agentMount!.attachments!.register([image()])[0]!.name).toBe('scan.png')
+  // The other tab's session keeps its own choice.
+  expect(() => b.agentMount!.attachments!.register([image()])).toThrow(
+    expect.objectContaining({ code: 'needsOcr' }),
+  )
+  a.agentMount!.setOcr(false)
+  expect(() => a.agentMount!.attachments!.register([image()])).toThrow()
+  expect(fetch).not.toHaveBeenCalled()
+})

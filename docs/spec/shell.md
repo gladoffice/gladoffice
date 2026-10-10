@@ -136,8 +136,11 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   localized PDF presets; other editors' launches without a preset compose only.
 - **Attachments.** The panel's Attach button and paste accept only files the user picks
   or pastes. They are registered with the tab session's
-  `createAgentAttachmentRegistry` (docs/spec/ai-local-attachments.md); unsupported or
-  oversized files show the panel's attachment error and are not attached.
+  `createAgentAttachmentRegistry` (docs/spec/ai-local-attachments.md); a refused file
+  shows the localized reason (unsupported, too large, too many, image without OCR)
+  and is not attached. An OCR checkbox beside Attach, off for each new tab session,
+  opts that session into on-device text recognition for images and scanned PDF pages
+  (docs/spec/ai-local-attachments.md, Shell dock OCR toggle).
 - **Language and theme** follow the shell live: the panel's dictionaries load lazily
   and swap with `lang` together (right-to-left through `htmlDir`), and the panel uses
   the shell's effective theme.

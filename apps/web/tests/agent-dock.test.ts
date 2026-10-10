@@ -280,6 +280,32 @@ describe('agent dock controller', () => {
     expect(controller.model('b')!.snapshot.editQueue).toBeNull()
   })
 
+  it('the OCR toggle reaches only its own tab session', () => {
+    const { controller } = setup()
+    const a = fakeSession('s-a')
+    const b = fakeSession('s-b')
+    const setA = vi.fn()
+    const setB = vi.fn()
+    const registry = (id: string) => createAgentAttachmentRegistry(id)
+    controller.sync(
+      [
+        source('a', a.session, { attachments: registry('s-a'), setOcr: setA }),
+        source('b', b.session, { attachments: registry('s-b'), setOcr: setB }),
+        source('c', fakeSession('s-c').session),
+      ],
+      'a',
+    )
+    const model = controller.model('a')!
+    expect(model.snapshot.canOcr).toBe(true)
+    expect(model.snapshot.ocrEnabled).toBe(false)
+    model.setOcr(true)
+    expect(setA).toHaveBeenCalledExactlyOnceWith(true)
+    expect(setB).not.toHaveBeenCalled()
+    expect(controller.model('b')!.snapshot.ocrEnabled).toBe(false)
+    // Without an attachment registry there is nothing to recognize.
+    expect(controller.model('c')!.snapshot.canOcr).toBe(false)
+  })
+
   it('dispose releases every model', () => {
     const { controller } = setup()
     const a = fakeSession('s-a')

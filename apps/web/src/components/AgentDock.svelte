@@ -12,6 +12,11 @@
     type AgentPanelLaunchPreset,
   } from '@gladoffice/ai-web/agent-panel-launch'
   import { createAgentPanelLocale } from '@gladoffice/ai-web/agent-panel-locale'
+  import {
+    agentAttachmentEnglish,
+    loadAgentAttachmentStrings,
+    type AgentAttachmentStrings,
+  } from '@gladoffice/ai-web/agent-attachments-strings'
   import { loadPdfAgentPresets } from '@gladoffice/ai-web/agent-panel-pdf-presets'
   import { createAgentDockController } from '../agent-dock'
   import { icon } from '../icons'
@@ -73,6 +78,7 @@
           ? {
               releaseSelection: (id: string) => mount.releaseSelection(id),
               abandonWriter: () => mount.abandonWriter(),
+              setOcr: (enabled: boolean) => mount.setOcr(enabled),
             }
           : {}),
       }
@@ -178,6 +184,21 @@
         notify(t('languageLoadFailed'), true)
     })
   })
+  // Attachment reasons and the OCR label follow the shell language.
+  let attachmentStrings = $state.raw<AgentAttachmentStrings>(agentAttachmentEnglish)
+  $effect(() => {
+    const lang = currentLang()
+    let live = true
+    loadAgentAttachmentStrings(lang).then(
+      (strings) => {
+        if (live) attachmentStrings = strings
+      },
+      () => {},
+    )
+    return () => {
+      live = false
+    }
+  })
   $effect(() => {
     const lang = currentLang()
     let live = true
@@ -204,6 +225,7 @@
         {model}
         strings={panelLocale.strings}
         queueStrings={panelLocale.queueStrings}
+        {attachmentStrings}
         lang={panelLocale.lang}
         theme={theme.effective}
         {presets}

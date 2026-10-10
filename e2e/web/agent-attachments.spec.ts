@@ -127,3 +127,51 @@ test('pptx and ods attachments are read in workers without leaving the page', as
   expect(seen.local.some((url) => url.includes('gladoffice_xlsx_wasm_bg'))).toBe(true)
   expect(seen.outside).toEqual([])
 })
+
+const OCR_IMAGE = 'packages/pdf2docx/ocr-helper/fixtures/smoke-en.png'
+const ocrToggle = (page: Page) =>
+  dock(page).getByRole('checkbox', {
+    name: 'Recognize text in images and scanned pages (OCR, on this device)',
+  })
+
+test('an image needs the OCR opt-in, and with OCR on its recognized text reaches the provider', async ({
+  page,
+}) => {
+  const seen = watchRequests(page)
+  const requests = await mockProvider(page, [read(0)])
+  await configureProvider(page)
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await editor(page, 'docs')
+  await page.locator('#agent-dock-button').click()
+  await expect(dock(page)).toBeVisible()
+  // OCR is off by default: the image is refused with the localized reason.
+  await expect(ocrToggle(page)).not.toBeChecked()
+  const attach = async () => {
+    const chooser = page.waitForEvent('filechooser')
+    await dock(page).getByRole('button', { name: 'Attach files' }).click()
+    await (await chooser).setFiles([fixture(OCR_IMAGE)])
+  }
+  await attach()
+  await expect(dock(page).getByRole('status')).toContainText(
+    'Turn on text recognition (OCR) to attach images.',
+  )
+  await expect(dock(page).getByRole('list', { name: 'Attachments' })).toHaveCount(0)
+  // Turned on for this tab, the same image attaches and is recognized at read time.
+  await ocrToggle(page).check()
+  await attach()
+  await expect(dock(page).getByRole('list', { name: 'Attachments' })).toContainText('smoke-en.png')
+  const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+  await composer.fill('What does the image say?')
+  await composer.press('Enter')
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(
+    'The attachments are read.',
+    { timeout: 120_000 },
+  )
+  expect(requests).toHaveLength(2)
+  expect(requests[0]).not.toContain('quick brown fox')
+  expect(requests[1]).toMatch(/quick brown fox/i)
+  expect(requests[1]).toContain('12345')
+  // Recognition files came from the page origin only.
+  expect(seen.local.some((url) => url.includes('tessdata'))).toBe(true)
+  expect(seen.outside).toEqual([])
+})
