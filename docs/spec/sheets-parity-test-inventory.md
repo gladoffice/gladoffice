@@ -4,7 +4,7 @@
 
 Source: the 38 `present` / `Test = none` rows in `docs/spec/parity/sheets.md`
 (the line numbers below are still those rows' lines). This is a coverage map,
-not a to-do list: by the owner's decision (`TODO.md`, "功能标准", 2026-10-10)
+not a to-do list: by the owner's decision (`TODO.md`, feature standard section, 2026-10-10)
 these Sheets test gaps are optional. File formats and printing are features and
 are tracked in `TODO.md` and `docs/HANDOVER.md`, not here.
 
