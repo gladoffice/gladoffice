@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: Apache-2.0
+// The worker's side of saving a deck onto its .pptx (docs/spec/pptx-mapping.md, Saving
+// onto the original): it keeps the file the last save wrote, and asks the page for the
+// pictures it needs (the page can draw SVG; a worker cannot).
+import { savePptxOnto, type PptxBase } from '@gladoffice/pptx-artboard'
+import type { ArtboardDocument } from '../types'
+import type { FromSaver, Picture, ToSaver } from './pptxSaver'
+
+/** the message handler of a save worker that posts its replies with `post` */
+export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) => void) {
+  let base: PptxBase | null = null
+  let next = 0
+  let queue: Promise<void> = Promise.resolve()
+  const pictures = new Map<number, (picture: Picture) => void>()
+
+  const loadImage = (src: string) =>
+    new Promise<Picture>((resolve) => {
+      const id = next++
+      pictures.set(id, resolve)
+      post({ kind: 'picture', id, src })
+    })
+
+  async function save(id: number, doc: ArtboardDocument) {
+    try {
+      if (!base) throw new Error('No PowerPoint file to save onto.')
+      const saved = await savePptxOnto(doc, base, { loadImage })
+      base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
+      // the worker keeps its own copy: the page gets the file to write
+      const bytes = saved.bytes.slice()
+      post({ kind: 'saved', id, bytes }, [bytes.buffer])
+    } catch (error) {
+      post({ kind: 'failed', id, message: String((error as Error)?.message ?? error) })
+    }
+  }
+
+  return (message: ToSaver) => {
+    if (message.kind === 'open') base = message.base
+    else if (message.kind === 'loaded') {
+      if (base) base = { ...base, snapshot: message.snapshot }
+    } else if (message.kind === 'picture') {
+      pictures.get(message.id)?.(message.picture)
+      pictures.delete(message.id)
+    } else if (message.kind === 'save') {
+      // one save at a time: each writes onto the one before
+      const { id, doc } = message
+      queue = queue.then(() => save(id, doc))
+    }
+  }
+}

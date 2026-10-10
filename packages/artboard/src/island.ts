@@ -54,18 +54,17 @@ async function loadPicture(src: string): Promise<Picture> {
 
 /** A .pptx as a deck; metafiles are drawn by the Docs engine's converter. */
 async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
-  const { importPptx, savePptxOnto } = await import('@gladoffice/pptx-artboard')
+  const [{ importPptx }, { pptxSaver }] = await Promise.all([
+    import('@gladoffice/pptx-artboard'),
+    import('./pptx/pptxSaver'),
+  ])
   const { doc, report, source } = await importPptx(bytes, { name, rasterize: rasterizeMetafile })
-  // each save writes onto the previous one, so a slide changed once is not rewritten again
-  let base = { bytes, source, snapshot: doc }
+  // each save writes onto the previous one, in a worker so a large deck does not freeze
+  const saver = pptxSaver({ bytes, source, snapshot: doc }, loadPicture)
   return {
     doc,
-    loaded: (loaded) => (base = { ...base, snapshot: loaded }),
-    save: async (current) => {
-      const saved = await savePptxOnto(current, base, { loadImage: loadPicture })
-      base = { bytes: saved.bytes, source: saved.source, snapshot: current }
-      return saved.bytes
-    },
+    loaded: (loaded) => saver.loaded(loaded),
+    save: (current) => saver.save(current),
     report: {
       compat: report.compat.map(({ code, slide }) => ({ code, slide })),
       items: report.items.map(({ code, severity, slide, count }) => ({

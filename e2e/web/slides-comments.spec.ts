@@ -27,6 +27,8 @@ test('a comment is posted and deleted in the pane', async ({ page }, testInfo) =
   await expect(frame.locator('[data-page-thumb] [data-comment-badge]')).toHaveCount(0)
 
   const saved = await saveDownload(page, testInfo, 'comments.pptx')
+  // the deck was saved by the save worker (docs/spec/pptx-mapping.md)
+  expect(page.workers().some((w) => /pptxSave/.test(w.url()))).toBe(true)
   await closeActive(page)
   await openFile(page, saved.path)
   const reopened = await editor(page, 'slides')
