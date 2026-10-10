@@ -13,6 +13,8 @@
 - 原 Codex/Dot 剩余任务由 Claude 接管（交接说明见 [`handoff/dot/CLAUDE-CONTINUE.zh.md`](handoff/dot/CLAUDE-CONTINUE.zh.md)；Dot 导入核查见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)）。
 - [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
 - [ ] 真实实现缺口（进行中）：生产共享 AI 面板与附件入口、Docs writer 注入/草稿交互、Sheets 混合源/输出原子撤销、Docs 分页 PDF/图片导出、跨格式另存及真实转换器接入、Office/PDF 附件提取、Code/Design/新 Slides 的 AI 接口。
+- [ ] 长列表卡顿（用户反馈，经 a6 转达）：Docs 字体选择、样式与模板库，PDF 长文档页面缩略图与字体列表。先测（活跃渲染数、DOM 节点、滚动单步耗时），再按 a6 在 artboard 的做法处理：只渲染视口附近、字体预览滚动停下后再加载、`@font-face` 同帧批量写入。复用 a6 的 `nearView`（等它进 next）。
+- [ ] 窄屏（a6 在 390×844 探测）：Docs 编辑框横向溢出（scrollWidth 669），功能区标签与 Home 分组在屏幕外；PDF 功能区标签与工具在屏幕外。修好后把 docs/pdf 加进 `e2e/web/narrow.spec.ts` 的 EDITORS。
 - [ ] 最终集成树的 Docs 三引擎/21 语言里程碑、PDF 保存重开/AI 工作流、桌面 GUI/文件关联/PWA 与剩余清理；云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
 
 ## 阶段台账
