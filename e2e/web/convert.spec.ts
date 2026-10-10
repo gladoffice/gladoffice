@@ -1,23 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 // The office-format converter (packages/office-convert, tools/lo-wasm): runs only on a build
 // made with GLADOFFICE_CONVERT_DIR (the LibreOffice modules are hundreds of MB, built locally).
-// Each module converts a real file in its hidden converter frame, as the app does.
+// Each module converts a real file in its hidden converter frame, as the app does, and the
+// result keeps the file's content (a deck there and back, a workbook's cells).
 import { expect, test, type Page } from '@playwright/test'
+import { strFromU8, unzipSync } from 'fflate'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { repoRoot } from './helpers'
 
 test.setTimeout(240_000)
 
-/** Converts `file` to `to` in the module's frame; returns the output's first bytes and size. */
-async function convertIn(page: Page, dir: string, file: string, to: string) {
-  const bytes = [...new Uint8Array(await readFile(resolve(repoRoot, file)))]
-  return page.evaluate(
+/** Converts a file (a fixture's path, or bytes) to `to` in the module's frame. */
+async function convertIn(page: Page, dir: string, file: string | Uint8Array, to: string) {
+  const input = typeof file === 'string' ? await readFile(resolve(repoRoot, file)) : file
+  const bytes = [...new Uint8Array(input)]
+  const out = await page.evaluate(
     async ({ dir, bytes, to }) => {
       const frame = document.createElement('iframe')
       frame.hidden = true
       frame.src = `${dir}runner.html`
-      const result = new Promise<{ head: number[]; size: number }>((done, fail) => {
+      const result = new Promise<number[]>((done, fail) => {
         addEventListener('message', (event) => {
           if (event.source !== frame.contentWindow) return
           const data = event.data
@@ -26,8 +29,7 @@ async function convertIn(page: Page, dir: string, file: string, to: string) {
               { type: 'job', bytes: new Uint8Array(bytes), to },
               location.origin,
             )
-          else if (data.type === 'done')
-            done({ head: [...data.bytes.slice(0, 8)], size: data.bytes.length })
+          else if (data.type === 'done') done([...data.bytes])
           else if (data.type === 'error') fail(new Error(data.message))
         })
       })
@@ -36,7 +38,11 @@ async function convertIn(page: Page, dir: string, file: string, to: string) {
     },
     { dir, bytes, to },
   )
+  return new Uint8Array(out)
 }
+
+/** A zip's part as text. */
+const part = (zip: Uint8Array, name: string) => strFromU8(unzipSync(zip)[name]!)
 
 const ZIP = [0x50, 0x4b, 0x03, 0x04]
 const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
@@ -52,16 +58,26 @@ test('LibreOffice converts Word, PowerPoint and Excel files in the browser', asy
   const { writer, impress, calc } = manifest!.modules
 
   const doc = await convertIn(page, writer!, 'fixtures/generated/simple.docx', 'doc')
-  expect(doc.head).toEqual(OLE)
+  expect([...doc.slice(0, 8)]).toEqual(OLE)
   const odt = await convertIn(page, writer!, 'fixtures/generated/simple.docx', 'odt')
-  expect(odt.head.slice(0, 4)).toEqual(ZIP)
+  expect([...odt.slice(0, 4)]).toEqual(ZIP)
 
   if (impress) {
+    // a deck there and back: its one slide and its title come back
     const ppt = await convertIn(page, impress, 'fixtures/generated/chart-deck.pptx', 'ppt')
-    expect(ppt.head).toEqual(OLE)
+    expect([...ppt.slice(0, 8)]).toEqual(OLE)
+    const pptx = await convertIn(page, impress, ppt, 'pptx')
+    const slides = Object.keys(unzipSync(pptx)).filter((n) =>
+      /^ppt\/slides\/slide\d+\.xml$/.test(n),
+    )
+    expect(slides).toHaveLength(1)
+    expect(part(pptx, slides[0]!)).toContain('Quarterly numbers')
   }
   if (calc) {
     const ods = await convertIn(page, calc, 'fixtures/generated/legacy-workbook.xls', 'ods')
-    expect(ods.head.slice(0, 4)).toEqual(ZIP)
+    expect([...ods.slice(0, 4)]).toEqual(ZIP)
+    const content = part(ods, 'content.xml')
+    expect(content).toContain('<text:p>Old</text:p>')
+    expect(content).toContain('<text:p>10</text:p>')
   }
 })

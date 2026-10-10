@@ -79,3 +79,27 @@ test('Sheets dialogs fit a phone', async ({ page }) => {
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(390)
 })
+
+for (const kind of ['slides', 'design'] as const)
+  test(`${kind} dialogs fit a phone: Export and Print`, async ({ page }) => {
+    await page.locator(`.create-card.${kind}`).click()
+    const frame = page.frameLocator(`iframe[data-editor-kind="${kind}"]`).last()
+    await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeVisible({ timeout: 30_000 })
+    /** the open dialog lies inside the window and nothing in it scrolls sideways */
+    const fits = async (name: string) => {
+      const dialog = frame.getByRole('dialog', { name })
+      await expect(dialog).toBeVisible()
+      const box = (await dialog.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(390)
+      expect(box.y + box.height).toBeLessThanOrEqual(844)
+      expect(await dialog.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1)
+      await page.keyboard.press('Escape')
+      await expect(dialog).toBeHidden()
+    }
+    await frame.getByRole('button', { name: 'Export', exact: true }).first().click()
+    await fits('Export')
+    await frame.locator('.gladoffice-file-menu-trigger').click()
+    await frame.getByRole('menuitem', { name: /^Print/ }).click()
+    await fits('Print')
+  })
