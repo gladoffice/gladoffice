@@ -1659,7 +1659,11 @@ export function App({
         return runtime && state && workbook ? opExecutorContext(runtime, workbook, state) : null
       },
     })
-    const surface = createSheetsAgentSurface({ sessionId: agentBinding.sessionId, host })
+    const surface = createSheetsAgentSurface({
+      sessionId: agentBinding.sessionId,
+      host,
+      ...(agentBinding.outputHost ? { outputs: agentBinding.outputHost } : {}),
+    })
     agentBinding.register(surface)
     return () => {
       agentBinding.register(null)

@@ -5,6 +5,8 @@ import type { SheetsAgentSurface } from './shared-agent'
 
 export interface SheetsAgentBinding {
   readonly sessionId: string
+  /** Shell output host for unsaved new documents, when the shell provides one. */
+  readonly outputHost?: AgentHostPort
   readonly surface: AgentSurface
   register(surface: SheetsAgentSurface | null): void
   /** Trusted controller hook. Launching alone never begins an AI run. */
@@ -30,6 +32,7 @@ export function createSheetsAgentBinding(
     !disposed && controller ? action(controller) : Promise.resolve(unavailable())
   return {
     sessionId,
+    ...(host ? { outputHost: host } : {}),
     surface: {
       inspect: (request) => forward((surface) => surface.inspect(request)),
       async setAccess(next): Promise<Reply<RunState[]>> {
@@ -53,6 +56,16 @@ export function createSheetsAgentBinding(
       endRun: (request) => forward((surface) => surface.endRun(request)),
       queryRun: (request) => forward((surface) => surface.queryRun(request)),
       undo: (request) => forward((surface) => surface.undo(request)),
+      reconcileUndo: (request) =>
+        forward(
+          (surface) =>
+            surface.reconcileUndo?.(request) ??
+            Promise.resolve({
+              ok: false,
+              code: 'unsupported',
+              message: 'Undo reconciliation is unavailable',
+            }),
+        ),
       verifyResponse: (request) =>
         forward(
           (surface) =>
