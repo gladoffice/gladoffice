@@ -737,3 +737,8 @@ new Slides' owner.
   flags and reversible table-level provenance. Independent review probes pass. The
   known pre-existing OAB text sanitizer defect and structural-edit provenance boundary
   remain explicit in the specification and TODO.md.
+
+- [Media timing](pptx-media-timing.md): existing media loop and play-animation auto
+  trigger now import/export through PowerPoint timing. Source-preserving playback
+  edits retain volume/mute and other media metadata, while deleted targets are pruned.
+  Desktop playback is a separate interoperability check.
