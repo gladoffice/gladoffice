@@ -24,16 +24,16 @@
 | 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 应用内 agent 面板未做          |
 | 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 已打；CI 未跑）                          |
 
-## 范围收缩（2026-10-10，用户决定）
+## 功能标准（2026-10-10，用户决定）
 
-用户确认：剩余工作砍范围，不追求一项不少（"没必要的就去掉"，写明理由）。给 Codex 的指令见 `handoff/PROMPT-CODEX-SCOPE-2026-10-10.zh.md`。
+对标微软 Office：功能尽量都要，做不完先记成待办；只有实在、绝对做不到或完全没必要的才砍（写明理由）。可以精简的是验证负担，不是功能。
 
-- 6b Docs：原生 Svelte 界面已是入口；修完 Chromium 剩余失败、Docs 相关 E2E 在 Chromium 全绿即算 6b 完成。旧 React 代码不再作为完成条件；逐项行为测试的门槛取消；三引擎和 21 语言布局矩阵只在收口和发布前各跑一次。
-- Slides 兼容模式：过渡用，不再加功能；12 个桥接方法停做，已绿的分支可合入。退役标准见 `docs/spec/editors.md`。
-- PDF 28 项缺口：先不实现；Codex 列一张保留/去掉表（每项一句理由），用户批准后只做保留项。
-- Sheets 38 项测试缺口：不单独做；以后改到哪个功能顺手补测试。
-- 重点转向 9b（应用内 AI）和阶段 10（导出统一、CI、打包）。
-- **新 Slides 完全取代 GenOffice Slides**（用户决定，同日）：Claude 先按 `docs/spec/parity/slides.md` 的 139 项 `todo-8b` 重新审计（已完成/待做/建议去掉，用户勾选），再依次做以原文件为底的保存、可编辑表格、图表、媒体、强调/退出动画、母版与版式、视图等；语料扫描不再需要兼容模式且用户同意后删除 `apps/slides`。
+- 验证：不再要求每项功能都配专门的行为测试；三引擎全量和 21 语言布局矩阵只在里程碑（6b 收口、发布前）跑；每次合入 `next` 前跑全仓 lint、类型检查、相关单测和相关 Chromium E2E。分支少开，已合入的及时清理；TODO 只记结论。
+- 6b Docs：功能全部保留；旧 React 代码删除是清理，可放到后面。
+- Slides：新 Slides 完全取代 GenOffice Slides（见下条）。兼容模式最终删除，所以它的 12 个桥接方法停做（这些功能在新 Slides 里实现，不算砍）。
+- PDF 28 项缺口：全部实现。
+- Sheets：38 项测试缺口可放宽；但文件格式和打印是功能，要做：打开/另存 xlsm（宏原样保留）、xls、ods、csv/tsv，导出 CSV、PDF，打印，插入屏幕截图——由 Claude 做（Codex 忙 6b）。唯一去掉的是旧云账号登录 AI（云服务已按决定移除）。
+- **新 Slides 完全取代 GenOffice Slides**：待做清单见 `docs/spec/parity/slides-replacement.md`（139 项：14 完成、30 部分、95 待做，PowerPoint 都有，一项不砍）。先做 P1：以原文件为底的保存、可编辑表格、图表、视频音频；语料扫描不再需要兼容模式且用户同意后删除 `apps/slides`。
 
 ## 功能对照（2026-10-09 审计）
 
