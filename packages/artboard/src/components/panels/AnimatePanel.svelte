@@ -17,7 +17,13 @@
   import { buildTimeline, type Timeline } from '../../animation/timeline'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import type { AnimationEffect, CanvasElement, ElementAnimation, Page } from '../../types'
+  import type {
+    AnimationEffect,
+    CanvasElement,
+    ElementAnimation,
+    Page,
+    TransitionEffect,
+  } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import Icon from '../ui/Icon.svelte'
   import NumberField from '../ui/NumberField.svelte'
@@ -226,7 +232,20 @@
     })
 
   const transition = $derived(page.transition)
-  const setTransition = (effect: 'none' | 'fade' | 'push' | 'zoom' | 'wipe' | 'split') =>
+  const TRANSITIONS: { value: 'none' | TransitionEffect; label: string }[] = [
+    { value: 'none', label: 'None' },
+    { value: 'fade', label: 'Fade' },
+    { value: 'push', label: 'Push' },
+    { value: 'wipe', label: 'Wipe' },
+    { value: 'split', label: 'Split' },
+    { value: 'zoom', label: 'Zoom' },
+    { value: 'circle', label: 'Circle' },
+    { value: 'cover', label: 'Cover' },
+    { value: 'uncover', label: 'Uncover' },
+    { value: 'dissolve', label: 'Dissolve' },
+    { value: 'random', label: 'Random' },
+  ]
+  const setTransition = (effect: 'none' | TransitionEffect) =>
     editPage((p) => {
       if (effect === 'none') delete p.transition
       else p.transition = { effect, duration: transition?.duration ?? 600 }
@@ -434,18 +453,21 @@
 
     <div class="space-y-2">
       <span class="block font-semibold text-ink-500">{t('Page transition')}</span>
-      <Segmented
-        value={transition?.effect ?? 'none'}
-        onChange={setTransition}
-        options={[
-          { value: 'none', label: t('None') },
-          { value: 'fade', label: t('Fade') },
-          { value: 'push', label: t('Push') },
-          { value: 'zoom', label: t('Zoom') },
-          { value: 'wipe', label: t('Wipe') },
-          { value: 'split', label: t('Split') },
-        ]}
-      />
+      <!-- PowerPoint's transitions gallery -->
+      <div class="grid grid-cols-3 gap-1" data-transitions>
+        {#each TRANSITIONS as tr (tr.value)}
+          {@const on = (transition?.effect ?? 'none') === tr.value}
+          <button
+            type="button"
+            aria-pressed={on}
+            data-transition={tr.value}
+            onclick={() => setTransition(tr.value)}
+            class="rounded-md border px-1.5 py-1.5 font-medium transition-colors {on
+              ? 'border-brand-400 bg-brand-50 text-brand-700'
+              : 'border-ink-200 text-ink-700 hover:bg-ink-50'}">{t(tr.label)}</button
+          >
+        {/each}
+      </div>
       {#if transition}
         <NumberField
           label={t('Duration')}

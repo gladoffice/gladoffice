@@ -150,3 +150,18 @@ export function applyChartStyle(chart: ChartData, n: number): void {
   if (isPie(chart.type) || chart.type === 'radar') delete chart.gridlines
   chart.style = n
 }
+
+/**
+ * How a combo chart draws each series: columns or a line, on the primary or the secondary
+ * axis. Series that say nothing follow the classic combo: the last one is a line on the
+ * secondary axis, the others columns.
+ */
+export function comboLayout(data: ChartData): { line: boolean; secondary: boolean }[] {
+  const explicit = data.series.some((s) => s.plot !== undefined || s.secondary !== undefined)
+  return data.series.map((s, i) => {
+    const last = i === data.series.length - 1 && data.series.length > 1
+    return explicit
+      ? { line: s.plot === 'line', secondary: !!s.secondary }
+      : { line: last, secondary: last }
+  })
+}

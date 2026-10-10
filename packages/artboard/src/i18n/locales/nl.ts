@@ -523,7 +523,6 @@ export default {
   'Locked — unlock to edit': 'Vergrendeld — ontgrendel om te bewerken',
   'Ungroup elements': 'Groepering van elementen opheffen',
   'Group elements': 'Elementen groeperen',
-  'Copy style (Ctrl+Alt+C)': 'Stijl kopiëren (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Stijl plakken (Ctrl+Alt+V)',
   Opacity: 'Dekking',
   'Position, alignment & layer order': 'Positie, uitlijning & laagvolgorde',
@@ -831,4 +830,47 @@ export default {
   'Close Master View': 'Modelweergave sluiten',
   'Changes reach the slides when you close the view.':
     'Wijzigingen worden op de dia’s toegepast zodra u de weergave sluit.',
+  // ── slide show menu
+  Next: 'Volgende',
+  Previous: 'Vorige',
+  'Last Viewed': 'Laatst bekeken',
+  'See All Slides': 'Alle dia’s weergeven',
+  'Unblack screen': 'Zwart scherm opheffen',
+  'White screen': 'Wit scherm',
+  'Unwhite screen': 'Wit scherm opheffen',
+  'End Show': 'Diavoorstelling beëindigen',
+  'End of slide show, click to exit.': 'Einde van de diavoorstelling. Klik om af te sluiten.',
+  // ── transitions
+  Cover: 'Bedekken',
+  Uncover: 'Onthullen',
+  Dissolve: 'Oplossen',
+  Random: 'Willekeurig',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Opmaak kopiëren/plakken (Ctrl+Shift+C)',
+  'Reset slide': 'Dia opnieuw instellen',
+  'Dash dot': 'Streep-punt',
+  // ── find and replace
+  Find: 'Zoeken',
+  'Find previous': 'Vorige zoeken',
+  'Find next': 'Volgende zoeken',
+  'Replace with': 'Vervangen door',
+  'Replace all': 'Alles vervangen',
+  'Match case': 'Hoofdlettergevoelig',
+  'Whole words only': 'Alleen hele woorden',
+  'Replace…': 'Vervangen…',
+  'Replaced {count}': 'Vervangen: {count}',
+  // ── highlight
+  'Text highlight color': 'Tekstmarkeringskleur',
+  'No color': 'Geen kleur',
+  // ── combo charts
+  Column: 'Kolom',
+  'Secondary axis': 'Secundaire as',
+  // ── text direction and columns
+  'Text direction': 'Tekstrichting',
+  Horizontal: 'Horizontaal',
+  'Rotate all text 90°': 'Alle tekst 90° draaien',
+  'Rotate all text 270°': 'Alle tekst 270° draaien',
+  'Stacked text': 'Gestapeld',
+  Columns: 'Kolommen',
+  Spacing: 'Afstand',
 } satisfies Record<MessageKey, string>

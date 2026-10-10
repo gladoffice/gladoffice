@@ -110,3 +110,69 @@ test("context menus follow PowerPoint's order, and text has its own", async ({ p
   await page.keyboard.press('Escape')
   await expect.poll(weight).not.toBe(before)
 })
+
+test('Tab steps through the elements and the Format Painter paints', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-shape="rect"]').first().click()
+  await frame.locator('[data-shape="circle"]').first().click()
+  const shapes = frame.locator(`${canvas} [data-el-type="shape"]`)
+  await expect(shapes).toHaveCount(2)
+  // nothing selected, then Shift+Tab picks the topmost element (the shape toolbar shows)
+  await page.keyboard.press('Escape')
+  await expect(frame.getByRole('button', { name: 'Change shape', exact: true })).toHaveCount(0)
+  await frame.locator('.oab-viewport').focus()
+  await page.keyboard.press('Shift+Tab')
+  await expect(frame.getByRole('button', { name: 'Change shape', exact: true })).toBeVisible()
+
+  // copy a heading's style and paint it onto body text
+  await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
+  await frame.getByRole('button', { name: 'Add a heading' }).first().click()
+  await page.keyboard.press('Escape')
+  await frame.getByRole('button', { name: 'Add a little body text' }).first().click()
+  await page.keyboard.press('Escape')
+  const texts = frame.locator(`${canvas} [data-el-type="text"]`)
+  // the two just added come last, after the title slide's placeholders
+  const n = await texts.count()
+  const size = (i: number) =>
+    texts
+      .nth(i)
+      .locator('div')
+      .first()
+      .evaluate((el) => getComputedStyle(el).fontSize)
+  const heading = await size(n - 2)
+  expect(await size(n - 1)).not.toBe(heading)
+  // the body text lies over the heading: pick the heading with Shift+Tab
+  await page.keyboard.press('Escape')
+  await frame.locator('.oab-viewport').focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Shift+Tab')
+  await frame.locator('[data-format-painter] button').click()
+  await texts.nth(n - 1).click()
+  await expect.poll(() => size(n - 1)).toBe(heading)
+})
+
+test('find and replace across the slides', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
+  await frame.getByRole('button', { name: 'Add a heading' }).first().click()
+  await page.keyboard.press('Escape')
+  await frame.locator('[data-add-slide]').click()
+  await frame.getByRole('button', { name: 'Add a heading' }).first().click()
+  await page.keyboard.press('Escape')
+
+  await page.keyboard.press('ControlOrMeta+h')
+  const bar = frame.locator('[data-find-bar]')
+  await bar.locator('[data-find-query]').fill('heading')
+  await expect(bar.locator('[data-find-count]')).toHaveText('0 / 2')
+  await bar.locator('[data-find-query]').press('Enter')
+  await expect(bar.locator('[data-find-count]')).toHaveText('1 / 2')
+  await bar.locator('[data-find-replacement]').fill('title')
+  await bar.locator('[data-replace-all]').click()
+  await expect(bar.locator('[data-find-count]')).toHaveText('0 / 0')
+  await expect(
+    frame.locator(`${canvas} [data-el-type="text"]`, { hasText: 'Add a title' }),
+  ).toHaveCount(1)
+  await bar.locator('[data-find-query]').press('Escape')
+  await expect(bar).toHaveCount(0)
+})

@@ -522,7 +522,6 @@ export default {
   'Locked — unlock to edit': 'ロック中：編集するにはロックを解除してください',
   'Ungroup elements': '要素のグループを解除',
   'Group elements': '要素をグループ化',
-  'Copy style (Ctrl+Alt+C)': 'スタイルをコピー (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'スタイルを貼り付け (Ctrl+Alt+V)',
   Opacity: '不透明度',
   'Position, alignment & layer order': '位置・整列・重なり順',
@@ -828,4 +827,47 @@ export default {
   'Close Master View': 'マスター表示を閉じる',
   'Changes reach the slides when you close the view.':
     '変更内容は、表示を閉じるとスライドに反映されます。',
+  // ── slide show menu
+  Next: '次へ',
+  Previous: '前へ',
+  'Last Viewed': '最後に表示したスライド',
+  'See All Slides': 'すべてのスライドを表示',
+  'Unblack screen': '黒い画面を解除',
+  'White screen': '白い画面',
+  'Unwhite screen': '白い画面を解除',
+  'End Show': 'スライドショーを終了',
+  'End of slide show, click to exit.': 'スライドショーの最後です。クリックすると終了します。',
+  // ── transitions
+  Cover: 'カバー',
+  Uncover: 'アンカバー',
+  Dissolve: 'ディゾルブ',
+  Random: 'ランダム',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': '書式のコピー/貼り付け (Ctrl+Shift+C)',
+  'Reset slide': 'スライドのリセット',
+  'Dash dot': '一点鎖線',
+  // ── find and replace
+  Find: '検索',
+  'Find previous': '前を検索',
+  'Find next': '次を検索',
+  'Replace with': '置き換え後の文字列',
+  'Replace all': 'すべて置き換え',
+  'Match case': '大文字と小文字を区別する',
+  'Whole words only': '単語全体を検索する',
+  'Replace…': '置き換え…',
+  'Replaced {count}': '{count} 件を置き換えました',
+  // ── highlight
+  'Text highlight color': '蛍光ペンの色',
+  'No color': '色なし',
+  // ── combo charts
+  Column: '縦棒',
+  'Secondary axis': '第 2 軸',
+  // ── text direction and columns
+  'Text direction': '文字列の方向',
+  Horizontal: '横書き',
+  'Rotate all text 90°': 'すべてのテキストを 90 度回転',
+  'Rotate all text 270°': 'すべてのテキストを 270 度回転',
+  'Stacked text': '縦書き',
+  Columns: '段組み',
+  Spacing: '間隔',
 } satisfies Record<MessageKey, string>

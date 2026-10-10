@@ -127,3 +127,46 @@ describe('pptx layouts and placeholder roles import', () => {
     expect(roles).toContain('title')
   })
 })
+
+describe('text highlight', () => {
+  it('a highlighted run round-trips as <a:highlight>', async () => {
+    const { createDocument, createText, styleRange } = await import('@gladoffice/artboard/model')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Highlight' })
+    const el = createText({ text: 'Mark this word' })
+    styleRange(el, 5, 9, { highlight: '#ffff00' })
+    doc.pages[0]!.elements.push(el)
+    const { bytes } = await exportPptx(doc)
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as TextElement
+    const runs = back.paragraphs![0]!.runs
+    expect(runs.find((r) => r.text === 'this')).toMatchObject({ highlight: '#ffff00' })
+    expect(runs.find((r) => r.text.startsWith('Mark'))!.highlight).toBeUndefined()
+  })
+})
+
+describe('text direction and columns', () => {
+  it('vertical text and columns round-trip through PowerPoint', async () => {
+    const { createDocument, createText } = await import('@gladoffice/artboard/model')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Direction' })
+    doc.pages[0]!.elements.push(
+      createText({ text: 'Up', vertical: 'vert270', autoHeight: false, width: 200, height: 600 }),
+      createText({
+        text: 'One two three four',
+        columns: 2,
+        columnGap: 40,
+        autoHeight: false,
+        y: 600,
+        width: 800,
+        height: 300,
+      }),
+    )
+    const { bytes } = await exportPptx(doc)
+    const xml = (await openPptx(bytes)).deck.slides[0]!.elements.map((e) => e.anchor.originalXml)
+    expect(xml.join('')).toContain('vert="vert270"')
+    expect(xml.join('')).toMatch(/numCol="2" spcCol="254000"/)
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.compat).toEqual([])
+    const [a, b] = back.pages[0]!.elements as TextElement[]
+    expect(a).toMatchObject({ vertical: 'vert270', autoHeight: false })
+    expect(b).toMatchObject({ columns: 2, columnGap: 40, autoHeight: false })
+  })
+})

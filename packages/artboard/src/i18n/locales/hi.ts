@@ -521,7 +521,6 @@ export default {
   'Locked — unlock to edit': 'लॉक है — संपादित करने के लिए अनलॉक करें',
   'Ungroup elements': 'तत्वों का ग्रुप हटाएँ',
   'Group elements': 'तत्वों को ग्रुप करें',
-  'Copy style (Ctrl+Alt+C)': 'स्टाइल कॉपी करें (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'स्टाइल पेस्ट करें (Ctrl+Alt+V)',
   Opacity: 'अपारदर्शिता',
   'Position, alignment & layer order': 'स्थिति, संरेखण और लेयर क्रम',
@@ -829,4 +828,47 @@ export default {
   'Close Master View': 'मास्टर दृश्य बंद करें',
   'Changes reach the slides when you close the view.':
     'दृश्य बंद करने पर परिवर्तन स्लाइड पर लागू हो जाते हैं।',
+  // ── slide show menu
+  Next: 'अगला',
+  Previous: 'पिछला',
+  'Last Viewed': 'अंतिम बार देखा गया',
+  'See All Slides': 'सभी स्लाइड देखें',
+  'Unblack screen': 'काली स्क्रीन हटाएँ',
+  'White screen': 'सफ़ेद स्क्रीन',
+  'Unwhite screen': 'सफ़ेद स्क्रीन हटाएँ',
+  'End Show': 'स्लाइड शो समाप्त करें',
+  'End of slide show, click to exit.': 'स्लाइड शो समाप्त, बाहर निकलने के लिए क्लिक करें।',
+  // ── transitions
+  Cover: 'कवर',
+  Uncover: 'अनकवर',
+  Dissolve: 'डिज़ॉल्व',
+  Random: 'रैंडम',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'फ़ॉर्मेट पेंटर (Ctrl+Shift+C)',
+  'Reset slide': 'स्लाइड रीसेट करें',
+  'Dash dot': 'डैश डॉट',
+  // ── find and replace
+  Find: 'खोजें',
+  'Find previous': 'पिछला खोजें',
+  'Find next': 'अगला खोजें',
+  'Replace with': 'इससे बदलें',
+  'Replace all': 'सभी बदलें',
+  'Match case': 'अक्षर-भेद मिलाएँ',
+  'Whole words only': 'केवल पूरे शब्द',
+  'Replace…': 'बदलें…',
+  'Replaced {count}': 'बदला गया: {count}',
+  // ── highlight
+  'Text highlight color': 'टेक्स्ट हाइलाइट का रंग',
+  'No color': 'कोई रंग नहीं',
+  // ── combo charts
+  Column: 'स्तंभ',
+  'Secondary axis': 'द्वितीयक अक्ष',
+  // ── text direction and columns
+  'Text direction': 'पाठ की दिशा',
+  Horizontal: 'क्षैतिज',
+  'Rotate all text 90°': 'सभी पाठ को 90° घुमाएँ',
+  'Rotate all text 270°': 'सभी पाठ को 270° घुमाएँ',
+  'Stacked text': 'स्टैक किया गया',
+  Columns: 'स्तंभ',
+  Spacing: 'रिक्ति',
 } satisfies Record<MessageKey, string>

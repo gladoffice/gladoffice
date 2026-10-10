@@ -522,7 +522,6 @@ export default {
   'Locked — unlock to edit': 'Gesperrt — zum Bearbeiten entsperren',
   'Ungroup elements': 'Gruppierung der Elemente aufheben',
   'Group elements': 'Elemente gruppieren',
-  'Copy style (Ctrl+Alt+C)': 'Format kopieren (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Format einfügen (Ctrl+Alt+V)',
   Opacity: 'Deckkraft',
   'Position, alignment & layer order': 'Position, Ausrichtung & Ebenenreihenfolge',
@@ -830,4 +829,47 @@ export default {
   'Close Master View': 'Masteransicht schließen',
   'Changes reach the slides when you close the view.':
     'Änderungen wirken sich auf die Folien aus, sobald Sie die Ansicht schließen.',
+  // ── slide show menu
+  Next: 'Weiter',
+  Previous: 'Zurück',
+  'Last Viewed': 'Zuletzt angezeigt',
+  'See All Slides': 'Alle Folien anzeigen',
+  'Unblack screen': 'Schwarzen Bildschirm aufheben',
+  'White screen': 'Weißer Bildschirm',
+  'Unwhite screen': 'Weißen Bildschirm aufheben',
+  'End Show': 'Bildschirmpräsentation beenden',
+  'End of slide show, click to exit.': 'Ende der Bildschirmpräsentation. Zum Beenden klicken.',
+  // ── transitions
+  Cover: 'Abdecken',
+  Uncover: 'Aufdecken',
+  Dissolve: 'Auflösen',
+  Random: 'Zufällig',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Format übertragen (Ctrl+Shift+C)',
+  'Reset slide': 'Folie zurücksetzen',
+  'Dash dot': 'Strich-Punkt',
+  // ── find and replace
+  Find: 'Suchen',
+  'Find previous': 'Vorheriges suchen',
+  'Find next': 'Weitersuchen',
+  'Replace with': 'Ersetzen durch',
+  'Replace all': 'Alle ersetzen',
+  'Match case': 'Groß-/Kleinschreibung beachten',
+  'Whole words only': 'Nur ganzes Wort suchen',
+  'Replace…': 'Ersetzen…',
+  'Replaced {count}': 'Ersetzt: {count}',
+  // ── highlight
+  'Text highlight color': 'Farbe für Textmarkierung',
+  'No color': 'Keine Farbe',
+  // ── combo charts
+  Column: 'Säulen',
+  'Secondary axis': 'Sekundärachse',
+  // ── text direction and columns
+  'Text direction': 'Textrichtung',
+  Horizontal: 'Horizontal',
+  'Rotate all text 90°': 'Gesamten Text um 90° drehen',
+  'Rotate all text 270°': 'Gesamten Text um 270° drehen',
+  'Stacked text': 'Gestapelt',
+  Columns: 'Spalten',
+  Spacing: 'Abstand',
 } satisfies Record<MessageKey, string>

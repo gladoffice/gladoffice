@@ -59,7 +59,7 @@ import {
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
-import { chartAreaXml, chartOptions } from './chart'
+import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { emu, hexColor, ooxmlAngle, ptFromPx } from './units'
 
@@ -169,7 +169,7 @@ export function background(opened: OpenedPptx, slide: Slide, fill: Fill): void {
   if (patch) setSlideBackground(opened, slide, patch)
 }
 
-const DASH = { solid: undefined, dashed: 'dash', dotted: 'sysDot' } as const
+const DASH = { solid: undefined, dashed: 'dash', dotted: 'sysDot', 'dash-dot': 'dashDot' } as const
 
 /** Only shapes that look the same at any aspect map to presets; the rest are freeforms. */
 const PRESETS: Record<
@@ -390,6 +390,9 @@ export function paragraphs(
         // PowerPoint's own superscript and subscript offsets
         ...(style.baseline === 'super' ? { baseline: 30 } : {}),
         ...(style.baseline === 'sub' ? { baseline: -25 } : {}),
+        ...(style.highlight && hexColor(style.highlight)
+          ? { highlight: hexColor(style.highlight)!.slice(0, 7) }
+          : {}),
         ...(style.href && hyperlink(style.href) ? { hyperlink: hyperlink(style.href) } : {}),
       }
     }),
@@ -427,6 +430,19 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
   })
   // a fixed-height box stays fixed; the engine makes new text boxes grow
   if (el.autoHeight === false) setElementTextBodyProps(slide, added.id, { autofit: 'none' })
+  // text direction and columns
+  if (el.vertical)
+    setElementTextBodyProps(slide, added.id, {
+      vert: el.vertical === 'stacked' ? 'wordArtVert' : el.vertical,
+    })
+  if ((el.columns ?? 1) > 1) {
+    const live = slide.elements.find((e) => e.id === added.id)
+    if (live)
+      live.anchor.originalXml = live.anchor.originalXml.replace(
+        /<a:bodyPr\b/,
+        `<a:bodyPr numCol="${el.columns}" spcCol="${emu(el.columnGap ?? 0)}"`,
+      )
+  }
   rotate(added, el.rotation)
 }
 
@@ -523,7 +539,9 @@ export async function writeElements(
           if (!before.has(path) && /^ppt\/charts\/chart\d+\.xml$/.test(path))
             opened.archive.entries.set(
               path,
-              new TextEncoder().encode(chartAreaXml(new TextDecoder().decode(bytes), el.chart)),
+              new TextEncoder().encode(
+                chartAreaXml(comboXml(new TextDecoder().decode(bytes), el.chart), el.chart),
+              ),
             )
       } else if (el.type === 'table') {
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
@@ -577,7 +595,8 @@ export function writeTransition(
   transition: Page['transition'],
 ): void {
   const live = opened.deck.slides[index]!
-  setSlideTransition(live, transition?.effect ?? 'none')
+  const effect = transition?.effect
+  setSlideTransition(live, effect === 'uncover' ? 'pull' : (effect ?? 'none'))
   if (transition)
     live.bodySuffix = live.bodySuffix.replace(
       /<p:transition\b(?![^>]*\bspd=)/,

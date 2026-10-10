@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: Apache-2.0
+// Find and Replace (docs/spec/editors.md, Find and Replace): every text of the document,
+// text boxes, grouped text and table cells, in page order.
+import { replaceRange, replaceText } from '../text/runs'
+import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
+import { cellBoxes, cellId, cellText, editCellText } from '../utils/table'
+
+export interface FindOptions {
+  matchCase?: boolean
+  wholeWords?: boolean
+}
+
+export interface Match {
+  page: number
+  /** the text element, or a table cell's id (`cellId`) */
+  id: string
+  start: number
+  end: number
+}
+
+/** the search as a regular expression, or null for an empty one */
+export function findPattern(query: string, o: FindOptions = {}): RegExp | null {
+  if (!query) return null
+  const body = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(
+    o.wholeWords ? `(?<![\\p{L}\\p{N}_])${body}(?![\\p{L}\\p{N}_])` : body,
+    `gu${o.matchCase ? '' : 'i'}`,
+  )
+}
+
+/** each searchable text of a page's elements, with the id a match points at */
+function texts(els: CanvasElement[]): { id: string; el: TextElement }[] {
+  return els.flatMap((el) => {
+    if (el.type === 'text') return [{ id: el.id, el }]
+    if (el.type === 'group') return texts(el.children)
+    if (el.type === 'table')
+      return cellBoxes(el).map((b) => ({ id: cellId(el.id, b.row, b.col), el: cellText(el, b) }))
+    return []
+  })
+}
+
+/** every match in the document, page by page and top to bottom of each page's list */
+export function findMatches(doc: ArtboardDocument, query: string, o: FindOptions = {}): Match[] {
+  const pattern = findPattern(query, o)
+  if (!pattern) return []
+  return doc.pages.flatMap((page, i) =>
+    texts(page.elements).flatMap(({ id, el }) =>
+      [...el.text.matchAll(pattern)].map((m) => ({
+        page: i,
+        id,
+        start: m.index,
+        end: m.index + m[0].length,
+      })),
+    ),
+  )
+}
+
+/** change one text (a text element or a cell) wherever it sits in the page */
+function editText(els: CanvasElement[], id: string, fn: (el: TextElement) => void): boolean {
+  for (const el of els) {
+    if (el.type === 'text' && el.id === id) {
+      fn(el)
+      return true
+    }
+    if (el.type === 'group' && editText(el.children, id, fn)) return true
+    if (el.type === 'table')
+      for (const b of cellBoxes(el))
+        if (cellId(el.id, b.row, b.col) === id) return editCellText(el, b.row, b.col, fn)
+  }
+  return false
+}
+
+/** Replace one match (mutates `doc`); false when the text no longer has it there. */
+export function replaceMatch(
+  doc: ArtboardDocument,
+  match: Match,
+  query: string,
+  replacement: string,
+  o: FindOptions = {},
+): boolean {
+  const pattern = findPattern(query, o)
+  const page = doc.pages[match.page]
+  if (!pattern || !page) return false
+  let done = false
+  editText(page.elements, match.id, (el) => {
+    const found = [...el.text.matchAll(pattern)].find((m) => m.index === match.start)
+    if (!found) return
+    replaceRange(el, match.start, match.end, replacement)
+    done = true
+  })
+  return done
+}
+
+/** Replace All (mutates `doc`): how many were replaced. */
+export function replaceAll(
+  doc: ArtboardDocument,
+  query: string,
+  replacement: string,
+  o: FindOptions = {},
+): number {
+  const pattern = findPattern(query, o)
+  if (!pattern) return 0
+  let count = 0
+  doc.pages.forEach((page) => {
+    for (const { id } of texts(page.elements))
+      editText(page.elements, id, (el) => {
+        const n = [...el.text.matchAll(pattern)].length
+        if (!n) return
+        count += n
+        replaceText(el, (s) => s.replace(pattern, () => replacement))
+      })
+  })
+  return count
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { AnimationEffect } from '../types'
+import type { AnimationEffect, TransitionEffect } from '../types'
 
 export const ANIMATION_EFFECTS: AnimationEffect[] = [
   'fade',
@@ -44,13 +44,19 @@ export const ANIMATION_CSS = `
 @keyframes oab-tr-zoom{from{opacity:0;scale:.92}}
 @keyframes oab-tr-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes oab-tr-split{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes oab-tr-circle{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes oab-tr-cover{from{translate:100% 0}}
+@keyframes oab-tr-uncover{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes oab-tr-dissolve{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){[data-el-id],.oab-tr{animation:none!important}}
 `
 
-/** CSS `animation` value for a page transition */
-export function transitionAnimation(
-  effect: 'fade' | 'push' | 'zoom' | 'wipe' | 'split',
-  duration: number,
-): string {
-  return `oab-tr-${effect} ${duration}ms cubic-bezier(.2,.7,.2,1) both`
+const PLAYED = ['fade', 'push', 'zoom', 'wipe', 'split', 'circle', 'cover', 'uncover', 'dissolve']
+
+/** CSS `animation` value for a page transition (`random` picks one each time) */
+export function transitionAnimation(effect: TransitionEffect, duration: number): string {
+  const played = effect === 'random' ? PLAYED[Math.floor(Math.random() * PLAYED.length)] : effect
+  // a dissolve appears in coarse steps, as PowerPoint's speckles do
+  const easing = played === 'dissolve' ? 'steps(8,end)' : 'cubic-bezier(.2,.7,.2,1)'
+  return `oab-tr-${played} ${duration}ms ${easing} both`
 }

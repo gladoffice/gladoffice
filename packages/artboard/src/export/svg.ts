@@ -172,7 +172,14 @@ function flip(el: { flipH?: boolean; flipV?: boolean; width: number; height: num
 function shapeSvg(el: ShapeElement, defs: Defs): string {
   const geometry = shapeGeometry(el)
   const d = scalePath(geometry.d, el.width / 100, el.height / 100)
-  const dash = el.strokeStyle === 'dashed' ? '8 6' : el.strokeStyle === 'dotted' ? '2 4' : null
+  const dash =
+    el.strokeStyle === 'dashed'
+      ? '8 6'
+      : el.strokeStyle === 'dotted'
+        ? '2 4'
+        : el.strokeStyle === 'dash-dot'
+          ? '8 4 2 4'
+          : null
   const stroke =
     el.strokeWidth > 0
       ? ` stroke="${esc(el.stroke ?? '#000')}" stroke-width="${n(el.strokeWidth)}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ''}`
@@ -229,7 +236,9 @@ function lineSvg(el: LineElement): string {
       ? `${n(sw * 3)} ${n(sw * 2.2)}`
       : el.strokeStyle === 'dotted'
         ? `${n(sw * 0.1)} ${n(sw * 2)}`
-        : null
+        : el.strokeStyle === 'dash-dot'
+          ? `${n(sw * 3)} ${n(sw * 1.5)} ${n(sw)} ${n(sw * 1.5)}`
+          : null
   const cap = (kind: string, atStart: boolean): string => {
     const dir = atStart ? -1 : 1
     const cx = atStart ? s / 2 : w - s / 2

@@ -147,6 +147,26 @@ export function applyLayout(page: Page, layout: SlideLayout): void {
   page.layout = layout.id
 }
 
+/**
+ * PowerPoint's Reset Slide: every placeholder back to its layout's box, text size, weight
+ * and alignment (the text stays); missing placeholders come back empty.
+ */
+export function resetPage(page: Page, layout: SlideLayout): void {
+  applyLayout(page, layout)
+  for (const ph of layout.placeholders) {
+    const el = page.elements.find(
+      (e): e is TextElement => e.type === 'text' && e.placeholder === ph.role,
+    )
+    if (!el) continue
+    el.fontSize = ph.fontSize
+    el.fontWeight = ph.fontWeight ?? 400
+    el.align = ph.align ?? 'left'
+    if (ph.verticalAlign && ph.verticalAlign !== 'top') el.verticalAlign = ph.verticalAlign
+    else delete el.verticalAlign
+    el.rotation = 0
+  }
+}
+
 /** the layout a slide added after this one gets: its own, Title and Content after a title */
 export function nextLayout(layouts: SlideLayout[], current: string | undefined): SlideLayout {
   const own = layouts.find((l) => l.id === current)

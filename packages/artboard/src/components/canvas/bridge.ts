@@ -61,11 +61,31 @@ export function textCss(el: TextElement): string {
     'white-space:pre-wrap',
     'word-break:break-word',
     'width:100%',
+    // vertical text and columns fill the whole box
+    ...directionCss(el),
     // a fixed-height box places its text block (which keeps its own height) top, middle or bottom
-    ...verticalCss(el),
+    ...(el.vertical || (el.columns ?? 1) > 1 ? [] : verticalCss(el)),
   ]
     .filter(Boolean)
     .join(';')
+}
+
+/** PowerPoint's text direction and columns (docs/spec/editors.md, Text direction) */
+function directionCss(el: TextElement): string[] {
+  const out: string[] = []
+  if (el.vertical) {
+    out.push('writing-mode:vertical-rl', 'height:100%')
+    if (el.vertical === 'stacked') out.push('text-orientation:upright')
+    if (el.vertical === 'vert270') out.push('transform:rotate(180deg)')
+  }
+  if ((el.columns ?? 1) > 1)
+    out.push(
+      `column-count:${el.columns}`,
+      `column-gap:${el.columnGap ?? 0}px`,
+      'column-fill:auto',
+      'height:100%',
+    )
+  return out
 }
 
 function verticalCss(el: TextElement): string[] {

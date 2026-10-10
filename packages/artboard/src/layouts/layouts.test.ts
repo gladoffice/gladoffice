@@ -48,3 +48,28 @@ describe('change layout moves placeholders by role', () => {
     expect(nextLayout(layouts, undefined).id).toBe('title-content')
   })
 })
+
+describe('Reset Slide', () => {
+  it('puts moved and resized placeholders back, keeping their text', async () => {
+    const { resetPage } = await import('./layouts')
+    const layout = builtinLayouts(1920, 1080).find((l) => l.id === 'title-content')!
+    const page = {
+      id: 'p',
+      background: '#ffffff',
+      elements: layoutElements(layout),
+      layout: layout.id,
+    }
+    const title = page.elements[0]!
+    Object.assign(title, { x: 5, y: 5, fontSize: 12, text: 'Mine', rotation: 30 })
+    page.elements.splice(1, 1)
+    resetPage(page, layout)
+    expect(page.elements).toHaveLength(2)
+    expect(page.elements[0]).toMatchObject({
+      x: layout.placeholders[0]!.x,
+      y: layout.placeholders[0]!.y,
+      fontSize: layout.placeholders[0]!.fontSize,
+      rotation: 0,
+      text: 'Mine',
+    })
+  })
+})

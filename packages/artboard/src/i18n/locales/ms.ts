@@ -519,7 +519,6 @@ export default {
   'Locked — unlock to edit': 'Dikunci — buka kunci untuk mengedit',
   'Ungroup elements': 'Nyahkumpul elemen',
   'Group elements': 'Kumpulkan elemen',
-  'Copy style (Ctrl+Alt+C)': 'Salin gaya (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Tampal gaya (Ctrl+Alt+V)',
   Opacity: 'Kelegapan',
   'Position, alignment & layer order': 'Kedudukan, penjajaran & susunan lapisan',
@@ -827,4 +826,47 @@ export default {
   'Close Master View': 'Tutup Pandangan Induk',
   'Changes reach the slides when you close the view.':
     'Perubahan dikenakan pada slaid apabila anda menutup pandangan ini.',
+  // ── slide show menu
+  Next: 'Seterusnya',
+  Previous: 'Sebelumnya',
+  'Last Viewed': 'Terakhir Dilihat',
+  'See All Slides': 'Lihat Semua Slaid',
+  'Unblack screen': 'Nyahhitamkan skrin',
+  'White screen': 'Skrin putih',
+  'Unwhite screen': 'Nyahputihkan skrin',
+  'End Show': 'Tamatkan tayangan slaid',
+  'End of slide show, click to exit.': 'Tamat tayangan slaid, klik untuk keluar.',
+  // ── transitions
+  Cover: 'Litupi',
+  Uncover: 'Dedahkan',
+  Dissolve: 'Larut',
+  Random: 'Rawak',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Pelukis Format (Ctrl+Shift+C)',
+  'Reset slide': 'Tetapkan semula slaid',
+  'Dash dot': 'Sengkang titik',
+  // ── find and replace
+  Find: 'Cari',
+  'Find previous': 'Cari sebelumnya',
+  'Find next': 'Cari seterusnya',
+  'Replace with': 'Gantikan dengan',
+  'Replace all': 'Gantikan semua',
+  'Match case': 'Padankan huruf besar/kecil',
+  'Whole words only': 'Perkataan penuh sahaja',
+  'Replace…': 'Gantikan…',
+  'Replaced {count}': 'Diganti: {count}',
+  // ── highlight
+  'Text highlight color': 'Warna serlah teks',
+  'No color': 'Tiada warna',
+  // ── combo charts
+  Column: 'Lajur',
+  'Secondary axis': 'Paksi sekunder',
+  // ── text direction and columns
+  'Text direction': 'Arah Teks',
+  Horizontal: 'Mengufuk',
+  'Rotate all text 90°': 'Putar semua teks 90°',
+  'Rotate all text 270°': 'Putar semua teks 270°',
+  'Stacked text': 'Bertindan',
+  Columns: 'Lajur',
+  Spacing: 'Jarak',
 } satisfies Record<MessageKey, string>

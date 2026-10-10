@@ -85,8 +85,21 @@ export interface ElementAnimation {
   order: number
 }
 
+/** PowerPoint's slide transitions the show plays (`random` picks one each time) */
+export type TransitionEffect =
+  | 'fade'
+  | 'push'
+  | 'zoom'
+  | 'wipe'
+  | 'split'
+  | 'circle'
+  | 'cover'
+  | 'uncover'
+  | 'dissolve'
+  | 'random'
+
 interface PageTransition {
-  effect: 'fade' | 'push' | 'zoom' | 'wipe' | 'split'
+  effect: TransitionEffect
   /** ms */
   duration: number
 }
@@ -137,6 +150,8 @@ export type TextRunStyle = Partial<
 > & {
   /** a link on the run (schema 3): `page:<page id>` or a web address */
   href?: string
+  /** a highlight colour behind the run (PowerPoint's Text Highlight Color) */
+  highlight?: string
 }
 
 /** a stretch of text with optional overrides of the element's base style */
@@ -195,6 +210,11 @@ export interface TextElement extends ElementBase {
   autoHeight?: boolean
   /** where the text sits in a fixed-height box (schema 3); top when absent */
   verticalAlign?: 'top' | 'middle' | 'bottom'
+  /** text direction (schema 3): rotated 90°, 270°, or letters stacked upright */
+  vertical?: 'vert' | 'vert270' | 'stacked'
+  /** text in columns (schema 3), 2–16, filled one after the other; `columnGap` in px */
+  columns?: number
+  columnGap?: number
   /** the box shows a field instead of its text: the page's number (schema 3) */
   field?: 'slide-number'
   /** a layout placeholder: its prompt shows on the canvas while it is empty (schema 3) */
@@ -312,7 +332,7 @@ export interface ShapeElement extends ElementBase {
   stroke?: string
   strokeWidth: number
   /** dash pattern preset */
-  strokeStyle?: 'solid' | 'dashed' | 'dotted'
+  strokeStyle?: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
@@ -325,7 +345,7 @@ export interface LineElement extends ElementBase {
   /** the segment runs horizontally through the box center; rotate to angle it */
   stroke: string
   strokeWidth: number
-  strokeStyle: 'solid' | 'dashed' | 'dotted'
+  strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
   startCap: LineCap
   endCap: LineCap
 }
@@ -419,6 +439,10 @@ export interface ChartSeriesData {
   color?: string
   /** a point's own colour (pie wedges, single bars) */
   pointColors?: (string | null)[]
+  /** a combo chart's series: columns or a line (absent: the last series is the line) */
+  plot?: 'column' | 'line'
+  /** a combo chart's series on the secondary value axis (absent: the line is) */
+  secondary?: boolean
 }
 
 /** a chart's data and options (docs/spec/editors.md, Charts) */

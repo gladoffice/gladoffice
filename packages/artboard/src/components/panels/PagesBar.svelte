@@ -82,6 +82,9 @@
       },
       'divider',
       { label: label('duplicate'), onClick: () => editor.duplicatePage(i) },
+      ...(doc.pages[i]?.layout
+        ? [{ label: t('Reset slide'), onClick: () => void editor.resetSlide(i) }]
+        : []),
       {
         label: page?.hidden ? t('Show slide') : t('Hide slide'),
         onClick: () => editor.setPageHidden(i, !page?.hidden),
@@ -115,10 +118,19 @@
       }
       return
     }
-    if (!vertical || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
+    // PowerPoint's rail keys: up and down, Page Up and Page Down, Home and End
+    const to: Record<string, number> = {
+      ArrowUp: editor.pageIndex - 1,
+      PageUp: editor.pageIndex - 1,
+      ArrowDown: editor.pageIndex + 1,
+      PageDown: editor.pageIndex + 1,
+      Home: 0,
+      End: doc.pages.length - 1,
+    }
+    if (!vertical || !(e.key in to)) return
     if ((e.target as HTMLElement).closest('button')) return
     e.preventDefault()
-    editor.setPageIndex(editor.pageIndex + (e.key === 'ArrowDown' ? 1 : -1))
+    editor.setPageIndex(Math.max(0, Math.min(doc.pages.length - 1, to[e.key]!)))
   }
   $effect(() => {
     if (!vertical || !rail) return

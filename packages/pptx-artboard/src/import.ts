@@ -13,6 +13,7 @@ import {
   type ArtboardDocument,
   type BackgroundImage,
   type MasterPage,
+  type TransitionEffect,
   type CanvasElement,
   type AnimationEffect,
   type ElementAnimation,
@@ -302,12 +303,14 @@ const shadow = (s: RenderShadow | undefined, ctx: SlideContext, name?: string) =
   } satisfies Shadow
 }
 
-const strokeStyle = (s: RenderStroke): 'solid' | 'dashed' | 'dotted' =>
+const strokeStyle = (s: RenderStroke): 'solid' | 'dashed' | 'dotted' | 'dash-dot' =>
   !s.dashPreset || s.dashPreset === 'solid'
     ? 'solid'
     : /^(sysDot|dot)$/.test(s.dashPreset)
       ? 'dotted'
-      : 'dashed'
+      : /DashDot$|^dashDot$/i.test(s.dashPreset)
+        ? 'dash-dot'
+        : 'dashed'
 
 function effects(node: ShapeRenderNode | PictureRenderNode, ctx: SlideContext, name?: string) {
   if (node.glow) note(ctx, 'effect.glow', 'approx', name)
@@ -328,6 +331,7 @@ interface RunStyle {
   letterSpacing: number
   baseline: 'none' | 'super' | 'sub'
   href: string
+  highlight: string
 }
 const STYLE_KEYS = [
   'fontFamily',
@@ -340,6 +344,7 @@ const STYLE_KEYS = [
   'letterSpacing',
   'baseline',
   'href',
+  'highlight',
 ] as const
 
 function runStyle(
@@ -360,6 +365,7 @@ function runStyle(
     letterSpacing: run.letterSpacing ? round((run.letterSpacing / pt) * 1000) / 1000 : 0,
     baseline: run.baseline ? (run.baseline > 0 ? 'super' : 'sub') : 'none',
     href: runHref(run.hyperlink, pageIds),
+    highlight: run.highlight ? css(run.highlight) : '',
   }
 }
 
@@ -450,8 +456,17 @@ function textElement(
   name?: string,
 ): TextElement | null {
   if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
-  if (body.vert || (body.numCol ?? 1) > 1 || body.txWarp || body.extrusion3d)
-    note(ctx, 'text.layout', 'approx', name)
+  if (body.txWarp || body.extrusion3d) note(ctx, 'text.layout', 'approx', name)
+  // text direction and columns (schema 3)
+  const vertical: TextElement['vertical'] =
+    body.vert === 'vert'
+      ? 'vert'
+      : body.vert === 'vert270'
+        ? 'vert270'
+        : body.vert
+          ? 'stacked'
+          : undefined
+  const columns = Math.min(16, Math.max(1, Math.round(body.numCol ?? 1)))
   const { paragraphs, source, edges } = textRuns(body, layout, ctx.pageIds)
   const all = paragraphs.flat()
   // links belong to runs (or the whole element), never to the box's base style
@@ -506,6 +521,11 @@ function textElement(
     lineHeight: round(lineHeight * (1 - (body.lnSpcReduction ?? 0))),
     autoHeight,
     ...(!autoHeight && anchor !== 'top' ? { verticalAlign: anchor } : {}),
+    // vertical text and columns fill their box: it keeps its size
+    ...(vertical ? { vertical, autoHeight: false } : {}),
+    ...(columns > 1
+      ? { columns, columnGap: round((body.spcCol ?? 0) / EMU_PER_PX), autoHeight: false }
+      : {}),
     ...(listStyle ? { listStyle } : {}),
     ...(caps ? { textTransform: 'uppercase' as const } : {}),
     ...(name ? { name } : {}),
@@ -1161,9 +1181,9 @@ const SPEED: Record<string, number> = { fast: 500, med: 750, slow: 1000 }
 function transition(slide: Slide, ctx: SlideContext): Page['transition'] | undefined {
   const kind = getSlideTransition(slide)
   if (kind === 'none') return undefined
-  const effect =
-    kind === 'push' || kind === 'zoom' || kind === 'wipe' || kind === 'split' ? kind : 'fade'
-  if (effect !== kind) note(ctx, 'transition.kind', 'approx')
+  // PowerPoint's Uncover is its pull transition; Morph plays as a fade
+  const effect: TransitionEffect = kind === 'pull' ? 'uncover' : kind === 'morph' ? 'fade' : kind
+  if (kind === 'morph') note(ctx, 'transition.kind', 'approx')
   if (/<p:transition\b[^>]*\badvTm=/.test(slide.bodySuffix))
     note(ctx, 'transition.auto-advance', 'info')
   const dur = /<p:transition\b[^>]*\bp14:dur="(\d+)"/.exec(slide.bodySuffix)?.[1]

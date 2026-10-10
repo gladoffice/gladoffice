@@ -520,7 +520,6 @@ export default {
   'Locked — unlock to edit': '잠김 — 편집하려면 잠금을 해제하세요',
   'Ungroup elements': '요소 그룹 해제',
   'Group elements': '요소 그룹화',
-  'Copy style (Ctrl+Alt+C)': '스타일 복사(Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': '스타일 붙여넣기(Ctrl+Alt+V)',
   Opacity: '불투명도',
   'Position, alignment & layer order': '위치, 정렬 및 레이어 순서',
@@ -827,4 +826,47 @@ export default {
   'Close Master View': '마스터 보기 닫기',
   'Changes reach the slides when you close the view.':
     '보기를 닫으면 변경 내용이 슬라이드에 적용됩니다.',
+  // ── slide show menu
+  Next: '다음',
+  Previous: '이전',
+  'Last Viewed': '마지막으로 본 슬라이드',
+  'See All Slides': '모든 슬라이드 보기',
+  'Unblack screen': '검은 화면 해제',
+  'White screen': '흰 화면',
+  'Unwhite screen': '흰 화면 해제',
+  'End Show': '슬라이드 쇼 끝내기',
+  'End of slide show, click to exit.': '슬라이드 쇼가 끝났습니다. 끝내려면 클릭하십시오.',
+  // ── transitions
+  Cover: '덮기',
+  Uncover: '벗기기',
+  Dissolve: '디졸브',
+  Random: '무작위',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': '서식 복사 (Ctrl+Shift+C)',
+  'Reset slide': '슬라이드 원래대로',
+  'Dash dot': '일점 쇄선',
+  // ── find and replace
+  Find: '찾기',
+  'Find previous': '이전 찾기',
+  'Find next': '다음 찾기',
+  'Replace with': '바꿀 내용',
+  'Replace all': '모두 바꾸기',
+  'Match case': '대/소문자 구분',
+  'Whole words only': '전체 단어만',
+  'Replace…': '바꾸기…',
+  'Replaced {count}': '{count}개 바꿈',
+  // ── highlight
+  'Text highlight color': '텍스트 강조 색',
+  'No color': '색 없음',
+  // ── combo charts
+  Column: '세로 막대형',
+  'Secondary axis': '보조 축',
+  // ── text direction and columns
+  'Text direction': '텍스트 방향',
+  Horizontal: '가로',
+  'Rotate all text 90°': '모든 텍스트를 90° 회전',
+  'Rotate all text 270°': '모든 텍스트를 270° 회전',
+  'Stacked text': '스택',
+  Columns: '열',
+  Spacing: '간격',
 } satisfies Record<MessageKey, string>

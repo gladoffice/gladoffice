@@ -36,6 +36,7 @@ export function runCss(el: TextElement, run: TextRunStyle): string {
     r.italic !== undefined && `font-style:${r.italic ? 'italic' : 'normal'}`,
     r.letterSpacing !== undefined && `letter-spacing:${r.letterSpacing}em`,
     r.color !== undefined && `color:${r.color}`,
+    r.highlight && `background-color:${r.highlight}`,
     decoration && `text-decoration:${decoration}`,
     // superscript and subscript: raised or lowered at PowerPoint's 2/3 size
     resolved.baseline !== 'none' &&

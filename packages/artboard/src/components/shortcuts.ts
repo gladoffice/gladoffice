@@ -54,7 +54,8 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
     if (ui.presenting || ui.dialog) return
 
     if (e.key === 'Escape') {
-      if (editor.editingTextId) editor.stopTextEdit()
+      if (ui.painter) ui.painter = null
+      else if (editor.editingTextId) editor.stopTextEdit()
       else if (editor.croppingId) editor.stopCrop()
       else editor.clearSelection()
       return
@@ -79,13 +80,13 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
       return
     }
 
-    // ── style painter (Ctrl+Alt+C / Ctrl+Alt+V)
-    if (mod && e.altKey && e.code === 'KeyC') {
+    // ── style painter (PowerPoint's Ctrl+Shift+C / Ctrl+Shift+V; Ctrl+Alt too)
+    if (mod && (e.altKey || e.shiftKey) && e.code === 'KeyC') {
       e.preventDefault()
       copyStyleAction()
       return
     }
-    if (mod && e.altKey && e.code === 'KeyV') {
+    if (mod && (e.altKey || e.shiftKey) && e.code === 'KeyV') {
       e.preventDefault()
       pasteStyleAction()
       return
@@ -103,6 +104,18 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
     if (mod && !e.shiftKey && e.key.toLowerCase() === 'p') {
       e.preventDefault()
       ui.dialog = 'print'
+      return
+    }
+
+    // ── Find (Ctrl/⌘+F) and Replace (Ctrl/⌘+H)
+    if (
+      mod &&
+      !e.shiftKey &&
+      !e.altKey &&
+      (e.key.toLowerCase() === 'f' || e.key.toLowerCase() === 'h')
+    ) {
+      e.preventDefault()
+      ui.find = e.key.toLowerCase() === 'h' ? 'replace' : 'find'
       return
     }
 
@@ -210,6 +223,22 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
         },
         { transient: true },
       )
+      return
+    }
+
+    // ── Tab and Shift+Tab step through the page's elements in z-order (PowerPoint)
+    // (only on the canvas: elsewhere Tab moves the keyboard focus as usual)
+    const onCanvas =
+      e.target === document.body || !!(e.target as HTMLElement).closest?.('.oab-viewport')
+    if (e.key === 'Tab' && !mod && !e.altKey && onCanvas) {
+      const els = editor.page.elements.filter((el) => !el.hidden)
+      if (!els.length) return
+      e.preventDefault()
+      const at = els.findIndex((el) => el.id === editor.selection.at(-1))
+      const step = e.shiftKey ? -1 : 1
+      const next =
+        at < 0 ? (e.shiftKey ? els.length - 1 : 0) : (at + step + els.length) % els.length
+      editor.select([els[next]!.id])
       return
     }
 

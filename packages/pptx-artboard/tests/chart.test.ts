@@ -183,3 +183,33 @@ describe('chart styles', () => {
     expect(back.chart).toMatchObject({ background: '#404040', color: '#ffffff' })
   })
 })
+
+describe('combo charts with any layout', () => {
+  it('columns and lines on either axis round-trip through PowerPoint', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Combos' })
+    const combo = createChart({ type: 'combo', x: 0, y: 0, width: 900, height: 500 })
+    combo.chart.series[0]!.plot = 'column'
+    combo.chart.series[1]!.plot = 'line'
+    combo.chart.series[2]!.plot = 'line'
+    combo.chart.series[2]!.secondary = true
+    doc.pages[0]!.elements.push(combo)
+    expect(
+      chartModel(combo.chart).series.map((s) => [s.plotKind ?? 'bar', !!s.secondaryAxis]),
+    ).toEqual([
+      ['bar', false],
+      ['line', false],
+      ['line', true],
+    ])
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const { doc: back, report } = await importPptx(bytes)
+    expect(report.compat).toEqual([])
+    const c = back.pages[0]!.elements[0] as ChartElement
+    expect(c.chart.type).toBe('combo')
+    expect(c.chart.series.map((s) => [s.plot, !!s.secondary])).toEqual([
+      ['column', false],
+      ['line', false],
+      ['line', true],
+    ])
+  })
+})

@@ -522,7 +522,6 @@ export default {
   'Locked — unlock to edit': 'Verrouillé — déverrouillez pour modifier',
   'Ungroup elements': 'Dissocier les éléments',
   'Group elements': 'Grouper les éléments',
-  'Copy style (Ctrl+Alt+C)': 'Copier le style (Ctrl+Alt+C)',
   'Paste style (Ctrl+Alt+V)': 'Coller le style (Ctrl+Alt+V)',
   Opacity: 'Opacité',
   'Position, alignment & layer order': 'Position, alignement et ordre des calques',
@@ -830,4 +829,47 @@ export default {
   'Close Master View': 'Fermer le mode Masque',
   'Changes reach the slides when you close the view.':
     'Les modifications sont appliquées aux diapositives à la fermeture du mode.',
+  // ── slide show menu
+  Next: 'Suivant',
+  Previous: 'Précédent',
+  'Last Viewed': 'Dernière vue',
+  'See All Slides': 'Afficher toutes les diapositives',
+  'Unblack screen': 'Supprimer l’écran noir',
+  'White screen': 'Écran blanc',
+  'Unwhite screen': 'Supprimer l’écran blanc',
+  'End Show': 'Terminer le diaporama',
+  'End of slide show, click to exit.': 'Fin du diaporama, cliquez pour quitter.',
+  // ── transitions
+  Cover: 'Recouvrir',
+  Uncover: 'Découvrir',
+  Dissolve: 'Dissolution',
+  Random: 'Aléatoire',
+  // ── more commands
+  'Format Painter (Ctrl+Shift+C)': 'Reproduire la mise en forme (Ctrl+Shift+C)',
+  'Reset slide': 'Réinitialiser la diapositive',
+  'Dash dot': 'Tiret point',
+  // ── find and replace
+  Find: 'Rechercher',
+  'Find previous': 'Rechercher le précédent',
+  'Find next': 'Rechercher le suivant',
+  'Replace with': 'Remplacer par',
+  'Replace all': 'Remplacer tout',
+  'Match case': 'Respecter la casse',
+  'Whole words only': 'Mots entiers seulement',
+  'Replace…': 'Remplacer…',
+  'Replaced {count}': 'Remplacements : {count}',
+  // ── highlight
+  'Text highlight color': 'Couleur de surbrillance du texte',
+  'No color': 'Aucune couleur',
+  // ── combo charts
+  Column: 'Histogramme',
+  'Secondary axis': 'Axe secondaire',
+  // ── text direction and columns
+  'Text direction': 'Orientation du texte',
+  Horizontal: 'Horizontal',
+  'Rotate all text 90°': 'Faire pivoter tout le texte de 90°',
+  'Rotate all text 270°': 'Faire pivoter tout le texte de 270°',
+  'Stacked text': 'Empilé',
+  Columns: 'Colonnes',
+  Spacing: 'Espacement',
 } satisfies Record<MessageKey, string>

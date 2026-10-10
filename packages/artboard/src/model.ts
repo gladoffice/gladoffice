@@ -4,7 +4,7 @@
 // export and other tools can use it outside the editor.
 export * from './types'
 export { parseOab, serializeDoc } from './export/oab'
-export { baseStyle, normalizeText, resolveStyle, textParagraphs } from './text/runs'
+export { baseStyle, normalizeText, resolveStyle, styleRange, textParagraphs } from './text/runs'
 export {
   createDocument,
   createPage,
@@ -16,6 +16,7 @@ export {
 } from './utils/factory'
 export {
   CHART_PALETTES,
+  comboLayout,
   CHART_STYLES,
   applyChartStyle,
   CHART_TYPES,

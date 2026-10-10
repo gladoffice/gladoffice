@@ -36,3 +36,30 @@ test('the pen draws in the show and B blanks the screen', async ({ page }) => {
   await page.keyboard.press('Escape')
   await expect(ink).toHaveCount(0)
 })
+
+test('a slide number and Enter jump; the show menu and its end', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  for (let i = 0; i < 2; i++) await frame.locator('[data-add-slide]').click()
+  await frame.locator('[data-slide-rail] [data-page-thumb]').first().click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  const counter = frame.locator('[role="toolbar"]').getByText(/\d+ \/ 3/)
+  await expect(counter).toHaveText('1 / 3')
+  await page.keyboard.type('3')
+  await page.keyboard.press('Enter')
+  await expect(counter).toHaveText('3 / 3')
+
+  // right-click: the show's own menu; Last Viewed goes back to slide 1
+  await frame.locator('.oab-tr').click({ button: 'right' })
+  await frame.locator('[data-show-menu]').getByRole('menuitem', { name: 'Last Viewed' }).click()
+  await expect(counter).toHaveText('1 / 3')
+  await frame.locator('.oab-tr').click({ button: 'right' })
+  await frame.locator('[data-show-menu]').getByRole('menuitem', { name: 'See All Slides' }).click()
+  await frame.locator('[data-show-grid] button').nth(2).click()
+  await expect(counter).toHaveText('3 / 3')
+
+  // past the last slide: PowerPoint's black end screen, then the show ends
+  await page.keyboard.press('ArrowRight')
+  await expect(frame.locator('[data-show-ended]')).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(frame.locator('[data-show-ink]')).toHaveCount(0)
+})
