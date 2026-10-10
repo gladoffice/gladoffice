@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and atomic data-tool undo.
 /**
  * Cell navigation (Name Box / Go To / formula / symbol) and data tools
  * (advanced filter, subtotal, consolidate, outline, format-as-table).
@@ -24,7 +24,14 @@ import {
   type ConsolidateConfig,
   type OutputCell,
 } from './consolidate'
-import { isSheetRemoved, journalSize, recordStructuralOp } from './edit-journal'
+import {
+  isSheetRemoved,
+  journalSize,
+  recordStructuralOp,
+  removeStructuralOp,
+  type StructuralJournalOp,
+} from './edit-journal'
+import { beginUndoBatch } from './op-executor'
 import { resolveGoToRef, type GoToNameEntry } from './goto'
 import { getLang, t } from './i18n/locale'
 import { inferContinuousRegion } from './table-actions'
@@ -38,6 +45,9 @@ import {
   sheetOutline,
   univerDefinedNames,
   revealCellBelowFreeze,
+  pushVisualUndo,
+  attachVisualUndoToLastStep,
+  topUndoElement,
 } from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 import { applyAiTableAdd } from './workbook-ops'
@@ -414,14 +424,17 @@ export function handleCreateSubtotal(
   if (groups.length > 200) return t('appSubtotalTooManyGroups')
   const writeTotalRow = (row: number, label: string, from: number, to: number): void => {
     const labelCell = worksheet.getRange(row, config.groupCol, 1, 1)
-    labelCell.setValue({ v: label })
-    labelCell.setFontWeight('bold')
+    labelCell.setValue({ v: label, s: { bl: 1 } })
     const valueCell = worksheet.getRange(row, config.valueCol, 1, 1)
+    // Keep the formula and its formatting in one replayable mutation. A
+    // later style-only mutation loses its original command trigger on Redo
+    // and Univer's formula interceptor treats it as a cleared formula.
     valueCell.setValue({
       f: `=SUBTOTAL(${fn},$${valueColumn}$${from + 1}:$${valueColumn}$${to + 1})`,
+      s: { bl: 1 },
     })
-    valueCell.setFontWeight('bold')
   }
+  const undoBatch = beginUndoBatch(runtime, { userAction: true })
   try {
     // Bottom-up so earlier group indices stay valid across the inserts.
     for (const group of [...groups].reverse()) {
@@ -434,6 +447,8 @@ export function handleCreateSubtotal(
     writeTotalRow(lastRowAbs + 1, 'Grand Total', startRow + 1, lastRowAbs)
   } catch (error: unknown) {
     return error instanceof Error ? error.message : t('appSubtotalInsertFailed')
+  } finally {
+    undoBatch.settle()
   }
   ctx.setMessage(t('appSubtotalsInserted', { count: groups.length }))
   return null
@@ -554,11 +569,43 @@ export function handleOutline(
   const outline = sheetOutline(state, sheetId)
   const entries = axis === 'rows' ? outline.rows : outline.cols
   const kind = axis === 'rows' ? ('set-rows-outline' as const) : ('set-cols-outline' as const)
+  const before = new Map<number, { level: number; collapsed: boolean } | undefined>()
+  const recorded: StructuralJournalOp[] = []
+  const record = (op: StructuralJournalOp): void => {
+    recorded.push(op)
+    recordStructuralOp(state.editJournal, sheetId, op)
+  }
+  const remember = (index: number): void => {
+    if (!before.has(index)) before.set(index, entries.get(index))
+  }
+  const attachUndo = (previous?: unknown): void => {
+    const after = new Map([...before.keys()].map((index) => [index, entries.get(index)]))
+    const restore = (snapshot: typeof before): void => {
+      for (const [index, value] of snapshot) {
+        if (value) entries.set(index, value)
+        else entries.delete(index)
+      }
+      if (ctx.lazyWorkbookRef.current === state) ctx.setPendingEdits(journalSize(state.editJournal))
+    }
+    const step = {
+      undo: () => {
+        for (const op of recorded) removeStructuralOp(state.editJournal, sheetId, op)
+        restore(before)
+      },
+      redo: () => {
+        for (const op of recorded) recordStructuralOp(state.editJournal, sheetId, op)
+        restore(after)
+      },
+    }
+    if (previous === undefined) pushVisualUndo(runtime, step)
+    else attachVisualUndoToLastStep(runtime, step, previous)
+  }
 
   if (action === 'hide-detail' || action === 'show-detail') {
     // The selection is the group's detail span; the summary row/column is
     // the next one after it (Excel's summaryBelow/summaryRight default).
     const count = end - start + 1
+    const previous = topUndoElement(runtime)
     if (action === 'hide-detail') {
       if (axis === 'rows') worksheet.hideRows(start, count)
       else worksheet.hideColumns(start, count)
@@ -568,16 +615,18 @@ export function handleOutline(
       worksheet.showColumns(start, count)
     }
     const summary = end + 1
+    remember(summary)
     const collapsed = action === 'hide-detail'
     const summaryLevel = entries.get(summary)?.level ?? 0
     entries.set(summary, { level: summaryLevel, collapsed })
-    recordStructuralOp(state.editJournal, sheetId, {
+    record({
       kind,
       start: summary,
       end: summary,
       level: summaryLevel,
       collapsed,
     })
+    attachUndo(previous)
     ctx.setPendingEdits(journalSize(state.editJournal))
     ctx.setMessage(collapsed ? t('appDetailHidden') : t('appDetailShown'))
     return
@@ -608,18 +657,20 @@ export function handleOutline(
   }
   for (const op of ops) {
     for (let index = op.start; index <= op.end; index += 1) {
+      remember(index)
       entries.set(index, {
         level: op.level,
         collapsed: entries.get(index)?.collapsed ?? false,
       })
     }
-    recordStructuralOp(state.editJournal, sheetId, {
+    record({
       kind,
       start: op.start,
       end: op.end,
       level: op.level,
     })
   }
+  attachUndo()
   ctx.setPendingEdits(journalSize(state.editJournal))
   ctx.setMessage(
     action === 'group'

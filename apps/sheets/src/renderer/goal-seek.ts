@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and one-step Goal Seek undo.
 /**
  * What-If Analysis › Goal Seek: solve one input cell so a formula cell hits a
  * target, Excel-style (secant method, Excel's default limits: 100 iterations,
  * |f - target| ≤ 0.001). Each guess is a journaled setValue followed by a
- * recalc wait, so the whole run undoes like typing and works in manual mode.
+ * recalc wait. All guesses share one undo step and work in manual mode.
  */
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { calculateNow, isManualCalculation } from './calc-options'
 import { t } from './i18n/locale'
+import { beginUndoBatch } from './op-executor'
 import type { UniverRuntime } from './univer-state'
 
 export interface GoalSeekResult {
@@ -75,6 +76,7 @@ export async function solveGoalSeek(
     return typeof value === 'number' ? value : Number.NaN
   }
 
+  const undoBatch = beginUndoBatch(runtime, { userAction: true })
   try {
     let x0 = original
     let f0 = await evaluate(x0)
@@ -110,5 +112,7 @@ export async function solveGoalSeek(
     // Any abort after the first write must not leave a guess in the grid.
     await restore()
     throw error
+  } finally {
+    undoBatch.settle()
   }
 }

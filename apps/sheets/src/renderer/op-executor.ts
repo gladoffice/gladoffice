@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice: browser adaptation, branding, and one-step undo for multi-command user actions.
 /**
  * Applies a planned batch of workbook operations to the live Univer workbook:
  * prechecks, one undo item per batch, per-op facade calls and journal
@@ -283,28 +283,63 @@ export async function precheckStructuralDeletes(
 
 /**
  * All commands of one batch merge into a single undo item (⌘Z / [Undo] rolls
- * back the whole batch in one step). Disposing pushes the batched item
- * through the undo gate, so the success path must settle before reading
- * `aiBulkUndoGate.dropped`.
+ * back the whole batch in one step). Settle before reading
+ * `aiBulkUndoGate.dropped` or offering Undo/Redo to the caller.
+ *
+ * `userAction` is for ribbon and dialog actions that issue several native
+ * commands (Goal Seek, Subtotal, Outline, Cell Styles, Merge). It makes Undo
+ * run newer commands first and leaves the AI undo cell budget out of it, so
+ * the user's own action stays undoable exactly as its separate commands were.
+ * The AI paths keep the default: the shared agent orders its own native
+ * inverse groups inside the batch (`recordNativeHistoryGroup`), so a second
+ * reordering here would scramble them.
  */
-export function beginUndoBatch(runtime: UniverRuntime): { settle(): void } {
+export function beginUndoBatch(
+  runtime: UniverRuntime,
+  options: { userAction?: boolean } = {},
+): { settle(): void } {
   const batchUnitId = runtime.univerAPI.getActiveWorkbook()?.getId()
-  const undoBatching = batchUnitId
-    ? runtime.univer.__getInjector().get(IUndoRedoService).__tempBatchingUndoRedo(batchUnitId)
-    : null
-  aiBulkUndoGate.active = true
-  aiBulkUndoGate.dropped = false
-  aiBulkUndoGate.cells = 0
-  aiBulkUndoGate.pushed = 0
+  const service = batchUnitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
+  const previous = service?.pitchTopUndoElement()
+  const undoBatching = batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null
+  let entry: ReturnType<IUndoRedoService['pitchTopUndoElement']> = null
+  let undoCount = 0
+  // Univer appends each command's undo group while batching. Undo must run
+  // newer commands first (inserting rows or overwriting a cell depends on
+  // this), preserving the mutation order inside each command's own group.
+  const subscription = options.userAction
+    ? service?.undoRedoStatus$.subscribe(() => {
+        const top = service.pitchTopUndoElement()
+        if (!top || top === previous || top.unitID !== batchUnitId) return
+        if (top !== entry) {
+          entry = top
+          undoCount = top.undoMutations.length
+          return
+        }
+        const appended = top.undoMutations.splice(undoCount)
+        top.undoMutations.unshift(...appended)
+        undoCount = top.undoMutations.length
+      })
+    : undefined
+  if (!options.userAction) {
+    aiBulkUndoGate.active = true
+    aiBulkUndoGate.dropped = false
+    aiBulkUndoGate.cells = 0
+    aiBulkUndoGate.pushed = 0
+  }
   let settled = false
   return {
     settle() {
       if (settled) return
       settled = true
       try {
-        undoBatching?.dispose()
+        subscription?.unsubscribe()
       } finally {
-        aiBulkUndoGate.active = false
+        try {
+          undoBatching?.dispose()
+        } finally {
+          if (!options.userAction) aiBulkUndoGate.active = false
+        }
       }
     },
   }

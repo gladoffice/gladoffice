@@ -60,11 +60,32 @@ export function parityWorkbook(
   }
   // Null lazy state selects the native facade path for merge and style actions.
   // The imported-file DSL merge branch remains separately covered by DSL tests.
-  const ribbon = {
+  const unexpected = (): never => {
+    throw new Error('Unexpected action outside this workbook test')
+  }
+  const ribbon: RibbonCommandContext = {
     ...data,
     lazyWorkbookRef: { current: null },
     dataToolsContext: () => data,
-  } as RibbonCommandContext
+    runOps: unexpected,
+    traceArrowsRef: { current: { disposables: [], nextId: 0 } },
+    sparklineDisposablesRef: { current: [] },
+    sparklineTimerRef: { current: null },
+    chartEditRef: { current: unexpected },
+    shapeEditRef: { current: unexpected },
+    refreshSelectionFormatRef: { current: () => {} },
+    selectedVisual: null,
+    selectedChart: null,
+    setChartDialog: unexpected,
+    openDialog: unexpected,
+    openRecommendedCharts: unexpected,
+    visualContext: unexpected,
+    pivotContext: unexpected,
+    handlePageLayoutCommand: unexpected,
+    handleExportPdf: unexpected,
+    handlePrint: unexpected,
+    handleExportCsv: unexpected,
+  }
   const select = (address: string) => sheet.setActiveRange(sheet.getRange(address))
   select('A1')
   return {
@@ -93,7 +114,7 @@ async function saveParityWorkbook(snapshot: IWorkbookData, state: LazyWorkbookSt
   const cells: Record<number, Record<number, ICellData>> = {}
   for (const [row, columns] of Object.entries(model.cellData ?? {})) {
     cells[Number(row)] = {}
-    for (const [column, cell] of Object.entries(columns)) {
+    for (const [column, cell] of Object.entries(columns as Record<number, ICellData | null>)) {
       if (!cell) continue
       cells[Number(row)]![Number(column)] = {
         ...cell,

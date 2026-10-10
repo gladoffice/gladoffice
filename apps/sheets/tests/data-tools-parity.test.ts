@@ -35,6 +35,9 @@ describe('Goal Seek workbook parity', () => {
       expect(saved.marker).toContain('must-survive')
       await b.univerAPI.undo()
       expect(b.sheet.getRange('A1').getValue()).toBe(2)
+      expect((await b.save()).cells.A1?.value).toBe(2)
+      await b.univerAPI.redo()
+      expect(b.sheet.getRange('A1').getValue()).toBeCloseTo(10)
     },
     15_000,
   )
@@ -109,6 +112,8 @@ describe('Subtotal workbook parity', () => {
       'A Total',
       'Grand Total',
     ])
+    const total = agg === 'sum' ? 17 : agg === 'count' ? 4 : 4.25
+    await vi.waitFor(() => expect(b.sheet.getRange('B9').getValue()).toBe(total))
     const saved = await b.save()
     expect(saved.cells.B4?.formula).toBe(`=SUBTOTAL(${fn},$B$2:$B$3)`)
     expect(saved.cells.B6?.formula).toBe(`=SUBTOTAL(${fn},$B$5)`)
@@ -118,6 +123,10 @@ describe('Subtotal workbook parity', () => {
     expect(saved.cells.B7?.value).toBe(3)
     await b.univerAPI.undo()
     expect(b.sheet.getRange('A1:B9').getValues()).toEqual(before)
+    expect(await b.univerAPI.redo()).toBe(true)
+    expect(b.sheet.getRange('B9').getFormula()).toBe(`=SUBTOTAL(${fn},$B$2:$B$8)`)
+    await vi.waitFor(() => expect(b.sheet.getRange('B9').getValue()).toBe(total))
+    expect(b.sheet.getRange('A9').getValue()).toBe('Grand Total')
   })
 
   it('rejects a header-only selection and identical columns without edits', () => {

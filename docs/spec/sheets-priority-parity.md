@@ -23,7 +23,8 @@ Acceptance criteria:
   and rejects non-formula targets and formula/text changing cells without edits.
 - Subtotal inserts contiguous-group and grand-total formulas for sum, count, and
   average, retains source rows and formulas through save/reopen, and undoes the
-  complete insertion in one step.
+  complete insertion in one step. Redo restores the formulas and calculated
+  results, including the grand total.
 - Subtotal rejects an invalid source or identical grouping/value columns before
   mutating the workbook.
 - Text to Columns splits comma, semicolon, space, and tab selections, preserves

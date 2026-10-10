@@ -72,9 +72,19 @@ const PRESETS = [
 ] as const
 
 describe('Cell Styles workbook parity', () => {
-  it.each(PRESETS)(
-    'applies and persists %s without changing values and undoes once',
-    async (id, fill, color, bold, size, border, borderColor) => {
+  it.each(
+    PRESETS.map(([id, fill, color, bold, size, border, borderColor]) => ({
+      id,
+      fill,
+      color,
+      bold,
+      size,
+      border,
+      borderColor,
+    })),
+  )(
+    'applies and persists $id without changing values and undoes once',
+    async ({ id, fill, color, bold, size, border, borderColor }) => {
       const b = boot({
         0: { 0: { v: 42 }, 1: { v: 'neighbor', s: { it: 1 } } },
         1: { 0: { v: 'text' } },
