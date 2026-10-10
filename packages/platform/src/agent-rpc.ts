@@ -453,6 +453,12 @@ export interface AgentRpcClientOptions {
 export interface AgentRpcClient {
   surface: AgentSurface
   receive(message: unknown): boolean
+  /**
+   * Restart the acknowledgement deadline of matching pending requests. Only the
+   * trusted shell calls this, from its own liveness evidence (a Docs writer that
+   * is still streaming for that run); it never settles or replays a request.
+   */
+  extend(match: (request: AgentRpcRequest) => boolean): number
   dispose(): void
 }
 export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcClient {
@@ -466,6 +472,7 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       promise: Promise<Reply<unknown>>
       settle(reply: Reply<unknown>): void
       timer: ReturnType<typeof setTimeout>
+      arm(): ReturnType<typeof setTimeout>
     }
   >()
   function call<M extends AgentRpcMethod>(
@@ -500,15 +507,17 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
     const promise = new Promise<Reply<unknown>>((resolve) => {
       settle = resolve
     })
-    const timer = setTimeout(() => {
-      pending.delete(requestId)
-      settle(
-        failure(
-          'indeterminate',
-          'Agent acknowledgement timed out; reconcile the run before retrying',
-        ),
-      )
-    }, options.timeoutMs ?? 30000)
+    const arm = () =>
+      setTimeout(() => {
+        pending.delete(requestId)
+        settle(
+          failure(
+            'indeterminate',
+            'Agent acknowledgement timed out; reconcile the run before retrying',
+          ),
+        )
+      }, options.timeoutMs ?? 30000)
+    const timer = arm()
     pending.set(requestId, {
       method,
       request: structuredClone(message),
@@ -516,6 +525,7 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       promise,
       settle,
       timer,
+      arm,
     })
     try {
       options.send(structuredClone(message))
@@ -536,6 +546,23 @@ export function createAgentRpcClient(options: AgentRpcClientOptions): AgentRpcCl
       queryRun: (request) => call('queryRun', request),
       undo: (request) => call('undo', request),
       verifyResponse: (request) => call('verifyResponse', request),
+    },
+    extend(match) {
+      let extended = 0
+      if (disposed) return extended
+      for (const entry of pending.values()) {
+        let matched = false
+        try {
+          matched = match(structuredClone(entry.request))
+        } catch {
+          /* A failing predicate extends nothing. */
+        }
+        if (!matched) continue
+        clearTimeout(entry.timer)
+        entry.timer = entry.arm()
+        extended++
+      }
+      return extended
     },
     receive(message) {
       if (!record(message) || message.type !== 'agent-response') return false
@@ -838,6 +865,7 @@ export function createDirectAgentSurface(
   return {
     surface: client.surface,
     receive: client.receive,
+    extend: client.extend,
     dispose() {
       server.dispose()
       client.dispose()

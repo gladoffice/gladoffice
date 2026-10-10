@@ -119,3 +119,24 @@ only after the same undo envelope previously settled as indeterminate; concurren
 replays share one pending reconciliation. Successful cached results remain cached,
 and adapters without the capability are never asked to execute undo twice.
 Malformed, thrown or foreign-stamp reconciliation replies remain indeterminate.
+
+## Docs writer channel
+
+`EditorContext.agentWriter` is an optional, credential-free port for the Docs
+long-form writer. It travels over the same owned tab port as the agent RPC but
+uses its own `agent-writer-request`/`agent-writer-event` envelopes, scoped by
+mount session and write request ID. The shell decides authority from its own
+running session; the editor only proposes a write for its current run ID. See
+[the writer controller](docs-writer-controller.md#production-integration).
+
+A Docs `write_document` call stays unacknowledged for the whole stream and any
+open Keep/Discard choice. The shell writer host therefore reports liveness for
+its active write, and the workspace calls the client's local
+`extend(match)` for exactly that run's pending `write_document` execute. This
+restarts only that acknowledgement deadline (30 seconds by default); it never
+settles or replays a request, and the normal deadline resumes as soon as the
+write ends. Acceptance: `agent RPC extends only matching pending
+acknowledgements and still times out after liveness stops`, `writer host keeps
+the pending write call alive only while a write is active`, `writer liveness
+extends only the pending write_document acknowledgement`.
+

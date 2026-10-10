@@ -1248,6 +1248,29 @@ export function executeTool(
   )
 }
 
+/** Where write_document drafts and lands its content, or the validation error. */
+export function resolveWritePosition(
+  editor: Editor,
+  input: Record<string, unknown>,
+): { position: WritePosition } | { error: string } {
+  const afterRaw = input.afterBlockIndex
+  if (afterRaw !== undefined && afterRaw !== null) {
+    if (
+      !Number.isInteger(afterRaw) ||
+      Number(afterRaw) < -1 ||
+      Number(afterRaw) >= editor.state.doc.childCount
+    )
+      return { error: rangeError(editor) }
+    return { position: { kind: 'after', index: Number(afterRaw) } }
+  }
+  if (isBlankDocument(editor) || input.replaceDocument === true)
+    return { position: { kind: 'whole' } }
+  return {
+    error:
+      'the document is not blank: pass afterBlockIndex to insert the new content after a block, or replaceDocument=true when the user asked to rewrite the whole document',
+  }
+}
+
 async function writeDocument(
   editor: Editor,
   call: AgentToolCall,
@@ -1260,21 +1283,9 @@ async function writeDocument(
   const plan = String(call.input.plan ?? '').trim()
   if (!plan) return fail(summary, 'plan must not be empty')
   if (!writer) return fail(summary, 'document writing is not available here')
-  const count = editor.state.doc.childCount
-  const afterRaw = call.input.afterBlockIndex
-  let position: WritePosition
-  if (afterRaw !== undefined && afterRaw !== null) {
-    if (!Number.isInteger(afterRaw) || Number(afterRaw) < -1 || Number(afterRaw) >= count)
-      return fail(summary, rangeError(editor))
-    position = { kind: 'after', index: Number(afterRaw) }
-  } else if (isBlankDocument(editor) || call.input.replaceDocument === true) {
-    position = { kind: 'whole' }
-  } else {
-    return fail(
-      summary,
-      'the document is not blank: pass afterBlockIndex to insert the new content after a block, or replaceDocument=true when the user asked to rewrite the whole document',
-    )
-  }
+  const resolved = resolveWritePosition(editor, call.input)
+  if ('error' in resolved) return fail(summary, resolved.error)
+  const position = resolved.position
   const str = (v: unknown) => (v === undefined || v === null ? undefined : String(v))
   const draft = new DraftLanding(editor, numIds, position)
   let result: DocWriteResult

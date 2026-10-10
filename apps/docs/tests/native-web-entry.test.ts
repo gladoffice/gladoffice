@@ -9,6 +9,8 @@ import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { htmlDir, htmlLang } from '@gladoffice/i18n'
 import type {
+  AgentWriterPort,
+  AgentWriterUpdate,
   BrowserFileHandle,
   EditorContext,
   EditorHandle,
@@ -643,6 +645,75 @@ it('Docs browser entry exposes guarded real tools and revokes before controller 
   expect(await pending).toMatchObject({ ok: false, code: 'disposed' })
   expect(await surface.inspect(request)).toMatchObject({ ok: false, code: 'disposed' })
   await closing
+})
+
+it('Docs browser entry advertises write_document and shows the live draft card with a shell writer port', async () => {
+  let onUpdate: ((update: AgentWriterUpdate) => void) | undefined
+  let writeSignal: AbortSignal | undefined
+  const agentWriter: AgentWriterPort = {
+    write(_request, listener, signal) {
+      onUpdate = listener
+      writeSignal = signal
+      return { result: new Promise(() => {}), stop: vi.fn(), decide: vi.fn(async () => false) }
+    },
+  }
+  const previous = document.documentElement.dataset.gladofficeAi
+  document.documentElement.dataset.gladofficeAi = 'on'
+  cleanups.push(() => {
+    if (previous === undefined) delete document.documentElement.dataset.gladofficeAi
+    else document.documentElement.dataset.gladofficeAi = previous
+  })
+  const file = await docx()
+  const ctx = context(file)
+  ctx.agentSessionId = 'docs-native-writer'
+  ctx.agentWriter = agentWriter
+  const target = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(async () => {
+    handle.dispose()
+    await Promise.resolve()
+    flushSync()
+  })
+  const editor = await editorReady()
+  const surface = handle.agent!
+  const request = { sessionId: 'docs-native-writer', requestId: 'writer-request' }
+  const inspected = await surface.inspect(request)
+  if (!inspected.ok) throw new Error(inspected.message)
+  expect(inspected.value.manifest.tools.map(({ tool }) => tool.name)).toContain('write_document')
+  await surface.setAccess({ generation: 1, available: true })
+  await surface.beginRun({
+    ...request,
+    runId: 'writer-run',
+    contextId: inspected.value.contextId,
+    expected: inspected.value.stamp,
+    policyRevision: inspected.value.manifest.policyRevision,
+    accessGeneration: 1,
+    attachmentIds: [],
+  })
+  const pending = surface.execute({
+    ...request,
+    runId: 'writer-run',
+    operationId: 'writer-op',
+    expected: inspected.value.stamp,
+    call: {
+      id: 'writer-call',
+      name: 'write_document',
+      input: { plan: 'A paragraph', afterBlockIndex: 0 },
+    },
+  })
+  await vi.waitFor(() => expect(onUpdate).toBeDefined())
+  onUpdate!({ status: 'writing', writeId: 1, html: '<p>Streaming draft</p>', blocks: 1 })
+  flushSync()
+  await vi.waitFor(() => expect(editor.state.doc.textContent).toContain('Streaming draft'))
+  expect(target.querySelector('.ai-writer-card')?.textContent).toContain(
+    translate('en', 'aiWritingDocument', { blocks: 1 }),
+  )
+  await surface.endRun({ ...request, runId: 'writer-run', outcome: 'canceled' })
+  expect((await pending).ok).toBe(false)
+  expect(writeSignal?.aborted).toBe(true)
+  flushSync()
+  expect(editor.state.doc.textContent).toBe('Original document.')
+  expect(target.querySelector('.ai-writer-card')).toBeNull()
 })
 
 it.each(['docm', 'dotx', 'dotm'] as const)(
