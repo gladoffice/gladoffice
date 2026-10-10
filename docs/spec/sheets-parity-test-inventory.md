@@ -36,7 +36,7 @@ Menus, input focus, live language, and browser-only state remain separate gates.
 | 111        | Insert › Illustrations | Icons dialog (search, colour, rasterised to PNG)                                      | Not added by this branch                                                             |
 | 113        | Insert › Checkbox      | Checkbox at the selection                                                             | Three real validation/history/export/import-mapper cases; renderer pending           |
 | 124        | Insert › Symbols       | Equation (LaTeX-style input rendered to an image)                                     | Not added by this branch                                                             |
-| 155        | Formulas › Auditing    | Show Formulas (Ctrl+`)                                                                | Not added by this branch                                                             |
+| 155        | Formulas › Auditing    | Show Formulas (Ctrl+`)                                                                | Four real view/interceptor/sheet-scope/file cases; keyboard/UI pending               |
 | 157        | Formulas › Auditing    | Watch Window panel                                                                    | Not added by this branch                                                             |
 | 166        | Data › PivotTable      | Refresh pivot (shows an error when the selection is not in a pivot)                   | Not added by this branch                                                             |
 | 169        | Data › Get Data        | Refresh All                                                                           | Not added by this branch                                                             |
@@ -45,9 +45,9 @@ Menus, input focus, live language, and browser-only state remain separate gates.
 | 180        | Data › Forecast        | What-If Analysis › Goal Seek dialog                                                   | Goal Seek: seven solver/workbook cases                                               |
 | 182        | Data › Outline         | Ungroup menu: ungroup rows or columns, show detail                                    | Ungroup/show detail: shared Outline cases for both axes                              |
 | 183        | Data › Outline         | Subtotal dialog (group by, function, add to)                                          | Subtotal: three functions and rejected selections                                    |
-| 189        | Review › Proofing      | Workbook Statistics                                                                   | Not added by this branch                                                             |
+| 189        | Review › Proofing      | Workbook Statistics                                                                   | Two actual multi-sheet/partial-load counting cases                                   |
 | 190        | Review › Language      | Translate with AI (11 target languages)                                               | Reserved for phase 9b                                                                |
-| 202        | View › Show            | Gridlines                                                                             | Not added by this branch                                                             |
+| 202        | View › Show            | Gridlines                                                                             | Native action/history/sheet-scope and saved view XML; App capture pending            |
 | 203        | View › Show            | Formula Bar                                                                           | Not added by this branch                                                             |
 | 214        | Chart Design › Layouts | Quick Layout 1–4                                                                      | Not added by this branch                                                             |
 | 216        | Chart Design › Layouts | Disabled state with "select an editable chart"                                        | Not added by this branch                                                             |
@@ -120,3 +120,35 @@ Decimal and checkbox evidence: all nine new cases pass without production
 changes. The combined workbook cases pass 60 tests across four files. These
 60 cases add action evidence to 11 of the original 38 rows; 27 remain without
 added evidence from this branch, including four AI rows reserved for phase 9b.
+
+## Formula view, gridlines, and statistics
+
+Existing shortcut and XML-writer tests do not prove the actual ribbon action
+changes the workbook view. The next block uses the real cell-content interceptor
+and native gridline command; statistics are calculated from a real multi-sheet
+model, not a mocked callback invocation.
+
+Acceptance criteria:
+
+- Show Formulas renders formula text instead of formatted values without
+  mutating the formula or calculated value, and saves the sheet view flag.
+- Show Formulas stays scoped to the active sheet and restores value rendering
+  when toggled off without consuming content Undo history.
+- Show Formulas displays indexed streamed formulas but does not resurrect an
+  index entry after an overwrite or structural edit makes it obsolete.
+- Gridlines toggle only the active sheet, undo and redo through the native
+  history, and persist the corresponding sheet view flag.
+- Workbook Statistics counts populated cells and formulas across sheets without
+  counting empty or formatting-only cells, changing content, or adding history.
+- Workbook Statistics marks partially loaded results and removes that note
+  after the workbook is fully loaded.
+
+These tests add action evidence to lines 155, 189, and 202. Show Formulas is
+currently a per-sheet display preference, not an undoable content edit. The
+harness writes its actual journal flag and the model's gridline state through
+the production XLSX writer. Gridline App journal capture, toolbar state, keyboard
+bindings, native file parsing, and full App Save/Open remain separate gates.
+
+View/statistics evidence: seven additional cases pass without production
+changes. The branch now contains 67 new cases adding action evidence to 14 of
+the original 38 rows; 24 remain, including four AI rows reserved for phase 9b.

@@ -31,6 +31,7 @@ import {
   recordDvChange,
   recordSetRangeValues,
   toSaveEdits,
+  toSavePageSetupStates,
 } from '../src/renderer/edit-journal'
 import { collectDvStates } from '../src/renderer/univer-sync'
 import type { DataToolsContext } from '../src/renderer/data-tools-actions'
@@ -65,7 +66,13 @@ export function parityWorkbook(
   univer.__getInjector().get(IUniverInstanceService).focusUnit(workbook.getId())
   const sheet = workbook.getActiveSheet()!
   const runtime = { univer, univerAPI } as UniverRuntime
-  const state = { editJournal: createEditJournal(), outline: new Map() } as LazyWorkbookState
+  const state = {
+    editJournal: createEditJournal(),
+    outline: new Map(),
+    showFormulaSheets: new Set(),
+    formulaText: new Map(),
+    flags: { preloadComplete: true },
+  } as LazyWorkbookState
   const messages: string[] = []
   const data: DataToolsContext = {
     univerRef: { current: runtime },
@@ -194,6 +201,15 @@ async function saveParityWorkbook(
     [],
     [],
     validations,
+    [],
+    null,
+    [
+      {
+        sheetName: 'Data',
+        showGridlines: model.showGridlines !== 0,
+        ...toSavePageSetupStates(state.editJournal).find((entry) => entry.sheetId === 'sheet-1'),
+      },
+    ],
   )
   const reopened = await readBasicWorkbook(saved.buffer)
   const output = await JSZip.loadAsync(saved.buffer)
