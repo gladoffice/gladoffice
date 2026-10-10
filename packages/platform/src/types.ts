@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentHostPort, AgentSurface, Reply } from './agent'
+import type { AgentHostPort, AgentSurface, AgentWriterPort, Reply } from './agent'
 export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
@@ -16,6 +16,8 @@ export interface EditorContext {
   agentSessionId?: string
   /** Optional explicit-action agent host; no saving or arbitrary platform access. */
   agentHost?: AgentHostPort
+  /** Optional credential-free Docs writer channel to the trusted shell. */
+  agentWriter?: AgentWriterPort
   file?: OfficeFile
   platform: Platform
   /** The shell's UI language, one of the @gladoffice/i18n language codes. */

@@ -24,6 +24,7 @@ import { applyDocumentLanguage } from './language'
 import { createAgentOutputReservation } from './agent-output-reservation'
 import { createAgentOutputDiscard } from './agent-output-discard'
 import { createAgentHostClient } from './agent-host-rpc'
+import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
 import { createEditorFileBridge } from './editor-file-bridge'
 import './ai-gate.css'
@@ -146,6 +147,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentHost = message.agentSessionId
     ? createAgentHostClient({ sessionId: message.agentSessionId, send })
     : undefined
+  const agentWriter = message.agentSessionId
+    ? createAgentWriterClient({ sessionId: message.agentSessionId, send })
+    : undefined
   const outputReservation = createAgentOutputReservation({
     ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
     reserve: () => handle?.reserveAgentOutput?.(),
@@ -157,6 +161,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     dispose() {
       disposed = true
       outputReservation.dispose()
+      agentWriter?.dispose()
       agentHost?.dispose()
       agentEndpoint.dispose()
       disposeHandle()
@@ -166,7 +171,13 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   agentEndpoint.setAi(message.ai)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (outputReservation.receive(data) || outputDiscard.receive(data)) return
-    if (files?.receive(data) || agentHost?.receive(data) || agentEndpoint.receive(data)) return
+    if (
+      files?.receive(data) ||
+      agentHost?.receive(data) ||
+      agentWriter?.receive(data) ||
+      agentEndpoint.receive(data)
+    )
+      return
     if (data.type === 'serialize') {
       if (!data.background) {
         outputDiscard.changed()
@@ -233,6 +244,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       disposed = true
       outputDiscard.dispose()
       outputReservation.dispose()
+      agentWriter?.dispose()
       agentHost?.dispose()
       agentEndpoint.dispose()
       disposeHandle()
@@ -251,6 +263,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     const makeContext = (bridge: ReturnType<typeof createEditorFileBridge>): EditorContext => ({
       ...(message.agentSessionId ? { agentSessionId: message.agentSessionId } : {}),
       ...(agentHost ? { agentHost: agentHost.host } : {}),
+      ...(agentWriter ? { agentWriter: agentWriter.port } : {}),
       file: message.file,
       platform,
       lang,

@@ -13,7 +13,9 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@gladoffice/agent-core": "*",
     "@gladoffice/artboard": "*",
+    "@gladoffice/docs-core": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/templates": "*",

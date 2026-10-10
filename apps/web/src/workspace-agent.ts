@@ -3,6 +3,9 @@ import { createAgentRpcClient } from '@gladoffice/platform'
 import type { AgentHostPort, AgentLaunchRequest, AgentSurface } from '@gladoffice/platform'
 import { getAgentAccess, onAgentAccessChange } from '@gladoffice/ai-web/settings'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
+import { normalizeLang, type Lang } from '@gladoffice/i18n'
+import type { AgentWriterHost } from './agent-writer-host'
+import { isWriterRequest, unavailableWriterEvent } from './agent-writer-rpc'
 import { createAgentOutputHost, type AgentOutputHostOptions } from './agent-output-host'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
@@ -13,6 +16,8 @@ export interface WorkspaceAgentMount {
   readonly surface: AgentSurface
   readonly session: AgentSession | undefined
   receive(message: EditorToShell): boolean
+  /** Hard-cancel an active Docs write (New chat or other shell-side invalidation). */
+  abandonWriter(): void
   deactivate(): Promise<void>
   dispose(): Promise<void>
 }
@@ -21,11 +26,17 @@ export function createWorkspaceAgentMount(
     send(message: ShellToEditor): void
     changed(session: AgentSession | undefined): void
     launch(request: AgentLaunchRequest): void
+    /** The shell's live language for the Docs writer; defaults to the page language. */
+    getLang?(): Lang
   },
 ): WorkspaceAgentMount {
   let disposed = false,
     ready = false
   let session: AgentSession | undefined
+  let writer: AgentWriterHost | undefined
+  const getLang =
+    options.getLang ??
+    (() => normalizeLang(typeof document === 'undefined' ? 'en' : document.documentElement.lang))
   let loading: Promise<void> | undefined
   let closing: Promise<void> | undefined
   const client = createAgentRpcClient({ sessionId: options.sessionId, send: options.send })
@@ -46,10 +57,17 @@ export function createWorkspaceAgentMount(
   const unsubscribe = onAgentAccessChange(syncAccess)
   function createSession() {
     if (loading || session || disposed || !ready) return
-    loading = import('@gladoffice/ai-web/agent-session')
-      .then(({ createAgentSession }) => {
+    // The writer host (and the Docs writer helpers) load lazily with the session.
+    loading = Promise.all([import('@gladoffice/ai-web/agent-session'), import('./agent-writer-host')])
+      .then(([{ createAgentSession }, { createAgentWriterHost }]) => {
         if (disposed || !options.alive() || !ready) return
         session = createAgentSession({ sessionId: options.sessionId, surface: output.surface })
+        writer = createAgentWriterHost({
+          sessionId: options.sessionId,
+          send: options.send,
+          session: () => session,
+          getLang,
+        })
         options.changed(session)
       })
       .catch(() => {
@@ -68,6 +86,17 @@ export function createWorkspaceAgentMount(
     },
     receive(message) {
       if (client.receive(message) || server.receive(message)) return true
+      if (message.type === 'agent-writer-request') {
+        if (writer) writer.receive(message)
+        else if (
+          !disposed &&
+          isWriterRequest(message) &&
+          message.sessionId === options.sessionId &&
+          message.action === 'write'
+        )
+          options.send(unavailableWriterEvent(message))
+        return true
+      }
       if (message.type !== 'agent-ready') return false
       if (
         disposed ||
@@ -82,13 +111,19 @@ export function createWorkspaceAgentMount(
       }
       return true
     },
+    abandonWriter() {
+      writer?.abandon()
+    },
     async deactivate() {
+      writer?.abandon()
       output.invalidate()
       await session?.deactivate()
     },
     dispose() {
       if (closing) return closing
       disposed = true
+      // Hard-cancel the writer before the session, RPC server and client retire.
+      writer?.dispose()
       output.dispose()
       unsubscribe()
       closing = (async () => {

@@ -10,6 +10,7 @@ import type {
   SlidesMode,
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
+import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
 import type { AgentOutputDiscardRequest, AgentOutputDiscardResponse } from './agent-output-discard'
 import type {
   AgentOutputReservationRequest,
@@ -21,6 +22,7 @@ import { isPlatformCancellation } from '@gladoffice/platform'
 export type ShellToEditor =
   | AgentRpcRequest
   | AgentHostResponse
+  | AgentWriterEvent
   | AgentOutputDiscardRequest
   | AgentOutputReservationRequest
   | {
@@ -58,6 +60,7 @@ export type EditorToShell =
   | AgentRpcResponse
   | AgentHostRequest
   | AgentHostLaunch
+  | AgentWriterRequest
   | AgentOutputDiscardResponse
   | AgentOutputReservationResponse
   | { type: 'agent-ready'; sessionId: string; available: boolean }
