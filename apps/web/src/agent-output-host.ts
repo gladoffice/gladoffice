@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { copyOfficeFile } from '@gladoffice/platform'
 import type { AgentOutputReservationAttempt } from './agent-output-reservation'
+import { validLaunchInstruction } from './agent-host-rpc'
 import type {
   AgentAccess,
   AgentHostPort,
@@ -226,9 +227,10 @@ export function createAgentOutputHost(options: AgentOutputHostOptions) {
         options.access().available &&
         request.sessionId === options.sessionId &&
         id(request.requestId) &&
-        ['compose', 'send-preset'].includes(request.intent) &&
+        ['compose', 'send-preset', 'send'].includes(request.intent) &&
         (request.selectionId === undefined || id(request.selectionId)) &&
-        (request.presetId === undefined || id(request.presetId))
+        (request.presetId === undefined || id(request.presetId)) &&
+        (request.instruction === undefined || validLaunchInstruction(request.instruction))
       )
         options.launch(structuredClone(request))
       else if (request?.sessionId === options.sessionId && id(request.selectionId))

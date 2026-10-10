@@ -45,7 +45,12 @@ async function fixture() {
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
   const release = runtimeRoot(() => {
-    controller = createDocumentController({ host: api, lang: () => 'en', root: () => target })
+    controller = createDocumentController({
+      host: api,
+      lang: () => 'en',
+      root: () => target,
+      aiAvailable: () => true,
+    })
     controller.editor.unmount()
     controller.editor.mount(target)
   })
@@ -136,7 +141,7 @@ it('explicit mount launch captures selection once without sending or launching o
   f.controller.editor.commands.setTextSelection(1)
   const captured = value(await f.binding.surface.inspect({ ...f.request(), selectionId: id }))
   expect(captured.selection?.summary).toBe('Original')
-  f.binding.releaseSelection(id)
+  f.binding.releaseSelection(id!)
   expect(await f.binding.surface.inspect({ ...f.request(), selectionId: id })).toMatchObject({
     ok: false,
     code: 'expired',
@@ -145,6 +150,38 @@ it('explicit mount launch captures selection once without sending or launching o
   f.context.agentHost = undefined
   expect(f.binding.launch()).toMatchObject({ ok: false, code: 'unsupported' })
   expect(f.requestAgent).toHaveBeenCalledTimes(1)
+})
+
+it('Docs launches omit the selection when nothing is selected', async () => {
+  const f = await fixture()
+  f.controller.editor.commands.setTextSelection(3)
+  expect(f.binding.launch('send-preset', { presetId: 'docs.summarize' })).toEqual({
+    ok: true,
+    value: undefined,
+  })
+  expect(f.requestAgent).toHaveBeenLastCalledWith({
+    requestId: expect.any(String),
+    sessionId: 'mount-session',
+    intent: 'send-preset',
+    presetId: 'docs.summarize',
+  })
+  f.controller.editor.commands.setTextSelection({ from: 1, to: 9 })
+  const id = value(f.binding.launch('send', { instruction: 'Make it formal' }))
+  expect(f.requestAgent).toHaveBeenLastCalledWith({
+    requestId: expect.any(String),
+    sessionId: 'mount-session',
+    intent: 'send',
+    selectionId: id,
+    instruction: 'Make it formal',
+  })
+  expect(f.binding.launch('send')).toMatchObject({ ok: false, code: 'invalid' })
+  // The controller's AI actions reach the same launcher.
+  f.controller.editor.commands.setTextSelection(3)
+  expect(f.controller.launchAgent('compose')).toBe(true)
+  expect(f.requestAgent).toHaveBeenLastCalledWith(expect.objectContaining({ intent: 'compose' }))
+  expect(f.requestAgent.mock.lastCall?.[0]).not.toHaveProperty('selectionId')
+  f.binding.dispose()
+  expect(f.controller.launchAgent('compose')).toBe(false)
 })
 
 it('mount queue stays connected to controller changes and source replacement expires captures', async () => {

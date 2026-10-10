@@ -5254,8 +5254,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       )
         return
       localStorage.setItem(AI_REWRITE_ACK_KEY, '1')
-      setShowAi(true)
-      setAiPreset({ text: t('ribbonEditorPrompt'), nonce: Date.now(), autoRun: true })
+      launchAgent('send-preset', { presetId: 'docs.proofread' })
     }
   })
 
@@ -6524,9 +6523,22 @@ export function createDocumentController(options: DocumentControllerOptions) {
     editor.view.focus()
   }
 
+  // The shell agent dock's launcher, registered by the mount (ai/mount-controller).
+  type AgentLaunchIntent = 'compose' | 'send-preset' | 'send'
+  type AgentLauncher = (
+    intent: AgentLaunchIntent,
+    extra?: { presetId?: string; instruction?: string },
+  ) => boolean
+  let agentLauncher: AgentLauncher | null = null
+  const setAgentLauncher = (launcher: AgentLauncher | null): void => {
+    agentLauncher = launcher
+  }
+  /** Explicit AI actions open the shell dock; nothing launches without a provider. */
+  const launchAgent: AgentLauncher = (intent, extra) =>
+    !!options.aiAvailable?.() && !!agentLauncher && agentLauncher(intent, extra)
+
   const askSendNow = (text: string): void => {
-    setShowAi(true)
-    setAiPreset({ text, nonce: Date.now(), autoRun: true })
+    launchAgent('send', { instruction: text })
   }
 
   const agentStores = createDocsAgentStores(
@@ -7024,11 +7036,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
     onZoomFit: zoomFit,
     onZoomDialog: () => setShowZoomDialog(true),
     onDarkPage: updateDarkPage,
-    onAiPreset: (text: string) => {
-      if (!options.aiAvailable?.()) return
-      // Word's Editor / Translate start working as soon as they're clicked
-      setShowAi(true)
-      setAiPreset({ text, nonce: Date.now(), autoRun: true })
+    // Word's Editor / Translate start working as soon as they're clicked
+    onAiPreset: (presetId: string) => {
+      launchAgent('send-preset', { presetId })
     },
     onHeader: (next: HeaderFooter) => commitHfAt(0, 'header', headerAreaView, next),
     onPageNumFormat: openPgNumModal,
@@ -8763,6 +8773,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get askSendNow() {
       return askSendNow
+    },
+    get launchAgent() {
+      return launchAgent
+    },
+    get setAgentLauncher() {
+      return setAgentLauncher
     },
     get agentStores() {
       return agentStores

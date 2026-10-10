@@ -151,8 +151,8 @@ export interface ChromeActions {
   openWorkbook(): void
   dismissCsvNotice(): void
   toggleAi(): void
-  /// Open the AI panel and send this instruction.
-  runAi(prompt: string): void
+  /// Open the shell agent dock and send this trusted preset (agent-panel-sheets-presets).
+  runAiPreset(presetId: string): void
   sortColumns(): { label: string; colIndex: number }[]
   definedNames(): {
     names: DefinedNameRow[]

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
@@ -321,9 +322,12 @@ it('Docs native editing shortcuts ignore composition form fields and read mode',
 it('Docs native F7 requires provider and permission and honors rewrite confirmation', async () => {
   const view = await ui()
   view.content()
+  // The mount's dock launcher; F7 launches the trusted proofread preset through it.
+  const launch = vi.fn(() => true)
+  view.controller.setAgentLauncher(launch)
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   view.key('F7', 'F7')
-  expect(view.controller.aiPreset).toBeNull()
+  expect(launch).not.toHaveBeenCalled()
   expect(confirm).not.toHaveBeenCalled()
   view.props.aiAvailable = true
   view.controller.setReadMode(true)
@@ -343,25 +347,21 @@ it('Docs native F7 requires provider and permission and honors rewrite confirmat
   expect(confirm).not.toHaveBeenCalled()
   view.key('F7', 'F7')
   expect(confirm).toHaveBeenCalledOnce()
-  expect(view.controller.aiPreset).toBeNull()
+  expect(launch).not.toHaveBeenCalled()
   expect(localStorage.getItem(AI_REWRITE_ACK_KEY)).toBeNull()
   confirm.mockReturnValue(true)
   view.key('F7', 'F7')
   await settle()
-  expect(view.controller.aiPreset).toMatchObject({
-    text: translate('en', 'ribbonEditorPrompt'),
-    autoRun: true,
-  })
-  expect(view.controller.showAi).toBe(true)
+  expect(launch).toHaveBeenCalledExactlyOnceWith('send-preset', { presetId: 'docs.proofread' })
+  expect(await presetPrompt('docs.proofread')).toBe(translate('en', 'ribbonEditorPrompt'))
   expect(localStorage.getItem(AI_REWRITE_ACK_KEY)).toBe('1')
-  const preset = view.controller.aiPreset
   view.controller.setReadMode(true)
   await settle()
   view.key('F7', 'F7')
-  expect(view.controller.aiPreset).toBe(preset)
+  expect(launch).toHaveBeenCalledOnce()
   view.controller.setReadMode(false)
   view.props.aiAvailable = false
   await settle()
   view.key('F7', 'F7')
-  expect(view.controller.aiPreset).toBe(preset)
+  expect(launch).toHaveBeenCalledOnce()
 })

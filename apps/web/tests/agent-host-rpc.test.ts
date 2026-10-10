@@ -149,3 +149,24 @@ it('iframe host transport coalesces an exact pending replay and rejects changed 
   expect(await replay).toEqual(await first)
   expect(f.host.publishOutput).toHaveBeenCalledOnce()
 })
+it('host RPC accepts instruction launches and rejects unknown fields', () => {
+  const f = fixture()
+  const send = {
+    sessionId: 'source',
+    requestId: 'send-now',
+    intent: 'send' as const,
+    selectionId: 'selection',
+    instruction: 'Make it formal',
+  }
+  f.client.host.requestAgent(send)
+  expect(f.host.requestAgent).toHaveBeenCalledWith(send)
+  for (const bad of [
+    { ...send, requestId: 'extra', extra: true },
+    { ...send, requestId: 'long', instruction: 'x'.repeat(4097) },
+    { ...send, requestId: 'blank', instruction: ' ' },
+    { ...send, requestId: 'number', instruction: 4 },
+    { ...send, requestId: 'intent', intent: 'run' },
+  ])
+    f.server.receive({ type: 'agent-host-launch', sessionId: 'source', request: bad })
+  expect(f.host.requestAgent).toHaveBeenCalledOnce()
+})

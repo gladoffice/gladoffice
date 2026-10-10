@@ -115,7 +115,7 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       return unavailable() ?? adapter.surface.inspect(request)
     },
   }
-  return {
+  const mount = {
     surface,
     queue,
     /** Live draft progress and Stop/Keep/Discard controls; absent without a writer port. */
@@ -123,28 +123,48 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     captureSelection() {
       return unavailable() ?? adapter.captureSelection()
     },
-    /** Call only from an explicit editor UI action, before moving composer focus. */
-    launch(intent: 'compose' | 'send-preset' = 'compose', presetId?: string): Reply<string> {
+    /**
+     * Call only from an explicit editor UI action, before moving composer focus.
+     * A range selection is captured and attached; whole-document actions carry none.
+     */
+    launch(
+      intent: 'compose' | 'send-preset' | 'send' = 'compose',
+      extra: { presetId?: string; instruction?: string } = {},
+    ): Reply<string | undefined> {
       const error = unavailable()
       if (error) return error
       if (!context.agentHost)
         return { ok: false, code: 'unsupported', message: 'The shared AI host is unavailable.' }
-      if (intent === 'send-preset' && !presetId)
-        return { ok: false, code: 'invalid', message: 'An explicit preset is required.' }
-      const captured = adapter.captureSelection()
-      if (!captured.ok) return captured
+      const instruction = extra.instruction?.trim()
+      if (
+        (intent === 'send-preset' && !extra.presetId) ||
+        (intent === 'send' && !instruction) ||
+        (extra.presetId && instruction !== undefined)
+      )
+        return {
+          ok: false,
+          code: 'invalid',
+          message: 'An explicit preset or instruction is required.',
+        }
+      let selectionId: string | undefined
+      if (!controller.editor.state.selection.empty) {
+        const captured = adapter.captureSelection()
+        if (!captured.ok) return captured
+        selectionId = captured.value.id
+      }
       const request = {
         requestId: crypto.randomUUID(),
         sessionId,
-        selectionId: captured.value.id,
         intent,
-        ...(presetId ? { presetId } : {}),
+        ...(selectionId ? { selectionId } : {}),
+        ...(extra.presetId ? { presetId: extra.presetId } : {}),
+        ...(instruction ? { instruction } : {}),
       }
       try {
         context.agentHost.requestAgent(request)
-        return { ok: true, value: captured.value.id }
+        return { ok: true, value: selectionId }
       } catch {
-        adapter.releaseSelection(captured.value.id)
+        if (selectionId) adapter.releaseSelection(selectionId)
         return { ok: false, code: 'unsupported', message: 'The shared AI host is unavailable.' }
       }
     },
@@ -157,6 +177,10 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       adapter.dispose()
       releaseEffects()
       queue.dispose()
+      controller.setAgentLauncher(null)
     },
   }
+  // The editor's AI buttons, Ask popover and shortcuts launch through this mount.
+  controller.setAgentLauncher((intent, extra) => mount.launch(intent, extra).ok)
+  return mount
 }

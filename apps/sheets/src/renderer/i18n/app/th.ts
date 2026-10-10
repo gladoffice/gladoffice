@@ -1189,7 +1189,6 @@ export const th = {
   appTranslate: 'แปล',
   appGroupLanguage: 'ภาษา',
   appTranslateTitle: 'แปลส่วนที่เลือกด้วย AI',
-  appTranslatePrompt: 'แปลข้อความในช่วงที่เลือกเป็น {language} แล้วเขียนคำแปลกลับลงเซลล์เดิม',
   appNewCommentDetail: 'เพิ่มหรือแก้ไข',
   appDeleteLabel: 'ลบ',
   appNoteAtSelection: 'บันทึกย่อที่ตำแหน่งที่เลือก',

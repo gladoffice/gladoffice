@@ -66,15 +66,20 @@ const methods = [
   'reserveOutputUndo',
   'releaseOutputUndo',
 ]
+/** A typed editor instruction: trimmed text of 1 to 4,096 characters (agent-panel-launch). */
+export function validLaunchInstruction(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 4096
+}
 function launch(value: unknown): value is AgentLaunchRequest {
   return (
     record(value) &&
-    keys(value, ['sessionId', 'requestId', 'selectionId', 'presetId', 'intent']) &&
+    keys(value, ['sessionId', 'requestId', 'selectionId', 'presetId', 'instruction', 'intent']) &&
     id(value.sessionId) &&
     id(value.requestId) &&
-    ['compose', 'send-preset'].includes(value.intent as string) &&
+    ['compose', 'send-preset', 'send'].includes(value.intent as string) &&
     (value.selectionId === undefined || id(value.selectionId)) &&
-    (value.presetId === undefined || id(value.presetId))
+    (value.presetId === undefined || id(value.presetId)) &&
+    (value.instruction === undefined || validLaunchInstruction(value.instruction))
   )
 }
 function request(value: unknown): value is AgentHostRequest {

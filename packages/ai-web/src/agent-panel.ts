@@ -310,12 +310,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       }
     },
     /** One atomic composer update after the trusted launcher validates its capture. */
-    composeLaunch(input: { selection?: AgentPanelQueueItem; preset?: AgentPanelPreset }): boolean {
+    composeLaunch(input: { selection?: AgentPanelQueueItem; draft?: string }): boolean {
       if (queueBlocked() || state.preparingAttachments || !state.session.access.available)
         return false
       const selection = input.selection
       if (selection && (!selection.id || !selection.selectionId)) return false
-      if (input.preset) draftVersion++
+      if (input.draft !== undefined) draftVersion++
       emit({
         ...(selection
           ? {
@@ -323,7 +323,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
               activeId: selection.id,
             }
           : { activeId: null }),
-        ...(input.preset ? { draft: input.preset.prompt } : {}),
+        ...(input.draft !== undefined ? { draft: input.draft } : {}),
         notice: null,
       })
       return true

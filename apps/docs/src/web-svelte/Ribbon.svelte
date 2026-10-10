@@ -446,15 +446,9 @@
       return
     }
     if (!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)) return
-    const key =
-      kind === 'summarize'
-        ? 'aiSummarizePrompt'
-        : kind === 'tidy'
-          ? 'aiTidyPrompt'
-          : target.state.selection.empty
-            ? 'aiPolishPrompt'
-            : 'aiPolishSelectionPrompt'
-    props.onAiPreset(t(key))
+    props.onAiPreset(
+      kind === 'polish' && !target.state.selection.empty ? 'docs.polish-selection' : `docs.${kind}`,
+    )
   }
   onMount(() => {
     const keydown = (event: KeyboardEvent) => {

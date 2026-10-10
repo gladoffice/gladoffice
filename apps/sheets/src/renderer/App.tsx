@@ -4698,10 +4698,13 @@ export function App({
   })
 
   const aiScopeChip = resolveScopeChip(aiRunScope, aiScope, aiScopeDismissed)
-  /// Opens the AI panel and sends this instruction (ribbon AI entries, Translate).
-  const runAi = (instruction: string): void => {
-    setAiOpen(true)
-    handleSend(instruction)
+  /// Ribbon AI entries and Translate send a trusted preset in the shell agent dock;
+  /// the selection Ask sends the typed instruction there, with the selected range.
+  const runAiPreset = (presetId: string): void => {
+    agentBinding?.launch({ presetId })
+  }
+  const askAi = (instruction: string): void => {
+    agentBinding?.launch({ instruction })
   }
 
   // What the Svelte chrome echoes, rebuilt on every render and published after it.
@@ -4743,7 +4746,7 @@ export function App({
     openWorkbook: () => void handleInspectWorkbook(),
     dismissCsvNotice: () => setEmptyCsvNotice(false),
     toggleAi: () => setAiOpen((open) => !open),
-    runAi,
+    runAiPreset,
     sortColumns: sortColumnOptions,
     definedNames: definedNameRows,
     definedNameAction: handleDefinedNameAction,
@@ -4858,7 +4861,7 @@ export function App({
           anchor={aiSelectionAskAnchor}
           range={aiScopeChip.range}
           onDismiss={() => setAiSelectionAskAnchor(null)}
-          onSend={runAi}
+          onSend={askAi}
         />
       )}
       {findReplaceService && (

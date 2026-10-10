@@ -1285,8 +1285,6 @@ export const fr = {
   appTranslate: 'Traduire',
   appGroupLanguage: 'Langue',
   appTranslateTitle: "Traduire la sélection avec l'IA",
-  appTranslatePrompt:
-    'Traduis le texte de la sélection en {language} et réécris les traductions dans les mêmes cellules.',
   appNewCommentDetail: 'Ajouter ou modifier',
   appDeleteLabel: 'Supprimer',
   appNoteAtSelection: 'Note à la sélection',

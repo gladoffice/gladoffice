@@ -145,7 +145,10 @@ export interface AgentSurface {
 export interface AgentLaunchRequest extends Request {
   selectionId?: string
   presetId?: string
-  intent: 'compose' | 'send-preset'
+  /** Text the user typed in an editor popover (1 to 4,096 characters); never with a preset. */
+  instruction?: string
+  /** `compose` fills the composer; `send-preset` and `send` send at once. */
+  intent: 'compose' | 'send-preset' | 'send'
 }
 export interface AgentOutputRequest extends RunRequest {
   operationId: string

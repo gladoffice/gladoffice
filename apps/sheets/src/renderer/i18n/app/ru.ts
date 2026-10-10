@@ -1241,8 +1241,6 @@ export const ru = {
   appTranslate: 'Перевод',
   appGroupLanguage: 'Язык',
   appTranslateTitle: 'Перевести выделение с помощью ИИ',
-  appTranslatePrompt:
-    'Переведи текст выделенного диапазона на {language} и запиши перевод в те же ячейки.',
   appNewCommentDetail: 'Добавить или изменить',
   appDeleteLabel: 'Удалить',
   appNoteAtSelection: 'Заметка в выделении',

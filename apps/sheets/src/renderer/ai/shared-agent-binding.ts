@@ -20,8 +20,15 @@ export interface SheetsAgentBinding {
   reserveOutput(): Reply<EditorOutputReservation>
   /** EditorHandle.releaseAgentSelection: drop a capture the shell no longer holds. */
   releaseSelection(selectionId: string): void
-  /** Trusted controller hook. Launching alone never begins an AI run. */
-  launch(options?: { selection?: FrozenSelection | null; presetId?: string }): boolean
+  /**
+   * Trusted controller hook for an explicit user action: compose, a trusted preset
+   * (`send-preset`) or a typed instruction (`send`, Ask AI). Never both.
+   */
+  launch(options?: {
+    selection?: FrozenSelection | null
+    presetId?: string
+    instruction?: string
+  }): boolean
   dispose(): void
 }
 /** Stable mount handle while React starts/stops the real workbook controller. */
@@ -116,6 +123,8 @@ export function createSheetsAgentBinding(
     },
     launch(options = {}) {
       if (!host || !controller || disposed) return false
+      const instruction = options.instruction?.trim()
+      if (instruction !== undefined && (!instruction || options.presetId)) return false
       const selection = controller.captureSelection(options.selection)
       if (!selection.ok) return false
       host.requestAgent({
@@ -123,7 +132,8 @@ export function createSheetsAgentBinding(
         requestId: crypto.randomUUID(),
         selectionId: selection.value.selectionId,
         ...(options.presetId ? { presetId: options.presetId } : {}),
-        intent: options.presetId ? 'send-preset' : 'compose',
+        ...(instruction ? { instruction } : {}),
+        intent: options.presetId ? 'send-preset' : instruction ? 'send' : 'compose',
       })
       return true
     },

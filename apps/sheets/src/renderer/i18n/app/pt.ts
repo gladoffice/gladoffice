@@ -1262,8 +1262,6 @@ export const pt = {
   appTranslate: 'Traduzir',
   appGroupLanguage: 'Idioma',
   appTranslateTitle: 'Traduzir a seleção com IA',
-  appTranslatePrompt:
-    'Traduza o texto do intervalo selecionado para {language} e escreva as traduções nas mesmas células.',
   appNewCommentDetail: 'Adicionar ou editar',
   appDeleteLabel: 'Excluir',
   appNoteAtSelection: 'Anotação na seleção',

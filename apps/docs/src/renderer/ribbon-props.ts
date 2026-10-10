@@ -142,7 +142,8 @@ export interface RibbonProps {
   onZoomDialog: () => void
   darkPage: boolean
   onDarkPage: (v: boolean) => void
-  onAiPreset: (instruction: string) => void
+  /** A trusted dock preset ID (docs-core/ai/agent-presets). */
+  onAiPreset: (presetId: string) => void
   /** external request (e.g. native menu Page Setup) to switch to a specific tab */
   tabRequest?: { tab: string; nonce: number } | null
   header: HeaderFooter | null

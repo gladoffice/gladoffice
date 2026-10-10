@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { presetPrompt } from './docs-preset-prompt'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
@@ -227,18 +228,21 @@ it('Docs Svelte Review preserves selection and whole-document AI consent', async
   expect(ui.props.onAiPreset).not.toHaveBeenCalled()
   confirm.mockReturnValue(true)
   await ui.click('ribbonEditorBtn')
-  expect(ui.props.onAiPreset).toHaveBeenCalledWith(translate('en', 'ribbonEditorPrompt'))
+  expect(ui.props.onAiPreset).toHaveBeenCalledWith('docs.proofread')
+  expect(await presetPrompt('docs.proofread')).toBe(translate('en', 'ribbonEditorPrompt'))
   expect(localStorage.getItem('docs-ai-rewrite-ack')).toBe('1')
   ui.props.editor.commands.setTextSelection({ from: 1, to: 7 })
   await ui.click('ribbonEditorBtn')
-  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith(
+  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith('docs.proofread-selection')
+  expect(await presetPrompt('docs.proofread-selection')).toBe(
     translate('en', 'ribbonEditorSelectionPrompt'),
   )
   expect(confirm).toHaveBeenCalledTimes(2)
   await ui.click('ribbonTranslate')
   expect(ui.target.querySelectorAll('[data-rb-panel] button')).toHaveLength(21)
   ui.target.querySelector<HTMLButtonElement>('[data-rb-panel] button')!.click()
-  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith(
+  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith('docs.translate-selection:en')
+  expect(await presetPrompt('docs.translate-selection:en')).toBe(
     translate('en', 'ribbonTranslateSelectionPrompt', {
       lang: translate('en', 'ribbonLangEnglish'),
     }),
@@ -445,13 +449,15 @@ it('Docs Svelte Comments does not submit a reply after permission or target remo
 it('Docs Svelte Review keeps revision summaries readable and gates comment targets', async () => {
   const ui = review()
   await ui.click('ribbonAiComments')
-  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith(translate('en', 'ribbonAiCommentsPrompt'))
+  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith('docs.comments')
+  expect(await presetPrompt('docs.comments')).toBe(translate('en', 'ribbonAiCommentsPrompt'))
   ui.props.isProtected = true
   ui.props.trackChangesForced = true
   await tick()
   expect(ui.button('ribbonAiComments').disabled).toBe(true)
   await ui.click('ribbonAiRevisions')
-  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith(translate('en', 'ribbonAiRevisionsPrompt'))
+  expect(ui.props.onAiPreset).toHaveBeenLastCalledWith('docs.revisions')
+  expect(await presetPrompt('docs.revisions')).toBe(translate('en', 'ribbonAiRevisionsPrompt'))
   ui.props.commentsAllowed = true
   ui.props.commentAtCaret = false
   ui.props.resolvedCommentCount = 0

@@ -14,7 +14,8 @@ export interface ReviewProps {
   setDropdown: (updater: (previous: string | null) => string | null) => void
   aiAvailable?: boolean
   readOnly?: boolean
-  onAiPreset: (instruction: string) => void
+  /** A trusted dock preset ID (docs-core/ai/agent-presets). */
+  onAiPreset: (presetId: string) => void
   commentCount: number
   /** unresolved root comments; 0 disables the AI resolve-comments action */
   openCommentCount: number

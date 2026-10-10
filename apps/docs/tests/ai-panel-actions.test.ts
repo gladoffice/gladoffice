@@ -309,78 +309,8 @@ async function changeModel(root: ShadowRoot, model: string) {
   })
 }
 
-it.each([
-  ['aiSummarizeBtn', 'aiSummarizePrompt'],
-  ['aiPolishBtn', 'aiPolishPrompt'],
-] as const)(
-  'Docs AI preset buttons send the original instruction and document context: %s',
-  async (label, prompt) => {
-    const ui = await setup()
-    const original = ui.editor.getJSON()
-    await click(button(ui.target, label))
-    await idle(ui.target)
-    expect(mocks.complete).toHaveBeenCalledOnce()
-    expect(userText()).toContain(`${t(prompt)}\n\nDocument block list:`)
-    expect(userText()).toContain('Original selected words remain.')
-    expect(userText()).toContain('Another paragraph stays intact.')
-    expect(userText()).not.toContain('Content selected by the user')
-    expect(ui.target.querySelector('.ai-msg-user')?.textContent).toContain(t(prompt))
-    expect(ui.editor.getJSON()).toEqual(original)
-  },
-)
-
-it('Docs AI Polish freezes the selected passage for the requested edit', async () => {
-  const ui = await setup()
-  act(() => ui.editor.commands.setTextSelection({ from: 10, to: 24 }))
-  ui.refresh()
-  const original = ui.editor.getJSON()
-  let finish!: (value: Completion) => void
-  mocks.complete.mockImplementationOnce(
-    () =>
-      new Promise<Completion>((resolve) => {
-        finish = resolve
-      }),
-  )
-  await click(button(ui.target, 'aiPolishBtn'))
-  expect(userText()).toContain(t('aiPolishSelectionPrompt'))
-  expect(userText()).toContain('Selected text (14 characters): "selected words"')
-  expect(ui.target.querySelector('.ai-msg-user')?.textContent).toContain('selected words')
-  act(() => ui.editor.commands.setTextSelection(ui.editor.state.doc.content.size - 2))
-  await act(async () => {
-    finish(
-      completion([
-        { id: 'polish', name: 'replace_selection', input: { html: '<p>polished words</p>' } },
-      ]),
-    )
-  })
-  await idle(ui.target)
-  expect(ui.editor.state.doc.firstChild?.textContent).toBe('Original polished words remain.')
-  expect(ui.editor.state.doc.lastChild?.textContent).toBe('Another paragraph stays intact.')
-  act(() => {
-    ui.editor.commands.undo()
-  })
-  expect(ui.editor.getJSON()).toEqual(original)
-})
-
-it('Docs AI Format applies formatting without rewriting text and preserves undo', async () => {
-  const ui = await setup()
-  const original = ui.editor.getJSON()
-  mocks.complete.mockResolvedValueOnce(completion([formatting()]))
-  await click(button(ui.target, 'aiTidyBtn'))
-  await idle(ui.target)
-  expect(userText()).toContain(t('aiTidyPrompt'))
-  expect(mocks.complete).toHaveBeenCalledTimes(2)
-  expect(ui.editor.state.doc.textContent).toBe(
-    'Original selected words remain.Another paragraph stays intact.',
-  )
-  ui.editor.state.doc.forEach((node) => expect(node.attrs.align).toBe('center'))
-  expect(ui.rollback()).toHaveLength(1)
-  act(() => {
-    ui.editor.commands.undo()
-  })
-  expect(ui.editor.getJSON()).toEqual(original)
-})
-
+// Ribbon preset sends, selection freezing and formatting undo now run through the
+// shell dock: tests/dock-presets.test.ts keeps those assertions.
 it.each(['aiSummarizeBtn', 'aiPolishBtn', 'aiTidyBtn'] as const)(
   'Docs AI preset buttons are disabled for an empty document: %s',
   async (key) => {

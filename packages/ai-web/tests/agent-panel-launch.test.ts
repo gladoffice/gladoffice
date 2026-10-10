@@ -263,3 +263,73 @@ it('caps new identities without evicting or changing a known exact replay', asyn
   expect(source.surface.inspect).not.toHaveBeenCalled()
   expect(fetch).not.toHaveBeenCalled()
 })
+
+it('compose carries a typed instruction into the draft without a provider request', async () => {
+  const { launcher, model, fetch, onOpen } = await setup()
+  expect(
+    await launcher.launch(
+      request({ intent: 'compose', presetId: undefined, instruction: '  Make it formal  ' }),
+    ),
+  ).toEqual({ ok: true, value: { kind: 'composed' } })
+  expect(model.snapshot.draft).toBe('Make it formal')
+  expect(model.snapshot.queue).toEqual([expect.objectContaining({ selectionId: 'captured' })])
+  expect(onOpen).toHaveBeenCalledOnce()
+  expect(fetch).not.toHaveBeenCalled()
+})
+it('send launches the typed instruction once with the captured selection', async () => {
+  const { launcher, model, fetch, source } = await setup()
+  model.setDraft('Keep my draft')
+  const result = await launcher.launch(
+    request({ intent: 'send', presetId: undefined, instruction: 'Make it formal' }),
+  )
+  expect(result).toMatchObject({ ok: true, value: { kind: 'sent', run: { accepted: true } } })
+  expect(fetch).toHaveBeenCalledOnce()
+  expect(String(fetch.mock.calls[0][1].body)).toContain('Make it formal')
+  expect(source.surface.inspect).toHaveBeenCalledWith(
+    expect.objectContaining({ selectionId: 'captured' }),
+  )
+  expect(model.snapshot.draft).toBe('Keep my draft')
+})
+it.each([
+  { intent: 'send', presetId: undefined },
+  { intent: 'send', instruction: 'x' },
+  { intent: 'compose', instruction: 'x' },
+  { intent: 'send-preset', instruction: 'x' },
+  { intent: 'send', presetId: undefined, instruction: '   ' },
+  { intent: 'send', presetId: undefined, instruction: 'x'.repeat(4097) },
+  { intent: 'send', presetId: undefined, instruction: 7 },
+])(
+  'instruction and preset cannot be combined and oversize instructions are refused %#',
+  async (extra) => {
+    const { launcher, fetch, source, onOpen } = await setup()
+    const result = await launcher.launch(request(extra as Partial<AgentLaunchRequest>))
+    expect(result).toMatchObject({ ok: false, code: 'invalid' })
+    expect(source.surface.inspect).not.toHaveBeenCalled()
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
+  },
+)
+it('selection-text presets substitute the captured selection after inspection', async () => {
+  const { launcher, model, fetch, resolvePreset } = await setup()
+  resolvePreset.mockImplementation((id: string) =>
+    id === 'synonyms'
+      ? {
+          id,
+          label: 'Synonyms',
+          prompt: 'Synonyms for "{text}"?',
+          requiresSelection: true,
+          selectionText: true,
+        }
+      : undefined,
+  )
+  expect(await launcher.launch(request({ intent: 'compose', presetId: 'synonyms' }))).toMatchObject(
+    { ok: true },
+  )
+  expect(model.snapshot.draft).toBe('Synonyms for "captured captured"?')
+  expect(
+    await launcher.launch(
+      request({ requestId: 'action-2', presetId: 'synonyms', selectionId: undefined }),
+    ),
+  ).toMatchObject({ ok: false, code: 'invalid' })
+  expect(fetch).not.toHaveBeenCalled()
+})

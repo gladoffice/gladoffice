@@ -12,9 +12,6 @@
   {#snippet aiPanel(controller)}
     <LegacyAiSurfaces {controller} lang={props.lang} aiAvailable={props.aiAvailable} mode="panel" />
   {/snippet}
-  {#snippet aiAsk(controller)}
-    <LegacyAiSurfaces {controller} lang={props.lang} aiAvailable={props.aiAvailable} mode="ask" />
-  {/snippet}
 </Docs>
 {#if agentWriter && props.aiAvailable}
   <AiWriterStatus writer={agentWriter} lang={props.lang} />

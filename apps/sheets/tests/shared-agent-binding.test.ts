@@ -57,6 +57,38 @@ describe('Sheets mount binding', () => {
     binding.dispose()
     expect(binding.launch()).toBe(false)
   })
+  it('Sheets AI ribbon actions and the selection Ask launch into the dock', () => {
+    const f = workbookFixture()
+    fixtures.push(f)
+    const requestAgent = vi.fn()
+    const binding = createSheetsAgentBinding('tab', {
+      requestAgent,
+      publishOutput: vi.fn(),
+      prepareOutputUndo: vi.fn(),
+      undoOutputs: vi.fn(),
+    })
+    binding.register(f.surface)
+    const selection = { sheetId: 'data', a1: 'B2:C3' }
+    expect(binding.launch({ selection, presetId: 'sheets.translate:Deutsch' })).toBe(true)
+    expect(requestAgent).toHaveBeenLastCalledWith({
+      sessionId: 'tab',
+      requestId: expect.any(String),
+      selectionId: expect.any(String),
+      presetId: 'sheets.translate:Deutsch',
+      intent: 'send-preset',
+    })
+    expect(binding.launch({ selection, instruction: '  Sum each row  ' })).toBe(true)
+    expect(requestAgent).toHaveBeenLastCalledWith({
+      sessionId: 'tab',
+      requestId: expect.any(String),
+      selectionId: expect.any(String),
+      instruction: 'Sum each row',
+      intent: 'send',
+    })
+    expect(binding.launch({ selection, instruction: '   ' })).toBe(false)
+    expect(binding.launch({ selection, instruction: 'x', presetId: 'sheets.check' })).toBe(false)
+    expect(requestAgent).toHaveBeenCalledTimes(2)
+  })
   it('releases a captured selection the shell dropped and ignores unknown or late releases', async () => {
     const f = workbookFixture()
     fixtures.push(f)

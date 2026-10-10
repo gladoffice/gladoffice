@@ -1,4 +1,6 @@
-import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice: moved from apps/docs/src/renderer/components/translate-langs.ts for the dock presets.
+import type { StringKey } from '../i18n/locale'
 
 /**
  * Languages the AI backend can translate into, in the order both dropdowns

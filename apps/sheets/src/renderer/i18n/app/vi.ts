@@ -1213,8 +1213,6 @@ export const vi = {
   appTranslate: 'Dịch',
   appGroupLanguage: 'Ngôn ngữ',
   appTranslateTitle: 'Dịch vùng chọn bằng AI',
-  appTranslatePrompt:
-    'Dịch văn bản trong vùng đã chọn sang {language} và ghi lại bản dịch vào chính các ô đó.',
   appNewCommentDetail: 'Thêm hoặc sửa',
   appDeleteLabel: 'Xóa',
   appNoteAtSelection: 'Ghi chú tại vùng chọn',
