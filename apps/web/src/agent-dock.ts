@@ -107,7 +107,15 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     }
   }
   /** Bind a launcher to the source generation a real inspection reports. */
-  async function launcher(entry: Entry): Promise<AgentPanelLauncher | LaunchReply> {
+  async function launcher(entry: Entry, reuse = true): Promise<AgentPanelLauncher | LaunchReply> {
+    // The launcher inspects the exact selection itself; skip a second inspection
+    // while the session's last context still names the bound source generation.
+    if (
+      reuse &&
+      entry.launcher &&
+      entry.session.snapshot.context?.stamp.sourceGeneration === entry.generation
+    )
+      return entry.launcher
     const reply = await entry.session.inspect()
     if (entries.get(entry.tabId) !== entry) return fail('stale', 'The tab session ended.')
     if (!reply.ok) return { ok: false, code: reply.code, message: 'The editor is not ready.' }
@@ -133,9 +141,13 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     return entry.launcher
   }
 
-  async function route(entry: Entry, request: AgentLaunchRequest): Promise<LaunchReply> {
+  async function route(
+    entry: Entry,
+    request: AgentLaunchRequest,
+    reuse = true,
+  ): Promise<LaunchReply> {
     if (active !== entry.tabId) return fail('stale', 'The tab is not active.')
-    const ready = entry.ready.then(() => launcher(entry))
+    const ready = entry.ready.then(() => launcher(entry, reuse))
     entry.ready = ready.catch(() => {})
     let bound: AgentPanelLauncher | LaunchReply
     try {
@@ -146,7 +158,18 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     if ('ok' in bound) return bound
     if (active !== entry.tabId) return fail('stale', 'The tab is not active.')
     bound.activate()
-    return bound.launch(request)
+    const generation = entry.generation
+    const reply = await bound.launch(request)
+    // A reused launcher found a replaced source: bind a fresh one and try once more.
+    if (
+      reuse &&
+      !reply.ok &&
+      reply.code === 'stale' &&
+      entries.get(entry.tabId) === entry &&
+      entry.session.snapshot.context?.stamp.sourceGeneration !== generation
+    )
+      return route(entry, request, false)
+    return reply
   }
 
   return {

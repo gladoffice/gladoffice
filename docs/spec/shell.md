@@ -130,8 +130,10 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - **Editor launches.** An editor's `AgentHostPort.requestAgent` (compose with a
   captured selection, or a trusted preset) is routed through one
   `createAgentPanelLauncher` per tab session, bound to the source generation the
-  dock reads from a real `session.inspect()`. A changed generation replaces the
-  launcher. Launch requests for an inactive tab are ignored by the workspace. A failed
+  dock reads from a real `session.inspect()`. While the session's last context still
+  names that generation the bound launcher is reused without a second inspection
+  (the launcher inspects the captured selection itself); if that inspection finds a
+  replaced source, the dock binds a fresh launcher and tries the launch once more. Launch requests for an inactive tab are ignored by the workspace. A failed
   launch shows a notice and leaves the composer untouched. PDF tabs get the trusted,
   localized PDF presets; other editors' launches without a preset compose only.
 - **Attachments.** The panel's Attach button and paste accept only files the user picks
@@ -203,6 +205,7 @@ Unit tests (`apps/web/tests/agent-dock.test.ts`):
 - `dock creates one model per session and disposes it when the session ends`
 - `switching tabs deactivates the previous model and keeps each history`
 - `launch binds the inspected source generation and replaces a stale launcher`
+- `a launch on an unchanged source inspects the editor once`
 - `launch failures leave the composer untouched and are reported once`
 - `send-preset resolves only trusted presets for the tab kind`
 - `attachments register only picked files with the tab session registry`

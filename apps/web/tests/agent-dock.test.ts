@@ -135,6 +135,22 @@ describe('agent dock controller', () => {
     expect(a.session.send).not.toHaveBeenCalled()
   })
 
+  it('a launch on an unchanged source inspects the editor once', async () => {
+    const { controller, createLauncher } = setup()
+    const a = fakeSession('s-a')
+    controller.sync([source('a', a.session)], 'a')
+    await controller.launch('a', compose('s-a', 'r1', 'sel-1'))
+    a.session.inspect.mockClear()
+    controller.model('a')!.removeQueued('r1')
+    expect(await controller.launch('a', compose('s-a', 'r2', 'sel-2'))).toEqual({
+      ok: true,
+      value: { kind: 'composed' },
+    })
+    expect(a.session.inspect).toHaveBeenCalledTimes(1)
+    expect(a.session.inspect).toHaveBeenCalledWith({ selectionId: 'sel-2' })
+    expect(createLauncher).toHaveBeenCalledTimes(1)
+  })
+
   it('launch failures leave the composer untouched and are reported once', async () => {
     const { controller, open } = setup()
     const a = fakeSession('s-a')
