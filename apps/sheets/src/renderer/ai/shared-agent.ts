@@ -104,6 +104,8 @@ export interface SheetsAgentHost {
 }
 export interface SheetsAgentSurface extends AgentSurface {
   captureSelection(selection?: FrozenSelection | null): Reply<{ selectionId: string }>
+  /** Drop a captured selection the shell no longer holds; unknown IDs are ignored. */
+  releaseSelection(selectionId: string): void
   /** The editor-level output reservation; see shared-agent-output-reservation.ts. */
   reserveOutput?(): Reply<EditorOutputReservation>
   dispose(): void
@@ -715,6 +717,9 @@ export function createSheetsAgentSurface(options: {
     return settleOutputUndo(tx)
   }
   return {
+    releaseSelection(selectionId) {
+      selections.delete(selectionId)
+    },
     captureSelection(value = host.selection()) {
       try {
         if (disposed) throw new SheetsAgentError('disposed', 'The workbook editor is closed')

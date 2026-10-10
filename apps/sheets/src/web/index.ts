@@ -85,6 +85,8 @@ export async function mountEditor(
     ...(agentBinding ? { agent: agentBinding.surface } : {}),
     ...(agentBinding
       ? {
+          releaseAgentSelection: (selectionId: string) =>
+            agentBinding.releaseSelection(selectionId),
           async reserveAgentOutput(): Promise<Reply<EditorOutputReservation>> {
             const reserved = agentBinding.reserveOutput()
             if (!reserved.ok) return reserved

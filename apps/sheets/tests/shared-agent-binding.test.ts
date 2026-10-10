@@ -57,4 +57,24 @@ describe('Sheets mount binding', () => {
     binding.dispose()
     expect(binding.launch()).toBe(false)
   })
+  it('releases a captured selection the shell dropped and ignores unknown or late releases', async () => {
+    const f = workbookFixture()
+    fixtures.push(f)
+    const binding = createSheetsAgentBinding('tab')
+    binding.releaseSelection('before-start')
+    binding.register(f.surface)
+    const kept = value(f.surface.captureSelection({ sheetId: 'data', a1: 'B2' })).selectionId
+    const dropped = value(f.surface.captureSelection({ sheetId: 'data', a1: 'C3' })).selectionId
+    binding.releaseSelection(dropped)
+    binding.releaseSelection('unknown')
+    expect(await f.surface.inspect({ ...f.request(), selectionId: dropped })).toMatchObject({
+      ok: false,
+      code: 'expired',
+    })
+    expect(
+      value(await f.surface.inspect({ ...f.request(), selectionId: kept })).selection?.summary,
+    ).toBe('data!B2')
+    binding.dispose()
+    expect(() => binding.releaseSelection(kept)).not.toThrow()
+  })
 })

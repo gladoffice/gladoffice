@@ -212,6 +212,13 @@ release every held lock. The autosave preference is unchanged; a tick during the
 hold is skipped like any reserved source. No external persistence atomicity is
 implied.
 
+The Sheets handle also implements `EditorHandle.releaseAgentSelection`: the
+binding forwards the shell's selection release to the surface, which drops that
+captured selection (unknown IDs, releases before the controller starts and after
+disposal are ignored); a later inspect of a released ID answers `expired`.
+Acceptance: `releases a captured selection the shell dropped and ignores unknown or
+late releases`.
+
 Acceptance: `Sheets output reservation blocks commands, journal writes, saves and
 loading until release`; `Sheets output reservation is acquired only when quiescent
 and unedited`; `Sheets output reservation is released when the controller is

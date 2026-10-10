@@ -18,6 +18,8 @@ export interface SheetsAgentBinding {
   register(surface: SheetsAgentSurface | null): void
   /** EditorHandle.reserveAgentOutput: released on controller change and disposal. */
   reserveOutput(): Reply<EditorOutputReservation>
+  /** EditorHandle.releaseAgentSelection: drop a capture the shell no longer holds. */
+  releaseSelection(selectionId: string): void
   /** Trusted controller hook. Launching alone never begins an AI run. */
   launch(options?: { selection?: FrozenSelection | null; presetId?: string }): boolean
   dispose(): void
@@ -91,6 +93,9 @@ export function createSheetsAgentBinding(
       controller?.dispose()
       controller = disposed ? null : next
       if (controller) void controller.setAccess(access)
+    },
+    releaseSelection(selectionId) {
+      if (!disposed) controller?.releaseSelection(selectionId)
     },
     reserveOutput() {
       if (disposed || !controller) return unavailable()
