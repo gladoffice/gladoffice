@@ -127,7 +127,9 @@ function checkElement(errors, el, W, H, path, cat) {
         const scripts = cat.FONT_SCRIPTS.get(family) ?? new Set()
         for (const c of SCRIPT_CHECKS) {
           if (c.re.test(text) && !c.tags.some((t) => scripts.has(t)))
-            errors.push(`${where}: font "${family}" cannot render ${c.name} text "${text.slice(0, 24)}"`)
+            errors.push(
+              `${where}: font "${family}" cannot render ${c.name} text "${text.slice(0, 24)}"`,
+            )
         }
       }
       if (el.paragraphs !== undefined) {
@@ -226,7 +228,10 @@ function checkRuns(errors, el, where, cat) {
     if (r.fontFamily !== undefined && !cat.FONTS.has(r.fontFamily))
       errors.push(`${where}: unknown run font "${r.fontFamily}"`)
     if (r.color !== undefined) checkColor(errors, r.color, `${where} run`)
-    if (r.fontSize !== undefined && !(typeof r.fontSize === 'number' && r.fontSize >= 2 && r.fontSize <= 800))
+    if (
+      r.fontSize !== undefined &&
+      !(typeof r.fontSize === 'number' && r.fontSize >= 2 && r.fontSize <= 800)
+    )
       errors.push(`${where}: run fontSize out of range`)
     if (r.fontWeight !== undefined && typeof r.fontWeight !== 'number')
       errors.push(`${where}: run fontWeight must be numeric`)

@@ -96,6 +96,7 @@ bounded context, tool catalog, tool execution with a commit callback, and undo.
 - `AI design generation produces a schema-valid document`
 - `generated design is schema-valid or rejected with a message`
 - `design surface restyles and fills content`
+- `whole-run undo conflicts after a later manual edit`
 - `slides surface adds a slide from a layout and writes notes`
 - `design surface refuses edits in Slide Master view and stale stamps`
 - `agent surfaces keep sessions apart and reject stale generations`
