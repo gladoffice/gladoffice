@@ -173,6 +173,8 @@ lasts as long as its editor mount, and editors bound their own capture maps.
 - `each tab keeps its own agent conversation and closing a tab disposes it`
 - `a PDF AI action opens the dock and its trusted preset sends`
 - `the agent dock fits a phone screen as a bottom sheet`
+- `the agent dock follows the shell language and theme live`
+- `the command palette opens the agent dock`
 
 Unit tests (`apps/web/tests/agent-dock.test.ts`, component tests in
 `apps/web/tests/components/`):

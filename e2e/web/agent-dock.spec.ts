@@ -236,3 +236,23 @@ test('a PDF AI action opens the dock and its trusted preset sends', async ({ pag
   expect(requests).toHaveLength(1)
   expect(requests[0]).toContain('Summarize the captured selection, or the PDF')
 })
+
+test('the agent dock follows the shell language and theme live', async ({ page }) => {
+  const requests = await mockProvider(page, [])
+  await configureProvider(page)
+  await newDoc(page)
+  await openDock(page)
+  await composer(page).fill('Draft kept across languages')
+  await page.locator('#language-button').click()
+  await page.getByRole('menuitemradio', { name: 'العربية', exact: true }).click()
+  const panel = dock(page).locator('aside')
+  await expect(panel).toHaveAttribute('dir', 'rtl')
+  await expect(panel).toHaveAttribute('lang', 'ar')
+  await expect(dock(page).locator('textarea')).toHaveValue('Draft kept across languages')
+  // Right-to-left: the dock sits at the inline end, on the left.
+  const box = (await dock(page).boundingBox())!
+  expect(box.x).toBeLessThan(10)
+  await page.locator('#theme-button').click()
+  await expect(panel).toHaveAttribute('data-theme', 'dark')
+  expect(requests).toHaveLength(0)
+})
