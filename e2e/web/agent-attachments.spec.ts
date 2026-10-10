@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+// Document attachments in the shell's agent dock (docs/spec/ai-local-attachments.md):
+// the dock reads a docx and a PDF locally and only the mocked provider sees the text.
+import { resolve } from 'node:path'
+import { expect, test, type Page, type Route } from '@playwright/test'
+import { editor, fallbackFileApis, repoRoot } from './helpers'
+
+const cors = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': 'POST',
+}
+const provider = 'https://api.anthropic.com/v1/messages'
+type Reply = { content: unknown[]; stop_reason: string }
+const read = (index: number): Reply => ({
+  content: [
+    { type: 'tool_use', id: `toolu_read_${index}`, name: 'read_attachment', input: { index } },
+  ],
+  stop_reason: 'tool_use',
+})
+const fixture = (path: string) => resolve(repoRoot, path)
+
+async function mockProvider(page: Page, replies: Reply[]) {
+  const requests: string[] = []
+  await page.route(provider, async (route: Route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    requests.push(route.request().postData() ?? '')
+    const reply = replies.shift() ?? {
+      content: [{ type: 'text', text: 'The attachments are read.' }],
+      stop_reason: 'end_turn',
+    }
+    await route.fulfill({
+      status: 200,
+      headers: { ...cors, 'content-type': 'application/json' },
+      body: JSON.stringify({ id: 'msg', type: 'message', role: 'assistant', ...reply }),
+    })
+  })
+  return requests
+}
+
+async function configureProvider(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'AI settings', exact: true }).click()
+  const panel = page.locator('#ai-panel')
+  await panel.locator('#provider').selectOption('anthropic')
+  await panel.locator('#model').fill('test-model')
+  // Memory only; every provider request below is answered by the mock.
+  await panel.locator('#key').fill('fake-gladoffice-test-key')
+  await panel.getByRole('button', { name: 'Use these settings' }).click()
+  await page.getByRole('button', { name: 'Close AI settings' }).click()
+}
+
+const dock = (page: Page) => page.locator('#agent-dock')
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+/** Collects every request that leaves the page origin, other than the mocked provider. */
+function watchOutside(page: Page): string[] {
+  const origin = new URL(page.url()).origin
+  const outside: string[] = []
+  page.context().on('request', (request) => {
+    const url = request.url()
+    if (/^(data|blob):/.test(url) || url.startsWith(provider)) return
+    if (new URL(url).origin !== origin) outside.push(url)
+  })
+  return outside
+}
+
+/** Attaches the files in a new Doc's dock, sends, and waits for the final answer. */
+async function attachAndSend(page: Page, paths: string[]): Promise<void> {
+  await configureProvider(page)
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await editor(page, 'docs')
+  await page.locator('#agent-dock-button').click()
+  await expect(dock(page)).toBeVisible()
+  const chooser = page.waitForEvent('filechooser')
+  await dock(page).getByRole('button', { name: 'Attach files' }).click()
+  await (await chooser).setFiles(paths.map(fixture))
+  const chips = dock(page).getByRole('list', { name: 'Attachments' })
+  for (const path of paths) await expect(chips).toContainText(path.split('/').at(-1)!)
+  const composer = dock(page).getByRole('textbox', { name: 'Your message' })
+  await composer.fill('Summarize the attachments.')
+  await composer.press('Enter')
+  await expect(dock(page).getByRole('log', { name: 'Conversation' })).toContainText(
+    'The attachments are read.',
+  )
+}
+
+test('docx and pdf attachments reach the mocked provider as extracted text only', async ({
+  page,
+}) => {
+  const outside = watchOutside(page)
+  const requests = await mockProvider(page, [read(0), read(1)])
+  await attachAndSend(page, ['fixtures/generated/simple.docx', 'e2e/web/fixtures/pdf/sample.pdf'])
+
+  expect(requests).toHaveLength(3)
+  // Send carries the attachment list only; text enters with each requested read.
+  expect(requests[0]).toContain('simple.docx')
+  expect(requests[0]).not.toContain('第一段')
+  expect(requests[0]).not.toContain('Sample page 1')
+  expect(requests[1]).toContain('标题')
+  expect(requests[1]).toContain('第一段。')
+  expect(requests[1]).toContain('第二段。')
+  expect(requests[2]).toContain('--- Page 1 ---\\nSample page 1')
+  expect(requests[2]).toContain('--- Page 2 ---\\nSample page 2')
+  // No raw document bytes are sent.
+  for (const body of requests) expect(body).not.toMatch(/%PDF-|word\/document\.xml/)
+  expect(outside).toEqual([])
+})
+
+test('pptx and ods attachments are read in workers without leaving the page', async ({ page }) => {
+  const outside = watchOutside(page)
+  const requests = await mockProvider(page, [read(0), read(1)])
+  await attachAndSend(page, [
+    'fixtures/generated/chart-deck.pptx',
+    'fixtures/generated/legacy-workbook.ods',
+  ])
+  expect(requests).toHaveLength(3)
+  expect(requests[1]).toContain('## Slide 1\\nQuarterly numbers')
+  expect(requests[2]).toContain('# Sheet1\\nOld | 10')
+  expect(outside).toEqual([])
+})

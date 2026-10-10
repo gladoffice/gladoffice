@@ -177,9 +177,8 @@ describe('document attachments', () => {
     expect(docx.text).toContain('第一段。')
     expect(docx.text).toContain('第二段。')
     expect(dotm.text).toBe(docx.text)
-    expect(pptx.text).toMatch(/^## Slide 1/m)
-    expect(xlsx.text).toMatch(/^# /m)
-    expect(xlsx.text).toContain(' | ')
+    expect(pptx.text).toContain('## Slide 1\nQuarterly numbers')
+    expect(xlsx.text).toContain('# Sheet1\n1 | 2 | 2\n2 | 2 | 4')
   })
 
   it('xls and ods attachments convert locally before sheet text extraction', async () => {
@@ -194,8 +193,7 @@ describe('document attachments', () => {
     expect(convert).toHaveBeenCalledTimes(2)
     for (const result of results) {
       if (!result?.ok) throw new Error('conversion failed')
-      expect(result.text).toMatch(/^# /m)
-      expect(result.text).toContain(' | ')
+      expect(result.text).toBe('# Sheet1\nOld | 10')
     }
   })
 
