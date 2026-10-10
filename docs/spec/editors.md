@@ -540,7 +540,17 @@ saved as pptx`.
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
   with a text box selected replaces its text, as in PowerPoint.
 - **Change Shape:** the shape toolbar's gallery swaps a shape's outline and keeps its
-  box, fill, line and text.
+  box, fill, line and text; the new shape's yellow handles start from their defaults.
+- **Shape gallery:** Insert › Shapes and Change Shape offer PowerPoint's gallery, in its
+  groups and with its names (Rectangles, Basic Shapes, Block Arrows, Equation Shapes,
+  Flowchart, Stars and Banners, Callouts, Action Buttons), then the library's own shapes.
+  Each preset is `prst:<preset>` drawn from ECMA-376's presetShapeDefinitions at the
+  element's size (`data/ooxml-geometry.ts`, generated `data/ooxml-shapes.ts`): outline-only
+  paths are stroked apart from the fill, shaded paths draw the fill darker or lighter, and
+  every adjustment's yellow handle works. Brackets, braces and arcs come with an outline
+  and no fill. Acceptance: `has a library shape for every OOXML preset shape`, `every
+library preset round-trips as itself, not as a freeform`, `the shape gallery offers
+PowerPoint's groups and inserts a cube`.
 - **Transitions:** Apply to all pages copies the page's transition to every page.
 - **Charts:** Switch Row/Column swaps categories and series.
 - **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes

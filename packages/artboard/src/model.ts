@@ -40,7 +40,7 @@ export { absoluteCommands, type PathCommand } from './utils/pathCommands'
 export { cropGeometry } from './utils/crop'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
-export { SHAPES, shapeById, shapeGeometry } from './data/shapes'
+export { SHAPES, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
 export {
   applyTableStyle,
   cellBoxes,

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { ShapeElement } from '../../types'
-  import { shapeGeometry } from '../../data/shapes'
+  import { shapeGeometry, SHADES } from '../../data/shapes'
   import { gradientSvgCoords, gradientSvgStops, isGradient } from '../../utils/fills'
   import { shadowFilter } from './bridge'
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
@@ -27,6 +27,8 @@
     special ? special.blur * 2 + Math.abs(special.x) + Math.abs(special.y) + 4 : 0,
   )
   const geometry = $derived(shapeGeometry(el))
+  /** the outline stroked: a preset's own line (brackets, a cube's edges), else the filled outline */
+  const outline = $derived(geometry.line ?? geometry.d)
   const gradient = $derived(isGradient(el.fill) ? el.fill : null)
   /** a picture or texture fill: stretched over the box, or tiles at their size */
   const picture = $derived(el.fillImage ?? null)
@@ -154,7 +156,7 @@
       >
         {#each bands as band, i (i)}
           <path
-            d={geometry.d}
+            d={outline}
             fill="none"
             stroke={band.keep ? '#fff' : '#000'}
             stroke-width={el.strokeWidth * band.width}
@@ -187,16 +189,34 @@
     d={geometry.d}
     fill={fillPaint}
     fill-rule={geometry.fillRule}
-    stroke={bands.length ? 'none' : strokePaint}
+    stroke={bands.length || geometry.line !== undefined ? 'none' : strokePaint}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
     stroke-linecap={strokeLinecap(el)}
     stroke-linejoin={strokeLinejoin(el)}
   />
+  {#if filled}
+    <!-- a preset's shaded parts: its fill, darker or lighter -->
+    {#each geometry.shades ?? [] as part, i (i)}
+      <path d={part.d} fill={SHADES[part.shade].color} fill-opacity={SHADES[part.shade].opacity} />
+    {/each}
+  {/if}
+  {#if geometry.line !== undefined && !bands.length}
+    <path
+      d={geometry.line}
+      fill="none"
+      stroke={strokePaint}
+      stroke-width={el.strokeWidth}
+      stroke-dasharray={dash}
+      vector-effect="non-scaling-stroke"
+      stroke-linecap={strokeLinecap(el)}
+      stroke-linejoin={strokeLinejoin(el)}
+    />
+  {/if}
   {#if bands.length}
     <path
-      d={geometry.d}
+      d={outline}
       fill="none"
       stroke={strokePaint}
       stroke-width={el.strokeWidth}

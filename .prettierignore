@@ -37,3 +37,6 @@ packages/templates/src/featured.json
 packages/artboard/fonts/
 packages/templates/tools/fonts/catalog.json
 packages/artboard/src/styles.css
+# DrawingML preset definitions generated from ECMA-376 (packages/artboard/tools/ooxml-presets.mjs).
+packages/artboard/src/data/ooxml-shapes.ts
+packages/artboard/src/data/ooxml-warps.ts

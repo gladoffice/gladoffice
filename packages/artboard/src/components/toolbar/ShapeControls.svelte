@@ -105,6 +105,8 @@
         onPick={(shapeId) => {
           editor.updateElements(ids, (el) => {
             if (el.type !== 'shape') return
+            // another shape's yellow handles start from its own defaults
+            if (el.shapeId !== shapeId) delete el.adjust
             el.shapeId = shapeId
             // an imported outline gives way to the chosen shape
             delete el.path

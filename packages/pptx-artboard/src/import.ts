@@ -6,7 +6,7 @@ import {
   createImage,
   createLine,
   ADJUSTABLE,
-  adjustableFor,
+  shapeForPreset,
   connectionSites,
   connectorBox,
   connectorEnds,
@@ -165,47 +165,6 @@ function toBase64(bytes: Uint8Array): string {
 /** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
 const css = (color: string | undefined, fallback = '#000000') => (color ?? fallback).toLowerCase()
 const round = (n: number) => Math.round(n * 100) / 100
-
-/** library shapes that match a preset at any size, and the nearest ones for the rest */
-const PRESET_SHAPES: Record<string, string> = {
-  rect: 'rect',
-  ellipse: 'circle',
-  triangle: 'triangle',
-  rtTriangle: 'right-triangle',
-  diamond: 'diamond',
-  roundRect: 'rounded-rect',
-  pentagon: 'pentagon',
-  hexagon: 'hexagon',
-  octagon: 'octagon',
-  parallelogram: 'parallelogram',
-  trapezoid: 'trapezoid',
-  plus: 'cross',
-  pie: 'pie',
-  moon: 'crescent',
-  donut: 'ring',
-  rightArrow: 'arrow-right',
-  leftArrow: 'arrow-left',
-  upArrow: 'arrow-up',
-  downArrow: 'arrow-down',
-  leftRightArrow: 'arrow-double',
-  chevron: 'chevron-right',
-  star4: 'star-4',
-  star5: 'star-5',
-  star6: 'star-6',
-  star8: 'star-8',
-  star12: 'burst-12',
-  star16: 'burst-16',
-  heart: 'heart',
-  cloud: 'cloud',
-  lightningBolt: 'lightning',
-  wedgeRectCallout: 'speech-bubble',
-  wedgeRoundRectCallout: 'speech-bubble',
-  wedgeEllipseCallout: 'speech-round',
-  cloudCallout: 'thought-bubble',
-  sun: 'sun',
-}
-/** presets whose library twin is exact; the rest of the table is the nearest look */
-const EXACT_PRESETS = new Set(['rect', 'ellipse', 'triangle', 'rtTriangle', 'diamond'])
 
 const ARROW_CAPS: Record<ArrowEndRender['type'], LineCap> = {
   arrow: 'arrow',
@@ -708,19 +667,16 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
 
   const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
   const pill = prst === 'roundRect' && (node.cornerRadiusPx ?? 0) >= Math.min(w, h) / 2 - 0.5
-  // a preset with yellow handles here keeps its adjustments and draws from them
-  const adjustable = !pill && prst ? adjustableFor(prst) : undefined
-  const exact =
-    pill ||
-    !!adjustable ||
-    (!!prst &&
-      EXACT_PRESETS.has(prst) &&
-      (prst !== 'triangle' || (src?.adjust?.adj ?? 50000) === 50000))
-  // the panel shows the nearest library shape; the outline itself comes as a path
-  const shapeId = pill ? 'pill' : (adjustable ?? (prst && PRESET_SHAPES[prst]) ?? 'rect')
+  // a preset the library draws (all of PowerPoint's) keeps its adjustments and draws from
+  // them; a freeform comes as its path
+  const library = !pill && prst ? shapeForPreset(prst) : undefined
+  const adjustable = library ? ADJUSTABLE[library] : undefined
+  const exact = pill || !!library
+  const shapeId = pill ? 'pill' : (library ?? 'rect')
   const path = exact ? undefined : outline(node, w, h)
   if (!exact && !path) note(ctx, 'shape.preset', 'approx', name)
-  if (node.fillPathData || node.strokePathData) note(ctx, 'shape.open-path', 'approx', name)
+  if (!exact && (node.fillPathData || node.strokePathData))
+    note(ctx, 'shape.open-path', 'approx', name)
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
   const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill', name) : undefined
   const stroke = node.stroke && node.stroke.widthPx > 0 ? node.stroke : undefined
@@ -741,12 +697,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     ...(node.box.flipV ? { flipV: true } : {}),
     ...(name ? { name } : {}),
     ...(adjustable
-      ? {
-          adjust: {
-            ...ADJUSTABLE[adjustable]!.defaults,
-            ...pick(src?.adjust, ADJUSTABLE[adjustable]!.defaults),
-          },
-        }
+      ? { adjust: { ...adjustable.defaults, ...pick(src?.adjust, adjustable.defaults) } }
       : {}),
   })
   const sh = shadow(node.shadow)

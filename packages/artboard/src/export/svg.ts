@@ -2,7 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { strToU8, zipSync } from 'fflate'
 import { cropGeometry } from '../utils/crop'
-import { shapeGeometry } from '../data/shapes'
+import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
 import { listMarker } from '../text/list'
 import { fitted } from '../text/autofit'
@@ -231,6 +231,9 @@ function pictureFill(defs: Defs, image: BackgroundImage, w: number, h: number): 
 function shapeSvg(el: ShapeElement, defs: Defs): string {
   const geometry = shapeGeometry(el)
   const d = scalePath(geometry.d, el.width / 100, el.height / 100)
+  // a preset's own line (brackets, a cube's edges) is stroked apart from its fill
+  const outline =
+    geometry.line !== undefined ? scalePath(geometry.line, el.width / 100, el.height / 100) : d
   const dash = strokeDash(el)
   // the outline: its gradient or colour, cap, join and dashes
   const line = (paint: string, width: number) =>
@@ -253,11 +256,11 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
       `<mask id="${mask}" maskUnits="userSpaceOnUse" x="${n(-pad)}" y="${n(-pad)}" width="${n(el.width + 2 * pad)}" height="${n(el.height + 2 * pad)}">${bands
         .map(
           (b) =>
-            `<path d="${d}"${rule} fill="none"${line(b.keep ? '#fff' : '#000', el.strokeWidth * b.width)}/>`,
+            `<path d="${outline}"${rule} fill="none"${line(b.keep ? '#fff' : '#000', el.strokeWidth * b.width)}/>`,
         )
         .join('')}</mask>`,
     )
-    compound = `<path d="${d}" fill="none"${line(strokePaint, el.strokeWidth)} mask="url(#${mask})"/>`
+    compound = `<path d="${outline}" fill="none"${line(strokePaint, el.strokeWidth)} mask="url(#${mask})"/>`
   }
   const shadow = shadowLayers(
     defs,
@@ -266,7 +269,19 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     el.width,
     el.height,
   )
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${el.fillImage ? pictureFill(defs, el.fillImage, el.width, el.height) : paint(defs, el.fill)}"${rule}${stroke}/>${compound}</g>${shadow.over}`
+  const fillPaint = el.fillImage
+    ? pictureFill(defs, el.fillImage, el.width, el.height)
+    : paint(defs, el.fill)
+  const shades = /^(transparent|none)$/i.test(fillPaint)
+    ? ''
+    : (geometry.shades ?? [])
+        .map(
+          (s) =>
+            `<path d="${scalePath(s.d, el.width / 100, el.height / 100)}" fill="${SHADES[s.shade].color}" fill-opacity="${SHADES[s.shade].opacity}"/>`,
+        )
+        .join('')
+  const own = outline !== d && stroke ? `<path d="${outline}" fill="none"${stroke}/>` : ''
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${own}${compound}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {

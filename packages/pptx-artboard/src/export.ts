@@ -28,6 +28,7 @@ import {
   type Shadow,
   type ShapeElement,
   type TextElement,
+  shapeById,
   shapeGeometry,
 } from '@gladoffice/artboard/model'
 import {
@@ -223,6 +224,12 @@ const PRESETS: Record<
   pill: { kind: 'roundRect', adjustments: { adj: 50000 } },
 }
 
+/** a PowerPoint preset the library draws from its definition saves as that preset */
+const presetOf = (shapeId: string) => {
+  const kind = shapeById(shapeId).preset
+  return kind ? { kind } : undefined
+}
+
 /** a colour as `<a:srgbClr>`, its alpha as `<a:alpha>` */
 function colorXml(css: string): string | null {
   const c = hexColor(css)
@@ -290,7 +297,7 @@ async function shape(
     ? undefined
     : adjustable
       ? { kind: adjustable.preset, adjustments: { ...adjustable.defaults, ...el.adjust } }
-      : PRESETS[el.shapeId]
+      : (PRESETS[el.shapeId] ?? presetOf(el.shapeId))
   const solid = typeof el.fill === 'string' ? withOpacity(el.fill, el.opacity) : null
   const stroke = el.stroke && el.strokeWidth > 0 ? hexColor(el.stroke) : null
   // ink: a highlighter's translucency is its stroke's alpha
