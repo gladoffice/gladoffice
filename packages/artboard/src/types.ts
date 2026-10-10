@@ -474,6 +474,34 @@ export interface TableLook {
   banded: boolean
 }
 
+/** Imported table formatting before editing, used to keep style inheritance on export. */
+export interface PptxTableCellSource {
+  fill?: string
+  borders: NonNullable<TableCell['borders']>
+  /** The resolved text look, without geometry. */
+  text: TableTextStyle & Pick<TextElement, 'text' | 'paragraphs'>
+  /** Authored XML only; absent means inherit the table style. */
+  fillXml?: string
+  borderXml: Partial<Record<'top' | 'right' | 'bottom' | 'left', string>>
+  textXml?: string
+  /** Run defaults originating in the table style, keyed by character range. */
+  runs: Array<{
+    start: number
+    end: number
+    inherited: Array<'color' | 'bold' | 'italic' | 'fontFamily'>
+  }>
+}
+
+/** Table-level storage survives .oab cell sanitization. Canvas values remain editable. */
+export interface PptxTableStyleSource {
+  styleId?: string
+  /** Theme-resolved style definition, preserving regions instead of baking cell fills. */
+  definitionXml?: string
+  /** Provenance is valid only while the grid dimensions and merge spans still match. */
+  grid: string
+  cells: Array<Array<PptxTableCellSource | null>>
+}
+
 /** a grid of cells (schema 3); the box is the sum of its columns and rows */
 export interface TableElement extends ElementBase, TableTextStyle {
   type: 'table'
@@ -486,6 +514,16 @@ export interface TableElement extends ElementBase, TableTextStyle {
   borderColor: string
   borderWidth: number
   look?: TableLook
+  /** PowerPoint table style GUID and independent region toggles. */
+  styleId?: string
+  firstRow?: boolean
+  firstCol?: boolean
+  lastRow?: boolean
+  lastCol?: boolean
+  bandRow?: boolean
+  bandCol?: boolean
+  /** Separates imported computed canvas formatting from explicit cell overrides. */
+  pptxStyle?: PptxTableStyleSource
   /** columns run right to left (the first column is the rightmost) */
   rtl?: boolean
 }

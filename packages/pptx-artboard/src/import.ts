@@ -8,6 +8,7 @@ import {
   createShape,
   createText,
   normalizeText,
+  textParagraphs,
   NUMBER_STYLES,
   safeLinkUrl,
   uid,
@@ -80,6 +81,12 @@ import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
+import {
+  keepTableStyle,
+  styledTable,
+  tableStyleContext,
+  type TableStyleContext,
+} from './table-styles'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
@@ -220,6 +227,8 @@ interface SlideContext {
   chartExXml?: (el: SlideElement) => string | null
   /** the deck's theme accents, for charts drawn here */
   palette?: string[]
+  /** Theme and custom definitions for this slide's tables. */
+  tableStyles: TableStyleContext
   /** the page size in px */
   size: { width: number; height: number }
 }
@@ -877,14 +886,42 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
 function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | null {
   const src = ctx.byId.get(node.sourceId) as PptxTable | undefined
   if (!src) return null
+  const styled = styledTable(src, ctx.tableStyles)
   const cells: ImportedCell[] = node.cells.map((cell) => {
+    const style = styled.cells.get(`${cell.row}:${cell.col}`)
     const model = src.rows[cell.row]?.[cell.col]
-    const body = model?.text
-    const text = body
-      ? textElement(body, cell.text, { x: 0, y: 0, w: cell.w, h: cell.h }, ctx)
-      : null
+    const body = style?.body ?? model?.text
+    let text = body ? textElement(body, cell.text, { x: 0, y: 0, w: cell.w, h: cell.h }, ctx) : null
+    // An empty styled cell still needs its text defaults when the user starts typing.
+    if (!text && style) {
+      const first = body?.paragraphs.flatMap((p) => p.runs)[0]
+      const defaults: PptxRun = {
+        text: '',
+        color: style.look.color,
+        bold: style.look.bold,
+        italic: style.look.italic,
+        fontFamily: style.look.fontFamily,
+        ...first,
+      }
+      text = createText({
+        text: '',
+        ...runStyle(defaults, body?.fontScale ?? 1, 'Calibri', ctx.pageIds),
+      })
+    }
+    // Cells have no element-level link slot; put a whole-cell link back on its runs.
+    if (text?.link) {
+      const href = 'page' in text.link ? `page:${text.link.page}` : text.link.url
+      if (href)
+        text.paragraphs = textParagraphs(text).map((p) => ({
+          ...p,
+          runs: p.runs.map((r) => ({ ...r, href })),
+        }))
+      delete text.link
+    }
     const f = fill(cell.fill, ctx, src.name)
-    const solid = typeof f === 'string' ? f : f.stops[0]?.color
+    const solid =
+      style?.look.fill ??
+      (styled.definitionXml ? undefined : typeof f === 'string' ? f : f.stops[0]?.color)
     if (typeof f !== 'string') note(ctx, 'table.cell-gradient', 'approx', src.name)
     const side = (s: RenderStroke | undefined) =>
       s ? { color: css(s.color), width: round(s.widthPx) } : undefined
@@ -899,21 +936,25 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
       text,
       verticalAlign: cell.text?.anchor ?? 'top',
       ...(solid && solid !== 'transparent' ? { fill: solid } : {}),
-      borders: Object.fromEntries(
-        (
-          [
-            ['top', side(b.t)],
-            ['right', side(b.r)],
-            ['bottom', side(b.b)],
-            ['left', side(b.l)],
-          ] as const
-        ).filter(([, v]) => v),
-      ),
+      borders:
+        style && styled.definitionXml
+          ? style.look.borders
+          : Object.fromEntries(
+              (
+                [
+                  ['top', side(b.t)],
+                  ['right', side(b.r)],
+                  ['bottom', side(b.b)],
+                  ['left', side(b.l)],
+                ] as const
+              ).filter(([, v]) => v),
+            ),
       padding: insets ? round((insets.l + insets.r + insets.t + insets.b) / 4) : 10,
     }
   })
   const steps = (grid: number[]) => grid.slice(1).map((g, i) => round(g - grid[i]!))
   const table = tableFrom(node.box, steps(node.gridX), steps(node.gridY), cells)
+  keepTableStyle(table, styled, ctx.tableStyles)
   table.rotation = round(node.box.rotationDeg)
   if (src.rtl) table.rtl = true
   if (src.name) table.name = src.name
@@ -1311,6 +1352,7 @@ export async function importPptx(
       report,
       pictures,
       media: archive.entries,
+      tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
       links: new Map(),
       size: { width, height },
@@ -1397,6 +1439,7 @@ export async function importPptx(
       report: masterReport,
       pictures: [],
       media: archive.entries,
+      tableStyles: tableStyleContext(archive, part.partPath),
       bySpid: new Map(),
       links: new Map(),
       palette,

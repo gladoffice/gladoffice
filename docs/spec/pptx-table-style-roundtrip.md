@@ -1,0 +1,79 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PowerPoint table style round trips
+
+Table import/export preserves the table's `styleId` and the six independent optional
+flags `firstRow`, `firstCol`, `lastRow`, `lastCol`, `bandRow` and `bandCol`. Explicit
+false values remain false. Valid GUIDs are canonicalized to uppercase for the
+DrawingML schema; malformed identifiers are ignored. A custom definition in `ppt/tableStyles.xml` takes priority
+over the built-in GUID catalog. Unknown IDs remain intact.
+
+Style resolution applies whole-table defaults, horizontal and vertical bands, edge
+columns, total/header rows and corner regions. Direct cell fills (including no-fill),
+borders (including no-line), and explicitly authored text override regional defaults.
+Theme colors are resolved with the slide's own theme and color mapping.
+
+The existing canvas consumes computed cell formatting. Import therefore retains a
+serializable provenance snapshot beside those computed values. Export uses that
+snapshot to distinguish inherited formatting from authored formatting: unchanged
+inherited fills, borders and text are not emitted as cell overrides; explicit
+formatting is retained even when it happens to match the style. Changed values become
+explicit overrides. Style definitions are retained at table level, not reconstructed
+from cell fills. Theme references in exported style definitions follow the existing
+PPTX interchange policy: materialize theme colors in the style definition itself.
+Unedited patch saves continue to preserve original package parts byte for byte.
+
+This task does not add gallery controls or reactive canvas restyling when a style ID
+or flag changes. Import resolves the look, and the next PowerPoint round trip resolves
+changed flags again. Those UI/rendering hooks remain separate work.
+
+## Acceptance
+
+- `a Medium Style 2 - Accent 1 table keeps its style and banding through PowerPoint`
+- `first column and total row flags round-trip`
+- `custom table styles override built-ins and explicit cell formatting wins`
+- `explicit formatting equal to a style remains explicit`
+- `changed fills and borders export as overrides without baking other cells`
+- `changing banding flags does not retain old computed cell fills`
+- `unknown style IDs and absent flags remain intact`
+- `table style provenance survives an oab round trip`
+- `unchanged styled tables save byte-identically`
+- `all 74 built-in definitions resolve and round-trip without cell fill overrides`
+- `first row overrides bottom corners in a single-row table`
+- `transparent and alpha cell fills composite over the table background`
+- `typing into an empty styled header retains its inherited text look`
+- `table text retains the order of runs and soft breaks`
+- `retained table text remaps hyperlinks into the destination slide relationships`
+- `style identifiers are schema-valid canonical GUIDs on export`
+
+Solid fills, text color/weight/italic/font defaults and per-side region borders are
+resolved for the canvas. Other style XML is retained for PowerPoint; effects,
+diagonal borders and non-solid cell fill rendering remain approximate.
+
+## Known boundaries
+
+- Reapplying an identical computed value through a future formatting command must
+  clear/update its provenance explicitly. Comparing document values cannot distinguish
+  a no-op assignment from a newly authored equal-valued override. Original authored
+  equal-valued overrides are retained, and ordinary changed values become explicit.
+
+- Provenance is indexed by grid position. A row/column insertion, deletion or merge
+  invalidates the grid signature; export then retains visible formatting explicitly
+  rather than applying another cell's provenance. Maintaining provenance across such
+  edits requires table model/editing work outside this task's allowed files.
+- Existing `.oab` `sanitizeTable` passes only text/paragraphs to `sanitizeParagraphs`.
+  Uniform cell run formatting is promoted into that temporary holder and then lost
+  when only its paragraphs are copied back. `oab table sanitization preserves uniform
+cell run formatting` is an expected-failure reproduction. Style metadata survives,
+  but this pre-existing issue can lose header text formatting when reopening `.oab`.
+  Fix `packages/artboard/src/export/oab.ts` to re-express the sanitized holder against
+  the table base (including table look defaults), or retain the cleaned run overrides.
+
+## Verification (2026-10-10)
+
+All 74 catalog definitions are exercised through import/export/import with real
+OOXML schema validation, along with explicit formatting edits, first/last flags,
+corners, background compositing, text editing, malformed metadata, hyperlinks and
+mixed run/break order. An unedited patch save preserves every input package part.
+This is unit-level interoperability validation, not an interactive Microsoft
+PowerPoint or browser-rendering acceptance run.

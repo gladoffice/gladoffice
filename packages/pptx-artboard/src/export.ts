@@ -63,6 +63,7 @@ import {
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
+import { writeTableStyle } from './table-styles'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { writeComments } from './comments'
@@ -628,8 +629,23 @@ export async function writeElements(
               ),
             )
       } else if (el.type === 'table') {
+        writeTableStyle(el, opened.archive)
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
-        appendRawElements(opened, index, [tableXml(el, Math.max(1, ...ids) + 1, paragraphs)])
+        appendRawElements(opened, index, [
+          tableXml(
+            el,
+            Math.max(1, ...ids) + 1,
+            (text) =>
+              paragraphs(text, (href) => {
+                if (!href.startsWith('page:')) return href
+                const at = pages.indexOf(href.slice(5))
+                return at >= 0 ? `slide:${at}` : undefined
+              }),
+            (runs) => {
+              ensureRunLinkRels(opened, index, runs)
+            },
+          ),
+        ])
       } else if (el.type === 'image') {
         if (!(await picture(opened, slide, el, load)))
           notice.push({ page: index, kind: 'image-source', element: name })
