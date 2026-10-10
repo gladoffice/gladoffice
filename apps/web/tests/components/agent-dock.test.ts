@@ -22,6 +22,7 @@ vi.mock('../../src/lib/notices.svelte', () => ({ notify }))
 
 const { default: AgentDock } = await import('../../src/components/AgentDock.svelte')
 const { agentDock } = await import('../../src/lib/agent-dock.svelte')
+const { dialogs } = await import('../../src/lib/dialogs.svelte')
 
 let component: ReturnType<typeof mount> | undefined
 let outside: HTMLButtonElement
@@ -210,5 +211,79 @@ describe('AgentDock', () => {
     workspace.active = 'c'
     flushSync()
     expect(dock().querySelector('textarea')).toBeNull()
+  })
+
+  it('New chat in the dock footer clears the transcript and keeps the draft', async () => {
+    const a = addTab('a')
+    const releaseSelection = vi.fn()
+    const abandonWriter = vi.fn()
+    a.tab.agentMount = { releaseSelection, abandonWriter }
+    workspace.active = 'a'
+    agentDock.open = true
+    render()
+    const button = within(dock()).getByRole('button', { name: 'shell:agentNewChat' })
+    expect((button as HTMLButtonElement).disabled).toBe(true)
+    a.fake.emit({ messages: [{ role: 'user', text: 'Earlier request' }] })
+    fireEvent.input(composer(), { target: { value: 'Next draft' } })
+    flushSync()
+    expect((button as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(button)
+    await vi.waitFor(() => expect(within(dock()).queryByText('Earlier request')).toBeNull())
+    expect(abandonWriter).toHaveBeenCalledOnce()
+    expect(a.fake.session.clear).toHaveBeenCalledOnce()
+    expect(composer().value).toBe('Next draft')
+    expect(a.fake.session.send).not.toHaveBeenCalled()
+  })
+
+  it('queue Clear asks in a shell dialog and Cancel keeps every row', async () => {
+    const a = addTab('a')
+    const listeners = new Set<(value: unknown) => void>()
+    let snapshot = {
+      items: [{ id: 'q1', summary: 'Intro passage', instruction: 'Shorten it', live: true }],
+      maxItems: 10,
+      maxInstructionLength: 500,
+    }
+    const editQueue = {
+      get snapshot() {
+        return snapshot
+      },
+      subscribe(listener: (value: unknown) => void) {
+        listeners.add(listener)
+        listener(snapshot)
+        return () => listeners.delete(listener)
+      },
+      locate: vi.fn(),
+      editInstruction: vi.fn(),
+      remove: vi.fn(),
+      clear: vi.fn(() => {
+        snapshot = { ...snapshot, items: [] }
+        for (const listener of listeners) listener(snapshot)
+      }),
+      prepareBatch: vi.fn(async () => null),
+      consume: vi.fn(),
+      releaseBatch: vi.fn(),
+    }
+    a.tab.agentMount = { editQueue }
+    workspace.active = 'a'
+    agentDock.open = true
+    render()
+    expect(within(dock()).getByText('Intro passage')).toBeTruthy()
+    fireEvent.click(within(dock()).getByRole('button', { name: 'Clear queue' }))
+    await vi.waitFor(() => expect(dialogs.confirm).toBeDefined())
+    expect(dialogs.confirm!.message).toBe('Discard all queued edits? Count: 1')
+    dialogs.confirm!.answer(false)
+    await vi.waitFor(() =>
+      expect(
+        (within(dock()).getByRole('button', { name: 'Clear queue' }) as HTMLButtonElement).disabled,
+      ).toBe(false),
+    )
+    expect(editQueue.clear).not.toHaveBeenCalled()
+    expect(within(dock()).getByText('Intro passage')).toBeTruthy()
+    fireEvent.click(within(dock()).getByRole('button', { name: 'Clear queue' }))
+    await vi.waitFor(() => expect(dialogs.confirm).toBeDefined())
+    dialogs.confirm!.answer(true)
+    await vi.waitFor(() => expect(within(dock()).queryByText('Intro passage')).toBeNull())
+    expect(editQueue.clear).toHaveBeenCalledOnce()
+    expect(a.fake.session.send).not.toHaveBeenCalled()
   })
 })

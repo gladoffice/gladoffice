@@ -32,6 +32,8 @@ export interface AgentPanelModelOptions {
   editQueue?: { port: AgentPanelEditQueuePort; confirmClear?: (count: number) => Promise<boolean> }
   /** Registers explicit local files with the host's trusted attachment resolver. */
   prepareAttachments?: (files: readonly File[]) => Promise<readonly AgentSessionAttachment[]>
+  /** Tell the editor to drop a captured selection the composer no longer holds. */
+  releaseSelection?: (selectionId: string) => void
 }
 export interface AgentPanelSnapshot {
   session: AgentSessionSnapshot
@@ -172,6 +174,15 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
   const unsubscribeQueue = options.editQueue?.port.subscribe((snapshot) => {
     emit({ editQueue: snapshot })
   })
+  const release = (items: readonly AgentPanelQueueItem[]) => {
+    for (const item of items) {
+      try {
+        options.releaseSelection?.(item.selectionId)
+      } catch {
+        /* The editor bounds its own capture map. */
+      }
+    }
+  }
   const queueBlocked = () =>
     state.disposed ||
     state.submitting ||
@@ -223,6 +234,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     },
     removeQueued(id: string) {
       if (state.submitting || agentPanelBusy(state.session.status)) return
+      release(state.queue.filter((item) => item.id === id))
       emit({
         queue: state.queue.filter((item) => item.id !== id),
         activeId: state.activeId === id ? null : state.activeId,
@@ -470,6 +482,30 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         activeId: lastSelection?.id ?? null,
         notice: null,
       })
+    },
+    /**
+     * Start a new conversation: stop an active run, clear the session, then release the
+     * composer's captured selections. The unsent draft and attachments are kept.
+     */
+    async newChat(): Promise<boolean> {
+      if (state.disposed) return false
+      actionGeneration++
+      if (state.queuePreparing) emit({ queueCanceled: true })
+      try {
+        if (['preparing', 'running', 'stopping'].includes(state.session.status))
+          await session.stop()
+        if (state.disposed || !(await session.clear())) return false
+      } catch {
+        emit({ notice: 'actionFailed' })
+        return false
+      }
+      if (state.disposed) return true
+      const queued = state.queue
+      lastRequest = null
+      lastSelection = null
+      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null })
+      release(queued)
+      return true
     },
     async deactivate() {
       actionGeneration++

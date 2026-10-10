@@ -1044,3 +1044,59 @@ it('workspace retains a failed acquisition cleanup lease and its shell barrier u
   expect(await saving).toBe(true)
   expect(output.closed).toBe(false)
 })
+
+it('workspace releases the selection of a dropped launch', async () => {
+  const a = workspace.createTab('code'),
+    b = workspace.createTab('code')
+  let context: EditorContext | undefined
+  await workspace.mountInPage(
+    a,
+    document.createElement('div'),
+    loader((value) => {
+      context = value
+    }),
+  )
+  await vi.waitFor(() => expect(a.agentSession).toBeDefined())
+  const released = vi.fn()
+  ;(handles.at(-1) as EditorHandle).releaseAgentSelection = released
+  // Without a provider the host refuses the launch and the capture is released.
+  context!.agentHost!.requestAgent({
+    sessionId: a.agentSessionId,
+    requestId: 'refused',
+    intent: 'compose',
+    selectionId: 'sel-refused',
+  })
+  expect(released).toHaveBeenCalledExactlyOnceWith('sel-refused')
+  released.mockClear()
+  await settings.setConfiguration({
+    provider: 'openai',
+    model: 'test',
+    apiKey: 'mock',
+    remember: false,
+  })
+  const launch = (requestId: string, selectionId?: string) =>
+    context!.agentHost!.requestAgent({
+      sessionId: a.agentSessionId,
+      requestId,
+      intent: 'compose',
+      ...(selectionId ? { selectionId } : {}),
+    })
+  // A launch for an inactive tab is dropped and its capture released.
+  workspace.activate(b.id, false)
+  launch('inactive', 'sel-inactive')
+  await vi.waitFor(() => expect(released).toHaveBeenCalledWith('sel-inactive'))
+  expect(a.agentLaunch).toBeUndefined()
+  // A newer unrouted launch replaces the older one, releasing it.
+  workspace.activate(a.id, false)
+  launch('first', 'sel-first')
+  await vi.waitFor(() => expect(a.agentLaunch?.requestId).toBe('first'))
+  launch('second', 'sel-second')
+  await vi.waitFor(() => expect(a.agentLaunch?.requestId).toBe('second'))
+  expect(released).toHaveBeenCalledWith('sel-first')
+  // Switching tabs before the dock routes it drops and releases the pending launch.
+  workspace.activate(b.id, false)
+  expect(a.agentLaunch).toBeUndefined()
+  expect(released).toHaveBeenCalledWith('sel-second')
+  expect(released).toHaveBeenCalledTimes(3)
+  expect(fetch).not.toHaveBeenCalled()
+})

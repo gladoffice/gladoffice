@@ -5,6 +5,7 @@
 
   let closeDialog = $state<HTMLDialogElement>()
   let saveDialog = $state<HTMLDialogElement>()
+  let confirmDialog = $state<HTMLDialogElement>()
 
   $effect(() => {
     if (!dialogs.close || !closeDialog || closeDialog.open) return
@@ -14,6 +15,11 @@
   })
   $effect(() => {
     if (dialogs.saveReady && !saveDialog?.open) saveDialog?.showModal()
+  })
+  $effect(() => {
+    if (!dialogs.confirm || !confirmDialog || confirmDialog.open) return
+    confirmDialog.returnValue = 'cancel'
+    confirmDialog.showModal()
   })
 </script>
 
@@ -59,6 +65,22 @@
           saveDialog?.close()
         }}>{t('continueSaving')}</button
       >
+    </div>
+  </form>
+</dialog>
+
+<dialog
+  id="confirm-dialog"
+  class="shell-dialog"
+  bind:this={confirmDialog}
+  onclose={() => dialogs.confirm?.answer(confirmDialog!.returnValue === 'confirm')}
+>
+  <form method="dialog">
+    <h2>{dialogs.confirm?.title ?? ''}</h2>
+    <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
+    <div class="dialog-actions">
+      <button value="cancel" class="quiet-button">{t('cancel')}</button>
+      <button value="confirm" class="primary-button">{dialogs.confirm?.confirm ?? ''}</button>
     </div>
   </form>
 </dialog>

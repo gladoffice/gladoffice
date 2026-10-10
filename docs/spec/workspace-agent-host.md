@@ -196,3 +196,41 @@ session; `dispose()` disposes the host synchronously before the session, RPC
 server and client are retired. `abandonWriter()` is the hook for New chat and
 other shell-side source invalidation. Writer messages contain no provider
 configuration or credentials.
+
+## Edit queue channel
+
+An editor that owns a batch edit queue exposes it as `EditorHandle.agentQueue`
+(the `AgentEditQueuePort` contract in `@gladoffice/platform`, re-exported by
+`@gladoffice/ai-web` as `AgentPanelEditQueuePort`), and its endpoint announces it with
+`queue: true` on `agent-ready`. The workspace mount then creates a shell-side remote
+port before the session, so the dock's model is created with it. Messages use the
+tab's existing MessagePort and are scoped by the mount session ID:
+
+- shell to editor `agent-queue-request` (`requestId`, `action`: `locate`, `edit`,
+  `remove`, `clear`, `prepare`, `consume`, `release`, with `id`, `instruction` or
+  `batchId` as the action needs);
+- editor to shell `agent-queue-event`: `snapshot` (pushed on subscription and
+  whenever the rows change; identical snapshots are not resent) and `reply`
+  (`requestId`, `ok`, and for `prepare` the prepared batch or none).
+
+Both ends validate exact shapes and bounds (at most 64 rows and batch item IDs,
+identifiers up to 256 characters, summaries and instructions up to 4,096, a
+batch instruction or display text up to 100,000) and ignore foreign sessions and
+unknown fields. No provider configuration, key or document bytes cross; the batch
+carries only the editor's opaque selection handle and its model instruction.
+A request without a reply within 30 seconds fails, and disposal fails every
+pending request, so the panel's pending state cannot stick.
+
+## Selection release
+
+`agent-selection-release` (`sessionId`, `selectionId`) asks the editor to drop one
+captured selection through `EditorHandle.releaseAgentSelection`. It is
+fire-and-forget and idempotent; an unknown or already expired ID is ignored. The
+host sends it for a launch it refuses (no configured provider, inactive mount) as
+well as for the shell-side cases in docs/spec/shell.md (Released captures).
+Docs and PDF implement it; editors without it bound their own capture maps.
+
+Acceptance: `queue channel validates shapes and scopes requests by session`,
+`queue snapshots are pushed live and not repeated`, `remote queue requests fail
+on timeout and disposal`, `endpoint routes queue requests and selection release to
+the editor handle`, `workspace releases the selection of a dropped launch`.

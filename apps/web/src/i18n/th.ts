@@ -187,4 +187,5 @@ export default {
   agentDockUnsupported: 'The AI assistant is not available in this editor yet.', // i18n: untranslated
   agentDockLoadFailed: 'The AI assistant could not load: {error}', // i18n: untranslated
   agentLaunchFailed: 'The AI assistant could not start this action. Try again.', // i18n: untranslated
+  agentNewChat: 'New chat', // i18n: untranslated
 } satisfies ShellStrings

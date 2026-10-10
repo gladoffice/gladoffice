@@ -8,6 +8,8 @@ import { normalizeLang, type Lang } from '@gladoffice/i18n'
 import type { AgentWriterHost } from './agent-writer-host'
 import { isWriterRequest, unavailableWriterEvent } from './agent-writer-rpc'
 import { createAgentOutputHost, type AgentOutputHostOptions } from './agent-output-host'
+import { createRemoteEditQueue, type RemoteEditQueue } from './agent-queue-rpc'
+import type { AgentEditQueuePort } from '@gladoffice/platform'
 import { createAgentHostServer } from './agent-host-rpc'
 import type { EditorToShell, ShellToEditor } from './protocol'
 
@@ -18,7 +20,11 @@ export interface WorkspaceAgentMount {
   readonly session: AgentSession | undefined
   /** The session's trusted registry for user-picked local files; closed with the session. */
   readonly attachments: AgentAttachmentRegistry | undefined
+  /** The editor's batch edit queue, when it announced one (Docs). */
+  readonly editQueue: AgentEditQueuePort | undefined
   receive(message: EditorToShell): boolean
+  /** Tell the editor to drop a captured selection the shell no longer holds. */
+  releaseSelection(selectionId: string): void
   /** Hard-cancel an active Docs write (New chat or other shell-side invalidation). */
   abandonWriter(): void
   deactivate(): Promise<void>
@@ -38,16 +44,26 @@ export function createWorkspaceAgentMount(
   let session: AgentSession | undefined
   let attachments: AgentAttachmentRegistry | undefined
   let writer: AgentWriterHost | undefined
+  let queue: RemoteEditQueue | undefined
   const getLang =
     options.getLang ??
     (() => normalizeLang(typeof document === 'undefined' ? 'en' : document.documentElement.lang))
   let loading: Promise<void> | undefined
   let closing: Promise<void> | undefined
   const client = createAgentRpcClient({ sessionId: options.sessionId, send: options.send })
+  const release = (selectionId: string) => {
+    if (disposed || typeof selectionId !== 'string' || !selectionId) return
+    try {
+      options.send({ type: 'agent-selection-release', sessionId: options.sessionId, selectionId })
+    } catch {
+      /* The editor bounds its own capture map. */
+    }
+  }
   const output = createAgentOutputHost({
     ...options,
     surface: client.surface,
     access: getAgentAccess,
+    release,
   })
   const server = createAgentHostServer({
     sessionId: options.sessionId,
@@ -115,8 +131,15 @@ export function createWorkspaceAgentMount(
     get attachments() {
       return attachments
     },
+    get editQueue() {
+      return queue?.port
+    },
     receive(message) {
       if (client.receive(message) || server.receive(message)) return true
+      if (message.type === 'agent-queue-event') {
+        queue?.receive(message)
+        return true
+      }
       if (message.type === 'agent-writer-request') {
         if (writer) writer.receive(message)
         else if (
@@ -136,12 +159,16 @@ export function createWorkspaceAgentMount(
       )
         return true
       ready = message.available
+      // Created before the session, so the dock's model is created with it.
+      if (ready && message.queue === true && !queue)
+        queue = createRemoteEditQueue({ sessionId: options.sessionId, send: options.send })
       if (ready) {
         syncAccess()
         createSession()
       }
       return true
     },
+    releaseSelection: release,
     abandonWriter() {
       writer?.abandon()
     },
@@ -155,6 +182,7 @@ export function createWorkspaceAgentMount(
       disposed = true
       // Hard-cancel the writer before the session, RPC server and client retire.
       writer?.dispose()
+      queue?.dispose()
       output.dispose()
       unsubscribe()
       closing = (async () => {

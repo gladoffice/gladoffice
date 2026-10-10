@@ -144,11 +144,27 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - **Settings.** The dock links to AI settings (the existing dialog keeps Remember and
   Forget and the storage warning).
 
-Not yet available: clearing a tab's conversation ("New chat") needs a session reset
-API in `AgentSession`/`WorkspaceAgentMount`; the Docs batch edit queue needs a
-cross-frame `AgentPanelEditQueuePort`; releasing an editor's captured selection after a
-failed launch needs a shell-to-editor release message. Until then a tab's conversation
-lasts as long as its editor mount, and editors bound their own capture maps.
+- **New chat.** The dock footer's New chat button starts a fresh conversation for the
+  active tab. In order it hard-cancels any Docs write (`abandonWriter()`, so the live
+  draft disappears and no Keep is offered), releases every captured selection still
+  waiting in the composer, stops an active run and waits for its settlement, then
+  clears the session's conversation (`AgentSession.clear`,
+  docs/spec/ai-session-runtime.md). Receipts stay listed and undoable; the unsent
+  draft text, its attachments and the editor-owned batch edit queue are kept. While
+  the change status is uncertain the button is disabled until it is checked. New
+  chat never sends a provider request and never moves focus out of the dock.
+- **Batch edit queue.** A Docs tab's editor-owned queue of anchored edits (added with
+  the Docs "Ask AI" popover) is shown in the dock's Queued edits section and driven
+  from there: Locate, instruction editing, Discard, Clear and one batch Send act on
+  the Docs queue through the tab's channel (docs/spec/workspace-agent-host.md, Edit
+  queue channel). Rows update live when the user adds, edits or removes items in
+  Docs. Clear asks first in a shell dialog (never a browser `confirm`).
+- **Released captures.** An editor keeps each captured selection until the shell
+  releases it. The shell sends a release for an editor launch that fails or is
+  dropped (inactive tab, replaced by a newer launch, tab switched before routing),
+  for a composer selection the user removes, and for every queued selection on New
+  chat. A selection used by an accepted Send is not released: "Use last prompt" can
+  restore it.
 
 ## Acceptance (test names)
 
@@ -176,6 +192,8 @@ lasts as long as its editor mount, and editors bound their own capture maps.
 - `the agent dock fits a phone screen as a bottom sheet`
 - `the agent dock follows the shell language and theme live`
 - `the command palette opens the agent dock`
+- `New chat clears the conversation and keeps receipt Undo`
+- `the Docs batch edit queue is shown and sent from the dock`
 
 Unit tests (`apps/web/tests/agent-dock.test.ts`):
 
@@ -186,6 +204,9 @@ Unit tests (`apps/web/tests/agent-dock.test.ts`):
 - `send-preset resolves only trusted presets for the tab kind`
 - `attachments register only picked files with the tab session registry`
 - `dispose releases every model`
+- `a failed launch releases its captured selection`
+- `New chat abandons the writer, releases queued selections and clears the session`
+- `a Docs tab's model drives the remote edit queue and confirms Clear`
 
 Component tests (`apps/web/tests/components/agent-dock.test.ts`, client-compiled
 Svelte in jsdom):
@@ -197,3 +218,5 @@ Svelte in jsdom):
 - `the attach button registers picked files with the tab session registry`
 - `without a provider the dock closes unless the tab has a conversation`
 - `a tab whose editor has no agent session shows a note, and closing a tab removes its panel`
+- `New chat in the dock footer clears the transcript and keeps the draft`
+- `queue Clear asks in a shell dialog and Cancel keeps every row`

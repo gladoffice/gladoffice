@@ -80,6 +80,7 @@ export const en = {
   agentDockUnsupported: 'The AI assistant is not available in this editor yet.',
   agentDockLoadFailed: 'The AI assistant could not load: {error}',
   agentLaunchFailed: 'The AI assistant could not start this action. Try again.',
+  agentNewChat: 'New chat',
   dismiss: 'Dismiss notification',
   statusOpening: 'Opening…',
   statusSaving: 'Saving…',

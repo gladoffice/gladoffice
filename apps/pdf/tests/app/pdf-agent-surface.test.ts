@@ -469,3 +469,20 @@ it('PDF agent keeps a superseded synchronous commit indeterminate rather than re
     unsubscribe();
   }
 });
+
+it('PDF agent releases a captured selection the shell no longer holds', async () => {
+  const { surface } = await setup();
+  await surface.endRun({
+    requestId: 'end',
+    sessionId: 'pdf-session',
+    runId: 'run',
+    outcome: 'finished',
+  });
+  const capture = surface.captureSelection({ text: 'Page one', pages: [1] });
+  if (!capture.ok) throw new Error(capture.message);
+  const request = { sessionId: 'pdf-session', selectionId: capture.value.selectionId };
+  expect(await surface.inspect({ ...request, requestId: 'held' })).toMatchObject({ ok: true });
+  surface.releaseSelection(capture.value.selectionId);
+  expect(await surface.inspect({ ...request, requestId: 'released' })).toMatchObject({ ok: false });
+  surface.releaseSelection('unknown');
+});

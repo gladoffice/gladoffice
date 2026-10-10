@@ -195,7 +195,7 @@ export function activate(id: string, updateRoute = true): void {
   if (id !== 'home' && !findTab(id)) id = 'home'
   if (workspace.active !== id) {
     const previous = activeTab()
-    if (previous) previous.agentLaunch = undefined
+    if (previous) dropAgentLaunch(previous)
     void previous?.agentMount?.deactivate()
   }
   workspace.active = id
@@ -750,6 +750,12 @@ function discardOutputFrame(
   return promise
 }
 
+/** Drop an unrouted editor launch and release its captured selection in the editor. */
+function dropAgentLaunch(tab: Tab, request = tab.agentLaunch): void {
+  if (request === tab.agentLaunch) tab.agentLaunch = undefined
+  if (request?.selectionId) tab.agentMount?.releaseSelection(request.selectionId)
+}
+
 function attachAgent(tab: Tab): WorkspaceAgentMount {
   const sessionId = tab.agentSessionId
   tab.agentMount = createWorkspaceAgentMount({
@@ -767,8 +773,12 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
       if (tab.agentSessionId === sessionId) tab.agentSession = session
     },
     launch: (request) => {
-      if (workspace.active === tab.id) tab.agentLaunch = request
+      if (workspace.active !== tab.id) return dropAgentLaunch(tab, request)
+      const previous = tab.agentLaunch
+      tab.agentLaunch = request
+      if (previous) dropAgentLaunch(tab, previous)
     },
+    getLang: currentLang,
   })
   return tab.agentMount
 }

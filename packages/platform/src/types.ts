@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentHostPort, AgentSurface, AgentWriterPort, Reply } from './agent'
+import type {
+  AgentEditQueuePort,
+  AgentHostPort,
+  AgentSurface,
+  AgentWriterPort,
+  Reply,
+} from './agent'
 export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 
 /** IDs are opaque browser-local references. They are never operating-system paths. */
@@ -85,6 +91,10 @@ export interface EditorHandle {
   reserveAgentOutput?(): Promise<Reply<EditorOutputReservation>>
   /** Optional, guarded editor operations for the shared explicit-action agent. */
   agent?: AgentSurface
+  /** The editor's batch edit queue for the shared agent panel (Docs). */
+  readonly agentQueue?: AgentEditQueuePort
+  /** Drop one captured agent selection the shell no longer holds; unknown IDs are ignored. */
+  releaseAgentSelection?(selectionId: string): void
   save(options?: EditorSaveOptions): Promise<OfficeFile>
   /** The shell wrote the file, perhaps under a new name (Save As). */
   saved?(file: OfficeFile): void

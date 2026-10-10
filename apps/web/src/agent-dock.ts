@@ -2,7 +2,7 @@
 // Per-tab lifecycle of the shared agent panel in the shell dock
 // (docs/spec/shell.md, Agent dock). It owns UI models and launchers only; each
 // AgentSession belongs to its tab's editor mount (workspace-agent.ts).
-import type { AgentLaunchRequest, Reply } from '@gladoffice/platform'
+import type { AgentEditQueuePort, AgentLaunchRequest, Reply } from '@gladoffice/platform'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import type { AgentPanelModel, AgentPanelModelOptions } from '@gladoffice/ai-web/agent-panel'
@@ -22,6 +22,12 @@ export interface AgentDockSource {
   session: AgentSession | undefined
   /** The trusted local file registry the session was created with. */
   attachments?: AgentAttachmentRegistry
+  /** The editor-owned batch edit queue (Docs), driven across the tab channel. */
+  editQueue?: AgentEditQueuePort
+  /** Tell the editor to drop a captured selection the dock no longer holds. */
+  releaseSelection?(selectionId: string): void
+  /** Hard-cancel the tab's Docs write (New chat). */
+  abandonWriter?(): void
 }
 export interface AgentDockDependencies {
   createModel(session: AgentSession, options: AgentPanelModelOptions): AgentPanelModel
@@ -30,6 +36,8 @@ export interface AgentDockDependencies {
   resolvePreset(kind: string, id: string): AgentPanelLaunchPreset | undefined
   /** Synchronous: show the dock for this tab and request composer focus. */
   open(tabId: string): void
+  /** Ask before clearing an editor's batch edit queue; without it Clear is disabled. */
+  confirmClear?(count: number): Promise<boolean>
 }
 interface Entry {
   tabId: string
@@ -37,6 +45,7 @@ interface Entry {
   sessionId: string
   session: AgentSession
   model: AgentPanelModel
+  source: AgentDockSource
   launcher?: AgentPanelLauncher
   generation?: number
   /** Serializes launcher (re)creation for this session. */
@@ -63,7 +72,17 @@ export function createAgentDockController(deps: AgentDockDependencies) {
   }
   function create(source: AgentDockSource & { session: AgentSession }): Entry {
     const registry = source.attachments
+    const release = source.releaseSelection
     const model = deps.createModel(source.session, {
+      ...(release ? { releaseSelection: (id: string) => release(id) } : {}),
+      ...(source.editQueue
+        ? {
+            editQueue: {
+              port: source.editQueue,
+              ...(deps.confirmClear ? { confirmClear: deps.confirmClear } : {}),
+            },
+          }
+        : {}),
       ...(registry
         ? {
             // Only files the user picked or pasted reach this port.
@@ -78,6 +97,7 @@ export function createAgentDockController(deps: AgentDockDependencies) {
       sessionId: source.sessionId,
       session: source.session,
       model,
+      source,
       ready: Promise.resolve(),
     }
   }
@@ -106,6 +126,22 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     })
     if (active !== entry.tabId) await entry.launcher.deactivate()
     return entry.launcher
+  }
+
+  async function route(entry: Entry, request: AgentLaunchRequest): Promise<LaunchReply> {
+    if (active !== entry.tabId) return fail('stale', 'The tab is not active.')
+    const ready = entry.ready.then(() => launcher(entry))
+    entry.ready = ready.catch(() => {})
+    let bound: AgentPanelLauncher | LaunchReply
+    try {
+      bound = await ready
+    } catch {
+      return fail('aborted', 'The editor action could not be prepared.')
+    }
+    if ('ok' in bound) return bound
+    if (active !== entry.tabId) return fail('stale', 'The tab is not active.')
+    bound.activate()
+    return bound.launch(request)
   }
 
   return {
@@ -139,19 +175,27 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     async launch(tabId: string, request: AgentLaunchRequest): Promise<LaunchReply> {
       const entry = entries.get(tabId)
       if (disposed || !entry) return fail('disposed', 'The tab has no agent session.')
-      if (active !== tabId) return fail('stale', 'The tab is not active.')
-      const ready = entry.ready.then(() => launcher(entry))
-      entry.ready = ready.catch(() => {})
-      let bound: AgentPanelLauncher | LaunchReply
-      try {
-        bound = await ready
-      } catch {
-        return fail('aborted', 'The editor action could not be prepared.')
+      const reply = await route(entry, request)
+      // A failed launch leaves nothing in the composer: the editor drops its capture.
+      if (!reply.ok && request.selectionId) {
+        try {
+          entry.source.releaseSelection?.(request.selectionId)
+        } catch {
+          /* The editor bounds its own capture map. */
+        }
       }
-      if ('ok' in bound) return bound
-      if (active !== tabId) return fail('stale', 'The tab is not active.')
-      bound.activate()
-      return bound.launch(request)
+      return reply
+    },
+    /** New chat for a tab: hard-cancel its Docs write, then reset its model and session. */
+    async newChat(tabId: string): Promise<boolean> {
+      const entry = entries.get(tabId)
+      if (disposed || !entry) return false
+      try {
+        entry.source.abandonWriter?.()
+      } catch {
+        /* The writer host settles its own write. */
+      }
+      return entry.model.newChat()
     },
     dispose(): void {
       disposed = true
