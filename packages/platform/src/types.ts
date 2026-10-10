@@ -50,6 +50,8 @@ export interface ImportSummary {
   compat: Array<{ code: string; slide: number }>
   /** what the new Slides shows differently */
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
+  /** fonts the app cannot draw, shown in a similar font */
+  fonts?: string[]
 }
 
 /** Size, name and kind of a new blank design. */

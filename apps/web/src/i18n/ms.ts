@@ -171,6 +171,7 @@ export default {
   importShapes: 'Bentuk, isian dan kesan',
   importLines: 'Garis dan penyambung',
   importPictures: 'Gambar',
+  importFonts: 'Fon dipaparkan dengan fon yang serupa',
   importTables: 'Jadual (sebahagian pemformatan sel dipermudahkan)',
   importCharts: 'Carta (dilukis semula daripada datanya, dengan gaya lalai)',
   importAnimations: 'Animasi',

@@ -16,6 +16,7 @@ import {
   type ShapeElement,
   type Template,
   type TextElement,
+  shapeGeometry,
 } from '@gladoffice/artboard/model'
 import {
   addElement,
@@ -221,10 +222,17 @@ describe('PPTX import', () => {
     expect(compatReasons(await openPptx(bytes))).toEqual([])
     const [arrow, rounded, triangle] = (await importPptx(bytes)).doc.pages[0]!
       .elements as ShapeElement[]
-    expect(arrow).toMatchObject({ shapeId: 'arrow-right', fill: '#ff0000' })
-    expect(arrow!.path).toMatch(/^M[\d. ]+L/)
+    // presets with yellow handles keep PowerPoint's adjustments and draw from them
+    expect(arrow).toMatchObject({
+      shapeId: 'arrow-right',
+      fill: '#ff0000',
+      adjust: { adj1: 50000, adj2: 50000 },
+    })
+    expect(arrow!.path).toBeUndefined()
+    expect(shapeGeometry(arrow!).d).toMatch(/^M[\d. ]+L/)
     // rounded corners keep their radius as arcs; the freeform keeps its points
-    expect(rounded!.path).toMatch(/A/)
+    expect(rounded).toMatchObject({ shapeId: 'rounded-rect', adjust: { adj: 16667 } })
+    expect(shapeGeometry(rounded!).d).toMatch(/A/)
     expect(triangle!.path).toBe('M0 0L100 50L0 100Z')
     // and back out: the path becomes custom geometry with the same points
     const doc = createDocument({ width: 1920, height: 1080, name: 'Paths' })

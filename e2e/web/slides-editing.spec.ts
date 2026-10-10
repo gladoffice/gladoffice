@@ -171,6 +171,27 @@ test('the Draw tab inks with a pen, erases strokes, and erases all ink', async (
   await expect(frame.locator('[data-pen="0"]')).toHaveAttribute('aria-pressed', 'false')
 })
 
+test("a rounded rectangle's yellow handle changes its corners", async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await insertSlideShape(frame, 'rounded-rect', { x: 0.4, y: 0.3 })
+  const shape = frame.locator(`${canvas} [data-el-type="shape"]`)
+  const handle = frame.locator('[data-adjust="adj"]')
+  await expect(handle).toBeVisible()
+  const before = await shape.locator('path').first().getAttribute('d')
+  const h = (await handle.boundingBox())!
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(h.x + h.width / 2 + 25, h.y + h.height / 2, { steps: 5 })
+  await page.mouse.up()
+  // the corner grew: the outline changed, and the handle moved along
+  await expect.poll(() => shape.locator('path').first().getAttribute('d')).not.toBe(before)
+  expect((await handle.boundingBox())!.x).toBeGreaterThan(h.x + 10)
+  // one undo step puts the corners back
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+z' : 'Control+z')
+  await expect.poll(() => shape.locator('path').first().getAttribute('d')).toBe(before)
+})
+
 test('Change Shape keeps the shape and swaps its outline', async ({ page }) => {
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()

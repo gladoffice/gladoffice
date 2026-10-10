@@ -169,6 +169,7 @@ export default {
   importShapes: 'Hình dạng, màu tô và hiệu ứng',
   importLines: 'Đường và đầu nối',
   importPictures: 'Hình ảnh',
+  importFonts: 'Phông chữ được hiển thị bằng phông chữ tương tự',
   importTables: 'Bảng (một số định dạng ô được đơn giản hóa)',
   importCharts: 'Biểu đồ (được vẽ lại từ dữ liệu, với kiểu mặc định)',
   importAnimations: 'Hoạt ảnh',

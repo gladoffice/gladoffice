@@ -170,6 +170,7 @@ export default {
   importShapes: 'Kształty, wypełnienia i efekty',
   importLines: 'Linie i łączniki',
   importPictures: 'Obrazy',
+  importFonts: 'Czcionki wyświetlane podobną czcionką',
   importTables: 'Tabele (część formatowania komórek uproszczona)',
   importCharts: 'Wykresy (przerysowane na podstawie danych, ze stylem domyślnym)',
   importAnimations: 'Animacje',

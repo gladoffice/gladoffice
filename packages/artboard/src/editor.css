@@ -112,6 +112,19 @@
   z-index: 10;
 }
 
+.oab-adjust-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  background: var(--ab-adjust);
+  border: 1px solid var(--ab-shadow);
+  transform: rotate(45deg);
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 3;
+}
+
 .oab-connector-end {
   position: absolute;
   cursor: move;

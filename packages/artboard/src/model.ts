@@ -29,6 +29,7 @@ export {
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
 export { connectionSites, connectorBox, connectorEnds } from './utils/connectors'
+export { ADJUSTABLE, adjustableFor } from './data/adjust'
 export { layoutOfPage, mastersOf, propagateMasters } from './masters/masters'
 export { sectionRanges } from './sections/sections'
 export { BULLETS, NUMBER_STYLES, formatNumber, listMarker } from './text/list'

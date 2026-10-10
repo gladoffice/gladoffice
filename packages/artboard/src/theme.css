@@ -50,6 +50,8 @@
   --ab-on-dark: #ffffff;
   --ab-badge: #1f232d;
   --ab-guide: #f0418c;
+  /* PowerPoint's yellow adjustment handles */
+  --ab-adjust: #ffc000;
   --ab-ruler-guide: #8a8f9c;
   --ab-crop-dim: rgb(20 22 30 / 45%);
   --ab-scrollbar: #c9cedd;

@@ -5,6 +5,8 @@ import {
   createDocument,
   createImage,
   createLine,
+  ADJUSTABLE,
+  adjustableFor,
   connectionSites,
   connectorBox,
   connectorEnds,
@@ -706,13 +708,16 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
 
   const prst = src?.presetGeometry ?? (src?.customGeometry ? undefined : 'rect')
   const pill = prst === 'roundRect' && (node.cornerRadiusPx ?? 0) >= Math.min(w, h) / 2 - 0.5
+  // a preset with yellow handles here keeps its adjustments and draws from them
+  const adjustable = !pill && prst ? adjustableFor(prst) : undefined
   const exact =
     pill ||
+    !!adjustable ||
     (!!prst &&
       EXACT_PRESETS.has(prst) &&
       (prst !== 'triangle' || (src?.adjust?.adj ?? 50000) === 50000))
   // the panel shows the nearest library shape; the outline itself comes as a path
-  const shapeId = pill ? 'pill' : ((prst && PRESET_SHAPES[prst]) ?? 'rect')
+  const shapeId = pill ? 'pill' : (adjustable ?? (prst && PRESET_SHAPES[prst]) ?? 'rect')
   const path = exact ? undefined : outline(node, w, h)
   if (!exact && !path) note(ctx, 'shape.preset', 'approx', name)
   if (node.fillPathData || node.strokePathData) note(ctx, 'shape.open-path', 'approx', name)
@@ -735,6 +740,14 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     ...(node.box.flipH ? { flipH: true } : {}),
     ...(node.box.flipV ? { flipV: true } : {}),
     ...(name ? { name } : {}),
+    ...(adjustable
+      ? {
+          adjust: {
+            ...ADJUSTABLE[adjustable]!.defaults,
+            ...pick(src?.adjust, ADJUSTABLE[adjustable]!.defaults),
+          },
+        }
+      : {}),
   })
   const sh = shadow(node.shadow)
   if (sh) shape.shadow = sh
@@ -863,6 +876,16 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
     ...(src?.name ? { name: src.name } : {}),
   })
   return line
+}
+
+/** the adjustments a preset names, from the file's values */
+function pick(
+  values: Record<string, number> | undefined,
+  names: Record<string, number>,
+): Record<string, number> {
+  const out: Record<string, number> = {}
+  for (const name of Object.keys(names)) if (values?.[name] !== undefined) out[name] = values[name]!
+  return out
 }
 
 /**

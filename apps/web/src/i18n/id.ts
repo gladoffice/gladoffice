@@ -170,6 +170,7 @@ export default {
   importShapes: 'Bentuk, isian, dan efek',
   importLines: 'Garis dan konektor',
   importPictures: 'Gambar',
+  importFonts: 'Font yang ditampilkan dengan font serupa',
   importTables: 'Tabel (sebagian pemformatan sel disederhanakan)',
   importCharts: 'Bagan (digambar ulang dari datanya, dengan gaya default)',
   importAnimations: 'Animasi',
