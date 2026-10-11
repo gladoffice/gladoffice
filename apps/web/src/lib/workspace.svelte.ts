@@ -58,7 +58,7 @@ import { ui } from './ui.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
-import type { AgentLaunchRequest, Reply } from '@gladoffice/platform'
+import type { AgentLaunchRequest, EditorCapture, Reply } from '@gladoffice/platform'
 import type { AgentOutputTarget } from '../agent-output-host'
 import {
   createAgentOutputReservation,
@@ -372,7 +372,8 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     await tab.recovery.pause()
     if (tab.serialization) await tab.serialization
     const generation = tab.generation
-    const file = await serialize(tab, false, format?.id)
+    // what a Save As in another format changed, in the user's language; not file data
+    const { notices = [], ...file } = (await serialize(tab, false, format?.id)) as EditorCapture
     const saved = await saveWithUserGesture(file, {
       saveAs: saveAs || tab.saveAsFirst,
       ...(format ? { extensions: format.extensions } : {}),
@@ -399,6 +400,7 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
         ? t('downloadStartedFor', { name: saved.name })
         : t('savedName', { name: saved.name }),
     )
+    for (const notice of notices) notify(notice)
     scheduleSession()
     void refreshRecent()
     return true

@@ -134,6 +134,22 @@ it('a cross-format Save As reopens the tab on the saved file', async () => {
   expect(workspace.workspace.active).toBe(reopened.id)
 })
 
+it('the notes a cross-format capture carries are shown once the file is written', async () => {
+  const tab = await mounted()
+  save.mockImplementationOnce(async () => ({
+    ...source,
+    name: 'Report.md',
+    notices: ['Comments are not kept in Markdown.'],
+  }))
+  f.askSaveFormat.mockResolvedValueOnce(formats[1])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(f.notify).toHaveBeenCalledWith('Comments are not kept in Markdown.')
+  expect(f.files.save).toHaveBeenCalledWith(
+    expect.not.objectContaining({ notices: expect.anything() }),
+    expect.anything(),
+  )
+})
+
 it('a same-format Save As keeps the mounted editor', async () => {
   const tab = await mounted()
   f.askSaveFormat.mockResolvedValueOnce(formats[0])

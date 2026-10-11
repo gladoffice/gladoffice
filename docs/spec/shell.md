@@ -102,8 +102,12 @@ In right-to-left languages the order mirrors.
   that format's extensions, and a picked name with another extension is rejected
   before anything is written (`SaveOptions.extensions`). A save in another format
   than the tab's reopens the tab on the saved file in the same place
-  (docs/spec/docs-format-entry.md). Save, background recovery and editors without a
-  format list are unchanged. Docs is the only editor with a list today.
+  (docs/spec/docs-format-entry.md). What that format changed (`EditorCapture.notices`,
+  already translated) is shown as shell notices once the file is written, since the
+  editor's own status bar closes with the reopened tab; the notes are never written into
+  the file. Acceptance: `the notes a cross-format capture carries are shown once the
+file is written`. Save, background recovery and editors without a format list are
+  unchanged. Docs is the only editor with a list today.
 - **Exports.** Every editor export (PDF, images, HTML, CSV, Word, PowerPoint, zips…)
   goes through the shell: the editor calls `EditorContext.exportFile(file)`, which posts
   `{ type: 'export' }` to the shell, and the shell writes it with
