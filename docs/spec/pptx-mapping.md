@@ -373,11 +373,19 @@ everything Slides does not change keeps its bytes.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
      (`deleteSlide`, `moveSlide`). A page without a source (new or duplicated) becomes a
-     new slide after the previous one, on its layout (`insertBlankSlide`).
+     new slide after the previous one, on its layout (`insertBlankSlide`). Its elements
+     are written as in Export, except master graphics (`master`): the new slide shows
+     the master's, so they map to `decoration` as on import. A deck saved with no
+     slides has no slide to insert after, so it exports afresh (`exportPptx`, which
+     also returns a source map); its theme comes along from the model.
+     Acceptance: `a duplicated slide leaves master graphics to the master, save after
+save`, `a deck with no slides saves with the slides added to it`.
   2. An unchanged page leaves its slide untouched.
   3. On a changed page, unchanged elements stay; changed and deleted ones are removed
      (`deleteElement`); changed and new ones are written as in Export and moved back to
-     their stacking position (`reorderElement`). Background, notes, transition and
+     their stacking position (`reorderElement`). New shapes take the next free
+     `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
+table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
      hidden are written only when they differ from the snapshot.
   4. Decorations are never written while unchanged (the master draws them). If one is
      changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations

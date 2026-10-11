@@ -27,6 +27,7 @@ import {
 import {
   background,
   backgroundImage,
+  exportPptx,
   loadDataUrl,
   writeElements,
   writeLinks,
@@ -120,7 +121,9 @@ async function writeNewPage(
   if (page.backgroundImage)
     await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
   const pages = doc.pages.map((p) => p.id)
-  const written = await writeElements(opened, index, page.elements, load, notice, pages)
+  // master graphics stay the master's: the new slide shows them (docs/spec/pptx-mapping.md)
+  const own = page.elements.filter((el) => !el.master)
+  const written = await writeElements(opened, index, own, load, notice, pages)
   writeLinks(opened, index, doc, written)
   const animated = written.flatMap(({ spid, el }) => animatedOf(spid, el))
   if (animated.length) writeTiming(opened, index, animated, notice)
@@ -140,6 +143,8 @@ export async function savePptxOnto(
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   const opened = await openPptx(base.bytes)
+  // a deck saved with no slides has none to insert new ones after: export afresh
+  if (!opened.deck.slides.length) return exportPptx(doc, options)
   arrangeSlides(opened, doc, base)
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
@@ -161,6 +166,7 @@ export async function savePptxOnto(
     if (!from || !old) {
       for (const w of await writeNewPage(opened, index, doc, page, load, notice))
         ((map[w.top] ??= []) as number[]).push(w.spid)
+      for (const el of page.elements) if (el.master) map[el.id] = 'decoration'
       comments()
       continue
     }

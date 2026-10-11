@@ -178,6 +178,7 @@ export {
   MAX_INSERT_TABLE_DIM,
   buildGrpSpXml,
   calcBoundingBox,
+  nextCNvPrId,
   type NewElementOptions,
   type NewElementBodyPr,
   type NewPictureOptions,
