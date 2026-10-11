@@ -13,6 +13,7 @@ function context(file?: OfficeFile): EditorContext {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     request: vi.fn(),
+    exportFile: vi.fn(async () => true),
   }
 }
 const file = (name: string, bytes: Uint8Array): OfficeFile => ({

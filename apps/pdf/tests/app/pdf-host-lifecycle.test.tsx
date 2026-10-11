@@ -50,6 +50,7 @@ async function open(bytes?: Uint8Array) {
   const context: EditorContext = {
     file,
     platform: { files: { save: vi.fn(), export: vi.fn() } } as unknown as EditorContext['platform'],
+    exportFile: vi.fn(async () => true),
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),

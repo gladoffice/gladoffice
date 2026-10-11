@@ -41,6 +41,7 @@ async function open() {
     openNew,
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
   };
   const newRequests: unknown[] = [];
   const onNewRequest = (event: Event) =>

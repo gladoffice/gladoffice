@@ -51,6 +51,7 @@ function context(over: Partial<ArtboardEditorContext> = {}) {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     request: vi.fn(),
+    exportFile: vi.fn(async () => true),
     ...over,
   } satisfies ArtboardEditorContext
 }

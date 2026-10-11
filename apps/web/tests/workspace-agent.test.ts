@@ -506,6 +506,7 @@ async function mountFrame(tab: import('../src/lib/workspace.svelte').Tab) {
           agentHost: host.host,
           platform: {} as EditorContext['platform'],
           lang: 'en',
+          exportFile: async () => true,
           onDirty(dirty) {
             if (dirty) {
               guard.changed()

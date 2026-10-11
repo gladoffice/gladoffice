@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import {
   blankXlsxBuffer,
@@ -71,15 +71,13 @@ export async function createSheetsBridge(context: EditorContext) {
   const services = createBrowserServices(context)
   /** An export through the shell: its save dialog or a download; false when cancelled. */
   const saveExport = async (name: string, bytes: Uint8Array, mimeType: string) => {
-    const file = { id: crypto.randomUUID(), name, bytes, mimeType, lastModified: Date.now() }
-    if (context.exportFile) return context.exportFile(file)
-    try {
-      await context.platform.files.export(file)
-      return true
-    } catch (error) {
-      if (isPlatformCancellation(error)) return false
-      throw error
-    }
+    return context.exportFile({
+      id: crypto.randomUUID(),
+      name,
+      bytes,
+      mimeType,
+      lastModified: Date.now(),
+    })
   }
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()

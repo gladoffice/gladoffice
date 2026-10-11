@@ -84,7 +84,7 @@ export async function mountEditor(
         }
         // An export, not a save: the shell picks the destination (native dialog on the
         // desktop) and keeps it out of recent files; `false` means the user cancelled.
-        await context.exportFile?.(docx)
+        await context.exportFile(docx)
       } catch (error) {
         // closing the save dialog is not a failure
         if (!isPlatformCancellation(error))

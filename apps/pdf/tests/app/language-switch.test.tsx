@@ -38,6 +38,7 @@ it('switching back to the current language cancels a pending locale load', async
       lastModified: 0,
     },
     platform: { files: { save: vi.fn(), export: vi.fn() } } as unknown as EditorContext['platform'],
+    exportFile: vi.fn(async () => true),
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),

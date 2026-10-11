@@ -163,16 +163,14 @@ export async function mountEditor(
       : undefined,
     askAi: context.askAi,
     toPptx: context.toPptx,
-    saveExport: context.exportFile
-      ? async (blob, name) =>
-          context.exportFile!({
-            id: crypto.randomUUID(),
-            name,
-            bytes: new Uint8Array(await blob.arrayBuffer()),
-            mimeType: blob.type || 'application/octet-stream',
-            lastModified: Date.now(),
-          })
-      : undefined,
+    saveExport: async (blob, name) =>
+      context.exportFile({
+        id: crypto.randomUUID(),
+        name,
+        bytes: new Uint8Array(await blob.arrayBuffer()),
+        mimeType: blob.type || 'application/octet-stream',
+        lastModified: Date.now(),
+      }),
     onOpenCode: context.openNew
       ? (name, html) =>
           context.openNew?.({

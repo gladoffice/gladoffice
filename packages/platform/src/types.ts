@@ -41,7 +41,7 @@ export interface EditorContext {
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.
    */
-  exportFile?(file: OfficeFile): Promise<boolean>
+  exportFile(file: OfficeFile): Promise<boolean>
   /** Without a file or template: the canvas of a new design (Home's Web & App card). */
   blank?: DesignBlank
   /** What a `.pptx` import found, for the shell's strip above the editor. */

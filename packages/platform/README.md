@@ -6,7 +6,7 @@
 
 ## Editor integration
 
-Import `platform`, `EditorContext`, `EditorHandle`, `OfficeFile` and `EditorKind` from the package root. Editors export `mountEditor(container, context)`. Keep editor IDs stable across serialization, notify `context.onDirty`, and return serialized bytes from `EditorHandle.save()`; the shell decides when to persist or download them. Do not pretend that an unsupported desktop capability succeeded. Use `UnsupportedCapabilityError` or `unsupportedCapability(name)` for explicit errors and remove or disable irrelevant UI.
+Import `platform`, `EditorContext`, `EditorHandle`, `OfficeFile` and `EditorKind` from the package root. Editors export `mountEditor(container, context)`. Keep editor IDs stable across serialization, notify `context.onDirty`, and return serialized bytes from `EditorHandle.save()`; the shell decides when to persist or download them. Exports (a PNG, a PDF, a copy in another format) go through `context.exportFile`, which the shell always provides; editors never call `platform.files.export` themselves. Do not pretend that an unsupported desktop capability succeeded. Use `UnsupportedCapabilityError` or `unsupportedCapability(name)` for explicit errors and remove or disable irrelevant UI.
 
 Use opaque `OfficeFile.id` values everywhere that desktop code used a path. `files.get(id)` reads the browser's imported/saved snapshot, not whatever a physical file has become in another application. Reopening through the picker reads fresh disk content. The platform never decodes or repacks document bytes. This preserves unchanged ZIP containers, unknown OOXML parts, compression choices, and binary contents exactly; edited engine serialization is the editor's responsibility.
 

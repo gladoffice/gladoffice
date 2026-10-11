@@ -20,6 +20,7 @@ function context(): EditorContext {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     request: vi.fn(),
+    exportFile: vi.fn(async () => true),
   }
 }
 async function open() {
