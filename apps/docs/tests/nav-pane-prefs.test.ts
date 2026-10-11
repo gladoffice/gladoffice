@@ -9,7 +9,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { readNavPrefs } from '../src/renderer/navigation-session'
 
-const KEY = 'aidocs.navPrefs'
+const KEY = 'gladoffice-docs.navPrefs'
 
 const store = (value: string | null) => {
   if (value === null) localStorage.removeItem(KEY)

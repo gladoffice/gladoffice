@@ -78,7 +78,7 @@ describe('default paste mode setting', () => {
   })
 
   it('ignores garbage stored values', () => {
-    localStorage.setItem('aidocs.pasteFromOtherApps', 'banana')
+    localStorage.setItem('gladoffice-docs.pasteFromOtherApps', 'banana')
     expect(defaultPasteMode()).toBe('source')
   })
 })

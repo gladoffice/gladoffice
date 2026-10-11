@@ -47,7 +47,7 @@ the user left it (Tab, a click elsewhere) does not refocus the strip at all: foc
 stays where the user moved it (`distance boxes hand focus on: Tab reaches the next
 box and a body click leaves the header`, `e2e/web/docs-header-footer.spec.ts`).
 
-Full, compact and collapsed densities preserve `aidocs.ribbonCollapsed`, including
+Full, compact and collapsed densities preserve `gladoffice-docs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing
 collapse behavior. Ctrl+F1 / macOS Option+Command+R toggle collapse; Ctrl+Alt+K /
 macOS Option+Command+K toggle compact mode. Composition and key repeats do not

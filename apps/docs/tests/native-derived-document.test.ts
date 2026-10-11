@@ -14,7 +14,7 @@ import { mountEditor } from '../src/web/mount'
 const cleanups: (() => void | Promise<void>)[] = []
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const CURRENT_DOCUMENT = 'gladoffice:current-document'
-const bridge = () => (window as unknown as { __aidocs?: { editor: Editor } }).__aidocs
+const bridge = () => (window as unknown as { __gladofficeDocs?: { editor: Editor } }).__gladofficeDocs
 
 beforeEach(() => {
   localStorage.clear()
@@ -74,7 +74,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.body.replaceChildren()
-  delete (window as unknown as Record<string, unknown>).__aidocs
+  delete (window as unknown as Record<string, unknown>).__gladofficeDocs
   delete (window as unknown as Record<string, unknown>).__gladofficeControl
 })
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 export type RibbonDensity = 'full' | 'compact' | 'collapsed'
-const STORAGE_KEY = 'aidocs.ribbonCollapsed'
+const STORAGE_KEY = 'gladoffice-docs.ribbonCollapsed'
 
 export function readRibbonDensity(): RibbonDensity {
   try {

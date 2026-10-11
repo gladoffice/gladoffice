@@ -27,7 +27,7 @@ export const sessionOf = (editor: Editor): NavSession => {
   return s
 }
 
-export const WIDTH_KEY = 'aidocs.navWidth'
+export const WIDTH_KEY = 'gladoffice-docs.navWidth'
 export const MIN_WIDTH = 180
 export const MAX_WIDTH = 560
 const DEFAULT_WIDTH = 232
@@ -57,7 +57,7 @@ export const readWidth = (): number => {
  * text, so another document's folds mean nothing in this one. It stays in the
  * per-editor session, which already survives closing and reopening the pane.
  */
-const PREFS_KEY = 'aidocs.navPrefs'
+const PREFS_KEY = 'gladoffice-docs.navPrefs'
 /** a stored Results tab is meaningless without its query, so it reads back as Headings */
 const PERSISTED_TABS: readonly NavTab[] = ['headings', 'pages']
 

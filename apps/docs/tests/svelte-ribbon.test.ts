@@ -215,7 +215,7 @@ it('resets drawing tools when leaving Draw', async () => {
   expect(onInkTool).toHaveBeenCalledWith('select')
 })
 it('preserves collapse and compact preferences and keyboard shortcuts', async () => {
-  localStorage.setItem('aidocs.ribbonCollapsed', '1')
+  localStorage.setItem('gladoffice-docs.ribbonCollapsed', '1')
   const view = ui()
   const root = view.target.querySelector<HTMLElement>('.docs-ribbon')!
   expect(root.dataset.density).toBe('collapsed')
@@ -227,7 +227,7 @@ it('preserves collapse and compact preferences and keyboard shortcuts', async ()
   expect(root.dataset.density).toBe('collapsed')
   press('k', { code: 'KeyK', ctrlKey: true, altKey: true })
   expect(root.dataset.density).toBe('compact')
-  expect(localStorage.getItem('aidocs.ribbonCollapsed')).toBe('compact')
+  expect(localStorage.getItem('gladoffice-docs.ribbonCollapsed')).toBe('compact')
   press('F1', { ctrlKey: true, isComposing: true })
   expect(root.dataset.density).toBe('compact')
 })

@@ -5,8 +5,8 @@
 export type MeasurementUnit = 'in' | 'cm' | 'mm' | 'pt' | 'pi'
 
 export const MEASUREMENT_UNITS: readonly MeasurementUnit[] = ['in', 'cm', 'mm', 'pt', 'pi']
-export const MEASUREMENT_UNIT_KEY = 'aidocs.measurementUnit'
-const CHANGE_EVENT = 'aidocs:measurement-unit'
+export const MEASUREMENT_UNIT_KEY = 'gladoffice-docs.measurementUnit'
+const CHANGE_EVENT = 'gladoffice-docs:measurement-unit'
 
 const TWIPS_PER: Record<MeasurementUnit, number> = {
   in: 1440,

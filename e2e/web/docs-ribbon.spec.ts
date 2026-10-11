@@ -8,7 +8,7 @@ test('Docs Svelte ribbon keeps font shortcuts active while Home is unmounted', a
   page,
 }, info) => {
   await fallbackFileApis(page)
-  await page.addInitScript(() => localStorage.setItem('aidocs.ribbonCollapsed', 'full'))
+  await page.addInitScript(() => localStorage.setItem('gladoffice-docs.ribbonCollapsed', 'full'))
   await page.goto('/')
   const bytes = await buildDocx({
     bodyXml:
@@ -61,7 +61,7 @@ test('Docs Svelte ribbon persists density and restores the File trigger after Es
   await expect
     .poll(() =>
       ribbon.evaluate((element) =>
-        element.ownerDocument.defaultView!.localStorage.getItem('aidocs.ribbonCollapsed'),
+        element.ownerDocument.defaultView!.localStorage.getItem('gladoffice-docs.ribbonCollapsed'),
       ),
     )
     .toBe('compact')

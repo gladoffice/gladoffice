@@ -199,7 +199,7 @@ it('Docs Svelte root retains direct print preview and the complete migrated cont
 it('Docs runtime import graph is free of React and global host registries', async () => {
   const { target } = await ui()
   expect(target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
-  expect((window as unknown as Record<string, unknown>).__aidocs).toBeUndefined()
+  expect((window as unknown as Record<string, unknown>).__gladofficeDocs).toBeUndefined()
   expect((window as unknown as Record<string, unknown>).__gladofficeDocs).toBeUndefined()
 })
 it('Docs Svelte root sends shortcuts only to the focused document host', async () => {

@@ -212,9 +212,9 @@ export function previewLevelText(levels: CustomNumberingLevel[], ilvl: number): 
 export type ListPresetKind = 'bullets' | 'numbers' | 'multi'
 
 const RECENT_KEY: Record<ListPresetKind, string> = {
-  bullets: 'aidocs.list.recent.bullets',
-  numbers: 'aidocs.list.recent.numbers',
-  multi: 'aidocs.list.recent.multi',
+  bullets: 'gladoffice-docs.list.recent.bullets',
+  numbers: 'gladoffice-docs.list.recent.numbers',
+  multi: 'gladoffice-docs.list.recent.multi',
 }
 const RECENT_MAX = 6
 

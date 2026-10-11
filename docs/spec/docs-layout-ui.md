@@ -41,7 +41,7 @@ A language is selected through the existing shell language menu. Its broadcast
 updates both shell and editor `lang`/`dir` without navigation. Adjacent tabs on the same row follow the language's visual
 LTR/RTL order. Browser tests retain
 handles to editor and ribbon controls, keep unsaved edits and compare document JSON and ProseMirror
-selection through the existing `__aidocs.editor` automation hook, and verify that
+selection through the existing `__gladofficeDocs.editor` automation hook, and verify that
 opening and cancelling controls leaves the document unchanged. The hook is used
 only to observe state; normal UI actions open documents, select text, change
 languages, resize the viewport and navigate the ribbon.

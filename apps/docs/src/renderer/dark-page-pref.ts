@@ -3,7 +3,7 @@
  * explicitly the choice sticks across documents, windows and restarts, and a
  * theme change no longer drops it — an explicit "off" cannot come back on its
  * own. */
-export const DARK_PAGE_KEY = 'aidocs.darkPage'
+export const DARK_PAGE_KEY = 'gladoffice-docs.darkPage'
 
 /** The user's explicit choice, or null when only the theme has spoken so far. */
 export function readDarkPagePref(): boolean | null {

@@ -1204,7 +1204,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let showNav = $state.raw((() => localStorage.getItem('aidocs.showNav') === '1')())
+  let showNav = $state.raw((() => localStorage.getItem('gladoffice-docs.showNav') === '1')())
   const setShowNav = (
     value: typeof showNav | ((previous: typeof showNav) => typeof showNav),
   ): void => {
@@ -2196,7 +2196,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let tableGridlines = $state.raw((() => localStorage.getItem('aidocs.tableGridlines') === '1')())
+  let tableGridlines = $state.raw(
+    (() => localStorage.getItem('gladoffice-docs.tableGridlines') === '1')(),
+  )
   const setTableGridlines = (
     value: typeof tableGridlines | ((previous: typeof tableGridlines) => typeof tableGridlines),
   ): void => {
@@ -2210,7 +2212,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void []
     return () =>
       setTableGridlines((on) => {
-        localStorage.setItem('aidocs.tableGridlines', on ? '0' : '1')
+        localStorage.setItem('gladoffice-docs.tableGridlines', on ? '0' : '1')
         return !on
       })
   })
@@ -2749,7 +2751,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   $effect(() => {
     void [showNav]
     return untrack(() => {
-      localStorage.setItem('aidocs.showNav', showNav ? '1' : '0')
+      localStorage.setItem('gladoffice-docs.showNav', showNav ? '1' : '0')
     })
   })
 
@@ -6284,7 +6286,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void [editor, openRecent, save, status, exportPdf, exportHtml]
     return untrack(() => {
       return exposeLegacyWindow({
-        __aidocs: {
+        __gladofficeDocs: {
           editor,
           openPath: (path: string) => openRecent(path),
           save: () => save(false),

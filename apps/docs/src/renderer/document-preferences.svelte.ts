@@ -61,14 +61,14 @@ export function createDocumentAutoSavePreference(host: DesktopApi) {
     }
     return global.on
   }
-  let value = $state(resolve(localStorage.getItem('aidocs.autoSave')))
+  let value = $state(resolve(localStorage.getItem('gladoffice-docs.autoSave')))
   $effect(() => {
     let alive = true
     const apply = (next: typeof global) => {
       if (!alive || !next || typeof next.on !== 'boolean' || typeof next.updatedAt !== 'number')
         return
       global = next
-      value = resolve(localStorage.getItem('aidocs.autoSave'))
+      value = resolve(localStorage.getItem('gladoffice-docs.autoSave'))
     }
     void host
       .getAutoSaveDefault?.()
@@ -85,7 +85,7 @@ export function createDocumentAutoSavePreference(host: DesktopApi) {
       return value
     },
     set(on: boolean) {
-      localStorage.setItem('aidocs.autoSave', JSON.stringify({ on, base: global.updatedAt }))
+      localStorage.setItem('gladoffice-docs.autoSave', JSON.stringify({ on, base: global.updatedAt }))
       value = on
     },
   }

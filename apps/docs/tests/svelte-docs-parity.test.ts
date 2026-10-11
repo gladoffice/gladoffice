@@ -203,7 +203,10 @@ it('Docs quick AutoSave toggle controls the desktop blur save trigger', async ()
   expect(toggle.checked).toBe(false)
   click(toggle)
   expect(view.controller.autoSave).toBe(true)
-  expect(JSON.parse(localStorage.getItem('aidocs.autoSave')!)).toMatchObject({ on: true, base: 1 })
+  expect(JSON.parse(localStorage.getItem('gladoffice-docs.autoSave')!)).toMatchObject({
+    on: true,
+    base: 1,
+  })
   view.controller.editor.commands.insertContent('Blur autosave bytes')
   flushSync()
   window.dispatchEvent(new Event('blur'))

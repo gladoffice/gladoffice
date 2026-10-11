@@ -71,7 +71,7 @@ function measure(width: number, fold: boolean) {
 it.each(['manual', 'automatic'] as const)(
   'keeps all Insert link commands in a content-sized %s compact band',
   async (density) => {
-    if (density === 'manual') localStorage.setItem('aidocs.ribbonCollapsed', 'compact')
+    if (density === 'manual') localStorage.setItem('gladoffice-docs.ribbonCollapsed', 'compact')
     view = mountNativeRibbon(editor, 'en')
     view.container.querySelector<HTMLButtonElement>('[data-ribbon-tab="insert"]')!.click()
     await settle()

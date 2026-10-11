@@ -17,13 +17,13 @@ const viewports = [
 const tabs = ['home', 'insert', 'draw', 'design', 'layout', 'references', 'review', 'view'] as const
 const actionTimeout = 5_000
 const check = expect.configure({ timeout: actionTimeout })
-type DocsWindow = Window & { __aidocs?: { editor: Editor } }
+type DocsWindow = Window & { __gladofficeDocs?: { editor: Editor } }
 
 async function openDocs(page: Page, lang: Lang) {
   await fallbackFileApis(page)
   await page.addInitScript((language) => {
     localStorage.setItem('gladoffice-lang', language)
-    localStorage.setItem('aidocs.ribbonCollapsed', 'full')
+    localStorage.setItem('gladoffice-docs.ribbonCollapsed', 'full')
   }, lang)
   await page.goto('/')
   const bytes = await buildDocx({
@@ -43,7 +43,7 @@ async function openDocs(page: Page, lang: Lang) {
   await check
     .poll(() =>
       content.evaluate(
-        (element) => !!(element.ownerDocument.defaultView as DocsWindow).__aidocs?.editor,
+        (element) => !!(element.ownerDocument.defaultView as DocsWindow).__gladofficeDocs?.editor,
       ),
     )
     .toBe(true)
@@ -237,7 +237,7 @@ async function reveal(frame: FrameLocator, command: Locator) {
 
 async function observedDocument(content: Locator) {
   return content.evaluate((element) => {
-    const editor = (element.ownerDocument.defaultView as DocsWindow).__aidocs?.editor
+    const editor = (element.ownerDocument.defaultView as DocsWindow).__gladofficeDocs?.editor
     if (!editor) throw new Error('Docs automation editor is unavailable')
     return {
       document: editor.getJSON(),
@@ -296,7 +296,7 @@ for (const viewport of viewports) {
         await check(page.locator('.tab.is-dirty[aria-selected="true"]')).toHaveCount(1)
         const before = await observedDocument(content)
         const editorIdentity = await content.evaluateHandle(
-          (element) => (element.ownerDocument.defaultView as DocsWindow).__aidocs!.editor,
+          (element) => (element.ownerDocument.defaultView as DocsWindow).__gladofficeDocs!.editor,
         )
         const contentIdentity = await content.elementHandle()
         const spacing = ribbon.locator('[data-paragraph-menu="spacing"]')
@@ -319,7 +319,7 @@ for (const viewport of viewports) {
         check(
           await content.evaluate(
             (element, original) =>
-              (element.ownerDocument.defaultView as DocsWindow).__aidocs!.editor === original,
+              (element.ownerDocument.defaultView as DocsWindow).__gladofficeDocs!.editor === original,
             editorIdentity,
           ),
         ).toBe(true)

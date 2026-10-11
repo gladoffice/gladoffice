@@ -66,7 +66,7 @@ export const MARGIN_PRESETS: Array<{
   },
 ]
 
-export const LAST_CUSTOM_MARGINS_KEY = 'aidocs.marginLastCustom'
+export const LAST_CUSTOM_MARGINS_KEY = 'gladoffice-docs.marginLastCustom'
 
 export function readLastCustomMargins(): PageMargins | null {
   try {

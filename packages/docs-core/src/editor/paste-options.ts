@@ -34,7 +34,7 @@ import { TRACK_IGNORE } from './revisions'
 
 export type PasteMode = 'source' | 'merge' | 'text'
 
-const MODE_KEY = 'aidocs.pasteFromOtherApps'
+const MODE_KEY = 'gladoffice-docs.pasteFromOtherApps'
 
 /** The user's default mode for pasting from other programs (Word's
  *  "Pasting from other programs" option; factory default = keep source). */

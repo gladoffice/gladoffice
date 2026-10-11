@@ -167,7 +167,7 @@ it('Docs Svelte navigation remembers width and survives unavailable storage', as
   const handle = ui.target.querySelector<HTMLElement>('.nav-pane-resizer')!
   handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
   await tick()
-  expect(localStorage.getItem('aidocs.navWidth')).toBe('242')
+  expect(localStorage.getItem('gladoffice-docs.navWidth')).toBe('242')
   expect(ui.target.querySelector<HTMLElement>('.nav-pane')!.style.width).toBe('242px')
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('disabled')
@@ -186,14 +186,14 @@ it('Docs Svelte navigation remembers width and survives unavailable storage', as
 })
 it('Docs Svelte navigation caps saved width on phones without replacing the desktop preference', async () => {
   vi.stubGlobal('innerWidth', 390)
-  localStorage.setItem('aidocs.navWidth', '560')
+  localStorage.setItem('gladoffice-docs.navWidth', '560')
   const ui = setup()
   const pane = ui.target.querySelector<HTMLElement>('.nav-pane')!
   const handle = ui.target.querySelector<HTMLElement>('.nav-pane-resizer')!
   expect(pane.style.width).toBe('234px')
   expect(handle.getAttribute('aria-valuenow')).toBe('234')
   expect(handle.getAttribute('aria-valuemax')).toBe('234')
-  expect(localStorage.getItem('aidocs.navWidth')).toBe('560')
+  expect(localStorage.getItem('gladoffice-docs.navWidth')).toBe('560')
   for (const [viewport, expected] of [
     [320, 192],
     [640, 560],
@@ -205,12 +205,12 @@ it('Docs Svelte navigation caps saved width on phones without replacing the desk
     window.dispatchEvent(new Event('resize'))
     await tick()
     expect(pane.style.width).toBe(`${expected}px`)
-    expect(localStorage.getItem('aidocs.navWidth')).toBe('560')
+    expect(localStorage.getItem('gladoffice-docs.navWidth')).toBe('560')
   }
   handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
   await tick()
   expect(pane.style.width).toBe('224px')
-  expect(localStorage.getItem('aidocs.navWidth')).toBe('224')
+  expect(localStorage.getItem('gladoffice-docs.navWidth')).toBe('224')
   Object.defineProperty(handle, 'setPointerCapture', { value: vi.fn() })
   handle.dispatchEvent(
     new PointerEvent('pointerdown', { pointerId: 1, clientX: 224, bubbles: true }),
@@ -221,7 +221,7 @@ it('Docs Svelte navigation caps saved width on phones without replacing the desk
   handle.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: 600, bubbles: true }))
   await tick()
   expect(pane.style.width).toBe('234px')
-  expect(localStorage.getItem('aidocs.navWidth')).toBe('234')
+  expect(localStorage.getItem('gladoffice-docs.navWidth')).toBe('234')
   vi.stubGlobal('innerWidth', 1280)
   window.dispatchEvent(new Event('resize'))
   await tick()

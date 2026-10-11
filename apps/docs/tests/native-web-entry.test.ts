@@ -36,13 +36,13 @@ const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingm
 const bridge = () =>
   (
     window as unknown as {
-      __aidocs?: {
+      __gladofficeDocs?: {
         editor: Editor
         getStatus(): string
         exportHtmlTo(path: string): Promise<boolean>
       }
     }
-  ).__aidocs
+  ).__gladofficeDocs
 
 beforeEach(() => {
   if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
@@ -137,7 +137,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   document.body.replaceChildren()
-  delete (window as unknown as Record<string, unknown>).__aidocs
+  delete (window as unknown as Record<string, unknown>).__gladofficeDocs
   delete (window as unknown as Record<string, unknown>).__gladofficeControl
 })
 
@@ -474,7 +474,9 @@ it('Docs browser entry releases its editor and legacy bridge on disposal', async
   await view.dispose()
   expect(view.target.children).toHaveLength(0)
   await vi.waitFor(() => expect(editor.isDestroyed).toBe(true))
-  expect(bridge() === undefined, 'The disposed entry must release its __aidocs hook').toBe(true)
+  expect(bridge() === undefined, 'The disposed entry must release its __gladofficeDocs hook').toBe(
+    true,
+  )
   expect((window as unknown as Record<string, unknown>).__gladofficeControl).toBeUndefined()
   expect(getDocsWebHost()).toBeUndefined()
   expect(window.desktop).toBeUndefined()

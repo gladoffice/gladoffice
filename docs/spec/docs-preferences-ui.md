@@ -33,7 +33,17 @@ selected options, query text and focused controls. These dialogs have no deferre
 settings draft: preferences apply immediately, and only the shortcut search is
 session-local.
 
+Docs keeps every browser preference (measurement unit, AutoCorrect, paste mode,
+ribbon density, navigation pane, auto-save and the rest) under keys that start with
+`gladoffice-docs.`; the unit-change event is `gladoffice-docs:measurement-unit` and the
+automation hook is `window.__gladofficeDocs`. The GenOffice-era `aidocs.*` names are not
+read or migrated: GladOffice was never released, so no stored value needs them. The
+`aidocs` media and ink names inside saved `.docx` files belong to the docx engine's
+file format and are unchanged.
+
 Acceptance criteria (test names):
+
+- `Docs browser preferences use only gladoffice-docs keys`
 
 - `Docs Svelte Preferences persists all measurement units and follows external changes`
 - `Docs Svelte AutoCorrect persists every rule and paste mode and restores defaults`

@@ -60,9 +60,9 @@ describe('measurement units', () => {
   it('persists the user choice over the locale default', () => {
     setMeasurementUnit('pt')
     expect(measurementUnit()).toBe('pt')
-    expect(localStorage.getItem('aidocs.measurementUnit')).toBe('pt')
+    expect(localStorage.getItem('gladoffice-docs.measurementUnit')).toBe('pt')
     setMeasurementUnit(null)
-    expect(localStorage.getItem('aidocs.measurementUnit')).toBeNull()
+    expect(localStorage.getItem('gladoffice-docs.measurementUnit')).toBeNull()
   })
 
   it('converts and rounds per unit', () => {
