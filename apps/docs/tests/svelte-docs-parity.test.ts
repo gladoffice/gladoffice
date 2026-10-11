@@ -426,3 +426,38 @@ it('Docs root context Table Properties dialog updates the selected table and und
   editor.commands.undo()
   expect(editor.state.doc.eq(before)).toBe(true)
 })
+
+it('Docs header distance returns focus to the header at once so a later frame never takes it from the next control', async () => {
+  const view = await ui()
+  click(view.target.querySelector('[data-ribbon-tab="insert"]')!)
+  click(button(view.target, 'ribbonHeader'))
+  click(button(view.target, 'ribbonHfEditHeader'))
+  await vi.waitFor(() => expect(view.controller.hfEditing?.kind).toBe('header'))
+  const sub = view.controller.hfEditorRef.current!.editor
+  sub.view.dom.focus()
+  flushSync()
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+  const focus = vi.spyOn(sub.view.dom, 'focus')
+  const field = (key: StringKey) =>
+    view.target.querySelector<HTMLInputElement>(`input[aria-label="${translate('en', key)}"]`)!
+  const header = field('ribbonHfHeaderFromTop')
+  header.focus()
+  fill(header, '0.75 in')
+  header.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+  )
+  flushSync()
+  // the header has focus before the key handler returns
+  expect(focus).toHaveBeenCalled()
+  expect(view.controller.hfEditorRef.current?.editor).toBe(sub)
+  // the user moves on before the next frame: no frame takes focus back
+  const footer = field('ribbonHfFooterFromBottom')
+  footer.focus()
+  focus.mockClear()
+  for (const frame of frames.splice(0)) frame(performance.now())
+  expect(focus).not.toHaveBeenCalled()
+  expect(document.activeElement).toBe(footer)
+  const sections = readSections(await parseDocx((await view.controller.serializeDocument()).bytes))
+  expect(sections.at(-1)?.settings.headerDist).toBe(1080)
+})

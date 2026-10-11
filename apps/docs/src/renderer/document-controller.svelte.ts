@@ -24,6 +24,7 @@ import {
   createDocumentAutoSavePreference,
 } from './document-preferences.svelte'
 import { applyParagraphStyle } from './style-actions'
+import { focusDocumentNow } from './ribbon-focus'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
 import { insertPageBreakAt } from './insert-actions'
 import { AI_REWRITE_ACK_KEY } from '../web-svelte/review-props'
@@ -6213,7 +6214,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
         break
       case 'distance':
         setHfDistance(cur?.section ?? activeSection, action.kind, action.twips)
-        refocus()
+        // A distance box commits on Enter; a deferred focus would take the next box.
+        if (hfEditorRef.current && sub) focusDocumentNow(sub)
         break
       case 'titlePg':
         toggleTitlePg(action.on)

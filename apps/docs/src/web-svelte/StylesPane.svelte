@@ -28,7 +28,7 @@
     upsertFromForm,
     type StyleFormValues,
   } from '../renderer/style-form'
-  import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import StyleDialog from './StyleDialog.svelte'
   import StylePreview from './StylePreview.svelte'
 
@@ -158,9 +158,12 @@
       onNotice(t('appStyleUpdated', { name: up.name ?? styleLabel(previous, t) }))
       return
     }
-    if (up.type === 'character')
-      target.chain().focus().setMark('docTextStyle', { styleId: up.styleId }).run()
-    else if (!fs.sub) {
+    // Enter in the dialog's name box lands here: focus now, not a frame later over the next control.
+    if (up.type === 'character') {
+      focusDocumentNow(target)
+      target.chain().setMark('docTextStyle', { styleId: up.styleId }).run()
+    } else if (!fs.sub) {
+      focusDocumentNow(editor)
       const level = pendingHeadingLevel(
         up.styleId,
         (id) => (id === up.styleId ? up : pending[id]),

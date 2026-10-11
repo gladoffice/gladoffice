@@ -693,3 +693,37 @@ it('Svelte page menus preserve keyboard movement and local Escape focus', () => 
   expect(view.props.dropdown).toBeNull()
   expect(document.activeElement).toBe(trigger)
 })
+
+it('Svelte Layout fields return focus to the document at once so a later frame never takes it from the next control', () => {
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+  try {
+    setMeasurementUnit('in')
+    const view = layout()
+    const editor = view.props.editor
+    const focus = vi.spyOn(editor.view.dom, 'focus')
+    const commit = (label: string, text: string, next: string) => {
+      focus.mockClear()
+      const field = input(view.target, label)
+      type(field, text)
+      key(field, 'Enter')
+      // the document has focus before the key handler returns
+      expect(focus).toHaveBeenCalled()
+      // the user moves on before the next frame: no frame takes focus back
+      const following = input(view.target, next)
+      following.focus()
+      focus.mockClear()
+      for (const frame of frames.splice(0)) frame(performance.now())
+      expect(focus).not.toHaveBeenCalled()
+      expect(document.activeElement).toBe(following)
+      blur(following)
+    }
+    commit('Indent Left', '0.5 in', 'Indent Right')
+    expect(editor.state.doc.child(0).attrs.indentLeft).toBe(720)
+    const before = translate('en', 'ribbonSpaceBefore')
+    commit(before, '12', translate('en', 'ribbonSpaceAfter'))
+    expect(editor.state.doc.child(0).attrs.spaceBefore).toBe(240)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
