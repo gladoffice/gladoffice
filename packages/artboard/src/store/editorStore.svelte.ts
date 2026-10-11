@@ -29,6 +29,7 @@ import { shapeGeometry } from '../data/shapes'
 import { mastersOf, propagateMasters } from '../masters/masters'
 import {
   addSection as addSectionTo,
+  keepSections,
   moveSection as moveSectionIn,
   removeSection as removeSectionFrom,
 } from '../sections/sections'
@@ -819,9 +820,10 @@ class EditorStore {
 
   /** delete the chosen slides (one undo step); the deck keeps at least one */
   deletePages(indexes = this.chosenPages) {
-    const gone = new Set(indexes.map((k) => this.doc.pages[k]?.id))
+    const gone = new Set(indexes.flatMap((k) => this.doc.pages[k]?.id ?? []))
     if (gone.size >= this.doc.pages.length) return
     this.#mutate((d) => {
+      keepSections(d, gone)
       d.pages = d.pages.filter((p) => !gone.has(p.id))
       dropFromShows(d, gone)
     })
@@ -913,8 +915,10 @@ class EditorStore {
   deletePage(i: number) {
     if (this.doc.pages.length <= 1) return
     this.#mutate((d) => {
-      const [gone] = d.pages.splice(i, 1)
-      dropFromShows(d, new Set([gone!.id]))
+      const gone = new Set([d.pages[i]!.id])
+      keepSections(d, gone)
+      d.pages.splice(i, 1)
+      dropFromShows(d, gone)
     })
     this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
     this.selection = []
@@ -924,6 +928,7 @@ class EditorStore {
     const n = this.doc.pages.length
     if (from === to || from < 0 || to < 0 || from >= n || to >= n) return
     this.#mutate((d) => {
+      keepSections(d, new Set([d.pages[from]!.id]), true)
       const [pg] = d.pages.splice(from, 1)
       d.pages.splice(to, 0, pg)
     })

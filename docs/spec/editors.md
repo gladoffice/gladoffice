@@ -1005,8 +1005,10 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
   the first starts at slide 1. The rail shows each section's header (click to collapse or
   expand, double-click to rename) and its menu: Add Section (before the current slide),
   Rename, Remove Section (its slides join the one before), Remove Section and Slides,
-  Remove All Sections, Move Section Up and Down, Collapse All and Expand All. PowerPoint's
-  `p14:sectionLst` imports and exports as these.
+  Remove All Sections, Move Section Up and Down, Collapse All and Expand All. Deleting a
+  section's first slide, or moving it elsewhere, starts the section at its next slide; a
+  section whose slides are all deleted goes. PowerPoint's `p14:sectionLst` imports and
+  exports as these.
 - **Slide Sorter:** the status bar switches the canvas to a grid of every slide; drag to
   reorder, double-click or Enter to edit one; hidden slides are dimmed and marked.
 - **Outline view:** the status bar lists every slide's title and text in place of the
@@ -1026,7 +1028,9 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
   changed.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
-was`, `the thumbnail menu follows PowerPoint's`.
+was`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
+the section and its other slides`, `moving a section's first slide out keeps the section
+on its other slides`.
 
 ### Bullets and numbering (Slides P3)
 
