@@ -27,6 +27,7 @@ import {
   type TextElement as PptxShape,
 } from '@gladoffice/pptx-engine'
 import { compatReasons, exportPptx, importPptx, type LoadImage } from '../src/index'
+import { partPath } from '../src/part-path'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const fixture = (name: string) =>
@@ -292,5 +293,17 @@ describe('PPTX import', () => {
     expect(picture.stretch!.l).toBeCloseTo(0.2, 4)
     for (const k of ['t', 'r', 'b'] as const) expect(picture.stretch![k]).toBeCloseTo(0, 4)
     expect(report.items.map((i) => i.code)).not.toContain('picture.stretched-crop')
+  })
+})
+
+describe('relationship targets', () => {
+  it('a relationship target resolves against its part and never leaves the package', () => {
+    const slide = 'ppt/slides/slide1.xml'
+    expect(partPath(slide, '../media/image%201.png')).toBe('ppt/media/image 1.png')
+    expect(partPath(slide, './chart.xml')).toBe('ppt/slides/chart.xml')
+    expect(partPath(slide, '/ppt/comments/comment1.xml')).toBe('ppt/comments/comment1.xml')
+    expect(partPath(slide, '..\\media\\image1.png')).toBe('ppt/media/image1.png')
+    for (const outside of ['https://example.test/a.png', '//host/a.png', '../../../a.png', '%E0'])
+      expect(partPath(slide, outside), outside).toBeNull()
   })
 })

@@ -4,6 +4,7 @@ import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import type { PptxTableImageSource } from '@gladoffice/artboard/model'
 import type { PackageArchive } from '@gladoffice/pptx-engine'
 import { toBase64 } from './media'
+import { partPath } from './part-path'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
 const builder = new XMLBuilder({
@@ -20,8 +21,6 @@ const parse = (value: string) => node(parser.parse(value))
 const references = /\s+r:(embed|link)="([^"]+)"/g
 const relationshipId = (value: string) => String(node(parse(`<n id="${value}"/>`).n)['@_id'] ?? '')
 const R = 'http://schemas.openxmlformats.org/package/2006/relationships'
-const targetPath = (owner: string, target: string) =>
-  new URL(target, `https://package.invalid/${owner}`).pathname.slice(1)
 const relsPath = (owner: string) => owner.replace(/([^/]+)$/, '_rels/$1.rels')
 const put = (archive: PackageArchive, path: string, value: string) =>
   archive.entries.set(path, new TextEncoder().encode(value))
@@ -52,7 +51,8 @@ export function readTableImages(
       images[id] = { type: rel.type, external: true, target: rel.target }
       continue
     }
-    const path = targetPath(owner, rel.target)
+    const path = partPath(owner, rel.target)
+    if (!path) continue
     const bytes = archive.readBytes(path)
     const extension = path.split('.').at(-1)?.toLowerCase() ?? 'bin'
     const mime = contentType(types, path)
@@ -120,7 +120,7 @@ function writeImage(archive: PackageArchive, owner: string, value: unknown): str
     if (
       rel.type === source.type &&
       (rel.targetMode === 'External') === external &&
-      (external ? rel.target === target : targetPath(owner, rel.target) === target.slice(1))
+      (external ? rel.target === target : partPath(owner, rel.target) === target.slice(1))
     )
       return rel.id
   let i = 1

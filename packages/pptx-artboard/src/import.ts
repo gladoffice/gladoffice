@@ -103,6 +103,7 @@ import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
 import { readCustomShows } from './custom-shows'
 import { EMU_PER_PX } from './units'
+import { partPath } from './part-path'
 import { readComments, type CommentRef } from './comments'
 import { pictureRecolor } from './recolor'
 import { readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
@@ -1201,17 +1202,6 @@ function chartExElement(
   })
 }
 
-/** a relationship target as a package path, from the part that points at it */
-function partPath(from: string, target: string): string {
-  if (target.startsWith('/')) return target.slice(1)
-  const parts = from.split('/').slice(0, -1)
-  for (const seg of target.split('/')) {
-    if (seg === '..') parts.pop()
-    else if (seg !== '.') parts.push(seg)
-  }
-  return parts.join('/')
-}
-
 /** the six theme accents of the deck's first theme, or Office's */
 function themePalette(entries: Map<string, Uint8Array>): string[] | undefined {
   const bytes = entries.get('ppt/theme/theme1.xml')
@@ -1516,7 +1506,8 @@ export async function importPptx(
       chartExXml: (el) => {
         const rid = /<cx:chart\b[^>]*\br:id="([^"]+)"/.exec(el.anchor?.originalXml ?? '')?.[1]
         const rel = rid ? archive.readRels(slide.path).get(rid) : undefined
-        const bytes = rel ? archive.entries.get(partPath(slide.path, rel.target)) : undefined
+        const path = rel && partPath(slide.path, rel.target)
+        const bytes = path ? archive.entries.get(path) : undefined
         return bytes ? new TextDecoder().decode(bytes) : null
       },
       palette,
