@@ -65,9 +65,10 @@ Fixtures are built in tests from byte arrays and a test-only LZCOMP encoder.
 
 ## Verification status
 
-The version-3 decoder is implemented. Twenty-one generated-fixture tests cover the
+The version-3 decoder is implemented. Nineteen generated-fixture tests cover the
 acceptance cases, all 128 triplet flags, signed push values, composite transforms,
-malformed hop references, all truncated MTX prefixes, invalid block offsets,
+malformed hop references, all truncated MTX and LZCOMP prefixes, invalid block offsets,
+run-length expansion past 32 MiB,
 auxiliary-table fallbacks, overlapping compact CVT encodings, cyclic composites
 and bounded expansion.
 

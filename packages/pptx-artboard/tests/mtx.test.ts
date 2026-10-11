@@ -1,20 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+import { expect, it } from 'vitest'
 import { decodeMtx } from '../src/mtx'
 import { decodeLzcomp } from '../src/mtx-lzcomp'
-import { MtxReader } from '../src/mtx-binary'
+import { MTX_MAX_BYTES, MtxReader } from '../src/mtx-binary'
 import { ctf, FontBytes, lzcomp, mtx, sum32, table } from './mtx-fixtures'
-
-describe('MicroType Express', () => {
-  it('MTX rejects malformed headers, invalid CTF tables and excessive expansion', () => {
-    expect(decodeMtx(new Uint8Array())).toBeNull()
-    expect(decodeMtx(new Uint8Array(10))).toBeNull()
-  })
-
-  it('LZCOMP rejects truncation, source underflow and output overflow', () => {
-    expect(() => decodeLzcomp(new Uint8Array(), 7168 + 64)).toThrow()
-  })
-})
 
 it('LZCOMP decodes literals, dictionary copies and all duplicate commands', () => {
   expect(
@@ -202,11 +191,45 @@ it('MTX decodes all coordinate triplet ranges and preserves explicit bounding bo
   }
 })
 
-it('MTX rejects truncated streams, cyclic composites and invalid table ranges', () => {
+/** a run-length block of 2^doublings runs of 255 bytes, from a few hundred KB at most */
+const runBomb = (doublings: number) =>
+  lzcomp(
+    [
+      240,
+      240,
+      255,
+      65,
+      ...Array.from({ length: doublings }, (_, i) => ({ length: 3 * 2 ** i, distance: 1 })),
+    ],
+    { runLength: true },
+  )
+
+/** an MTX file around three already compressed blocks */
+function mtxBlocks(blocks: Uint8Array[]): Uint8Array {
+  const output = new FontBytes().byte(3)
+  const u24 = (value: number) => output.byte(value >> 16, value >> 8, value)
+  u24(0xffffff)
+  u24(10 + blocks[0]!.length)
+  u24(10 + blocks[0]!.length + blocks[1]!.length)
+  for (const block of blocks) output.append(block)
+  return output.finish()
+}
+
+it('MTX rejects malformed headers, invalid CTF tables and excessive expansion', () => {
+  // headers: too short, all zero, a version other than 3, block offsets out of order
+  expect(decodeMtx(new Uint8Array())).toBeNull()
+  expect(decodeMtx(new Uint8Array(10))).toBeNull()
   const simple = new FontBytes().word(1).compact(0).byte(1, 5).compact(0).compact(0).finish()
   const input = mtx(ctf([simple]))
+  expect(decodeMtx(Uint8Array.of(2, ...input.subarray(1)))).toBeNull()
+  expect(
+    decodeMtx(Uint8Array.of(...input.subarray(0, 4), 0, 0, 10, ...input.subarray(7))),
+  ).toBeNull()
+  // every truncated stream
   for (let length = 0; length < input.length; length++)
     expect(decodeMtx(input.subarray(0, length)), `prefix ${length}`).toBeNull()
+  // CTF: cyclic and missing composite references, a table past the font's end, unused
+  // push and instruction data
   const composite = (child: number) => new FontBytes().word(-1, 0, 0, 1, 1, 3, child, 0, 0).finish()
   expect(decodeMtx(mtx(ctf([composite(1), composite(0)])))).toBeNull()
   expect(decodeMtx(mtx(ctf([composite(99)])))).toBeNull()
@@ -215,23 +238,42 @@ it('MTX rejects truncated streams, cyclic composites and invalid table ranges', 
   expect(decodeMtx(mtx(corrupted))).toBeNull()
   expect(decodeMtx(mtx(ctf([simple]), Uint8Array.of(5)))).toBeNull()
   expect(decodeMtx(mtx(ctf([simple]), new Uint8Array(), Uint8Array.of(5)))).toBeNull()
+  // expansion: compressed input over 32 MiB, and a run-length block that would
+  // expand past 32 MiB from under 400 KB of LZCOMP output
+  const huge = new Uint8Array(MTX_MAX_BYTES + 1)
+  huge.set(input)
+  expect(decodeMtx(huge)).toBeNull()
+  expect(decodeMtx(mtxBlocks([runBomb(18), lzcomp([]), lzcomp([])]))).toBeNull()
 })
 
-it('LZCOMP rejects malformed runs and bounded expansion before writing', () => {
+it('LZCOMP rejects truncation, source underflow and output overflow', () => {
+  // truncation: an empty block and every prefix of a valid one
+  expect(() => decodeLzcomp(new Uint8Array(), 7168 + 64)).toThrow()
+  const valid = lzcomp([65, 66, 67, { length: 3, distance: 1 }])
+  expect(decodeLzcomp(valid, 0xffffff)).toEqual(Uint8Array.of(65, 66, 67, 65, 66, 67))
+  for (let length = 0; length < valid.length; length++)
+    expect(() => decodeLzcomp(valid.subarray(0, length), 0xffffff), `prefix ${length}`).toThrow()
+  // source underflow: a copy from before the dictionary, a run escape without its count
+  // or byte
+  expect(() =>
+    decodeLzcomp(lzcomp([{ length: 3, distance: 10000 }], { length: 16384 }), 0xffffff),
+  ).toThrow()
   for (const tokens of [
     [1, 1],
     [1, 1, 5],
   ]) {
     expect(() => decodeLzcomp(lzcomp(tokens, { runLength: true }), 0xffffff)).toThrow()
   }
+  // output overflow: a copy past the declared length, a declared length or run over the
+  // caller's limit, and runs expanding past 32 MiB (rejected before any output is written)
   expect(() =>
     decodeLzcomp(lzcomp([{ length: 4, distance: 1 }], { length: 2 }), 0xffffff),
   ).toThrow()
-  expect(() =>
-    decodeLzcomp(lzcomp([{ length: 3, distance: 10000 }], { length: 16384 }), 0xffffff),
-  ).toThrow()
-  expect(() => decodeLzcomp(lzcomp([1, 1, 255, 4], { runLength: true }), 0xffffff, 10)).toThrow()
   expect(() => decodeLzcomp(lzcomp([1], { length: 0xffffff }), 0xffffff, 1000)).toThrow()
+  expect(() => decodeLzcomp(lzcomp([1, 1, 255, 4], { runLength: true }), 0xffffff, 10)).toThrow()
+  expect(decodeLzcomp(runBomb(17), 0xffffff)).toHaveLength(2 ** 17 * 255)
+  expect(2 ** 18 * 255).toBeGreaterThan(MTX_MAX_BYTES)
+  expect(() => decodeLzcomp(runBomb(18), 0xffffff)).toThrow()
 })
 
 it('MTX restores signed push values and chunks programs at the instruction limit', () => {
