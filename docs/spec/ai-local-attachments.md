@@ -30,8 +30,9 @@ signatures); a mismatch fails at read time.
 Bounds are fixed: 2 MiB per text file, 16 MiB per document or image file, 16 MiB
 and 32 files per registry, at most one active capture, and 24,000 UTF-16
 characters per read. The retention budget also
-counts every unresolved native byte read, including canceled reads whose capture
-has already closed. A canceled File ID cannot be recaptured until its native read
+counts every unresolved native byte read, text extraction and exact-bytes reads for
+an editor tool (`capture.file`) alike, including canceled reads whose capture has
+already closed. A canceled File ID cannot be recaptured until its native read
 settles; other registered files remain usable within the aggregate limits.
 Registering a batch is
 atomic. IDs are opaque, never paths, never reused, and scoped to the registry.
@@ -41,9 +42,12 @@ Send synchronously captures an immutable allowlist before its first await and
 rejects unknown, removed, duplicate or wrong-session text references before a
 provider call. Canonical filenames come from registered Files, not caller labels.
 Removing a draft reference or registering another file cannot change that run's
-captured files or index order. Removal excludes later sends; host code should
-retain records needed by Retry and remove them only when it no longer offers
-those references. Captures release at settlement; session disposal closes the
+captured files or index order. Removal excludes later sends and frees the file's
+budget once no capture or read holds it. The panel model calls its
+`releaseAttachment` port for an ID as soon as neither the composer nor "Use last
+prompt" offers it (a removed chip, a newer accepted Send, New chat); the host
+maps that port to `registry.remove`, so a long tab session never fills the
+registry with files the user can no longer see. Captures release at settlement; session disposal closes the
 registry and releases its stored/captured File references. Outstanding native
 reads remain accounted until their underlying work settles. Stop, source deactivation, provider
 revocation/Forget and disposal reject late reads. File APIs cannot always abort an
@@ -82,7 +86,8 @@ chunk carry none of them.
   loads), one `--- Page N ---` section per page.
 
 Office parsing runs in a dedicated module worker that is terminated when the read
-ends, is canceled or runs out of time; pdf.js parses in its own worker and the
+ends, is canceled or runs out of time (a worker error or an answer that cannot be
+deserialized ends the read as unreadable at once); pdf.js parses in its own worker and the
 Sheets converter in its worker. Nothing is uploaded or fetched from another origin:
 pdf.js, its worker, CMaps and standard fonts, the Sheets WASM and the OCR files are
 served from the page's own origin.
@@ -108,7 +113,9 @@ recognition (OCR) is off.]`. tesseract.js, its worker, its core and the language
 data load only when a recognition actually starts, always from the page origin
 (`tesseract.js/dist/worker.min.js`, `tesseract-core-simd-lstm.wasm.js` and
 `pdf/tessdata`, the files the PDF editor already ships). Stop terminates the OCR
-worker.
+worker, and the recognition in flight settles as canceled at once (tesseract.js
+never settles it on termination), so the next document in the tab is extracted and
+the file's charge is released.
 
 Cancellation and the time budget end extraction by terminating its worker
 (pdf.js: destroying its loading task). The existing accounting still applies: the
@@ -148,6 +155,7 @@ text registry.
 - `content that does not match the file type fails explicitly`
 - `password-protected documents fail explicitly`
 - `Stop and the time budget cancel extraction and keep the charge until settled`
+- `Stop and the time budget settle a recognition whose terminate never rejects it`
 - `attachment error codes have localized messages in every language`
 - E2E (`e2e/web/agent-attachments.spec.ts`): `docx and pdf attachments reach the
 mocked provider as extracted text only`, `pptx and ods attachments are read in
@@ -192,8 +200,11 @@ failure keeps the panel's generic attachment error.
 Additional bounded-resource acceptance:
 
 - `removed but captured files still count toward registry retention limits`
+- `removing a chip frees its registry budget unless Use last prompt still offers it`
+- `a newer Send and New chat release the attachments nothing offers any more`
 - `canceled unresolved byte reads retain their byte and file-count budget until settlement`
 - `a canceled File ID cannot start overlapping native reads through repeated captures`
+- `a canceled exact-bytes file read keeps its budget until the native read settles`
 - `one run decodes each file once and releases its cache at settlement`
 - `empty files and oversized or inconsistent byte reads fail or end explicitly`
 - `malformed tool input never throws or resolves a file`

@@ -3,12 +3,12 @@ import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { buildSettings } from './build-options.mjs'
 
 const require = createRequire(import.meta.url)
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const viteRoot = dirname(require.resolve('vite/package.json'))
-const { heap } = buildSettings()
+// the full office-engine bundle needs a large heap
+const heap = process.env.GLADOFFICE_BUILD_HEAP_MB ?? '8192'
 const result = spawnSync(
   process.execPath,
   [

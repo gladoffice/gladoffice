@@ -62,7 +62,8 @@ In right-to-left languages the order mirrors.
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
-- **Recent files.** A list with search. Each entry shows its type, size and date.
+- **Recent files.** A list with search. Each entry shows its type, size and date, the
+  size and date in the interface language (`Intl`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
   | Types                                                              | Editor      |
@@ -78,6 +79,11 @@ In right-to-left languages the order mirrors.
   Any other text file opens in Code & Text. Binary files that no editor supports are
   rejected with a message.
 
+- After the first paint, the shell prefetches the editors' code (or on hover, for the
+  one about to open). Engine WASM is compiled in one worker, never on the page's
+  thread, and that worker is closed once every compile it was given has finished.
+  Test: `closes the WASM compile worker once every compile it was given has finished`.
+
 ## Files
 
 - **Opening.** Open (Ctrl/⌘O), from the file picker, a drop, or the PWA file handler.
@@ -85,6 +91,13 @@ In right-to-left languages the order mirrors.
   except while the editor shows its own opening progress (`EditorContext.onOpeningProgress`,
   sent as `opening-progress`): a Docs file converting through the office converter
   shows its phase and Cancel, which must stay in front of the user.
+  An editor that has not loaded after 15 s, or that fails to start, gets a panel with
+  "Could not open …" and Try again, worded in the current language (an editor's own
+  failure reason is shown as it came); an editor that loads after all removes the
+  panel. A save asked of an island before its editor loaded fails with the shell's
+  own "not ready" text. Tests: `an editor that loads after the 15 s limit clears its
+failure panel`, `a capture before the editor has loaded fails as not ready, without
+English text`.
 - **Picked sources are not recent files.** A file an editor picks to use, not to open
   in a tab (a picture to insert, an AI attachment, a workbook to merge, a document to
   compare, pages to insert into a PDF), is read with `files.open({ record: false })`:
@@ -98,6 +111,11 @@ In right-to-left languages the order mirrors.
     except RTF, which stays a document. Tests:
     - `rejects a workbook saved under a .csv name before opening a writer`
     - `lets plain text take another extension`
+- **Printing.** Ctrl/⌘P asks the active editor to print (`{ type: 'print' }`); the
+  editor prints with its own dialog or page, never the shell page. An editor mounted
+  in the shell page gets it as an `gladoffice-print-request` event. A key the editor
+  already handled (Code's own Ctrl/⌘P in its text) is not sent again. Test:
+  `Ctrl+P from the shell reaches an in-page editor as one print request`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
@@ -134,16 +152,33 @@ file is written`. Save, background recovery and editors without a format list ar
   the 120 s. Tests: `a slow save that keeps reporting progress outlives the capture
 timeout`, `a save that stops reporting progress still times out`.
 - **Recovery.**
-  - A recovery copy is written within seconds of each edit.
-  - Open tabs come back after a reload.
+  - A recovery copy is written within seconds of each edit. A document that exists
+    nowhere else (a new document, one made from a template) also gets one shortly
+    after it opens. An opened or saved file the user has not edited gets none:
+    editors re-zip or stamp an untouched document, so its copy would come back as
+    unsaved work. Test: `an opened file viewed without edits gets no recovery copy
+and comes back clean`.
+  - Only a successful save clears a tab's unsaved state. An editor reporting a clean
+    state (after an undo, or while serializing) does not.
+  - Open tabs come back after a reload. A tab comes back unsaved only if it was
+    unsaved, or its recovery copy differs from its saved file.
+  - A background capture the editor declines or cancels (it is busy, or edits keep
+    landing) is retried later and never shown as an error. Test: `a background
+capture the editor cancels is not reported as a recovery failure`.
   - Closing a tab with unsaved changes asks Save, Discard or Cancel.
   - A successful save removes the tab's recovery copy, unless the user edited during
     the save (the next recovery copy then follows). A recovery copy written before the
     save is older than the saved file and is never restored over it. Test:
     `a successful save removes an older recovery copy so a reload opens the saved file`.
-  - Closing a clean tab that has no saved file (a new document, or a converted copy of
-    an opened CSV, XLS or ODS file) removes its recovery copy, so the next start does
-    not offer it. Test: `closing an untouched new document leaves no recovery copy`.
+  - Closing a clean tab removes its recovery copy, so the next start does not offer it
+    and an older copy never comes back over a newer file. This includes a tab with no
+    saved file (a new document, or a converted copy of an opened CSV, XLS or ODS
+    file). Tests: `closing an untouched new document leaves no recovery copy`,
+    `closing a clean tab removes its recovery copy, so an older copy is never offered
+as newer`.
+  - Discarding changes and reopening the file in its other editor (Markdown in Docs,
+    CSV as text) opens the saved file, not the discarded edit. Test: `reopening in
+the other editor after Discard opens the saved file, not the discarded edit`.
 - Every editor shows the same **File** menu: Open, Save, Save As, then that editor's
   export items.
 - **PowerPoint files** open in a Slides tab, with a strip above the editor when the
@@ -155,7 +190,10 @@ timeout`, `a save that stops reporting progress still times out`.
 Status messages, errors and offers such as "Update ready · Reload" appear in one live
 region (`#notices`, `aria-live="polite"`; each notice is `role="status"`, or `alert` for
 an error). Plain status messages leave after 7 s; errors and notices with an action stay
-until dismissed. A notice never takes focus.
+until dismissed. A notice never takes focus. The shell's own notices are worded when
+shown, so one that stays follows a language switch; a note an editor already translated
+is shown as written. Test: `a notice that stays follows a language switch; an editor
+note stays as written`.
 
 - **Wide windows:** a stack at the bottom inline-end corner, over the page.
 - **Phones (650px and narrower):** a strip between the header and the editor, in the
@@ -192,10 +230,11 @@ open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
-unused. It offers: new document of each kind, open file, recent
-files, switch tab, theme, language, AI settings, opening or closing the AI assistant
-(while a provider is configured and an editor tab is active), and the active editor's
-commands.
+unused. It offers: new document of each kind, open file (any, or a PDF), save and
+save as (while an editor tab is active), Home, switch tab, theme, language, AI
+settings, and opening or closing the AI assistant (while a provider is configured
+and an editor tab is active). Recent files are on Home; editor commands are in each
+editor's own menus.
 
 ## Agent dock
 
@@ -237,7 +276,8 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   or pastes. They are registered with the tab session's
   `createAgentAttachmentRegistry` (docs/spec/ai-local-attachments.md); a refused file
   shows the localized reason (unsupported, too large, too many, image without OCR)
-  and is not attached. An OCR checkbox beside Attach, off for each new tab session,
+  and is not attached. A file the composer and "Use last prompt" no longer offer is removed
+  from the registry (`releaseAttachment`), so its size and count are freed. An OCR checkbox beside Attach, off for each new tab session,
   opts that session into on-device text recognition for images and scanned PDF pages
   (docs/spec/ai-local-attachments.md, Shell dock OCR toggle).
 - **Language and theme** follow the shell live: the panel's dictionaries load lazily
@@ -317,6 +357,7 @@ Unit tests (`apps/web/tests/agent-dock.test.ts`):
 - `launch failures leave the composer untouched and are reported once`
 - `send-preset resolves only trusted presets for the tab kind`
 - `attachments register only picked files with the tab session registry`
+- `removing an attachment chip frees it in the tab session registry`
 - `dispose releases every model`
 - `a failed launch releases its captured selection`
 - `New chat abandons the writer, releases queued selections and clears the session`

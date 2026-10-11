@@ -17,15 +17,8 @@ From the repository root, after installing the pinned dependencies and building 
 - `bunx playwright install --with-deps chromium firefox webkit` installs browser test prerequisites on a supported Ubuntu host.
 - `bunx playwright test -c e2e/web/playwright.config.ts` runs the real suite in all three engines against production output.
 
-For constrained builders, `GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 bun run build:web`
-uses the explicit low-memory profile. Stop competing tests, typechecks, browsers and
-builds first; 4,608 MiB is the JavaScript heap limit, not total RAM needed. The profile
-preserves all content, minification and security/artifact/budget checks. It rejects
-unsupported source-map and watch settings rather than weakening them. Final sequential
-Brotli/gzip reporting can take several minutes after Vite prints its build timing;
-wait for process exit and then run `node tools/check-web-build.mjs` before previewing.
-Use the native environment-variable syntax on Windows. See the
-[build profile contract](../../docs/spec/build-memory-profile.md) for details.
+Final Brotli/gzip reporting can take minutes after Vite prints its build timing; wait
+for the process to exit, then run `node tools/check-web-build.mjs` before previewing.
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` only to use an already-installed Chrome/Chromium executable. `PLAYWRIGHT_BROWSERS_PATH` can select a separately provisioned browser cache. For local shell-only development, `GLADOFFICE_TEST_DEV=1` makes the Playwright server run Vite instead of preview. Offline/service-worker tests require production output; do not count a development run as production verification.
 

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { defineConfig, devices } from '@playwright/test'
 
+// Tests own port 4174; 4173 is the developer's own server (AGENTS.md).
+const port = 4174
+
 export default defineConfig({
   testDir: '.',
   testMatch: '**/*.spec.ts',
@@ -12,7 +15,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: [['list'], ['html', { outputFolder: '../../playwright-report/web', open: 'never' }]],
   use: {
-    baseURL: process.env.GLADOFFICE_TEST_URL ?? 'http://127.0.0.1:4173',
+    baseURL: process.env.GLADOFFICE_TEST_URL ?? `http://127.0.0.1:${port}`,
     acceptDownloads: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -31,10 +34,8 @@ export default defineConfig({
   webServer: process.env.GLADOFFICE_TEST_URL
     ? undefined
     : {
-        command: process.env.GLADOFFICE_TEST_DEV
-          ? 'bun run --filter @gladoffice/web dev'
-          : 'bun run --filter @gladoffice/web preview',
-        url: 'http://127.0.0.1:4173',
+        command: `bunx vite ${process.env.GLADOFFICE_TEST_DEV ? '' : 'preview '}--config ../../apps/web/vite.config.ts --port ${port} --strictPort`,
+        url: `http://127.0.0.1:${port}`,
         reuseExistingServer: !process.env.CI,
         timeout: 30_000,
       },

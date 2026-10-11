@@ -28,14 +28,17 @@ startWorkspace()
 
 registerServiceWorker(
   (apply) =>
-    notify(t('updateReady'), false, {
-      label: t('reload'),
+    notify(() => t('updateReady'), false, {
+      label: () => t('reload'),
       run: () => {
         if (confirmReload()) void prepareReload().then(apply)
       },
     }),
   (error) =>
-    notify(error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error }), true),
+    notify(
+      () => (error === undefined ? t('offlineCacheFull') : t('offlineCacheFailed', { error })),
+      true,
+    ),
 )
 startIdlePrefetch()
 
@@ -59,7 +62,7 @@ async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {
   try {
     for (const file of await platform.files.openHandles(handles)) await openFile(file)
   } catch (error) {
-    notify(t('openFailed', { error: messageForError(error) }), true)
+    notify(() => t('openFailed', { error: messageForError(error) }), true)
   }
 }
 if (isTauri()) void onDesktopOpen(openFromSystem)

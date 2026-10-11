@@ -230,6 +230,19 @@ describe('agent dock controller', () => {
     expect(a.session.send).not.toHaveBeenCalled()
   })
 
+  it('removing an attachment chip frees it in the tab session registry', async () => {
+    const { controller } = setup()
+    const a = fakeSession('s-a')
+    const registry = createAgentAttachmentRegistry('s-a')
+    const remove = vi.spyOn(registry, 'remove')
+    controller.sync([source('a', a.session, { attachments: registry })], 'a')
+    const model = controller.model('a')!
+    await model.prepareAttachments([new File(['hello'], 'notes.txt', { type: 'text/plain' })])
+    const [chip] = model.snapshot.attachments
+    model.removeAttachment(chip!.id)
+    expect(remove).toHaveBeenCalledExactlyOnceWith(chip!.id)
+  })
+
   it('a failed launch releases its captured selection', async () => {
     const { controller } = setup()
     const a = fakeSession('s-a')

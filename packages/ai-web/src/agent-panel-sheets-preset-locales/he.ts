@@ -13,7 +13,6 @@ export default {
     prompt: 'נתח את הנתונים בגיליון זה וסכם ממצאים עיקריים, מגמות וחריגות',
   },
   'sheets.translate': {
-    label: 'תרגם',
     prompt: 'תרגם את הטקסט בטווח הנבחר ל{language} וכתוב את התרגומים חזרה לאותם תאים.',
   },
 } satisfies AgentPanelSheetsPresetStrings

@@ -533,7 +533,7 @@
               disabled={busy || snapshot.submitting}
               onclick={() => model.restoreLastRequest()}>{t('restorePrompt')}</button
             >{/if}
-          {#if snapshot.queuePreparing || ['preparing', 'running', 'stopping'].includes(snapshot.session.status)}
+          {#if snapshot.queuePreparing || busy}
             <button
               class="primary"
               type="button"

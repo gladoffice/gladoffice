@@ -7,6 +7,6 @@ import { notify } from './notices.svelte'
 /** Switch live (no reload) and remember the choice; the shell broadcasts it to editors. */
 export async function changeLanguage(lang: Lang): Promise<void> {
   const shown = await setLanguage(lang)
-  if (shown !== lang) notify(t('languageLoadFailed'), true)
-  else if (!storeLanguage(lang)) notify(t('languageSaveFailed'), true)
+  if (shown !== lang) notify(() => t('languageLoadFailed'), true)
+  else if (!storeLanguage(lang)) notify(() => t('languageSaveFailed'), true)
 }

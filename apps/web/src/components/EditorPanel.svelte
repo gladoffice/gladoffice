@@ -32,7 +32,7 @@
   {#if tab.failure}
     <div class="editor-loading editor-error" role="status">
       <h2>{t('couldNotOpenTitle', { name: tab.title })}</h2>
-      <p>{tab.failure}</p>
+      <p dir="auto">{tab.failure === true ? t('editorLoadFailed') : tab.failure}</p>
       <button class="primary-button" onclick={() => retryTab(tab)}>{t('tryAgain')}</button>
     </div>
   {:else if !tab.mounted && !tab.openingProgress}

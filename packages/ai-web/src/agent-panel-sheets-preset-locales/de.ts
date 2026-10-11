@@ -14,7 +14,6 @@ export default {
       'Analysiere die Daten in diesem Blatt und fasse wichtige Erkenntnisse, Trends und Auffälligkeiten zusammen',
   },
   'sheets.translate': {
-    label: 'Übersetzen',
     prompt:
       'Übersetze den Text der Auswahl nach {language} und schreibe die Übersetzungen in dieselben Zellen zurück.',
   },

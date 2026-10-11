@@ -13,7 +13,6 @@ export default {
     prompt: 'Analyzuj data v tomto listu a shrň klíčová zjištění, trendy a anomálie',
   },
   'sheets.translate': {
-    label: 'Přeložit',
     prompt:
       'Přelož text ve vybrané oblasti do jazyka {language} a zapiš překlady zpět do stejných buněk.',
   },

@@ -13,7 +13,6 @@ export default {
     prompt: '이 시트의 데이터를 분석하고 주요 발견 사항, 추세, 이상값을 요약해 주세요',
   },
   'sheets.translate': {
-    label: '번역',
     prompt: '선택한 범위의 텍스트를 {language}로 번역하여 원래 셀에 다시 써 주세요.',
   },
 } satisfies AgentPanelSheetsPresetStrings

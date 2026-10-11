@@ -68,11 +68,11 @@ without configured access.
 
 ## Language, theme and focus
 
-All UI labels use the new English source/schema in `agent-panel-strings.ts`.
-Translation authoring and linguistic review remain assigned to Sol 6.1 high.
-The caller swaps complete dictionaries and `lang` together; this implementation
-must not claim all 21 translations are delivered until those files exist. Tests
-use synthetic English-prefixed strings to verify live updates mechanically.
+All UI labels use the English source/schema in `agent-panel-strings.ts`; the 20
+other languages are bundled in `agent-panel-locales`, written and reviewed by the
+delegated translator (AGENTS.md, Who does what). The caller swaps complete
+dictionaries and `lang` together. Tests check every bundle against the English
+schema and switch a live panel through all 21 languages.
 Arabic/Hebrew use the shared `htmlDir` helper. The narrow layout uses logical CSS
 properties, wrapping controls and bounded scroll regions. Colors use existing
 chrome tokens, never document content colors or literal color values.
@@ -131,8 +131,7 @@ and `changeLanguage(lang)`. It lazy-loads only a bundled non-English dictionary,
 then publishes `{lang, strings}` atomically. Failed or superseded loads retain the
 prior snapshot and return `false`; the shell can use its existing language-error
 notice. The host must update both panel props in the same render. Locale loading
-has no provider or editor dependency. The new `agent-panel-locales` directory is
-owned exclusively by the delegated translator.
+has no provider or editor dependency.
 
 The standalone provider `complete()` API remains buffered for compatibility. The
 shared-agent transport uses the incremental direct-provider contract below; panel
@@ -166,9 +165,9 @@ rechecks the queue and runtime state; a changed queue is not silently cleared.
 The panel never uses a browser confirm dialog or changes document/history state
 while discarding pending annotations.
 
-The base 46 labels remain unchanged. `agent-panel-queue-strings.ts` provides a
-separate 12-key English source for delegated queue translations. Locale bundles
-must load both dictionaries before swapping the visible language.
+`agent-panel-queue-strings.ts` is the queue's own English source, translated in
+`agent-panel-queue-locales`. Locale bundles must load both dictionaries before
+swapping the visible language.
 
 - `batch Send resolves one captured batch and consumes only after acceptance`
 - `batch rejection preserves all queued rows and releases the temporary capture`

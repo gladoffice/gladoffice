@@ -13,7 +13,6 @@ export default {
     prompt: '分析這個表格的資料,總結關鍵發現、趨勢和異常',
   },
   'sheets.translate': {
-    label: '翻譯',
     prompt: '把目前選取範圍的文字翻譯成{language},並把譯文寫回原儲存格。',
   },
 } satisfies AgentPanelSheetsPresetStrings

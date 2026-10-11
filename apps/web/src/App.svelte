@@ -33,7 +33,9 @@
     dockLoading = true
     import('./components/AgentDock.svelte')
       .then((module) => (AgentDock = module.default))
-      .catch((error) => notify(t('agentDockLoadFailed', { error: messageForError(error) }), true))
+      .catch((error) =>
+        notify(() => t('agentDockLoadFailed', { error: messageForError(error) }), true),
+      )
       .finally(() => (dockLoading = false))
   })
 
@@ -58,7 +60,8 @@
   })
 
   function keydown(event: KeyboardEvent): void {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey) return
+    // an editor that handled the key itself (Code's own Ctrl+P) wins
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return
     const key = event.key.toLowerCase()
     const tab = activeTab()
     if (key === 'o') {

@@ -13,7 +13,6 @@ export default {
     prompt: 'Analiza los datos de esta hoja y resume los hallazgos clave, tendencias y anomalías',
   },
   'sheets.translate': {
-    label: 'Traducir',
     prompt:
       'Traduce el texto del rango seleccionado a {language} y escribe las traducciones en las mismas celdas.',
   },

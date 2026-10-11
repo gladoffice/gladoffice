@@ -13,7 +13,6 @@ export default {
     prompt: 'Analizza i dati di questo foglio e riassumi risultati chiave, tendenze e anomalie',
   },
   'sheets.translate': {
-    label: 'Traduci',
     prompt:
       "Traduci il testo dell'intervallo selezionato in {language} e riscrivi le traduzioni nelle stesse celle.",
   },

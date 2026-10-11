@@ -57,6 +57,21 @@ class Canceled extends Error {}
 function check(signal: AbortSignal): void {
   if (signal.aborted) throw new Canceled()
 }
+/** Rejects on abort: tesseract.js terminate() never settles a recognition in flight. */
+function recognizeUntil(
+  recognizer: AttachmentRecognizer,
+  image: Uint8Array,
+  signal: AbortSignal,
+): Promise<string> {
+  check(signal)
+  const work = recognizer.recognize(image)
+  work.catch(() => {})
+  return new Promise((resolve, reject) => {
+    const abort = () => reject(new Canceled())
+    signal.addEventListener('abort', abort, { once: true })
+    void work.finally(() => signal.removeEventListener('abort', abort)).then(resolve, reject)
+  })
+}
 
 type Magic = 'zip' | 'ole2' | 'pdf' | 'png' | 'jpeg' | 'webp' | 'bmp' | 'unknown'
 function sniff(bytes: Uint8Array): Magic {
@@ -140,8 +155,7 @@ export async function extractAttachmentText(
         if (!['png', 'jpeg', 'webp', 'bmp'].includes(magic)) return { ok: false, error: MISMATCH }
         if (!context.ocr) return { ok: false, error: OCR_OFF }
         recognizer = await backends.recognizer(ocrLanguages(context.ocr))
-        check(signal)
-        const text = await recognizer.recognize(bytes)
+        const text = await recognizeUntil(recognizer, bytes, signal)
         check(signal)
         return { ok: true, text: bounded(text.trim(), limits.maxExtractedChars) }
       }
@@ -212,8 +226,7 @@ async function pdfText(
             recognizer = await backends.recognizer(ocrLanguages(ocr))
             started(recognizer)
           }
-          check(signal)
-          const recognized = (await recognizer.recognize(image)).trim()
+          const recognized = (await recognizeUntil(recognizer, image, signal)).trim()
           text = [text, recognized].filter(Boolean).join('\n')
         }
       }
@@ -290,7 +303,10 @@ const defaultBackends: AttachmentBackends = {
         finish(() =>
           event.data.ok ? resolve(event.data.text) : reject(new Error('Unreadable document.')),
         )
-      worker.onerror = () => finish(() => reject(new Error('Unreadable document.')))
+      // a crash or an answer that cannot be deserialized ends the read at once, not at
+      // the time budget
+      worker.onerror = worker.onmessageerror = () =>
+        finish(() => reject(new Error('Unreadable document.')))
       const copy = bytes.slice()
       worker.postMessage({ kind, bytes: copy, maxChars } satisfies OfficeWorkerRequest, [
         copy.buffer,

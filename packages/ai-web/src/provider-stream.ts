@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AiConfiguration, Completion, Provider, ToolCall } from './types'
 
-type Json = Record<string, unknown>
-const object = (value: unknown): Json =>
+/** Lenient readers of provider JSON: a missing or wrong-typed field reads as empty. */
+export type Json = Record<string, unknown>
+export const object = (value: unknown): Json =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {}
-const array = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
-const string = (value: unknown): string => (typeof value === 'string' ? value : '')
+export const array = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
+export const string = (value: unknown): string => (typeof value === 'string' ? value : '')
 /** How a provider request failed; the panel shows one localized message per kind. */
 export type ProviderErrorKind = 'unauthorized' | 'rate-limit' | 'network' | 'endpoint'
 /** A failure of the provider request itself. Its message is fixed text, never provider data. */

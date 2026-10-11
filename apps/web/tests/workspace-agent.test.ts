@@ -408,3 +408,34 @@ it('workspace OCR is off by default and set per session with the UI language', a
   expect(() => a.agentMount!.attachments!.register([image()])).toThrow()
   expect(fetch).not.toHaveBeenCalled()
 })
+
+it('workspace mount exposes a remote edit queue and track port only when the editor announces them', async () => {
+  const { createWorkspaceAgentMount } = await import('../src/workspace-agent')
+  const mount = (sessionId: string) =>
+    createWorkspaceAgentMount({
+      sessionId,
+      send: vi.fn(),
+      alive: () => true,
+      changed: vi.fn(),
+      launch: vi.fn(),
+      getLang: () => 'en',
+    })
+  const plain = mount('s-plain')
+  plain.receive({ type: 'agent-ready', sessionId: 's-plain', available: true })
+  expect(plain.editQueue).toBeUndefined()
+  expect(plain.track).toBeUndefined()
+  // Both exist as soon as agent-ready arrives, before the session (and so the dock's
+  // model) is created, even if the editor's first track snapshot comes later.
+  const docs = mount('s-docs')
+  docs.receive({
+    type: 'agent-ready',
+    sessionId: 's-docs',
+    available: true,
+    queue: true,
+    track: true,
+  })
+  expect(docs.session).toBeUndefined()
+  expect(docs.editQueue).toBeDefined()
+  expect(docs.track?.snapshot).toEqual({ track: false, forced: false })
+  await Promise.all([plain.dispose(), docs.dispose()])
+})

@@ -187,7 +187,7 @@
       if (!controller.model(current.id)) return
       current.agentLaunch = undefined
       void controller.launch(current.id, request).then((reply) => {
-        if (!reply.ok && workspace.active === current.id) notify(t('agentLaunchFailed'), true)
+        if (!reply.ok && workspace.active === current.id) notify(() => t('agentLaunchFailed'), true)
       })
     })
   })
@@ -196,7 +196,7 @@
     const lang = currentLang()
     void locale.changeLanguage(lang).then((changed) => {
       if (!changed && currentLang() === lang && locale.snapshot.lang !== lang)
-        notify(t('languageLoadFailed'), true)
+        notify(() => t('languageLoadFailed'), true)
     })
   })
   // Attachment reasons and the OCR label follow the shell language.

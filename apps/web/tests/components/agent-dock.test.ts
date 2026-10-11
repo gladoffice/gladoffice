@@ -144,7 +144,8 @@ describe('AgentDock', () => {
       selectionId: 'sel-1',
     }
     flushSync()
-    await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('shell:agentLaunchFailed', true))
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledWith(expect.any(Function), true))
+    expect(notify.mock.calls[0]![0]()).toBe('shell:agentLaunchFailed')
     expect(agentDock.open).toBe(false)
   })
 

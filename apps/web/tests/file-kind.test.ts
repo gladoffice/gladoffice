@@ -108,10 +108,14 @@ describe('Home categories', () => {
 })
 
 describe('safe display helpers', () => {
-  it('formats sizes without dropping the byte count', () => {
-    expect(formatBytes(0)).toBe('0 B')
-    expect(formatBytes(1024)).toBe('1.0 KB')
-    expect(formatBytes(1024 ** 2)).toBe('1.0 MB')
+  it('formats sizes in the interface language without dropping the byte count', () => {
+    // ICU picks the space (narrow no-break in French); compare the words only
+    const size = (bytes: number, lang: string) => formatBytes(bytes, lang).replace(/\s/g, ' ')
+    expect(size(0, 'en')).toBe('0 byte')
+    expect(size(1024, 'en')).toBe('1.0 kB')
+    expect(size(1024 ** 2, 'en')).toBe('1.0 MB')
+    expect(size(1536, 'de')).toBe('1,5 kB')
+    expect(size(1024, 'fr')).toBe('1,0 ko')
   })
   it('shows the real error rather than generic success', () => {
     expect(messageForError(new Error('Quota exceeded'))).toBe('Quota exceeded')

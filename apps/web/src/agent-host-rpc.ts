@@ -10,6 +10,7 @@ import type {
   AgentLaunchRequest,
   Reply,
 } from '@gladoffice/platform'
+import { record, id, keys } from './rpc-shapes'
 
 export type AgentHostRequest = {
   type: 'agent-host-request'
@@ -29,12 +30,6 @@ export type AgentHostLaunch = {
   request: AgentLaunchRequest
 }
 const MAX_BYTES = 64 * 1024 * 1024
-const record = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === 'object' && !Array.isArray(value)
-const id = (value: unknown): value is string =>
-  typeof value === 'string' && value.length > 0 && value.length <= 256
-const keys = (value: Record<string, unknown>, allowed: string[]) =>
-  Object.keys(value).every((key) => allowed.includes(key))
 const failure = (code: 'invalid' | 'disposed' | 'timeout', message: string): Reply<never> => ({
   ok: false,
   code,

@@ -186,7 +186,19 @@ export function createAgentAttachmentRegistry(
   const entries = new Map<string, Entry>()
   // File.arrayBuffer may outlive cancellation. Keep its resource charge until
   // native settlement, independently of the capture's model-facing authority.
-  const inFlight = new Map<string, AgentLocalAttachment>()
+  const inFlight = new Map<string, { metadata: AgentLocalAttachment; reads: number }>()
+  /** Charges `entry` until `work` settles (text and exact-bytes reads alike). */
+  const charged = <T>(entry: Entry, work: Promise<T>): Promise<T> => {
+    const id = entry.metadata.id
+    const held = inFlight.get(id) ?? { metadata: entry.metadata, reads: 0 }
+    held.reads++
+    inFlight.set(id, held)
+    const settle = () => {
+      if (--held.reads === 0 && inFlight.get(id) === held) inFlight.delete(id)
+    }
+    work.then(settle, settle)
+    return work
+  }
   const namespace = globalThis.crypto.randomUUID()
   let sequence = 0
   let totalBytes = 0
@@ -200,7 +212,10 @@ export function createAgentAttachmentRegistry(
       if (disposed) throw unavailable('The attachment registry is closed.')
       // Count each ID once even if both a capture and a native read retain it.
       const pinned = new Map<string, AgentLocalAttachment>()
-      for (const file of [...(active?.files ?? []), ...inFlight.values()]) {
+      for (const file of [
+        ...(active?.files ?? []),
+        ...[...inFlight.values()].map(({ metadata }) => metadata),
+      ]) {
         if (!entries.has(file.id)) pinned.set(file.id, file)
       }
       if (entries.size + pinned.size + files.length > ATTACHMENT_LIMITS.maxFiles)
@@ -349,14 +364,12 @@ export function createAgentAttachmentRegistry(
           if (text === undefined) {
             let work = pending.get(id)
             if (!work) {
-              inFlight.set(id, entry.metadata)
               let resolve!: (value: Decoded) => void
               work = new Promise<Decoded>((done) => (resolve = done))
               pending.set(id, work)
-              void readWhole(entry, resolve).then((value) => {
+              void charged(entry, readWhole(entry, resolve)).then((value) => {
                 resolve(value)
                 pending.delete(id)
-                inFlight.delete(id)
               })
             }
             const value = await cancellable<Decoded>(
@@ -396,10 +409,13 @@ export function createAgentAttachmentRegistry(
             }
           const limit = byteLimit(entry.kind)
           const buffer = await cancellable<ArrayBuffer | null>(
-            entry.file
-              .slice(0, limit + 1)
-              .arrayBuffer()
-              .catch(() => null),
+            charged(
+              entry,
+              entry.file
+                .slice(0, limit + 1)
+                .arrayBuffer()
+                .catch(() => null),
+            ),
             signal ? [controller.signal, signal] : [controller.signal],
             null,
           )

@@ -13,7 +13,6 @@ export default {
     prompt: 'このシートのデータを分析し、主な発見・傾向・異常値をまとめてください',
   },
   'sheets.translate': {
-    label: '翻訳',
     prompt: '選択範囲のテキストを{language}に翻訳し、訳文を元のセルに書き戻してください。',
   },
 } satisfies AgentPanelSheetsPresetStrings

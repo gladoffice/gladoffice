@@ -4,7 +4,7 @@ import { expect, type FrameLocator, type Locator, type Page, type TestInfo } fro
 import { htmlDir, htmlLang, type Lang } from '../../packages/i18n/src/index'
 import { nativeLanguageNames } from '../../apps/web/src/language'
 import { FILE_MENU_LABELS } from '../../packages/ui/src/strings-file-menu'
-import { fallbackFileApis } from './helpers'
+import { chooserOrDownload, fallbackFileApis } from './helpers'
 
 // Geometry/keyboard/mouse profiles only. These are not mobile OS or true-touch contexts.
 export const mobileProfiles = (['en', 'de', 'ar'] as const).flatMap((lang) =>
@@ -236,14 +236,7 @@ export async function saveMobileBytes(
   // Editors that write several formats first ask for the type (docs/spec/shell.md,
   // Save as type); keep the current one and require the chooser to be reachable too.
   const chooser = page.locator('#save-format-dialog')
-  const first = await Promise.race([
-    next.then(() => 'download' as const),
-    chooser.waitFor({ state: 'visible' }).then(
-      () => 'chooser' as const,
-      () => 'download' as const,
-    ),
-  ])
-  if (first === 'chooser') {
+  if ((await chooserOrDownload(chooser, next)) === 'chooser') {
     // The download starts at the chooser's Save, so wait for it from there: walking
     // the chooser's controls can outlast the action timeout of the first wait.
     next.catch(() => {})

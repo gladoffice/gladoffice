@@ -13,7 +13,6 @@ export default {
     prompt: 'حلّل بيانات هذا الجدول ولخّص أهم النتائج والاتجاهات والقيم الشاذة',
   },
   'sheets.translate': {
-    label: 'ترجمة',
     prompt: 'ترجم نص النطاق المحدد إلى {language} واكتب الترجمات في الخلايا نفسها.',
   },
 } satisfies AgentPanelSheetsPresetStrings

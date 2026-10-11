@@ -14,7 +14,6 @@ export default {
       'Analysez les données de cette feuille et résumez les principaux constats, tendances et anomalies',
   },
   'sheets.translate': {
-    label: 'Traduire',
     prompt:
       'Traduis le texte de la sélection en {language} et réécris les traductions dans les mêmes cellules.',
   },

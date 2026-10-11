@@ -12,13 +12,14 @@ export const agentPanelSheetsPresetEnglish = {
     label: 'AI Analyze',
     prompt: 'Analyze the data in this sheet and summarize key findings, trends, and anomalies',
   },
+  // the Translate entries are labelled with each target language's own name
   'sheets.translate': {
-    label: 'Translate',
     prompt:
       'Translate the text in the selected range into {language} and write the translations back to the same cells.',
   },
 } as const
 
+type English = typeof agentPanelSheetsPresetEnglish
 export type AgentPanelSheetsPresetStrings = {
-  [Id in keyof typeof agentPanelSheetsPresetEnglish]: { label: string; prompt: string }
+  [Id in keyof English]: { [Field in keyof English[Id]]: string }
 }

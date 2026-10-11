@@ -82,21 +82,22 @@ export class Tab {
   openingProgress = $state(false)
   saving = $state(false)
   saveMethod = $state<'file-system' | 'download' | undefined>()
-  /** Set when the editor could not start; the panel offers a retry. */
-  failure = $state<string | undefined>()
+  /**
+   * Set when the editor could not start; the panel offers a retry. `true`: it did not
+   * load in time (the panel says so in the current language); otherwise the reason.
+   */
+  failure = $state<string | true | undefined>()
   /** Mount identity is never saved or restored with a tab. */
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
-  saveVersion = 0
   generation = 0
   closed = false
   closing = false
   recovery = new RecoveryQueue()
   frame?: HTMLIFrameElement
   channel?: MessagePort
-  serialization?: Promise<OfficeFile>
   autosaveTimer?: number
   loadingTimer?: number
   lastAutosaveError?: string
@@ -212,7 +213,9 @@ function saveSession(): Promise<void> {
   }
   return platform.settings
     .set('shell.session', session)
-    .catch((error) => notify(t('rememberTabsFailed', { error: messageForError(error) }), true))
+    .catch((error) =>
+      notify(() => t('rememberTabsFailed', { error: messageForError(error) }), true),
+    )
 }
 
 function scheduleSession(): void {
@@ -232,24 +235,16 @@ function armCaptureTimeout(requestId: string): void {
   }, 120_000)
 }
 
+/** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 function serialize(tab: Tab, background = false, format?: string): Promise<OfficeFile> {
-  // a capture in a chosen format is never shared with another request
-  if (tab.serialization && !format) return tab.serialization
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
-  const promise = new Promise<OfficeFile>((resolve, reject) => {
+  return new Promise<OfficeFile>((resolve, reject) => {
     requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0 })
     armCaptureTimeout(requestId)
     tab.send({ type: 'serialize', requestId, background, ...(format ? { format } : {}) })
   })
-  tab.serialization = promise
-  void promise
-    .finally(() => {
-      tab.serialization = undefined
-    })
-    .catch(() => {})
-  return promise
 }
 
 const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
@@ -269,10 +264,11 @@ async function persistRecovery(tab: Tab): Promise<void> {
     tab.lastAutosaveError = undefined
     scheduleSession()
   } catch (error) {
-    if (error instanceof BackgroundCaptureDeferred) return
+    // an editor that cannot capture now (busy, or edits still landing) is asked again later
+    if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
     const message = messageForError(error)
     if (message !== tab.lastAutosaveError)
-      notify(t('recoveryFailed', { name: tab.title, error: message }), true)
+      notify(() => t('recoveryFailed', { name: tab.title, error: message }), true)
     tab.lastAutosaveError = message
   }
 }
@@ -327,15 +323,13 @@ async function removeRecovery(id: string): Promise<void> {
   try {
     await platform.autosave.remove(id)
   } catch (error) {
-    notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
+    notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
   }
 }
 
 export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
   tab.saving = true
-  // A write can succeed even if the subsequent local recovery update fails.
-  tab.saveVersion += 1
   let reopen: OfficeFile | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
@@ -345,8 +339,8 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     const format = needsSaveFormatChoice(saveAs, tab.saveFormats)
       ? await askSaveFormat(tab.title, tab.saveFormats!, current)
       : undefined
+    // waits for a recovery capture in flight
     await tab.recovery.pause()
-    if (tab.serialization) await tab.serialization
     const generation = tab.generation
     // what a Save As in another format changed, in the user's language; not file data
     const { notices = [], ...file } = (await serialize(tab, false, format?.id)) as EditorCapture
@@ -381,14 +375,16 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     return true
   } catch (error) {
     if (error instanceof SavePersistenceError) {
+      const { method } = error.result
       notify(
-        t(error.result.method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {
-          error: messageForError(error),
-        }),
+        () =>
+          t(method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {
+            error: messageForError(error),
+          }),
         true,
       )
     } else if (!isPlatformCancellation(error))
-      notify(t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
+      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
     return false
   } finally {
     tab.saving = false
@@ -420,21 +416,20 @@ export async function closeTab(tab: Tab): Promise<void> {
           if (tab.file) await platform.autosave.remove(tab.file.id)
         })
       } catch (error) {
-        notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
+        notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
         tab.closing = false
         return
       }
     }
   } else if (tab.file) {
-    // A clean document that was never saved (a new one, or a converted copy under a
-    // new id) has nothing to recover: its copy would only be offered on the next start.
+    // A clean tab has nothing to recover: a copy would only be offered on the next start,
+    // and for a saved file it could come back over a newer version.
     const { id } = tab.file
     tab.closing = true
     try {
-      if (!(await platform.files.get(id)))
-        await tab.recovery.discard(() => platform.autosave.remove(id))
+      await tab.recovery.discard(() => platform.autosave.remove(id))
     } catch (error) {
-      notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
+      notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
     }
   }
   tab.closing = true
@@ -451,9 +446,6 @@ function finalizeRemovedTab(tab: Tab): void {
       /* Continue disposing the other resources. */
     }
   }
-  safely(() => {
-    void tab.agentMount?.dispose().catch(() => {})
-  })
   safely(() => tab.recovery.close())
   clearTimeout(tab.autosaveTimer)
   clearTimeout(tab.loadingTimer)
@@ -484,7 +476,12 @@ async function reopenTab(tab: Tab, kind: EditorKind, from?: OfficeFile): Promise
   const index = workspace.tabs.indexOf(tab)
   await closeTab(tab)
   if (findTab(tab.id)) return
-  const next = createTab(kind, from ?? tab.file ?? file)
+  // after Discard the tab's file is its last recovery capture; the stored file wins
+  const current = tab.file ?? file
+  const next = createTab(
+    kind,
+    from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
+  )
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
 }
@@ -545,7 +542,7 @@ export function createTab(
   if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
   workspace.tabs.push(tab)
   tab.loadingTimer = window.setTimeout(() => {
-    if (!tab.closed && !tab.channel) tab.failure = t('editorLoadFailed')
+    if (!tab.closed && !tab.channel) tab.failure = true
   }, 15_000)
   if (activateOnCreate) activate(tab.id)
   return tab
@@ -559,7 +556,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.openingProgress = data.shown
   } else if (data.type === 'mounted') {
     tab.mounted = true
-    tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
+    // a slow editor that loads after all leaves no failure panel behind
+    tab.failure = undefined
+    void armFirstRecovery(tab)
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
@@ -593,6 +592,7 @@ function receive(tab: Tab, data: EditorToShell): void {
         clearTimeout(request.timer)
         requests.delete(data.requestId)
         if (data.type === 'serialized') request.resolve(data.file)
+        else if (data.notReady) request.reject(new Error(t('editorNotReady')))
         else request.reject(captureFailureError(data))
       }
     } else if (data.type === 'failed') tab.failure = data.message
@@ -627,6 +627,19 @@ function receive(tab: Tab, data: EditorToShell): void {
   }
 }
 
+/**
+ * A document that exists nowhere else (new, from a template, or already edited) gets a
+ * recovery copy soon after it mounts. A clean stored file does not: editors re-zip or
+ * stamp an untouched document, so its copy would come back as unsaved work.
+ */
+async function armFirstRecovery(tab: Tab): Promise<void> {
+  const stored =
+    !tab.dirty && !!tab.file && !!(await platform.files.get(tab.file.id).catch(() => undefined))
+  if (stored || tab.closed) return
+  clearTimeout(tab.autosaveTimer)
+  tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
+}
+
 /** Drop an unrouted editor launch and release its captured selection in the editor. */
 function dropAgentLaunch(tab: Tab, request = tab.agentLaunch): void {
   if (request === tab.agentLaunch) tab.agentLaunch = undefined
@@ -656,6 +669,7 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
 /** An island editor finished loading in its iframe: give it its own channel. */
 function connect(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
+  if (tab.failure === true) tab.failure = undefined
   const channel = new MessageChannel()
   tab.channel = channel.port1
   attachAgent(tab)
@@ -732,6 +746,9 @@ export async function mountInPage(
       else if (message.type === 'ai') endpoint.setAi(message.available)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
       else if (message.type === 'focus') handle?.focus?.()
+      // the editor prints itself; printing this page would print the shell
+      else if (message.type === 'print')
+        window.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))
       else if (message.type === 'dispose') {
         disposed = true
         endpoint.dispose()
@@ -778,7 +795,7 @@ export async function openFile(opened: OfficeFile): Promise<void> {
   try {
     if (template) file = await fromTemplate(opened)
   } catch (error) {
-    notify(t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
+    notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
     return
   }
   const existing = workspace.tabs.find(
@@ -794,7 +811,7 @@ export async function openFile(opened: OfficeFile): Promise<void> {
   }
   const kind = kindForFile(file)
   if (!kind) {
-    notify(t('unsupportedType', { name: file.name }), true)
+    notify(() => t('unsupportedType', { name: file.name }), true)
     return
   }
   void prefetchEditor(kind, true)
@@ -819,7 +836,7 @@ export async function openFile(opened: OfficeFile): Promise<void> {
       tab.saveAsFirst = true
     }
   } catch (error) {
-    notify(t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
+    notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
   }
 }
 
@@ -832,7 +849,7 @@ export async function openFiles(accept = supportedExtensions): Promise<void> {
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(t('openFailed', { error: messageForError(error) }), true)
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
   } finally {
     opening = false
   }
@@ -846,14 +863,14 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
       kind = kindForFile({ name: file.name, mimeType: file.type, bytes })
     }
     if (!kind) {
-      notify(t('unsupportedType', { name: file.name }), true)
+      notify(() => t('unsupportedType', { name: file.name }), true)
       continue
     }
     void prefetchEditor(kind, true)
     try {
       await openFile(await platform.files.fromFile(file))
     } catch (error) {
-      notify(t('readFailed', { name: file.name, error: messageForError(error) }), true)
+      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), true)
     }
   }
   await refreshRecent()
@@ -865,7 +882,7 @@ export async function refreshRecent(): Promise<void> {
     recent.unavailable = false
   } catch (error) {
     recent.unavailable = true
-    notify(t('storageUnavailable', { error: messageForError(error) }), true)
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   } finally {
     recent.loaded = true
   }
@@ -926,7 +943,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const recovery = await platform.autosave.get(saved.fileId)
       const file = recovery ?? original
       if (!file) continue
-      const dirty = saved.dirty || hasRecoveryChanges(original, recovery)
+      // a document that was never saved is unsaved work only if the session says so
+      const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       createTab(saved.kind, file, { ...saved, dirty }, false)
       if (dirty) recovered += 1
     }
@@ -935,8 +953,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const original = await platform.files.get(recovery.id)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      notify(t('recoveryAvailable', { name: recovery.name }), false, {
-        label: t('restore'),
+      notify(() => t('recoveryAvailable', { name: recovery.name }), false, {
+        label: () => t('restore'),
         run: () => {
           createTab(kind, recovery, {
             id: crypto.randomUUID(),
@@ -953,9 +971,9 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,
         false,
       )
-    if (recovered) notify(t('restored', { n: recovered }))
+    if (recovered) notify(() => t('restored', { n: recovered }))
   } catch (error) {
-    notify(t('restoreTabsFailed', { error: messageForError(error) }), true)
+    notify(() => t('restoreTabsFailed', { error: messageForError(error) }), true)
   } finally {
     restoreFinished = true
     scheduleSession()

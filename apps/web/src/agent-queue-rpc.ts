@@ -7,9 +7,9 @@ import type {
   AgentEditQueuePort,
   AgentEditQueueSnapshot,
 } from '@gladoffice/platform'
+import { record, id, keys, text } from './rpc-shapes'
 
 export const QUEUE_MAX_ITEMS = 64
-const ID_MAX = 256
 const TEXT_MAX = 4096
 const BATCH_TEXT_MAX = 100_000
 
@@ -43,14 +43,6 @@ export type AgentSelectionRelease = {
   selectionId: string
 }
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === 'object' && !Array.isArray(value)
-const id = (value: unknown): value is string =>
-  typeof value === 'string' && value.length > 0 && value.length <= ID_MAX
-const text = (value: unknown, max: number): value is string =>
-  typeof value === 'string' && value.length <= max
-const keys = (value: Record<string, unknown>, allowed: readonly string[]) =>
-  Object.keys(value).every((key) => allowed.includes(key))
 const count = (value: unknown, max: number) =>
   Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= max
 const ENVELOPE = ['type', 'sessionId', 'requestId', 'action']

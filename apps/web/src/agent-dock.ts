@@ -100,6 +100,7 @@ export function createAgentDockController(deps: AgentDockDependencies) {
             // Only files the user picked or pasted reach this port.
             prepareAttachments: async (files: readonly File[]) =>
               registry.register(files).map(({ id, name }) => ({ id, name })),
+            releaseAttachment: (id: string) => registry.remove(id),
           }
         : {}),
     })

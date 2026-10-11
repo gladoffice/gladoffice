@@ -14,7 +14,6 @@ export default {
       'Analyseer de gegevens in dit blad en vat de belangrijkste bevindingen, trends en afwijkingen samen',
   },
   'sheets.translate': {
-    label: 'Vertalen',
     prompt:
       'Vertaal de tekst in het geselecteerde bereik naar {language} en schrijf de vertalingen terug in dezelfde cellen.',
   },

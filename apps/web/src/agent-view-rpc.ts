@@ -4,6 +4,7 @@
 // citation navigation is fire-and-forget; the track toggle is a pushed snapshot
 // from the editor plus a user override from the dock.
 import type { AgentTrackPort, AgentTrackState } from '@gladoffice/platform'
+import { record, id, keys } from './rpc-shapes'
 
 export type AgentNavigate = { type: 'agent-navigate'; sessionId: string; href: string }
 export type AgentTrackEvent = {
@@ -15,12 +16,6 @@ export type AgentTrackEvent = {
 export type AgentTrackSet = { type: 'agent-track-set'; sessionId: string; track: boolean | null }
 
 const HREF_MAX = 512
-const record = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === 'object' && !Array.isArray(value)
-const keys = (value: Record<string, unknown>, allowed: readonly string[]) =>
-  Object.keys(value).every((key) => allowed.includes(key))
-const id = (value: unknown): value is string =>
-  typeof value === 'string' && value.length > 0 && value.length <= 256
 
 /** Any message of this family, valid or not. */
 export function isViewMessage(value: unknown): boolean {

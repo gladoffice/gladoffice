@@ -28,13 +28,14 @@ export type ShellToEditor =
       type: 'initialize'
       kind: EditorKind
       file?: OfficeFile
-      theme: string
+      /** the theme in effect: a frame cannot be trusted to see the system setting */
+      theme: 'light' | 'dark'
       lang: Lang
       template?: string
       blank?: DesignBlank
       ai: boolean
       /** Shell-minted per mount; never supplied by a tool or document. */
-      agentSessionId?: string
+      agentSessionId: string
     }
   /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
   | { type: 'serialize'; requestId: string; background?: boolean; format?: string }
@@ -49,7 +50,7 @@ export type ShellToEditor =
   | { type: 'focus' }
   /** Ctrl/⌘+P pressed in the shell: the editor prints (docs/spec/editors.md, Print) */
   | { type: 'print' }
-  | { type: 'theme'; theme: string }
+  | { type: 'theme'; theme: 'light' | 'dark' }
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean }
   | { type: 'dispose' }
@@ -62,7 +63,13 @@ export type EditorToShell =
   | AgentQueueEvent
   | AgentTrackEvent
   /** `queue`: the editor exposes a batch edit queue (docs/spec/workspace-agent-host.md). */
-  | { type: 'agent-ready'; sessionId: string; available: boolean; queue?: boolean }
+  | {
+      type: 'agent-ready'
+      sessionId: string
+      available: boolean
+      queue?: boolean
+      track?: boolean
+    }
   | { type: 'ready' }
   | { type: 'mounted' }
   /** the editor shows its own opening progress (`EditorContext.onOpeningProgress`) */
@@ -73,7 +80,14 @@ export type EditorToShell =
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
-  | { type: 'failed'; message: string; requestId?: string; cancelled?: boolean }
+  | {
+      type: 'failed'
+      message: string
+      requestId?: string
+      cancelled?: boolean
+      /** the editor has not loaded yet; the shell says so in the user's language */
+      notReady?: boolean
+    }
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }

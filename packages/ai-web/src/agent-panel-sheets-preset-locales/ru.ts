@@ -14,7 +14,6 @@ export default {
       'Проанализируйте данные на этом листе и кратко изложите ключевые выводы, тенденции и аномалии',
   },
   'sheets.translate': {
-    label: 'Перевод',
     prompt: 'Переведи текст выделенного диапазона на {language} и запиши перевод в те же ячейки.',
   },
 } satisfies AgentPanelSheetsPresetStrings

@@ -14,7 +14,6 @@ export default {
       'Analise os dados desta planilha e resuma as principais descobertas, tendências e anomalias',
   },
   'sheets.translate': {
-    label: 'Traduzir',
     prompt:
       'Traduza o texto do intervalo selecionado para {language} e escreva as traduções nas mesmas células.',
   },

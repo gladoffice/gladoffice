@@ -9,16 +9,15 @@ import {
   toolInput,
   geminiToolInput,
   ProviderError,
+  object,
+  array,
+  string,
+  type Json,
 } from './provider-stream'
 import type { AiConfiguration, Completion, CompletionRequest, Message, ToolCall } from './types'
 
 export { ProviderError, type ProviderErrorKind } from './provider-stream'
 
-type Json = Record<string, unknown>
-const object = (v: unknown): Json =>
-  v && typeof v === 'object' && !Array.isArray(v) ? (v as Json) : {}
-const array = (v: unknown): unknown[] => (Array.isArray(v) ? v : [])
-const string = (v: unknown): string => (typeof v === 'string' ? v : '')
 function openAiMessages(request: CompletionRequest): Json[] {
   return [
     { role: 'system', content: request.system },

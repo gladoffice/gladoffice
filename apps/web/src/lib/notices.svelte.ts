@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
+/**
+ * Notice text. A function is read while the notice is shown, so a notice that stays
+ * (an error, an offer) follows a language switch; a string is shown as it is (an
+ * editor's already translated note).
+ */
+export type NoticeText = string | (() => string)
+export const noticeText = (text: NoticeText): string => (typeof text === 'function' ? text() : text)
+
 export interface NoticeAction {
-  label: string
+  label: NoticeText
   run(): void
 }
 export interface Notice {
   id: number
-  message: string
+  message: NoticeText
   error: boolean
   action?: NoticeAction
 }
@@ -19,7 +27,7 @@ export function dismiss(id: number): void {
 }
 
 /** Show a message; plain status messages leave by themselves, errors and actions stay. */
-export function notify(message: string, error = false, action?: NoticeAction): void {
+export function notify(message: NoticeText, error = false, action?: NoticeAction): void {
   const id = ++nextId
   notices.push({ id, message, error, action })
   if (!error && !action) setTimeout(() => dismiss(id), 7000)

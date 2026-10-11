@@ -40,6 +40,8 @@ export interface AgentPanelModelOptions {
   prepareAttachments?: (files: readonly File[]) => Promise<readonly AgentSessionAttachment[]>
   /** Tell the editor to drop a captured selection the composer no longer holds. */
   releaseSelection?: (selectionId: string) => void
+  /** Drop a prepared attachment that neither the composer nor "Use last prompt" offers. */
+  releaseAttachment?: (id: string) => void
   /** The session's opt-in to on-device text recognition for attachments; off at first. */
   ocr?: { set(enabled: boolean): void }
   /** The editor's "Track AI edits as revisions" state (Docs). */
@@ -169,10 +171,27 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     batch?: AgentPanelPreparedBatch
     consumption?: Promise<void>
   } | null = null
+  let heldAttachments = new Set<string>()
   function emit(next: Partial<AgentPanelSnapshot> = {}) {
     if (state.disposed) return
     state = { ...state, ...next }
+    releaseAttachments()
     for (const listener of listeners) listener(state)
+  }
+  /** Release every attachment that left both the draft and the last request. */
+  function releaseAttachments() {
+    const held = new Set(
+      [...state.attachments, ...(lastRequest?.attachments ?? [])].map((item) => item.id),
+    )
+    for (const id of heldAttachments) {
+      if (held.has(id)) continue
+      try {
+        options.releaseAttachment?.(id)
+      } catch {
+        /* The registry is closed with its session. */
+      }
+    }
+    heldAttachments = held
   }
   function acceptPending() {
     if (!pending || pending.accepted || state.disposed) return
@@ -228,7 +247,8 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       }
     }
   }
-  const queueBlocked = () =>
+  /** Another action is in flight, a run is active, or the panel has closed. */
+  const blocked = () =>
     state.disposed ||
     state.submitting ||
     state.queuePending ||
@@ -236,7 +256,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     agentPanelBusy(state.session.status) ||
     state.session.status === 'disposed'
   async function queueAction(action: () => void | Promise<void>) {
-    if (queueBlocked()) return
+    if (blocked()) return
     emit({ queuePending: true, queueError: false })
     try {
       await action()
@@ -343,8 +363,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     },
     /** One atomic composer update after the trusted launcher validates its capture. */
     composeLaunch(input: { selection?: AgentPanelQueueItem; draft?: string }): boolean {
-      if (queueBlocked() || state.preparingAttachments || !state.session.access.available)
-        return false
+      if (blocked() || state.preparingAttachments || !state.session.access.available) return false
       const selection = input.selection
       if (selection && (!selection.id || !selection.selectionId)) return false
       if (input.draft !== undefined) draftVersion++
@@ -362,7 +381,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     },
     /** Explicit host preset action; unrelated composer work is never consumed. */
     async sendPreset(input: Pick<SendInput, 'text' | 'selectionId'>) {
-      if (queueBlocked() || state.preparingAttachments || !state.session.access.available)
+      if (blocked() || state.preparingAttachments || !state.session.access.available)
         return undefined
       emit({ submitting: true, notice: null })
       try {
@@ -381,14 +400,9 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     },
     async send() {
       if (
-        state.disposed ||
-        state.submitting ||
+        blocked() ||
         state.preparingAttachments ||
-        state.queuePending ||
-        state.undoPending ||
         !state.session.access.available ||
-        agentPanelBusy(state.session.status) ||
-        state.session.status === 'disposed' ||
         !state.draft.trim()
       )
         return
@@ -440,7 +454,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     async clearEditQueue() {
       const port = options.editQueue?.port
       const confirm = options.editQueue?.confirmClear
-      if (!port || !confirm || !state.editQueue?.items.length || queueBlocked()) return
+      if (!port || !confirm || !state.editQueue?.items.length || blocked()) return
       const ownGeneration = actionGeneration
       const before = JSON.stringify(state.editQueue)
       const count = state.editQueue.items.length
@@ -460,7 +474,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       const port = options.editQueue?.port
       if (
         !port ||
-        queueBlocked() ||
+        blocked() ||
         state.preparingAttachments ||
         !state.session.access.available ||
         !state.editQueue?.items.some((item) => item.live)
@@ -533,17 +547,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     },
     /** Finish an answer that stopped at its turn or output limit; the user chose it. */
     async continueRun(displayText: string) {
-      if (
-        state.disposed ||
-        state.submitting ||
-        state.queuePending ||
-        state.undoPending ||
-        !state.session.incomplete ||
-        !state.session.access.available ||
-        agentPanelBusy(state.session.status) ||
-        state.session.status === 'disposed'
-      )
-        return
+      if (blocked() || !state.session.incomplete || !state.session.access.available) return
       emit({ submitting: true, notice: null })
       try {
         const result = await session.send({ text: AGENT_CONTINUE_INSTRUCTION, displayText })
@@ -576,8 +580,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       actionGeneration++
       if (state.queuePreparing) emit({ queueCanceled: true })
       try {
-        if (['preparing', 'running', 'stopping'].includes(state.session.status))
-          await session.stop()
+        if (agentPanelBusy(state.session.status)) await session.stop()
         if (state.disposed || !(await session.clear())) return false
       } catch {
         emit({ notice: 'actionFailed' })

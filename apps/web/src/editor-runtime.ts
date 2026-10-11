@@ -107,11 +107,6 @@ function send(message: EditorToShell): void {
   port?.postMessage(message)
 }
 
-/** Editors with their own theme switch take light or dark; 'system' follows this frame's OS setting. */
-const darkScheme = window.matchMedia('(prefers-color-scheme: dark)')
-const effectiveTheme = (theme: string): 'light' | 'dark' =>
-  theme === 'dark' || (theme !== 'light' && darkScheme.matches) ? 'dark' : 'light'
-
 // Hidden from the first paint; the shell reports whether a provider is set up.
 setAiAvailable(false)
 
@@ -122,13 +117,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const message = event.data
   if (message?.type !== 'initialize' || !Object.hasOwn(loaders, message.kind) || !event.ports[0])
     return
-  if (
-    message.agentSessionId !== undefined &&
-    (typeof message.agentSessionId !== 'string' ||
-      !message.agentSessionId.length ||
-      message.agentSessionId.length > 256)
-  )
-    return
+  const sessionId = message.agentSessionId
+  if (typeof sessionId !== 'string' || !sessionId.length || sessionId.length > 256) return
   port = event.ports[0]
   files = createEditorFileBridge({ kind: message.kind, send })
   let currentTheme = message.theme
@@ -136,17 +126,13 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   applyDocumentLanguage(lang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
-    ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
+    sessionId,
     handle: () => handle,
     send,
     setAvailability: setAiAvailable,
   })
-  const agentHost = message.agentSessionId
-    ? createAgentHostClient({ sessionId: message.agentSessionId, send })
-    : undefined
-  const agentWriter = message.agentSessionId
-    ? createAgentWriterClient({ sessionId: message.agentSessionId, send })
-    : undefined
+  const agentHost = createAgentHostClient({ sessionId, send })
+  const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (
@@ -182,8 +168,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
           return
         }
       }
+      // the shell words it in the user's language
+      if (!handle) {
+        send({ type: 'failed', requestId: data.requestId, message: '', notReady: true })
+        return
+      }
       try {
-        if (!handle) throw new Error('The editor is still loading. Please try again in a moment.')
         send({
           type: 'serialized',
           requestId: data.requestId,
@@ -206,7 +196,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
-      handle?.setTheme?.(effectiveTheme(currentTheme))
+      handle?.setTheme?.(currentTheme)
       window.dispatchEvent(
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
@@ -234,9 +224,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     const blank =
       message.blank ?? (slides && !message.file && !message.template ? NEW_DECK : undefined)
     const context: EditorContext = {
-      ...(message.agentSessionId ? { agentSessionId: message.agentSessionId } : {}),
-      ...(agentHost ? { agentHost: agentHost.host } : {}),
-      ...(agentWriter ? { agentWriter: agentWriter.port } : {}),
+      agentSessionId: sessionId,
+      agentHost: agentHost.host,
+      agentWriter: agentWriter.port,
       file: message.file,
       platform,
       lang,
@@ -259,11 +249,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     }
     setTheme(currentTheme)
     agentEndpoint.ready()
-    handle?.setTheme?.(effectiveTheme(currentTheme))
-    darkScheme.addEventListener('change', () => {
-      if (currentTheme !== 'light' && currentTheme !== 'dark')
-        handle?.setTheme?.(effectiveTheme(currentTheme))
-    })
+    handle?.setTheme?.(currentTheme)
     window.dispatchEvent(
       new CustomEvent('gladoffice-theme-changed', { detail: { theme: currentTheme } }),
     )

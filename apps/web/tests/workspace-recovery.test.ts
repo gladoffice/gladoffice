@@ -59,6 +59,11 @@ class MemoryStorage implements PlatformStorage {
   }
 }
 
+/** The text of every notice shown so far (lazy notices are read as the shell shows them). */
+const notified = () =>
+  f.notify.mock.calls.map(([message]: unknown[]) =>
+    typeof message === 'function' ? message() : message,
+  )
 const encode = (value: string) => Uint8Array.from(new TextEncoder().encode(value))
 const text = (file: OfficeFile | undefined) => file && new TextDecoder().decode(file.bytes)
 const officeFile = (id: string, name: string, content: string): OfficeFile => ({
@@ -158,7 +163,7 @@ it('a successful save removes an older recovery copy so a reload opens the saved
   const restored = workspace.workspace.tabs[0]!
   expect(text(restored.file)).toBe('v2')
   expect(restored.dirty).toBe(false)
-  expect(f.notify).not.toHaveBeenCalledWith('recoveryAvailable', false, expect.anything())
+  expect(notified()).not.toContain('recoveryAvailable')
 })
 
 it('an edit made during a save keeps a recovery copy of the newer content', async () => {
@@ -198,7 +203,7 @@ it.each([
   vi.resetModules()
   workspace = await import('../src/lib/workspace.svelte')
   await workspace.restoreSession('home')
-  expect(f.notify).not.toHaveBeenCalledWith('recoveryAvailable', false, expect.anything())
+  expect(notified()).not.toContain('recoveryAvailable')
 })
 
 it('closing a clean tab on a saved file keeps the file and its recent entry', async () => {
@@ -206,4 +211,82 @@ it('closing a clean tab on a saved file keeps the file and its recent entry', as
   await mount(tab, () => officeFile('report', 'Report.docx', 'v0'))
   await workspace.closeTab(tab)
   expect(await platform.files.get('report')).toBeDefined()
+})
+
+async function reload(tabs: { id: string; kind: string; fileId: string; dirty: boolean }[]) {
+  await platform.settings.set('shell.session', {
+    tabs: tabs.map((tab) => ({ ...tab, title: tab.fileId })),
+    active: tabs[0]?.id ?? 'home',
+  })
+  vi.resetModules()
+  workspace = await import('../src/lib/workspace.svelte')
+  await workspace.restoreSession('home')
+}
+
+it('an opened file viewed without edits gets no recovery copy and comes back clean', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  // the editor re-serializes the untouched document (a re-zipped docx is not byte-identical)
+  await mount(tab, () => officeFile('report', 'Report.docx', 'v0 re-zipped'))
+  // a new document, by contrast, has its first copy shortly after the mount
+  const fresh = workspace.createTab('docs')
+  await mount(fresh, () => officeFile('new-doc', 'Untitled document.docx', 'blank'))
+  await vi.advanceTimersByTimeAsync(2000)
+  vi.useRealTimers()
+  expect(tab.dirty).toBe(false)
+  expect(await platform.autosave.get('report')).toBeUndefined()
+  expect(text(await platform.autosave.get('new-doc'))).toBe('blank')
+  await reload([
+    { id: 'x', kind: 'docs', fileId: 'report', dirty: false },
+    { id: 'y', kind: 'docs', fileId: 'new-doc', dirty: false },
+  ])
+  // neither tab was edited, so neither comes back as unsaved work
+  expect(workspace.workspace.tabs.map((restored) => restored.dirty)).toEqual([false, false])
+  expect(notified()).not.toContain('restored')
+})
+
+it('closing a clean tab removes its recovery copy, so an older copy is never offered as newer', async () => {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  await mount(tab, () => officeFile('report', 'Report.docx', 'v0 restamped'))
+  // a copy of the untouched file (written by an earlier version, or before a save)
+  await workspace.autosave(tab)
+  expect(await platform.autosave.get('report')).toBeDefined()
+  await workspace.closeTab(tab)
+  expect(await platform.autosave.get('report')).toBeUndefined()
+  await reload([])
+  expect(notified()).not.toContain('recoveryAvailable')
+})
+
+it('reopening in the other editor after Discard opens the saved file, not the discarded edit', async () => {
+  await storage.write([
+    {
+      store: 'files',
+      key: 'notes',
+      value: { id: 'notes', file: officeFile('notes', 'Notes.md', 'saved'), accessedAt: 1 },
+    },
+  ])
+  let content = 'saved'
+  const tab = workspace.createTab('code', (await platform.files.get('notes'))!)
+  const context = await mount(tab, () => officeFile('notes', 'Notes.md', content))
+  content = 'discard me'
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  // the close dialog answers Discard
+  await workspace.reopenIn(tab, 'docs')
+  const next = workspace.workspace.tabs[0]!
+  expect(next.kind).toBe('docs')
+  expect(text(next.file)).toBe('saved')
+  expect(next.dirty).toBe(false)
+})
+
+it('a background capture the editor cancels is not reported as a recovery failure', async () => {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => {
+    // PDF cancels a recovery capture while edits keep landing
+    throw new DOMException('The save was cancelled.', 'AbortError')
+  })
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  expect(f.notify).not.toHaveBeenCalled()
+  expect(tab.dirty).toBe(true)
 })
