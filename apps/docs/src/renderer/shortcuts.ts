@@ -14,7 +14,7 @@
  * Hide / Minimize / Quit, and Word itself differs on a few chords).
  */
 import { macShortcutsToWin, platformShortcuts } from '@gladoffice/i18n'
-import type { StringKey } from './i18n/locale'
+import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 
 export type ShortcutGroupId = 'file' | 'edit' | 'text' | 'para' | 'insert' | 'review' | 'view'
 

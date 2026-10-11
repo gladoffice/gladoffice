@@ -186,8 +186,6 @@ export function createPdfExportHost(options: PdfExportHostOptions) {
   }
 }
 
-export type PdfExportHost = ReturnType<typeof createPdfExportHost>
-
 function toBase64(bytes: Uint8Array): string {
   let binary = ''
   for (let offset = 0; offset < bytes.length; offset += 0x8000)

@@ -187,8 +187,6 @@ export const LIST_NUM_FMTS = [
   'none',
 ] as const
 
-export type ListNumFmt = (typeof LIST_NUM_FMTS)[number]
-
 /** "1, 2, 3, ..." style sample of a number format */
 export function numFmtSample(numFmt: string): string {
   if (numFmt === 'bullet') return '● ○ ■'

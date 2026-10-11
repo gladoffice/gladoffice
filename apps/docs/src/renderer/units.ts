@@ -86,8 +86,6 @@ export function subscribeMeasurementUnit(listener: () => void): () => void {
   }
 }
 
-export const twipsPerUnit = (unit: MeasurementUnit): number => TWIPS_PER[unit]
-
 export function toUnit(twips: number, unit: MeasurementUnit): number {
   const f = 10 ** DECIMALS[unit]
   return Math.round((twips / TWIPS_PER[unit]) * f) / f
