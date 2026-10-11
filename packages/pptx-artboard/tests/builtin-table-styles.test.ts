@@ -5,11 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
 import { describe, expect, it } from 'vitest'
-import {
-  BUILTIN_TABLE_STYLES,
-  builtinTableStyleListXml,
-  getBuiltinTableStyleXml,
-} from '../src/builtin-table-styles'
+import { BUILTIN_TABLE_STYLES, getBuiltinTableStyleXml } from '../src/builtin-table-styles'
 import { BUILTIN_TABLE_STYLE_SOURCES } from '../data/table-styles/manifest.mjs'
 import { POWERPOINT16_REFERENCE } from '../data/table-styles/powerpoint16-reference.mjs'
 import {
@@ -63,7 +59,9 @@ describe('the published PowerPoint built-in table style catalog', () => {
         new URL('../../../tools/ooxml-validate/schemas/dml-main.xsd', import.meta.url),
       )
       const validation = spawnSync('xmllint', ['--noout', '--schema', schema, '-'], {
-        input: builtinTableStyleListXml(),
+        input:
+          '<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+          `def="${medium2}">${BUILTIN_TABLE_STYLES.map((entry) => entry.xml).join('')}</a:tblStyleLst>`,
         encoding: 'utf8',
       })
       expect(validation.status, validation.stderr).toBe(0)
@@ -183,23 +181,6 @@ describe('the published PowerPoint built-in table style catalog', () => {
     expect(getBuiltinTableStyleXml('')).toBeUndefined()
     expect(Object.isFrozen(BUILTIN_TABLE_STYLES)).toBe(true)
     expect(BUILTIN_TABLE_STYLES.every(Object.isFrozen)).toBe(true)
-  })
-
-  it('emits a valid table-style list with deterministic subset ordering', () => {
-    const first = BUILTIN_TABLE_STYLES[0]!.id
-    const xml = builtinTableStyleListXml([medium2.toLowerCase(), first, medium2, 'unknown'])
-    expect(XMLValidator.validate(xml)).toBe(true)
-    const root = parser.parse(xml)['a:tblStyleLst']
-    expect(root['@_xmlns:a']).toBe('http://schemas.openxmlformats.org/drawingml/2006/main')
-    expect(root['@_def']).toBe(medium2)
-    expect(root['a:tblStyle'].map((entry: Record<string, string>) => entry['@_styleId'])).toEqual([
-      medium2,
-      first,
-    ])
-    expect(parser.parse(builtinTableStyleListXml())['a:tblStyleLst']['a:tblStyle']).toHaveLength(74)
-    expect(
-      parser.parse(builtinTableStyleListXml([]))['a:tblStyleLst']['a:tblStyle'],
-    ).toBeUndefined()
   })
 
   it('rejects malformed, duplicate, missing-base, and unsupported source records', async () => {

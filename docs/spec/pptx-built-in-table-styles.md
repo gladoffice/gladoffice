@@ -36,9 +36,6 @@ source commit, attribution and reproduction instructions accompany the data.
 - `BUILTIN_TABLE_STYLES`: immutable `{ id, name, xml }` entries in Microsoft catalog order.
 - `getBuiltinTableStyleXml(styleId)`: a complete `a:tblStyle` fragment or `undefined`;
   GUID lookup is case-insensitive and accepts surrounding whitespace.
-- `builtinTableStyleListXml(styleIds?)`: a namespace-qualified `a:tblStyleLst`;
-  omitted IDs select all presets, explicit IDs select unique known presets in the
-  supplied order, and unknown IDs are omitted.
 
 Definitions retain scheme colors for the importing deck's theme. The table-style
 import adapter chooses an embedded custom definition where appropriate, applies
@@ -72,7 +69,6 @@ requires only checked-in data and the existing development dependencies.
 - `retains Medium Style 2 fills, text, banding, and border geometry`
 - `retains themed fill, line, and effect references and explicit no-fill overrides`
 - `looks up GUIDs case-insensitively and leaves unknown styles undefined`
-- `emits a valid table-style list with deterministic subset ordering`
 - `rejects malformed, duplicate, missing-base, and unsupported source records`
 
 Import/export behavior and the six flags are covered separately by the table-style
