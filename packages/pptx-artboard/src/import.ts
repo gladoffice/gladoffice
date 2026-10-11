@@ -217,7 +217,6 @@ function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideE
   }
 }
 
-/** a picture background: stretched, or tiled at the size PowerPoint draws one tile */
 /** a picture fill of a slide (`background`) or a shape (`fill`), as the artboard keeps it */
 function pictureFill(
   bg: Extract<RenderFill, { kind: 'image' }>,

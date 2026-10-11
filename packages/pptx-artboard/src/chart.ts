@@ -149,7 +149,9 @@ export function chartToSvg(
 
 /**
  * Can the artboard's chart model hold this chart? One plot of a supported type on one
- * value axis, single-level categories, no 3-D, no pie-of-pie, no stock or bubble data.
+ * value axis (or clustered columns with a line on a second axis), single-level
+ * categories, 3-D only as clustered columns or bars or a pie, and no pie-of-pie, stock
+ * or bubble data.
  */
 export function chartRepresentable(m: ChartModel): boolean {
   if (!['bar', 'line', 'area', 'pie', 'scatter', 'radar'].includes(m.kind)) return false
@@ -272,10 +274,7 @@ export function chartOptions(data: ChartData, offset: EmuRect): NewChartOptions 
     categories: [...data.categories],
     series: series.map((s) => ({ name: s.name, values: s.values as number[] })),
     offset,
-    legendPos:
-      data.legend === 'none'
-        ? 'none'
-        : ({ bottom: 'b', top: 't', right: 'r', left: 'l' } as const)[data.legend],
+    legendPos: data.legend === 'none' ? 'none' : LEGEND[data.legend],
     ...(data.dataLabels ? { dataLabels: true } : {}),
     ...(data.gridlines ? { gridlines: true } : {}),
     ...(data.axisTitles?.category ? { catAxisTitle: data.axisTitles.category } : {}),
