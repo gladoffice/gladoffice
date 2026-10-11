@@ -160,6 +160,20 @@ export async function createSheetsBridge(context: EditorContext) {
     snapshotSessions.add(next.metadata.sessionId)
     return { file: next.metadata }
   }
+  /** Opens merge sources; when one fails, the others are closed again. */
+  const openSources = async (files: OfficeFile[]): Promise<WorkbookFile[]> => {
+    const results = await Promise.allSettled(files.map((file) => open(file)))
+    const failed = results.find((result) => result.status === 'rejected')
+    if (!failed)
+      return results.map((result) => (result as PromiseFulfilledResult<Session>).value.metadata)
+    for (const result of results) {
+      if (result.status !== 'fulfilled') continue
+      const { sessionId } = result.value.metadata
+      sessions.delete(sessionId)
+      await client.close(sessionId).catch(() => undefined)
+    }
+    throw failed.reason
+  }
   const api = {
     ...services.api,
     selectWorkbook: async () => {
@@ -173,30 +187,23 @@ export async function createSheetsBridge(context: EditorContext) {
     hasQueuedWorkbook: async () => queued,
     consumeNewBlankWorkbook: async () => false,
     selectWorkbooksForMerge: async () =>
-      Promise.all(
-        (await context.platform.files.open({ accept: ['.xlsx'], multiple: true })).map(
-          async (file) => (await open(file)).metadata,
-        ),
-      ),
+      openSources(await context.platform.files.open({ accept: ['.xlsx'], multiple: true })),
     // Dock attachments arrive as bytes; csv/tsv/xls convert like a normal open.
     openWorkbookFilesForMerge: async (files: { name: string; bytes: Uint8Array }[]) =>
-      Promise.all(
-        files.map(
-          async (file) =>
-            (
-              await open(
-                await importable(
-                  {
-                    id: crypto.randomUUID(),
-                    name: file.name,
-                    bytes: file.bytes,
-                    mimeType: MIME,
-                    lastModified: Date.now(),
-                  },
-                  client,
-                ),
-              )
-            ).metadata,
+      openSources(
+        await Promise.all(
+          files.map((file) =>
+            importable(
+              {
+                id: crypto.randomUUID(),
+                name: file.name,
+                bytes: file.bytes,
+                mimeType: MIME,
+                lastModified: Date.now(),
+              },
+              client,
+            ),
+          ),
         ),
       ),
     reopenWorkbook: async (id: string) => {

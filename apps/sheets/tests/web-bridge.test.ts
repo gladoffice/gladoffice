@@ -137,6 +137,23 @@ describe('saving through the shell', () => {
     expect(onProgress).toHaveBeenCalledTimes(4)
   })
 
+  it('a failing merge source closes the sessions already opened', async () => {
+    const { api } = await mount()
+    worker.failOpen.add('B.xlsx')
+    const before = worker.opened.length
+    await expect(api.selectWorkbooksForMerge()).rejects.toThrow('cannot open B.xlsx')
+    const opened = worker.opened.slice(before)
+    expect(opened).toHaveLength(1)
+    expect(worker.closed).toEqual(opened)
+    await expect(
+      api.openWorkbookFilesForMerge([
+        { name: 'A.xlsx', bytes: new Uint8Array([1]) },
+        { name: 'B.xlsx', bytes: new Uint8Array([1]) },
+      ]),
+    ).rejects.toThrow('cannot open B.xlsx')
+    expect(worker.closed).toEqual(worker.opened.slice(before))
+  })
+
   it('a committed edit marks the tab unsaved; a count of zero does not', async () => {
     const { api, onDirty } = await mount()
     onDirty.mockClear()
