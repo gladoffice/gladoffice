@@ -2,7 +2,6 @@
   "app": {
     "untitled": "名称未設定.pdf",
     "largeFile": "「{{name}}」は大きなファイルです（{{size}} MB）。開いたり編集したりすると動作が遅くなる場合があります。",
-    "savedCopy": "コピーを {{name}} として保存しました",
     "saveFailed": "PDF を保存できませんでした。編集内容は開いたままです。"
   },
   "welcome": {

@@ -22,7 +22,7 @@ new PDF tab through its own New route (an `gladoffice-new-request` event of kind
 tab, which starts clean as an empty island. The source document, history, edits and
 selection are untouched. A disposed or replaced island refuses the request.
 
-Generated documents (N-up, grid split) use the shared PDF platform's optional
+Generated documents (N-up, grid split, from images, from HTML) use the shared PDF platform's optional
 `openNew(OpenedFile): boolean`, which opens the bytes in a new tab through the
 owning shell's `context.openNew`. A missing capability, changed owner or disposed
 island refuses the request; it never falls back to overwriting the source or

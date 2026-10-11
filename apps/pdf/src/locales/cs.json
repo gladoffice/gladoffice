@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Bez názvu.pdf",
     "largeFile": "„{{name}}“ je velký soubor ({{size}} MB). Otevření a úpravy mohou být pomalé.",
-    "savedCopy": "Kopie uložena jako {{name}}",
     "saveFailed": "Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené."
   },
   "welcome": {

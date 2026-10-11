@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Tanpa Judul.pdf",
     "largeFile": "\"{{name}}\" adalah file besar ({{size}} MB). Membuka dan mengeditnya mungkin lambat.",
-    "savedCopy": "Salinan disimpan sebagai {{name}}",
     "saveFailed": "PDF tidak dapat disimpan. Hasil edit Anda masih terbuka."
   },
   "welcome": {

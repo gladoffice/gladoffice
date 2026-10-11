@@ -608,8 +608,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
     LibreOffice-only path.
   - One PDFium WASM file, shared with `pdf2docx`.
 - **One document per editor.** The shell owns tabs, recent files and New, Open and Save.
-  A PDF made from the open one (from images, from HTML) is saved as a new file; it
-  never replaces the open document. Combine appends other PDFs' pages to the open
+  A PDF made from the open one (from images, from HTML) opens in a new tab through the
+  shell's `openNew`; it never replaces the open document. Combine appends other PDFs' pages to the open
   document as one undoable edit, through the same pipeline as every other page
   operation, so a password-protected document keeps its password.
 - **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
@@ -678,6 +678,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `PDF operation failures show a translated message, never the engine text`
   - `PDF open failures show a translated message, never the engine text`
   - `PDF dates in properties and comments follow the UI language`
+  - `PDF made from the open document opens in a new tab instead of replacing it`
   - `pdf images convert to a new file, export and print`
   - `pdf OCR adds a searchable text layer using self-hosted assets`
   - `pdf tabs preserve edits and ask before discarding them`

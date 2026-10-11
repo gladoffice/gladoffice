@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Tanpa Tajuk.pdf",
     "largeFile": "\"{{name}}\" ialah fail besar ({{size}} MB). Membuka dan menyuntingnya mungkin perlahan.",
-    "savedCopy": "Salinan disimpan sebagai {{name}}",
     "saveFailed": "PDF tidak dapat disimpan. Suntingan anda masih terbuka."
   },
   "welcome": {

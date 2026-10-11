@@ -67,14 +67,16 @@ describe('opening large files', () => {
 });
 
 describe('one document per editor', () => {
-  it('saves a PDF made from the open document as a new file instead of replacing it', async () => {
+  it('PDF made from the open document opens in a new tab instead of replacing it', async () => {
+    const openNew = vi.fn(() => true);
+    setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn(), openNew });
     useDocumentStore.setState({ doc: {} as never });
-    saveAs.mockResolvedValue({ ok: true, name: 'combined.pdf' });
     const { result } = renderHook(() => useFileActions());
-    await result.current.openFile({ name: 'combined.pdf', bytes: new Uint8Array([1]) });
+    const file = { name: 'images.pdf', bytes: new Uint8Array([1]) };
+    await result.current.openFile(file);
+    expect(openNew).toHaveBeenCalledWith(file);
     expect(openBytes).not.toHaveBeenCalled();
-    expect(saveAs).toHaveBeenCalledWith('combined.pdf', new Uint8Array([1]), expect.anything());
-    expect(useUiStore.getState().toasts[0]!.message).toContain('combined.pdf');
+    expect(saveAs).not.toHaveBeenCalled();
   });
 
   it('asks the shell to save and to open files', () => {

@@ -2,7 +2,6 @@
   "app": {
     "untitled": "未命名.pdf",
     "largeFile": "“{{name}}”是大文件（{{size}} MB），打开和编辑可能较慢。",
-    "savedCopy": "已另存副本为 {{name}}",
     "saveFailed": "无法保存 PDF。你的编辑仍保持打开。"
   },
   "welcome": {

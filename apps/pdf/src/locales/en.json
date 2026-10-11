@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Untitled.pdf",
     "largeFile": "\"{{name}}\" is a large file ({{size}} MB). Opening and editing it may be slow.",
-    "savedCopy": "Saved a copy as {{name}}",
     "saveFailed": "The PDF could not be saved. Your edits are still open."
   },
   "welcome": {

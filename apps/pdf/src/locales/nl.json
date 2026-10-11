@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Naamloos.pdf",
     "largeFile": "“{{name}}” is een groot bestand ({{size}} MB). Openen en bewerken kan traag zijn.",
-    "savedCopy": "Kopie opgeslagen als {{name}}",
     "saveFailed": "De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend."
   },
   "welcome": {
