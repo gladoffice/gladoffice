@@ -410,9 +410,7 @@ export function readCells(
     const reader = lazyCellReader(worksheet)
     for (const address of addresses) {
       const cell = reader(address)
-      // `value` is the rendered text and `rawValue` the model value behind it;
-      // machine-facing callers (the MCP bridge, the save pipeline) need the
-      // latter — see modelCellValue in univer-sync.ts.
+      // `value` is the rendered text and `rawValue` the model value behind it.
       result[address] = cell.formula
         ? { value: cell.value, formula: cell.formula, rawValue: cell.rawValue }
         : { value: cell.value, rawValue: cell.rawValue }

@@ -360,15 +360,12 @@ export async function createSheetsBridge(context: EditorContext) {
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const }
     },
-    reportMcpResult: services.unsupported('Desktop command integration'),
-    signalMcpReady: () => {},
   }
   for (const name of [
     'onMenuAction',
     'onWorkbookRenamed',
     'onSidecarCrashed',
     'onCloseSaveRequest',
-    'onMcpCommand',
   ])
     Object.assign(api, {
       [name]: (handler: (value: unknown) => void) => services.subscribe(name, handler),

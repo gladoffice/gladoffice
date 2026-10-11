@@ -24,8 +24,6 @@ import {
   toSaveVisualEdits,
 } from './edit-journal'
 import { activeCsvSheet, handleExportCsv, serializeActiveSheetCsv } from './csv-export'
-import type { CellState } from '@gladoffice/xlsx-gateway/domain/workbook.types'
-import { verifiedFormulaValues } from './formula-values'
 import { t } from './i18n/locale'
 import { abortStagedEditsTransfer, stageEditsForSave, type StagedEdits } from './save-edits-staging'
 import { showToast } from './toast-bus'
@@ -51,8 +49,6 @@ export interface SaveContext {
     opened: WorkbookFile,
     opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
   ) => void | Promise<boolean>
-  /** live cell readout, for the cached values of formulas an MCP batch wrote (optional in tests) */
-  readCells?: (addresses: string[], sheetId: string) => Record<string, CellState>
   /** Saving swaps the session and reinstalls the workbook, which resets the
       view to the first sheet's A1 — stash where the user was so the
       reinstall lands there instead. `viewRow`/`viewColumn` is the viewport's
@@ -73,7 +69,7 @@ export interface SaveContext {
 /// "Continue as CSV" — asked once per file, like modern Excel's banner.
 const confirmedCsvSaves = new Set<string>()
 
-/** What a save actually did — the MCP bridge needs the outcome, fire-and-forget callers ignore it. */
+/** What a save actually did; fire-and-forget callers ignore it. */
 export interface SaveOutcome {
   ok: boolean
   /** absolute path of the written file when ok */
@@ -86,16 +82,12 @@ export interface SaveOutcome {
  * mode 'recovery': assemble the very same payload but hand it to the
  * crash-recovery writer instead of the save pipeline — no dialogs, no status
  * messages, no session swap, the opened file untouched.
- *
- * explicitTarget: MCP save_sheet — a dialog-free Save As to an exact path
- * (main enforces the overwrite policy; the request carries it). Callers pass
- * mode 'save-as' with it.
+
  */
 export async function handleSave(
   ctx: SaveContext,
   mode: 'save' | 'save-as' | 'recovery',
   quiet = false,
-  explicitTarget?: { path: string; overwrite: boolean },
 ): Promise<SaveOutcome> {
   const browserSnapshot =
     (window as Window & { gladofficeWeb?: { snapshots?: boolean } }).gladofficeWeb?.snapshots === true
@@ -216,10 +208,7 @@ export async function handleSave(
           return [{ sheetId, row, column, value }]
         }),
   )
-  // Journaled formulas an MCP batch saw settle (see formula-values.ts) were left
-  // out above because the overlay could be stale; their values are read live here.
-  const journaledValues = ctx.readCells ? verifiedFormulaValues(ctx.readCells) : []
-  const formulaValues = [...overlayValues, ...journaledValues]
+  const formulaValues = overlayValues
   // The gateway fails closed when these additions ride with structural or
   // sheet changes (their coordinates entangle). Instead of bouncing the
   // user, hold them back and save in two sequential phases: structure
@@ -298,7 +287,7 @@ export async function handleSave(
         return { ok: false }
       }
       if (choice === 'xlsx') {
-        return await handleSave(ctx, 'save-as', quiet, explicitTarget)
+        return await handleSave(ctx, 'save-as', quiet)
       }
       if (state.flags.preloadComplete) confirmedCsvSaves.add(csvPath)
     }
@@ -350,11 +339,6 @@ export async function handleSave(
   const payload = {
     sessionId: state.file.sessionId,
     mode: mode === 'recovery' ? ('save' as const) : mode,
-    // MCP explicit-path save: main skips the Save-As dialog and enforces the
-    // overwrite policy from these two fields
-    ...(explicitTarget
-      ? { targetPath: explicitTarget.path, overwrite: explicitTarget.overwrite }
-      : {}),
     edits: staged.edits,
     bulkConstantFills,
     ...(staged.editsTransferId === undefined ? {} : { editsTransferId: staged.editsTransferId }),
@@ -403,10 +387,6 @@ export async function handleSave(
       ...(restoreWriteBack ? { restoreWriteBack: true } : {}),
       ...(quiet ? { quiet: true } : {}),
       ...(csvContent === undefined ? {} : { csvContent }),
-      // MCP explicit-path save: main skips the Save-As dialog for these
-      ...(explicitTarget
-        ? { targetPath: explicitTarget.path, overwrite: explicitTarget.overwrite }
-        : {}),
       edits: staged.edits,
       bulkConstantFills,
       ...(staged.editsTransferId === undefined ? {} : { editsTransferId: staged.editsTransferId }),
