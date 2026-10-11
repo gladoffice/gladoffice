@@ -43,6 +43,11 @@ persistence stay dirty. An acknowledged saved archive becomes the exact-byte
 baseline for subsequent clean captures. Notifications from another document or
 after disposal are ignored.
 
+Save and Save As from the Docs UI (quick access, File menu, shortcuts) only ask the
+shell to save (`DocsWebHost.requestSave`); the shell then captures the document once.
+Docs does not build a DOCX of its own before asking, and starts no automatic save of
+its own: the shell's recovery autosave covers that.
+
 HTML export goes through `context.exportFile` or the platform export capability;
 cancelled exports report cancellation and do not change the source identity or
 recent documents. Live shell language and provider changes update existing
@@ -56,7 +61,10 @@ captured payload; a foreign file with identical bytes cannot rename this editor.
 Capture and acknowledgement share a serial queue. A capture requested after a
 persistence notification waits until the saved baseline has been adopted. Recovery
 captures return current bytes without retaining a persistence receipt; only user
-save captures can be acknowledged by the shell. Byte buffers passed from another
+save captures can be acknowledged by the shell. Only the latest user save capture waits
+for an acknowledgement: the shell runs one user save at a time, so a newer user
+capture releases an earlier unacknowledged one (a cancelled or failed save) instead
+of keeping its document snapshot until the next successful save. Byte buffers passed from another
 frame or realm are accepted by type, while ordinary arrays and other views are rejected.
 
 Markdown imports use the existing enriched-document session. The host keeps the
@@ -67,8 +75,16 @@ only, and those controls serialize semantic changes back to Markdown. Source/vis
 routing follows its separate contract. Saving commits pending in-place edits before
 capturing the source document and its receipt, as the DOCX save path does.
 
+Errors the shell shows from this entry are in the user's language: a file name Docs
+cannot open, a password-encrypted Word file, a save requested before the document has
+loaded or after it closed, and a Save As type Docs cannot write. Each has a string key;
+the message follows the language current when the error is raised.
+
 Acceptance criteria:
 
+- `Docs browser entry reports open and save failures in the user's language`
+- `Docs browser Save asks the shell without serializing the document first`
+- `Docs browser entry releases an unacknowledged capture when the next user save captures`
 - `Docs browser spelling preserves immediate selection and keyboard input after enabling`
 - `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
 - `Docs first press into an unfocused editor keeps the caret at the press`

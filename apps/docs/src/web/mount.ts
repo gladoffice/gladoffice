@@ -3,6 +3,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import {
   isPlatformCancellation,
+  type EditorCapture,
   type EditorContext,
   type EditorHandle,
   type EditorSaveOptions,
@@ -18,7 +19,7 @@ import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
 import { createComponentProps } from '../web-svelte/component-props.svelte'
-import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
+import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
 import {
   commonApi,
   createSession,
@@ -52,7 +53,7 @@ import {
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { createDocsConverter } from './docs-converter'
-import { showConversionProgress } from './convert-progress'
+import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
 
 export interface DocsFormatOptions {
@@ -64,9 +65,7 @@ import '@gladoffice/ui/screentip.css'
 import '@gladoffice/ui/color-picker.css'
 import '@gladoffice/ui/dropdown.css'
 import '@gladoffice/ui/ribbon-collapse.css'
-import '@gladoffice/ui/markdown.css'
 import '@gladoffice/ui/ai-panel-prefs.css'
-import '@gladoffice/ui/ai-scope-quote.css'
 import '@gladoffice/ui/image-viewer.css'
 import '../renderer/styles.css'
 import '../renderer/fonts/fonts.css'
@@ -78,8 +77,9 @@ export async function mountEditor(
   context: EditorContext,
   formats: DocsFormatOptions = {},
 ): Promise<EditorHandle> {
+  let currentLanguage = isLang(context.lang) ? context.lang : 'en'
   const detectedFormat = context.file ? docsFormatForName(context.file.name) : 'docx'
-  if (!detectedFormat) throw new Error('Unsupported Docs source format.')
+  if (!detectedFormat) throw new Error(translate(currentLanguage, 'appDocsSourceUnsupported'))
   const sourceFormat = detectedFormat
   const sourceFile = context.file
     ? { ...context.file, mimeType: docsMimeType(sourceFormat) }
@@ -90,9 +90,7 @@ export async function mountEditor(
     context.file.bytes[0] === 0xd0 &&
     context.file.bytes[1] === 0xcf
   ) {
-    throw new Error(
-      'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-    )
+    throw new Error(translate(currentLanguage, 'appDocsEncryptedUnsupported'))
   }
   let disposed = false
   const cleanups: Array<() => void> = []
@@ -122,7 +120,16 @@ export async function mountEditor(
     const conversion = new AbortController()
     cleanups.push(() => conversion.abort())
     const converter = formats.converter ?? createDocsConverter()
-    let currentLanguage = isLang(context.lang) ? context.lang : 'en'
+    // Shown conversion progress follows the language from the start, while a file
+    // still opens and before the rest of the entry listens (setLang below).
+    const progressBoxes = new Set<ConversionProgress>()
+    const followLanguage = (value: string) => {
+      if (disposed || !isLang(value)) return false
+      currentLanguage = value
+      for (const box of progressBoxes) box.relabel()
+      return true
+    }
+    cleanups.push(onShellLanguageChanged(followLanguage))
     /**
      * One conversion through the office converter. A visible one shows its phase with
      * Cancel; cancelling, closing or replacing the document discards a late result.
@@ -139,6 +146,7 @@ export async function mountEditor(
       const progress = visible
         ? showConversionProgress(container, () => currentLanguage, stop)
         : undefined
+      if (progress) progressBoxes.add(progress)
       // an opening file's progress and Cancel stay in front of the shell's loading screen
       const opening = !!progress && request.direction === 'import'
       if (opening) context.onOpeningProgress?.(true)
@@ -172,6 +180,7 @@ export async function mountEditor(
       } finally {
         conversion.signal.removeEventListener('abort', stop)
         progress?.close()
+        if (progress) progressBoxes.delete(progress)
         if (opening) context.onOpeningProgress?.(false)
       }
     }
@@ -227,8 +236,7 @@ export async function mountEditor(
         )
     }
     const setLang = (value: string) => {
-      if (disposed || !isLang(value)) return
-      currentLanguage = value
+      if (!isLang(value) || !followLanguage(value)) return
       setModuleLang(value)
       document.documentElement.lang = htmlLang(value)
       document.documentElement.dir = htmlDir(value)
@@ -282,16 +290,16 @@ export async function mountEditor(
           currentDocGeneration(editor) === generation
       },
     })
+    const askShellToSave = (saveAs: boolean) => {
+      if (context.request) context.request(saveAs ? 'save-as' : 'save')
+      else requestShellSave(saveAs)
+    }
     const requestSave = async (_name?: unknown, _bytes?: unknown, auto?: unknown) => {
-      if (auto !== true) {
-        if (context.request) context.request('save')
-        else requestShellSave(false)
-      }
+      if (auto !== true) askShellToSave(false)
       return { ok: false }
     }
     const requestSaveAs = async () => {
-      if (context.request) context.request('save-as')
-      else requestShellSave(true)
+      askShellToSave(true)
       return { ok: false }
     }
     const requestOpen = async () => {
@@ -312,12 +320,8 @@ export async function mountEditor(
         error: 'Encrypted DOCX files must be decrypted before opening in the browser.',
       }),
       convertAltChunkHtml: async () => null,
-      setDocPassword: async () => {
-        await context.platform.dialogs.alert(
-          'DOCX password encryption is unavailable in this browser edition.',
-        )
-        return { ok: false }
-      },
+      // the protection dialog shows its own translated error for { ok: false }
+      setDocPassword: async () => ({ ok: false }),
       docPasswordIntentRevision: async () => 0,
       discardDocPasswordIntents: async () => ({ ok: true }),
       consumePendingOpenDocx: async () => {
@@ -474,6 +478,7 @@ export async function mountEditor(
         }
       },
       onDirty: reportDirty,
+      requestSave: askShellToSave,
     }
     await applyBrowserPreferences(common)
     setLang(currentLanguage)
@@ -521,8 +526,9 @@ export async function mountEditor(
       childList: true,
       subtree: true,
     })
+    const closedError = () => new Error(translate(currentLanguage, 'appDocsClosed'))
     const waitUntilReady = async () => {
-      if (disposed) throw new Error('This document is closed')
+      if (disposed) throw closedError()
       if (serializer) return
       await new Promise<void>((resolve, reject) => {
         const clear = () => {
@@ -532,7 +538,7 @@ export async function mountEditor(
         }
         const timeout = window.setTimeout(() => {
           clear()
-          reject(new Error('The document is still opening. Try saving again once it has loaded.'))
+          reject(new Error(translate(currentLanguage, 'appDocsStillOpening')))
         }, 30_000)
         const off = ready.subscribe(() => {
           clear()
@@ -540,7 +546,7 @@ export async function mountEditor(
         })
         const offClose = teardown.subscribe(() => {
           clear()
-          reject(new Error('This document is closed'))
+          reject(closedError())
         })
       })
     }
@@ -568,7 +574,10 @@ export async function mountEditor(
     }
     const remember = async (file: OfficeFile, capture: Capture) => {
       const key = await digest(file.bytes)
-      if (disposed) throw new Error('This document is closed')
+      if (disposed) throw closedError()
+      // The shell runs one user save at a time: an earlier capture that was never
+      // acknowledged belongs to a cancelled or failed save, so release its snapshot.
+      for (const stale of captures.keys()) if (stale !== key) captures.delete(stale)
       // Retain the earliest matching capture: a later recovery capture must not
       // replace the document snapshot associated with a pending user save.
       if (!captures.has(key)) captures.set(key, capture)
@@ -623,7 +632,7 @@ export async function mountEditor(
       keepAlive?: () => void,
     ) {
       await waitUntilReady()
-      if (disposed || !controller) throw new Error('This document is closed')
+      if (disposed || !controller) throw closedError()
       flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
       const owner = controller.doc?.parsed
       const name = savedName(
@@ -649,14 +658,23 @@ export async function mountEditor(
             keepAlive,
           ),
       })
-      if (disposed) throw new Error('This document is closed')
+      if (disposed) throw closedError()
       reportFormat(encoded.diagnostics)
+      // the shell reopens the tab on the saved file: the notes travel with the capture
+      const notes = encoded.diagnostics.length
+        ? [
+            translate(currentLanguage, 'appDocsFormatWarning', {
+              details: diagnosticDetails(encoded.diagnostics),
+            }),
+          ]
+        : undefined
       return {
         id: session.id,
         name,
         bytes: encoded.bytes.slice(),
         mimeType: docsMimeType(target),
         lastModified: Date.now(),
+        ...(notes ? { notices: notes } : {}),
       }
     }
     async function captureCurrent(
@@ -664,13 +682,16 @@ export async function mountEditor(
       preserveName = false,
       format?: string,
       keepAlive?: () => void,
-    ): Promise<OfficeFile> {
-      if (disposed) throw new Error('This document is closed')
+    ): Promise<EditorCapture> {
+      if (disposed) throw closedError()
       const target = format === undefined ? sourceFormat : docsFormatForName(`.${format}`)
-      if (!target) throw new Error(`Docs cannot save as ${format}.`)
+      if (!target)
+        throw new Error(
+          translate(currentLanguage, 'appDocsSaveAsUnsupported', { format: String(format) }),
+        )
       if (!background && target !== sourceFormat) return captureAs(target, keepAlive)
       await waitUntilReady()
-      if (disposed || !controller) throw new Error('This document is closed')
+      if (disposed || !controller) throw closedError()
       if (markdown) {
         flushSync(() => window.dispatchEvent(new Event('ai-docs-commit-tables')))
         const receipt = controller.captureSaveReceipt()
@@ -715,7 +736,7 @@ export async function mountEditor(
         bytes = converted.bytes
         reportFormat(converted.diagnostics)
       }
-      if (disposed) throw new Error('This document is closed')
+      if (disposed) throw closedError()
       const file = session.makeFile(
         bytes,
         preserveName || session.file ? session.name : result.name,

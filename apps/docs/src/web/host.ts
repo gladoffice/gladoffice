@@ -10,6 +10,8 @@ export interface DocsWebHost {
   pickComparisonFile(): Promise<ComparisonFile | null>
   register(serializer: () => Promise<DocsSerialization>): () => void
   onDirty(dirty: boolean): void
+  /** Ask the shell to Save or Save As; the shell then captures the document itself. */
+  requestSave(saveAs: boolean): void
 }
 export function getDocsWebHost(): DocsWebHost | undefined {
   return (window as Window & { __gladofficeDocs?: DocsWebHost }).__gladofficeDocs

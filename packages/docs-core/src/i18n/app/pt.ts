@@ -538,4 +538,13 @@ export const pt = {
   appDocsConverterStart: 'Iniciando o conversor de documentos…',
   appDocsConverterConvert: 'Convertendo o documento… {percent}',
   appDocsConverterCancelled: 'A conversão do documento foi cancelada.',
+  appDocsSourceUnsupported: 'O Docs não consegue abrir este tipo de arquivo.',
+  appDocsEncryptedUnsupported:
+    'Os arquivos DOCX protegidos por senha precisam ser descriptografados em um editor de desktop antes de serem abertos no GladOffice.',
+  appDocsStillOpening:
+    'O documento ainda está sendo aberto. Tente salvar novamente depois que ele for carregado.',
+  appDocsClosed: 'Este documento está fechado.',
+  appDocsSaveAsUnsupported: 'O Docs não consegue salvar como {format}.',
+  appExportNoPages: 'A prévia das páginas não tem páginas para exportar.',
+  appExportImagesEnded: 'A exportação das imagens de página foi encerrada.',
 } satisfies Record<keyof typeof zh, string>

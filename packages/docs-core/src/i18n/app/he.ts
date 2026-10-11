@@ -524,4 +524,12 @@ export const he = {
   appDocsConverterStart: 'מפעיל את ממיר המסמכים…',
   appDocsConverterConvert: 'ממיר את המסמך… {percent}',
   appDocsConverterCancelled: 'המרת המסמך בוטלה.',
+  appDocsSourceUnsupported: 'Docs אינו יכול לפתוח סוג קובץ זה.',
+  appDocsEncryptedUnsupported:
+    'יש לפענח קובצי DOCX המוגנים בסיסמה בעורך שולחני לפני פתיחתם ב-GladOffice.',
+  appDocsStillOpening: 'המסמך עדיין נפתח. נסו לשמור שוב לאחר שייטען.',
+  appDocsClosed: 'מסמך זה סגור.',
+  appDocsSaveAsUnsupported: 'Docs אינו יכול לשמור בפורמט {format}.',
+  appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
+  appExportImagesEnded: 'ייצוא תמונות העמודים הסתיים.',
 } satisfies Record<keyof typeof zh, string>

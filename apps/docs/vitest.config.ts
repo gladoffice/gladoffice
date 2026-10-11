@@ -48,6 +48,7 @@ export default defineConfig({
         '@gladoffice/ui/headless-export': local('../../packages/ui/src/headless-export.ts'),
         '@gladoffice/ui/safe-external-url': local('../../packages/ui/src/safe-external-url.ts'),
         '@gladoffice/ui/in-view': local('../../packages/ui/src/in-view.ts'),
+        '@gladoffice/ui/color-palette': local('../../packages/ui/src/color-palette.ts'),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],

@@ -532,4 +532,12 @@ export const vi = {
   appDocsConverterStart: 'Đang khởi động trình chuyển đổi tài liệu…',
   appDocsConverterConvert: 'Đang chuyển đổi tài liệu… {percent}',
   appDocsConverterCancelled: 'Đã hủy chuyển đổi tài liệu.',
+  appDocsSourceUnsupported: 'Docs không thể mở loại tệp này.',
+  appDocsEncryptedUnsupported:
+    'Tệp DOCX được mã hóa bằng mật khẩu phải được giải mã trong trình soạn thảo trên máy tính trước khi mở trong GladOffice.',
+  appDocsStillOpening: 'Tài liệu vẫn đang được mở. Hãy thử lưu lại sau khi tài liệu tải xong.',
+  appDocsClosed: 'Tài liệu này đã đóng.',
+  appDocsSaveAsUnsupported: 'Docs không thể lưu dưới dạng {format}.',
+  appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
+  appExportImagesEnded: 'Quá trình xuất ảnh trang đã kết thúc.',
 } satisfies Record<keyof typeof zh, string>

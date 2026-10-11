@@ -52,7 +52,8 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
-export async function nativeRetirementDocs() {
+/** `desktop` mounts without a browser web host, so Save runs the desktop host save. */
+export async function nativeRetirementDocs({ desktop = false } = {}) {
   const saveNew = vi.fn<DesktopApi['saveDocxNew']>(async () => ({
     ok: true,
     path: 'Saved.docx',
@@ -85,11 +86,16 @@ export async function nativeRetirementDocs() {
       host,
       lang: 'en',
       aiAvailable: false,
-      webHost: {
-        register: () => () => {},
-        onDirty: vi.fn(),
-        pickComparisonFile: async () => null,
-      },
+      ...(desktop
+        ? {}
+        : {
+            webHost: {
+              register: () => () => {},
+              onDirty: vi.fn(),
+              pickComparisonFile: async () => null,
+              requestSave: vi.fn(),
+            },
+          }),
       onReady: (value: DocumentController) => {
         controller = value
       },

@@ -21,6 +21,7 @@ import type {
 } from '@gladoffice/platform'
 import { createPlatform } from '@gladoffice/platform'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { strings } from '@gladoffice/docs-core/i18n/strings'
 import { mountEditor } from '../src/web/mount'
 import { getDocsWebHost, setDocsWebHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
@@ -377,6 +378,22 @@ it('Docs browser entry adopts saved identity without resetting undo or cleaning 
   acknowledge(view.handle, final)
   await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
   expect(await view.handle.save()).toEqual(final)
+})
+
+it('Docs browser entry releases an unacknowledged capture when the next user save captures', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  append(editor, ' Cancelled save.')
+  const cancelled = await view.handle.save()
+  append(editor, ' Next save.')
+  const next = await view.handle.save()
+  acknowledge(view.handle, { ...cancelled, name: 'Cancelled.docx' })
+  await crypto.subtle.digest('SHA-256', cancelled.bytes.slice().buffer)
+  await new Promise<void>((resolve) => window.setTimeout(resolve, 50))
+  expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Cancelled.docx')
+  acknowledge(view.handle, { ...next, name: 'Next.docx' })
+  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Next.docx'))
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
 
 it('Docs browser entry handles iframe saved events and rejects foreign acknowledgements', async () => {
@@ -1132,6 +1149,41 @@ it('Docs browser entry saves in a chosen format and ignores a relabeled acknowle
   await expect(view.handle.save({ format: 'exe' })).rejects.toThrow('exe')
 })
 
+it('Docs Save As in another format returns its conversion notes with the capture', async () => {
+  const file = await docx()
+  const zip = await JSZip.loadAsync(file.bytes)
+  const types = await zip.file('[Content_Types].xml')!.async('string')
+  zip.file(
+    '[Content_Types].xml',
+    types.replace(
+      `${DOCX_MIME}.main+xml`,
+      'application/vnd.ms-word.document.macroEnabled.main+xml',
+    ),
+  )
+  zip.file('word/vbaProject.bin', new Uint8Array([9, 8, 7]))
+  const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+  zip.file(
+    'word/_rels/document.xml.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdVba" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>',
+    ),
+  )
+  const view = await open({
+    ...file,
+    name: 'Macros.docm',
+    bytes: await zip.generateAsync({ type: 'uint8array' }),
+  })
+  await editorReady()
+  expect((await view.handle.save()).notices).toBeUndefined()
+  expect((await view.handle.save({ background: true })).notices).toBeUndefined()
+  const converted = await view.handle.save({ format: 'docx' })
+  expect(converted.name).toBe('Macros.docx')
+  expect(converted.notices).toEqual([
+    translate('en', 'appDocsFormatWarning', { details: 'macros-removed (word/vbaProject.bin)' }),
+  ])
+})
+
 it('Docs browser entry shows converter progress and cancels an opening conversion', async () => {
   const file: OfficeFile = {
     id: 'legacy-odt',
@@ -1179,6 +1231,47 @@ it('Docs browser entry shows converter progress and cancels an opening conversio
   })
   expect(status()).toBeNull()
   expect(target.querySelector('.tiptap')).toBeNull()
+})
+
+it('Docs converter progress follows a live language switch while a file opens', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-odt',
+    name: 'source.odt',
+    mimeType: 'application/vnd.oasis.opendocument.text',
+    bytes: new Uint8Array([80, 75, 3, 4]),
+    lastModified: 1,
+  }
+  let report!: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+  const converter = {
+    convert: vi.fn(
+      (request: {
+        signal?: AbortSignal
+        onProgress?: (phase: 'download' | 'start' | 'convert', fraction?: number) => void
+      }) =>
+        new Promise<never>((_resolve, reject) => {
+          report = request.onProgress!
+          request.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError')),
+          )
+        }),
+    ),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  const mounting = mountEditor(target, context(file), { converter })
+  await vi.waitFor(() => expect(report).toBeTypeOf('function'))
+  const status = () => target.querySelector('.docs-conversion[role="status"]')
+  report('download', 0.42)
+  window.dispatchEvent(new CustomEvent('gladoffice-lang-changed', { detail: { lang: 'fr' } }))
+  const percent = new Intl.NumberFormat('fr', { style: 'percent' }).format(0.42)
+  expect(status()?.querySelector('p')?.textContent).toBe(
+    translate('fr', 'appDocsConverterDownload', { percent }),
+  )
+  expect(status()?.querySelector('button')?.textContent).toBe(translate('fr', 'appCancel'))
+  status()!.querySelector('button')!.click()
+  await expect(mounting).rejects.toMatchObject({
+    name: 'AbortError',
+    message: translate('fr', 'appDocsConverterCancelled'),
+  })
 })
 
 it('Docs browser entry lists its save formats only once the converter has answered', async () => {
@@ -1319,4 +1412,42 @@ it('Docs browser entry releases an output reservation on dispose', async () => {
   await dispose()
   expect(target.inert).toBe(false)
   expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'disposed' })
+})
+
+it('Docs browser entry refuses password encryption without an alert of its own', async () => {
+  const view = await open()
+  await editorReady()
+  expect(await window.desktop.setDocPassword('Source.docx', 'secret')).toEqual({ ok: false })
+  expect(view.ctx.platform.dialogs.alert).not.toHaveBeenCalled()
+})
+
+/** Stand-in French strings for keys that may still carry English placeholders. */
+function frenchStrings(values: Record<string, string>) {
+  const dictionary = strings.fr as Record<string, string>
+  const original = { ...dictionary }
+  cleanups.push(() => void Object.assign(dictionary, original))
+  Object.assign(dictionary, values)
+}
+
+it("Docs browser entry reports open and save failures in the user's language", async () => {
+  frenchStrings({
+    appDocsSourceUnsupported: 'FR source',
+    appDocsEncryptedUnsupported: 'FR chiffré',
+    appDocsSaveAsUnsupported: 'FR type {format}',
+    appDocsClosed: 'FR fermé',
+  })
+  const french = (file: OfficeFile) => ({ ...context(file), lang: 'fr' })
+  const source = await docx()
+  const target = document.body.appendChild(document.createElement('div'))
+  await expect(mountEditor(target, french({ ...source, name: 'Notes.xyz' }))).rejects.toThrow(
+    'FR source',
+  )
+  const encrypted = { ...source, bytes: new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]) }
+  await expect(mountEditor(target, french(encrypted))).rejects.toThrow('FR chiffré')
+  const handle = await mountEditor(target, french(source))
+  cleanups.push(() => handle.dispose())
+  await editorReady()
+  await expect(handle.save({ format: 'xyz' })).rejects.toThrow('FR type xyz')
+  handle.dispose()
+  await expect(handle.save()).rejects.toThrow('FR fermé')
 })

@@ -50,6 +50,7 @@ function runtime(overrides: Partial<DesktopApi> = {}, web = true) {
         ? {
             pickComparisonFile: async () => null,
             onDirty: vi.fn(),
+            requestSave: vi.fn(),
             register(fn) {
               serializer = fn
               return () => {
@@ -276,8 +277,8 @@ it('Docs rune controllers do not serialize unrelated host save queues', async ()
   })
   const firstWrite = vi.fn(() => pending)
   const secondWrite = vi.fn(async () => ({ ok: false as const }))
-  const first = runtime({ saveDocxNew: firstWrite })
-  const second = runtime({ saveDocxNew: secondWrite })
+  const first = runtime({ saveDocxNew: firstWrite }, false)
+  const second = runtime({ saveDocxNew: secondWrite }, false)
   await vi.waitFor(() =>
     expect(first.controller.sections.length && second.controller.sections.length).toBeGreaterThan(
       0,
@@ -320,7 +321,7 @@ it('Docs host save completion cannot rename a replacement document', async () =>
     release = resolve
   })
   const write = vi.fn(() => pending)
-  const { controller } = runtime({ saveDocxNew: write })
+  const { controller } = runtime({ saveDocxNew: write }, false)
   await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
   controller.editor.commands.insertContent('Document being saved')
   const saving = controller.save(false)
@@ -358,7 +359,7 @@ it('Docs opaque save receipts acknowledge Markdown bytes and preserve later edit
 
 it('Docs section break schedules the existing document automatic save', async () => {
   const write = vi.fn(async () => ({ ok: false as const }))
-  const { controller } = runtime({ saveDocx: write })
+  const { controller } = runtime({ saveDocx: write }, false)
   await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
   controller.setDoc({ ...controller.doc!, filePath: 'existing.docx' })
   flushSync()
@@ -440,4 +441,12 @@ it('Docs scoped replacement generations preserve legacy AI invalidation', async 
   expect(currentDocGeneration(first.controller.editor)).toBeGreaterThan(firstGeneration)
   expect(currentDocGeneration(second.controller.editor)).toBe(secondGeneration)
   expect(currentDocGeneration()).toBeGreaterThan(legacyGeneration)
+})
+
+it('Docs external links open without an opener or referrer', async () => {
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  const { controller } = runtime()
+  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  controller.openLink('https://example.com/page')
+  expect(open).toHaveBeenCalledWith('https://example.com/page', '_blank', 'noopener,noreferrer')
 })

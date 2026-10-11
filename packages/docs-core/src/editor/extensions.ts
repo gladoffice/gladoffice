@@ -1194,8 +1194,10 @@ export const DocInlineMath = Node.create({
   selectable: true,
   addAttributes() {
     return {
-      omml: { default: '' },
-      mathml: { default: '' },
+      // never read from pasted HTML: omml saves verbatim into the document XML,
+      // and markup from a clipboard must not reach the node view
+      omml: { default: '', parseHTML: () => '' },
+      mathml: { default: '', parseHTML: () => '' },
       latex: { default: null as string | null },
       /** flat token strip (word count / AI read fallback) */
       text: { default: '' },
@@ -1218,7 +1220,9 @@ export const DocInlineMath = Node.create({
         for (const [key, value] of Object.entries(inlineMathDomAttrs(currentNode))) {
           dom.setAttribute(key, value)
         }
-        const mathml = String(currentNode.attrs.mathml ?? '')
+        // rebuilt from the OMML by the escaping converter, never a stored markup string
+        const omml = String(currentNode.attrs.omml ?? '')
+        const mathml = omml ? inlineMathML(omml) : ''
         if (mathml) dom.innerHTML = mathml
         else dom.textContent = String(currentNode.attrs.text ?? '')
       }

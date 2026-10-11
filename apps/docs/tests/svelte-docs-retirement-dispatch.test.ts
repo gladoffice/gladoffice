@@ -51,7 +51,7 @@ it('Docs native Ctrl+Y respects read mode and form-field ownership', async () =>
 })
 
 it('Docs native Save reports successful persistence in the visible status', async () => {
-  const view = await nativeRetirementDocs()
+  const view = await nativeRetirementDocs({ desktop: true })
   const editor = view.controller.editor
   editor.commands.insertContent('Persisted status target')
   const before = editor.getJSON()
@@ -77,7 +77,7 @@ it('Docs native Save reports successful persistence in the visible status', asyn
 it.each(['returned failure', 'thrown failure'] as const)(
   'Docs native Save reports host failures without losing dirty content or undo: %s',
   async (failure) => {
-    const view = await nativeRetirementDocs()
+    const view = await nativeRetirementDocs({ desktop: true })
     if (failure === 'returned failure')
       view.saveNew.mockResolvedValueOnce({ ok: false, error: 'Storage unavailable' })
     else view.saveNew.mockRejectedValueOnce(new Error('Storage unavailable'))

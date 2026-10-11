@@ -531,4 +531,12 @@ export const th = {
   appDocsConverterStart: 'กำลังเริ่มตัวแปลงเอกสาร…',
   appDocsConverterConvert: 'กำลังแปลงเอกสาร… {percent}',
   appDocsConverterCancelled: 'ยกเลิกการแปลงเอกสารแล้ว',
+  appDocsSourceUnsupported: 'Docs ไม่สามารถเปิดไฟล์ประเภทนี้ได้',
+  appDocsEncryptedUnsupported:
+    'ไฟล์ DOCX ที่เข้ารหัสด้วยรหัสผ่านต้องถอดรหัสในโปรแกรมแก้ไขบนเดสก์ท็อปก่อนจึงจะเปิดใน GladOffice ได้',
+  appDocsStillOpening: 'เอกสารยังเปิดอยู่ ลองบันทึกอีกครั้งหลังจากโหลดเสร็จแล้ว',
+  appDocsClosed: 'เอกสารนี้ถูกปิดแล้ว',
+  appDocsSaveAsUnsupported: 'Docs ไม่สามารถบันทึกเป็น {format} ได้',
+  appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
+  appExportImagesEnded: 'การส่งออกรูปภาพของหน้าสิ้นสุดแล้ว',
 } satisfies Record<keyof typeof zh, string>

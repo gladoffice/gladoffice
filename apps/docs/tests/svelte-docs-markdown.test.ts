@@ -122,7 +122,12 @@ async function ui(markdown: boolean | null = true, text = 'First\n\nSecond\n') {
     onReady: (value: DocumentController) => {
       controller = value
     },
-    webHost: { register: () => () => {}, onDirty: vi.fn(), pickComparisonFile: async () => null },
+    webHost: {
+      register: () => () => {},
+      onDirty: vi.fn(),
+      pickComparisonFile: async () => null,
+      requestSave: vi.fn(),
+    },
   })
   const target = document.body.appendChild(document.createElement('div'))
   const component = mount(Docs, { target, props })

@@ -25,3 +25,16 @@ Acceptance: `Docs native Paste Special keeps paste options through text and sour
 This root test supplies clipboard payloads, mounts the real native document and
 drives the Paste Special, Paste Options and Undo controls. It does not replace
 paste or history commands.
+
+Pasted HTML never supplies an inline equation's markup or OMML. A pasted
+`span[data-inline-math]`, from the clipboard or from inline HTML in pasted Markdown,
+keeps neither its `mathml` nor its `omml` attribute: the OMML saves verbatim into the
+document XML, and the MathML would reach the page as live markup. An inline equation
+always renders the MathML that the escaping OMML converter builds from its OMML, never
+a stored markup string.
+
+Acceptance:
+
+- `Docs paste ignores inline equation markup carried by pasted HTML`
+- `Docs Markdown paste ignores inline equation markup carried by inline HTML`
+- `Docs inline equations render their MathML from the OMML, not a stored markup string`

@@ -56,6 +56,7 @@ async function ui(aiAvailable = false) {
   const openDocx = vi.fn(async () => null)
   const saveDocxNew = vi.fn(async () => ({ ok: false as const }))
   const saveDocxAs = vi.fn(async () => ({ ok: false as const }))
+  const requestSave = vi.fn()
   const api = new Proxy(
     {
       consumePendingOpenDocx: async () => null,
@@ -87,7 +88,12 @@ async function ui(aiAvailable = false) {
       onReady: (value: DocumentController) => {
         controller = value
       },
-      webHost: { register: () => () => {}, onDirty, pickComparisonFile: async () => null },
+      webHost: {
+        register: () => () => {},
+        onDirty,
+        pickComparisonFile: async () => null,
+        requestSave,
+      },
     },
   })
   const dispose = async () => {
@@ -119,6 +125,7 @@ async function ui(aiAvailable = false) {
     openNewTab,
     saveDocxNew,
     saveDocxAs,
+    requestSave,
     onDirty,
     dispose,
   }
@@ -141,12 +148,15 @@ it('Docs Svelte root quick access undo and redo reflect the live history', async
   expect(controller.editor.getText()).toContain('Undoable root edit')
 })
 it('Docs Svelte root dispatches Save Save As and Open shortcuts to its own host', async () => {
-  const { controller, key, openDocx, saveDocxNew, saveDocxAs } = await ui()
+  const { controller, key, openDocx, saveDocxNew, saveDocxAs, requestSave } = await ui()
   controller.editor.commands.insertContent('Save shortcut')
   expect(key('KeyS', 's', { ctrlKey: true }).defaultPrevented).toBe(true)
-  await vi.waitFor(() => expect(saveDocxNew).toHaveBeenCalledTimes(1))
+  await vi.waitFor(() => expect(requestSave).toHaveBeenLastCalledWith(false))
   expect(key('KeyS', 's', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(true)
-  await vi.waitFor(() => expect(saveDocxAs).toHaveBeenCalledTimes(1))
+  await vi.waitFor(() => expect(requestSave).toHaveBeenLastCalledWith(true))
+  // the browser shell captures the document itself; Docs builds no bytes for it
+  expect(saveDocxNew).not.toHaveBeenCalled()
+  expect(saveDocxAs).not.toHaveBeenCalled()
   expect(key('KeyO', 'o', { ctrlKey: true }).defaultPrevented).toBe(true)
   await vi.waitFor(() => expect(openDocx).toHaveBeenCalledTimes(1))
 })

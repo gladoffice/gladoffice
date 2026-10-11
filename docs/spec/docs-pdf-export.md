@@ -98,6 +98,8 @@ The Docs renderer keeps its desktop contract; the browser host implements it:
   folder picker; `exportPdf` keeps bytes for that name in memory, `takeExportPdf`
   hands them over once, `writeExportImage` collects the PNGs and
   `finishExportImages` writes the PNG or ZIP.
+- The failures these methods report themselves (no pages to export, a page-image
+  export that has already ended) are in the user's language.
 
 ## Acceptance tests
 
@@ -111,6 +113,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs PDF export host drops renders whose document closed or changed`
 - `Docs PDF export host renders parts and merges them in page order`
 - `Docs page-image export stages the PDF in memory and writes one PNG or one ZIP`
+- `Docs PDF export host reports its own failures in the user's language`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`
 

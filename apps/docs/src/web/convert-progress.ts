@@ -11,11 +11,18 @@ const keys = {
   convert: 'appDocsConverterConvert',
 } as const
 
+export interface ConversionProgress {
+  update(phase: Phase, fraction?: number): void
+  /** Relabel the phase and Cancel after a live language switch. */
+  relabel(): void
+  close(): void
+}
+
 export function showConversionProgress(
   container: HTMLElement,
   lang: () => Lang,
   cancel: () => void,
-): { update(phase: Phase, fraction?: number): void; close(): void } {
+): ConversionProgress {
   const box = document.createElement('div')
   box.className = 'docs-conversion'
   box.setAttribute('role', 'status')
@@ -23,11 +30,12 @@ export function showConversionProgress(
   const text = document.createElement('p')
   const button = document.createElement('button')
   button.type = 'button'
-  button.textContent = translate(lang(), 'appCancel')
   button.addEventListener('click', cancel, { once: true })
   box.append(text, button)
   container.append(box)
-  const update = (phase: Phase, fraction?: number) => {
+  let shown: { phase: Phase; fraction?: number } = { phase: 'start' }
+  const relabel = () => {
+    const { phase, fraction } = shown
     const percent =
       fraction === undefined || !Number.isFinite(fraction)
         ? ''
@@ -35,7 +43,12 @@ export function showConversionProgress(
             Math.min(1, Math.max(0, fraction)),
           )
     text.textContent = translate(lang(), keys[phase], { percent }).trim()
+    button.textContent = translate(lang(), 'appCancel')
   }
-  update('start')
-  return { update, close: () => box.remove() }
+  const update = (phase: Phase, fraction?: number) => {
+    shown = { phase, fraction }
+    relabel()
+  }
+  relabel()
+  return { update, relabel, close: () => box.remove() }
 }

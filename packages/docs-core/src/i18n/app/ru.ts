@@ -540,4 +540,12 @@ export const ru = {
   appDocsConverterStart: 'Запуск конвертера документов…',
   appDocsConverterConvert: 'Преобразование документа… {percent}',
   appDocsConverterCancelled: 'Преобразование документа отменено.',
+  appDocsSourceUnsupported: 'Docs не может открыть файл этого типа.',
+  appDocsEncryptedUnsupported:
+    'DOCX-файлы, зашифрованные паролем, необходимо расшифровать в настольном редакторе, прежде чем открывать их в GladOffice.',
+  appDocsStillOpening: 'Документ ещё открывается. Попробуйте сохранить снова после его загрузки.',
+  appDocsClosed: 'Этот документ закрыт.',
+  appDocsSaveAsUnsupported: 'Docs не может сохранить как {format}.',
+  appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
+  appExportImagesEnded: 'Экспорт изображений страниц завершён.',
 } satisfies Record<keyof typeof zh, string>

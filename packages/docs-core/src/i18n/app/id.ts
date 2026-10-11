@@ -537,4 +537,12 @@ export const id = {
   appDocsConverterStart: 'Memulai konverter dokumen…',
   appDocsConverterConvert: 'Mengonversi dokumen… {percent}',
   appDocsConverterCancelled: 'Konversi dokumen dibatalkan.',
+  appDocsSourceUnsupported: 'Docs tidak dapat membuka jenis file ini.',
+  appDocsEncryptedUnsupported:
+    'File DOCX yang dienkripsi dengan kata sandi harus didekripsi di editor desktop sebelum dibuka di GladOffice.',
+  appDocsStillOpening: 'Dokumen masih dibuka. Coba simpan lagi setelah dokumen selesai dimuat.',
+  appDocsClosed: 'Dokumen ini sudah ditutup.',
+  appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
+  appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
+  appExportImagesEnded: 'Ekspor gambar halaman telah berakhir.',
 } satisfies Record<keyof typeof zh, string>

@@ -543,4 +543,12 @@ export const zh = {
   appDocsConverterStart: '正在启动文档转换器…',
   appDocsConverterConvert: '正在转换文档… {percent}',
   appDocsConverterCancelled: '文档转换已取消。',
+  appDocsSourceUnsupported: 'Docs 无法打开此类文件。',
+  appDocsEncryptedUnsupported:
+    '受密码加密的 DOCX 文件需先在桌面编辑器中解密，才能在 GladOffice 中打开。',
+  appDocsStillOpening: '文档仍在打开中。请在加载完成后再次尝试保存。',
+  appDocsClosed: '此文档已关闭。',
+  appDocsSaveAsUnsupported: 'Docs 无法另存为 {format}。',
+  appExportNoPages: '页面预览中没有可导出的页面。',
+  appExportImagesEnded: '页面图片导出已结束。',
 }

@@ -540,4 +540,12 @@ export const ms = {
   appDocsConverterStart: 'Memulakan penukar dokumen…',
   appDocsConverterConvert: 'Menukar dokumen… {percent}',
   appDocsConverterCancelled: 'Penukaran dokumen telah dibatalkan.',
+  appDocsSourceUnsupported: 'Docs tidak dapat membuka jenis fail ini.',
+  appDocsEncryptedUnsupported:
+    'Fail DOCX yang disulitkan dengan kata laluan mesti dinyahsulit dalam editor desktop sebelum dibuka dalam GladOffice.',
+  appDocsStillOpening: 'Dokumen masih dibuka. Cuba simpan semula selepas dokumen siap dimuatkan.',
+  appDocsClosed: 'Dokumen ini telah ditutup.',
+  appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
+  appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
+  appExportImagesEnded: 'Eksport imej halaman telah tamat.',
 } satisfies Record<keyof typeof zh, string>

@@ -3,13 +3,8 @@
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import {
-    THEME_COLORS,
-    THEME_COLOR_SHADES,
-    STANDARD_COLORS,
-    COLOR_NAME_KEYS,
-    type RibbonColorPaletteProps,
-  } from '../renderer/ribbon-color-model'
+  import { THEME_COLORS, THEME_COLOR_SHADES, STANDARD_COLORS } from '@gladoffice/ui/color-palette'
+  import { COLOR_NAME_KEYS, type RibbonColorPaletteProps } from '../renderer/ribbon-color-model'
   let {
     current,
     noneLabel,

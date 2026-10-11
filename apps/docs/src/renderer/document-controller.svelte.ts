@@ -3521,7 +3521,15 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const save = $derived.by(() => {
     void []
-    return (saveAs: boolean, auto = false) => saveImpl(fileCtxRef.current, saveAs, auto)
+    return (saveAs: boolean, auto = false) => {
+      // the browser shell saves by capturing the document itself: building a DOCX
+      // here would be thrown away, and recovery autosave is the shell's
+      if (webHost) {
+        if (!auto) webHost.requestSave(saveAs)
+        return Promise.resolve(false)
+      }
+      return saveImpl(fileCtxRef.current, saveAs, auto)
+    }
   })
 
   const pendingSectionSaveRef = $state({ current: false })
@@ -5256,12 +5264,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   }
   async function serializeDocument() {
-    if (disposed || editor.isDestroyed) throw new Error('This document is closed')
+    if (disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const current = fileCtxRef.current
     const context = current.settleFontSettings ? await current.settleFontSettings() : current
-    if (disposed || editor.isDestroyed || !context.doc) throw new Error('This document is closed')
+    if (disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
     const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined })
@@ -5947,7 +5955,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void [jumpToAnchor]
     return (href: string, tocTitle = '') => {
       const target = linkTarget(href)
-      if (target?.kind === 'external') window.open(target.url)
+      if (target?.kind === 'external') window.open(target.url, '_blank', 'noopener,noreferrer')
       else if (target?.kind === 'anchor' || tocTitle) {
         jumpToAnchor(target?.kind === 'anchor' ? target.name : '', tocTitle)
       }
