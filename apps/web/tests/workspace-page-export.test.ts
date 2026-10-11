@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Exports of an editor mounted in the shell page (Code & Text) go through the same shell
+// export as an island's (docs/spec/shell.md, Exports): `platform.files.export`, a shell
+// notice, `false` on cancel, never a save or a recent file.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+
+const f = vi.hoisted(() => ({
+  settings: {
+    get: vi.fn(async (_key: string, fallback: unknown) => fallback),
+    set: vi.fn(async () => {}),
+  },
+  autosave: {
+    put: vi.fn(async () => {}),
+    remove: vi.fn(async () => {}),
+    get: vi.fn(),
+    list: vi.fn(async () => []),
+  },
+  files: {
+    save: vi.fn(async (file: unknown) => file),
+    export: vi.fn(async (_file: unknown): Promise<'file-system' | 'download'> => 'download'),
+    recent: vi.fn(async () => []),
+    lastSaveResult: vi.fn(),
+  },
+  notify: vi.fn(),
+}))
+vi.mock('@gladoffice/platform', async (original) => ({
+  ...(await original<object>()),
+  platform: { settings: f.settings, autosave: f.autosave, files: f.files },
+}))
+vi.mock('../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effective: 'light' } }))
+vi.mock('../src/lib/notices.svelte', () => ({ notify: f.notify }))
+vi.mock('../src/lib/dialogs.svelte', () => ({
+  askClose: vi.fn(async () => 'discard'),
+  askGesture: vi.fn(),
+  askSaveGesture: vi.fn(),
+  askSaveFormat: vi.fn(),
+}))
+vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
+vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/prefetch', () => ({ prefetchEditor: vi.fn() }))
+
+let workspace: typeof import('../src/lib/workspace.svelte')
+let contexts: EditorContext[]
+const docx: OfficeFile = {
+  id: 'export',
+  name: 'notes.docx',
+  bytes: new Uint8Array([80, 75]),
+  mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  lastModified: 1,
+}
+
+async function mounted() {
+  const tab = workspace.createTab('code')
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      contexts.push(context)
+      return { save: vi.fn(), dispose: vi.fn() }
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  return contexts[0]!
+}
+
+beforeEach(async () => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  contexts = []
+  vi.stubGlobal('$state', (value: unknown) => value)
+  workspace = await import('../src/lib/workspace.svelte')
+})
+afterEach(async () => {
+  for (const tab of [...workspace.workspace.tabs]) {
+    tab.dirty = false
+    await workspace.closeTab(tab)
+  }
+  vi.unstubAllGlobals()
+})
+
+it('a page editor exports through the shell export, never a save', async () => {
+  const context = await mounted()
+  expect(context.exportFile).toBeTypeOf('function')
+  expect(await context.exportFile!(docx)).toBe(true)
+  expect(f.files.export).toHaveBeenCalledExactlyOnceWith(docx)
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(f.notify).toHaveBeenCalledExactlyOnceWith('downloadStartedFor')
+})
+
+it('a page editor export closed at the destination resolves false without a notice', async () => {
+  const context = await mounted()
+  f.files.export.mockRejectedValueOnce(
+    new DOMException('The user aborted a request.', 'AbortError'),
+  )
+  expect(await context.exportFile!(docx)).toBe(false)
+  expect(f.notify).not.toHaveBeenCalled()
+})
+
+it('a failed page editor export rejects with the reason', async () => {
+  const context = await mounted()
+  f.files.export.mockRejectedValueOnce(new Error('Disk full'))
+  await expect(context.exportFile!(docx)).rejects.toThrow('Disk full')
+})

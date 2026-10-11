@@ -1094,9 +1094,22 @@ h2 {
   .recent-file-meta {
     display: none;
   }
+  /* A strip between the header and the editor, never over it: an editor's dialogs live
+     inside its frame and cannot move out of a notice's way (docs/spec/shell.md). */
   .notices {
-    bottom: 13px;
-    inset-inline-end: 16px;
+    position: static;
+    flex-shrink: 0;
+    max-width: none;
+    max-height: 25dvh;
+    overflow-y: auto;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  .notice:first-child {
+    margin-top: 8px;
+  }
+  .notice:last-child {
+    margin-bottom: 8px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

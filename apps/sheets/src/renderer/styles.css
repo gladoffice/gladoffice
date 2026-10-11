@@ -6055,4 +6055,15 @@ body > div:has([data-u-comp='find-replace-dialog']) {
     min-width: 0;
     max-width: calc(100vw - 16px);
   }
+  /* the tab row is the card's widest row (407px in English): its tabs wrap instead */
+  .dialog-tabs {
+    flex-wrap: wrap;
+  }
+}
+/* Modified by GladOffice: below the card's 420px floor it takes the phone's width (the
+   wrapped tabs alone would shrink it to the widest tab). */
+@media (max-width: 440px) {
+  .format-cells-dialog {
+    width: calc(100vw - 16px);
+  }
 }

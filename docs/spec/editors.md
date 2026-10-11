@@ -489,6 +489,11 @@ workbooks`, `xlsm opens and keeps its macros on save`.
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
   button that opens the whole group below it, as in Excel; the band never scrolls a
   command out of reach. A new workbook (and a new Slides deck) starts clean.
+  On a phone a dialog card fits the window: below its 420px floor it takes the window's
+  width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
+  Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the
+  edge. Acceptance: the Sheets half of `shell notices never cover an editor dialog`
+  (shell.md, Notices).
 - **Acceptance:**
   - `Sheets chrome follows language and theme live`
   - `Sheets background selection keeps the shell language menu open`
@@ -1692,8 +1697,10 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   block that does not parse shows its error above its source). Diagrams and formulas
   are document content and keep their own colours in both themes.
 - **Export as Word:** File › Export as Word (Markdown files) builds a .docx through
-  `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and saves
-  it through the platform (picker, download or desktop dialog). Display formulas become
+  `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
+  it to the shell's export (`EditorContext.exportFile`; shell.md, Exports): picker,
+  download or desktop dialog, never a recent file, and closing the dialog is not an
+  error. Display formulas become
   Word equations, inline ones keep their LaTeX; inline (`data:`) images are embedded,
   linked ones become their alt text, so nothing is fetched.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
@@ -1711,5 +1718,6 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
   - `a Markdown file exports as a Word document`
+  - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.
