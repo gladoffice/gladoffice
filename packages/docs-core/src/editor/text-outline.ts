@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // Modified by GladOffice.
 import type { TextOutline } from '@gladoffice/docx-engine'
+import { hexColor } from './text-color'
 
 /** CSS value for a w14:textOutline stroke (`-webkit-text-stroke`) */
 export function textOutlineCssValue(o: TextOutline): string {
@@ -20,12 +21,11 @@ export function textOutlineDecl(o: TextOutline): string {
 export function parseTextOutlineAttr(raw: string): TextOutline | undefined {
   try {
     const o = JSON.parse(raw) as Partial<TextOutline>
-    if (typeof o.color !== 'string' || typeof o.widthPt !== 'number') return undefined
-    return {
-      color: o.color,
-      widthPt: o.widthPt,
-      ...(o.alpha !== undefined ? { alpha: o.alpha } : {}),
-    }
+    // the values reach inline styles: hex colour, finite numbers only
+    const color = hexColor(o.color)
+    if (!color || typeof o.widthPt !== 'number' || !Number.isFinite(o.widthPt)) return undefined
+    const alpha = typeof o.alpha === 'number' && Number.isFinite(o.alpha) ? o.alpha : undefined
+    return { color, widthPt: o.widthPt, ...(alpha !== undefined ? { alpha } : {}) }
   } catch {
     return undefined
   }

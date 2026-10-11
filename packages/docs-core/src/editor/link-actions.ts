@@ -7,6 +7,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { EditorState } from '@tiptap/pm/state'
+import { safeExternalUrl } from '@gladoffice/ui/safe-external-url'
 
 export interface LinkRange {
   from: number
@@ -59,6 +60,22 @@ export function removeLink(editor: Editor, range: { from: number; to: number }):
   if (!markType || !editor.isEditable) return false
   editor.view.dispatch(editor.state.tr.removeMark(range.from, range.to, markType))
   return true
+}
+
+/** Link schemes a document may keep, matching the Markdown paste lane and Open Hyperlink. */
+const LINK_PROTOCOLS = ['http:', 'https:', 'mailto:'] as const
+
+/**
+ * The trimmed link target when it is an internal bookmark (#name) or an http,
+ * https or mailto address, otherwise null. Pasted HTML, AI output and opened
+ * documents keep only such targets; anything else (javascript:, file:, data:,
+ * relative paths) becomes plain text.
+ */
+export function safeLinkHref(href: unknown): string | null {
+  if (typeof href !== 'string') return null
+  const text = href.trim()
+  if (text.startsWith('#')) return text.length > 1 ? text : null
+  return safeExternalUrl(text, { allowedProtocols: LINK_PROTOCOLS })
 }
 
 export type LinkTarget = { kind: 'external'; url: string } | { kind: 'anchor'; name: string } | null

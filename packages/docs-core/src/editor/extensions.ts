@@ -63,6 +63,8 @@ import {
   WORD_AUTO_SPACING_PT,
 } from '../line-metrics'
 import { textAlignDecl } from './text-effects'
+import { htmlInert, htmlSpanAttr, withHtmlInertAttributes } from './html-inert'
+import { hexColor } from './text-color'
 import { noteMarkText } from '../note-format'
 import { t } from '../i18n/locale'
 import {
@@ -625,6 +627,8 @@ export function clipboardParaAttrs(el: HTMLElement): Record<string, unknown> | n
     const v = (parsed as Record<string, unknown>)[key]
     if (typeof v !== type) continue
     if (type === 'number' && !Number.isFinite(v)) continue
+    // shading colours reach inline styles: hex only
+    if ((key === 'shadingFill' || key === 'shadingDisplay') && !hexColor(v)) continue
     attrs[key] = v
   }
   return Object.keys(attrs).length > 0 ? attrs : null
@@ -807,11 +811,11 @@ function blockAttrs(
   if (node.attrs.contextualSpacing === true) classes.push('ctx-sp')
   else if (node.attrs.contextualSpacing === false) classes.push('ctx-sp-off')
   if (classes.length > 0) attrs['class'] = classes.join(' ')
-  const shdBg = node.attrs.shadingDisplay ?? node.attrs.shadingFill
+  const shdBg = hexColor(node.attrs.shadingDisplay ?? node.attrs.shadingFill)
   // authored colors stay the declaration; the --dk-* twins feed the dark page (dark-page.ts)
   if (shdBg) styles.push(`background-color:#${shdBg}`, dkBackground(`#${shdBg}`))
   else if (node.attrs.shadingClear) styles.push('background-color:transparent')
-  const ink = fillInk(shdBg ? String(shdBg) : null)
+  const ink = fillInk(shdBg)
   if (ink) attrs['data-ink'] = ink
   if (node.attrs.borders) {
     const borders = String(node.attrs.borders)
@@ -1025,7 +1029,15 @@ export const DocInlineImage = Node.create({
   },
   parseHTML() {
     return [
-      { tag: 'img[data-inline-image]' },
+      {
+        // our own copy renders the picture as src; only a data: (or open-document)
+        // image is kept, never a remote URL the page would fetch
+        tag: 'img[data-inline-image]',
+        getAttrs: (el) => {
+          const src = (el as HTMLElement).getAttribute('src') ?? ''
+          return persistableImage(src) ? { dataUrl: src } : false
+        },
+      },
       { tag: 'span[data-inline-rule]', getAttrs: (el) => parseInlineRuleEl(el as HTMLElement) },
     ]
   },
@@ -2561,10 +2573,11 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
               )
             }
           }
-          if (level.color) {
+          const markerColor = hexColor(level.color)
+          if (markerColor) {
             styles.push(
-              `--li-marker-color:#${level.color}`,
-              `--dk-li-mc:${darkPageColor(level.color)}`,
+              `--li-marker-color:#${markerColor}`,
+              `--dk-li-mc:${darkPageColor(markerColor)}`,
             )
           }
           if (level.suff === 'space' || level.suff === 'nothing') attrs['data-suff'] = level.suff
@@ -2688,8 +2701,8 @@ const tableCellAttrs = {
   clipHeightTwips: { default: null as number | null },
   /** display placeholder for the row's w:gridBefore/w:gridAfter columns (borderless, not saved as w:tc) */
   gridGap: { default: false },
-  colspan: { default: 1 },
-  rowspan: { default: 1 },
+  colspan: { default: 1, parseHTML: htmlSpanAttr('colspan') },
+  rowspan: { default: 1, parseHTML: htmlSpanAttr('rowspan') },
   colwidth: { default: null as number[] | null },
   fill: { default: null as string | null },
   color: { default: null as string | null },
@@ -2810,6 +2823,8 @@ function tableCellHtml(node: PmNode): Record<string, string> {
       : `${css};${bdDeltaCss(side, cellBorders?.[side])}`
   }
   const mar = node.attrs.cellMar as Record<string, number> | null
+  const cellColor = hexColor(node.attrs.color)
+  const cellFill = hexColor(node.attrs.fill)
   // w:tl2br / w:tr2bl cross the whole cell, so they paint as background layers
   // over the fill rather than through the border box
   const diagonalLayers = (['tl2br', 'tr2bl'] as const)
@@ -2827,11 +2842,9 @@ function tableCellHtml(node: PmNode): Record<string, string> {
     // authored colors stay the declaration; the --dk-* twins feed the dark page
     // (dark-page.ts). background-color, not the shorthand: jsdom's CSSOM drops a
     // `background` shorthand that shares the attribute with a custom property
-    node.attrs.color ? `color:#${node.attrs.color};${dkColor(String(node.attrs.color))}` : '',
-    node.attrs.fill
-      ? `background-color:#${node.attrs.fill};${dkBackground(`#${node.attrs.fill}`)}`
-      : '',
-    node.attrs.align ? `text-align:${node.attrs.align}` : '',
+    cellColor ? `color:#${cellColor};${dkColor(cellColor)}` : '',
+    cellFill ? `background-color:#${cellFill};${dkBackground(`#${cellFill}`)}` : '',
+    node.attrs.align ? textAlignDecl(String(node.attrs.align)) : '',
     node.attrs.noWrap ? 'white-space:nowrap' : '',
     node.attrs.vAlign && node.attrs.vAlign !== 'top'
       ? `vertical-align:${node.attrs.vAlign === 'center' ? 'middle' : 'bottom'}`
@@ -2851,7 +2864,7 @@ function tableCellHtml(node: PmNode): Record<string, string> {
   ].filter(Boolean)
   if (styles.length > 0) attrs.style = styles.join(';')
   {
-    const ink = fillInk(node.attrs.fill)
+    const ink = fillInk(cellFill)
     if (ink) attrs['data-ink'] = ink
   }
   const cellRev = node.attrs.cellRevision as { kind?: string; author?: string } | null
@@ -3199,10 +3212,11 @@ export const DocTable = Node.create({
         '--doc-bd-share:1',
       )
     }
-    if (node.attrs.tblFill) {
-      styles.push(`background-color:#${node.attrs.tblFill}`, dkBackground(`#${node.attrs.tblFill}`))
+    const tblFill = hexColor(node.attrs.tblFill)
+    if (tblFill) {
+      styles.push(`background-color:#${tblFill}`, dkBackground(`#${tblFill}`))
       {
-        const ink = fillInk(node.attrs.tblFill)
+        const ink = fillInk(tblFill)
         if (ink) attrs['data-ink'] = ink
       }
     }
@@ -3798,7 +3812,7 @@ function frameBoxCss(json: string): string[] {
     if (box.hRule === 'exact') out.push(`height:${px(box.hTwips)}`, 'overflow:hidden')
     else out.push(`min-height:${px(box.hTwips)}`)
   }
-  if (box.floatSide) {
+  if (box.floatSide === 'left' || box.floatSide === 'right') {
     out.push(`float:${box.floatSide}`)
     if (box.hSpaceTwips)
       out.push(`margin-${box.floatSide === 'left' ? 'right' : 'left'}:${px(box.hSpaceTwips)}`)
@@ -3878,13 +3892,6 @@ export const ImageCopyExtension = Extension.create({
     ]
   },
 })
-
-/** Attributes that pasted HTML never sets: Tiptap would otherwise read each one from
- *  an HTML attribute of the same name. */
-function htmlInert<T extends Record<string, object>>(attrs: T): T {
-  for (const spec of Object.values(attrs)) Object.assign(spec, { parseHTML: () => null })
-  return attrs
-}
 
 export const DocProtected = Node.create({
   name: 'docProtected',
@@ -6359,7 +6366,7 @@ export const TextboxParagraph = Node.create({
     const hanging = marker && firstLine < 0 ? -firstLine : 0
     // no hanging area at all: Word runs the marker to the next default tab stop (0.5in)
     const markerTab = marker && !hanging && firstLine <= 0 ? ';--li-tab:36pt' : ''
-    const shdBg = (node.attrs.shadingDisplay ?? node.attrs.shadingFill) as string | null
+    const shdBg = hexColor(node.attrs.shadingDisplay ?? node.attrs.shadingFill)
     const styles = [
       node.attrs.align ? textAlignDecl(String(node.attrs.align)) : '',
       ...fontStyles,
@@ -6419,7 +6426,7 @@ export const TextboxParagraph = Node.create({
 })
 
 /** shared with the main editor: same mark names, so ribbon commands route 1:1 */
-export const textboxSubExtensions = [
+export const textboxSubExtensions = withHtmlInertAttributes([
   Node.create({ name: 'doc', topNode: true, content: 'block+' }),
   DocText,
   DocHardBreak,
@@ -6446,7 +6453,7 @@ export const textboxSubExtensions = [
   FormatOffClearExtension,
   CommentMark,
   UndoRedo,
-]
+])
 
 // ---- find & replace highlighting ----
 
@@ -6503,7 +6510,8 @@ export const AutoLinkOnDelimiter = Extension.create({
   },
 })
 
-export const editorExtensions = [
+// pasted HTML fills no attribute unless its parseHTML validates it (html-inert.ts)
+export const editorExtensions = withHtmlInertAttributes([
   StreamingTailGuardExtension,
   ScriptFonts,
   DocDocument,
@@ -6582,4 +6590,4 @@ export const editorExtensions = [
   ParaMarkDelExtension,
   RevisionOriginalExtension,
   AutoDirectionExtension,
-]
+])

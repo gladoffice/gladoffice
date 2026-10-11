@@ -1390,14 +1390,14 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
     let jc: string = format.align === 'justify' ? 'both' : format.align
     // convert visual value back to Word's logical value (inverse of the parse side)
     if (format.bidi && (jc === 'left' || jc === 'right')) jc = jc === 'left' ? 'right' : 'left'
-    out.push({ name: 'w:jc', xml: `<w:jc w:val="${jc}"/>` })
+    out.push({ name: 'w:jc', xml: `<w:jc w:val="${escapeXmlAttr(jc)}"/>` })
   }
   // rel stops (w:ptab mirrors) and style-inherited stops are display-only: never written into w:tabs
   const realStops = (format.tabStops ?? []).filter((ts) => !ts.rel && !ts.inherited)
   if (realStops.length > 0) {
     const tabXml = realStops
       .map((ts) => {
-        let xml = `<w:tab w:val="${escapeXmlAttr(ts.val)}" w:pos="${ts.pos}"`
+        let xml = `<w:tab w:val="${escapeXmlAttr(ts.val)}" w:pos="${wholeNumber(ts.pos)}"`
         if (ts.leader && ts.leader !== 'none') xml += ` w:leader="${escapeXmlAttr(ts.leader)}"`
         return xml + '/>'
       })
@@ -1405,12 +1405,16 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
     out.push({ name: 'w:tabs', xml: `<w:tabs>${tabXml}</w:tabs>` })
   }
   if (format.textDirection) {
-    out.push({ name: 'w:textDirection', xml: `<w:textDirection w:val="${format.textDirection}"/>` })
+    out.push({
+      name: 'w:textDirection',
+      xml: `<w:textDirection w:val="${escapeXmlAttr(format.textDirection)}"/>`,
+    })
   }
   if (format.frame) {
     out.push({ name: 'w:framePr', xml: framePrXml(format.frame) })
   } else if (format.dropCap) {
-    const { type, lines } = format.dropCap
+    const type = oneOf(format.dropCap.type, ['drop', 'margin'], 'drop')
+    const lines = Math.max(1, wholeNumber(format.dropCap.lines) || 3)
     out.push({
       name: 'w:framePr',
       xml: `<w:framePr w:dropCap="${type}" w:lines="${lines}" w:wrap="around" w:vAnchor="text" w:hAnchor="text"/>`,
@@ -1423,23 +1427,46 @@ function formatPPrChildren(format: ParaFormat | undefined): PPrChild[] {
   return out
 }
 
+/** a model number as a whole XML attribute value (0 when it is not a finite number) */
+function wholeNumber(value: unknown): number {
+  const n = Math.round(Number(value))
+  return Number.isFinite(n) ? n : 0
+}
+
+/** an enumerated attribute value, or the fallback when the model holds anything else */
+function oneOf<T extends string, F extends string | null>(
+  value: unknown,
+  allowed: readonly T[],
+  fallback: F,
+): T | F {
+  return allowed.includes(value as T) ? (value as T) : fallback
+}
+
 /** positioned paragraph frame (P19): w:framePr with absolute x/y, Word's attribute order */
 function framePrXml(frame: ParaFrame): string {
-  const attrs = [`w:w="${Math.round(frame.wTwips)}"`]
+  const attrs = [`w:w="${wholeNumber(frame.wTwips)}"`]
   if (frame.hTwips !== undefined) {
-    attrs.push(`w:h="${Math.round(frame.hTwips)}"`, `w:hRule="${frame.hRule ?? 'atLeast'}"`)
+    const hRule = oneOf(frame.hRule, ['atLeast', 'exact'], 'atLeast')
+    attrs.push(`w:h="${wholeNumber(frame.hTwips)}"`, `w:hRule="${hRule}"`)
   }
-  if (frame.vSpaceTwips) attrs.push(`w:vSpace="${Math.round(frame.vSpaceTwips)}"`)
-  if (frame.hSpaceTwips) attrs.push(`w:hSpace="${Math.round(frame.hSpaceTwips)}"`)
+  if (frame.vSpaceTwips) attrs.push(`w:vSpace="${wholeNumber(frame.vSpaceTwips)}"`)
+  if (frame.hSpaceTwips) attrs.push(`w:hSpace="${wholeNumber(frame.hSpaceTwips)}"`)
+  const anchors = ['page', 'margin', 'text'] as const
   attrs.push(
-    `w:wrap="${frame.wrap ?? 'none'}"`,
-    `w:vAnchor="${frame.vAnchor ?? 'page'}"`,
-    `w:hAnchor="${frame.hAnchor ?? 'page'}"`,
-    `w:x="${Math.round(frame.xTwips)}"`,
+    `w:wrap="${oneOf(frame.wrap, ['none', 'around', 'through', 'notBeside', 'auto', 'tight'], 'none')}"`,
+    `w:vAnchor="${oneOf(frame.vAnchor, anchors, 'page')}"`,
+    `w:hAnchor="${oneOf(frame.hAnchor, anchors, 'page')}"`,
+    `w:x="${wholeNumber(frame.xTwips)}"`,
   )
-  if (frame.xAlign) attrs.push(`w:xAlign="${frame.xAlign}"`)
-  attrs.push(`w:y="${Math.round(frame.yTwips)}"`)
-  if (frame.yAlign) attrs.push(`w:yAlign="${frame.yAlign}"`)
+  const xAlign = oneOf(frame.xAlign, ['left', 'center', 'right', 'inside', 'outside'], null)
+  if (xAlign) attrs.push(`w:xAlign="${xAlign}"`)
+  attrs.push(`w:y="${wholeNumber(frame.yTwips)}"`)
+  const yAlign = oneOf(
+    frame.yAlign,
+    ['top', 'center', 'bottom', 'inside', 'outside', 'inline'],
+    null,
+  )
+  if (yAlign) attrs.push(`w:yAlign="${yAlign}"`)
   if (frame.anchorLock) attrs.push('w:anchorLock="1"')
   return `<w:framePr ${attrs.join(' ')}/>`
 }

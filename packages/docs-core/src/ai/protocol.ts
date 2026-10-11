@@ -13,6 +13,7 @@ import {
 } from '@gladoffice/docx-engine'
 import { pmTableToModel, tableModelToPmNode, type PmMark, type PmNode } from '../editor/convert'
 import { equationBlockJson, inlineEquationNodeJson } from '../editor/equation'
+import { safeLinkHref } from '../editor/link-actions'
 import { inheritFrom, inheritTableFormatting, sameBlockRole } from './inherit-formatting'
 import { TRACK_IGNORE, type RevisionRange } from '../editor/revisions'
 import { countWords } from '../word-count'
@@ -847,8 +848,10 @@ function parseInline(element: Node, marks: PmMark[]): PmNode[] {
       return
     }
     if (tag === 'a') {
-      const href = el.getAttribute('href') ?? ''
-      nodes.push(...parseInline(el, [...marks, { type: 'link', attrs: { href, rId: null } }]))
+      // an unsafe target (javascript:, file:, ...) leaves the text unlinked
+      const href = safeLinkHref(el.getAttribute('href'))
+      const linked = href ? [...marks, { type: 'link', attrs: { href, rId: null } }] : marks
+      nodes.push(...parseInline(el, linked))
       return
     }
     if (tag === 'formula') {

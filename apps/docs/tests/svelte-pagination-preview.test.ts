@@ -104,6 +104,22 @@ async function setup(extra: Partial<PreviewProps> = {}) {
   disposers.push(dispose)
   return { target, props, pm, close, exportPdf, clear, opener, dispose }
 }
+it('Docs print preview links never navigate the editor frame', async () => {
+  const onOpenLink = vi.fn()
+  const ui = await setup({
+    source: source('<a href="https://example.com/page">site</a>'),
+    onOpenLink,
+  })
+  const link = ui.target.querySelector<HTMLAnchorElement>('.pv-content a[href]')
+  expect(link).not.toBeNull()
+  for (const ctrlKey of [false, true]) {
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey })
+    link!.dispatchEvent(click)
+    expect(click.defaultPrevented).toBe(true)
+    expect(onOpenLink).toHaveBeenCalledTimes(ctrlKey ? 1 : 0)
+  }
+  expect(onOpenLink).toHaveBeenCalledWith('https://example.com/page')
+})
 it('Docs Svelte preview snapshots its own editor and restores zoom and measurement state', async () => {
   const other = source('Wrong editor')
   const pm = source()

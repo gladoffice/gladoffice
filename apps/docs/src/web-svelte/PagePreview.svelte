@@ -94,6 +94,7 @@
     revisionView,
     onExportPdf,
     onClose,
+    onOpenLink,
     suppressEscape,
     lang,
     source,
@@ -242,6 +243,12 @@
       footerImages: footerRId ? hfParts[footerRId]?.images : undefined,
     }
   }
+  function followLink(e: MouseEvent) {
+    const a = (e.target as Element | null)?.closest?.('a[href]')
+    if (!a) return
+    e.preventDefault()
+    if (e.ctrlKey || e.metaKey) onOpenLink?.(a.getAttribute('href') ?? '')
+  }
 </script>
 
 <div class="pagination-preview" id={previewId} bind:this={root}>
@@ -263,7 +270,8 @@
     >{/if}{#if leakCss}<svelte:element this={"style"}
       >{scopePreviewCss(leakCss, previewId)}</svelte:element
     >{/if}
-  <div class="pv-scroll" aria-hidden="true" bind:this={scroll}>
+  <!-- a link in a page never navigates this frame; Ctrl/Cmd+click opens it like the editor -->
+  <div class="pv-scroll" aria-hidden="true" bind:this={scroll} onclick={followLink}>
     {#each slices as slice, i}
       {@const parts = hfFor(i)}
       {@const s = settingsOf(slice)}

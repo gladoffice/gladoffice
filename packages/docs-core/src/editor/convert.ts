@@ -68,6 +68,7 @@ import { parseTextOutlineAttr } from './text-outline'
 import { charScaleXAttr, parseGlowAttr, parseTextEffectAttr } from './text-effects'
 import { shapeWrapOf } from './floating-z-order'
 import { applyShapeWrapForSaveAt } from './shape-wrap-save'
+import { safeLinkHref } from './link-actions'
 
 /** minimal ProseMirror JSON shapes */
 export interface PmMark {
@@ -1579,11 +1580,13 @@ function runMarks(run: Run): PmMark[] {
   if (run.italic) marks.push({ type: 'italic' })
   if (run.underline) marks.push({ type: 'underline' })
   if (run.strike) marks.push({ type: 'strike' })
-  if (run.link)
+  // a hyperlink to an unsafe target (javascript:, file:, ...) opens as plain text
+  const href = run.link ? safeLinkHref(run.link.href) : null
+  if (run.link && href)
     marks.push({
       type: 'link',
       attrs: {
-        href: run.link.href,
+        href,
         rId: run.link.rId ?? null,
         tooltip: run.link.tooltip ?? null,
         plain: run.link.plain === true,
@@ -3330,7 +3333,12 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (mark.attrs?.styleId) run.styleId = String(mark.attrs.styleId)
       if (mark.attrs?.rawRPr) run.rawRPr = String(mark.attrs.rawRPr)
       if (mark.attrs?.themeRFonts) {
-        run.themeRFonts = JSON.parse(String(mark.attrs.themeRFonts)) as Run['themeRFonts']
+        try {
+          const parsed = JSON.parse(String(mark.attrs.themeRFonts))
+          if (parsed && typeof parsed === 'object') run.themeRFonts = parsed as Run['themeRFonts']
+        } catch {
+          /* ignore malformed */
+        }
       }
       if (mark.attrs?.themeColor) run.themeColor = String(mark.attrs.themeColor)
     } else if (mark.type === 'rprChange') {

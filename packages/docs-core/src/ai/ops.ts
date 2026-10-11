@@ -11,6 +11,7 @@ import { blockRangePositions, isTrackedDeleted, liveText } from './doc-utils'
 import { styleOpDefs, type AiStyleAccess } from './style-ops'
 import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
+import { safeLinkHref } from '../editor/link-actions'
 
 /**
  * Canonical edit ops for the document. The model (apply_ops) and, later, the
@@ -595,7 +596,7 @@ function applyFontRange(
     else tr.removeMark(from, to, markType)
   }
   if (op.link !== undefined) {
-    const url = (op.link as { url?: string } | null)?.url
+    const url = safeLinkHref((op.link as { url?: string } | null)?.url)
     if (url) tr.addMark(from, to, schema.marks.link.create({ href: url, rId: null }))
     else tr.removeMark(from, to, schema.marks.link)
   }

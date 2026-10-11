@@ -6,13 +6,14 @@ import type { Mark as PmMark } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
-import { cssCsFontFamily, cssRunFontFamily, cssFontFamily } from '../line-metrics'
+import { cssCsFontFamily, cssRunFontFamily, cssFontFamily, cssFontName } from '../line-metrics'
 import { isEastAsianFontName } from '../font-list'
 import { t } from '../i18n/locale'
 import { dkBackground } from './dark-page'
 import { runBorderDecls } from './run-border'
 import { fillInk } from './shading-ink'
-import { textColorDecls } from './text-color'
+import { safeLinkHref } from './link-actions'
+import { hexColor, textColorDecls } from './text-color'
 import type { RevisionDisplayMode } from './revision-view'
 import { parseTextOutlineAttr, textOutlineDecl } from './text-outline'
 import {
@@ -127,7 +128,9 @@ export const LinkMark = Mark.create({
       {
         tag: 'a[href]',
         getAttrs: (el) => {
-          const href = (el as HTMLElement).getAttribute('href') ?? ''
+          // an unsafe target (javascript:, file:, ...) leaves the text unlinked
+          const href = safeLinkHref((el as HTMLElement).getAttribute('href'))
+          if (!href) return false
           const title = (el as HTMLElement).getAttribute('title')
           // the render-side hover fallback (title = href) is display-only —
           // parsing it back as a stored tooltip would write w:tooltip into
@@ -141,7 +144,8 @@ export const LinkMark = Mark.create({
     return [
       'a',
       {
-        href: mark.attrs.href,
+        // only an allowed target reaches the DOM (split view, HTML export)
+        href: safeLinkHref(mark.attrs.href),
         class: mark.attrs.plain ? 'doc-link doc-link-plain' : 'doc-link',
         // Word parity: hovering a link shows its target even without a
         // stored tooltip (links were uninspectable)
@@ -252,6 +256,14 @@ export const HIGHLIGHT_CSS: Record<string, string> = {
   white: '#FFFFFF',
 }
 
+/** CSS colour of an OOXML highlight: a named colour, or six hex digits; null otherwise */
+function highlightCss(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  if (Object.hasOwn(HIGHLIGHT_CSS, value)) return HIGHLIGHT_CSS[value]
+  const hex = hexColor(value)
+  return hex ? `#${hex}` : null
+}
+
 /** Cross-reference (REF field): gray background, title hints the target bookmark, text is the cached display result */
 export const RefFieldMark = Mark.create({
   name: 'refField',
@@ -302,7 +314,7 @@ export const SymMark = Mark.create({
       {
         'data-sym-font': font,
         'data-sym-char': char,
-        ...(ownFont ? { style: `font-family:"${font.replace(/"/g, '')}"` } : {}),
+        ...(ownFont ? { style: `font-family:"${cssFontName(font)}"` } : {}),
       },
       0,
     ]
@@ -528,6 +540,11 @@ function clipboardTextStyleAttrs(el: HTMLElement): Record<string, unknown> | nul
     if (type === 'number' && !Number.isFinite(v)) continue
     attrs[key] = v
   }
+  // colours stay hex (or the documented named forms): they reach inline styles
+  if (attrs.color !== undefined && attrs.color !== 'auto' && !hexColor(attrs.color))
+    delete attrs.color
+  if (attrs.shading !== undefined && !hexColor(attrs.shading)) delete attrs.shading
+  if (attrs.highlight !== undefined && !highlightCss(attrs.highlight)) delete attrs.highlight
   return Object.keys(attrs).length > 0 ? attrs : null
 }
 
@@ -695,24 +712,13 @@ export const TextStyleMark = Mark.create({
     else if (scaleEm) styles.push(`letter-spacing:${scaleEm}em`)
     else if (mark.attrs.charSpacingTwips === 0) styles.push('letter-spacing:0')
     if (mark.attrs.kern != null) styles.push(`font-kerning:${mark.attrs.kern ? 'normal' : 'none'}`)
-    const shading = (mark.attrs.shadingDisplay ?? mark.attrs.shading) as string | null
+    const shading = hexColor(mark.attrs.shadingDisplay ?? mark.attrs.shading)
+    const highlight = highlightCss(mark.attrs.highlight)
     // shading first: when both are set the later highlight declaration wins (Word behavior)
     if (shading) styles.push(`background-color:#${shading}`)
-    if (mark.attrs.highlight) {
-      styles.push(
-        `background-color:${HIGHLIGHT_CSS[mark.attrs.highlight as string] ?? mark.attrs.highlight}`,
-      )
-    }
-    if (mark.attrs.highlight || shading) {
-      // twin of whichever background wins (highlight over shading)
-      styles.push(
-        dkBackground(
-          mark.attrs.highlight
-            ? (HIGHLIGHT_CSS[mark.attrs.highlight as string] ?? String(mark.attrs.highlight))
-            : `#${shading}`,
-        ),
-      )
-    }
+    if (highlight) styles.push(`background-color:${highlight}`)
+    // twin of whichever background wins (highlight over shading)
+    if (highlight || shading) styles.push(dkBackground(highlight ?? `#${shading}`))
     if (mark.attrs.textOutline) {
       const outline = parseTextOutlineAttr(String(mark.attrs.textOutline))
       if (outline) styles.push(textOutlineDecl(outline))

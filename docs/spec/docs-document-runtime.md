@@ -107,3 +107,43 @@ browsing context without an opener or referrer, so the linked page cannot reach 
 navigate the editor.
 
 - `Docs external links open without an opener or referrer`
+
+A link target enters a document only through one allowlist (`safeLinkHref`): an
+internal bookmark (`#name`) or an `http:`, `https:` or `mailto:` address, the same
+rule the Markdown paste lane applies. Pasted HTML, AI output (inline HTML and
+formatting operations) and an opened .docx keep a link with any other target
+(`javascript:`, `file:`, `data:`, relative paths) as plain text, and rendered
+editor HTML (split view, HTML export) writes only an allowed `href`. A pasted
+relationship id is never reused; saving allocates its own.
+
+- `Docs link allowlist accepts http, https, mailto and bookmarks only`
+- `Docs paste turns links with unsafe targets into plain text`
+- `Docs AI output turns links with unsafe targets into plain text`
+- `Docs import turns hyperlinks with unsafe targets into plain text`
+- `Docs rendered HTML carries only safe link targets`
+- `Docs paste never saves an unsafe hyperlink target or a pasted relationship id`
+
+The split view and Print Preview render the editor's HTML outside the editor, so
+they take the same link click rule: a click on a link never navigates the editor
+frame, and Ctrl/Cmd+click opens it through Open Hyperlink (allowlisted targets, new
+browsing context without an opener).
+
+- `Docs split view links never navigate the editor frame`
+- `Docs print preview links never navigate the editor frame`
+
+Saving never lets a model value break out of its XML attribute. Paragraph
+properties rebuilt from the model (drop cap, positioned frame, tab stops, text
+direction, alignment) write enumerated values only from their OOXML value lists,
+numbers as whole numbers, and every other string escaped; this holds for values that
+arrive from a pasted clipboard payload and for a .docx whose own values carry quotes.
+
+- `Docs save validates drop cap, frame, tab, text direction and alignment values`
+- `Docs save keeps valid drop cap, frame and tab values`
+- `Docs save keeps a document whose own frame values carry quotes well-formed`
+- `Docs paste keeps typed clipboard payload values inside their XML attributes`
+
+A malformed stored attribute never blocks Save: JSON attributes (paragraph borders,
+tabs, drop cap, frame, content-control shell, a run's theme fonts) that do not parse
+are dropped, and the rest of the document saves.
+
+- `Docs save ignores malformed theme fonts on a run`

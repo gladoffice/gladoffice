@@ -22,6 +22,7 @@ import { dropActiveSubEditor, notifySubEditorState, setActiveSubEditor } from '.
 import { inlineToRuns, runsToInline, type PmNode } from './convert'
 import { TextboxParagraph, textboxSubExtensions } from './extensions'
 import { hfParasOf } from './hf-text'
+import { withHtmlInertAttributes } from './html-inert'
 
 export type HfFieldKind = 'PAGE' | 'NUMPAGES'
 
@@ -129,12 +130,12 @@ const HfParagraphNode = TextboxParagraph.extend({
   },
 })
 
-export const hfSubExtensions = [
+export const hfSubExtensions = withHtmlInertAttributes([
   ...textboxSubExtensions.filter((ext) => ext.name !== 'docParagraph'),
   HfParagraphNode,
   HfFieldNode,
   HfFieldNumbersExtension,
-]
+])
 
 /** paragraphs the editor takes over; rows and floating-box content stay display-only */
 export function hfEditablePara(para: HfParagraph): boolean {

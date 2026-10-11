@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { Extension, Mark } from '@tiptap/core'
+import { htmlInert } from '@gladoffice/docs-core/editor/html-inert'
 
 /** Syntax containers flattened by the DOCX editing model, retained in document order. */
 export interface MarkdownContainer {
@@ -27,10 +28,11 @@ const MarkdownCode = Mark.create({
 const MarkdownImage = Mark.create({
   name: 'markdownImage',
   inclusive: false,
-  addAttributes: () => ({
-    source: { default: null, rendered: false },
-    placeholder: { default: '', rendered: false },
-  }),
+  addAttributes: () =>
+    htmlInert({
+      source: { default: null, rendered: false },
+      placeholder: { default: '', rendered: false },
+    }),
   // References that cannot be embedded are deliberately rendered as inert text.
   renderHTML: () => ['span', 0],
 })
@@ -39,7 +41,10 @@ const MarkdownImage = Mark.create({
 export const MarkdownMetadata = Extension.create({
   name: 'markdownMetadata',
   addGlobalAttributes: () => [
-    { types: ['doc'], attributes: { markdownId: { default: null, rendered: false } } },
+    {
+      types: ['doc'],
+      attributes: htmlInert({ markdownId: { default: null, rendered: false } }),
+    },
     {
       types: [
         'docParagraph',
@@ -49,7 +54,8 @@ export const MarkdownMetadata = Extension.create({
         'docTable',
         'docTableCell',
       ],
-      attributes: { markdown: { default: null, rendered: false } },
+      // pasted HTML never supplies Markdown metadata (html-inert.ts)
+      attributes: htmlInert({ markdown: { default: null, rendered: false } }),
     },
   ],
   addExtensions: () => [MarkdownCode, MarkdownImage],

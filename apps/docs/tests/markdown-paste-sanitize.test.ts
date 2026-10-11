@@ -3,11 +3,11 @@
 /**
  * `marked` is a Markdown-to-HTML converter, not a sanitiser: it copies link
  * targets and raw inline HTML straight through. A clipboard can therefore hand
- * the docs editor an executable payload that CSP does not cover — a
- * `javascript:` href is a navigation, not an inline handler, so no
- * `script-src`/`unsafe-inline` rule stops it. The rendered HTML is therefore
- * cleaned before it reaches the ProseMirror node view, which is also where it
- * is stored in the document model and re-serialised to .docx.
+ * the docs editor an executable payload. CSP blocks a `javascript:` href only
+ * where the page is served with a strict `script-src`, and the target would
+ * still be stored in the document model and re-serialised to .docx. The
+ * rendered HTML is therefore cleaned before it reaches the ProseMirror node
+ * view.
  */
 import { describe, expect, it } from 'vitest'
 
@@ -17,7 +17,7 @@ import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
 const md = (...lines: string[]): string => markdownPasteHtml(lines.join('\n')) ?? ''
 
 describe('markdownPasteHtml strips script-carrying markup', () => {
-  it('drops a javascript: href, which CSP does not cover', () => {
+  it('drops a javascript: href', () => {
     const html = md('## T', '', '[click](javascript:alert(1))')
     expect(html).not.toContain('javascript:')
     expect(html).not.toContain('alert(1)')

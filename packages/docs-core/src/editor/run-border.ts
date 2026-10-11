@@ -3,6 +3,7 @@
 // Modified by GladOffice.
 import type { Run } from '@gladoffice/docx-engine'
 import { dkBorder } from './dark-page'
+import { hexColor } from './text-color'
 
 type RunBorder = NonNullable<Run['bdr']>
 
@@ -36,7 +37,8 @@ export function parseRunBorderAttr(json: string): RunBorder | undefined {
 /** `0.75pt solid #000000` for a character border (w:sz is eighths of a point; Word draws at least 1/4pt) */
 export function runBorderCss(bdr: RunBorder): string {
   const style = BORDER_STYLES[bdr.val] ?? 'solid'
-  const color = bdr.color ? `#${bdr.color}` : 'currentColor'
+  const hex = hexColor(bdr.color)
+  const color = hex ? `#${hex}` : 'currentColor'
   return `${Math.max(bdr.sz, 2) / 8}pt ${style} ${color}`
 }
 
