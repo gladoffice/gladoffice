@@ -83,7 +83,21 @@ fn write_with(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> R
             .expect("new temporary file has an open handle"),
     )
         .map_err(|error| format!("Cannot write {}: {error}", temporary.path.display()))?;
+    keep_permissions(temporary.file.as_ref().expect("still open"), path);
     temporary.replace(path)
+}
+
+/// The replacement takes the destination's permissions, so a private (0600) file
+/// stays private and a script stays executable. Best effort: a file system without
+/// permission bits keeps its defaults. Windows only has the read-only attribute, and
+/// a read-only destination refuses the replacement anyway; a read-only temporary
+/// file could then not be removed, so it is left writable.
+fn keep_permissions(file: &File, destination: &Path) {
+    let Ok(metadata) = std::fs::metadata(destination) else { return };
+    let permissions = metadata.permissions();
+    if metadata.is_file() && !(cfg!(windows) && permissions.readonly()) {
+        let _ = file.set_permissions(permissions);
+    }
 }
 
 #[cfg(test)]
@@ -182,6 +196,22 @@ mod tests {
         assert_eq!(std::fs::read(path.join("original")).unwrap(), b"original");
         assert_eq!(std::fs::read(&sibling).unwrap(), b"unrelated user file");
         assert_eq!(scratch.entries(), ["document.txt", "document.txt.gladoffice-tmp"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn replacement_keeps_the_destination_permissions() {
+        use std::os::unix::fs::PermissionsExt;
+        let scratch = Scratch::new();
+        let mode = |path: &Path| std::fs::metadata(path).unwrap().permissions().mode() & 0o7777;
+        for (name, original) in [("private.txt", 0o600), ("script.sh", 0o755)] {
+            let path = scratch.path(name);
+            std::fs::write(&path, b"original").unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(original)).unwrap();
+            write_atomically(&path, b"saved").unwrap();
+            assert_eq!(std::fs::read(&path).unwrap(), b"saved");
+            assert_eq!(mode(&path), original, "{name}");
+        }
     }
 
     #[test]

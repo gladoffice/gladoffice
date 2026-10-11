@@ -21,6 +21,14 @@ systems, not ordering of simultaneous saves or crash durability on every filesys
 Directory permission changes and malicious replacement of paths in a shared writable
 directory are not a new security boundary supplied by this helper.
 
+The replacement keeps the destination's permissions: before the rename, the
+temporary file takes the permissions of the existing destination file, so a private
+`0600` file stays private and an executable script stays executable. This is best
+effort (a file system without permission bits keeps its defaults); ownership is not
+copied. On Windows, where the only permission is the read-only attribute, a
+read-only destination already refuses the replacement, so the temporary file stays
+writable and can be removed. A new destination gets the default permissions.
+
 The production helper has no Tauri dependencies and runs under `rustc --test`.
 Full Cargo tests, installed GUI save flows and macOS/Windows execution remain
 separate acceptance gates.
@@ -31,6 +39,7 @@ Acceptance criteria:
 - `preserves an unrelated legacy temporary sibling`
 - `does not follow or remove a legacy temporary symlink`
 - `failed replacement preserves the destination and unrelated siblings`
+- `replacement keeps the destination permissions`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`
 - `non UTF8 destination names are preserved`
