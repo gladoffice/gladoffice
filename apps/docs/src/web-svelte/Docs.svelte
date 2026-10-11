@@ -470,11 +470,7 @@
                         }
                       : undefined}
                     {lang}
-                  />{/if}<EditorSurface
-                  {host}
-                  editor={editorIdentity}
-                  onReady={() => {}}
-                /><PageNotes
+                  />{/if}<EditorSurface editor={editorIdentity} /><PageNotes
                   canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
                   notes={vm.footnotes}
                   skipIds={vm.gapNoteIds}
@@ -669,23 +665,20 @@
         typeof target === 'number' ? vm.setZoom(target) : vm.zoomFit(target)}
       onClose={() => vm.setShowZoomDialog(false)}
       {lang}
-    />{/if}{#if vm.showEquationModal && vm.editor}<InsertEquation
-      editor={editorIdentity}
-      canEdit={!vm.readMode &&
-        !vm.isProtected &&
-        vm.formatState.editable &&
-        (!markdownEquationRequest || currentMarkdownRequest(markdownEquationRequest))}
-      documentKey={vm.doc?.parsed}
-      onClose={() => vm.setShowEquationModal(false)}
-      {lang}
-    />{/if}{#if vm.eqEditTarget && vm.editor}<InsertEquation
-      editor={editorIdentity}
-      editTarget={vm.eqEditTarget}
-      canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
-      documentKey={vm.doc?.parsed}
-      onClose={() => vm.setEqEditTarget(null)}
-      {lang}
-    />{/if}{#if vm.doc && vm.ctxMenu}<ContextMenu
+    />{/if}{#if vm.editor && (vm.eqEditTarget || vm.showEquationModal)}{@const editing =
+      vm.eqEditTarget ?? undefined}{#key editing}<InsertEquation
+        editor={editorIdentity}
+        editTarget={editing}
+        canEdit={!vm.readMode &&
+          !vm.isProtected &&
+          vm.formatState.editable &&
+          (!!editing ||
+            !markdownEquationRequest ||
+            currentMarkdownRequest(markdownEquationRequest))}
+        documentKey={vm.doc?.parsed}
+        onClose={() => (editing ? vm.setEqEditTarget(null) : vm.setShowEquationModal(false))}
+        {lang}
+      />{/key}{/if}{#if vm.doc && vm.ctxMenu}<ContextMenu
       {aiAvailable}
       documentKey={vm.doc?.parsed}
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable}
@@ -758,41 +751,17 @@
       sectionContentWidthPx={vm.tableSectionWidthPx}
       onClose={() => vm.setTableDialog(null)}
       {lang}
-    />{/if}{#if vm.doc && vm.tableDialog === 'splitCells'}<TableCellsDialog
-      canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
-      documentKey={vm.doc?.parsed}
-      returnFocus={vm.tableDialogOptions.returnFocus ?? vm.editor.view.dom}
-      editor={editorIdentity}
-      onClose={() => vm.setTableDialog(null)}
-      {lang}
-      kind="splitCells"
-    />{/if}{#if vm.doc && vm.tableDialog === 'insertCells'}<TableCellsDialog
-      canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
-      documentKey={vm.doc?.parsed}
-      returnFocus={vm.tableDialogOptions.returnFocus ?? vm.editor.view.dom}
-      editor={editorIdentity}
-      sectionContentWidthPx={vm.tableSectionWidthPx}
-      onClose={() => vm.setTableDialog(null)}
-      {lang}
-      kind="insertCells"
-    />{/if}{#if vm.doc && vm.tableDialog === 'deleteCells'}<TableCellsDialog
-      canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
-      documentKey={vm.doc?.parsed}
-      returnFocus={vm.tableDialogOptions.returnFocus ?? vm.editor.view.dom}
-      editor={editorIdentity}
-      onClose={() => vm.setTableDialog(null)}
-      {lang}
-      kind="deleteCells"
-    />{/if}{#if vm.doc && vm.tableDialog === 'cellMargins'}<TableCellsDialog
-      canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
-      documentKey={vm.doc?.parsed}
-      returnFocus={vm.tableDialogOptions.returnFocus ?? vm.editor.view.dom}
-      editor={editorIdentity}
-      sectionContentWidthPx={vm.tableSectionWidthPx}
-      onClose={() => vm.setTableDialog(null)}
-      {lang}
-      kind="cellMargins"
-    />{/if}{#if vm.doc && vm.listDialog === 'bullet'}<DefineBulletDialog
+    />{/if}{#if vm.doc && vm.tableDialog && vm.tableDialog !== 'properties'}{@const kind =
+      vm.tableDialog}{#key kind}<TableCellsDialog
+        canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
+        documentKey={vm.doc?.parsed}
+        returnFocus={vm.tableDialogOptions.returnFocus ?? vm.editor.view.dom}
+        editor={editorIdentity}
+        sectionContentWidthPx={vm.tableSectionWidthPx}
+        onClose={() => vm.setTableDialog(null)}
+        {lang}
+        {kind}
+      />{/key}{/if}{#if vm.doc && vm.listDialog === 'bullet'}<DefineBulletDialog
       editor={editorIdentity}
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
       ilvl={vm.listTarget?.ilvl ?? 0}

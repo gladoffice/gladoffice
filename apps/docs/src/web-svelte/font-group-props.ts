@@ -26,12 +26,12 @@ export interface FontGroupProps {
   canEdit?: boolean
   readOnly?: boolean
   documentKey?: unknown
-  dropdown?: string | null
-  setDropdown?: (update: (previous: string | null) => string | null) => void
+  dropdown: string | null
+  setDropdown: (update: (previous: string | null) => string | null) => void
   /** Owned by the persistent ribbon controller, including when Home is unmounted. */
   stepFontSize: (direction: 1 | -1) => void
-  penColor?: string | null
-  onPenColorChange?: (color: string | null) => void
-  penHighlight?: string
-  onPenHighlightChange?: (highlight: string) => void
+  penColor: string | null
+  onPenColorChange: (color: string | null) => void
+  penHighlight: string
+  onPenHighlightChange: (highlight: string) => void
 }

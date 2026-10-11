@@ -277,8 +277,6 @@ provider is configured.
   - `Docs Svelte command bar shares editing and shortcut dispatch`
   - `Docs Svelte command bar releases shortcuts on disposal`
   - `Docs Svelte entry mounts and disposes Tiptap without React`
-  - `Docs Svelte surface edits and undoes with the existing Tiptap schema`
-  - `Docs Svelte surface destroys its editor and releases the injected host`
   - `Docs pagination measures the owning editor and preserves page slices after edits`
   - `Docs pagination disposes listeners, timers and late font callbacks`
   - `Docs Svelte pagination shares canvas layout and releases it on disposal`

@@ -62,12 +62,9 @@
   let fontDraft = $state<string | null>(null)
   let fontHighlight = $state<string | null>(null)
   let sizeDraft = $state<string | null>(null)
-  let localDropdown = $state<string | null>(null)
-  const menu = $derived(props.dropdown === undefined ? localDropdown : props.dropdown)
-  let localColor = $state<string | null>('FF0000')
-  let localHighlight = $state('yellow')
-  const penColor = $derived(props.penColor === undefined ? localColor : props.penColor)
-  const penHighlight = $derived(props.penHighlight ?? localHighlight)
+  const menu = $derived(props.dropdown)
+  const penColor = $derived(props.penColor)
+  const penHighlight = $derived(props.penHighlight)
   let systemFonts = $state.raw<readonly string[]>(cachedSystemFontFamilies())
   const commonFonts = $derived(fontFamiliesFor(props.lang))
   const fontItems = $derived([
@@ -129,8 +126,7 @@
     ),
   )
   function setMenu(value: string | null) {
-    if (props.setDropdown) props.setDropdown(() => value)
-    else localDropdown = value
+    props.setDropdown(() => value)
   }
   function hideInactive() {
     setInactiveSelectionShown(inactiveTarget, false)
@@ -341,8 +337,7 @@
       cancel()
       return
     }
-    localColor = color
-    props.onPenColorChange?.(color)
+    props.onPenColorChange(color)
     textStyle({ color }, context)
   }
   function chooseHighlight(highlight: string, context: Context | null) {
@@ -350,8 +345,7 @@
       cancel()
       return
     }
-    localHighlight = highlight
-    props.onPenHighlightChange?.(highlight)
+    props.onPenHighlightChange(highlight)
     textStyle({ highlight }, context)
   }
   $effect(() => {

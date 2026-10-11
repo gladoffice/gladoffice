@@ -26,7 +26,7 @@ Acceptance tests:
 - `Docs rune controller keeps file capabilities isolated between editors`
 - `Docs rune controller does not hydrate a disposed editor after the boot settles`
 - `Docs runtime import graph is free of React and releases its automation hook`
-- `Docs supplied editor surface retains editor identity and releases host on disposal`
+- `Docs supplied editor surface retains editor identity across mounting`
 - `Docs Svelte root retains direct print preview and the complete migrated control surface`
 
 Concurrent lifecycle acceptance:
