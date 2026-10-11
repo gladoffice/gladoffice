@@ -46,7 +46,6 @@ export const zh = {
   appNew: '新建',
   appReady: '就绪',
   appParagraph: '段落',
-  appCharacter: '字符',
   // File / save status
   appUntitledDocx: '未命名文档.docx',
   appOpenedFile: '已打开 {name}',
@@ -56,7 +55,6 @@ export const zh = {
   appDocLargeSpellOff:
     '文档很大（{blocks} 个段落），已关闭输入时拼写检查；可在「审阅 › 拼写」重新开启',
   appFontsMissing: '文档字体未安装：{names}（已用替代字体显示）',
-  appVerticalTextNotice: '文档包含竖排文字（暂以横排显示，保存不受影响）',
   appNewDocCreated: '已新建空白文档,可在左侧 AI 面板直接描述要生成的内容',
   appNewFailed: '新建失败: {error}',
   appSaveFailed: '保存失败: {error}',
@@ -103,7 +101,6 @@ export const zh = {
   appPrintRangeCustom: '自定义范围',
   appPrintRangeHint: '如:1,3,5-8',
   appPrintPageCount: '共 {n} 页',
-  appPrintNoPages: '没有可打印的页面',
   appPrintRendering: '正在生成预览…',
   appPrintFailed: '打印失败：{error}',
   appPrintPrevPage: '上一页',
@@ -232,13 +229,10 @@ export const zh = {
     '无法解密此文档:加密方式不受支持(例如 WPS 账号加密),请在原软件中解除加密后重试',
   appEncConfirmLabel: '确认密码',
   appEncMismatch: '两次输入的密码不一致',
-  appRecentDocs: '最近使用的文档',
   // View
   appSplitPaneLabel: '拆分窗格(只读预览,可独立滚动)',
   appRemoveSplit: '取消拆分',
   appExitReadMode: '退出阅读视图 (Esc)',
-  appExpandAiPanel: '展开 AI 编辑面板',
-  appAiRail: 'AI',
   // Status bar / word count
   appPageOf: '第 {current} 页,共 {total} 页',
   appWordCountTitle: '字数统计',
@@ -317,14 +311,6 @@ export const zh = {
   appTabDecimal: '小数点',
   appTabBar: '竖线',
   appTabClear: '清除',
-  // AI settings
-  appAiSettings: 'AI 设置',
-  appChecking: '检测中…',
-  appLoggedIn: '已登录',
-  appLoggedInEmail: '已登录：{email}',
-  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
-  appWaitingBrowserLogin: '等待浏览器登录…',
-  appModel: '模型',
   // Context menu
   appCut: '剪切',
   appCopy: '复制',
@@ -405,7 +391,6 @@ export const zh = {
   appSendToBack: '置于底层',
   // Font dialog
   appFontDialogTitle: '字体',
-  appFontFamilyLabel: '中文字体 / 西文字体',
   appFontStyleLabel: '字形',
   appFontSizeLabel: '字号',
   appFontRegular: '常规',
@@ -452,7 +437,6 @@ export const zh = {
   appLineValue: '设置值',
   appIndentLeft: '左缩进',
   appIndentRight: '右缩进',
-  appIndentFirstLine: '首行缩进',
   appSpaceBefore: '段前间距',
   appSpaceAfter: '段后间距',
   appParaTabIndents: '缩进和间距',
@@ -532,12 +516,6 @@ export const zh = {
   appPvExportTip: '按预览逐页导出,页眉页脚/页码与所见一致',
   // Styles pane
   appStylesTitle: '样式',
-  appParagraphStyles: '段落样式',
-  appCharacterStyles: '字符样式',
-  appApplyStyle: '应用样式 {name}',
-  appUpdateStyleTip: '用当前选区的格式更新此样式(写回 styles.xml)',
-  appNewStyleFromSelection: '从当前选区新建样式',
-  appStyleNamePlaceholder: '样式名称',
   // Markdown block controls
   appMdBlockStyle: '块样式',
   appMdText: '文本',

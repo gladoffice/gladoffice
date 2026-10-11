@@ -8,7 +8,6 @@ export const ko = {
   ribbonAiRewriteConfirm:
     'Send this content to your selected AI provider? Provider charges may apply.',
   // Tabs
-  ribbonTabFile: '파일',
   ribbonTabHome: '홈',
   ribbonTabInsert: '삽입',
   ribbonTabDraw: '그리기',
@@ -69,7 +68,6 @@ export const ko = {
   ribbonAutomatic: '자동',
   // File menu
   ribbonOpen: '열기…',
-  ribbonSave: '저장',
   ribbonSaveAs: '다른 이름으로 저장…',
   // Home · Clipboard
   ribbonPaste: '붙여넣기',
@@ -192,9 +190,6 @@ export const ko = {
   ribbonReplaceTip: '텍스트 찾아 바꾸기',
   ribbonSelectAll: '모두 선택',
   ribbonSelectAllTip: '문서 전체 선택',
-  // Home · AI
-  ribbonAiAssistant: 'Use your own AI provider and API key in Settings.',
-  ribbonAiAssistantTip: 'AI 도우미 열기',
   // Table Design
   ribbonRemoveTableStyleTip: '표 스타일 제거',
   ribbonNoStyle: '스타일 없음',
@@ -311,7 +306,6 @@ export const ko = {
   ribbonCrossRefTip: '상호 참조: 책갈피에 대한 참조 삽입',
   ribbonGroupLinks: '링크',
   ribbonComment: '메모',
-  ribbonViewCommentsNoneTip: '메모 보기(새 메모는 [검토] 탭에서)',
   ribbonGroupComments: '메모',
   ribbonHeader: '머리글',
   ribbonHeaderTip: '머리글 편집',
@@ -745,7 +739,6 @@ export const ko = {
   ribbonRevDisplayAll: '모든 표시',
   ribbonRevDisplayNone: '표시 없음',
   ribbonRevDisplayOriginal: '원본',
-  ribbonMultilevel: '다단계 목록',
   ribbonMultilevelTip: '다단계 목록: 다단계 번호 서식 선택 또는 정의',
   ribbonDefineNewList: '새 다단계 목록 정의',
   ribbonBulletLibTitle: '글머리 기호 라이브러리',
@@ -756,7 +749,6 @@ export const ko = {
   ribbonListLevel: '수준',
   ribbonListNumStyle: '번호 스타일',
   ribbonListFormatText: '번호 서식',
-  ribbonListIndentCm: '들여쓰기(cm)',
   ribbonListPreviewCol: '미리 보기',
   ribbonSetNumberingValue: '번호 매기기 값 설정',
   ribbonStartNewList: '새 목록 시작',

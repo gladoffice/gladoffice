@@ -47,7 +47,6 @@ export const ko = {
   appNew: '새로 만들기',
   appReady: '준비',
   appParagraph: '단락',
-  appCharacter: '문자',
   // File / save status
   appUntitledDocx: '제목 없는 문서.docx',
   appOpenedFile: '{name}을(를) 열었습니다',
@@ -58,8 +57,6 @@ export const ko = {
   appDocLargeSpellOff:
     '큰 문서({blocks}개 단락): 입력 시 맞춤법 검사가 꺼져 있습니다. 검토 › 맞춤법에서 켤 수 있습니다',
   appFontsMissing: '문서 글꼴이 설치되어 있지 않습니다: {names} (대체 글꼴로 표시)',
-  appVerticalTextNotice:
-    '세로쓰기 텍스트가 포함된 문서입니다(현재 가로쓰기로 표시되며 저장에는 영향이 없습니다)',
   appNewDocCreated:
     '빈 문서를 만들었습니다. 왼쪽 AI 패널에서 생성할 내용을 바로 입력할 수 있습니다',
   appNewFailed: '새로 만들기 실패: {error}',
@@ -108,7 +105,6 @@ export const ko = {
   appPrintRangeCustom: '사용자 지정 범위',
   appPrintRangeHint: '예: 1,3,5-8',
   appPrintPageCount: '총 {n}페이지',
-  appPrintNoPages: '인쇄할 페이지가 없습니다',
   appPrintRendering: '미리 보기 생성 중…',
   appPrintFailed: '인쇄 실패: {error}',
   appPrintPrevPage: '이전 페이지',
@@ -244,13 +240,10 @@ export const ko = {
     '이 문서를 해독할 수 없습니다. 지원되지 않는 암호화 방식(예: WPS 계정 암호화)일 수 있습니다. 원본 앱에서 암호화를 해제한 후 다시 시도하세요.',
   appEncConfirmLabel: '암호 확인',
   appEncMismatch: '암호가 일치하지 않습니다',
-  appRecentDocs: '최근에 사용한 문서',
   // View
   appSplitPaneLabel: '분할 창(읽기 전용 미리 보기, 독립 스크롤 가능)',
   appRemoveSplit: '분할 제거',
   appExitReadMode: '읽기 모드 끝내기 (Esc)',
-  appExpandAiPanel: 'AI 편집 패널 펼치기',
-  appAiRail: 'AI',
   // Status bar / word count
   appPageOf: '{current}/{total} 페이지',
   appWordCountTitle: '단어 개수',
@@ -329,14 +322,6 @@ export const ko = {
   appTabDecimal: '소수점',
   appTabBar: '세로 막대',
   appTabClear: '지우기',
-  // AI settings
-  appAiSettings: 'AI 설정',
-  appChecking: '확인 중…',
-  appLoggedIn: '로그인됨',
-  appLoggedInEmail: '로그인됨: {email}',
-  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
-  appWaitingBrowserLogin: '브라우저 로그인 대기 중…',
-  appModel: '모델',
   // Context menu
   appCut: '잘라내기',
   appCopy: '복사',
@@ -417,7 +402,6 @@ export const ko = {
   appSendToBack: '맨 뒤로 보내기',
   // Font dialog
   appFontDialogTitle: '글꼴',
-  appFontFamilyLabel: '한글 글꼴 / 영어 글꼴',
   appFontStyleLabel: '글꼴 스타일',
   appFontSizeLabel: '크기',
   appFontRegular: '보통',
@@ -464,7 +448,6 @@ export const ko = {
   appLineValue: '값',
   appIndentLeft: '왼쪽 들여쓰기',
   appIndentRight: '오른쪽 들여쓰기',
-  appIndentFirstLine: '첫 줄 들여쓰기',
   appSpaceBefore: '단락 앞 간격',
   appSpaceAfter: '단락 뒤 간격',
   appParaTabIndents: '들여쓰기 및 간격',
@@ -545,12 +528,6 @@ export const ko = {
     '미리 보기 그대로 페이지 단위로 내보냅니다. 머리글/바닥글과 페이지 번호가 화면과 일치합니다',
   // Styles pane
   appStylesTitle: '스타일',
-  appParagraphStyles: '단락 스타일',
-  appCharacterStyles: '문자 스타일',
-  appApplyStyle: '{name} 스타일 적용',
-  appUpdateStyleTip: '현재 선택 영역의 서식으로 이 스타일을 업데이트합니다(styles.xml에 기록)',
-  appNewStyleFromSelection: '선택 영역에서 새 스타일 만들기',
-  appStyleNamePlaceholder: '스타일 이름',
   // Markdown block controls
   appMdBlockStyle: '블록 스타일',
   appMdText: '텍스트',

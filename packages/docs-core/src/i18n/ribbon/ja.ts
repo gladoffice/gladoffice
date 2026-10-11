@@ -8,7 +8,6 @@ export const ja = {
   ribbonAiRewriteConfirm:
     'Send this content to your selected AI provider? Provider charges may apply.',
   // Tabs
-  ribbonTabFile: 'ファイル',
   ribbonTabHome: 'ホーム',
   ribbonTabInsert: '挿入',
   ribbonTabDraw: '描画',
@@ -70,7 +69,6 @@ export const ja = {
   ribbonAutomatic: '自動',
   // File menu
   ribbonOpen: '開く…',
-  ribbonSave: '保存',
   ribbonSaveAs: '名前を付けて保存…',
   // Home · Clipboard
   ribbonPaste: '貼り付け',
@@ -194,9 +192,6 @@ export const ja = {
   ribbonReplaceTip: 'テキストを検索して置換',
   ribbonSelectAll: 'すべて選択',
   ribbonSelectAllTip: '文書全体を選択',
-  // Home · AI
-  ribbonAiAssistant: 'Use your own AI provider and API key in Settings.',
-  ribbonAiAssistantTip: 'AI アシスタントを開く',
   // Table Design
   ribbonRemoveTableStyleTip: '表のスタイルを削除',
   ribbonNoStyle: 'スタイルなし',
@@ -313,7 +308,6 @@ export const ja = {
   ribbonCrossRefTip: '相互参照:ブックマークへの参照を挿入',
   ribbonGroupLinks: 'リンク',
   ribbonComment: 'コメント',
-  ribbonViewCommentsNoneTip: 'コメントを表示(新規作成は「校閲」タブから)',
   ribbonGroupComments: 'コメント',
   ribbonHeader: 'ヘッダー',
   ribbonHeaderTip: 'ヘッダーを編集',
@@ -747,7 +741,6 @@ export const ja = {
   ribbonRevDisplayAll: 'すべての変更履歴',
   ribbonRevDisplayNone: '変更履歴なし',
   ribbonRevDisplayOriginal: '初版',
-  ribbonMultilevel: 'アウトライン',
   ribbonMultilevelTip: 'アウトライン:多段階の番号書式を選択または定義',
   ribbonDefineNewList: '新しいアウトラインの定義',
   ribbonBulletLibTitle: '行頭文字ライブラリ',
@@ -758,7 +751,6 @@ export const ja = {
   ribbonListLevel: 'レベル',
   ribbonListNumStyle: '番号の種類',
   ribbonListFormatText: '番号書式',
-  ribbonListIndentCm: 'インデント(cm)',
   ribbonListPreviewCol: 'プレビュー',
   ribbonSetNumberingValue: '番号の設定',
   ribbonStartNewList: '新しくリストを開始する',

@@ -7,7 +7,6 @@ export const zh = {
   ribbonAiRewriteConfirm:
     'Send this content to your selected AI provider? Provider charges may apply.',
   // Tabs
-  ribbonTabFile: '文件',
   ribbonTabHome: '开始',
   ribbonTabInsert: '插入',
   ribbonTabDraw: '绘图',
@@ -69,7 +68,6 @@ export const zh = {
   ribbonAutomatic: '自动',
   // File menu
   ribbonOpen: '打开…',
-  ribbonSave: '保存',
   ribbonSaveAs: '另存为…',
   // Home · Clipboard
   ribbonPaste: '粘贴',
@@ -191,9 +189,6 @@ export const zh = {
   ribbonReplaceTip: '查找并替换文字',
   ribbonSelectAll: '全选',
   ribbonSelectAllTip: '选择整个文档',
-  // Home · AI
-  ribbonAiAssistant: 'Use your own AI provider and API key in Settings.',
-  ribbonAiAssistantTip: '打开 AI 助手',
   // Table Design
   ribbonRemoveTableStyleTip: '移除表格样式',
   ribbonNoStyle: '无样式',
@@ -310,7 +305,6 @@ export const zh = {
   ribbonCrossRefTip: '交叉引用:插入指向书签的引用',
   ribbonGroupLinks: '链接',
   ribbonComment: '批注',
-  ribbonViewCommentsNoneTip: '查看批注(可在「审阅」中新建)',
   ribbonGroupComments: '批注',
   ribbonHeader: '页眉',
   ribbonHeaderTip: '编辑页眉',
@@ -734,7 +728,6 @@ export const zh = {
   ribbonRevDisplayAll: '所有标记',
   ribbonRevDisplayNone: '无标记',
   ribbonRevDisplayOriginal: '原始版本',
-  ribbonMultilevel: '多级列表',
   ribbonMultilevelTip: '多级列表:选择或定义多级编号格式',
   ribbonDefineNewList: '定义新的多级列表',
   ribbonBulletLibTitle: '项目符号库',
@@ -745,7 +738,6 @@ export const zh = {
   ribbonListLevel: '级别',
   ribbonListNumStyle: '编号样式',
   ribbonListFormatText: '编号格式',
-  ribbonListIndentCm: '缩进(厘米)',
   ribbonListPreviewCol: '预览',
   ribbonSetNumberingValue: '设置编号值',
   ribbonStartNewList: '开始新列表',
