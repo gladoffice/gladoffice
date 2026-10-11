@@ -5,6 +5,7 @@
   import { t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
   import type { BackgroundImage } from '../../types'
+  import { naturalTile, PICTURE_TYPES, readPicture } from '../picture'
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -21,34 +22,9 @@
   const deck = $derived(resolveKind(editor.doc) === 'deck')
   let input = $state<HTMLInputElement>()
 
-  const read = (file: Blob) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(file)
-    })
-  /** one tile at the picture's own size (a page px a picture px) */
-  const naturalTile = (src: string) =>
-    new Promise<BackgroundImage['tile']>((resolve) => {
-      const img = new Image()
-      img.onload = () =>
-        resolve(
-          img.naturalWidth && img.naturalHeight
-            ? { width: img.naturalWidth, height: img.naturalHeight }
-            : undefined,
-        )
-      img.onerror = () => resolve(undefined)
-      img.src = src
-    })
-
   async function pick(file: File | undefined) {
-    if (!file) return
-    if (!/^image\/(png|jpeg|gif|webp|bmp|svg\+xml)$/.test(file.type)) {
-      toast(t('That file is not a picture'))
-      return
-    }
-    const src = await read(file)
+    const src = await readPicture(file)
+    if (!src) return
     const mode = image?.mode ?? 'stretch'
     editor.setPageBackgroundImage({
       src,
@@ -94,7 +70,7 @@
     <input
       bind:this={input}
       type="file"
-      accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml"
+      accept={PICTURE_TYPES}
       aria-label={t('Background picture')}
       data-background-file
       class="hidden"
