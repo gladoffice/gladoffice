@@ -148,3 +148,48 @@ export async function streamingProvider(page: Page) {
       ),
   }
 }
+
+const cors = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': 'POST',
+}
+/** One buffered Anthropic reply. */
+export type MessageReply = { content: unknown[]; stop_reason: string }
+export const textReply = (value: string): MessageReply => ({
+  content: [{ type: 'text', text: value }],
+  stop_reason: 'end_turn',
+})
+let toolCalls = 0
+export const toolReply = (name: string, input: unknown): MessageReply => ({
+  content: [{ type: 'tool_use', id: `toolu_helper_${++toolCalls}`, name, input }],
+  stop_reason: 'tool_use',
+})
+
+/**
+ * Answer each provider request with the next buffered reply (or one made from the
+ * request body); returns the request bodies in order. Nothing leaves the machine.
+ */
+export async function mockMessages(
+  page: Page,
+  replies: (MessageReply | ((body: string) => MessageReply))[],
+): Promise<string[]> {
+  const requests: string[] = []
+  await page.route(ANTHROPIC, async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors })
+    const body = route.request().postData() ?? ''
+    requests.push(body)
+    const next = replies.shift() ?? textReply('Done.')
+    const reply = typeof next === 'function' ? next(body) : next
+    await route
+      .fulfill({
+        status: 200,
+        headers: { ...cors, 'content-type': 'application/json' },
+        body: JSON.stringify({ id: 'msg', type: 'message', role: 'assistant', ...reply }),
+      })
+      .catch(() => {
+        /* The page aborted the request (Stop). */
+      })
+  })
+  return requests
+}
