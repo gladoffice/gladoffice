@@ -213,6 +213,19 @@ describe('artboard agent surface', () => {
     expect((byId('title') as TextElement).text).toBe('Hello {{Name}}')
   })
 
+  it('run undo still undoes after a display-only change such as a measured text height', async () => {
+    const { begin, undo } = open(design())
+    const run = await begin('run')
+    await run.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'AI text' }] })
+    // the canvas measures the new text and grows its box, outside the history
+    editor.updateElements(['title'], { height: 140 }, { noHistory: true })
+    await run.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'AI text 2' }] })
+    editor.updateElements(['title'], { height: 160 }, { noHistory: true })
+    await run.end()
+    expect(await undo('run')).toBe('undone')
+    expect((byId('title') as TextElement).text).toBe('Hello {{Name}}')
+  })
+
   it('slides surface adds a slide from a layout and writes notes', async () => {
     const { begin, undo } = open(deck())
     const run = await begin('slides')

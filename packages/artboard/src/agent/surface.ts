@@ -33,11 +33,15 @@ export interface ArtboardSelection {
 }
 
 /** One run's history steps: the document before the first and after the last. */
+/**
+ * A run's place in the history. Only history steps count: a change outside the
+ * history (the canvas growing a text box to its measured height) is no user edit.
+ */
 interface RunSteps {
+  /** the document before the run's first step, the oldest history entry it pushed */
   first: ArtboardDocument
-  top: ArtboardDocument
   steps: number
-  /** Someone else changed the document between two of the run's edits. */
+  /** a user step landed between two of the run's steps */
   split: boolean
 }
 
@@ -90,18 +94,20 @@ export function createArtboardAgentSurface(
   const edit = (runId: string, change: () => boolean) => {
     const before = store.doc
     const past = store.past
-    if (!change()) return false
     const previous = runs.get(runId)
+    if (!change()) return false
     // a change merged into a user's gesture has no history step of its own
     const stepped = store.past !== past && store.past.at(-1) === before
     runs.set(runId, {
       first: previous?.first ?? before,
-      top: store.doc,
       steps: (previous?.steps ?? 0) + 1,
-      split: !stepped || (!!previous && (previous.split || previous.top !== before)),
+      split: !stepped || (!!previous && (previous.split || !latest(previous, past))),
     })
     return true
   }
+  /** The run's steps still end the history: no user step came after them. */
+  const latest = (entry: RunSteps, past = store.past) =>
+    past.length >= entry.steps && past[past.length - entry.steps] === entry.first
   const pageIndexOf = (doc: ArtboardDocument, value: unknown) => {
     const index = typeof value === 'number' ? value : Number(value)
     if (!Number.isInteger(index) || index < 0 || index >= doc.pages.length)
@@ -329,9 +335,8 @@ export function createArtboardAgentSurface(
     endRun(runId) {
       // Merge the run's history steps into one, while the history still ends with them.
       const entry = runs.get(runId)
-      if (!entry || entry.split || entry.steps < 2 || store.doc !== entry.top) return
+      if (!entry || entry.split || entry.steps < 2 || !latest(entry)) return
       const past = store.past
-      if (past[past.length - entry.steps] !== entry.first) return
       store.past = past.slice(0, past.length - entry.steps + 1)
       entry.steps = 1
     },
@@ -340,9 +345,7 @@ export function createArtboardAgentSurface(
       if (!entry) return 'gone'
       if (store.masterView)
         throw new AgentSurfaceError('forbidden', 'Close Slide Master view before undoing.')
-      const past = store.past
-      if (entry.split || store.doc !== entry.top || past[past.length - entry.steps] !== entry.first)
-        return 'not-latest'
+      if (entry.split || !latest(entry)) return 'not-latest'
       for (let k = 0; k < entry.steps; k++) store.undo()
       runs.delete(runId)
       return 'undone'
