@@ -33,6 +33,10 @@ outside agents. The in-app agent gets the same descriptions as tool definitions.
   - Until a provider is configured, no AI control is visible anywhere.
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
     Forget. It has no chat and never sends a request; conversations run in the agent panel.
+  - Its status messages are in the panel's language: a known configuration problem
+    names the problem, any other failure says the settings could not be saved, never
+    with host exception text. Test: `an unexpected settings failure is shown in the
+panel language, never as host text`.
 - **Agent panel.** Each editor that exposes `EditorHandle.agent` gets a side panel. It
   runs `packages/agent-core` (a ReAct loop) with:
   - the editor's catalog as tools;

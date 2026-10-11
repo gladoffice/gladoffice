@@ -116,12 +116,9 @@ export async function mountAiPanel(
       )
     } catch (error) {
       if (revision !== settingsRevision) return
+      // host exception text is never shown: it is not in the panel's language
       get('settings-status').textContent =
-        error instanceof AiConfigurationError
-          ? t(`error_${error.problem}`)
-          : error instanceof Error
-            ? error.message
-            : t('saveFailed')
+        error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')
     }
   })
   get('forget').addEventListener('click', async () => {
