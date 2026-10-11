@@ -62,7 +62,8 @@ In right-to-left languages the order mirrors.
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
-- **Recent files.** A list with search. Each entry shows its type, size and date.
+- **Recent files.** A list with search. Each entry shows its type, size and date, the
+  size and date in the interface language (`Intl`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 
   | Types                                                              | Editor      |

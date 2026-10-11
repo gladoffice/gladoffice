@@ -124,7 +124,10 @@
                 onpointerenter={() => prefetchEditor(kindOf(file), true)}
                 >{@html fileTile(kindOf(file))}<span class="recent-file-name">{file.name}</span
                 ><span class="recent-file-meta"
-                  >{t(`label_${kindOf(file)}`)} · {formatBytes(file.bytes.byteLength)}</span
+                  >{t(`label_${kindOf(file)}`)} · {formatBytes(
+                    file.bytes.byteLength,
+                    htmlLang(currentLang()),
+                  )}</span
                 ><span class="recent-file-date">{dates.format(file.lastModified)}</span></button
               >
             </li>
