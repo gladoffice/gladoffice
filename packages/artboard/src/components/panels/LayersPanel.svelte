@@ -16,7 +16,7 @@
   } from 'lucide'
   import type { CanvasElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { shownName, t } from '../../i18n'
   import { shapeById } from '../../data/shapes'
   import Icon from '../ui/Icon.svelte'
 
@@ -33,7 +33,7 @@
   }
 
   function layerLabel(el: CanvasElement): string {
-    if (el.name) return el.name
+    if (el.name) return shownName(el.name)
     if (el.type === 'text') {
       const text = el.text.trim().replace(/\s+/g, ' ')
       if (!text) return t('Text')

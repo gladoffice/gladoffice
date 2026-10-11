@@ -2,11 +2,11 @@
 <script lang="ts">
   import { X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { shownName, t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
 
   /** Slide Master view's own strip: what is being edited, and the way back. */
-  const name = $derived(editor.doc.pages[editor.pageIndex]?.name ?? '')
+  const name = $derived(shownName(editor.doc.pages[editor.pageIndex]?.name ?? ''))
 </script>
 
 <div

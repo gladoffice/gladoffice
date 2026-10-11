@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { shownName, t } from '../../i18n'
   import { sectionRanges } from '../../sections/sections'
   import { pageHeight } from '../../utils/pages'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
@@ -23,7 +23,11 @@
     sections
       ? sectionRanges(doc)
           .filter((r) => r.pages.length)
-          .map((r) => ({ id: r.section.id, label: r.section.name, page: doc.pages[r.pages[0]!]! }))
+          .map((r) => ({
+            id: r.section.id,
+            label: shownName(r.section.name),
+            page: doc.pages[r.pages[0]!]!,
+          }))
       : doc.pages.map((p, i) => ({ id: p.id, label: t('Slide {n}', { n: i + 1 }), page: p })),
   )
   const toggle = (id: string) =>

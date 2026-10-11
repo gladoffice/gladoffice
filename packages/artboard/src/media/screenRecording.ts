@@ -34,7 +34,9 @@ export async function startScreenRecording(): Promise<ScreenRecording> {
       for (const track of stream.getTracks()) track.stop()
       const mime = (recorder.mimeType || type || 'video/webm').split(';')[0]!.trim()
       const ext = mime === 'video/mp4' ? 'mp4' : 'webm'
-      resolve(chunks.length ? new File(chunks, `Screen Recording.${ext}`, { type: mime }) : null)
+      // the video's name: an English key, shown in the UI language (shownName)
+      const name = 'Screen Recording'
+      resolve(chunks.length ? new File(chunks, `${name}.${ext}`, { type: mime }) : null)
     }
   })
   const stop = () => {

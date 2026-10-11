@@ -1153,6 +1153,9 @@ export const en = {
   'Press {key} to paste': 'Press {key} to paste',
   // ── slide master
   'Slide Master': 'Slide Master',
+  'Default Section': 'Default Section',
+  Ink: 'Ink',
+  'Screen Recording': 'Screen Recording',
   'Close Master View': 'Close Master View',
   'Changes reach the slides when you close the view.':
     'Changes reach the slides when you close the view.',

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ChevronDown, ChevronRight, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { shownName, t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import {
     clickFormatBackground,
@@ -318,7 +318,7 @@
               sectionMenu(e.clientX, e.clientY, section.id)
             }}
             onclick={() => editor.collapseSections(!section.collapsed, section.id)}
-            >{section.name}
+            >{shownName(section.name)}
             <span class="font-normal text-ink-400">({sectionSize.get(section.id) ?? 0})</span
             ></button
           >
@@ -344,7 +344,7 @@
           data-chosen={chosen || active || undefined}
           data-hidden-slide={page.hidden || undefined}
           title={editor.masterView
-            ? page.name
+            ? shownName(page.name ?? '')
             : page.hidden
               ? `${label('item', i + 1)} · ${t('Hidden slide')}`
               : label('item', i + 1)}
