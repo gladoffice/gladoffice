@@ -159,6 +159,42 @@ export function capAngles(el: LineElement): { start: number; end: number } {
   return { start: right ? 180 : 0, end: right ? 0 : 180 }
 }
 
+/**
+ * A plain (unconnected) line's end cap as SVG markup, its tip at `tip` on the line at
+ * height `y`, pointing out of the line (`dir` -1 at the start, 1 at the end); `size` is
+ * the cap's length and `sw` the line's width.
+ */
+export function lineCapSvg(
+  kind: LineCap,
+  tip: number,
+  y: number,
+  dir: -1 | 1,
+  size: number,
+  sw: number,
+  stroke: string,
+): string {
+  // this markup goes through {@html}: only the colour's own characters, only numbers
+  const paint = stroke.replace(/["<>&]/g, '')
+  sw = Number.isFinite(Number(sw)) ? Number(sw) : 1
+  const s = size
+  const cx = tip - (dir * s) / 2
+  const back = cx - (dir * s) / 2
+  switch (kind) {
+    case 'arrow':
+      return `<path d="M${back} ${y - s * 0.5}L${tip} ${y}L${back} ${y + s * 0.5}" fill="none" stroke="${paint}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
+    case 'triangle':
+      return `<path d="M${back} ${y - s * 0.45}L${tip} ${y}L${back} ${y + s * 0.45}Z" fill="${paint}"/>`
+    case 'circle':
+      return `<circle cx="${cx}" cy="${y}" r="${s * 0.4}" fill="${paint}"/>`
+    case 'square':
+      return `<rect x="${cx - s * 0.4}" y="${y - s * 0.4}" width="${s * 0.8}" height="${s * 0.8}" fill="${paint}"/>`
+    case 'bar':
+      return `<line x1="${cx}" y1="${y - s * 0.5}" x2="${cx}" y2="${y + s * 0.5}" stroke="${paint}" stroke-width="${sw}" stroke-linecap="round"/>`
+    default:
+      return ''
+  }
+}
+
 /** SVG markup for a connector, in its box's coordinates: the path and its end caps. */
 export function connectorSvg(el: LineElement, dash?: string): string {
   // a number, whatever the document says: this markup goes through {@html} and exports

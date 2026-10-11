@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Page } from '../types'
 import {
+  lineCapSvg,
   connectionSites,
   connectorBox,
   connectorEnds,
@@ -75,5 +76,21 @@ describe('connectors', () => {
     const p = page(a, line)
     expect(nearestSite(p, { x: 104, y: 52 }, 12, 'c')).toMatchObject({ id: 'a', site: 3 })
     expect(nearestSite(p, { x: 140, y: 52 }, 12, 'c')).toBeNull()
+  })
+})
+
+describe('plain line caps', () => {
+  it('a plain line draws its caps with their tips at its ends, pointing out', () => {
+    // an arrow at the end of a 200 px line: its tip on the end, its wings 20 px back
+    expect(lineCapSvg('arrow', 200, 10, 1, 20, 2, '#000000')).toBe(
+      '<path d="M180 0L200 10L180 20" fill="none" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    )
+    // at the start it points the other way
+    expect(lineCapSvg('triangle', 0, 10, -1, 20, 2, '#000000')).toBe(
+      '<path d="M20 1L0 10L20 19Z" fill="#000000"/>',
+    )
+    expect(lineCapSvg('none', 0, 10, -1, 20, 2, '#000000')).toBe('')
+    // a stroke from a file cannot break out of its attribute
+    expect(lineCapSvg('circle', 0, 10, -1, 20, 2, '"><script>')).not.toMatch(/[<>]script/)
   })
 })
