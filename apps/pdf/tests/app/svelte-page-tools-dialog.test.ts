@@ -129,23 +129,29 @@ it.each([2, 4, 9])(
   },
 );
 
-it('PDF page tool dialogs retain drafts and focus across live language changes', async () => {
-  const { ui, props } = setup('nup');
-  const count = ui.getByLabelText('Pages per sheet');
-  change(count, '13');
-  count.focus();
-  for (const lang of LANGS) {
-    await changeLanguage(lang);
-    flushSync(() => {
-      props.lang = lang;
-    });
-    expect(ui.getByRole('dialog')).toHaveAttribute('dir', htmlDir(lang));
-    expect(ui.getByLabelText(i18next.t('pageTools.perSheet'))).toBe(count);
-    expect(count).toHaveValue(13);
-    expect(count).toHaveFocus();
-  }
-  expect(props.onApply).not.toHaveBeenCalled();
-});
+// Loads all 21 language bundles in turn: well under a second alone, but slower than the
+// default 5 s timeout when the whole suite runs in parallel on a busy machine.
+it(
+  'PDF page tool dialogs retain drafts and focus across live language changes',
+  { timeout: 30_000 },
+  async () => {
+    const { ui, props } = setup('nup');
+    const count = ui.getByLabelText('Pages per sheet');
+    change(count, '13');
+    count.focus();
+    for (const lang of LANGS) {
+      await changeLanguage(lang);
+      flushSync(() => {
+        props.lang = lang;
+      });
+      expect(ui.getByRole('dialog')).toHaveAttribute('dir', htmlDir(lang));
+      expect(ui.getByLabelText(i18next.t('pageTools.perSheet'))).toBe(count);
+      expect(count).toHaveValue(13);
+      expect(count).toHaveFocus();
+    }
+    expect(props.onApply).not.toHaveBeenCalled();
+  },
+);
 
 it.each(['cancel', 'escape', 'identity', 'permission', 'dispose'] as const)(
   'PDF page tool dialogs prevent duplicate submissions and abort canceled or stale work (%s)',
