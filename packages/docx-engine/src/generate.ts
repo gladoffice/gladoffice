@@ -603,14 +603,20 @@ function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | 
   if (tcXml.indexOf('<w:tbl', 1) !== -1) return null
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
-  const tcPr = /<w:tcPr[\s\S]*?<\/w:tcPr>|<w:tcPr[^>]*\/>/.exec(tcXml)?.[0] ?? ''
+  // whole elements: a tracked change (w:tcPrChange, w:pPrChange, w:rPrChange) nests an
+  // older copy of the same element, whose closing tag must not end the outer one
+  const first = (xml: string, tag: string) => {
+    const seg = xmlSegments(xml, tag, 0, xml.length)[0]
+    return seg ? xml.slice(seg.start, seg.end) : ''
+  }
+  const tcPr = first(tcXml, 'w:tcPr')
   const originals = xmlSegments(tcXml, 'w:p', openTag.length, tcXml.length).map((seg) =>
     tcXml.slice(seg.start, seg.end),
   )
-  const pPrOf = (pXml: string) => /<w:pPr[\s\S]*?<\/w:pPr>|<w:pPr[^>]*\/>/.exec(pXml)?.[0] ?? ''
+  const pPrOf = (pXml: string) => first(pXml, 'w:pPr')
   const firstPPr = pPrOf(originals[0] ?? '')
   const firstRun = /<w:r(?: [^>]*)?>[\s\S]*?<\/w:r>/.exec(originals[0] ?? '')?.[0] ?? ''
-  const rPr = /<w:rPr[\s\S]*?<\/w:rPr>/.exec(firstRun)?.[0] ?? ''
+  const rPr = first(firstRun, 'w:rPr')
   // picture runs are not part of the text model; carry them over verbatim so a
   // text edit in a cell with an inline image doesn't drop the image
   const drawingRuns = tcXml.includes('<w:drawing')

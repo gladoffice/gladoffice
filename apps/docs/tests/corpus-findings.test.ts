@@ -116,6 +116,35 @@ describe('docx corpus findings', () => {
     expect(xml).toMatch(/>B<\/w:t>/)
   })
 
+  // LibreOffice's testTrackChangesInsertedTableCell.docx, tdf123001.docx and tdf136850.docx:
+  // typing in a table cell whose properties carry a tracked change (w:tcPrChange,
+  // w:pPrChange, w:rPrChange each hold an older copy of the same element) saved a
+  // document.xml that is not well-formed: the cell patch cut each property element at
+  // the inner copy's closing tag.
+  it('typing in a table cell with tracked property changes saves well-formed XML', async () => {
+    const change = 'w:id="1" w:author="A" w:date="2014-02-04T17:08:00Z"'
+    const { editor, save } = await open(
+      '<w:tbl><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:tc>' +
+        `<w:tcPr><w:tcW w:w="3000" w:type="dxa"/><w:tcPrChange ${change}><w:tcPr>` +
+        '<w:tcW w:w="3000" w:type="dxa"/><w:gridSpan w:val="2"/></w:tcPr></w:tcPrChange></w:tcPr>' +
+        `<w:p><w:pPr><w:jc w:val="center"/><w:pPrChange ${change}><w:pPr><w:jc w:val="left"/>` +
+        '</w:pPr></w:pPrChange></w:pPr>' +
+        `<w:r><w:rPr><w:b/><w:rPrChange ${change}><w:rPr><w:i/></w:rPr></w:rPrChange></w:rPr>` +
+        '<w:t>Text 1</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p/>',
+    )
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isTextblock && node.textContent === 'Text 1') at = pos + 1
+      return at < 0
+    })
+    editor.view.dispatch(editor.state.tr.insertText('X', at))
+    const { xml } = await save()
+    editor.destroy()
+    expect(xml).toContain('XText 1')
+    const dom = new DOMParser().parseFromString(xml, 'application/xml')
+    expect(dom.getElementsByTagName('parsererror')).toHaveLength(0)
+  })
+
   // Known gap (upstream design, packages/docx-engine/src/parse.ts, the "Anchored decorative
   // shape" branch): a paragraph with text and a text-less DrawingML shape (rule, box,
   // connector) is an editable text paragraph whose shape is not in the run model, so typing
