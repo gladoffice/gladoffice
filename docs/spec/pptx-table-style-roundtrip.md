@@ -95,6 +95,10 @@ so rewriting one table on an original-package save cannot recolor an untouched t
 that uses the same GUID under another theme. The regression also checks the untouched
 slide XML remains byte-identical.
 
+Each theme and `ppt/tableStyles.xml` are parsed once per package while their bytes
+are unchanged; every slide or master part still gets its own colour map. Acceptance:
+`table style contexts parse each theme and the table styles part once per archive`.
+
 ## Retained cell image resources
 
 Retained cell XML can reference images in picture fills, borders and text picture
