@@ -13,12 +13,12 @@ export function Toasts() {
           type="button"
           onClick={() => dismiss(t.id)}
           className={clsx(
-            'pointer-events-auto max-w-sm rounded-md px-3 py-2 text-left text-[13px] text-white shadow-lg',
+            'pointer-events-auto max-w-sm rounded-md px-3 py-2 text-left text-[13px] shadow-lg',
             t.kind === 'error'
-              ? 'bg-red-600'
+              ? 'bg-red-600 text-(--pdf-on-accent)'
               : t.kind === 'success'
-                ? 'bg-emerald-600'
-                : 'bg-slate-800',
+                ? 'bg-emerald-600 text-(--pdf-on-accent)'
+                : 'bg-slate-800 text-white',
           )}
         >
           {t.message}

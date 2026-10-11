@@ -634,6 +634,9 @@ original deck`, `a changed element keeps its place in the stacking order`.
   a content security policy prohibit input scripts and external requests; the trusted
   renderer can finish loading its temporary frames. Temporary frames are removed on
   completion or failure.
+  The PDF chrome maps Tailwind's white to the theme surface, so text on red and green
+  status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
+  to stay light in the dark theme.
   Filled auto-size form fields keep a valid default font and their text appearance
   when flattened. Annotation rectangles use PDFium's native left/top/right/bottom
   memory order while the document model exposes named coordinates.
@@ -669,6 +672,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf recent files reopen after reload without native file handles`
   - `pdf language switches live without losing an edit`
   - `PDF UI follows language and theme live`
+  - `PDF error and success toasts and the danger button keep light text in both themes`
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
 
