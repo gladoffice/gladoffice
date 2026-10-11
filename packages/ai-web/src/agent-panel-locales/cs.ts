@@ -32,7 +32,8 @@ export default {
   undoRun: 'Vrátit změny tohoto běhu',
   undoPending: 'Vracení zpět…',
   undone: 'Vráceno zpět',
-  undoConflict: 'Tyto změny se překrývají s pozdějšími úpravami. Nic nebylo vráceno zpět.',
+  undoConflict:
+    'Po tomto spuštění proběhly další úpravy. Nic nebylo vráceno zpět: nejprve je vraťte zpět pomocí funkce Zpět v editoru a poté vraťte zpět krok AI.',
   undoExpired: 'Tyto změny již nelze vrátit zpět.',
   requestFailed: 'Požadavek se nepodařilo dokončit. Neodeslaný koncept byl zachován.',
   attachmentFailed: 'Přílohy se nepodařilo připravit.',

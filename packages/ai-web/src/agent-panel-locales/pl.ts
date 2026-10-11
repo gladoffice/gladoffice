@@ -32,7 +32,8 @@ export default {
   undoRun: 'Cofnij wykonanie zadania',
   undoPending: 'Cofanie…',
   undone: 'Cofnięto',
-  undoConflict: 'Te zmiany nakładają się na późniejsze prace. Nic nie zostało cofnięte.',
+  undoConflict:
+    'Po tym wykonaniu wprowadzono kolejne zmiany. Nic nie zostało cofnięte: najpierw użyj w edytorze polecenia Cofnij, aby cofnąć te zmiany, a potem cofnij krok AI.',
   undoExpired: 'Tych zmian nie można już cofnąć.',
   requestFailed: 'Nie udało się wykonać żądania. Niewysłany szkic został zachowany.',
   attachmentFailed: 'Nie udało się przygotować załączników.',

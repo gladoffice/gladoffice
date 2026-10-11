@@ -32,7 +32,8 @@ export default {
   undoRun: 'Annuler l’exécution',
   undoPending: 'Annulation en cours…',
   undone: 'Annulé',
-  undoConflict: 'Ces modifications chevauchent des travaux ultérieurs. Rien n’a été annulé.',
+  undoConflict:
+    'Des modifications ultérieures ont été apportées après cette exécution. Rien n’a été annulé : utilisez d’abord Annuler dans l’éditeur pour les annuler, puis annulez l’étape IA.',
   undoExpired: 'Ces modifications ne peuvent plus être annulées.',
   requestFailed:
     'La requête n’a pas pu être menée à bien. Votre brouillon non envoyé est conservé.',

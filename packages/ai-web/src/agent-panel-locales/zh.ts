@@ -32,7 +32,8 @@ export default {
   undoRun: '撤销本次运行',
   undoPending: '正在撤销…',
   undone: '已撤销',
-  undoConflict: '这些更改与后续操作重叠。未撤销任何更改。',
+  undoConflict:
+    '此次运行之后又有新的编辑。未撤销任何内容：请先使用编辑器的“撤销”撤销这些编辑，再撤销AI步骤。',
   undoExpired: '这些更改已无法撤销。',
   requestFailed: '无法完成请求。未发送的草稿已保留。',
   attachmentFailed: '无法准备附件。',

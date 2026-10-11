@@ -32,7 +32,8 @@ export default {
   undoRun: 'Buat asal pelaksanaan',
   undoPending: 'Sedang membuat asal…',
   undone: 'Telah dibuat asal',
-  undoConflict: 'Perubahan ini bertindih dengan kerja kemudian. Tiada apa-apa yang dibuat asal.',
+  undoConflict:
+    'Terdapat suntingan lain selepas pelaksanaan ini. Tiada apa-apa yang dibuat asal: gunakan Buat Asal pada editor untuk membuat asal suntingan itu dahulu, kemudian buat asal langkah AI.',
   undoExpired: 'Perubahan ini tidak lagi boleh dibuat asal.',
   requestFailed: 'Permintaan tidak dapat diselesaikan. Draf anda yang belum dihantar dikekalkan.',
   attachmentFailed: 'Lampiran tidak dapat disediakan.',

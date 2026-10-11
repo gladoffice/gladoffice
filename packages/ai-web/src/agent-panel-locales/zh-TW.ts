@@ -32,7 +32,8 @@ export default {
   undoRun: '復原本次執行',
   undoPending: '正在復原…',
   undone: '已復原',
-  undoConflict: '這些變更與後續操作重疊。未復原任何變更。',
+  undoConflict:
+    '此次執行之後又有新的編輯。未復原任何內容：請先使用編輯器的「復原」復原這些編輯，再復原AI步驟。',
   undoExpired: '這些變更已無法復原。',
   requestFailed: '無法完成請求。未傳送的草稿已保留。',
   attachmentFailed: '無法準備附件。',

@@ -32,7 +32,8 @@ export default {
   undoRun: '이번 실행의 변경 사항 실행 취소',
   undoPending: '실행 취소 중…',
   undone: '실행 취소됨',
-  undoConflict: '이 변경 사항이 이후 작업과 겹칩니다. 아무것도 실행 취소하지 않았습니다.',
+  undoConflict:
+    '이 실행 이후에 추가 편집이 있었습니다. 아무것도 실행 취소하지 않았습니다. 먼저 편집기의 실행 취소로 해당 편집을 취소한 다음 AI 단계를 취소하세요.',
   undoExpired: '이 변경 사항은 더 이상 실행 취소할 수 없습니다.',
   requestFailed: '요청을 완료하지 못했습니다. 보내지 않은 초안은 보관됩니다.',
   attachmentFailed: '첨부 파일을 준비하지 못했습니다.',

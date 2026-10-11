@@ -32,7 +32,8 @@ export default {
   undoRun: 'Deshacer la ejecución',
   undoPending: 'Deshaciendo…',
   undone: 'Deshecho',
-  undoConflict: 'Estos cambios se solapan con trabajos posteriores. No se ha deshecho nada.',
+  undoConflict:
+    'Después de esta ejecución se hicieron más ediciones. No se ha deshecho nada: usa primero Deshacer del editor para deshacerlas y después deshaz el paso de IA.',
   undoExpired: 'Ya no se pueden deshacer estos cambios.',
   requestFailed: 'No se pudo completar la solicitud. Se conserva tu borrador sin enviar.',
   attachmentFailed: 'No se pudieron preparar los archivos adjuntos.',

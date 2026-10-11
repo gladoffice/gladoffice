@@ -33,7 +33,7 @@ export default {
   undoPending: 'Wird rückgängig gemacht…',
   undone: 'Rückgängig gemacht',
   undoConflict:
-    'Diese Änderungen überschneiden sich mit späteren Arbeiten. Nichts wurde rückgängig gemacht.',
+    'Nach diesem Durchlauf gab es weitere Änderungen. Nichts wurde rückgängig gemacht: Machen Sie diese zuerst mit „Rückgängig“ im Editor rückgängig, dann den KI-Schritt.',
   undoExpired: 'Diese Änderungen können nicht mehr rückgängig gemacht werden.',
   requestFailed:
     'Die Anfrage konnte nicht abgeschlossen werden. Ihr ungesendeter Entwurf bleibt erhalten.',

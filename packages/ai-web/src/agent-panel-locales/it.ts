@@ -33,7 +33,7 @@ export default {
   undoPending: 'Annullamento in corso…',
   undone: 'Annullato',
   undoConflict:
-    'Queste modifiche si sovrappongono a lavori successivi. Non è stato annullato nulla.',
+    'Dopo questa esecuzione sono state fatte altre modifiche. Non è stato annullato nulla: usa prima Annulla dell’editor per annullarle, poi annulla il passaggio IA.',
   undoExpired: 'Non è più possibile annullare queste modifiche.',
   requestFailed: 'Impossibile completare la richiesta. La bozza non inviata è stata conservata.',
   attachmentFailed: 'Impossibile preparare gli allegati.',

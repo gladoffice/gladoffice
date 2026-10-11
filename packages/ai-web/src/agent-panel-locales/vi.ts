@@ -32,7 +32,8 @@ export default {
   undoRun: 'Hoàn tác lần chạy',
   undoPending: 'Đang hoàn tác…',
   undone: 'Đã hoàn tác',
-  undoConflict: 'Các thay đổi này chồng lấn với công việc về sau. Không có gì được hoàn tác.',
+  undoConflict:
+    'Đã có các chỉnh sửa khác sau lần chạy này. Không có gì được hoàn tác: hãy dùng Hoàn tác của trình chỉnh sửa để hoàn tác chúng trước, rồi mới hoàn tác bước AI.',
   undoExpired: 'Không thể hoàn tác các thay đổi này nữa.',
   requestFailed: 'Không thể hoàn tất yêu cầu. Bản nháp chưa gửi của bạn vẫn được giữ lại.',
   attachmentFailed: 'Không thể chuẩn bị các tệp đính kèm.',

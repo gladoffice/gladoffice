@@ -32,7 +32,8 @@ export default {
   undoRun: 'Uitvoering ongedaan maken',
   undoPending: 'Bezig met ongedaan maken…',
   undone: 'Ongedaan gemaakt',
-  undoConflict: 'Deze wijzigingen overlappen met later werk. Er is niets ongedaan gemaakt.',
+  undoConflict:
+    'Na deze uitvoering zijn er nog bewerkingen gedaan. Er is niets ongedaan gemaakt: gebruik eerst Ongedaan maken in de editor om die ongedaan te maken, en daarna de AI-stap.',
   undoExpired: 'Deze wijzigingen kunnen niet meer ongedaan worden gemaakt.',
   requestFailed: 'Het verzoek kon niet worden voltooid. Je niet-verstuurde concept blijft bewaard.',
   attachmentFailed: 'De bijlagen konden niet worden voorbereid.',

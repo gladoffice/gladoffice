@@ -33,7 +33,7 @@ export default {
   undoPending: 'Mengurungkan…',
   undone: 'Diurungkan',
   undoConflict:
-    'Perubahan ini tumpang tindih dengan pekerjaan berikutnya. Tidak ada yang diurungkan.',
+    'Ada pengeditan lain setelah eksekusi ini. Tidak ada yang diurungkan: gunakan Urungkan di editor untuk mengurungkannya terlebih dahulu, lalu urungkan langkah AI.',
   undoExpired: 'Perubahan ini tidak dapat diurungkan lagi.',
   requestFailed:
     'Permintaan tidak dapat diselesaikan. Draf Anda yang belum dikirim tetap disimpan.',

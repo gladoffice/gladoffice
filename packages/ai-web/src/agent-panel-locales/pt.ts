@@ -32,7 +32,8 @@ export default {
   undoRun: 'Desfazer execução',
   undoPending: 'Desfazendo…',
   undone: 'Desfeito',
-  undoConflict: 'Estas alterações se sobrepõem a trabalhos posteriores. Nada foi desfeito.',
+  undoConflict:
+    'Houve edições posteriores a esta execução. Nada foi desfeito: use primeiro Desfazer do editor para desfazê-las e, depois, desfaça a etapa de IA.',
   undoExpired: 'Não é mais possível desfazer estas alterações.',
   requestFailed: 'Não foi possível concluir a solicitação. Seu rascunho não enviado foi mantido.',
   attachmentFailed: 'Não foi possível preparar os anexos.',
