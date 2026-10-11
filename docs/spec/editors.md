@@ -632,7 +632,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
   network load; corrupted cached programs are discarded before retrying.
   HTML-to-PDF conversion completes in Chromium, Firefox and WebKit. Sanitization and
   a content security policy prohibit input scripts and external requests; the trusted
-  renderer can finish loading its temporary frames. Temporary frames are removed on
+  renderer can finish loading its temporary frames. A kept stylesheet escapes every
+  `<` it reads back from CSSOM, so an escaped `</style>` cannot end its element. Temporary frames are removed on
   completion or failure.
   The PDF chrome maps Tailwind's white to the theme surface, so text on red and green
   status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
@@ -666,6 +667,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf calibrated measurements save annotations and labels`
   - `pdf batch exports sequential Bates files and a report`
   - `pdf HTML conversion paginates without executing scripts or requesting external resources`
+  - `PDF HTML conversion keeps a stylesheet that unescapes to a closing tag inside its style element`
   - `pdf images convert to a new file, export and print`
   - `pdf OCR adds a searchable text layer using self-hosted assets`
   - `pdf tabs preserve edits and ask before discarding them`

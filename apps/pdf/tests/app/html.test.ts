@@ -1,7 +1,38 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sanitizeHtml, safeStyle } from '@/engine/convert/html/sanitize';
 import { pageSlices } from '@/engine/convert/html';
+afterEach(() => vi.unstubAllGlobals());
 describe('offline HTML conversion', () => {
+  it('PDF HTML conversion keeps a stylesheet that unescapes to a closing tag inside its style element', () => {
+    // CSSOM serialization unescapes CSS escapes such as \3c, so a rule read back from
+    // the parsed sheet can contain '</style>' even though the source text did not.
+    class Sheet {
+      cssRules: unknown[] = [];
+      replaceSync() {
+        this.cssRules = [
+          {
+            type: CSSRule.STYLE_RULE,
+            selectorText: '[title="</style><img src=x onerror=alert(1)>"]',
+            style: { cssText: 'color: red' },
+          },
+          {
+            type: CSSRule.MEDIA_RULE,
+            conditionText: 'print</style><img src=y onerror=alert(2)>',
+            cssRules: [],
+          },
+        ];
+      }
+    }
+    vi.stubGlobal('CSSStyleSheet', Sheet);
+    const clean = sanitizeHtml('<style>[title="\\3c/style\\3e"]{color:red}</style><p>Keep</p>');
+    const parsed = document.createElement('div');
+    parsed.innerHTML = clean;
+    expect(parsed.querySelectorAll('style')).toHaveLength(1);
+    expect(parsed.querySelector('img')).toBeNull();
+    expect(parsed.querySelector('style')!.textContent).toContain('color:red');
+    expect(parsed.textContent).toContain('Keep');
+  });
+
   it('removes executable content, external resources and CSS resource references', () => {
     const clean = sanitizeHtml(
       '<script>alert(1)</script><iframe src="https://bad.test"></iframe><svg onload="alert(1)"></svg><img src="https://bad.test/a" onerror="alert(1)"><p style="color:red;background-image:url(https://bad.test/b);width:var(--url)">Keep</p><a href="javascript:alert(1)">Link</a>',

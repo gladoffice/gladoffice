@@ -50,7 +50,9 @@ function safeStylesheet(source: string): string {
         })
         .join('\n');
     };
-    return rules(sheet.cssRules);
+    // CSSOM serialization unescapes \3c: a selector or media condition could close
+    // the style element. A CSS escape keeps every '<' inside the stylesheet.
+    return rules(sheet.cssRules).replace(/</g, '\\3c ');
   } catch {
     return '';
   }
