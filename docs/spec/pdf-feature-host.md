@@ -61,13 +61,15 @@ File > CJK glyph forms opens a keyboard-accessible native dialog. Its selection
 applies immediately; Escape and Close return focus to the File launcher. The
 same select stays mounted during a language switch. The island releases its
 preference controller on disposal, so a captured obsolete controller cannot
-change a later editor's glyph region.
+change a later editor's glyph region. A click on the backdrop closes the dialog; a
+click on its own padding does not.
 
 - `PDF explicit CJK preference survives language changes and reinitialization`
 - `PDF automatic CJK preference follows UI and browser language`
 - `PDF CJK preference tolerates invalid and unavailable storage`
 - `PDF Svelte file controls preserve preference and focus across live language changes`
 - `PDF island CJK choices preserve source bytes and history across live language changes`
+- `PDF CJK dialog closes on a backdrop click but not on a click in its padding`
 
 The existing English `welcome.new` key labels creation. CJK labels are supplied by
 the delegated translation work; this implementation does not own dictionaries.
