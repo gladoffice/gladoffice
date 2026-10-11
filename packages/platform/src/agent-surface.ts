@@ -42,15 +42,18 @@ export interface AgentSurfaceHost<S> {
   domain: AgentDomain
   /** Trusted application text for the model, never document content. */
   systemPrompt(): string
-  /** The current catalog. Edit tools are left out while `editable()` is false. */
-  tools(): AgentToolCapability[]
+  /**
+   * The current catalog for a run with this captured selection (null without one).
+   * Edit tools are left out while `editable()` is false.
+   */
+  tools(selection: S | null): AgentToolCapability[]
   /** Whether the document can be edited now; true when omitted. */
   editable?(): boolean
   /** The live selection, captured by value; null when nothing is selected. */
   selection(): S | null
   summarize(selection: S): string
   /** Bounded, untrusted document context for the model. */
-  document(selection: S | null): string
+  document(selection: S | null): string | Promise<string>
   execute(call: AgentToolCall, run: AgentSurfaceRun<S>): ToolExecution | Promise<ToolExecution>
   /** Called once when a run ends, after its last tool call (close its undo group). */
   endRun?(runId: string): void
@@ -95,7 +98,8 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     if (selections.size > MAX_SELECTIONS) selections.delete(selections.keys().next().value!)
     return id
   }
-  const catalog = () => host.tools().filter((entry) => entry.effect === 'read' || editable())
+  const catalog = (selection: S | null) =>
+    host.tools(selection).filter((entry) => entry.effect === 'read' || editable())
   const serialized = <T>(work: () => Promise<T>): Promise<T> => {
     const result = queue.then(work)
     queue = result.catch(() => undefined)
@@ -138,10 +142,10 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         const context: AgentContext = {
           manifest: {
             domain: host.domain,
-            tools: catalog().map((entry) => entry.tool),
+            tools: catalog(selection).map((entry) => entry.tool),
             systemPrompt: host.systemPrompt(),
           },
-          document: host.document(selection),
+          document: await host.document(selection),
           selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,
         }
         return ok(context)
@@ -172,7 +176,9 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
         if (disposed) return closed()
         if (run.signal.aborted || active !== run) return fail('stale', 'The run was stopped.')
         try {
-          const entry = host.tools().find((candidate) => candidate.tool.name === call.name)
+          const entry = host
+            .tools(run.selection)
+            .find((candidate) => candidate.tool.name === call.name)
           if (!entry) return fail('unsupported', 'This tool is not available in this editor.')
           if (entry.effect === 'edit' && !editable())
             return fail('forbidden', 'The document is read-only.')

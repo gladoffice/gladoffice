@@ -17,7 +17,8 @@ function editor() {
   const surface = createAgentSurface<string>({
     domain: 'text',
     systemPrompt: () => 'Edit lines.',
-    tools: () => tools,
+    // A selection run gets no 'explode' tool.
+    tools: (selection) => (selection ? tools.filter((t) => t.tool.name !== 'explode') : tools),
     editable: () => !doc.readOnly,
     selection: () => doc.selected,
     summarize: (selection) => `Selected ${selection}`,
@@ -120,5 +121,21 @@ describe('agent surface helper', () => {
     expect(await surface.undoRun({ runId: 'r1' })).toEqual({ ok: true, value: 'undone' })
     expect(doc.lines).toEqual(['a', 'b'])
     expect(await surface.undoRun({ runId: 'r1' })).toEqual({ ok: true, value: 'gone' })
+  })
+
+  it("agent surface offers the host's catalog for the captured selection", async () => {
+    const { doc, surface } = editor()
+    const names = (reply: Awaited<ReturnType<typeof surface.inspect>>) =>
+      reply.ok ? reply.value.manifest.tools.map((tool) => tool.name) : []
+    expect(names(await surface.inspect({}))).toContain('explode')
+    doc.selected = 'b'
+    const context = await surface.inspect({})
+    expect(names(context)).not.toContain('explode')
+    const id = context.ok ? context.value.selection!.id : ''
+    await surface.beginRun({ runId: 'r1', selectionId: id, attachmentIds: [] })
+    expect(await surface.execute({ runId: 'r1', call: call('explode') })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
   })
 })
