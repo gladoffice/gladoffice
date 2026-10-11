@@ -515,12 +515,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const spellcheckActive = $derived(spellcheck && !largeDocSpellOff)
 
-  const spellcheckActiveRef = {
-    get current() {
-      return spellcheckActive
-    },
-  }
-
   let aiPanelKey = $state.raw(0)
   const setAiPanelKey = (
     value: typeof aiPanelKey | ((previous: typeof aiPanelKey) => typeof aiPanelKey),
@@ -586,12 +580,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
       if (readDarkPagePref() === null) setDarkPage(docThemeDark)
     })
   })
-
-  const darkPageRef = {
-    get current() {
-      return darkPage
-    },
-  }
 
   const updateDarkPage = $derived.by(() => {
     void []
@@ -1077,15 +1065,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const headerAreaView = $derived(areaView('header'))
 
   const footerAreaView = $derived(areaView('footer'))
-
-  const commitHf = (kind: 'header' | 'footer', next: HeaderFooter, viewOverride?: HfView) => {
-    commitHfAt(
-      kind === 'header' ? 0 : lastSectionIdx,
-      kind,
-      viewOverride ?? (kind === 'header' ? headerAreaView : footerAreaView),
-      next,
-    )
-  }
 
   const toggleTitlePg = (on: boolean) => {
     hfEditorRef.current?.exit()
@@ -3033,9 +3012,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     })
   })
 
-  /** The shell opens files and new documents in their own tabs. */
+  /** The shell opens files in their own tabs. */
   const openFile = () => host.requestOpen()
-  const newFile = () => host.requestNew()
 
   /** The shell saves by capturing the document through the registered serializer. */
   const save = (saveAs: boolean) => host.requestSave(saveAs)
@@ -3152,12 +3130,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
       }
     }
   })
-
-  const insertSectionBreakRef = {
-    get current() {
-      return insertSectionBreak
-    },
-  }
 
   const numIdFloorRef = { current: 0 }
 
@@ -6057,12 +6029,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setDoc() {
       return setDoc
     },
-    get protectionContextRef() {
-      return protectionContextRef
-    },
-    get protectionLifetime() {
-      return protectionLifetime
-    },
     get protectionActions() {
       return protectionActions
     },
@@ -6071,9 +6037,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get setDocLoading() {
       return setDocLoading
-    },
-    get bootHandledRef() {
-      return bootHandledRef
     },
     get showProtectDialog() {
       return showProtectDialog
@@ -6093,17 +6056,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setSpellcheck() {
       return setSpellcheck
     },
-    get largeDocSpellOff() {
-      return largeDocSpellOff
-    },
     get setLargeDocSpellOff() {
       return setLargeDocSpellOff
     },
     get spellcheckActive() {
       return spellcheckActive
-    },
-    get spellcheckActiveRef() {
-      return spellcheckActiveRef
     },
     get aiPanelKey() {
       return aiPanelKey
@@ -6141,15 +6098,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get darkPage() {
       return darkPage
     },
-    get setDarkPage() {
-      return setDarkPage
-    },
-    get darkPageRef() {
-      return darkPageRef
-    },
-    get updateDarkPage() {
-      return updateDarkPage
-    },
     get section() {
       return section
     },
@@ -6170,18 +6118,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get activeSection() {
       return activeSection
-    },
-    get setActiveSection() {
-      return setActiveSection
-    },
-    get caretPageNo() {
-      return caretPageNo
-    },
-    get setCaretPageNo() {
-      return setCaretPageNo
-    },
-    get locateCaretPageRef() {
-      return locateCaretPageRef
     },
     get sectionsDirty() {
       return sectionsDirty
@@ -6336,17 +6272,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setHfEditing() {
       return setHfEditing
     },
-    get hfEditingRef() {
-      return hfEditingRef
-    },
     get edgeHfTarget() {
       return edgeHfTarget
-    },
-    get docVersion() {
-      return docVersion
-    },
-    get setDocVersion() {
-      return setDocVersion
     },
     get hfEditorRef() {
       return hfEditorRef
@@ -6360,32 +6287,17 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get multiHf() {
       return multiHf
     },
-    get areaView() {
-      return areaView
-    },
     get headerAreaView() {
       return headerAreaView
     },
     get footerAreaView() {
       return footerAreaView
     },
-    get commitHf() {
-      return commitHf
-    },
-    get toggleTitlePg() {
-      return toggleTitlePg
-    },
     get showMarks() {
       return showMarks
     },
-    get setShowMarks() {
-      return setShowMarks
-    },
     get showRuler() {
       return showRuler
-    },
-    get setShowRuler() {
-      return setShowRuler
     },
     get showNav() {
       return showNav
@@ -6405,17 +6317,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get readMode() {
       return readMode
     },
-    get setReadModeState() {
-      return setReadModeState
-    },
     get setReadMode() {
       return setReadMode
     },
     get showGrid() {
       return showGrid
-    },
-    get setShowGrid() {
-      return setShowGrid
     },
     get splitView() {
       return splitView
@@ -6431,9 +6337,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get splitHtml() {
       return splitHtml
-    },
-    get setSplitHtml() {
-      return setSplitHtml
     },
     get showFind() {
       return showFind
@@ -6516,12 +6419,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setDefaultFonts() {
       return setDefaultFonts
     },
-    get fontSettingsVersionRef() {
-      return fontSettingsVersionRef
-    },
-    get fontSettingsPendingRef() {
-      return fontSettingsPendingRef
-    },
     get styleUpserts() {
       return styleUpserts
     },
@@ -6530,12 +6427,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get comments() {
       return comments
-    },
-    get setCommentsState() {
-      return setCommentsState
-    },
-    get commentsLiveRef() {
-      return commentsLiveRef
     },
     get setComments() {
       return setComments
@@ -6594,14 +6485,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get inkPen() {
       return inkPen
     },
-    get setInkPen() {
-      return setInkPen
-    },
     get inkHighlighter() {
       return inkHighlighter
-    },
-    get setInkHighlighter() {
-      return setInkHighlighter
     },
     get footnotes() {
       return footnotes
@@ -6612,9 +6497,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get gapNoteIds() {
       return gapNoteIds
     },
-    get setGapNoteIds() {
-      return setGapNoteIds
-    },
     get endnotes() {
       return endnotes
     },
@@ -6623,9 +6505,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get endnotesAreaTop() {
       return endnotesAreaTop
-    },
-    get setEndnotesAreaTop() {
-      return setEndnotesAreaTop
     },
     get notesDirty() {
       return notesDirty
@@ -6648,17 +6527,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get zoteroDocumentData() {
       return zoteroDocumentData
     },
-    get setZoteroDocumentDataState() {
-      return setZoteroDocumentDataState
-    },
     get zoteroDocumentDataDirty() {
       return zoteroDocumentDataDirty
     },
     get setZoteroDocumentDataDirty() {
       return setZoteroDocumentDataDirty
-    },
-    get zoteroDocumentDataRef() {
-      return zoteroDocumentDataRef
     },
     get setZoteroDocumentData() {
       return setZoteroDocumentData
@@ -6701,15 +6574,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get revisionDisplay() {
       return revisionDisplay
-    },
-    get setRevisionDisplay() {
-      return setRevisionDisplay
-    },
-    get markupPickedRef() {
-      return markupPickedRef
-    },
-    get revisionDisplayRef() {
-      return revisionDisplayRef
     },
     get delSectBreaks() {
       return delSectBreaks
@@ -6765,35 +6629,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get editQueue() {
       return editQueue
     },
-    get setEditQueue() {
-      return setEditQueue
-    },
-    get editQueueRef() {
-      return editQueueRef
-    },
-    get queueSeqRef() {
-      return queueSeqRef
-    },
     get docCss() {
       return docCss
     },
     get setDocCss() {
       return setDocCss
     },
-    get liveDocCjk() {
-      return liveDocCjk
-    },
-    get setLiveDocCjk() {
-      return setLiveDocCjk
-    },
-    get hfMeasureEpoch() {
-      return hfMeasureEpoch
-    },
     get setHfMeasureEpoch() {
       return setHfMeasureEpoch
-    },
-    get parsedDocCjk() {
-      return parsedDocCjk
     },
     get liveLineFactor() {
       return liveLineFactor
@@ -6882,48 +6725,21 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get tableGridlines() {
       return tableGridlines
     },
-    get setTableGridlines() {
-      return setTableGridlines
-    },
-    get toggleTableGridlines() {
-      return toggleTableGridlines
-    },
-    get tableSection() {
-      return tableSection
-    },
     get tableSectionWidthPx() {
       return tableSectionWidthPx
-    },
-    get forceRender() {
-      return forceRender
     },
     get dirtyRef() {
       return dirtyRef
     },
-    get editorRef() {
-      return editorRef
-    },
-    get zoteroControllerRef() {
-      return zoteroControllerRef
-    },
     get editor() {
       void editorEpoch
       return editor
-    },
-    get hfSectionsMemoRef() {
-      return hfSectionsMemoRef
-    },
-    get hfSections() {
-      return hfSections
     },
     get hfState() {
       return hfState
     },
     get hfResolveAt() {
       return hfResolveAt
-    },
-    get hfValueAt() {
-      return hfValueAt
     },
     get hfLinkedAt() {
       return hfLinkedAt
@@ -6937,12 +6753,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get shownFooter() {
       return shownFooter
     },
-    get headerOwner() {
-      return headerOwner
-    },
-    get footerOwner() {
-      return footerOwner
-    },
     get headerOwnerKey() {
       return headerOwnerKey
     },
@@ -6955,26 +6765,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get commitHfAt() {
       return commitHfAt
     },
-    get setHfLink() {
-      return setHfLink
-    },
-    get setHfDistance() {
-      return setHfDistance
-    },
-    get zoomAnchorRef() {
-      return zoomAnchorRef
-    },
     get scrollPosRef() {
       return scrollPosRef
-    },
-    get prevZoomRef() {
-      return prevZoomRef
-    },
-    get editRestriction() {
-      return editRestriction
-    },
-    get writeLocked() {
-      return writeLocked
     },
     get isProtected() {
       return isProtected
@@ -6988,12 +6780,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get pendingMixedExportRef() {
       return pendingMixedExportRef
     },
-    get pendingExportTick() {
-      return pendingExportTick
-    },
-    get setPendingExportTick() {
-      return setPendingExportTick
-    },
     get showPrintDialog() {
       return showPrintDialog
     },
@@ -7006,41 +6792,17 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get fileCtxRef() {
       return fileCtxRef
     },
-    get loadFile() {
-      return loadFile
-    },
     get resetFile() {
       return resetFile
     },
-    get openFile() {
-      return openFile
-    },
-    get newFile() {
-      return newFile
-    },
     get save() {
       return save
-    },
-    get effectiveSectPrXml() {
-      return effectiveSectPrXml
-    },
-    get insertSectionBreak() {
-      return insertSectionBreak
-    },
-    get insertSectionBreakRef() {
-      return insertSectionBreakRef
     },
     get numIdFloorRef() {
       return numIdFloorRef
     },
     get numberingCtxRef() {
       return numberingCtxRef
-    },
-    get createCustomListDef() {
-      return createCustomListDef
-    },
-    get allocateListNumId() {
-      return allocateListNumId
     },
     get restartNumbering() {
       return restartNumbering
@@ -7053,12 +6815,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get setListDialog() {
       return setListDialog
-    },
-    get listRecentsEpoch() {
-      return listRecentsEpoch
-    },
-    get setListRecentsEpoch() {
-      return setListRecentsEpoch
     },
     get recentLists() {
       return recentLists
@@ -7084,9 +6840,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get updateFields() {
       return updateFields
     },
-    get openPgNumModal() {
-      return openPgNumModal
-    },
     get pgNumSectionIndex() {
       return pgNumTarget?.index ?? activeSection
     },
@@ -7106,9 +6859,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get exportImages() {
       return exportImages
     },
-    get printDoc() {
-      return printDoc
-    },
     get documentCommands() {
       return documentCommands
     },
@@ -7124,9 +6874,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get reviewCtxRef() {
       void editorEpoch
       return reviewCtxRef
-    },
-    get insertNote() {
-      return insertNote
     },
     get editNote() {
       return editNote
@@ -7158,32 +6905,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get deleteComment() {
       return deleteComment
     },
-    get handleRevision() {
-      return handleRevision
-    },
     get addInk() {
       return addInk
     },
     get removeInks() {
       return removeInks
-    },
-    get clearInks() {
-      return clearInks
-    },
-    get compareWithFile() {
-      return compareWithFile
-    },
-    get markupExtra() {
-      return markupExtra
-    },
-    get rawFitWidth() {
-      return rawFitWidth
-    },
-    get lastFitRef() {
-      return lastFitRef
-    },
-    get zoomLiveRef() {
-      return zoomLiveRef
     },
     get fitZoomFor() {
       return fitZoomFor
@@ -7191,20 +6917,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get zoomFit() {
       return zoomFit
     },
-    get preReadZoomRef() {
-      return preReadZoomRef
-    },
-    get noteStyleOf() {
-      return noteStyleOf
-    },
-    get noteRenderInfoOf() {
-      return noteRenderInfoOf
-    },
     get noteNo() {
       return noteNo
-    },
-    get footnoteBandsOf() {
-      return footnoteBandsOf
     },
     get gridPitchPt() {
       return gridPitchPt
@@ -7218,15 +6932,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get hfPhantom() {
       return hfPhantom
     },
-    get singleHfPx() {
-      return singleHfPx
-    },
-    get effTopSingle() {
-      return effTopSingle
-    },
-    get effBottomSingle() {
-      return effBottomSingle
-    },
     get canvasSection() {
       return canvasSection
     },
@@ -7235,21 +6940,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get canvasTop() {
       return canvasTop
-    },
-    get canvasBottom() {
-      return canvasBottom
-    },
-    get singleFirstContentH() {
-      return singleFirstContentH
-    },
-    get hfHeightsOf() {
-      return hfHeightsOf
-    },
-    get defaultParaStyle() {
-      return defaultParaStyle
-    },
-    get blockByDocxIndex() {
-      return blockByDocxIndex
     },
     get blockMetaOf() {
       return blockMetaOf
@@ -7266,17 +6956,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get colFlow() {
       return colFlow
     },
-    get hasVAlign() {
-      return hasVAlign
-    },
-    get hasVertical() {
-      return hasVertical
-    },
     get measureSingleFlow() {
       return measureSingleFlow
-    },
-    get colGeomsFor() {
-      return colGeomsFor
     },
     get headingPages() {
       return headingPages
@@ -7284,14 +6965,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get wordCount() {
       return wordCount
     },
-    get setWordCount() {
-      return setWordCount
-    },
     get revisionCount() {
       return revisionCount
-    },
-    get setRevisionCount() {
-      return setRevisionCount
     },
     get openStats() {
       return openStats
@@ -7302,9 +6977,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get hasUnsavedChanges() {
       return hasUnsavedChanges
     },
-    get jumpToAnchor() {
-      return jumpToAnchor
-    },
     get openLink() {
       return openLink
     },
@@ -7314,15 +6986,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get onDocContextMenu() {
       return onDocContextMenu
     },
-    get startGapHfEdit() {
-      return startGapHfEdit
-    },
-    get startGapHfEditRef() {
-      return startGapHfEditRef
-    },
-    get commitHfAtRef() {
-      return commitHfAtRef
-    },
     get firstPageNoText() {
       return firstPageNoText
     },
@@ -7331,12 +6994,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get lastPageIdx() {
       return lastPageIdx
-    },
-    get openHfEditor() {
-      return openHfEditor
-    },
-    get toggleEvenOddHf() {
-      return toggleEvenOddHf
     },
     get onHfAction() {
       return onHfAction
@@ -7350,20 +7007,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get onDocDoubleClick() {
       return onDocDoubleClick
     },
-    get liveStyles() {
-      return liveStyles
-    },
-    get setLiveStyles() {
-      return setLiveStyles
-    },
     get formatState() {
       return formatState
     },
     get ribbonStyles() {
       return ribbonStyles
-    },
-    get ribbonStylesRef() {
-      return ribbonStylesRef
     },
     get getQueueItem() {
       return getQueueItem
@@ -7404,23 +7052,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get closeCommentsPanel() {
       return closeCommentsPanel
     },
-    get marginHandlersRef() {
-      return marginHandlersRef
-    },
     get hasDoc() {
       return hasDoc
     },
     get histState() {
       return histState
     },
-    get setHistState() {
-      return setHistState
-    },
     get paperW() {
       return paperW
-    },
-    get pageLeftOf() {
-      return pageLeftOf
     },
     get mixedPaper() {
       return mixedPaper
@@ -7442,9 +7081,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get edgeHeaderStyle() {
       return edgeHeaderStyle
-    },
-    get rulerBase() {
-      return rulerBase
     },
     get rulerSwap() {
       return rulerSwap
