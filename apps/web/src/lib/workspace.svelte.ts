@@ -92,14 +92,12 @@ export class Tab {
   agentSession = $state<AgentSession | undefined>()
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
-  saveVersion = 0
   generation = 0
   closed = false
   closing = false
   recovery = new RecoveryQueue()
   frame?: HTMLIFrameElement
   channel?: MessagePort
-  serialization?: Promise<OfficeFile>
   autosaveTimer?: number
   loadingTimer?: number
   lastAutosaveError?: string
@@ -237,24 +235,16 @@ function armCaptureTimeout(requestId: string): void {
   }, 120_000)
 }
 
+/** One capture at a time per tab: recovery copies queue, and a save pauses that queue. */
 function serialize(tab: Tab, background = false, format?: string): Promise<OfficeFile> {
-  // a capture in a chosen format is never shared with another request
-  if (tab.serialization && !format) return tab.serialization
   if (!tab.mounted || !tab.channel || tab.closed)
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
-  const promise = new Promise<OfficeFile>((resolve, reject) => {
+  return new Promise<OfficeFile>((resolve, reject) => {
     requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0 })
     armCaptureTimeout(requestId)
     tab.send({ type: 'serialize', requestId, background, ...(format ? { format } : {}) })
   })
-  tab.serialization = promise
-  void promise
-    .finally(() => {
-      tab.serialization = undefined
-    })
-    .catch(() => {})
-  return promise
 }
 
 const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
@@ -340,8 +330,6 @@ async function removeRecovery(id: string): Promise<void> {
 export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
   tab.saving = true
-  // A write can succeed even if the subsequent local recovery update fails.
-  tab.saveVersion += 1
   let reopen: OfficeFile | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
@@ -351,8 +339,8 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     const format = needsSaveFormatChoice(saveAs, tab.saveFormats)
       ? await askSaveFormat(tab.title, tab.saveFormats!, current)
       : undefined
+    // waits for a recovery capture in flight
     await tab.recovery.pause()
-    if (tab.serialization) await tab.serialization
     const generation = tab.generation
     // what a Save As in another format changed, in the user's language; not file data
     const { notices = [], ...file } = (await serialize(tab, false, format?.id)) as EditorCapture
@@ -459,9 +447,6 @@ function finalizeRemovedTab(tab: Tab): void {
       /* Continue disposing the other resources. */
     }
   }
-  safely(() => {
-    void tab.agentMount?.dispose().catch(() => {})
-  })
   safely(() => tab.recovery.close())
   clearTimeout(tab.autosaveTimer)
   clearTimeout(tab.loadingTimer)
