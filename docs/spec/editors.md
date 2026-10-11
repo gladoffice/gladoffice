@@ -1725,7 +1725,9 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   CSV and TSV show a table (the first 2,000 rows; the first row as the header; quoted
   fields, semicolon CSV).
   Previews run in a sandboxed iframe with scripts disabled and a CSP that blocks every
-  load except our own fonts. SVG is sanitised before display. Markdown front matter is
+  load except our own fonts. An HTML file's `http-equiv` meta elements (such as a
+  meta refresh, which the CSP does not cover) are removed before display and print,
+  so the frame cannot navigate to another site. SVG is sanitised before display. Markdown front matter is
   not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
   fonts self-hosted); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
   as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a

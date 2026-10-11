@@ -58,6 +58,27 @@ describe('previews', () => {
     expect(page).toContain("script-src 'none'")
   })
 
+  it('an HTML preview or print cannot navigate away with a meta refresh', () => {
+    const httpEquiv = (page: string) =>
+      [...new DOMParser().parseFromString(page, 'text/html').querySelectorAll('meta[http-equiv]')]
+        .map((meta) => meta.getAttribute('http-equiv'))
+    for (const meta of [
+      '<meta http-equiv="refresh" content="0;url=https://example.com/">',
+      '<META HTTP-EQUIV=Refresh CONTENT="0; URL=https://example.com/">',
+      '<meta content="0;url=https://example.com/?a>b" http-equiv="refresh">',
+      '<meta http-equiv="&#114;efresh" content="0;url=https://example.com/">',
+      '<noscript><meta http-equiv="refresh" content="0;url=https://example.com/"></noscript>',
+    ]) {
+      const html = `<html><head>${meta}<title>T</title></head><body><p>hi</p></body></html>`
+      for (const page of [previewDocument('html', html), printDocument('page.html', html)]) {
+        expect(httpEquiv(page)).toEqual(['Content-Security-Policy'])
+        expect(page).toContain('<p>hi</p>')
+      }
+    }
+    // A page without one is passed on as written.
+    expect(previewDocument('html', '<p a="1">hi</p>')).toMatch(/<p a="1">hi<\/p>$/)
+  })
+
   it('sanitises SVG into an image', () => {
     const url = svgImageUrl(
       '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect onclick="x()" width="5" height="5"/></svg>',

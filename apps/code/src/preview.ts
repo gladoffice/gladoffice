@@ -120,13 +120,27 @@ function tableDocument(text: string, tsv: boolean): string {
   return `<!doctype html><html><head>${head}${style}</head><body>${table}</body></html>`
 }
 
+/**
+ * An HTML page without its http-equiv meta elements. The CSP does not cover the
+ * frame's own navigation, so a meta refresh could load a third-party page, and
+ * not every engine blocks it in a sandboxed frame. Parsed (inertly) rather than
+ * matched, so entities and odd quoting cannot hide one; a page without the
+ * attribute name is passed on as written.
+ */
+function withoutHttpEquiv(html: string): string {
+  if (!/http-equiv/i.test(html)) return html
+  const page = new DOMParser().parseFromString(html, 'text/html')
+  for (const meta of page.querySelectorAll('meta[http-equiv]')) meta.remove()
+  return page.documentElement.outerHTML
+}
+
 /** A complete document for the preview frame's srcdoc. */
 export function previewDocument(
   kind: 'markdown' | 'html' | 'table',
   text: string,
   { math, diagrams, diagramLabel = 'Diagram', tsv = false }: PreviewExtras = {},
 ): string {
-  if (kind === 'html') return `<!doctype html>${head}${text}`
+  if (kind === 'html') return `<!doctype html>${head}${withoutHttpEquiv(text)}`
   if (kind === 'table') return tableDocument(text, tsv)
   const parser = math || diagrams ? new Marked() : marked
   if (math) parser.use(math.extension)
