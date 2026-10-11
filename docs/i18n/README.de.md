@@ -25,7 +25,7 @@ AI-Schlüssel bleiben standardmäßig ausschließlich im Arbeitsspeicher und kö
 
 ## Überprüfung und Einschränkungen
 
-Dies ist eine laufende Portierung, keine Zusicherung vollständiger Funktionsgleichheit im Browser. Messwerte und ausdrücklich nicht unterstützte native Funktionen finden Sie in PERF.md, packages/platform/VERIFY.md, apps/web/README.md und im Web-README jedes Editors. Der abschließende Übergabebericht unterscheidet bestandene, fehlgeschlagene und nicht ausgeführte Prüfungen. Bestehender nativer Quellcode und native Tests können zum Vergleich außerhalb des verbindlichen Browser-Build-Graphen erhalten bleiben; Electron, die native CLI, Aktualisierungsdienste und Enterprise-Code sind keine Web-Abhängigkeiten.
+Dies ist eine laufende Portierung, keine Zusicherung vollständiger Funktionsgleichheit im Browser. Messwerte und ausdrücklich nicht unterstützte native Funktionen finden Sie in docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md und im Web-README jedes Editors. Der abschließende Übergabebericht unterscheidet bestandene, fehlgeschlagene und nicht ausgeführte Prüfungen. Bestehender nativer Quellcode und native Tests können zum Vergleich außerhalb des verbindlichen Browser-Build-Graphen erhalten bleiben; Electron, die native CLI, Aktualisierungsdienste und Enterprise-Code sind keine Web-Abhängigkeiten.
 
     npm run check:web
     npm run test:e2e:web

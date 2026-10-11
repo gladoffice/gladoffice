@@ -25,7 +25,7 @@ Per impostazione predefinita, le chiavi AI restano solo in memoria e possono ess
 
 ## Verifica e limitazioni
 
-Si tratta di un porting in corso, senza garanzia di piena equivalenza nel browser. Leggi PERF.md, packages/platform/VERIFY.md, apps/web/README.md e il README web di ciascun editor per le misurazioni e le funzionalità native esplicitamente non supportate. Il rapporto finale di consegna distingue le verifiche superate, fallite e non eseguite. Il codice sorgente e i test nativi esistenti possono rimanere per confronto al di fuori del grafo di compilazione obbligatorio del browser; Electron, la CLI nativa, i servizi di aggiornamento e il codice enterprise non sono dipendenze web.
+Si tratta di un porting in corso, senza garanzia di piena equivalenza nel browser. Leggi docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md e il README web di ciascun editor per le misurazioni e le funzionalità native esplicitamente non supportate. Il rapporto finale di consegna distingue le verifiche superate, fallite e non eseguite. Il codice sorgente e i test nativi esistenti possono rimanere per confronto al di fuori del grafo di compilazione obbligatorio del browser; Electron, la CLI nativa, i servizi di aggiornamento e il codice enterprise non sono dipendenze web.
 
     npm run check:web
     npm run test:e2e:web

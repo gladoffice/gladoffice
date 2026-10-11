@@ -25,7 +25,7 @@ AI-sleutels blijven standaard alleen in het geheugen en kunnen op uitdrukkelijk 
 
 ## Verificatie en beperkingen
 
-Dit is een lopende portering, zonder garantie van volledige gelijkwaardigheid in de browser. Lees PERF.md, packages/platform/VERIFY.md, apps/web/README.md en het web-README van elke editor voor metingen en expliciet niet-ondersteunde native functies. Het definitieve overdrachtsrapport onderscheidt geslaagde, mislukte en niet-uitgevoerde controles. Bestaande native broncode en tests kunnen ter vergelijking bewaard blijven buiten de afgedwongen browser-buildgraaf; Electron, de native CLI, updateservices en enterprise-code zijn geen webafhankelijkheden.
+Dit is een lopende portering, zonder garantie van volledige gelijkwaardigheid in de browser. Lees docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md en het web-README van elke editor voor metingen en expliciet niet-ondersteunde native functies. Het definitieve overdrachtsrapport onderscheidt geslaagde, mislukte en niet-uitgevoerde controles. Bestaande native broncode en tests kunnen ter vergelijking bewaard blijven buiten de afgedwongen browser-buildgraaf; Electron, de native CLI, updateservices en enterprise-code zijn geen webafhankelijkheden.
 
     npm run check:web
     npm run test:e2e:web

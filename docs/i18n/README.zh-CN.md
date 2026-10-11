@@ -25,7 +25,7 @@ AI 密钥默认仅存于内存中，也可由用户明确选择在本地记住�
 
 ## 验证与限制
 
-这是仍在进行的移植，不代表已实现完整的浏览器功能对等。请阅读 PERF.md、packages/platform/VERIFY.md、apps/web/README.md 以及各编辑器的 Web README，了解测量结果和明确不支持的原生功能。最终交接报告区分通过、失败和未运行的检查。现有原生源码和测试可能保留在强制执行的浏览器构建依赖图之外，用于对照；Electron、原生 CLI、更新服务和企业版代码都不是 Web 依赖。
+这是仍在进行的移植，不代表已实现完整的浏览器功能对等。请阅读 docs/perf.md、packages/platform/VERIFY.md、apps/web/README.md 以及各编辑器的 Web README，了解测量结果和明确不支持的原生功能。最终交接报告区分通过、失败和未运行的检查。现有原生源码和测试可能保留在强制执行的浏览器构建依赖图之外，用于对照；Electron、原生 CLI、更新服务和企业版代码都不是 Web 依赖。
 
     npm run check:web
     npm run test:e2e:web

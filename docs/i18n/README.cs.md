@@ -25,7 +25,7 @@ Klíče AI se standardně uchovávají pouze v paměti a na základě výslovné
 
 ## Ověření a omezení
 
-Jde o probíhající portování, nikoli o záruku úplné funkční shody v prohlížeči. Měření a výslovně nepodporované nativní funkce najdete v PERF.md, packages/platform/VERIFY.md, apps/web/README.md a ve webovém README každého editoru. Závěrečná předávací zpráva rozlišuje úspěšné, neúspěšné a neprovedené kontroly. Stávající nativní zdrojový kód a testy mohou zůstat pro srovnání mimo závazný graf sestavení pro prohlížeč; Electron, nativní CLI, aktualizační služby a podnikový kód nejsou webovými závislostmi.
+Jde o probíhající portování, nikoli o záruku úplné funkční shody v prohlížeči. Měření a výslovně nepodporované nativní funkce najdete v docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md a ve webovém README každého editoru. Závěrečná předávací zpráva rozlišuje úspěšné, neúspěšné a neprovedené kontroly. Stávající nativní zdrojový kód a testy mohou zůstat pro srovnání mimo závazný graf sestavení pro prohlížeč; Electron, nativní CLI, aktualizační služby a podnikový kód nejsou webovými závislostmi.
 
     npm run check:web
     npm run test:e2e:web

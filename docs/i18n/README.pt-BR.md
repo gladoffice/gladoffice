@@ -25,7 +25,7 @@ Por padrão, as chaves de AI ficam apenas na memória e podem ser lembradas loca
 
 ## Verificação e limitações
 
-Esta é uma adaptação em andamento, sem garantia de equivalência completa no navegador. Leia PERF.md, packages/platform/VERIFY.md, apps/web/README.md e o README web de cada editor para consultar as medições e os recursos nativos explicitamente não suportados. O relatório final de entrega diferencia verificações aprovadas, reprovadas e não executadas. O código-fonte e os testes nativos existentes podem ser mantidos para comparação fora do grafo de compilação obrigatório do navegador; Electron, a CLI nativa, os serviços de atualização e o código empresarial não são dependências web.
+Esta é uma adaptação em andamento, sem garantia de equivalência completa no navegador. Leia docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md e o README web de cada editor para consultar as medições e os recursos nativos explicitamente não suportados. O relatório final de entrega diferencia verificações aprovadas, reprovadas e não executadas. O código-fonte e os testes nativos existentes podem ser mantidos para comparação fora do grafo de compilação obrigatório do navegador; Electron, a CLI nativa, os serviços de atualização e o código empresarial não são dependências web.
 
     npm run check:web
     npm run test:e2e:web

@@ -25,7 +25,7 @@ Par défaut, les clés AI restent uniquement en mémoire et peuvent être mémor
 
 ## Vérification et limites
 
-Il s'agit d'un portage en cours, sans garantie d'une équivalence complète dans le navigateur. Consultez PERF.md, packages/platform/VERIFY.md, apps/web/README.md et le README web de chaque éditeur pour les mesures et les fonctionnalités natives explicitement non prises en charge. Le rapport final de transmission distingue les vérifications réussies, échouées et non exécutées. Les sources et tests natifs existants peuvent être conservés à des fins de comparaison en dehors du graphe de compilation imposé pour le navigateur ; Electron, la CLI native, les services de mise à jour et le code entreprise ne sont pas des dépendances web.
+Il s'agit d'un portage en cours, sans garantie d'une équivalence complète dans le navigateur. Consultez docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md et le README web de chaque éditeur pour les mesures et les fonctionnalités natives explicitement non prises en charge. Le rapport final de transmission distingue les vérifications réussies, échouées et non exécutées. Les sources et tests natifs existants peuvent être conservés à des fins de comparaison en dehors du graphe de compilation imposé pour le navigateur ; Electron, la CLI native, les services de mise à jour et le code entreprise ne sont pas des dépendances web.
 
     npm run check:web
     npm run test:e2e:web

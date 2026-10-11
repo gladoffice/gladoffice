@@ -25,7 +25,7 @@ Klucze AI domyślnie pozostają tylko w pamięci i mogą być zapamiętane lokal
 
 ## Weryfikacja i ograniczenia
 
-To trwające przenoszenie do przeglądarki, bez gwarancji pełnej zgodności funkcjonalnej. Zapoznaj się z PERF.md, packages/platform/VERIFY.md, apps/web/README.md i webowym README każdego edytora, aby poznać pomiary oraz jawnie niewspierane funkcje natywne. Końcowy raport przekazania rozróżnia kontrole zakończone powodzeniem, niepowodzeniem i niewykonane. Istniejący natywny kod źródłowy i testy mogą pozostać do porównania poza obowiązującym grafem budowania dla przeglądarki; Electron, natywna CLI, usługi aktualizacji i kod wersji enterprise nie są zależnościami webowymi.
+To trwające przenoszenie do przeglądarki, bez gwarancji pełnej zgodności funkcjonalnej. Zapoznaj się z docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md i webowym README każdego edytora, aby poznać pomiary oraz jawnie niewspierane funkcje natywne. Końcowy raport przekazania rozróżnia kontrole zakończone powodzeniem, niepowodzeniem i niewykonane. Istniejący natywny kod źródłowy i testy mogą pozostać do porównania poza obowiązującym grafem budowania dla przeglądarki; Electron, natywna CLI, usługi aktualizacji i kod wersji enterprise nie są zależnościami webowymi.
 
     npm run check:web
     npm run test:e2e:web

@@ -25,7 +25,7 @@ AI 金鑰預設僅存於記憶體中，也可由使用者明確選擇在本機�
 
 ## 驗證與限制
 
-這是仍在進行的移植，並不代表已實現完整的瀏覽器功能對等。請閱讀 PERF.md、packages/platform/VERIFY.md、apps/web/README.md 及各編輯器的 Web README，了解測量結果及明確不支援的原生功能。最終交接報告區分通過、失敗及未執行的檢查。現有原生原始碼及測試可能保留在強制執行的瀏覽器建置相依圖之外，供比對使用；Electron、原生 CLI、更新服務及企業版程式碼均非 Web 相依項目。
+這是仍在進行的移植，並不代表已實現完整的瀏覽器功能對等。請閱讀 docs/perf.md、packages/platform/VERIFY.md、apps/web/README.md 及各編輯器的 Web README，了解測量結果及明確不支援的原生功能。最終交接報告區分通過、失敗及未執行的檢查。現有原生原始碼及測試可能保留在強制執行的瀏覽器建置相依圖之外，供比對使用；Electron、原生 CLI、更新服務及企業版程式碼均非 Web 相依項目。
 
     npm run check:web
     npm run test:e2e:web

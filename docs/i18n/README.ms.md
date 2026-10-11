@@ -25,7 +25,7 @@ Secara lalai, kunci AI disimpan dalam memori sahaja dan boleh diingati secara se
 
 ## Pengesahan dan batasan
 
-Ini ialah proses pemindahan yang masih berjalan, tanpa jaminan kesetaraan penuh dalam pelayar. Baca PERF.md, packages/platform/VERIFY.md, apps/web/README.md dan README web setiap editor untuk ukuran serta ciri natif yang dinyatakan tidak disokong. Laporan serah tugas akhir membezakan semakan yang lulus, gagal dan belum dijalankan. Kod sumber dan ujian natif sedia ada boleh dikekalkan untuk perbandingan di luar graf binaan pelayar yang dikuatkuasakan; Electron, CLI natif, perkhidmatan kemas kini dan kod perusahaan bukan kebergantungan web.
+Ini ialah proses pemindahan yang masih berjalan, tanpa jaminan kesetaraan penuh dalam pelayar. Baca docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md dan README web setiap editor untuk ukuran serta ciri natif yang dinyatakan tidak disokong. Laporan serah tugas akhir membezakan semakan yang lulus, gagal dan belum dijalankan. Kod sumber dan ujian natif sedia ada boleh dikekalkan untuk perbandingan di luar graf binaan pelayar yang dikuatkuasakan; Electron, CLI natif, perkhidmatan kemas kini dan kod perusahaan bukan kebergantungan web.
 
     npm run check:web
     npm run test:e2e:web

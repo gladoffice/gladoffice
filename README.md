@@ -1,4 +1,5 @@
 <!-- Modified by GladOffice. SPDX-License-Identifier: Apache-2.0 -->
+
 # GladOffice
 
 A local-first browser office suite for documents, spreadsheets, presentations,
@@ -41,7 +42,7 @@ may prevent some custom endpoints. Do not expose your key on an untrusted host.
 ## Verification and limitations
 
 This is an in-progress port, not a claim of complete browser parity. Read
-PERF.md, packages/platform/VERIFY.md, apps/web/README.md and each editor's web
+docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md and each editor's web
 README for measurements and explicit unsupported native features. The final
 handoff report distinguishes passed, failed and unrun checks. Existing native
 source/tests may remain outside the enforced browser build graph for comparison;

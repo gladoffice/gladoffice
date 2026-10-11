@@ -25,7 +25,7 @@ Secara bawaan, kunci AI hanya disimpan dalam memori dan dapat diingat secara lok
 
 ## Verifikasi dan keterbatasan
 
-Ini adalah proses porting yang masih berlangsung, tanpa jaminan kesetaraan penuh di browser. Baca PERF.md, packages/platform/VERIFY.md, apps/web/README.md, dan README web setiap editor untuk pengukuran serta fitur native yang secara eksplisit tidak didukung. Laporan serah terima akhir membedakan pemeriksaan yang lulus, gagal, dan belum dijalankan. Kode sumber dan pengujian native yang ada dapat dipertahankan untuk perbandingan di luar graf build browser yang diwajibkan; Electron, CLI native, layanan pembaruan, dan kode enterprise bukan dependensi web.
+Ini adalah proses porting yang masih berlangsung, tanpa jaminan kesetaraan penuh di browser. Baca docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md, dan README web setiap editor untuk pengukuran serta fitur native yang secara eksplisit tidak didukung. Laporan serah terima akhir membedakan pemeriksaan yang lulus, gagal, dan belum dijalankan. Kode sumber dan pengujian native yang ada dapat dipertahankan untuk perbandingan di luar graf build browser yang diwajibkan; Electron, CLI native, layanan pembaruan, dan kode enterprise bukan dependensi web.
 
     npm run check:web
     npm run test:e2e:web
