@@ -452,22 +452,20 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
 }
 
 /**
- * Validate `paragraphs` read from a file (mutates `el`): malformed overrides are dropped,
- * malformed structure or runs that do not join to `text` drop the runs (`text` wins).
+ * `paragraphs` read from a file, validated against `text`: malformed overrides are
+ * dropped; malformed structure, or runs that do not join to `text`, give null. The runs
+ * keep their formatting as written (a table cell stores its runs this way).
  */
-export function sanitizeParagraphs(el: TextElement): void {
-  const raw = (el as unknown as Record<string, unknown>).paragraphs
-  if (raw === undefined) return
-  const fail = () => void delete (el as unknown as Record<string, unknown>).paragraphs
-  if (typeof el.text !== 'string' || !Array.isArray(raw) || !raw.length) return fail()
+export function cleanParagraphs(raw: unknown, text: unknown): TextParagraph[] | null {
+  if (typeof text !== 'string' || !Array.isArray(raw) || !raw.length) return null
   const paragraphs: TextParagraph[] = []
   for (const p of raw) {
     const runs = (p as { runs?: unknown })?.runs
-    if (!Array.isArray(runs)) return fail()
+    if (!Array.isArray(runs)) return null
     const clean: TextRun[] = []
     for (const r of runs) {
       if (typeof r !== 'object' || r === null || typeof (r as TextRun).text !== 'string')
-        return fail()
+        return null
       const run: Record<string, unknown> = { text: (r as TextRun).text }
       for (const k of RUN_STYLE_KEYS) {
         const v = cleanOverride(k, (r as Record<string, unknown>)[k])
@@ -477,7 +475,18 @@ export function sanitizeParagraphs(el: TextElement): void {
     }
     paragraphs.push({ ...paragraphProps(p as Record<string, unknown>), runs: clean })
   }
-  if (paragraphsText(paragraphs) !== el.text) return fail()
+  return paragraphsText(paragraphs) === text ? paragraphs : null
+}
+
+/**
+ * Validate `paragraphs` read from a file (mutates `el`): malformed overrides are dropped,
+ * malformed structure or runs that do not join to `text` drop the runs (`text` wins).
+ */
+export function sanitizeParagraphs(el: TextElement): void {
+  const raw = (el as unknown as Record<string, unknown>).paragraphs
+  if (raw === undefined) return
+  const paragraphs = cleanParagraphs(raw, el.text)
+  if (!paragraphs) return void delete (el as unknown as Record<string, unknown>).paragraphs
   setParagraphs(el, paragraphs)
 }
 

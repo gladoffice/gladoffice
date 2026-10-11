@@ -288,7 +288,7 @@ export function validatePages(t, cat, { minElements, usedAssets = new Set() }) {
   return errors
 }
 
-/** Validate one saved design document (.oab content). Returns error strings. */
+/** Validate one saved design document (.gladoffice content). Returns error strings. */
 export function validateDocument(doc, cat) {
   const errors = []
   // schema 2 added text runs, schema 3 vertical alignment and hidden slides; older

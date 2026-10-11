@@ -5,7 +5,7 @@
  * Generate an image through an API, then register it like import.mjs does.
  *   node tools/images/gen.mjs --provider openai|google|fal --prompt "<prompt>" \
  *     --name <slug> --kind photo --author "<model>" [--size 1536x1024] [--model <id>] [--force]
- * Keys: OPENAI_API_KEY | GEMINI_API_KEY | FAL_KEY. Model: --model or OAB_IMAGE_MODEL.
+ * Keys: OPENAI_API_KEY | GEMINI_API_KEY | FAL_KEY. Model: --model or GLADOFFICE_IMAGE_MODEL.
  * Raw responses are cached in .cache/images/<name>-<hash>.<ext>, keyed by provider, model, prompt
  * and size: re-running the same request after a crash reuses the file instead of paying again,
  * while any change to the request generates a new image.
@@ -63,7 +63,7 @@ if (!key) {
 }
 const name = `${a.name}.webp`
 assertNewName(name, { force: !!a.force }) // before spending money
-const model = a.model ?? process.env.OAB_IMAGE_MODEL ?? provider.model
+const model = a.model ?? process.env.GLADOFFICE_IMAGE_MODEL ?? provider.model
 const [w, h] = String(a.size ?? '1536x1024')
   .split('x')
   .map(Number)

@@ -17,7 +17,7 @@
   import { t } from '../../i18n'
   import { rasterizePage } from '../../export/rasterize'
   import { exportPdf } from '../../export/pdf'
-  import { downloadBlob, safeFileName, serializeDoc } from '../../export/oab'
+  import { downloadBlob, safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
@@ -29,7 +29,7 @@
   import Segmented from '../ui/Segmented.svelte'
   import { ui } from '../uiState.svelte'
 
-  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'html' | 'svg' | 'oab'
+  type Format = 'pptx' | 'png' | 'jpeg' | 'pdf' | 'html' | 'svg' | 'gladoffice'
   type Scale = '1' | '2' | '3'
   type Range = 'current' | 'all'
 
@@ -39,7 +39,7 @@
     { id: 'pdf', title: 'PDF', caption: 'Print & multi-page', icon: FileText },
     { id: 'html', title: 'HTML', caption: 'Web page', icon: Code2 },
     { id: 'svg', title: 'SVG', caption: 'Editable vector', icon: PenTool },
-    { id: 'oab', title: 'Project file', caption: 'Re-editable .oab', icon: FileBox },
+    { id: 'gladoffice', title: 'Project file', caption: 'Re-editable .gladoffice', icon: FileBox },
   ]
 
   /** what the HTML export becomes, by document kind */
@@ -168,10 +168,10 @@
         const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
         const blob = await exportSvg(doc, pages, { measure: measureTextLines })
         saved = await save(blob, pages.length > 1 ? `${name}-svg.zip` : `${name}.svg`)
-      } else if (format === 'oab') {
+      } else if (format === 'gladoffice') {
         saved = await save(
-          new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice.oab+json' }),
-          `${name}.oab`,
+          new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
+          `${name}.gladoffice`,
         )
       } else if (format === 'pdf') {
         const blob = await exportPdf(doc, {
@@ -295,7 +295,7 @@
     </div>
   {/if}
 
-  {#if format !== 'oab' && format !== 'html' && format !== 'svg'}
+  {#if format !== 'gladoffice' && format !== 'html' && format !== 'svg'}
     <div class="mt-4 {ROW}">
       <span class={LABEL}>{t('Quality')}</span>
       <Segmented
@@ -336,7 +336,7 @@
     </label>
   {/if}
 
-  {#if format !== 'oab' && format !== 'html' && multiPage}
+  {#if format !== 'gladoffice' && format !== 'html' && multiPage}
     <div class="mt-3 {ROW}">
       <span class={LABEL}>{t('Pages')}</span>
       <Segmented

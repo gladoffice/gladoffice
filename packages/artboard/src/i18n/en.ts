@@ -397,7 +397,7 @@ export const en = {
   'Best for sharing': 'Best for sharing',
   'Smaller file': 'Smaller file',
   'Print & multi-page': 'Print & multi-page',
-  'Re-editable .oab': 'Re-editable .oab',
+  'Re-editable .gladoffice': 'Re-editable .gladoffice',
   Redo: 'Redo',
   Insert: 'Insert',
   Edit: 'Edit',

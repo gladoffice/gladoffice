@@ -2,8 +2,8 @@
 /// Extensions the suite opens; matches the file associations in tauri.conf.json.
 const OPENABLE: &[&str] = &[
     "docx", "docm", "dotx", "dotm", "doc", "odt", "rtf", "xlsx", "xlsm", "xltx", "xltm", "xls",
-    "xlsb", "ods", "csv", "tsv", "pptx", "pptm", "ppsx", "potx", "pdf", "oab", "md", "markdown",
-    "txt", "html", "htm", "svg", "json",
+    "xlsb", "ods", "csv", "tsv", "pptx", "pptm", "ppsx", "potx", "pdf", "gladoffice", "md",
+    "markdown", "txt", "html", "htm", "svg", "json",
 ];
 
 /// Keep only arguments that name existing files the suite can open.
@@ -82,8 +82,8 @@ mod tests {
     fn preserves_existing_supported_formats_and_argument_order() {
         let scratch = Scratch::new();
         let files: Vec<String> = [
-            "docx", "pptx", "pptm", "ppsx", "potx", "pdf", "oab", "md", "markdown", "txt", "html",
-            "htm", "svg", "json",
+            "docx", "pptx", "pptm", "ppsx", "potx", "pdf", "gladoffice", "md", "markdown", "txt",
+            "html", "htm", "svg", "json",
         ]
         .into_iter()
         .map(|extension| scratch.file(&format!("document.{extension}")))

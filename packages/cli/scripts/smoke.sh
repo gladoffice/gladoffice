@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 # End-to-end smoke of the gladoffice CLI from a temp dir: create, apply an op and read back a
-# docx, xlsx, pptx, oab and txt file, then list and call tools on `gladoffice mcp` over stdio.
+# docx, xlsx, pptx, gladoffice and txt file, then list and call tools on `gladoffice mcp` over stdio.
 # Usage: packages/cli/scripts/smoke.sh <path of bin/gladoffice> (the checkout's, or an installed
 # package's node_modules/gladoffice/bin/gladoffice)
 set -euo pipefail
@@ -38,12 +38,12 @@ o slides apply deck.pptx --ops p-ops.json --json > /dev/null
 o slides read deck.pptx --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const t=r.detail.pages[0].elements.map(e=>e.text).join("|");if(!t.includes("Edited deck"))throw new Error(t);console.log("pptx ok:",t)'
 o slides audit deck.pptx --json > /dev/null
 
-echo "== oab"
-o design create --blank 1080x1080 --name Smoke --out s.oab --json > /dev/null
+echo "== gladoffice"
+o design create --blank 1080x1080 --name Smoke --out s.gladoffice --json > /dev/null
 echo '[{"op":"addElement","page":0,"element":{"type":"text","id":"t","text":"Hello {{Name}}","x":80,"y":80,"width":900}},{"op":"fillFields","values":{"Name":"Ada"}},{"op":"setFill","page":0,"fill":"#202830"}]' > o-ops.json
-o design apply s.oab --ops o-ops.json --json > /dev/null
-o design read s.oab --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const e=r.detail.pages[0].elements[0];if(e.text!=="Hello Ada")throw new Error(JSON.stringify(e));console.log("oab ok:",e.text)'
-o design check s.oab --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));if(r.detail.counts.error)throw new Error(JSON.stringify(r.detail));console.log("oab check:",r.summary)'
+o design apply s.gladoffice --ops o-ops.json --json > /dev/null
+o design read s.gladoffice --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));const e=r.detail.pages[0].elements[0];if(e.text!=="Hello Ada")throw new Error(JSON.stringify(e));console.log("gladoffice ok:",e.text)'
+o design check s.gladoffice --json | node -e 'const r=JSON.parse(require("fs").readFileSync(0));if(r.detail.counts.error)throw new Error(JSON.stringify(r.detail));console.log("gladoffice check:",r.summary)'
 
 echo "== txt"
 printf 'alpha\r\nbeta\r\ngamma\r\n' > n.txt
@@ -91,7 +91,7 @@ const call = (method, params) =>
   for (const t of ['design_apply', 'text_apply', 'docs_apply', 'sheet_apply', 'slides_apply']) {
     if (!names.includes(t)) throw new Error(`missing tool ${t}`)
   }
-  const r = await call('tools/call', { name: 'design_read', arguments: { file: process.cwd() + '/s.oab' } })
+  const r = await call('tools/call', { name: 'design_read', arguments: { file: process.cwd() + '/s.gladoffice' } })
   const text = r.result.content[0].text
   const env = JSON.parse(text)
   if (env.status !== 'ok' || env.detail.pages[0].elements[0].text !== 'Hello Ada') throw new Error(text)

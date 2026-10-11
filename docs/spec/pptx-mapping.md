@@ -4,7 +4,7 @@
 
 How the new Slides editor (`packages/artboard`, `kind: 'deck'`) imports and exports
 `.pptx` through the upstream engines, what the import report lists, and when a file goes
-to compatibility mode (GenOffice Slides, `apps/slides`). `.oab` stays the lossless format;
+to compatibility mode (GenOffice Slides, `apps/slides`). `.gladoffice` stays the lossless format;
 PPTX is an interchange format.
 
 Path shorthands: **E** = `packages/pptx-engine/src`, **R** = `packages/pptx-render/src`,
@@ -223,7 +223,7 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 The source is a `PictureElement` (E/types.ts:560). The render node is a `PictureRenderNode`
 (R/render-tree.ts:337). The target is an `ImageElement` (A/types.ts:160).
 
-- **Bytes:** `archive.entries.get(pic.mediaRef)` becomes a `data:` URL, so the `.oab` is
+- **Bytes:** `archive.entries.get(pic.mediaRef)` becomes a `data:` URL, so the `.gladoffice` is
   self-contained.
 - **Natural size:** `naturalAspect` comes from `imageSizeFromBytes` (R/image-dpi.ts:105).
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
@@ -339,8 +339,8 @@ Element links come from `getElementLink(opened, slideIndex, elementId)`
 ## Model extensions (class b)
 
 These are the artboard model changes this mapping needs. Each one is optional and absent
-by default. They come with schema 3, a `parseOab` migration (3 reads 1 and 2) and
-`sanitizeExtras` checks (A/export/oab.ts:59). The renderer, the SVG, PDF and HTML exports
+by default. They come with schema 3, a `parseGladOfficeFile` migration (3 reads 1 and 2) and
+`sanitizeExtras` checks (A/export/gladoffice-file.ts:59). The renderer, the SVG, PDF and HTML exports
 and the editor all have to honour them. They are listed by visible impact.
 
 1. `Page.notes?: string`: speaker notes. It is being added by 8b step 1 (see the "Slides
@@ -392,7 +392,7 @@ everything the new Slides does not change keeps its bytes.
   missing, or the worker fails, saves run on the page from the base the page also
   keeps. Acceptance: `saves in the worker and falls back to the page when it fails`
   (unit), and every Slides save E2E runs through the worker.
-- A deck without a source (blank, template, `.oab`) exports from a blank package as
+- A deck without a source (blank, template, `.gladoffice`) exports from a blank package as
   before.
 - The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original
   with no edit, keeps every slide, layout, master and theme part byte-identical.
@@ -519,7 +519,7 @@ Details for text elements:
 | `ElementAnimation` | `SlideAnimation`                                                                                                                                    | Reverse of the import table. `typewriter` → `wipe` (lossy). Pages are walked in `buildTimeline` order (A/animation/timeline.ts). `auto` steps: the first is `afterPrev`, later ones `withPrev` with the cumulative delay. In each click step, the first is `onClick` and later ones are `withPrev` with `delayMs` = cumulative start offset. A `byParagraph` effect writes one effect per non-empty paragraph (`paragraph` = its index; the engine adds `bldP build="p"`): the first where the effect stands, the others after its group, each `onClick` (click) or `afterPrev` (auto).                                                                                                                                |
 | `ElementLink`      | `setElementLink`                                                                                                                                    | `{page}` → `{kind:'slide', slideIndex}`. Links on group children are lost (the engine only links top-level elements).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 
-### Lossy on export (kept only in `.oab`)
+### Lossy on export (kept only in `.gladoffice`)
 
 These cases go in a short export notice, not in the import report.
 
@@ -630,7 +630,7 @@ the browser can lay text out with real font metrics instead of the heuristic one
 `importPptx` needs `normalizeText` and `textParagraphs` (A/text/runs.ts), `cropGeometry`
 (A/utils/crop.ts) and id creation (A/utils/id.ts) at runtime. `@gladoffice/artboard`'s `.`
 entry imports Svelte (A/index.ts → `./mount`). So step 0 adds a Svelte-free
-`./model` subpath export: types, `text/runs`, `utils/crop`, `utils/id` and `export/oab`.
+`./model` subpath export: types, `text/runs`, `utils/crop`, `utils/id` and `export/gladoffice-file`.
 
 ## Implementation order
 
@@ -659,7 +659,7 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
    - `speaker notes survive export`
    - `entrance animations map to pptx timing` (done, with transitions and their speed)
    - `page links become slide jumps` (done; element links import too)
-   - `oab schema 3 migrates 1 and 2` (done, with `hidden` and `verticalAlign`)
+   - `gladoffice schema 3 migrates 1 and 2` (done, with `hidden` and `verticalAlign`)
 4. **Import:** text, pictures, shapes, backgrounds and decorations, with the report.
    - `pptx corpus imports with a report and no crash`: the three local decks, decks built
      by the engine, and an opt-in `CORPUS_DIRS` sweep as in
@@ -712,7 +712,7 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
   or fall back to a preset (`donut`).
 - **Duplicated bytes per page.** Decorations (decision 4) and picture backgrounds become
   one element per page, each with its own `data:` URL. A 2 MB master photo on a 40-slide
-  deck becomes about 80 MB of `.oab` JSON and memory, and the artboard has no shared media
+  deck becomes about 80 MB of `.gladoffice` JSON and memory, and the artboard has no shared media
   table. Two ways out:
   - dedupe by hash into one URL per document (needs a document-level media map);
   - add a `Page.background` image fill, plus a page-level "master" layer.
@@ -729,3 +729,34 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
   when this spec is accepted.
 - **No theme round trip** (decision 5). Restyling an exported deck in PowerPoint with
   Design → Themes will not recolour it.
+
+## PowerPoint adapter additions (2026-10-10)
+
+The task-specific specifications below supersede earlier unsupported classifications
+only for the implemented adapter behavior. Rendering and UI integration remain with
+new Slides' owner.
+
+- [Picture recoloring](pptx-picture-recolor.md): optional `ImageElement.recolor`
+  represents grayscale, two-color duotone, bi-level threshold, or color change with
+  alpha semantics. The adapter imports and exports these effects and exports a pure
+  `recolorFilter` SVG helper. Renderer application remains pending (parity row 209).
+- [Embedded fonts](pptx-embedded-fonts.md) and [MTX](pptx-mtx.md): `importPptx`
+  returns decoded `fonts` entries containing family, bold, italic and independent
+  font bytes. EOT versions, XOR and bounded MTX v3 decompression are supported;
+  malformed/unsupported inputs fail closed. Font-face registration remains pending
+  (parity row 48).
+- [Built-in table styles](pptx-built-in-table-styles.md): all 74 built-in definitions
+  have a reproducible generator and schema tests. [Table round-trip](pptx-table-style-roundtrip.md) now retains styleId, six region
+  flags and reversible table-level provenance. Independent review probes pass. The
+  structural-edit provenance boundary remains explicit in the specification; the
+  `.gladoffice` table-cell sanitizer defect is fixed.
+
+- [Media timing](pptx-media-timing.md): existing media loop and play-animation auto
+  trigger now import/export through PowerPoint timing. Source-preserving playback
+  edits retain volume/mute and other media metadata, while deleted targets are pruned.
+  Desktop playback is a separate interoperability check.
+
+- Retained table image resources are snapshotted separately for slide and style
+  relationship scopes, then rebound with bytes and content types on fresh export and
+  source patch-save. Picture fills and picture bullets have package-level preservation
+  tests. This does not add canvas non-solid-fill rendering.

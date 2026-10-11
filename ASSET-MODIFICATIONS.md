@@ -141,3 +141,12 @@ the unused React clipboard glyphs are removed.
   exports without remaining consumers. `renderer/ribbon-density.ts` ports the
   existing Apache-2.0 density preference and shortcut rules from the shared UI
   ribbon controller; no external assets or requests are added.
+
+## PowerPoint built-in table styles
+
+`packages/pptx-artboard/data/table-styles/base-styles.xml` reproduces MS-OE376
+section 2.1.1343 XML under Microsoft's Open Specifications implementation-distribution
+permission. Changes comprise a whitespace/namespace wrapper; the generator derives
+74 style identifiers and preserves wholeTbl/tcTxStyle colors based on independent
+PowerPoint 16 hash evidence. See that directory's README.md and
+MICROSOFT-LICENSE.txt for provenance and permissions.

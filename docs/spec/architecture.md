@@ -177,7 +177,7 @@ after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
   file API sits behind the same interface.
 - Bundles: Windows `nsis`, macOS `dmg` (arm64 and x64) and Linux `deb`. AppImage and rpm
   are not built.
-- File associations: docx, xlsx, pptx, pdf, oab, md and txt.
+- File associations: docx, xlsx, pptx, pdf, gladoffice, md and txt.
 
 ## Dependency rules
 

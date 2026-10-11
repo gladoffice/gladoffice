@@ -217,7 +217,7 @@ export default {
   'Best for sharing': 'Лучше всего для обмена',
   'Smaller file': 'Меньший размер файла',
   'Print & multi-page': 'Печать и многостраничность',
-  'Re-editable .oab': 'Редактируемый .oab',
+  'Re-editable .gladoffice': 'Редактируемый .gladoffice',
   Redo: 'Повторить',
   Insert: 'Вставка',
   Edit: 'Правка',

@@ -362,7 +362,7 @@ describe('design panels', () => {
     const [file] = exportFile.mock.calls[0]! as [
       { name: string; mimeType: string; bytes: Uint8Array },
     ]
-    expect(file.name).toMatch(/\.oab$/)
+    expect(file.name).toMatch(/\.gladoffice$/)
     expect(new TextDecoder().decode(file.bytes)).toContain('"pages"')
     // the user closed the save dialog: nothing was exported, the dialog stays
     await tick()

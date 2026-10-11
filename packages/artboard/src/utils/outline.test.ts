@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Shape outline (docs/spec/editors.md, Shape outline).
 import { describe, expect, it } from 'vitest'
-import { parseOab, serializeDoc } from '../export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { createDocument, createShape } from './factory'
 import { applyStyle, extractStyle } from './style'
 
@@ -15,7 +15,7 @@ const gradient = {
 }
 
 describe('shape outline', () => {
-  it('a gradient outline, caps, joins and compound lines keep in oab and copy style', () => {
+  it('a gradient outline, caps, joins and compound lines keep in gladoffice and copy style', () => {
     const doc = createDocument({ width: 800, height: 600 })
     const shape = createShape({
       stroke: '#ff0000',
@@ -34,7 +34,7 @@ describe('shape outline', () => {
         strokeCompound: 'sng' as never,
       }),
     )
-    const [a, b] = parseOab(serializeDoc(doc)).pages[0]!.elements
+    const [a, b] = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements
     expect(a).toMatchObject({
       strokeGradient: gradient,
       strokeCap: 'round',

@@ -46,7 +46,7 @@ export function defaultOut(
     return
   }
   if (tool.command === 'design' && tool.verb === 'create') {
-    args.out = join(ctx.scratchDir, `out-${id}`, 'design.oab')
+    args.out = join(ctx.scratchDir, `out-${id}`, 'design.gladoffice')
     return
   }
   if (tool.command !== 'create') return

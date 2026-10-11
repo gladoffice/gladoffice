@@ -7,9 +7,8 @@ import type {
   MediaElement,
   TableCell,
   TableElement,
-  TextElement,
 } from '../types'
-import { sanitizeParagraphs } from '../text/runs'
+import { cleanParagraphs, sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
@@ -19,12 +18,12 @@ import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
 /**
- * .oab project files — plain JSON snapshots of the document model. Schema 2 added text
+ * .gladoffice project files — plain JSON snapshots of the document model. Schema 2 added text
  * runs (`TextElement.paragraphs`), schema 3 `TextElement.verticalAlign` and `Page.hidden`;
  * older files read as schema 3 without change (every addition is optional).
  */
 
-/** the schemas `parseOab` reads; it always returns the current one */
+/** the schemas `parseGladOfficeFile` reads; it always returns the current one */
 const SCHEMAS = new Set([1, 2, 3])
 
 /** Serialize a document for saving (refreshes updatedAt). */
@@ -281,10 +280,10 @@ function sanitizeTable(t: TableElement) {
       const c = raw[i] as Record<string, unknown> | undefined
       const cell: TableCell = { text: typeof c?.text === 'string' ? c.text : '' }
       if (!c || typeof c !== 'object') return cell
+      // a cell keeps its runs' formatting as written: it has no element to lift it to
       if (c.paragraphs !== undefined) {
-        const holder = { text: cell.text, paragraphs: c.paragraphs } as unknown as TextElement
-        sanitizeParagraphs(holder)
-        if (holder.paragraphs) cell.paragraphs = holder.paragraphs
+        const paragraphs = cleanParagraphs(c.paragraphs, cell.text)
+        if (paragraphs) cell.paragraphs = paragraphs
       }
       if (typeof c.fill === 'string' && COLOR.test(c.fill)) cell.fill = c.fill
       if (VERTICAL_ALIGN.has(c.verticalAlign as string))
@@ -678,10 +677,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
 }
 
-/** Parse + validate an .oab file. Throws on anything malformed. */
-export function parseOab(text: string): ArtboardDocument {
+/** Parse + validate an .gladoffice file. Throws on anything malformed. */
+export function parseGladOfficeFile(text: string): ArtboardDocument {
   const fail = (): never => {
-    throw new Error('Not a valid .oab design file')
+    throw new Error('Not a valid .gladoffice design file')
   }
 
   let raw: unknown

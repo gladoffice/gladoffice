@@ -2,7 +2,7 @@
 // PowerPoint's shadows (docs/spec/editors.md, Shape and picture effects).
 import { describe, expect, it } from 'vitest'
 import { isPlainShadow, presetShadow, shadowMatrix, shadowOffset, shadowPolar } from './shadow'
-import { parseOab, serializeDoc } from '../export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { createDocument, createShape } from './factory'
 
 describe('shadows', () => {
@@ -44,7 +44,7 @@ describe('shadows', () => {
     expect(lean).toBe('matrix(1 0 1 1 -40 0)')
   })
 
-  it('inner and perspective shadows keep in oab, and bad parts go', () => {
+  it('inner and perspective shadows keep in gladoffice, and bad parts go', () => {
     const doc = createDocument({ width: 800, height: 600 })
     doc.pages[0]!.elements.push(
       createShape({ shadow: { ...presetShadow('perspective-ul'), inner: false } }),
@@ -52,7 +52,7 @@ describe('shadows', () => {
         shadow: { x: 1, y: 1, blur: 2, color: '#000', sx: 99, kx: 'a', align: 'x' } as never,
       }),
     )
-    const [a, b] = parseOab(serializeDoc(doc)).pages[0]!.elements as { shadow?: object }[]
+    const [a, b] = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements as { shadow?: object }[]
     expect(a!.shadow).toMatchObject({ sy: -0.23, kx: 13.34, align: 'b', inner: false })
     expect(b!.shadow).toEqual({ x: 1, y: 1, blur: 2, color: '#000' })
   })

@@ -217,7 +217,7 @@ export default {
   'Best for sharing': 'Beste voor delen',
   'Smaller file': 'Kleiner bestand',
   'Print & multi-page': 'Afdrukken & meerdere pagina’s',
-  'Re-editable .oab': 'Bewerkbaar .oab',
+  'Re-editable .gladoffice': 'Bewerkbaar .gladoffice',
   Redo: 'Opnieuw',
   Insert: 'Invoegen',
   Edit: 'Bewerken',

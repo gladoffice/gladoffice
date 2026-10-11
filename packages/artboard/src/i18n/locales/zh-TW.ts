@@ -214,7 +214,7 @@ export default {
   'Best for sharing': '適合分享',
   'Smaller file': '檔案較小',
   'Print & multi-page': '列印與多頁',
-  'Re-editable .oab': '可再次編輯的 .oab',
+  'Re-editable .gladoffice': '可再次編輯的 .gladoffice',
   Redo: '取消復原',
   Insert: '插入',
   Edit: '編輯',

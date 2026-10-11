@@ -13,6 +13,7 @@
 - 原 Codex/Dot 剩余任务由 Claude 接管（交接说明见 [`handoff/dot/CLAUDE-CONTINUE.zh.md`](handoff/dot/CLAUDE-CONTINUE.zh.md)；Dot 导入核查见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)）。
 - [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
 - [x] 真实实现缺口第一轮（已合入 `claude/dot-integration`，2026-10-10）：共享 AI 停靠面板与附件入口（Office/PDF/OCR 提取）、Docs writer 注入与草稿 Keep/Discard、Sheets 混合源/输出原子撤销（带校验的补偿）、AI 输出强保留与撤销、Code/Design/新 Slides 的 AI 接口（artboard 按需加载）、Docs 分页 PDF（`@gladoffice/pdf-text`：真实文字层、hb-subset 嵌字、链接）与逐页 PNG 导出、跨格式另存（Save as type 对话框）并接入真实 `@gladoffice/office-convert`（`available()` 探测，转换器未部署时 doc/odt/rtf 不出现）、清理旧 Docs React 根/Genspark 残留/无用依赖（-11,001 行）。
+- [x] 文件格式 `.oab` 改名 `.gladoffice`（2026-10-11；从未发布，所以不读 `.oab`）：设计、演示、网站、应用共用一个扩展名，MIME `application/vnd.gladoffice+json`；按文件里的 `kind` 选编辑器，deck 在 Slides 打开，其余在 Design（`apps/web/src/file-kind.ts`，`docs/spec/editors.md`）。桌面关联、PWA、Linux MIME、CLI 与技能同步改名；内部 CSS 前缀 `oab-` 和 `oabPlayer` 不变。
   - 验证（合入 next 前）：`typecheck:all`、lint（0 错误/10 项已有警告）、英文与主题检查通过；`test:all` 除 3 个 artboard 测试在高负载下 5 s 超时外全部通过（单独重跑 432/432，`lazy.test.ts` 已改 30 s）；生产构建首屏 JS 64.9 KiB Brotli（多出约 5 KiB 是外壳侧 AI 通信模块，预算 150 KiB）；Chromium E2E 503 通过，3 个失败均已处理：页眉页脚单独重跑通过（负载），`docs-pdf-export` 关闭中导出被生产 service worker 预缓存绕过路由（测试修正后 4/4），`pdf-mobile` 手机可达性遍历 30–100 s（加 `test.slow()`，未改断言）。
 - [x] 第二轮（2026-10-11 合入 next）：AI 停靠栏与旧 React AI 面板功能对齐后删除旧面板（Docs/Sheets 一键预设、选区带指令发送、Svelte Ask AI 弹层、继续/复制/引用跳转、AI 修订开关、AI 合并附件工作簿），旧面板专用词条/样式清理；Docs/PDF 窄屏；长列表（Docs 字体列表、PDF 缩略图）；转换进度保活；移植原 Codex Sheets 对齐修复与测试。验证：`typecheck:all`、lint（0 错误）、英文/主题检查、各包单测全绿（负载下超时的 Docs 3 项、pptx-engine 2 项单独重跑通过；Docs 4,595、Sheets 3,300）、构建首屏 65.8 KiB Brotli、Chromium E2E 537 通过，唯一失败为 `convert.spec` 在无转换器构建上探测 manifest 时把 SPA 回落的 HTML 当 JSON（测试已修，按预期跳过）。
 - [x] 原 Codex 分支逐行核对（2026-10-10，用户要求「改动都 merge 进来不要丢」）：52 个 `codex/*` 分支按内容逐提交比对 Dot 最终树与整合分支——Docs/PDF 全部已整合（未命中的少量行是 Dot 后续改写或重排）；未整合的只有两组：① Sheets 对齐测试与 3 个修复（数据工具原子撤销、样式/合并历史、字体/边框历史保留公式）——正在移植（`claude/sheets-parity`）；② Slides 兼容模式浏览器桥接（打印、剪贴板、演示者、本地操作）——按此前「Slides 兼容桥停做」的决定不合入，原样保留在 `codex/slides-compat-bridge`、`codex/slides-compat-print`、`backup/codex-slides-compat-bridge-wip`。五个工作区里未提交/未跟踪的改动先存为 `backup/codex-*-wip` 分支（内容均已在整合分支，Sheets 图表对齐规格随 ① 移植），然后移除了全部 Codex worktree；分支都保留。
@@ -97,7 +98,7 @@
   - [x] Docs：比较文档；打印、导出 HTML、偏好设置、快捷键入口；缩放快捷键（Codex，已补入口与测试，仍需随 Svelte 迁移保留）
   - Slides 兼容模式：12 个桥接方法停做，功能转由新 Slides 实现（Claude）。**注意**：主页“新建 Slides”和打开 .pptx 现在进入新 Slides；GenOffice Slides 只在兼容模式出现。E2E 里要测 GenOffice Slides，请用 `openInCompatibilityMode(page, path)`（`e2e/web/helpers.ts`），空白文稿用 `fixtures/blank/blank.pptx`
   - PDF：GenOffice 独有的 28 项（Codex）
-  - [x] 离线：PWA 补 .oab 关联、Design 离线预取、持久化存储申请（Claude，已修，带测试）
+  - [x] 离线：PWA 补 .gladoffice 关联、Design 离线预取、持久化存储申请（Claude，已修，带测试）
 - [ ] 可选测试改进（不阻塞功能收口）：「present」但 Test=`none` 的功能（Docs 74、Sheets 38、Slides 33、PDF 17、外壳与设计 24、Code 5）
 - [ ] 所有者审阅各表 `drop?` 项
 - [x] Code & Text（Claude，带测试）：工具栏与状态栏、打印（Ctrl+P，浏览器里即导出 PDF）、
@@ -164,7 +165,7 @@
 - [x] 修复根目录 OOXML 校验工具未声明 `@xmldom/xmldom` / `jszip` 的依赖；保留现有 JSZip 3.10.1。原先 5 个测试文件加载失败，修复后加载正常。
 - [x] 本机补充 `xmllint`，实际执行 schema 校验：25 通过、1 个外部语料用例按原规则跳过。PPTX 的另 2 个超时文件单独重跑 18/18 通过。
 - [x] 全量单元测试通过（失败文件修复/单独重跑）：Docs 3205、Sheets 2992 + Rust 220、Slides 1197、PDF 715、CLI 424、artboard 253；Web 单元测试 48，许可证生成测试 11。
-- [x] 修正阶段 4 后过时的“五个编辑器”测试：精确检查六个编辑器，并覆盖 `.oab` 选择和路由。
+- [x] 修正阶段 4 后过时的“五个编辑器”测试：精确检查六个编辑器，并覆盖 `.gladoffice` 选择和路由。
 - [x] `build:web` 和构建检查通过：首屏 42.3 KiB Brotli，各编辑器延迟加载，静态输出完整。
 - [x] 4174 preview 三引擎全量 E2E：Chromium 80/80、Firefox 80/80、WebKit 80/80。
 - [x] 修复并行 worktree 污染 lint：排除 `.claude/worktrees/`，固定当前 checkout 的 TypeScript 配置根目录；新增回归测试，先失败再通过。
@@ -243,7 +244,7 @@
 - [x] 打包：`build.mjs` 用 esbuild 打成 `dist/gladoffice.cjs`，旁边带 `pdfium.wasm`、表格引擎 wasm、技能文件、设计校验目录、许可证和 `THIRD-PARTY-LICENSES.txt`；运行时依赖只有 jsdom；`npm pack --dry-run` 通过
 - [x] 表格改用 `packages/xlsx-wasm` 在进程内运行（和浏览器同一个引擎），不再依赖原生 sidecar；原 sidecar 客户端挪到 `apps/sheets/tests`
 - [x] Markdown 转换不再引用 `apps/markdown`（阶段 2 会删掉它），改用 CLI 自带的无头 Tiptap 编辑器
-- [x] 新增 `design read|apply|check|create`（.oab）和 `text read|apply`，以及对应的 MCP 工具和 `guide design|text`
+- [x] 新增 `design read|apply|check|create`（.gladoffice）和 `text read|apply`，以及对应的 MCP 工具和 `guide design|text`
 - [x] 技能 `skills/gladoffice` 升到 3.0.0：读 → 改 → 检查 → 再读；README 重写
 - [ ] 模板库（约 80 MB）没有放进 npm 包；`design create --template <id>` 只在仓库里能用，其他地方要给模板 JSON 路径
 - [ ] 发布到 npm 需要你决定（包名 `gladoffice` 目前没人占）
@@ -251,10 +252,10 @@
 ## 阶段 4 明细（分支 `phase4-artboard`）
 
 - [x] artboard 连同历史导入：`packages/artboard`（编辑器 + 模板库组件）、`packages/templates`；其余（web、Tauri、npm 安装器、CI、Biome、pnpm、knip）删除
-- [x] `mountEditor` 按文件工作（`.oab`、模板 id、空白设计），语言和主题实时切换；样式只作用于 `.gladoffice-artboard`
+- [x] `mountEditor` 按文件工作（`.gladoffice`、模板 id、空白设计），语言和主题实时切换；样式只作用于 `.gladoffice-artboard`
 - [x] 自托管字体：356 个字体族，2,930 个 woff2，230.5 MiB；字体选择器只列自托管字体
 - [x] 界面 21 种语言（Sonnet 子代理翻译，未经母语者审校）
-- [x] 外壳接入：首页模板条和模板库、打开模板、`.oab` 文件类型（作为 island 运行，所以多个设计标签互不影响）
+- [x] 外壳接入：首页模板条和模板库、打开模板、`.gladoffice` 文件类型（作为 island 运行，所以多个设计标签互不影响）
 - [ ] 导出仍走浏览器下载，没有经过 `@gladoffice/platform`
 - [ ] 设计的 AI 接口（描述生成、改风格、填内容）
 
@@ -660,7 +661,7 @@
 - [ ] SHELL-DESIGN-118：明确浏览器或桌面归属并补测试 — Document page theme (follow app / light / dark page)。
 - [ ] SHELL-DESIGN-124：补行为测试 — Offline indicator in the header。
 - [ ] SHELL-DESIGN-125：补行为测试 — Installable PWA with `file_handlers` and `launchQueue`; Tauri file-open events。
-- [ ] SHELL-DESIGN-126：补功能及入口测试 — `.oab` (and HTML or code files) as a PWA file handler; design editor in the idle offline prefetch。
+- [ ] SHELL-DESIGN-126：补功能及入口测试 — `.gladoffice` (and HTML or code files) as a PWA file handler; design editor in the idle offline prefetch。
 - [ ] SHELL-DESIGN-131：补功能及入口测试 — File menu (Open…, Save, Save As…) like the other GladOffice editors。
 - [ ] SHELL-DESIGN-133：补功能及入口测试 — Exports go through the platform save path。
 - [ ] SHELL-DESIGN-134：补行为测试 — PNG and JPG (scale 1×–3×, transparent PNG, this page or all pages, progress)。
@@ -836,7 +837,7 @@ Finish all cloud-feasible GladOffice implementation and verification, then uploa
 ### Native build and independent review — 2026-10-10 08:34 UTC
 
 - Actual unsigned Linux deb build succeeded on product baseline de1f274, with approved jobs=1/LTO=off/codegen-units=16 after fixing a missing user-local DBus SONAME link and reclaiming reproducible caches. Package GladOffice_0.1.0_amd64.deb: 338,038,064 bytes, SHA-256 ddc10aa7009994fded292c08a6badfed5b644d2a67b6fe98a506e06ca3f21b10. Existing verifier 10/10; supplementary ELF, modes, icons and payload checks passed. It was not installed or executed. Its separately built frontend is not the root browser-tested artifact. GUI, actual association handling and Ubuntu compatibility remain pending.
-- [ ] Desktop packaging follow-up: include custom .oab shared-MIME XML and separately inspectable documentation through bundle.linux.deb.files with test-first verifier coverage. Existing license/NOTICE documents are already embedded in the frontend; absence as loose /usr/share/doc files is not proof of missing embedded license content. Exact evidence/commands are in handoff/dot/linux-package-status.md.
+- [ ] Desktop packaging follow-up: include custom .gladoffice shared-MIME XML and separately inspectable documentation through bundle.linux.deb.files with test-first verifier coverage. Existing license/NOTICE documents are already embedded in the frontend; absence as loose /usr/share/doc files is not proof of missing embedded license content. Exact evidence/commands are in handoff/dot/linux-package-status.md.
 - Whole-repository typecheck passed at 08750f0 (169.57 seconds, exit 0). Retained npm configuration warnings are not hidden; Svelte reported zero diagnostics. Later edits require affected verification.
 - [ ] Independent PDF review closed the created-decoration manual blend-mode loss after 9aca853 and passed the affected 90-test slice, but found three new real patched-resource-container conflicts (edited original font, rebound font name, pruned name). Owner reproduced 3 failures / 5 passes and has an unrun repair. Keep these open until independent replay.
 - [ ] Independent Sheets review confirmed whole-run undo of a valid three-step sheet-name swap restores names but corrupts imported and later manual formulas/journal by losing sheet identity. Reproduction df746f8 and evidence f276215 retained on codex/sheets-property-review; original adapter owner reactivated. This is a product defect, not an environment blocker. The second initial review failure was an invalid test setup which cleared a formula through setValues and is not counted as a product defect.
@@ -903,3 +904,4 @@ Finish all cloud-feasible GladOffice implementation and verification, then uploa
 - Both new PDF-local fixes are integrated: RTL File menu logical placement and current-page tracking using rendered paper height rather than comment-margin row height. All 29 affected tests and scoped types/lint pass. Fresh production English 390/320 phone flows pass 10/10 with saved-byte assertions and full artifact hash checks. German/Arabic and touch acceptance are still pending; these counts do not accept those cases.
 - Latest-source Linux binary compilation and Debian bundling now pass (64.94 seconds and 10.03 seconds), with all 15 actual package checks passing. The 338,583,898-byte package SHA-256 is `791e664a416dd6c80d6d9bbc9a9d6bc01a2921584c6a00460dea86a992e9aa7a`. It includes atomic-save repairs, the custom MIME resource, 13 loose web license files and two separate native notice/inventory files. Evidence: `handoff/dot/evidence/native-final-passed-verify.log` and corresponding completion JSON. The earlier concurrent attempt ended with rustc SIGKILL; the cause is not proven. Its log is retained, and the quiet retry passed without source changes.
 - [ ] Installed desktop GUI, real native dialogs/save and OS association acceptance remain unverified. The new package was inspected, not installed or executed. Previous display/socket restrictions and the exact local Ubuntu verification runbook remain in `handoff/dot/linux-runtime-status.md`; static packaging success does not satisfy runtime acceptance.
+- [x] Dot 的 PowerPoint 读写（2026-10-10 交付，已审，已接入）：图片重新着色（209）、嵌入字体 EOT/MTX 解码（48，本机 7 个真实字体验证通过）、74 种内置表格样式和六个选项、媒体循环与自动播放。Claude：~~把 `recolorFilter` 接到图片渲染~~（已完成，三浏览器像素核对）；~~把嵌入字体注册给浏览器~~（已完成，三浏览器 E2E）；Dot 的报告在 `handoff/dot/slides-pptx-status.md`

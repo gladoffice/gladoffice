@@ -30,10 +30,10 @@ export async function withBrowser(fn, { deviceScaleFactor = 1 } = {}) {
   }
 }
 
-/** Boot (or reuse via OAB_RENDER_URL) the artboard dev server and open render.html */
+/** Boot (or reuse via GLADOFFICE_RENDER_URL) the artboard dev server and open render.html */
 export async function withRenderPage(fn, opts = {}) {
   let server = null
-  let base = process.env.OAB_RENDER_URL
+  let base = process.env.GLADOFFICE_RENDER_URL
   if (!base) {
     server = await createServer({
       configFile: DEV_CONFIG,

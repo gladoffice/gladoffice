@@ -364,6 +364,13 @@ export const NEUTRAL_FILTERS: ImageFilters = {
   hueRotate: 0,
 }
 
+/** PowerPoint picture colour effects; colours are resolved #RRGGBB or #RRGGBBAA. */
+export type ImageRecolor =
+  | { kind: 'grayscale' }
+  | { kind: 'duotone'; colors: [string, string] }
+  | { kind: 'biLevel'; threshold: number }
+  | { kind: 'clrChange'; from: string; to: string; useA: boolean }
+
 export interface ImageElement extends ElementBase, Effects {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
@@ -387,6 +394,8 @@ export interface ImageElement extends ElementBase, Effects {
   flipH: boolean
   flipV: boolean
   filters: ImageFilters
+  /** A blip recolour effect, independent of the editor's adjustable image filters. */
+  recolor?: ImageRecolor
   shadow?: Shadow
   borderColor?: string
   borderWidth?: number
@@ -570,6 +579,42 @@ export interface TableLook {
   banded: boolean
 }
 
+/** Imported table formatting before editing, used to keep style inheritance on export. */
+export interface PptxTableCellSource {
+  fill?: string
+  borders: NonNullable<TableCell['borders']>
+  /** The resolved text look, without geometry. */
+  text: TableTextStyle & Pick<TextElement, 'text' | 'paragraphs'>
+  /** Authored XML only; absent means inherit the table style. */
+  fillXml?: string
+  borderXml: Partial<Record<'top' | 'right' | 'bottom' | 'left', string>>
+  textXml?: string
+  /** Run defaults originating in the table style, keyed by character range. */
+  runs: Array<{
+    start: number
+    end: number
+    inherited: Array<'color' | 'bold' | 'italic' | 'fontFamily'>
+  }>
+}
+
+/** Image parts referenced by retained table XML; data is base64, never a fetched URL. */
+export type PptxTableImageSource =
+  | { type: string; data: string; contentType: string; extension: string }
+  | { type: string; external: true; target: string }
+
+/** Table-level storage survives .gladoffice cell sanitization. Canvas values remain editable. */
+export interface PptxTableStyleSource {
+  styleId?: string
+  /** Theme-resolved style definition, preserving regions instead of baking cell fills. */
+  definitionXml?: string
+  /** Provenance is valid only while the grid dimensions and merge spans still match. */
+  grid: string
+  cells: Array<Array<PptxTableCellSource | null>>
+  /** Referenced images, keyed by relationship ID in the original slide/style part. */
+  images?: Record<string, PptxTableImageSource>
+  styleImages?: Record<string, PptxTableImageSource>
+}
+
 /** a grid of cells (schema 3); the box is the sum of its columns and rows */
 export interface TableElement extends ElementBase, TableTextStyle {
   type: 'table'
@@ -582,6 +627,16 @@ export interface TableElement extends ElementBase, TableTextStyle {
   borderColor: string
   borderWidth: number
   look?: TableLook
+  /** PowerPoint table style GUID and independent region toggles. */
+  styleId?: string
+  firstRow?: boolean
+  firstCol?: boolean
+  lastRow?: boolean
+  lastCol?: boolean
+  bandRow?: boolean
+  bandCol?: boolean
+  /** Separates imported computed canvas formatting from explicit cell overrides. */
+  pptxStyle?: PptxTableStyleSource
   /** columns run right to left (the first column is the rightmost) */
   rtl?: boolean
 }
@@ -707,7 +762,7 @@ export interface DocTheme {
 
 export interface ArtboardDocument {
   /** schema version (2 added text runs, 3 vertical alignment and hidden slides);
-   * `parseOab` migrates older ones */
+   * `parseGladOfficeFile` migrates older ones */
   schema: 3
   id: string
   name: string

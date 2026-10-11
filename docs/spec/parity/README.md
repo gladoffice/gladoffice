@@ -53,7 +53,7 @@ The Slides table has a second status column for the new artboard-based editor:
 Regressions the audit found, where a feature existed and broke in the move. Fixed
 since the audit (with tests): Ctrl/⌘K reaching each editor first (Docs and Sheets
 links, the design command palette), resized design copies, the design File menu,
-front matter in the Markdown preview, `.oab` in the PWA file handlers, offline
+front matter in the Markdown preview, `.gladoffice` in the PWA file handlers, offline
 prefetch of the design editor, the persistent-storage request, and design exports
 going through the shell's platform (save picker, download or desktop dialog; they never
 become recent files).

@@ -41,7 +41,7 @@ outside agents. The in-app agent gets the same descriptions as tool definitions.
     can undo the whole run in one step.
   - The panel never saves files; saving stays a user action.
 - **Generation.**
-  - "Describe a design or deck" asks the provider for an `.oab` document that follows
+  - "Describe a design or deck" asks the provider for an `.gladoffice` document that follows
     the template schema in `packages/templates`.
   - The result is validated with the same validator CI uses.
   - Images are placeholders unless the user supplies them.
@@ -77,7 +77,7 @@ interface AgentSurface {
   - `pdf read`, `guide`, `render` for PDF pages (PDFium);
   - `mcp` (stdio and HTTP), `mcp install|list|uninstall` and `skill install|list|path`.
 - **Added:**
-  - `design read|apply|check|create` for `.oab`. Ops: `addElement`, `updateElement`,
+  - `design read|apply|check|create` for `.gladoffice`. Ops: `addElement`, `updateElement`,
     `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
     `fillFields`. `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.

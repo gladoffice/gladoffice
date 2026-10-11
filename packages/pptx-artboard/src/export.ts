@@ -71,9 +71,13 @@ import {
 import { imageDpiFromBytes, imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { pathToCustGeom } from './svg-path'
 import { tableXml } from './table'
+import { writeTableStyle } from './table-styles'
+import { writeTableImages } from './table-images'
 import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
+import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
+import { recolorXml } from './recolor'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
@@ -799,6 +803,12 @@ async function picture(
   }
   rotate(added, el.rotation)
   addEffects(slide, added.id, el)
+  const effect = recolorXml(el.recolor)
+  if (effect)
+    added.anchor.originalXml = added.anchor.originalXml.replace(
+      /<a:blip\b([^>]*?)\/>/,
+      `<a:blip$1>${effect}</a:blip>`,
+    )
   return true
 }
 
@@ -877,8 +887,34 @@ export async function writeElements(
               ),
             )
       } else if (el.type === 'table') {
+        let missingImage = false
+        const missing = () => {
+          missingImage = true
+        }
+        const styleId = writeTableStyle(el, opened.archive, slide.path, missing)
         const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
-        appendRawElements(opened, index, [tableXml(el, Math.max(1, ...ids) + 1, paragraphs)])
+        appendRawElements(opened, index, [
+          writeTableImages(
+            tableXml(
+              styleId && styleId !== el.styleId ? { ...el, styleId } : el,
+              Math.max(1, ...ids) + 1,
+              (text) =>
+                paragraphs(text, (href) => {
+                  if (!href.startsWith('page:')) return href
+                  const at = pages.indexOf(href.slice(5))
+                  return at >= 0 ? `slide:${at}` : undefined
+                }),
+              (runs) => {
+                ensureRunLinkRels(opened, index, runs)
+              },
+            ),
+            el.pptxStyle?.images,
+            opened.archive,
+            slide.path,
+            missing,
+          ),
+        ])
+        if (missingImage) notice.push({ page: index, kind: 'image-source', element: name })
       } else if (el.type === 'image') {
         if (!(await picture(opened, slide, el, load, zoomed)))
           notice.push({ page: index, kind: 'image-source', element: name })
@@ -886,7 +922,15 @@ export async function writeElements(
       const live = opened.deck.slides[index]!
       const added = live.elements.length > count ? live.elements.at(-1) : undefined
       const spid = added ? elementSpid(added) : null
-      if (spid != null) written.push({ spid, el, top: top.id })
+      if (spid != null) {
+        written.push({ spid, el, top: top.id })
+        if (el.type === 'media' && el.loop) {
+          live.bodySuffix = patchMediaTimingXml(live.bodySuffix, [
+            { spid, kind: el.kind, loop: true },
+          ])
+          live.structureDirty = true
+        }
+      }
     }
   }
   glue(opened.deck.slides[index]!, written)
@@ -929,8 +973,21 @@ export function writeTiming(
   animated: Animated[],
   notice: ExportNotice[],
 ): void {
+  const slide = opened.deck.slides[index]!
+  const targets = new Set<number>()
+  const collect = (elements: SlideElement[]) => {
+    for (const element of elements) {
+      const spid = elementSpid(element)
+      if (spid != null) targets.add(spid)
+      if (element.type === 'group') collect(element.children)
+    }
+  }
+  collect(slide.elements)
+  const media = readMediaTiming(slide.bodySuffix, { preserveXml: true }).filter((m) =>
+    targets.has(m.spid),
+  )
   setSlideAnimations(
-    opened.deck.slides[index]!,
+    slide,
     timing(
       animated,
       () => notice.push({ page: index, kind: 'animation-effect', element: 'typewriter' }),
@@ -940,6 +997,9 @@ export function writeTiming(
       },
     ),
   )
+  // The engine can rebuild unfamiliar timing roots; clip loops still belong to
+  // their surviving shapes even when that rebuild replaces the original tree.
+  slide.bodySuffix = patchMediaTimingXml(slide.bodySuffix, media)
 }
 
 /** The page transition with its speed, or none. */

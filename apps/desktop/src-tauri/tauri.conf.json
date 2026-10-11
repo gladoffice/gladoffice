@@ -169,9 +169,9 @@
         "role": "Editor"
       },
       {
-        "ext": ["oab"],
-        "name": "GladOffice design",
-        "mimeType": "application/vnd.gladoffice.oab+json",
+        "ext": ["gladoffice"],
+        "name": "GladOffice document",
+        "mimeType": "application/vnd.gladoffice+json",
         "role": "Editor"
       },
       {

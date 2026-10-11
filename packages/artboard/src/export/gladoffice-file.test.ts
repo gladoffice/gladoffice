@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { parseOab, safeFileName, serializeDoc } from './oab'
+import { parseGladOfficeFile, safeFileName, serializeDoc } from './gladoffice-file'
 import { createDocument, createLine, createShape, createText } from '../utils/factory'
 import { styleRange } from '../text/runs'
 import type { LineElement, ShapeElement, TextElement } from '../types'
 
-describe('.oab round trip', () => {
+describe('.gladoffice round trip', () => {
   it('serializes and parses back an equivalent document', () => {
     const doc = createDocument({ name: 'My Poster', width: 800, height: 600 })
     doc.pages[0].elements.push(createText({ text: 'hi' }), createShape({}))
-    const parsed = parseOab(serializeDoc(doc))
+    const parsed = parseGladOfficeFile(serializeDoc(doc))
     expect(parsed.name).toBe('My Poster')
     expect(parsed.width).toBe(800)
     expect(parsed.pages[0].elements).toHaveLength(2)
@@ -37,7 +37,7 @@ describe('.oab round trip', () => {
       }),
     ],
   ])('rejects %s', (_label, text) => {
-    expect(() => parseOab(text)).toThrow('Not a valid .oab design file')
+    expect(() => parseGladOfficeFile(text)).toThrow('Not a valid .gladoffice design file')
   })
 })
 
@@ -48,7 +48,7 @@ describe('safeFileName', () => {
   })
 })
 
-describe('parseOab drops unsafe or malformed new fields', () => {
+describe('parseGladOfficeFile drops unsafe or malformed new fields', () => {
   it('keeps good links, drops script links, bad kinds and heights', () => {
     const doc = createDocument({ width: 100, height: 100 })
     doc.pages[0].elements = [
@@ -60,7 +60,7 @@ describe('parseOab drops unsafe or malformed new fields', () => {
     raw.kind = 'evil'
     raw.pages[0].height = 'tall'
     raw.pages[0].elements[1].animation = { effect: 'boom' }
-    const out = parseOab(JSON.stringify(raw))
+    const out = parseGladOfficeFile(JSON.stringify(raw))
     const [ok, bad, page] = out.pages[0].elements
     expect(ok.link).toEqual({ url: 'https://example.com' })
     expect(bad.link).toBeUndefined()
@@ -80,39 +80,39 @@ describe('parseOab drops unsafe or malformed new fields', () => {
       tile: { width: 40, height: 30 },
     }
     raw.pages[1].backgroundImage = { src: 'https://example.com/a.png', mode: 'stretch' }
-    const out = parseOab(JSON.stringify(raw))
+    const out = parseGladOfficeFile(JSON.stringify(raw))
     expect(out.pages[0].backgroundImage).toEqual(raw.pages[0].backgroundImage)
     expect(out.pages[1].backgroundImage).toBeUndefined()
   })
 })
 
-describe('page comments in .oab', () => {
+describe('page comments in .gladoffice', () => {
   it('keeps well-formed comments and drops malformed or far-off ones', () => {
     const doc = createDocument({ name: 'c', width: 100, height: 100 })
     const ok = { id: 'a', author: 'Ada', text: 'hi', at: '2026-10-01T00:00:00Z', x: 10, y: 20 }
     doc.pages[0].comments = [ok]
-    expect(parseOab(serializeDoc(doc)).pages[0].comments).toEqual([ok])
+    expect(parseGladOfficeFile(serializeDoc(doc)).pages[0].comments).toEqual([ok])
     const raw = JSON.parse(serializeDoc(doc))
     raw.pages[0].comments = [ok, { ...ok, id: 'b', x: 1e9 }, { ...ok, id: 'c', text: 5 }]
-    expect(parseOab(JSON.stringify(raw)).pages[0].comments).toEqual([ok])
+    expect(parseGladOfficeFile(JSON.stringify(raw)).pages[0].comments).toEqual([ok])
     raw.pages[0].comments = 'nope'
-    expect(parseOab(JSON.stringify(raw)).pages[0].comments).toBeUndefined()
+    expect(parseGladOfficeFile(JSON.stringify(raw)).pages[0].comments).toBeUndefined()
   })
 
   it('keeps a well-formed connector and drops a malformed one', () => {
     const doc = createDocument({ name: 'c', width: 100, height: 100 })
     const connector = { kind: 'elbow', flipH: true, start: { id: 'a', site: 3 } } as const
     doc.pages[0].elements.push(createLine({ id: 'l', connector }))
-    const back = parseOab(serializeDoc(doc)).pages[0].elements[0] as LineElement
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0] as LineElement
     expect(back.connector).toEqual(connector)
     const raw = JSON.parse(serializeDoc(doc))
     raw.pages[0].elements[0].connector = { kind: '<script>', start: { id: 1, site: 'x' } }
-    const bad = parseOab(JSON.stringify(raw)).pages[0].elements[0] as LineElement
+    const bad = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as LineElement
     expect(bad.connector).toBeUndefined()
   })
 })
 
-describe('.oab schema 2 (text runs)', () => {
+describe('.gladoffice schema 2 (text runs)', () => {
   const v1 = (text: string, extra: Record<string, unknown> = {}) =>
     JSON.stringify({
       schema: 1,
@@ -129,7 +129,7 @@ describe('.oab schema 2 (text runs)', () => {
     })
 
   it('schema 1 documents load as schema 2 with the same text', () => {
-    const doc = parseOab(v1('Hello\nworld'))
+    const doc = parseGladOfficeFile(v1('Hello\nworld'))
     expect(doc.schema).toBe(3)
     const el = doc.pages[0].elements[0] as TextElement
     expect(el.text).toBe('Hello\nworld')
@@ -143,7 +143,7 @@ describe('.oab schema 2 (text runs)', () => {
     const junk = createShape({ path: 'M0 0<script>' })
     const huge = createShape({ path: 'M0 0' + 'L1 1'.repeat(6000) })
     doc.pages[0].elements.push(arrow, junk, huge)
-    const [a, j, h] = parseOab(serializeDoc(doc)).pages[0].elements as ShapeElement[]
+    const [a, j, h] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ShapeElement[]
     expect(a).toMatchObject({ path: arrow.path, fillRule: 'evenodd' })
     expect(j.path).toBeUndefined()
     expect(h.path).toBeUndefined()
@@ -160,14 +160,14 @@ describe('.oab schema 2 (text runs)', () => {
       bevel: { width: -1, height: 6, preset: 'circle' },
     })
     doc.pages[0].elements.push(good, bad)
-    const [g, b] = parseOab(serializeDoc(doc)).pages[0].elements as ShapeElement[]
+    const [g, b] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ShapeElement[]
     expect(g).toMatchObject({ fillPattern: good.fillPattern, bevel: good.bevel })
     expect([b.fillPattern, b.bevel]).toEqual([undefined, undefined])
   })
 
-  it('oab schema 3 migrates 1 and 2', () => {
+  it('gladoffice schema 3 migrates 1 and 2', () => {
     for (const schema of [1, 2]) {
-      const doc = parseOab(v1('Title').replace('"schema":1', `"schema":${schema}`))
+      const doc = parseGladOfficeFile(v1('Title').replace('"schema":1', `"schema":${schema}`))
       expect(doc.schema).toBe(3)
       expect(doc.pages[0].hidden).toBeUndefined()
       expect((doc.pages[0].elements[0] as TextElement).verticalAlign).toBeUndefined()
@@ -175,14 +175,14 @@ describe('.oab schema 2 (text runs)', () => {
     const doc = createDocument({ name: 'deck', width: 1920, height: 1080 })
     doc.pages[0].hidden = true
     doc.pages[0].elements.push(createText({ text: 'Centred', verticalAlign: 'middle' }))
-    const back = parseOab(serializeDoc(doc))
+    const back = parseGladOfficeFile(serializeDoc(doc))
     expect(back.pages[0].hidden).toBe(true)
     expect((back.pages[0].elements[0] as TextElement).verticalAlign).toBe('middle')
     // malformed values are dropped
     const raw = JSON.parse(serializeDoc(doc))
     raw.pages[0].hidden = 'yes'
     raw.pages[0].elements[0].verticalAlign = 'baseline'
-    const cleaned = parseOab(JSON.stringify(raw))
+    const cleaned = parseGladOfficeFile(JSON.stringify(raw))
     expect(cleaned.pages[0].hidden).toBeUndefined()
     expect((cleaned.pages[0].elements[0] as TextElement).verticalAlign).toBeUndefined()
   })
@@ -192,13 +192,13 @@ describe('.oab schema 2 (text runs)', () => {
     const el = createText({ text: 'Hello world' })
     styleRange(el, 6, 11, { fontWeight: 700, color: '#ff0000', fontFamily: 'Lora' })
     doc.pages[0].elements.push(el)
-    const back = parseOab(serializeDoc(doc)).pages[0].elements[0] as TextElement
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0] as TextElement
     expect(back.text).toBe('Hello world')
     expect(back.paragraphs).toEqual(el.paragraphs)
   })
 
   it('runs that do not match the text are discarded on load', () => {
-    const doc = parseOab(
+    const doc = parseGladOfficeFile(
       v1('edited by a tool', { paragraphs: [{ runs: [{ text: 'old', fontWeight: 700 }] }] }),
     )
     const el = doc.pages[0].elements[0] as TextElement

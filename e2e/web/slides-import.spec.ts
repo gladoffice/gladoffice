@@ -181,3 +181,61 @@ test('a pptx edited in the new Slides saves as pptx after asking where', async (
   ))
     expect(Buffer.from(zip[name]!).equals(Buffer.from(original[name]!)), name).toBe(true)
 })
+
+test('a deck’s embedded font draws its text', async ({ page }, testInfo) => {
+  // a deck whose theme fonts are a family no one else has, embedded (a repository font)
+  const zip = await JSZip.loadAsync(await readFile(simple))
+  const family = 'GladOffice Embedded Test'
+  zip.file(
+    'ppt/fonts/font1.fntdata',
+    await readFile(resolve(repoRoot, 'packages/ui/src/fonts/Carlito-Regular.ttf')),
+  )
+  const rels = await zip.file('ppt/_rels/presentation.xml.rels')!.async('string')
+  zip.file(
+    'ppt/_rels/presentation.xml.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdGladOfficeFont" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/font" Target="fonts/font1.fntdata"/></Relationships>',
+    ),
+  )
+  const presentation = await zip.file('ppt/presentation.xml')!.async('string')
+  zip.file(
+    'ppt/presentation.xml',
+    presentation.replace(
+      /(<p:notesSz[^>]*\/>)/,
+      `$1<p:embeddedFontLst><p:embeddedFont><p:font typeface="${family}"/><p:regular r:id="rIdGladOfficeFont"/></p:embeddedFont></p:embeddedFontLst>`,
+    ),
+  )
+  const types = await zip.file('[Content_Types].xml')!.async('string')
+  zip.file(
+    '[Content_Types].xml',
+    types.replace(
+      '<Default ',
+      '<Default Extension="fntdata" ContentType="application/x-fontdata"/><Default ',
+    ),
+  )
+  const theme = await zip.file('ppt/theme/theme1.xml')!.async('string')
+  zip.file(
+    'ppt/theme/theme1.xml',
+    theme.replace(/(<a:(?:major|minor)Font><a:latin typeface=")[^"]*"/g, `$1${family}"`),
+  )
+  const path = testInfo.outputPath('embedded-font.pptx')
+  await writeFile(path, await zip.generateAsync({ type: 'uint8array' }))
+
+  await openFile(page, path)
+  const frame = await slidesReady(page)
+  const title = frame.getByText('Q3 Business Review').first()
+  await expect(title).toBeVisible()
+  // the face is the deck's, registered from its bytes and loaded
+  expect(
+    await title.evaluate(async (el, family) => {
+      await document.fonts.ready
+      const loaded = [...document.fonts].some(
+        (f) => f.family.replace(/"/g, '') === family && f.status === 'loaded',
+      )
+      return loaded && getComputedStyle(el).fontFamily.includes(family)
+    }, family),
+  ).toBe(true)
+  // and it is not reported as missing
+  await expect(page.locator('[data-import-strip]')).not.toContainText(family)
+})

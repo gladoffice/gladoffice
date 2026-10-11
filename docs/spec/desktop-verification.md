@@ -29,8 +29,8 @@ resolved template values and the executable ELF. It also checks these Linux-only
 payload requirements through Tauri's supported `bundle.linux.deb.files` mapping:
 
 - `resources/gladoffice.xml` is installed at `/usr/share/mime/packages/gladoffice.xml`.
-  This package-owned shared-MIME definition binds `*.oab` case-insensitively to
-  `application/vnd.gladoffice.oab+json`, with `application/json` as its superclass.
+  This package-owned shared-MIME definition binds `*.gladoffice` case-insensitively to
+  `application/vnd.gladoffice+json`, with `application/json` as its superclass.
   It does not redefine system MIME types, install generated MIME caches, set a
   default application or add maintainer scripts. The distribution's shared-MIME
   database integration remains responsible for its normal installed update.
@@ -62,7 +62,7 @@ Acceptance criteria:
 - `deb inspection checks the extracted launcher and executable without running them`
 - `deb inspection rejects missing file placeholders and mismatched package metadata`
 - `desktop preflight requires the custom MIME and existing license directory mappings`
-- `custom MIME definition compiles to a case-insensitive oab glob and JSON superclass`
+- `custom MIME definition compiles to a case-insensitive gladoffice glob and JSON superclass`
 - `deb inspection preserves the complete build license inventory byte for byte`
 - `deb inspection rejects missing or changed custom MIME metadata`
 - `deb inspection rejects missing altered extra or symlinked license payloads`

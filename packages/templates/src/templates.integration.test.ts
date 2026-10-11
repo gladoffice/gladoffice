@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 // editor source modules — all side-effect-free (no components / CSS / DOM at import time)
 import { editor } from '../../artboard/src/store/editorStore.svelte'
 import { createDocument, docFromTemplate } from '../../artboard/src/utils/factory'
-import { parseOab, serializeDoc } from '../../artboard/src/export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../../artboard/src/export/gladoffice-file'
 import type { CanvasElement, Template } from '../../artboard/src/types'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -32,7 +32,7 @@ beforeEach(() => {
   editor.loadDoc(createDocument({ width: 100, height: 100 }))
 })
 
-describe('every template loads into the real editor store and survives an .oab round-trip', () => {
+describe('every template loads into the real editor store and survives an .gladoffice round-trip', () => {
   it.each(templates.map((t) => [t.id, t] as [string, Template]))('%s', (_id, template) => {
     const doc = docFromTemplate(template)
 
@@ -52,8 +52,8 @@ describe('every template loads into the real editor store and survives an .oab r
       expect(countElements(p.elements)).toBe(countElements(template.pages[i].elements))
     })
 
-    // 3) .oab serialize → parse is lossless for the document shape (and never throws)
-    const parsed = parseOab(serializeDoc(doc))
+    // 3) .gladoffice serialize → parse is lossless for the document shape (and never throws)
+    const parsed = parseGladOfficeFile(serializeDoc(doc))
     expect(parsed.width).toBe(template.width)
     expect(parsed.height).toBe(template.height)
     expect(parsed.pages).toHaveLength(template.pages.length)

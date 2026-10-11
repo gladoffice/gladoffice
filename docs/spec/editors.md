@@ -517,7 +517,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     report. Opening a `.pptx` in the new Slides (routing and compatibility mode) is
     step 5.
   - **PPTX export:** maps back through `pptx-engine` (`packages/pptx-artboard`, mapping
-    in [pptx-mapping.md](pptx-mapping.md)); `.oab` stays the lossless format. A deck's
+    in [pptx-mapping.md](pptx-mapping.md)); `.gladoffice` stays the lossless format. A deck's
     Export dialog starts on PowerPoint. Export writes the slide size and order,
     backgrounds, text boxes with every run's style, pictures with crop, flips and
     rotation (webp re-encoded as PNG; SVG rasterised by the browser), library shapes
@@ -530,14 +530,14 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   - a vertical slide rail on the left (numbered thumbnails; click, ↑/↓, drag to
     reorder, duplicate, delete, add a slide) instead of the bottom page strip;
   - a speaker-notes pane under the canvas ("Click to add speaker notes"), resizable and
-    collapsible; notes are `Page.notes` (plain text) and travel in `.oab`;
+    collapsible; notes are `Page.notes` (plain text) and travel in `.gladoffice`;
   - the asset panels (templates, elements, text…) stay on the far left, closed when a
     deck opens;
   - Present shows the notes in a presenter view: current and next slide, notes, slide
     number and elapsed time, with the audience view in its own window.
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens the new Slides on a blank 16:9 deck (1920 × 1080). A new
-    deck saves as `.oab`; Export writes PowerPoint.
+    deck saves as `.gladoffice`; Export writes PowerPoint.
   - A `.pptx` opens in a Slides tab. Inside the editor frame the new Slides imports it
     and runs `compatReasons` ([pptx-mapping.md](pptx-mapping.md), Compatibility mode).
     With no hard reason the deck opens in the new Slides. Otherwise the same frame
@@ -565,7 +565,7 @@ lacks are named` (e2e/web/slides-import.spec.ts).
     embedded objects survive; only what the user changed is rewritten. The first save
     asks where, suggesting the original name, so the original file is never overwritten
     unless the user picks it; later saves write there (user decision, 2026-10-09).
-    Export still offers `.oab`, the lossless format. Compatibility mode saves as it
+    Export still offers `.gladoffice`, the lossless format. Compatibility mode saves as it
     always has: GenOffice keeps the parts it does not edit byte for byte.
   - Acceptance: `saving a pptx keeps untouched slides byte-identical`,
     `an unchanged deck saves every part unchanged`, `deleting and moving slides edits the
@@ -666,12 +666,23 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf language switches live without losing an edit`
   - `PDF UI follows language and theme live`
 
-## Design (`.oab`)
+## Design (`.gladoffice`)
 
 - **Source:** artboard's editor, as `packages/artboard`. Its home, gallery and
   document manager are folded into the GladOffice shell.
-- **Storage:** documents are files (`.oab`), with recovery like every other editor.
+- **Storage:** documents are files (`.gladoffice`), with recovery like every other editor.
   artboard's own IndexedDB "My designs" store is removed.
+  - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
+    website or an app. It is a JSON snapshot of the document model
+    (`packages/artboard/src/export/gladoffice-file.ts`), media type
+    `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
+    a deck opens in Slides, every other kind in Design (Web & App is Design on a website
+    or app canvas).
+  - The format began as artboard's `.gladoffice`; it was renamed before any release, so
+    `.gladoffice` files are not read.
+  - Acceptance:
+    - `an .gladoffice deck opens in Slides and every other kind in Design`
+    - `an .gladoffice file reopens in the editor its kind names`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.
@@ -693,7 +704,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
     it is validated before it opens.
   - "Restyle" and "Fill content" are agent operations on the open design.
 - **Acceptance:**
-  - `a template opens as a design and saves as oab`
+  - `a template opens as a design and saves as gladoffice`
   - `design exports png and pdf`
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
@@ -703,7 +714,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
 Text boxes carry per-run styling, so one word can be bold or another colour. It is the
 text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
 
-- **Model** (`TextElement`, `.oab` schema 2):
+- **Model** (`TextElement`, `.gladoffice` schema 2):
   - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
     `underline`, `strike`, `color`, `letterSpacing`) and its box-level properties (`align`,
     `lineHeight`, `listStyle`, `textTransform`, `shadow`, `backgroundColor`, outline,
@@ -717,7 +728,7 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
     overrides merge, an override equal to the base is dropped, empty runs go (an empty
     paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
     override. Plain text is therefore stored exactly as before.
-- **Migration:** `parseOab` reads schema 1 and 2 and returns schema 2. Schema 1 needs no
+- **Migration:** `parseGladOfficeFile` reads schema 1 and 2 and returns schema 2. Schema 1 needs no
   change (it has no `paragraphs`). Malformed run overrides are dropped. If the runs do not
   join to `text` (an outside tool rewrote `text`), the runs are discarded and `text` wins.
   `serializeDoc` writes schema 2. Templates stay plain; `docFromTemplate` makes schema 2.
@@ -799,7 +810,7 @@ new Slides, and a real PowerPoint table on import and export.
   vertical cell text still send a deck to compatibility mode.
 - **Acceptance:** `a table draws its cells with their text, fills and borders`,
   `table rows and columns insert, delete, merge and split`, `editing a cell keeps its
-runs`, `oab keeps tables and drops malformed cells`, `pptx tables import and export as
+runs`, `gladoffice keeps tables and drops malformed cells`, `pptx tables import and export as
 tables`, `a table is inserted, edited, saved as pptx and reopened`, `table styles colour the header
 and bands under the cells own fills`, `a styled right-to-left table saves its look as cell
 fills`.
@@ -842,7 +853,7 @@ round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
   `chart` compatibility-mode reason. An imported chart left unchanged is saved as it
   was, byte for byte; an edited one is rewritten from the model.
 - **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
-  `chart data edits are one undo step`, `oab keeps charts and drops malformed data`,
+  `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
 pptx`.
 
@@ -875,7 +886,7 @@ A `media` element plays a video or an audio clip embedded in the document.
   poster from the picture); Play, Pause and Stop animations are PowerPoint's media
   commands (`playFrom(0.0)`, `togglePause`, `stop`) both ways. A linked (external) media
   file stays a picture and keeps the `media` compatibility-mode reason.
-- **Acceptance:** `media elements keep their bytes and options in oab`,
+- **Acceptance:** `media elements keep their bytes and options in gladoffice`,
   `pptx video and audio import and export as media`, `a video is inserted, played and
 saved as pptx`.
 
@@ -1614,12 +1625,12 @@ Two fields PowerPoint decks need most, both optional and absent by default
   (`cropX`, `cropY`, `cropScale`) applies. Everything draws through `cropGeometry`, so
   the canvas and every export agree. Cropping the picture in the editor goes back to
   cover-fit.
-- `serializeDoc` writes schema 3; `parseOab` reads 1, 2 and 3. Unknown values are
+- `serializeDoc` writes schema 3; `parseGladOfficeFile` reads 1, 2 and 3. Unknown values are
   dropped.
 - PPTX import reads both (no more `text.vertical-align` approximation); export writes
   `anchor` and `show="0"`.
 - **Acceptance:**
-  - `oab schema 3 migrates 1 and 2`
+  - `gladoffice schema 3 migrates 1 and 2`
   - `a fixed-height text box aligns its text top, middle or bottom`
   - `hidden slides are skipped when presenting`
   - `pptx anchors and hidden slides round-trip`
@@ -1629,7 +1640,7 @@ Two fields PowerPoint decks need most, both optional and absent by default
   - `pptx paragraph spacing, alignment and levels round-trip`
   - `a stretched picture fills its box and round-trips through pptx`
 
-## Web & App design (`.oab`, kind `web` or `app`)
+## Web & App design (`.gladoffice`, kind `site` or `app`)
 
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates
   and components. Home's Web & App card opens it on a blank 1440 × 1024 website

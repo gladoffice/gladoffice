@@ -32,7 +32,7 @@ describe('file routing', () => {
     ['Binary.xlsb', 'sheets'],
     ['Libre.ods', 'sheets'],
     ['Scan.PDF', 'pdf'],
-    ['Poster.OAB', 'design'],
+    ['Poster.GLADOFFICE', 'design'],
   ])('routes %s to %s', (name, kind) => expect(fileKind(name)).toBe(kind))
   it('uses a supported MIME type when an extension is absent', () => {
     expect(fileKind('download', 'application/pdf')).toBe('pdf')
@@ -54,6 +54,19 @@ describe('file routing', () => {
     expect(fileKind('program.exe', 'application/octet-stream')).toBeUndefined()
     expect(fileKind('')).toBeUndefined()
   })
+  it('an .gladoffice deck opens in Slides and every other kind in Design', () => {
+    const file = (doc: object) => ({
+      name: 'Talk.gladoffice',
+      mimeType: 'application/vnd.gladoffice+json',
+      bytes: new TextEncoder().encode(JSON.stringify(doc)),
+    })
+    expect(kindForFile(file({ schema: 3, kind: 'deck', pages: [] }))).toBe('slides')
+    expect(kindForFile(file({ schema: 3, pages: [], kind: 'site' }))).toBe('design')
+    expect(kindForFile(file({ schema: 3, pages: [] }))).toBe('design')
+    // a text that only mentions a deck is not one
+    const quoted = { schema: 3, pages: [{ elements: [{ text: '"kind":"deck"' }] }] }
+    expect(kindForFile(file(quoted))).toBe('design')
+  })
   it('an unknown text file opens in Code & Text; binary data never does', () => {
     const text = new TextEncoder().encode('key = value\n')
     expect(kindForFile({ name: 'settings.conf', mimeType: '', bytes: text })).toBe('code')
@@ -72,8 +85,8 @@ describe('file routing', () => {
     for (const kind of editorKinds) expect(editors[kind].extensions.length).toBeGreaterThan(0)
     expect(supportedExtensions).toContain('.docx')
     expect(supportedExtensions).toContain('.pdf')
-    expect(supportedExtensions).toContain('.oab')
-    expect(fileKind('poster.oab')).toBe('design')
+    expect(supportedExtensions).toContain('.gladoffice')
+    expect(fileKind('poster.gladoffice')).toBe('design')
   })
 })
 

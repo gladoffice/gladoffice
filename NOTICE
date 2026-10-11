@@ -36,3 +36,12 @@ under the Apache-2.0 License:
   Copyright (c) 2026 Artboard contributors
 
   Licensed under the Apache License, Version 2.0 (LICENSE-APACHE at the root of the GladOffice repository).
+
+Microsoft PowerPoint built-in table style XML
+
+Copyright Microsoft Corporation, used under its Open Specifications implementation
+permission. The full notice is in
+packages/pptx-artboard/data/table-styles/MICROSOFT-LICENSE.txt.
+Independent comparison metadata and hashes: PPTX Studio C8, Copyright 2026
+Dewiride Technologies, Apache-2.0, source commit
+ed8b40a975535eed77f7f89040a805271d821e02. No third-party executable code was copied.

@@ -13,6 +13,7 @@ import {
   createShape,
   createText,
   normalizeText,
+  textParagraphs,
   NUMBER_STYLES,
   safeLinkUrl,
   uid,
@@ -88,14 +89,23 @@ import { chartSvg } from './chart-svg'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
 import { mediaFromPart } from './media'
+import { normalizedTimingXml, readMediaTiming } from './media-timing'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
+import {
+  keepTableStyle,
+  styledTable,
+  tableStyleContext,
+  type TableStyleContext,
+} from './table-styles'
 import { polygonPath, roundRectPath, viewBoxPath } from './svg-path'
 import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
 import { readCustomShows } from './custom-shows'
 import { EMU_PER_PX } from './units'
 import { readComments, type CommentRef } from './comments'
+import { pictureRecolor } from './recolor'
+import { readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
 import { readTheme } from './theme'
 
 export interface ImportReportItem {
@@ -191,6 +201,8 @@ interface SlideContext {
   chartExXml?: (el: SlideElement) => string | null
   /** the deck's theme accents, for charts drawn here */
   palette?: string[]
+  /** Theme and custom definitions for this slide's tables. */
+  tableStyles: TableStyleContext
   /** the page size in px */
   size: { width: number; height: number }
   /** connectors glued to shapes, resolved once the slide's elements exist */
@@ -913,7 +925,9 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     if (el) return el
   }
   if (node.media) note(ctx, 'picture.media', 'lost', name)
-  if (node.duotone || node.clrChange || node.biLevel != null)
+  const recolor = pictureRecolor(src)
+  // the effects it maps draw on the page; one it cannot map is drawn without
+  if (!recolor && (node.duotone || node.clrChange || node.biLevel != null))
     note(ctx, 'picture.recolor', 'approx', name)
   const { x, y, w, h } = node.box
   const bytes = src?.mediaRef ? ctx.media.get(src.mediaRef) : undefined
@@ -932,6 +946,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     flipH: node.box.flipH,
     flipV: node.box.flipV,
     opacity: node.opacity ?? 1,
+    ...(recolor ? { recolor } : {}),
     ...(name ? { name } : {}),
   })
   if (!el.src && src?.mediaRef && RASTERIZE.has(extOf(src.mediaRef)))
@@ -1006,14 +1021,42 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
 function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | null {
   const src = ctx.byId.get(node.sourceId) as PptxTable | undefined
   if (!src) return null
+  const styled = styledTable(src, ctx.tableStyles)
   const cells: ImportedCell[] = node.cells.map((cell) => {
+    const style = styled.cells.get(`${cell.row}:${cell.col}`)
     const model = src.rows[cell.row]?.[cell.col]
-    const body = model?.text
-    const text = body
-      ? textElement(body, cell.text, { x: 0, y: 0, w: cell.w, h: cell.h }, ctx)
-      : null
+    const body = style?.body ?? model?.text
+    let text = body ? textElement(body, cell.text, { x: 0, y: 0, w: cell.w, h: cell.h }, ctx) : null
+    // An empty styled cell still needs its text defaults when the user starts typing.
+    if (!text && style) {
+      const first = body?.paragraphs.flatMap((p) => p.runs)[0]
+      const defaults: PptxRun = {
+        text: '',
+        color: style.look.color,
+        bold: style.look.bold,
+        italic: style.look.italic,
+        fontFamily: style.look.fontFamily,
+        ...first,
+      }
+      text = createText({
+        text: '',
+        ...runStyle(defaults, 'Calibri', ctx.pageIds),
+      })
+    }
+    // Cells have no element-level link slot; put a whole-cell link back on its runs.
+    if (text?.link) {
+      const href = 'page' in text.link ? `page:${text.link.page}` : text.link.url
+      if (href)
+        text.paragraphs = textParagraphs(text).map((p) => ({
+          ...p,
+          runs: p.runs.map((r) => ({ ...r, href })),
+        }))
+      delete text.link
+    }
     const f = fill(cell.fill, ctx, src.name)
-    const solid = typeof f === 'string' ? f : f.stops[0]?.color
+    const solid =
+      style?.look.fill ??
+      (styled.definitionXml ? undefined : typeof f === 'string' ? f : f.stops[0]?.color)
     if (typeof f !== 'string') note(ctx, 'table.cell-gradient', 'approx', src.name)
     const side = (s: RenderStroke | undefined) =>
       s ? { color: css(s.color), width: round(s.widthPx) } : undefined
@@ -1028,21 +1071,25 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
       text,
       verticalAlign: cell.text?.anchor ?? 'top',
       ...(solid && solid !== 'transparent' ? { fill: solid } : {}),
-      borders: Object.fromEntries(
-        (
-          [
-            ['top', side(b.t)],
-            ['right', side(b.r)],
-            ['bottom', side(b.b)],
-            ['left', side(b.l)],
-          ] as const
-        ).filter(([, v]) => v),
-      ),
+      borders:
+        style && styled.definitionXml
+          ? style.look.borders
+          : Object.fromEntries(
+              (
+                [
+                  ['top', side(b.t)],
+                  ['right', side(b.r)],
+                  ['bottom', side(b.b)],
+                  ['left', side(b.l)],
+                ] as const
+              ).filter(([, v]) => v),
+            ),
       padding: insets ? round((insets.l + insets.r + insets.t + insets.b) / 4) : 10,
     }
   })
   const steps = (grid: number[]) => grid.slice(1).map((g, i) => round(g - grid[i]!))
   const table = tableFrom(node.box, steps(node.gridX), steps(node.gridY), cells)
+  keepTableStyle(table, styled, ctx.tableStyles)
   table.rotation = round(node.box.rotationDeg)
   if (src.rtl) table.rtl = true
   if (src.name) table.name = src.name
@@ -1286,9 +1333,10 @@ function importAnimations(slide: Slide, ctx: SlideContext) {
   let order = 0
   let prev: { start: number; end: number } | null = null
   let anchor = 0
+  const readable = { ...slide, bodySuffix: normalizedTimingXml(slide.bodySuffix) }
   /** each text box's open By Paragraph build: its paragraph effects so far */
   const builds = new Map<CanvasElement, ElementAnimation>()
-  for (const a of getSlideAnimations(slide)) {
+  for (const a of getSlideAnimations(readable)) {
     const el = ctx.bySpid.get(a.spid)
     if (a.trigger === 'onClick') {
       order += 1
@@ -1444,7 +1492,12 @@ function transition(slide: Slide): Page['transition'] | undefined {
 export async function importPptx(
   bytes: Uint8Array,
   opts: ImportOptions = {},
-): Promise<{ doc: ArtboardDocument; report: ImportReport; source: PptxSource }> {
+): Promise<{
+  doc: ArtboardDocument
+  report: ImportReport
+  source: PptxSource
+  fonts: EmbeddedFont[]
+}> {
   const opened = await openPptx(bytes)
   const source: PptxSource = { pages: {} }
   const { deck, archive } = opened
@@ -1480,6 +1533,7 @@ export async function importPptx(
       report,
       pictures,
       media: archive.entries,
+      tableStyles: tableStyleContext(archive, slide.path),
       bySpid: new Map(),
       links: new Map(),
       size: { width, height },
@@ -1523,6 +1577,10 @@ export async function importPptx(
     }
     glueConnectors(ctx, elements)
     importAnimations(slide, ctx)
+    for (const { spid, loop } of readMediaTiming(slide.bodySuffix)) {
+      const el = ctx.bySpid.get(spid)
+      if (el?.type === 'media' && loop) el.loop = true
+    }
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     const page: Page = { id: pageIds[index]!, background, elements }
     if (backgroundImage) page.backgroundImage = backgroundImage
@@ -1567,6 +1625,7 @@ export async function importPptx(
       report: masterReport,
       pictures: [],
       media: archive.entries,
+      tableStyles: tableStyleContext(archive, part.partPath),
       bySpid: new Map(),
       links: new Map(),
       palette,
@@ -1640,5 +1699,6 @@ export async function importPptx(
     doc,
     report: { compat: compatReasons(opened), items: [...report.values()] },
     source,
+    fonts: readEmbeddedFonts(archive),
   }
 }

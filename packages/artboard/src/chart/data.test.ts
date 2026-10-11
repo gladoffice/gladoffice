@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Charts (docs/spec/editors.md, Charts): data edits, undo and the .oab format.
+// Charts (docs/spec/editors.md, Charts): data edits, undo and the .gladoffice format.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
 import { createDocument } from '../utils/factory'
-import { parseOab, serializeDoc } from '../export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import type { ChartElement } from '../types'
 import { changeChartType, createChart, resizeChartData, sampleChart, switchRowColumn } from './data'
 
@@ -43,13 +43,13 @@ describe('chart data edits are one undo step', () => {
   })
 })
 
-describe('oab keeps charts and drops malformed data', () => {
+describe('gladoffice keeps charts and drops malformed data', () => {
   it('round-trips a chart and repairs a hostile one', () => {
     const doc = createDocument({ name: 'c', width: 800, height: 600 })
     const chart = createChart({ type: 'doughnut' })
     chart.chart.series[0]!.pointColors = ['#ff0000', null, null, null]
     doc.pages[0].elements.push(chart)
-    expect(parseOab(serializeDoc(doc)).pages[0].elements[0]).toEqual(chart)
+    expect(parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0]).toEqual(chart)
 
     const raw = JSON.parse(serializeDoc(doc))
     const c = raw.pages[0].elements[0].chart
@@ -58,7 +58,7 @@ describe('oab keeps charts and drops malformed data', () => {
     c.legend = 'sideways'
     c.palette = 'neon'
     c.title = { html: '<b>x</b>' }
-    const fixed = (parseOab(JSON.stringify(raw)).pages[0].elements[0] as ChartElement).chart
+    const fixed = (parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as ChartElement).chart
     expect(fixed.series[0]!.values).toEqual([null, null, 3, null])
     expect(fixed.series[0]!.color).toBeUndefined()
     expect(fixed.legend).toBe('bottom')
@@ -67,7 +67,7 @@ describe('oab keeps charts and drops malformed data', () => {
 
     // an unknown chart type is not a chart: the file is refused, as for any bad element
     raw.pages[0].elements[0].chart = { type: 'gantt', categories: [], series: [] }
-    expect(() => parseOab(JSON.stringify(raw))).toThrow()
+    expect(() => parseGladOfficeFile(JSON.stringify(raw))).toThrow()
   })
 })
 
