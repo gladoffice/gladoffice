@@ -64,7 +64,6 @@
     total={templateLibrary.index.length}
     onSeeAll={() => seeAll()}
     badges={templateView.badges}
-    layout="row"
     chips={categories}
     onCategory={seeAll}
   />

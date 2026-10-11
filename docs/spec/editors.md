@@ -715,7 +715,10 @@ it`.
 recording behind for the next document`. Its CSS is scoped under `.gladoffice-artboard`.
 - **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip`, `TemplateGallery`,
   `TemplateCard` and `DocThumb` take the template library and an `onOpen` callback; the
-  shell decides how a template opens.
+  shell decides how a template opens. `TemplateStrip` is one scrolling row of equal-height cards
+  whose scroll arrows show only when there is more to see that way, also after its
+  cards change. Acceptance: `the scroll arrows follow the cards, not only the row’s
+size`.
 - **Fonts:** the families templates use are self-hosted in `packages/artboard/fonts`
   (written by `packages/templates/tools/fonts/fetch.mjs`) and are the only ones the font
   picker offers. Static CJK families ship one whole file per weight, limited to their
