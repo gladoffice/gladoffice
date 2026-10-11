@@ -2031,10 +2031,10 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
           structurallyUnchanged && formattingUnchanged
             ? tableTextsPatchFromModel(model, original)
             : null
-        if (structurallyUnchanged && formattingUnchanged && tableTexts && original.originalXml) {
+        if (tableTexts && tableTexts !== 'regenerate' && original.originalXml) {
           changedCount++
           pushBlock({ kind: 'xml', xml: patchTableCellTexts(original.originalXml, tableTexts) })
-        } else if (structurallyUnchanged && formattingUnchanged) {
+        } else if (structurallyUnchanged && formattingUnchanged && tableTexts !== 'regenerate') {
           pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
           changedCount++
@@ -2682,12 +2682,18 @@ function tableTextsPatch(node: PmNode, original: Block): (string[] | null)[][] |
   return changed ? texts : null
 }
 
+/**
+ * Per-cell text patch of an unchanged-structure table; null when no text changed, and
+ * 'regenerate' when a change cannot be expressed as a patch (the table is rebuilt then,
+ * never kept as it was: that would drop the edit).
+ */
 function tableTextsPatchFromModel(
   current: TableModel,
   original: Block,
-): (CellTextsPatch | null)[][] | null {
+): (CellTextsPatch | null)[][] | null | 'regenerate' {
   if (original.type !== 'table' || !original.table) return null
   let changed = false
+  let regenerate = false
   const texts = current.rows.map((row, r) => {
     const origRow = patchableCells(original.table!.rows[r])
     return patchableCells(row).map((cell, c): CellTextsPatch | null => {
@@ -2696,6 +2702,13 @@ function tableTextsPatchFromModel(
       if (!originalCell || cell.vMerge === 'continue') return null
       // nested tables: diff cell texts per table; changes go through the recursive surgical patch
       if (cell.nestedTables?.length && originalCell.nestedTables?.length) {
+        // the cell's own paragraphs beside its nested tables have no patch of their own
+        const own = cell.paras.join('\n')
+        if (
+          own !== originalCell.paras.join('\n') &&
+          own !== parsedCellParaTexts(originalCell).join('\n')
+        )
+          regenerate = true
         const nested = cell.nestedTables.map((nt, i) => {
           const origNt = originalCell.nestedTables![i]
           if (!origNt) return null
@@ -2725,6 +2738,7 @@ function tableTextsPatchFromModel(
       return cell.paras
     })
   })
+  if (regenerate) return 'regenerate'
   return changed ? texts : null
 }
 

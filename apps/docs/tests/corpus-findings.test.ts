@@ -92,6 +92,30 @@ describe('docx corpus findings', () => {
     expect(dom.getElementsByTagName('parsererror')).toHaveLength(0)
   })
 
+  // LibreOffice's NumberedList.docx and floattable-nested.docx: typing in a table cell that
+  // also holds a nested table was not saved at all. The text patch only compared the
+  // nested tables of such a cell, found nothing to patch and kept the original table.
+  it('typing beside a nested table in a cell is saved', async () => {
+    const cell = (text: string) => `<w:tc><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`
+    const { editor, save } = await open(
+      '<w:tbl><w:tblGrid><w:gridCol w:w="6000"/></w:tblGrid><w:tr><w:tc>' +
+        '<w:p><w:r><w:t>Before inner</w:t></w:r></w:p>' +
+        `<w:tbl><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>${cell('A')}${cell('B')}</w:tr></w:tbl>` +
+        '<w:p/></w:tc></w:tr></w:tbl><w:p/>',
+    )
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isTextblock && node.textContent === 'Before inner') at = pos + 1
+      return at < 0
+    })
+    editor.view.dispatch(editor.state.tr.insertText('X', at))
+    const { xml } = await save()
+    editor.destroy()
+    expect(xml).toContain('XBefore inner')
+    expect(xml).toMatch(/>A<\/w:t>/)
+    expect(xml).toMatch(/>B<\/w:t>/)
+  })
+
   // Known gap (upstream design, packages/docx-engine/src/parse.ts, the "Anchored decorative
   // shape" branch): a paragraph with text and a text-less DrawingML shape (rule, box,
   // connector) is an editable text paragraph whose shape is not in the run model, so typing
