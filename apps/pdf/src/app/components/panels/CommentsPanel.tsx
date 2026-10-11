@@ -97,7 +97,9 @@ export function CommentsPanel() {
                         {t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}
                       </span>
                       <span className="flex-1" />
-                      <span className="text-[10px] text-slate-400">{when(a.modified, i18n.language)}</span>
+                      <span className="text-[10px] text-slate-400">
+                        {when(a.modified, i18n.language)}
+                      </span>
                     </div>
                     {editing === a.name ? (
                       <textarea
@@ -138,7 +140,9 @@ export function CommentsPanel() {
                             {r.author || t('comments.anonymous')}
                           </span>
                           <span className="flex-1" />
-                          <span className="text-[10px] text-slate-400">{when(r.modified, i18n.language)}</span>
+                          <span className="text-[10px] text-slate-400">
+                            {when(r.modified, i18n.language)}
+                          </span>
                           <button
                             type="button"
                             title={t('comments.delete')}

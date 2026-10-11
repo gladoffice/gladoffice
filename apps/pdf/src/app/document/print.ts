@@ -175,9 +175,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     return true;
   } catch (error) {
     removeFrame();
-    useUiStore
-      .getState()
-      .showError(t('dialogs.error.title'), errorMessage(error));
+    useUiStore.getState().showError(t('dialogs.error.title'), errorMessage(error));
     return false;
   }
 }

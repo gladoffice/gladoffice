@@ -12,7 +12,9 @@ import { initI18n } from '@/app/i18n';
 
 beforeEach(async () => {
   await initI18n();
-  await useDocumentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
+  await useDocumentStore
+    .getState()
+    .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   await attachToCurrentDocument();
 });
 

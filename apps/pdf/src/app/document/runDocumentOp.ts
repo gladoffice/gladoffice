@@ -174,9 +174,7 @@ export async function runDocumentOp(
   } catch (e) {
     if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
     if (!(e instanceof DocumentOpCancelled))
-      useUiStore
-        .getState()
-        .showError(t('dialogs.error.title'), errorMessage(e));
+      useUiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
     return false;
   } finally {
     running = false;
@@ -220,9 +218,7 @@ export async function runBytesOp(
   } catch (e) {
     if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
     if (!(e instanceof DocumentOpCancelled))
-      useUiStore
-        .getState()
-        .showError(t('dialogs.error.title'), errorMessage(e));
+      useUiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
     return false;
   } finally {
     running = false;

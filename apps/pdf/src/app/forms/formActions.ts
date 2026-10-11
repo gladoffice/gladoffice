@@ -237,12 +237,7 @@ async function applyFieldValue(
     async (doc) => {
       assertCurrent();
       const target = readFields(doc, pageIndex).find((item) => item.index === index);
-      if (
-        !target ||
-        target.name !== field.name ||
-        target.type !== field.type ||
-        target.readOnly
-      )
+      if (!target || target.name !== field.name || target.type !== field.type || target.readOnly)
         throw new DocumentOpCancelled();
       if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
       else {
