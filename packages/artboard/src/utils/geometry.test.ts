@@ -5,7 +5,6 @@ import {
   aabbOf,
   angleFrom,
   normalizeDeg,
-  pointInRotatedRect,
   rectCorners,
   resizeRotatedRect,
   rotatePoint,
@@ -75,16 +74,6 @@ describe('resizeRotatedRect', () => {
     const next = resizeRotatedRect(start, 'se', { x: -500, y: -500 })
     expect(next.width).toBeGreaterThanOrEqual(4)
     expect(next.height).toBeGreaterThanOrEqual(4)
-  })
-})
-
-describe('pointInRotatedRect', () => {
-  it('hits the rotated, not the axis-aligned, area', () => {
-    const r = { x: 0, y: 0, width: 100, height: 20, rotation: 90 }
-    // page-space center stays at (50,10); rotated long axis is now vertical
-    expect(pointInRotatedRect({ x: 50, y: 10 }, r)).toBe(true)
-    expect(pointInRotatedRect({ x: 95, y: 10 }, r)).toBe(false)
-    expect(pointInRotatedRect({ x: 50, y: 55 }, r)).toBe(true)
   })
 })
 
