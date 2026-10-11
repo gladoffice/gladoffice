@@ -13,6 +13,7 @@
  * size the control via `className` on the wrapper.
  */
 import React, { useEffect, useId, useRef, useState } from 'react'
+import { nextEnabledIndex, reconcileActiveIndex } from './svelte/menu'
 import { useDismissablePopover } from './use-dismissable-popover'
 
 export interface DropdownOption<K extends string = string> {
@@ -22,32 +23,6 @@ export interface DropdownOption<K extends string = string> {
   readonly render?: React.ReactNode
   /** Shown but not pickable (placeholder rows like "Auto", unavailable modes). */
   readonly disabled?: boolean
-}
-
-export function nextEnabledIndex(
-  options: ReadonlyArray<{ readonly disabled?: boolean }>,
-  start: number,
-  step: 1 | -1,
-): number {
-  for (let i = start; i >= 0 && i < options.length; i += step) {
-    if (!options[i]!.disabled) return i
-  }
-  return -1
-}
-
-export function reconcileActiveIndex(
-  options: ReadonlyArray<{ readonly value?: string; readonly disabled?: boolean }>,
-  active: number,
-  value?: string,
-): number {
-  if (active >= 0 && active < options.length && !options[active]!.disabled) return active
-  if (value !== undefined) {
-    const selected = options.findIndex((option) => option.value === value)
-    if (selected >= 0 && !options[selected]!.disabled) return selected
-  }
-  const start = active >= 0 && active < options.length ? active : 0
-  const forward = nextEnabledIndex(options, start, 1)
-  return forward >= 0 ? forward : nextEnabledIndex(options, Math.min(start, options.length - 1), -1)
 }
 
 export function Dropdown<K extends string>({

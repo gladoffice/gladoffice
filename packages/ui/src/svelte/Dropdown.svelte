@@ -6,6 +6,7 @@
      arrows, Home, End, Enter and Escape operate the open list. -->
 <script lang="ts" generics="K extends string">
   import { closeOnEscape, installPopoverDismiss } from '../popover-dismiss'
+  import { nextEnabledIndex, reconcileActiveIndex } from './menu'
 
   interface Option {
     readonly value: K
@@ -43,18 +44,9 @@
     open && options[active] !== undefined && !options[active]?.disabled ? active : null,
   )
 
-  const nextEnabled = (start: number, step: 1 | -1): number => {
-    for (let i = start; i >= 0 && i < options.length; i += step) if (!options[i]!.disabled) return i
-    return -1
-  }
-  const reconcile = (index: number): number => {
-    if (index >= 0 && index < options.length && !options[index]!.disabled) return index
-    const selected = options.findIndex((option) => option.value === value)
-    if (selected >= 0 && !options[selected]!.disabled) return selected
-    const start = index >= 0 && index < options.length ? index : 0
-    const forward = nextEnabled(start, 1)
-    return forward >= 0 ? forward : nextEnabled(Math.min(start, options.length - 1), -1)
-  }
+  const nextEnabled = (start: number, step: 1 | -1): number =>
+    nextEnabledIndex(options, start, step)
+  const reconcile = (index: number): number => reconcileActiveIndex(options, index, value)
 
   $effect(() => {
     if (!open) return
