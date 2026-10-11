@@ -77,6 +77,14 @@
   let drag = $state<{ index: number; where: 'before' | 'after' } | null>(null)
   let dragFrom: number | null = null
   let treeRoot = $state<HTMLDivElement>()
+  /** Closing the heading menu from inside it (Escape, an action) returns focus to its row. */
+  function closeMenu() {
+    const index = menu?.index
+    const inside = !!document.activeElement?.closest('.nav-menu')
+    menu = null
+    if (inside && index !== undefined)
+      treeRoot?.querySelector<HTMLElement>(`[role="treeitem"][data-index="${index}"]`)?.focus()
+  }
   let resizeCleanup: (() => void) | undefined
   let layoutVersion = $state(0)
   const styles = $derived(editor.storage.listNumbering?.styles as HeadingStyles | undefined)
@@ -506,7 +514,7 @@
       {canEdit}
       {maxLevel}
       {lang}
-      onClose={() => (menu = null)}
+      onClose={closeMenu}
       onAction={action}
       onShowLevels={setMaxLevel}
     />{/if}

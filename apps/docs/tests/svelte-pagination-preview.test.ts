@@ -315,6 +315,12 @@ it('Docs Svelte preview preserves columns repeated headers notes watermarks and 
   )
   expect(ui.target.querySelector('.pv-comment-leaders path')).not.toBeNull()
 })
+it('Docs Svelte preview opens with focus on Close, not Export PDF', async () => {
+  const ui = await setup()
+  expect(document.activeElement?.textContent).toBe(translate('en', 'appClose'))
+  ;(document.activeElement as HTMLElement).click()
+  expect(ui.exportPdf).not.toHaveBeenCalled()
+})
 it('Docs Svelte preview keeps page clones and focus through all 21 languages', async () => {
   const ui = await setup()
   const page = ui.target.querySelector('.pv-page')

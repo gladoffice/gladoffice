@@ -52,6 +52,8 @@ export interface RibbonProps {
   windowCommands: WindowCommands
   onZoteroCommand?: (command: ZoteroCommand) => Promise<ZoteroCommandResult>
   onError?: (error: unknown) => void
+  /** Ribbon messages (an empty index, missing headings) for the status line */
+  onAlert?: (message: string) => void
 
   editor: Editor
   /** shallow-stable snapshot of every editor-state read shown in the ribbon (memo invalidation key) */

@@ -103,6 +103,15 @@ it('Docs opens and keeps its view preferences when storage is blocked', async ()
   expect(controller.tableGridlines).toBe(true)
 })
 
+it('References messages go to the status line, not a native alert', async () => {
+  const alert = vi.spyOn(window, 'alert').mockImplementation(() => {})
+  const controller = await runtime()
+  controller.ribbonActions.onAlert?.('No index entries')
+  flushSync()
+  expect(controller.status).toBe('No index entries')
+  expect(alert).not.toHaveBeenCalled()
+})
+
 it('page widgets with UI text are rebuilt when the UI language changes', async () => {
   const lang = liveValue<Lang>('en')
   const controller = await runtime({}, lang)

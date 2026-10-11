@@ -35,6 +35,8 @@ on replacement. Captured dialog contexts retain the raw document key, so assigni
 the same caller-owned key again preserves the open dialog. Composition Enter never submits. Shared dialogs provide accessible
 names, focus trapping, Escape/backdrop cancellation and focus restoration. Switching
 among all 21 UI languages preserves focused controls, selected options and drafts.
+Ribbon messages (an empty index, missing headings or sources) go to the status line,
+never a native alert.
 Zotero guards all five commands, blocks note fields the existing bridge cannot see,
 prevents duplicate requests, reports existing translated host errors and ignores late
 feedback after disposal, document replacement, visibility or permission loss.
@@ -60,6 +62,7 @@ Acceptance criteria:
 - `Docs Svelte References inserts and updates TOC fields with matching page numbers`
 - `Docs Svelte References preserves an original TOC trailing page break on update`
 - `Docs Svelte References reports missing headings TOC sources and index terms`
+- `References messages go to the status line, not a native alert`
 - `Docs Svelte References inserts notes citations and ordered bibliographies`
 - `Docs Svelte References creates every source type with trimmed unique tags`
 - `Docs Svelte References numbers caption labels from existing sequence fields`

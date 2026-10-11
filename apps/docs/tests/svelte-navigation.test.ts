@@ -316,4 +316,6 @@ it('Docs Svelte navigation opens heading menus from the keyboard and closes on E
   )
   await tick()
   expect(ui.target.querySelector('[role=menu]')).toBeNull()
+  // Escape returns focus to the heading row the menu was opened from
+  expect(document.activeElement).toBe(ui.row('Child'))
 })

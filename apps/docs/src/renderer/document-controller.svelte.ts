@@ -5701,6 +5701,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     onInkHighlighter: setInkHighlighter,
     onInkClearAll: clearInks,
     onInsertNote: insertNote,
+    onAlert: (message: string) => setStatus(message),
     onAddSource: (source: SourceInfo) => {
       setSources((prev) => [...prev, source])
       setSourcesDirty(true)

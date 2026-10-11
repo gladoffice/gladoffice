@@ -31,7 +31,8 @@ translations or document colors change.
 
 Both surfaces follow all 21 languages live without replacing focused controls or
 drafts. The print sheet traps focus and restores its opener; composition Escape
-does not dismiss it. A stacked print sheet suppresses the preview's Escape.
+does not dismiss it. A stacked print sheet suppresses the preview's Escape. The
+preview opens with focus on Close, so Enter or Space never starts an export.
 Observers, timers and keyboard handlers are removed on unmount.
 
 The compatibility adapter mounts the preview beside its placeholder, as a direct
@@ -56,6 +57,7 @@ match the inert print-sheet clone without matching another editor's pages.
 - `Docs Svelte preview restores an existing measurement state after a failed snapshot`
 - `Docs Svelte preview preserves columns repeated headers notes watermarks and markup`
 - `Docs Svelte preview keeps page clones and focus through all 21 languages`
+- `Docs Svelte preview opens with focus on Close, not Export PDF`
 - `Docs Svelte preview scopes dynamic rules and releases Escape listeners`
 - `Docs preview bridge keeps printable pages as direct editor children across updates and disposal`
 - Existing pagination clone, comment/revision, pinned-float, lead-leak, print range,
