@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import type { Command } from '@/engine/text/commands/Command';
 import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
@@ -130,15 +131,5 @@ export class HistoryStack {
   /** End the coalescing burst so the next execute starts a fresh undo step. */
   breakCoalescing(): void {
     this.lastCoalesceKey = null;
-  }
-
-  /** Revert every command currently on the undo stack, in reverse order. */
-  undoAll(doc: import('@/engine/text/model/EditorDocument').EditorDocument): number {
-    let count = 0;
-    while (this.undoStack.length > 0) {
-      this.undo(doc);
-      count += 1;
-    }
-    return count;
   }
 }

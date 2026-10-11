@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 /**
  * Minimal content-stream tokeniser.
  *
@@ -11,7 +12,7 @@
 const WHITESPACE = new Set([' ', '\t', '\r', '\n', '\f', '\0']);
 const DELIMITER = new Set(['(', ')', '<', '>', '[', ']', '{', '}', '/', '%']);
 
-export interface ContentToken {
+interface ContentToken {
   text: string;
   start: number;
   end: number;
@@ -129,35 +130,3 @@ export const TEXT_SHOWING = new Set(['Tj', 'TJ', "'", '"']);
 
 /** Path-painting operators, all of which also end the current path. */
 export const PATH_PAINTING = new Set(['S', 's', 'f', 'F', 'f*', 'B', 'B*', 'b', 'b*', 'n']);
-
-/** Path construction operators. */
-export const PATH_CONSTRUCTION = new Set(['m', 'l', 'c', 'v', 'y', 'h', 're']);
-
-/** Operators that only mutate graphics state. */
-export const STATE_ONLY = new Set([
-  'q',
-  'Q',
-  'cm',
-  'gs',
-  'w',
-  'J',
-  'j',
-  'M',
-  'd',
-  'ri',
-  'i',
-  'cs',
-  'CS',
-  'sc',
-  'scn',
-  'SC',
-  'SCN',
-  'g',
-  'G',
-  'rg',
-  'RG',
-  'k',
-  'K',
-  'W',
-  'W*',
-]);

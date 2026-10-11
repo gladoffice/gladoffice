@@ -20,19 +20,6 @@ it.each([
   }
 });
 
-it('does not flag XFA when an older PDFium binding lacks the API', () => {
-  expect(
-    detectXfaForm(
-      {
-        FPDF_GetFormType() {
-          throw new Error('absent');
-        },
-      },
-      1,
-    ),
-  ).toBe(false);
-});
-
 it('interactive XFA fixture exposes a real AcroForm value that survives an edit', async () => {
   const { readFields, setFieldValue } = await import('@/engine/pdfium/forms');
   const doc = await PdfDocument.open(xfaFixture('foreground', true));

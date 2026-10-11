@@ -6,7 +6,6 @@ import { HistoryStack } from '@/engine/text/store/HistoryStack';
 import { Selection } from '@/engine/text/store/Selection';
 import { pageGuides } from '@/engine/text/util/guides';
 import { PdfiumTextReader } from '@/engine/text/pdfium/PdfiumTextReader';
-import { PdfiumModelSync, type ModelSyncResult } from '@/engine/text/pdfium/PdfiumModelSync';
 import { resetFontLookupCaches } from '@/engine/text/charcode/fontLookup';
 import { resetCmapCache } from '@/engine/text/charcode/CmapResolver';
 import { resetContentStreamCache } from '@/engine/text/charcode/ContentStreamResolver';
@@ -278,16 +277,10 @@ export class EditorStore {
   }
 
   /** Mark the current edit state as saved; clears the dirty indicator. */
-  savedPosition(): Command | null {
-    this.history.breakCoalescing();
-    return this.history.peekUndo();
-  }
-
-  markSaved(position?: Command | null): void {
+  markSaved(): void {
     // Break the coalesce burst so a post-save keystroke is a new dirtying step.
     this.history.breakCoalescing();
-    const saved = position === undefined ? this.history.peekUndo() : position;
-    this.savedTop = saved;
+    this.savedTop = this.history.peekUndo();
     this.bakedDirty = false;
     this.patch({ dirty: this.isDirty() });
   }
@@ -325,10 +318,9 @@ export class EditorStore {
       const changedByPage = new Map<number, Set<TextRun>>();
       for (const page of doc.loadedPages()) {
         try {
-          // Positions only. `PdfiumModelSync.resyncPage` re-reads the whole
-          // page and would give identity-preserved RUNS too, but it re-runs
-          // grouping, font registration and the annotation walk on every tick
-          // for no gain while only positions may safely be adopted mid-edit.
+          // Positions only: a full re-read would re-run grouping, font
+          // registration and the annotation walk on every tick for no gain
+          // while only positions may safely be adopted mid-edit.
           const changed = PdfiumTextReader.recapturePositions(doc, page);
           if (changed.size > 0) changedByPage.set(page.index, changed);
         } catch {
@@ -337,19 +329,6 @@ export class EditorStore {
       }
       if (changedByPage.size > 0) this.refreshRunSnapshots(changedByPage);
     }, delay);
-  }
-
-  // Re-read one page's geometry from the engine immediately, keeping run ids.
-  // The debounced refresh above calls the same thing; this is the un-debounced
-  // entry point for callers that need it now (and for measuring its cost).
-  resyncPage(pageIndex: number): ModelSyncResult | null {
-    const doc = this.doc;
-    if (!doc) return null;
-    try {
-      return PdfiumModelSync.resyncPage(doc, doc.page(pageIndex), this.groupingMode);
-    } catch {
-      return null;
-    }
   }
 
   // Publish fresh snapshots ONLY for runs whose positions moved. Re-snapshotting
@@ -429,14 +408,6 @@ export class EditorStore {
       page.setImages([]);
       PdfiumTextReader.populate(doc, page, mode);
     }
-  }
-
-  /** Revert every edit in history; document returns to its load state. */
-  resetAll(): void {
-    if (!this.doc) return;
-    this.history.undoAll(this.doc);
-    this.resnapshot();
-    this.patch({ dirty: this.isDirty() });
   }
 
   /** Re-read the model into a fresh page-snapshot array and publish it. */

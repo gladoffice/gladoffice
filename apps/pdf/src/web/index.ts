@@ -83,7 +83,7 @@ export async function mountEditor(
   });
   setPlatform(platform);
   configureEngine();
-  let lang: Lang = isLang(context.lang) ? context.lang : 'en';
+  const lang: Lang = isLang(context.lang) ? context.lang : 'en';
   const cjkPreferences = createCjkPreferences(lang);
   const releaseCjkPreferences = installCjkPreferences(cjkPreferences);
   await initI18n(lang);
@@ -350,7 +350,6 @@ export async function mountEditor(
       // No early return for the current language: it must supersede a pending switch.
       if (disposed || !isLang(next)) return;
       if (!(await changeLanguage(next)) || disposed) return;
-      lang = next;
       cjkPreferences.setLanguage(next);
       document.documentElement.lang = htmlLang(next);
       document.documentElement.dir = htmlDir(next);

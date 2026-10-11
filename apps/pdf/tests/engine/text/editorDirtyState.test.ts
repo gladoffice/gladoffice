@@ -111,16 +111,4 @@ describe('EditorStore dirty tracking', () => {
     store.undo();
     expect(store.getState().dirty).toBe(false);
   });
-
-  it('resetAll returns to clean only when the base was the saved state', async () => {
-    const store = await makeStore();
-    store.dispatch(makeCmd('a'));
-    store.resetAll();
-    expect(store.getState().dirty).toBe(false);
-
-    store.dispatch(makeCmd('b'));
-    store.markSaved();
-    store.resetAll();
-    expect(store.getState().dirty).toBe(true);
-  });
 });
