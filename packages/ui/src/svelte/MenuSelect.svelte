@@ -3,11 +3,13 @@
      from the Sheets chrome (@gladoffice/ui/svelte/MenuSelect.svelte). -->
 <!-- Ribbon dropdown: a panel anchored below its trigger (the native select's
      OS-drawn popup would cover ribbon content). In `cover` mode the trigger is an
-     invisible button stretched over the host tool. -->
+     invisible button stretched over the host tool. Arrow keys, Home and End move focus
+     through the list (ArrowDown or ArrowUp on the trigger opens it), Enter picks the
+     focused entry and Escape closes the list, both returning focus to the trigger. -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
+  import { tick, type Snippet } from 'svelte'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
-  import { CARET_SVG, type MenuOption } from './menu'
+  import { CARET_SVG, nextEnabledIndex, type MenuOption } from './menu'
 
   let {
     label,
@@ -58,9 +60,38 @@
     if (!open) shown = options()
     open = !open
   }
+
+  async function keydown(event: KeyboardEvent): Promise<void> {
+    const keys = open ? ['ArrowDown', 'ArrowUp', 'Home', 'End'] : ['ArrowDown', 'ArrowUp']
+    if (!keys.includes(event.key)) return
+    event.preventDefault()
+    const down = event.key === 'ArrowDown' || event.key === 'Home'
+    let start: number
+    if (!open) {
+      toggle()
+      await tick()
+      const selected = shown.findIndex((option) => value !== '' && option.value === value)
+      start = selected >= 0 ? selected : down ? 0 : shown.length - 1
+    } else {
+      const items = [...(wrap?.querySelectorAll('[role="option"]') ?? [])]
+      const at = items.indexOf(document.activeElement as Element)
+      if (event.key === 'Home') start = 0
+      else if (event.key === 'End') start = shown.length - 1
+      else if (at < 0) start = down ? 0 : shown.length - 1
+      else start = at + (down ? 1 : -1)
+    }
+    const next = nextEnabledIndex(shown, start, down ? 1 : -1)
+    if (next >= 0) wrap?.querySelectorAll<HTMLElement>('[role="option"]')[next]?.focus()
+  }
 </script>
 
-<div bind:this={wrap} class="menu-select" class:menu-select-cover={cover}>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  bind:this={wrap}
+  class="menu-select"
+  class:menu-select-cover={cover}
+  onkeydown={(event) => void keydown(event)}
+>
   <button
     bind:this={trigger}
     type="button"
@@ -85,8 +116,10 @@
           role="option"
           aria-selected={on}
           class:on
-          onclick={() => {
+          onclick={(event) => {
             open = false
+            // picked with the keyboard (Enter or Space): focus goes back to the trigger
+            if (event.detail === 0) trigger?.focus()
             onPick(option.value)
           }}
         >

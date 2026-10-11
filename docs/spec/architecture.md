@@ -239,3 +239,11 @@ they cannot stop it.) Acceptance (`apps/sheets/tests/popover-escape.test.ts`):
 `Escape in an open palette inside a dialog closes only the palette`,
 `Escape in an open list inside a dialog closes only the list`,
 `Escape in an open ribbon menu inside a dialog closes only the menu`.
+
+In an open `MenuSelect` list, ArrowDown and ArrowUp (which also open it from the
+trigger, starting at the applied value), Home and End move focus through the entries;
+Enter picks the focused one and focus returns to the trigger. The palettes mark the
+current colour with `aria-selected` and the automatic entry with `aria-pressed`, not
+only by colour. Acceptance (`apps/sheets/tests/shared-controls-a11y.test.ts`):
+`arrow keys move through an open ribbon menu and Enter picks`,
+`the palette marks the current choice for assistive technology, not only by colour`.

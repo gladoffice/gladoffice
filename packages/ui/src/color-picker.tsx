@@ -188,6 +188,7 @@ export function ColorPicker({
         <button
           type="button"
           className={`gcp-auto ${!current ? 'selected' : ''}`}
+          aria-pressed={!current}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => onPick(null)}
         >

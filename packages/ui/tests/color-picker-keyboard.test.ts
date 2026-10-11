@@ -41,6 +41,20 @@ describe('ColorPicker keyboard grid', () => {
     expect(all.filter((b) => b.tabIndex === 0)).toEqual(selected)
   })
 
+  it('marks the automatic entry as the current choice for assistive technology', () => {
+    expect(
+      mount(null, vi.fn(), { strings: { ...strings, auto: 'Automatic' } })
+        .querySelector('.gcp-auto')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('true')
+    act(() => root?.unmount())
+    expect(
+      mount('#FF0000', vi.fn(), { strings: { ...strings, auto: 'Automatic' } })
+        .querySelector('.gcp-auto')
+        ?.getAttribute('aria-pressed'),
+    ).toBe('false')
+  })
+
   it('roves focus with arrow keys and keeps a single tab stop', () => {
     const c = mount(null)
     const all = swatches(c)

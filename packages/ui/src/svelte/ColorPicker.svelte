@@ -141,6 +141,7 @@
       type="button"
       class="gcp-auto"
       class:selected={!current}
+      aria-pressed={!current}
       onmousedown={(event) => event.preventDefault()}
       onclick={() => onPick(null)}>{auto}</button
     >
