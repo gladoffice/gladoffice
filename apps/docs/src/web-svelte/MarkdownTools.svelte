@@ -351,7 +351,9 @@
       if (dom.contains(event.target as Node)) closeBlocks()
       else closeAll()
     }
-    const geometry = () => {
+    const geometry = (event?: Event) => {
+      // the menus' own scrolling keeps them open
+      if (event && wrap?.contains(event.target as Node)) return
       closeAll()
       positionGutter()
     }

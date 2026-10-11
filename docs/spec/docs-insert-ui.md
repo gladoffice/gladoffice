@@ -47,6 +47,10 @@ survive, the caret lands inside the new blank paragraph, and one undo/redo rever
 and restores the complete insertion. The ribbon targets the main document while a
 text-box editor is active, and both helper and UI retain their read-only guards.
 
+Chart values are read with the UI language's group and decimal separators
+(`1.234,5` in German). Bookmark names follow Word: a letter of any script (or an
+underscore) first, then letters, marks, digits or underscores.
+
 Acceptance tests:
 
 - `Docs Svelte Insert covers pages tables illustrations text links comments headers and symbols`
@@ -60,6 +64,8 @@ Acceptance tests:
 - `Docs Svelte Insert Link preserves formatting and tooltip while editing or removing`
 - `Docs Svelte Insert dialogs refuse changed documents editors and permissions`
 - `Docs Svelte Insert Bookmark validates names adds jumps deletes and inserts references`
+- `Docs Svelte Insert Bookmark accepts names in every script`
+- `Docs Svelte Insert Chart reads decimal commas in the UI language`
 - `Docs Svelte Insert Chart handles all kinds categories series and numeric values`
 - `Docs Svelte Insert Equation previews inserts and re-edits inline and block equations`
 - `Docs Insert saves Drop Cap symbols bookmarks references and equations`

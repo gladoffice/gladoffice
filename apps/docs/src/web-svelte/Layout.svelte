@@ -249,14 +249,15 @@
       ranges.map((range) => ({
         op: 'setParagraphAttrs',
         target: { range },
-        attrs: { [attr]: twips || null },
+        // an explicit zero overrides the style; only an emptied field inherits
+        attrs: { [attr]: twips },
       })),
       { focus: false },
     )
     target.editor.view.dispatch(closeHistory(target.editor.state.tr))
     // Arrow steps keep their captured ranges; only our own document change is accepted.
     fieldTarget = { ...target, state: target.editor.state }
-    fieldValues = { ...fieldValues, [attr]: twips || null }
+    fieldValues = { ...fieldValues, [attr]: twips }
   }
   function releaseField(event: FocusEvent) {
     const target = fieldTarget

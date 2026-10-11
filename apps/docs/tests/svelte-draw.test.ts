@@ -4,7 +4,7 @@ import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { LANGS } from '@gladoffice/i18n'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import type { InkTool } from '@gladoffice/docs-core/editor/ink'
-import type { InkPenSettings } from '../src/renderer/ink-controls'
+import { INK_COLORS, type InkPenSettings } from '../src/renderer/ink-controls'
 import Draw from '../src/web-svelte/Draw.svelte'
 import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 
@@ -44,7 +44,8 @@ function setup() {
     [...target.querySelectorAll<HTMLButtonElement>('.rb-big')].find(
       (item) => item.textContent?.trim() === translate(props.lang, key),
     )!
-  const color = (hex: string) => target.querySelector<HTMLButtonElement>(`[aria-label="#${hex}"]`)!
+  const color = (hex: string) =>
+    target.querySelectorAll<HTMLButtonElement>('.ink-swatch')[INK_COLORS.indexOf(hex)]!
   const width = (value: number) =>
     target.querySelector<HTMLButtonElement>(
       `[aria-label="${translate(props.lang, 'ribbonPixels', { w: value })}"]`,
@@ -91,6 +92,12 @@ it('Docs Svelte Draw retains independent pen settings and live language focus', 
 it('Docs Svelte Draw exposes ten ink colors and clears only a writable nonempty document', async () => {
   const ui = setup()
   expect(ui.target.querySelectorAll('.ink-swatch')).toHaveLength(10)
+  // swatches are named in words, not hex codes
+  const names = [...ui.target.querySelectorAll('.ink-swatch')].map((s) =>
+    s.getAttribute('aria-label'),
+  )
+  expect(names[0]).toBe('Black')
+  expect(names.every((name) => name && !name.startsWith('#'))).toBe(true)
   expect(ui.target.querySelectorAll('.ink-width')).toHaveLength(4)
   expect(ui.button('ribbonClearAll').disabled).toBe(true)
   ui.props.annotationCount = 2

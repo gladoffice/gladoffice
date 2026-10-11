@@ -4,7 +4,13 @@
   import { untrack } from 'svelte'
   import { getMarkRange } from '@tiptap/core'
   import type { ChartDisplay, NewChart } from '@gladoffice/docx-engine'
-  import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
+  import {
+    DATE_LOCALES,
+    translate,
+    type TFunc,
+    type StringKey,
+  } from '@gladoffice/docs-core/i18n/locale'
+  import { parseLocaleNumber } from '../renderer/locale-number'
   import {
     insertTableAt,
     supportsInsert,
@@ -113,7 +119,8 @@
   function addBookmark() {
     if (!session.valid() || !supported) return
     const trimmed = name.trim()
-    if (!/^[A-Za-z\u4e00-\u9fff_][\w\u4e00-\u9fff]*$/.test(trimmed)) {
+    // Word: a letter of any script first, then letters, marks, digits or underscores
+    if (!/^[\p{L}_][\p{L}\p{M}\p{N}_]*$/u.test(trimmed)) {
       error = 'ribbonBookmarkNameInvalid'
       return
     }
@@ -248,10 +255,7 @@
         categories: [...categories],
         series: series.map((s) => ({
           name: s.name,
-          values: s.values.map((value) => {
-            const n = Number(value.trim().replace(/,/g, ''))
-            return value.trim() !== '' && Number.isFinite(n) ? n : null
-          }),
+          values: s.values.map((value) => parseLocaleNumber(value, DATE_LOCALES[lang])),
         })),
       }
       const display: ChartDisplay = {

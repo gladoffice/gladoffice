@@ -318,6 +318,8 @@ provider is configured.
   - `Docs Styles searches all styles, applies to the selection, and saves character formatting`
   - `Docs Styles creates an inherited heading and preserves formatting when its name changes`
   - `Docs Svelte Draw retains independent pen settings and live language focus`
+  - `Docs Svelte Draw exposes ten ink colors and clears only a writable nonempty document`
+    (the swatches are named in words, not hex codes)
   - `Docs Svelte ink normalizes zoom and follows paragraph anchors`
   - `Docs Svelte ink erases vectors and imported images once per gesture`
   - `Docs Svelte ink cancels unfinished gestures and releases observers`

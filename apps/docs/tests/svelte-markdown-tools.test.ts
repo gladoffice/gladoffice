@@ -213,6 +213,19 @@ it('Markdown slash commands filter and apply without leaving query text', async 
   expect(v.editor.getText()).toBe('/heading-2')
 })
 
+it('Markdown slash menu stays open while its own list scrolls', async () => {
+  const v = await ui('')
+  await v.type('/')
+  const popup = v.target.querySelector<HTMLElement>('[data-md-slash]')!
+  popup.dispatchEvent(new Event('scroll'))
+  await tick()
+  expect(v.target.querySelector('[data-md-slash]')).not.toBeNull()
+  // a scroll of the page outside the menu still closes it
+  document.body.dispatchEvent(new Event('scroll'))
+  await tick()
+  expect(v.target.querySelector('[data-md-slash]')).toBeNull()
+})
+
 it('Markdown slash keyboard navigation wraps and Escape preserves authored text', async () => {
   const v = await ui('')
   await v.type('/')

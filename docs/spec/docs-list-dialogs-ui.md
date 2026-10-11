@@ -63,6 +63,10 @@ rejects a changed active target. A future list-capable subeditor can be supplied
 directly, but enabling current subeditors requires schema, serialization, numbering
 definition synchronization and save/prune support first.
 
+The preview draws the marker in its font as a quoted CSS family, so names such as
+`Wingdings 2` apply. Cancel and Escape still close a dialog whose OK the host did
+not close.
+
 Acceptance criteria:
 
 - `Svelte bullet dialog preserves symbols and marker formatting at the caret level`
@@ -73,6 +77,8 @@ Acceptance criteria:
 - `Svelte multilevel dialog retains style links, restart rules and legal previews`
 - `Svelte numbering value preserves restart, continue and advance behavior`
 - `Svelte list indents preserves positions, suffix and optional tab stops`
+- `Svelte list dialogs still close after an OK the host did not close`
+- `the list preview quotes a bullet font whose name needs quoting`
 - `Svelte list dialogs reject stale editors, selections and late permission changes`
 - `Svelte list dialogs apply only to their captured list-capable target`
 - `Svelte list dialogs preserve drafts and focus in all 21 languages`
