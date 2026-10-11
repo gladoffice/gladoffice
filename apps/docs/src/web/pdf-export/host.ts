@@ -9,6 +9,7 @@
  * saves the document.
  */
 import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 
 type Result = { ok: boolean; path?: string; error?: string }
 
@@ -82,7 +83,7 @@ export function createPdfExportHost(options: PdfExportHostOptions) {
     const owned = options.owner()
     if (!owned) return { ok: false }
     const pages = sheets()
-    if (pages.length === 0) return { ok: false, error: 'The page preview has no pages to export.' }
+    if (pages.length === 0) return { ok: false, error: t('appExportNoPages') }
     const isCurrent = () => owned() && pages.every((page) => page.isConnected)
     try {
       const bytes = await render(pages, isCurrent)
@@ -164,7 +165,7 @@ export function createPdfExportHost(options: PdfExportHostOptions) {
 
     async writeExportImage(dir: string, fileName: string, pngBase64: string): Promise<Result> {
       const images = stagedImages.get(dir)
-      if (!images) return { ok: false, error: 'The page-image export has ended.' }
+      if (!images) return { ok: false, error: t('appExportImagesEnded') }
       images.push({ name: fileName, bytes: fromBase64(pngBase64) })
       return { ok: true, path: fileName }
     },

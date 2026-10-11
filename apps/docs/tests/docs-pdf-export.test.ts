@@ -5,6 +5,7 @@ import JSZip from 'jszip'
 import { PDFDocument } from 'pdf-lib'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { setModuleLang, t } from '@gladoffice/docs-core/i18n/locale'
+import { strings } from '@gladoffice/docs-core/i18n/strings'
 import {
   exportPdf,
   type FileActionContext,
@@ -304,6 +305,29 @@ describe('Docs PDF export host', () => {
     // a finished or unknown target writes nothing
     expect(await ui.host.finishExportImages(cancelled!.dir)).toMatchObject({ ok: false })
     expect(ui.exported).toHaveLength(2)
+  })
+
+  it("Docs PDF export host reports its own failures in the user's language", async () => {
+    const ui = setup()
+    ui.preview.replaceChildren()
+    const dictionary = strings.fr as Record<string, string>
+    const original = { ...dictionary }
+    dictionary.appExportNoPages = 'Aucune page à exporter.'
+    dictionary.appExportImagesEnded = "L'export des images est terminé."
+    setModuleLang('fr')
+    try {
+      expect(await ui.host.exportPdf('Report.docx')).toEqual({
+        ok: false,
+        error: 'Aucune page à exporter.',
+      })
+      expect(await ui.host.writeExportImage('ended', 'Report-01.png', '')).toEqual({
+        ok: false,
+        error: "L'export des images est terminé.",
+      })
+    } finally {
+      setModuleLang('en')
+      Object.assign(dictionary, original)
+    }
   })
 })
 

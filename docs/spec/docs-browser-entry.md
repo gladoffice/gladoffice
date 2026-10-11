@@ -67,8 +67,14 @@ only, and those controls serialize semantic changes back to Markdown. Source/vis
 routing follows its separate contract. Saving commits pending in-place edits before
 capturing the source document and its receipt, as the DOCX save path does.
 
+Errors the shell shows from this entry are in the user's language: a file name Docs
+cannot open, a password-encrypted Word file, a save requested before the document has
+loaded or after it closed, and a Save As type Docs cannot write. Each has a string key;
+the message follows the language current when the error is raised.
+
 Acceptance criteria:
 
+- `Docs browser entry reports open and save failures in the user's language`
 - `Docs browser spelling preserves immediate selection and keyboard input after enabling`
 - `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
 - `Docs first press into an unfocused editor keeps the caret at the press`

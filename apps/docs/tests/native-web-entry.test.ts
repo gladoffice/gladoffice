@@ -21,6 +21,7 @@ import type {
 } from '@gladoffice/platform'
 import { createPlatform } from '@gladoffice/platform'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { strings } from '@gladoffice/docs-core/i18n/strings'
 import { mountEditor } from '../src/web/mount'
 import { getDocsWebHost, setDocsWebHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
@@ -1327,4 +1328,35 @@ it('Docs browser entry refuses password encryption without an alert of its own',
   await editorReady()
   expect(await window.desktop.setDocPassword('Source.docx', 'secret')).toEqual({ ok: false })
   expect(view.ctx.platform.dialogs.alert).not.toHaveBeenCalled()
+})
+
+/** Stand-in French strings for keys that may still carry English placeholders. */
+function frenchStrings(values: Record<string, string>) {
+  const dictionary = strings.fr as Record<string, string>
+  const original = { ...dictionary }
+  cleanups.push(() => void Object.assign(dictionary, original))
+  Object.assign(dictionary, values)
+}
+
+it("Docs browser entry reports open and save failures in the user's language", async () => {
+  frenchStrings({
+    appDocsSourceUnsupported: 'FR source',
+    appDocsEncryptedUnsupported: 'FR chiffré',
+    appDocsSaveAsUnsupported: 'FR type {format}',
+    appDocsClosed: 'FR fermé',
+  })
+  const french = (file: OfficeFile) => ({ ...context(file), lang: 'fr' })
+  const source = await docx()
+  const target = document.body.appendChild(document.createElement('div'))
+  await expect(mountEditor(target, french({ ...source, name: 'Notes.xyz' }))).rejects.toThrow(
+    'FR source',
+  )
+  const encrypted = { ...source, bytes: new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]) }
+  await expect(mountEditor(target, french(encrypted))).rejects.toThrow('FR chiffré')
+  const handle = await mountEditor(target, french(source))
+  cleanups.push(() => handle.dispose())
+  await editorReady()
+  await expect(handle.save({ format: 'xyz' })).rejects.toThrow('FR type xyz')
+  handle.dispose()
+  await expect(handle.save()).rejects.toThrow('FR fermé')
 })

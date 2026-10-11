@@ -557,4 +557,13 @@ export const hi = {
   appDocsConverterStart: 'दस्तावेज़ कनवर्टर शुरू हो रहा है…',
   appDocsConverterConvert: 'दस्तावेज़ को कनवर्ट किया जा रहा है… {percent}',
   appDocsConverterCancelled: 'दस्तावेज़ का रूपांतरण रद्द कर दिया गया।',
+  // English placeholders pending translation
+  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsEncryptedUnsupported:
+    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
+  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
+  appDocsClosed: 'This document is closed.',
+  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
+  appExportNoPages: 'The page preview has no pages to export.',
+  appExportImagesEnded: 'The page-image export has ended.',
 } satisfies Record<keyof typeof zh, string>

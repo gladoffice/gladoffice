@@ -5256,12 +5256,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   }
   async function serializeDocument() {
-    if (disposed || editor.isDestroyed) throw new Error('This document is closed')
+    if (disposed || editor.isDestroyed) throw new Error(t('appDocsClosed'))
     await waitForFullContent(editor.view)
     window.dispatchEvent(new Event('ai-docs-commit-tables'))
     const current = fileCtxRef.current
     const context = current.settleFontSettings ? await current.settleFontSettings() : current
-    if (disposed || editor.isDestroyed || !context.doc) throw new Error('This document is closed')
+    if (disposed || editor.isDestroyed || !context.doc) throw new Error(t('appDocsClosed'))
     editor.view.dispatch(closeHistory(editor.state.tr))
     const snapshot = snapshotFor(context)
     const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined })
