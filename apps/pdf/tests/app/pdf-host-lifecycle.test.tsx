@@ -218,3 +218,35 @@ it('PDF unopened original bytes retain an adopted Save As identity during recove
     bytes: original.bytes,
   });
 });
+
+function editDuringSerialization(count: number) {
+  const real = session.currentDocumentBytes;
+  const serialize = vi.spyOn(session, 'currentDocumentBytes');
+  for (let i = 0; i < count; i++)
+    serialize.mockImplementationOnce(async () => {
+      const bytes = await real();
+      useDocumentStore.getState().bump();
+      return bytes;
+    });
+  return serialize;
+}
+
+it('PDF save retries once when an edit lands during serialization', async () => {
+  await open();
+  const serialize = editDuringSerialization(1);
+  const file = await handle!.save();
+  expect(file.bytes.length).toBeGreaterThan(0);
+  expect(serialize).toHaveBeenCalledTimes(2);
+});
+
+it('PDF save reports a failure, not a cancel, when edits keep landing during serialization', async () => {
+  await open();
+  editDuringSerialization(2);
+  const error = await handle!.save().then(
+    () => null,
+    (e: unknown) => e as Error,
+  );
+  expect(error?.name).not.toBe('AbortError');
+  expect(error?.message).toBe('The PDF could not be saved. Your edits are still open.');
+  expect(useDocumentStore.getState().dirty).toBe(true);
+});
