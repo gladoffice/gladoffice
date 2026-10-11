@@ -23,7 +23,7 @@ describe('shell-safe Docs writer helpers', () => {
   it('keeps the canonical exports and a by-language directive', () => {
     expect(writer.DOC_MAX_CHARS).toBe(DOC_MAX_CHARS)
     expect(writer.buildDocWriterRequest).toBe(buildDocWriterRequest)
-    expect(buildDocWriterRequest({ plan: 'p', instruction: '' }, '').system).toContain(HTML_RULES)
+    expect(buildDocWriterRequest({ plan: 'p' }, '').system).toContain(HTML_RULES)
     setModuleLang('fr')
     expect(aiLangDirective()).toBe(aiLangDirectiveFor('fr'))
     expect(aiLangDirectiveFor('de')).toContain('Deutsch')

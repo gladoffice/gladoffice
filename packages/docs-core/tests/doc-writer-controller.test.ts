@@ -6,7 +6,6 @@ import { createDocWriterController, type DocWriterSnapshot } from '../src/ai/doc
 
 const spec = {
   plan: 'Introduction and conclusion',
-  instruction: 'Write a report.',
   context: 'Founded in 1999.',
 }
 function transportFixture() {

@@ -179,11 +179,7 @@ export function createAgentWriterHost(options: AgentWriterHostOptions): AgentWri
     if (active !== write) stopWatching()
     let result: AgentWriterResult
     try {
-      result = await controller.write(
-        { ...request.spec, instruction: '' },
-        () => {},
-        write.abort.signal,
-      )
+      result = await controller.write(request.spec, () => {}, write.abort.signal)
     } catch {
       result = { ok: false }
     }

@@ -28,8 +28,6 @@ export interface DocWriteSpec {
   plan: string
   title?: string | undefined
   context?: string | undefined
-  /** the user's own request, verbatim */
-  instruction: string
 }
 
 export interface DocWriteResult {
@@ -70,12 +68,9 @@ export function buildDocWriterRequest(
   const context = spec.context?.trim()
     ? `\n\n## Reference material (all names, figures and facts come from here)\n${spec.context.slice(0, CONTEXT_CAP)}`
     : ''
-  const instruction = spec.instruction.trim()
-    ? `\n\n## The user's request\n${spec.instruction.slice(0, 2000)}`
-    : ''
   return {
     system: WRITER_SYSTEM + langDirective,
-    user: `## Plan\n${spec.title ? `Title: ${spec.title}\n` : ''}${spec.plan.slice(0, 6000)}${context}${instruction}\n\nWrite the content now.`,
+    user: `## Plan\n${spec.title ? `Title: ${spec.title}\n` : ''}${spec.plan.slice(0, 6000)}${context}\n\nWrite the content now.`,
   }
 }
 

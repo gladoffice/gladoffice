@@ -1036,7 +1036,6 @@ async function writeDocument(
         plan,
         title: str(call.input.title),
         context: str(call.input.context),
-        instruction: '',
       },
       (html) => draft.update(html),
       signal,

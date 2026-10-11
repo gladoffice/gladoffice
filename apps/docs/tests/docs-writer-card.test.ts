@@ -57,7 +57,7 @@ it('the writer card renders progress Stop and Keep Discard in the live language'
   expect(target.textContent?.trim()).toBe('')
   const pending = writer
     .forRun({ runId: 'run', input: { afterBlockIndex: 0 } })
-    .write({ plan: 'Plan', instruction: '' }, () => {})
+    .write({ plan: 'Plan' }, () => {})
   onUpdate({ status: 'writing', writeId: 3, html: '<p>a</p><p>b</p>', blocks: 2 })
   flushSync()
   expect(target.querySelector('[role="status"]')?.textContent).toContain(
