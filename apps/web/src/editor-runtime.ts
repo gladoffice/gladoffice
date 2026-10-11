@@ -219,13 +219,16 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       } catch (error) {
         send(captureFailure(error, data.requestId, messageForError(error)))
       }
-    } else if (data.type === 'saved')
+    } else if (data.type === 'saved') {
+      // The event first: Docs listens for it with `clean`, and its handle call that
+      // follows finds the save already adopted.
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-complete', {
           detail: { file: data.file, result: data.result, clean: data.clean },
         }),
       )
-    else if (data.type === 'theme') {
+      handle?.saved?.(data.file)
+    } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
       handle?.setTheme?.(effectiveTheme(currentTheme))

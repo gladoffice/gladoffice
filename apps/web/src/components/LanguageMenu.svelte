@@ -6,9 +6,12 @@
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { changeLanguage } from '../lib/language-switch'
 
-  // Opens on mouse hover, on tap or click, and from the keyboard.
+  // Opens on mouse hover, on tap or click, and on keyboard focus (docs/spec/shell.md).
   let open = $state(false)
+  // the last input: a pointer type, or 'keyboard'
   let pointer = 'mouse'
+  // set while the menu hands focus back to its button, which must not reopen it
+  let returning = false
   let closeTimer: number | undefined
   let root: HTMLElement
   let list = $state<HTMLElement>()
@@ -32,22 +35,32 @@
   function leave(event: PointerEvent): void {
     if (event.pointerType === 'mouse') closeTimer = window.setTimeout(hide, 250)
   }
-  function press(): void {
+  function press(event: MouseEvent): void {
+    // Enter and Space click with detail 0
+    const keyboard = event.detail === 0
     // A mouse already opened the menu by hovering; a tap or a key toggles it.
-    if (pointer === 'mouse' && open) return
+    if (!keyboard && pointer === 'mouse' && open) return
     if (open) hide()
-    else show(pointer !== 'mouse' && pointer !== 'touch')
+    else show(keyboard || (pointer !== 'mouse' && pointer !== 'touch'))
+  }
+  function focused(): void {
+    if (pointer === 'keyboard' && !returning) show()
+  }
+  function returnFocus(): void {
+    returning = true
+    root.querySelector<HTMLElement>('.language-button')?.focus()
+    returning = false
   }
   async function choose(lang: Lang): Promise<void> {
     hide()
-    root.querySelector<HTMLElement>('.language-button')?.focus()
+    returnFocus()
     await changeLanguage(lang)
   }
   function keydown(event: KeyboardEvent): void {
     if (event.key === 'Escape' && open) {
       event.preventDefault()
       hide()
-      root.querySelector<HTMLElement>('.language-button')?.focus()
+      returnFocus()
       return
     }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
@@ -64,11 +77,12 @@
     items[next]?.focus()
   }
   function outside(event: PointerEvent): void {
+    pointer = event.pointerType
     if (open && !root.contains(event.target as Node)) hide()
   }
 </script>
 
-<svelte:window onpointerdown={outside} />
+<svelte:window onpointerdown={outside} onkeydowncapture={() => (pointer = 'keyboard')} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
@@ -76,7 +90,6 @@
   bind:this={root}
   onpointerenter={enter}
   onpointerleave={leave}
-  onpointerdown={(event) => (pointer = event.pointerType)}
   onkeydown={keydown}
   onfocusout={(event) => {
     if (!root.contains(event.relatedTarget as Node)) hide()
@@ -89,6 +102,7 @@
     aria-expanded={open}
     aria-label={t('language')}
     title={t('language')}
+    onfocus={focused}
     onclick={press}>{@html icon('language')}</button
   >
   {#if open}

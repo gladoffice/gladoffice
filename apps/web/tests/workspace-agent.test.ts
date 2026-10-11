@@ -30,6 +30,7 @@ const f = vi.hoisted(() => ({
     export: vi.fn(),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
   },
   confirm: vi.fn(async () => 'discard'),
 }))
@@ -118,7 +119,10 @@ beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
   handles.length = 0
-  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
   vi.stubGlobal('fetch', vi.fn())
   for (const key of [
     '__gladofficeAiSessionVault',

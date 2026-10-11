@@ -28,6 +28,7 @@ const f = vi.hoisted(() => ({
     export: vi.fn(),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
@@ -81,7 +82,10 @@ beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
   contexts = []
-  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
   save = vi.fn(async (options?: EditorSaveOptions) => {
     const format = options?.format ?? 'docx'
     return {

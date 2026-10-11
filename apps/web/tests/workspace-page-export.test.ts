@@ -22,6 +22,7 @@ const f = vi.hoisted(() => ({
     export: vi.fn(async (_file: unknown): Promise<'file-system' | 'download'> => 'download'),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
   },
   notify: vi.fn(),
 }))
@@ -67,7 +68,10 @@ beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
   contexts = []
-  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
   workspace = await import('../src/lib/workspace.svelte')
 })
 afterEach(async () => {

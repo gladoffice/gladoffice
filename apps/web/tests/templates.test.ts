@@ -32,6 +32,19 @@ describe('templates open as new documents', () => {
     expect(types).not.toContain(TEMPLATE)
   })
 
+  it('a template whose part inflates past its declared size is refused before unzipping', async () => {
+    const parts = unzipSync(potx())
+    const name = 'ppt/media/bomb.bin'
+    parts[name] = new Uint8Array(4 * 1024 * 1024)
+    const bytes = zipSync(parts, { level: 9 })
+    // the central directory claims 300 bytes for megabytes of zeros
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    const central = Buffer.from(bytes).lastIndexOf(Buffer.from(name)) - 46
+    view.setUint32(central + 24, 300, true)
+    const file = { id: 'a', name: 'Bomb.potx', bytes, mimeType: '', lastModified: 1 }
+    await expect(fromTemplate(file)).rejects.toThrow(/zip rejected/)
+  })
+
   it('PowerPoint and Excel variants route to their editors', () => {
     for (const name of ['a.pptm', 'a.ppsx', 'a.potx']) expect(fileKind(name)).toBe('slides')
     for (const name of ['a.xltx', 'a.xltm']) expect(fileKind(name)).toBe('sheets')

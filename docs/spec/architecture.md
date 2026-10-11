@@ -118,6 +118,9 @@ LibreOffice do.
     content type, names the copy `<stem>.pptx` (`.xlsx`, `.xlsm`) under a new id, and
     the first save asks where. Acceptance: `templates open as new documents`, `a pptm
 keeps its macros and its type when edited`, `a potx opens as a new presentation`.
+    The package passes the engines' zip bomb limits (`@gladoffice/zip-gate`) before it
+    is unzipped: `a template whose part inflates past its declared size is refused
+before unzipping`.
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a worker only when such a file is opened or saved. It turns doc, ppt, xls,
   odt, odp, ods and rtf into OOXML for the editors and back on Save As, and lists what
@@ -154,13 +157,17 @@ after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
   never caches AI traffic. "Update ready · Reload" is offered only when a newer worker
   waits behind the one already in control; a first install is never an update, even
   when the browser (WebKit) reports the new worker as both waiting and controlling
-  (`apps/web/tests/service-worker.test.ts`). The PWA manifest makes GladOffice installable and registers file
-  handlers for its formats.
+  (`apps/web/tests/service-worker.test.ts`). The worker registers on `load`, or at once
+  when the page finished loading before the shell asked (`registers the worker at once
+when the page finished loading before the call`). The PWA manifest makes GladOffice
+  installable and registers file handlers for its formats.
 - **Cloudflare Pages (free plan) limits:**
   - at most 20,000 files;
   - at most 25 MiB per file;
   - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
-    assets.
+    assets. The CSP allows no form submissions (`form-action 'none'`). It is a header
+    only: the desktop app loads the same `dist/` under its own CSP, and a second policy
+    in a `<meta>` tag would also apply there and block its IPC.
 
   The build fails if either limit is exceeded (`check-web-build`).
 

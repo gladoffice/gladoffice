@@ -26,7 +26,11 @@ In right-to-left languages the order mirrors.
   tab. Arrow keys move between tabs.
 - **Language menu.**
   - A language icon. Hovering it (mouse) or tapping it (touch) opens a menu that lists each
-    language in its own script; keyboard focus opens it too.
+    language in its own script; keyboard focus opens it too, and Enter or Space on the
+    button toggles it. Focus returning to the button after a choice or Escape does not
+    reopen it. Tests (`apps/web/tests/components/language-menu.test.ts`):
+    - `the language menu opens on keyboard focus and Enter toggles it closed and open`
+    - `choosing a language from the keyboard closes the menu and keeps it closed`
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
@@ -84,6 +88,11 @@ In right-to-left languages the order mirrors.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
+  - Renaming is not converting: a picked name must keep the file's extension, in every
+    editor, before anything is written. Plain text (Code & Text) may take any name,
+    except RTF, which stays a document. Tests:
+    - `rejects a workbook saved under a .csv name before opening a writer`
+    - `lets plain text take another extension`
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
@@ -119,6 +128,13 @@ timeout`, `a save that stops reporting progress still times out`.
   - A recovery copy is written within seconds of each edit.
   - Open tabs come back after a reload.
   - Closing a tab with unsaved changes asks Save, Discard or Cancel.
+  - A successful save removes the tab's recovery copy, unless the user edited during
+    the save (the next recovery copy then follows). A recovery copy written before the
+    save is older than the saved file and is never restored over it. Test:
+    `a successful save removes an older recovery copy so a reload opens the saved file`.
+  - Closing a clean tab that has no saved file (a new document, or a converted copy of
+    an opened CSV, XLS or ODS file) removes its recovery copy, so the next start does
+    not offer it. Test: `closing an untouched new document leaves no recovery copy`.
 - Every editor shows the same **File** menu: Open, Save, Save As, then that editor's
   export items.
 - **PowerPoint files** open in a Slides tab, with a strip above the editor when the

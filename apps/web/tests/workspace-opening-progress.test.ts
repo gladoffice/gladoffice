@@ -22,6 +22,7 @@ const f = vi.hoisted(() => ({
     export: vi.fn(),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),
@@ -54,7 +55,10 @@ const file: OfficeFile = {
 beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
-  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
   workspace = await import('../src/lib/workspace.svelte')
 })
 afterEach(async () => {

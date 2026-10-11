@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { downloadFile, inputFiles, mimeTypeForName, pickerTypes } from './browser'
 import { IndexedDbStorage } from './storage'
+import { isTextFile } from './text'
 import {
   isPlatformCancellation,
   PlatformError,
@@ -282,16 +283,19 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         handle = (await storage.get<StoredHandle>('handles', input.id))?.handle
       if (!handle && picker) handle = await selectTarget()
     }
-    const sourceExtension = input.name.split('.').pop()?.toLowerCase()
-    const targetExtension = handle?.name.split('.').pop()?.toLowerCase() ?? ''
-    // Renaming encoded bytes is not a conversion: the target must carry the format's extension.
+    const extensionOf = (name: string) =>
+      name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
+    const sourceExtension = extensionOf(input.name)
+    const targetExtension = handle ? extensionOf(handle.name) : ''
+    // Renaming encoded bytes is not a conversion: the target must carry the format's
+    // extension, in every editor. Plain text may take any name; RTF stays a document.
     if (
       handle &&
       (saveOptions.extensions
         ? !saveOptions.extensions.some((extension) => extension.toLowerCase() === targetExtension)
         : sourceExtension &&
-          ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf'].includes(sourceExtension) &&
-          targetExtension !== sourceExtension)
+          targetExtension !== sourceExtension &&
+          (sourceExtension === 'rtf' || !isTextFile(input.bytes)))
     )
       throw new PlatformError(
         saveOptions.extensions

@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: Apache-2.0
+// The language menu from the keyboard (docs/spec/shell.md, Language menu): keyboard
+// focus opens it, and Enter on its button toggles it.
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { fireEvent } from '@testing-library/dom'
+import { flushSync, mount, unmount } from 'svelte'
+
+const change = vi.hoisted(() => vi.fn(async () => {}))
+vi.mock('../../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => 'en',
+}))
+vi.mock('../../src/lib/language-switch', () => ({ changeLanguage: change }))
+
+const { default: LanguageMenu } = await import('../../src/components/LanguageMenu.svelte')
+
+let component: ReturnType<typeof mount> | undefined
+let button: HTMLButtonElement
+let outside: HTMLButtonElement
+beforeEach(() => {
+  outside = document.createElement('button')
+  document.body.append(outside)
+  const target = document.createElement('div')
+  document.body.append(target)
+  component = mount(LanguageMenu, { target })
+  flushSync()
+  button = target.querySelector<HTMLButtonElement>('#language-button')!
+})
+afterEach(async () => {
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+})
+
+/** Enter on a focused button: a key press, then the click it causes (detail 0). */
+function enter(element: HTMLElement) {
+  fireEvent.keyDown(element, { key: 'Enter' })
+  fireEvent.click(element, { detail: 0 })
+  flushSync()
+}
+const expanded = () => button.getAttribute('aria-expanded')
+
+it('the language menu opens on keyboard focus and Enter toggles it closed and open', () => {
+  outside.focus()
+  fireEvent.keyDown(outside, { key: 'Tab' })
+  button.focus()
+  flushSync()
+  expect(expanded()).toBe('true')
+  // focus stays on the button, so Tab moves on past the menu
+  expect(document.activeElement).toBe(button)
+  enter(button)
+  expect(expanded()).toBe('false')
+  enter(button)
+  expect(expanded()).toBe('true')
+})
+
+it('the language menu does not open when a pointer press focuses its button', () => {
+  fireEvent.pointerDown(button, { pointerType: 'touch' })
+  button.focus()
+  flushSync()
+  expect(expanded()).toBe('false')
+})
+
+it('choosing a language from the keyboard closes the menu and keeps it closed', async () => {
+  fireEvent.keyDown(outside, { key: 'Tab' })
+  button.focus()
+  flushSync()
+  fireEvent.keyDown(button, { key: 'ArrowDown' })
+  flushSync()
+  await vi.waitFor(() => expect(document.activeElement?.getAttribute('role')).toBe('menuitemradio'))
+  const item = document.activeElement as HTMLElement
+  enter(item)
+  await vi.waitFor(() => expect(change).toHaveBeenCalled())
+  expect(document.activeElement).toBe(button)
+  expect(expanded()).toBe('false')
+})

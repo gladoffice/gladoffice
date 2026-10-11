@@ -82,19 +82,27 @@ export function askSaveGesture(file: OfficeFile, options: SaveOptions): Promise<
   return askGesture(file.name, () => platform.files.save(file, options))
 }
 
-/** Ask for a click before an action that opens a save picker after a long wait. */
+/**
+ * Ask for a click before an action that opens a save picker after a long wait.
+ * A newer request cancels an older one, whose caller would otherwise wait forever.
+ */
 export function askGesture<T>(name: string, run: () => Promise<T>): Promise<T> {
+  dialogs.saveReady?.cancel()
   return new Promise((resolve, reject) => {
-    dialogs.saveReady = {
-      name,
-      start() {
-        dialogs.saveReady = undefined
-        run().then(resolve, reject)
-      },
-      cancel() {
-        dialogs.saveReady = undefined
-        reject(new DOMException('Save canceled', 'AbortError'))
-      },
+    let settled = false
+    // $state stores a proxy of the request, so it is recognized by its functions
+    const settle = (): boolean => {
+      if (settled) return false
+      settled = true
+      if (dialogs.saveReady?.start === start) dialogs.saveReady = undefined
+      return true
     }
+    function start(): void {
+      if (settle()) run().then(resolve, reject)
+    }
+    function cancel(): void {
+      if (settle()) reject(new DOMException('Save canceled', 'AbortError'))
+    }
+    dialogs.saveReady = { name, start, cancel }
   })
 }
