@@ -160,7 +160,9 @@ after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
   - at most 20,000 files;
   - at most 25 MiB per file;
   - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
-    assets.
+    assets. The CSP allows no form submissions (`form-action 'none'`). It is a header
+    only: the desktop app loads the same `dist/` under its own CSP, and a second policy
+    in a `<meta>` tag would also apply there and block its IPC.
 
   The build fails if either limit is exceeded (`check-web-build`).
 

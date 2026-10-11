@@ -16,6 +16,12 @@ describe('shipped static headers', () => {
       expect(headers['Content-Security-Policy']).toContain("media-src 'self' data: blob:;")
     }
   })
+  it('allows no form submissions from any page', () => {
+    for (const path of ['/', '/index.html', '/editor.html'])
+      expect(headersForPath(rules, path)['Content-Security-Policy']).toContain(
+        "form-action 'none';",
+      )
+  })
   it('isolates every page across origins, for the threaded office-format converter', () => {
     for (const path of [
       '/',
