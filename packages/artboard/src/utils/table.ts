@@ -262,6 +262,7 @@ export function setCellText(t: TableElement, row: number, col: number, from: Tex
   if (matters) cell.paragraphs = paragraphs
   else delete cell.paragraphs
   if (from.verticalAlign && from.verticalAlign !== 'top') cell.verticalAlign = from.verticalAlign
+  else delete cell.verticalAlign
 }
 
 /** the top-left cell whose span covers (row, col) */

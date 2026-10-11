@@ -146,9 +146,10 @@ export function normalizeText(el: TextElement): void {
         for (const k of RUN_STYLE_KEYS) if (r[k] === base[k]) delete (r as TextRunStyle)[k]
   }
   strip()
-  // an override every run shares belongs to the base
+  // an override every run shares belongs to the base (links and highlights belong to runs)
   const flat = runs.flat()
   for (const k of RUN_STYLE_KEYS) {
+    if (k === 'href' || k === 'highlight') continue
     const v = flat[0][k]
     if (v !== undefined && flat.every((r) => r[k] === v))
       (el as unknown as Record<string, unknown>)[k] = v

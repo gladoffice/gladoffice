@@ -66,6 +66,7 @@ function scaleInternals(el: CanvasElement, s: number) {
         child.width *= s
         child.height *= s
         scaleInternals(child, s)
+        if (child.type === 'table') scaleTable(child, child.width, child.height)
       }
       break
   }

@@ -240,4 +240,13 @@ describe('gladoffice keeps tables and drops malformed cells', () => {
     setCellText(t, 0, 0, plain)
     expect(t.rows[0]!.cells[0]).toEqual({ text: 'Sum' })
   })
+
+  it('a cell set back to top vertical alignment loses its old one', () => {
+    const t = createTable({ rows: 1, cols: 1 })
+    t.rows[0]!.cells[0]!.verticalAlign = 'bottom'
+    const text = cellText(t, cellBoxes(t)[0]!)
+    text.verticalAlign = 'top'
+    setCellText(t, 0, 0, text)
+    expect(t.rows[0]!.cells[0]!.verticalAlign).toBeUndefined()
+  })
 })
