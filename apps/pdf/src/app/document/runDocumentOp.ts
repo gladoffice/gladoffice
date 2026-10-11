@@ -14,6 +14,16 @@ import { saveDocument } from './saveDocument';
 
 let running = false;
 
+/**
+ * Another operation owns the document: one of ours, or an overlay that does not
+ * hold `running` (N-up, split, print, conversion). A pending font load is waited
+ * out instead, by `currentDocumentBytes`.
+ */
+function blocked(): boolean {
+  const busy = useUiStore.getState().busy;
+  return running || (!!busy && busy !== 'textFonts');
+}
+
 /** Thrown by an operation to abandon it quietly (nothing changes, no error dialog). */
 export class DocumentOpCancelled extends Error {
   constructor() {
@@ -124,7 +134,7 @@ export async function runDocumentOp(
   op: (doc: PdfDocument) => void | Promise<void>,
   opts: DocumentOpOptions = {},
 ): Promise<boolean> {
-  if (running) return false;
+  if (blocked()) return false;
   running = true;
   try {
     return await withBusy(label, async () => {
@@ -178,7 +188,7 @@ export async function runBytesOp(
   op: (bytes: Uint8Array) => Promise<Uint8Array>,
   opts: DocumentOpGuard = {},
 ): Promise<boolean> {
-  if (running) return false;
+  if (blocked()) return false;
   running = true;
   try {
     return await withBusy(label, async () => {

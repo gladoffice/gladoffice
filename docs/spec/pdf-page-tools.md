@@ -100,6 +100,11 @@ before serialization, and pass the guard into candidate-byte replacement. The
 replacement rechecks after reopening and returns the installed document receipt.
 Only the still-current receipt records history and dirtiness. A cancellation
 disposes the candidate without an error dialog or a new history entry.
+Neither starts while the busy overlay belongs to other work (N-up, grid split,
+print, conversion), so a document operation can never clear that overlay; a pending
+font load is the one overlay they wait out.
+
+- `PDF document operations never run under another busy overlay or clear it`
 
 ## Validation boundaries
 

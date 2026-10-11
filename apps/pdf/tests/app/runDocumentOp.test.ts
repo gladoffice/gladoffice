@@ -5,7 +5,13 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { pageActions } from '@/app/document/pageActions';
-import { redoDocumentOp, undoDocumentOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import {
+  redoDocumentOp,
+  runBytesOp,
+  undoDocumentOp,
+  runDocumentOp,
+} from '@/app/document/runDocumentOp';
+import { useUiStore } from '@/app/stores/uiStore';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 
 describe('document operations pipeline', () => {
@@ -77,5 +83,19 @@ describe('document operations pipeline', () => {
     expect(useDocumentStore.getState().pages.map((p) => Math.round(p.width))).toEqual([
       842, 842, 595,
     ]);
+  });
+
+  it('PDF document operations never run under another busy overlay or clear it', async () => {
+    const history = useHistoryStore.getState().past.length;
+    for (const busy of ['nup', 'print']) {
+      useUiStore.getState().setBusy(busy);
+      expect(await runDocumentOp('rotate', () => {})).toBe(false);
+      expect(await runBytesOp('reorder', async (bytes) => bytes.slice())).toBe(false);
+      expect(useUiStore.getState().busy).toBe(busy);
+    }
+    useUiStore.getState().setBusy('textFonts');
+    expect(await pageActions.rotate([0], 1)).toBe(true);
+    useUiStore.getState().setBusy(null);
+    expect(useHistoryStore.getState().past).toHaveLength(history + 1);
   });
 });
