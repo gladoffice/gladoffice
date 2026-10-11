@@ -519,8 +519,7 @@ export const es = {
   appAppliedToSelection: 'Aplicado a la selección actual.',
   appCommandFailed: 'No se puede aplicar el comando.',
   appColumnLabel: 'Columna {col}',
-  appBridgeUnavailable:
-    'El puente de archivos de escritorio no está disponible. Reinicie la aplicación Electron.',
+  appBridgeUnavailable: 'La apertura de archivos no está disponible. Recargue la página.',
   appOpenCanceled: 'Selección de libro cancelada.',
   appOpeningWorkbook: 'Abriendo libro…',
   appOpened: 'Se abrió {name} — las ediciones de celdas se vuelven a guardar con ⌘S.',

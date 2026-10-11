@@ -465,7 +465,7 @@ export const ar = {
   appAppliedToSelection: 'طُبّق على التحديد الحالي.',
   appCommandFailed: 'يتعذر تطبيق الأمر.',
   appColumnLabel: 'العمود {col}',
-  appBridgeUnavailable: 'جسر ملفات سطح المكتب غير متوفر. أعد تشغيل تطبيق Electron.',
+  appBridgeUnavailable: 'فتح الملفات غير متاح. أعد تحميل الصفحة.',
   appOpenCanceled: 'أُلغي اختيار المصنف.',
   appOpeningWorkbook: 'جارٍ فتح المصنف…',
   appOpened: 'فُتح {name} — تُحفظ تعديلات الخلايا في الملف بـ ⌘S.',

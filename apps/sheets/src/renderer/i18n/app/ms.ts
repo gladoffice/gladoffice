@@ -486,7 +486,7 @@ export const ms = {
   appAppliedToSelection: 'Digunakan pada pilihan semasa.',
   appCommandFailed: 'Tidak dapat menggunakan perintah.',
   appColumnLabel: 'Lajur {col}',
-  appBridgeUnavailable: 'Jambatan fail desktop tidak tersedia. Mulakan semula aplikasi Electron.',
+  appBridgeUnavailable: 'Pembukaan fail tidak tersedia. Muat semula halaman.',
   appOpenCanceled: 'Pemilihan buku kerja dibatalkan.',
   appOpeningWorkbook: 'Membuka buku kerja…',
   appOpened: '{name} dibuka — suntingan sel disimpan semula dengan ⌘S.',

@@ -116,7 +116,7 @@ describe('saveWorkbookViaSidecar', () => {
           endRow: 9_999,
           startColumn: 1,
           endColumn: 1,
-          value: 'merrick',
+          value: 'example',
         },
       ],
     })
@@ -124,10 +124,10 @@ describe('saveWorkbookViaSidecar', () => {
     const savedZip = await JSZip.loadAsync(await readFile(targetPath))
     const sheet = await savedZip.file('xl/worksheets/sheet1.xml')?.async('text')
     expect(sheet).toContain(
-      '<c r="B2" t="inlineStr"><is><t xml:space="preserve">merrick</t></is></c>',
+      '<c r="B2" t="inlineStr"><is><t xml:space="preserve">example</t></is></c>',
     )
     expect(sheet).toContain(
-      '<c r="B10000" t="inlineStr"><is><t xml:space="preserve">merrick</t></is></c>',
+      '<c r="B10000" t="inlineStr"><is><t xml:space="preserve">example</t></is></c>',
     )
   })
 
@@ -162,7 +162,7 @@ describe('saveWorkbookViaSidecar', () => {
           endRow: 9,
           startColumn: 1,
           endColumn: 1,
-          value: 'merrick',
+          value: 'example',
         },
       ],
     })
@@ -173,10 +173,10 @@ describe('saveWorkbookViaSidecar', () => {
       '<c r="B1" t="inlineStr"><is><t xml:space="preserve">Owner</t></is></c>',
     )
     expect(sheet).toContain(
-      '<c r="B2" t="inlineStr"><is><t xml:space="preserve">merrick</t></is></c>',
+      '<c r="B2" t="inlineStr"><is><t xml:space="preserve">example</t></is></c>',
     )
     expect(sheet).toContain(
-      '<c r="B10" t="inlineStr"><is><t xml:space="preserve">merrick</t></is></c>',
+      '<c r="B10" t="inlineStr"><is><t xml:space="preserve">example</t></is></c>',
     )
     expect(sheet).toContain('<dimension ref="A1:D10"/>')
   })

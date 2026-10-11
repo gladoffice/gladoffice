@@ -44,7 +44,6 @@ import type {
   AiSettings,
   AiStreamChunk,
   AiStreamRequest,
-  LegacyCloudAccountStatus,
 } from '@gladoffice/ai-provider'
 import type { HeadlessExportTarget } from '@gladoffice/ui/headless-export'
 import type { FaceVerticalMetrics } from '@gladoffice/font-metrics'
@@ -61,7 +60,6 @@ export type {
   AiSettings,
   AiStreamChunk,
   AiStreamRequest,
-  LegacyCloudAccountStatus,
 } from '@gladoffice/ai-provider'
 export { AI_PROVIDERS } from '@gladoffice/ai-provider/browser'
 
@@ -493,10 +491,6 @@ export interface DesktopApi {
   /** start a streaming AI call; deltas arrive via onAiStream with the same requestId */
   aiStream(request: AiStreamRequest): Promise<void>
   aiStreamCancel(requestId: string): Promise<void>
-  /** LegacyCloud account status (gsk login state); withEmail also returns the email (needs a network request, slower) */
-  aiGskStatus(withEmail?: boolean): Promise<LegacyCloudAccountStatus>
-  /** Open the browser to log in to LegacyCloud (fire-and-forget; aiGskStatus flips to logged-in when done) */
-  aiGskLogin(): Promise<void>
   webSearch(
     query: string,
     maxResults?: number,
@@ -529,7 +523,7 @@ export interface DesktopApi {
     requirements: string
   }): Promise<{ text?: string; error?: string }>
   fetchImage(url: string): Promise<{ base64: string; mime: string } | null>
-  /** AI image generation via the LegacyCloud cloud channel (requires login + cloud tools) */
+  /** AI image generation through the configured media provider */
   aiGenerateImage(op: {
     prompt: string
     aspectRatio?: string

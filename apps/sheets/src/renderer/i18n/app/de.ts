@@ -524,8 +524,7 @@ export const de = {
   appAppliedToSelection: 'Auf die aktuelle Auswahl angewendet.',
   appCommandFailed: 'Der Befehl kann nicht angewendet werden.',
   appColumnLabel: 'Spalte {col}',
-  appBridgeUnavailable:
-    'Die Desktop-Dateibrücke ist nicht verfügbar. Starten Sie die Electron-App neu.',
+  appBridgeUnavailable: 'Das Öffnen von Dateien ist nicht verfügbar. Laden Sie die Seite neu.',
   appOpenCanceled: 'Arbeitsmappenauswahl abgebrochen.',
   appOpeningWorkbook: 'Arbeitsmappe wird geöffnet…',
   appOpened: '{name} geöffnet — Zellbearbeitungen werden mit ⌘S zurückgespeichert.',

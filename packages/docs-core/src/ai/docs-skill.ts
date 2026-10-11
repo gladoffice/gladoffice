@@ -55,7 +55,7 @@ export function createDocsSkill(
   // not on wherever the user's live selection has wandered mid-run. The doc
   // snapshot bounds the freeze's validity (see FrozenSelection).
   let frozen: FrozenSelection | null = null
-  /** tools that need a media provider: LegacyCloud login + cloud tools, or a BYOK media key in Settings */
+  /** tools that need a media provider: a BYOK media key in Settings */
   const mediaToolsOff = (): Set<string> => {
     const hidden = new Set<string>()
     if (imageGenAvailable?.() === false) hidden.add('generate_image')

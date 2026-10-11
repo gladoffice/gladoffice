@@ -486,7 +486,7 @@ export const id = {
   appAppliedToSelection: 'Diterapkan pada pilihan saat ini.',
   appCommandFailed: 'Tidak dapat menerapkan perintah.',
   appColumnLabel: 'Kolom {col}',
-  appBridgeUnavailable: 'Jembatan file desktop tidak tersedia. Mulai ulang aplikasi Electron.',
+  appBridgeUnavailable: 'Pembukaan file tidak tersedia. Muat ulang halaman.',
   appOpenCanceled: 'Pemilihan buku kerja dibatalkan.',
   appOpeningWorkbook: 'Membuka buku kerja…',
   appOpened: '{name} dibuka — pengeditan sel disimpan kembali dengan ⌘S.',

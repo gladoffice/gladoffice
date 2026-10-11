@@ -445,7 +445,7 @@ export const he = {
   appAppliedToSelection: 'הוחל על הבחירה הנוכחית.',
   appCommandFailed: 'לא ניתן להחיל את הפקודה.',
   appColumnLabel: 'עמודה {col}',
-  appBridgeUnavailable: 'גשר הקבצים של שולחן העבודה אינו זמין. הפעל מחדש את אפליקציית Electron.',
+  appBridgeUnavailable: 'פתיחת קבצים אינה זמינה. טען את הדף מחדש.',
   appOpenCanceled: 'בחירת חוברת העבודה בוטלה.',
   appOpeningWorkbook: 'פותח חוברת עבודה…',
   appOpened: '{name} נפתח — עריכות תאים נשמרות חזרה עם ⌘S.',

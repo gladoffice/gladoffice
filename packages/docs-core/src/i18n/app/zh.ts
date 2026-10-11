@@ -319,13 +319,11 @@ export const zh = {
   appTabClear: '清除',
   // AI settings
   appAiSettings: 'AI 设置',
-  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: '检测中…',
   appLoggedIn: '已登录',
   appLoggedInEmail: '已登录：{email}',
   appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: '等待浏览器登录…',
-  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: '模型',
   // Context menu
   appCut: '剪切',

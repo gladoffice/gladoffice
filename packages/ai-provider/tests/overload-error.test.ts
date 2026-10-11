@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { isAiOverloadedError } from '../src/overload-error'
 
 describe('isAiOverloadedError', () => {
-  it('matches the LegacyCloud gateway 429 engine-overloaded body', () => {
+  it('matches a hosted gateway 429 engine-overloaded body', () => {
     expect(
       isAiOverloadedError(
         new Error(
@@ -35,9 +35,7 @@ describe('isAiOverloadedError', () => {
   it('never claims credits-exhausted notices (a separate error class)', () => {
     expect(
       isAiOverloadedError(
-        new Error(
-          'Your LegacyCloud credits have been exhausted. Visit legacyCloud.ai/pricing to top up',
-        ),
+        new Error('Your credits have been exhausted. Visit example.com/pricing to top up'),
       ),
     ).toBe(false)
   })
@@ -48,7 +46,7 @@ describe('isAiOverloadedError', () => {
     // billing notice, so the exhausted wording has to win over the status marker.
     expect(
       isAiOverloadedError(
-        new Error('HTTP 429: {"error":{"message":"Your LegacyCloud credits have been exhausted"}}'),
+        new Error('HTTP 429: {"error":{"message":"Your credits have been exhausted"}}'),
       ),
     ).toBe(false)
     expect(

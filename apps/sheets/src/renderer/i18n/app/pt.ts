@@ -520,8 +520,7 @@ export const pt = {
   appAppliedToSelection: 'Aplicado à seleção atual.',
   appCommandFailed: 'Não foi possível aplicar o comando.',
   appColumnLabel: 'Coluna {col}',
-  appBridgeUnavailable:
-    'A ponte de arquivos do desktop está indisponível. Reinicie o aplicativo Electron.',
+  appBridgeUnavailable: 'A abertura de arquivos está indisponível. Recarregue a página.',
   appOpenCanceled: 'Seleção de pasta de trabalho cancelada.',
   appOpeningWorkbook: 'Abrindo pasta de trabalho…',
   appOpened: '{name} aberto — edições de células são salvas de volta com ⌘S.',

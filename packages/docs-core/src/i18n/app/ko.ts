@@ -331,13 +331,11 @@ export const ko = {
   appTabClear: '지우기',
   // AI settings
   appAiSettings: 'AI 설정',
-  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: '확인 중…',
   appLoggedIn: '로그인됨',
   appLoggedInEmail: '로그인됨: {email}',
   appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: '브라우저 로그인 대기 중…',
-  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: '모델',
   // Context menu
   appCut: '잘라내기',

@@ -426,7 +426,7 @@ export const zhTW = {
   appAppliedToSelection: '已套用到目前的選取範圍。',
   appCommandFailed: '無法套用該命令。',
   appColumnLabel: '欄 {col}',
-  appBridgeUnavailable: '桌面檔案橋接不可用。請重新啟動 Electron 應用程式。',
+  appBridgeUnavailable: '無法開啟檔案。請重新整理頁面。',
   appOpenCanceled: '已取消選擇活頁簿。',
   appOpeningWorkbook: '正在開啟活頁簿…',
   appOpened: '已開啟 {name}——儲存格編輯用 ⌘S 儲存回檔案。',

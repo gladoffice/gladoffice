@@ -331,13 +331,11 @@ export const ja = {
   appTabClear: 'クリア',
   // AI settings
   appAiSettings: 'AI 設定',
-  appLegacyCloudAccount: 'Use your own AI provider and API key in Settings.',
   appChecking: '確認中…',
   appLoggedIn: 'サインイン済み',
   appLoggedInEmail: 'サインイン済み:{email}',
   appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
   appWaitingBrowserLogin: 'ブラウザーでのサインインを待っています…',
-  appLoginLegacyCloud: 'Use your own AI provider and API key in Settings.',
   appModel: 'モデル',
   // Context menu
   appCut: '切り取り',

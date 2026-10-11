@@ -499,7 +499,7 @@ export const ru = {
   appAppliedToSelection: 'Применено к текущему выделению.',
   appCommandFailed: 'Не удаётся применить команду.',
   appColumnLabel: 'Столбец {col}',
-  appBridgeUnavailable: 'Мост файлов рабочего стола недоступен. Перезапустите приложение Electron.',
+  appBridgeUnavailable: 'Открытие файлов недоступно. Перезагрузите страницу.',
   appOpenCanceled: 'Выбор книги отменён.',
   appOpeningWorkbook: 'Открытие книги…',
   appOpened: '{name} открыт — изменения ячеек сохраняются обратно с помощью ⌘S.',

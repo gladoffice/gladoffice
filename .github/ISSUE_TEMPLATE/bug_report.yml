@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice.
 name: Bug report
 description: Something is broken or behaves unexpectedly
 labels: [bug]
@@ -7,17 +6,19 @@ body:
   - type: dropdown
     id: app
     attributes:
-      label: App
-      description: Which part of the suite is affected?
+      label: Editor
+      description: Which part of GladOffice is affected?
       options:
-        - GladOffice Docs (docs)
-        - GladOffice Sheets (sheets)
-        - GladOffice Slides (slides)
-        - GladOffice PDF (pdf)
-        - GladOffice Markdown (markdown)
-        - Shell / home screen
-        - AI panel / providers
-        - Build / packaging
+        - Docs
+        - Sheets
+        - Slides
+        - PDF
+        - Design
+        - Web & App
+        - Code & Text
+        - Home, tabs and files
+        - AI
+        - Desktop app
         - Other
     validations:
       required: true
@@ -26,7 +27,7 @@ body:
     attributes:
       label: Version and OS
       description: App version (or commit) and operating system
-      placeholder: '0.1.0 on macOS 15.3 / Windows 11'
+      placeholder: 'Browser and version, or the desktop app version, and the OS'
     validations:
       required: true
   - type: textarea

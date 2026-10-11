@@ -29,12 +29,6 @@ export type AiProviderId =
   | 'opencode-go'
   | 'custom'
 
-/** Deprecated account-status shape retained for retiring editor bridge contracts. */
-export interface LegacyCloudAccountStatus {
-  loggedIn: boolean
-  email?: string
-}
-
 export interface AiProviderConfig {
   apiKey: string
   model: string

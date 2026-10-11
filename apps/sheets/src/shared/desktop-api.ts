@@ -30,7 +30,6 @@ import type {
   AiSettings,
   AiStreamChunk,
   AiStreamRequest,
-  LegacyCloudAccountStatus,
 } from '@gladoffice/ai-provider'
 import type { AiPanelPrefs } from '@gladoffice/ui'
 
@@ -2693,17 +2692,11 @@ export interface DesktopApi {
   /// start a streaming AI call; deltas arrive via onAiStream with the same requestId
   aiStream(request: AiStreamRequest): Promise<void>
   aiStreamCancel(requestId: string): Promise<void>
-  /// LegacyCloud account status (gsk login state); withEmail also returns the email
-  /// (needs a network request, slower)
-  aiGskStatus(withEmail?: boolean): Promise<LegacyCloudAccountStatus>
-  /// Opens the browser to sign in to LegacyCloud (fire-and-forget; aiGskStatus
-  /// becomes signed-in on completion)
-  aiGskLogin(): Promise<void>
   /// Web search (main-process Serper/DuckDuckGo, shared with docs/slides)
   webSearch(query: string, maxResults?: number): Promise<WebSearchResult>
   /// Image search (same shared main-process channel as docs/slides)
   imageSearch(query: string, maxResults?: number): Promise<ImageSearchResponse>
-  /// AI image generation via the LegacyCloud account (sheets-owned channel)
+  /// AI image generation through the configured media provider
   generateImage(op: { prompt: string; aspectRatio?: string }): Promise<GenerateImageResult>
   /// Downloads an image URL in the main process (SSRF-guarded); null on failure
   fetchImage(url: string): Promise<{ base64: string; mime: string } | null>

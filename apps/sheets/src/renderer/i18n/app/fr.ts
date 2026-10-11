@@ -537,8 +537,7 @@ export const fr = {
   appAppliedToSelection: 'Appliqué à la sélection actuelle.',
   appCommandFailed: "Impossible d'appliquer la commande.",
   appColumnLabel: 'Colonne {col}',
-  appBridgeUnavailable:
-    "Le pont de fichiers du bureau est indisponible. Redémarrez l'application Electron.",
+  appBridgeUnavailable: "L'ouverture des fichiers est indisponible. Rechargez la page.",
   appOpenCanceled: 'Sélection du classeur annulée.',
   appOpeningWorkbook: 'Ouverture du classeur…',
   appOpened: '{name} ouvert — les modifications de cellules se réenregistrent avec ⌘S.',

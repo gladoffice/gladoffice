@@ -69,13 +69,13 @@ describe('generate_image', () => {
     expect(called).toBe(false)
   })
 
-  it('surfaces the channel error (not logged in / cloud tools off / generation failure)', async () => {
+  it('surfaces the channel error (no media provider / generation failure)', async () => {
     const { exec, editor } = await runWithHost(
-      { aiGenerateImage: () => Promise.resolve({ error: 'LegacyCloud account is not logged in' }) },
+      { aiGenerateImage: () => Promise.resolve({ error: 'The media provider is not configured' }) },
       { prompt: 'a watercolor fox' },
     )
     expect(exec.isError).toBe(true)
-    expect(exec.output).toContain('not logged in')
+    expect(exec.output).toContain('not configured')
     expect(editor.state.doc.childCount).toBe(1) // nothing inserted
   })
 

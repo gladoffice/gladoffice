@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice.
 blank_issues_enabled: true
 contact_links:
   - name: Security vulnerability
-    url: about:blank#removed-cloud-service
-    about: Please report security issues privately, never as a public issue.
+    url: https://github.com/gladoffice/gladoffice/blob/main/SECURITY.md
+    about: Please report security issues privately as SECURITY.md describes, never as a public issue.

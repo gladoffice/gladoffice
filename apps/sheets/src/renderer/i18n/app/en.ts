@@ -471,7 +471,7 @@ export const en = {
   appAppliedToSelection: 'Applied to the current selection.',
   appCommandFailed: 'Unable to apply the command.',
   appColumnLabel: 'Column {col}',
-  appBridgeUnavailable: 'Desktop file bridge is unavailable. Restart the Electron app.',
+  appBridgeUnavailable: 'Opening files is unavailable. Reload the page.',
   appOpenCanceled: 'Workbook selection canceled.',
   appOpeningWorkbook: 'Opening workbook…',
   appOpened: 'Opened {name} — cell edits save back with ⌘S.',

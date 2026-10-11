@@ -515,8 +515,7 @@ export const ja = {
   appCommandFailed: 'このコマンドを適用できません。',
   appColumnLabel: '列 {col}',
   // Open / save / page setup
-  appBridgeUnavailable:
-    'デスクトップファイルブリッジが利用できません。Electron アプリを再起動してください。',
+  appBridgeUnavailable: 'ファイルを開けません。ページを再読み込みしてください。',
   appOpenCanceled: 'ブックの選択をキャンセルしました。',
   appOpeningWorkbook: 'ブックを開いています…',
   appOpened: '{name} を開きました — セルの編集は ⌘S でファイルに保存されます。',

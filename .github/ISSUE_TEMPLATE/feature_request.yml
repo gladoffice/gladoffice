@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice.
 name: Feature request
 description: Suggest a new capability or an improvement
 labels: [enhancement]
@@ -7,15 +6,18 @@ body:
   - type: dropdown
     id: app
     attributes:
-      label: App
+      label: Editor
       options:
-        - GladOffice Docs (docs)
-        - GladOffice Sheets (sheets)
-        - GladOffice Slides (slides)
-        - GladOffice PDF (pdf)
-        - GladOffice Markdown (markdown)
-        - Shell / home screen
-        - AI panel / providers
+        - Docs
+        - Sheets
+        - Slides
+        - PDF
+        - Design
+        - Web & App
+        - Code & Text
+        - Home, tabs and files
+        - AI
+        - Desktop app
         - Whole suite
     validations:
       required: true

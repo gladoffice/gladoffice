@@ -516,7 +516,7 @@ export const it = {
   appAppliedToSelection: 'Applicato alla selezione corrente.',
   appCommandFailed: 'Impossibile applicare il comando.',
   appColumnLabel: 'Colonna {col}',
-  appBridgeUnavailable: "Il bridge dei file desktop non è disponibile. Riavvia l'app Electron.",
+  appBridgeUnavailable: "L'apertura dei file non è disponibile. Ricarica la pagina.",
   appOpenCanceled: 'Selezione della cartella di lavoro annullata.',
   appOpeningWorkbook: 'Apertura della cartella di lavoro…',
   appOpened: '{name} aperto — le modifiche alle celle si salvano nel file con ⌘S.',

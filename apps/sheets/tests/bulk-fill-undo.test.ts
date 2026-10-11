@@ -56,7 +56,7 @@ describe('bulk constant-fill undo', () => {
       endRow: 88_587,
       startColumn: 97,
       endColumn: 97,
-      value: 'merrick',
+      value: 'example',
     }
 
     const purgedCells = [{ row: 5, column: 97, hasValue: true, value: null }]

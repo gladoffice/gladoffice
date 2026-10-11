@@ -508,8 +508,7 @@ export const pl = {
   appAppliedToSelection: 'Zastosowano do bieżącego zaznaczenia.',
   appCommandFailed: 'Nie można zastosować polecenia.',
   appColumnLabel: 'Kolumna {col}',
-  appBridgeUnavailable:
-    'Most plików aplikacji desktopowej jest niedostępny. Uruchom ponownie aplikację Electron.',
+  appBridgeUnavailable: 'Otwieranie plików jest niedostępne. Odśwież stronę.',
   appOpenCanceled: 'Anulowano wybór skoroszytu.',
   appOpeningWorkbook: 'Otwieranie skoroszytu…',
   appOpened: 'Otwarto {name} — zmiany w komórkach zapisujesz z powrotem za pomocą ⌘S.',

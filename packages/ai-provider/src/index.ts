@@ -16,7 +16,6 @@ export type {
   AiSettings,
   AiStreamChunk,
   AiStreamRequest,
-  LegacyCloudAccountStatus,
   LegacyAiSettings,
 } from './types'
 export {

@@ -70,9 +70,6 @@ export function createBrowserServices(context: EditorContext) {
     onAiPanelPrefsChanged: (handler: (prefs: any) => void) => subscribe('aiPanelPrefs', handler),
     onChromePressed: (handler: () => void) => subscribe('chrome', handler),
     setAiSettings: unsupported('Editing AI keys here; use the suite AI settings'),
-    aiGskStatus: async () => ({ available: false, loggedIn: false }),
-    aiGskLogin: unsupported('Hosted account sign-in; configure your own AI provider in Settings'),
-    gskStatus: async () => ({ available: false }),
     aiLogRunFailure: async () => {}, // Private local editor: no telemetry upload.
     webSearch: unsupported('Hosted web search'),
     imageSearch: unsupported('Hosted image search'),

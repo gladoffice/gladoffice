@@ -398,7 +398,7 @@ describe('ensureLazyRangeLoaded', () => {
       ops: [{ kind: 'insert-cols', index: 5, count: 1 }],
       journalCells: [
         { row: 0, column: 5, value: 'Owner' },
-        { row: 1, column: 5, value: 'merrick' },
+        { row: 1, column: 5, value: 'example' },
       ],
     })
     const written: Array<{ row: number; column: number; data: unknown }> = []
@@ -434,7 +434,7 @@ describe('ensureLazyRangeLoaded', () => {
       { row: 100, column: 0, data: EVICTED_CELL },
       { row: 0, column: 5, data: {} },
       { row: 0, column: 5, data: { v: 'Owner' } },
-      { row: 1, column: 5, data: { v: 'merrick' } },
+      { row: 1, column: 5, data: { v: 'example' } },
     ])
   })
 })

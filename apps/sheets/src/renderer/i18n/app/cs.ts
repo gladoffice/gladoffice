@@ -489,8 +489,7 @@ export const cs = {
   appAppliedToSelection: 'Použito na aktuální výběr.',
   appCommandFailed: 'Příkaz nelze použít.',
   appColumnLabel: 'Sloupec {col}',
-  appBridgeUnavailable:
-    'Souborové rozhraní počítače není k dispozici. Restartujte aplikaci Electron.',
+  appBridgeUnavailable: 'Otevírání souborů není k dispozici. Načtěte stránku znovu.',
   appOpenCanceled: 'Výběr sešitu zrušen.',
   appOpeningWorkbook: 'Otevírání sešitu…',
   appOpened: 'Otevřeno {name} — úpravy buněk se uloží zpět pomocí ⌘S.',

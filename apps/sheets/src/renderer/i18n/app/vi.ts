@@ -478,8 +478,7 @@ export const vi = {
   appAppliedToSelection: 'Đã áp dụng cho vùng chọn hiện tại.',
   appCommandFailed: 'Không thể áp dụng lệnh.',
   appColumnLabel: 'Cột {col}',
-  appBridgeUnavailable:
-    'Cầu nối tệp trên máy tính để bàn không khả dụng. Khởi động lại ứng dụng Electron.',
+  appBridgeUnavailable: 'Không thể mở tệp. Hãy tải lại trang.',
   appOpenCanceled: 'Đã hủy chọn sổ làm việc.',
   appOpeningWorkbook: 'Đang mở sổ làm việc…',
   appOpened: 'Đã mở {name} — các chỉnh sửa ô được lưu lại bằng ⌘S.',

@@ -464,7 +464,7 @@ export const th = {
   appAppliedToSelection: 'นำไปใช้กับส่วนที่เลือกปัจจุบันแล้ว',
   appCommandFailed: 'นำคำสั่งไปใช้ไม่ได้',
   appColumnLabel: 'คอลัมน์ {col}',
-  appBridgeUnavailable: 'สะพานไฟล์เดสก์ท็อปใช้งานไม่ได้ รีสตาร์ตแอป Electron',
+  appBridgeUnavailable: 'ไม่สามารถเปิดไฟล์ได้ โปรดโหลดหน้าเว็บใหม่',
   appOpenCanceled: 'ยกเลิกการเลือกเวิร์กบุ๊กแล้ว',
   appOpeningWorkbook: 'กำลังเปิดสมุดงาน…',
   appOpened: 'เปิด {name} แล้ว — การแก้ไขเซลล์บันทึกกลับด้วย ⌘S',

@@ -39,5 +39,3 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 ## Testing
 
 From this package run `bun run test` and `bun run typecheck`. Unit tests cover exact binary bytes, sliced buffers, repeated opens, cancellation, native permission denial, interrupted writes, Save As retargeting, handles after reload, explicit download outcomes, quota failures, serialization ordering, autosave races, transaction rollback, structured-clone isolation and unavailable IndexedDB. Real-browser tests are under `tests/browser` and run with `bun run test:browser`; the test fixture is local-only and never imported by production.
-
-See `ELECTRON-CAPABILITIES.md` for the desktop audit and honest browser capability disposition.

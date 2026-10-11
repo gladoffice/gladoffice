@@ -85,7 +85,7 @@ function fixtureDoc(): JsonNode[] {
         docxIndex: 0,
       },
     ),
-    para([text('LegacyCloud intro,'), text('LegacyCloud is great', [{ type: 'bold' }])], {
+    para([text('WidgetsCorp intro,'), text('WidgetsCorp is great', [{ type: 'bold' }])], {
       docxIndex: 1,
     }),
     heading([text('Risk Notes')], 2, { docxIndex: 2 }),
@@ -300,24 +300,24 @@ describe('findReplace', () => {
   it('replaces every occurrence and keeps marks', () => {
     const editor = createEditor(fixtureDoc())
     const outcome = executeOps(editor, [
-      { op: 'findReplace', find: 'LegacyCloud', replace: 'LegacyCloud' },
+      { op: 'findReplace', find: 'WidgetsCorp', replace: 'WidgetsCorp' },
     ])
     expect(outcome.ok).toBe(true)
     expect(outcome.results[0].detail).toBe('Replaced 2 occurrence(s)')
     const block = editor.state.doc.child(1)
-    expect(block.textContent).toBe('LegacyCloud intro,LegacyCloud is great')
+    expect(block.textContent).toBe('WidgetsCorp intro,WidgetsCorp is great')
     const boldChild = block.child(block.childCount - 1)
     expect(boldChild.marks.some((m) => m.type.name === 'bold')).toBe(true)
   })
 
   it('matchCase: sensitive by default, insensitive when false', () => {
     const editor = createEditor(fixtureDoc())
-    const strict = executeOps(editor, [{ op: 'findReplace', find: 'legacyCloud', replace: 'X' }])
+    const strict = executeOps(editor, [{ op: 'findReplace', find: 'widgetsCorp', replace: 'X' }])
     expect(strict.results[0].changed).toBe(0)
-    expect(editor.state.doc.child(1).textContent).toContain('LegacyCloud')
+    expect(editor.state.doc.child(1).textContent).toContain('WidgetsCorp')
 
     const loose = executeOps(editor, [
-      { op: 'findReplace', find: 'legacyCloud', replace: 'X', matchCase: false },
+      { op: 'findReplace', find: 'widgetsCorp', replace: 'X', matchCase: false },
     ])
     expect(loose.results[0].detail).toBe('Replaced 2 occurrence(s)')
     expect(editor.state.doc.child(1).textContent).toBe('X intro,X is great')
@@ -351,13 +351,13 @@ describe('updateMatchedTextStyle', () => {
   it('merges docTextStyle attrs per match without wiping existing ones', () => {
     const editor = createEditor([
       para([
-        text('keep LegacyCloud styled', [{ type: 'docTextStyle', attrs: { sizeHalfPoints: 32 } }]),
+        text('keep WidgetsCorp styled', [{ type: 'docTextStyle', attrs: { sizeHalfPoints: 32 } }]),
       ]),
     ])
-    executeOps(editor, [{ op: 'setMatchedFont', text: 'LegacyCloud', color: 'FF0000' }])
+    executeOps(editor, [{ op: 'setMatchedFont', text: 'WidgetsCorp', color: 'FF0000' }])
     let styled: Record<string, unknown> | null = null
     editor.state.doc.child(0).forEach((child) => {
-      if (child.isText && child.text === 'LegacyCloud') {
+      if (child.isText && child.text === 'WidgetsCorp') {
         styled = child.marks.find((m) => m.type.name === 'docTextStyle')?.attrs ?? null
       }
     })
@@ -367,12 +367,12 @@ describe('updateMatchedTextStyle', () => {
   it('rejects invalid baselineOffset and malformed link like updateTextStyle does', () => {
     const editor = createEditor(fixtureDoc())
     const badBaseline = executeOps(editor, [
-      { op: 'setMatchedFont', text: 'LegacyCloud', baseline: 'MIDDLE' },
+      { op: 'setMatchedFont', text: 'WidgetsCorp', baseline: 'MIDDLE' },
     ] as never)
     expect(badBaseline.ok).toBe(false)
     expect(badBaseline.error).toContain('baseline')
     const badLink = executeOps(editor, [
-      { op: 'setMatchedFont', text: 'LegacyCloud', link: 'https://example.com' },
+      { op: 'setMatchedFont', text: 'WidgetsCorp', link: 'https://example.com' },
     ] as never)
     expect(badLink.ok).toBe(false)
     expect(badLink.error).toContain('link')
@@ -471,7 +471,7 @@ describe('envelope validation', () => {
     const editor = createEditor(fixtureDoc())
     const before = JSON.stringify(editor.getJSON())
     const outcome = executeOps(editor, [
-      { op: 'findReplace', find: 'LegacyCloud', replace: 'X' },
+      { op: 'findReplace', find: 'WidgetsCorp', replace: 'X' },
       { op: 'insertTable', rows: 2 },
     ])
     expect(outcome.ok).toBe(false)
@@ -502,7 +502,7 @@ describe('transaction atomicity and aiChanged', () => {
     const before = JSON.stringify(editor.getJSON())
     const outcome = executeOps(editor, [
       { op: 'setFont', target: { nodeType: 'docHeading' }, color: 'FF0000' },
-      { op: 'findReplace', find: 'LegacyCloud', replace: 'LegacyCloud' },
+      { op: 'findReplace', find: 'WidgetsCorp', replace: 'WidgetsCorp' },
       { op: 'deleteBlocks', target: { blockIndexes: [3] } },
     ])
     expect(outcome.ok).toBe(true)
@@ -756,10 +756,10 @@ describe('partial selection (character-precise scope)', () => {
     expect(outcome.results[0]).toMatchObject({ matched: 1, changed: 1 })
     const block = editor.state.doc.child(1)
     expect(block.childCount).toBe(3)
-    expect(block.child(0).text).toBe('LegacyCloud intro,')
-    expect(block.child(1).text).toBe('LegacyCloud ')
-    expect(styleOfText(editor, 1, 'LegacyCloud intro,')).toBeNull()
-    expect(styleOfText(editor, 1, 'LegacyCloud ')).toBeNull()
+    expect(block.child(0).text).toBe('WidgetsCorp intro,')
+    expect(block.child(1).text).toBe('WidgetsCorp ')
+    expect(styleOfText(editor, 1, 'WidgetsCorp intro,')).toBeNull()
+    expect(styleOfText(editor, 1, 'WidgetsCorp ')).toBeNull()
     expect(styleOfText(editor, 1, 'is great')).toMatchObject({ color: 'FF0000' })
     // the bold of the enclosing run survives on the styled slice
     expect(block.child(2).marks.some((m) => m.type.name === 'bold')).toBe(true)
@@ -799,7 +799,7 @@ describe('partial selection (character-precise scope)', () => {
     ])
     expect(outcome.results[0].changed).toBe(1)
     expect(editor.state.doc.child(1).attrs.align).toBe('right')
-    expect(editor.state.doc.child(1).textContent).toBe('LegacyCloud intro,LegacyCloud is great')
+    expect(editor.state.doc.child(1).textContent).toBe('WidgetsCorp intro,WidgetsCorp is great')
   })
 
   it('a frozen selection with positions stays character-precise even after the live selection moved', () => {
@@ -817,7 +817,7 @@ describe('partial selection (character-precise scope)', () => {
       },
     })
     expect(styleOfText(editor, 1, 'is great')).toMatchObject({ color: 'FF0000' })
-    expect(styleOfText(editor, 1, 'LegacyCloud intro,')).toBeNull()
+    expect(styleOfText(editor, 1, 'WidgetsCorp intro,')).toBeNull()
     expect(styleOfText(editor, 3, 'Body paragraph')).toBeNull()
   })
 
@@ -826,33 +826,33 @@ describe('partial selection (character-precise scope)', () => {
     executeOps(editor, [{ op: 'setFont', target: { scope: 'selection' }, color: 'FF0000' }], {
       selection: { startIndex: 1, endIndex: 1 },
     })
-    expect(styleOfText(editor, 1, 'LegacyCloud intro,')).toMatchObject({ color: 'FF0000' })
-    expect(styleOfText(editor, 1, 'LegacyCloud is great')).toMatchObject({ color: 'FF0000' })
+    expect(styleOfText(editor, 1, 'WidgetsCorp intro,')).toMatchObject({ color: 'FF0000' })
+    expect(styleOfText(editor, 1, 'WidgetsCorp is great')).toMatchObject({ color: 'FF0000' })
   })
 
   it('replaceAllText scoped to a partial selection skips matches outside the selected span', () => {
     const editor = createEditor(fixtureDoc())
-    editor.commands.setTextSelection(block1Selection(editor, 'LegacyCloud is great'))
+    editor.commands.setTextSelection(block1Selection(editor, 'WidgetsCorp is great'))
     const outcome = executeOps(editor, [
-      { op: 'findReplace', find: 'LegacyCloud', replace: 'Acme', target: { scope: 'selection' } },
+      { op: 'findReplace', find: 'WidgetsCorp', replace: 'Acme', target: { scope: 'selection' } },
     ])
     expect(outcome.ok).toBe(true)
-    expect(editor.state.doc.child(1).textContent).toBe('LegacyCloud intro,Acme is great')
+    expect(editor.state.doc.child(1).textContent).toBe('WidgetsCorp intro,Acme is great')
   })
 
   it('updateMatchedTextStyle scoped to a partial selection styles only matches inside the span', () => {
     const editor = createEditor(fixtureDoc())
-    editor.commands.setTextSelection(block1Selection(editor, 'LegacyCloud is great'))
+    editor.commands.setTextSelection(block1Selection(editor, 'WidgetsCorp is great'))
     executeOps(editor, [
-      { op: 'setMatchedFont', text: 'LegacyCloud', target: { scope: 'selection' }, italic: true },
+      { op: 'setMatchedFont', text: 'WidgetsCorp', target: { scope: 'selection' }, italic: true },
     ])
     const block = editor.state.doc.child(1)
     const italic: string[] = []
     block.forEach((child) => {
       if (child.marks.some((m) => m.type.name === 'italic')) italic.push(child.text ?? '')
     })
-    expect(italic).toEqual(['LegacyCloud'])
-    expect(block.child(0).text).toBe('LegacyCloud intro,')
+    expect(italic).toEqual(['WidgetsCorp'])
+    expect(block.child(0).text).toBe('WidgetsCorp intro,')
     expect(block.child(0).marks.some((m) => m.type.name === 'italic')).toBe(false)
   })
 })

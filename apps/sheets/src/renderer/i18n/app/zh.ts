@@ -436,7 +436,7 @@ export const zh = {
   appCommandFailed: '无法应用该命令。',
   appColumnLabel: '列 {col}',
   // Open / save / page setup
-  appBridgeUnavailable: '桌面文件桥不可用。请重启 Electron 应用。',
+  appBridgeUnavailable: '无法打开文件。请刷新页面。',
   appOpenCanceled: '已取消选择工作簿。',
   appOpeningWorkbook: '正在打开工作簿…',
   appOpened: '已打开 {name}——单元格编辑用 ⌘S 保存回文件。',

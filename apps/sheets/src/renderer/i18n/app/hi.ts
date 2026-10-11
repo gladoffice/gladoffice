@@ -484,7 +484,7 @@ export const hi = {
   appAppliedToSelection: 'वर्तमान चयन पर लागू किया गया।',
   appCommandFailed: 'कमांड लागू नहीं की जा सकी।',
   appColumnLabel: 'स्तंभ {col}',
-  appBridgeUnavailable: 'डेस्कटॉप फ़ाइल ब्रिज उपलब्ध नहीं है। Electron ऐप पुनः प्रारंभ करें।',
+  appBridgeUnavailable: 'फ़ाइलें खोलना उपलब्ध नहीं है। पेज को फिर से लोड करें।',
   appOpenCanceled: 'कार्यपुस्तिका चयन रद्द किया गया।',
   appOpeningWorkbook: 'कार्यपुस्तिका खोली जा रही है…',
   appOpened: '{name} खोला गया — सेल संपादन ⌘S से फ़ाइल में वापस सहेजे जाते हैं।',

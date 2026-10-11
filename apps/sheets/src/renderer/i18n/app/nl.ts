@@ -513,8 +513,7 @@ export const nl = {
   appAppliedToSelection: 'Toegepast op de huidige selectie.',
   appCommandFailed: 'Kan de opdracht niet toepassen.',
   appColumnLabel: 'Kolom {col}',
-  appBridgeUnavailable:
-    'De bestandsbridge van de desktop is niet beschikbaar. Start de Electron-app opnieuw.',
+  appBridgeUnavailable: 'Bestanden openen is niet beschikbaar. Laad de pagina opnieuw.',
   appOpenCanceled: 'Werkmapselectie geannuleerd.',
   appOpeningWorkbook: 'Werkmap openen…',
   appOpened: '{name} geopend — celbewerkingen slaat u terug op met ⌘S.',

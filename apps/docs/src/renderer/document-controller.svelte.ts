@@ -3462,7 +3462,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
           bootHandledRef.current = true
           // A failed open (corrupt file etc.) falls back to a blank document —
           // otherwise the tab shows "Opening…" forever with only a status-bar
-          // line explaining why (github.com/legacyCloud-ai/gladoffice issue #102).
+          // line explaining why (a GenOffice issue).
           // 'password': the prompt is up; its cancel path lands on blank instead.
           const outcome = pending ? await loadFile(pending) : 'canceled'
           if (outcome === 'canceled') await resetFile()

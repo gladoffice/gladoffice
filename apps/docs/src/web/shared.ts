@@ -257,9 +257,6 @@ export function commonApi(
     onChromePressed: noEvent,
     consumeHeadlessExport: async () => null,
     headlessExportDone: () => unsupported('Command-line headless export'),
-    aiGskStatus: async () => ({ loggedIn: false }),
-    aiGskLogin: async () =>
-      unsupported('Cloud-account login; use your own provider key in Settings'),
     aiGenerateImage: async () => ({
       error: 'Cloud image generation is unavailable. Insert an image file instead.',
     }),

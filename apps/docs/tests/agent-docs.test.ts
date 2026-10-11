@@ -58,7 +58,7 @@ afterEach(() => {
 /** 0 h1 | 1 p | 2 h2 | 3 p */
 const fixture = () => [
   heading('Chapter 1 Overview', 1),
-  para('LegacyCloud is an AI office suite.'),
+  para('WidgetsCorp is an AI office suite.'),
   heading('Risk Notes', 2),
   para('This document is for reference only.'),
 ]
@@ -220,7 +220,7 @@ describe('content read/write tools', () => {
       NUM_IDS,
     )
     expect(exec.output).toContain('<h1>Chapter 1 Overview</h1>')
-    expect(exec.output).toContain('<p>LegacyCloud is an AI office suite.</p>')
+    expect(exec.output).toContain('<p>WidgetsCorp is an AI office suite.</p>')
   })
 
   it('read_blocks pages oversized content: offset continuation reassembles the full HTML', async () => {
@@ -428,7 +428,7 @@ describe('web_search backend failures', () => {
     try {
       const exec = await executeTool(
         editor,
-        { id: 't', name: 'web_search', input: { query: 'legacyCloud' } },
+        { id: 't', name: 'web_search', input: { query: 'widgetsCorp' } },
         NUM_IDS,
       )
       expect(exec.isError).toBe(true)
@@ -616,7 +616,7 @@ describe('selection scope freezing', () => {
     })
     expect(exec.isError).toBeFalsy()
     // the originally selected paragraph now sits at index 2 and must be the one styled
-    expect(editor.state.doc.child(2).textContent).toBe('LegacyCloud is an AI office suite.')
+    expect(editor.state.doc.child(2).textContent).toBe('WidgetsCorp is an AI office suite.')
     expect(editor.state.doc.child(2).attrs.align).toBe('right')
   })
 })
@@ -637,7 +637,7 @@ describe('partial selection: context markers and replace_selection', () => {
     const selection = officeSelection(editor)
     editor.commands.setTextSelection(selection)
     const context = buildDocContext(editor)
-    expect(context).toContain('<p>LegacyCloud is an <sel>AI office</sel> suite.</p>')
+    expect(context).toContain('<p>WidgetsCorp is an <sel>AI office</sel> suite.</p>')
     expect(context).toContain('Selected text (9 characters): "AI office"')
     expect(context).toContain('Current selection: block 1 (part of the text only')
   })
@@ -650,7 +650,7 @@ describe('partial selection: context markers and replace_selection', () => {
       to: from + editor.state.doc.child(1).content.size,
     })
     const context = buildDocContext(editor)
-    expect(context).toContain('<p>LegacyCloud is an AI office suite.</p>')
+    expect(context).toContain('<p>WidgetsCorp is an AI office suite.</p>')
     expect(context).not.toContain('<sel>')
     expect(context).not.toContain('Selected text (')
   })
@@ -694,7 +694,7 @@ describe('partial selection: context markers and replace_selection', () => {
     expect(exec.isError).toBeFalsy()
     expect(exec.mutated).toBe(true)
     expect(editor.state.doc.child(1).textContent).toBe(
-      'LegacyCloud is an AI-native productivity suite.',
+      'WidgetsCorp is an AI-native productivity suite.',
     )
     expect(editor.state.doc.child(1).attrs.aiChanged).toBe(true)
     expect(editor.state.doc.child(3).textContent).toBe('This document is for reference only.')
@@ -768,7 +768,7 @@ describe('partial selection: context markers and replace_selection', () => {
       runs.push([child.text ?? '', child.marks.map((m) => m.type.name).sort()])
     })
     expect(runs).toEqual([
-      ['LegacyCloud is an ', []],
+      ['WidgetsCorp is an ', []],
       ['AI office', ['del']],
       ['AI-native', ['ins']],
       [' suite.', []],
@@ -820,7 +820,7 @@ describe('partial selection: context markers and replace_selection', () => {
       NUM_IDS,
     )
     expect(echoed.isError).toBe(true)
-    expect(editor.state.doc.child(1).textContent).toBe('LegacyCloud is an AI office suite.')
+    expect(editor.state.doc.child(1).textContent).toBe('WidgetsCorp is an AI office suite.')
   })
 
   it('a single <p> wrapper and plain text are both accepted as inline replacements', async () => {
@@ -838,7 +838,7 @@ describe('partial selection: context markers and replace_selection', () => {
     )
     expect(exec.isError).toBeFalsy()
     const block = editor.state.doc.child(1)
-    expect(block.textContent).toBe('LegacyCloud is an an AI office suite.')
+    expect(block.textContent).toBe('WidgetsCorp is an an AI office suite.')
     // the unstyled lead-in merges with the preceding run; the bold slice stays its own node
     expect(block.child(1).text).toBe('AI')
     expect(block.child(1).marks.some((m) => m.type.name === 'bold')).toBe(true)

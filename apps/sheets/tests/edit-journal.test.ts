@@ -51,7 +51,7 @@ describe('bulk constant-fill journal', () => {
       endRow: 88_587,
       startColumn: 97,
       endColumn: 97,
-      value: 'merrick',
+      value: 'example',
     })
     expect(journalSize(journal)).toBe(1)
     expect(toSaveBulkConstantFills(journal)).toEqual([
@@ -61,12 +61,12 @@ describe('bulk constant-fill journal', () => {
         endRow: 88_587,
         startColumn: 97,
         endColumn: 97,
-        value: 'merrick',
+        value: 'example',
       },
     ])
     expect(bulkConstantFillValueAt(journal, 'sheet-1', 44_000, 97)).toEqual({
       found: true,
-      value: 'merrick',
+      value: 'example',
     })
     expect(bulkConstantFillValueAt(journal, 'sheet-1', 44_000, 96)).toEqual({ found: false })
   })
@@ -99,11 +99,11 @@ describe('bulk constant-fill journal', () => {
       endRow: 88_587,
       startColumn: 98,
       endColumn: 98,
-      value: 'merrick',
+      value: 'example',
     })
     expect(bulkConstantFillValueAt(journal, 'sheet-1', 3, 98)).toEqual({
       found: true,
-      value: 'merrick',
+      value: 'example',
     })
     expect(toSaveEdits(journal)).toEqual([])
     expect(toSaveBulkConstantFills(journal)).toHaveLength(1)
@@ -118,7 +118,7 @@ describe('bulk constant-fill journal', () => {
       endRow: 88_587,
       startColumn: 98,
       endColumn: 98,
-      value: 'merrick',
+      value: 'example',
     })
     expect(purgedCells).toHaveLength(2)
     expect(toSaveEdits(journal)).toEqual([])
@@ -194,10 +194,10 @@ describe('bulk constant-fill journal', () => {
 
   it('reads a just-journaled source value before the streamed viewport refreshes', () => {
     const journal = createEditJournal()
-    recordSetRangeValues(journal, 'sheet-1', { 1: { 97: { v: 'merrick' } } })
+    recordSetRangeValues(journal, 'sheet-1', { 1: { 97: { v: 'example' } } })
     expect(journalCellContentAt(journal, 'sheet-1', 1, 97)).toEqual({
       found: true,
-      value: 'merrick',
+      value: 'example',
       formula: null,
     })
   })
