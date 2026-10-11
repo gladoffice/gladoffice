@@ -3,6 +3,7 @@
   import { untrack } from 'svelte'
   import { formatColor, parseColor } from '../../utils/color'
   import { clamp } from '../../utils/geometry'
+  import { t } from '../../i18n'
 
   /** Saturation/value square, hue and alpha bars for a #rrggbb(aa) color (react-colorful's look). */
   let {
@@ -127,9 +128,12 @@
       class="interactive"
       role="slider"
       tabindex="0"
-      aria-label="Color"
+      aria-label={t('Color')}
       aria-valuenow={Math.round(hsva.s)}
-      aria-valuetext="Saturation {Math.round(hsva.s)}%, Brightness {Math.round(hsva.v)}%"
+      aria-valuetext={t('Saturation {s}%, brightness {v}%', {
+        s: Math.round(hsva.s),
+        v: Math.round(hsva.v),
+      })}
       {...sv}
     >
       <div class="pointer saturation-pointer" style:left="{hsva.s}%" style:top="{100 - hsva.v}%">
@@ -142,7 +146,7 @@
       class="interactive"
       role="slider"
       tabindex="0"
-      aria-label="Hue"
+      aria-label={t('Hue')}
       aria-valuenow={Math.round(hsva.h)}
       aria-valuemin={0}
       aria-valuemax={360}
@@ -162,7 +166,7 @@
       class="interactive"
       role="slider"
       tabindex="0"
-      aria-label="Alpha"
+      aria-label={t('Opacity')}
       aria-valuenow={Math.round(hsva.a * 100)}
       aria-valuemin={0}
       aria-valuemax={100}

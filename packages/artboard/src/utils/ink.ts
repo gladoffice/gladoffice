@@ -126,18 +126,18 @@ export const READY_PENS: Pen[] = [
   { kind: 'highlighter', color: '#00b050', width: 24 },
 ]
 
-/** The ten colours a pen can take. */
+/** The ten colours a pen can take, with their names (translation keys). */
 export const PEN_COLORS = [
-  '#000000',
-  '#ffffff',
-  '#7f7f7f',
-  '#c00000',
-  '#ff0000',
-  '#ffc000',
-  '#ffff00',
-  '#00b050',
-  '#0070c0',
-  '#7030a0',
+  { color: '#000000', name: 'Black' },
+  { color: '#ffffff', name: 'White' },
+  { color: '#7f7f7f', name: 'Gray' },
+  { color: '#c00000', name: 'Dark red' },
+  { color: '#ff0000', name: 'Red' },
+  { color: '#ffc000', name: 'Orange' },
+  { color: '#ffff00', name: 'Yellow' },
+  { color: '#00b050', name: 'Green' },
+  { color: '#0070c0', name: 'Blue' },
+  { color: '#7030a0', name: 'Purple' },
 ]
 
 /** Pen widths (four) and highlighter widths (three), in page px. */

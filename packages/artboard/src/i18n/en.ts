@@ -553,6 +553,8 @@ export const en = {
   Purple: 'Purple',
   Pink: 'Pink',
   Black: 'Black',
+  Gray: 'Gray',
+  'Dark red': 'Dark red',
   White: 'White',
   // ── panels
   Text: 'Text',
@@ -846,6 +848,8 @@ export const en = {
   'Group elements': 'Group elements',
   'Paste style (Ctrl+Alt+V)': 'Paste style (Ctrl+Alt+V)',
   Opacity: 'Opacity',
+  Hue: 'Hue',
+  'Saturation {s}%, brightness {v}%': 'Saturation {s}%, brightness {v}%',
   'Position, alignment & layer order': 'Position, alignment & layer order',
   'Align to page': 'Align to page',
   Align: 'Align',

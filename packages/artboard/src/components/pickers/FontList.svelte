@@ -14,6 +14,7 @@
   import { CJK_STYLE_LABELS, type CjkStyle } from '../../fonts/cjkStyles'
   import { ensureFont, ensurePreviewFont, previewable } from '../../fonts/loader'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import Icon from '../ui/Icon.svelte'
 
   /**
@@ -92,7 +93,9 @@
         {@attach (node) => node.focus()}
         value={query}
         oninput={(e) => filter(() => (query = e.currentTarget.value))}
-        placeholder={t('Search {count} fonts…', { count: items.length.toLocaleString() })}
+        placeholder={t('Search {count} fonts…', {
+          count: items.length.toLocaleString(locale.current),
+        })}
         class="w-full bg-transparent py-1.5 text-sm outline-none placeholder:text-ink-400"
       />
     </div>

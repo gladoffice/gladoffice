@@ -88,6 +88,19 @@ describe('i18n coverage', () => {
     expect(found).toEqual([])
   })
 
+  it('no title, label or placeholder in markup is hard-coded English', () => {
+    const literal = /\b(?:title|aria-label|aria-valuetext|placeholder|alt)="[A-Z][a-z][^"{]*"/
+    const found = sources
+      .filter(({ file }) => file.endsWith('.svelte'))
+      .flatMap(({ file, text }) =>
+        text
+          .split('\n')
+          .filter((line) => literal.test(line))
+          .map((line) => `${file.slice(SRC.length)}: ${line.trim()}`),
+      )
+    expect(found).toEqual([])
+  })
+
   it('the English dictionary maps every key to itself', () => {
     expect(Object.entries(en).filter(([k, v]) => k !== v)).toEqual([])
   })

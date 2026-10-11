@@ -79,11 +79,11 @@
   {#if current}
     <div class="text-[11px] font-semibold uppercase tracking-wide text-ink-400">{t('Color')}</div>
     <div class="grid grid-cols-5 gap-1.5">
-      {#each PEN_COLORS as color (color)}
+      {#each PEN_COLORS as { color, name } (color)}
         <button
           type="button"
           data-pen-color={color}
-          aria-label={color}
+          aria-label={t(name)}
           aria-pressed={current.color === color}
           onclick={() => change({ color })}
           class="h-7 rounded-md border {current.color === color
