@@ -2354,10 +2354,6 @@ export type WorkbookCreateDocumentResult = z.infer<typeof workbookCreateDocument
 // ---- Chat attachments (local files fed to the agent via tools; same structure
 // as apps/docs) ----
 
-/** Image attachment extensions: no text extraction; read as base64 on send and
- * passed to the model as a multimodal image with the user message */
-export const ATTACHMENT_IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp'])
-
 export interface AttachmentMeta {
   /** Absolute local path; the file never leaves the machine */
   path: string

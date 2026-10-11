@@ -8,8 +8,6 @@
 import { formatNumber, type CustomNumberingLevel, type NumberingDef } from '@gladoffice/docx-engine'
 import { customLevelFromNumberingLevel } from '@gladoffice/docx-engine'
 
-export const TWIPS_PER_CM = 567
-
 /** Bullet library: the chosen symbol lands on the caret's level (`extraLevel`); the other levels rotate through ○/■ */
 export function bulletPresetLevels(
   glyph: string,

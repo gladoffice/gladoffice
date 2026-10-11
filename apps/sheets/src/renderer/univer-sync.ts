@@ -305,15 +305,6 @@ function loadSnapshotIntoUniverInner(
   }
 }
 
-/// Excel's data-field caption prefixes for the baked pivot header row.
-export const AGG_CAPTIONS: Record<'sum' | 'count' | 'average' | 'max' | 'min', string> = {
-  sum: 'Sum',
-  count: 'Count',
-  average: 'Average',
-  max: 'Max',
-  min: 'Min',
-}
-
 /// Default session pivot names, mirroring nextSessionTableName.
 export function nextSessionPivotName(journal: EditJournal): string {
   const taken = new Set(journal.pivotAdds.map((pivot) => pivot.name.toLowerCase()))

@@ -1,17 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { AnimationEffect, TransitionEffect } from '../types'
-
-export const ANIMATION_EFFECTS: AnimationEffect[] = [
-  'fade',
-  'fly-up',
-  'fly-down',
-  'fly-left',
-  'fly-right',
-  'zoom',
-  'wipe',
-  'typewriter',
-]
+import type { TransitionEffect } from '../types'
 
 /** Keyframes for the entrance, emphasis and exit effects and page transitions. Only `from` frames: the
  * element animates to its own styles, so its rotation and opacity are kept (the motion
