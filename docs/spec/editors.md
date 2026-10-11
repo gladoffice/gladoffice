@@ -1189,7 +1189,11 @@ replace across the slides` (E2E).
   (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
   curves) with a handle on every vertex. Dragging a vertex moves it with the curve
   handles that touch it (a closed outline's start and end move together); Esc, Enter or
-  a click elsewhere ends, one undo step. PowerPoint: the path saves as custom geometry.
+  a click elsewhere ends, one undo step; Undo ends it too, and every later edit is its
+  own undo step again (so is an edit after a drag the system cancelled). PowerPoint: the
+  path saves as custom geometry. Acceptance: `undo during Edit Points closes its gesture,
+so later edits are undo steps`, `a drag cancelled before it moved still ends, so its
+gesture closes`.
 - **Set as Default Shape:** `ArtboardDocument.defaultShape` keeps the shape's fill,
   outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
   `objectDefaults/spDef` (solid fill, outline colour and width) imports and exports;

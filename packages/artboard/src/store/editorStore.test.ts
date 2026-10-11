@@ -12,6 +12,24 @@ beforeEach(() => {
   store().loadDoc(createDocument({ width: 1000, height: 800 }))
 })
 
+describe('gestures and undo', () => {
+  it('undo during Edit Points closes its gesture, so later edits are undo steps', () => {
+    const a = createShape({ shapeId: 'ellipse' })
+    store().addElements([a])
+    store().startEditPoints(a.id)
+    store().moveShapeVertex(a.id, 0, 50, 10)
+    store().undo()
+    expect(store().pointsId).toBeNull()
+    const steps = store().past.length
+    const b = createShape({})
+    store().addElements([b])
+    store().updateElements([b.id], { x: 42 })
+    expect(store().past.length - steps).toBe(2)
+    store().undo()
+    expect((findElement(store().doc.pages[0], b.id) as ShapeElement).x).not.toBe(42)
+  })
+})
+
 describe('elements & history', () => {
   it('adds elements and selects them', () => {
     const el = createShape({})

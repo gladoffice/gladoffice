@@ -297,6 +297,8 @@ class EditorStore {
   // ───────────────────────── history
 
   #restore(doc: ArtboardDocument) {
+    // a gesture left open (Edit Points, a drag) would swallow every later edit's undo step
+    this.#gestureStart = null
     const pi = clamp(this.pageIndex, 0, doc.pages.length - 1)
     const valid = allIds(doc.pages[pi])
     this.doc = doc
