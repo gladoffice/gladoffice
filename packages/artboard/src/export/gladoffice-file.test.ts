@@ -315,4 +315,82 @@ describe('untrusted .gladoffice values that reach markup', () => {
     const doc = parseGladOfficeFile(fileWith(srcs.map((src) => createImage({ src }))))
     expect((doc.pages[0].elements as ImageElement[]).map((el) => el.src)).toEqual(['', '', '', ''])
   })
+
+  it('every colour from an .gladoffice file is a plain colour: a url() never reaches a style', () => {
+    const url = 'url(https://evil.example/t.png)'
+    const gradient = (color: string) => ({
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#000000', offset: 0 },
+        { color, offset: 1 },
+      ],
+    })
+    const text = {
+      ...createText({ id: 't', text: 'ab' }),
+      color: url,
+      backgroundColor: url,
+      strokeColor: url,
+      shadow: { x: 1, y: 1, blur: 2, color: url },
+      paragraphs: [
+        {
+          runs: [
+            { text: 'a', highlight: url },
+            { text: 'b', color: url, italic: true },
+          ],
+        },
+      ],
+    }
+    const shape = createShape({ id: 's', fill: url, stroke: url })
+    const gradientShape = {
+      ...createShape({ id: 'g' }),
+      fill: gradient(url),
+      strokeGradient: gradient(url),
+    }
+    const line = { ...createLine({ id: 'l' }), stroke: url }
+    const image = { ...createImage({ id: 'i' }), borderColor: url }
+    const table = { ...createTable({ rows: 1, cols: 1 }), color: url }
+    table.rows[0].cells[0] = {
+      text: 'c',
+      paragraphs: [{ runs: [{ text: 'c', color: url, highlight: url }] }],
+    }
+    const masters = [
+      {
+        id: 'm',
+        name: 'Master',
+        kind: 'master',
+        page: { id: 'mp', background: gradient(url), elements: [] },
+      },
+    ]
+    const raw = JSON.parse(fileWith([text, shape, gradientShape, line, image, table], { masters }))
+    raw.pages.push({ id: 'p2', background: url, elements: [] })
+    const back = parseGladOfficeFile(JSON.stringify(raw))
+    expect(JSON.stringify(back)).not.toContain('evil.example')
+    const [t, s, g, l, i, tb] = back.pages[0].elements as [
+      TextElement,
+      ShapeElement,
+      ShapeElement,
+      LineElement,
+      ImageElement,
+      TableElement,
+    ]
+    // required colours take a default, optional ones go
+    expect(t).toMatchObject({ color: '#000000', text: 'ab' })
+    expect([t.backgroundColor, t.strokeColor, t.shadow]).toEqual([undefined, undefined, undefined])
+    expect(t.paragraphs?.[0]?.runs).toEqual([{ text: 'a' }, { text: 'b', italic: true }])
+    expect(s.fill).toBe('transparent')
+    expect(s.stroke).toBeUndefined()
+    expect(g.fill).toBe('transparent')
+    expect(g.strokeGradient).toBeUndefined()
+    expect(l.stroke).toBe('#1f232d')
+    expect(i.borderColor).toBeUndefined()
+    expect(tb.color).toBe('#000000')
+    expect(back.pages[1].background).toBe('#ffffff')
+    expect(back.masters?.[0]?.page.background).toBe('#ffffff')
+    // plain colours and gradients of plain colours stay
+    const good = createDocument({ name: 'ok', width: 100, height: 100 })
+    good.pages[0].background = gradient('rgba(0, 0, 0, 0.5)') as never
+    good.pages[0].elements.push(createShape({ fill: 'transparent', stroke: '#abc' }))
+    expect(parseGladOfficeFile(serializeDoc(good)).pages).toEqual(good.pages)
+  })
 })

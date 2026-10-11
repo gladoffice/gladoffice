@@ -11,7 +11,13 @@ import {
   type TableCell,
   type TableElement,
 } from '../types'
-import { cleanParagraphs, isFontFamilyName, isFontWeight, sanitizeParagraphs } from '../text/runs'
+import {
+  cleanParagraphs,
+  isFontFamilyName,
+  isFontWeight,
+  isPlainColor,
+  sanitizeParagraphs,
+} from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
@@ -112,7 +118,7 @@ const PALETTE_NAMES = new Set(Object.keys(CHART_PALETTES))
 function sanitizeChart(el: ChartElement) {
   const c = el.chart as unknown as Record<string, unknown>
   const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.slice(0, max) : '')
-  const color = (v: unknown) => (typeof v === 'string' && COLOR.test(v) ? v : undefined)
+  const color = (v: unknown) => (isPlainColor(v) ? v : undefined)
   const categories = (c.categories as unknown[]).slice(0, 1000).map((v) => str(v))
   const series = (c.series as unknown[]).slice(0, 255).flatMap((raw) => {
     if (!raw || typeof raw !== 'object') return []
@@ -225,8 +231,25 @@ const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
 /** a shape path: SVG path commands and numbers only, and not too long */
 const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
 
-/** a plain CSS colour from a file: hex, rgb()/rgba() or a name, nothing that could load */
-const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i
+/** a gradient of plain colours */
+function validGradient(v: unknown): boolean {
+  const g = v as Record<string, unknown> | null
+  return (
+    !!g &&
+    typeof g === 'object' &&
+    (g.type === 'linear' || g.type === 'radial') &&
+    isFiniteNumber(g.angle) &&
+    Array.isArray(g.stops) &&
+    g.stops.length >= 2 &&
+    (g.stops as Record<string, unknown>[]).every(
+      (st) => !!st && isPlainColor(st.color) && isFiniteNumber(st.offset),
+    )
+  )
+}
+
+/** a fill: a plain colour or a gradient of them */
+const validFill = (v: unknown) => isPlainColor(v) || validGradient(v)
+
 const BORDER_SIDES = ['top', 'right', 'bottom', 'left'] as const
 
 /** A table's cells, repaired rather than rejected: bad values go, a short row is filled. */
@@ -260,7 +283,7 @@ function validConnector(c: unknown): boolean {
 
 function sanitizeTable(t: TableElement) {
   if (!isFiniteNumber(t.padding) || t.padding < 0) t.padding = 10
-  if (typeof t.borderColor !== 'string' || !COLOR.test(t.borderColor)) t.borderColor = '#9aa1ad'
+  if (!isPlainColor(t.borderColor)) t.borderColor = '#9aa1ad'
   if (!isFiniteNumber(t.borderWidth) || t.borderWidth < 0) t.borderWidth = 1
   const look = t.look as Partial<TableElement['look'] & object> | undefined
   if (look !== undefined) {
@@ -281,7 +304,7 @@ function sanitizeTable(t: TableElement) {
         const paragraphs = cleanParagraphs(c.paragraphs, cell.text)
         if (paragraphs) cell.paragraphs = paragraphs
       }
-      if (typeof c.fill === 'string' && COLOR.test(c.fill)) cell.fill = c.fill
+      if (isPlainColor(c.fill)) cell.fill = c.fill
       if (VERTICAL_ALIGN.has(c.verticalAlign as string))
         cell.verticalAlign = c.verticalAlign as TableCell['verticalAlign']
       for (const k of ['colSpan', 'rowSpan'] as const)
@@ -294,7 +317,7 @@ function sanitizeTable(t: TableElement) {
           if (
             b &&
             typeof b.color === 'string' &&
-            COLOR.test(b.color) &&
+            isPlainColor(b.color) &&
             isFiniteNumber(b.width) &&
             b.width >= 0
           )
@@ -350,8 +373,8 @@ function sanitizeFilters(el: ImageElement) {
 
 /**
  * Numbers that renderers write into markup are finite numbers (a bad one takes its
- * default), and colours that reach markup are strings; a picture never loads from
- * another site.
+ * default), and colours are plain colours (a required one takes its default, an
+ * optional one goes); a picture never loads from another site.
  */
 function sanitizeBasics(el: CanvasElement) {
   const e = el as unknown as Record<string, unknown>
@@ -359,21 +382,33 @@ function sanitizeBasics(el: CanvasElement) {
   if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = 1
   if (el.type === 'line') {
     if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 3
-    if (typeof el.stroke !== 'string') el.stroke = '#1f232d'
+    if (!isPlainColor(el.stroke)) el.stroke = '#1f232d'
   } else if (el.type === 'shape') {
     if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 0
-    if (el.stroke !== undefined && typeof el.stroke !== 'string') delete el.stroke
+    if (el.stroke !== undefined && !isPlainColor(el.stroke)) delete el.stroke
+    if (!validFill(el.fill)) el.fill = 'transparent'
   } else if (e.strokeWidth !== undefined && !(isFiniteNumber(e.strokeWidth) && e.strokeWidth >= 0))
     delete e.strokeWidth
   if (el.type === 'image') {
     if (!safeImageSrc(el.src)) el.src = ''
     sanitizeFilters(el)
+    const g = el.generated as unknown as Record<string, unknown> | undefined
+    if (
+      g !== undefined &&
+      !(g && isPlainColor(g.color) && (g.kind !== 'qr' || isPlainColor(g.background)))
+    )
+      delete el.generated
   }
   // text that reaches markup: a weight is a number, a family a plain name
   if (el.type === 'text' || el.type === 'table') {
     if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
     if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
+    if (!isPlainColor(el.color)) el.color = '#000000'
   }
+  for (const k of ['backgroundColor', 'strokeColor', 'borderColor'])
+    if (e[k] !== undefined && !isPlainColor(e[k])) delete e[k]
+  const shadow = e.shadow as Record<string, unknown> | undefined
+  if (shadow !== undefined && !(shadow && isPlainColor(shadow.color))) delete e.shadow
 }
 
 function sanitizeExtras(doc: ArtboardDocument) {
@@ -427,11 +462,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           !(typeof el.bulletChar === 'string' && [...el.bulletChar].length === 1)
         )
           delete el.bulletChar
-        if (
-          el.bulletColor !== undefined &&
-          !(typeof el.bulletColor === 'string' && COLOR.test(el.bulletColor))
-        )
-          delete el.bulletColor
+        if (el.bulletColor !== undefined && !isPlainColor(el.bulletColor)) delete el.bulletColor
         if (
           el.bulletSize !== undefined &&
           !(isFiniteNumber(el.bulletSize) && el.bulletSize >= 25 && el.bulletSize <= 400)
@@ -532,7 +563,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         !(
           g &&
           typeof g.color === 'string' &&
-          COLOR.test(g.color) &&
+          isPlainColor(g.color) &&
           isFiniteNumber(g.size) &&
           g.size > 0 &&
           g.size <= 500
@@ -573,9 +604,9 @@ function sanitizeExtras(doc: ArtboardDocument) {
             typeof pf.preset === 'string' &&
             /^[a-zA-Z0-9]{2,16}$/.test(pf.preset) &&
             typeof pf.fg === 'string' &&
-            COLOR.test(pf.fg) &&
+            isPlainColor(pf.fg) &&
             typeof pf.bg === 'string' &&
-            COLOR.test(pf.bg)
+            isPlainColor(pf.bg)
           )
         )
           delete el.fillPattern
@@ -596,20 +627,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         )
           delete el.bevel
         // the outline's gradient, cap, join and compound type
-        const g = el.strokeGradient as unknown as Record<string, unknown> | undefined
-        if (
-          g !== undefined &&
-          !(
-            g &&
-            (g.type === 'linear' || g.type === 'radial') &&
-            isFiniteNumber(g.angle) &&
-            Array.isArray(g.stops) &&
-            g.stops.length >= 2 &&
-            (g.stops as Record<string, unknown>[]).every(
-              (st) => st && typeof st.color === 'string' && isFiniteNumber(st.offset),
-            )
-          )
-        )
+        if (el.strokeGradient !== undefined && !validGradient(el.strokeGradient))
           delete el.strokeGradient
         if (el.strokeCap !== undefined && !['flat', 'round', 'square'].includes(el.strokeCap))
           delete el.strokeCap
@@ -683,6 +701,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
+    if (!validFill(p.background)) p.background = '#ffffff'
     if (
       p.height !== undefined &&
       !(isFiniteNumber(p.height) && p.height >= 50 && p.height <= 50000)

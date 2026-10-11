@@ -696,7 +696,11 @@ capture leaves the design unsaved`.
     with a control character (a tab or newline the URL parser drops) is not a path. Font
     weights are integers from 1 to 1000 (else 400), font families plain names (letters,
     digits, spaces, dots and hyphens, else Inter), picture filters finite numbers (else
-    neutral). The SVG export writes weights and filters as numbers and the HTML export's
+    neutral). Every colour (page and master backgrounds, text, run colour and highlight,
+    fills, outlines and gradient stops, shadows, borders, table text) is a plain colour
+    (hex, `rgb()`/`rgba()` or a name) or a gradient of them; a required one takes its
+    default (white page, transparent fill, black text), an optional one goes, so a
+    `url(…)` never reaches a style. The SVG export writes weights and filters as numbers and the HTML export's
     `tokens.css` leaves out a family that is not a plain name, whatever the document holds.
   - Acceptance:
     - `an .gladoffice deck opens in Slides and every other kind in Design`
@@ -709,6 +713,7 @@ capture leaves the design unsaved`.
     - `a crafted font family in an .gladoffice file is not a family`
     - `the SVG export writes font weights and picture filters as numbers`
     - `a hostile font family cannot break out of tokens.css`
+    - `every colour from an .gladoffice file is a plain colour: a url() never reaches a style`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.

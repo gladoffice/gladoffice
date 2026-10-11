@@ -432,8 +432,10 @@ export function replaceRange(el: TextElement, start: number, end: number, text: 
 
 // ───────────────────────── reading untrusted files
 
-/** a CSS-safe string value: no quotes, semicolons, braces or angle brackets */
-const SAFE_VALUE = /^[^;"'\\{}<>]+$/
+/** a plain CSS colour from a file: hex, rgb()/rgba() or a name, nothing that could load */
+export function isPlainColor(v: unknown): v is string {
+  return typeof v === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i.test(v)
+}
 
 /**
  * A font family name from a file: letters, digits, spaces, dots and hyphens in any
@@ -454,7 +456,7 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
       return isFontFamilyName(v) ? v : undefined
     case 'color':
     case 'highlight':
-      return typeof v === 'string' && SAFE_VALUE.test(v) ? v : undefined
+      return isPlainColor(v) ? v : undefined
     case 'fontSize':
       return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 4000 ? v : undefined
     case 'fontWeight':

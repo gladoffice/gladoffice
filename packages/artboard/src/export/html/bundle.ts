@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import { isFontFamilyName } from '../../text/runs'
+import { isFontFamilyName, isPlainColor } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
@@ -57,11 +57,6 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
     '',
   ]
   return lines.join('\n')
-}
-
-/** a color that is safe to write into a stylesheet (documents come from files) */
-function isPlainCssColor(c: string): boolean {
-  return /^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\)|transparent|[a-z]{3,20})$/i.test(c.trim())
 }
 
 /**
@@ -127,9 +122,7 @@ export function buildHtmlFiles(
           fonts: withFonts,
           css: '',
           background:
-            kind === 'site' && typeof p.background === 'string' && isPlainCssColor(p.background)
-              ? fillToCss(p.background)
-              : undefined,
+            kind === 'site' && isPlainColor(p.background) ? fillToCss(p.background) : undefined,
           mode: kind,
           width: doc.width,
           height: pageHeight(doc, p),
