@@ -212,7 +212,9 @@
 - `apps/desktop`：Tauri 2 外壳，加载同一份静态构建。本机能打出 Linux `deb`；Windows `nsis` 和 macOS `dmg` 由 CI 打包。
 - 原生文件读写：`packages/platform/src/tauri.ts` 把原生路径包装成和 File System Access 一样的文件句柄，所以桌面版也是原地保存，走的是同一套代码；路径存在 IndexedDB 里。
 - 系统打开的文件（桌面文件关联、PWA 的 `file_handlers`）都通过 `platform.files.openHandles` 在标签页中打开。
-- [ ] 剩余编辑器导出统一走 `context.exportFile` / `platform.files.export`：检查 Sheets、Slides 兼容模式、PDF 和 Docs 的直接下载路径，保证桌面原生保存、取消返回 false、导出不进最近文件。
+- [x] 编辑器导出统一走外壳（2026-10-11，`claude/exports`）：审计结果 Docs、Sheets、PDF、Design、新 Slides 已经走 `context.exportFile`；唯一违规的是 Code 的「导出为 Word」（编辑器里直接 `files.save`，进了最近文件），已改。Code 挂在外壳页面里，以前没有 `exportFile`，现在外壳给它同一个导出入口。`e2e/web/shell-exports.spec.ts` 每个编辑器一条：先在外壳的保存框取消（不写、不报错），再保存；编辑器框架自己不弹保存框、不下载，导出不进最近文件。规则写进 `docs/spec/shell.md`「Exports」。
+  - 不算导出、保持不变：PDF「用其他应用编辑图片」需要一直持有文件句柄（仅 Chromium）；兼容模式 Slides 在浏览器里没有导出 PDF/图片（提示不可用，兼容模式不加新功能）。
+- [x] 手机上外壳通知不再盖住编辑器对话框：≤650px 时通知是页头下方的一条（最多占四分之一高度，可滚动），编辑器框架让出位置。顺带修了 Sheets 对话框在手机上超出屏幕（420px 下限）。`narrow.spec.ts` 390 和 320 宽各一条。
 - PWA：新增 `manifest.webmanifest` 和图标。桌面版不注册 Service Worker。
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。
