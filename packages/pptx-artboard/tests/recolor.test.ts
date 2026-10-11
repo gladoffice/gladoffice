@@ -7,11 +7,12 @@ import {
   createImage,
   createShape,
   parseGladOfficeFile,
+  recolorFilter,
   serializeDoc,
   type ImageElement,
   type ImageRecolor,
 } from '@gladoffice/artboard/model'
-import { exportPptx, importPptx, recolorFilter, savePptxOnto } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 
 const png =

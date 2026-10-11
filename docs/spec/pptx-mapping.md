@@ -96,18 +96,18 @@ Entry point: `openPptx(bytes)` (E/core.ts:647) returns `{ deck: SlideDeck, archi
 
 ### Deck and slides
 
-| pptx           | Engine source                                                                                                            | Artboard target                                                  | Class / notes                                                                                                                                                                                                                                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Slide size     | `deck.size` cx, cy (E/types.ts:726)                                                                                      | `doc.width`, `doc.height`                                        | (a) Decision 1.                                                                                                                                                                                                                                                                                                         |
-| Slide order    | `deck.slides` order = `sldIdLst` (`archive.readPresentation()`, E/zip.ts:135)                                            | `doc.pages` order                                                | (a)                                                                                                                                                                                                                                                                                                                     |
-| Document kind  | n/a                                                                                                                      | `doc.kind = 'deck'`, `schema` current, `name` from the file name | (a)                                                                                                                                                                                                                                                                                                                     |
-| Hidden slide   | `getSlideHidden(slide)` (E/core.ts:4178)                                                                                 | `Page.hidden`                                                    | (b) Until then: (c), info, and the page is kept visible.                                                                                                                                                                                                                                                                |
-| Sections       | `getSections(opened)` (E/sections.ts:86)                                                                                 | none                                                             | (c) info.                                                                                                                                                                                                                                                                                                               |
-| Speaker notes  | `getSlideNotes(archive, slide.path)` (E/notes.ts:73), plain text                                                         | `Page.notes`                                                     | (a) once 8b step 1 lands; that work is adding `Page.notes` (plain text) in this worktree now.                                                                                                                                                                                                                           |
-| Comments       | `getSlideComments(archive, path)` (E/comments.ts:99)                                                                     | none                                                             | (c) info.                                                                                                                                                                                                                                                                                                               |
-| Transition     | `getSlideTransition(slide)` (E/core.ts:4154); auto-advance `getSlideAdvanceTime` (E/core.ts:4165)                        | `Page.transition { effect, duration }` (A/types.ts:52)           | (a) for `fade`, `push` and `zoom`. Other kinds map to `fade` (approx). `morph` is `'morph'` (written with PowerPoint's `p159` 2015/09 namespace and `p14:dur`). The engine reads no duration: import parses `spd` / `p14:dur` from `slide.bodySuffix` itself (fast 500, med 750, slow 1000 ms). Auto-advance: (c) info. |
-| Embedded fonts | `listEmbeddedFonts(archive)` (E/embedded-fonts.ts:335)                                                                   | none (only hosted families load)                                 | (c) info.                                                                                                                                                                                                                                                                                                               |
-| Default shape  | theme `<a:objectDefaults><a:spDef><a:spPr>` (solid fill, `a:ln` colour and width), read and written by `src/defaults.ts` | `doc.defaultShape`                                               | (a) written only when it changed: only spDef's own `a:spPr` is read (`<a:spPr/>` is no default) and replaced, so its `a:style` and the other object defaults stay.                                                                                                                                                      |
+| pptx           | Engine source                                                                                                            | Artboard target                                                       | Class / notes                                                                                                                                                                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slide size     | `deck.size` cx, cy (E/types.ts:726)                                                                                      | `doc.width`, `doc.height`                                             | (a) Decision 1.                                                                                                                                                                                                                                                                                                                        |
+| Slide order    | `deck.slides` order = `sldIdLst` (`archive.readPresentation()`, E/zip.ts:135)                                            | `doc.pages` order                                                     | (a)                                                                                                                                                                                                                                                                                                                                    |
+| Document kind  | n/a                                                                                                                      | `doc.kind = 'deck'`, `schema` current, `name` from the file name      | (a)                                                                                                                                                                                                                                                                                                                                    |
+| Hidden slide   | `getSlideHidden(slide)` (E/core.ts:4178)                                                                                 | `Page.hidden`                                                         | (a) Written back with `setSlideHidden`.                                                                                                                                                                                                                                                                                                |
+| Sections       | `getSections(opened)` (E/sections.ts:86)                                                                                 | `doc.sections` (each starts at its first slide's page)                | (a) Written with `setSections`; saving onto the original rewrites them only when they changed.                                                                                                                                                                                                                                         |
+| Speaker notes  | `getSlideNotes(archive, slide.path)` (E/notes.ts:73), plain text                                                         | `Page.notes`                                                          | (a)                                                                                                                                                                                                                                                                                                                                    |
+| Comments       | the slide's comments part, read by `readComments` (src/comments.ts)                                                      | `Page.comments`, each one's place in `PptxSource`                     | (a) Written back by `writeComments` (src/comments.ts).                                                                                                                                                                                                                                                                                 |
+| Transition     | `getSlideTransition(slide)` (E/core.ts:4154); auto-advance `getSlideAdvanceTime` (E/core.ts:4165)                        | `Page.transition { effect, duration }` (A/types.ts:52)                | (a) for `fade`, `push` and `zoom`. Other kinds map to `fade` (approx). `morph` is `'morph'` (written with PowerPoint's `p159` 2015/09 namespace and `p14:dur`). The engine reads no duration: import parses `spd` / `p14:dur` from `slide.bodySuffix` itself (fast 500, med 750, slow 1000 ms). Auto-advance: `Page.advanceAfter` (a). |
+| Embedded fonts | `readEmbeddedFonts(archive)` (src/embedded-fonts.ts)                                                                     | `fonts` returned next to the document, registered as the deck's faces | (a) [pptx-embedded-fonts.md](pptx-embedded-fonts.md). Not added to the model or to a fresh export; saving onto the original keeps them.                                                                                                                                                                                                |
+| Default shape  | theme `<a:objectDefaults><a:spDef><a:spPr>` (solid fill, `a:ln` colour and width), read and written by `src/defaults.ts` | `doc.defaultShape`                                                    | (a) written only when it changed: only spDef's own `a:spPr` is read (`<a:spPr/>` is no default) and replaced, so its `a:style` and the other object defaults stay.                                                                                                                                                                     |
 
 ### Background
 
@@ -229,7 +229,9 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
   (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as
   an injected callback so Node tests do not load docx-engine. Without the callback: an
-  empty frame (`src: ''`), approx. TIFF works the same way.
+  empty frame (`src: ''`), approx. TIFF works the same way. Pictures on the slide master
+  and its layouts (Slide Master view) are rasterised the same way; a miss there is
+  reported only on the slides that show the picture.
 - **Crop:** the artboard model is cover-fit (A/utils/crop.ts:6-20). With
   `srcRect = {l, t, r, b}`, `visW = 1 - l - r`, `visH = 1 - t - b` and
   `a = naturalAspect * visW / visH`, the crop is exact only when `a` is within 1 % of
@@ -251,7 +253,8 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   plays (`MEDIA_TYPES`: mp4, m4v, webm, mov, mp3, m4a, wav, ogg) becomes a `media`
   element: the part's bytes as a data URL, the picture as its poster (src/media.ts).
   Export writes it back with `addMedia` (media part, poster, `a:videoFile`/`a:audioFile`
-  and `p14:media`). Loop, start automatically and volume live in the slide's timing in
+  and `p14:media`). A poster that fails to load, or is not a bitmap `addPicture` takes,
+  is left out like any other picture: the clip is still written. Loop, start automatically and volume live in the slide's timing in
   PowerPoint and are not written yet. A linked clip, or one the browser cannot play,
   shows its poster and is a hard trigger.
 
@@ -596,9 +599,7 @@ deleted.
 **Soft items** go in the import report as `info` or `approx`. Soft items are:
 
 - placeholders, decorations and theme baking;
-- fonts not hosted, embedded fonts and second ea fonts;
-- other transitions, auto-advance, hidden slides (until `Page.hidden`), sections and
-  comments;
+- mixed and second ea fonts;
 - run links, fields, bullets other than "•" or "1.", paragraph spacing,
   super- and subscript and tabs;
 - pattern fills, recoloured pictures,
@@ -613,7 +614,6 @@ interface ImportReport {
     code: string // e.g. 'text.vertical-align', 'picture.stretched-crop'
     severity: 'info' | 'approx' | 'lost'
     slide: number // 0-based
-    element?: string // cNvPr name, for the user
     count: number // aggregated per slide and code
   }>
 }
@@ -754,8 +754,8 @@ Slides' owner.
 
 - [Picture recoloring](pptx-picture-recolor.md): optional `ImageElement.recolor`
   represents grayscale, two-color duotone, bi-level threshold, or color change with
-  alpha semantics. The adapter imports and exports these effects and exports a pure
-  `recolorFilter` SVG helper. Renderer application remains pending (parity row 209).
+  alpha semantics. The adapter imports and exports these effects; the renderer draws
+  them with `recolorFilter` (`@gladoffice/artboard/model`).
 - [Embedded fonts](pptx-embedded-fonts.md) and [MTX](pptx-mtx.md): `importPptx`
   returns decoded `fonts` entries containing family, bold, italic and independent
   font bytes. EOT versions, XOR and bounded MTX v3 decompression are supported;

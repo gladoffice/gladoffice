@@ -3,6 +3,7 @@
 // export, and an embedded PowerPoint clip as a media element.
 import { createMedia, MEDIA_TYPES, type MediaElement } from '@gladoffice/artboard/model'
 
+/** bytes as base64, in chunks small enough for `String.fromCharCode` */
 export function toBase64(bytes: Uint8Array): string {
   let s = ''
   for (let i = 0; i < bytes.length; i += 0x8000)

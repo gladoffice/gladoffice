@@ -3,6 +3,7 @@
 import { XMLParser } from 'fast-xml-parser'
 import type { PackageArchive } from '@gladoffice/pptx-engine'
 import { decodeMtx } from './mtx'
+import { partPath } from './part-path'
 
 export interface EmbeddedFont {
   family: string
@@ -128,25 +129,6 @@ function node(value: unknown): Record<string, unknown> {
     : {}
 }
 
-/** Resolve an internal relationship without ever fetching a linked font. */
-function fontPart(target: string): string | null {
-  let path: string
-  try {
-    path = decodeURIComponent(target).replaceAll('\\', '/')
-  } catch {
-    return null
-  }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(path) || path.startsWith('//')) return null
-  const parts = path.startsWith('/') ? [] : ['ppt']
-  for (const segment of path.split('/')) {
-    if (segment === '..') {
-      if (!parts.length) return null
-      parts.pop()
-    } else if (segment && segment !== '.') parts.push(segment)
-  }
-  return parts.join('/') || null
-}
-
 /** Decode declared faces independently so one bad font cannot hide the others. */
 export function readEmbeddedFonts(archive: PackageArchive): EmbeddedFont[] {
   const xml = archive.readText(PRESENTATION)
@@ -175,7 +157,7 @@ export function readEmbeddedFonts(archive: PackageArchive): EmbeddedFont[] {
         (rel.targetMode && rel.targetMode.toLowerCase() !== 'internal')
       )
         continue
-      const path = fontPart(rel.target)
+      const path = partPath(PRESENTATION, rel.target)
       const bytes = path ? archive.readBytes(path) : null
       const decoded = bytes ? decodeEmbeddedFont(bytes) : null
       if (decoded)

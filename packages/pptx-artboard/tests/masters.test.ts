@@ -2,9 +2,14 @@
 // Slide Master view with PowerPoint files (docs/spec/editors.md, Slide Master view).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { propagateMasters, type TextElement } from '@gladoffice/artboard/model'
+import {
+  propagateMasters,
+  type CanvasElement,
+  type ImageElement,
+  type TextElement,
+} from '@gladoffice/artboard/model'
 import { openPptx } from '@gladoffice/pptx-engine'
 import { importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
@@ -77,5 +82,55 @@ describe('the master background', () => {
     const { bytes } = await savePptxOnto(doc, base)
     const part = strFromU8(unzipSync(bytes)['ppt/slideMasters/slideMaster1.xml']!)
     expect(part).toContain('123456')
+  })
+})
+
+describe('metafiles on the slide master', () => {
+  /** the business deck with an EMF logo on its slide master */
+  const withLogo = () => {
+    const zip = unzipSync(business())
+    zip['ppt/media/logo.emf'] = new Uint8Array([1, 0, 0, 0, 0x6c, 0, 0, 0])
+    const rels = 'ppt/slideMasters/_rels/slideMaster1.xml.rels'
+    zip[rels] = strToU8(
+      strFromU8(zip[rels]!).replace(
+        '</Relationships>',
+        '<Relationship Id="rId99" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/logo.emf"/></Relationships>',
+      ),
+    )
+    const master = 'ppt/slideMasters/slideMaster1.xml'
+    zip[master] = strToU8(
+      strFromU8(zip[master]!).replace(
+        '</p:grpSpPr>',
+        '</p:grpSpPr><p:pic><p:nvPicPr><p:cNvPr id="99" name="Logo"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId99"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>',
+      ),
+    )
+    return zipSync(zip)
+  }
+  const logoOf = (elements: CanvasElement[]) =>
+    elements.find((e): e is ImageElement => e.type === 'image' && e.name === 'Logo')
+
+  it('a metafile on the slide master is rasterized for Slide Master view', async () => {
+    const asked: string[] = []
+    const url = 'data:image/png;base64,iVBORw0KGgo='
+    const { doc } = await importPptx(withLogo(), {
+      rasterize: async (_bytes, ext) => {
+        asked.push(ext)
+        return url
+      },
+    })
+    const master = doc.masters!.find((m) => m.kind === 'master')!
+    expect(logoOf(master.page.elements)?.src).toBe(url)
+    expect(logoOf(doc.pages[0]!.elements)?.src).toBe(url)
+    expect(asked.every((ext) => ext === 'emf')).toBe(true)
+  })
+
+  it("an unrasterized master metafile is reported against the slides that show it, not the master's", async () => {
+    const { doc, report } = await importPptx(withLogo())
+    expect(logoOf(doc.masters!.find((m) => m.kind === 'master')!.page.elements)?.src).toBe('')
+    doc.pages.forEach((page, slide) => {
+      const shown = page.elements.filter((e) => e.type === 'image' && !e.src).length
+      const item = report.items.find((i) => i.code === 'picture.metafile' && i.slide === slide)
+      expect(item?.count ?? 0, `slide ${slide}`).toBe(shown)
+    })
   })
 })

@@ -2,7 +2,9 @@
 // Preserve resources referenced by retained table XML without fetching external images.
 import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import type { PptxTableImageSource } from '@gladoffice/artboard/model'
-import type { PackageArchive } from '@gladoffice/pptx-engine'
+import { escapeXmlAttr, type PackageArchive } from '@gladoffice/pptx-engine'
+import { toBase64 } from './media'
+import { partPath } from './part-path'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
 const builder = new XMLBuilder({
@@ -19,26 +21,15 @@ const parse = (value: string) => node(parser.parse(value))
 const references = /\s+r:(embed|link)="([^"]+)"/g
 const relationshipId = (value: string) => String(node(parse(`<n id="${value}"/>`).n)['@_id'] ?? '')
 const R = 'http://schemas.openxmlformats.org/package/2006/relationships'
-const targetPath = (owner: string, target: string) =>
-  new URL(target, `https://package.invalid/${owner}`).pathname.slice(1)
 const relsPath = (owner: string) => owner.replace(/([^/]+)$/, '_rels/$1.rels')
 const put = (archive: PackageArchive, path: string, value: string) =>
   archive.entries.set(path, new TextEncoder().encode(value))
-const escape = (value: string) =>
-  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 function contentType(types: Node, path: string): unknown {
   const extension = path.split('.').at(-1)?.toLowerCase()
   return (list(types.Override).find((t) => t['@_PartName'] === '/' + path) ??
     list(types.Default).find((t) => String(t['@_Extension']).toLowerCase() === extension))?.[
     '@_ContentType'
   ]
-}
-
-function base64(bytes: Uint8Array): string {
-  let raw = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    raw += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(raw)
 }
 
 /** Snapshot only referenced images while their source parts still exist. */
@@ -58,12 +49,13 @@ export function readTableImages(
       images[id] = { type: rel.type, external: true, target: rel.target }
       continue
     }
-    const path = targetPath(owner, rel.target)
+    const path = partPath(owner, rel.target)
+    if (!path) continue
     const bytes = archive.readBytes(path)
     const extension = path.split('.').at(-1)?.toLowerCase() ?? 'bin'
     const mime = contentType(types, path)
     if (bytes && typeof mime === 'string')
-      images[id] = { type: rel.type, data: base64(bytes), contentType: mime, extension }
+      images[id] = { type: rel.type, data: toBase64(bytes), contentType: mime, extension }
   }
   return Object.keys(images).length ? images : undefined
 }
@@ -126,7 +118,7 @@ function writeImage(archive: PackageArchive, owner: string, value: unknown): str
     if (
       rel.type === source.type &&
       (rel.targetMode === 'External') === external &&
-      (external ? rel.target === target : targetPath(owner, rel.target) === target.slice(1))
+      (external ? rel.target === target : partPath(owner, rel.target) === target.slice(1))
     )
       return rel.id
   let i = 1
@@ -166,6 +158,6 @@ export function writeTableImages(
       if (!rid) missing()
     }
     const rid = mapped.get(id)
-    return rid ? ` r:${attr}="${escape(rid)}"` : ''
+    return rid ? ` r:${attr}="${escapeXmlAttr(rid)}"` : ''
   })
 }

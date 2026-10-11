@@ -9,5 +9,4 @@ export {
 } from './import'
 export { compatReasons, type CompatCode, type CompatReason } from './compat'
 export { savePptxOnto, type PptxBase } from './save'
-export { recolorFilter } from './recolor'
 export { decodeEmbeddedFont, type EmbeddedFont } from './embedded-fonts'

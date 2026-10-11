@@ -3,6 +3,7 @@
 // histogram, Pareto, box and whisker, treemap (docs/spec/pptx-mapping.md, Charts). They
 // are read here and drawn as an SVG picture, like the funnel and the sunburst.
 import { XMLParser } from 'fast-xml-parser'
+import { escapeXmlAttr } from '@gladoffice/pptx-engine'
 
 export type ChartExKind = 'waterfall' | 'histogram' | 'pareto' | 'boxWhisker' | 'treemap'
 
@@ -51,7 +52,7 @@ function text(node: any): string {
   if (typeof node === 'object')
     return Object.entries(node)
       .filter(([k]) => !k.startsWith('@_'))
-      .map(([k, v]) => (k === 'a:t' || k === '#text' || k === 'cx:v' ? text(v) : text(v)))
+      .map(([, v]) => text(v))
       .join('')
   return ''
 }
@@ -121,8 +122,6 @@ export function parseChartEx(xml: string, palette: string[] = OFFICE): ChartEx |
 
 const INK = '#595959'
 const GRID = '#D9D9D9'
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const n = (v: number) => String(Math.round(v * 100) / 100)
 
 /** round axis steps: 1, 2 or 5 times a power of ten */
@@ -155,7 +154,7 @@ function frame(c: ChartEx, w: number, h: number, lo: number, hi: number, right =
   let top = fs
   if (c.title) {
     out.push(
-      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${esc(c.title)}</text>`,
+      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${escapeXmlAttr(c.title)}</text>`,
     )
     top = fs * 3
   }
@@ -174,7 +173,7 @@ function frame(c: ChartEx, w: number, h: number, lo: number, hi: number, right =
     const y = yOf(v)
     out.push(
       `<line x1="${n(f.x)}" y1="${n(y)}" x2="${n(f.x + f.w)}" y2="${n(y)}" stroke="${GRID}" stroke-width="1"/>`,
-      `<text x="${n(f.x - fs * 0.4)}" y="${n(y + fs * 0.35)}" text-anchor="end" font-size="${fs}" fill="${INK}">${esc(label(v))}</text>`,
+      `<text x="${n(f.x - fs * 0.4)}" y="${n(y + fs * 0.35)}" text-anchor="end" font-size="${fs}" fill="${INK}">${escapeXmlAttr(label(v))}</text>`,
     )
   }
   return { f, yOf }
@@ -185,7 +184,7 @@ function categoryLabels(f: Frame, labels: string[], slot: number) {
     const max = Math.max(1, Math.floor(slot / (f.fs * 0.55)))
     const shown = l.length > max ? `${l.slice(0, Math.max(1, max - 1))}…` : l
     f.out.push(
-      `<text x="${n(f.x + slot * (i + 0.5))}" y="${n(f.y + f.h + f.fs * 1.3)}" text-anchor="middle" font-size="${f.fs}" fill="${INK}">${esc(shown)}</text>`,
+      `<text x="${n(f.x + slot * (i + 0.5))}" y="${n(f.y + f.h + f.fs * 1.3)}" text-anchor="middle" font-size="${f.fs}" fill="${INK}">${escapeXmlAttr(shown)}</text>`,
     )
   })
 }
@@ -395,7 +394,7 @@ function treemap(c: ChartEx, w: number, h: number): string[] {
   let top = 0
   if (c.title) {
     out.push(
-      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${esc(c.title)}</text>`,
+      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${escapeXmlAttr(c.title)}</text>`,
     )
     top = fs * 2.6
   }
@@ -409,27 +408,33 @@ function treemap(c: ChartEx, w: number, h: number): string[] {
     const name = p || names[i - 1] || ''
     names.push(name)
   })
-  const groups = [...new Set(names)]
+  // each group's leaves, groups in order of first appearance
+  const byName = new Map<string, number[]>()
+  names.forEach((name, i) => {
+    const members = byName.get(name) ?? []
+    if (i < sizes.length) members.push(i)
+    byName.set(name, members)
+  })
+  const groups = [...byName.values()]
   const area = { x: 1, y: top + 1, w: w - 2, h: h - top - 2 }
   const groupBoxes = squarify(
-    groups.map((g) => sizes.reduce((a, s, i) => a + (names[i] === g ? s : 0), 0)),
+    groups.map((members) => members.reduce((a, i) => a + sizes[i]!, 0)),
     area,
   )
-  groups.forEach((g, gi) => {
-    const members = sizes.map((s, i) => ({ s, i })).filter(({ i }) => names[i] === g)
+  groups.forEach((members, gi) => {
     const boxes = squarify(
-      members.map((m) => m.s),
+      members.map((i) => sizes[i]!),
       groupBoxes[gi]!,
     )
     const color = c.palette[gi % c.palette.length]!
-    members.forEach((m, k) => {
+    members.forEach((i, k) => {
       const b = boxes[k]!
       out.push(
         `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(Math.max(0, b.w))}" height="${n(Math.max(0, b.h))}" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>`,
       )
       if (b.w > fs * 2 && b.h > fs * 1.5)
         out.push(
-          `<text x="${n(b.x + fs * 0.4)}" y="${n(b.y + fs * 1.2)}" font-size="${fs}" fill="#FFFFFF">${esc(leaves[m.i] ?? '')}</text>`,
+          `<text x="${n(b.x + fs * 0.4)}" y="${n(b.y + fs * 1.2)}" font-size="${fs}" fill="#FFFFFF">${escapeXmlAttr(leaves[i] ?? '')}</text>`,
         )
     })
   })

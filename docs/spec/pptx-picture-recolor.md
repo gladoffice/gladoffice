@@ -16,8 +16,8 @@ when absent in the source, as specified by `CT_ColorChangeEffect` in the reposit
 DrawingML schema. True compares and replaces alpha; false compares RGB only and
 preserves each source pixel's alpha. See [Microsoft's Office implementation note](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oe376/bda9479c-a102-4807-9008-14549fb40e2d).
 
-The pure `recolorFilter(recolor): string` (in `packages/artboard/src/utils/recolor-filter.ts`,
-re-exported by `packages/pptx-artboard`) returns a complete SVG `filter` without an id.
+The pure `recolorFilter(recolor): string` (in `packages/artboard/src/utils/recolor-filter.ts`)
+returns a complete SVG `filter` without an id.
 The renderer assigns a unique id and applies it to the picture: on the page, an inline
 SVG holds the filter beside the picture and the picture's CSS `filter` points at it
 (before its brightness and other adjustments), so the PDF and image exports, which

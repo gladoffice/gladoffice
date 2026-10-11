@@ -41,8 +41,6 @@ export interface CompatReason {
   code: CompatCode
   /** 0-based */
   slide: number
-  /** the first element it was found on, for the user */
-  element?: string
 }
 
 /** envelope warps and equations; warps along a path, vertical text, columns and 3-D text
@@ -86,16 +84,16 @@ function elementCode(el: SlideElement): CompatCode | null {
 export function compatReasons(opened: OpenedPptx): CompatReason[] {
   const out: CompatReason[] = []
   const seen = new Set<string>()
-  const add = (code: CompatCode, slide: number, element?: string) => {
+  const add = (code: CompatCode, slide: number) => {
     if (seen.has(`${slide}|${code}`)) return
     seen.add(`${slide}|${code}`)
-    out.push({ code, slide, ...(element ? { element } : {}) })
+    out.push({ code, slide })
   }
   opened.deck.slides.forEach((slide, index) => {
     const walk = (els: SlideElement[] | undefined) => {
       for (const el of els ?? []) {
         const code = elementCode(el)
-        if (code) add(code, index, el.name)
+        if (code) add(code, index)
         if (el.type === 'group') walk(el.children)
       }
     }

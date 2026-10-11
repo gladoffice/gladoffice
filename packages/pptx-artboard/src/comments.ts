@@ -13,6 +13,7 @@ import {
   type PackageArchive,
 } from '@gladoffice/pptx-engine'
 import { EMU_PER_PX } from './units'
+import { partPath } from './part-path'
 
 /** a comment's place in the file: PowerPoint's author id and index */
 export interface CommentRef {
@@ -25,14 +26,7 @@ const COMMENTS_REL = /\/relationships\/comments$/
 
 function commentsPart(archive: PackageArchive, slidePath: string): string | null {
   for (const rel of archive.readRels(slidePath).values()) {
-    if (!COMMENTS_REL.test(rel.type)) continue
-    if (rel.target.startsWith('/')) return rel.target.slice(1)
-    const parts = slidePath.split('/').slice(0, -1)
-    for (const seg of rel.target.split('/')) {
-      if (seg === '..') parts.pop()
-      else if (seg !== '.') parts.push(seg)
-    }
-    return parts.join('/')
+    if (COMMENTS_REL.test(rel.type)) return partPath(slidePath, rel.target)
   }
   return null
 }

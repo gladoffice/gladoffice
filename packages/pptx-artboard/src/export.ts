@@ -542,11 +542,6 @@ export const animatedOf = (spid: number, el: CanvasElement): Animated[] =>
     }
   })
 
-/**
- * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
- * start of the step before in the same group; PowerPoint counts from the start of the
- * click (or of the slide, for what plays on its own).
- */
 /** a path in page px as PowerPoint's: fractions of the slide (x over its width, y its height) */
 export function slidePath(path: string, width: number, height: number): string {
   let i = 0
@@ -556,6 +551,11 @@ export function slidePath(path: string, width: number, height: number): string {
   })
 }
 
+/**
+ * The page's timeline as PowerPoint's main sequence. Artboard delays count from the
+ * start of the step before in the same group; PowerPoint counts from the start of the
+ * click (or of the slide, for what plays on its own).
+ */
 function timing(
   animated: Animated[],
   note: () => void,
@@ -854,7 +854,9 @@ export async function writeElements(
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)
-        const poster = el.poster ? await load(el.poster) : null
+        const loaded = el.poster ? await load(el.poster).catch(() => null) : null
+        const poster = loaded && EXTENSIONS.has(loaded.ext) ? loaded : null
+        if (el.poster && !poster) notice.push({ page: index, kind: 'image-source', element: name })
         const added =
           bytes &&
           ext &&

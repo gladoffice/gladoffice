@@ -10,6 +10,7 @@ import {
   type TableElement,
 } from '@gladoffice/artboard/model'
 import {
+  escapeXmlAttr,
   parseClrMap,
   parseTheme,
   resolveColorNode,
@@ -85,7 +86,7 @@ function materializeText(value: string, theme: Theme | undefined): string {
               : script === 'cs'
                 ? theme?.minorCsFont
                 : theme?.minorFont
-        return font ? before + font.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + after : match
+        return font ? before + escapeXmlAttr(font) + after : match
       },
     )
 }
@@ -157,22 +158,48 @@ export interface TableStyleContext {
   path: string
 }
 
-export function tableStyleContext(archive: PackageArchive, path: string): TableStyleContext {
-  const chain = archive.resolveSlideChain(path)
-  const themeXml = chain.themePath ? archive.readText(chain.themePath) : null
-  const theme = themeXml ? parseTheme(themeXml) : undefined
-  if (theme)
-    theme.clrMap = parseClrMap(
-      chain.masterPath ? (archive.readText(chain.masterPath) ?? undefined) : undefined,
-      chain.layoutPath ? (archive.readText(chain.layoutPath) ?? undefined) : undefined,
-      archive.readText(path) ?? undefined,
-    )
-  const root = node(parse(archive.readText('ppt/tableStyles.xml') ?? '')['a:tblStyleLst'])
+/** parsed parts by archive and path, valid while the part's bytes stay the same */
+const parsedParts = new WeakMap<
+  PackageArchive,
+  Map<string, { bytes: Uint8Array | undefined; value: unknown }>
+>()
+
+function parsedPart<T>(archive: PackageArchive, path: string, read: (text: string) => T): T {
+  const parts = parsedParts.get(archive) ?? new Map()
+  parsedParts.set(archive, parts)
+  const bytes = archive.entries.get(path)
+  const cached = parts.get(path)
+  if (cached && cached.bytes === bytes) return cached.value as T
+  const value = read(archive.readText(path) ?? '')
+  parts.set(path, { bytes, value })
+  return value
+}
+
+function readStyles(text: string): Map<string, string> {
+  const root = node(parse(text)['a:tblStyleLst'])
   const styles = new Map<string, string>()
   for (const style of array(root['a:tblStyle'])) {
     const id = style['@_styleId']
     if (typeof id === 'string') styles.set(id.toUpperCase(), xml('a:tblStyle', style))
   }
+  return styles
+}
+
+/** A part's theme (with its own colour map) and the deck's custom table styles. */
+export function tableStyleContext(archive: PackageArchive, path: string): TableStyleContext {
+  const chain = archive.resolveSlideChain(path)
+  const parsed = chain.themePath
+    ? parsedPart(archive, chain.themePath, (text) => (text ? parseTheme(text) : undefined))
+    : undefined
+  const theme = parsed && {
+    ...parsed,
+    clrMap: parseClrMap(
+      chain.masterPath ? (archive.readText(chain.masterPath) ?? undefined) : undefined,
+      chain.layoutPath ? (archive.readText(chain.layoutPath) ?? undefined) : undefined,
+      archive.readText(path) ?? undefined,
+    ),
+  }
+  const styles = parsedPart(archive, 'ppt/tableStyles.xml', readStyles)
   return { theme, styles, archive, path }
 }
 

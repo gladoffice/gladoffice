@@ -88,7 +88,7 @@ import {
 import { chartSvg } from './chart-svg'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
-import { mediaFromPart } from './media'
+import { mediaFromPart, toBase64 } from './media'
 import { normalizedTimingXml, readMediaTiming } from './media-timing'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
@@ -103,6 +103,7 @@ import { readDefaultShape } from './defaults'
 import { readGuides } from './guides'
 import { readCustomShows } from './custom-shows'
 import { EMU_PER_PX } from './units'
+import { partPath } from './part-path'
 import { readComments, type CommentRef } from './comments'
 import { pictureRecolor } from './recolor'
 import { readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
@@ -114,8 +115,6 @@ export interface ImportReportItem {
   severity: 'info' | 'approx' | 'lost'
   /** 0-based */
   slide: number
-  /** the first affected element's name, for the user */
-  element?: string
   count: number
 }
 
@@ -166,13 +165,6 @@ const MIME: Record<string, string> = {
 const RASTERIZE = new Set(['emf', 'wmf', 'emz', 'wmz', 'tif', 'tiff'])
 const extOf = (path: string) => path.split('.').pop()!.toLowerCase()
 
-function toBase64(bytes: Uint8Array): string {
-  let s = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(s)
-}
-
 /** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
 const css = (color: string | undefined, fallback = '#000000') => (color ?? fallback).toLowerCase()
 const round = (n: number) => Math.round(n * 100) / 100
@@ -191,7 +183,9 @@ interface SlideContext {
   byId: Map<string, SlideElement>
   pageIds: string[]
   report: Map<string, ImportReportItem>
-  pictures: Array<{ el: ImageElement; mediaRef: string; slide: number }>
+  /** metafiles to rasterize once every page exists, shared by slides and master pages; a
+   * miss is noted in the report of the page's own context */
+  pictures: Array<{ el: ImageElement; mediaRef: string; ctx: SlideContext }>
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
   /** element links of the slide's top-level elements, by engine element id */
@@ -209,23 +203,11 @@ interface SlideContext {
   glue?: Array<{ line: LineElement; connection: NonNullable<PptxText['connection']> }>
 }
 
-function note(
-  ctx: SlideContext,
-  code: string,
-  severity: ImportReportItem['severity'],
-  element?: string,
-) {
+function note(ctx: SlideContext, code: string, severity: ImportReportItem['severity']) {
   const key = `${ctx.index}|${code}`
   const item = ctx.report.get(key)
   if (item) item.count += 1
-  else
-    ctx.report.set(key, {
-      code,
-      severity,
-      slide: ctx.index,
-      ...(element ? { element } : {}),
-      count: 1,
-    })
+  else ctx.report.set(key, { code, severity, slide: ctx.index, count: 1 })
 }
 
 function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideElement>) {
@@ -235,16 +217,14 @@ function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideE
   }
 }
 
-/** a picture background: stretched, or tiled at the size PowerPoint draws one tile */
 /** a picture fill of a slide (`background`) or a shape (`fill`), as the artboard keeps it */
 function pictureFill(
   bg: Extract<RenderFill, { kind: 'image' }>,
   ctx: SlideContext,
   what: 'background' | 'fill',
-  name?: string,
 ): BackgroundImage | undefined {
   if (!bg.dataUrl || !/^data:image\/(png|jpeg|gif|webp|bmp|svg\+xml);/.test(bg.dataUrl)) {
-    note(ctx, `${what}.picture`, 'lost', name)
+    note(ctx, `${what}.picture`, 'lost')
     return undefined
   }
   const image: BackgroundImage = { src: bg.dataUrl, mode: bg.mode }
@@ -257,11 +237,11 @@ function pictureFill(
       }
     // tiles start at the top left; PowerPoint may offset or align them elsewhere
     if (!size || bg.tile.txPx || bg.tile.tyPx || (bg.tile.algn && bg.tile.algn !== 'tl'))
-      note(ctx, `${what}.tile`, 'approx', name)
+      note(ctx, `${what}.tile`, 'approx')
   }
   if (bg.alpha != null && bg.alpha < 1) image.transparency = round(1 - bg.alpha)
   if (bg.duotone || bg.lum || bg.clrChange || bg.biLevel != null || bg.fillRect)
-    note(ctx, `${what}.recolor`, 'approx', name)
+    note(ctx, `${what}.recolor`, 'approx')
   return image
 }
 
@@ -272,22 +252,22 @@ function headBytes(url: string): Uint8Array {
   return Uint8Array.from(bin, (c) => c.charCodeAt(0))
 }
 
-const fill = (f: RenderFill, ctx: SlideContext, name?: string): Fill => {
+const fill = (f: RenderFill, ctx: SlideContext): Fill => {
   switch (f.kind) {
     case 'solid':
       return css(f.color)
     case 'gradient':
-      if (f.scaled) note(ctx, 'fill.gradient-scaled', 'approx', name)
+      if (f.scaled) note(ctx, 'fill.gradient-scaled', 'approx')
       return {
         type: f.radial ? 'radial' : 'linear',
         angle: round((f.angleDeg + 90) % 360),
         stops: f.stops.map((s) => ({ color: css(s.color), offset: s.pos })),
       }
     case 'pattern':
-      note(ctx, 'fill.pattern', 'approx', name)
+      note(ctx, 'fill.pattern', 'approx')
       return css(f.fg)
     case 'image':
-      note(ctx, 'fill.picture', 'approx', name)
+      note(ctx, 'fill.picture', 'approx')
       return 'transparent'
     default:
       return 'transparent'
@@ -343,10 +323,10 @@ function strokeLook(s: RenderStroke): Partial<ShapeElement> {
 }
 
 /** glow, soft edges and reflection a box without a shape or picture cannot keep */
-function effects(node: ShapeRenderNode | PictureRenderNode, ctx: SlideContext, name?: string) {
-  if (node.glow) note(ctx, 'effect.glow', 'approx', name)
-  if (node.reflection) note(ctx, 'effect.reflection', 'approx', name)
-  if (node.softEdgePx) note(ctx, 'effect.soft-edge', 'approx', name)
+function effects(node: ShapeRenderNode | PictureRenderNode, ctx: SlideContext) {
+  if (node.glow) note(ctx, 'effect.glow', 'approx')
+  if (node.reflection) note(ctx, 'effect.reflection', 'approx')
+  if (node.softEdgePx) note(ctx, 'effect.soft-edge', 'approx')
 }
 
 /** PowerPoint's glow, soft edges and reflection as a shape's or picture's (schema 3) */
@@ -499,12 +479,11 @@ function textElement(
   name?: string,
 ): TextElement | null {
   if (!body.paragraphs.some((p) => p.runs.some((r) => !r.paraMark && r.text.trim()))) return null
-  if (body.extrusion3d) note(ctx, 'text.layout', 'approx', name)
+  if (body.extrusion3d) note(ctx, 'text.layout', 'approx')
   // WordArt warp: arches, circles and waves draw along their path, envelopes glyph by
   // glyph (approx), the buttons unwarped (approx)
   const warp = body.txWarp && body.txWarp.prst !== 'textNoShape' ? body.txWarp : undefined
-  if (warp && (!warpDrawn(warp.prst) || warpGlyphwise(warp.prst)))
-    note(ctx, 'text.warp', 'approx', name)
+  if (warp && (!warpDrawn(warp.prst) || warpGlyphwise(warp.prst))) note(ctx, 'text.warp', 'approx')
   // text direction and columns (schema 3)
   const vertical: TextElement['vertical'] =
     body.vert === 'vert'
@@ -520,17 +499,17 @@ function textElement(
   // links belong to runs (or the whole element), never to the box's base style
   const { href: _href, ...base } = commonStyle(all)
   const p0 = source.find((_, i) => paragraphs[i]!.some((r) => r.text)) ?? source[0]!
-  if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info', name)
+  if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info')
   const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => !r.paraMark && r.text)
   // a box that holds only the slide number (or a date) is that field
   const only = (test: (f: string) => boolean) =>
     runs.length > 0 && runs.every((r) => (r.field && test(r.field)) || !r.text.trim())
   const slideNumber = only((f) => f === 'slidenum')
   const date = !slideNumber && only((f) => f.startsWith('datetime'))
-  if (runs.some((r) => r.field) && !slideNumber && !date) note(ctx, 'text.field', 'info', name)
-  if (runs.some((r) => r.rawXml)) note(ctx, 'text.math', 'approx', name)
+  if (runs.some((r) => r.field) && !slideNumber && !date) note(ctx, 'text.field', 'info')
+  if (runs.some((r) => r.rawXml)) note(ctx, 'text.math', 'approx')
   if (runs.some((r) => r.latinFont && r.eaFont && r.latinFont !== r.eaFont))
-    note(ctx, 'text.second-font', 'info', name)
+    note(ctx, 'text.second-font', 'info')
 
   // the box takes the most common alignment; paragraphs that differ keep their own
   const aligns = new Map<string, number>()
@@ -543,14 +522,14 @@ function textElement(
   const bullet = p0.bullet?.type
   const listStyle =
     bullet === 'char' || bullet === 'blip' ? 'bullet' : bullet === 'number' ? 'number' : undefined
-  if (bullet === 'blip') note(ctx, 'text.bullet', 'approx', name)
+  if (bullet === 'blip') note(ctx, 'text.bullet', 'approx')
   // the symbol (a single character), its colour and size; the numbering style and start
   const b = p0.bullet
   const char = bullet === 'char' && b?.char && [...b.char].length === 1 ? b.char : undefined
   const numberStyle = NUMBER_STYLES.includes(b?.numType as NumberStyle)
     ? (b!.numType as NumberStyle)
     : undefined
-  if (bullet === 'number' && b?.numType && !numberStyle) note(ctx, 'text.numbering', 'approx', name)
+  if (bullet === 'number' && b?.numType && !numberStyle) note(ctx, 'text.numbering', 'approx')
   const listLook = {
     ...(char && char !== '•' ? { bulletChar: char } : {}),
     ...(b?.color && listStyle ? { bulletColor: css(b.color) } : {}),
@@ -563,7 +542,7 @@ function textElement(
     ...(bullet === 'number' && b?.startAt && b.startAt > 1 ? { numberStart: b.startAt } : {}),
   }
   const caps = runs.length > 0 && runs.every((r) => r.cap === 'all')
-  if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx', name)
+  if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx')
   // Shrink text on overflow keeps PowerPoint's cached scale (docs/spec/editors.md)
   const shrink = body.autofit === 'shrink'
   const exact = (n: number) => Math.round(n * 1e5) / 1e5
@@ -617,7 +596,7 @@ function textElement(
   ) {
     el.strokeColor = css(outline.color)
     el.strokeWidth = round(outline.widthEmu / EMU_PER_PX)
-  } else if (runs.some((r) => r.outline)) note(ctx, 'text.outline', 'approx', name)
+  } else if (runs.some((r) => r.outline)) note(ctx, 'text.outline', 'approx')
   const link = textLink(body, ctx)
   if (link) el.link = link
   if (slideNumber) el.field = 'slide-number'
@@ -661,7 +640,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const name = src?.name
   const { x, y, w, h } = node.box
   if (node.line) {
-    effects(node, ctx, name)
+    effects(node, ctx)
     return lineNode(node, ctx)
   }
   // a straight-on top bevel draws as a lighting gradient; other 3-D draws flat
@@ -669,15 +648,15 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const bevel = scene?.bevelTop
   const flatBevel =
     !!bevel && !scene!.extrusionEmu && !scene!.cameraRot && /Front$/.test(scene!.cameraPreset)
-  if (bevel) note(ctx, 'shape.bevel', 'approx', name)
-  if (node.extrusion && !flatBevel) note(ctx, 'shape.3d', 'approx', name)
-  if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx', name)
+  if (bevel) note(ctx, 'shape.bevel', 'approx')
+  if (node.extrusion && !flatBevel) note(ctx, 'shape.3d', 'approx')
+  if (node.fillOverlay) note(ctx, 'fill.overlay', 'approx')
   const body = src?.text
   const local = { x: 0, y: 0, w, h }
   if (node.fill.kind === 'none' && !(node.stroke && node.stroke.widthPx > 0)) {
     // text only; a no-fill box's shadow falls on the glyphs
     if (!body) return null
-    effects(node, ctx, name)
+    effects(node, ctx)
     const text = textElement(body, node.text, { x, y, w, h }, ctx, name)
     if (!text) return null
     const sh = shadow(node.shadow)
@@ -695,11 +674,10 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const exact = pill || !!library
   const shapeId = pill ? 'pill' : (library ?? 'rect')
   const path = exact ? undefined : outline(node, w, h)
-  if (!exact && !path) note(ctx, 'shape.preset', 'approx', name)
-  if (!exact && (node.fillPathData || node.strokePathData))
-    note(ctx, 'shape.open-path', 'approx', name)
+  if (!exact && !path) note(ctx, 'shape.preset', 'approx')
+  if (!exact && (node.fillPathData || node.strokePathData)) note(ctx, 'shape.open-path', 'approx')
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
-  const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill', name) : undefined
+  const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
   // a pattern fill: PowerPoint's preset in its two colours
   const pattern =
     node.fill.kind === 'pattern'
@@ -713,7 +691,7 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
     y: round(y),
     width: round(w),
     height: round(h),
-    fill: picture ? 'transparent' : pattern ? pattern.fg : fill(node.fill, ctx, name),
+    fill: picture ? 'transparent' : pattern ? pattern.fg : fill(node.fill, ctx),
     ...(picture ? { fillImage: picture } : {}),
     ...(pattern ? { fillPattern: pattern } : {}),
     ...(bevel
@@ -809,7 +787,7 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
   const head = node.line!.headEnd
   const tail = node.line!.tailEnd
   if ((head && head.type === 'diamond') || (tail && tail.type === 'diamond'))
-    note(ctx, 'line.cap', 'approx', src?.name)
+    note(ctx, 'line.cap', 'approx')
   // PowerPoint's connectors: elbows and curves keep their kind, a glued line its glue
   const preset = src?.presetGeometry ?? ''
   const kind = /^bentConnector/.test(preset)
@@ -821,8 +799,7 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
         : null
   if (kind) {
     // three-segment elbows and curves are drawn exactly; the others approximately
-    if (kind !== 'straight' && !preset.endsWith('3'))
-      note(ctx, 'line.connector-shape', 'approx', src?.name)
+    if (kind !== 'straight' && !preset.endsWith('3')) note(ctx, 'line.connector-shape', 'approx')
     const box = connectorBox({ x: x1!, y: y1! }, { x: x2!, y: y2! })
     const quarter = Math.round((((rotationDeg % 360) + 360) % 360) / 90) % 2 === 1
     const line = createLine({
@@ -846,7 +823,7 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
     if (src?.connection) (ctx.glue ??= []).push({ line, connection: src.connection })
     return line
   }
-  if (pts.length > 4 || node.line!.bezier) note(ctx, 'line.connector-shape', 'approx', src?.name)
+  if (pts.length > 4 || node.line!.bezier) note(ctx, 'line.connector-shape', 'approx')
   let rotation = (Math.atan2(y2! - y1!, x2! - x1!) * 180) / Math.PI
   rotation = round(((rotation % 360) + 360) % 360)
   const line = createLine({
@@ -892,7 +869,7 @@ function glueConnectors(ctx: SlideContext, elements: CanvasElement[]): void {
       const at = sites[site]!
       if (Math.hypot(at.x - ends[which].x, at.y - ends[which].y) <= 2)
         line.connector![which] = { id: target.id, site }
-      else note(ctx, 'line.connection', 'info', line.name)
+      else note(ctx, 'line.connection', 'info')
     }
   }
   ctx.glue = []
@@ -904,7 +881,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   const ole = found?.type === 'passthrough' ? found : undefined
   const src = (ole ? ole.previewPicture : found) as PptxPicture | undefined
   const name = found?.name
-  if (ole) note(ctx, 'object.ole', 'approx', name)
+  if (ole) note(ctx, 'object.ole', 'approx')
   // an embedded clip the browser plays becomes a media element over its poster
   const clip = src?.media
   if (clip && !clip.external && clip.target) {
@@ -924,11 +901,11 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
       : null
     if (el) return el
   }
-  if (node.media) note(ctx, 'picture.media', 'lost', name)
+  if (node.media) note(ctx, 'picture.media', 'lost')
   const recolor = pictureRecolor(src)
   // the effects it maps draw on the page; one it cannot map is drawn without
   if (!recolor && (node.duotone || node.clrChange || node.biLevel != null))
-    note(ctx, 'picture.recolor', 'approx', name)
+    note(ctx, 'picture.recolor', 'approx')
   const { x, y, w, h } = node.box
   const bytes = src?.mediaRef ? ctx.media.get(src.mediaRef) : undefined
   const size = bytes ? imageSizeFromBytes(bytes) : undefined
@@ -950,7 +927,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     ...(name ? { name } : {}),
   })
   if (!el.src && src?.mediaRef && RASTERIZE.has(extOf(src.mediaRef)))
-    ctx.pictures.push({ el, mediaRef: src.mediaRef, slide: ctx.index })
+    ctx.pictures.push({ el, mediaRef: src.mediaRef, ctx })
   // PowerPoint stretches the visible part over the box. When that part already has the
   // box's shape, the editable cover-fit crop draws the same; otherwise it is a stretch
   // crop (schema 3). Negative fractions (a letterbox) are stretch crops too.
@@ -971,8 +948,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
   }
   if (node.clip?.cornerRadiusPx) el.radius = round(node.clip.cornerRadiusPx)
   else if (src?.presetGeometry === 'ellipse') el.radius = 'circle'
-  else if (node.clip?.polygonPoints || node.clip?.pathData)
-    note(ctx, 'picture.clip', 'approx', name)
+  else if (node.clip?.polygonPoints || node.clip?.pathData) note(ctx, 'picture.clip', 'approx')
   if (node.stroke && node.stroke.widthPx > 0) {
     el.borderColor = css(node.stroke.color)
     el.borderWidth = round(node.stroke.widthPx)
@@ -987,7 +963,7 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
   // a SmartArt diagram is the drawing PowerPoint stored with it: its shapes, as a group
   const source = ctx.byId.get(node.sourceId)
   if (source?.type === 'passthrough' && source.kind === 'smartart')
-    note(ctx, 'object.smartart', 'approx', source.name)
+    note(ctx, 'object.smartart', 'approx')
   const children = node.children.map((c) => nodeElement(c, ctx)).filter((c) => c != null)
   if (!children.length) return null
   const { w, h } = node.box
@@ -1053,11 +1029,11 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
         }))
       delete text.link
     }
-    const f = fill(cell.fill, ctx, src.name)
+    const f = fill(cell.fill, ctx)
     const solid =
       style?.look.fill ??
       (styled.definitionXml ? undefined : typeof f === 'string' ? f : f.stops[0]?.color)
-    if (typeof f !== 'string') note(ctx, 'table.cell-gradient', 'approx', src.name)
+    if (typeof f !== 'string') note(ctx, 'table.cell-gradient', 'approx')
     const side = (s: RenderStroke | undefined) =>
       s ? { color: css(s.color), width: round(s.widthPx) } : undefined
     const b = cell.borders ?? {}
@@ -1106,7 +1082,7 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
   if (spid != null) ctx.bySpid.set(spid, el!)
   const link = ctx.links.get(node.sourceId)
   if (el && link) {
-    if (link.kind === 'action') note(ctx, 'link.action', 'approx', src?.name)
+    if (link.kind === 'action') note(ctx, 'link.action', 'approx')
     else if (link.kind === 'slide') {
       const page = ctx.pageIds[link.slideIndex]
       if (page) el.link = { page }
@@ -1169,7 +1145,7 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
       if (src?.type === 'chart' && chartRepresentable(src.chart)) {
         // an editable chart, redrawn from its data (number formats, axis scales and text
         // sizes are PowerPoint's defaults until edited)
-        note(ctx, 'chart.redrawn', 'approx', name)
+        note(ctx, 'chart.redrawn', 'approx')
         const { x, y, w, h } = node.box
         return {
           id: uid(),
@@ -1185,7 +1161,7 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
         }
       }
       // otherwise drawn as a picture; the chart part is saved as it was
-      note(ctx, 'object.chart', 'approx', name)
+      note(ctx, 'object.chart', 'approx')
       const { x, y, w, h } = node.box
       return createImage({
         src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartSvg(node as ChartRenderNode)))}`,
@@ -1198,7 +1174,7 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
       })
     }
     default:
-      note(ctx, 'object.unsupported', 'lost', ctx.byId.get(node.sourceId)?.name)
+      note(ctx, 'object.unsupported', 'lost')
       return null
   }
 }
@@ -1212,7 +1188,7 @@ function chartExElement(
   const xml = ctx.chartExXml?.(src)
   const chart = xml ? parseChartEx(xml, ctx.palette) : null
   if (!chart) return null
-  note(ctx, 'object.chart', 'approx', src.name)
+  note(ctx, 'object.chart', 'approx')
   const { x, y, w, h } = node.box
   return createImage({
     src: `data:image/svg+xml;base64,${toBase64(new TextEncoder().encode(chartExSvg(chart, w, h)))}`,
@@ -1223,17 +1199,6 @@ function chartExElement(
     naturalAspect: h > 0 ? round((w / h) * 10000) / 10000 : 0,
     ...(src.name ? { name: src.name } : {}),
   })
-}
-
-/** a relationship target as a package path, from the part that points at it */
-function partPath(from: string, target: string): string {
-  if (target.startsWith('/')) return target.slice(1)
-  const parts = from.split('/').slice(0, -1)
-  for (const seg of target.split('/')) {
-    if (seg === '..') parts.pop()
-    else if (seg !== '.') parts.push(seg)
-  }
-  return parts.join('/')
 }
 
 /** the six theme accents of the deck's first theme, or Office's */
@@ -1540,7 +1505,8 @@ export async function importPptx(
       chartExXml: (el) => {
         const rid = /<cx:chart\b[^>]*\br:id="([^"]+)"/.exec(el.anchor?.originalXml ?? '')?.[1]
         const rel = rid ? archive.readRels(slide.path).get(rid) : undefined
-        const bytes = rel ? archive.entries.get(partPath(slide.path, rel.target)) : undefined
+        const path = rel && partPath(slide.path, rel.target)
+        const bytes = path ? archive.entries.get(path) : undefined
         return bytes ? new TextDecoder().decode(bytes) : null
       },
       palette,
@@ -1560,7 +1526,7 @@ export async function importPptx(
     source.pages[pageIds[index]!] = from
     let backgroundImage: BackgroundImage | undefined
     if (render.background.kind === 'image') {
-      backgroundImage = pictureFill(render.background, ctx, 'background', slide.path)
+      backgroundImage = pictureFill(render.background, ctx, 'background')
     } else if (render.background.kind !== 'none') {
       background = fill(render.background, ctx)
     }
@@ -1622,8 +1588,9 @@ export async function importPptx(
       index: 0,
       byId,
       pageIds,
+      // master pages report nothing: what they show is reported on the slides
       report: masterReport,
-      pictures: [],
+      pictures,
       media: archive.entries,
       tableStyles: tableStyleContext(archive, part.partPath),
       bySpid: new Map(),
@@ -1651,7 +1618,7 @@ export async function importPptx(
     markPlaceholders(render.nodes, elements, ctx, deck.size.cy)
     const page: Page = { id: uid(), background: '#ffffff', elements }
     if (render.background.kind === 'image') {
-      const image = pictureFill(render.background, ctx, 'background', partSlide.path)
+      const image = pictureFill(render.background, ctx, 'background')
       if (image) page.backgroundImage = image
     } else if (render.background.kind !== 'none') page.background = fill(render.background, ctx)
     const mp: MasterPage = { id: uid(), name: part.name, kind: part.kind, page }
@@ -1689,11 +1656,11 @@ export async function importPptx(
   const customShows = readCustomShows(opened, pageIds)
   if (customShows) doc.customShows = customShows
 
-  for (const { el, mediaRef, slide } of pictures) {
+  for (const { el, mediaRef, ctx } of pictures) {
     const data = archive.entries.get(mediaRef)
     const url = data && opts.rasterize ? await opts.rasterize(data, extOf(mediaRef)) : null
     if (url) el.src = url
-    else note({ index: slide, report } as SlideContext, 'picture.metafile', 'lost', el.name)
+    else note(ctx, 'picture.metafile', 'lost')
   }
   return {
     doc,
