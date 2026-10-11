@@ -64,15 +64,13 @@ export async function readBodyCapped(resp: Response, maxBytes: number): Promise<
   return out
 }
 
-export function remoteImageHeaders(_rawUrl: string): Record<string, string> {
-  const headers: Record<string, string> = {
-    'User-Agent': 'Mozilla/5.0',
-    // Only advertise formats the insert pipelines can label correctly: callers
-    // map non-png/gif responses to JPEG, so preferring avif/webp would invite
-    // content-negotiating CDNs to send bytes that end up mislabeled.
-    Accept: 'image/png,image/jpeg,image/gif,image/*;q=0.8,*/*;q=0.5',
-  }
-  return headers
+/** The same browser-like headers for every image URL, with no hosted-service attribution. */
+export const REMOTE_IMAGE_HEADERS: Readonly<Record<string, string>> = {
+  'User-Agent': 'Mozilla/5.0',
+  // Only advertise formats the insert pipelines can label correctly: callers
+  // map non-png/gif responses to JPEG, so preferring avif/webp would invite
+  // content-negotiating CDNs to send bytes that end up mislabeled.
+  Accept: 'image/png,image/jpeg,image/gif,image/*;q=0.8,*/*;q=0.5',
 }
 
 /**
@@ -88,12 +86,11 @@ export async function fetchRemoteImage(
   } = {},
 ): Promise<Response | null> {
   const { retryDelaysMs = RETRY_DELAYS_MS, ...guardOptions } = options
-  const headers = remoteImageHeaders(rawUrl)
   for (let attempt = 0; ; attempt++) {
     let resp: Response | null = null
     let threw = false
     try {
-      resp = await fetchWithSsrfGuard(rawUrl, { ...guardOptions, headers })
+      resp = await fetchWithSsrfGuard(rawUrl, { ...guardOptions, headers: REMOTE_IMAGE_HEADERS })
     } catch {
       threw = true
     }

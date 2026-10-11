@@ -11,32 +11,24 @@ import {
   ResponseTooLargeError,
   fetchRemoteImage,
   readBodyCapped,
-  remoteImageHeaders,
+  REMOTE_IMAGE_HEADERS,
 } from '../src/remote-image'
 
 const png = () => new Response('img', { status: 200 })
 
-describe('remoteImageHeaders', () => {
-  it('never adds hosted-service attribution, including lookalike domains', () => {
-    for (const url of [
-      'https://example.org/a.png',
-      'https://cdn.example.org/a.png',
-      'https://example.org.evil.test/a.png',
-    ]) {
-      expect(remoteImageHeaders(url).Referer).toBeUndefined()
-    }
+describe('REMOTE_IMAGE_HEADERS', () => {
+  it('never adds hosted-service attribution', () => {
+    expect(REMOTE_IMAGE_HEADERS.Referer).toBeUndefined()
   })
 
   it('always sends a browser-like User-Agent and image Accept', () => {
-    const headers = remoteImageHeaders('https://example.com/a.png')
-    expect(headers['User-Agent']).toBeTruthy()
-    expect(headers.Accept).toContain('image/')
+    expect(REMOTE_IMAGE_HEADERS['User-Agent']).toBeTruthy()
+    expect(REMOTE_IMAGE_HEADERS.Accept).toContain('image/')
   })
 
   it('does not advertise formats the insert pipelines mislabel (avif/webp)', () => {
-    const accept = remoteImageHeaders('https://example.com/a.png').Accept!
-    expect(accept).not.toContain('avif')
-    expect(accept).not.toContain('webp')
+    expect(REMOTE_IMAGE_HEADERS.Accept).not.toContain('avif')
+    expect(REMOTE_IMAGE_HEADERS.Accept).not.toContain('webp')
   })
 })
 
