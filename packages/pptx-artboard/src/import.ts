@@ -88,7 +88,7 @@ import {
 import { chartSvg } from './chart-svg'
 import { chartData, chartRepresentable } from './chart'
 import { chartExSvg, parseChartEx } from './chartex'
-import { mediaFromPart } from './media'
+import { mediaFromPart, toBase64 } from './media'
 import { normalizedTimingXml, readMediaTiming } from './media-timing'
 import { compatReasons, type CompatReason } from './compat'
 import { tableFrom, type ImportedCell } from './table'
@@ -163,13 +163,6 @@ const MIME: Record<string, string> = {
 }
 const RASTERIZE = new Set(['emf', 'wmf', 'emz', 'wmz', 'tif', 'tiff'])
 const extOf = (path: string) => path.split('.').pop()!.toLowerCase()
-
-function toBase64(bytes: Uint8Array): string {
-  let s = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(s)
-}
 
 /** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
 const css = (color: string | undefined, fallback = '#000000') => (color ?? fallback).toLowerCase()

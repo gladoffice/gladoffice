@@ -3,6 +3,7 @@
 import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import type { PptxTableImageSource } from '@gladoffice/artboard/model'
 import type { PackageArchive } from '@gladoffice/pptx-engine'
+import { toBase64 } from './media'
 
 const parser = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' })
 const builder = new XMLBuilder({
@@ -34,13 +35,6 @@ function contentType(types: Node, path: string): unknown {
   ]
 }
 
-function base64(bytes: Uint8Array): string {
-  let raw = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    raw += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(raw)
-}
-
 /** Snapshot only referenced images while their source parts still exist. */
 export function readTableImages(
   archive: PackageArchive,
@@ -63,7 +57,7 @@ export function readTableImages(
     const extension = path.split('.').at(-1)?.toLowerCase() ?? 'bin'
     const mime = contentType(types, path)
     if (bytes && typeof mime === 'string')
-      images[id] = { type: rel.type, data: base64(bytes), contentType: mime, extension }
+      images[id] = { type: rel.type, data: toBase64(bytes), contentType: mime, extension }
   }
   return Object.keys(images).length ? images : undefined
 }
