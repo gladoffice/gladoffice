@@ -119,9 +119,11 @@ LibreOffice do.
     the first save asks where. Acceptance: `templates open as new documents`, `a pptm
 keeps its macros and its type when edited`, `a potx opens as a new presentation`.
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
-  loaded in a worker only when such a file is opened or saved. It turns doc, ppt, xls,
-  odt, odp, ods and rtf into OOXML for the editors and back on Save As, and lists what
-  did not carry over, as the PPTX import report does. LibreOffice is MPL-2.0; record it
+  loaded in a hidden same-origin frame (not a worker; see below) only when such a file
+  is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the
+  editors and back on Save As. It does not yet list what did not carry over: its result
+  has no warnings, and the editor's own import report covers only the OOXML it is
+  given. LibreOffice is MPL-2.0; record it
   in NOTICE. First step: a spike that measures download size, start time and fidelity
   on the local corpus; if it fails, fall back to per-format libraries (e.g. SheetJS for
   xls and ods).
@@ -132,10 +134,13 @@ keeps its macros and its type when edited`, `a potx opens as a new presentation`
   stored). An instance holds a fixed 1 GiB of shared memory, and Firefox keeps it after
   its frame is removed, so a fresh instance per file ran out of memory on the fourth.
   The frame is dropped after an error, a job that stops reporting, a cancellation, or
-  ten minutes without work; the next file starts a fresh one. Acceptance: `files of one
-family share one converter frame, one job at a time`, `a failed or cancelled job
-drops the frame and the next starts afresh`, `an idle converter frame is dropped
-after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
+  ten minutes without work; the next file starts a fresh one. A file waiting behind a
+  failed job goes to that fresh frame, and a file cancelled before its turn is dropped
+  without touching the frame. Acceptance: `files of one family share one converter
+frame, one job at a time`, `a failed or cancelled job drops the frame and the next
+starts afresh`, `a job queued behind a failed job runs on a fresh frame`, `a queued
+job cancelled before its turn keeps the working frame`, `an idle converter frame is
+dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
 - **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
