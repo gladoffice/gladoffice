@@ -30,8 +30,9 @@ signatures); a mismatch fails at read time.
 Bounds are fixed: 2 MiB per text file, 16 MiB per document or image file, 16 MiB
 and 32 files per registry, at most one active capture, and 24,000 UTF-16
 characters per read. The retention budget also
-counts every unresolved native byte read, including canceled reads whose capture
-has already closed. A canceled File ID cannot be recaptured until its native read
+counts every unresolved native byte read, text extraction and exact-bytes reads for
+an editor tool (`capture.file`) alike, including canceled reads whose capture has
+already closed. A canceled File ID cannot be recaptured until its native read
 settles; other registered files remain usable within the aggregate limits.
 Registering a batch is
 atomic. IDs are opaque, never paths, never reused, and scoped to the registry.
@@ -202,6 +203,7 @@ Additional bounded-resource acceptance:
 - `a newer Send and New chat release the attachments nothing offers any more`
 - `canceled unresolved byte reads retain their byte and file-count budget until settlement`
 - `a canceled File ID cannot start overlapping native reads through repeated captures`
+- `a canceled exact-bytes file read keeps its budget until the native read settles`
 - `one run decodes each file once and releases its cache at settlement`
 - `empty files and oversized or inconsistent byte reads fail or end explicitly`
 - `malformed tool input never throws or resolves a file`

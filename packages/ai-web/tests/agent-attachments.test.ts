@@ -311,6 +311,25 @@ describe('trusted local attachment registry', () => {
     },
   )
 
+  it('a canceled exact-bytes file read keeps its budget until the native read settles', async () => {
+    const registry = createAgentAttachmentRegistry('session')
+    const size = ATTACHMENT_LIMITS.maxTotalBytes
+    const workbook = new File([new Uint8Array(size)], 'data.xlsx')
+    const pending = deferred<ArrayBuffer>()
+    vi.spyOn(workbook, 'slice').mockReturnValue({ arrayBuffer: () => pending.promise } as Blob)
+    const [ref] = registry.register([workbook])
+    const capture = registry.capture('session', [ref!.id])
+    const reading = capture.file(ref!.id, ['xlsx'])
+    registry.remove(ref!.id)
+    capture.dispose()
+    expect(await reading).toMatchObject({ ok: false, code: 'aborted' })
+    // The bytes are still being read: they stay charged.
+    expect(() => registry.register([file('x')])).toThrow('limit')
+    pending.resolve(new ArrayBuffer(size))
+    await vi.waitFor(() => expect(registry.register([file('x')])).toHaveLength(1))
+    registry.dispose()
+  })
+
   it('a canceled File ID cannot start overlapping native reads through repeated captures', async () => {
     const registry = createAgentAttachmentRegistry('session')
     const local = file('hello')
