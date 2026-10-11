@@ -1,4 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
+/**
+ * A newer worker waits behind the one in control. A first install is not an update:
+ * WebKit can report the newly installed worker as waiting and already controlling the
+ * page at once, before any worker has been active.
+ */
+export function updateWaiting(
+  registration: Pick<ServiceWorkerRegistration, 'waiting' | 'active'>,
+  controller: ServiceWorker | null,
+): boolean {
+  const { waiting, active } = registration
+  return waiting !== null && active !== null && controller !== null && waiting !== controller
+}
+
 /** onCacheError gets the browser's reason, or nothing when the cache is full. */
 export function registerServiceWorker(
   onUpdate: (apply: () => void) => void,
@@ -21,7 +34,7 @@ export function registerServiceWorker(
         .register(new URL('sw.js', document.baseURI), { scope: './' })
         .then((registration) => {
           const offerUpdate = () => {
-            if (!registration.waiting || !navigator.serviceWorker.controller) return
+            if (!updateWaiting(registration, navigator.serviceWorker.controller)) return
             onUpdate(() => {
               let refreshed = false
               navigator.serviceWorker.addEventListener('controllerchange', () => {

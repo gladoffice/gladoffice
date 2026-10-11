@@ -323,6 +323,25 @@ for (const viewport of [
   test.describe(`phone ${viewport.width} × ${viewport.height}`, () => {
     test.use({ viewport })
 
+    test(`header menus open over the notice strip at ${viewport.width} × ${viewport.height}`, async ({
+      page,
+    }) => {
+      const notices = page.locator('#notices .notice')
+      await dropFile(
+        page,
+        'refused.bin',
+        Buffer.from([0, 1, 2, 0xff, 0]),
+        'application/octet-stream',
+      )
+      await expect(notices).toHaveCount(1)
+      await page.locator('#language-button').click()
+      const items = page.getByRole('menu', { name: 'Language' }).getByRole('menuitemradio')
+      await expect(items).toHaveCount(21)
+      // a trial click runs the same hit test as a click without switching the language
+      for (const item of await items.all()) await item.click({ trial: true, timeout: 2000 })
+      await expect(notices).toHaveCount(1)
+    })
+
     test(`shell notices never cover an editor dialog at ${viewport.width} × ${viewport.height}`, async ({
       page,
     }) => {

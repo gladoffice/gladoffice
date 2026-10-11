@@ -16,3 +16,12 @@ export function keepDocumentFocus(
   // Avoid refocusing an active editor: Blink would restart its spelling pass.
   if (!editor.isDestroyed && !editor.view.dom.ownerDocument.hasFocus()) editor.view.focus()
 }
+
+/**
+ * Give the document focus now. Tiptap's focus command focuses again a frame later,
+ * which takes focus from any control the user moved to in between and sends their
+ * typing into the document (a frame can last 60 ms or more in WebKit).
+ */
+export function focusDocumentNow(editor: Editor): void {
+  if (!editor.isDestroyed && !editor.view.hasFocus()) editor.view.focus()
+}

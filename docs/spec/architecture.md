@@ -154,7 +154,10 @@ after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
   150 KB Brotli, measured by `tools/check-web-build.mjs`. Every editor, engine, WASM
   file, font and template loads lazily.
 - **Service worker.** It precaches the shell, caches editor chunks after first use, and
-  never caches AI traffic. The PWA manifest makes GladOffice installable and registers file
+  never caches AI traffic. "Update ready · Reload" is offered only when a newer worker
+  waits behind the one already in control; a first install is never an update, even
+  when the browser (WebKit) reports the new worker as both waiting and controlling
+  (`apps/web/tests/service-worker.test.ts`). The PWA manifest makes GladOffice installable and registers file
   handlers for its formats.
 - **Cloudflare Pages (free plan) limits:**
   - at most 20,000 files;
