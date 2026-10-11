@@ -2,12 +2,21 @@
 // Opt-in sweep over local decks (docs/spec/pptx-mapping.md, step 4): CORPUS_DIRS is a
 // list of directories, separated by the platform's path delimiter. Every .pptx in
 // them must import without throwing; the summary (counts and report codes, never
-// content) goes to CORPUS_REPORT when set.
+// content) goes to CORPUS_REPORT when set. A second case edits every deck (each element
+// moved by 1 px), saves onto the original and schema-checks the result against the
+// original's own problems; decks that do not import (the case above reports those) or
+// whose original the checker cannot read are skipped. Its summary goes to
+// CORPUS_EDIT_REPORT when set.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { importPptx, savePptxOnto } from '../src/index'
+import {
+  newProblems,
+  validatePptx,
+  xmllintAvailable,
+} from '../../../tools/ooxml-validate/validate-pptx.mjs'
 
 const dirs = (process.env.CORPUS_DIRS ?? '').split(delimiter).filter(Boolean)
 
@@ -86,4 +95,68 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
     expect(failures).toEqual([])
     expect(changedParts).toEqual([])
   })
+
+  it.skipIf(!xmllintAvailable())(
+    'pptx corpus stays schema-valid after every element moves by 1 px',
+    { timeout: 0 },
+    async () => {
+      const files = dirs.flatMap(decks)
+      const failures: string[] = []
+      const skipped: string[] = []
+      const invalid: string[] = []
+      const messages = new Map<string, number>()
+      let problems = 0
+      for (const file of files) {
+        const bytes = new Uint8Array(readFileSync(file))
+        let opened: Awaited<ReturnType<typeof importPptx>>
+        let before: Awaited<ReturnType<typeof validatePptx>>
+        try {
+          opened = await importPptx(bytes)
+          before = await validatePptx(bytes)
+        } catch (error) {
+          skipped.push(`${file}: ${(error as Error).message}`)
+          continue
+        }
+        try {
+          const { doc, source } = opened
+          const snapshot = structuredClone(doc)
+          for (const page of doc.pages)
+            for (const el of page.elements) {
+              el.x += 1
+              el.y += 1
+            }
+          const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+          const found = newProblems(before, await validatePptx(saved.bytes))
+          if (!found.length) continue
+          invalid.push(`${file}: ${found.length}`)
+          problems += found.length
+          for (const p of found) {
+            const key = p.message.replace(/'[^']*'/g, "'…'").slice(0, 160)
+            messages.set(key, (messages.get(key) ?? 0) + 1)
+          }
+        } catch (error) {
+          failures.push(`${file}: ${(error as Error).message}`)
+        }
+      }
+      if (process.env.CORPUS_EDIT_REPORT)
+        writeFileSync(
+          process.env.CORPUS_EDIT_REPORT,
+          JSON.stringify(
+            {
+              decks: files.length,
+              invalidDecks: invalid.length,
+              problems,
+              skipped,
+              failures,
+              invalid,
+              messages: Object.fromEntries([...messages].sort((a, b) => b[1] - a[1])),
+            },
+            null,
+            2,
+          ),
+        )
+      expect(failures).toEqual([])
+      expect(invalid).toEqual([])
+    },
+  )
 })

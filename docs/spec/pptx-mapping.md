@@ -396,6 +396,10 @@ everything Slides does not change keeps its bytes.
   before.
 - The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original
   with no edit, keeps every slide, layout, master and theme part byte-identical.
+  A second case moves every element by 1 px, saves onto the original and runs the
+  OOXML schema check: the saved deck has no problem the original did not have
+  (`pptx corpus stays schema-valid after every element moves by 1 px`; needs
+  `xmllint`).
 
 ## Export (artboard → pptx)
 
