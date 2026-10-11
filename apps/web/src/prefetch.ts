@@ -8,6 +8,25 @@ let manifest: Promise<PrefetchManifest> | undefined
 const scheduled = new Set<string>()
 let painted = false
 let compiler: Worker | undefined
+let compiling = 0
+
+/** Compile one engine in a worker that answers once per job and is closed when idle. */
+function compileWasm(href: string): void {
+  if (!compiler) {
+    const worker = new Worker(new URL('./wasm-prefetch-worker.ts', import.meta.url), {
+      type: 'module',
+      name: 'gladoffice-wasm-prefetch',
+    })
+    worker.onmessage = () => {
+      if (--compiling > 0) return
+      worker.terminate()
+      compiler = undefined
+    }
+    compiler = worker
+  }
+  compiling++
+  compiler.postMessage(href)
+}
 const queued = new Set<EditorKind>()
 
 function scheduleIdle(callback: () => void, timeout = 6000): void {
@@ -50,11 +69,7 @@ export async function prefetchEditor(kind: EditorKind, intent = false): Promise<
       // The compiler lives in a worker; no module evaluation or WASM compilation
       // happens on the home page's main thread.
       if (asset.endsWith('.wasm')) {
-        compiler ??= new Worker(new URL('./wasm-prefetch-worker.ts', import.meta.url), {
-          type: 'module',
-          name: 'gladoffice-wasm-prefetch',
-        })
-        compiler.postMessage(url.href)
+        compileWasm(url.href)
       } else if (!document.createElement('link').relList.supports('prefetch')) {
         // Safari has no rel=prefetch. A plain same-origin fetch still passes
         // through the service worker, which caches the build asset for offline use.

@@ -79,6 +79,11 @@ In right-to-left languages the order mirrors.
   Any other text file opens in Code & Text. Binary files that no editor supports are
   rejected with a message.
 
+- After the first paint, the shell prefetches the editors' code (or on hover, for the
+  one about to open). Engine WASM is compiled in one worker, never on the page's
+  thread, and that worker is closed once every compile it was given has finished.
+  Test: `closes the WASM compile worker once every compile it was given has finished`.
+
 ## Files
 
 - **Opening.** Open (Ctrl/⌘O), from the file picker, a drop, or the PWA file handler.
