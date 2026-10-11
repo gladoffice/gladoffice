@@ -90,7 +90,12 @@ async function ui() {
       onReady: (value: DocumentController) => {
         controller = value
       },
-      webHost: { register: () => () => {}, onDirty: vi.fn(), pickComparisonFile: async () => null },
+      webHost: {
+        register: () => () => {},
+        onDirty: vi.fn(),
+        pickComparisonFile: async () => null,
+        requestSave: vi.fn(),
+      },
     },
   })
   cleanups.push(async () => {

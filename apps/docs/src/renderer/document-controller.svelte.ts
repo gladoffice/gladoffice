@@ -3521,7 +3521,15 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const save = $derived.by(() => {
     void []
-    return (saveAs: boolean, auto = false) => saveImpl(fileCtxRef.current, saveAs, auto)
+    return (saveAs: boolean, auto = false) => {
+      // the browser shell saves by capturing the document itself: building a DOCX
+      // here would be thrown away, and recovery autosave is the shell's
+      if (webHost) {
+        if (!auto) webHost.requestSave(saveAs)
+        return Promise.resolve(false)
+      }
+      return saveImpl(fileCtxRef.current, saveAs, auto)
+    }
   })
 
   const pendingSectionSaveRef = $state({ current: false })

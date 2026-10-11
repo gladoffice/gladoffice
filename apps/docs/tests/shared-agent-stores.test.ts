@@ -62,6 +62,7 @@ async function fixture() {
       webHost: {
         pickComparisonFile: async () => null,
         onDirty: vi.fn(),
+        requestSave: vi.fn(),
         register(fn) {
           serialize = fn
           return () => {}

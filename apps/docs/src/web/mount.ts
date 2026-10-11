@@ -278,16 +278,16 @@ export async function mountEditor(
           currentDocGeneration(editor) === generation
       },
     })
+    const askShellToSave = (saveAs: boolean) => {
+      if (context.request) context.request(saveAs ? 'save-as' : 'save')
+      else requestShellSave(saveAs)
+    }
     const requestSave = async (_name?: unknown, _bytes?: unknown, auto?: unknown) => {
-      if (auto !== true) {
-        if (context.request) context.request('save')
-        else requestShellSave(false)
-      }
+      if (auto !== true) askShellToSave(false)
       return { ok: false }
     }
     const requestSaveAs = async () => {
-      if (context.request) context.request('save-as')
-      else requestShellSave(true)
+      askShellToSave(true)
       return { ok: false }
     }
     const requestOpen = async () => {
@@ -466,6 +466,7 @@ export async function mountEditor(
         }
       },
       onDirty: reportDirty,
+      requestSave: askShellToSave,
     }
     await applyBrowserPreferences(common)
     setLang(currentLanguage)

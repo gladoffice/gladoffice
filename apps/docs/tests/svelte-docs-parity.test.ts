@@ -92,6 +92,7 @@ async function ui(desktop = false) {
             register: () => () => {},
             onDirty: vi.fn(),
             pickComparisonFile: async () => null,
+            requestSave: vi.fn(),
           },
         }),
   })
@@ -177,7 +178,7 @@ function pageNumberDialog(view: Awaited<ReturnType<typeof ui>>) {
 }
 
 it('Docs quick Save sends edited bytes without acknowledging a failed write', async () => {
-  const view = await ui()
+  const view = await ui(true)
   const save = button(view.target, 'appSaveShortcutTip')
   expect(save.disabled).toBe(true)
   view.controller.editor.commands.insertContent('Quick access bytes')

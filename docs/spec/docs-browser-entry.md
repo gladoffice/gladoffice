@@ -43,6 +43,11 @@ persistence stay dirty. An acknowledged saved archive becomes the exact-byte
 baseline for subsequent clean captures. Notifications from another document or
 after disposal are ignored.
 
+Save and Save As from the Docs UI (quick access, File menu, shortcuts) only ask the
+shell to save (`DocsWebHost.requestSave`); the shell then captures the document once.
+Docs does not build a DOCX of its own before asking, and starts no automatic save of
+its own: the shell's recovery autosave covers that.
+
 HTML export goes through `context.exportFile` or the platform export capability;
 cancelled exports report cancellation and do not change the source identity or
 recent documents. Live shell language and provider changes update existing
@@ -75,6 +80,7 @@ the message follows the language current when the error is raised.
 Acceptance criteria:
 
 - `Docs browser entry reports open and save failures in the user's language`
+- `Docs browser Save asks the shell without serializing the document first`
 - `Docs browser spelling preserves immediate selection and keyboard input after enabling`
 - `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
 - `Docs first press into an unfocused editor keeps the caret at the press`

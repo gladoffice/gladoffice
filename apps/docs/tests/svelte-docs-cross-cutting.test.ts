@@ -123,7 +123,12 @@ async function ui() {
     onReady: (value: DocumentController) => {
       controller = value
     },
-    webHost: { register: () => () => {}, onDirty: vi.fn(), pickComparisonFile: async () => null },
+    webHost: {
+      register: () => () => {},
+      onDirty: vi.fn(),
+      pickComparisonFile: async () => null,
+      requestSave: vi.fn(),
+    },
   })
   const instance = mount(Docs, { target, props })
   // The shell owns document language and direction; the native root receives its live prop.
