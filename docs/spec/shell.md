@@ -32,6 +32,13 @@ In right-to-left languages the order mirrors.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
   - The choice is stored in `localStorage['gladoffice-lang']`. Until the user chooses, the
     first supported browser language is used.
+  - Every item lies wholly inside the window, left-to-right and right-to-left. On
+    phones (640px and narrower) the menu hangs from the header's end edge, not from
+    the button, which can sit nearer the middle than the menu is wide. A menu taller
+    than the room below the header scrolls inside itself; the page never scrolls.
+  - Acceptance (`e2e/web/narrow.spec.ts`, Chromium, Firefox and WebKit):
+    `the en language menu stays inside the window and scrolls when taller at 390 × 844`,
+    the same for `ar` and `he` (right-to-left), and each `… at 320 × 640`.
 - **Theme toggle.** Two states. It shows a sun in light mode and a moon in dark mode.
   The first visit follows the system. A choice is stored in
   `localStorage['gladoffice-theme']`.
@@ -137,7 +144,7 @@ until dismissed. A notice never takes focus.
   tap lands on belongs to the editor frame.
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
-  Language menu takes the click.
+  Language menu lies wholly inside the window and takes the click.
 
 ## Focus
 

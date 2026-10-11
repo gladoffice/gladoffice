@@ -161,10 +161,11 @@ input:focus-visible {
   min-height: 360px;
 }
 .shell-bar {
+  --shell-bar-height: 64px;
   display: flex;
   align-items: center;
   gap: 26px;
-  height: 64px;
+  height: var(--shell-bar-height);
   flex-shrink: 0;
   padding: 0 24px;
   border-bottom: 1px solid var(--border);
@@ -287,12 +288,20 @@ input:focus-visible {
   border-radius: 10px;
   background: var(--surface);
   box-shadow: var(--shadow-menu);
+  /* The header sits at the top of the window; a taller menu scrolls inside it. */
+  max-height: calc(100dvh - var(--shell-bar-height) - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-/* The hover bridge keeps the menu open while the pointer crosses the gap. */
-.language-list::before {
+/* The hover bridge keeps the menu open while the pointer crosses the gap. It hangs
+   from the button: the list scrolls, so it would clip a bridge of its own. */
+.language-button {
+  position: relative;
+}
+.language-button[aria-expanded='true']::after {
   content: '';
   position: absolute;
-  inset: -8px 0 auto;
+  inset: 100% 0 auto;
   height: 8px;
 }
 .language-list button {
@@ -314,9 +323,25 @@ input:focus-visible {
   color: var(--accent);
   font-weight: 650;
 }
+/* On a phone the button can sit nearer the middle than the menu is wide: hang the
+   menu from the header's end edge instead, so it stays inside the window in both
+   directions (docs/spec/shell.md). */
 @media (max-width: 640px) {
+  .shell-bar {
+    position: relative;
+  }
+  .language-menu {
+    position: static;
+  }
   .language-list {
     grid-template-columns: repeat(2, minmax(110px, 1fr));
+    top: calc(100% + 4px);
+    inset-inline-end: 12px;
+    max-width: calc(100% - 24px);
+  }
+  /* The menu now starts below the header, further from the button. */
+  .language-button[aria-expanded='true']::after {
+    height: 20px;
   }
 }
 .command-palette {
@@ -1023,7 +1048,7 @@ h2 {
 }
 @media (max-width: 650px) {
   .shell-bar {
-    height: 56px;
+    --shell-bar-height: 56px;
     gap: 13px;
     padding: 0 12px;
   }
