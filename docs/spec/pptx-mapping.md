@@ -614,7 +614,6 @@ interface ImportReport {
     code: string // e.g. 'text.vertical-align', 'picture.stretched-crop'
     severity: 'info' | 'approx' | 'lost'
     slide: number // 0-based
-    element?: string // cNvPr name, for the user
     count: number // aggregated per slide and code
   }>
 }
