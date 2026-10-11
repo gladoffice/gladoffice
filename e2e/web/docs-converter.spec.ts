@@ -183,10 +183,6 @@ for (const format of ['doc', 'odt'] as const) {
   })
 
   test(`a ${format} file edited and saved reopens with its text`, async ({ page }, info) => {
-    // tools/lo-wasm ships only the OpenSymbol font: a second Word 97 export marks the
-    // text's font as a symbol font, and the text comes back as w:sym characters, which
-    // the editor shows as empty paragraphs (docs/spec/docs-format-entry.md, Known gaps)
-    test.fail(format === 'doc', 'the converter turns twice-saved Word 97 text into symbols')
     const saved = await editedAndSaved(page, info, format)
     await closeActive(page)
     await dropFile(page, `Again.${format}`, saved, MIME[format])
