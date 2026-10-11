@@ -746,8 +746,10 @@ WebAssembly converter. Native IronCalc and native PDFium only if users hit the l
   the prior 434-test CLI pass is not a new final-root run. The npm package omits
   the large template library, so repository template IDs need a distribution
   decision. npm publication remains the owner's action.
-- Unused dependencies (`fast-xml-parser`, `@univerjs/data-validation`, root `pngjs`)
-  must be confirmed against real consumers before removal.
+- Unused dependencies: Sheets `fast-xml-parser` and `@gladoffice/file-parse` and the
+  root copies of `pngjs`, `@noble/hashes`, `fake-indexeddb` and `playwright-core`
+  (each declared by the package that imports it) were removed on 2026-10-11.
+  `@univerjs/data-validation` stays: Sheets tests import it.
 - Translation review: all translations are model-written with no native-speaker
   review. List this in the release notes.
 
