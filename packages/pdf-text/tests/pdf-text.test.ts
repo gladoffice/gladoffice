@@ -5,16 +5,9 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
-import {
-  drawWords,
-  embedFaces,
-  faceLoader,
-  loadFontkit,
-  rgba,
-  subsetter,
-  subsetWasmUrl,
-  type Word,
-} from '../src'
+import { drawWords, embedFaces, faceLoader, loadFontkit, subsetter, type Word } from '../src'
+import { subsetWasmUrl } from '../src/subset'
+import { rgba } from '../src/words'
 
 const repo = resolve(import.meta.dirname, '../../..')
 /** faces from the repository's files, by the file name in the URL */

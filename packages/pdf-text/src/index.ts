@@ -7,16 +7,9 @@
 export { faceLoader, loadFontkit } from './faces'
 export { drawWords, embedFaces, type EmbeddedFace } from './pdf'
 export { pagePicture } from './picture'
-export {
-  fetchSubsetWasm,
-  subsetter,
-  subsetWasmUrl,
-  type Subsetter,
-  type WasmSource,
-} from './subset'
+export { fetchSubsetWasm, subsetter, type Subsetter, type WasmSource } from './subset'
 export {
   readWords,
-  rgba,
   type FaceChooser,
   type FaceLoader,
   type FaceSource,
