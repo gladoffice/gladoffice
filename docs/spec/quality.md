@@ -50,7 +50,9 @@
   unrelated states is a smell; split it while you are working in it.
 - **Delete promptly.** `knip` runs in CI to report unused files, exports and
   dependencies.
-- **Theme tokens only** in component CSS (`check-theme-colors`).
+- **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under
+  `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
+  list of intended exceptions in the script).
 - **English** in code and tracked docs (`check-english-comments`).
 - **Licence headers and inventory:** `bun run licenses` and
   `tools/gen-web-notices.mjs`.

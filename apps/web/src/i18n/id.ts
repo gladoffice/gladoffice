@@ -129,9 +129,7 @@ export default {
   openFailed: 'Tidak dapat membuka file: {error}',
   readFailed: 'Tidak dapat membaca “{name}”: {error}',
   storageUnavailable: 'Penyimpanan browser tidak tersedia: {error}',
-  themeSaveFailed: 'Tidak dapat menyimpan tema: {error}',
   languageSaveFailed: 'Browser ini tidak mengizinkan penyimpanan pilihan bahasa.',
-  prefsFailed: 'Preferensi tidak dapat dimuat: {error}',
   recoveryAvailable: 'Ada salinan pemulihan lokal untuk “{name}”.',
   restore: 'Pulihkan',
   restored:

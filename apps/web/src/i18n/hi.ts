@@ -126,9 +126,7 @@ export default {
   openFailed: 'फ़ाइल नहीं खुल सकी: {error}',
   readFailed: '“{name}” पढ़ा नहीं जा सका: {error}',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
-  themeSaveFailed: 'थीम सेव नहीं हो सकी: {error}',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सेव करने की अनुमति नहीं देता।',
-  prefsFailed: 'प्राथमिकताएँ लोड नहीं हो सकीं: {error}',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',
   restore: 'वापस लाएँ',
   restored:

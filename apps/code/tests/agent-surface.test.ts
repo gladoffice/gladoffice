@@ -35,6 +35,7 @@ async function open(original: OfficeFile, sessionId = 'code-mount-1') {
     agentSessionId: sessionId,
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
   }
   const host = document.body.appendChild(document.createElement('div'))
   const handle: EditorHandle = await mountEditor(host, context)
@@ -233,6 +234,7 @@ describe('Code & Text agent surface', () => {
       platform: {} as EditorContext['platform'],
       onDirty: vi.fn(),
       onTitle: vi.fn(),
+      exportFile: vi.fn(async () => true),
     })
     expect(handle.agent).toBeUndefined()
     handle.dispose()

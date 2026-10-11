@@ -123,9 +123,7 @@ export default {
   openFailed: 'تعذّر فتح الملف: {error}',
   readFailed: 'تعذّرت قراءة «{name}»: {error}',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
-  themeSaveFailed: 'تعذّر حفظ المظهر: {error}',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
-  prefsFailed: 'تعذّر تحميل التفضيلات: {error}',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',
   restore: 'استعادة',
   restored:

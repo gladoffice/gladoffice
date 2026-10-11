@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The File menu every editor shares, for Svelte editors. Same classes, labels,
-     shortcuts and keyboard behaviour as FileMenu.tsx. -->
+<!-- The File menu every editor shares. -->
 <script lang="ts" module>
   export interface FileMenuItem {
     label: string

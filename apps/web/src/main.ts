@@ -7,7 +7,6 @@ import { readHashRoute, messageForError } from './file-kind'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage } from './language'
 import { notify } from './lib/notices.svelte'
-import { migrateStoredTheme } from './lib/theme.svelte'
 import {
   ai,
   confirmReload,
@@ -52,9 +51,6 @@ void import('@gladoffice/ai-web/settings')
   .catch(() => {
     /* AI stays hidden if its settings cannot load. */
   })
-migrateStoredTheme().catch((error) =>
-  notify(t('prefsFailed', { error: messageForError(error) }), true),
-)
 void restoreSession(startupRoute)
 
 /** Files the operating system hands over: a PWA file handler or a desktop file association. */

@@ -38,6 +38,7 @@ function context(file?: OfficeFile): EditorContext {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
   };
 }
 

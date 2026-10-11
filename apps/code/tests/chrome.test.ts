@@ -9,7 +9,9 @@ import { mountEditor } from '../src/index'
 
 const save = vi.fn(async (file: OfficeFile) => file)
 const alert = vi.fn(async (_message: string) => {})
-let exportFile: ReturnType<typeof vi.fn<(file: OfficeFile) => Promise<boolean>>> | undefined
+let exportFile: ReturnType<typeof vi.fn<(file: OfficeFile) => Promise<boolean>>> = vi.fn(
+  async (_file: OfficeFile) => true,
+)
 const context = (file?: OfficeFile): EditorContext => ({
   file,
   lang: 'en',
@@ -20,7 +22,7 @@ const context = (file?: OfficeFile): EditorContext => ({
   onDirty: vi.fn(),
   onTitle: vi.fn(),
   request: vi.fn(),
-  ...(exportFile ? { exportFile } : {}),
+  exportFile,
 })
 const file = (name: string, bytes: Uint8Array | string): OfficeFile => ({
   id: 'f1',
@@ -166,7 +168,6 @@ describe('Code & Text chrome', () => {
     // an export is not a save: no picker of the editor's own, no recent file
     expect(save).not.toHaveBeenCalled()
     md.handle.dispose()
-    exportFile = undefined
     // plain text has no Word export
     const txt = await open(file('a.txt', 'x'))
     txt.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
@@ -184,7 +185,6 @@ describe('Code & Text chrome', () => {
     expect(alert).not.toHaveBeenCalled()
     expect(save).not.toHaveBeenCalled()
     md.handle.dispose()
-    exportFile = undefined
   }, 30_000)
 
   it('File › Export as Word reports a failed export', async () => {
@@ -195,7 +195,6 @@ describe('Code & Text chrome', () => {
     const md = await exportWord()
     await vi.waitFor(() => expect(alert).toHaveBeenCalledWith('Disk full'), { timeout: 10_000 })
     md.handle.dispose()
-    exportFile = undefined
   }, 30_000)
 
   it('saving under a new name switches the preview and syntax to match', async () => {

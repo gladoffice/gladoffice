@@ -41,6 +41,10 @@ async function open(over: Partial<ArtboardEditorContext>) {
     request: (command) => {
       if (command === 'save') void download()
     },
+    exportFile: async (file) => {
+      downloadFile(file)
+      return true
+    },
     ...over,
   }
   handle = await mountEditor(host, context)
@@ -48,8 +52,10 @@ async function open(over: Partial<ArtboardEditorContext>) {
 }
 
 async function download() {
-  if (!handle) return
-  const file = await handle.save()
+  if (handle) downloadFile(await handle.save())
+}
+
+function downloadFile(file: OfficeFile) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([file.bytes as BlobPart], { type: file.mimeType }))
   a.download = file.name

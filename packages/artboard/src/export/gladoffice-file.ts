@@ -17,14 +17,7 @@ import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
-/**
- * .gladoffice project files — plain JSON snapshots of the document model. Schema 2 added text
- * runs (`TextElement.paragraphs`), schema 3 `TextElement.verticalAlign` and `Page.hidden`;
- * older files read as schema 3 without change (every addition is optional).
- */
-
-/** the schemas `parseGladOfficeFile` reads; it always returns the current one */
-const SCHEMAS = new Set([1, 2, 3])
+/** .gladoffice project files — plain JSON snapshots of the document model, schema 3. */
 
 /** Serialize a document for saving (refreshes updatedAt). */
 export function serializeDoc(doc: ArtboardDocument): string {
@@ -717,7 +710,7 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail()
   const d = raw as Record<string, unknown>
 
-  if (!SCHEMAS.has(d.schema as number)) fail()
+  if (d.schema !== 3) fail()
   if (typeof d.name !== 'string') fail()
   if (!isFiniteNumber(d.width) || d.width <= 0) fail()
   if (!isFiniteNumber(d.height) || d.height <= 0) fail()

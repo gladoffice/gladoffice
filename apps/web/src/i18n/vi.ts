@@ -128,9 +128,7 @@ export default {
   openFailed: 'Không mở được tệp: {error}',
   readFailed: 'Không đọc được “{name}”: {error}',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
-  themeSaveFailed: 'Không lưu được giao diện: {error}',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
-  prefsFailed: 'Không tải được tùy chọn: {error}',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',
   restore: 'Khôi phục',
   restored:

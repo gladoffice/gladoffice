@@ -19,9 +19,6 @@ export const NO_AUTO_SAVE_DEFAULT: AutoSaveDefault = { on: false, updatedAt: 0 }
  * even for editors that were not running at the time.
  */
 export function resolveAutoSave(global: AutoSaveDefault, storedRaw: string | null): boolean {
-  if (storedRaw === '1' || storedRaw === '0') {
-    return global.updatedAt === 0 ? storedRaw === '1' : global.on
-  }
   if (storedRaw) {
     try {
       const parsed: unknown = JSON.parse(storedRaw)
@@ -55,8 +52,7 @@ export function isAutoSaveDefault(value: unknown): value is AutoSaveDefault {
 
 /**
  * AutoSave pill state for an editor window: the shell default, overridable
- * per window under `storageKey`. Works without the shell (standalone dev) by
- * falling back to the legacy '1'/'0' value.
+ * per window under `storageKey`.
  */
 export function useAutoSavePref(
   storageKey: string,

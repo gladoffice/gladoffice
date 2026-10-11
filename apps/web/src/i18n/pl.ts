@@ -129,9 +129,7 @@ export default {
   openFailed: 'Nie udało się otworzyć pliku: {error}',
   readFailed: 'Nie udało się odczytać „{name}”: {error}',
   storageUnavailable: 'Pamięć przeglądarki jest niedostępna: {error}',
-  themeSaveFailed: 'Nie udało się zapisać motywu: {error}',
   languageSaveFailed: 'Ta przeglądarka nie pozwala zapisać wyboru języka.',
-  prefsFailed: 'Nie udało się wczytać preferencji: {error}',
   recoveryAvailable: 'Dostępna jest lokalna kopia odzyskiwania „{name}”.',
   restore: 'Przywróć',
   restored:

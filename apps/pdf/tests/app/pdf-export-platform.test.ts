@@ -49,7 +49,12 @@ describe('PDF derived export platform route', () => {
     const { host, download, storage } = fixture();
     const mutations = vi.spyOn(storage, 'write');
     const bytes = await makeFixture('text');
-    const result = await gladofficePlatform(host).saveAs('excerpt.pdf', bytes);
+    // the shell's export goes through the platform's export
+    const exportFile = async (file: OfficeFile) => {
+      await host.files.export(file);
+      return true;
+    };
+    const result = await gladofficePlatform(host, { exportFile }).saveAs('excerpt.pdf', bytes);
     expect(result).toEqual({ ok: true, name: 'excerpt.pdf' });
     expect(download).toHaveBeenCalledOnce();
     const file = download.mock.calls[0]![0];

@@ -761,8 +761,7 @@ export interface DocTheme {
 }
 
 export interface ArtboardDocument {
-  /** schema version (2 added text runs, 3 vertical alignment and hidden slides);
-   * `parseGladOfficeFile` migrates older ones */
+  /** schema version of the .gladoffice file */
   schema: 3
   id: string
   name: string

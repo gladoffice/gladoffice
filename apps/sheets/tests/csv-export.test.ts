@@ -12,11 +12,6 @@ import {
   serializeActiveSheetCsv,
   withoutFormulaView,
 } from '../src/renderer/csv-export'
-import {
-  workbookExportCsvRequestSchema,
-  workbookExportCsvResultSchema,
-  workbookSaveResultSchema,
-} from '../src/shared/desktop-api'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const read = (rel: string) => readFileSync(join(here, '..', rel), 'utf8')
@@ -118,73 +113,6 @@ describe('withoutFormulaView', () => {
     const sheets = new Set<string>()
     withoutFormulaView(sheets, 's1', () => undefined)
     expect(sheets.size).toBe(0)
-  })
-})
-
-describe('workbookExportCsv schemas', () => {
-  it('accepts a minimal request and one with the active-sheet name', () => {
-    expect(
-      workbookExportCsvRequestSchema.parse({
-        fileName: 'data.csv',
-        content: 'a,b\r\n',
-        hasFormulas: false,
-      }),
-    ).toBeTruthy()
-    expect(
-      workbookExportCsvRequestSchema.parse({
-        fileName: 'data.csv',
-        content: '',
-        hasFormulas: true,
-        activeSheetName: 'Sheet2',
-      }),
-    ).toBeTruthy()
-  })
-
-  it('rejects unknown keys and oversized names', () => {
-    expect(() =>
-      workbookExportCsvRequestSchema.parse({
-        fileName: 'data.csv',
-        content: '',
-        hasFormulas: false,
-        html: 'nope',
-      }),
-    ).toThrow()
-    expect(() =>
-      workbookExportCsvRequestSchema.parse({
-        fileName: 'x'.repeat(256),
-        content: '',
-        hasFormulas: false,
-      }),
-    ).toThrow()
-  })
-
-  it('accepts a direct targetPath for the Save As CSV reroute', () => {
-    expect(
-      workbookExportCsvRequestSchema.parse({
-        fileName: 'data.csv',
-        content: 'a\r\n',
-        hasFormulas: false,
-        targetPath: '/tmp/data.csv',
-      }),
-    ).toBeTruthy()
-  })
-
-  it('lets a canceled save carry the picked CSV path', () => {
-    expect(
-      workbookSaveResultSchema.parse({ canceled: true, csvSaveAsPath: '/tmp/data.csv' }),
-    ).toEqual({ canceled: true, csvSaveAsPath: '/tmp/data.csv' })
-    expect(workbookSaveResultSchema.parse({ canceled: true })).toEqual({ canceled: true })
-  })
-
-  it('parses both result variants including the Save-As-xlsx reroute', () => {
-    expect(workbookExportCsvResultSchema.parse({ canceled: true })).toEqual({ canceled: true })
-    expect(
-      workbookExportCsvResultSchema.parse({ canceled: true, saveAsXlsxInstead: true }),
-    ).toEqual({ canceled: true, saveAsXlsxInstead: true })
-    expect(workbookExportCsvResultSchema.parse({ canceled: false, path: '/tmp/a.csv' })).toEqual({
-      canceled: false,
-      path: '/tmp/a.csv',
-    })
   })
 })
 

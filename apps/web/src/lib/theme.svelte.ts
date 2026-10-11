@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import { platform } from '@gladoffice/platform'
 import { setTheme } from '../protocol'
 
 export type ThemeChoice = 'light' | 'dark' | 'system'
@@ -32,33 +31,13 @@ export const theme = {
   },
 }
 
-/** Apply a theme without remembering it (startup migration, tests). */
-export function applyTheme(next: ThemeChoice): void {
-  choice = next
-  setTheme(next)
-}
-
 /** The two-state toggle: remember the opposite of what is showing now. */
-export async function toggleTheme(): Promise<void> {
-  applyTheme(theme.effective === 'dark' ? 'light' : 'dark')
+export function toggleTheme(): void {
+  choice = theme.effective === 'dark' ? 'light' : 'dark'
+  setTheme(choice)
   try {
     localStorage.setItem(themeKey, choice)
   } catch {
     /* Private modes may refuse storage; the choice still applies to this visit. */
-  }
-  // Editor frames read the setting when they start.
-  await platform.settings.set('theme', choice)
-}
-
-/** Earlier releases kept the choice only in browser settings storage. */
-export async function migrateStoredTheme(): Promise<void> {
-  if (choice !== 'system') return
-  const saved = await platform.settings.get('theme', 'system')
-  if (saved !== 'light' && saved !== 'dark') return
-  applyTheme(saved)
-  try {
-    localStorage.setItem(themeKey, saved)
-  } catch {
-    /* Storage refused: keep the theme for this visit only. */
   }
 }

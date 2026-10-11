@@ -129,9 +129,7 @@ export default {
   openFailed: 'Soubor se nepodařilo otevřít: {error}',
   readFailed: '„{name}“ se nepodařilo přečíst: {error}',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
-  themeSaveFailed: 'Motiv se nepodařilo uložit: {error}',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
-  prefsFailed: 'Předvolby se nepodařilo načíst: {error}',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',
   restore: 'Obnovit',
   restored:

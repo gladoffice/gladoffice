@@ -13,13 +13,6 @@ describe('resolveAutoSave', () => {
     expect(resolveAutoSave(globalOff, '')).toBe(false)
   })
 
-  it('honors legacy 1/0 values only while the global setting was never set', () => {
-    expect(resolveAutoSave(unset, '1')).toBe(true)
-    expect(resolveAutoSave(unset, '0')).toBe(false)
-    expect(resolveAutoSave(globalOn, '0')).toBe(true)
-    expect(resolveAutoSave(globalOff, '1')).toBe(false)
-  })
-
   it('honors an override whose base matches the current global stamp', () => {
     expect(resolveAutoSave(globalOn, encodeAutoSaveOverride(false, globalOn))).toBe(false)
     expect(resolveAutoSave(globalOff, encodeAutoSaveOverride(true, globalOff))).toBe(true)

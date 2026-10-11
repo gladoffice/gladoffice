@@ -14,8 +14,8 @@ export function gladofficePlatform(
   options: {
     openNew?: EditorContext['openNew'];
     isCurrent?: () => boolean;
-    exportFile?: EditorContext['exportFile'];
-  } = {},
+    exportFile: EditorContext['exportFile'];
+  },
 ): Platform {
   return {
     // The shell's own New route, as Home and Docs use: an "Untitled PDF" tab that starts clean.
@@ -63,11 +63,7 @@ export function gladofficePlatform(
           lastModified: Date.now(),
         };
         try {
-          if (options.exportFile) {
-            if (!(await options.exportFile(file))) return { ok: false, cancelled: true };
-          } else {
-            await host.files.export(file);
-          }
+          if (!(await options.exportFile(file))) return { ok: false, cancelled: true };
           return { ok: true, name: file.name };
         } catch (error) {
           if (isPlatformCancellation(error)) return { ok: false, cancelled: true };

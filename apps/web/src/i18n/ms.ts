@@ -130,9 +130,7 @@ export default {
   openFailed: 'Tidak dapat membuka fail: {error}',
   readFailed: 'Tidak dapat membaca “{name}”: {error}',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
-  themeSaveFailed: 'Tidak dapat menyimpan tema: {error}',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
-  prefsFailed: 'Keutamaan tidak dapat dimuatkan: {error}',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
   restore: 'Pulihkan',
   restored:

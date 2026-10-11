@@ -130,9 +130,7 @@ export default {
   openFailed: 'ファイルを開けませんでした: {error}',
   readFailed: '「{name}」を読み込めませんでした: {error}',
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
-  themeSaveFailed: 'テーマを保存できませんでした: {error}',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
-  prefsFailed: '設定を読み込めませんでした: {error}',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',
   restore: '復元',
   restored:

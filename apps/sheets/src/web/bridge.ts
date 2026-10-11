@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import {
   blankXlsxBuffer,
@@ -71,15 +71,13 @@ export async function createSheetsBridge(context: EditorContext) {
   const services = createBrowserServices(context)
   /** An export through the shell: its save dialog or a download; false when cancelled. */
   const saveExport = async (name: string, bytes: Uint8Array, mimeType: string) => {
-    const file = { id: crypto.randomUUID(), name, bytes, mimeType, lastModified: Date.now() }
-    if (context.exportFile) return context.exportFile(file)
-    try {
-      await context.platform.files.export(file)
-      return true
-    } catch (error) {
-      if (isPlatformCancellation(error)) return false
-      throw error
-    }
+    return context.exportFile({
+      id: crypto.randomUUID(),
+      name,
+      bytes,
+      mimeType,
+      lastModified: Date.now(),
+    })
   }
   const sessions = new Map<string, Session>()
   const snapshotSessions = new Set<string>()
@@ -340,8 +338,6 @@ export async function createSheetsBridge(context: EditorContext) {
     ),
     readLocalImage: async ({ path }: { path: string }) => services.api.readAttachmentImage(path),
     fetchImage: services.unsupported('Remote image downloads; open a local image instead'),
-    // The browser draws its own picker, so there is no source list to offer.
-    captureScreenSources: services.unsupported('A list of capturable windows'),
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
       const bytes = await pagesToPdf(request)
@@ -364,7 +360,6 @@ export async function createSheetsBridge(context: EditorContext) {
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const }
     },
-    replyRecoveryPrompt: () => {},
     reportMcpResult: services.unsupported('Desktop command integration'),
     signalMcpReady: () => {},
   }
@@ -373,7 +368,6 @@ export async function createSheetsBridge(context: EditorContext) {
     'onWorkbookRenamed',
     'onSidecarCrashed',
     'onCloseSaveRequest',
-    'onRecoveryPrompt',
     'onMcpCommand',
   ])
     Object.assign(api, {

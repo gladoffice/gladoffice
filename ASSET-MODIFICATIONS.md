@@ -130,8 +130,8 @@ the unused React clipboard glyphs are removed.
   from `renderer/components/icons.tsx`. `ContextMenuPanel.svelte` preserves its
   sparkle path, and the unused React sparkle export is deleted.
 - Docs Svelte `ImageViewer.svelte` preserves the five Apache-2.0 GenOffice
-  zoom-out, zoom-in, fit, save and close paths from
-  `packages/ui/src/image-viewer.tsx`. Existing viewer CSS and translated titles
+  zoom-out, zoom-in, fit, save and close paths from GenOffice's
+  `packages/ui/src/image-viewer.tsx` (deleted here once unused). Existing viewer CSS and translated titles
   are reused at their original paths; no external assets or requests are added.
 
 - Docs Svelte `RibbonIcon.svelte` preserves the Apache-2.0 GenOffice Search,

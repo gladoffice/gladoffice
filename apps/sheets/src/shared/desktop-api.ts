@@ -7,13 +7,11 @@ import {
   MAX_CREATE_DOCUMENT_CONTENT_CHARS,
   MAX_CREATE_DOCUMENT_TITLE_CHARS,
   MAX_CSV_EXPORT_CHARS,
-  MAX_PDF_TEMPLATE_CHARS,
   MAX_SAVE_EDITS,
-  MAX_SAVE_EDITS_TOTAL,
   SAVE_EDITS_CHUNK_JSON_MAX,
-  SAVE_EDITS_CHUNK_MAX,
 } from './ipc-channels'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
+import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import {
   CHART_CATEGORY_WIRE_MAX,
   CHART_TEXT_WIRE_MAX,
@@ -33,15 +31,11 @@ import type {
 } from '@gladoffice/ai-provider'
 import type { AiPanelPrefs } from '@gladoffice/ui'
 
-// edit schemas shared with the xlsx gateway package; re-exported so IPC consumers keep one import site
+// limits shared with the xlsx gateway package; re-exported so consumers keep one import site
 export {
   CHART_CATEGORY_WIRE_MAX,
   CHART_TEXT_WIRE_MAX,
   MAX_PATCH_ENTRY_BYTES,
-  editableBorderStyleSchema,
-  workbookChartEditSchema,
-  workbookStyleEditSchema,
-  workbookVisualEditSchema,
 } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 export type {
   WorkbookChartEdit,
@@ -777,32 +771,11 @@ export const workbookFileSchema = z
   })
   .strict()
 
-export const workbookRangeRequestSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    sheetId: z.string().min(1),
-    range: z
-      .object({
-        startRow: z.number().int().nonnegative(),
-        endRow: z.number().int().nonnegative(),
-        startColumn: z.number().int().nonnegative(),
-        endColumn: z.number().int().nonnegative(),
-      })
-      .strict(),
-  })
-  .strict()
-  .superRefine((request, context) => {
-    const { range } = request
-    if (range.startRow > range.endRow || range.startColumn > range.endColumn) {
-      context.addIssue({ code: 'custom', message: 'Range boundaries are reversed.' })
-      return
-    }
-    const rows = range.endRow - range.startRow + 1
-    const columns = range.endColumn - range.startColumn + 1
-    if (rows * columns > MAX_RANGE_CELLS) {
-      context.addIssue({ code: 'custom', message: `Range exceeds ${MAX_RANGE_CELLS} cells.` })
-    }
-  })
+interface WorkbookRangeRequest {
+  sessionId: string
+  sheetId: string
+  range: { startRow: number; endRow: number; startColumn: number; endColumn: number }
+}
 
 const workbookCellRecordSchema = z
   .object({
@@ -1010,96 +983,42 @@ export const workbookRangeResultSchema = z
   })
   .strict()
 
-export const workbookFormulaCellsRequestSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    sheetId: z.string().min(1),
-  })
-  .strict()
+interface WorkbookFormulaCellsRequest {
+  sessionId: string
+  sheetId: string
+}
 
 /// All formula cells of one sheet, for closure-mode analysis.
-export const workbookFormulaCellsResultSchema = z
-  .object({
-    cells: z.array(workbookCellRecordSchema).max(100_000),
-    indexingComplete: z.boolean(),
-    truncated: z.boolean(),
-  })
-  .strict()
+interface WorkbookFormulaCellsResult {
+  cells: WorkbookCellRecord[]
+  indexingComplete: boolean
+  truncated: boolean
+}
 
 /// IronCalc recalculation fallback (closure mode unavailable): pending edits
 /// go in as user input (formulas verbatim), evaluated values come back for the
 /// requested ranges. The main process resolves sheet ids to file sheet names
 /// — sheets added this session have no file part and fail the request.
-export const workbookRecalcRequestSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    edits: z
-      .array(
-        z
-          .object({
-            sheetId: z.string().min(1),
-            row: z.number().int().nonnegative().max(1_048_575),
-            column: z.number().int().nonnegative().max(16_383),
-            input: z.string().max(32_767),
-          })
-          .strict(),
-      )
-      .max(10_000),
-    reads: z
-      .array(
-        z
-          .object({
-            sheetId: z.string().min(1),
-            range: z
-              .object({
-                // the xlsx sheet limits, 0-indexed — a larger value would reach
-                // the Rust engine as usize and truncate on the i32 cast there
-                startRow: z.number().int().nonnegative().max(1_048_575),
-                endRow: z.number().int().nonnegative().max(1_048_575),
-                startColumn: z.number().int().nonnegative().max(16_383),
-                endColumn: z.number().int().nonnegative().max(16_383),
-              })
-              .strict(),
-          })
-          .strict(),
-      )
-      .max(200),
-  })
-  .strict()
-  .superRefine((request, context) => {
-    let total = 0
-    for (const read of request.reads) {
-      const { range } = read
-      if (range.startRow > range.endRow || range.startColumn > range.endColumn) {
-        context.addIssue({ code: 'custom', message: 'Range boundaries are reversed.' })
-        return
-      }
-      total += (range.endRow - range.startRow + 1) * (range.endColumn - range.startColumn + 1)
-    }
-    if (total > MAX_RANGE_CELLS) {
-      context.addIssue({ code: 'custom', message: `Recalc read exceeds ${MAX_RANGE_CELLS} cells.` })
-    }
-  })
+interface WorkbookRecalcRequest {
+  sessionId: string
+  edits: { sheetId: string; row: number; column: number; input: string }[]
+  reads: {
+    sheetId: string
+    range: { startRow: number; endRow: number; startColumn: number; endColumn: number }
+  }[]
+}
 
-export const workbookRecalcResultSchema = z
-  .object({
-    cells: z
-      .array(
-        z
-          .object({
-            sheetId: z.string().min(1),
-            row: z.number().int().nonnegative(),
-            column: z.number().int().nonnegative(),
-            formatted: z.string(),
-            number: z.number().optional(),
-            isError: z.boolean().optional(),
-            isFormula: z.boolean(),
-          })
-          .strict(),
-      )
-      .max(MAX_RANGE_CELLS),
-  })
-  .strict()
+interface WorkbookRecalcResult {
+  cells: {
+    sheetId: string
+    row: number
+    column: number
+    formatted: string
+    number?: number | undefined
+    isError?: boolean | undefined
+    isFormula: boolean
+  }[]
+}
 
 export const workbookCellEditSchema = z
   .object({
@@ -1125,7 +1044,7 @@ export const workbookCellEditSchema = z
 /// One constant value painted over a rectangular range. Large lazy-workbook
 /// fills stay declarative through renderer journal, IPC, and save planning
 /// instead of allocating one object per cell.
-export const workbookBulkConstantFillSchema = z
+const workbookBulkConstantFillSchema = z
   .object({
     sheetId: z.string().min(1),
     startRow: z.number().int().nonnegative().max(1_048_575),
@@ -1141,7 +1060,7 @@ export const workbookBulkConstantFillSchema = z
 
 /// One structural operation, in the coordinate space produced by all
 /// preceding operations (they replay in order at save time).
-export const workbookStructuralOpSchema = z.union([
+const workbookStructuralOpSchema = z.union([
   z
     .object({
       sheetId: z.string().min(1),
@@ -1231,7 +1150,7 @@ export const workbookStructuralOpSchema = z.union([
 /// set in evaluation order (empty = remove all rules). Each `rule` carries
 /// the Univer rule-config JSON; the gateway maps it strictly to OOXML and
 /// fails the save on shapes it cannot represent.
-export const workbookCfStateSchema = z
+const workbookCfStateSchema = z
   .object({
     sheetId: z.string().min(1),
     rules: z
@@ -1251,7 +1170,7 @@ export const workbookCfStateSchema = z
 /// Declarative data-validation snapshot for one sheet: the FULL rule set
 /// (empty = remove all rules). Same recipe as conditional formatting — the
 /// Univer rule JSON is the wire format, mapped strictly by the gateway.
-export const workbookDvStateSchema = z
+const workbookDvStateSchema = z
   .object({
     sheetId: z.string().min(1),
     rules: z
@@ -1281,7 +1200,7 @@ const headerFooterPartsSchema = z
 /// Page Layout settings the user changed this session for one sheet; absent
 /// fields stay verbatim in the file. Margin presets use the standard
 /// normal/wide/narrow values.
-export const workbookPageSetupStateSchema = z
+const workbookPageSetupStateSchema = z
   .object({
     sheetId: z.string().min(1),
     orientation: z.enum(['portrait', 'landscape']).optional(),
@@ -1320,7 +1239,7 @@ export const workbookPageSetupStateSchema = z
 /// One hyperlink change at a cell, in final (post-operation) coordinates.
 /// A '#Sheet!A1' target becomes an internal `location` anchor; anything else
 /// is written as a TargetMode="External" relationship. null removes the link.
-export const workbookHyperlinkEditSchema = z
+const workbookHyperlinkEditSchema = z
   .object({
     sheetId: z.string().min(1),
     row: z.number().int().nonnegative().max(1_048_575),
@@ -1333,7 +1252,7 @@ export const workbookHyperlinkEditSchema = z
 /// removes the sheet's autoFilter; `visibilityRange` rows not listed in
 /// `hiddenRows` are unhidden (filtered-out rows and Excel's own filter
 /// behavior treat hidden state declaratively within the range).
-export const workbookFilterStateSchema = z
+const workbookFilterStateSchema = z
   .object({
     sheetId: z.string().min(1),
     filter: z
@@ -1356,7 +1275,7 @@ const sheetNameSchema = z
   .regex(/^[^\\/?*[\]:]+$/)
   .refine((name) => !name.startsWith("'") && !name.endsWith("'"))
 
-export const workbookSheetOpSchema = z.union([
+const workbookSheetOpSchema = z.union([
   z
     .object({
       kind: z.literal('rename-sheet'),
@@ -1493,7 +1412,7 @@ export const workbookVisualAddSchema = z
 
 /// Declarative note snapshot: the sheet's full comment set after the edit
 /// (empty list removes all comments).
-export const workbookNoteStateSchema = z
+const workbookNoteStateSchema = z
   .object({
     sheetId: z.string().min(1),
     notes: z
@@ -1514,7 +1433,7 @@ export const workbookNoteStateSchema = z
 /// A table (ListObject) created in the editor this session; the save writes
 /// a new xl/tables part and registers it on the worksheet. The header row is
 /// always the area's first row (headerRowCount=1).
-export const workbookTableAddSchema = z
+const workbookTableAddSchema = z
   .object({
     sheetId: z.string().min(1),
     /// Table range in final (post-operation) coordinates, header row included.
@@ -1537,7 +1456,7 @@ export const workbookTableAddSchema = z
 /// already baked into cells (as ordinary cell edits); the save additionally
 /// writes native pivot parts (cache with refreshOnLoad + table definition)
 /// so Excel turns the baked grid into a live pivot on open.
-export const workbookPivotAddSchema = z
+const workbookPivotAddSchema = z
   .object({
     /// Sheet that receives the pivot output.
     sheetId: z.string().min(1),
@@ -1685,13 +1604,11 @@ export const workbookPivotAddSchema = z
 /// The renderer opens a transfer, uploads ordered slices, then references the
 /// transfer from the save request; the main process concatenates the slices
 /// back into one edits array before applying.
-export const workbookSaveEditsBeginSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    transferId: z.string().uuid(),
-    total: z.number().int().positive().max(MAX_SAVE_EDITS_TOTAL),
-  })
-  .strict()
+interface WorkbookSaveEditsBegin {
+  sessionId: string
+  transferId: string
+  total: number
+}
 
 export const workbookSaveEditsChunkSchema = z
   .object({
@@ -1699,28 +1616,18 @@ export const workbookSaveEditsChunkSchema = z
     transferId: z.string().uuid(),
     /// 0-based slice index; chunks must arrive in order.
     seq: z.number().int().nonnegative(),
-    /// JSON-serialized WorkbookCellEdit[] — a flat string crosses the context
-    /// bridge and the IPC hop in milliseconds where a live array of the same
-    /// edits costs seconds; the main process parses and validates it against
-    /// saveEditsChunkArraySchema before storing.
+    /// JSON-serialized WorkbookCellEdit[]: the bridge parses and validates it
+    /// against workbookCellEditSchema before storing.
     editsJson: z.string().min(2).max(SAVE_EDITS_CHUNK_JSON_MAX),
   })
   .strict()
 
-/// Validates a chunk's parsed editsJson in the main process.
-export const saveEditsChunkArraySchema = z
-  .array(workbookCellEditSchema)
-  .min(1)
-  .max(SAVE_EDITS_CHUNK_MAX)
-
 /// Renderer-initiated cleanup when an upload or its save fails: frees the
 /// accumulated edits immediately instead of waiting for the idle expiry.
-export const workbookSaveEditsAbortSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    transferId: z.string().uuid(),
-  })
-  .strict()
+interface WorkbookSaveEditsAbort {
+  sessionId: string
+  transferId: string
+}
 
 export const workbookSaveRequestSchema = z
   .object({
@@ -1949,226 +1856,58 @@ export const workbookSaveRequestSchema = z
     message: 'Sheet operations need the final sheet order.',
   })
 
-export const workbookSaveResultSchema = z.union([
-  z
-    .object({
-      canceled: z.literal(true),
+type WorkbookSaveResult =
+  | {
+      canceled: true
       /// The user picked the CSV format in the Save As dialog: no xlsx was
       /// written; the renderer serializes the active sheet to this path via
       /// the CSV export channel instead.
-      csvSaveAsPath: z.string().min(1).optional(),
-    })
-    .strict(),
-  z
-    .object({
-      canceled: z.literal(false),
-      file: workbookFileSchema,
-      touchedEntries: z.array(z.string()).max(MAX_SAVE_EDITS),
-    })
-    .strict(),
-])
+      csvSaveAsPath?: string | undefined
+    }
+  | { canceled: false; file: WorkbookFile; touchedEntries: string[] }
 
-export const workbookMediaRequestSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    visualId: z.string().min(1),
-  })
-  .strict()
+interface WorkbookMediaRequest {
+  sessionId: string
+  visualId: string
+}
 
 /// Reads a user-named local image for AI-proposed insertion; the main
 /// process verifies extension, magic bytes, and size before returning.
-export const localImageRequestSchema = z
-  .object({
-    path: z.string().min(1).max(1024),
-  })
-  .strict()
+interface LocalImageRequest {
+  path: string
+}
 
-export const localImageResultSchema = z
-  .object({
-    mediaType: z.enum(['image/png', 'image/jpeg', 'image/gif']),
-    /// ~20MB decoded, mirroring the picker-based insert limit.
-    base64: z.string().min(1).max(28_000_000),
-  })
-  .strict()
+interface LocalImageResult {
+  mediaType: 'image/png' | 'image/jpeg' | 'image/gif'
+  base64: string
+}
 
-/// Insert → Screenshot: enumerate capturable windows/screens for the picker
-/// grid, then grab the chosen source at full resolution. 'denied' means the
-/// OS blocks capture (macOS Screen Recording permission) — the picker shows
-/// guidance instead of an empty grid.
-export const screenSourcesResultSchema = z
-  .object({
-    status: z.enum(['ok', 'denied']),
-    sources: z.array(
-      z
-        .object({
-          id: z.string().min(1),
-          name: z.string(),
-          kind: z.enum(['screen', 'window']),
-          /// Small preview as a data URL; empty when the OS returned none.
-          thumbnail: z.string(),
-        })
-        .strict(),
-    ),
-  })
-  .strict()
+/// Insert → Screenshot: grab the screen at full resolution.
+interface ScreenCaptureRequest {
+  id: string
+}
 
-export const screenCaptureRequestSchema = z
-  .object({
-    id: z.string().min(1).max(256),
-  })
-  .strict()
+export interface ScreenCaptureResult {
+  mediaType: 'image/png'
+  base64: string
+  width: number
+  height: number
+}
 
-export const screenCaptureResultSchema = z
-  .object({
-    mediaType: z.literal('image/png'),
-    base64: z.string().min(1).max(28_000_000),
-    width: z.number().int().positive(),
-    height: z.number().int().positive(),
-  })
-  .strict()
+interface WorkbookPivotRequest {
+  sessionId: string
+  /// Part paths straight from the sheet metadata's pivotTables entries.
+  path: string
+  cachePath: string
+}
 
-export const workbookPivotRequestSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    /// Part paths straight from the sheet metadata's pivotTables entries.
-    path: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
-    cachePath: z.string().regex(/^xl\/[A-Za-z0-9._/-]+\.xml$/),
-  })
-  .strict()
+/// What the gateway's pivot parser reads from the file.
+export type WorkbookPivotDefinition = PivotDefinition
 
-const pivotLayoutLineSchema = z
-  .object({
-    t: z.string().max(32),
-    members: z.array(z.number().int().nullable()).max(64),
-    depth: z.number().int().nonnegative().max(64),
-    dataField: z.number().int().nonnegative().max(255),
-  })
-  .strict()
-
-/// Mirror of the gateway parser's PivotDefinition (validated across IPC).
-export const workbookPivotDefinitionSchema = z
-  .object({
-    outputRef: z.string().min(1).max(64),
-    firstDataRow: z.number().int().nonnegative().max(1_048_575),
-    firstDataCol: z.number().int().nonnegative().max(16_383),
-    fields: z
-      .array(
-        z
-          .object({
-            name: z.string().max(255),
-            sharedItems: z
-              .array(z.union([z.string().max(32_767), z.number(), z.boolean(), z.null()]))
-              .max(100_000),
-            /// Grouped field (date/numeric ranges): when present, sharedItems are group
-            /// labels.
-            grouping: z
-              .discriminatedUnion('kind', [
-                z
-                  .object({
-                    kind: z.literal('date'),
-                    dateUnit: z.enum(['year', 'quarter', 'month']),
-                  })
-                  .strict(),
-                z
-                  .object({
-                    kind: z.literal('range'),
-                    rangeStep: z.number().positive().finite(),
-                    rangeStart: z.number().finite().optional(),
-                  })
-                  .strict(),
-              ])
-              .optional(),
-            /// Calculated field (cacheField@formula): not a source data column, takes no
-            /// cache records.
-            formula: z.string().max(2_048).optional(),
-          })
-          .strict(),
-      )
-      .max(1_000),
-    fieldItems: z
-      .array(
-        z
-          .array(
-            z
-              .object({
-                x: z.number().int().nullable(),
-                hidden: z.boolean(),
-              })
-              .strict(),
-          )
-          .max(100_000),
-      )
-      .max(1_000),
-    rowFields: z.array(z.number().int()).max(64),
-    colFields: z.array(z.number().int()).max(64),
-    rowLines: z.array(pivotLayoutLineSchema).max(100_000),
-    colLines: z.array(pivotLayoutLineSchema).max(10_000),
-    dataFields: z
-      .array(
-        z
-          .object({
-            name: z.string().max(255),
-            field: z.number().int().nonnegative().max(1_000),
-            subtotal: z.string().max(32),
-            /// "Show values as" mode (percentages); the parser only carries it over when
-            /// supported.
-            showDataAs: z.enum(['percentOfTotal', 'percentOfRow', 'percentOfCol']).optional(),
-            /// Calculated-field formula (carried when fld points at a cacheField with a
-            /// formula).
-            formula: z.string().max(2_048).optional(),
-          })
-          .strict(),
-      )
-      .max(256),
-    pageFields: z
-      .array(
-        z
-          .object({
-            field: z.number().int().nonnegative().max(1_000),
-            item: z.number().int().nullable(),
-          })
-          .strict(),
-      )
-      .max(256),
-    /// Value/label filters (pivotFilters); filtered-out members are hidden entries
-    /// in fieldItems.
-    filters: z
-      .array(
-        z.discriminatedUnion('kind', [
-          z
-            .object({
-              kind: z.literal('label'),
-              field: z.number().int().nonnegative().max(1_000),
-              op: z.enum(['equal', 'contains', 'beginsWith']),
-              value: z.string().max(255),
-            })
-            .strict(),
-          z
-            .object({
-              kind: z.literal('value'),
-              field: z.number().int().nonnegative().max(1_000),
-              dataField: z.number().int().nonnegative().max(255),
-              op: z.enum(['top', 'greaterThan', 'between']),
-              count: z.number().int().min(1).optional(),
-              from: z.number().optional(),
-              to: z.number().optional(),
-            })
-            .strict(),
-        ]),
-      )
-      .max(64),
-    sourceSheet: z.string().max(255),
-    sourceRef: z.string().max(64),
-    unsupported: z.array(z.string().max(255)).max(100),
-  })
-  .strict()
-
-export const workbookMediaResultSchema = z
-  .object({
-    mediaType: z.string().regex(/^image\//),
-    base64: z.string().min(1),
-  })
-  .strict()
+interface WorkbookMediaResult {
+  mediaType: string
+  base64: string
+}
 
 export type WorkbookFile = z.infer<typeof workbookFileSchema>
 export type WorkbookCellEdit = z.infer<typeof workbookCellEditSchema>
@@ -2181,131 +1920,77 @@ export type WorkbookNoteState = z.infer<typeof workbookNoteStateSchema>
 export type WorkbookSheetOp = z.infer<typeof workbookSheetOpSchema>
 export type WorkbookFilterState = z.infer<typeof workbookFilterStateSchema>
 export type WorkbookSaveRequest = z.infer<typeof workbookSaveRequestSchema>
-export type WorkbookSaveEditsBegin = z.infer<typeof workbookSaveEditsBeginSchema>
-export type WorkbookSaveEditsChunk = z.infer<typeof workbookSaveEditsChunkSchema>
-export type WorkbookSaveEditsAbort = z.infer<typeof workbookSaveEditsAbortSchema>
-export type WorkbookSaveResult = z.infer<typeof workbookSaveResultSchema>
-export type WorkbookRangeRequest = z.infer<typeof workbookRangeRequestSchema>
-export type WorkbookFormulaCellsRequest = z.infer<typeof workbookFormulaCellsRequestSchema>
-export type WorkbookFormulaCellsResult = z.infer<typeof workbookFormulaCellsResultSchema>
+type WorkbookSaveEditsChunk = z.infer<typeof workbookSaveEditsChunkSchema>
 export type WorkbookRangeResult = z.infer<typeof workbookRangeResultSchema>
+type WorkbookCellRecord = z.infer<typeof workbookCellRecordSchema>
 /// The sheet's saved print settings as parsed from the file.
 export type WorkbookPagePrintSettings = NonNullable<WorkbookRangeResult['pageSetup']>
-export type WorkbookRecalcRequest = z.infer<typeof workbookRecalcRequestSchema>
-export type WorkbookRecalcResult = z.infer<typeof workbookRecalcResultSchema>
-export type WorkbookMediaRequest = z.infer<typeof workbookMediaRequestSchema>
-export type WorkbookMediaResult = z.infer<typeof workbookMediaResultSchema>
-export type WorkbookPivotRequest = z.infer<typeof workbookPivotRequestSchema>
-export type WorkbookPivotDefinition = z.infer<typeof workbookPivotDefinitionSchema>
-export type LocalImageRequest = z.infer<typeof localImageRequestSchema>
-export type LocalImageResult = z.infer<typeof localImageResultSchema>
-export type ScreenSourcesResult = z.infer<typeof screenSourcesResultSchema>
-export type ScreenCaptureRequest = z.infer<typeof screenCaptureRequestSchema>
-export type ScreenCaptureResult = z.infer<typeof screenCaptureResultSchema>
 export type WorkbookVisualObject = z.infer<typeof visualObjectSchema>
 export type WorkbookVisualAdd = z.infer<typeof workbookVisualAddSchema>
 export type WorkbookTableAdd = z.infer<typeof workbookTableAddSchema>
 export type WorkbookPivotAdd = z.infer<typeof workbookPivotAddSchema>
 export type WorkbookCellStyle = z.infer<typeof cellStyleSchema>
 
-const pdfPageVariantSchema = z
-  .object({
-    headerTemplate: z.string().min(1).max(MAX_PDF_TEMPLATE_CHARS).optional(),
-    footerTemplate: z.string().min(1).max(MAX_PDF_TEMPLATE_CHARS).optional(),
-  })
-  .strict()
+interface PdfPageVariant {
+  headerTemplate?: string | undefined
+  footerTemplate?: string | undefined
+}
 
 /// A rendered print job: the renderer lays the sheet out as HTML, the main
 /// process turns it into a PDF via a hidden window.
-export const workbookExportPdfRequestSchema = z
-  .object({
-    fileName: z.string().min(1).max(255),
-    html: z.string().min(1).max(20_000_000),
-    landscape: z.boolean(),
-    pageSize: z.union([
-      z.enum(['A3', 'A4', 'A5', 'Legal', 'Letter', 'Tabloid']),
-      /// Custom size in inches.
-      z
-        .object({
-          width: z.number().positive().max(100),
-          height: z.number().positive().max(100),
-        })
-        .strict(),
-    ]),
-    /// Inches.
-    margins: z
-      .object({
-        top: z.number().min(0).max(3),
-        bottom: z.number().min(0).max(3),
-        left: z.number().min(0).max(3),
-        right: z.number().min(0).max(3),
-      })
-      .strict(),
-    scale: z.number().min(0.1).max(2),
-    /// Chromium print header/footer templates (rendered in the margin
-    /// boxes; `pageNumber`/`totalPages` spans resolve per page). These are
-    /// the odd-page (default) templates.
-    headerTemplate: z.string().min(1).max(MAX_PDF_TEMPLATE_CHARS).optional(),
-    footerTemplate: z.string().min(1).max(MAX_PDF_TEMPLATE_CHARS).optional(),
-    /// Excel's differentFirst / differentOddEven variants. Presence means
-    /// the variant is active (an empty object prints page 1 / even pages
-    /// with no header or footer); the main process renders them in extra
-    /// printToPDF passes and stitches the pages together.
-    firstPage: pdfPageVariantSchema.optional(),
-    evenPages: pdfPageVariantSchema.optional(),
-    /// Headless export mode only (--headless-export): write here instead of
-    /// opening the save dialog. Ignored by a normal GUI session.
-    outPath: z.string().min(1).max(4096).optional(),
-  })
-  .strict()
+export interface WorkbookExportPdfRequest {
+  fileName: string
+  html: string
+  landscape: boolean
+  /// A named paper size or a custom size in inches.
+  pageSize: 'A3' | 'A4' | 'A5' | 'Legal' | 'Letter' | 'Tabloid' | { width: number; height: number }
+  /// Inches.
+  margins: { top: number; bottom: number; left: number; right: number }
+  scale: number
+  /// Chromium print header/footer templates (rendered in the margin
+  /// boxes; `pageNumber`/`totalPages` spans resolve per page). These are
+  /// the odd-page (default) templates.
+  headerTemplate?: string | undefined
+  footerTemplate?: string | undefined
+  /// Excel's differentFirst / differentOddEven variants. Presence means
+  /// the variant is active (an empty object prints page 1 / even pages
+  /// with no header or footer).
+  firstPage?: PdfPageVariant | undefined
+  evenPages?: PdfPageVariant | undefined
+  /// Headless export mode only (--headless-export): write here instead of
+  /// opening the save dialog. Ignored by a normal GUI session.
+  outPath?: string | undefined
+}
 
-export const workbookExportPdfResultSchema = z.union([
-  z.object({ canceled: z.literal(true) }).strict(),
-  z.object({ canceled: z.literal(false), path: z.string().min(1) }).strict(),
-])
-
-export type WorkbookExportPdfRequest = z.infer<typeof workbookExportPdfRequestSchema>
-export type WorkbookExportPdfResult = z.infer<typeof workbookExportPdfResultSchema>
+type WorkbookExportPdfResult = { canceled: true } | { canceled: false; path: string }
 
 /// Print of the same laid-out HTML through the system print dialog. `ok: false`
 /// without an error is the user closing the dialog.
-export const workbookPrintResultSchema = z.union([
-  z.object({ ok: z.literal(true) }).strict(),
-  z.object({ ok: z.literal(false), error: z.string().optional() }).strict(),
-])
-export type WorkbookPrintResult = z.infer<typeof workbookPrintResultSchema>
+type WorkbookPrintResult = { ok: true } | { ok: false; error?: string | undefined }
 
 /// CSV export of the active sheet: the renderer serializes display values,
 /// the main process runs the loss warning + save dialog and writes the bytes.
-export const workbookExportCsvRequestSchema = z
-  .object({
-    fileName: z.string().min(1).max(255),
-    content: z.string().max(MAX_CSV_EXPORT_CHARS),
-    /// The exported sheet carries formulas — CSV keeps their values only, so
-    /// the main process offers Save As .xlsx first (Excel's warning flow).
-    hasFormulas: z.boolean(),
-    /// Set when the workbook has more sheets than the exported one.
-    activeSheetName: z.string().max(255).optional(),
-    /// Write straight to this path (from the Save As dialog's CSV pick)
-    /// instead of opening another save dialog.
-    targetPath: z.string().min(1).optional(),
-  })
-  .strict()
+export interface WorkbookExportCsvRequest {
+  fileName: string
+  content: string
+  /// The exported sheet carries formulas — CSV keeps their values only, so
+  /// the shell offers Save As .xlsx first (Excel's warning flow).
+  hasFormulas: boolean
+  /// Set when the workbook has more sheets than the exported one.
+  activeSheetName?: string | undefined
+  /// Write straight to this path (from the Save As dialog's CSV pick)
+  /// instead of opening another save dialog.
+  targetPath?: string | undefined
+}
 
-export const workbookExportCsvResultSchema = z.union([
-  z
-    .object({
-      canceled: z.literal(true),
+type WorkbookExportCsvResult =
+  | {
+      canceled: true
       /// The user chose "Save as .xlsx" in the formula-loss warning; the
       /// renderer routes into the regular Save As flow instead.
-      saveAsXlsxInstead: z.boolean().optional(),
-    })
-    .strict(),
-  z.object({ canceled: z.literal(false), path: z.string().min(1) }).strict(),
-])
-
-export type WorkbookExportCsvRequest = z.infer<typeof workbookExportCsvRequestSchema>
-export type WorkbookExportCsvResult = z.infer<typeof workbookExportCsvResultSchema>
+      saveAsXlsxInstead?: boolean | undefined
+    }
+  | { canceled: false; path: string }
 
 /// AI create_document: a new standalone file written into the default save
 /// folder (no dialog) under a unique sanitized name and opened in a new tab.
@@ -2389,30 +2074,18 @@ export interface AttachmentImageResult {
   error?: string
 }
 
-export type UiTheme = 'light' | 'dark' | 'system'
+type UiTheme = 'light' | 'dark' | 'system'
 
 /**
  * Document page theme preference (#1811): what the editors' canvas/paper does
  * relative to the UI theme. 'follow' keeps the previous single-theme behavior.
  */
-export type DocTheme = 'follow' | 'light' | 'dark'
+type DocTheme = 'follow' | 'light' | 'dark'
 
 /** shell-wide AutoSave default; updatedAt is 0 until the user has ever set it */
-export interface AutoSaveDefault {
+interface AutoSaveDefault {
   on: boolean
   updatedAt: number
-}
-
-/** Autosave-recovery prompt raised by main during workbook open (strings pre-localized). */
-export interface RecoveryPromptPayload {
-  title: string
-  body: string
-  restoreLabel: string
-  discardLabel: string
-  /** base name of the workbook being opened */
-  fileName: string
-  /** mtime of the recovery copy (epoch ms) — when the unsaved work was last autosaved */
-  savedAtMs: number
 }
 
 /** MCP visible-grid bridge message (shell → renderer, correlated by requestId). */
@@ -2423,7 +2096,7 @@ export interface McpCommandMessage {
 }
 
 /** MCP visible-grid bridge reply (renderer → shell). */
-export interface McpCommandResult {
+interface McpCommandResult {
   requestId: string
   ok: boolean
   result?: unknown
@@ -2439,8 +2112,6 @@ export interface DesktopApi {
       lang: 'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'de' | 'es' | 'th' | 'id' | 'ru' | 'ar',
     ) => void,
   ): () => void
-  /** current UI theme preference (persisted by the shell in app-settings.json) */
-  getTheme(): Promise<UiTheme>
   /** theme switched from the shell home page */
   onThemeChanged(handler: (theme: UiTheme) => void): () => void
   /** current document page theme preference (#1811, persisted by the shell in app-settings.json) */
@@ -2482,7 +2153,6 @@ export interface DesktopApi {
   readWorkbookMedia(request: WorkbookMediaRequest): Promise<WorkbookMediaResult>
   readPivotDefinition(request: WorkbookPivotRequest): Promise<WorkbookPivotDefinition>
   readLocalImage(request: LocalImageRequest): Promise<LocalImageResult>
-  captureScreenSources(): Promise<ScreenSourcesResult>
   /// null when the source vanished between listing and capture.
   captureScreenSource(request: ScreenCaptureRequest): Promise<ScreenCaptureResult | null>
   saveWorkbookEdits(request: WorkbookSaveRequest): Promise<WorkbookSaveResult>
@@ -2523,11 +2193,6 @@ export interface DesktopApi {
   /// Main asks the renderer to save before closing; reply via reportCloseSaveResult.
   onCloseSaveRequest(callback: () => void): () => void
   reportCloseSaveResult(ok: boolean): void
-  /// Main found a newer autosaved recovery copy while opening a workbook; the
-  /// renderer shows the styled restore prompt and replies via replyRecoveryPrompt.
-  /// Strings arrive pre-localized from the main process.
-  onRecoveryPrompt(callback: (prompt: RecoveryPromptPayload) => void): () => void
-  replyRecoveryPrompt(restore: boolean): void
   /// Returns true once when this tab was opened via "New Spreadsheet" from the
   /// shell home.
   consumeNewBlankWorkbook(): Promise<boolean>

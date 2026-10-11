@@ -51,7 +51,6 @@ export function createBrowserServices(context: EditorContext) {
     ...ai,
     getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
     onLanguageChanged: onShellLanguageChanged,
-    getTheme: () => context.platform.settings.get('theme', 'system'),
     onThemeChanged: (handler: (theme: any) => void) => {
       queueMicrotask(() => handler(document.documentElement.dataset.theme ?? 'system'))
       return subscribe('theme', handler)
