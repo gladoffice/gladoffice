@@ -2,13 +2,8 @@
 // Modified by GladOffice.
 use crate::source_file::SourceFile as File;
 use std::collections::{HashMap, HashSet};
-use std::fs;
-use std::io::{BufReader, BufWriter, Read, Write};
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
-use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::io::{BufReader, Read, Write};
+use std::sync::Arc;
 
 use quick_xml::Reader;
 use quick_xml::events::{BytesStart, Event};
@@ -19,6 +14,7 @@ use zip::ZipArchive;
 pub mod archive;
 pub mod browser;
 pub mod convert;
+mod import_guard;
 pub mod recalc;
 mod richdata;
 mod shared_formulas;
@@ -52,13 +48,9 @@ use visuals::{ColorContext, SheetVisualSource, SourceFormats};
 
 const CHUNK_ROW_COUNT: usize = 256;
 const MAX_RANGE_CELLS: usize = 100_000;
-const RANGE_WAIT: Duration = Duration::from_millis(750);
-/// Reads this far past the indexed row would only burn the full RANGE_WAIT;
-/// answer immediately instead and let the caller poll.
-const RANGE_WAIT_MAX_LAG_ROWS: usize = 16 * CHUNK_ROW_COUNT;
 const MAX_FORMULA_CELLS: usize = 100_000;
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[derive(Debug, Default)]
 struct ChunkData {
     cells: Vec<CellRecord>,
     rows: Vec<RowProperty>,
@@ -69,10 +61,6 @@ pub enum SidecarError {
     InvalidRequest(String),
     Io(String),
     Workbook(String),
-    /// A cancel that landed after the request was already executing. Kept
-    /// apart from a failure so the host can tell an abandoned open from a
-    /// workbook it could not read.
-    Cancelled,
 }
 
 impl std::fmt::Display for SidecarError {
@@ -81,15 +69,7 @@ impl std::fmt::Display for SidecarError {
             Self::InvalidRequest(message) | Self::Io(message) | Self::Workbook(message) => {
                 formatter.write_str(message)
             }
-            Self::Cancelled => formatter.write_str("Request was cancelled by the client."),
         }
-    }
-}
-
-impl SidecarError {
-    /// The cooperative abort an in-flight request reports.
-    pub fn cancelled() -> Self {
-        Self::Cancelled
     }
 }
 
@@ -113,66 +93,6 @@ impl From<quick_xml::Error> for SidecarError {
     }
 }
 
-impl From<serde_json::Error> for SidecarError {
-    fn from(error: serde_json::Error) -> Self {
-        Self::Io(error.to_string())
-    }
-}
-
-/// Owns an open's cache directory from the moment it is created until the
-/// open commits it to a session. Drop-based so every exit after creation — a
-/// cooperative cancel, a failed read, a panic — reclaims the directory; only
-/// `commit` lets it outlive the open, and a committed one is removed by
-/// `WorkbookSession::close`.
-#[derive(Debug)]
-struct CacheDirectory {
-    path: PathBuf,
-    committed: bool,
-}
-
-impl CacheDirectory {
-    fn create(path: PathBuf) -> Result<Self, SidecarError> {
-        fs::create_dir(&path)?;
-        Ok(Self {
-            path,
-            committed: false,
-        })
-    }
-
-    fn path(&self) -> &Path {
-        &self.path
-    }
-
-    /// Hands the directory over to a session; only now may it outlive the open.
-    fn commit(&mut self) {
-        self.committed = true;
-    }
-}
-
-impl Drop for CacheDirectory {
-    fn drop(&mut self) {
-        if !self.committed && self.path.exists() {
-            let _ = fs::remove_dir_all(&self.path);
-        }
-    }
-}
-
-/// Creates the cache directory an open needs. This is the one boundary where
-/// the open touches the filesystem, so it is the one abort that happens after
-/// the directory exists: returning here drops the guard, which reclaims it,
-/// making the cancel path as clean as the success path.
-fn create_cache_directory(
-    session_id: &str,
-    cancelled: &AtomicBool,
-) -> Result<CacheDirectory, SidecarError> {
-    let path = std::env::temp_dir().join(format!("gladoffice-xlsx-{session_id}"));
-    let directory = CacheDirectory::create(path)?;
-    if cancelled.load(Ordering::Acquire) {
-        return Err(SidecarError::cancelled());
-    }
-    Ok(directory)
-}
-
 pub struct WorkbookSessions {
     sessions: HashMap<String, WorkbookSession>,
 }
@@ -184,89 +104,19 @@ impl WorkbookSessions {
         }
     }
 
-    #[cfg(test)]
-    /// Sessions currently registered. A cancelled open must leave none, or a
-    /// later read-range would hit a session the host never opened.
-    fn session_count(&self) -> usize {
-        self.sessions.len()
-    }
-
-    pub fn open(&mut self, path: &Path) -> Result<WorkbookMetadata, SidecarError> {
-        self.open_with_locale(path, "zh", None, &AtomicBool::new(false))
-    }
-
-    /// Opens a workbook, polling `cancelled` at stage boundaries so a cancel
-    /// that lands once the host has already dequeued this request still
-    /// abandons the open instead of running it to completion for a result
-    /// nobody will read. A cancel arriving past the last boundary lets the
-    /// open finish, as before.
-    pub fn open_with_locale(
-        &mut self,
-        path: &Path,
-        locale: &str,
-        short_date_format: Option<&str>,
-        cancelled: &AtomicBool,
-    ) -> Result<WorkbookMetadata, SidecarError> {
-        // Before any work: the host may have cancelled before this ran at all.
-        if cancelled.load(Ordering::Acquire) {
-            return Err(SidecarError::cancelled());
-        }
-        let canonical_path = path.canonicalize()?;
-        let file = File::open(&canonical_path)?;
-        let name = canonical_path
-            .file_name()
-            .and_then(|value| value.to_str())
-            .unwrap_or("workbook.xlsx")
-            .to_owned();
-        self.open_source(
-            ZipArchive::new(file)?,
-            canonical_path,
-            None,
-            name,
-            locale,
-            short_date_format,
-            cancelled,
-        )
-    }
-
-    /// The byte boundary used exclusively by a dedicated browser worker.
+    /// Opens a workbook from its bytes. The session keeps this one copy of
+    /// the bytes (recalculation imports the same copy) and indexes each
+    /// worksheet in memory on its first read.
     pub fn open_bytes(
         &mut self,
-        bytes: Vec<u8>,
+        bytes: impl Into<Arc<[u8]>>,
         name: &str,
         locale: &str,
         short_date_format: Option<&str>,
     ) -> Result<WorkbookMetadata, SidecarError> {
-        browser::open_archive(&bytes)?;
-        let bytes: Arc<[u8]> = bytes.into();
-        self.open_source(
-            ZipArchive::new(File::memory(Arc::clone(&bytes)))?,
-            PathBuf::new(),
-            Some(bytes),
-            name.to_owned(),
-            locale,
-            short_date_format,
-            &AtomicBool::new(false),
-        )
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn open_source(
-        &mut self,
-        mut archive: ZipArchive<File>,
-        canonical_path: PathBuf,
-        source_bytes: Option<Arc<[u8]>>,
-        name: String,
-        locale: &str,
-        short_date_format: Option<&str>,
-        cancelled: &AtomicBool,
-    ) -> Result<WorkbookMetadata, SidecarError> {
-        archive::validate_entries(&mut archive)?;
-        // The archive is open and validated and nothing has been written to
-        // disk yet, so abandoning here costs only the parse already done.
-        if cancelled.load(Ordering::Acquire) {
-            return Err(SidecarError::cancelled());
-        }
+        let source_bytes: Arc<[u8]> = bytes.into();
+        let mut archive = browser::open_archive(Arc::clone(&source_bytes))?;
+        let name = name.to_owned();
         let entry_count = archive.len();
         let mut color_context = visuals::read_theme_palette(&mut archive)?;
         visuals::read_indexed_palette(&mut archive, &mut color_context)?;
@@ -293,12 +143,6 @@ impl WorkbookSessions {
         let mut sheet_names = Vec::with_capacity(declarations.len());
 
         for declaration in declarations {
-            // One poll per worksheet rather than between reads: a
-            // many-sheet workbook spends most of its open in this loop, and
-            // a poll per statement would cost more than it saves.
-            if cancelled.load(Ordering::Acquire) {
-                return Err(SidecarError::cancelled());
-            }
             let target = relationships
                 .get(&declaration.relationship_id)
                 .ok_or_else(|| {
@@ -447,41 +291,20 @@ impl WorkbookSessions {
             sheet.has_scoped_defined_names = scoped_sheets.contains(&sheet_index);
         }
 
-        // Last boundary before the open touches the filesystem; past here the
-        // only way to stop it is create_cache_directory's own poll.
-        if cancelled.load(Ordering::Acquire) {
-            return Err(SidecarError::cancelled());
-        }
         let session_id = Uuid::new_v4().to_string();
-        let mut cache_directory = if source_bytes.is_none() {
-            Some(create_cache_directory(&session_id, cancelled)?)
-        } else {
-            None
-        };
         self.sessions.insert(
             session_id.clone(),
             WorkbookSession {
-                path: canonical_path,
                 source_bytes,
+                name: name.clone(),
                 sheets: sheets.clone(),
                 runtimes,
                 shared_strings,
                 styled_xfs,
                 color_context: Arc::new(color_context),
                 visuals: visual_objects.clone(),
-                cache_directory: cache_directory
-                    .as_ref()
-                    .map(|dir| dir.path().to_path_buf())
-                    .unwrap_or_default(),
-                cancelled: Arc::new(AtomicBool::new(false)),
             },
         );
-        // The session now owns the directory; Close reclaims it. Committing
-        // only after the insert keeps the two in lockstep, so a directory
-        // that survives the open always has a session behind it.
-        if let Some(directory) = &mut cache_directory {
-            directory.commit();
-        }
         Ok(WorkbookMetadata {
             session_id,
             name,
@@ -539,20 +362,19 @@ impl WorkbookSessions {
         session.read_formula_cells(sheet_index)
     }
 
-    pub fn close(&mut self, session_id: &str) -> Result<(), SidecarError> {
-        let session = self
-            .sessions
-            .remove(session_id)
-            .ok_or_else(|| SidecarError::InvalidRequest("Unknown workbook session.".into()))?;
-        session.close()
-    }
-
-    /// The workbook file behind a session, for cross-subsystem cleanup
-    /// (the recalc cache keys resident models by path).
-    pub fn session_path(&self, session_id: &str) -> Option<PathBuf> {
+    /// The workbook bytes and file name behind a session.
+    pub fn source(&self, session_id: &str) -> Result<(&[u8], &str), SidecarError> {
         self.sessions
             .get(session_id)
-            .map(|session| session.path.clone())
+            .map(|session| (&*session.source_bytes, session.name.as_str()))
+            .ok_or_else(|| SidecarError::InvalidRequest("Unknown workbook session.".into()))
+    }
+
+    pub fn close(&mut self, session_id: &str) -> Result<(), SidecarError> {
+        self.sessions
+            .remove(session_id)
+            .map(drop)
+            .ok_or_else(|| SidecarError::InvalidRequest("Unknown workbook session.".into()))
     }
 
     pub fn read_media(
@@ -585,8 +407,7 @@ impl WorkbookSessions {
             .map(str::to_owned)
             .or_else(|| session.header_footer_picture_path(visual_id))
             .ok_or_else(|| SidecarError::InvalidRequest("Unknown workbook image.".into()))?;
-        let file = session.source()?;
-        let mut archive = ZipArchive::new(file)?;
+        let mut archive = ZipArchive::new(session.source())?;
         visuals::read_media(&mut archive, &media_path)
     }
 }
@@ -597,42 +418,40 @@ impl Default for WorkbookSessions {
     }
 }
 
-impl Drop for WorkbookSessions {
-    fn drop(&mut self) {
-        for (_, session) in self.sessions.drain() {
-            let _ = session.close();
-        }
+#[cfg(test)]
+impl WorkbookSessions {
+    /// Test shorthand: opens a fixture file in the engine's default locale.
+    fn open(&mut self, path: &std::path::Path) -> Result<WorkbookMetadata, SidecarError> {
+        let name = path
+            .file_name()
+            .and_then(|value| value.to_str())
+            .unwrap_or("workbook.xlsx");
+        self.open_bytes(std::fs::read(path)?, name, "zh", None)
     }
 }
 
 struct WorkbookSession {
-    path: PathBuf,
-    source_bytes: Option<Arc<[u8]>>,
+    source_bytes: Arc<[u8]>,
+    name: String,
     sheets: Vec<SheetMetadata>,
     runtimes: Vec<SheetRuntime>,
     shared_strings: Arc<Vec<SharedString>>,
     styled_xfs: Arc<Vec<bool>>,
     color_context: Arc<ColorContext>,
     visuals: Vec<VisualObject>,
-    cache_directory: PathBuf,
-    cancelled: Arc<AtomicBool>,
 }
 
 impl WorkbookSession {
-    fn source(&self) -> Result<File, SidecarError> {
-        match &self.source_bytes {
-            Some(bytes) => Ok(File::memory(Arc::clone(bytes))),
-            None => Ok(File::open(&self.path)?),
-        }
+    fn source(&self) -> File {
+        File::new(Arc::clone(&self.source_bytes))
     }
 
     /// Media path behind a header/footer picture id (`&G` slots live on the
-    /// indexed sheet state, so only completed sheets can resolve one).
+    /// indexed sheet state, so only indexed sheets can resolve one).
     fn header_footer_picture_path(&self, picture_id: &str) -> Option<String> {
         self.runtimes.iter().find_map(|runtime| {
-            let (lock, _) = &*runtime.state;
-            let index = lock.lock().ok()?;
-            index
+            runtime
+                .index
                 .page_setup
                 .as_ref()?
                 .header_footer_pictures
@@ -642,91 +461,36 @@ impl WorkbookSession {
         })
     }
 
+    /// Indexes a worksheet on its first read; later reads use the index.
     fn ensure_parser(&mut self, sheet_index: usize) -> Result<(), SidecarError> {
-        if self.source_bytes.is_some() {
-            let mut archive = ZipArchive::new(self.source()?)?;
-            let runtime = &mut self.runtimes[sheet_index];
-            if runtime
-                .state
-                .0
-                .lock()
-                .map_err(|_| SidecarError::Io("Worksheet lock failed".into()))?
-                .complete
-            {
-                return Ok(());
-            }
-            runtime.state.0.lock().unwrap().memory_chunks = Some(HashMap::new());
-            let rich_image_cells = self.sheets[sheet_index]
-                .cell_images
-                .iter()
-                .map(|image| (image.row, image.column))
-                .collect();
-            let result = index_worksheet_archive(
-                &mut archive,
-                &runtime.worksheet_path,
-                sheet_index,
-                &self.cache_directory,
-                &self.shared_strings,
-                &self.styled_xfs,
-                &self.color_context,
-                &rich_image_cells,
-                &runtime.state,
-                &self.cancelled,
-            );
-            let mut index = runtime.state.0.lock().unwrap();
-            match &result {
-                Ok(()) => index.complete = true,
-                Err(error) => index.error = Some(error.to_string()),
-            }
-            return result;
-        }
-        let runtime = &mut self.runtimes[sheet_index];
-        if runtime.handle.is_some() {
+        if self.runtimes[sheet_index].index.complete {
             return Ok(());
         }
-        let path = self.path.clone();
-        let worksheet_path = runtime.worksheet_path.clone();
-        let cache_directory = self.cache_directory.clone();
-        let state = Arc::clone(&runtime.state);
-        let shared_strings = Arc::clone(&self.shared_strings);
-        let styled_xfs = Arc::clone(&self.styled_xfs);
-        let color_context = Arc::clone(&self.color_context);
+        let mut archive = ZipArchive::new(self.source())?;
         // The capped overlay list is the single source of truth: only cells
         // that actually got a picture record lose their cached error.
-        let rich_image_cells: Arc<HashSet<(usize, usize)>> = Arc::new(
-            self.sheets[sheet_index]
-                .cell_images
-                .iter()
-                .map(|image| (image.row, image.column))
-                .collect(),
+        let rich_image_cells = self.sheets[sheet_index]
+            .cell_images
+            .iter()
+            .map(|image| (image.row, image.column))
+            .collect();
+        let runtime = &mut self.runtimes[sheet_index];
+        runtime.index = SheetIndex::default();
+        let result = index_worksheet(
+            &mut archive,
+            &runtime.worksheet_path,
+            sheet_index,
+            &self.shared_strings,
+            &self.styled_xfs,
+            &self.color_context,
+            &rich_image_cells,
+            &mut runtime.index,
         );
-        let cancelled = Arc::clone(&self.cancelled);
-        let handle = thread::Builder::new()
-            .name(format!("xlsx-index-{sheet_index}"))
-            .spawn(move || {
-                let result = index_worksheet(
-                    &path,
-                    &worksheet_path,
-                    sheet_index,
-                    &cache_directory,
-                    &shared_strings,
-                    &styled_xfs,
-                    &color_context,
-                    &rich_image_cells,
-                    &state,
-                    &cancelled,
-                );
-                let (lock, condition) = &*state;
-                if let Ok(mut index) = lock.lock() {
-                    match result {
-                        Ok(()) => index.complete = true,
-                        Err(error) => index.error = Some(error.to_string()),
-                    }
-                    condition.notify_all();
-                }
-            })?;
-        runtime.handle = Some(handle);
-        Ok(())
+        match &result {
+            Ok(()) => runtime.index.complete = true,
+            Err(error) => runtime.index.error = Some(error.to_string()),
+        }
+        result
     }
 
     fn read_range(
@@ -734,31 +498,7 @@ impl WorkbookSession {
         sheet_index: usize,
         range: &CellRange,
     ) -> Result<RangeResult, SidecarError> {
-        let runtime = &self.runtimes[sheet_index];
-        let (lock, condition) = &*runtime.state;
-        let index = lock
-            .lock()
-            .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
-        let far_ahead = index.error.is_none()
-            && !index.complete
-            && index
-                .indexed_through_row
-                .map_or(range.start_row, |row| range.start_row.saturating_sub(row))
-                >= RANGE_WAIT_MAX_LAG_ROWS;
-        let index = if far_ahead || index.complete || self.source_bytes.is_some() {
-            index
-        } else {
-            condition
-                .wait_timeout_while(index, RANGE_WAIT, |current| {
-                    current.error.is_none()
-                        && !current.complete
-                        && current
-                            .indexed_through_row
-                            .is_none_or(|row| row < range.end_row)
-                })
-                .map_err(|_| SidecarError::Io("Worksheet index wait failed.".into()))?
-                .0
-        };
+        let index = &self.runtimes[sheet_index].index;
         if let Some(error) = &index.error {
             return Err(SidecarError::Workbook(error.clone()));
         }
@@ -836,44 +576,28 @@ impl WorkbookSession {
             .map(|row| row.min(range.end_row))
             .unwrap_or(0);
         let last_chunk = last_available_row / CHUNK_ROW_COUNT;
-        let paths = if indexed_through_row.is_none() || last_available_row < range.start_row {
-            Vec::new()
-        } else {
-            (first_chunk..=last_chunk)
-                .filter_map(|chunk| index.chunk_files.get(&chunk).cloned())
-                .collect::<Vec<_>>()
-        };
-        let memory_chunks = index.memory_chunks.as_ref().map(|chunks| {
-            (first_chunk..=last_chunk)
-                .filter_map(|i| chunks.get(&i).cloned())
-                .collect::<Vec<_>>()
-        });
-        drop(index);
 
         let mut cells = Vec::new();
         let mut rows = Vec::new();
-        let chunks = match memory_chunks {
-            Some(chunks) => chunks,
-            None => paths
-                .into_iter()
-                .map(|path| {
-                    let file = File::open(path)?;
-                    Ok(serde_json::from_reader(BufReader::new(file))?)
-                })
-                .collect::<Result<Vec<ChunkData>, SidecarError>>()?,
-        };
-        for chunk in chunks {
-            cells.extend(chunk.cells.into_iter().filter(|cell| {
-                cell.row >= range.start_row
-                    && cell.row <= range.end_row
-                    && cell.column >= range.start_column
-                    && cell.column <= range.end_column
-            }));
+        for chunk in (first_chunk..=last_chunk).filter_map(|i| index.chunks.get(&i)) {
+            cells.extend(
+                chunk
+                    .cells
+                    .iter()
+                    .filter(|cell| {
+                        cell.row >= range.start_row
+                            && cell.row <= range.end_row
+                            && cell.column >= range.start_column
+                            && cell.column <= range.end_column
+                    })
+                    .cloned(),
+            );
             rows.extend(
                 chunk
                     .rows
-                    .into_iter()
-                    .filter(|row| row.row >= range.start_row && row.row <= range.end_row),
+                    .iter()
+                    .filter(|row| row.row >= range.start_row && row.row <= range.end_row)
+                    .cloned(),
             );
         }
         Ok(RangeResult {
@@ -898,11 +622,7 @@ impl WorkbookSession {
     /// All formula cells indexed so far; the closure analyzer polls until
     /// `indexing_complete`. Capped — a sheet over the cap sets `truncated`.
     fn read_formula_cells(&self, sheet_index: usize) -> Result<FormulaCellsResult, SidecarError> {
-        let runtime = &self.runtimes[sheet_index];
-        let (lock, _) = &*runtime.state;
-        let index = lock
-            .lock()
-            .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
+        let index = &self.runtimes[sheet_index].index;
         if let Some(error) = &index.error {
             return Err(SidecarError::Workbook(error.clone()));
         }
@@ -912,37 +632,18 @@ impl WorkbookSession {
             truncated: index.formula_truncated,
         })
     }
-
-    fn close(mut self) -> Result<(), SidecarError> {
-        self.cancelled.store(true, Ordering::Release);
-        for runtime in &self.runtimes {
-            let (_, condition) = &*runtime.state;
-            condition.notify_all();
-        }
-        for runtime in &mut self.runtimes {
-            if let Some(handle) = runtime.handle.take() {
-                let _ = handle.join();
-            }
-        }
-        if self.source_bytes.is_none() && self.cache_directory.exists() {
-            fs::remove_dir_all(&self.cache_directory)?;
-        }
-        Ok(())
-    }
 }
 
 struct SheetRuntime {
     worksheet_path: String,
-    state: Arc<(Mutex<SheetIndex>, Condvar)>,
-    handle: Option<JoinHandle<()>>,
+    index: SheetIndex,
 }
 
 impl SheetRuntime {
     fn new(worksheet_path: String) -> Self {
         Self {
             worksheet_path,
-            state: Arc::new((Mutex::new(SheetIndex::default()), Condvar::new())),
-            handle: None,
+            index: SheetIndex::default(),
         }
     }
 }
@@ -952,8 +653,7 @@ struct SheetIndex {
     indexed_through_row: Option<usize>,
     complete: bool,
     error: Option<String>,
-    chunk_files: HashMap<usize, PathBuf>,
-    memory_chunks: Option<HashMap<usize, ChunkData>>,
+    chunks: HashMap<usize, ChunkData>,
     merges: Vec<MergedRange>,
     hyperlinks: Vec<HyperlinkRecord>,
     conditional_rules: Vec<ConditionalRule>,

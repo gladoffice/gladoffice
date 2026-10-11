@@ -8,45 +8,14 @@ use super::*;
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn index_worksheet(
-    workbook_path: &Path,
-    worksheet_path: &str,
-    sheet_index: usize,
-    cache_directory: &Path,
-    shared_strings: &[SharedString],
-    styled_xfs: &[bool],
-    colors: &ColorContext,
-    rich_image_cells: &HashSet<(usize, usize)>,
-    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
-    cancelled: &AtomicBool,
-) -> Result<(), SidecarError> {
-    let file = File::open(workbook_path)?;
-    let mut archive = ZipArchive::new(file)?;
-    index_worksheet_archive(
-        &mut archive,
-        worksheet_path,
-        sheet_index,
-        cache_directory,
-        shared_strings,
-        styled_xfs,
-        colors,
-        rich_image_cells,
-        state,
-        cancelled,
-    )
-}
-
-#[allow(clippy::too_many_arguments)]
-pub(crate) fn index_worksheet_archive(
     mut archive: &mut ZipArchive<File>,
     worksheet_path: &str,
     sheet_index: usize,
-    cache_directory: &Path,
     shared_strings: &[SharedString],
     styled_xfs: &[bool],
     colors: &ColorContext,
     rich_image_cells: &HashSet<(usize, usize)>,
-    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
-    cancelled: &AtomicBool,
+    index: &mut SheetIndex,
 ) -> Result<(), SidecarError> {
     let link_targets = visuals::hyperlink_targets(&mut archive, worksheet_path)?;
     let entry = zip_entry(&mut archive, worksheet_path)?;
@@ -112,9 +81,6 @@ pub(crate) fn index_worksheet_archive(
     let mut legacy_drawing_hf_id: Option<String> = None;
 
     loop {
-        if cancelled.load(Ordering::Acquire) {
-            return Ok(());
-        }
         match reader.read_event_into(&mut buffer)? {
             Event::Start(element) | Event::Empty(element)
                 if element.local_name().as_ref() == b"row" =>
@@ -130,12 +96,10 @@ pub(crate) fn index_worksheet_archive(
                     let row_chunk = property.row / CHUNK_ROW_COUNT;
                     if row_chunk != chunk_index {
                         flush_chunk(
-                            sheet_index,
                             chunk_index,
                             &mut chunk,
                             &mut pending_formulas,
-                            cache_directory,
-                            state,
+                            index,
                             row_chunk.saturating_mul(CHUNK_ROW_COUNT).saturating_sub(1),
                         )?;
                         chunk_index = row_chunk;
@@ -160,12 +124,10 @@ pub(crate) fn index_worksheet_archive(
                     let cell_chunk = builder.row / CHUNK_ROW_COUNT;
                     if cell_chunk != chunk_index {
                         flush_chunk(
-                            sheet_index,
                             chunk_index,
                             &mut chunk,
                             &mut pending_formulas,
-                            cache_directory,
-                            state,
+                            index,
                             cell_chunk.saturating_mul(CHUNK_ROW_COUNT).saturating_sub(1),
                         )?;
                         chunk_index = cell_chunk;
@@ -336,12 +298,10 @@ pub(crate) fn index_worksheet_archive(
                     let cell_chunk = builder.row / CHUNK_ROW_COUNT;
                     if cell_chunk != chunk_index {
                         flush_chunk(
-                            sheet_index,
                             chunk_index,
                             &mut chunk,
                             &mut pending_formulas,
-                            cache_directory,
-                            state,
+                            index,
                             cell_chunk.saturating_mul(CHUNK_ROW_COUNT).saturating_sub(1),
                         )?;
                         chunk_index = cell_chunk;
@@ -866,12 +826,10 @@ pub(crate) fn index_worksheet_archive(
             }
             Event::Eof => {
                 flush_chunk(
-                    sheet_index,
                     chunk_index,
                     &mut chunk,
                     &mut pending_formulas,
-                    cache_directory,
-                    state,
+                    index,
                     latest_row,
                 )?;
                 break;
@@ -891,10 +849,6 @@ pub(crate) fn index_worksheet_archive(
             sheet_index,
         )?;
     }
-    let (lock, condition) = &**state;
-    let mut index = lock
-        .lock()
-        .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
     index.merges = merges;
     index.hyperlinks = hyperlinks;
     for (id, color) in x14_negative_colors {
@@ -1007,8 +961,6 @@ pub(crate) fn index_worksheet_archive(
     }
     index.page_setup = (page_print != PagePrintInfo::default()).then_some(page_print);
     index.data_validations = data_validations;
-    condition.notify_all();
-    drop(index);
     Ok(())
 }
 
@@ -1223,32 +1175,14 @@ pub(crate) fn row_property<R: std::io::BufRead>(
 }
 
 pub(crate) fn flush_chunk(
-    sheet_index: usize,
     chunk_index: usize,
     chunk: &mut ChunkData,
     pending_formulas: &mut Vec<CellRecord>,
-    cache_directory: &Path,
-    state: &Arc<(Mutex<SheetIndex>, Condvar)>,
+    index: &mut SheetIndex,
     indexed_through_row: usize,
 ) -> Result<(), SidecarError> {
-    let path = cache_directory.join(format!("sheet-{sheet_index}-chunk-{chunk_index}.json"));
-    let has_data = !chunk.cells.is_empty() || !chunk.rows.is_empty();
-    let (lock, condition) = &**state;
-    let mut index = lock
-        .lock()
-        .map_err(|_| SidecarError::Io("Worksheet index lock was poisoned.".into()))?;
-    if has_data {
-        if let Some(chunks) = &mut index.memory_chunks {
-            chunks.insert(chunk_index, std::mem::take(chunk));
-        } else {
-            let file = File::create(&path)?;
-            let mut writer = BufWriter::new(file);
-            serde_json::to_writer(&mut writer, chunk)?;
-            writer.flush()?;
-            chunk.cells.clear();
-            chunk.rows.clear();
-            index.chunk_files.insert(chunk_index, path);
-        }
+    if !chunk.cells.is_empty() || !chunk.rows.is_empty() {
+        index.chunks.insert(chunk_index, std::mem::take(chunk));
     }
     if !pending_formulas.is_empty() {
         let room = MAX_FORMULA_CELLS.saturating_sub(index.formula_cells.len());
@@ -1260,7 +1194,6 @@ pub(crate) fn flush_chunk(
             .extend(pending_formulas.drain(..).take(room));
     }
     index.indexed_through_row = Some(indexed_through_row);
-    condition.notify_all();
     Ok(())
 }
 

@@ -329,8 +329,10 @@ mod tests {
             std::io::Write::write_all(&mut writer, sheet.as_bytes()).unwrap();
             writer.finish().unwrap();
         }
-        let mut archive =
-            ZipArchive::new(crate::source_file::SourceFile::open(&path).unwrap()).unwrap();
+        let mut archive = ZipArchive::new(crate::source_file::SourceFile::new(
+            std::fs::read(&path).unwrap().into(),
+        ))
+        .unwrap();
         let mut formats = SourceFormats::new(
             vec![("Data".into(), "xl/worksheets/sheet1.xml".into())],
             &[

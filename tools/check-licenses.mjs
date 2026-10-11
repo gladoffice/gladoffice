@@ -3,7 +3,7 @@
  * the permissive allowlist, so a copyleft dependency cannot slip into a release.
  * Walks the installed packages (run after `bun install`) from each workspace's
  * dependencies, optional and peer dependencies, never devDependencies; the Rust
- * sidecar equivalent is cargo-deny (apps/sheets/native/xlsx-engine/deny.toml).
+ * engine's equivalent is cargo-deny (apps/sheets/native/xlsx-engine/deny.toml).
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'

@@ -369,6 +369,25 @@ provider is configured.
 
 - **Now:** GenOffice Sheets, a React island. Univer runs on the Rust XLSX engine,
   compiled to WebAssembly in a worker.
+- **Engine (2026-10-12):** the Rust engine (`apps/sheets/native/xlsx-engine`) has one
+  build, WebAssembly (`packages/xlsx-wasm`), used by the browser, the desktop webview
+  and the CLI; the native sidecar is gone. A workbook is capped at 128 MiB compressed,
+  64 MiB per decoded part (also the largest part a save can patch) and 256 MiB decoded.
+  The decompression-bomb check (every part's real decoded length) runs once, when the
+  workbook is opened; the save path's archive commands then read only the central
+  directory and the parts they ask for, and the first part read brings along the small
+  XML parts the planner reads next. The open session's copy of the bytes also feeds
+  recalculation. IronCalc's importer panics on some non-Excel styles (a missing
+  required section, a colour index outside its table) and on empty comment runs; the
+  engine refuses those workbooks before importing them, so recalculation fails softly
+  and the grid keeps the file's cached values. Any other IronCalc panic aborts the
+  worker (WebAssembly cannot unwind): the client reports a fatal error, and the editor
+  reopens the workbook and reapplies its edits. Acceptance (Rust):
+  `styles_without_cell_styles_are_refused`,
+  `colors_outside_the_importers_tables_are_refused`, `empty_comment_runs_are_refused`,
+  `browser_rejects_underdeclared_decompression_and_empty_archives`; (unit,
+  `apps/sheets/tests/archive-source.test.ts`) `the first part read brings the small
+parts along`, `parts above the engine's entry limit cannot be patched`.
 - **Phase 7:**
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
     engine.

@@ -47,10 +47,10 @@ fn hex_value(value: u8) -> Option<u8> {
 /// Entry lookup tolerant of non-conformant producers: '\' separators,
 /// leading '/', and case drift in entry names. Excel opens such packages
 /// (tdf131575: .NET-written `xl\workbook.xml` with `sharedstrings.xml`).
-pub(crate) fn zip_entry<'a>(
-    archive: &'a mut ZipArchive<File>,
+pub(crate) fn zip_entry<'a, R: Read + std::io::Seek>(
+    archive: &'a mut ZipArchive<R>,
     name: &str,
-) -> zip::result::ZipResult<zip::read::ZipFile<'a, File>> {
+) -> zip::result::ZipResult<zip::read::ZipFile<'a, R>> {
     let resolved = if archive.index_for_name(name).is_some() {
         None
     } else {

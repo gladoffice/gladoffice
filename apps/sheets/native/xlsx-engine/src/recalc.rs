@@ -2,36 +2,33 @@
 // Modified by GladOffice.
 //! IronCalc-backed formula recalculation with a session-resident model cache.
 //!
-//! The first request for a workbook loads it into IronCalc's model; later
-//! requests reuse that model and only apply the edits that changed, so a
-//! debounced keystroke pays evaluate() instead of a full file import. The
-//! cache invalidates itself when the file on disk changes (mtime+size) and
-//! rebuilds when the edit set shrinks (an undo must restore file content the
-//! model no longer has). The caller stays fail-soft: any load or evaluation
-//! problem (including panics from IronCalc's strict importer) surfaces as a
-//! normal sidecar error and the renderer keeps showing cached values.
+//! The first request for a session loads the workbook bytes into IronCalc's
+//! model; later requests reuse that model and only apply the edits that
+//! changed, so a debounced keystroke pays evaluate() instead of a full
+//! import. The cache rebuilds when the edit set shrinks (an undo must restore
+//! file content the model no longer has). The caller stays fail-soft: a load
+//! or evaluation error surfaces as a normal engine error and the renderer
+//! keeps showing cached values.
 
 use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use ironcalc::base::Model;
 use ironcalc::base::types::CellType;
-use ironcalc::import::load_from_xlsx;
 use serde::{Deserialize, Serialize};
 
 use crate::{CellRange, SidecarError};
 
 pub const MAX_RECALC_EDITS: usize = 10_000;
 pub const MAX_RECALC_READ_CELLS: usize = 20_000;
-/// Resident models are large (the whole workbook's cell graph); the sidecar
-/// serves one document, so two covers the active file plus one recently
-/// closed-and-reopened neighbour.
+/// Resident models are large (the whole workbook's cell graph); two cover
+/// the active workbook plus one recently used neighbour.
 const MAX_RESIDENT_MODELS: usize = 2;
-/// Source files above this size (compressed bytes) count as heavy for the
+/// Sources above this size (compressed bytes) count as heavy for the
 /// residency rule in `evict_beyond_cap`.
 const HEAVY_SOURCE_BYTES: u64 = 8_000_000;
+const MAX_ROWS: u32 = 1_048_576;
+const MAX_COLUMNS: u32 = 16_384;
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -72,7 +69,7 @@ pub struct RecalcCell {
 #[serde(rename_all = "camelCase")]
 pub struct RecalcResult {
     pub cells: Vec<RecalcCell>,
-    /// True when a resident model served this request (no file re-import).
+    /// True when a resident model served this request (no re-import).
     pub cached: bool,
 }
 
@@ -80,7 +77,7 @@ type EditKey = (String, u32, u32);
 
 struct ResidentModel {
     model: Model<'static>,
-    mtime: SystemTime,
+    /// Compressed source size, for the heavy-model rule.
     size: u64,
     /// Edits already in the model, keyed by cell; a request whose edit set no
     /// longer covers these keys forces a rebuild (only the file knows the
@@ -89,9 +86,10 @@ struct ResidentModel {
     last_used: u64,
 }
 
+/// Resident models keyed by workbook session id.
 #[derive(Default)]
 pub struct RecalcCache {
-    entries: HashMap<PathBuf, ResidentModel>,
+    entries: HashMap<String, ResidentModel>,
     tick: u64,
 }
 
@@ -100,10 +98,50 @@ impl RecalcCache {
         Self::default()
     }
 
-    /// Drop the model for a path whose bytes are about to change (save) or
-    /// whose session closed.
-    pub fn purge(&mut self, path: &Path) {
-        self.entries.remove(&cache_key(path));
+    /// Drop the model of a session that closed.
+    pub fn purge(&mut self, session_id: &str) {
+        self.entries.remove(session_id);
+    }
+
+    /// Recalculates `bytes` (the session's workbook) with the complete
+    /// pending edit set applied and returns the requested cells.
+    pub fn recalc(
+        &mut self,
+        session_id: &str,
+        bytes: &[u8],
+        name: &str,
+        edits: &[RecalcEdit],
+        reads: &[RecalcRead],
+    ) -> Result<RecalcResult, SidecarError> {
+        validate_request(edits, reads)?;
+        // Take the entry out while working on it: an error mid-apply leaves
+        // the model in an unknown state, and a removed entry can never be
+        // reused by the next request.
+        let resident = self.entries.remove(session_id).filter(|entry| {
+            entry.applied.keys().all(|key| {
+                edits
+                    .iter()
+                    .any(|edit| edit.sheet == key.0 && edit.row == key.1 && edit.column == key.2)
+            })
+        });
+        let cached = resident.is_some();
+        // IronCalc can panic on input it does not expect. `load` refuses the
+        // workbooks known to panic its importer; for the rest, unwinding
+        // builds (native tests) contain the panic to this request, while the
+        // WASM build aborts and the worker client restarts the worker.
+        let (mut entry, cells) = catch_unwind(AssertUnwindSafe(|| {
+            let entry = match resident {
+                Some(entry) => entry,
+                None => load(bytes, name)?,
+            };
+            run(entry, edits, reads)
+        }))
+        .map_err(|_| SidecarError::Workbook(crate::import_guard::UNPROCESSABLE.into()))??;
+        self.tick += 1;
+        entry.last_used = self.tick;
+        self.entries.insert(session_id.to_owned(), entry);
+        self.evict_beyond_cap();
+        Ok(RecalcResult { cells, cached })
     }
 
     fn evict_beyond_cap(&mut self) {
@@ -112,7 +150,7 @@ impl RecalcCache {
                 .entries
                 .iter()
                 .min_by_key(|(_, entry)| entry.last_used)
-                .map(|(path, _)| path.clone())
+                .map(|(key, _)| key.clone())
             else {
                 return;
             };
@@ -122,11 +160,11 @@ impl RecalcCache {
         // process (a 31MB workbook's model holds ~1.2GB resident); keep at
         // most one of those — the most recently used.
         loop {
-            let mut heavy: Vec<(PathBuf, u64)> = self
+            let mut heavy: Vec<(String, u64)> = self
                 .entries
                 .iter()
                 .filter(|(_, entry)| entry.size > HEAVY_SOURCE_BYTES)
-                .map(|(path, entry)| (path.clone(), entry.last_used))
+                .map(|(key, entry)| (key.clone(), entry.last_used))
                 .collect();
             if heavy.len() <= 1 {
                 return;
@@ -140,111 +178,63 @@ impl RecalcCache {
     }
 }
 
-/// Cache keys are canonicalized: sessions store the canonical workbook path
-/// (open() resolves it) while recalc requests carry the renderer's raw path,
-/// and on macOS temp files those differ (/var vs /private/var) — a raw key
-/// would make the close/save purge miss the resident model.
-fn cache_key(path: &Path) -> PathBuf {
-    path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
-}
-
-pub fn recalc_cells(
-    cache: &mut RecalcCache,
-    path: &Path,
-    edits: &[RecalcEdit],
-    reads: &[RecalcRead],
-) -> Result<RecalcResult, SidecarError> {
+fn validate_request(edits: &[RecalcEdit], reads: &[RecalcRead]) -> Result<(), SidecarError> {
     if edits.len() > MAX_RECALC_EDITS {
         return Err(SidecarError::InvalidRequest(format!(
             "Too many recalc edits (limit {MAX_RECALC_EDITS})."
         )));
     }
-    let read_cells: usize = reads
+    if edits
         .iter()
-        .map(|read| {
-            let rows = read.range.end_row.saturating_sub(read.range.start_row) + 1;
-            let columns = read
-                .range
-                .end_column
-                .saturating_sub(read.range.start_column)
-                + 1;
-            rows.saturating_mul(columns)
-        })
-        .sum();
-    if read_cells > MAX_RECALC_READ_CELLS {
+        .any(|edit| edit.row >= MAX_ROWS || edit.column >= MAX_COLUMNS)
+    {
+        return Err(SidecarError::InvalidRequest(
+            "Recalc edit is outside the worksheet.".into(),
+        ));
+    }
+    let mut read_cells = 0u64;
+    for read in reads {
+        let range = &read.range;
+        if range.end_row < range.start_row
+            || range.end_column < range.start_column
+            || range.end_row >= MAX_ROWS as usize
+            || range.end_column >= MAX_COLUMNS as usize
+        {
+            return Err(SidecarError::InvalidRequest("Invalid recalc range.".into()));
+        }
+        read_cells += (range.end_row - range.start_row + 1) as u64
+            * (range.end_column - range.start_column + 1) as u64;
+    }
+    if read_cells > MAX_RECALC_READ_CELLS as u64 {
         return Err(SidecarError::InvalidRequest(format!(
             "Recalc read exceeds {MAX_RECALC_READ_CELLS} cells."
         )));
     }
+    Ok(())
+}
 
-    let metadata = std::fs::metadata(path).map_err(|error| SidecarError::Io(error.to_string()))?;
-    let mtime = metadata
-        .modified()
-        .map_err(|error| SidecarError::Io(error.to_string()))?;
-    let size = metadata.len();
-
-    let key = cache_key(path);
-    // Take the entry out while working on it: a panic or error mid-apply
-    // leaves the model in an unknown state, and a removed entry can never be
-    // reused by the next request.
-    let resident = cache.entries.remove(&key).filter(|entry| {
-        entry.mtime == mtime
-            && entry.size == size
-            && entry.applied.keys().all(|key| {
-                edits
-                    .iter()
-                    .any(|edit| edit.sheet == key.0 && edit.row == key.1 && edit.column == key.2)
-            })
-    });
-    let cached = resident.is_some();
-
-    // IronCalc's importer is strict and can panic on non-Excel producers
-    // (missing cellStyles, whitespace nodes); contain that to this request.
-    let (entry, cells) = catch_unwind(AssertUnwindSafe(|| {
-        run(resident, path, mtime, size, edits, reads)
-    }))
-    .map_err(|_| {
-        SidecarError::Workbook("The formula engine could not process this workbook.".into())
-    })??;
-
-    cache.tick += 1;
-    let mut entry = entry;
-    entry.last_used = cache.tick;
-    cache.entries.insert(key, entry);
-    cache.evict_beyond_cap();
-
-    Ok(RecalcResult { cells, cached })
+fn load(bytes: &[u8], name: &str) -> Result<ResidentModel, SidecarError> {
+    crate::import_guard::check(bytes)?;
+    let workbook =
+        ironcalc::import::load_from_xlsx_bytes(bytes, name, "en", "UTC").map_err(|error| {
+            SidecarError::Workbook(format!("Formula engine import failed: {error}"))
+        })?;
+    let mut model = Model::from_workbook(workbook, "en").map_err(SidecarError::Workbook)?;
+    requote_bare_sheet_names(&mut model);
+    pin_unparsable_formulas(&mut model);
+    Ok(ResidentModel {
+        model,
+        size: bytes.len() as u64,
+        applied: HashMap::new(),
+        last_used: 0,
+    })
 }
 
 fn run(
-    resident: Option<ResidentModel>,
-    path: &Path,
-    mtime: SystemTime,
-    size: u64,
+    mut entry: ResidentModel,
     edits: &[RecalcEdit],
     reads: &[RecalcRead],
 ) -> Result<(ResidentModel, Vec<RecalcCell>), SidecarError> {
-    let mut entry = match resident {
-        Some(entry) => entry,
-        None => {
-            let path_text = path.to_str().ok_or_else(|| {
-                SidecarError::InvalidRequest("Workbook path is not valid UTF-8.".into())
-            })?;
-            let mut model = load_from_xlsx(path_text, "en", "UTC", "en").map_err(|error| {
-                SidecarError::Workbook(format!("Formula engine import failed: {error}"))
-            })?;
-            requote_bare_sheet_names(&mut model);
-            pin_unparsable_formulas(&mut model);
-            ResidentModel {
-                model,
-                mtime,
-                size,
-                applied: HashMap::new(),
-                last_used: 0,
-            }
-        }
-    };
-
     let mut dirty = false;
     for edit in edits {
         let key = (edit.sheet.clone(), edit.row, edit.column);
@@ -322,101 +312,6 @@ fn run(
         }
     }
     Ok((entry, cells))
-}
-
-/// Browser-local cache bound to opaque session IDs, never filesystem paths.
-#[derive(Default)]
-pub struct BrowserRecalcCache {
-    entries: HashMap<String, ResidentModel>,
-    tick: u64,
-}
-impl BrowserRecalcCache {
-    pub fn purge(&mut self, session_id: &str) {
-        self.entries.remove(session_id);
-    }
-    pub fn recalc(
-        &mut self,
-        session_id: &str,
-        bytes: &[u8],
-        name: &str,
-        edits: &[RecalcEdit],
-        reads: &[RecalcRead],
-    ) -> Result<RecalcResult, SidecarError> {
-        if edits.len() > MAX_RECALC_EDITS {
-            return Err(SidecarError::InvalidRequest("Too many recalc edits".into()));
-        }
-        let mut read_cells = 0u64;
-        for read in reads {
-            let r = &read.range;
-            if r.end_row < r.start_row
-                || r.end_column < r.start_column
-                || r.end_row >= 1_048_576
-                || r.end_column >= 16_384
-            {
-                return Err(SidecarError::InvalidRequest("Invalid recalc range".into()));
-            }
-            read_cells +=
-                (r.end_row - r.start_row + 1) as u64 * (r.end_column - r.start_column + 1) as u64;
-        }
-        if read_cells > MAX_RECALC_READ_CELLS as u64
-            || edits
-                .iter()
-                .any(|e| e.row >= 1_048_576 || e.column >= 16_384)
-        {
-            return Err(SidecarError::InvalidRequest(
-                "Recalc request exceeds workbook limits".into(),
-            ));
-        }
-        let resident = self.entries.remove(session_id).filter(|entry| {
-            entry.applied.keys().all(|key| {
-                edits
-                    .iter()
-                    .any(|edit| edit.sheet == key.0 && edit.row == key.1 && edit.column == key.2)
-            })
-        });
-        let cached = resident.is_some();
-        let resident = match resident {
-            Some(entry) => entry,
-            None => {
-                let workbook = ironcalc::import::load_from_xlsx_bytes(bytes, name, "en", "UTC")
-                    .map_err(|error| {
-                        SidecarError::Workbook(format!("Formula engine import failed: {error}"))
-                    })?;
-                let mut model =
-                    Model::from_workbook(workbook, "en").map_err(SidecarError::Workbook)?;
-                requote_bare_sheet_names(&mut model);
-                pin_unparsable_formulas(&mut model);
-                ResidentModel {
-                    model,
-                    mtime: SystemTime::UNIX_EPOCH,
-                    size: bytes.len() as u64,
-                    applied: HashMap::new(),
-                    last_used: 0,
-                }
-            }
-        };
-        let (mut entry, cells) = run(
-            Some(resident),
-            Path::new(""),
-            SystemTime::UNIX_EPOCH,
-            bytes.len() as u64,
-            edits,
-            reads,
-        )?;
-        self.tick += 1;
-        entry.last_used = self.tick;
-        self.entries.insert(session_id.to_owned(), entry);
-        while self.entries.len() > MAX_RESIDENT_MODELS {
-            let oldest = self
-                .entries
-                .iter()
-                .min_by_key(|(_, e)| e.last_used)
-                .map(|(key, _)| key.clone())
-                .unwrap();
-            self.entries.remove(&oldest);
-        }
-        Ok(RecalcResult { cells, cached })
-    }
 }
 
 /// IronCalc writes a sheet name that needs quoting without its quotes when it
@@ -672,6 +567,23 @@ fn raw_number(model: &Model, sheet: u32, row: i32, column: i32) -> Option<f64> {
 mod tests {
     use super::*;
     use ironcalc::export::save_to_xlsx;
+    use std::path::Path;
+
+    /// Recalculates the workbook file at `path`, keyed by its path as the
+    /// session id. Reads lazily so request validation still runs first.
+    fn recalc_cells(
+        cache: &mut RecalcCache,
+        path: &Path,
+        edits: &[RecalcEdit],
+        reads: &[RecalcRead],
+    ) -> Result<RecalcResult, SidecarError> {
+        let bytes = std::fs::read(path).unwrap_or_default();
+        cache.recalc(&session(path), &bytes, "recalc.xlsx", edits, reads)
+    }
+
+    fn session(path: &Path) -> String {
+        path.to_string_lossy().into_owned()
+    }
 
     fn fixture(path: &Path) {
         write_fixture(path, &[("A1", "10"), ("A2", "20"), ("A3", "=SUM(A1:A2)")]);
@@ -734,10 +646,9 @@ mod tests {
         ] {
             cache.tick += 1;
             cache.entries.insert(
-                PathBuf::from(name),
+                name.to_owned(),
                 ResidentModel {
                     model: Model::new_empty("fixture", "en", "UTC", "en").unwrap(),
-                    mtime: SystemTime::now(),
                     size,
                     applied: HashMap::new(),
                     last_used: cache.tick,
@@ -745,9 +656,9 @@ mod tests {
             );
             cache.evict_beyond_cap();
         }
-        assert!(!cache.entries.contains_key(Path::new("heavy-old")));
-        assert!(cache.entries.contains_key(Path::new("heavy-new")));
-        assert!(cache.entries.contains_key(Path::new("light")));
+        assert!(!cache.entries.contains_key("heavy-old"));
+        assert!(cache.entries.contains_key("heavy-new"));
+        assert!(cache.entries.contains_key("light"));
     }
 
     #[test]
@@ -820,31 +731,13 @@ mod tests {
     }
 
     #[test]
-    fn rebuilds_when_the_file_changes_on_disk() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("recalc.xlsx");
-        fixture(&path);
-        let mut cache = RecalcCache::new();
-        let first = recalc_cells(&mut cache, &path, &[], &[read_a1_a3()]).unwrap();
-        assert!(!first.cached);
-        assert_eq!(sum_value(&first), "30");
-        write_fixture(
-            &path,
-            &[("A1", "11"), ("A2", "20"), ("A3", "=SUM(A1:A2)+1000")],
-        );
-        let second = recalc_cells(&mut cache, &path, &[], &[read_a1_a3()]).unwrap();
-        assert!(!second.cached);
-        assert_eq!(sum_value(&second), "1031");
-    }
-
-    #[test]
     fn purge_drops_the_resident_model() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("recalc.xlsx");
         fixture(&path);
         let mut cache = RecalcCache::new();
         recalc_cells(&mut cache, &path, &[], &[read_a1_a3()]).unwrap();
-        cache.purge(&path);
+        cache.purge(&session(&path));
         let result = recalc_cells(&mut cache, &path, &[], &[read_a1_a3()]).unwrap();
         assert!(!result.cached);
     }
@@ -890,27 +783,9 @@ mod tests {
             paths.push(path);
         }
         assert_eq!(cache.entries.len(), MAX_RESIDENT_MODELS);
-        // the oldest was evicted, the newest survives (entries key by
-        // canonical path)
-        assert!(!cache.entries.contains_key(&cache_key(&paths[0])));
-        assert!(cache.entries.contains_key(&cache_key(&paths[2])));
-    }
-
-    #[test]
-    fn purge_hits_regardless_of_path_spelling() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("recalc.xlsx");
-        fixture(&path);
-        let mut cache = RecalcCache::new();
-        recalc_cells(&mut cache, &path, &[], &[read_a1_a3()]).unwrap();
-        assert_eq!(cache.entries.len(), 1);
-        // The raw and canonical spellings differ on macOS temp dirs
-        // (/var vs /private/var); the close/save purge may hold either.
-        cache.purge(&path);
-        assert!(cache.entries.is_empty());
-        recalc_cells(&mut cache, &path, &[], &[read_a1_a3()]).unwrap();
-        cache.purge(&cache_key(&path));
-        assert!(cache.entries.is_empty());
+        // the oldest was evicted, the newest survives
+        assert!(!cache.entries.contains_key(&session(&paths[0])));
+        assert!(cache.entries.contains_key(&session(&paths[2])));
     }
 
     #[test]
@@ -1023,7 +898,7 @@ mod tests {
     /// IronCalc 0.7.1 drops the quotes around a sheet name containing `&`
     /// when it converts an imported formula to R1C1 (`name_needs_quoting` in
     /// `expressions/utils` omits `&`), so the file's `'R&D'!A1` is stored as
-    /// the unparsable `R&D!A1`. The sidecar puts the quotes back, and the
+    /// the unparsable `R&D!A1`. The engine puts the quotes back, and the
     /// value matches what Excel and the app's grid show.
     #[test]
     fn ampersand_sheet_references_resolve_across_sheets() {

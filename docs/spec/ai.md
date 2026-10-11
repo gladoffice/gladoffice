@@ -68,7 +68,7 @@ begin a run, execute a tool, end the run, undo the run.
   `dist/gladoffice.cjs` and copies the runtime assets beside it (PDFium and the
   spreadsheet WASM, the skill, the design validator catalog, licenses and
   `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. Spreadsheets run
-  on `packages/xlsx-wasm` in process (the browser's engine), not the native sidecar.
+  on `packages/xlsx-wasm` in process (the browser's engine).
 - **Kept:**
   - `info`, `convert`, `create`, `merge`;
   - `docs`, `sheet` and `slides` (read, apply, check; `slides audit`);

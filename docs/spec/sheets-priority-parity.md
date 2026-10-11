@@ -11,7 +11,7 @@ The focused tests use real Univer commands, formula calculation, selection, and
 undo history. They save the resulting live model through the existing XLSX
 gateway, reopen the emitted bytes, and inspect worksheet/style XML where the
 basic reader does not expose formatting or outlines. This tests action results
-and file encoding, not the App journal listener, native sidecar, chrome wiring,
+and file encoding, not the App journal listener, the WASM engine, chrome wiring,
 or the complete browser Save flow. No action callback mock is persistence
 evidence.
 

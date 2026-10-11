@@ -4,8 +4,9 @@ name: CI
 
 # Test gate for every PR and push: changed-file formatting, lint, typecheck across
 # all workspaces, and the full unit-test suite (engine packages and app tests; the
-# sheets suite also runs the Rust xlsx-sidecar tests). Packaging/signing is handled
-# by separate release automation — this workflow never builds installers.
+# sheets suite also runs the Rust spreadsheet-engine tests and loads its WASM build).
+# Packaging/signing is handled by separate release automation — this workflow never
+# builds installers.
 
 on:
   push:
@@ -46,11 +47,14 @@ jobs:
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # stable branch, 2026-07
         with:
           toolchain: stable
+          targets: wasm32-unknown-unknown
 
-      - name: Cache cargo (xlsx-sidecar)
+      - name: Cache cargo (spreadsheet engine)
         uses: Swatinem/rust-cache@c19371144df3bb44fab255c43d04cbc2ab54d1c4 # v2.9.1
         with:
-          workspaces: apps/sheets/native/xlsx-engine
+          workspaces: |
+            apps/sheets/native/xlsx-engine
+            packages/xlsx-wasm/rust
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -58,7 +62,7 @@ jobs:
       - name: Check dependency licenses
         run: bun run licenses
 
-      - name: Check Rust dependency licenses (xlsx-sidecar)
+      - name: Check Rust dependency licenses (spreadsheet engine)
         uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
         with:
           command: check licenses
@@ -131,6 +135,13 @@ jobs:
       # (tools/ooxml-validate); the runner image is not guaranteed to have it.
       - name: Install xmllint
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
+
+      # The sheets suite and the CLI load the engine's WASM build, which is not tracked.
+      - name: Install matching WASM bindings generator
+        run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
+
+      - name: Build spreadsheet engine
+        run: bun run build:wasm
 
       - name: Test
         run: bun run test

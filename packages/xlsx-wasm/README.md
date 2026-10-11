@@ -2,7 +2,7 @@
 
 # Browser XLSX engine
 
-`@gladoffice/xlsx-wasm` runs the existing Apache-2.0 spreadsheet parser, Calamine converter and IronCalc formula engine in a dedicated Web Worker. Importing or constructing the client performs no network request. `prewarm()` can be scheduled after first paint or on user intent. No Node API, WASI runtime, virtual operating-system filesystem, SharedArrayBuffer or cross-origin isolation is required.
+`@gladoffice/xlsx-wasm` runs the Apache-2.0 spreadsheet parser (`apps/sheets/native/xlsx-engine`), Calamine converter and IronCalc formula engine in a dedicated Web Worker. It is the only build of that engine: the browser, the desktop webview and the CLI all use it. Importing or constructing the client performs no network request. `prewarm()` can be scheduled after first paint or on user intent. No Node API, WASI runtime, virtual operating-system filesystem, SharedArrayBuffer or cross-origin isolation is required.
 
 ## Build
 
@@ -35,7 +35,7 @@ Run this before the Vite web build. Generated glue and binaries under `generated
 - `saveArchive(bytes, { replacements?, removals?, additions? }): Promise<Uint8Array>`
 - `convertWorkbook(bytes): Promise<Uint8Array>` for Calamine-supported legacy formats
 
-Read/open/recalculation response fields exactly follow the native camelCase JSON protocol, including nullable fields. They expose a generic return type so consumers can use existing schema validation without importing renderer dependencies. Coordinates are zero-based. Recalculation edit arrays are the complete pending edit set; shrinking that set rebuilds the cached original model so undo restores original values. Sessions are opaque IDs, never filesystem paths.
+Read/open/recalculation response fields are the engine's camelCase JSON, including nullable fields. They expose a generic return type so consumers can use existing schema validation without importing renderer dependencies. Coordinates are zero-based. Recalculation edit arrays are the complete pending edit set; shrinking that set rebuilds the cached original model so undo restores original values. Sessions are opaque IDs, never filesystem paths.
 
 Archive replacements/additions contain `{ name, bytes: Uint8Array }`. A clean archive save returns identical original bytes. Edited saves raw-copy unchanged compressed entries and validate edit sets; modified XML parts are the responsibility of the existing XLSX gateway. Converting legacy formats is deliberately a fresh minimal XLSX, preserving the original converter's limitations rather than claiming byte fidelity.
 
@@ -43,7 +43,7 @@ Archive replacements/additions contain `{ name, bytes: Uint8Array }`. A clean ar
 
 Messages are ordered even while initialization is asynchronous. Main-thread original buffers are never detached; returned byte buffers are transferred back. Ordinary malformed-document errors reject only the request. A WASM trap, worker crash or timeout terminates the worker, rejects outstanding requests and calls `onFatalError`; the editor must reopen its preserved original and reapply its pending edits. Closing/disposal releases sessions, models and worker memory.
 
-Browser inputs are capped at 128 MiB compressed, 64 MiB per decoded ZIP entry, and 256 MiB total decoded content. Actual decompression lengths are checked before shared parsers run, including under-declared ZIP entries. The full indexed worksheet resides in worker memory instead of native temporary files. Very large workbooks can exceed practical browser memory earlier than the native streaming sidecar. A synchronous WASM call cannot be cooperatively cancelled without shared memory; `dispose()` terminates the worker immediately from the caller.
+Browser inputs are capped at 128 MiB compressed, 64 MiB per decoded ZIP entry (`MAX_ENTRY_BYTES`, exported), and 256 MiB total decoded content. `open` checks every entry's actual decompressed length before the shared parsers run, including under-declared ZIP entries; the archive commands then parse only the central directory and inflate only the requested entries, each bounded by its declared size. A recalculation imports the open session's own copy of the bytes. Workbooks known to panic IronCalc's importer are refused with an ordinary error; any other panic aborts the module and is reported as fatal. The full indexed worksheet resides in worker memory, so very large workbooks are limited by browser memory. A synchronous WASM call cannot be cooperatively cancelled without shared memory; `dispose()` terminates the worker immediately from the caller.
 
 ## Verification and profiling
 

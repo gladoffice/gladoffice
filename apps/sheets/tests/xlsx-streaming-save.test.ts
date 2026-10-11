@@ -3,26 +3,22 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import JSZip from 'jszip'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { ArchiveEntry } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
-import {
-  assertManifestPreserved,
-  saveWorkbookViaSidecar,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
-import { XlsxSidecarClient } from './xlsx-sidecar-client'
+import { assertManifestPreserved } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
 import { buildEditFixture } from './fixture-builder'
 
-describe('saveWorkbookViaSidecar', () => {
+describe('streaming save through the WASM engine', () => {
   let directory: string
-  let client: XlsxSidecarClient
+  let client: XlsxTestEngine
 
   beforeAll(async () => {
     directory = await mkdtemp(join(tmpdir(), 'xlsx-streaming-save-'))
-    client = new XlsxSidecarClient(sidecarBinaryPath())
+    client = new XlsxTestEngine()
   })
 
   afterAll(async () => {
@@ -36,8 +32,7 @@ describe('saveWorkbookViaSidecar', () => {
     const sourceBuffer = await buildEditFixture()
     await writeFile(sourcePath, sourceBuffer)
 
-    const result = await saveWorkbookViaSidecar({
-      client,
+    const result = await client.save({
       sourcePath,
       targetPath,
       edits: [
@@ -80,14 +75,12 @@ describe('saveWorkbookViaSidecar', () => {
     const secondPath = join(directory, 'chain-2.xlsx')
     await writeFile(firstPath, await buildEditFixture())
 
-    await saveWorkbookViaSidecar({
-      client,
+    await client.save({
       sourcePath: firstPath,
       targetPath: secondPath,
       edits: [{ sheetName: 'Data', row: 4, column: 0, writeValue: true, cell: { value: 41 } }],
     })
-    await saveWorkbookViaSidecar({
-      client,
+    await client.save({
       sourcePath: secondPath,
       targetPath: secondPath,
       edits: [{ sheetName: 'Data', row: 5, column: 0, writeValue: true, cell: { value: 42 } }],
@@ -104,8 +97,7 @@ describe('saveWorkbookViaSidecar', () => {
     const targetPath = join(directory, 'bulk-saved.xlsx')
     await writeFile(sourcePath, await buildEditFixture())
 
-    await saveWorkbookViaSidecar({
-      client,
+    await client.save({
       sourcePath,
       targetPath,
       edits: [],
@@ -136,8 +128,7 @@ describe('saveWorkbookViaSidecar', () => {
     const targetPath = join(directory, 'insert-fill-saved.xlsx')
     await writeFile(sourcePath, await buildEditFixture())
 
-    await saveWorkbookViaSidecar({
-      client,
+    await client.save({
       sourcePath,
       targetPath,
       edits: [
@@ -231,10 +222,3 @@ describe('assertManifestPreserved', () => {
     ).toThrow('should have created new.xml')
   })
 })
-
-function sidecarBinaryPath(): string {
-  const executable = process.platform === 'win32' ? 'xlsx-sidecar.exe' : 'xlsx-sidecar'
-  return fileURLToPath(
-    new URL(`../native/xlsx-engine/target/release/${executable}`, import.meta.url),
-  )
-}
