@@ -30,6 +30,7 @@ vi.mock('../src/renderer/univer-sync', () => ({
 }))
 
 vi.mock('../src/renderer/i18n/locale', () => ({
+  getLang: () => 'en',
   t: (key: string, params?: Record<string, string>) =>
     `${key}${params ? ` ${JSON.stringify(params)}` : ''}`,
 }))
