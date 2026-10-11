@@ -594,6 +594,22 @@ export function applyDesignOpsInPlace(
 }
 
 /**
+ * The validator errors in `after` that `before` did not have: a batch must not make a
+ * design invalid, but may leave the errors it found. Page numbers are ignored, since a
+ * batch may add or remove pages before an old error.
+ */
+export function newErrors(before: string[], after: string[]): string[] {
+  const key = (e: string) => e.replace(/\bpage\d+/g, 'page')
+  const left = new Map<string, number>()
+  for (const e of before) left.set(key(e), (left.get(key(e)) ?? 0) + 1)
+  return after.filter((e) => {
+    const n = left.get(key(e)) ?? 0
+    left.set(key(e), n - 1)
+    return n <= 0
+  })
+}
+
+/**
  * Runs a batch on a copy of `doc`. Atomic: the first rejected op stops the
  * batch and comes back as a failure with its index; the input is untouched.
  */

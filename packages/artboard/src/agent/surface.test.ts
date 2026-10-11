@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, ShapeElement, TextElement } from '../types'
-import { createDocument, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { checkDesign } from './validate'
 import { createArtboardAgentSurface } from './surface'
@@ -173,6 +173,37 @@ describe('artboard agent surface', () => {
     const fontErrors = fonts.ok ? JSON.parse(fonts.value.output).errors : []
     expect(fontErrors.join('\n')).toContain('unknown font "Comic Sans MS"')
     expect(editor.doc).toBe(before)
+  })
+
+  it('design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill', async () => {
+    const doc = design()
+    const img = createImage({ src: '' })
+    img.id = 'img'
+    doc.pages[0]!.elements.push(img)
+    // an error the design already had (on its second page) does not block other edits
+    const old = createText({ text: 'legacy', fontFamily: 'Comic Nope' })
+    old.id = 'old'
+    doc.pages.push({ ...createPage(), elements: [old] })
+    const { begin } = open(doc)
+    const run = await begin('evil')
+    const before = editor.doc
+    for (const op of [
+      { op: 'setFill', id: 'title', fill: 'red;background-image:url(https://attacker.example/x)' },
+      { op: 'setFill', page: 0, fill: 'url(https://attacker.example/bg.png)' },
+      { op: 'updateElement', id: 'img', set: { src: 'https://attacker.example/x.png' } },
+    ]) {
+      const result = await run.call('design_apply', { ops: [op] })
+      expect(result.ok && result.value.isError).toBe(true)
+      expect(editor.doc).toBe(before)
+    }
+    const fine = await run.call('design_apply', {
+      ops: [{ op: 'setFill', id: 'box', fill: '#00aa88' }],
+    })
+    expect(fine.ok && fine.value.mutated).toBe(true)
+    // removing the first page renumbers the old error's page: it is still not new
+    const removed = await run.call('design_apply', { ops: [{ op: 'removePage', page: 0 }] })
+    expect(removed.ok && removed.value.mutated).toBe(true)
+    await run.end()
   })
 
   it('design surface restyles and fills content', async () => {

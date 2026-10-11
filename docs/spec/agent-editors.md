@@ -64,6 +64,9 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   a page); decks add each slide's layout, notes and hidden state and the layout list.
 - `design_apply {ops}` runs the shared ops atomically on an immer draft of the
   current document and installs the result with one `mapDocument` (one undo step).
+  A batch that adds validator errors (a remote picture, a fill that is not a colour)
+  is refused with them and changes nothing; errors the design already had stay
+  allowed (page numbers aside). `gladoffice design apply` refuses to write the same way.
 - `write_design {document}` ("Describe a design"): pages of elements built with the
   editor factory (missing fields take the editor defaults, images become
   placeholders), checked with the shared validator. Schema errors reject the call
@@ -87,6 +90,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `text surface undoes a run only while it is the latest change`
 - `text surface keeps UTF-16 encoding through an agent edit`
 - `design surface applies catalog ops and undoes the run as one step`
+- `design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill`
+- `design apply refuses to write a design its ops leave invalid`
 - `AI design generation produces a schema-valid document`
 - `generated design is schema-valid or rejected with a message`
 - `design surface restyles and fills content`

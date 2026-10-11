@@ -9,7 +9,7 @@ import {
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { ArtboardDocument, CanvasElement } from '../types'
-import { applyDesignOpsInPlace, describeDesign } from './design-ops'
+import { applyDesignOpsInPlace, describeDesign, newErrors } from './design-ops'
 import { buildDesign, restyle } from './generate'
 import { artboardTools } from './tools'
 import { checkDesign, fontFamilies } from './validate'
@@ -227,6 +227,12 @@ export function createArtboardAgentSurface(
           }
           if ('failure' in outcome)
             return rejected({ applied: false, failure: outcome.failure }, 'Design edit rejected')
+          const errors = newErrors(checkDesign(store.doc).errors, checkDesign(next).errors)
+          if (errors.length)
+            return rejected(
+              { applied: false, errors: errors.slice(0, 10), hint: 'fix these and try again' },
+              'Design edit rejected',
+            )
           const names = [...new Set(outcome.records.map((r) => r.op))].join(', ')
           const summary = `Design edit (${names})`
           edit(run.id, () => install(next))
