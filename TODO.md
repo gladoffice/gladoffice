@@ -22,7 +22,7 @@
 - [x] 第三轮（2026-10-11 合入 next）：每个编辑器都经外壳导出（Code「导出为 Word」也走外壳）；PDF 28 项对齐在生产构建的浏览器里逐项验收（`e2e/web/pdf-acceptance-*.spec.ts`，矩阵见 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」），侧栏宽度重载后保留，新建 PDF 只走 `gladoffice-new-request` 一条路，无文字的标注不再出空白边注卡；4 类 PDF AI 工作流用模拟提供方跑通；Docs 接真实 LibreOffice 转换器三浏览器通过（doc/odt/rtf 另存与打开、打开进度在外壳加载层之上、可取消重试），转换器保留 Liberation Sans，连续导出 Word 不再变成符号；Firefox 首次点击选区（`press-selection.ts`）、恢复保存不丢编辑；WebKit：字体框立即还焦点（`focusDocumentNow`）、页眉菜单在手机通知条之上、首次安装 service worker 不再误报「有更新」；合入 next 的 `.gladoffice` 改名与 Dot 的 PPTX 工作。
   - 最终验证（整合分支 `52d3d3805`，含 next `f3252001f`）：`npm install`、`typecheck:all`、lint（0 错误/10 项已有 React 警告）、英文与主题检查通过；各包单测全部通过（Docs 4,603、Sheets 3,300、Slides 1,197、PDF 1,585、templates 6,836、docx-engine 1,662、pptx-engine 1,200、artboard 457、外壳 89+532+5+256 等，无失败）；生产构建首屏 JS 65.9 KiB Brotli（预算 150 KiB）；E2E：Chromium 全量 575 通过/10 跳过，Firefox Docs 里程碑 292 通过/9 跳过，WebKit Docs 里程碑 291 通过/10 跳过——跳过的都是需转换器的用例（无转换器构建按预期跳过）和 WebKit Linux 剪贴板不能带 HTML 的 1 项；带转换器的构建（`GLADOFFICE_CONVERT_DIR`）上 `convert.spec` + `docs-converter.spec` 三引擎单独跑：Chromium、Firefox、WebKit 各 10/10 通过。PWA 离线（`offline.spec.ts`）在 Chromium 全量内通过。
   - 桌面：node 脚本 57/57、cargo 19/19；deb 未在整合树上重打（用户决定桌面暂缓）。云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
-- [ ] 需要用户决定或用户环境的事项：PDF 文字/图片编辑的撤销历史在保存后丢失（保存即重建文档；是否跨保存保留撤销需用户定）；真实 AI 提供方密钥下的实测；签名、GitHub 仓库与 CI、发布；转换器托管与 COOP/COEP 响应头、关于页里 LibreOffice 源码链接措辞；Safari（macOS/iOS）手动检查；deb 安装实测；外壳首页模板库滚动（a6）。已知限制：跨格式另存丢失撤销历史和 AI 对话；WebKit Linux 剪贴板不能带 HTML（测试跳过）；PDF 字体下拉开发版首开约 1 s。
+- [ ] 需要用户决定或用户环境的事项：PDF 文字/图片编辑的撤销历史在保存后丢失（保存即重建文档；是否跨保存保留撤销需用户定）；真实 AI 提供方密钥下的实测；签名、GitHub 仓库与 CI、发布；转换器托管与 COOP/COEP 响应头、关于页里 LibreOffice 源码链接措辞；Safari（macOS/iOS）手动检查；deb 安装实测。已知限制：跨格式另存丢失撤销历史和 AI 对话；WebKit Linux 剪贴板不能带 HTML（测试跳过）；PDF 字体下拉开发版首开约 1 s。
 
 ## 阶段台账
 

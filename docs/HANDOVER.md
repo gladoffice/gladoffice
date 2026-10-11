@@ -80,7 +80,7 @@ CI, publishing, converter hosting with COOP/COEP headers and the About-page word
 of the LibreOffice source link, the PDF undo-across-save decision, manual Safari
 (macOS/iOS) checks and a deb install test. Known limits: Save As to another format
 drops undo history and the AI conversation; the PDF font picker takes about 1 s to
-open on first use; the shell home gallery scroll is a6's artboard work.
+open on first use.
 
 ### Evidence that can actually be claimed
 
