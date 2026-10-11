@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice. The headless markdown editor of the CLI (packages/cli/src/formats/
-// markdown.ts), shared with Code & Text; reading local files stays in the CLI.
 // Modified by GladOffice.
+// The headless markdown editor of the CLI (packages/cli/src/formats/markdown.ts), shared
+// with Code & Text; reading local files stays in the CLI.
 import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core'
 import type { ImageLoader } from './docx'
 
-export { DOCX_MAX_IMAGE_PX, exportDocxBytes, mapDocToSaveBlocks } from './docx'
-export type { DocxMapping, ImageLoader } from './docx'
+export { mapDocToSaveBlocks } from './docx'
+export type { ImageLoader } from './docx'
 
 /**
  * Markdown ↔ HTML ↔ Word through a headless Tiptap editor: StarterKit, GFM tables and

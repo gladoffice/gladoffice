@@ -27,9 +27,6 @@ import type {
 /** Resolve an authored image src to embeddable bytes; null → fall back to alt text */
 export type ImageLoader = (src: string) => Promise<NewImage | null>
 
-/** widest image that fits the A4 text column */
-export const DOCX_MAX_IMAGE_PX = 620
-
 export interface DocxMapping {
   blocks: SaveBlock[]
   options: SaveOptions
@@ -88,7 +85,6 @@ interface WalkContext {
   blocks: SaveBlock[]
   restartNums: NonNullable<NonNullable<SaveOptions['numbering']>['restartNums']>
   nextOrderedNumId: number
-  loadImage: ImageLoader
   pendingImages: Array<{ index: number; src: string; alt: string }>
 }
 
@@ -303,7 +299,6 @@ export async function mapDocToSaveBlocks(
     blocks: [],
     restartNums: [],
     nextOrderedNumId: 100,
-    loadImage,
     pendingImages: [],
   }
   for (const node of doc.content ?? []) walkBlock(ctx, node)
