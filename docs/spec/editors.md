@@ -730,8 +730,8 @@ extension of its own file`.
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
   or `blank` (size, name, kind). One artboard editor is mounted at a time; mounting a
   second one disposes the first. Its CSS is scoped under `.gladoffice-artboard`.
-- **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip`, `TemplateGallery`,
-  `TemplateCard` and `DocThumb` take the template library and an `onOpen` callback; the
+- **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip` and `TemplateGallery`
+  take the template library and an `onOpen` callback; the
   shell decides how a template opens.
 - **Fonts:** the families templates use are self-hosted in `packages/artboard/fonts`
   (written by `packages/templates/tools/fonts/fetch.mjs`) and are the only ones the font

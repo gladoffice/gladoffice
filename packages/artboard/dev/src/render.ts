@@ -3,7 +3,9 @@
 // Dev-only page driven by packages/templates/tools/render.mjs. Not part of the
 // production build (vite only builds index.html unless told otherwise).
 import { flushSync, mount, unmount } from 'svelte'
-import { PageRenderer, ensureDocumentFonts, type Template } from '../../src/index'
+import PageRenderer from '../../src/components/canvas/PageRenderer.svelte'
+import { ensureDocumentFonts } from '../../src/fonts/loader'
+import type { Template } from '../../src/types'
 import '../../src/styles.css'
 
 type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detail: string }
