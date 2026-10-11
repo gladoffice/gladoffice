@@ -386,7 +386,9 @@ save`, `a deck with no slides saves with the slides added to it`.
      their stacking position (`reorderElement`). New shapes take the next free
      `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
 table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
-     hidden are written only when they differ from the snapshot.
+     hidden are written only when they differ from the snapshot. An object shown
+     without a picture (`src` empty) cannot be written again, so its original stays
+     even when it moved (`a moved object without a picture stays on its slide`).
   4. Decorations are never written while unchanged (the master draws them). If one is
      changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations
      are written as ordinary shapes.

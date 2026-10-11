@@ -189,6 +189,9 @@ export async function savePptxOnto(
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
       if (was && mapped && same(el, was)) kept.add(el.id)
+      // an object shown without a picture cannot be written again: its original stays
+      // (a move or resize is lost, never the object)
+      else if (was && Array.isArray(mapped) && el.type === 'image' && !el.src) kept.add(el.id)
     }
     const decorationsChanged = old.elements.some(
       (e) => from.elements[e.id] === 'decoration' && !kept.has(e.id),
