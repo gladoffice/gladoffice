@@ -1122,10 +1122,11 @@ its box and default margins`, `text box margins pad the SVG text`.
   and `y` (page px, where its badge sits). Which comment of the file each one is
   (PowerPoint's author id and index) stays in the import's source map, not the document.
 - **Comments pane** (a panel tab, with the slide's count): the slide's comments, oldest
-  first, with author and time; a box to post a new one (Ctrl/⌘+Enter or Post), and
-  Delete on each. The author name is asked once and kept in this browser. New Comment in
-  the element and slide menus opens the pane with the box focused; a comment made with an
-  element selected sits at the element's corner.
+  first, with author and time (in the app's language, following a live switch); a box
+  to post a new one (Ctrl/⌘+Enter or Post), and Delete on each. The author name is asked
+  once and kept in this browser. New Comment in the element and slide menus opens the
+  pane with the box focused; a comment made with an element selected sits at the
+  element's corner. The presenter view's clock also uses the app's language.
 - **Canvas:** a small badge per comment at its place, on the canvas only (thumbnails,
   the show, print and exports leave them out); clicking it opens the pane.
 - **PowerPoint:** classic comments (`ppt/comments/commentN.xml` and
@@ -1133,7 +1134,7 @@ its box and default margins`, `text box margins pad the SVG text`.
   and deletes removed ones, and leaves the others as they are. A comment's position
   (`p:pos`, 1/576 inch) maps to page px both ways.
 - **Acceptance:** `comments round-trip through PowerPoint`, `a comment is posted and
-deleted in the pane` (E2E).
+deleted in the pane` (E2E), `a comment's time follows the app language, live`.
 
 ### Find and Replace (Slides P3)
 
