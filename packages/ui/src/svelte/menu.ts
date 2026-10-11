@@ -24,7 +24,7 @@ export const CARET_SVG =
 
 /** The first enabled option from `start` in direction `step`; -1 if none. */
 export function nextEnabledIndex(
-  options: ReadonlyArray<{ readonly disabled?: boolean }>,
+  options: ReadonlyArray<{ readonly value?: string; readonly disabled?: boolean }>,
   start: number,
   step: 1 | -1,
 ): number {
