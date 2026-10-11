@@ -239,16 +239,22 @@ it.each(['selection', 'permission', 'documentKey', 'dispose', 'cancel'] as const
   },
 )
 
-it('Svelte context menu replaces its session when the menu moves', async () => {
+it('Svelte context menu starts a new session for each opening, even at the same spot', async () => {
   const editor = makeEditor()
-  const view = render(editor, { menu: { x: 10, y: 10, pos: 2 } })
-  const oldButton = item(view.target, 'font')
-  flushSync(() => {
-    view.props.menu = { x: 15, y: 15, pos: 10 }
-  })
-  await settle()
-  flushSync(() => oldButton.click())
-  expect(view.props.onFontDialog).not.toHaveBeenCalled()
+  const view = render(editor, { menu: { x: 10, y: 10, seq: 1, pos: 2 } })
+  for (const menu of [
+    { x: 10, y: 10, seq: 2, pos: 2 },
+    { x: 15, y: 15, seq: 3, pos: 10 },
+  ]) {
+    const oldButton = item(view.target, 'font')
+    flushSync(() => {
+      view.props.menu = menu
+    })
+    await settle()
+    expect(item(view.target, 'font')).not.toBe(oldButton)
+    flushSync(() => oldButton.click())
+    expect(view.props.onFontDialog).not.toHaveBeenCalled()
+  }
   click(view.target, 'font')
   expect(view.props.onFontDialog).toHaveBeenCalledOnce()
 })

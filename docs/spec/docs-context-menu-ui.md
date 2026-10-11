@@ -30,7 +30,7 @@ existing successful-write-before-delete rule. Parent-owned dialogs and operation
 keep their callbacks.
 
 The menu captures the editor, document, selection and clicked target for one opening.
-A new right-click starts a new menu session. Hosts pass live `canEdit`, `readOnly`
+Each right-click or menu-key press starts a new menu session, even at the same spot. Hosts pass live `canEdit`, `readOnly`
 and a stable `documentKey`; mutating entries recheck all guards at activation.
 Changing the selection, document, editor or active subeditor invalidates the captured
 target. Read-only documents retain Copy, image inspection/export, safe link access,
@@ -76,7 +76,7 @@ Acceptance criteria:
 - `Svelte context menu preserves stacking actions`
 - `Svelte context menu rejects stale targets and late permission changes`
 - `Svelte context menu discards late clipboard work`
-- `Svelte context menu replaces its session when the menu moves`
+- `Svelte context menu starts a new session for each opening, even at the same spot`
 - `Svelte context menu supports keyboard, touch and viewport placement`
 - `Svelte context menu reclamps measured growth and submenus and releases observers`
 - `Svelte context menu preserves focused entries in all 21 languages`

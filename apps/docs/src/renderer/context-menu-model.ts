@@ -79,7 +79,9 @@ const TEXT_DIRECTIONS: Array<[CellTextDirection, StringKey]> = [
   ['btLr', 'ribbonTextDirectionRotate270'],
 ]
 export function contextMenuClaim(menu: ContextMenuState): string {
-  return JSON.stringify([menu.x, menu.y, menu.pos, menu.imageSrc, menu.link])
+  return menu.seq !== undefined
+    ? `open:${menu.seq}`
+    : JSON.stringify([menu.x, menu.y, menu.pos, menu.imageSrc, menu.link])
 }
 export function enterFirstTableCell(editor: Editor) {
   const selection = editor.state.selection

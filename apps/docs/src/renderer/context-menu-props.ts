@@ -9,6 +9,8 @@ export interface ContextMenuState {
   y: number
   /** src of the picture under the pointer, when the click landed on one */
   imageSrc?: string | null
+  /** which opening this menu answers: a new right-click or menu key starts a new session */
+  seq?: number
   /** document position under the click (the caret for a keyboard-invoked menu) */
   pos?: number | null
   /** hyperlink under the pointer as rendered (a TOC line counts: Word treats its entries as links) */

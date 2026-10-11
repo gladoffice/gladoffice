@@ -1991,6 +1991,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
+  /** Counts menu openings: each one is its own menu session, even at the same spot. */
+  let ctxSeq = 0
+
   let viewImage = $state.raw<string | null>(null)
   const setViewImage = (
     value: string | null | ((previous: string | null) => string | null),
@@ -5208,7 +5211,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
               tocTitle: tocLine.dataset.tocTitle ?? '',
             }
           : null
-      setCtxMenu({ x, y, pos, imageSrc, link })
+      setCtxMenu({ x, y, seq: ++ctxSeq, pos, imageSrc, link })
     }
   })
 
