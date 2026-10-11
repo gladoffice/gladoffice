@@ -912,24 +912,11 @@ class EditorStore {
   }
 
   duplicatePage(i: number) {
-    if (this.masterView) return
-    this.#mutate((d) => {
-      d.pages.splice(i + 1, 0, clonePageWithNewIds(d.pages[i]!))
-    })
-    this.pageIndex = i + 1
-    this.selection = []
+    this.duplicatePages([i])
   }
 
   deletePage(i: number) {
-    if (this.doc.pages.length <= 1 || this.masterView) return
-    this.#mutate((d) => {
-      const gone = new Set([d.pages[i]!.id])
-      keepSections(d, gone)
-      d.pages.splice(i, 1)
-      dropFromShows(d, gone)
-    })
-    this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
-    this.selection = []
+    this.deletePages([i])
   }
 
   movePage(from: number, to: number) {
@@ -955,12 +942,7 @@ class EditorStore {
 
   /** a hidden slide is skipped when presenting (schema 3) */
   setPageHidden(index: number, hidden: boolean) {
-    this.#mutate((d) => {
-      const page = d.pages[index]
-      if (!page) return
-      if (hidden) page.hidden = true
-      else delete page.hidden
-    })
+    this.setPagesHidden(hidden, [index])
   }
 
   setPageBackground(fill: Fill, opts?: UpdateOpts) {
