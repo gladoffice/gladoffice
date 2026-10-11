@@ -42,6 +42,7 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
+import { isSigned } from '@/app/document/saveDocument';
 import {
   createFieldFocusController,
   fieldProgress,
@@ -226,7 +227,12 @@ export const formActions = {
       if (sel && sel.pageIndex === pageIndex && sel.index === index)
         useFormStore.getState().select({ ...sel, name: patch.name });
     }
-    return runDocumentOp('field', (doc) => updateField(doc, pageIndex, index, patch));
+    return runDocumentOp('field', (doc) => {
+      // A tooltip edit rewrites the file, which would invalidate its signatures.
+      if (patch.alternateName !== undefined && isSigned(doc))
+        throw new Error(i18next.t('forms.tooltipSigned'));
+      updateField(doc, pageIndex, index, patch);
+    });
   },
   /** A rejected or stale field commit never adds a history entry. */
   setValue(
