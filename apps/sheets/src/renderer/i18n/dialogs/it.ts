@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const it = {

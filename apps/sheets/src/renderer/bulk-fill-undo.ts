@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { CommandType, ICommandService, IUndoRedoService } from '@univerjs/core'
 
 import type { WorkbookBulkConstantFill } from '../shared/desktop-api'

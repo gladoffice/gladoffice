@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// CSV export of the active sheet: display strings from the live Univer model
 /// (number formats applied, formula results, values only), Excel-style
 /// quoting, CRLF rows. The main process runs the loss warning + save dialog

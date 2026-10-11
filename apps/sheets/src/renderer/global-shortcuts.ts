@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
  * Window-level Excel key chords that map onto ribbon commands (Univer-native

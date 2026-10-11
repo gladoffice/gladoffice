@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** dialogs strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   dlgAllowEditRangesTitle: '允许编辑区域',

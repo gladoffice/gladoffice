@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   appMergeWorkbooks: '合并工作簿',

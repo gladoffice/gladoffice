@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The bridge parses every save through workbookSaveRequestSchema, so its
  * "at least one edit" refine must exempt explicit Save As — a clean workbook

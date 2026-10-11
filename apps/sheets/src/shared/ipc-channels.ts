@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Cap on journaled cell edits (and recalculated formula cached values) in one
 /// save request. Bulk actions — pasting, sorting, or moving a large range —
 /// journal every affected cell, so this allows one bulk action over an entire

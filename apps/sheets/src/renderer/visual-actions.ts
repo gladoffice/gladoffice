@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 /**
  * Chart/shape/image insertion (ribbon and AI ops). Extracted from App.tsx;
  * the App component passes a VisualActionContext built fresh per call so
