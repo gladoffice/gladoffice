@@ -89,15 +89,18 @@ session ID, validated for exact shapes and ignored after disposal:
   Sheets `sheetnav://Sheet!A1` selects the range through Go To).
 - editor to shell `agent-track` (`sessionId`, `track`, `forced`): pushed after
   `agent-ready` and whenever the effective state changes, from
-  `EditorHandle.agentTrack`; identical snapshots are not resent. The workspace
-  mount creates its remote port before the session, so the dock's model has it.
+  `EditorHandle.agentTrack`; identical snapshots are not resent. An editor with a
+  track state announces it with `track: true` on `agent-ready`, and the workspace
+  mount creates its remote port then, before the session, so the dock's model has it
+  even when the session loads before the first snapshot arrives.
 - shell to editor `agent-track-set` (`sessionId`, `track`: `true`, `false` or
   `null` to follow the document again): the user's per-tab override. A document
   that forces tracking keeps it on.
 
 Acceptance: `endpoint routes citation navigation and the track toggle to the
 editor handle`, `the dock track toggle follows the document and overrides it per
-tab; citations reach the editor`.
+tab` (Docs and ai-web), `workspace mount exposes a remote edit queue and track port
+only when the editor announces them`.
 
 ## Run attachments
 
@@ -127,6 +130,5 @@ Acceptance: `queue channel validates shapes and scopes requests by session`,
 `queue snapshots are pushed live and not repeated`, `remote queue requests fail
 on timeout and disposal`, `endpoint routes queue requests and selection release to
 the editor handle`, `workspace releases the selection of a dropped launch`,
-`workspace mount exposes a remote edit queue only when the editor announces one`,
 `Docs browser entry exposes its batch edit queue and releases captured selections`,
 `PDF agent releases a captured selection the shell no longer holds`.

@@ -197,7 +197,7 @@ export function createWorkspaceAgentMount(options: {
         return true
       }
       if (message.type === 'agent-track') {
-        // Reported right after agent-ready, so the dock's model is created with it.
+        // Announced on agent-ready; an editor that did not announce it still gets one.
         if (!disposed && isAgentTrackEvent(message) && message.sessionId === options.sessionId) {
           track ??= createRemoteTrack({ sessionId: options.sessionId, send: options.send })
           track.receive(message)
@@ -226,6 +226,8 @@ export function createWorkspaceAgentMount(options: {
       // Created before the session, so the dock's model is created with it.
       if (ready && message.queue === true && !queue)
         queue = createRemoteEditQueue({ sessionId: options.sessionId, send: options.send })
+      if (ready && message.track === true)
+        track ??= createRemoteTrack({ sessionId: options.sessionId, send: options.send })
       if (ready) createSession()
       return true
     },

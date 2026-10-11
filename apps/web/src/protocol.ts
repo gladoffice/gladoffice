@@ -62,7 +62,13 @@ export type EditorToShell =
   | AgentQueueEvent
   | AgentTrackEvent
   /** `queue`: the editor exposes a batch edit queue (docs/spec/workspace-agent-host.md). */
-  | { type: 'agent-ready'; sessionId: string; available: boolean; queue?: boolean }
+  | {
+      type: 'agent-ready'
+      sessionId: string
+      available: boolean
+      queue?: boolean
+      track?: boolean
+    }
   | { type: 'ready' }
   | { type: 'mounted' }
   /** the editor shows its own opening progress (`EditorContext.onOpeningProgress`) */

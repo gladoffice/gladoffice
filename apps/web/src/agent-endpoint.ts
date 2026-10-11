@@ -89,6 +89,7 @@ export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
         sessionId,
         available: !!handle?.agent,
         ...(handle?.agentQueue ? { queue: true } : {}),
+        ...(handle?.agentTrack ? { track: true } : {}),
       })
       queue?.start()
       track?.start()
