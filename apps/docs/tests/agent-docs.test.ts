@@ -2,11 +2,25 @@
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
-import { AgentLoop, type AgentStreamCallbacks, type AgentTransport } from '@gladoffice/agent-core'
+import {
+  AgentLoop,
+  type AgentSkill,
+  type AgentStreamCallbacks,
+  type AgentTransport,
+} from '@gladoffice/agent-core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { createDocsSkill } from '@gladoffice/docs-core/ai/docs-skill'
-import { buildDocContext, countWords } from '@gladoffice/docs-core/ai/protocol'
-import { executeTool } from '@gladoffice/docs-core/ai/tools'
+import {
+  AGENT_SYSTEM_PROMPT,
+  buildDocContext,
+  countWords,
+  getSelectionScope,
+} from '@gladoffice/docs-core/ai/protocol'
+import {
+  AGENT_TOOLS,
+  executeTool,
+  markDocSeen,
+  type FrozenSelection,
+} from '@gladoffice/docs-core/ai/tools'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { appendStreamedNodes } from '../src/renderer/file-actions'
 
@@ -77,13 +91,26 @@ function scriptedTransport(script: Array<(cb: AgentStreamCallbacks) => void>): A
 const flush = () => new Promise((r) => setTimeout(r, 0))
 const NUM_IDS = { bullet: null, ordered: null }
 
+/** The Docs tools as an agent skill, freezing the selection at context build like the agent surface. */
+function docsSkill(editor: Editor): AgentSkill {
+  let frozen: FrozenSelection | null = null
+  return {
+    id: 'docx',
+    systemPrompt: AGENT_SYSTEM_PROMPT,
+    tools: AGENT_TOOLS,
+    buildContext: () => {
+      markDocSeen(editor)
+      frozen = { scope: getSelectionScope(editor), doc: editor.state.doc }
+      return buildDocContext(editor, frozen.scope)
+    },
+    executeTool: (call, signal) => executeTool(editor, call, NUM_IDS, undefined, signal, frozen),
+  }
+}
+
 function makeLoop(editor: Editor, transport: AgentTransport, onDone: (text: string) => void) {
   return new AgentLoop({
     transport,
-    skill: createDocsSkill(
-      () => editor,
-      () => NUM_IDS,
-    ),
+    skill: docsSkill(editor),
     events: { onDone: (r) => onDone(r.text) },
   })
 }
@@ -419,27 +446,6 @@ describe('blank-document detection', () => {
   })
 })
 
-describe('web_search backend failures', () => {
-  it("method 'error' surfaces as a tool error instead of '(no results)'", async () => {
-    const editor = createEditor(fixture())
-    const dispose = bindDocsHost(editor, {
-      webSearch: async () => ({ results: [], method: 'error', error: 'Serper 502' }),
-    })
-    try {
-      const exec = await executeTool(
-        editor,
-        { id: 't', name: 'web_search', input: { query: 'widgetsCorp' } },
-        NUM_IDS,
-      )
-      expect(exec.isError).toBe(true)
-      expect(exec.output).toContain('Serper 502')
-      expect(exec.output).not.toContain('(no results)')
-    } finally {
-      dispose()
-    }
-  })
-})
-
 describe('insert_image freshness baseline', () => {
   /** jsdom never decodes images; fake one that reports a fixed natural size */
   class FakeImage {
@@ -532,10 +538,7 @@ describe('abort during async tools', () => {
     try {
       const ctrl = new AbortController()
       ctrl.abort()
-      const skill = createDocsSkill(
-        () => editor,
-        () => NUM_IDS,
-      )
+      const skill = docsSkill(editor)
       const exec = await skill.executeTool(
         { id: 't', name: 'insert_image', input: { url: 'https://example.com/a.png' } },
         ctrl.signal,
@@ -552,10 +555,7 @@ describe('abort during async tools', () => {
 describe('selection scope freezing', () => {
   it('tools act on the selection captured at context build, not on a mid-run click elsewhere', async () => {
     const editor = createEditor(fixture())
-    const skill = createDocsSkill(
-      () => editor,
-      () => NUM_IDS,
-    )
+    const skill = docsSkill(editor)
     // the user selects inside block 1, then the run starts (context build freezes the scope)
     const block0Size = editor.state.doc.child(0).nodeSize
     editor.commands.setTextSelection({ from: block0Size + 2, to: block0Size + 6 })
@@ -585,10 +585,7 @@ describe('selection scope freezing', () => {
 
   it('once the AI itself edits the doc, the freeze yields to the PM-remapped live selection', async () => {
     const editor = createEditor(fixture())
-    const skill = createDocsSkill(
-      () => editor,
-      () => NUM_IDS,
-    )
+    const skill = docsSkill(editor)
     // select inside block 1 (the first body paragraph) and freeze
     const block0Size = editor.state.doc.child(0).nodeSize
     editor.commands.setTextSelection({ from: block0Size + 2, to: block0Size + 6 })
@@ -678,10 +675,7 @@ describe('partial selection: context markers and replace_selection', () => {
 
   it('replace_selection replaces exactly the frozen span, even after the live selection moved', async () => {
     const editor = createEditor(fixture())
-    const skill = createDocsSkill(
-      () => editor,
-      () => NUM_IDS,
-    )
+    const skill = docsSkill(editor)
     const selection = officeSelection(editor)
     editor.commands.setTextSelection(selection)
     skill.buildContext!()

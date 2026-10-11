@@ -47,29 +47,8 @@ export const es = {
   aiTidyPrompt:
     'Ordena el formato de todo el documento; por ejemplo, corrige los niveles de título, unifica las listas, elimina negritas y cursivas innecesarias y homogeneiza la sangría de los párrafos. Ajusta solo el formato, sin cambiar el texto',
   aiStop: 'Detener',
-  aiUnknownError: 'Error desconocido',
-  aiTimeoutError:
-    'La solicitud de IA agotó el tiempo de espera: no hubo respuesta de la red y se detuvo. Comprueba tu conexión e inténtalo de nuevo',
-  aiOverloadedError:
-    'El servicio de IA está saturado en este momento; inténtalo de nuevo en unos instantes',
-  aiNetworkError:
-    'Problema de red: no se pudo conectar con el servicio de IA. Comprueba tu conexión e inténtalo de nuevo',
-  aiCreditsExhausted:
-    'Your selected provider rejected the request. Check its API key and billing settings.',
-  aiSumReadAttachment: 'Leer dato adjunto',
-  aiSumImageAttachment: 'Imagen adjunta {name}',
-  aiSumRead: 'Leer {name}',
-  aiSumReadAttachmentName: 'Leer dato adjunto {name}',
-  aiSumWebSearch: 'Búsqueda web',
-  aiSumWebSearchDone: 'Búsqueda de «{query}» ({count} resultados)',
-  aiSumImageSearch: 'Búsqueda de imágenes',
-  aiSumImageSearchDone: 'Búsqueda de imágenes «{query}» ({count} imágenes)',
-  aiSumAnalyzeMedia: 'Analizar contenido',
-  aiSumAnalyzeMediaDone: 'Contenido analizado',
   aiSumInsertImage: 'Insertar imagen',
   aiSumInsertWebImage: 'Imagen web insertada',
-  aiSumGenerateImage: 'Generar imagen',
-  aiSumInsertedGenImage: 'Imagen generada por IA insertada',
   aiSumUnknownTool: 'Herramienta desconocida',
   aiSumReadDocContext: 'Leer estructura del documento',
   aiSumReadBlocks: 'Leer bloques',
@@ -85,8 +64,6 @@ export const es = {
   aiPartialAdopt: 'Conservar',
   aiPartialDiscard: 'Descartar',
   aiSumInsertedBlocks: '{count} bloque(s) insertado(s)',
-  aiSumCreateDocument: 'Crear documento nuevo',
-  aiSumCreatedDocument: '{name} creado',
   aiSumReplaceContent: 'Reemplazar contenido',
   aiSumReplaceSelection: 'Reemplazar texto seleccionado',
   aiSumReplacedBlocks: 'Bloques {start}-{end} reemplazados',
