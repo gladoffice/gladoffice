@@ -998,7 +998,13 @@ export async function mountInPage(
 export async function openFile(opened: OfficeFile): Promise<void> {
   // a template opens as a new, unnamed document
   const template = isTemplate(opened.name)
-  const file = template ? await fromTemplate(opened) : opened
+  let file = opened
+  try {
+    if (template) file = await fromTemplate(opened)
+  } catch (error) {
+    notify(t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
+    return
+  }
   const existing = workspace.tabs.find(
     (tab) =>
       tab.file?.id === file.id ||

@@ -32,7 +32,10 @@ export const isTemplate = (name: string) => extension(name) in TEMPLATES
 export async function fromTemplate(file: OfficeFile): Promise<OfficeFile> {
   const template = TEMPLATES[extension(file.name)]
   if (!template) return file
-  const { unzipSync, zipSync, strFromU8, strToU8 } = await import('fflate')
+  const [{ unzipSync, zipSync, strFromU8, strToU8 }, { assertZipInflatesWithinLimits }] =
+    await Promise.all([import('fflate'), import('@gladoffice/zip-gate')])
+  // the engines' zip bomb limits, before anything is inflated in memory
+  await assertZipInflatesWithinLimits(file.bytes)
   const parts = unzipSync(file.bytes)
   const types = parts['[Content_Types].xml']
   if (types)

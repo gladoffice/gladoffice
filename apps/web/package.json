@@ -19,6 +19,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/templates": "*",
+    "@gladoffice/zip-gate": "*",
     "svelte": "^5.57.2",
     "@gladoffice/ai-web": "*"
   },
