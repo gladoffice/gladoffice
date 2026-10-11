@@ -284,10 +284,13 @@ export function tableFrom(
   for (const c of cells) {
     const cell = t.rows[c.row]?.cells[c.col]
     if (!cell) continue
-    if (c.colSpan > 1) cell.colSpan = c.colSpan
-    if (c.rowSpan > 1) cell.rowSpan = c.rowSpan
-    for (let r = c.row; r < c.row + c.rowSpan; r++)
-      for (let k = c.col; k < c.col + c.colSpan; k++)
+    // spans end at the grid's edge (a crafted file can claim billions)
+    const colSpan = Math.max(1, Math.min(c.colSpan, columns.length - c.col))
+    const rowSpan = Math.max(1, Math.min(c.rowSpan, rowHeights.length - c.row))
+    if (colSpan > 1) cell.colSpan = colSpan
+    if (rowSpan > 1) cell.rowSpan = rowSpan
+    for (let r = c.row; r < c.row + rowSpan; r++)
+      for (let k = c.col; k < c.col + colSpan; k++)
         if ((r !== c.row || k !== c.col) && t.rows[r]?.cells[k])
           t.rows[r]!.cells[k] = { text: '', merged: true }
     if (c.text) setCellText(t, c.row, c.col, c.text)

@@ -107,7 +107,7 @@ Entry point: `openPptx(bytes)` (E/core.ts:647) returns `{ deck: SlideDeck, archi
 | Comments       | `getSlideComments(archive, path)` (E/comments.ts:99)                                                                     | none                                                             | (c) info.                                                                                                                                                                                                                                                                                                               |
 | Transition     | `getSlideTransition(slide)` (E/core.ts:4154); auto-advance `getSlideAdvanceTime` (E/core.ts:4165)                        | `Page.transition { effect, duration }` (A/types.ts:52)           | (a) for `fade`, `push` and `zoom`. Other kinds map to `fade` (approx). `morph` is `'morph'` (written with PowerPoint's `p159` 2015/09 namespace and `p14:dur`). The engine reads no duration: import parses `spd` / `p14:dur` from `slide.bodySuffix` itself (fast 500, med 750, slow 1000 ms). Auto-advance: (c) info. |
 | Embedded fonts | `listEmbeddedFonts(archive)` (E/embedded-fonts.ts:335)                                                                   | none (only hosted families load)                                 | (c) info.                                                                                                                                                                                                                                                                                                               |
-| Default shape  | theme `<a:objectDefaults><a:spDef><a:spPr>` (solid fill, `a:ln` colour and width), read and written by `src/defaults.ts` | `doc.defaultShape`                                               | (a) written only when it changed; other object defaults stay.                                                                                                                                                                                                                                                           |
+| Default shape  | theme `<a:objectDefaults><a:spDef><a:spPr>` (solid fill, `a:ln` colour and width), read and written by `src/defaults.ts` | `doc.defaultShape`                                               | (a) written only when it changed: only spDef's own `a:spPr` is read (`<a:spPr/>` is no default) and replaced, so its `a:style` and the other object defaults stay.                                                                                                                                                      |
 
 ### Background
 
@@ -275,8 +275,11 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
   - each rendered cell (`TableCellRender`, R/render-tree.ts:392) gives its text (the
     cell paragraphs, as a text box would, re-expressed against the table style), its
     resolved fill (table style applied; a gradient keeps its first stop,
-    `table.cell-gradient`, approx), its four borders, its `gridSpan`/`rowSpan` and its
-    vertical anchor; cells a merge covers are `merged`;
+    `table.cell-gradient`, approx), its four borders, its `gridSpan`/`rowSpan` (cut at
+    the grid's edge) and its vertical anchor; cells a merge covers are `merged`;
+  - an unchanged cell exports its original `a:txBody`, matched to the parsed cell by
+    position; a merged cell may be self-closing (`<a:tc hMerge="1"/>`), and a row whose
+    cell count does not match keeps no original text;
   - the most common text look becomes the table's text style, the most common line its
     border, and the median inset its padding; cells keep what differs.
 - Export writes a `p:graphicFrame` with an `a:tbl` built in `src/table.ts` (the engine's
@@ -370,11 +373,19 @@ everything Slides does not change keeps its bytes.
 - **Save** (`savePptxOnto(doc, base)`), on the parsed base package:
   1. Slides no page comes from are deleted; slides are moved into page order
      (`deleteSlide`, `moveSlide`). A page without a source (new or duplicated) becomes a
-     new slide after the previous one, on its layout (`insertBlankSlide`).
+     new slide after the previous one, on its layout (`insertBlankSlide`). Its elements
+     are written as in Export, except master graphics (`master`): the new slide shows
+     the master's, so they map to `decoration` as on import. A deck saved with no
+     slides has no slide to insert after, so it exports afresh (`exportPptx`, which
+     also returns a source map); its theme comes along from the model.
+     Acceptance: `a duplicated slide leaves master graphics to the master, save after
+save`, `a deck with no slides saves with the slides added to it`.
   2. An unchanged page leaves its slide untouched.
   3. On a changed page, unchanged elements stay; changed and deleted ones are removed
      (`deleteElement`); changed and new ones are written as in Export and moved back to
-     their stacking position (`reorderElement`). Background, notes, transition and
+     their stacking position (`reorderElement`). New shapes take the next free
+     `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
+table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
      hidden are written only when they differ from the snapshot.
   4. Decorations are never written while unchanged (the master draws them). If one is
      changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations
@@ -396,6 +407,10 @@ everything Slides does not change keeps its bytes.
   before.
 - The corpus sweep (`CORPUS_DIRS`) also checks: import, then save onto the original
   with no edit, keeps every slide, layout, master and theme part byte-identical.
+  A second case moves every element by 1 px, saves onto the original and runs the
+  OOXML schema check: the saved deck has no problem the original did not have
+  (`pptx corpus stays schema-valid after every element moves by 1 px`; needs
+  `xmllint`).
 
 ## Export (artboard → pptx)
 

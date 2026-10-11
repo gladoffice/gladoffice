@@ -38,9 +38,6 @@ type Job = Parameters<Runner['run']>[2]
 interface Instance {
   frame: ConverterFrame
   ready: Promise<void>
-  /** the jobs, one after another */
-  queue: Promise<unknown>
-  idle: ReturnType<typeof setTimeout> | undefined
   /** the running job's handler for the frame's messages */
   current: ((message: FromFrame) => void) | null
   stop(): void
@@ -49,9 +46,13 @@ interface Instance {
 export function frameRunner(deps: { createFrame?: (src: string) => ConverterFrame } = {}): Runner {
   const createFrame = deps.createFrame ?? iframe
   const instances = new Map<string, Instance>()
+  /** per module: its jobs, one after another, and the idle clock; they outlive a frame */
+  const lanes = new Map<
+    string,
+    { queue: Promise<unknown>; idle: ReturnType<typeof setTimeout> | undefined }
+  >()
 
   const drop = (base: string, instance: Instance) => {
-    clearTimeout(instance.idle)
     instance.stop()
     instance.frame.remove()
     if (instances.get(base) === instance) instances.delete(base)
@@ -63,8 +64,6 @@ export function frameRunner(deps: { createFrame?: (src: string) => ConverterFram
     const instance: Instance = {
       frame,
       ready: new Promise<void>((resolve) => (loaded = resolve)),
-      queue: Promise.resolve(),
-      idle: undefined,
       current: null,
       stop: () => undefined,
     }
@@ -101,7 +100,6 @@ export function frameRunner(deps: { createFrame?: (src: string) => ConverterFram
         clearTimeout(timer)
         timer = setTimeout(() => fail(new Error('The conversion stopped responding.')), QUIET_MS)
       }
-      if (options.signal?.aborted) return onAbort()
       options.signal?.addEventListener('abort', onAbort)
       quiet()
       instance.current = (message) => {
@@ -126,14 +124,24 @@ export function frameRunner(deps: { createFrame?: (src: string) => ConverterFram
 
   return {
     run(_module: ConvertModule, base, job, options) {
-      const instance = instances.get(base) ?? start(base)
-      clearTimeout(instance.idle)
-      const result = instance.queue.then(() => runJob(base, instance, job, options))
-      const queue = (instance.queue = result.catch(() => undefined))
+      let lane = lanes.get(base)
+      if (!lane) lanes.set(base, (lane = { queue: Promise.resolve(), idle: undefined }))
+      clearTimeout(lane.idle)
+      const result = lane.queue.then(() => {
+        // cancelled while waiting: nothing ran, so the frame stays
+        if (options.signal?.aborted)
+          throw new DOMException('The conversion was cancelled.', 'AbortError')
+        // the frame live at this job's turn: a job before it may have dropped one
+        return runJob(base, instances.get(base) ?? start(base), job, options)
+      })
+      const queue = (lane.queue = result.catch(() => undefined))
       // the last job of a burst starts the idle clock; a new job stops it
       void queue.then(() => {
-        if (instances.get(base) === instance && instance.queue === queue)
-          instance.idle = setTimeout(() => drop(base, instance), IDLE_MS)
+        if (lane.queue !== queue) return
+        lane.idle = setTimeout(() => {
+          const instance = instances.get(base)
+          if (instance) drop(base, instance)
+        }, IDLE_MS)
       })
       return result
     },

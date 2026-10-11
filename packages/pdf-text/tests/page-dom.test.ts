@@ -68,6 +68,51 @@ describe('Export PDF page DOM', () => {
     expect(holder('clipped')).toBe('clipped')
   })
 
+  it('a word the browser wraps in the middle is read as two pieces', async () => {
+    layOut()
+    // a 50 px line: "abcdefgh" breaks after "abcde" (overflow-wrap: anywhere, a long URL)
+    Range.prototype.getClientRects = function (this: Range) {
+      const i = this.startOffset
+      const left = (i % 5) * 10
+      const top = Math.floor(i / 5) * 12
+      const rect = { x: left, y: top, left, top, width: 10, height: 12 }
+      return [{ ...rect, right: left + 10, bottom: top + 12 }] as unknown as DOMRectList
+    }
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span data-rect="0,0,50,24" style="${text}">abcdefgh</span></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => [word.text, word.x, word.top])).toEqual([
+      ['abcde', 0, 0],
+      ['fgh', 0, 12],
+    ])
+    expect(words.every((word) => word.face === face)).toBe(true)
+  })
+
+  it('right-to-left text is read letter by letter, each with its face', async () => {
+    layOut()
+    // each later letter sits left of the one before
+    Range.prototype.getClientRects = function (this: Range) {
+      const left = 150 - this.startOffset * 10
+      const rect = { x: left, y: 0, left, top: 0, width: 10, height: 12 }
+      return [{ ...rect, right: left + 10, bottom: 12 }] as unknown as DOMRectList
+    }
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span dir="rtl" data-rect="110,0,50,12" style="${text}">שלום</span></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text)).toEqual(['ש', 'ל', 'ו', 'ם'])
+    expect(words.every((word) => word.face === face)).toBe(true)
+  })
+
   it('draws the page picture in this document until two drawings match', async () => {
     layOut()
     // the page lives in another document, like Sheets' script-less print frame

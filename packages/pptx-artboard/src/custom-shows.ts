@@ -4,7 +4,7 @@
 // relationships.
 import type { ArtboardDocument, CustomShow } from '@gladoffice/artboard/model'
 import { uid } from '@gladoffice/artboard/model'
-import type { OpenedPptx } from '@gladoffice/pptx-engine'
+import { unescapeXml, type OpenedPptx } from '@gladoffice/pptx-engine'
 
 const PRES = 'ppt/presentation.xml'
 const SLIDE_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide'
@@ -17,13 +17,8 @@ function slideRels(opened: OpenedPptx): Map<string, string> {
   return out
 }
 
-const unescape = (s: string) =>
-  s
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&amp;/g, '&')
+/** A show read from a file keeps its `id` there (hyperlinks to a show name it). */
+const SOURCE_ID = /^pptx-(\d+)$/
 const escape = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -36,12 +31,13 @@ export function readCustomShows(opened: OpenedPptx, pageIds: string[]): CustomSh
   const index = new Map(opened.deck.slides.map((s, i) => [s.path, i]))
   const shows: CustomShow[] = []
   for (const m of list.matchAll(/<p:custShow\b([^>]*)>([\s\S]*?)<\/p:custShow>/g)) {
-    const name = unescape(/\bname="([^"]*)"/.exec(m[1]!)?.[1] ?? '')
+    const name = unescapeXml(/\bname="([^"]*)"/.exec(m[1]!)?.[1] ?? '')
+    const id = /\bid="(\d+)"/.exec(m[1]!)?.[1]
     const pages = [...m[2]!.matchAll(/<p:sld\b[^>]*\br:id="([^"]+)"/g)].flatMap((s) => {
       const i = index.get(byRel.get(s[1]!) ?? '')
       return i === undefined ? [] : [pageIds[i]!]
     })
-    shows.push({ id: uid(), name, pages })
+    shows.push({ id: id ? `pptx-${Number(id)}` : uid(), name, pages })
   }
   return shows.length ? shows : undefined
 }
@@ -54,18 +50,38 @@ export function writeCustomShows(opened: OpenedPptx, doc: ArtboardDocument): voi
   const ridOf = new Map(
     doc.pages.map((p, i) => [p.id, rels.get(opened.deck.slides[i]?.path ?? '')]),
   )
-  const shows = (doc.customShows ?? []).map(
-    (show, n) =>
-      `<p:custShow name="${escape(show.name)}" id="${n}"><p:sldLst>${show.pages
+  // shows from the file keep their ids; new ones take the lowest free ones
+  const all = doc.customShows ?? []
+  const sourceId = (show: CustomShow) => {
+    const m = SOURCE_ID.exec(show.id)
+    return m ? Number(m[1]) : undefined
+  }
+  const taken = new Set(all.map(sourceId).filter((n) => n !== undefined))
+  const given = new Set<number>()
+  let free = 0
+  const idOf = (show: CustomShow) => {
+    const own = sourceId(show)
+    if (own !== undefined && !given.has(own)) {
+      given.add(own)
+      return own
+    }
+    while (taken.has(free)) free++
+    taken.add(free)
+    return free
+  }
+  const shows = all.map(
+    (show) =>
+      `<p:custShow name="${escape(show.name)}" id="${idOf(show)}"><p:sldLst>${show.pages
         .flatMap((id) => (ridOf.get(id) ? [`<p:sld r:id="${ridOf.get(id)}"/>`] : []))
         .join('')}</p:sldLst></p:custShow>`,
   )
   const list = shows.length ? `<p:custShowLst>${shows.join('')}</p:custShowLst>` : ''
   let next = pres.replace(/<p:custShowLst>[\s\S]*?<\/p:custShowLst>|<p:custShowLst\/>/, '')
   if (list) {
-    // after notesSz and embeddedFontLst, before photoAlbum, custDataLst, kinsoku,
-    // defaultTextStyle, modifyVerifier and extLst
-    const after = /<\/p:embeddedFontLst>|<p:notesSz\b[^>]*\/>/g
+    // after notesSz, smartTags and embeddedFontLst, before photoAlbum, custDataLst,
+    // kinsoku, defaultTextStyle, modifyVerifier and extLst
+    const after =
+      /<\/p:embeddedFontLst>|<p:embeddedFontLst\b[^>]*\/>|<p:smartTags\b[^>]*\/>|<\/p:smartTags>|<p:notesSz\b[^>]*\/>/g
     let at = -1
     for (const m of next.matchAll(after)) at = m.index! + m[0].length
     if (at < 0) {

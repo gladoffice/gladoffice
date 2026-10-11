@@ -8,7 +8,8 @@
 // usage: node package.mjs <out>/convert source=<LibreOffice checkout> writer=<instdir>[:<trimmed
 // dir>] impress=… calc=…
 // The web build copies <out>/convert into dist when GLADOFFICE_CONVERT_DIR points at it.
-// Each module lands in convert/<module>.<content hash>/; the manifest names those folders.
+// Each module lands in convert/<module>.<content hash>/; the manifest names those folders
+// and keeps the modules this run does not package. Re-running is safe.
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -18,6 +19,7 @@ import {
   readdirSync,
   readFileSync,
   renameSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
@@ -49,7 +51,12 @@ with the patches in this folder (patches/*.patch) applied, built by tools/lo-was
 GladOffice repository (--disable-gui --with-wasm-module=<module>).
 `
 
-const manifest = { modules: {} }
+// modules packaged earlier stay listed
+const manifestPath = join(out, 'manifest.json')
+const manifest = existsSync(manifestPath)
+  ? JSON.parse(readFileSync(manifestPath, 'utf8'))
+  : { modules: {} }
+manifest.modules ??= {}
 for (const spec of specs) {
   const [name, paths] = spec.split('=')
   const [instdir, trimmed] = paths.split(':')
@@ -57,6 +64,8 @@ for (const spec of specs) {
   const program = join(instdir, 'program')
   // the directory carries a hash of everything in it: a page never mixes two versions
   const staging = join(out, `.${name}`)
+  // a run that stopped half-way leaves its staging folder: start it afresh
+  rmSync(staging, { recursive: true, force: true })
   mkdirSync(staging, { recursive: true })
   const dir = staging
 
@@ -85,7 +94,7 @@ for (const spec of specs) {
   for (const file of ['LICENSE', 'LICENSE.html', 'NOTICE', 'CREDITS.fodt'])
     if (existsSync(join(instdir, file))) copyFileSync(join(instdir, file), join(dir, file))
   writeFileSync(join(dir, 'SOURCE.txt'), source)
-  mkdirSync(join(dir, 'patches'))
+  mkdirSync(join(dir, 'patches'), { recursive: true })
   for (const file of readdirSync(patches))
     copyFileSync(join(patches, file), join(dir, 'patches', file))
 
@@ -96,11 +105,17 @@ for (const spec of specs) {
     if (!statSync(path).isDirectory()) version.update(readFileSync(path))
   }
   const final = `${name}.${version.digest('hex').slice(0, 12)}`
-  renameSync(staging, join(out, final))
+  // the same hash is the same content: an earlier run's folder can stay
+  if (existsSync(join(out, final))) rmSync(staging, { recursive: true, force: true })
+  else renameSync(staging, join(out, final))
   manifest.modules[name] = `convert/${final}/`
+  // an older build of this module is no longer listed: it would only add to the site
+  for (const old of readdirSync(out))
+    if (old.startsWith(`${name}.`) && old !== final)
+      rmSync(join(out, old), { recursive: true, force: true })
   console.log(`${final}: ${parts.length} wasm parts, ${(wasm.length / 1048576).toFixed(1)} MiB`)
 }
-writeFileSync(join(out, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
+writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 
 function statSize(path) {
   return statSync(path).size

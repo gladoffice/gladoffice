@@ -662,6 +662,50 @@ export function buildTimingXml(anims: SlideAnimation[]): string {
 
 const TIMING_RE = /<p:timing\b[^>]*\/>|<p:timing\b[^>]*>[\s\S]*?<\/p:timing>/
 
+/** End of the balanced `tag` element whose open tag starts at `from`; -1 when unclosed. */
+function elementEnd(xml: string, from: number, tag: string): number {
+  const re = new RegExp(`<!--[\\s\\S]*?-->|<(/?)${tag}\\b[^>]*?(/?)>`, 'g')
+  re.lastIndex = from
+  let depth = 0
+  for (let m; (m = re.exec(xml));) {
+    if (m[0].startsWith('<!--')) continue
+    if (m[1]) depth--
+    else if (!m[2]) depth++
+    if (depth === 0) return re.lastIndex
+  }
+  return -1
+}
+
+/**
+ * Where a new <p:timing> goes in a bodySuffix: after </p:cSld>, <p:clrMapOvr> and the
+ * transition (bare or in its mc:AlternateContent wrapper), before a slide-level
+ * <p:extLst>. A bodySuffix starts inside p:spTree, so p:cSld's own extLst (PowerPoint's
+ * p14:creationId) comes before </p:cSld> and is never the anchor. Falls back to before
+ * </p:sld>; -1 when neither is there.
+ */
+export function timingInsertPos(bodySuffix: string): number {
+  const cSldEnd = bodySuffix.indexOf('</p:cSld>')
+  if (cSldEnd < 0) return bodySuffix.lastIndexOf('</p:sld>')
+  let at = cSldEnd + '</p:cSld>'.length
+  const next = /\s*(?:<!--[\s\S]*?-->\s*)*<(p:clrMapOvr|p:transition|mc:AlternateContent)\b/y
+  for (;;) {
+    next.lastIndex = at
+    const m = next.exec(bodySuffix)
+    if (!m) return at
+    const start = m.index + m[0].length - m[1]!.length - 1
+    if (
+      m[1] === 'mc:AlternateContent' &&
+      !/^<mc:AlternateContent\b[^>]*>\s*<mc:Choice\b[^>]*>\s*<p:transition\b/.test(
+        bodySuffix.slice(start),
+      )
+    )
+      return at
+    const end = elementEnd(bodySuffix, start, m[1]!)
+    if (end < 0) return at
+    at = end
+  }
+}
+
 /** Content span of the mainSeq cTn; returns null when there is no main sequence. */
 function mainSeqSpan(timing: string): { start: number; end: number } | null {
   const m = /<p:cTn\b[^>]*\bnodeType="mainSeq"[^>]*>/.exec(timing)
@@ -784,11 +828,7 @@ export function patchSlideTimingXml(bodySuffix: string, anims: SlideAnimation[])
   const stripped = bodySuffix.replace(TIMING_RE, '')
   if (anims.length === 0) return stripped
   const xml = buildTimingXml(anims)
-  // Insertion point: before </p:sld>; with a slide-level <p:extLst> (legal after
-  // timing, but PowerPoint emits timing first), insert before the last extLst
-  const ext = stripped.lastIndexOf('<p:extLst')
-  const sldEnd = stripped.lastIndexOf('</p:sld>')
-  const at = ext >= 0 ? ext : sldEnd
+  const at = timingInsertPos(stripped)
   if (at < 0) return stripped
   return stripped.slice(0, at) + xml + stripped.slice(at)
 }

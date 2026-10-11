@@ -123,6 +123,51 @@ describe('the converter frame', () => {
     expect((await next).bytes).toEqual(new Uint8Array([5]))
   })
 
+  it('a job queued behind a failed job runs on a fresh frame', async () => {
+    const { frames, create } = fakeFrames()
+    const runner = frameRunner({ createFrame: create })
+    const failing = runner.run('writer', BASE, job(), {})
+    const queued = runner.run('writer', BASE, job('odt'), {})
+    await settle()
+    frames[0]!.send({ type: 'ready' })
+    await settle()
+    frames[0]!.send({ type: 'error', id: lastId(frames[0]!.posted), message: 'broken' })
+    await expect(failing).rejects.toThrow('broken')
+    await settle()
+    // the removed frame is never sent the queued job
+    expect(frames[0]!.removed).toBe(true)
+    expect(frames[0]!.posted).toHaveLength(1)
+    expect(frames).toHaveLength(2)
+    frames[1]!.send({ type: 'ready' })
+    await settle()
+    expect(frames[1]!.posted[0]).toMatchObject({ type: 'job', to: 'odt' })
+    frames[1]!.send({ type: 'done', id: lastId(frames[1]!.posted), bytes: new Uint8Array([4]) })
+    expect((await queued).bytes).toEqual(new Uint8Array([4]))
+  })
+
+  it('a queued job cancelled before its turn keeps the working frame', async () => {
+    const { frames, create } = fakeFrames()
+    const runner = frameRunner({ createFrame: create })
+    const first = runner.run('writer', BASE, job(), {})
+    const controller = new AbortController()
+    const cancelled = runner.run('writer', BASE, job(), { signal: controller.signal })
+    await settle()
+    frames[0]!.send({ type: 'ready' })
+    await settle()
+    controller.abort()
+    frames[0]!.send({ type: 'done', id: lastId(frames[0]!.posted), bytes: new Uint8Array([9]) })
+    await first
+    await expect(cancelled).rejects.toMatchObject({ name: 'AbortError' })
+    expect(frames[0]!.removed).toBe(false)
+    expect(frames[0]!.posted).toHaveLength(1)
+    // the next file still goes to the same frame
+    const next = runner.run('writer', BASE, job(), {})
+    await settle()
+    expect(frames).toHaveLength(1)
+    frames[0]!.send({ type: 'done', id: lastId(frames[0]!.posted), bytes: new Uint8Array([3]) })
+    expect((await next).bytes).toEqual(new Uint8Array([3]))
+  })
+
   it('an idle converter frame is dropped after ten minutes', async () => {
     vi.useFakeTimers()
     const { frames, create } = fakeFrames()

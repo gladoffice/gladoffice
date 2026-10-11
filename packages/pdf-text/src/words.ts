@@ -77,29 +77,35 @@ export async function readWords(
     if (style.visibility !== 'visible' || !upright(element, page, view)) continue
     const color = rgba(style.color)
     if (!color || color[3] === 0) continue
-    const faces = await facesFor(text, choose(style), load)
+    const clip = clipOf(element, page, view, origin)
+    // pieces as laid out: a word wrapped mid-word or right-to-left text splits further
+    const pieces = measureWords(node, origin).filter((word) => showsOnPage(word, clip, origin))
+    if (!pieces.length) continue
+    // a piece no face can draw leaves the whole node in the page picture
+    const faces = await facesFor(
+      pieces.map((word) => word.text),
+      choose(style),
+      load,
+    )
     if (!faces) continue
     const scale = element.offsetWidth
       ? element.getBoundingClientRect().width / element.offsetWidth
       : 1
     const size = parseFloat(style.fontSize) * (Number.isFinite(scale) && scale > 0 ? scale : 1)
     const bold = Number(style.fontWeight) >= 600
-    const clip = clipOf(element, page, view, origin)
-    let shown = false
-    for (const word of measureWords(node, origin)) {
-      if (!showsOnPage(word, clip, origin)) continue
-      shown = true
-      const face = faces.get(word.text)!
+    for (const word of pieces) {
+      const face = faces.get(word.text)
+      if (!face) continue
       words.push({
         ...word,
         size,
         color,
-        face: face.source,
-        fakeBold: bold && !face.source.bold,
+        face,
+        fakeBold: bold && !face.bold,
         clip,
       })
     }
-    if (shown) hide.push(node)
+    hide.push(node)
   }
   for (const node of hide) {
     const span = doc.createElement('span')
@@ -142,25 +148,25 @@ function upright(element: Element, page: Element, view: Window): boolean {
   return true
 }
 
-/** For each word of the node, the face that draws all its characters. */
+/** For each piece of text, the face that draws all its characters; null when one has none. */
 async function facesFor(
-  text: string,
+  pieces: string[],
   sources: FaceSource[],
   load: FaceLoader,
-): Promise<Map<string, { source: FaceSource }> | null> {
-  const out = new Map<string, { source: FaceSource }>()
-  for (const word of text.split(/\s+/)) {
-    if (!word || out.has(word)) continue
+): Promise<Map<string, FaceSource> | null> {
+  const out = new Map<string, FaceSource>()
+  for (const piece of pieces) {
+    if (out.has(piece)) continue
     let found: FaceSource | null = null
     for (const source of sources) {
       const face = await load(source)
-      if (face && Array.from(word).every((c) => face.has(c.codePointAt(0)!))) {
+      if (face && Array.from(piece).every((c) => face.has(c.codePointAt(0)!))) {
         found = source
         break
       }
     }
     if (!found) return null
-    out.set(word, { source: found })
+    out.set(piece, found)
   }
   return out
 }

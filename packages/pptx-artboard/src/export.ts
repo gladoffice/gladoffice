@@ -44,6 +44,7 @@ import {
   elementSpid,
   ensureRunLinkRels,
   insertBlankSlide,
+  nextCNvPrId,
   openPptx,
   savePptx,
   setElementFill,
@@ -77,6 +78,7 @@ import { chartAreaXml, chartOptions, comboXml } from './chart'
 import { urlBytes } from './media'
 import { patchMediaTimingXml, readMediaTiming } from './media-timing'
 import { writeComments } from './comments'
+import type { PptxSource } from './import'
 import { recolorXml } from './recolor'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
@@ -892,12 +894,11 @@ export async function writeElements(
           missingImage = true
         }
         const styleId = writeTableStyle(el, opened.archive, slide.path, missing)
-        const ids = slide.elements.map(elementSpid).filter((n): n is number => n != null)
         appendRawElements(opened, index, [
           writeTableImages(
             tableXml(
               styleId && styleId !== el.styleId ? { ...el, styleId } : el,
-              Math.max(1, ...ids) + 1,
+              nextCNvPrId(slide),
               (text) =>
                 paragraphs(text, (href) => {
                   if (!href.startsWith('page:')) return href
@@ -1029,9 +1030,10 @@ export function writeTransition(
 export async function exportPptx(
   doc: ArtboardDocument,
   options: { loadImage?: LoadImage } = {},
-): Promise<{ bytes: Uint8Array; notice: ExportNotice[] }> {
+): Promise<{ bytes: Uint8Array; notice: ExportNotice[]; source: PptxSource }> {
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
+  const source: PptxSource = { pages: {} }
   const opened = await openPptx(await createBlankPptx())
   // the blank deck is 16:9; size it before adding anything
   setSlideSize(opened, emu(doc.width), emu(doc.height))
@@ -1057,14 +1059,24 @@ export async function exportPptx(
       setSlideAdvanceTime(opened.deck.slides[index]!, page.advanceAfter)
     if (page.hidden) setSlideHidden(opened.deck.slides[index]!, true)
     if (page.notes) setSlideNotes(opened, index, page.notes)
-    if (page.comments) writeComments(opened, index, page.comments)
+    // where each element went, so the result can be the base of a save onto it
+    const entry: PptxSource['pages'][string] = {
+      slide: opened.deck.slides[index]!.path,
+      elements: {},
+    }
+    for (const w of written) ((entry.elements[w.top] ??= []) as number[]).push(w.spid)
+    if (page.comments) {
+      const refs = writeComments(opened, index, page.comments)
+      if (Object.keys(refs).length) entry.comments = refs
+    }
+    source.pages[page.id] = entry
   }
   writeSections(opened, doc)
   if (doc.theme) writeTheme(opened, doc.theme)
   if (doc.defaultShape) writeDefaultShape(opened, doc.defaultShape)
   if (doc.guides?.length) writeGuides(opened, doc.guides)
   if (doc.customShows?.length) writeCustomShows(opened, doc)
-  return { bytes: await savePptx(opened), notice }
+  return { bytes: await savePptx(opened), notice, source }
 }
 
 /** the deck's sections as PowerPoint's (p14:sectionLst) */
