@@ -47,7 +47,7 @@ export class SavePersistenceError extends PlatformError {
       `${outcome}, but the browser copy could not be updated. Keep this tab open until you verify your file. ${error.message}`,
       error.code,
       'Save browser copy',
-      { cause },
+      { cause, params: error.params },
     )
     this.name = 'SavePersistenceError'
   }
@@ -280,14 +280,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         : sourceExtension &&
           targetExtension !== sourceExtension &&
           (sourceExtension === 'rtf' || !isTextFile(input.bytes)))
-    )
+    ) {
+      const extension = saveOptions.extensions?.[0] ?? sourceExtension
       throw new PlatformError(
-        saveOptions.extensions
-          ? `Choose a filename ending in .${saveOptions.extensions[0]} for this file type. Changing the extension does not convert this file.`
-          : 'Choose a filename with the same document extension. Changing the extension does not convert this file.',
-        'unsupported',
+        `Choose a filename ending in .${extension}. Changing the extension does not convert this file.`,
+        'wrong-extension',
         'Save file',
+        { params: { extension } },
       )
+    }
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
     if (handle) {

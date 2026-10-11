@@ -1,21 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
+/** Stable for the UI: the shell shows each code in the user's language (docs/spec/shell.md). */
 export type PlatformErrorCode =
   | 'cancelled'
   | 'permission-denied'
   | 'quota-exceeded'
   | 'storage-unavailable'
+  | 'storage-blocked'
   | 'unsupported'
+  | 'wrong-extension'
   | 'io-error'
 
 export class PlatformError extends Error {
+  /** What the code's text needs: `extension` (wrong-extension), `detail` (io-error). */
+  readonly params: Record<string, string>
   constructor(
     message: string,
     readonly code: PlatformErrorCode,
     readonly operation: string,
-    options?: ErrorOptions,
+    options?: ErrorOptions & { params?: Record<string, string> },
   ) {
     super(message, options)
     this.name = 'PlatformError'
+    this.params = options?.params ?? {}
   }
 }
 
@@ -65,5 +71,6 @@ export function platformError(error: unknown, operation: string): PlatformError 
   const detail = error instanceof Error ? error.message : String(error)
   return new PlatformError(`${operation} failed: ${detail}`, 'io-error', operation, {
     cause: error,
+    params: { detail },
   })
 }

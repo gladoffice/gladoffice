@@ -171,6 +171,13 @@ until dismissed. A notice never takes focus.
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
   Language menu lies wholly inside the window and takes the click.
+- **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
+  stable `code` and the `params` its text needs: a wrong extension carries the
+  `extension` to use, a failed read or write the browser's own `detail`. The shell shows
+  the code's string in the UI language, never the platform's English message; a save
+  whose browser copy failed shows that reason the same way. Tests:
+  `a wrong extension rejects with a stable code and the extension to use`,
+  `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
 
 ## Focus
 

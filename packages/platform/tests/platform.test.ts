@@ -103,13 +103,31 @@ describe('browser platform', () => {
         mimeType: mimeTypeForName(`source.${extension}`),
       }
       await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-        code: 'unsupported',
+        code: 'wrong-extension',
       })
       expect(handle.createWritable).not.toHaveBeenCalled()
       expect(writer.write).not.toHaveBeenCalled()
       expect(await platform.files.get(input.id)).toBeUndefined()
     },
   )
+
+  it('a wrong extension rejects with a stable code and the extension to use', async () => {
+    const { storage } = fixture()
+    const { handle } = mockHandle('report.txt')
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    const input = { ...file(), name: 'report.docx' }
+    await expect(
+      platform.files.save(input, { saveAs: true, extensions: ['docx', 'docm'] }),
+    ).rejects.toMatchObject({ code: 'wrong-extension', params: { extension: 'docx' } })
+    // without a chosen format, the source's own extension is the one to keep
+    await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+      code: 'wrong-extension',
+      params: { extension: 'docx' },
+    })
+  })
 
   it.each(['doc', 'odt', 'rtf'])(
     'rejects a renamed %s output before opening a writer',
@@ -122,7 +140,7 @@ describe('browser platform', () => {
       })
       const input = { ...file(), name: `source.${extension}` }
       await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-        code: 'unsupported',
+        code: 'wrong-extension',
       })
       expect(handle.createWritable).not.toHaveBeenCalled()
       expect(writer.write).not.toHaveBeenCalled()
@@ -142,7 +160,7 @@ describe('browser platform', () => {
     })
     const input = { ...file(), name: from, mimeType: mimeTypeForName(from) }
     await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-      code: 'unsupported',
+      code: 'wrong-extension',
     })
     expect(handle.createWritable).not.toHaveBeenCalled()
     expect(writer.write).not.toHaveBeenCalled()
@@ -158,7 +176,7 @@ describe('browser platform', () => {
     // xlsx bytes start with a zip header, never plain text
     const input = { ...file(), name: 'People.xlsx', bytes: new Uint8Array([80, 75, 3, 4, 0, 0]) }
     await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-      code: 'unsupported',
+      code: 'wrong-extension',
       message: expect.stringContaining('does not convert'),
     })
     expect(handle.createWritable).not.toHaveBeenCalled()
@@ -196,7 +214,7 @@ describe('browser platform', () => {
     }
     await expect(
       platform.files.save(input, { saveAs: true, extensions: ['md', 'markdown'] }),
-    ).rejects.toMatchObject({ code: 'unsupported', message: expect.stringContaining('.md') })
+    ).rejects.toMatchObject({ code: 'wrong-extension', message: expect.stringContaining('.md') })
     expect(picker).toHaveBeenLastCalledWith({
       suggestedName: 'notes.md',
       types: [{ description: 'Files', accept: { 'text/markdown': ['.md', '.markdown'] } }],
@@ -222,7 +240,7 @@ describe('browser platform', () => {
     })
     await expect(
       picking.files.save(input, { saveAs: true, extensions: ['txt'] }),
-    ).rejects.toMatchObject({ code: 'unsupported' })
+    ).rejects.toMatchObject({ code: 'wrong-extension' })
     expect(handle.createWritable).not.toHaveBeenCalled()
   })
 
@@ -491,6 +509,15 @@ describe('browser platform', () => {
     const backing = new Uint8Array([9, 8, 1, 2, 3, 7])
     await platform.files.save(file({ bytes: backing.subarray(2, 5) }))
     expect(download.mock.calls[0]![0].bytes).toEqual(new Uint8Array([1, 2, 3]))
+  })
+
+  it('a failed read or write carries the browser detail apart from the operation', async () => {
+    const { platform, storage } = fixture()
+    storage.fail = new Error('Disk unplugged')
+    await expect(platform.autosave.put(file())).rejects.toMatchObject({
+      code: 'io-error',
+      params: { detail: 'Disk unplugged' },
+    })
   })
 
   it('surfaces local quota errors even after external download starts', async () => {
