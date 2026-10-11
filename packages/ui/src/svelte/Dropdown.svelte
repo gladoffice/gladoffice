@@ -91,6 +91,9 @@
       if (option) pick(option)
     } else return
     event.preventDefault()
+    // keys the open list consumes never reach a dialog's own key handling (Escape is
+    // stopped natively by closeOnEscape)
+    event.stopPropagation()
   }
 </script>
 
