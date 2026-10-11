@@ -142,7 +142,6 @@ export const ms = {
     'Tetapkan kata laluan buka/ubah suai, sekatan pengeditan dan pilihan privasi; berkuat kuasa semasa menyimpan',
   appOptional: '(pilihan)',
   appOptionalBlank: '(pilihan)',
-  appProtectOpenPwd: 'Kata laluan untuk membuka dokumen ini',
   appProtectModifyPwd: 'Kata laluan untuk mengubah suai dokumen ini',
   appProtectPwdKeepHint:
     'Kata laluan sedia ada dipaparkan sebagai titik: biarkan untuk mengekalkannya, atau kosongkan medan untuk membuangnya',
@@ -165,8 +164,6 @@ export const ms = {
   appWrongPassword: 'Kata laluan salah',
   appProtectFailed: 'Tidak dapat mengemas kini tetapan perlindungan: {error}',
   appPasswordFailed: 'Tidak dapat mengesahkan kata laluan: {error}',
-  appProtectPasswordUnavailable:
-    'Penyulitan menggunakan kata laluan tidak tersedia untuk dokumen ini.',
   appCompareFailed: 'Perbandingan gagal: {error}',
   appCompareResult: 'Hasil Perbandingan',
   appCompareWithPrefix: 'Berbanding dengan ',

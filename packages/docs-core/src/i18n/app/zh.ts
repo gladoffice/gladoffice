@@ -142,7 +142,6 @@ export const zh = {
   appProtectDesc: '设置打开/修改密码、编辑限制与隐私选项,保存后生效',
   appOptional: '(可选)',
   appOptionalBlank: '(可留空)',
-  appProtectOpenPwd: '打开此文档的密码',
   appProtectModifyPwd: '修改此文档的密码',
   appProtectPwdKeepHint: '已设置的密码以圆点显示:保持不变则保留,清空后确定则移除',
   appProtectSectionTitle: '保护',
@@ -163,7 +162,6 @@ export const zh = {
   // Compare
   appProtectFailed: '无法更新保护设置：{error}',
   appPasswordFailed: '无法验证密码：{error}',
-  appProtectPasswordUnavailable: '此文档无法使用密码加密。',
   appCompareFailed: '比较失败: {error}',
   appCompareResult: '比较结果',
   appCompareWithPrefix: '与 ',

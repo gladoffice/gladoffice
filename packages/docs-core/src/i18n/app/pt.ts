@@ -140,7 +140,6 @@ export const pt = {
     'Defina senhas de abertura e modificação, restrições de edição e opções de privacidade; aplica-se ao salvar',
   appOptional: '(opcional)',
   appOptionalBlank: '(opcional)',
-  appProtectOpenPwd: 'Senha para abrir este documento',
   appProtectModifyPwd: 'Senha para modificar este documento',
   appProtectPwdKeepHint:
     'Uma senha existente é exibida como pontos: deixe-a inalterada para mantê-la ou limpe o campo para removê-la',
@@ -162,8 +161,6 @@ export const pt = {
   appWrongPassword: 'Senha incorreta',
   appProtectFailed: 'Não foi possível atualizar as configurações de proteção: {error}',
   appPasswordFailed: 'Não foi possível verificar a senha: {error}',
-  appProtectPasswordUnavailable:
-    'A criptografia por senha não está disponível para este documento.',
   appCompareFailed: 'Falha na comparação: {error}',
   appCompareResult: 'Resultados da comparação',
   appCompareWithPrefix: 'Comparado com ',

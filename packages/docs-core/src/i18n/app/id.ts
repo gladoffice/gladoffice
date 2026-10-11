@@ -141,7 +141,6 @@ export const id = {
     'Atur kata sandi buka/ubah, pembatasan pengeditan, dan opsi privasi; berlaku saat disimpan',
   appOptional: '(opsional)',
   appOptionalBlank: '(opsional)',
-  appProtectOpenPwd: 'Kata sandi untuk membuka dokumen ini',
   appProtectModifyPwd: 'Kata sandi untuk mengubah dokumen ini',
   appProtectPwdKeepHint:
     'Kata sandi yang sudah ada ditampilkan sebagai titik: biarkan untuk mempertahankannya, atau kosongkan kolom untuk menghapusnya',
@@ -163,7 +162,6 @@ export const id = {
   appWrongPassword: 'Kata sandi salah',
   appProtectFailed: 'Tidak dapat memperbarui pengaturan proteksi: {error}',
   appPasswordFailed: 'Tidak dapat memverifikasi kata sandi: {error}',
-  appProtectPasswordUnavailable: 'Enkripsi dengan kata sandi tidak tersedia untuk dokumen ini.',
   appCompareFailed: 'Gagal membandingkan: {error}',
   appCompareResult: 'Hasil Perbandingan',
   appCompareWithPrefix: 'Dibandingkan dengan ',

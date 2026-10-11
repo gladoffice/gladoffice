@@ -20,7 +20,6 @@ vi.setConfig({ testTimeout: 60_000 })
 type Props = ComponentProps<typeof ProtectDialog>
 
 const DEFAULTS: Omit<Props, 'onApply' | 'onCancel'> = {
-  encrypted: false,
   writeProtection: null,
   protection: null,
   removePersonalInfo: false,
@@ -85,27 +84,17 @@ async function mount(partial: Partial<Props>) {
 describe('ProtectDialog', () => {
   it('submitting untouched state yields an all-undefined diff (even when passwords exist)', async () => {
     const wp = await hashProtectionPassword('modify-pw', 1000)
-    const d = await mount({ encrypted: true, writeProtection: wp })
+    const d = await mount({ writeProtection: wp })
     await d.submit(d.applied)
     expect(d.onApply).toHaveBeenCalledWith({})
     await d.cleanup()
   })
 
-  it('clearing the open-password field of an encrypted document requests removal', async () => {
-    const d = await mount({ encrypted: true })
-    const [open, openConfirm] = d.passwordInputs()
-    await d.setValue(open, '')
-    await d.setValue(openConfirm, '')
-    await d.submit(d.applied)
-    expect(d.onApply).toHaveBeenCalledWith({ openPassword: null })
-    await d.cleanup()
-  })
-
   it('mismatched confirmation blocks the submit', async () => {
     const d = await mount({})
-    const [open, openConfirm] = d.passwordInputs()
-    await d.setValue(open, 'abc')
-    await d.setValue(openConfirm, 'abd')
+    const [modify, modifyConfirm] = d.passwordInputs()
+    await d.setValue(modify, 'abc')
+    await d.setValue(modifyConfirm, 'abd')
     await d.submit(d.errorShown)
     expect(d.onApply).not.toHaveBeenCalled()
     await d.cleanup()
@@ -113,12 +102,11 @@ describe('ProtectDialog', () => {
 
   it('setting a modify password produces verifiable writeProtection credentials', async () => {
     const d = await mount({})
-    const [, , modify, modifyConfirm] = d.passwordInputs()
+    const [modify, modifyConfirm] = d.passwordInputs()
     await d.setValue(modify, 'to-modify')
     await d.setValue(modifyConfirm, 'to-modify')
     await d.submit(d.applied)
     const result = d.onApply.mock.calls[0][0]
-    expect(result.openPassword).toBeUndefined()
     expect(result.writeProtection?.hash).toBeTruthy()
     expect(await verifyProtectionPassword('to-modify', result.writeProtection!)).toBe(true)
     await d.cleanup()

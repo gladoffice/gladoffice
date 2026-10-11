@@ -427,7 +427,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         showProtectDialog,
         writeProtection,
         dirtyRef,
-        passwordFailureMessage: () => t('appProtectPasswordUnavailable'),
         t,
         setModifyPwdPrompt,
         setShowProtectDialog,

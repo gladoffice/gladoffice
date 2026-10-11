@@ -47,7 +47,6 @@ function setup() {
     showProtectDialog: true,
     writeProtection: { hash: 'hash', salt: 'salt' },
     dirtyRef: { current: false },
-    passwordFailureMessage: () => 'Password encryption is unavailable for this document.',
     t: (key) => key,
     ...mutations,
   }
@@ -118,22 +117,6 @@ it('Docs protection actions commit all requested settings at once', async () => 
   expect(ctx.setShowProtectDialog).toHaveBeenCalledWith(false)
 })
 
-it('Docs protection actions reject unsupported encryption without partial changes and permit retry', async () => {
-  const { ctx, actions, mutations } = setup()
-  for (const openPassword of ['new', null]) {
-    await expect(
-      actions.apply({ openPassword, protection: null, removePersonalInfo: true }),
-    ).rejects.toMatchObject({
-      message: ctx.passwordFailureMessage(),
-      code: 'password-encryption-unavailable',
-    })
-  }
-  for (const mutation of Object.values(mutations)) expect(mutation).not.toHaveBeenCalled()
-  expect(ctx.dirtyRef.current).toBe(false)
-  await actions.apply({ protection: null, removePersonalInfo: true })
-  expect(ctx.setProtection).toHaveBeenCalledOnce()
-})
-
 it('Docs protection actions allow removing configured editing restrictions', async () => {
   const { ctx, actions } = setup()
   await actions.apply({ protection: null })
@@ -148,7 +131,7 @@ it.each(['readMode', 'noDoc', 'closed', 'destroyed'] as const)(
     if (state === 'noDoc') ctx.doc = null
     if (state === 'closed') ctx.showProtectDialog = false
     if (state === 'destroyed') Object.assign(ctx.editor!, { isDestroyed: true })
-    await actions.apply({ openPassword: 'new', protection: null })
+    await actions.apply({ protection: null })
     for (const mutation of Object.values(mutations)) expect(mutation).not.toHaveBeenCalled()
   },
 )

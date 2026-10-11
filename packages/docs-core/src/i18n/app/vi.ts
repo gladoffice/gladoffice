@@ -137,7 +137,6 @@ export const vi = {
     'Thiết lập mật khẩu mở và sửa đổi, hạn chế chỉnh sửa và tùy chọn quyền riêng tư; thay đổi sẽ có hiệu lực khi lưu tài liệu',
   appOptional: '(tùy chọn)',
   appOptionalBlank: '(có thể để trống)',
-  appProtectOpenPwd: 'Mật khẩu mở tài liệu này',
   appProtectModifyPwd: 'Mật khẩu sửa đổi tài liệu này',
   appProtectPwdKeepHint:
     'Mật khẩu hiện tại hiển thị dưới dạng dấu chấm: giữ nguyên để tiếp tục dùng, hoặc xóa trường này để gỡ bỏ',
@@ -159,7 +158,6 @@ export const vi = {
   appWrongPassword: 'Mật khẩu không chính xác',
   appProtectFailed: 'Không thể cập nhật cài đặt bảo vệ: {error}',
   appPasswordFailed: 'Không thể xác minh mật khẩu: {error}',
-  appProtectPasswordUnavailable: 'Tính năng mã hóa bằng mật khẩu không khả dụng cho tài liệu này.',
   appCompareFailed: 'So sánh thất bại: {error}',
   appCompareResult: 'Kết quả so sánh',
   appCompareWithPrefix: 'So với ',

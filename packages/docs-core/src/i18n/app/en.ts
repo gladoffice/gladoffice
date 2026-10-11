@@ -137,7 +137,6 @@ export const en = {
     'Set open and modify passwords, editing restrictions, and privacy options; changes apply when the document is saved',
   appOptional: '(optional)',
   appOptionalBlank: '(optional)',
-  appProtectOpenPwd: 'Password to open this document',
   appProtectModifyPwd: 'Password to modify this document',
   appProtectPwdKeepHint:
     'An existing password shows as dots: leave it unchanged to keep it, or clear the field to remove it',
@@ -158,7 +157,6 @@ export const en = {
   appWrongPassword: 'Incorrect password',
   appProtectFailed: 'Could not update protection settings: {error}',
   appPasswordFailed: 'Could not verify the password: {error}',
-  appProtectPasswordUnavailable: 'Password encryption is unavailable for this document.',
   appCompareFailed: 'Compare failed: {error}',
   appCompareResult: 'Compare Results',
   appCompareWithPrefix: 'Compared with ',

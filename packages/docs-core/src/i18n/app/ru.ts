@@ -141,7 +141,6 @@ export const ru = {
     'Настройте пароли на открытие и изменение, ограничения редактирования и параметры конфиденциальности; применяется при сохранении',
   appOptional: '(необязательно)',
   appOptionalBlank: '(необязательно)',
-  appProtectOpenPwd: 'Пароль для открытия этого документа',
   appProtectModifyPwd: 'Пароль для изменения этого документа',
   appProtectPwdKeepHint:
     'Существующий пароль отображается точками: оставьте без изменений, чтобы сохранить его, или очистите поле, чтобы удалить',
@@ -163,7 +162,6 @@ export const ru = {
   appWrongPassword: 'Неверный пароль',
   appProtectFailed: 'Не удалось обновить параметры защиты: {error}',
   appPasswordFailed: 'Не удалось проверить пароль: {error}',
-  appProtectPasswordUnavailable: 'Шифрование паролем недоступно для этого документа.',
   appCompareFailed: 'Не удалось сравнить: {error}',
   appCompareResult: 'Результаты сравнения',
   appCompareWithPrefix: 'По сравнению с ',

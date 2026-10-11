@@ -139,7 +139,6 @@ export const th = {
     'ตั้งรหัสผ่านสำหรับเปิด/แก้ไข ข้อจำกัดการแก้ไข และตัวเลือกความเป็นส่วนตัว (มีผลเมื่อบันทึก)',
   appOptional: '(ไม่บังคับ)',
   appOptionalBlank: '(เว้นว่างได้)',
-  appProtectOpenPwd: 'รหัสผ่านสำหรับเปิดเอกสารนี้',
   appProtectModifyPwd: 'รหัสผ่านสำหรับแก้ไขเอกสารนี้',
   appProtectPwdKeepHint:
     'รหัสผ่านที่ตั้งไว้จะแสดงเป็นจุด: ปล่อยไว้ตามเดิมเพื่อคงไว้ หรือล้างช่องเพื่อลบ',
@@ -161,7 +160,6 @@ export const th = {
   appWrongPassword: 'รหัสผ่านไม่ถูกต้อง',
   appProtectFailed: 'ไม่สามารถอัปเดตการตั้งค่าการป้องกันได้: {error}',
   appPasswordFailed: 'ไม่สามารถตรวจสอบรหัสผ่านได้: {error}',
-  appProtectPasswordUnavailable: 'การเข้ารหัสด้วยรหัสผ่านไม่พร้อมใช้งานสำหรับเอกสารนี้',
   appCompareFailed: 'เปรียบเทียบไม่สำเร็จ: {error}',
   appCompareResult: 'ผลการเปรียบเทียบ',
   appCompareWithPrefix: 'เปรียบเทียบกับ ',

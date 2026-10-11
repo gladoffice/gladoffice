@@ -148,7 +148,6 @@ export const ja = {
   appProtectDesc: '開く/変更のパスワード、編集制限、プライバシーを設定します(保存時に適用)',
   appOptional: '(省略可)',
   appOptionalBlank: '(省略可)',
-  appProtectOpenPwd: 'この文書を開くパスワード',
   appProtectModifyPwd: 'この文書を変更するパスワード',
   appProtectPwdKeepHint:
     '設定済みのパスワードはドットで表示されます。そのままにすると保持、欄を空にすると削除されます',
@@ -171,7 +170,6 @@ export const ja = {
   // Compare
   appProtectFailed: '保護設定を更新できませんでした: {error}',
   appPasswordFailed: 'パスワードを確認できませんでした: {error}',
-  appProtectPasswordUnavailable: 'この文書ではパスワードによる暗号化を利用できません。',
   appCompareFailed: '比較に失敗しました: {error}',
   appCompareResult: '比較結果',
   appCompareWithPrefix: '',

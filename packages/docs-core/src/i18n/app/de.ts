@@ -144,7 +144,6 @@ export const de = {
     'Kennwörter zum Öffnen und Ändern, Bearbeitungseinschränkungen und Datenschutzoptionen festlegen; wird beim Speichern angewendet',
   appOptional: '(optional)',
   appOptionalBlank: '(optional)',
-  appProtectOpenPwd: 'Kennwort zum Öffnen dieses Dokuments',
   appProtectModifyPwd: 'Kennwort zum Ändern dieses Dokuments',
   appProtectPwdKeepHint:
     'Ein vorhandenes Kennwort wird als Punkte angezeigt: unverändert lassen, um es zu behalten, oder das Feld leeren, um es zu entfernen',
@@ -168,8 +167,6 @@ export const de = {
   appWrongPassword: 'Falsches Kennwort',
   appProtectFailed: 'Die Schutzeinstellungen konnten nicht aktualisiert werden: {error}',
   appPasswordFailed: 'Das Kennwort konnte nicht überprüft werden: {error}',
-  appProtectPasswordUnavailable:
-    'Die Kennwortverschlüsselung ist für dieses Dokument nicht verfügbar.',
   appCompareFailed: 'Vergleich fehlgeschlagen: {error}',
   appCompareResult: 'Vergleichsergebnisse',
   appCompareWithPrefix: 'Verglichen mit ',

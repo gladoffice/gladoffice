@@ -2,12 +2,8 @@
 // Modified by GladOffice.
 import type { DocProtection, WriteProtection } from '@gladoffice/docx-engine'
 
-/** Stable host failure reason; the UI translates it using its current language. */
-export const PASSWORD_ENCRYPTION_UNAVAILABLE = 'password-encryption-unavailable'
-
 /** Undefined leaves a setting unchanged; null removes it. */
 export interface ProtectDialogResult {
-  openPassword?: string | null
   writeProtection?: WriteProtection | null
   protection?: DocProtection | null
   removePersonalInfo?: boolean
@@ -24,8 +20,6 @@ export const MODE_LABEL_KEYS = {
 export const KEEP_PASSWORD = '\u0001'.repeat(8)
 
 export interface ProtectDialogProps {
-  /** The document already has an open password (a host that can encrypt). */
-  encrypted?: boolean
   writeProtection: WriteProtection | null
   protection: DocProtection | null
   removePersonalInfo: boolean

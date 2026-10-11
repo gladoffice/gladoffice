@@ -60,7 +60,6 @@ function protect(overrides: Partial<ComponentProps<typeof Protect>> = {}) {
   opener.textContent = 'Protect'
   opener.focus()
   const props = createComponentProps({
-    encrypted: false,
     writeProtection: null,
     protection: null,
     removePersonalInfo: false,
@@ -145,38 +144,30 @@ function password() {
 
 it('Docs Svelte protection preserves unchanged passwords and read-only recommendation', async () => {
   const ui = protect({
-    encrypted: true,
     writeProtection: { ...creds, recommended: true },
     protection: { edit: 'comments', enforced: true, ...creds },
   })
   expect(ui.target.querySelectorAll('.pwd-eye')).toHaveLength(0)
   await ui.apply()
   expect(ui.props.onApply).toHaveBeenLastCalledWith({})
-  input(ui.fields()[2]!, '')
-  input(ui.fields()[3]!, '')
-  await ui.apply()
-  expect(ui.props.onApply).toHaveBeenLastCalledWith({ writeProtection: { recommended: true } })
   input(ui.fields()[0]!, '')
   input(ui.fields()[1]!, '')
   await ui.apply()
-  expect(ui.props.onApply).toHaveBeenLastCalledWith({
-    openPassword: null,
-    writeProtection: { recommended: true },
-  })
+  expect(ui.props.onApply).toHaveBeenLastCalledWith({ writeProtection: { recommended: true } })
   expect(cryptoOps.hash).not.toHaveBeenCalled()
   expect(cryptoOps.verify).not.toHaveBeenCalled()
 })
 
 it('Docs Svelte protection validates confirmation and offers every restriction mode', async () => {
   const ui = protect()
-  input(ui.fields()[0]!, 'open')
+  input(ui.fields()[0]!, 'modify')
   input(ui.fields()[1]!, 'different')
   await ui.apply()
   expect(ui.props.onApply).not.toHaveBeenCalled()
   expect(ui.target.querySelector('[role="alert"]')?.textContent).toContain(
     translate('en', 'appEncMismatch'),
   )
-  input(ui.fields()[1]!, 'open')
+  input(ui.fields()[1]!, 'modify')
   expect(ui.target.querySelector('[role="alert"]')).toBeNull()
   await ui.check(0)
   await ui.check(1)
@@ -184,7 +175,7 @@ it('Docs Svelte protection validates confirmation and offers every restriction m
     await ui.mode(index)
     await ui.apply()
     expect(ui.props.onApply).toHaveBeenLastCalledWith({
-      openPassword: 'open',
+      writeProtection: creds,
       protection: { edit, enforced: true },
       removePersonalInfo: true,
     })
@@ -226,8 +217,8 @@ it.each(['cancel', 'dispose', 'permission'] as const)(
     const ui = protect()
     const pending = deferred<typeof creds>()
     cryptoOps.hash.mockReturnValueOnce(pending.promise)
-    input(ui.fields()[2]!, 'new modify password')
-    input(ui.fields()[3]!, 'new modify password')
+    input(ui.fields()[0]!, 'new modify password')
+    input(ui.fields()[1]!, 'new modify password')
     await ui.apply()
     expect(ui.fields().every((field) => field.disabled)).toBe(true)
     await ui.apply()
@@ -288,8 +279,8 @@ it('Docs Svelte protection preserves drafts focus and errors across all UI langu
 it('Docs Svelte protection handles crypto failures and permits retry', async () => {
   const ui = protect()
   cryptoOps.hash.mockRejectedValueOnce(new Error('Hash unavailable'))
-  input(ui.fields()[2]!, 'modify')
-  input(ui.fields()[3]!, 'modify')
+  input(ui.fields()[0]!, 'modify')
+  input(ui.fields()[1]!, 'modify')
   await ui.apply()
   expect(ui.props.onApply).not.toHaveBeenCalled()
   expect(ui.target.querySelector('[role="alert"]')?.textContent).toContain('Hash unavailable')
@@ -387,10 +378,10 @@ it('Docs Svelte password reveal preserves caret and cleans up pending work', asy
 
 it('Docs Svelte protection hashes replacement passwords and retains recommendation', async () => {
   const ui = protect({ writeProtection: { ...creds, recommended: true } })
-  input(ui.fields()[2]!, 'new modify')
-  input(ui.fields()[3]!, 'new modify')
+  input(ui.fields()[0]!, 'new modify')
+  input(ui.fields()[1]!, 'new modify')
   await ui.check(0)
-  input(ui.fields()[4]!, 'new restriction')
+  input(ui.fields()[2]!, 'new restriction')
   await ui.apply()
   expect(cryptoOps.hash.mock.calls).toEqual([['new modify'], ['new restriction']])
   expect(ui.props.onApply).toHaveBeenLastCalledWith({
@@ -401,8 +392,8 @@ it('Docs Svelte protection hashes replacement passwords and retains recommendati
 
 it('Docs Svelte protection removes plain modify credentials and refuses a changed security snapshot', async () => {
   const ui = protect({ writeProtection: creds })
-  input(ui.fields()[2]!, '')
-  input(ui.fields()[3]!, '')
+  input(ui.fields()[0]!, '')
+  input(ui.fields()[1]!, '')
   await ui.apply()
   expect(ui.props.onApply).toHaveBeenLastCalledWith({ writeProtection: null })
   ui.props.protection = { edit: 'forms', enforced: true }
@@ -480,27 +471,4 @@ it('Docs Svelte protection awaits application and displays host failures without
   expect(onApply).toHaveBeenCalledTimes(2)
   expect(onApply).toHaveBeenLastCalledWith({ removePersonalInfo: true })
   expect(ui.target.querySelector('[role="alert"]')).toBeNull()
-})
-
-it('Docs Svelte protection relabels unavailable encryption failures across all UI languages', async () => {
-  const failure = Object.assign(new Error('A host message captured before the language changed'), {
-    code: 'password-encryption-unavailable',
-  })
-  const ui = protect({ onApply: vi.fn().mockRejectedValue(failure) })
-  input(ui.fields()[0]!, 'Keep this draft')
-  input(ui.fields()[1]!, 'Keep this draft')
-  await ui.apply()
-  const field = ui.fields()[0]!
-  field.focus()
-  for (const lang of LANGS) {
-    ui.props.lang = lang
-    await tick()
-    expect(ui.target.querySelector('[role="alert"]')?.textContent).toContain(
-      translate(lang, 'appProtectFailed', {
-        error: translate(lang, 'appProtectPasswordUnavailable'),
-      }),
-    )
-    expect(field.value).toBe('Keep this draft')
-    expect(document.activeElement).toBe(field)
-  }
 })
