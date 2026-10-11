@@ -63,7 +63,11 @@ show the same unavailable message. Save as type offers doc, odt and rtf only whe
 `available('docx', format)` resolved true at mount (module deployed, page cross-origin
 isolated, runner set); until the modules are hosted it is false. While converting, the editor shows the phase (downloading the
 converter with its percentage, starting it, converting) with a Cancel button;
-cancelling, closing the tab or replacing the document discards a late result. Each
+cancelling, closing the tab or replacing the document discards a late result. While a
+file opens, the editor tells the shell (`EditorContext.onOpeningProgress`) so the
+shell's loading screen does not cover that progress and its Cancel (shell.md,
+Opening); a cancelled opening leaves the tab's failure panel with "The document
+conversion was cancelled." and Try again. Each
 progress report also restarts the shell's capture timeout, so a slow first download
 of the converter never fails a save while it is still moving. The
 converter's warnings appear as format conversion notes. An unavailable converter
@@ -90,6 +94,7 @@ Acceptance criteria:
 - `Docs office converter adapter maps directions, warnings, progress and cancellation`
 - `Docs office converter adapter reports an unavailable converter in the user's language`
 - `Docs browser entry shows converter progress and cancels an opening conversion`
+- `Docs browser entry tells the shell while an opening conversion shows its progress`
 - `Docs browser entry reports conversion progress to the saving shell`
 - `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
 
@@ -126,4 +131,27 @@ Browser acceptance (`e2e/web/docs-save-as-formats.spec.ts`):
 - `docx saves as md, txt and html with the right content and reopens`
 - `docx saves as dotx with the template content type and reopens`
 - `the Save as type chooser cancels cleanly and names what a format loses`
-- `rtf and odt show the unavailable converter message cleanly`
+- `rtf and odt show the unavailable converter message cleanly` (only where the converter
+  is not available; with it, the chooser test also expects doc, odt and rtf)
+
+Browser acceptance with the converter (`e2e/web/docs-converter.spec.ts`, only on a build
+made with `GLADOFFICE_CONVERT_DIR`; Chromium, Firefox and WebKit):
+
+- `Save as type lists doc, odt and rtf when the converter is present`
+- `docx saves as doc through the converter and reopens with its text`, and the same for
+  odt and rtf: the saved bytes are an OLE file, an ODF zip whose `mimetype` is
+  `application/vnd.oasis.opendocument.text`, or start with `{\rtf`; the tab reopens on
+  the saved file and a fresh open of it shows the text
+- `a doc file opens, edits and saves as doc`, and the same for odt: Save keeps the
+  file's format and the saved file holds the original text and the edit
+- `a doc file edited and saved reopens with its text`, and the same for odt
+- `opening through the converter shows its progress and cancels to a tab that retries`:
+  the progress is in front of the user (in the dark theme too), Cancel leaves the
+  failure panel, and Try again opens the file
+
+Known gap (converter, `tools/lo-wasm`): the Writer module ships only the OpenSymbol
+font, so LibreOffice's default font becomes OpenSymbol and a document exported to Word
+97 a second time (doc → docx → doc) marks its text font as a symbol font; converted
+back, the text arrives as `w:sym` characters, which the editor shows as empty
+paragraphs. `a doc file edited and saved reopens with its text` is marked as an
+expected failure until the module carries a text font.

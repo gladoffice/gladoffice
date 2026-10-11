@@ -48,6 +48,11 @@ export interface EditorContext {
   slidesMode?: SlidesMode
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void
+  /**
+   * While opening, the editor shows its own progress (a file converting, with Cancel):
+   * true lifts the shell's loading screen so it does not cover it, false restores it.
+   */
+  onOpeningProgress?(shown: boolean): void
 }
 
 /**

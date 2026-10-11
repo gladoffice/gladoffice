@@ -1180,6 +1180,41 @@ it('Docs browser entry shows converter progress and cancels an opening conversio
   expect(target.querySelector('.tiptap')).toBeNull()
 })
 
+it('Docs browser entry tells the shell while an opening conversion shows its progress', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-rtf',
+    name: 'source.rtf',
+    mimeType: 'application/rtf',
+    bytes: new TextEncoder().encode('{\\rtf1 Legacy}'),
+    lastModified: 1,
+  }
+  const converted = await docx()
+  let finish!: () => void
+  const converter = {
+    convert: vi.fn(
+      () =>
+        new Promise<{ bytes: Uint8Array; diagnostics: [] }>((resolve) => {
+          finish = () => resolve({ bytes: converted.bytes, diagnostics: [] })
+        }),
+    ),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  const ctx = context(file)
+  const shown: boolean[] = []
+  ctx.onOpeningProgress = (value) => {
+    shown.push(value)
+    // the progress is on the page whenever the shell is told it is shown
+    expect(!!target.querySelector('.docs-conversion[role="status"]')).toBe(value)
+  }
+  const mounting = mountEditor(target, ctx, { converter })
+  await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+  expect(shown).toEqual([true])
+  finish()
+  const handle = await mounting
+  expect(shown).toEqual([true, false])
+  handle.dispose()
+})
+
 it.each(['odt', 'rtf', 'doc'])(
   'Docs browser entry reports an unavailable converter when opening %s',
   async (extension) => {

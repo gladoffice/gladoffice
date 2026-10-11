@@ -139,6 +139,9 @@ export async function mountEditor(
       const progress = visible
         ? showConversionProgress(container, () => currentLanguage, stop)
         : undefined
+      // an opening file's progress and Cancel stay in front of the shell's loading screen
+      const opening = !!progress && request.direction === 'import'
+      if (opening) context.onOpeningProgress?.(true)
       try {
         return await convertLegacyDocs(
           {
@@ -169,6 +172,7 @@ export async function mountEditor(
       } finally {
         conversion.signal.removeEventListener('abort', stop)
         progress?.close()
+        if (opening) context.onOpeningProgress?.(false)
       }
     }
     let editingBytes = context.file?.bytes

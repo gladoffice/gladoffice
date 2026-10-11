@@ -83,6 +83,8 @@ export class Tab {
   title = $state('')
   dirty = $state(false)
   mounted = $state(false)
+  /** The editor shows its own opening progress, which the loading screen must not cover. */
+  openingProgress = $state(false)
   saving = $state(false)
   saveMethod = $state<'file-system' | 'download' | undefined>()
   /** Set when the editor could not start; the panel offers a retry. */
@@ -611,6 +613,8 @@ function receive(tab: Tab, data: EditorToShell): void {
               },
       )
     }
+  } else if (data.type === 'opening-progress') {
+    tab.openingProgress = data.shown
   } else if (data.type === 'mounted') {
     tab.mounted = true
     tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
@@ -964,6 +968,7 @@ export async function mountInPage(
         receiveMounted({ type: 'dirty', dirty })
       },
       onTitle: (title) => receiveMounted({ type: 'title', title }),
+      onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       request: (command) => receiveMounted({ type: 'command', command }),
       exportFile: (file) =>
         disposed || tab.agentSessionId !== sessionId
