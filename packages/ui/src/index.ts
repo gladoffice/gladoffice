@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-export { AiPanelSideButton } from './AiPanelSideButton'
-export { AiComposer } from './AiComposer'
-export { AiScopeQuote, type AiScopeQuoteData } from './AiScopeQuote'
 export {
   AI_CUSTOM_FONT_MAX_PX,
   AI_CUSTOM_FONT_MIN_PX,
@@ -21,7 +18,6 @@ export {
   applyAiPanelPrefs,
   aiPanelInitiallyOpen,
   rememberAiPanelOpen,
-  useAiPanelPrefs,
   aiPanelWidthAtPointer,
 } from './ai-panel-prefs-store'
 export {
@@ -38,16 +34,7 @@ export { installPopoverDismiss, type PopoverDismissOptions } from './popover-dis
 export { useDismissablePopover } from './use-dismissable-popover'
 export { Dropdown, type DropdownOption } from './dropdown'
 export {
-  FindPanel,
-  type FindFocusRequest,
-  type FindPanelStrings,
-  type FindTarget,
-} from './find-panel'
-export { findInText, foldCase, isWordChar, type FindOptions } from './find-text'
-export {
   useRibbonCollapse,
-  RibbonCollapseButton,
-  RibbonExpandButton,
   isRibbonCompactShortcut,
   isRibbonToggleShortcut,
   readRibbonCollapsed,
@@ -58,8 +45,6 @@ export {
   type RibbonCollapseLabels,
   type RibbonDensity,
 } from './ribbon-collapse'
-export { AiTypingIndicator } from './AiTypingIndicator'
-export { IconSend, IconStop, type IconProps } from './icons'
 export { Markdown, type MarkdownNav } from './Markdown'
 export { isSymbolFontFamily } from './symbol-fonts'
 export {
@@ -84,24 +69,6 @@ export {
   type ShapeGalleryShape,
 } from './shape-gallery'
 export {
-  CropDialog,
-  CutoutDialog,
-  cropEdgeArrowDelta,
-  cropEdgeValue,
-  cropImagePng,
-  DEFAULT_CUTOUT_TOLERANCE,
-  nudgeCropEdge,
-  CROP_EDGES,
-  CROP_EDGE_STEP,
-  CROP_EDGE_STEP_COARSE,
-  type CropEdge,
-  type CropFractions,
-  type ImageDialogLabels,
-} from './image-dialogs'
-export { CROP_EDGE_LABELS } from './strings-crop-edges'
-export { ImageViewer, type ImageViewerLabels } from './image-viewer'
-export { trapTab, useModalKeys } from './modal-keys'
-export {
   removeBackground,
   sampleBackgroundColors,
   type CutoutResult,
@@ -125,5 +92,4 @@ export {
   notchStep,
   type ZoomWheelIntent,
 } from './wheel-zoom'
-export { FileMenu, type FileMenuItem, type FileMenuProps } from './FileMenu'
 export { onShellLanguageChanged } from './shell-language'

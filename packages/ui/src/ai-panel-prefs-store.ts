@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react'
 import {
   DEFAULT_AI_PANEL_PREFS,
   aiPanelZoom,
@@ -8,18 +7,11 @@ import {
 } from './ai-panel-prefs'
 
 let current: AiPanelPrefs = DEFAULT_AI_PANEL_PREFS
-const listeners = new Set<() => void>()
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
 
 /**
  * Renderer-side entry for the shell's AI panel preferences: mirrors the font
  * size onto `<html data-ai-font-size>` plus `--ai-font-zoom` (see
- * ai-panel-prefs.css) and feeds `useAiPanelPrefs()` consumers such as the
- * composer's spellcheck flag.
+ * ai-panel-prefs.css) and the panel side onto `<html data-ai-panel-side>`.
  */
 export function applyAiPanelPrefs(raw: unknown): void {
   const next = normalizeAiPanelPrefs(raw)
@@ -34,7 +26,6 @@ export function applyAiPanelPrefs(raw: unknown): void {
     html.dataset.aiFontSize = next.fontSize
     html.style.setProperty('--ai-font-zoom', String(aiPanelZoom(next)))
   }
-  for (const listener of listeners) listener()
 }
 
 /** Panels meet the window edge on either side; each app retains its own width limits. */
@@ -56,12 +47,4 @@ export function aiPanelInitiallyOpen(storageKey: string): boolean {
 export function rememberAiPanelOpen(storageKey: string, open: boolean): void {
   if (!current.openInNewDocs) return
   localStorage.setItem(storageKey, open ? '1' : '0')
-}
-
-export function useAiPanelPrefs(): AiPanelPrefs {
-  return useSyncExternalStore(
-    subscribe,
-    () => current,
-    () => DEFAULT_AI_PANEL_PREFS,
-  )
 }

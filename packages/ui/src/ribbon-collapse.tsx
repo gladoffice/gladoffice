@@ -13,9 +13,7 @@
  *
  * Markup contract: the ribbon root carries `rootRef` + `rootClass`, the band
  * element carries `data-ribbon-body`, tabs render `tabClass` / `tabTip` and
- * call `onTabPress`. Ribbons without tabs use `RibbonCollapseButton` +
- * `RibbonExpandButton` instead (ribbon-collapse.css anchors the former to the
- * band's corner).
+ * call `onTabPress`.
  */
 import { useCallback, useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 
@@ -230,68 +228,4 @@ export function useRibbonCollapse(
     tabClass,
     tabTip,
   }
-}
-
-function ChevronUp() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path
-        d="M2.5 7.5 6 4l3.5 3.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function ChevronDown() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-      <path
-        d="M2.5 4.5 6 8l3.5-3.5"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-/** Corner button of the band for ribbons without tabs (no selected tab to press): shown only while expanded. */
-export function RibbonCollapseButton({ state, label }: { state: RibbonCollapse; label: string }) {
-  if (state.collapsed) return null
-  const tip = `${label} (${RIBBON_TOGGLE_SHORTCUT})`
-  return (
-    <button
-      type="button"
-      className="ribbon-collapse-btn"
-      data-tip={tip}
-      aria-label={tip}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={state.toggle}
-    >
-      <ChevronUp />
-    </button>
-  )
-}
-
-/** Tab-row button for ribbons without tabs (nothing to press to expand): shown only while collapsed. */
-export function RibbonExpandButton({ state, label }: { state: RibbonCollapse; label: string }) {
-  if (!state.collapsed) return null
-  const tip = `${label} (${RIBBON_TOGGLE_SHORTCUT})`
-  return (
-    <button
-      type="button"
-      className="ribbon-expand-btn"
-      data-tip={tip}
-      aria-label={tip}
-      onMouseDown={(e) => e.preventDefault()}
-      onClick={state.toggle}
-    >
-      <ChevronDown />
-    </button>
-  )
 }
