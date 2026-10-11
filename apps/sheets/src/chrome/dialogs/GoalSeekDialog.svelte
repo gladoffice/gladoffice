@@ -4,6 +4,7 @@
      journaled edits (undo restores everything). The dialog stays open to show
      the outcome; a run takes seconds, so it offers no cancel meanwhile. -->
 <script lang="ts">
+  import { formatNumber, parseNumber } from '../../renderer/i18n/numbers'
   import { getChrome } from '../context'
   import Dialog from './Dialog.svelte'
 
@@ -24,7 +25,7 @@
   }
 
   async function solve(): Promise<void> {
-    const target = Number(toValue)
+    const target = parseNumber(toValue, chrome.lang)
     if (!Number.isFinite(target)) {
       error = t('dlgGoalSeekNeedNumber')
       return
@@ -36,7 +37,9 @@
       const result = await chrome.actions.goalSeek(setCell.trim(), target, byCell.trim())
       // A failed run can end on a guess whose formula errored (NaN reached).
       const round = (value: number): string =>
-        Number.isFinite(value) ? String(Number(value.toFixed(6))) : '—'
+        Number.isFinite(value)
+          ? formatNumber(value, chrome.lang, { maximumFractionDigits: 6, useGrouping: false })
+          : '—'
       outcome = t(result.found ? 'dlgGoalSeekFound' : 'dlgGoalSeekNotFound', {
         value: round(result.solution),
         reached: round(result.reached),

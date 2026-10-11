@@ -88,6 +88,7 @@
     <button
       class="ribbon-tool as-button large"
       class:active={item.active?.(c) === true}
+      aria-pressed={item.active ? item.active(c) : undefined}
       disabled={item.disabled?.(c) === true}
       data-tip={item.detail === undefined ? text(item.tip ?? item.label) : text(item.label)}
       data-tip-detail={item.detail === undefined ? undefined : text(item.detail)}
@@ -155,7 +156,7 @@
       data-tip={text(item.tip ?? item.label)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd) : undefined}
       aria-label={item.named ? text(item.label) : undefined}
-      aria-pressed={item.pressed ? item.active?.(c) === true : undefined}
+      aria-pressed={item.active ? item.active(c) : undefined}
       onclick={(event) => run(item.command, event)}
     >
       {#if item.markup}{@html item.markup}{:else if item.text}{item.text}{:else if item.glyph}<Glyph
@@ -181,6 +182,8 @@
       {#each item.items as check, index (index)}
         <button
           class="check-item"
+          role="checkbox"
+          aria-checked={check.checked(c)}
           data-tip={text(check.tip)}
           onclick={(event) => run(check.command, event)}
         >

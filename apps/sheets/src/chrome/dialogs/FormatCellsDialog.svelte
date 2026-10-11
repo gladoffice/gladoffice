@@ -170,13 +170,16 @@
 
 <Dialog label={t('dlgFcTitle')} onClose={chrome.closeDialog}>
   <header>{t('dlgFcTitle')}</header>
-  <nav class="dialog-tabs">
+  <div class="dialog-tabs" role="tablist">
     {#each TABS as candidate (candidate)}
-      <button class:active={candidate === tab} onclick={() => (tab = candidate)}
-        >{t(TAB_LABELS[candidate])}</button
+      <button
+        role="tab"
+        aria-selected={candidate === tab}
+        class:active={candidate === tab}
+        onclick={() => (tab = candidate)}>{t(TAB_LABELS[candidate])}</button
       >
     {/each}
-  </nav>
+  </div>
   <section class="dialog-body">
     {#if tab === 'Number'}
       <div class="numfmt-tab">

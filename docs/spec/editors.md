@@ -485,8 +485,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
-- **Stays React, for now:** the AI panel and selection prompt (phase 9b), the
-  find-and-replace panel (it registers with Univer's layout and find services), the
+- **Stays React, for now:** the selection Ask prompt (the AI assistant is the shell's
+  agent dock), the find-and-replace panel (it registers with Univer's layout and find services), the
   watch window, the slicer and timeline panels with their field pickers, and the chart
   format panes (floating grid layers that edit workbook objects), and the grid overlays
   (charts, pictures, cross-highlight, trace arrows, validation lists).
@@ -528,6 +528,17 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
   - `the ribbon renders every tab from the command registry`
   - `every registry command is handled by the chrome or the dispatcher`
   - `Sheets dialogs: aria-modal, Escape closes, Tab stays inside`
+  - Toggles and selections are not shown by colour alone: Bold, Italic, Underline,
+    Strikethrough and Wrap Text are named and carry aria-pressed, Sheet Options checks
+    are checkboxes, the current ribbon tab is `aria-current`, dialog tabs are a
+    tablist, Name Manager rows are buttons, and the zoom slider is named with its
+    value as a percentage. Numbers in the chrome and status messages follow the app
+    language (`Intl`), and Goal Seek reads its decimal separator. Acceptance:
+    `Bold, Italic, Underline and Strikethrough are named and expose their state`,
+    `the zoom slider is named and reads its value as a percentage in the app language`,
+    `Name Manager rows are selectable from the keyboard`,
+    `Goal Seek reads a decimal comma in French`,
+    `formats counts and percentages with the app language, not the browser locale`.
   - `ribbon header z-order lift` (a ribbon popover lifts the header; a dialog's does not)
   - `every chrome dictionary has every English key with the same placeholders`
   - The existing Sheets E2E: corpus round trips, cell edit keeps other ZIP members,

@@ -52,12 +52,15 @@
           <tr><td colspan="4" class="name-manager-empty">{t('dlgNmNoNames')}</td></tr>
         {/if}
         {#each data.names as row (`${row.scopeSheetId ?? ''}!${row.name}`)}
-          <tr
-            class:selected={selected?.name === row.name &&
-              selected.scopeSheetId === row.scopeSheetId}
-            onclick={() => pick(row)}
-          >
-            <td>{row.name}</td>
+          {@const isSelected =
+            selected?.name === row.name && selected.scopeSheetId === row.scopeSheetId}
+          <!-- The name is the row's keyboard control; a click elsewhere on the row picks it too. -->
+          <tr class:selected={isSelected} onclick={() => pick(row)}>
+            <td
+              ><button type="button" class="name-manager-pick" aria-pressed={isSelected}
+                >{row.name}</button
+              ></td
+            >
             <td>{row.ref}</td>
             <td>{row.scopeLabel}</td>
             <td>

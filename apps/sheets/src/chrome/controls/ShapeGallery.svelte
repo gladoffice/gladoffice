@@ -11,11 +11,13 @@
     shapePreviewPath,
   } from '@gladoffice/ui/shape-library'
   import { getChrome } from '../context'
-  import type { ChromeKey } from '../i18n'
+  import { isSheetsKey } from '../i18n'
 
   let { label, onPick }: { label: string; onPick: (prst: string) => void } = $props()
 
   const chrome = getChrome()
+  /** The library's keys are plain strings; one the dictionaries lack shows as itself. */
+  const name = (key: string): string => (isSheetsKey(key) ? chrome.t(key) : key)
   const groups = SHAPE_GALLERY_GROUPS.filter((group) => group.groupKey !== 'ribbonShapeGroupLines')
   const SIZE = 18
   let open = $state(false)
@@ -43,7 +45,7 @@
     <div class="menu-select-drop rb-shape-gallery" role="listbox" aria-label={label}>
       {#each groups as group (group.groupKey)}
         <div>
-          <div class="rb-drop-title">{chrome.t(group.groupKey as ChromeKey)}</div>
+          <div class="rb-drop-title">{name(group.groupKey)}</div>
           <div class="rb-shape-grid">
             {#each group.shapes as shape (shape.prst)}
               {@const box = shapePreviewBox(shape.prst, SIZE)}
@@ -51,8 +53,8 @@
               <button
                 type="button"
                 class="rb-shape-cell"
-                data-tip={chrome.t(shape.labelKey as ChromeKey)}
-                aria-label={chrome.t(shape.labelKey as ChromeKey)}
+                data-tip={name(shape.labelKey)}
+                aria-label={name(shape.labelKey)}
                 onclick={() => {
                   open = false
                   onPick(shape.prst)

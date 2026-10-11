@@ -5,6 +5,7 @@ import { chromeStrings, type ChromeStringKey } from './strings'
 
 /** The Sheets dictionaries (21 languages, `zh` defines the key set). */
 export type SheetsKey = keyof typeof strings.zh
+export const isSheetsKey = (key: string): key is SheetsKey => key in strings.zh
 /** Any label the chrome shows: a Sheets key, or one of the chrome's own keys. */
 export type ChromeKey = SheetsKey | ChromeStringKey
 export type Translate = (key: ChromeKey, params?: Params) => string

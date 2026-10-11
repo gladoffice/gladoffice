@@ -19,7 +19,8 @@ import { ISheetClipboardService } from '@univerjs/sheets-ui'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { FULL_LOAD_MAX_CELLS } from './app-constants'
 import { clipboardField } from './clipboard-tsv'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
+import { formatNumber } from './i18n/numbers'
 import { ensureLazyRangeLoaded, readCopySourceDirect, type RawCopyCell } from './univer-sync'
 import {
   lazySheetMeta,
@@ -124,8 +125,8 @@ async function materializeSelection(
     setMessage(
       t('appCopyValuesOnly', {
         range: rangeText,
-        cells: cells.toLocaleString(),
-        max: COPY_MATERIALIZE_MAX_CELLS.toLocaleString(),
+        cells: formatNumber(cells, getLang()),
+        max: formatNumber(COPY_MATERIALIZE_MAX_CELLS, getLang()),
       }),
     )
     return 'done'

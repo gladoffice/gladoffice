@@ -128,7 +128,8 @@ import {
   formatForMeasure,
   SHRINK_TO_FIT_KEY,
 } from './numfmt-fix'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
+import { formatNumber } from './i18n/numbers'
 import { mapProtectedRanges } from './protected-ranges'
 import { INDENT_STEP_PX } from './selection-format'
 import {
@@ -1498,7 +1499,7 @@ export async function activateFormulaClosure(
     state.closure.pinned.set(sheetId, pinned)
   }
   state.closure.status = 'active'
-  setMessage(t('appClosureActive', { count: closure.formulaCount.toLocaleString() }))
+  setMessage(t('appClosureActive', { count: formatNumber(closure.formulaCount, getLang()) }))
 }
 
 /// On-demand precedent pinning for formulas written onto a streamed
@@ -1573,7 +1574,7 @@ export async function readCopySourceDirect(
       setMessage(
         t('appStreamingRows', {
           name: state.file.name,
-          rows: `${(startRow - bounds.startRow).toLocaleString()} / ${rows.toLocaleString()}`,
+          rows: `${formatNumber(startRow - bounds.startRow, getLang())} / ${formatNumber(rows, getLang())}`,
         }),
       )
     }
@@ -3157,7 +3158,10 @@ async function loadRange(
         (result.indexedThroughRow === null || result.indexedThroughRow < mapped.fileEndRow)
       ) {
         setMessage(
-          t('appIndexing', { name: sheet?.name ?? sheetId, rows: indexedRows.toLocaleString() }),
+          t('appIndexing', {
+            name: sheet?.name ?? sheetId,
+            rows: formatNumber(indexedRows, getLang()),
+          }),
         )
       }
       const nextStalls =
@@ -3195,7 +3199,7 @@ async function loadRange(
       setMessage(
         t('appStreamingRows', {
           name: state.file.name,
-          rows: sheet?.rowCount.toLocaleString() ?? '?',
+          rows: sheet ? formatNumber(sheet.rowCount, getLang()) : '?',
         }),
       )
     }
@@ -3316,7 +3320,7 @@ export async function applyRangeInLoadedChunks(
         setMessage(
           t('appStreamingRows', {
             name: state.file.name,
-            rows: `${(startRow - bounds.startRow).toLocaleString()} / ${totalRows.toLocaleString()}`,
+            rows: `${formatNumber(startRow - bounds.startRow, getLang())} / ${formatNumber(totalRows, getLang())}`,
           }),
         )
       }

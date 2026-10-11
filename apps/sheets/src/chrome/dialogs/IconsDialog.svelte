@@ -6,10 +6,18 @@
   import type { FluentIcon } from '@fluentui/react-icons'
   import { ICON_CATALOG, iconMarkup, rasterizeIcon } from '../../renderer/icon-catalog'
   import { getChrome } from '../context'
+  import type { SheetsKey } from '../i18n'
   import Dialog from './Dialog.svelte'
 
   // Icon colours are the inserted picture's content, not chrome.
-  const COLORS = ['#333333', '#4472c4', '#ed7d31', '#70ad47', '#ffc000', '#c00000']
+  const COLORS: readonly (readonly [string, SheetsKey])[] = [
+    ['#333333', 'appIconColorGray'],
+    ['#4472c4', 'appIconColorBlue'],
+    ['#ed7d31', 'appIconColorOrange'],
+    ['#70ad47', 'appIconColorGreen'],
+    ['#ffc000', 'appIconColorGold'],
+    ['#c00000', 'appIconColorDarkRed'],
+  ]
   /// Anchor size the picture pipeline uses (about 2 columns by 6 rows).
   const INSERT_SIZE = 128
   const markup = new Map<FluentIcon, string>()
@@ -23,7 +31,7 @@
   const t = $derived(chrome.t)
   let categoryIndex = $state(0)
   let query = $state('')
-  let color = $state(COLORS[0]!)
+  let color = $state(COLORS[0]![0])
   let busy = $state(false)
   const trimmed = $derived(query.trim().toLowerCase())
   const shown = $derived(
@@ -51,28 +59,31 @@
   <div class="icons-toolbar">
     <input type="search" bind:value={query} placeholder={t('dlgIconsSearch')} />
     <div class="icons-colors" role="radiogroup" aria-label={t('dlgIconsColor')}>
-      {#each COLORS as candidate (candidate)}
+      {#each COLORS as [candidate, label] (candidate)}
         <button
           type="button"
           role="radio"
           aria-checked={candidate === color}
           class:active={candidate === color}
           style:background={candidate}
-          data-tip={candidate}
-          aria-label={candidate}
+          data-tip={t(label)}
+          aria-label={t(label)}
           onclick={() => (color = candidate)}
         ></button>
       {/each}
     </div>
   </div>
   {#if trimmed === ''}
-    <nav class="dialog-tabs">
+    <div class="dialog-tabs" role="tablist">
       {#each ICON_CATALOG as category, index (category.labelKey)}
-        <button class:active={index === categoryIndex} onclick={() => (categoryIndex = index)}
-          >{t(category.labelKey)}</button
+        <button
+          role="tab"
+          aria-selected={index === categoryIndex}
+          class:active={index === categoryIndex}
+          onclick={() => (categoryIndex = index)}>{t(category.labelKey)}</button
         >
       {/each}
-    </nav>
+    </div>
   {/if}
   <section class="dialog-body">
     <div class="icons-grid" style:color>

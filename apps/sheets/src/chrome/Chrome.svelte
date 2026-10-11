@@ -26,7 +26,7 @@
   const chrome = getChrome()
   const s = $derived(chrome.snapshot)
   const t = $derived(chrome.t)
-  const collapse = new RibbonCollapse('ai-sheets-ribbon-collapsed')
+  const collapse = new RibbonCollapse('gladoffice-sheets.ribbonCollapsed')
   let activeTab: RibbonTabId = $state('Home')
   let statsMenuAt: { x: number; y: number } | null = $state(null)
   const tabs = $derived(RIBBON.filter((tab) => tab.contextual?.(s) ?? true))
@@ -62,6 +62,10 @@
     if (run === fitting && openGroup !== null && openGroup < groups.length - folded)
       openGroup = null
   }
+  // A fit still awaiting a tick when the chrome goes away stops there.
+  $effect(() => () => {
+    fitting += 1
+  })
   // Refit when the band's content changes: the tab, its group count or the
   // language. Not on every snapshot (each one rebuilds `groups`), which would
   // refold under an open group.
@@ -77,10 +81,16 @@
   $effect(() => {
     const fonts = document.fonts
     if (!fonts) return
-    const refit = () => void fit()
+    let mounted = true
+    const refit = () => {
+      if (mounted) void fit()
+    }
     void fonts.ready.then(refit)
     fonts.addEventListener('loadingdone', refit)
-    return () => fonts.removeEventListener('loadingdone', refit)
+    return () => {
+      mounted = false
+      fonts.removeEventListener('loadingdone', refit)
+    }
   })
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') return
@@ -197,6 +207,7 @@
       {#each tabs as tab (tab.id)}
         <button
           class:active={collapse.tabActive(tab.id === current.id)}
+          aria-current={collapse.tabActive(tab.id === current.id) ? 'true' : undefined}
           class:contextual={tab.contextual !== undefined}
           data-tip={collapse.tabTip(tab.id === current.id, {
             collapse: t('appRibbonCollapse'),

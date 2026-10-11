@@ -27,7 +27,8 @@ import { IUniverInstanceService } from '@univerjs/core'
 import { FormulaDataModel } from '@univerjs/preset-sheets-core'
 import { Subject, type Subscription } from 'rxjs'
 import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './ai/workbook-search'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
+import { formatNumber } from './i18n/numbers'
 import { installSparseFind, type SpillLookup } from './sparse-find'
 import { netAxisDelta } from './view-transform'
 import { lazySheetMeta, type LazyWorkbookState, type UniverRuntime } from './univer-state'
@@ -877,7 +878,9 @@ export class LazyExtendedFindModel extends FindModel {
     if (this.truncated && this.alive && this.isLiveGeneration()) {
       // Report what was actually scanned — truncation can also come from a
       // failed read or indexing lag long before the budget.
-      this.deps.setMessage(t('appFindScanTruncated', { cells: scannedCells.toLocaleString() }))
+      this.deps.setMessage(
+        t('appFindScanTruncated', { cells: formatNumber(scannedCells, getLang()) }),
+      )
     }
     this.emitMerged()
   }

@@ -23,6 +23,7 @@ import {
 } from './edit-journal'
 import type { HeaderFooterResult } from './dialog-models'
 import { t } from './i18n/locale'
+import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
 import { COLOR_SCHEMES, FONT_SCHEMES, rethemeStyles, THEME_PRESETS } from './themes'
 import { loadVisibleRange } from './univer-sync'
@@ -39,16 +40,6 @@ import {
 import { settleVisualNodes, snapshotPrintVisuals } from './print-visuals'
 import { installedVisualFrames, type InstalledVisualFrame } from './WorkbookVisuals'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
-
-const PAPER_NAMES: Record<string, string> = {
-  1: 'Letter',
-  3: 'Tabloid',
-  5: 'Legal',
-  7: 'Executive',
-  8: 'A3',
-  9: 'A4',
-  11: 'A5',
-}
 
 /** The App refs/state the page-layout actions need; built fresh per call. */
 export interface PageLayoutContext {
@@ -152,7 +143,7 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
     case 'paper': {
       const code = Number(value)
       if (!Number.isInteger(code) || code < 1 || code > 118) return
-      record({ paperSize: code }, t('appPaperSizeNote', { name: PAPER_NAMES[value] ?? value }))
+      record({ paperSize: code }, t('appPaperSizeNote', { name: paperName(code, t) }))
       return
     }
     case 'scale': {

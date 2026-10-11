@@ -4052,6 +4052,16 @@ textarea:focus {
 .name-manager-table tbody tr.selected {
   background: var(--accent-soft);
 }
+/* the name is the row's keyboard control and reads as plain cell text */
+.name-manager-pick {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
 .name-manager-empty {
   color: var(--text-muted);
 }

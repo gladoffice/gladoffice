@@ -104,7 +104,6 @@ export interface ChromeSnapshot {
   readonly activeCellA1: string
   /// The selection lies in a pivot table (Insert and Data hints).
   readonly selectionInPivot: boolean
-  /// The AI panel is open (the panel itself stays React).
 }
 
 export const EMPTY_SNAPSHOT: ChromeSnapshot = {

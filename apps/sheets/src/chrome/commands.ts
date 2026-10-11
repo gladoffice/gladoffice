@@ -12,6 +12,7 @@ import {
 } from '../renderer/excel-format-shortcuts'
 import { COLOR_SCHEMES, FONT_SCHEMES, THEME_PRESETS } from '../renderer/themes'
 import type { PivotEditSeed } from '../renderer/dialog-models'
+import { paperName, PAPER_SIZES } from '../renderer/paper-sizes'
 import type { ChromeKey, Translate } from './i18n'
 import { ICONS } from './icons'
 import type { ChromeDialog, ChromeSnapshot } from './types'
@@ -99,9 +100,8 @@ export interface ToolButton extends Common {
   /// Visible label after the glyph ("labeled" tools: Find, Replace, Go To).
   readonly labeled?: boolean
   readonly command: Command
+  /// A toggle's state, shown as aria-pressed (Bold, Wrap Text, the format painter).
   readonly active?: (c: RibbonContext) => boolean
-  /// Exposes `active` as aria-pressed (toggles such as the format painter).
-  readonly pressed?: boolean
   readonly tip?: Label
   readonly kbd?: string
   /// Name it for assistive tech (aria-label); off for tools whose text names them.
@@ -259,7 +259,6 @@ export const autoSumOptions = (c: RibbonContext): MenuOption[] =>
 
 /** Formulas > Function Library: each category opens Insert Function filtered to it. */
 export const FUNCTION_CATEGORIES: readonly (readonly [ChromeKey, string, string])[] = [
-  ['appFnCatRecentlyUsed', '🕘', 'All'],
   ['appFnCatFinancial', '$', 'Financial'],
   ['appFnCatLogical', '?', 'Logical'],
   ['appFnCatText', 'A', 'Text'],
@@ -328,7 +327,7 @@ const HOME: RibbonTab = {
             '🖌',
             (_c, event) =>
               (event?.detail ?? 0) >= 2 ? 'format-painter:dblclick' : 'format-painter',
-            { tip: 'appFormatPainterTip', active: (c) => c.s.formatPainterActive, pressed: true },
+            { tip: 'appFormatPainterTip', active: (c) => c.s.formatPainterActive },
           ),
         ]),
       ],
@@ -346,26 +345,21 @@ const HOME: RibbonTab = {
           box('inline-tools', [
             tool('appBold', '', 'bold', {
               markup: '<b>B</b>',
-              named: false,
               active: (c) => c.s.selectionFormat?.bold === true,
             }),
             tool('appItalic', '', 'italic', {
               markup: '<em>I</em>',
-              named: false,
               active: (c) => c.s.selectionFormat?.italic === true,
             }),
             tool('appUnderline', '', 'underline', {
               markup: '<u>U</u>',
-              named: false,
               active: (c) => c.s.selectionFormat?.underline === true,
             }),
             tool('appDoubleUnderline', '', 'underline:double', {
               markup: '<u style="text-decoration-style: double">D</u>',
-              named: false,
             }),
             tool('appStrikethrough', '', 'strike', {
               markup: '<s>S</s>',
-              named: false,
               active: (c) => c.s.selectionFormat?.strike === true,
             }),
             { kind: 'widget', widget: 'font-color' },
@@ -831,15 +825,12 @@ const PAGE_LAYOUT: RibbonTab = {
               ['page-layout:orientation:landscape', 'appLandscape'],
             ]),
         ),
-        largeMenu('appSizeLabel', '▭', 'appPaperSizeTitle', () => [
-          { value: 'page-layout:paper:1', label: 'Letter' },
-          { value: 'page-layout:paper:5', label: 'Legal' },
-          { value: 'page-layout:paper:3', label: 'Tabloid' },
-          { value: 'page-layout:paper:7', label: 'Executive' },
-          { value: 'page-layout:paper:8', label: 'A3' },
-          { value: 'page-layout:paper:9', label: 'A4' },
-          { value: 'page-layout:paper:11', label: 'A5' },
-        ]),
+        largeMenu('appSizeLabel', '▭', 'appPaperSizeTitle', (c) =>
+          PAPER_SIZES.map(([code]) => ({
+            value: `page-layout:paper:${code}`,
+            label: paperName(code, c.t),
+          })),
+        ),
         largeMenu(
           'appPrintArea',
           '⬚',
