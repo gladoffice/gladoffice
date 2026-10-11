@@ -24,7 +24,12 @@ function decks(dir: string): string[] {
   const out: string[] = []
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
-    const stat = statSync(path, { throwIfNoEntry: false })
+    let stat: ReturnType<typeof statSync> | undefined
+    try {
+      stat = statSync(path, { throwIfNoEntry: false })
+    } catch {
+      continue // a symlink loop (a build tree's unpacked tarballs), or unreadable
+    }
     if (stat?.isDirectory()) out.push(...decks(path))
     else if (/\.pptx$/i.test(name) && stat && stat.size > 0) out.push(path)
   }
