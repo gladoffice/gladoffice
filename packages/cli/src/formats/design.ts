@@ -128,9 +128,20 @@ export const DESIGN_CHECKS = [
 
 const TEMPLATE_ID = /^[a-z0-9][a-z0-9-]*$/
 
+type LoadedTemplate = Template & {
+  assetDir: string
+  /** throws for an image path outside the allowed roots (template files only; the library is ours) */
+  checkAsset?: (path: string) => void
+}
+
 /** `--template <id|file.json>`: a library id (in a checkout) or a template JSON file. */
-export function loadTemplate(spec: string, resolvePath: (p: string) => string): Template {
+export function loadTemplate(
+  spec: string,
+  resolvePath: (p: string) => string,
+  checkRead: (p: string) => void,
+): LoadedTemplate {
   let file: string
+  let checkAsset: ((path: string) => void) | undefined
   if (TEMPLATE_ID.test(spec) && !spec.endsWith('.json')) {
     const dir = templatesDir()
     if (!dir) {
@@ -156,6 +167,7 @@ export function loadTemplate(spec: string, resolvePath: (p: string) => string): 
     }
   } else {
     file = resolvePath(spec)
+    checkAsset = checkRead
   }
   let raw: unknown
   try {
@@ -181,9 +193,7 @@ export function loadTemplate(spec: string, resolvePath: (p: string) => string): 
       reason: 'invalid_argument',
     })
   }
-  return { ...t, assetDir: join(dirname(file), '..', 'assets', 'img') } as Template & {
-    assetDir: string
-  }
+  return { ...t, assetDir: join(dirname(file), '..', 'assets', 'img'), checkAsset }
 }
 
 const MIME: Record<string, string> = {
@@ -198,12 +208,12 @@ const MIME: Record<string, string> = {
  * `asset:` images are inlined as data URLs from the template library; an
  * asset that is not there becomes an empty placeholder frame.
  */
-export function designFromTemplate(t: Template): {
+export function designFromTemplate(t: LoadedTemplate): {
   doc: ArtboardDocument
   missingAssets: string[]
 } {
   const doc = docFromTemplate(t)
-  const assetDir = (t as Template & { assetDir?: string }).assetDir
+  const { assetDir, checkAsset } = t
   const missingAssets: string[] = []
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
@@ -212,6 +222,7 @@ export function designFromTemplate(t: Template): {
       const name = el.src.slice('asset:'.length)
       const path = assetDir ? join(assetDir, name) : null
       if (path && /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/.test(name) && existsSync(path)) {
+        checkAsset?.(path)
         el.src = `data:${MIME[name.split('.').pop()!]};base64,${readFileSync(path).toString('base64')}`
       } else {
         missingAssets.push(name)

@@ -127,6 +127,9 @@ begin a run, execute a tool, end the run, undo the run.
 - **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
   the other edited documents: a temp file in the same directory renamed over the target,
   keeping an existing file's permissions.
+- **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
+  including the images next to a template file given to `design create --template`
+  (`a template file's images outside the allowed roots are refused`).
 - **Audit log.** Every command appends one JSON line to `cli-audit.jsonl` in gladoffice's
   config folder (`gladofficeConfigDir`; `GLADOFFICE_CONFIG_DIR` overrides it, as for the skill
   ledger). `GLADOFFICE_AUDIT_LOG` moves or disables it
