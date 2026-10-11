@@ -29,6 +29,11 @@ export default defineConfig({
         find: /^@gladoffice\/ui\/(.+\.css)$/,
         replacement: local('../../packages/ui/src/$1'),
       },
+      // plain module subpaths (`@gladoffice/ui/shape-library`) map to src/<name>.ts
+      {
+        find: /^@gladoffice\/ui\/([\w-]+)$/,
+        replacement: local('../../packages/ui/src/$1.ts'),
+      },
       ...Object.entries({
         '@gladoffice/docx-engine/lazy-media': local('../../packages/docx-engine/src/lazy-media.ts'),
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
@@ -39,13 +44,6 @@ export default defineConfig({
         '@gladoffice/docs-core': local('../../packages/docs-core/src'),
         // subpath before the bare name: string aliases are prefix replacements
         '@gladoffice/ui/FileMenu.svelte': local('../../packages/ui/src/FileMenu.svelte'),
-        '@gladoffice/ui/ai-panel-prefs': local('../../packages/ui/src/ai-panel-prefs.ts'),
-        '@gladoffice/ui/font-list': local('../../packages/ui/src/font-list.ts'),
-        '@gladoffice/ui/shape-clip': local('../../packages/ui/src/shape-clip.ts'),
-        '@gladoffice/ui/wordart-presets': local('../../packages/ui/src/wordart-presets.ts'),
-        '@gladoffice/ui/safe-external-url': local('../../packages/ui/src/safe-external-url.ts'),
-        '@gladoffice/ui/in-view': local('../../packages/ui/src/in-view.ts'),
-        '@gladoffice/ui/color-palette': local('../../packages/ui/src/color-palette.ts'),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],

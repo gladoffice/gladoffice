@@ -114,11 +114,10 @@ the unused React clipboard glyphs are removed.
   `PictureTabIcon.svelte` and `HeaderFooterIcon.svelte` preserve Apache-2.0
   GenOffice paths from `renderer/components/icons.tsx`. Unused React picture glyphs
   are removed; shared glyphs remain until their other consumers migrate.
-- Docs `insert-shape-gallery.ts` and `InsertShapePreview.svelte` preserve the
-  Apache-2.0 GenOffice gallery data and geometry from
-  `packages/ui/src/shape-gallery.tsx`. The Svelte ribbon uses these bounded
-  framework-free extracts while the shared package is owned by parallel UI work.
-  `ribbon-color-model.ts` similarly preserves the existing palette constants.
+- Docs `InsertShapePreview.svelte` draws the Apache-2.0 GenOffice gallery data and
+  geometry from `@gladoffice/ui/shape-library` (extracted from
+  `packages/ui/src/shape-gallery.tsx`). `ribbon-color-model.ts` preserves the
+  existing palette constants.
 
 - Docs Svelte `FontGroupIcon.svelte` and `TableRibbonIcon.svelte` preserve
   Apache-2.0 GenOffice font and table paths from `renderer/components/icons.tsx`

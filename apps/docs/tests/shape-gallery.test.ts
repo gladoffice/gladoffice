@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { SHAPE_GALLERY_GROUPS } from '../src/renderer/insert-shape-gallery'
+import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
 import { shapeBackgroundCss, shapePreviewPathD } from '@gladoffice/docs-core/editor/shape-svg'
 
 // The Docs Insert › Shapes gallery is the full shared set, Lines included

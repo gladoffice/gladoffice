@@ -8,7 +8,7 @@
     sampleBackgroundColors,
     type PixelImage,
     type RGB,
-  } from '../renderer/cutout'
+  } from '@gladoffice/ui/cutout'
   import PictureDialog from './PictureDialog.svelte'
   import { createPictureDialogSession } from './picture-dialog-session.svelte'
   import {

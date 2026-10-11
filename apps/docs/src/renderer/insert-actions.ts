@@ -5,7 +5,7 @@ import type { Editor, JSONContent } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
 import { wordArtSolidColor, type WordArtPreset } from '@gladoffice/ui/wordart-presets'
-import { SHAPE_GALLERY_GROUPS } from './insert-shape-gallery'
+import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
 import {
   buildLineParagraphXml,
   buildShapeParagraphXml,
