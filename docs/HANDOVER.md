@@ -148,7 +148,11 @@ System Access handles, so in-place save is the same code. Measured 2026-10-10:
 WebAssembly takes about 1.3–1.5 times as long as native code on pure computation,
 which users only notice on full recalculation of very large sheets. Decision: keep the
 WebAssembly engines on the desktop; the one planned exception is converting legacy
-formats through a locally installed LibreOffice when there is one.
+formats through a locally installed LibreOffice when there is one. Following that, the
+native xlsx sidecar was deleted (owner decision, 2026-10-12): the Rust spreadsheet
+engine in `apps/sheets/native/xlsx-engine` is now only a library compiled to WASM by
+`packages/xlsx-wasm`, its `cargo test` suite runs with the Sheets tests, and the Sheets
+engine tests load the WASM build.
 
 ### 3.8 CLI and MCP
 

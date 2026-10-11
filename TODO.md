@@ -57,4 +57,3 @@
 - `/tmp` 是带用户配额的 tmpfs，长时间 E2E 时 Chromium 会写失败。E2E 请设 `TMPDIR=~/.cache/gladoffice-e2e-tmp`。
 - WebKit 需要 `LD_LIBRARY_PATH=~/.local/share/gladoffice-sysdeps/root/usr/lib/x86_64-linux-gnu`；pptx 测试里的 OOXML 校验需要 `xmllint`（同一目录下的 `usr/bin`，见 `AGENTS.md`）。
 - 新工作区要先 `bun install`，再从主目录复制已编译的 `packages/xlsx-wasm/generated/`（不在 git 里，重新编译需要 Rust 和 wasm-bindgen）。
-- `bun run test:all` 会编译 Sheets 的 Rust 引擎测试，`apps/sheets/native/xlsx-engine/target/`（约 1.3 GB）是它的编译缓存。

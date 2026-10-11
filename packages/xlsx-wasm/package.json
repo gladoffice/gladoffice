@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Dedicated-worker, byte-only browser port of the Apache-2.0 XLSX sidecar",
+  "description": "Dedicated-worker, byte-only WebAssembly build of the Apache-2.0 XLSX engine",
   "exports": {
     ".": "./src/index.ts",
     "./worker": "./src/worker.ts"

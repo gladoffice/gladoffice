@@ -1,4 +1,4 @@
-# License gate for the xlsx sidecar (issue #98): every dependency must offer
+# License gate for the Rust spreadsheet engine (issue #98): every dependency must offer
 # at least one license from this allowlist (cargo-deny picks the most
 # favorable branch of OR expressions). Run: cargo deny check licenses
 [licenses]

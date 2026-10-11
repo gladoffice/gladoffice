@@ -394,7 +394,7 @@ export function generateWebNotices({
     )
     const byName = new Map(crates.map((pkg) => [pkg.name, pkg]))
     for (const pkg of crates) {
-      // The new wrapper and Apache-licensed upstream sidecar are covered by
+      // The new wrapper and the Apache-licensed upstream engine crate are covered by
       // the distribution's root licenses, not presented as third-party MIT.
       if (pkg.name === 'gladoffice-xlsx-wasm' || pkg.name === 'xlsx-sidecar') continue
       const directory = dirname(pkg.manifest_path)
