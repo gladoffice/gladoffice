@@ -17,5 +17,6 @@
   style:text-decoration={css.textDecoration}
   style:font-variant={css.fontVariant}
   style:text-transform={css.textTransform}
-  style:color={css.color}>{label}</span
+  style:--style-ink={css.color}
+  style:--style-ink-dark={css.darkColor}>{label}</span
 >
