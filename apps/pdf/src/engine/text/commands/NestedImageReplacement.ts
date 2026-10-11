@@ -588,7 +588,8 @@ function importReplacement(
     xobject = 0,
     carrier = 0,
     sourcePage = 0,
-    textPage = 0;
+    textPage = 0,
+    detached = 0;
   try {
     heap(m).set(bytes, pointer);
     source = m.FPDF_LoadMemDocument64(pointer, bytes.length, '');
@@ -604,6 +605,8 @@ function importReplacement(
       !m.FPDFFormObj_RemoveObject(carrier, replacement)
     )
       fail();
+    // Detached from its carrier: it is ours to free until the caller takes it.
+    detached = replacement;
     sourcePage = m.FPDF_LoadPage(source, 0);
     textPage = m.FPDFText_LoadPage(sourcePage);
     const original = xobjects(m, children(m, sourcePage, true))[ordinal];
@@ -618,14 +621,11 @@ function importReplacement(
       if (ac.length !== bc.length) fail();
       ac.forEach((pointer, i) => collect(pointer, bc[i], depth + 1));
     };
-    try {
-      collect(original, replacement);
-    } catch (error) {
-      m.FPDFPageObj_Destroy(replacement);
-      throw error;
-    }
+    collect(original, replacement);
+    detached = 0;
     return { object: replacement, texts };
   } finally {
+    if (detached) m.FPDFPageObj_Destroy(detached);
     if (textPage) m.FPDFText_ClosePage(textPage);
     if (sourcePage) m.FPDF_ClosePage(sourcePage);
     if (carrier) m.FPDFPageObj_Destroy(carrier);
