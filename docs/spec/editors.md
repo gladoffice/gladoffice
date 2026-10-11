@@ -900,7 +900,9 @@ A `media` element plays a video or an audio clip embedded in the document.
   speaker icon when there is none), `loop`, `volume` (0 to 1). When it plays in a show
   is an animation: Play, Pause and Stop are effects of media elements in the Animate
   panel, with the page or on click (PowerPoint's media animations); the media toolbar's
-  "Start automatically in a show" sets a Play with the page.
+  "Start automatically in a show" sets a Play with the page. It is on when any of the
+  clip's effects is a Play with the page (not only the first), and turning it off
+  removes those, keeping the clip's other effects.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
   wav, ogg). The element shows its poster with a play button: clicking the button selects
   the clip and plays it in place with the browser's controls (it stops when another
@@ -918,7 +920,8 @@ A `media` element plays a video or an audio clip embedded in the document.
 - **Acceptance:** `media elements keep their bytes and options in gladoffice`,
   `pptx video and audio import and export as media`, `a video is inserted, played and
 saved as pptx`, `the play button plays a clip that is not selected`, `a thumbnail never
-plays the clip the canvas plays`.
+plays the clip the canvas plays`, `Start automatically sees a Play with the page whatever
+effect comes first`.
 
 ### Editing additions (Slides P2, 2026-10-10)
 

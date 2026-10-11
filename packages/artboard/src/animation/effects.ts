@@ -51,6 +51,20 @@ export function setEffects(el: CanvasElement, effects: ElementAnimation[]): void
   else delete el.animations
 }
 
+const withSlide = (a: ElementAnimation) => a.effect === 'play' && a.trigger === 'auto'
+
+/** Does a clip start with the slide (a Play effect that runs with the page, any of its effects)? */
+export function playsWithSlide(el: Pick<CanvasElement, 'animation' | 'animations'>): boolean {
+  return effectsOf(el).some(withSlide)
+}
+
+/** Start a clip with the slide (a Play effect first, at `order`) or stop doing so. */
+export function setPlaysWithSlide(el: CanvasElement, on: boolean, order: number): void {
+  const rest = effectsOf(el).filter((a) => !withSlide(a))
+  const play: ElementAnimation = { effect: 'play', trigger: 'auto', duration: 0, delay: 0, order }
+  setEffects(el, on ? [play, ...rest] : rest)
+}
+
 /** the next free play order on a page of elements */
 export function nextOrder(els: readonly CanvasElement[]): number {
   const orders = els.flatMap((el) => effectsOf(el).map((a) => a.order))

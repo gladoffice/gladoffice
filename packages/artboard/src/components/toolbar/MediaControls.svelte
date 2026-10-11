@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ImagePlus, Play, Repeat, Square, Volume2, Zap } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { effectsOf, nextOrder, setEffects } from '../../animation/effects'
+  import { nextOrder, playsWithSlide, setPlaysWithSlide } from '../../animation/effects'
   import type { MediaElement } from '../../types'
   import { t } from '../../i18n'
   import { currentFrame, mediaUi } from '../../media/playing.svelte'
@@ -28,16 +28,9 @@
       else m.loop = true
     })
   // starting with the slide is a Play animation that runs with the page (Animate panel)
-  const autoplay = $derived(el.animation?.effect === 'play' && el.animation.trigger === 'auto')
+  const autoplay = $derived(playsWithSlide(el))
   const toggleAutoplay = () =>
-    change((m) => {
-      if (autoplay) setEffects(m, effectsOf(m).slice(1))
-      else {
-        const order = nextOrder(editor.page.elements)
-        const play = { effect: 'play', trigger: 'auto', duration: 0, delay: 0, order } as const
-        setEffects(m, [play, ...effectsOf(m)])
-      }
-    })
+    change((m) => setPlaysWithSlide(m, !autoplay, nextOrder(editor.page.elements)))
 </script>
 
 <IconBtn
