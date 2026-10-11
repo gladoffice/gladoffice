@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { ChevronLeft, ChevronRight, MonitorOff, PenLine, Pointer, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight, showOrder, stepShown } from '../../utils/pages'
@@ -15,7 +15,8 @@
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
-  import { ShowTools } from '../show/tools.svelte'
+  import { ShowTools, showMove } from '../show/tools.svelte'
+  import ShowToolButtons from '../show/ShowToolButtons.svelte'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { choiceDialog } from '../overlays.svelte'
@@ -203,12 +204,15 @@
       typed = ''
       // on a long page the up/down arrows scroll it instead of turning pages
       if (long && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return
-      if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) forward()
-      else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) back()
-      else if (e.key === 'Home') go(stepShown(doc.pages, -1, 1, order))
-      else if (e.key === 'End') go(stepShown(doc.pages, doc.pages.length, -1, order), 'back')
-      else if (e.key === 'Escape') exit()
-      else return
+      const move = showMove(e.key)
+      if (!move) return
+      ;({
+        next: forward,
+        previous: back,
+        first: () => go(stepShown(doc.pages, -1, 1, order)),
+        last: () => go(stepShown(doc.pages, doc.pages.length, -1, order), 'back'),
+        end: exit,
+      })[move]()
       e.preventDefault()
       e.stopPropagation()
     }
@@ -435,36 +439,7 @@
       <Icon icon={ChevronRight} size={18} />
     </button>
     <span class="mx-1 h-4 w-px bg-on-scrim/25"></span>
-    <button
-      type="button"
-      aria-label={t('Pen')}
-      title={t('Pen (Ctrl+P)')}
-      aria-pressed={tools.tool === 'pen'}
-      onclick={() => tools.use('pen')}
-      class="{ROUND_BTN} {tools.tool === 'pen' ? 'bg-on-scrim/25' : ''}"
-    >
-      <Icon icon={PenLine} size={16} />
-    </button>
-    <button
-      type="button"
-      aria-label={t('Laser pointer')}
-      title={t('Laser pointer (Ctrl+L)')}
-      aria-pressed={tools.tool === 'laser'}
-      onclick={() => tools.use('laser')}
-      class="{ROUND_BTN} {tools.tool === 'laser' ? 'bg-on-scrim/25' : ''}"
-    >
-      <Icon icon={Pointer} size={16} />
-    </button>
-    <button
-      type="button"
-      aria-label={t('Black screen')}
-      title={t('Black screen (B)')}
-      aria-pressed={tools.screen === 'black'}
-      onclick={() => tools.toggleScreen('black')}
-      class={ROUND_BTN}
-    >
-      <Icon icon={MonitorOff} size={16} />
-    </button>
+    <ShowToolButtons {tools} button={ROUND_BTN} pressed="bg-on-scrim/25" />
     <span class="mx-1 h-4 w-px bg-on-scrim/25"></span>
     <button
       type="button"

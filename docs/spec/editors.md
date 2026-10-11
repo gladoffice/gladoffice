@@ -1571,7 +1571,8 @@ its order` (E2E).
   the ink, the laser and the blank screen. The timer pauses, resumes and restarts; the
   time of day shows next to it; a filmstrip of every slide jumps to one.
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
-  `the pen draws in the show and B blanks the screen` (E2E).
+  `the pen draws in the show and B blanks the screen` (E2E), `the show and presenter
+view move with the same keys`.
 
 ### Emphasis and exit animations (Slides P2)
 

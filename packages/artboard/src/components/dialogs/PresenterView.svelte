@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { mount, unmount, untrack } from 'svelte'
-  import { ChevronLeft, ChevronRight, MonitorOff, Minus, PenLine, Plus, Pointer, X } from 'lucide'
+  import { ChevronLeft, ChevronRight, Minus, Plus, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
   import { pageHeight, showOrder, stepShown } from '../../utils/pages'
@@ -12,7 +12,8 @@
   import { ui } from '../uiState.svelte'
   import AudienceSlide from './AudienceSlide.svelte'
   import InkLayer from '../show/InkLayer.svelte'
-  import { ShowTools } from '../show/tools.svelte'
+  import { ShowTools, showMove } from '../show/tools.svelte'
+  import ShowToolButtons from '../show/ShowToolButtons.svelte'
 
   /**
    * Presenter view: this window shows the current slide, the next one, the speaker
@@ -73,12 +74,15 @@
       e.stopPropagation()
       return
     }
-    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(e.key)) go(nextIndex)
-    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) go(prevIndex)
-    else if (e.key === 'Home') go(stepShown(show.doc.pages, -1, 1, order))
-    else if (e.key === 'End') go(stepShown(show.doc.pages, show.doc.pages.length, -1, order))
-    else if (e.key === 'Escape') end()
-    else return
+    const move = showMove(e.key)
+    if (!move) return
+    ;({
+      next: () => go(nextIndex),
+      previous: () => go(prevIndex),
+      first: () => go(stepShown(show.doc.pages, -1, 1, order)),
+      last: () => go(stepShown(show.doc.pages, show.doc.pages.length, -1, order)),
+      end,
+    })[move]()
     e.preventDefault()
     e.stopPropagation()
   }
@@ -171,33 +175,7 @@
       })}</span
     >
     <div class="ms-auto flex items-center gap-1" role="toolbar" aria-label={t('Slide show tools')}>
-      <button
-        type="button"
-        aria-label={t('Pen')}
-        title={t('Pen (Ctrl+P)')}
-        aria-pressed={tools.tool === 'pen'}
-        onclick={() => tools.use('pen')}
-        class="rounded p-1.5 hover:bg-ink-800 {tools.tool === 'pen' ? 'bg-ink-700' : ''}"
-        ><Icon icon={PenLine} size={16} /></button
-      >
-      <button
-        type="button"
-        aria-label={t('Laser pointer')}
-        title={t('Laser pointer (Ctrl+L)')}
-        aria-pressed={tools.tool === 'laser'}
-        onclick={() => tools.use('laser')}
-        class="rounded p-1.5 hover:bg-ink-800 {tools.tool === 'laser' ? 'bg-ink-700' : ''}"
-        ><Icon icon={Pointer} size={16} /></button
-      >
-      <button
-        type="button"
-        aria-label={t('Black screen')}
-        title={t('Black screen (B)')}
-        aria-pressed={tools.screen === 'black'}
-        onclick={() => tools.toggleScreen('black')}
-        class="rounded p-1.5 hover:bg-ink-800 {tools.screen === 'black' ? 'bg-ink-700' : ''}"
-        ><Icon icon={MonitorOff} size={16} /></button
-      >
+      <ShowToolButtons {tools} button="rounded p-1.5 hover:bg-ink-800" pressed="bg-ink-700" />
     </div>
     <button
       type="button"
