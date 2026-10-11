@@ -83,31 +83,6 @@ export interface CreateDocumentResult {
   error?: string
 }
 
-export type ZoteroCommand =
-  'addEditCitation' | 'addEditBibliography' | 'refresh' | 'setDocPrefs' | 'removeCodes'
-
-export type ZoteroCommandErrorCode =
-  'connection-refused' | 'unsupported-command' | 'operation-failed'
-
-export interface ZoteroCommandResult {
-  ok: boolean
-  errorCode?: ZoteroCommandErrorCode
-  error?: string
-}
-
-export interface ZoteroRendererRequest {
-  requestId: string
-  command: string
-  args: unknown[]
-}
-
-export interface ZoteroRendererResponse {
-  requestId: string
-  ok: boolean
-  result?: unknown
-  error?: string
-}
-
 /**
  * The members the files skill and the editor capabilities in `../host.ts` still read. The
  * Docs editor's host is `DocsHost` in `apps/docs/src/web/host.ts`.

@@ -15,7 +15,7 @@ persistent font-size stepping/nudging functions and receives null on teardown.
 The Font group can unmount on a tab switch without destroying that controller.
 Quick/trailing actions are direct Svelte snippets; the temporary React adapter
 receives stable DOM slot hosts through `onSlotHosts` for portals. Host image picking,
-window commands, Zotero and error reporting are injected. The final root never
+window commands and error reporting are injected. The final root never
 reads `window.desktop`. An inactive editor does not claim global ribbon shortcuts.
 
 The root owns regular/contextual tab selection, the last regular tab, dropdown

@@ -79,7 +79,6 @@
     aiAvailable: () => aiAvailable,
     active: () => active,
   })
-  const zotero = untrack(() => host.zotero)
   const t: TFunc = (key, values) => translate(lang, key, values)
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
@@ -239,9 +238,6 @@
     inkCount={vm.inkAnnotations.length}
     sources={vm.sources}
     documentCommands={vm.documentCommands}
-    zoteroAvailable={!!zotero}
-    zoteroNoteFields={vm.footnotes.some((note) => note.zoteroField) ||
-      vm.endnotes.some((note) => note.zoteroField)}
     zoom={Math.round(vm.zoom)}
     darkPage={vm.darkPage}
     tabRequest={vm.ribbonTabRequest}
@@ -281,7 +277,6 @@
       focus: async () => {},
     }}
     {aiAvailable}
-    onZoteroCommand={zotero ? (command) => zotero.command(command) : undefined}
     onError={(error) => vm.setStatus(error instanceof Error ? error.message : String(error))}
     {lang}
   />

@@ -106,7 +106,7 @@ provider is configured.
   Mod+Alt+Shift+[ to decrease. Mod+T and Mod+Shift+T remain browser tab commands.
   Home Editing is available on Mac as well as other platforms. Compare chooses its
   input with `platform.files.open` and keeps the current document tab active.
-  Browser Zotero commands stay hidden until a host supports them. Preview Export PDF
+  There are no Zotero commands. Preview Export PDF
   opens Print, where the browser can save a PDF. File › Export PDF and Export Pages as
   Images write real, paginated PDF and PNG bytes from the preview's pages (mixed paper
   sizes kept, text real and selectable) and follow

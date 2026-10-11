@@ -22,7 +22,6 @@ test('Docs References fields sources and notes persist through save and reopen',
   await content.click()
   await page.keyboard.press('ControlOrMeta+End')
   await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'References', exact: true }).click()
-  await expect(frame.getByRole('button', { name: 'Zotero Citation', exact: true })).toHaveCount(0)
   await frame.getByRole('button', { name: 'Insert Citation', exact: true }).click()
   await frame.getByRole('button', { name: 'Add New Source…', exact: true }).click()
   let dialog = frame.getByRole('dialog', { name: 'Create Source', exact: true })

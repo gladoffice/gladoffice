@@ -60,8 +60,6 @@ function ui(overrides: Partial<ReferencesProps> = {}) {
     blocks: [],
     dropdown: null,
     sources: [],
-    zoteroAvailable: false,
-    zoteroNoteFields: false,
     setDropdown: (update: (previous: string | null) => string | null) => {
       props.dropdown = update(props.dropdown)
     },
@@ -70,7 +68,6 @@ function ui(overrides: Partial<ReferencesProps> = {}) {
       props.sources = [...props.sources, source]
     }),
     onAlert: vi.fn(),
-    onZoteroCommand: vi.fn().mockResolvedValue({ ok: true }),
     ...overrides,
   })
   const target = document.body.appendChild(document.createElement('div'))
@@ -120,16 +117,6 @@ function key(element: HTMLElement, key: string, options: KeyboardEventInit = {})
   )
   flushSync()
 }
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  let reject!: (reason: unknown) => void
-  const promise = new Promise<T>((yes, no) => {
-    resolve = yes
-    reject = no
-  })
-  return { promise, resolve, reject }
-}
-
 it('Docs Svelte References inserts and updates TOC fields with matching page numbers', async () => {
   const view = ui({ headingPages: () => [2, 5] })
   await view.click('ribbonToc')
@@ -411,64 +398,6 @@ it('Docs Svelte References traps focus cancels dialogs and ignores composition E
   expect(generated(view.props.editor)).toHaveLength(0)
 })
 
-it('Docs Svelte References preserves Zotero visibility commands and note-field safeguards', async () => {
-  const view = ui()
-  expect(view.button('zoteroCitation')).toBeUndefined()
-  expect(view.target.querySelector('.gladoffice-ai')).toBeNull()
-  view.props.zoteroAvailable = true
-  await tick()
-  await view.click('zoteroCitation')
-  await view.click('zoteroBibliography')
-  await view.click('zoteroRefresh')
-  await view.click('zoteroDocumentSettings')
-  await view.click('zoteroDocumentPreferences')
-  await view.click('zoteroDocumentSettings')
-  await view.click('zoteroRemoveCodes')
-  expect(vi.mocked(view.props.onZoteroCommand!).mock.calls.map(([command]) => command)).toEqual([
-    'addEditCitation',
-    'addEditBibliography',
-    'refresh',
-    'setDocPrefs',
-    'removeCodes',
-  ])
-  view.props.zoteroNoteFields = true
-  await tick()
-  await view.click('zoteroCitation')
-  expect(view.props.onAlert).toHaveBeenLastCalledWith(
-    translate('en', 'zoteroNoteFieldsUnsupported'),
-  )
-  expect(view.props.onZoteroCommand).toHaveBeenCalledTimes(5)
-})
-
-it('Docs Svelte References fences late Zotero feedback and permits retry after failure', async () => {
-  const view = ui({ zoteroAvailable: true })
-  const wait = deferred<{ ok: false; error: string; errorCode: 'connection-refused' }>()
-  vi.mocked(view.props.onZoteroCommand!).mockReturnValueOnce(wait.promise)
-  await view.click('zoteroCitation')
-  await view.click('zoteroCitation')
-  expect(view.props.onZoteroCommand).toHaveBeenCalledOnce()
-  wait.resolve({ ok: false, error: 'offline', errorCode: 'connection-refused' })
-  await tick()
-  await tick()
-  expect(view.props.onAlert).toHaveBeenLastCalledWith(translate('en', 'zoteroConnectionError'))
-  vi.mocked(view.props.onZoteroCommand!).mockRejectedValueOnce(new Error('host exception'))
-  await view.click('zoteroRefresh')
-  await tick()
-  expect(view.props.onAlert).toHaveBeenLastCalledWith(translate('en', 'zoteroOperationError'))
-  const late = deferred<{ ok: boolean }>()
-  vi.mocked(view.props.onZoteroCommand!).mockReturnValueOnce(late.promise)
-  await view.click('zoteroCitation')
-  const count = vi.mocked(view.props.onAlert!).mock.calls.length
-  view.props.documentKey = {}
-  await tick()
-  late.reject(new Error('stale failure'))
-  await tick()
-  await tick()
-  expect(view.props.onAlert).toHaveBeenCalledTimes(count)
-  await view.click('zoteroRefresh')
-  expect(view.button('zoteroRefresh').disabled).toBe(false)
-})
-
 it('Docs Svelte References preserves an index draft and open menu focus across all languages', async () => {
   const view = ui({
     sources: [{ tag: 'source', type: 'Book', author: 'Author', title: 'Source', year: '2026' }],
@@ -519,24 +448,6 @@ it('Docs Svelte References uses current source tags and clamps a captured index 
   })
   expect(terms).toEqual(['Shortened document'])
 })
-
-it.each(['dispose', 'permission', 'visibility'] as const)(
-  'Docs Svelte References ignores stale Zotero errors after %s',
-  async (change) => {
-    const view = ui({ zoteroAvailable: true })
-    const wait = deferred<{ ok: boolean }>()
-    vi.mocked(view.props.onZoteroCommand!).mockReturnValueOnce(wait.promise)
-    await view.click('zoteroCitation')
-    if (change === 'dispose') await view.dispose()
-    if (change === 'permission') view.props.canEdit = false
-    if (change === 'visibility') view.props.zoteroAvailable = false
-    await tick()
-    wait.reject(new Error('late failure'))
-    await tick()
-    await tick()
-    expect(view.props.onAlert).not.toHaveBeenCalled()
-  },
-)
 
 it('Docs Svelte References rejects commands after its editor is destroyed', async () => {
   const view = ui()

@@ -7,11 +7,10 @@ import { buildBlankDocx, parseDocx, saveDocx, type Block } from '@gladoffice/doc
 import { describe, expect, it } from 'vitest'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { ZoteroDocumentController } from '../src/renderer/zotero/controller'
 
 type Parsed = Awaited<ReturnType<typeof parseDocx>>
 
-const BIBLIOGRAPHY_RTF = '{\\rtf1 Alpha, A. (2024).\\par Beta, B. (2023).\\par Gamma, G. (2022).}'
+const BIBLIOGRAPHY = ['Alpha, A. (2024).', 'Beta, B. (2023).', 'Gamma, G. (2022).']
 
 function openEditor(blocks: Block[]): Editor {
   return new Editor({
@@ -21,21 +20,25 @@ function openEditor(blocks: Block[]): Editor {
   })
 }
 
-const controllerFor = (editor: Editor) => {
-  const controller = new ZoteroDocumentController(editor, { get: () => '', set: () => {} })
-  return (command: string, args: unknown[]) =>
-    controller.handle({ requestId: 'test', command, args })
-}
+const zoteroMark = (editor: Editor, instr: string, fieldId: number, fieldPart: string) =>
+  editor.schema.marks.instrField.create({ instr, fieldId, fieldPart })
 
 /** a saved document whose three paragraphs are one Zotero bibliography field */
 async function bibliographyDoc(): Promise<Parsed> {
   const blank = await parseDocx(await buildBlankDocx())
   const editor = openEditor(blank.blocks)
   try {
-    const call = controllerFor(editor)
-    const [id] = (await call('Document_insertField', [1, 'ReferenceMark', 0])) as [number]
-    await call('Field_setCode', [1, id, 'BIBL {} CSL_BIBLIOGRAPHY'])
-    await call('Field_setText', [1, id, BIBLIOGRAPHY_RTF, true])
+    const paragraph = editor.state.doc.child(0).type
+    const parts = ['begin', 'inside', 'end']
+    const nodes = BIBLIOGRAPHY.map((text, index) =>
+      paragraph.create(
+        null,
+        editor.schema.text(text, [
+          zoteroMark(editor, 'ADDIN ZOTERO_BIBL {} CSL_BIBLIOGRAPHY', 1, parts[index]),
+        ]),
+      ),
+    )
+    editor.view.dispatch(editor.state.tr.replaceWith(0, editor.state.doc.content.size, nodes))
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, blank.blocks)
     return parseDocx(await saveDocx(blank, plan.saveBlocks))
   } finally {
@@ -150,8 +153,10 @@ describe('Zotero field parts are recomputed before saving', () => {
         editor.state.tr.setSelection(TextSelection.create(editor.state.doc, to - 1)),
       )
       editor.commands.splitBlock()
-      const call = controllerFor(editor)
-      await call('Document_insertField', [1, 'ReferenceMark', 0])
+      const citation = zoteroMark(editor, 'ADDIN ZOTERO_TEMP', 2, 'single')
+      editor.view.dispatch(
+        editor.state.tr.replaceSelectionWith(editor.schema.text('{Citation}', [citation]), false),
+      )
       const { xml, blocks } = await saveAndReopen(editor, parsed)
       expect([tokenCount(xml, 'begin'), tokenCount(xml, 'end')]).toEqual([3, 3])
       expect(textsOf(blocks)).toEqual([

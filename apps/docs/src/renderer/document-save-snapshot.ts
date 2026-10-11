@@ -43,7 +43,6 @@ export function captureDocumentSaveSnapshot(
       context.footnotes,
       context.endnotes,
       context.sources,
-      context.zoteroDocumentData,
       context.themeFonts,
       context.themeColors,
       context.protection,

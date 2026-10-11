@@ -4,7 +4,6 @@
   import { onDestroy, untrack, type ComponentProps } from 'svelte'
   import type { Editor } from '@tiptap/core'
   import { citationText, type SourceInfo } from '@gladoffice/docx-engine'
-  import type { ZoteroCommand } from '@gladoffice/docs-core/shared/ipc'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import {
     insertReferencesToc,
@@ -40,11 +39,6 @@
     void revision
     return allowed()
   })
-  const zoteroShown = $derived(props.zoteroAvailable !== false && !!props.onZoteroCommand)
-  let zoteroBusy = $state<ZoteroCommand | null>(null)
-  let zoteroRequest = 0
-  let zoteroEditor: Editor | undefined
-  let zoteroDocument: unknown
   type DialogState = {
     kind: 'caption' | 'source' | 'index'
     editor: Editor
@@ -68,20 +62,12 @@
   $effect(() => {
     const editor = props.editor
     const documentKey = props.documentKey
-    const enabled = writable && zoteroShown
     untrack(() => {
       if (dialog && (dialog.editor !== editor || dialog.documentKey !== documentKey)) dialog = null
-      if (!enabled || zoteroEditor !== editor || zoteroDocument !== documentKey) {
-        zoteroRequest++
-        zoteroBusy = null
-      }
-      zoteroEditor = editor
-      zoteroDocument = documentKey
     })
   })
   onDestroy(() => {
     disposed = true
-    zoteroRequest++
   })
   function command(run: () => StringKey | void, close = false) {
     if (allowed()) {
@@ -131,52 +117,11 @@
     insertReferenceIndexMark(props.editor, term, request.at)
     dialog = null
   }
-  async function runZotero(command: ZoteroCommand) {
-    if (!allowed() || !zoteroShown || zoteroBusy || !props.onZoteroCommand) return
-    closeMenu()
-    if (props.zoteroNoteFields) {
-      alert(t('zoteroNoteFieldsUnsupported'))
-      return
-    }
-    const editor = props.editor
-    const documentKey = props.documentKey
-    const host = props.onZoteroCommand
-    const request = ++zoteroRequest
-    const current = () =>
-      request === zoteroRequest &&
-      allowed() &&
-      zoteroShown &&
-      editor === props.editor &&
-      documentKey === props.documentKey &&
-      host === props.onZoteroCommand
-    zoteroBusy = command
-    try {
-      const result = await host(command)
-      if (current() && !result.ok)
-        alert(
-          t(
-            result.errorCode === 'connection-refused'
-              ? 'zoteroConnectionError'
-              : 'zoteroOperationError',
-          ),
-        )
-    } catch {
-      if (current()) alert(t('zoteroOperationError'))
-    } finally {
-      if (!disposed && request === zoteroRequest) zoteroBusy = null
-    }
-  }
   function escape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || event.isComposing || !props.dropdown || dialog) return
     event.preventDefault()
     event.stopPropagation()
-    const key =
-      props.dropdown === 'citation'
-        ? 'ribbonCitation'
-        : props.dropdown === 'index'
-          ? 'ribbonIndex'
-          : 'zoteroDocumentSettings'
-    buttons[key]?.focus()
+    buttons[props.dropdown === 'citation' ? 'ribbonCitation' : 'ribbonIndex']?.focus()
     closeMenu()
   }
   function keepFocus(event: PointerEvent | MouseEvent) {
@@ -191,13 +136,12 @@
   icon: ComponentProps<typeof Icon>['kind'],
   run: () => void,
   menu?: string,
-  busy = false,
 )}
   <button
     bind:this={buttons[label]}
     class="rb-big"
     data-reference-command={label}
-    disabled={!writable || busy}
+    disabled={!writable}
     data-tip={t(tip)}
     aria-expanded={menu ? props.dropdown === menu : undefined}
     aria-haspopup={menu ? 'true' : undefined}
@@ -210,61 +154,6 @@
 {/snippet}
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div style="display: contents" onpointerdown={keepFocus} onmousedown={keepFocus} onkeydown={escape}>
-  {#if zoteroShown}
-    <div class="ribbon-group">
-      <div class="ribbon-group-items">
-        {@render big(
-          'zoteroCitation',
-          'zoteroCitationTip',
-          'Citation',
-          () => void runZotero('addEditCitation'),
-          undefined,
-          zoteroBusy !== null,
-        )}
-        {@render big(
-          'zoteroBibliography',
-          'zoteroBibliographyTip',
-          'Book',
-          () => void runZotero('addEditBibliography'),
-          undefined,
-          zoteroBusy !== null,
-        )}
-        {@render big(
-          'zoteroRefresh',
-          'zoteroRefreshTip',
-          'Refresh',
-          () => void runZotero('refresh'),
-          undefined,
-          zoteroBusy !== null,
-        )}
-        <div class="rb-split-wrap">
-          {@render big(
-            'zoteroDocumentSettings',
-            'zoteroDocumentSettingsTip',
-            'Citation',
-            () => {
-              if (!zoteroBusy) toggle('zotero-settings')
-            },
-            'zotero-settings',
-            zoteroBusy !== null,
-          )}
-          {#if props.dropdown === 'zotero-settings'}<div data-rb-panel="" class="layout-menu">
-              <button
-                disabled={!writable || zoteroBusy !== null}
-                onclick={() => void runZotero('setDocPrefs')}
-                >{t('zoteroDocumentPreferences')}</button
-              >
-              <button
-                disabled={!writable || zoteroBusy !== null}
-                onclick={() => void runZotero('removeCodes')}>{t('zoteroRemoveCodes')}</button
-              >
-            </div>{/if}
-        </div>
-      </div>
-      <div class="ribbon-group-label">{t('zoteroGroup')}</div>
-    </div>
-    <div class="ribbon-sep"></div>
-  {/if}
   <div class="ribbon-group">
     <div class="ribbon-group-items">
       {@render big('ribbonToc', 'ribbonTocTip', 'Toc', () =>

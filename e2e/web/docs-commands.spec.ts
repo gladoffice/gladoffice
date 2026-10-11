@@ -206,9 +206,7 @@ test('Docs print shortcut reaches browser printing from the editor and the page 
   await expect(frame.locator('.pagination-preview')).toBeVisible()
 })
 
-test('Docs Home Editing is available on Mac and browser References hides Zotero', async ({
-  page,
-}) => {
+test('Docs Home Editing is available on Mac', async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel', configurable: true }),
   )
@@ -218,7 +216,6 @@ test('Docs Home Editing is available on Mac and browser References hides Zotero'
   await editing.getByRole('button', { name: 'Find', exact: true }).click()
   await expect(frame.locator('.find-panel')).toBeVisible()
   await frame.getByText('References', { exact: true }).first().click()
-  await expect(frame.getByText('Zotero', { exact: true })).toHaveCount(0)
   await expect(frame.getByRole('button', { name: 'Insert Footnote', exact: true })).toBeVisible()
 })
 

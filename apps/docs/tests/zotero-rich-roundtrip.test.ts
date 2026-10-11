@@ -5,7 +5,6 @@ import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { ZoteroDocumentController } from '../src/renderer/zotero/controller'
 
 describe('Zotero rich bibliography DOCX round-trip', () => {
   it('keeps rich runs, hanging indents, and one field across paragraphs', async () => {
@@ -15,24 +14,30 @@ describe('Zotero rich bibliography DOCX round-trip', () => {
       extensions: editorExtensions,
       content: blocksToPmDoc(parsed.blocks) as never,
     })
-    const controller = new ZoteroDocumentController(editor, { get: () => '', set: () => {} })
-    const call = (command: string, args: unknown[]) =>
-      controller.handle({ requestId: 'test', command, args })
 
     try {
-      const [fieldId] = (await call('Document_insertField', [1, 'ReferenceMark', 0])) as [
-        number,
-        string,
-        number,
+      const { schema } = editor
+      const field = (fieldPart: string) =>
+        schema.marks.instrField.create({
+          instr: 'ADDIN ZOTERO_BIBL {} CSL_BIBLIOGRAPHY',
+          fieldId: 1,
+          fieldPart,
+        })
+      const style = (attrs: Record<string, string>) => schema.marks.docTextStyle.create(attrs)
+      const paragraph = editor.state.doc.child(0).type
+      const hanging = { indentLeft: 720, indentFirstLine: -360 }
+      const nodes = [
+        paragraph.create(hanging, [
+          schema.text('Alpha ', [field('begin')]),
+          schema.text('Journal', [field('inside'), schema.marks.italic.create()]),
+          schema.text(' ', [field('inside')]),
+          schema.text('2', [field('inside'), style({ vertAlign: 'superscript' })]),
+          schema.text(' ', [field('inside')]),
+          schema.text('Press', [field('inside'), style({ caps: 'small' })]),
+        ]),
+        paragraph.create(hanging, schema.text('Beta', [field('end')])),
       ]
-      await call('Field_setCode', [1, fieldId, 'BIBL {} CSL_BIBLIOGRAPHY'])
-      await call('Field_setText', [
-        1,
-        fieldId,
-        '{\\rtf1\\pard\\li720\\fi-360 Alpha {\\i Journal} {\\super 2} {\\scaps Press}\\\r\n' +
-          '\\pard\\li720\\fi-360 Beta}',
-        true,
-      ])
+      editor.view.dispatch(editor.state.tr.replaceWith(0, editor.state.doc.content.size, nodes))
 
       const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
       const reopened = await parseDocx(await saveDocx(parsed, plan.saveBlocks))

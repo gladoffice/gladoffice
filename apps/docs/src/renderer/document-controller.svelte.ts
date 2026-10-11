@@ -103,7 +103,6 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import { ZoteroDocumentController } from './zotero/controller'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import {
   insertHfField,
@@ -1539,44 +1538,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let zoteroDocumentData = $state.raw('')
-  const setZoteroDocumentDataState = (
-    value:
-      | typeof zoteroDocumentData
-      | ((previous: typeof zoteroDocumentData) => typeof zoteroDocumentData),
-  ): void => {
-    zoteroDocumentData =
-      typeof value === 'function'
-        ? (value as (previous: typeof zoteroDocumentData) => typeof zoteroDocumentData)(
-            zoteroDocumentData,
-          )
-        : value
-  }
-
-  let zoteroDocumentDataDirty = $state.raw(false)
-  const setZoteroDocumentDataDirty = (
-    value:
-      | typeof zoteroDocumentDataDirty
-      | ((previous: typeof zoteroDocumentDataDirty) => typeof zoteroDocumentDataDirty),
-  ): void => {
-    zoteroDocumentDataDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof zoteroDocumentDataDirty) => typeof zoteroDocumentDataDirty)(
-            zoteroDocumentDataDirty,
-          )
-        : value
-  }
-
-  const zoteroDocumentDataRef = { current: '' }
-
-  const setZoteroDocumentData = $derived.by(() => {
-    void []
-    return (value: string) => {
-      zoteroDocumentDataRef.current = value
-      setZoteroDocumentDataState(value)
-    }
-  })
-
   let themeFonts = $state.raw<ThemeFonts | null>(null)
   const setThemeFonts = (
     value: ThemeFonts | null | ((previous: ThemeFonts | null) => ThemeFonts | null),
@@ -2091,8 +2052,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const dirtyRef = { current: false }
 
   const editorRef: { current: Editor | null } = { current: null }
-
-  const zoteroControllerRef: { current: ZoteroDocumentController | null } = { current: null }
 
   const editor = new Editor({
     ...{
@@ -2931,10 +2890,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         sourcesDirty,
         setSources,
         setSourcesDirty,
-        zoteroDocumentData,
-        zoteroDocumentDataDirty,
-        setZoteroDocumentData,
-        setZoteroDocumentDataDirty,
         themeFonts,
         themeFontsDirty,
         themeColors,
@@ -3350,38 +3305,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void [editor]
     return untrack(() => {
       editorRef.current = editor
-      zoteroControllerRef.current = null
-    })
-  })
-
-  $effect(() => {
-    void [setZoteroDocumentData]
-    return untrack(() => {
-      const zotero = host.zotero
-      return zotero?.onRequest(async (request) => {
-        try {
-          const activeEditor = editorRef.current
-          if (!activeEditor) throw new Error('No active GladOffice document')
-          const controller =
-            zoteroControllerRef.current ??
-            new ZoteroDocumentController(activeEditor, {
-              get: () => zoteroDocumentDataRef.current,
-              set: (value) => {
-                setZoteroDocumentData(value)
-                setZoteroDocumentDataDirty(true)
-              },
-            })
-          zoteroControllerRef.current = controller
-          const result = await controller.handle(request)
-          zotero.respond({ requestId: request.requestId, ok: true, result })
-        } catch (error) {
-          zotero.respond({
-            requestId: request.requestId,
-            ok: false,
-            error: error instanceof Error ? error.message : String(error),
-          })
-        }
-      })
     })
   })
 
@@ -4771,7 +4694,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
       footnotes,
       endnotes,
       sources,
-      zoteroDocumentData,
       themeFonts,
       themeColors,
       protection,
@@ -6526,18 +6448,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get setSourcesDirty() {
       return setSourcesDirty
-    },
-    get zoteroDocumentData() {
-      return zoteroDocumentData
-    },
-    get zoteroDocumentDataDirty() {
-      return zoteroDocumentDataDirty
-    },
-    get setZoteroDocumentDataDirty() {
-      return setZoteroDocumentDataDirty
-    },
-    get setZoteroDocumentData() {
-      return setZoteroDocumentData
     },
     get themeFonts() {
       return themeFonts

@@ -21,7 +21,7 @@ export; they never save the document.
 
 ## Browser limitations
 
-- Password-encrypted DOCX files, Zotero and the native spelling menu need a desktop
+- Password-encrypted DOCX files and the native spelling menu need a desktop
   host. The browser's own context menu (Shift+right-click) offers spelling suggestions.
 - Print uses the browser dialog. HTML altChunk conversion is unavailable; source OOXML
   remains preserved, but unsupported altChunk contents may not render completely.
