@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Editing in the new Slides (docs/spec/parity/slides-replacement.md): superscript and
+// Editing in Slides (docs/spec/parity/slides-replacement.md): superscript and
 // subscript, slide number fields, Enter to edit a text box, Change Shape, transitions
 // applied to all slides.
 import { resolve } from 'node:path'

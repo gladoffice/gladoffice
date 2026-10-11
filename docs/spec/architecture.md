@@ -12,7 +12,7 @@
 | `apps/pdf`                | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
 | `apps/code`               | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`      | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
-| `packages/artboard`       | artboard editor (Svelte 5): Design, Web & App and the new Slides canvas                                                                                                        | Apache-2.0              |
+| `packages/artboard`       | artboard editor (Svelte 5): Design, Web & App and Slides canvas                                                                                                                | Apache-2.0              |
 | `packages/templates`      | artboard template library, validator, search index                                                                                                                             | MIT              |
 | `packages/platform`       | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
 | `packages/ui`             | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
@@ -83,7 +83,7 @@ Acceptance criteria:
 - `editor capture supports existing zero-argument saves`
 - `editor capture preserves serialization failures for the host`
 
-- **Svelte editors** (Code & Text, Design, Web & App, new Slides, and later Docs and
+- **Svelte editors** (Code & Text, Design, Web & App, Slides, and later Docs and
   Sheets chrome) mount directly into the shell page. They read `lang` and `theme` from
   shared stores, so a switch reaches them without any messaging.
 - **React islands** (GenOffice Docs and Sheets, and gladoffice-pdf) run in a
@@ -111,7 +111,7 @@ LibreOffice do.
 
 - **OOXML family:** the same packages with another content type (macros are kept as
   they are and never run). Each editor's engine reads and writes them directly.
-  - Done (2026-10-10): pptm and ppsx open in the new Slides and save as themselves
+  - Done (2026-10-10): pptm and ppsx open in Slides and save as themselves
     (onto the original package, so `vbaProject.bin` stays); xlsm in Sheets.
   - Templates (potx, xltx, xltm; dotx and dotm with Docs) open as new documents, as
     Office does: the shell (`apps/web/src/templates.ts`) rewrites the main part's
@@ -143,7 +143,7 @@ after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
   styles. GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
   attachments).
 - **Later:** bento (`.bento.html`, github.com/nyblnet/bento, MIT): an HTML file with
-  the deck as a JSON block; import and export through the new Slides model.
+  the deck as a JSON block; import and export through the Slides model.
 
 ## Build and hosting
 

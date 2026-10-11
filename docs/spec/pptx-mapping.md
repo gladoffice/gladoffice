@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# PPTX ↔ artboard mapping (new Slides, phase 8b)
+# PPTX ↔ artboard mapping (Slides, phase 8b)
 
-How the new Slides editor (`packages/artboard`, `kind: 'deck'`) imports and exports
+How the Slides editor (`packages/artboard`, `kind: 'deck'`) imports and exports
 `.pptx` through the upstream engines, what the import report lists, and what the editor
 cannot edit yet. `.gladoffice` stays the lossless format;
 PPTX is an interchange format.
@@ -358,7 +358,7 @@ and the editor all have to honour them. They are listed by visible impact.
 ## Saving onto the original
 
 A deck opened from a `.pptx` saves onto that package instead of a blank one, so
-everything the new Slides does not change keeps its bytes.
+everything Slides does not change keeps its bytes.
 
 - **Source map.** `importPptx` also returns, per page, the slide part it came from
   (`ppt/slides/slideN.xml`) and, per top-level element, the `p:cNvPr id` (spid) of its
@@ -735,7 +735,7 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
 
 The task-specific specifications below supersede earlier unsupported classifications
 only for the implemented adapter behavior. Rendering and UI integration remain with
-new Slides' owner.
+Slides' owner.
 
 - [Picture recoloring](pptx-picture-recolor.md): optional `ImageElement.recolor`
   represents grayscale, two-color duotone, bi-level threshold, or color change with

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Every part the new Slides writes passes the OOXML schemas (tools/ooxml-validate).
+// Every part Slides writes passes the OOXML schemas (tools/ooxml-validate).
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,

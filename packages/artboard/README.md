@@ -2,7 +2,7 @@
 
 # @gladoffice/artboard
 
-The design editor of GladOffice (Design, Web & App, and later the new Slides), imported from
+The design editor of GladOffice (Design, Web & App and Slides), imported from
 artboard (Apache-2.0, same author; see `NOTICE`). Svelte 5, mounted directly in the shell page.
 
 ## Entry points

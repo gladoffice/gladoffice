@@ -17,7 +17,7 @@ import { artboardTools } from './tools'
 import { checkDesign, fontFamilies } from './validate'
 
 /**
- * The artboard agent surface (Design, Web & App and the new Slides;
+ * The artboard agent surface (Design, Web & App and Slides;
  * docs/spec/agent-editors.md): the shared ledger around the editor store. Every edit
  * is one `mapDocument` (or one store command), so it is one step of the editor's
  * own history; receipts undo with the editor's undo while the history still ends

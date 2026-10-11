@@ -87,7 +87,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 - **Home categories, in order:** Document, Spreadsheet, Presentation, PDF, Design,
   Web & App, Code & Text.
 - **Storage model.** Every editor works on files.
-  - Design, Web & App and new Slides documents are saved as `.gladoffice` (an artboard JSON
+  - Design, Web & App and Slides documents are saved as `.gladoffice` (an artboard JSON
     project) or exported.
   - Recent files and recovery copies live in IndexedDB, through `@gladoffice/platform`.
 
@@ -133,7 +133,7 @@ Source tests and independent inverse review do not substitute for production-bro
 - [Sheets action parity and one-step undo](sheets-priority-parity.md), with the
   [parity test coverage map](sheets-parity-test-inventory.md) and
   [chart Quick Layout parity](sheets-chart-parity.md)
-- [Code & Text, Design and new Slides agent surfaces](agent-editors.md)
+- [Code & Text, Design and Slides agent surfaces](agent-editors.md)
 - [Native atomic-save contract](desktop-atomic-save.md)
 - [Linux native notice inventory](desktop-native-notices.md)
 - [Desktop verification gates](desktop-verification.md)

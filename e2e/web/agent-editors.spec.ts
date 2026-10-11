@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The agent dock in Code & Text, Design and the new Slides (docs/spec/agent-editors.md),
+// The agent dock in Code & Text, Design and Slides (docs/spec/agent-editors.md),
 // against a mocked Anthropic endpoint: no request leaves the machine.
 import { expect, test, type Page, type Route } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis } from './helpers'
@@ -143,7 +143,7 @@ test('the dock describes, restyles and fills a design, then undoes it', async ({
   await expect(frame.locator(canvas).first()).not.toContainText('Hello')
 })
 
-test('the dock edits a new Slides placeholder and undoes it', async ({ page }) => {
+test('the dock edits a Slides placeholder and undoes it', async ({ page }) => {
   await mockProvider(page, [
     // the title placeholder's id comes from the document context the dock sent
     (body) => {

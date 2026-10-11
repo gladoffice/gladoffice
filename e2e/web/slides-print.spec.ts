@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Print in the new Slides (docs/spec/editors.md, Print).
+// Print in Slides (docs/spec/editors.md, Print).
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 

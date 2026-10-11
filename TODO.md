@@ -75,7 +75,7 @@
   - [x] 转换器字体缺口（2026-10-11 修复）：数据文件裁剪后只剩 OpenSymbol，它成了 LibreOffice 的默认字体，第二次另存为 .doc 时文字字体被标成符号字体，再打开全是 `w:sym`。现在 `trim-data.mjs` 保留 Liberation Sans Regular（0.4 MB），三个模块重新打包；`a doc file edited and saved reopens with its text` 去掉 `test.fail`
   - [ ] 转换器余项：~~Impress、Calc 的 ICU 裁剪~~（`tools/lo-wasm/trim-icu.sh`）；~~部署流程~~（不在 CI 里编译：在构建机上编译、裁剪、打包，`convert/` 作为发布附件保存，部署构建时设 `GLADOFFICE_CONVERT_DIR`，见 HANDOVER §4.13）；~~MPL-2.0 源码说明~~（每个模块文件夹带 `SOURCE.txt` 和 `patches/`）。剩：发布时由用户确认关于页里 LibreOffice 源码链接的措辞
   - [x] .pptx 保存移到 Worker（`pptx/pptxSaver.ts`，没有 Worker 或 Worker 出错时在页面里保存）；后台自动保存在拖动或编辑文字时推迟（`capture-state.ts`）
-  - [x] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）: agent surfaces for Code & Text, Design and the new Slides, see `docs/spec/agent-editors.md`
+  - [x] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）: agent surfaces for Code & Text, Design and Slides, see `docs/spec/agent-editors.md`
   - [x] 新 Slides P2 完成一批（2026-10-10）：打印和 ⌘P（经外壳转发）、设置背景格式（图片拉伸/平铺/透明度、隐藏背景图形、重置、全部应用）、段落（缩进、按段落对齐、段前段后）、强调和退出动画与“添加动画”、放映的笔/激光笔/黑白屏、演讲者视图计时暂停/时钟/缩略图条、右键菜单（PowerPoint 顺序、另存为图片、文字菜单）、SmartArt 和 OLE 按后备图形导入、chartex 图表
   - [x] 幻灯片母版视图（150）：母版和版式作为页面编辑，关闭时把占位符、背景图形、背景传到幻灯片；pptx 母版/版式部件写回背景、移动、缩放、删除（2026-10-10）
   - [ ] 新 Slides 剩余 P2：母版继承仍是“展开 + 关闭时传播”，没有渲染时链接（243）；右键菜单余项（编辑顶点、设为默认形状、大小和位置、设置格式）（229）；~~“导出为 PDF”带真文字（36）~~（2026-10-10 完成：页面图片上加可选中、可搜索的文字层，Office 字体用度量兼容字体，中文用 Noto Sans SC；链接可点）

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Slide show tools in the new Slides (docs/spec/editors.md, Slide show tools).
+// Slide show tools in Slides (docs/spec/editors.md, Slide show tools).
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 

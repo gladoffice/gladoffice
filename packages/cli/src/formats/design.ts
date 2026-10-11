@@ -30,7 +30,7 @@ import { didYouMean } from '../suggest'
 
 /**
  * GladOffice designs (`.gladoffice`, the artboard JSON project the Design, Web & App
- * and new Slides editors save): read, edit with a small op set, validate with
+ * and Slides editors save): read, edit with a small op set, validate with
  * the template validator CI runs (packages/templates/scripts/validate-core.mjs)
  * and create from a template or a blank size. The document model, factory, parser
  * and the op catalog are the editor's own (packages/artboard/src, DOM-free modules;

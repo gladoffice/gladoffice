@@ -37,7 +37,7 @@ export interface PptxImport {
   save(doc: ArtboardDocument): Promise<Uint8Array>
 }
 
-/** PowerPoint files the new Slides opens: a deck, a macro-enabled deck, a show */
+/** PowerPoint files Slides opens: a deck, a macro-enabled deck, a show */
 const isPptx = (file: OfficeFile) => /\.(pptx|pptm|ppsx)$/i.test(file.name)
 const PPTX_TYPES: Record<string, string> = {
   pptm: 'application/vnd.ms-powerpoint.presentation.macroEnabled.12',

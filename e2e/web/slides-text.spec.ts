@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Text and shape formatting in the new Slides (docs/spec/parity/slides-replacement.md):
+// Text and shape formatting in Slides (docs/spec/parity/slides-replacement.md):
 // text box options, paragraph direction, shadows, outlines, picture and texture fills,
 // gradient variations, Shape Styles, WordArt and Themes.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'

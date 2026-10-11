@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Format Background in the new Slides (docs/spec/editors.md, Format Background).
+// Format Background in Slides (docs/spec/editors.md, Format Background).
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'
 import { closeActive, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'

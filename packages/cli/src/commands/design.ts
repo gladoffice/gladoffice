@@ -29,7 +29,7 @@ const VERBS = ['read', 'apply', 'check', 'create']
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and new Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator.',
+    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator.',
   usage:
     'design read <file.gladoffice> [--page n] | design apply <file.gladoffice> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.gladoffice> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.gladoffice> [--force]',
   options: [

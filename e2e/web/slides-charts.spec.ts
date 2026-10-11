@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Charts in the new Slides (docs/spec/editors.md, Charts): insert one, change its type,
+// Charts in Slides (docs/spec/editors.md, Charts): insert one, change its type,
 // edit its data and elements, save as PowerPoint and open it again as a chart.
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'

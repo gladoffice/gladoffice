@@ -90,23 +90,23 @@ write what applied and answer `status: "partial"`.
 
 ### Designs (`.gladoffice`)
 
-`.gladoffice` is the JSON project the GladOffice Design, Web & App and new Slides
+`.gladoffice` is the JSON project the GladOffice Design, Web & App and Slides
 editors save. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (atomic):
 
-| Op              | Fields                                                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `addElement`    | `page`, `element: { type: text\|shape\|image\|line, id?, x?, y?, width?, height?, …fields }`, `index?`                |
-| `updateElement` | `id`, `set: { field: value }` (not `id`, `type`, `children`)                                                          |
-| `removeElement` | `id`                                                                                                                  |
-| `setText`       | `id`, `text`                                                                                                          |
+| Op              | Fields                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `addElement`    | `page`, `element: { type: text\|shape\|image\|line, id?, x?, y?, width?, height?, …fields }`, `index?`                                |
+| `updateElement` | `id`, `set: { field: value }` (not `id`, `type`, `children`)                                                                          |
+| `removeElement` | `id`                                                                                                                                  |
+| `setText`       | `id`, `text`                                                                                                                          |
 | `setRichText`   | `id`, `paragraphs: [{ runs: [{ text, fontFamily?, fontSize?, fontWeight?, italic?, underline?, strike?, color?, letterSpacing? }] }]` |
-| `setFill`       | `id` or `page`, `fill` (a color, or `{ type, angle, stops }`): shape fill, text color, line stroke or page background |
-| `move`          | `id`, `x?`, `y?`, `dx?`, `dy?`                                                                                        |
-| `resize`        | `id`, `width?`, `height?`                                                                                             |
-| `addPage`       | `after?`, `duplicate?`, `background?`, `name?`                                                                        |
-| `removePage`    | `page`                                                                                                                |
-| `fillFields`    | `values: { Field: value }`, `page?` (fills `{{Field}}` placeholders)                                                  |
+| `setFill`       | `id` or `page`, `fill` (a color, or `{ type, angle, stops }`): shape fill, text color, line stroke or page background                 |
+| `move`          | `id`, `x?`, `y?`, `dx?`, `dy?`                                                                                                        |
+| `resize`        | `id`, `width?`, `height?`                                                                                                             |
+| `addPage`       | `after?`, `duplicate?`, `background?`, `name?`                                                                                        |
+| `removePage`    | `page`                                                                                                                                |
+| `fillFields`    | `values: { Field: value }`, `page?` (fills `{{Field}}` placeholders)                                                                  |
 
 `page` is a 0-based index or a page id. `design check` runs
 `validateDocument` from `packages/templates/scripts/validate-core.mjs`, the

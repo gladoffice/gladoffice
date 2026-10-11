@@ -26,7 +26,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('New Slides opens a blank deck in the new Slides', async ({ page }) => {
+test('New Slides opens a blank deck in Slides', async ({ page }) => {
   await page.getByRole('button', { name: 'New Slides', exact: true }).click()
   const frame = await slidesReady(page)
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(1)
@@ -119,7 +119,7 @@ test('a pptx with features the editor cannot edit yet opens in Slides and lists 
   const strip = page.locator('[data-import-strip]')
   await strip.getByRole('button', { name: 'Details' }).click()
   await expect(strip.getByText('Charts (now pictures) and unsupported objects')).toBeVisible()
-  await expect(strip.getByRole('button', { name: /compatibility|new Slides/i })).toHaveCount(0)
+  await expect(strip.getByRole('button', { name: /^Open in/ })).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)
   // left alone, the chart is saved as it was
   const saved = await saveDownload(page, testInfo, 'chart.pptx')
@@ -132,9 +132,7 @@ test('a pptx with features the editor cannot edit yet opens in Slides and lists 
     expect(Buffer.from(after[name]!).equals(Buffer.from(before[name]!)), name).toBe(true)
 })
 
-test('a pptx edited in the new Slides saves as pptx after asking where', async ({
-  page,
-}, testInfo) => {
+test('a pptx edited in Slides saves as pptx after asking where', async ({ page }, testInfo) => {
   await openFile(page, simple)
   const frame = await slidesReady(page)
   await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()

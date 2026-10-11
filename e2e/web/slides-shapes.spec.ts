@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Shapes and WordArt in the new Slides (docs/spec/parity/slides-replacement.md, rows 83,
+// Shapes and WordArt in Slides (docs/spec/parity/slides-replacement.md, rows 83,
 // 185 and 245): PowerPoint's shape gallery, pattern fills and the Transform gallery.
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis, insertSlideShape } from './helpers'

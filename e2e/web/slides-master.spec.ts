@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Slide Master view in the new Slides (docs/spec/editors.md, Slide Master view).
+// Slide Master view in Slides (docs/spec/editors.md, Slide Master view).
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 

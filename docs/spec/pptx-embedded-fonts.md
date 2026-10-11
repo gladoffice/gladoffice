@@ -2,7 +2,7 @@
 
 # PPTX embedded fonts
 
-`packages/pptx-artboard/src/embedded-fonts.ts` owns the new Slides font-container
+`packages/pptx-artboard/src/embedded-fonts.ts` owns Slides font-container
 adapter. Upstream engine code remains unchanged. The binary layout and processing
 order follow Microsoft's [EOT submission](https://www.w3.org/submissions/EOT/),
 sections 3 and 4.4.

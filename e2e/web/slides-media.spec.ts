@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Video and audio in the new Slides (docs/spec/editors.md, Video and audio): insert a
+// Video and audio in Slides (docs/spec/editors.md, Video and audio): insert a
 // clip, play it in place, set its poster and options, save as PowerPoint and reopen.
 // fixtures/generated/clip.webm and tone.wav: ffmpeg test patterns (testsrc, sine).
 import { expect, test } from '@playwright/test'

@@ -410,7 +410,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of an GladOffice design (.gladoffice: Design, Web & App, new Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
+      'Pages and elements of an GladOffice design (.gladoffice: Design, Web & App, Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
     positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
     options: ['page'],
   },

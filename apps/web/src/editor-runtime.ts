@@ -29,7 +29,7 @@ import { createEditorFileBridge } from './editor-file-bridge'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
-/** a new Slides deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
+/** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
 const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
 
 interface EditorModule {

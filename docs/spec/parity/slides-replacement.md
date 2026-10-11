@@ -2,9 +2,9 @@
 
 # Slides: what the new editor still needs to replace GenOffice Slides
 
-Re-audit (2026-10-10, Claude) of the 139 `todo-8b` rows in [slides.md](slides.md) against the new Slides on `next`, for the goal of one Slides editor (`docs/spec/editors.md`). Line numbers point into `slides.md`.
+Re-audit (2026-10-10, Claude) of the 139 `todo-8b` rows in [slides.md](slides.md) against Slides on `next`, for the goal of one Slides editor (`docs/spec/editors.md`). Line numbers point into `slides.md`.
 
-- **done**: the new Slides has it now. **partial**: some of it. **todo**: not yet. **drop?**: proposed drop, the reason in its row; the owner decides. **drop**: dropped by the owner, for the reason in its row. Nothing is dropped: the owner's rule (2026-10-10) is parity with Microsoft PowerPoint, dropping only what is impossible or truly pointless, and PowerPoint has every row here.
+- **done**: Slides has it now. **partial**: some of it. **todo**: not yet. **drop?**: proposed drop, the reason in its row; the owner decides. **drop**: dropped by the owner, for the reason in its row. Nothing is dropped: the owner's rule (2026-10-10) is parity with Microsoft PowerPoint, dropping only what is impossible or truly pointless, and PowerPoint has every row here.
 - **P1**: needed before compatibility mode could retire (tables, charts, media, saving onto the original); it was deleted on 2026-10-11. **P2**: expected by most users. **P3**: the rest.
 
 Counts: 139 rows: 137 done, 0 partial, 0 todo, 2 drop. Open work by priority (partial and todo): P1 0, P2 0, P3 0.

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Agent surfaces for Code & Text, Design and the new Slides
+# Agent surfaces for Code & Text, Design and Slides
 
 Phase 9b item C3. Code & Text (`apps/code`) and the artboard editor (Design, Web &
-App and the new Slides, `packages/artboard`) expose the shared
+App and Slides, `packages/artboard`) expose the shared
 [`AgentSurface`](agent-rpc.md) on `EditorHandle.agent` when the shell supplies an
 `agentSessionId`. The shell dock already decides availability from the mount's
 `agent-ready` announcement, so no dock change is needed: the "not available in this
@@ -61,7 +61,7 @@ bounded context, tool catalog, tool execution with a commit callback, and undo.
   and one that touches the edited range makes the whole request `conflict` with no
   change.
 
-## Design and the new Slides
+## Design and Slides
 
 - Stamp: revision follows the editor's history (`past` identity) and Slide Master
   view, so derived measurements without history (text auto-height) do not stale a
@@ -101,5 +101,5 @@ bounded context, tool catalog, tool execution with a commit callback, and undo.
 - `design surface refuses edits in Slide Master view and stale stamps`
 - `agent surfaces keep sessions apart and reject stale generations`
 - Browser (`e2e/web/agent-editors.spec.ts`, mocked provider): Code edit and run
-  undo; Design describe, restyle and fill with undo; new Slides text edit and undo;
+  undo; Design describe, restyle and fill with undo; Slides text edit and undo;
   two tabs keep separate sessions.

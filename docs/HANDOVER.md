@@ -49,7 +49,7 @@ cumulative deltas preserve exact trees, but not all new cloud ancestry.
 | 6a     | Framework-free Docs core                             | Done                                                                                                                                                                   |
 | 6b     | Native Svelte Docs                                   | Done: three-engine Docs milestone green on the final tree (2026-10-11); the React AI panel is retired                                                                  |
 | 7      | Sheets Svelte chrome                                 | Done; some floating panels stay React; mixed source/output undo implemented (4.7)                                                                                      |
-| 8a/8b+ | Rich text and new Slides                             | P1 done, P2 mostly done; see `docs/spec/parity/slides-replacement.md`                                                                                                  |
+| 8a/8b+ | Rich text and Slides                                 | P1 done, P2 mostly done; see `docs/spec/parity/slides-replacement.md`                                                                                                  |
 | 9a     | Node CLI and MCP                                     | Done; publication is an owner decision                                                                                                                                 |
 | 9b     | Shared BYOK runtime/panel/adapters                   | Wired: the shell AI dock serves every editor, with attachments (Office/PDF/OCR), presets and undo; real provider keys unrun                                            |
 | 10     | Exports, Tauri, PWA, CI, cleanup                     | Every editor exports through the shell; Docs paginated PDF and page images; LibreOffice converter wired. Desktop on hold (owner); deb not rebuilt; CI unrun            |
@@ -441,7 +441,7 @@ fills, bulk ranges) are refused for mixed undo; it is not an engine rollback.
 Implemented pieces include the canonical `AgentSurface`/RPC contracts in
 `packages/platform`, `AgentLoop`, BYOK vault/transport/session, the Svelte panel,
 selection queues/presets, browser-safe catalogs and adapters for Docs, Sheets, PDF,
-Code & Text, Design and the new Slides. The production shell dock is mounted with
+Code & Text, Design and Slides. The production shell dock is mounted with
 tab sessions, trusted attachments, the Docs writer/queue/track ports and one-click
 Docs/Sheets presets; the Docs and Sheets React panels are retired. Mixed
 source/output undo is in place (4.7). Browser coverage with a mocked provider:

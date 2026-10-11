@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Tables in the new Slides (docs/spec/editors.md, Tables): insert one, type into its
+// Tables in Slides (docs/spec/editors.md, Tables): insert one, type into its
 // cells, add a row, save as PowerPoint and open it again as a table.
 import { expect, test } from '@playwright/test'
 import { resolve } from 'node:path'

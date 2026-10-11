@@ -488,7 +488,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   provider is configured.
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
   button that opens the whole group below it, as in Excel; the band never scrolls a
-  command out of reach. A new workbook (and a new Slides deck) starts clean.
+  command out of reach. A new workbook (and a new deck) starts clean.
   On a phone a dialog card fits the window: below its 420px floor it takes the window's
   width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
   Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the
@@ -547,7 +547,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   - Present shows the notes in a presenter view: current and next slide, notes, slide
     number and elapsed time, with the audience view in its own window.
 - **Opening PowerPoint files (8b step 5).**
-  - Home's "New Slides" opens the new Slides on a blank 16:9 deck (1920 × 1080). A new
+  - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
     deck saves as `.gladoffice`; Export writes PowerPoint.
   - A `.pptx` opens in a Slides tab, in the Slides editor. What the editor cannot edit
     yet (`compatReasons`, [pptx-mapping.md](pptx-mapping.md), Not yet editable: charts
@@ -565,7 +565,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
     (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
     not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
 lacks are named` (e2e/web/slides-import.spec.ts).
-  - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx` **onto the original
+  - **Saving.** A `.pptx` edited in Slides saves as `.pptx` **onto the original
     file** (pptx-mapping.md, Saving onto the original): untouched slides and elements
     keep their XML byte for byte, so masters, layouts, theme, charts, SmartArt, media and
     embedded objects survive; only what the user changed is rewritten. The first save
@@ -591,8 +591,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `complex pptx lists what the editor cannot edit yet`
   - `placeholder-only deck opens in Slides`
   - `a pptx with features the editor cannot edit yet opens in Slides and lists them`
-  - `a pptx edited in the new Slides saves as pptx after asking where`
-  - `New Slides opens a blank deck in the new Slides`
+  - `a pptx edited in Slides saves as pptx after asking where`
+  - `New Slides opens a blank deck in Slides`
   - `per-run text styles survive save and export`
   - `a deck shows a slide rail and speaker notes, and notes survive save`
   - `a deck exports as PowerPoint`
@@ -711,7 +711,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
 ### Rich text (phase 8a)
 
 Text boxes carry per-run styling, so one word can be bold or another colour. It is the
-text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
+text model of Design, Web & App and Slides (PPTX text runs map onto it).
 
 - **Model** (`TextElement`, `.gladoffice` schema 2):
   - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
@@ -769,10 +769,10 @@ text model of Design, Web & App and the new Slides (PPTX text runs map onto it).
   - `templates stay plain and validate`
   - `a text edit session with style commands is one undo step`
 
-### Tables (new Slides P1, schema 3)
+### Tables (Slides P1, schema 3)
 
 A `table` element: a grid of cells with rich text, shared by Design, Web & App and the
-new Slides, and a real PowerPoint table on import and export.
+Slides, and a real PowerPoint table on import and export.
 
 - **Model** (`TableElement`): `columns` (widths, px) and `rows` (`{ height, cells }`),
   so the box is their sum. A cell has `text` and optional `paragraphs` (the rich-text
@@ -814,11 +814,11 @@ tables`, `a table is inserted, edited, saved as pptx and reopened`, `table style
 and bands under the cells own fills`, `a styled right-to-left table saves its look as cell
 fills`.
 
-### Charts (new Slides P1, schema 3)
+### Charts (Slides P1, schema 3)
 
 A `chart` element holds its data and options; it is drawn by the same chart layout as
 the PowerPoint renderer, so a chart looks the same in the editor, in exports and after a
-round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
+round trip through PowerPoint. Shared by Slides, Design and Web & App.
 
 - **Model** (`ChartElement.chart`): `type` (column, bar, line, area, pie, doughnut,
   scatter, radar, combo: clustered columns and lines, each series on the primary or the
@@ -856,7 +856,7 @@ round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
 pptx`.
 
-### Video and audio (new Slides P1, schema 3)
+### Video and audio (Slides P1, schema 3)
 
 A `media` element plays a video or an audio clip embedded in the document.
 
@@ -889,7 +889,7 @@ A `media` element plays a video or an audio clip embedded in the document.
   `pptx video and audio import and export as media`, `a video is inserted, played and
 saved as pptx`.
 
-### Editing additions (new Slides P2, 2026-10-10)
+### Editing additions (Slides P2, 2026-10-10)
 
 - **Superscript and subscript:** a run's `baseline` (`super`, `sub`; schema 3), drawn at
   two thirds of the size, raised or lowered (`text/dom.ts`, `export/svg.ts`). The text
@@ -926,7 +926,7 @@ PowerPoint's groups and inserts a cube`.
 Enter to edit, and superscript from the toolbar`, `a slide number shows each slide's
 number`, `Change Shape keeps the shape and swaps its outline`, `switch row and column`, `links on text runs`.
 
-### Layouts and placeholders (new Slides P2)
+### Layouts and placeholders (Slides P2)
 
 - **Model (schema 3):** `ArtboardDocument.layouts` (`{ id, name, placeholders }`, each
   placeholder a `role` — title, subtitle, body, body2, heading, heading2 — with its box
@@ -949,7 +949,7 @@ number`, `Change Shape keeps the shape and swaps its outline`, `switch row and c
 by role`, `pptx layouts and placeholder roles import`, `a slide is added with a layout
 and its prompts show on the canvas only`.
 
-### Slide Master view (new Slides P2)
+### Slide Master view (Slides P2)
 
 - **Model:** `ArtboardDocument.masters` lists the slide master and its layouts as pages
   (`MasterPage`: `id`, `name`, `kind` master or layout, `layout` the `SlideLayout` id a
@@ -984,7 +984,7 @@ graphics on the slides`, `an edited layout saves into slideLayoutN.xml and untou
 slides stay byte-identical`, `slide master view edits a layout and the slides follow`
   (E2E).
 
-### Slides rail and views (new Slides P2)
+### Slides rail and views (Slides P2)
 
 - **Cut, copy and paste slides:** the rail's right-click menu, PowerPoint's: Cut, Copy,
   the three paste options (Paste, Paste: keep source formatting, Paste as picture); New
@@ -1028,7 +1028,7 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `the thumbnail menu follows PowerPoint's`.
 
-### Bullets and numbering (new Slides P3)
+### Bullets and numbering (Slides P3)
 
 - **Model (schema 3, per text box):** `bulletChar` (the symbol, default •), `bulletColor`,
   `bulletSize` (% of the text, 25–400), `numberStyle` (`arabicPeriod` 1., `arabicParenR`
@@ -1043,7 +1043,7 @@ was`, `the thumbnail menu follows PowerPoint's`.
 - **Acceptance:** `list markers follow the numbering style and start`, `bullets and
 numbering round-trip through PowerPoint`.
 
-### Text direction and columns (new Slides P3)
+### Text direction and columns (Slides P3)
 
 - **Model (schema 3):** `TextElement.vertical` — `vert` (rotated 90°, top to bottom),
   `vert270` (rotated 270°, bottom to top) or `stacked` (letters upright, one under the
@@ -1059,7 +1059,7 @@ numbering round-trip through PowerPoint`.
   compatibility mode.
 - **Acceptance:** `vertical text and columns round-trip through PowerPoint`.
 
-### Text box options (new Slides P3)
+### Text box options (Slides P3)
 
 PowerPoint's Format Shape › Text Options › Text Box, in the text toolbar's Text Box
 Options menu.
@@ -1089,7 +1089,7 @@ Options menu.
   `internal margins and wrap round-trip through PowerPoint`, `a PowerPoint text box keeps
 its box and default margins`, `text box margins pad the SVG text`.
 
-### Text highlight (new Slides P3)
+### Text highlight (Slides P3)
 
 - A run's `highlight` (schema 3, run only like `href`) paints a colour behind its text:
   the text toolbar's Text Highlight Color offers PowerPoint's fifteen colours and No
@@ -1097,7 +1097,7 @@ its box and default margins`, `text box margins pad the SVG text`.
   `<a:rPr><a:highlight>` imports and exports as it.
 - **Acceptance:** `a highlighted run round-trips as <a:highlight>`.
 
-### Comments (new Slides P3)
+### Comments (Slides P3)
 
 - **Model (schema 3):** `Page.comments` — `id`, `author`, `text`, `at` (ISO time), `x`
   and `y` (page px, where its badge sits). Which comment of the file each one is
@@ -1116,7 +1116,7 @@ its box and default margins`, `text box margins pad the SVG text`.
 - **Acceptance:** `comments round-trip through PowerPoint`, `a comment is posted and
 deleted in the pane` (E2E).
 
-### Find and Replace (new Slides P3)
+### Find and Replace (Slides P3)
 
 - **Ctrl/⌘+F** opens Find, **Ctrl/⌘+H** Find and Replace (PowerPoint's keys): a bar over
   the canvas searches every text of the document, text boxes, grouped text and table
@@ -1128,7 +1128,7 @@ deleted in the pane` (E2E).
   `replaces one match keeping its run style, or all of them`, `find and replace across
 the slides` (E2E).
 
-### Context menus (new Slides P2)
+### Context menus (Slides P2)
 
 - **Elements:** PowerPoint's order: Cut, Copy, Paste; the element's own commands (Edit
   Text, Change Shape, Edit Points, table commands); Group or Ungroup; the four order
@@ -1158,7 +1158,7 @@ geometry`, `set as default shape styles the shapes inserted after it`, `the defa
 shape round-trips through PowerPoint`, `the slide background menu follows PowerPoint's`,
   `guides round-trip through PowerPoint`, `guides drag, snap and drag off` (E2E).
 
-### Picture and texture fill (new Slides P3)
+### Picture and texture fill (Slides P3)
 
 - **Model (schema 3):** `ShapeElement.fillImage`, shaped like a page's background picture
   (`src`, `mode` stretch or tile, `tile` size in page px, `transparency` 0–1), drawn
@@ -1175,7 +1175,7 @@ shape round-trips through PowerPoint`, `the slide background menu follows PowerP
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
 small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
 
-### Pattern fill, group fill and bevel (new Slides P3)
+### Pattern fill, group fill and bevel (Slides P3)
 
 - **Pattern fill (schema 3):** `ShapeElement.fillPattern` (`preset`, PowerPoint's
   `ST_PresetPatternVal`, `fg`, `bg`), drawn instead of `fill`, which keeps the foreground.
@@ -1197,7 +1197,7 @@ shape with <a:grpFill/> takes its group's fill`, `a top bevel draws as a lightin
 gradient and round-trips`, `a pattern fill draws PowerPoint's 8 × 8 cell in its two
 colours`, `the fill popover sets a pattern fill` (E2E).
 
-### Themes (new Slides P3)
+### Themes (Slides P3)
 
 - **Design › Themes** (the page toolbar of a deck): eight themes (Office, Ocean, Sunset,
   Forest, Berry, Terracotta, Royal, Earth), each a colour scheme and a heading and body
@@ -1217,7 +1217,7 @@ colours`, `the fill popover sets a pattern fill` (E2E).
 slide`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
 unless the theme changed`.
 
-### WordArt (new Slides P3)
+### WordArt (Slides P3)
 
 - **Twelve WordArt styles** (`text/wordArt.ts`): fill, outline and shadow combinations in
   the deck's theme colours (Dark 1, Light 1, Dark 2 and the accents, with tints and
@@ -1259,7 +1259,7 @@ each band's text inside the band`, `an envelope warp exports its glyphs, each wi
 own transform`, `the
 Transform gallery warps WordArt` (E2E).
 
-### Shape Styles (new Slides P3)
+### Shape Styles (Slides P3)
 
 - **Model:** `ArtboardDocument.theme` (schema 3): the deck's colour scheme (`dk1`, `lt1`,
   `dk2`, `lt2`, `accent1`–`accent6`, `hlink`, `folHlink`) and fonts (`major` for headings,
@@ -1272,7 +1272,7 @@ Transform gallery warps WordArt` (E2E).
 - **Acceptance:** `shape styles combine theme fills and outlines, dashed included`, `a
 style replaces the fill, outline and shadow`.
 
-### Gradient variations (new Slides P3)
+### Gradient variations (Slides P3)
 
 - **The colour picker's Gradient tab** (fills that take a gradient) shows PowerPoint's
   Light and Dark Variations of the colour it opened with, each in four directions (down,
@@ -1280,7 +1280,7 @@ style replaces the fill, outline and shadow`.
   from the colour to a 50 % shade (`gradientVariation` in `utils/fills.ts`).
 - **Acceptance:** `gradient variations run light and dark in four directions`.
 
-### Shape outline (new Slides P3)
+### Shape outline (Slides P3)
 
 - **Model (schema 3, shapes):** `strokeGradient` (a `GradientFill`; `stroke` keeps its
   first stop for what draws one colour), `strokeCap` (`flat`, `round`, `square`),
@@ -1296,7 +1296,7 @@ style replaces the fill, outline and shadow`.
 - **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
 join round-trip through PowerPoint`.
 
-### Shape and picture effects (new Slides P3)
+### Shape and picture effects (Slides P3)
 
 - **Model (schema 3, shapes and pictures):** `glow` (`color`, `size` px), `softEdge`
   (px) and `reflection` (`size` 0–1 of the height, `distance` px, `transparency` 0–1),
@@ -1324,7 +1324,7 @@ join round-trip through PowerPoint`.
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
-### Header and Footer (new Slides P3)
+### Header and Footer (Slides P3)
 
 - **Insert › Header & Footer** (the Text panel): Date and time, updating automatically
   (today, in the reader's format) or fixed (text as typed); Slide number; Footer (text);
@@ -1338,7 +1338,7 @@ and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 - **Acceptance:** `header and footer boxes go on every slide but the title`, `a date field
 round-trips through PowerPoint`.
 
-### Slide timings (new Slides P3)
+### Slide timings (Slides P3)
 
 - **Model:** `Page.advanceAfter` (ms): PowerPoint's Advance Slide › After. The Animate
   panel's transition section sets it (empty: on click only).
@@ -1352,7 +1352,7 @@ round-trips through PowerPoint`.
 - **Acceptance:** `slide timings round-trip through PowerPoint`, `a timed slide advances
 on its own`.
 
-### Motion paths (new Slides P3)
+### Motion paths (Slides P3)
 
 - **Effect `path`** with `ElementAnimation.path`: SVG path data (M, L, C, Z) in page px,
   from the element's own position. The Animate panel's Motion Paths gallery has
@@ -1365,7 +1365,7 @@ on its own`.
 - **Acceptance:** `a motion path plays along its path and stays at its end`,
   `motion paths round-trip through PowerPoint`.
 
-### By Paragraph builds (new Slides P3)
+### By Paragraph builds (Slides P3)
 
 - **Model:** `ElementAnimation.byParagraph` on a text box's effect: PowerPoint's Effect
   Options › Sequence › By Paragraph (first-level paragraphs; levels are not grouped).
@@ -1382,7 +1382,7 @@ on its own`.
 - **Acceptance:** `a by-paragraph build plays paragraph by paragraph`, `paragraph builds
 round-trip through PowerPoint`.
 
-### Remove Background (new Slides P3)
+### Remove Background (Slides P3)
 
 - **Picture Tools › Remove Background** (the picture toolbar and its menu): a dialog with
   the picture on a checkerboard, the colour to remove (its corners' to start with; a click
@@ -1397,7 +1397,7 @@ round-trip through PowerPoint`.
 inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
 transparent picture` (E2E).
 
-### SmartArt (new Slides P3)
+### SmartArt (Slides P3)
 
 - **Insert › SmartArt** (the Elements panel): Vertical List, Basic Process, Basic Cycle,
   Organization Chart, Basic Pyramid, Basic Matrix and Basic Venn, each a group of shapes
@@ -1409,7 +1409,7 @@ transparent picture` (E2E).
 - **Acceptance:** `every layout is a group of shapes with text in its box`, `inserted
 SmartArt round-trips through PowerPoint as its shapes and text`.
 
-### Equations (new Slides P3)
+### Equations (Slides P3)
 
 - **Model:** an equation is a picture with `ImageElement.equation`, its LaTeX. The
   picture is the formula drawn by the browser's MathML (the same LaTeX → OMML → MathML
@@ -1425,7 +1425,7 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
   `the equation dialog inserts and updates a formula`.
 
-### Zoom (new Slides P3)
+### Zoom (Slides P3)
 
 - **Model:** a zoom is a picture of its target with a page link and `ImageElement.zoom`
   (`kind` `slide` or `section`, `section` the section's id, `return` to come back). Its
@@ -1444,7 +1444,7 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **Acceptance:** `zooms round-trip through PowerPoint as linked pictures`, `a PowerPoint
 slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E).
 
-### Morph (new Slides P3)
+### Morph (Slides P3)
 
 - **Model:** `TransitionEffect` `morph`, on the slide Morph moves to (Animate panel, Page
   transition).
@@ -1461,7 +1461,7 @@ slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E
 tweens what the slides share and fades the rest of the old one`, `morph round-trips
 through PowerPoint`.
 
-### Custom slide shows (new Slides P3)
+### Custom slide shows (Slides P3)
 
 - **Model:** `ArtboardDocument.customShows` (`id`, `name`, `pages`: page ids in play
   order). A slide that is deleted drops out of every show.
@@ -1478,7 +1478,7 @@ through PowerPoint`.
 - **Acceptance:** `custom shows round-trip through PowerPoint`, `a custom show plays its
 slides in its order` (E2E).
 
-### Slide show tools (new Slides P2)
+### Slide show tools (Slides P2)
 
 - **Pen:** Ctrl/⌘+P or the show toolbar; drag to draw on the slide; E erases the slide's
   ink; Ctrl/⌘+A or Esc puts the pen down. Ink stays on its slide for the show and is
@@ -1495,7 +1495,7 @@ slides in its order` (E2E).
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
   `the pen draws in the show and B blanks the screen` (E2E).
 
-### Emphasis and exit animations (new Slides P2)
+### Emphasis and exit animations (Slides P2)
 
 - **Effects:** entrance (fade, fly in from four sides, zoom, wipe, typewriter), emphasis
   (`pulse`, `spin`, `grow` (Grow/Shrink), `teeter`) and exit (`disappear`, `fade-out`,
@@ -1518,7 +1518,7 @@ slides in its order` (E2E).
   `emphasis and exit effects round-trip through PowerPoint`, `add animation lists
 several effects on one element` (E2E).
 
-### Paragraph controls (new Slides P2)
+### Paragraph controls (Slides P2)
 
 - **Which paragraphs:** while a box is being edited, a paragraph command applies to the
   paragraphs the selection touches (the caret's paragraph when it is collapsed);
@@ -1539,7 +1539,7 @@ several effects on one element` (E2E).
 paragraphs round-trip through PowerPoint`, `a paragraph's direction keeps in the
 model and the editor`.
 
-### Format Background (new Slides P2)
+### Format Background (Slides P2)
 
 - **The pane:** with nothing selected, the toolbar's Background button opens Format
   Background: a solid colour or a gradient (the colour picker), or a picture (upload;
@@ -1562,7 +1562,7 @@ model and the editor`.
 tiled`, `hide background graphics hides the master shapes and saves showMasterSp`,
   `format background applies a picture to all slides` (E2E).
 
-### Print (new Slides P2)
+### Print (Slides P2)
 
 - **File › Print and Ctrl/⌘+P** open the Print dialog (every artboard kind). It previews
   the sheets with the same renderer the canvas uses, one sheet at a time.
