@@ -129,6 +129,22 @@ describe('Docs shared agent surface', () => {
     expect(f.text(0)).toBe('Manual Alpha original.')
   })
 
+  it('a captured selection follows manual edits made before and between tool calls', async () => {
+    const f = fixture()
+    // "Beta" in the second paragraph
+    f.editor.commands.setTextSelection({ from: 18, to: 22 })
+    const selection = value(f.adapter.captureSelection())
+    f.editor.commands.insertContentAt(1, 'Typed ')
+    await f.begin(selection.id)
+    value(await f.call('get_document_context', {}))
+    // the user types at the start of the selected text while the model thinks
+    f.editor.commands.insertContentAt(24, 'XX')
+    expect(f.text(1)).toBe('XXBeta original.')
+    value(await f.call('replace_selection', { html: 'Gamma' }))
+    expect(f.text(0)).toBe('Typed Alpha original.')
+    expect(f.text(1)).toBe('XXGamma original.')
+  })
+
   it('a read-only document refuses edits', async () => {
     const f = fixture()
     f.state.editable = false
