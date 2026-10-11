@@ -270,11 +270,6 @@ export const ko = {
     '스파크라인 {count}개를 삽입했습니다(선택 영역 오른쪽 열). ⌘S로 파일에 저장합니다.',
   appSaveHeldStranded:
     '피벗 테이블/표는 새 시트 및 행/열 변경과 한 번에 저장할 수 없습니다. 먼저 구조를 저장한 후 피벗 테이블/표를 추가하십시오.',
-  appSaveSecondCanceled:
-    '두 번째 저장 단계가 취소되었습니다. 구조는 저장되었지만 피벗 테이블/표/이름 범위는 아직 기록되지 않았습니다.',
-  appSavedTwoPhase: '저장했습니다.',
-  appSaveSecondFailed:
-    '구조는 저장되었지만 두 번째 단계(피벗 테이블/표/이름 범위)가 실패했습니다: {reason}',
   // AI session / status bar
   appReadyInitial: '준비 완료 — 로컬 결정적 AI 명령을 사용할 수 있습니다.',
   // Streaming load / edit gating
@@ -526,15 +521,11 @@ export const ko = {
   appCsvExportedActiveOnly:
     'CSV는 시트 하나만 포함합니다 — 활성 시트 "{name}"을(를) {path}(으)로 내보냈습니다.',
   appCsvExportFailed: 'CSV를 내보낼 수 없습니다.',
-  appDemoNoSave:
-    '데모 모드의 편집은 메모리에만 저장됩니다 — 디스크에 저장하려면 XLSX 파일을 여십시오.',
   appFilterSnapshotFailed: '필터 상태의 스냅숏을 만들 수 없습니다.',
   appColorFiltersUnsaveable:
     '색 필터는 아직 XLSX로 저장할 수 없습니다 — 먼저 해제한 후 저장하십시오.',
-  appNoEditsToSave: '아직 저장할 편집 내용이 없습니다.',
   appSheetOrderReadFailed: '시트 순서를 읽을 수 없습니다 — 다시 시도하십시오.',
   appSavingEdits: '편집 {count}개를 저장하는 중…',
-  appSaveCanceled: '저장을 취소했습니다.',
   appSaved: '저장했습니다.',
   appSaveFailed: '통합 문서를 저장할 수 없습니다.',
   appCfRuleUnsaveable:
@@ -654,7 +645,6 @@ export const ko = {
   appSaveTitle: '저장(⌘S)',
   appUndo: '실행 취소',
   appRedo: '다시 실행',
-  appOpenWorkbookTitle: '통합 문서 열기(⌘O)',
   // Chart text dialog
   appCategoryAxisTitle: '항목 축 제목',
   appValueAxisTitle: '값 축 제목',

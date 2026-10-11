@@ -8,7 +8,6 @@ import {
   MAX_CREATE_DOCUMENT_TITLE_CHARS,
   MAX_CSV_EXPORT_CHARS,
   MAX_SAVE_EDITS,
-  SAVE_EDITS_CHUNK_JSON_MAX,
 } from './ipc-channels'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
@@ -715,28 +714,8 @@ export const workbookFileSchema = z
         .strict(),
     ),
     readOnly: z.boolean(),
-    /// Converted .xls import: the first save opens a Save As dialog,
-    /// so background flows (AutoSave) must not trigger mode 'save'.
-    needsSaveAs: z.boolean().optional(),
-    /// The shell's "New spreadsheet" before its first save: still needsSaveAs
-    /// for Ctrl+S, but AutoSave and the recovery copy keep running (a quiet
-    /// save writes the backing temp file in place, no dialog).
+    /// A new workbook before its first save.
     unsavedNew: z.boolean().optional(),
-    /// CSV session: the original .csv on disk. Save keeps the CSV identity —
-    /// the renderer sends csvContent with the save and the main process
-    /// writes it back here. Background flows (AutoSave, crash recovery)
-    /// stand down: silently flattening the file would lose data.
-    csvPath: z.string().min(1).optional(),
-    /// The source CSV had no data rows; the renderer opens a blank grid with one notice.
-    emptyCsv: z.boolean().optional(),
-    /// Session opened from a restored crash-recovery copy: Save silently
-    /// writes back to the original file, and the 30s recovery writer stands
-    /// down (it would overwrite the copy the sidecar is streaming from).
-    restoredFromRecovery: z.boolean().optional(),
-    /// Very large worksheet XML entries use too much memory in the current
-    /// string-based patcher to rewrite safely every 30 seconds. Manual Save
-    /// remains available; only the background crash-recovery copy is disabled.
-    automaticRecoveryDisabled: z.boolean().optional(),
     /// Theme palette as #RRGGBB in theme index order [lt1, dk1, lt2, dk2,
     /// accent1-6, hlink, folHlink]; absent without a readable theme.
     themeColors: z.array(z.string()).length(12).optional(),
@@ -1593,55 +1572,14 @@ const workbookPivotAddSchema = z
   })
   .strict()
 
-/// Chunked transfer for edit sets too large to inline in one save request.
-/// The renderer opens a transfer, uploads ordered slices, then references the
-/// transfer from the save request; the main process concatenates the slices
-/// back into one edits array before applying.
-interface WorkbookSaveEditsBegin {
-  sessionId: string
-  transferId: string
-  total: number
-}
-
-export const workbookSaveEditsChunkSchema = z
-  .object({
-    sessionId: z.string().uuid(),
-    transferId: z.string().uuid(),
-    /// 0-based slice index; chunks must arrive in order.
-    seq: z.number().int().nonnegative(),
-    /// JSON-serialized WorkbookCellEdit[]: the bridge parses and validates it
-    /// against workbookCellEditSchema before storing.
-    editsJson: z.string().min(2).max(SAVE_EDITS_CHUNK_JSON_MAX),
-  })
-  .strict()
-
-/// Renderer-initiated cleanup when an upload or its save fails: frees the
-/// accumulated edits immediately instead of waiting for the idle expiry.
-interface WorkbookSaveEditsAbort {
-  sessionId: string
-  transferId: string
-}
-
 export const workbookSaveRequestSchema = z
   .object({
     sessionId: z.string().uuid(),
     mode: z.enum(['save', 'save-as']),
-    /// Restored crash-recovery session writing back to the original file: the
-    /// change is the workbook bytes themselves, so the request is valid with
-    /// an otherwise empty payload (like an explicit Save As).
-    restoreWriteBack: z.boolean().optional(),
-    /// Background save (AutoSave, AI-run autosave): an unsaved new workbook
-    /// then writes its backing file in place instead of asking where to save.
-    quiet: z.boolean().optional(),
-    /// CSV session in-place save: the active sheet serialized as CSV text.
-    /// Written back to the session's original .csv after the xlsx save.
-    csvContent: z.string().max(MAX_CSV_EXPORT_CHARS).optional(),
+    /// The first phase of a two-phase save: open its output as a session of its
+    /// own, so the second phase can apply to it.
+    reopen: z.boolean().optional(),
     edits: z.array(workbookCellEditSchema).max(MAX_SAVE_EDITS),
-    /// Edit sets above MAX_SAVE_EDITS arrive through the chunked transfer
-    /// (saveEditsBegin/saveEditsChunk) instead of inline: the request then
-    /// carries the transfer id and an empty edits array, and the main process
-    /// splices the accumulated chunks back in before applying.
-    editsTransferId: z.string().uuid().optional(),
     bulkConstantFills: z.array(workbookBulkConstantFillSchema).max(1_000).optional(),
     structuralOps: z.array(workbookStructuralOpSchema).max(1_000),
     chartEdits: z.array(workbookChartEditSchema).max(100),
@@ -1810,11 +1748,8 @@ export const workbookSaveRequestSchema = z
   .strict()
   .refine(
     (request) =>
-      // Explicit Save As and the restore write-back are valid requests even
-      // with nothing to apply: they write the unchanged workbook to a path.
+      // An explicit Save As is valid even with nothing to apply.
       request.mode === 'save-as' ||
-      request.restoreWriteBack === true ||
-      request.editsTransferId !== undefined ||
       request.edits.length > 0 ||
       (request.bulkConstantFills?.length ?? 0) > 0 ||
       request.structuralOps.length > 0 ||
@@ -1844,15 +1779,8 @@ export const workbookSaveRequestSchema = z
     message: 'Sheet operations need the final sheet order.',
   })
 
-type WorkbookSaveResult =
-  | {
-      canceled: true
-      /// The user picked the CSV format in the Save As dialog: no xlsx was
-      /// written; the renderer serializes the active sheet to this path via
-      /// the CSV export channel instead.
-      csvSaveAsPath?: string | undefined
-    }
-  | { canceled: false; file: WorkbookFile; touchedEntries: string[] }
+/// `file`: the written workbook as a session of its own, for a `reopen` request.
+type WorkbookSaveResult = { file?: WorkbookFile | undefined }
 
 interface WorkbookMediaRequest {
   sessionId: string
@@ -1908,7 +1836,6 @@ export type WorkbookNoteState = z.infer<typeof workbookNoteStateSchema>
 export type WorkbookSheetOp = z.infer<typeof workbookSheetOpSchema>
 export type WorkbookFilterState = z.infer<typeof workbookFilterStateSchema>
 export type WorkbookSaveRequest = z.infer<typeof workbookSaveRequestSchema>
-type WorkbookSaveEditsChunk = z.infer<typeof workbookSaveEditsChunkSchema>
 export type WorkbookRangeResult = z.infer<typeof workbookRangeResultSchema>
 type WorkbookCellRecord = z.infer<typeof workbookCellRecordSchema>
 /// The sheet's saved print settings as parsed from the file.
@@ -1958,24 +1885,11 @@ type WorkbookPrintResult = { ok: true } | { ok: false; error?: string | undefine
 export interface WorkbookExportCsvRequest {
   fileName: string
   content: string
-  /// The exported sheet carries formulas — CSV keeps their values only, so
-  /// the shell offers Save As .xlsx first (Excel's warning flow).
-  hasFormulas: boolean
   /// Set when the workbook has more sheets than the exported one.
   activeSheetName?: string | undefined
-  /// Write straight to this path (from the Save As dialog's CSV pick)
-  /// instead of opening another save dialog.
-  targetPath?: string | undefined
 }
 
-type WorkbookExportCsvResult =
-  | {
-      canceled: true
-      /// The user chose "Save as .xlsx" in the formula-loss warning; the
-      /// renderer routes into the regular Save As flow instead.
-      saveAsXlsxInstead?: boolean | undefined
-    }
-  | { canceled: false; path: string }
+type WorkbookExportCsvResult = { canceled: true } | { canceled: false; path: string }
 
 /// AI create_document: a new standalone file written into the default save
 /// folder (no dialog) under a unique sanitized name and opened in a new tab.
@@ -2117,14 +2031,6 @@ export interface DesktopApi {
   /// null when the source vanished between listing and capture.
   captureScreenSource(request: ScreenCaptureRequest): Promise<ScreenCaptureResult | null>
   saveWorkbookEdits(request: WorkbookSaveRequest): Promise<WorkbookSaveResult>
-  /// Chunked upload of a large save's cell edits (above MAX_SAVE_EDITS):
-  /// begin a transfer, send ordered slices, then reference the transfer via
-  /// editsTransferId in the following save/recovery request.
-  beginSaveEditsTransfer(request: WorkbookSaveEditsBegin): Promise<void>
-  sendSaveEditsChunk(request: WorkbookSaveEditsChunk): Promise<void>
-  /// Frees an unconsumed transfer after a failed upload or save; silent no-op
-  /// if the transfer was already consumed or expired.
-  abortSaveEditsTransfer(request: WorkbookSaveEditsAbort): Promise<void>
   /// Rename a still-untitled workbook after AI-generated content (no-op unless
   /// the file still carries the shell's auto-created untitled name).
   autoRenameWorkbook(
@@ -2134,8 +2040,6 @@ export interface DesktopApi {
   exportPdf(request: WorkbookExportPdfRequest): Promise<WorkbookExportPdfResult>
   printWorkbook(request: WorkbookExportPdfRequest): Promise<WorkbookPrintResult>
   exportCsv(request: WorkbookExportCsvRequest): Promise<WorkbookExportCsvResult>
-  /// First Save of a CSV session: native "keep this format?" dialog.
-  confirmCsvSave(): Promise<'csv' | 'xlsx' | 'cancel'>
   /// AI create_document: write a new standalone file into the default save
   /// folder (no dialog) and open it in a new tab.
   createDocument(request: WorkbookCreateDocumentRequest): Promise<WorkbookCreateDocumentResult>
@@ -2148,8 +2052,9 @@ export interface DesktopApi {
   onWorkbookRenamed(callback: (newName: string) => void): () => void
   /// Mirrors the pending-edit badge to the main process for the close guard.
   notifyPendingEdits(count: number): void
-  /// Main asks the renderer to save before closing; reply via reportCloseSaveResult.
-  onCloseSaveRequest(callback: () => void): () => void
+  /// The shell asks for the workbook's bytes (a save, or with `background` its
+  /// recovery copy); reply via reportCloseSaveResult.
+  onCloseSaveRequest(callback: (request?: { background?: boolean }) => void): () => void
   reportCloseSaveResult(ok: boolean): void
   /// Returns true once when this tab was opened via "New Spreadsheet" from the
   /// shell home.

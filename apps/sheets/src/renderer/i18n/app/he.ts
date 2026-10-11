@@ -250,10 +250,6 @@ export const he = {
   appSparklinesInserted: '{count} תרשימים זעירים הוספו בעמודה שמימין לבחירה — ⌘S שומר לקובץ.',
   appSaveHeldStranded:
     'לא ניתן לשמור טבלאות ציר/טבלאות יחד עם גיליונות חדשים ושינויי שורות/עמודות — שמור תחילה את המבנה, ואז הוסף את טבלאות הציר/הטבלאות.',
-  appSaveSecondCanceled:
-    'שלב השמירה השני בוטל — המבנה נשמר; טבלאות ציר/טבלאות/שמות מוגדרים טרם נכתבו.',
-  appSavedTwoPhase: 'נשמר.',
-  appSaveSecondFailed: 'המבנה נשמר, אך השלב השני (טבלאות ציר/טבלאות/שמות מוגדרים) נכשל: {reason}',
   appReadyInitial: 'מוכן לפקודת AI מקומית ודטרמיניסטית.',
   appPivotCellNoEdit: 'תא זה הוא חלק מטבלת ציר — עריכתו אינה נתמכת עדיין.',
   appAreaStreaming: 'אזור זה עדיין נטען בהזרמה — נסה לערוך אותו שוב בעוד רגע.',
@@ -477,13 +473,10 @@ export const he = {
   appCsvExportedActiveOnly:
     'קובצי CSV מכילים גיליון אחד בלבד — הגיליון הפעיל "{name}" יוצא אל {path}.',
   appCsvExportFailed: 'לא ניתן לייצא את ה-CSV.',
-  appDemoNoSave: 'עריכות הדגמה נשארות בזיכרון — פתח קובץ XLSX כדי לשמור לדיסק.',
   appFilterSnapshotFailed: 'לא ניתן לצלם את מצב המסננים.',
   appColorFiltersUnsaveable: 'מסנני צבע אינם ניתנים לשמירה כ-XLSX עדיין — נקה אותם לפני השמירה.',
-  appNoEditsToSave: 'אין עדיין עריכות לשמירה.',
   appSheetOrderReadFailed: 'לא ניתן לקרוא את סדר הגיליונות — נסה שוב.',
   appSavingEdits: 'שומר {count} עריכות…',
-  appSaveCanceled: 'השמירה בוטלה.',
   appSaved: 'נשמר.',
   appSaveFailed: 'לא ניתן לשמור את חוברת העבודה.',
   appCfRuleUnsaveable: 'לא ניתן לשמור כלל עיצוב מותנה זה בקובץ xlsx — השתמשו בסוג כלל אחר.',
@@ -592,7 +585,6 @@ export const he = {
   appSaveTitle: 'שמור (⌘S)',
   appUndo: 'בטל',
   appRedo: 'בצע שוב',
-  appOpenWorkbookTitle: 'פתח חוברת עבודה (⌘O)',
   appCategoryAxisTitle: 'כותרת ציר הקטגוריות',
   appValueAxisTitle: 'כותרת ציר הערכים',
   appTitleText: 'טקסט הכותרת',

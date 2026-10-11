@@ -2,11 +2,11 @@ import { ICommandService, IUndoRedoService } from '@univerjs/core'
 import { describe, expect, it, vi } from 'vitest'
 
 import { BULK_FILL_UNDO_COMMAND_ID, pushBulkFillUndo } from '../src/renderer/bulk-fill-undo'
-import { carriableSuffix, type CarriedUndoItem } from '../src/renderer/undo-carry'
+import type { UndoItem } from '../src/renderer/load-undo-artifacts'
 import type { UniverRuntime } from '../src/renderer/univer-state'
 
 describe('bulk constant-fill undo', () => {
-  it('uses serializable mutations that survive cross-save undo carrying', () => {
+  it('pushes plain-data undo and redo mutations', () => {
     let registered:
       | {
           handler: (
@@ -25,7 +25,7 @@ describe('bulk constant-fill undo', () => {
           ) => boolean
         }
       | undefined
-    let pushed: CarriedUndoItem | undefined
+    let pushed: UndoItem | undefined
     const commandService = {
       registerCommand: vi.fn((command) => {
         registered = command
@@ -72,7 +72,6 @@ describe('bulk constant-fill undo', () => {
     expect(pushed?.redoMutations).toEqual([
       { id: BULK_FILL_UNDO_COMMAND_ID, params: { fill, purgedCells, direction: 'redo' } },
     ])
-    expect(carriableSuffix([pushed!])).toEqual([pushed])
     expect(registered?.handler(undefined, pushed?.undoMutations[0]?.params as never)).toBe(true)
     expect(registered?.handler(undefined, pushed?.redoMutations[0]?.params as never)).toBe(true)
     expect(directions).toEqual(['undo', 'redo'])

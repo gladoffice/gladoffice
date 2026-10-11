@@ -264,20 +264,6 @@
     <div class="sheet-main">
       <section class="workbook-area">
         <div id="univer-container" class="spreadsheet"></div>
-        {#if s.emptyCsvNotice}
-          <div class="csv-empty-notice" role="status">
-            <span>{t('appCsvEmpty')}</span>
-            <button type="button" onclick={() => chrome.actions.openWorkbook()}
-              >{t('appOpenWorkbookTitle')}</button
-            >
-            <button
-              type="button"
-              class="csv-empty-notice-close"
-              aria-label={t('appClose')}
-              onclick={() => chrome.actions.dismissCsvNotice()}>×</button
-            >
-          </div>
-        {/if}
       </section>
       <StatusBar bind:statsMenuAt />
     </div>

@@ -286,11 +286,6 @@ export const pt = {
     '{count} minigráfico(s) inserido(s) na coluna à direita da seleção — ⌘S salva no arquivo.',
   appSaveHeldStranded:
     'Tabelas Dinâmicas/tabelas não podem ser salvas junto com novas planilhas e alterações de linhas/colunas — salve a estrutura primeiro e depois adicione as Tabelas Dinâmicas/tabelas.',
-  appSaveSecondCanceled:
-    'A segunda fase de salvamento foi cancelada — a estrutura foi salva; Tabelas Dinâmicas/tabelas/nomes definidos ainda não foram gravados.',
-  appSavedTwoPhase: 'Salvo.',
-  appSaveSecondFailed:
-    'A estrutura foi salva, mas a segunda fase (Tabelas Dinâmicas/tabelas/nomes definidos) falhou: {reason}',
   appReadyInitial: 'Pronto para um comando de IA local e determinístico.',
   appPivotCellNoEdit:
     'Esta célula faz parte de uma Tabela Dinâmica — a edição ainda não é suportada.',
@@ -554,15 +549,11 @@ export const pt = {
   appCsvExportedActiveOnly:
     'Arquivos CSV contêm apenas uma planilha — a planilha ativa “{name}” foi exportada para {path}.',
   appCsvExportFailed: 'Não foi possível exportar o CSV.',
-  appDemoNoSave:
-    'Edições de demonstração ficam na memória — abra um arquivo XLSX para salvar no disco.',
   appFilterSnapshotFailed: 'Não foi possível capturar o estado dos filtros.',
   appColorFiltersUnsaveable:
     'Filtros de cor ainda não podem ser salvos como XLSX — limpe-os antes de salvar.',
-  appNoEditsToSave: 'Ainda não há edições para salvar.',
   appSheetOrderReadFailed: 'Não foi possível ler a ordem das planilhas — tente novamente.',
   appSavingEdits: 'Salvando {count} edição(ões)…',
-  appSaveCanceled: 'Salvamento cancelado.',
   appSaved: 'Salvo.',
   appSaveFailed: 'Não foi possível salvar a pasta de trabalho.',
   appCfRuleUnsaveable:
@@ -681,7 +672,6 @@ export const pt = {
   appSaveTitle: 'Salvar (⌘S)',
   appUndo: 'Desfazer',
   appRedo: 'Refazer',
-  appOpenWorkbookTitle: 'Abrir Pasta de Trabalho (⌘O)',
   appCategoryAxisTitle: 'Título do Eixo de Categorias',
   appValueAxisTitle: 'Título do Eixo de Valores',
   appTitleText: 'Texto do título',

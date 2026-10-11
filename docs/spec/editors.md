@@ -462,7 +462,19 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   formula bar, and the dialogs the ribbon and the keyboard open.
 - **Saving.** Every save goes through the shell (`EditorHandle.save`), which owns
   Save, Save As and the recovery copy, as in Docs: there is no AutoSave pill and no
-  editor-side recovery timer.
+  editor-side recovery timer. A capture applies the whole edit journal to the
+  original archive in the worker and leaves the live workbook as it is; only the
+  first phase of a two-phase save (structure, then held tables, PivotTables and
+  names) opens its output as a worker session. A user save shows "Saving N edit(s)…"
+  until the bytes are ready and "Saved." once the shell reports the file written; a
+  background capture shows nothing. Each finished step restarts the shell's capture
+  timeout. Save is enabled while the tab has unsaved changes: a committed edit marks
+  them (opening the cell editor does not), a clean save clears them. Acceptance:
+  `the Sheets header has no AutoSave pill`,
+  `a save opens no worker session unless it is the first phase of a split save`,
+  `a save clears its "Saving N edit(s)" status once the bytes are ready`,
+  `a background capture shows no status, even when it fails`,
+  `each finished save step restarts the shell capture timeout`.
 - **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
   buttons and menu options as data. Every entry runs a command string; the ribbon,
   its menus and the keyboard shortcuts all go through the same dispatcher. Strings that

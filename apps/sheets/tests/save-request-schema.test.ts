@@ -1,5 +1,5 @@
 /**
- * The main process parses every save through workbookSaveRequestSchema, so its
+ * The bridge parses every save through workbookSaveRequestSchema, so its
  * "at least one edit" refine must exempt explicit Save As — a clean workbook
  * saved to a new path is a valid request with nothing to apply.
  */
@@ -43,11 +43,12 @@ describe('workbookSaveRequestSchema', () => {
     expect(() => workbookSaveRequestSchema.parse(emptyRequest('save'))).toThrow(/at least one edit/)
   })
 
-  it('accepts a save whose edits arrive via a chunked transfer', () => {
+  it("carries the reopen flag of a split save's first phase", () => {
     const request = {
       ...emptyRequest('save'),
-      editsTransferId: '0f9e8d7c-6b5a-4c3d-8e2f-1a0b9c8d7e6f',
+      reopen: true,
+      structuralOps: [{ sheetId: 'sheet-1', kind: 'insert-rows', index: 0, count: 1 }],
     }
-    expect(() => workbookSaveRequestSchema.parse(request)).not.toThrow()
+    expect(workbookSaveRequestSchema.parse(request).reopen).toBe(true)
   })
 })

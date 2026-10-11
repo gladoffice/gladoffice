@@ -1,8 +1,7 @@
 import { ICommandService, IUndoRedoService } from '@univerjs/core'
 import { describe, expect, it } from 'vitest'
 
-import { pushVisualUndo } from '../src/renderer/univer-sync'
-import { VISUAL_UNDO_COMMAND_ID } from '../src/renderer/undo-carry'
+import { pushVisualUndo, VISUAL_UNDO_COMMAND_ID } from '../src/renderer/univer-sync'
 import type { UniverRuntime } from '../src/renderer/univer-state'
 
 /// The registry's eviction bound (VISUAL_UNDO_REGISTRY_CAP in univer-sync.ts).

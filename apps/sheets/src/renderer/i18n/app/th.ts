@@ -260,11 +260,6 @@ export const th = {
     'แทรกเส้นแบบประกายไฟ {count} เส้นในคอลัมน์ทางขวาของส่วนที่เลือกแล้ว — ⌘S บันทึกลงไฟล์',
   appSaveHeldStranded:
     'บันทึก PivotTable/ตารางพร้อมกับแผ่นงานใหม่บวกการเปลี่ยนแถว/คอลัมน์ในครั้งเดียวไม่ได้ — บันทึกโครงสร้างก่อน แล้วจึงเพิ่ม PivotTable/ตาราง',
-  appSaveSecondCanceled:
-    'การบันทึกช่วงที่สองถูกยกเลิก — โครงสร้างถูกบันทึกแล้ว แต่ PivotTable/ตาราง/ชื่อที่กำหนดยังไม่ถูกเขียน',
-  appSavedTwoPhase: 'บันทึกแล้ว',
-  appSaveSecondFailed:
-    'โครงสร้างถูกบันทึกแล้ว แต่ช่วงที่สอง (PivotTable/ตาราง/ชื่อที่กำหนด) ล้มเหลว: {reason}',
   appReadyInitial: 'พร้อมสำหรับคำสั่ง AI แบบระบุแน่นอนที่ทำงานในเครื่อง',
   appPivotCellNoEdit: 'เซลล์นี้เป็นส่วนหนึ่งของ PivotTable — ยังไม่รองรับการแก้ไข',
   appAreaStreaming: 'พื้นที่นั้นกำลังโหลดแบบสตรีมอยู่ — ลองใหม่อีกสักครู่',
@@ -496,13 +491,10 @@ export const th = {
   appCsvExportedActiveOnly:
     'ไฟล์ CSV มีได้เพียงชีตเดียว — ส่งออกชีตที่ใช้งานอยู่ “{name}” ไปยัง {path} แล้ว',
   appCsvExportFailed: 'ส่งออก CSV ไม่ได้',
-  appDemoNoSave: 'การแก้ไขในโหมดสาธิตอยู่ในหน่วยความจำเท่านั้น — เปิดไฟล์ XLSX เพื่อบันทึกลงดิสก์',
   appFilterSnapshotFailed: 'บันทึกภาพรวมสถานะตัวกรองไม่ได้',
   appColorFiltersUnsaveable: 'ตัวกรองสียังบันทึกเป็น XLSX ไม่ได้ — ล้างก่อนบันทึก',
-  appNoEditsToSave: 'ยังไม่มีการแก้ไขให้บันทึก',
   appSheetOrderReadFailed: 'อ่านลำดับแผ่นงานไม่ได้ — ลองอีกครั้ง',
   appSavingEdits: 'กำลังบันทึกการแก้ไข {count} รายการ…',
-  appSaveCanceled: 'ยกเลิกการบันทึกแล้ว',
   appSaved: 'บันทึกแล้ว',
   appSaveFailed: 'บันทึกเวิร์กบุ๊กไม่ได้',
   appCfRuleUnsaveable:
@@ -613,7 +605,6 @@ export const th = {
   appSaveTitle: 'บันทึก (⌘S)',
   appUndo: 'เลิกทำ',
   appRedo: 'ทำซ้ำ',
-  appOpenWorkbookTitle: 'เปิดเวิร์กบุ๊ก (⌘O)',
   appCategoryAxisTitle: 'ชื่อแกนประเภท',
   appValueAxisTitle: 'ชื่อแกนค่า',
   appTitleText: 'ข้อความชื่อเรื่อง',

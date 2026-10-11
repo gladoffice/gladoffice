@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * The save request handleSave builds: formula caches and restored sessions.
+ * The save request handleSave builds: formula cached values.
  */
 import JSZip from 'jszip'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
@@ -13,13 +13,13 @@ import { buildEditFixture } from './fixture-builder'
 const saveWorkbookEdits = vi.fn()
 
 beforeEach(() => {
-  saveWorkbookEdits.mockReset().mockResolvedValue({ canceled: true })
+  saveWorkbookEdits.mockReset().mockResolvedValue({})
   ;(globalThis as unknown as { window: unknown }).window = {
     desktopApi: { saveWorkbookEdits },
   }
 })
 
-function ctxWith(opts: { dirty: boolean; needsSaveAs?: boolean; restoredFromRecovery?: boolean }): {
+function ctxWith(opts: { dirty: boolean }): {
   ctx: SaveContext
   messages: string[]
   journal: ReturnType<typeof createEditJournal>
@@ -35,7 +35,6 @@ function ctxWith(opts: { dirty: boolean; needsSaveAs?: boolean; restoredFromReco
     overlay,
     ctx: {
       univerRef: { current: null },
-      stashViewRestore: () => {},
       lazyWorkbookRef: {
         current: {
           editJournal: journal,
@@ -46,15 +45,10 @@ function ctxWith(opts: { dirty: boolean; needsSaveAs?: boolean; restoredFromReco
             formulaCells: new Map(),
             overlay,
           },
-          file: {
-            sessionId: '11111111-1111-4111-8111-111111111111',
-            needsSaveAs: !!opts.needsSaveAs,
-            restoredFromRecovery: !!opts.restoredFromRecovery,
-          },
+          file: { sessionId: '11111111-1111-4111-8111-111111111111' },
         },
       } as never,
       setMessage: (m: string) => messages.push(m),
-      openLazyWorkbook: () => {},
     },
   }
 }
@@ -124,10 +118,10 @@ describe('handleSave formula cache overlay', () => {
       )
       const zip = await JSZip.loadAsync(mutation.buffer)
       savedWorksheet = await zip.file('xl/worksheets/sheet1.xml')!.async('text')
-      return { canceled: true }
+      return {}
     })
 
-    await handleSave(ctx, 'save')
+    await handleSave(ctx)
 
     const payload = saveWorkbookEdits.mock.calls[0]![0] as {
       edits: { row: number; column: number; formula?: string }[]
@@ -153,7 +147,7 @@ describe('handleSave formula cache overlay', () => {
         ['0:2', { v: 7 }],
       ]),
     )
-    await handleSave(ctx, 'save')
+    await handleSave(ctx)
     const payload = saveWorkbookEdits.mock.calls[0]![0] as {
       formulaValues: { row: number; column: number; value: unknown }[]
     }
@@ -161,23 +155,5 @@ describe('handleSave formula cache overlay', () => {
       { sheetId: 'sheet-1', row: 0, column: 1, value: '#N/A' },
       { sheetId: 'sheet-1', row: 0, column: 2, value: 7 },
     ])
-  })
-})
-
-describe('handleSave restored-recovery write-back', () => {
-  it('a clean restored session still saves: the workbook bytes are the change', async () => {
-    const { ctx } = ctxWith({ dirty: false, restoredFromRecovery: true })
-    await handleSave(ctx, 'save')
-    expect(saveWorkbookEdits).toHaveBeenCalledTimes(1)
-    const payload = saveWorkbookEdits.mock.calls[0]![0] as Record<string, unknown>
-    expect(payload.mode).toBe('save')
-    expect(payload.restoreWriteBack).toBe(true)
-  })
-
-  it('a clean ordinary session still refuses a pointless save', async () => {
-    const { ctx, messages } = ctxWith({ dirty: false })
-    await handleSave(ctx, 'save')
-    expect(saveWorkbookEdits).not.toHaveBeenCalled()
-    expect(messages.length).toBe(1)
   })
 })

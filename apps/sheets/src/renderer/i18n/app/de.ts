@@ -285,11 +285,6 @@ export const de = {
     '{count} Sparkline(s) in der Spalte rechts neben der Auswahl eingefügt — ⌘S speichert in die Datei.',
   appSaveHeldStranded:
     'PivotTables/Tabellen können nicht zusammen mit neuen Blättern plus Zeilen-/Spaltenänderungen gespeichert werden — speichern Sie zuerst die Struktur und fügen Sie sie dann hinzu.',
-  appSaveSecondCanceled:
-    'Die zweite Speicherphase wurde abgebrochen — die Struktur ist gespeichert; PivotTables/Tabellen/definierte Namen sind noch nicht geschrieben.',
-  appSavedTwoPhase: 'Gespeichert.',
-  appSaveSecondFailed:
-    'Die Struktur ist gespeichert, aber die zweite Phase (PivotTables/Tabellen/definierte Namen) ist fehlgeschlagen: {reason}',
   appReadyInitial: 'Bereit für einen lokalen, deterministischen KI-Befehl.',
   appPivotCellNoEdit:
     'Diese Zelle gehört zu einer PivotTable — ihre Bearbeitung wird noch nicht unterstützt.',
@@ -558,16 +553,12 @@ export const de = {
   appCsvExportedActiveOnly:
     'CSV-Dateien enthalten nur ein Blatt — das aktive Blatt „{name}“ wurde nach {path} exportiert.',
   appCsvExportFailed: 'CSV kann nicht exportiert werden.',
-  appDemoNoSave:
-    'Demo-Bearbeitungen bleiben im Speicher — öffnen Sie eine XLSX-Datei, um auf die Festplatte zu speichern.',
   appFilterSnapshotFailed: 'Momentaufnahme der Filter nicht möglich.',
   appColorFiltersUnsaveable:
     'Farbfilter können noch nicht als XLSX gespeichert werden — löschen Sie sie vor dem Speichern.',
-  appNoEditsToSave: 'Noch keine Bearbeitungen zu speichern.',
   appSheetOrderReadFailed:
     'Die Blattreihenfolge kann nicht gelesen werden — versuchen Sie es erneut.',
   appSavingEdits: '{count} Bearbeitung(en) werden gespeichert…',
-  appSaveCanceled: 'Speichern abgebrochen.',
   appSaved: 'Gespeichert.',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
@@ -689,7 +680,6 @@ export const de = {
   appSaveTitle: 'Speichern (⌘S)',
   appUndo: 'Rückgängig',
   appRedo: 'Wiederholen',
-  appOpenWorkbookTitle: 'Arbeitsmappe öffnen (⌘O)',
   appCategoryAxisTitle: 'Titel der Kategorieachse',
   appValueAxisTitle: 'Titel der Wertachse',
   appTitleText: 'Titeltext',

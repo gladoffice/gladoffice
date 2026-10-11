@@ -156,7 +156,6 @@ import {
   type ShapeEditChanges,
   type SparklineGroupState,
 } from './WorkbookVisuals'
-import { VISUAL_UNDO_COMMAND_ID } from './undo-carry'
 import {
   BORDER_COMMAND_TYPES,
   CLOSURE_MAX_CELLS,
@@ -1965,9 +1964,9 @@ interface VisualUndoStep {
   redo(): void
 }
 
-// The command id lives in undo-carry.ts: cross-save carrying must truncate
-// at these steps (their params are registry tokens resolving to closures
-// over the pre-save session state).
+/// Mutation id of a visual edit step; its params are registry tokens resolving
+/// to closures.
+export const VISUAL_UNDO_COMMAND_ID = 'sheets.mutation.visual-edit-step'
 const visualUndoRegistry = new Map<number, VisualUndoStep>()
 let visualUndoSequence = 0
 const visualUndoRuntimes = new WeakSet<object>()
@@ -1999,8 +1998,7 @@ function registerVisualUndoStep(step: VisualUndoStep): number {
 
 /// Appends a registry step to the undo entry a Univer command just pushed, so
 /// ONE ⌘Z reverts the whole user action (cells + shadow journal op) instead of
-/// needing a second, visually-inert undo press — and no extra undo-carry
-/// truncation point is created. Falls back to a
+/// needing a second, visually-inert undo press. Falls back to a
 /// standalone entry when the stack is empty.
 /// The current top undo element (opaque identity token): callers snapshot it
 /// BEFORE running a Univer command, so attachVisualUndoToLastStep can tell a

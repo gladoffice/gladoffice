@@ -281,11 +281,6 @@ export const nl = {
     '{count} sparkline(s) ingevoegd in de kolom rechts van de selectie — ⌘S slaat op in het bestand.',
   appSaveHeldStranded:
     'Draaitabellen/tabellen kunnen niet samen met nieuwe werkbladen plus rij-/kolomwijzigingen worden opgeslagen — sla eerst de structuur op en voeg daarna de draaitabellen/tabellen toe.',
-  appSaveSecondCanceled:
-    'De tweede opslagfase is geannuleerd — de structuur is opgeslagen; draaitabellen/tabellen/gedefinieerde namen zijn nog niet geschreven.',
-  appSavedTwoPhase: 'Opgeslagen.',
-  appSaveSecondFailed:
-    'De structuur is opgeslagen, maar de tweede fase (draaitabellen/tabellen/gedefinieerde namen) is mislukt: {reason}',
   appReadyInitial: 'Gereed voor een lokale, deterministische AI-opdracht.',
   appPivotCellNoEdit:
     'Deze cel maakt deel uit van een draaitabel — bewerken wordt nog niet ondersteund.',
@@ -549,15 +544,11 @@ export const nl = {
   appCsvExportedActiveOnly:
     'CSV-bestanden bevatten slechts één blad — het actieve blad “{name}” is geëxporteerd naar {path}.',
   appCsvExportFailed: 'Kan de CSV niet exporteren.',
-  appDemoNoSave:
-    'Demobewerkingen blijven in het geheugen — open een XLSX-bestand om op schijf op te slaan.',
   appFilterSnapshotFailed: 'Kan geen momentopname van de filters maken.',
   appColorFiltersUnsaveable:
     'Kleurfilters kunnen nog niet als XLSX worden opgeslagen — wis ze voordat u opslaat.',
-  appNoEditsToSave: 'Nog geen bewerkingen om op te slaan.',
   appSheetOrderReadFailed: 'Kan de werkbladvolgorde niet lezen — probeer het opnieuw.',
   appSavingEdits: '{count} bewerking(en) opslaan…',
-  appSaveCanceled: 'Opslaan geannuleerd.',
   appSaved: 'Opgeslagen.',
   appSaveFailed: 'Kan de werkmap niet opslaan.',
   appCfRuleUnsaveable:
@@ -678,7 +669,6 @@ export const nl = {
   appSaveTitle: 'Opslaan (⌘S)',
   appUndo: 'Ongedaan maken',
   appRedo: 'Opnieuw',
-  appOpenWorkbookTitle: 'Werkmap openen (⌘O)',
   appCategoryAxisTitle: 'Titel van categorieas',
   appValueAxisTitle: 'Titel van waardeas',
   appTitleText: 'Titeltekst',

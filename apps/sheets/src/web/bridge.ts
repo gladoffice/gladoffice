@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import type { EditorContext, EditorSaveOptions, OfficeFile } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import {
   blankXlsxBuffer,
@@ -24,9 +24,6 @@ import {
   type WorkbookExportPdfRequest,
   type WorkbookFile,
   type WorkbookSaveRequest,
-  type WorkbookCellEdit,
-  workbookSaveEditsChunkSchema,
-  workbookCellEditSchema,
 } from '../shared/desktop-api'
 
 const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -90,19 +87,14 @@ export async function createSheetsBridge(context: EditorContext) {
   })
   let saveTail: Promise<unknown> = Promise.resolve()
   let useOriginal = false
-  const transfers = new Map<
-    string,
-    { sessionId: string; total: number; seq: number; edits: WorkbookCellEdit[] }
-  >()
   let queued = true
   let exporting = false
   let closed = false
-  // A new workbook starts clean, like every other editor's new document: closing it
-  // untouched asks nothing.
-  let dirty = false
   let savePromise: Promise<OfficeFile> | undefined
   let saveResolve: ((file: OfficeFile) => void) | undefined
   let saveReject: ((error: Error) => void) | undefined
+  /** A step of the running save finished: the shell's capture timeout restarts. */
+  let saveProgress = () => {}
   const open = async (file: OfficeFile, isNew = false): Promise<Session> => {
     const raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
     const metadata = workbookFileSchema.parse({
@@ -144,45 +136,29 @@ export async function createSheetsBridge(context: EditorContext) {
   }
 
   // The live viewport and cumulative journal continue to address this original
-  // session. Snapshot sessions exist only for a multi-phase save and must never
-  // replace the live model while asynchronous worker calls are in flight.
+  // session. A snapshot session exists only for the second phase of a split save
+  // and never replaces the live model.
   let serializedFile = current.file
   const sessionFor = (id: string) => {
     const session = sessions.get(id)
     if (!session || closed) throw new Error('This workbook session is no longer open.')
     return session
   }
-  const expandRequest = (raw: WorkbookSaveRequest): WorkbookSaveRequest => {
-    const parsed = workbookSaveRequestSchema.parse(raw)
-    if (!parsed.editsTransferId) return parsed
-    const staged = transfers.get(parsed.editsTransferId)
-    if (!staged || staged.sessionId !== parsed.sessionId || staged.edits.length !== staged.total)
-      throw new Error('Incomplete spreadsheet edit transfer; nothing was saved.')
-    transfers.delete(parsed.editsTransferId)
-    return { ...parsed, edits: [...staged.edits, ...parsed.edits] }
-  }
+  /** Applies a save request to its session's bytes; the shell writes the result. */
   const write = async (raw: WorkbookSaveRequest) => {
-    const request = expandRequest(raw)
+    const request = workbookSaveRequestSchema.parse(raw)
     const sourceSession = sessionFor(request.sessionId)
     const source = await browserEntrySource(client, sourceSession.file.bytes)
+    saveProgress()
     const plan = await planWorkbookChanges(source, sourceSession, request)
+    saveProgress()
     const bytes = await applyBrowserPlan(client, sourceSession.file.bytes, plan)
-    const nextFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
-    const next = await open(nextFile)
-    if (!exporting) {
-      try {
-        await context.platform.autosave.put(nextFile)
-      } catch (error) {
-        sessions.delete(next.metadata.sessionId)
-        await client.close(next.metadata.sessionId)
-        throw error
-      }
-    }
+    saveProgress()
+    serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
+    if (!request.reopen) return {}
+    const next = await open(serializedFile)
     snapshotSessions.add(next.metadata.sessionId)
-    serializedFile = nextFile
-    dirty = true
-    if (!exporting) context.onDirty(true)
-    return { canceled: false, file: next.metadata, touchedEntries: [...plan.touchedEntries] }
+    return { file: next.metadata }
   }
   const api = {
     ...services.api,
@@ -265,38 +241,6 @@ export async function createSheetsBridge(context: EditorContext) {
       )
     },
     saveWorkbookEdits: write,
-    beginSaveEditsTransfer: async (request: {
-      sessionId: string
-      transferId: string
-      total: number
-    }) => {
-      sessionFor(request.sessionId)
-      if (!Number.isSafeInteger(request.total) || request.total < 0 || request.total > 5000000)
-        throw new Error('Invalid edit transfer size.')
-      transfers.set(request.transferId, { ...request, seq: 0, edits: [] })
-    },
-    sendSaveEditsChunk: async (raw: {
-      sessionId: string
-      transferId: string
-      seq: number
-      editsJson: string
-    }) => {
-      const request = workbookSaveEditsChunkSchema.parse(raw)
-      const transfer = transfers.get(request.transferId)
-      const edits = workbookCellEditSchema.array().parse(JSON.parse(request.editsJson))
-      if (
-        !transfer ||
-        transfer.sessionId !== request.sessionId ||
-        transfer.seq !== request.seq ||
-        transfer.edits.length + edits.length > transfer.total
-      )
-        throw new Error('Spreadsheet edit transfer is out of order.')
-      transfer.edits.push(...edits)
-      transfer.seq += 1
-    },
-    abortSaveEditsTransfer: async (request: { transferId: string }) => {
-      transfers.delete(request.transferId)
-    },
     closeWorkbook: async (id: string) => {
       if (id === current.metadata.sessionId) return
       sessions.delete(id)
@@ -313,10 +257,7 @@ export async function createSheetsBridge(context: EditorContext) {
       return { renamed: true, name: current.file.name }
     },
     notifyPendingEdits: (count: number) => {
-      if (count > 0) {
-        dirty = true
-        context.onDirty(true)
-      }
+      if (count > 0) context.onDirty(true)
     },
     reportCloseSaveResult: (ok: boolean) => {
       if (!exporting) return
@@ -325,7 +266,6 @@ export async function createSheetsBridge(context: EditorContext) {
       } else
         saveReject?.(new Error('The spreadsheet could not be serialized. Your edits remain open.'))
     },
-    confirmCsvSave: async () => 'xlsx',
     createDocument: services.unsupported(
       'Creating another document inside this editor; use the suite Home action',
     ),
@@ -366,7 +306,6 @@ export async function createSheetsBridge(context: EditorContext) {
   Object.assign(window, {
     desktopApi: api as unknown as DesktopApi,
     gladofficeWeb: {
-      snapshots: true,
       useOriginalBytes: () => {
         useOriginal = true
       },
@@ -391,16 +330,17 @@ export async function createSheetsBridge(context: EditorContext) {
     },
   })
   context.onTitle(current.file.name)
-  context.onDirty(dirty)
+  // A new workbook starts clean, like every other editor's new document: closing it
+  // untouched asks nothing.
+  context.onDirty(false)
   const saved = (event: Event) => {
-    const detail = (event as CustomEvent<{ file: OfficeFile; clean: boolean }>).detail
+    const detail = (event as CustomEvent<{ file: OfficeFile }>).detail
     current.file = { ...current.file, id: detail.file.id, name: detail.file.name }
     serializedFile = { ...serializedFile, id: detail.file.id, name: detail.file.name }
-    if (detail.clean) dirty = false
   }
   window.addEventListener('gladoffice-save-complete', saved)
   return {
-    save: async (): Promise<OfficeFile> => {
+    save: async (options?: EditorSaveOptions): Promise<OfficeFile> => {
       if (savePromise) return savePromise
       if (queued) return { ...current.file, bytes: current.file.bytes.slice() }
       exporting = true
@@ -409,15 +349,25 @@ export async function createSheetsBridge(context: EditorContext) {
         saveResolve = resolve
         saveReject = reject
       })
-      const timer = setTimeout(
-        () => saveReject?.(new Error('The editor did not finish saving. Your work remains open.')),
-        60000,
-      )
-      services.emit('onCloseSaveRequest')
+      // A save that stops moving for a minute gives up; a large workbook that keeps
+      // finishing steps reports them, so the shell's own timeout restarts too.
+      let timer: ReturnType<typeof setTimeout> | undefined
+      saveProgress = () => {
+        clearTimeout(timer)
+        timer = setTimeout(
+          () =>
+            saveReject?.(new Error('The editor did not finish saving. Your work remains open.')),
+          60000,
+        )
+        options?.onProgress?.()
+      }
+      saveProgress()
+      services.emit('onCloseSaveRequest', { background: options?.background === true })
       try {
         return await savePromise
       } finally {
         clearTimeout(timer)
+        saveProgress = () => {}
         exporting = false
         savePromise = undefined
         saveResolve = undefined
@@ -431,7 +381,6 @@ export async function createSheetsBridge(context: EditorContext) {
       services.dispose()
       sessions.clear()
       snapshotSessions.clear()
-      transfers.clear()
       removePrintFrame()
       window.removeEventListener('gladoffice-save-complete', saved)
     },

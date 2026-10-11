@@ -1013,9 +1013,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           },
         )
       } else {
-        // Existing columns need their prior values to undo. Keep the
-        // in-session closure path; undo-carry intentionally truncates it
-        // at Save rather than pretending the old values are recoverable.
+        // Existing columns need their prior values to undo: an in-session
+        // closure.
         pushVisualUndo(runtime, {
           undo: () => {
             removeBulkConstantFill(lazyState.editJournal, fill)

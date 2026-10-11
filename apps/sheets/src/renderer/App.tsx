@@ -43,7 +43,6 @@ import {
   journalSuppression,
   lazySheetMeta,
   lazySheetScreenExtent,
-  pendingEditsForClose,
   type ActiveCellEditor,
   type ActiveWorkbook,
   type LazyWorkbookState,
@@ -58,7 +57,7 @@ import {
   type PlanContext,
 } from './plan-operations'
 import { isNumericIdentifierText } from './cell-warning'
-import { consumePendingUndoCarry } from './undo-carry'
+import { dropLoadArtifacts } from './load-undo-artifacts'
 import {
   useCallback,
   useEffect,
@@ -338,7 +337,7 @@ import {
 import { handleExportCsv as handleExportCsvImpl, type CsvExportContext } from './csv-export'
 import { effectivePageBreaks, installPageBreakPreview } from './page-break-preview'
 import { mapProtectedRanges } from './protected-ranges'
-import { handleSave as handleSaveImpl, type SaveContext, type SaveOutcome } from './save-actions'
+import { handleSave as handleSaveImpl, type SaveContext } from './save-actions'
 import {
   applyChartEdit as applyChartEditImpl,
   applyShapeEdit as applyShapeEditImpl,
@@ -490,16 +489,22 @@ export function App({
   const demoVisualInstallTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [_revision, setRevision] = useState(0)
   const [workbookFile, setWorkbookFile] = useState<WorkbookFile | null>(null)
-  const [pendingEdits, setPendingEditsState] = useState(0)
+  /// The journal size: a change re-renders the chrome snapshot.
+  const [, setPendingEditsState] = useState(0)
   const previousJournalCountRef = useRef(0)
+  /// Save is offered while the shell holds unsaved changes: a committed edit
+  /// marks them, a clean save clears them. A new workbook offers its first save.
+  const [needsSave, setNeedsSave] = useState(false)
   const setPendingEdits = useCallback((count: number) => {
     const previousCount = previousJournalCountRef.current
     previousJournalCountRef.current = count
     setPendingEditsState(count)
     // React suppresses an equal count, but overwriting the same cell/shape is
     // still a new edit that must advance the shell's save generation.
-    if ('gladofficeWeb' in window && (count > 0 || previousCount > 0))
+    if (count > 0 || previousCount > 0) {
+      setNeedsSave(true)
       window.desktopApi?.notifyPendingEdits?.(Math.max(1, count))
+    }
   }, [])
   /// Whether any cell in the workbook has content — the ribbon's one-click AI
   /// action buttons are greyed out on a fully empty sheet.
@@ -527,12 +532,16 @@ export function App({
   useEffect(() => {
     recomputeSheetContent()
   }, [workbookFile, recomputeSheetContent])
-  // The close guard lives in the main process; keep it fed with the badge count.
   useEffect(() => {
-    window.desktopApi?.notifyPendingEdits?.(
-      pendingEditsForClose(pendingEdits, editingCellRef.current),
-    )
-  }, [pendingEdits])
+    const saved = (event: Event): void => {
+      if ((event as CustomEvent<{ clean?: boolean }>).detail?.clean) {
+        setNeedsSave(false)
+        setMessage(t('appSaved'))
+      }
+    }
+    window.addEventListener('gladoffice-save-complete', saved)
+    return () => window.removeEventListener('gladoffice-save-complete', saved)
+  }, [])
   /// Streaming-mode filter gate: the filter panel builds
   /// value counts from whatever happens to be loaded and the apply command is
   /// cancelled, so instead of a silent no-op the user gets an explicit offer
@@ -544,7 +553,6 @@ export function App({
       queuedWorkbookAtBoot ||
       new URLSearchParams(window.location.search).get('openingWorkbook') === '1',
   )
-  const [emptyCsvNotice, setEmptyCsvNotice] = useState(false)
   /// Zoom of the active sheet in percent, echoed by the status-bar slider.
   const [zoomPercent, setZoomPercent] = useState(100)
   const [statusBarFuncs, setStatusBarFuncs] = useState<readonly StatusBarFunc[]>(() =>
@@ -615,17 +623,7 @@ export function App({
   /// Non-null while the "Insert Timeline" field picker is open.
   const [timelinePicker, setTimelinePicker] = useState<TimelinePickerState | null>(null)
   const menuActionRef = useRef<(action: MenuAction) => void>(() => {})
-  /// Where the user was when a save started: the post-save session swap
-  /// reinstalls the workbook, and the install consumes this instead of
-  /// resetting the view to the first sheet's A1.
-  const viewRestoreRef = useRef<{
-    sheetId: string
-    row: number
-    column: number
-    viewRow: number
-    viewColumn: number
-  } | null>(null)
-  const closeSaveRef = useRef<() => Promise<void>>(() => Promise.resolve())
+  const closeSaveRef = useRef<(background: boolean) => Promise<void>>(() => Promise.resolve())
   const commitActiveEditor = useCallback(async (): Promise<boolean> => {
     const editor = univerRef.current?.univerAPI.getActiveWorkbook() as
       ActiveCellEditor | null | undefined
@@ -730,20 +728,11 @@ export function App({
       univerRef,
       lazyWorkbookRef,
       setMessage,
-      requestSaveAs: () => void handleSave('save-as'),
     }
   }
 
   function saveContext(): SaveContext {
-    return {
-      univerRef,
-      lazyWorkbookRef,
-      setMessage,
-      openLazyWorkbook,
-      stashViewRestore: (view) => {
-        viewRestoreRef.current = view
-      },
-    }
+    return { univerRef, lazyWorkbookRef, setMessage }
   }
 
   function visualSyncContext(): VisualSyncContext {
@@ -1116,14 +1105,11 @@ export function App({
       () => lazyWorkbookRef.current?.file.date1904 === true,
     )
     const errorAlignDisposable = installErrorValueAlignment(runtime)
-    // CELL("filename") resolves the session's on-disk path; converted
-    // imports (needsSaveAs) count as never-saved, like Excel.
-    const cellFilenameDisposable = installCellFilenameFunction(runtime, () => {
-      const file = lazyWorkbookRef.current?.file
-      // A CSV session's on-disk identity is the original .csv, not the
-      // converted temp copy the session streams from.
-      return file && !file.needsSaveAs ? (file.csvPath ?? file.path ?? null) : null
-    })
+    // CELL("filename") resolves the session's file.
+    const cellFilenameDisposable = installCellFilenameFunction(
+      runtime,
+      () => lazyWorkbookRef.current?.file.path ?? null,
+    )
     // RATE converges near -100% via bisection instead of erroring.
     const rateFallbackDisposable = installRateFallback(runtime)
     // MINIFS/MAXIFS over zero matching cells return 0, not blank.
@@ -1281,22 +1267,12 @@ export function App({
         setZoomPercent(Math.round(worksheet.getZoom() * 100))
       },
     )
-    // In-cell editor open/closed.
-    // The main-process close guard only sees what the renderer reports, so an
-    // open editor counts as one pending edit until it closes (its commit, if
-    // any, then lands in the journal). Reported on open/close only — never per
-    // keystroke.
-    const syncCellEditorPending = (): void => {
-      const state = lazyWorkbookRef.current
-      window.desktopApi?.notifyPendingEdits?.(
-        pendingEditsForClose(state ? journalSize(state.editJournal) : 0, editingCellRef.current),
-      )
-    }
+    // In-cell editor open/closed. Opening the editor is not an edit: only a
+    // committed change reaches the journal and marks the tab unsaved.
     const editStartDisposable = runtime.univerAPI.addEvent(
       runtime.univerAPI.Event.SheetEditStarted,
       () => {
         editingCellRef.current = true
-        syncCellEditorPending()
         setAiSelectionAskAnchor(null)
       },
     )
@@ -1304,7 +1280,6 @@ export function App({
       runtime.univerAPI.Event.SheetEditEnded,
       () => {
         editingCellRef.current = false
-        syncCellEditorPending()
         if ('gladofficeWeb' in window) window.dispatchEvent(new CustomEvent('gladoffice-edit-finished'))
       },
     )
@@ -2154,8 +2129,9 @@ export function App({
       (() => undefined)
     // Close guard chose Save: run the journal save and report the outcome.
     const unsubscribeCloseSave =
-      window.desktopApi?.onCloseSaveRequest?.(() => void closeSaveRef.current()) ??
-      (() => undefined)
+      window.desktopApi?.onCloseSaveRequest?.(
+        (request) => void closeSaveRef.current(request?.background === true),
+      ) ?? (() => undefined)
     const gridHost = document.getElementById('univer-container')
     const disposePictureTransfer = gridHost
       ? installPictureTransfer(gridHost, {
@@ -3041,7 +3017,7 @@ export function App({
 
   async function openLazyWorkbook(
     opened: WorkbookFile,
-    opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
+    opts?: { onInitialRangeLoaded?: () => void },
   ): Promise<boolean> {
     if (!(await commitActiveEditor())) return false
     const selected: WorkbookFile = {
@@ -3256,16 +3232,13 @@ export function App({
             }
           }
         }
-        // Post-save reopen: swap the load-time decoration's undo entries
-        // (table/note/name installs are load artifacts, not edits) for the
-        // pre-save user history carried across the session swap. Table
-        // registration is async and pushes its undo entries (each push also
-        // clears the redo stack) only when its command settles — consume
-        // strictly after every install, or the artifacts would land on top
-        // of the carried history and wipe the carried redos.
+        // The load-time decoration's undo entries (table/note/name installs)
+        // are load artifacts, not edits. Table registration is async and pushes
+        // its undo entries only when its command settles, so drop them after
+        // every install.
         void Promise.allSettled(tableInstalls).then(() => {
           if (lazyWorkbookRef.current !== state) return
-          consumePendingUndoCarry(runtime, workbook.getId())
+          dropLoadArtifacts(runtime, workbook.getId())
         })
         const worksheet = workbook.getActiveSheet()
         if (!worksheet) {
@@ -3283,23 +3256,9 @@ export function App({
           chartVectorRef,
           shapeEditRef,
         )
-        // A post-save reinstall lands back where the user was; anything else
-        // (fresh opens) starts at the first sheet's origin. Falls back to the
-        // origin when the stashed sheet no longer exists.
-        const restore = viewRestoreRef.current
-        viewRestoreRef.current = null
-        const restoredSheet = restore ? workbook.getSheetBySheetId(restore.sheetId) : null
+        // A fresh open starts at the first sheet's origin.
         try {
-          if (restore && restoredSheet) {
-            workbook.setActiveSheet(restoredSheet)
-            restoredSheet.getRange(restore.row, restore.column, 1, 1).activate()
-            // scrollToCell puts its target at the viewport's top-left, so
-            // scroll to the captured viewport origin — not the selection —
-            // to reproduce the exact pre-save view.
-            restoredSheet.scrollToCell(restore.viewRow, restore.viewColumn)
-          } else {
-            worksheet.scrollToCell(0, 0)
-          }
+          worksheet.scrollToCell(0, 0)
         } catch {
           // A workbook opened during startup (the shell's queued-open nudge)
           // can land before Univer's Rendered lifecycle registers the scroll
@@ -3307,17 +3266,7 @@ export function App({
           // QuantityCheckError. The fresh view is already at the origin, so
           // skipping the reset is harmless.
         }
-        // getVisibleRange lags the jump by a frame (same as name-box goto) —
-        // anchor the first stream at the restored cell, not the stale origin.
-        void loadVisibleRange(
-          runtime,
-          lazyWorkbookRef,
-          restoredSheet ?? worksheet,
-          setMessage,
-          restore && restoredSheet
-            ? { row: restore.viewRow, column: restore.viewColumn }
-            : undefined,
-        ).then(
+        void loadVisibleRange(runtime, lazyWorkbookRef, worksheet, setMessage).then(
           () => opts?.onInitialRangeLoaded?.(),
           (error: unknown) => {
             setMessage(error instanceof Error ? error.message : t('appLoadRangeFailed'))
@@ -3379,53 +3328,37 @@ export function App({
         setMessage(t('appOpenFailed'))
         return
       }
-      setEmptyCsvNotice(selected.emptyCsv === true)
-      setMessage(selected.emptyCsv ? '' : t('appOpened', { name: selected.name }))
+      setNeedsSave(selected.unsavedNew === true)
+      setMessage(t('appOpened', { name: selected.name }))
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : t('appOpenFailed'))
       finishOpening()
     }
   }
 
-  async function handleSave(mode: 'save' | 'save-as'): Promise<SaveOutcome> {
-    const web = (window as Window & { gladofficeWeb?: { serializing: boolean } }).gladofficeWeb
-    if (web && !web.serializing) {
-      window.dispatchEvent(
-        new CustomEvent('gladoffice-save-request', { detail: { saveAs: mode === 'save-as' } }),
-      )
-      return { ok: true }
-    }
-    if (!(await commitActiveEditor())) return { ok: false }
-    const run = () => handleSaveImpl(saveContext(), mode)
-    const browser = window as Window & {
-      gladofficeWeb?: { runSave?: (run: () => Promise<SaveOutcome>) => Promise<SaveOutcome> }
-    }
-    return browser.gladofficeWeb?.runSave ? browser.gladofficeWeb.runSave(run) : run()
+  /// Save and Save As belong to the shell, which asks this editor for the
+  /// bytes (closeSaveRef) and writes them.
+  function handleSave(mode: 'save' | 'save-as'): void {
+    window.dispatchEvent(
+      new CustomEvent('gladoffice-save-request', { detail: { saveAs: mode === 'save-as' } }),
+    )
   }
-  closeSaveRef.current = async () => {
-    if (!(await commitActiveEditor())) {
+  closeSaveRef.current = async (background) => {
+    const web = (
+      window as Window & {
+        gladofficeWeb?: {
+          runSave<T>(run: () => Promise<T>): Promise<T>
+          useOriginalBytes(): void
+        }
+      }
+    ).gladofficeWeb
+    if (!web || !(await commitActiveEditor())) {
       window.desktopApi?.reportCloseSaveResult?.(false)
       return
     }
-    const state = lazyWorkbookRef.current
-    if (!state || journalSize(state.editJournal) === 0) {
-      ;(
-        window as Window & { gladofficeWeb?: { useOriginalBytes?: () => void } }
-      ).gladofficeWeb?.useOriginalBytes?.()
-      window.desktopApi?.reportCloseSaveResult?.(true)
-      return
-    }
-    const outcome = await handleSave('save')
-    if ((window as Window & { gladofficeWeb?: { snapshots?: boolean } }).gladofficeWeb?.snapshots) {
-      window.desktopApi?.reportCloseSaveResult?.(outcome.ok)
-      return
-    }
-    // handleSave swallows errors into the status bar; a drained journal
-    // (fresh state after openLazyWorkbook) is the success signal.
-    const after = lazyWorkbookRef.current
-    window.desktopApi?.reportCloseSaveResult?.(
-      after === null || journalSize(after.editJournal) === 0,
-    )
+    const result = await web.runSave(() => handleSaveImpl(saveContext(), background))
+    if (result === 'unchanged') web.useOriginalBytes()
+    window.desktopApi?.reportCloseSaveResult?.(result !== 'failed')
   }
   function sortColumnOptions(): { label: string; colIndex: number }[] {
     const range = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveRange()
@@ -3607,13 +3540,12 @@ export function App({
   const snapshot: ChromeSnapshot = {
     openingWorkbook,
     statusMessage: openingWorkbook ? t('appOpeningWorkbook') : message,
-    emptyCsvNotice,
     selectionFormat,
     formatPainterActive,
     sheetHasContent,
     zoomPercent,
     statusBarFuncs,
-    canSave: pendingEdits > 0 || workbookFile?.unsavedNew === true,
+    canSave: needsSave,
     canSaveAs: workbookFile !== null,
     canUndo: univerHist.canUndo || (!lazyWorkbookRef.current && adapterRef.current.canUndo),
     canRedo: univerHist.canRedo,
@@ -3636,8 +3568,6 @@ export function App({
     redo: handleRedo,
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
-    openWorkbook: () => void handleInspectWorkbook(),
-    dismissCsvNotice: () => setEmptyCsvNotice(false),
     // The ribbon AI assistant opens the shell's agent dock with the selection.
     toggleAi: () => {
       agentBinding?.launch()

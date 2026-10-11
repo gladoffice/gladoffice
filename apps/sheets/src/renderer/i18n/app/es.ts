@@ -285,11 +285,6 @@ export const es = {
     'Se insertaron {count} minigráfico(s) en la columna a la derecha de la selección — ⌘S guarda en el archivo.',
   appSaveHeldStranded:
     'Las tablas dinámicas/tablas no se pueden guardar junto con hojas nuevas más cambios de filas/columnas — guarde primero la estructura y luego agréguelas.',
-  appSaveSecondCanceled:
-    'La segunda fase de guardado se canceló — la estructura está guardada; las tablas dinámicas/tablas/nombres definidos aún no se escribieron.',
-  appSavedTwoPhase: 'Guardado.',
-  appSaveSecondFailed:
-    'La estructura está guardada, pero la segunda fase (tablas dinámicas/tablas/nombres definidos) falló: {reason}',
   appReadyInitial: 'Listo para un comando de IA local y determinista.',
   appPivotCellNoEdit: 'Esta celda forma parte de una tabla dinámica — su edición aún no se admite.',
   appAreaStreaming:
@@ -553,15 +548,11 @@ export const es = {
   appCsvExportedActiveOnly:
     'Los archivos CSV solo contienen una hoja — se exportó la hoja activa «{name}» a {path}.',
   appCsvExportFailed: 'No se puede exportar el CSV.',
-  appDemoNoSave:
-    'Las ediciones de demostración permanecen en memoria — abra un archivo XLSX para guardar en disco.',
   appFilterSnapshotFailed: 'No se puede tomar una instantánea de los filtros.',
   appColorFiltersUnsaveable:
     'Los filtros por color aún no se pueden guardar como XLSX — bórrelos antes de guardar.',
-  appNoEditsToSave: 'Aún no hay ediciones que guardar.',
   appSheetOrderReadFailed: 'No se puede leer el orden de las hojas — inténtelo de nuevo.',
   appSavingEdits: 'Guardando {count} edición(es)…',
-  appSaveCanceled: 'Guardado cancelado.',
   appSaved: 'Guardado.',
   appSaveFailed: 'No se puede guardar el libro.',
   appCfRuleUnsaveable:
@@ -681,7 +672,6 @@ export const es = {
   appSaveTitle: 'Guardar (⌘S)',
   appUndo: 'Deshacer',
   appRedo: 'Rehacer',
-  appOpenWorkbookTitle: 'Abrir libro (⌘O)',
   appCategoryAxisTitle: 'Título del eje de categorías',
   appValueAxisTitle: 'Título del eje de valores',
   appTitleText: 'Texto del título',

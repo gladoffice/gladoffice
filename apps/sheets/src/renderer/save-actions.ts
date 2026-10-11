@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * The ⌘S save flow: serializes the edit journal and Univer-owned states
+ * The save capture: serializes the edit journal and Univer-owned states
  * (filters, CF, DV, notes, defined names) into one saveWorkbookEdits call,
  * with the two-phase split when structural changes entangle additions.
- * Extracted from App.tsx; the App component passes a SaveContext built fresh
- * per call so refs and state never go stale.
+ * The shell asks for it (EditorHandle.save); the bridge applies the request
+ * to the original archive, so the live workbook and its journal never change.
  */
-import type { WorkbookFile, WorkbookFilterState } from '../shared/desktop-api'
+import type { WorkbookFilterState } from '../shared/desktop-api'
 import {
   isSheetRemoved,
   toSaveChartEdits,
@@ -23,14 +23,10 @@ import {
   toSaveVisualAdds,
   toSaveVisualEdits,
 } from './edit-journal'
-import { activeCsvSheet, handleExportCsv, serializeActiveSheetCsv } from './csv-export'
 import { t } from './i18n/locale'
-import { abortStagedEditsTransfer, stageEditsForSave, type StagedEdits } from './save-edits-staging'
 import { showToast } from './toast-bus'
-import { captureUndoCarry, hasPendingUndoCarry, stashUndoCarry } from './undo-carry'
 import {
   collectCfStates,
-  getScrollAnchor,
   collectDefinedNamesState,
   collectDvStates,
   collectFilterStates,
@@ -43,82 +39,23 @@ export interface SaveContext {
   univerRef: { readonly current: UniverRuntime | null }
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
-  /** `continueChat`: the reopen is a session swap over the same document, so
-      the AI conversation carries on rather than rehydrating from the store. */
-  openLazyWorkbook: (
-    opened: WorkbookFile,
-    opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
-  ) => void | Promise<boolean>
-  /** Saving swaps the session and reinstalls the workbook, which resets the
-      view to the first sheet's A1 — stash where the user was so the
-      reinstall lands there instead. `viewRow`/`viewColumn` is the viewport's
-      top-left (scrollToCell scrolls its target to the top-left corner, so
-      restoring the selection cell would shift the whole view). */
-  stashViewRestore: (
-    view: {
-      sheetId: string
-      row: number
-      column: number
-      viewRow: number
-      viewColumn: number
-    } | null,
-  ) => void
-}
-
-/// CSV files whose "keep this format?" question was already answered with
-/// "Continue as CSV" — asked once per file, like modern Excel's banner.
-const confirmedCsvSaves = new Set<string>()
-
-/** What a save actually did; fire-and-forget callers ignore it. */
-export interface SaveOutcome {
-  ok: boolean
-  /** absolute path of the written file when ok */
-  path?: string
-  /** the main-process refusal, verbatim, when the save request itself failed */
-  error?: string
 }
 
 /**
-
+ * 'unchanged': nothing to write, the original file is the document.
+ * A background capture (the shell's recovery copy) shows no status and no toast.
  */
-export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Promise<SaveOutcome> {
-  const browserSnapshot =
-    (window as Window & { gladofficeWeb?: { snapshots?: boolean } }).gladofficeWeb?.snapshots === true
+export type SaveResult = 'saved' | 'unchanged' | 'failed'
+
+export async function handleSave(ctx: SaveContext, background = false): Promise<SaveResult> {
   const state = ctx.lazyWorkbookRef.current
-  // Captured at save start (the Ctrl+S moment): the post-save session swap
-  // reinstalls the workbook and would otherwise bounce the view to A1.
-  const viewAtSave = (() => {
-    const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
-    const sheet = workbook?.getActiveSheet()
-    if (!workbook || !sheet) return null
-    // A whole-column selection survives a row deletion with its old endRow,
-    // and building its FRange then throws "Range is out of bounds" — the
-    // view stash is cosmetic and must never block the save.
-    const range = (() => {
-      try {
-        return workbook.getActiveRange()
-      } catch {
-        return null
-      }
-    })()
-    // Capture the scroll anchor, not getVisibleRange: scrollToCell feeds the
-    // same sheetViewStartRow/Column channel, so the restore round-trips
-    // exactly — including RTL sheets (see getScrollAnchor). Fall back to the
-    // selection cell while no scroll render controller exists yet.
-    const anchor = getScrollAnchor(workbook, sheet)
-    const row = range?.getRow() ?? 0
-    const column = range?.getColumn() ?? 0
-    return {
-      sheetId: sheet.getSheetId(),
-      row,
-      column,
-      viewRow: anchor?.row ?? row,
-      viewColumn: anchor?.column ?? column,
+  if (!state) return 'unchanged'
+  const fail = (message: string): SaveResult => {
+    if (!background) {
+      ctx.setMessage(message)
+      showToast(message, 'error')
     }
-  })()
-  if (!state) {
-    ctx.setMessage(t('appDemoNoSave'))
-    return { ok: false }
+    return 'failed'
   }
   const edits = toSaveEdits(state.editJournal)
   const bulkConstantFills = toSaveBulkConstantFills(state.editJournal)
@@ -135,10 +72,7 @@ export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Pr
   try {
     filterStates = collectFilterStates(ctx.univerRef.current, state)
   } catch (error: unknown) {
-    const failed = error instanceof Error ? error.message : t('appFilterSnapshotFailed')
-    ctx.setMessage(failed)
-    showToast(failed, 'error')
-    return { ok: false }
+    return fail(error instanceof Error ? error.message : t('appFilterSnapshotFailed'))
   }
   const cfStates = collectCfStates(ctx.univerRef.current, state)
   const dvStates = collectDvStates(ctx.univerRef.current, state)
@@ -205,7 +139,7 @@ export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Pr
   // The gateway fails closed when these additions ride with structural or
   // sheet changes (their coordinates entangle). Instead of bouncing the
   // user, hold them back and save in two sequential phases: structure
-  // first, then the additions against the reopened session. Pre-existing
+  // first, then the additions against the first phase's output. Pre-existing
   // sheet ids are stable across saves (`sheet-<sheetId attr>`), so the
   // held ops stay addressable — ops on sheets created this session are
   // the exception and keep the explicit error.
@@ -220,11 +154,7 @@ export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Pr
       ...heldPivots.flatMap((pivot) => [pivot.sheetId, pivot.sourceSheetId]),
       ...heldTables.map((table) => table.sheetId),
     ].some((sheetId) => addedSheetIds.has(sheetId))
-    if (strandedHeld) {
-      ctx.setMessage(t('appSaveHeldStranded'))
-      showToast(t('appSaveHeldStranded'), 'error')
-      return { ok: false }
-    }
+    if (strandedHeld) return fail(t('appSaveHeldStranded'))
   }
   const total =
     edits.length +
@@ -249,54 +179,9 @@ export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Pr
     tableAdditions.length +
     pivotAdditions.length +
     sparklineAdditions.length
-  // A restored crash-recovery session carries its changes in the workbook
-  // bytes themselves, not the journal: a plain Save with nothing pending must
-  // still write back to the original file (and clear the recovery copy).
-  const restoreWriteBack = mode === 'save' && state.file.restoredFromRecovery === true
-  // An unsaved new workbook's Save is its first Save As, journal or not.
-  const firstSaveAs = mode === 'save' && state.file.unsavedNew === true
-  if (total === 0 && mode !== 'save-as' && !restoreWriteBack && !firstSaveAs) {
-    ctx.setMessage(t('appNoEditsToSave'))
-    return { ok: false }
-  }
-  // CSV session: Save keeps the CSV identity — Excel's "keep this format?"
-  // question once per file, then the active sheet rides the save request as
-  // serialized CSV text for the main process to write back.
-  let csvContent: string | undefined
-  if (mode === 'save' && state.file.csvPath !== undefined) {
-    const csvPath = state.file.csvPath
-    // The format question comes BEFORE the full-load guard: a large streamed
-    // session never reaches preloadComplete, so guarding first dead-ended ⌘S
-    // forever ("wait for loading to finish") with the Save-As-.xlsx escape
-    // hatch unreachable. Streamed sessions that insist on CSV still get the
-    // message (and are asked again next time instead of being remembered).
-    if (!confirmedCsvSaves.has(csvPath)) {
-      const choice = await window.desktopApi.confirmCsvSave()
-      if (choice === 'cancel') {
-        ctx.setMessage(t('appSaveCanceled'))
-        return { ok: false }
-      }
-      if (choice === 'xlsx') {
-        return await handleSave(ctx, 'save-as')
-      }
-      if (state.flags.preloadComplete) confirmedCsvSaves.add(csvPath)
-    }
-    if (!state.flags.preloadComplete) {
-      ctx.setMessage(t('appCsvExportNeedsFullLoad'))
-      return { ok: false }
-    }
-    const active = activeCsvSheet(ctx.univerRef.current)
-    const serialized = active === null ? null : serializeActiveSheetCsv(active.sheet, state)
-    if (serialized === 'too-large') {
-      ctx.setMessage(t('appCsvExportTooLarge'))
-      return { ok: false }
-    }
-    if (serialized === null) {
-      ctx.setMessage(t('appSaveFailed'))
-      return { ok: false }
-    }
-    csvContent = serialized
-  }
+  // Every save serializes the whole journal against the original archive, so an
+  // empty one (nothing edited, or everything undone) means the original file.
+  if (total === 0) return 'unchanged'
   // Sheet ops rebuild workbook.xml's tab list, so the save needs the final
   // on-screen order.
   const sheetOrder =
@@ -306,33 +191,16 @@ export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Pr
           .getActiveWorkbook()
           ?.getSheets()
           .map((sheet) => sheet.getSheetId()) ?? [])
-  if (sheetOps.length > 0 && sheetOrder.length === 0) {
-    ctx.setMessage(t('appSheetOrderReadFailed'))
-    showToast(t('appSheetOrderReadFailed'), 'error')
-    return { ok: false }
-  }
-  // Edit sets above the inline IPC cap are uploaded to the main process in
-  // chunks first; the request then references the transfer instead.
-  let staged: StagedEdits
+  if (sheetOps.length > 0 && sheetOrder.length === 0) return fail(t('appSheetOrderReadFailed'))
+  if (!background) ctx.setMessage(t('appSavingEdits', { count: total }))
   try {
-    staged = await stageEditsForSave(window.desktopApi, state.file.sessionId, edits)
-  } catch (error: unknown) {
-    const message = stripIpcErrorWrapper(error instanceof Error ? error.message : '')
-    const failed = message || t('appSaveFailed')
-    ctx.setMessage(failed)
-    showToast(failed, 'error')
-    return { ok: false }
-  }
-  try {
-    ctx.setMessage(t('appSavingEdits', { count: total }))
     const result = await window.desktopApi.saveWorkbookEdits({
       sessionId: state.file.sessionId,
-      mode,
-      ...(restoreWriteBack ? { restoreWriteBack: true } : {}),
-      ...(csvContent === undefined ? {} : { csvContent }),
-      edits: staged.edits,
+      mode: 'save',
+      // the second phase needs the first phase's output as a session of its own
+      ...(splitSave ? { reopen: true } : {}),
+      edits,
       bulkConstantFills,
-      ...(staged.editsTransferId === undefined ? {} : { editsTransferId: staged.editsTransferId }),
       structuralOps,
       chartEdits,
       visualEdits,
@@ -357,58 +225,9 @@ export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Pr
       workbookProtectionState,
       protectedRangeStates,
     })
-    if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
-    if (result.canceled) {
-      if (result.csvSaveAsPath !== undefined) {
-        // The user picked CSV in the Save As dialog: no xlsx was written —
-        // serialize the active sheet to the chosen path instead. The journal
-        // stays pending; the session keeps its identity (a copy semantics).
-        await handleExportCsv(
-          {
-            univerRef: ctx.univerRef,
-            lazyWorkbookRef: ctx.lazyWorkbookRef,
-            setMessage: ctx.setMessage,
-            requestSaveAs: () => void handleSave(ctx, 'save-as'),
-          },
-          result.csvSaveAsPath,
-        )
-        return { ok: false }
-      }
-      ctx.setMessage(t('appSaveCanceled'))
-      return { ok: false }
-    }
-    if (!splitSave && browserSnapshot) {
-      // The browser keeps the original archive as an immutable base. The full
-      // journal is serialized each time, so edits arriving during the worker
-      // call stay live and never get discarded by a saved-snapshot reopen.
-      return { ok: true, ...(result.file.path !== undefined ? { path: result.file.path } : {}) }
-    }
-    if (!splitSave) {
-      // Cross-save undo: carry the Univer undo stack over the session swap.
-      // Saves with sheet add/remove/rename ops opt out — sheets created this
-      // session get their real ids assigned by the gateway, so carried
-      // mutations could address the wrong sheet after the reopen. A still
-      // pending stash means the previous reopen has not finished its undo
-      // bookkeeping, so the stack is not capturable yet either.
-      stashUndoCarry(
-        sheetOps.length === 0 && !hasPendingUndoCarry()
-          ? captureUndoCarry(ctx.univerRef.current, result.file.sha256)
-          : null,
-      )
-      ctx.stashViewRestore(viewAtSave)
-      if ((await ctx.openLazyWorkbook(result.file, { continueChat: true })) === false) {
-        return { ok: false }
-      }
-      const saved = t('appSaved')
-      ctx.setMessage(saved)
-      showToast(saved)
-      return { ok: true, ...(result.file.path !== undefined ? { path: result.file.path } : {}) }
-    }
-    // Two-phase saves reopen twice with structural entanglement; v1 does not
-    // carry undo history across them (and clears any stale stash).
-    stashUndoCarry(null)
-    try {
-      const second = await window.desktopApi.saveWorkbookEdits({
+    if (splitSave) {
+      if (!result.file) throw new Error(t('appSaveFailed'))
+      await window.desktopApi.saveWorkbookEdits({
         sessionId: result.file.sessionId,
         mode: 'save',
         edits: [],
@@ -438,62 +257,16 @@ export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Pr
         workbookProtectionState: null,
         protectedRangeStates: [],
       })
-      if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
-      if (second.canceled) {
-        if (browserSnapshot) return { ok: false }
-        ctx.stashViewRestore(viewAtSave)
-        if ((await ctx.openLazyWorkbook(result.file, { continueChat: true })) === false) {
-          return { ok: false }
-        }
-        ctx.setMessage(t('appSaveSecondCanceled'))
-        return { ok: false }
-      }
-      if (browserSnapshot) {
-        return { ok: true, ...(second.file.path !== undefined ? { path: second.file.path } : {}) }
-      }
-      ctx.stashViewRestore(viewAtSave)
-      if ((await ctx.openLazyWorkbook(second.file, { continueChat: true })) === false) {
-        return { ok: false }
-      }
-      const saved = t('appSavedTwoPhase')
-      ctx.setMessage(saved)
-      showToast(saved)
-      return { ok: true, ...(second.file.path !== undefined ? { path: second.file.path } : {}) }
-    } catch (error: unknown) {
-      if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
-      if (browserSnapshot) {
-        const errorText = error instanceof Error ? error.message : String(error)
-        ctx.setMessage(errorText)
-        return { ok: false, error: errorText }
-      }
-      ctx.stashViewRestore(viewAtSave)
-      if ((await ctx.openLazyWorkbook(result.file, { continueChat: true })) === false) {
-        return { ok: false }
-      }
-      const failed = t('appSaveSecondFailed', {
-        reason: error instanceof Error ? error.message : String(error),
-      })
-      ctx.setMessage(failed)
-      showToast(failed, 'error')
-      return { ok: false }
     }
+    if (ctx.lazyWorkbookRef.current !== state) return 'failed'
+    // The shell writes the file next and reports it (gladoffice-save-complete).
+    if (!background) ctx.setMessage('')
+    return 'saved'
   } catch (error: unknown) {
-    // The save may have failed before consuming the chunked transfer (e.g.
-    // request validation); freeing it is a no-op when it was consumed.
-    await abortStagedEditsTransfer(window.desktopApi, state.file.sessionId, staged.editsTransferId)
-    const message = stripIpcErrorWrapper(error instanceof Error ? error.message : '')
-    const failed = localizeSaveError(message) ?? (message || t('appSaveFailed'))
-    ctx.setMessage(failed)
-    showToast(failed, 'error')
-    return { ok: false, error: message || failed }
+    if (ctx.lazyWorkbookRef.current !== state) return 'failed'
+    const message = error instanceof Error ? error.message : ''
+    return fail(localizeSaveError(message) ?? (message || t('appSaveFailed')))
   }
-}
-
-/// Errors thrown by main-process handlers arrive wrapped as
-/// "Error invoking remote method 'workbook:save': Error: <message>" —
-/// only <message> is meant for the user.
-export function stripIpcErrorWrapper(message: string): string {
-  return message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, '')
 }
 
 /// Gateway save errors users can trigger through normal editing, keyed by a

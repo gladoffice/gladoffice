@@ -270,11 +270,6 @@ export const cs = {
     'Vloženo {count} minigrafů do sloupce vpravo od výběru — ⌘S uloží do souboru.',
   appSaveHeldStranded:
     'Kontingenční tabulky/tabulky nelze uložit společně s novými listy a změnami řádků/sloupců — nejprve uložte strukturu a pak přidejte kontingenční tabulky/tabulky.',
-  appSaveSecondCanceled:
-    'Druhá fáze ukládání byla zrušena — struktura je uložena; kontingenční tabulky/tabulky/definované názvy ještě nejsou zapsány.',
-  appSavedTwoPhase: 'Uloženo.',
-  appSaveSecondFailed:
-    'Struktura je uložena, ale druhá fáze (kontingenční tabulky/tabulky/definované názvy) selhala: {reason}',
   appReadyInitial: 'Připraveno na místní deterministický příkaz AI.',
   appPivotCellNoEdit:
     'Tato buňka je součástí kontingenční tabulky — její úprava zatím není podporována.',
@@ -523,14 +518,11 @@ export const cs = {
   appCsvExportedActiveOnly:
     'CSV obsahuje jediný list — aktivní list „{name}“ byl exportován do {path}.',
   appCsvExportFailed: 'CSV nelze exportovat.',
-  appDemoNoSave: 'Úpravy v ukázce zůstávají v paměti — pro uložení na disk otevřete soubor XLSX.',
   appFilterSnapshotFailed: 'Nelze vytvořit snímek filtrů.',
   appColorFiltersUnsaveable:
     'Filtry podle barvy zatím nelze uložit do XLSX — před uložením je vymažte.',
-  appNoEditsToSave: 'Zatím žádné úpravy k uložení.',
   appSheetOrderReadFailed: 'Nelze načíst pořadí listů — zkuste to znovu.',
   appSavingEdits: 'Ukládá se {count} úprav…',
-  appSaveCanceled: 'Ukládání zrušeno.',
   appSaved: 'Uloženo.',
   appSaveFailed: 'Sešit nelze uložit.',
   appCfRuleUnsaveable:
@@ -646,7 +638,6 @@ export const cs = {
   appSaveTitle: 'Uložit (⌘S)',
   appUndo: 'Zpět',
   appRedo: 'Znovu',
-  appOpenWorkbookTitle: 'Otevřít sešit (⌘O)',
   appCategoryAxisTitle: 'Název osy kategorií',
   appValueAxisTitle: 'Název osy hodnot',
   appTitleText: 'Text názvu',

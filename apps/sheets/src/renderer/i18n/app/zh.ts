@@ -238,9 +238,6 @@ export const zh = {
   appSparklinesInserted: '已插入 {count} 个迷你图（选区右侧列），⌘S 保存进文件。',
   appSaveHeldStranded:
     '透视表/表格与新建工作表 + 行列变更没法一次保存——先保存一次结构，再添加透视表/表格。',
-  appSaveSecondCanceled: '第二段保存被取消——结构已保存，透视表/表格/命名区域还未写入。',
-  appSavedTwoPhase: '已保存。',
-  appSaveSecondFailed: '结构已保存，但第二段（透视表/表格/命名区域）失败：{reason}',
   // AI session / status bar
   appReadyInitial: '就绪——可使用本地确定性 AI 命令。',
   // Streaming load / edit gating
@@ -468,13 +465,10 @@ export const zh = {
   appCsvExported: '已导出 {path}。',
   appCsvExportedActiveOnly: 'CSV 只包含一张工作表——已导出当前工作表“{name}”到 {path}。',
   appCsvExportFailed: '无法导出 CSV。',
-  appDemoNoSave: '演示模式的编辑只保存在内存——打开 XLSX 文件才能保存到磁盘。',
   appFilterSnapshotFailed: '无法快照筛选状态。',
   appColorFiltersUnsaveable: '颜色筛选暂时无法保存为 XLSX——请先清除再保存。',
-  appNoEditsToSave: '还没有可保存的编辑。',
   appSheetOrderReadFailed: '无法读取工作表顺序——请重试。',
   appSavingEdits: '正在保存 {count} 处编辑…',
-  appSaveCanceled: '保存已取消。',
   appSaved: '已保存。',
   appSaveFailed: '无法保存工作簿。',
   appCfRuleUnsaveable: '这种条件格式规则无法保存到 xlsx——请换用其他规则类型。',
@@ -578,7 +572,6 @@ export const zh = {
   appSaveTitle: '保存（⌘S）',
   appUndo: '撤销',
   appRedo: '重做',
-  appOpenWorkbookTitle: '打开工作簿（⌘O）',
   // Chart text dialog
   appCategoryAxisTitle: '分类轴标题',
   appValueAxisTitle: '数值轴标题',

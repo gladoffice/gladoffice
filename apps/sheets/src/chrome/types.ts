@@ -80,7 +80,6 @@ export interface ChromeSnapshot {
   /// True while a workbook streams in: the frame is inert meanwhile.
   readonly openingWorkbook: boolean
   readonly statusMessage: string
-  readonly emptyCsvNotice: boolean
   readonly selectionFormat: SelectionFormat | null
   readonly formatPainterActive: boolean
   /// The workbook has cell content (the one-click AI actions need some).
@@ -111,7 +110,6 @@ export interface ChromeSnapshot {
 export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   openingWorkbook: true,
   statusMessage: '',
-  emptyCsvNotice: false,
   selectionFormat: null,
   formatPainterActive: false,
   sheetHasContent: false,
@@ -143,8 +141,6 @@ export interface ChromeActions {
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean
-  openWorkbook(): void
-  dismissCsvNotice(): void
   /// Open the shell agent dock with the current selection.
   toggleAi(): void
   /// Open the shell agent dock and send this trusted preset (agent-panel-sheets-presets).
