@@ -101,6 +101,29 @@ describe('GLADOFFICE_ALLOWED_ROOTS', () => {
     ).toBe(0)
   })
 
+  it("a template file's images outside the allowed roots are refused", async () => {
+    const root = tempDir()
+    const inside = join(root, 'templates')
+    const library = join(__dirname, '../../templates')
+    const id = 'mobile-app-fitness-tracker-dashboard'
+    const image = 'fitness-tracker-dashboard-route-map.svg'
+    mkdirSync(inside)
+    mkdirSync(join(root, 'assets/img'), { recursive: true })
+    writeFileSync(join(inside, 't.json'), readFileSync(join(library, 'templates', `${id}.json`)))
+    writeFileSync(join(root, 'assets/img', image), readFileSync(join(library, 'assets/img', image)))
+    const create = (e: NodeJS.ProcessEnv, out: string) =>
+      run(['design', 'create', '--template', join(inside, 't.json'), '--out', out, '--json'], {
+        env: e,
+      })
+    const refused = await create(env({ GLADOFFICE_ALLOWED_ROOTS: inside }), join(inside, 'a.gladoffice'))
+    expect(refused.code).toBe(2)
+    expect(refused.json().message).toContain('refusing to read')
+    expect(existsSync(join(inside, 'a.gladoffice'))).toBe(false)
+    const ok = await create(env({ GLADOFFICE_ALLOWED_ROOTS: root }), join(inside, 'b.gladoffice'))
+    expect(ok.code, ok.stdout).toBe(0)
+    expect(readFileSync(join(inside, 'b.gladoffice'), 'utf8')).toContain('data:image/svg+xml')
+  })
+
   it('applies to image files referenced from slide ops', async () => {
     const inside = tempDir()
     const outside = tempDir()
@@ -183,8 +206,11 @@ describe('audit log', () => {
     expect(redactArgv(['info', 'a.pdf', '--password'])).toEqual(['info', 'a.pdf', '--password'])
   })
 
-  it('defaults under ~/.gladoffice and honours GLADOFFICE_AUDIT_LOG', () => {
-    expect(auditLogPath({})).toMatch(/[\\/]\.gladoffice[\\/]cli-audit\.jsonl$/)
+  it('defaults under the gladoffice config folder and honours GLADOFFICE_AUDIT_LOG', () => {
+    expect(auditLogPath({ GLADOFFICE_CONFIG_DIR: join('cfg', 'gladoffice') })).toBe(
+      join('cfg', 'gladoffice', 'cli-audit.jsonl'),
+    )
+    expect(auditLogPath({ HOME: join('home', 'u') })).toMatch(/[\\/]gladoffice[\\/]cli-audit\.jsonl$/)
     expect(auditLogPath({ GLADOFFICE_AUDIT_LOG: 'off' })).toBeNull()
     expect(auditLogPath({ GLADOFFICE_AUDIT_LOG: '/x/y.jsonl' })).toBe('/x/y.jsonl')
   })

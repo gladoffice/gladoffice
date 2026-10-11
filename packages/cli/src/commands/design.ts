@@ -17,7 +17,7 @@ import {
   type ElementSummary,
   type PageSummary,
 } from '../formats/design'
-import { resolveInput, resolveOutput, writeOutput } from '../fs'
+import { assertAllowed, resolveInput, resolveOutput, writeOutput } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -220,7 +220,11 @@ function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
   let doc: ArtboardDocument
   const detail: Record<string, unknown> = {}
   if (template !== undefined) {
-    const t = loadTemplate(template, (p) => resolveInput(p, ctx))
+    const t = loadTemplate(
+      template,
+      (p) => resolveInput(p, ctx),
+      (p) => assertAllowed(p, ctx.env, 'read'),
+    )
     const made = designFromTemplate(t)
     doc = made.doc
     if (name) doc.name = name

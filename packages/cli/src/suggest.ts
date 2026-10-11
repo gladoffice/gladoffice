@@ -1,13 +1,8 @@
 import type { ErrorHints } from './result'
+// The typo suggestion is shared with the in-app agent (packages/platform/src/op-catalog.ts).
 import { didYouMean } from '../../platform/src/op-catalog'
 
-// The typo suggestion is shared with the in-app agent (packages/platform/src/op-catalog.ts).
-export {
-  didYouMean,
-  MAX_SUGGEST_CANDIDATE_CHARS,
-  MAX_SUGGEST_CANDIDATES,
-  MAX_SUGGEST_INPUT_CHARS,
-} from '../../platform/src/op-catalog'
+export { didYouMean }
 
 export function sheetNotFoundHints(name: string, sheets: readonly string[]): ErrorHints {
   const guess = didYouMean(name, sheets)

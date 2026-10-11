@@ -1,20 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Editor } from '@tiptap/core'
-import type { DesktopApi } from './shared/ipc'
 
 /** Capabilities supplied by an editor host; the core never chooses a transport. */
-export type DocsHost = Partial<
-  Pick<
-    DesktopApi,
-    | 'copyImageToClipboard'
-    | 'webSearch'
-    | 'imageSearch'
-    | 'analyzeMedia'
-    | 'aiGenerateImage'
-    | 'createDocument'
-    | 'fetchImage'
-  >
->
+export interface DocsHost {
+  /** copy an embedded picture to the OS clipboard as a real bitmap + <img> html */
+  copyImageToClipboard?(dataUrl: string, metaJson?: string): Promise<boolean>
+  /** download an image for insert_image and picture tools; null when unreachable */
+  fetchImage?(url: string): Promise<{ base64: string; mime: string } | null>
+}
 
 const bindings = new WeakMap<Editor, { host: DocsHost }>()
 

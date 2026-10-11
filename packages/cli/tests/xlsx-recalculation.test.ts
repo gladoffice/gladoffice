@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
@@ -92,4 +92,73 @@ it('sheet apply clears stale caches for unsupported dependent formulas', async (
     formula: 'GLADOFFICE_UNKNOWN(A1)',
     value: null,
   })
+})
+
+it('sheet apply refreshes the caches of shared formula followers', async () => {
+  const file = await book(tempDir(), [
+    [1, '=A1*2'],
+    [2, '=A2*2'],
+    [3, '=A3*2'],
+  ])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  const bodies: Record<string, string> = {
+    B1: '<f t="shared" ref="B1:B3" si="0">A1*2</f><v>2</v>',
+    B2: '<f t="shared" si="0"/><v>4</v>',
+    B3: '<f t="shared" si="0"/><v>6</v>',
+  }
+  let xml = await zip.file(name)!.async('string')
+  for (const [cell, body] of Object.entries(bodies)) {
+    xml = xml.replace(
+      new RegExp(`(<c r="${cell}"[^>]*>)[\\s\\S]*?(</c>)`),
+      (_all, start, end) => `${start}${body}${end}`,
+    )
+  }
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A2', value: 10 }])
+  expect(detail.cached_values).toBe(true)
+  const grid = await cells(file, name)
+  expect(grid.get('B1')?.value).toBe(2)
+  expect(grid.get('B2')?.value).toBe(20)
+  expect(grid.get('B3')?.value).toBe(6)
+})
+
+it('sheet apply keeps caches of unsupported formulas that do not depend on the edits', async () => {
+  // B1 is independent; D1 depends on the edit through C1
+  const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(5)', '=A1*2', '=GLADOFFICE_UNKNOWN(C1)']])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  let xml = await zip.file(name)!.async('string')
+  for (const cell of ['B1', 'D1']) {
+    xml = xml.replace(
+      new RegExp(`(<c r="${cell}"[^>]*>)([\\s\\S]*?)(</c>)`),
+      (_all, start, body, end) => `${start}${body.replace(/<v>[\s\S]*?<\/v>/, '')}<v>999</v>${end}`,
+    )
+  }
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  const grid = await cells(file, name)
+  expect(grid.get('B1')).toEqual({ formula: 'GLADOFFICE_UNKNOWN(5)', value: 999 })
+  expect(grid.get('C1')).toEqual({ formula: 'A1*2', value: 6 })
+  expect(grid.get('D1')).toEqual({ formula: 'GLADOFFICE_UNKNOWN(C1)', value: null })
+  expect(detail.cached_values).toBe(false)
+  const warning = detail.warnings.map((w: { message: string }) => w.message).join('\n')
+  expect(warning).toContain('table!D1')
+  expect(warning).not.toContain('table!B1')
+})
+
+it.skipIf(process.platform === 'win32')("sheet apply keeps the workbook's file mode", async () => {
+  const file = await book(tempDir(), [[2, '=A1*2']])
+  chmodSync(file, 0o600)
+  await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  expect(statSync(file).mode & 0o777).toBe(0o600)
+})
+
+it('sheet apply reports cached values when only independent unsupported formulas remain', async () => {
+  const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(5)', 7]])
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'C1', value: 8 }])
+  expect(detail.cached_values).toBe(true)
+  expect(detail.warnings ?? []).toEqual([])
 })

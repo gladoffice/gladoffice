@@ -2,9 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '../src/editor/extensions'
-import { bindDocsHost, docsHost } from '../src/host'
-import { executeTool } from '../src/ai/tools'
-import { createFilesSkill } from '../src/ai/files-skill'
+import { bindDocsHost, docsHost, hostCapability } from '../src/host'
 
 const editors: Editor[] = []
 function editor() {
@@ -18,61 +16,32 @@ function editor() {
 }
 afterEach(() => editors.splice(0).forEach((instance) => instance.destroy()))
 
-const request = {
-  id: 'create',
-  name: 'create_document',
-  input: { type: 'md', title: 'Note', content: '# Note' },
-}
-const numIds = { bullet: null, ordered: null }
+const image = (name: string) => async () => ({ base64: name, mime: 'image/png' })
 
 it('Docs hosts remain isolated across editor instances', async () => {
   const a = editor()
   const b = editor()
-  const first = vi.fn(async () => ({ ok: true, path: 'first.md' }))
-  const second = vi.fn(async () => ({ ok: true, path: 'second.md' }))
-  const dispose = bindDocsHost(a, { createDocument: first })
-  bindDocsHost(b, { createDocument: second })
-  expect((await executeTool(a, request, numIds)).output).toContain('first.md')
-  expect((await executeTool(b, request, numIds)).output).toContain('second.md')
+  const dispose = bindDocsHost(a, { fetchImage: image('first') })
+  bindDocsHost(b, { fetchImage: image('second') })
+  expect(await hostCapability(a, 'fetchImage')('x')).toMatchObject({ base64: 'first' })
+  expect(await hostCapability(b, 'fetchImage')('x')).toMatchObject({ base64: 'second' })
   dispose()
-  const unavailable = await executeTool(a, request, numIds)
-  expect(unavailable.isError).toBe(true)
-  expect(unavailable.output).toContain('createDocument')
-  expect((await executeTool(b, request, numIds)).output).toContain('second.md')
-  expect(first).toHaveBeenCalledTimes(1)
-  expect(second).toHaveBeenCalledTimes(2)
+  expect(() => hostCapability(a, 'fetchImage')).toThrow('fetchImage')
+  expect(await hostCapability(b, 'fetchImage')('x')).toMatchObject({ base64: 'second' })
 })
 
 it('disposing an old host binding leaves its replacement active', async () => {
   const instance = editor()
-  const dispose = bindDocsHost(instance, {
-    createDocument: async () => ({ ok: true, path: 'old.md' }),
-  })
-  bindDocsHost(instance, { createDocument: async () => ({ ok: true, path: 'new.md' }) })
+  const dispose = bindDocsHost(instance, { fetchImage: image('old') })
+  bindDocsHost(instance, { fetchImage: image('new') })
   dispose()
-  expect((await executeTool(instance, request, numIds)).output).toContain('new.md')
-})
-
-it('attachment skills use their injected reader without a desktop global', async () => {
-  const readAttachment = vi.fn(async () => ({ ok: true, offset: 0, totalChars: 5, text: 'hello' }))
-  const skill = createFilesSkill(
-    () => [{ path: 'attachment-1', name: 'note.txt', ext: 'txt', sizeBytes: 5 }],
-    { readAttachment },
-  )
-  const result = await skill.executeTool({
-    id: 'read',
-    name: 'read_attachment',
-    input: { index: 0 },
-  })
-  expect(result.isError).toBeFalsy()
-  expect(result.output).toContain('hello')
-  expect(readAttachment).toHaveBeenCalledWith('attachment-1', 0, 24_000)
+  expect(await hostCapability(instance, 'fetchImage')('x')).toMatchObject({ base64: 'new' })
 })
 
 it('destroying an editor releases its host without affecting another editor', () => {
   const first = editor()
   const second = editor()
-  const host = { createDocument: async () => ({ ok: true }) }
+  const host = { fetchImage: image('shared') }
   bindDocsHost(first, host)
   bindDocsHost(second, host)
   first.destroy()

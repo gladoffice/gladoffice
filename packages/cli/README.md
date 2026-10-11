@@ -193,8 +193,8 @@ overrides it, so a hand-edited copy is not overwritten without `--force`);
   gladoffice reads or writes to those trees; symlinks are resolved first.
 - `create` / `convert` and `apply --out` onto an existing file need `--force`;
   editing in place never does. Unknown options are rejected.
-- Every command appends one JSON line to `~/.gladoffice/cli-audit.jsonl` (rotated
-  at 2 MB); `GLADOFFICE_AUDIT_LOG=<path>` moves it, `GLADOFFICE_AUDIT_LOG=off`
+- Every command appends one JSON line to `cli-audit.jsonl` in gladoffice's config
+  folder (the one `GLADOFFICE_CONFIG_DIR` overrides; rotated at 2 MB); `GLADOFFICE_AUDIT_LOG=<path>` moves it, `GLADOFFICE_AUDIT_LOG=off`
   disables it.
 
 ## Building from the repository

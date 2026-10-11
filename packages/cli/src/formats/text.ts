@@ -23,7 +23,7 @@ export { applyTextOps, parseUnifiedDiff, type TextFile }
 
 const BOM = '﻿'
 
-export function decodeText(bytes: Uint8Array, file: string): TextFile {
+export function decodeText(bytes: Uint8Array, file: string): DecodedText {
   if ((bytes[0] === 0xff && bytes[1] === 0xfe) || (bytes[0] === 0xfe && bytes[1] === 0xff)) {
     throw new CliError(EXIT.file, `${file} is UTF-16; only UTF-8 text is supported`, undefined, {
       reason: 'unsupported',
@@ -43,17 +43,67 @@ export function decodeText(bytes: Uint8Array, file: string): TextFile {
     })
   }
   const { text, bom } = decoded
-  const crlf = (text.match(/\r\n/g) ?? []).length
-  const lf = (text.match(/\n/g) ?? []).length - crlf
-  const eol = crlf > lf ? '\r\n' : '\n'
+  const ends = (text.match(/\r?\n/g) ?? []) as ('\n' | '\r\n')[]
+  const crlf = ends.filter((end) => end === '\r\n').length
+  const eol = crlf > ends.length - crlf ? '\r\n' : '\n'
   const finalNewline = text.endsWith('\n')
   const body = finalNewline ? text.replace(/\r?\n$/, '') : text
-  return { lines: body === '' && !finalNewline ? [] : body.split(/\r?\n/), eol, bom, finalNewline }
+  const lines = body === '' && !finalNewline ? [] : body.split(/\r?\n/)
+  return { lines, eol, bom, finalNewline, ...(new Set(ends).size > 1 ? { ends } : {}) }
 }
 
-export function encodeText(file: TextFile): string {
-  const body = file.lines.join(file.eol)
-  return (file.bom ? BOM : '') + body + (file.finalNewline && file.lines.length ? file.eol : '')
+/** A decoded file; `ends` holds each line's own terminator when the file mixes them. */
+export interface DecodedText extends TextFile {
+  ends?: ('\n' | '\r\n')[]
+}
+
+/** How far ahead an unchanged line is looked for between two edits. */
+const MATCH_WINDOW = 64
+
+/**
+ * The terminator of each line of `file`: an unchanged line of a mixed-ending
+ * `original` keeps its own, a new or changed one takes the majority ending.
+ * Unchanged lines are the common head and tail, and lines found again in order
+ * between them.
+ */
+function lineEnds(file: TextFile, original?: DecodedText): string[] {
+  const ends: string[] = file.lines.map(() => file.eol)
+  const own = original?.ends
+  if (!own) return ends
+  const old = original.lines
+  const lines = file.lines
+  let head = 0
+  while (head < lines.length && head < old.length && lines[head] === old[head]) {
+    ends[head] = own[head] ?? file.eol
+    head++
+  }
+  let tail = 0
+  while (
+    tail < lines.length - head &&
+    tail < old.length - head &&
+    lines[lines.length - 1 - tail] === old[old.length - 1 - tail]
+  ) {
+    ends[lines.length - 1 - tail] = own[old.length - 1 - tail] ?? file.eol
+    tail++
+  }
+  for (let i = head, j = head; i < lines.length - tail; i++) {
+    const limit = Math.min(old.length - tail, j + MATCH_WINDOW)
+    let k = j
+    while (k < limit && old[k] !== lines[i]) k++
+    if (k === limit) continue
+    ends[i] = own[k] ?? file.eol
+    j = k + 1
+  }
+  return ends
+}
+
+export function encodeText(file: TextFile, original?: DecodedText): string {
+  const ends = lineEnds(file, original)
+  const last = file.lines.length - 1
+  const body = file.lines
+    .map((line, i) => line + (i < last || file.finalNewline ? ends[i] : ''))
+    .join('')
+  return (file.bom ? BOM : '') + body
 }
 
 let cached: OpCatalog | undefined

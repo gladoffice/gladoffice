@@ -93,7 +93,10 @@ begin a run, execute a tool, end the run, undo the run.
     placeholder fits inside a run; placeholders crossing runs use its plain-text
     fallback. Unknown fields remain unchanged.
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
-    `applyDiff` (unified diff). Line endings, BOM and final newline are kept.
+    `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
+    with mixed endings every line the ops leave alone keeps its own terminator, and new
+    or changed lines take the ending most lines use
+    (`keeps each line's own terminator in a file with mixed line endings`).
     Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
@@ -111,8 +114,29 @@ begin a run, execute a tool, end the run, undo the run.
   workbook, including existing formulas dependent on edited values and formulas on
   other sheets. Refresh their stored OOXML values in final row/column positions while
   preserving formulas, styles and unrelated members. The reported `formulas` count
-  remains the number explicitly written by the batch. Unsupported or unparsed formulas
-  have no stale cached value and retain the existing warning policy.
+  remains the number explicitly written by the batch. A formula the local engine
+  cannot evaluate (`#NAME?`, an unknown function, or `#ERROR!`, a reference it cannot
+  parse) loses its stored value only when it is _dirty_: the batch wrote it, or it
+  references, directly or through other formulas, a cell the batch wrote. A formula
+  whose references the CLI cannot follow (defined names, table or external references,
+  `INDIRECT`, `OFFSET`) or that sits in a reference cycle counts as dirty, and so does
+  every such formula when the batch removes or moves rows or columns or removes a
+  sheet. Every other unsupported formula keeps its stored value untouched and is not
+  reported. Dirty ones are reported in the existing warnings (`uncached`, `unparsed`),
+  and `cached_values` is false when a dirty formula was left without a value (and, as
+  before, when the engine could not run). A sheet with more formula cells than the
+  engine's formula index holds (100,000) leaves every cache of the batch unrefreshed,
+  with a warning.
+- **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
+  the other edited documents: a temp file in the same directory renamed over the target,
+  keeping an existing file's permissions.
+- **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
+  including the images next to a template file given to `design create --template`
+  (`a template file's images outside the allowed roots are refused`).
+- **Audit log.** Every command appends one JSON line to `cli-audit.jsonl` in gladoffice's
+  config folder (`gladofficeConfigDir`; `GLADOFFICE_CONFIG_DIR` overrides it, as for the skill
+  ledger). `GLADOFFICE_AUDIT_LOG` moves or disables it
+  (`defaults under the gladoffice config folder and honours GLADOFFICE_AUDIT_LOG`).
 
 ## Authoring prompts (development time)
 
@@ -142,5 +166,11 @@ begin a run, execute a tool, end the run, undo the run.
 - `sheet apply refreshes formula caches after row shifts and sheet renames`
 - `sheet apply keeps a literal replacement and recalculates its dependents`
 - `sheet apply clears stale caches for unsupported dependent formulas`
+- `sheet apply refreshes the caches of shared formula followers`
+- `sheet apply keeps caches of unsupported formulas that do not depend on the edits`
+- `sheet apply keeps the workbook's file mode`
+- `sheet apply reports cached values when only independent unsupported formulas remain`
+- `changed formulas follow references across sheets and treat unresolvable ones as changed`
+- `changed formulas follow a reference chain as long as the sheet`
 - `the MCP server lists the same tools as the in-app catalog`
 - `no request leaves the page without a configured provider`

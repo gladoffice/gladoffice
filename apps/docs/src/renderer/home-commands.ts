@@ -42,7 +42,6 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     ).map(([id, labelKey, code]): DocsCommand => ({
       id,
       labelKey,
-      group: 'font',
       enabled: canEdit,
       checked: () => active(id),
       shortcuts: code ? [{ code, modifier: 'mod' }] : undefined,
@@ -51,7 +50,6 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     ...(['subscript', 'superscript'] as const).map((id): DocsCommand => ({
       id,
       labelKey: id === 'subscript' ? 'ribbonSubscript' : 'ribbonSuperscript',
-      group: 'font',
       enabled: canEdit,
       checked: () => vertical(id),
       run: () =>
@@ -64,7 +62,6 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     {
       id: 'clear-formatting',
       labelKey: 'ribbonClearFormatting',
-      group: 'font',
       enabled: canEdit,
       run: () => target().chain().focus().unsetAllMarks().run(),
     },
@@ -78,7 +75,6 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     ).map(([align, labelKey]): DocsCommand => ({
       id: `align-${align}`,
       labelKey,
-      group: 'paragraph',
       enabled: canEdit,
       checked: () => {
         if (!hasDocument()) return false
@@ -96,7 +92,6 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     ...(['ltr', 'rtl'] as const).map((dir): DocsCommand => ({
       id: `direction-${dir}`,
       labelKey: dir === 'ltr' ? 'ribbonDirLtrTip' : 'ribbonDirRtlTip',
-      group: 'paragraph',
       enabled: canEditBody,
       checked: () => hasDocument() && activeBidi(target()) === (dir === 'rtl'),
       run: () => setParagraphDirection(target(), dir),
@@ -109,14 +104,12 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     ).map(([name, delta]): DocsCommand => ({
       id: `indent-${name}`,
       labelKey: delta === 1 ? 'ribbonIncreaseIndent' : 'ribbonDecreaseIndent',
-      group: 'paragraph',
       enabled: canEditBody,
       run: () => stepParagraphIndent(target(), delta),
     })),
     {
       id: 'show-marks',
       labelKey: 'ribbonShowMarks',
-      group: 'paragraph',
       enabled: hasDocument,
       checked: context.marksVisible,
       run: () => context.showMarks(!context.marksVisible()),
@@ -124,7 +117,6 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     {
       id: 'styles-pane',
       labelKey: 'ribbonStylesPane',
-      group: 'styles',
       enabled: () => hasDocument() && !!context.showStyles,
       checked: context.stylesVisible,
       run: () => context.showStyles?.(!context.stylesVisible()),
@@ -132,21 +124,18 @@ export function homeCommandDefinitions(context: HomeCommandContext): DocsCommand
     {
       id: 'find',
       labelKey: 'ribbonFind',
-      group: 'editing',
       enabled: () => hasDocument() && !!context.find,
       run: context.find ?? (() => false),
     },
     {
       id: 'replace',
       labelKey: 'ribbonReplace',
-      group: 'editing',
       enabled: () => canEdit() && !!context.replace,
       run: context.replace ?? (() => false),
     },
     {
       id: 'select-all',
       labelKey: 'ribbonSelectAll',
-      group: 'editing',
       enabled: hasDocument,
       run: () => target().chain().focus().selectAll().run(),
     },

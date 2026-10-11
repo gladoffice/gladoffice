@@ -224,7 +224,7 @@ echo '[{"op":"replaceText","find":"retries = 3","replace":"retries = 5"}]' | gla
 
 - Pass absolute paths or paths relative to the current directory; gladoffice never writes outside the `--out` path or the file being edited.
 - `create` and `convert` refuse to overwrite an existing output without `--force`. `apply` edits in place unless `--out` is given; `--out` onto another existing file also needs `--force`.
-- If `GLADOFFICE_ALLOWED_ROOTS` is set in the environment, gladoffice only reads and writes inside those directories (exit 2 otherwise); stay within them. Every executed command is logged to `~/.gladoffice/cli-audit.jsonl` (`GLADOFFICE_AUDIT_LOG` moves or disables it).
+- If `GLADOFFICE_ALLOWED_ROOTS` is set in the environment, gladoffice only reads and writes inside those directories (exit 2 otherwise); stay within them. Every executed command is logged to `cli-audit.jsonl` in gladoffice's config folder (`GLADOFFICE_AUDIT_LOG` moves or disables it).
 - Image ops (`addPicture`, `setImageFill`, `addMedia`) accept a local file path in their `bytes` field; gladoffice reads it.
 
 ## Limits

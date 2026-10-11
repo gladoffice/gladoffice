@@ -47,29 +47,8 @@ export const pt = {
   aiTidyPrompt:
     'Organize a formatação de todo o documento — por exemplo, corrija os níveis de título, uniformize as listas, remova negritos e itálicos desnecessários e padronize o recuo dos parágrafos. Ajuste apenas a formatação, sem alterar o texto',
   aiStop: 'Parar',
-  aiUnknownError: 'Erro desconhecido',
-  aiTimeoutError:
-    'A solicitação de IA expirou: sem resposta da rede, a execução foi interrompida. Verifique sua conexão e tente novamente',
-  aiOverloadedError:
-    'O serviço de IA está sobrecarregado no momento — tente novamente em instantes',
-  aiNetworkError:
-    'Problema de rede: não foi possível conectar ao serviço de IA. Verifique sua conexão e tente novamente',
-  aiCreditsExhausted:
-    'Your selected provider rejected the request. Check its API key and billing settings.',
-  aiSumReadAttachment: 'Ler anexo',
-  aiSumImageAttachment: 'Imagem anexada {name}',
-  aiSumRead: 'Ler {name}',
-  aiSumReadAttachmentName: 'Ler anexo {name}',
-  aiSumWebSearch: 'Pesquisa na web',
-  aiSumWebSearchDone: 'Pesquisou "{query}" ({count} resultados)',
-  aiSumImageSearch: 'Pesquisa de imagens',
-  aiSumImageSearchDone: 'Pesquisa de imagens "{query}" ({count} imagens)',
-  aiSumAnalyzeMedia: 'Analisar mídia',
-  aiSumAnalyzeMediaDone: 'Mídia analisada',
   aiSumInsertImage: 'Inserir imagem',
   aiSumInsertWebImage: 'Imagem da web inserida',
-  aiSumGenerateImage: 'Gerar imagem',
-  aiSumInsertedGenImage: 'Imagem gerada por IA inserida',
   aiSumUnknownTool: 'Ferramenta desconhecida',
   aiSumReadDocContext: 'Ler estrutura do documento',
   aiSumReadBlocks: 'Ler blocos',
@@ -85,8 +64,6 @@ export const pt = {
   aiPartialAdopt: 'Manter',
   aiPartialDiscard: 'Descartar',
   aiSumInsertedBlocks: '{count} bloco(s) inserido(s)',
-  aiSumCreateDocument: 'Criar novo documento',
-  aiSumCreatedDocument: '{name} criado',
   aiSumReplaceContent: 'Substituir conteúdo',
   aiSumReplaceSelection: 'Substituir texto selecionado',
   aiSumReplacedBlocks: 'Blocos {start}-{end} substituídos',

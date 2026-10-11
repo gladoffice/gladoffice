@@ -228,7 +228,6 @@ export function formatPainterCommands(
     {
       id: 'copy-format',
       labelKey: 'ribbonCopyFormat',
-      group: 'clipboard',
       enabled: painter.enabled,
       shortcuts: [{ code: 'KeyC', modifier: 'mod', shift: true }],
       run: painter.copy,
@@ -236,7 +235,6 @@ export function formatPainterCommands(
     {
       id: 'paste-format',
       labelKey: 'ribbonPasteFormat',
-      group: 'clipboard',
       enabled: () => painter.enabled() && painter.hasFormat(),
       shortcuts: [{ code: 'KeyV', modifier: 'mod', shift: true, alt: !isMac }],
       run: painter.paste,

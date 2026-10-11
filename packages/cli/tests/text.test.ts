@@ -74,6 +74,16 @@ describe('gladoffice text', () => {
     expect(readFileSync(path, 'utf8')).toBe('﻿B1\r\nB2\r\nC\r\nend\r\n')
   })
 
+  it("keeps each line's own terminator in a file with mixed line endings", async () => {
+    const path = file('a\r\nb\nc\r\nd\ne\r\nf\r\n')
+    const r = await apply(path, [
+      { op: 'replaceLines', from: 2, to: 2, text: 'B' },
+      { op: 'insert', line: 5, text: 'new' },
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('a\r\nB\r\nc\r\nd\nnew\r\ne\r\nf\r\n')
+  })
+
   it('applies a unified diff, also when the hunk moved', async () => {
     const path = file('x\ny\nalpha\nbeta\ngamma\n')
     const diff = [

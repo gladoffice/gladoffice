@@ -26,10 +26,6 @@ export function signal<T extends unknown[] = []>() {
 export function unsupported(feature: string): never {
   throw new Error(`${feature} is not available in the browser edition.`)
 }
-export const failure = (feature: string) => ({
-  ok: false as const,
-  error: `${feature} is not available in the browser edition.`,
-})
 
 export function toBase64(bytes: Uint8Array): string {
   let binary = ''
@@ -172,7 +168,6 @@ export function commonApi(
   exportSource: () => unknown = () => context.file,
 ) {
   const lifetime = new AbortController()
-  const prefs = signal<[typeof DEFAULT_AI_PANEL_PREFS]>()
   const themeChanged = (event: Event) => {
     const theme = (event as CustomEvent<{ theme?: unknown }>).detail?.theme
     if (theme !== 'light' && theme !== 'dark' && theme !== 'system') return
@@ -190,27 +185,6 @@ export function commonApi(
         ...DEFAULT_AI_PANEL_PREFS,
         openInNewDocs: false,
       }),
-    async setAiPanelPrefs(patch: Partial<typeof DEFAULT_AI_PANEL_PREFS>) {
-      const next = { ...(await this.getAiPanelPrefs()), ...patch }
-      await context.platform.settings.set('aiPanelPrefs', next)
-      prefs.emit(next)
-      return next
-    },
-    onAiPanelPrefsChanged: prefs.subscribe,
-    aiGenerateImage: async () => ({
-      error: 'Cloud image generation is unavailable. Insert an image file instead.',
-    }),
-    analyzeMedia: async () => ({ error: 'Native media analysis is unavailable in this editor.' }),
-    webSearch: async () => ({
-      results: [],
-      method: 'error',
-      error: 'Web search requires a browser-compatible search provider.',
-    }),
-    imageSearch: async () => ({
-      images: [],
-      method: 'error',
-      error: 'Image search requires a browser-compatible search provider.',
-    }),
     async fetchImage(url: string) {
       const { bytes, mime } = await readImageBytes(url)
       return { base64: toBase64(bytes), mime }
@@ -247,21 +221,10 @@ export function commonApi(
         throw error
       }
     },
-    // Files dropped from the browser have no OS path. Insertion uses File bytes.
-    getPathForFile: () => '',
-    addAttachmentPaths: async () => ({
-      accepted: [],
-      rejected: ['Local file paths are unavailable. Select browser files instead.'],
-    }),
-    pickAttachments: async () => unsupported('Legacy filesystem chat attachments'),
-    addPastedImage: async () => unsupported('Legacy filesystem chat attachments'),
-    readAttachment: async () => failure('Legacy filesystem chat attachments'),
-    readAttachmentImage: async () => failure('Legacy filesystem chat attachments'),
     dispose() {
       if (lifetime.signal.aborted) return
       lifetime.abort()
       window.removeEventListener('gladoffice-theme-changed', themeChanged)
-      prefs.clear()
     },
   }
 }

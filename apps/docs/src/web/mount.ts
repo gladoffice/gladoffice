@@ -24,7 +24,6 @@ import {
   exactBuffer,
   isByteBuffer,
   applyBrowserPreferences,
-  failure,
   requestShellSave,
   readImageBytes,
   signal,
@@ -333,11 +332,6 @@ export async function mountEditor(
       },
       // AI tool services docs-core reads from a bound editor
       fetchImage: common.fetchImage,
-      webSearch: common.webSearch,
-      imageSearch: common.imageSearch,
-      analyzeMedia: common.analyzeMedia,
-      aiGenerateImage: common.aiGenerateImage,
-      createDocument: async () => failure('Creating another document from the legacy AI tool'),
     }
     await applyBrowserPreferences(common)
     setLang(currentLanguage)

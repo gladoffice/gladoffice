@@ -38,6 +38,11 @@ attached to this run. Picture watermarks use the same rule. Model-provided data
 URLs, arbitrary external URLs, hosted search/media and new-file tools cannot run.
 The shared session separately preserves user image inputs to the configured model.
 
+Docs core defines no hosted tools. `web_search`, `image_search`, `analyze_media`,
+`generate_image` and `create_document`, their host capabilities, the old desktop
+skill wrappers (`docs-skill`, `files-skill`) and their dictionary strings were
+deleted on 2026-10-12. The agent prompt names only tools in `AGENT_TOOLS`.
+
 ## External stores and history
 
 The controller exposes `agentStores`, a port over its existing FileActionContext
@@ -80,6 +85,7 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 - `inspect reuses canonical catalog and keeps captured selection after focus moves`
 - `body tools edit the real document once and retain canonical tool output`
 - `invalid operations reject atomically and unsupported hosted tools cannot run`
+- `the Docs agent prompt names only catalog tools`
 - `a replaced source rejects staged mutations`
 - `Stop keeps edits already installed in the run`
 - `a run is one undo group and Undo run reverts it`

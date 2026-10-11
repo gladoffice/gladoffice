@@ -39,7 +39,8 @@ import {
   type StylesheetFormats,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-style-read'
 import { readFile } from 'node:fs/promises'
-import { atomicWriteFile } from '../atomic-write'
+import { writeOutput } from '../fs'
+import { cellKey, changedFormulas, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
 import { CliError, EXIT } from '../result'
 import { sheetNotFoundHints } from '../suggest'
@@ -1186,7 +1187,7 @@ export async function writeWorkbook(
       { reason: 'op_rejected' },
     )
   }
-  await atomicWriteFile(outputPath, first.buffer)
+  writeOutput(outputPath, first.buffer)
   const base = {
     cells: edits.length,
     formulas: edits.filter((e) => e.cell.formula).length,
@@ -1202,34 +1203,55 @@ export async function writeWorkbook(
   try {
     const formulaCells = await storedFormulaCells(outputPath, renames)
     if (formulaCells.length === 0) return { ...base, cachedValues: true }
-    const { values, uncached, unparsed } = await evaluateFormulas(outputPath, formulaCells, renames)
-    if (values.length) {
-      const second = await save(values)
-      await atomicWriteFile(outputPath, second.buffer)
-      if (uncached.length === 0 && unparsed.length === 0) return { ...base, cachedValues: true }
-      const skipped = uncached.length + unparsed.length
+    const evaluated = await evaluateFormulas(outputPath, formulaCells, renames)
+    if (evaluated.values.length === 0) {
       return {
         ...base,
-        cachedValues: skipped < formulaCells.length,
-        ...(uncached.length ? { uncached } : {}),
-        ...(unparsed.length ? { unparsed } : {}),
-        ...(uncached.length
-          ? {
-              warning: `${uncached.length} formula(s) use functions the local engine does not evaluate (${list(uncached)}); they have no cached value and recalculate on open`,
-            }
-          : {}),
-        ...(unparsed.length
-          ? {
-              formulaError: `${unparsed.length} formula(s) the local engine could not parse (${list(unparsed)}); check their references — they have no cached value and recalculate on open`,
-            }
-          : {}),
+        cachedValues: false,
+        warning:
+          'the engine returned no results for the written formulas; the file recalculates on open',
       }
     }
+    // An unsupported formula the edits cannot have changed keeps its stored value.
+    const unsupported = [...evaluated.uncached, ...evaluated.unparsed]
+    const stale = movesValues(structuralOps, plan)
+      ? new Set(unsupported.map(cellKey))
+      : changedFormulas(
+          unsupported,
+          formulaCells,
+          edits.filter((e) => e.writeValue),
+          renames,
+        )
+    const kept = new Set(unsupported.map(cellKey).filter((k) => !stale.has(k)))
+    const values = evaluated.values
+      .map((sheet) => ({
+        ...sheet,
+        cells: sheet.cells.filter((c) => !kept.has(cellKey({ sheetName: sheet.sheetName, ...c }))),
+      }))
+      .filter((sheet) => sheet.cells.length)
+    if (values.length) writeOutput(outputPath, (await save(values)).buffer)
+    const a1 = (cells: readonly SheetCell[]) =>
+      cells
+        .filter((c) => stale.has(cellKey(c)))
+        .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
+    const uncached = a1(evaluated.uncached)
+    const unparsed = a1(evaluated.unparsed)
+    if (uncached.length === 0 && unparsed.length === 0) return { ...base, cachedValues: true }
     return {
       ...base,
       cachedValues: false,
-      warning:
-        'the engine returned no results for the written formulas; the file recalculates on open',
+      ...(uncached.length ? { uncached } : {}),
+      ...(unparsed.length ? { unparsed } : {}),
+      ...(uncached.length
+        ? {
+            warning: `${uncached.length} formula(s) use functions the local engine does not evaluate (${list(uncached)}); they have no cached value and recalculate on open`,
+          }
+        : {}),
+      ...(unparsed.length
+        ? {
+            formulaError: `${unparsed.length} formula(s) the local engine could not parse (${list(unparsed)}); check their references — they have no cached value and recalculate on open`,
+          }
+        : {}),
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
@@ -1253,7 +1275,20 @@ const UNKNOWN_FUNCTION_RESULT = '#NAME?'
 const UNPARSED_RESULT = '#ERROR!'
 const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
-type FormulaCell = Pick<CellEdit, 'sheetName' | 'row' | 'column'>
+
+/**
+ * Removing or moving rows and columns, or removing a sheet, changes what
+ * references point at in ways the formula text does not show: every
+ * unsupported formula is then treated as changed.
+ */
+function movesValues(structuralOps: readonly SheetStructuralOps[], plan?: SheetEditPlan): boolean {
+  return (
+    (plan?.removals.length ?? 0) > 0 ||
+    structuralOps.some((s) =>
+      s.ops.some((op) => ['remove-rows', 'remove-cols', 'move-rows'].includes(op.kind)),
+    )
+  )
+}
 
 /** Final coordinates, keyed by original sheet name for replaying the gateway save. */
 async function storedFormulaCells(
@@ -1264,34 +1299,45 @@ async function storedFormulaCells(
   return withOpenWorkbook(path, async (client, wb) => {
     const formulas: FormulaCell[] = []
     for (const sheet of wb.sheets) {
-      if (sheet.rowCount <= 0 || sheet.columnCount <= 0) continue
-      const bounds = {
-        startRow: 0,
-        endRow: sheet.rowCount - 1,
-        startColumn: 0,
-        endColumn: sheet.columnCount - 1,
+      const deadline = Date.now() + INDEXING_DEADLINE_MS
+      let result: FormulaCellsResult
+      // the index is built in the background; the list is whole once it completes
+      while (
+        !(result = (await client.readFormulaCells({
+          sessionId: wb.sessionId,
+          sheetId: sheet.id,
+        })) as FormulaCellsResult).indexingComplete
+      ) {
+        if (Date.now() > deadline)
+          throw new CliError(EXIT.conversion, 'the workbook did not finish indexing in time')
+        await new Promise((resolve) => setTimeout(resolve, 400))
       }
-      for (const band of recalcBands(bounds, RANGE_CELL_CAP)) {
-        const result = await readRangeIndexed(client, wb.sessionId, sheet.id, band)
-        for (const cell of result.cells) {
-          if (cell.formula)
-            formulas.push({
-              sheetName: originalNames.get(sheet.name) ?? sheet.name,
-              row: cell.row,
-              column: cell.column,
-            })
-        }
+      if (result.truncated) throw new Error(`sheet "${sheet.name}" has too many formulas`)
+      for (const cell of result.cells) {
+        if (cell.formula)
+          formulas.push({
+            sheetName: originalNames.get(sheet.name) ?? sheet.name,
+            row: cell.row,
+            column: cell.column,
+            formula: cell.formula,
+          })
       }
     }
     return formulas
   })
 }
 
+interface FormulaCellsResult {
+  cells: { row: number; column: number; formula?: string }[]
+  indexingComplete: boolean
+  truncated: boolean
+}
+
 async function evaluateFormulas(
   path: string,
   formulaCells: readonly FormulaCell[],
   renames: Record<string, string>,
-): Promise<{ values: SheetFormulaValues[]; uncached: string[]; unparsed: string[] }> {
+): Promise<{ values: SheetFormulaValues[]; uncached: SheetCell[]; unparsed: SheetCell[] }> {
   const bySheet = new Map<string, FormulaCell[]>()
   for (const cell of formulaCells) {
     const cells = bySheet.get(cell.sheetName) ?? []
@@ -1299,27 +1345,27 @@ async function evaluateFormulas(
     bySheet.set(cell.sheetName, cells)
   }
   // edits carry the file's original sheet names; the written file has the renamed ones
-  const wanted = new Set(formulaCells.map((c) => `${c.sheetName} ${c.row} ${c.column}`))
+  const wanted = new Set(formulaCells.map(cellKey))
   const originalName = (written: string) =>
     Object.entries(renames).find(([, after]) => after === written)?.[0] ?? written
   return withSidecar(async (client) => {
     const out: SheetFormulaValues[] = []
-    const uncached: string[] = []
-    const unparsed: string[] = []
+    const uncached: SheetCell[] = []
+    const unparsed: SheetCell[] = []
     for (const [sheet, cells] of bySheet) {
       const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
       const values = evaluated
-        .filter((cell) => wanted.has(`${originalName(cell.sheet)} ${cell.row} ${cell.column}`))
+        .filter((cell) => wanted.has(cellKey({ ...cell, sheetName: originalName(cell.sheet) })))
         .map((cell) => {
           // Both leave the cell without a cached value — the file is correct
           // and Excel recomputes on open — but they have different causes and
           // the caller reports them apart.
           if (cell.formatted === UNKNOWN_FUNCTION_RESULT) {
-            uncached.push(`${sheet}!${toA1Address(cell.row, cell.column)}`)
+            uncached.push({ sheetName: sheet, row: cell.row, column: cell.column })
             return { row: cell.row, column: cell.column, value: null }
           }
           if (cell.formatted === UNPARSED_RESULT) {
-            unparsed.push(`${sheet}!${toA1Address(cell.row, cell.column)}`)
+            unparsed.push({ sheetName: sheet, row: cell.row, column: cell.column })
             return { row: cell.row, column: cell.column, value: null }
           }
           if (cell.isError) {

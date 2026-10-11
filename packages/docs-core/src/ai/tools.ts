@@ -5,7 +5,7 @@ import type { Editor } from '@tiptap/core'
 import { hostCapability, DocsHostUnavailableError } from '../host'
 import type { Mark, Node as ProseMirrorNode } from '@tiptap/pm/model'
 import type { ChartDisplay, CommentInfo, NewChart, NoteInfo } from '@gladoffice/docx-engine'
-import type { AgentToolCall, AgentToolDef, CreateDocumentType } from '../shared/ipc'
+import type { AgentToolCall, AgentToolDef } from '../shared/ipc'
 import { t } from '../i18n/locale'
 import { executeOps, opNames } from './ops'
 import { clipExcerpt, repliesOf, resolveCommentAnchor } from './comment-ops'
@@ -431,62 +431,9 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     },
   },
   {
-    name: 'web_search',
-    description:
-      'Search the web for textual information (references/data/facts). Use when you need up-to-date information or are unsure about a fact. Returns titles/links/snippets.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: { type: 'string', description: 'search keywords' },
-        maxResults: { type: 'integer', description: 'maximum number of results, default 6' },
-      },
-      required: ['query'],
-    },
-  },
-  {
-    name: 'image_search',
-    description:
-      'Search for images. Returns a list of image imageUrl entries; after picking one, insert it into the document with insert_image.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: { type: 'string', description: 'image search keywords (English works better)' },
-        maxResults: { type: 'integer', description: 'maximum number of results, default 8' },
-      },
-      required: ['query'],
-    },
-  },
-  {
-    name: 'analyze_media',
-    description:
-      'Look at a picture that is in the document and answer questions about it, or analyze image/audio/video given by URL or local file path; returns the analysis as text. An image block in the document carries no text of its own — read_blocks cannot tell you what a picture shows, so this is the only way to see it. Pass blockIndex for an image block listed by get_document_context, and/or mediaUrls.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        blockIndex: {
-          type: 'integer',
-          description:
-            'block index of an image block of the document, as listed by get_document_context',
-        },
-        mediaUrls: {
-          type: 'array',
-          items: { type: 'string' },
-          description:
-            'media URLs or local file paths (image/audio/video); optional when blockIndex is given',
-        },
-        requirements: {
-          type: 'string',
-          description:
-            'analysis requirements (English): what to extract, or the question to answer about the media',
-        },
-      },
-      required: ['requirements'],
-    },
-  },
-  {
     name: 'insert_image',
     description:
-      'Download a direct image link (an imageUrl from image_search) and insert it into the document (at the cursor / end of document).',
+      'Download a direct image link and insert it into the document (at the cursor / end of document).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -494,26 +441,6 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         maxWidthPx: { type: 'integer', description: 'maximum width (px), default 480' },
       },
       required: ['url'],
-    },
-  },
-  {
-    name: 'generate_image',
-    description:
-      'Generate an illustration with AI from a text prompt and insert it into the document (at the cursor / end of document). For illustration/diagram-style art that image_search cannot find, or when the user asks to generate/draw a picture.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        prompt: {
-          type: 'string',
-          description: 'detailed English description of the image to generate',
-        },
-        aspectRatio: {
-          type: 'string',
-          description: 'e.g. "1:1", "16:9", "4:3"; omit for the default',
-        },
-        maxWidthPx: { type: 'integer', description: 'maximum width (px), default 480' },
-      },
-      required: ['prompt'],
     },
   },
   {
@@ -619,29 +546,6 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   SET_WATERMARK_TOOL,
   INSERT_TEXT_BOX_TOOL,
   INSERT_PICTURE_TOOL,
-  {
-    name: 'create_document',
-    description:
-      'Create a NEW standalone file in the default save folder and open it in a new tab; the current document is not modified. Use when the user asks to put content into a new/separate document instead of this one. ' +
-      "type 'docx' (default) and 'pdf' take the same restricted HTML as insert_content in content; type 'md' takes Markdown source; type 'html' takes a complete standalone HTML page (opens in the HTML editor). Images and charts are not supported in the new file's initial content.",
-    inputSchema: {
-      type: 'object',
-      properties: {
-        type: {
-          type: 'string',
-          enum: ['docx', 'pdf', 'md', 'html'],
-          description: "target file type (default 'docx')",
-        },
-        title: { type: 'string', description: 'document title, used as the file name' },
-        content: {
-          type: 'string',
-          description:
-            'full document content: restricted HTML for docx/pdf, Markdown for md, a complete HTML page for html',
-        },
-      },
-      required: ['title', 'content'],
-    },
-  },
 ]
 
 /**
@@ -823,22 +727,6 @@ function rangeError(editor: Editor): string {
   return `block index invalid or out of range (the document has ${editor.state.doc.childCount} blocks); call get_document_context for fresh indexes`
 }
 
-/** the embedded picture of a top-level block; null when the block is not an image block */
-function imageBlockSource(
-  editor: Editor,
-  index: unknown,
-): { src: string; label: string | undefined } | null {
-  if (!Number.isInteger(index)) return null
-  const i = Number(index)
-  const doc = editor.state.doc
-  if (i < 0 || i >= doc.childCount) return null
-  const node = doc.child(i)
-  if (node.type.name !== 'docProtected' || node.attrs.blockType !== 'image') return null
-  const src = typeof node.attrs.imageDataUrl === 'string' ? node.attrs.imageDataUrl : ''
-  if (!src) return null
-  return { src, label: typeof node.attrs.label === 'string' ? node.attrs.label : undefined }
-}
-
 function validRange(
   editor: Editor,
   start: unknown,
@@ -863,91 +751,13 @@ function imageSizeOf(dataUrl: string): Promise<{ width: number; height: number }
   })
 }
 
-/** Async tools: web search / image search / insert web image. */
+/** Async tools: insert a web image or picture. */
 async function executeAsyncTool(
   editor: Editor,
   call: AgentToolCall,
   signal?: AbortSignal,
 ): Promise<ToolExecution> {
   switch (call.name) {
-    case 'web_search': {
-      const query = String(call.input.query ?? '').trim()
-      if (!query) return fail(t('aiSumWebSearch'), 'query must not be empty')
-      const r = await hostCapability(editor, 'webSearch')(query, Number(call.input.maxResults) || 6)
-      // a backend failure must not read as "no results" — the model would fabricate conclusions
-      if (r.method === 'error') {
-        return fail(
-          t('aiSumWebSearch'),
-          `web search failed (service error, not an empty result — you may retry): ${r.error ?? 'unknown error'}`,
-        )
-      }
-      const lines: string[] = []
-      if (r.answer) lines.push(`Direct answer: ${r.answer}\n`)
-      r.results.forEach((it, i) =>
-        lines.push(`${i + 1}. ${it.title}\n   ${it.url}\n   ${it.snippet}`),
-      )
-      return {
-        output: lines.join('\n') || '(no results)',
-        mutated: false,
-        summary: t('aiSumWebSearchDone', { query, count: r.results.length }),
-      }
-    }
-    case 'image_search': {
-      const query = String(call.input.query ?? '').trim()
-      if (!query) return fail(t('aiSumImageSearch'), 'query must not be empty')
-      const r = await hostCapability(editor, 'imageSearch')(
-        query,
-        Number(call.input.maxResults) || 8,
-      )
-      // a backend failure must not read as an empty gallery — the model would fabricate image choices
-      if (r.method === 'error') {
-        return fail(
-          t('aiSumImageSearch'),
-          `image search failed (service error, not an empty result — you may retry): ${r.error ?? 'unknown error'}`,
-        )
-      }
-      const lines = r.images.map(
-        (im, i) =>
-          `${i + 1}. ${im.title || '(untitled)'} [${im.width ?? '?'}x${im.height ?? '?'}]\n   ${im.imageUrl}`,
-      )
-      return {
-        output: lines.join('\n') || '(no images)',
-        mutated: false,
-        summary: t('aiSumImageSearchDone', { query, count: r.images.length }),
-      }
-    }
-    case 'analyze_media': {
-      const requirements = String(call.input.requirements ?? '').trim()
-      if (!requirements) return fail(t('aiSumAnalyzeMedia'), 'requirements must not be empty')
-      const urls: string[] = Array.isArray(call.input.mediaUrls)
-        ? (call.input.mediaUrls as unknown[]).map(String).filter(Boolean)
-        : []
-      if (call.input.blockIndex !== undefined) {
-        const image = imageBlockSource(editor, call.input.blockIndex)
-        if (!image) {
-          return fail(
-            t('aiSumAnalyzeMedia'),
-            `block ${String(call.input.blockIndex)} is not an image block of the document; call get_document_context for the current block list`,
-          )
-        }
-        urls.unshift(image.src)
-      }
-      if (!urls.length) {
-        return fail(
-          t('aiSumAnalyzeMedia'),
-          'give blockIndex (an image block of the document) or mediaUrls (URLs / local file paths)',
-        )
-      }
-      const r = await hostCapability(editor, 'analyzeMedia')({ mediaUrls: urls, requirements })
-      if (!r.text) return fail(t('aiSumAnalyzeMedia'), r.error ?? 'media analysis failed')
-      // analysis text can be long: keep the head of it, like the other readers
-      const MAX_ANALYSIS_CHARS = 6000
-      const text =
-        r.text.length > MAX_ANALYSIS_CHARS
-          ? `${r.text.slice(0, MAX_ANALYSIS_CHARS)}\n…(truncated)`
-          : r.text
-      return { output: text, mutated: false, summary: t('aiSumAnalyzeMediaDone') }
-    }
     case 'insert_picture':
       return insertPicture(editor, call, signal)
     case 'insert_image': {
@@ -958,68 +768,6 @@ async function executeAsyncTool(
         doneLabel: t('aiSumInsertWebImage'),
         blockLabel: 'Image (web)',
       })
-    }
-    case 'generate_image': {
-      const prompt = String(call.input.prompt ?? '').trim()
-      if (!prompt) return fail(t('aiSumGenerateImage'), 'prompt must not be empty')
-      const aspectRatio = String(call.input.aspectRatio ?? '').trim()
-      const generated = await hostCapability(
-        editor,
-        'aiGenerateImage',
-      )({
-        prompt,
-        ...(aspectRatio ? { aspectRatio } : {}),
-      })
-      if (signal?.aborted)
-        return fail(t('aiSumGenerateImage'), 'stopped by the user; the image was not inserted')
-      if (!generated.url) {
-        return fail(t('aiSumGenerateImage'), generated.error ?? 'image generation failed')
-      }
-      return insertImageFromUrl(
-        editor,
-        generated.url,
-        Number(call.input.maxWidthPx) || 480,
-        signal,
-        {
-          failLabel: t('aiSumGenerateImage'),
-          doneLabel: t('aiSumInsertedGenImage'),
-          blockLabel: 'Image (AI)',
-        },
-      )
-    }
-    case 'create_document': {
-      const typeRaw = call.input.type === undefined ? 'docx' : String(call.input.type)
-      if (typeRaw !== 'docx' && typeRaw !== 'pdf' && typeRaw !== 'md' && typeRaw !== 'html')
-        return fail(t('aiSumCreateDocument'), 'type must be one of docx/pdf/md/html')
-      const type: CreateDocumentType = typeRaw
-      const title = String(call.input.title ?? '').trim()
-      if (!title) return fail(t('aiSumCreateDocument'), 'title must not be empty')
-      const content = String(call.input.content ?? '')
-      if (!content.trim()) return fail(t('aiSumCreateDocument'), 'content must not be empty')
-      if (type !== 'md') {
-        const echo = toolEchoError(content)
-        if (echo) return fail(t('aiSumCreateDocument'), echo)
-      }
-      if (type === 'docx' || type === 'pdf') {
-        // the new docx tab fills itself after this tool already returned, so
-        // unparseable HTML must be rejected here, where the model can retry
-        try {
-          if (parseHtmlFragment(content, { bullet: null, ordered: null }).length === 0)
-            return fail(t('aiSumCreateDocument'), 'content did not parse into any content blocks')
-        } catch (e) {
-          return fail(t('aiSumCreateDocument'), e instanceof Error ? e.message : String(e))
-        }
-      }
-      const r = await hostCapability(editor, 'createDocument')({ type, title, content })
-      if (!r.ok) return fail(t('aiSumCreateDocument'), r.error ?? 'creating the document failed')
-      const name = `${title}.${type}`
-      return {
-        output: r.path
-          ? `Created the new document at ${r.path} and opened it in a new tab.`
-          : `Created the new document "${name}" in a new tab; it saves itself into the default folder.`,
-        mutated: false,
-        summary: t('aiSumCreatedDocument', { name }),
-      }
     }
     default:
       return fail(t('aiSumUnknownTool'), call.name)
@@ -1222,15 +970,7 @@ export function executeTool(
   // synchronously (doesn't break existing tests). No settle here: marking the doc
   // seen after the long download would baptize user edits made meanwhile —
   // insert_image maintains the baseline itself right at its synchronous write.
-  if (
-    call.name === 'web_search' ||
-    call.name === 'image_search' ||
-    call.name === 'insert_image' ||
-    call.name === 'insert_picture' ||
-    call.name === 'generate_image' ||
-    call.name === 'analyze_media' ||
-    call.name === 'create_document'
-  ) {
+  if (call.name === 'insert_image' || call.name === 'insert_picture') {
     return executeAsyncTool(editor, call, signal).catch((error: unknown) => {
       if (error instanceof DocsHostUnavailableError) return fail(call.name, error.message)
       throw error
@@ -1296,7 +1036,6 @@ async function writeDocument(
         plan,
         title: str(call.input.title),
         context: str(call.input.context),
-        instruction: '',
       },
       (html) => draft.update(html),
       signal,

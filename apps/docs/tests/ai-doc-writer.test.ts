@@ -58,9 +58,9 @@ describe('extractFragment', () => {
 })
 
 describe('buildDocWriterRequest', () => {
-  it('carries the plan, title, context and request; the system prompt has the HTML rules', () => {
+  it('carries the plan, title and context; the system prompt has the HTML rules', () => {
     const { system, user } = buildDocWriterRequest(
-      { plan: 'intro, body', title: 'Guide', context: 'founded 1999', instruction: 'write it' },
+      { plan: 'intro, body', title: 'Guide', context: 'founded 1999' },
       '\n\nAnswer in French.',
     )
     expect(system).toContain('restricted HTML fragment only')
@@ -69,7 +69,6 @@ describe('buildDocWriterRequest', () => {
     expect(user).toContain('Title: Guide')
     expect(user).toContain('intro, body')
     expect(user).toContain('founded 1999')
-    expect(user).toContain('write it')
   })
 })
 

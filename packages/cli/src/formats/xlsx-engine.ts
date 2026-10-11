@@ -64,6 +64,12 @@ export class XlsxEngineClient {
     return engine.read_range(input.sessionId, input.sheetId, input.range) as unknown
   }
 
+  /** Every formula cell of a sheet, from the worksheet index. */
+  async readFormulaCells(input: { sessionId: string; sheetId: string }) {
+    const engine = await this.instance()
+    return engine.read_formula_cells(input.sessionId, input.sheetId) as unknown
+  }
+
   async close(sessionId: string): Promise<void> {
     const engine = await this.instance()
     engine.close(sessionId)
