@@ -76,8 +76,7 @@ shell's loading screen does not cover that progress and its Cancel (shell.md,
 Opening); a cancelled opening leaves the tab's failure panel with "The document
 conversion was cancelled." and Try again. Each
 progress report also restarts the shell's capture timeout, so a slow first download
-of the converter never fails a save while it is still moving. The
-converter's warnings appear as format conversion notes. An unavailable converter
+of the converter never fails a save while it is still moving. An unavailable converter
 shows "This format needs the document converter, which is not available in this
 build." in the user's language: on open in the tab's failure panel, on save as the
 save failure. Runtime, deployment, fidelity corpus and licensing of the converter
@@ -99,7 +98,7 @@ Acceptance criteria:
 - `Docs encodes txt, md and html targets from a rich document without refusing`
 - `Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement`
 - `Docs Save As in another format returns its conversion notes with the capture`
-- `Docs office converter adapter maps directions, warnings, progress and cancellation`
+- `Docs office converter adapter maps directions, progress and cancellation`
 - `Docs office converter adapter reports an unavailable converter in the user's language`
 - `Docs browser entry shows converter progress and cancels an opening conversion`
 - `Docs converter progress follows a live language switch while a file opens`

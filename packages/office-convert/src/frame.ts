@@ -8,7 +8,7 @@
  * frame is removed, so the frame stays for later files; it is dropped after an error, a
  * job that stops reporting, a cancellation or ten idle minutes.
  */
-import type { ConvertModule, ConvertOptions, ConvertResult, Runner } from './index'
+import type { ConvertOptions, ConvertResult, Runner } from './index'
 
 /** What the frame says: `ready` once it has loaded, the rest for one job. */
 export type FromFrame =
@@ -33,7 +33,7 @@ export const QUIET_MS = 180_000
 /** A frame with no work for this long is dropped, and its memory with it. */
 export const IDLE_MS = 600_000
 
-type Job = Parameters<Runner['run']>[2]
+type Job = Parameters<Runner['run']>[1]
 
 interface Instance {
   frame: ConverterFrame
@@ -110,7 +110,7 @@ export function frameRunner(deps: { createFrame?: (src: string) => ConverterFram
         if (message.type === 'progress') options.onProgress?.(message.phase, message.fraction)
         else if (message.type === 'done') {
           end()
-          resolve({ bytes: message.bytes, format: job.to, warnings: [] })
+          resolve({ bytes: message.bytes, format: job.to })
         } else if (message.type === 'error') fail(new Error(message.message))
       }
       instance.ready.then(() => {
@@ -123,7 +123,7 @@ export function frameRunner(deps: { createFrame?: (src: string) => ConverterFram
     })
 
   return {
-    run(_module: ConvertModule, base, job, options) {
+    run(base, job, options) {
       let lane = lanes.get(base)
       if (!lane) lanes.set(base, (lane = { queue: Promise.resolve(), idle: undefined }))
       clearTimeout(lane.idle)

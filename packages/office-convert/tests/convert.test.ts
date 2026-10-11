@@ -67,11 +67,7 @@ describe('office format conversion', () => {
 
   it('runs the module with the target format filter', async () => {
     manifest({ impress: 'convert/impress/' })
-    const run = vi.fn<Runner['run']>(async (_m, _b, job) => ({
-      bytes: job.bytes,
-      format: job.to,
-      warnings: [],
-    }))
+    const run = vi.fn<Runner['run']>(async (_base, job) => ({ bytes: job.bytes, format: job.to }))
     const result = await convert(
       new Uint8Array([1]),
       'ppt',
@@ -85,7 +81,6 @@ describe('office format conversion', () => {
     )
     expect(result.format).toBe('pptx')
     expect(run).toHaveBeenCalledWith(
-      'impress',
       'https://gladoffice.org/convert/impress/',
       expect.objectContaining({
         from: 'ppt',
@@ -94,6 +89,20 @@ describe('office format conversion', () => {
       }),
       {},
     )
+  })
+
+  it('a module list that failed to load is read again', async () => {
+    const fetch = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue(new Response(JSON.stringify({ modules: { writer: 'convert/writer/' } })))
+    vi.stubGlobal('fetch', fetch)
+    const env = { base: 'https://gladoffice.org/', isolated: true, runner: { run: vi.fn() } }
+    expect(await available('docx', 'doc', env)).toBe(false)
+    expect(await available('docx', 'doc', env)).toBe(true)
+    // a list that loaded is kept for the page
+    expect(await available('docx', 'odt', env)).toBe(true)
+    expect(fetch).toHaveBeenCalledTimes(2)
   })
 
   it('says whether a pair can run here: deployed, isolated and with a runner', async () => {

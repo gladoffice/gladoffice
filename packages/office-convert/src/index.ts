@@ -18,8 +18,6 @@ export type ConvertFormat =
 export interface ConvertResult {
   bytes: Uint8Array
   format: ConvertFormat
-  /** what the conversion could not keep, for the caller's report */
-  warnings: string[]
 }
 
 export interface ConvertOptions {
@@ -85,12 +83,13 @@ export interface Manifest {
 /** How a module runs (a worker on an isolated page); replaceable in tests. */
 export interface Runner {
   run(
-    module: ConvertModule,
     base: string,
     job: { bytes: Uint8Array; from: ConvertFormat; to: ConvertFormat; filter: string },
     options: ConvertOptions,
   ): Promise<ConvertResult>
 }
+
+type Env = { base?: string; isolated?: boolean; runner?: Runner }
 
 let manifest: Promise<Manifest | null> | null = null
 
@@ -101,13 +100,35 @@ export function setRunner(runner: Runner | undefined): void {
   defaultRunner = runner
 }
 
-async function readManifest(base: string): Promise<Manifest | null> {
+/** The deployed modules, read once per page; a request that failed is made again next time. */
+async function deployed(base: string): Promise<Manifest | null> {
+  const pending = (manifest ??= fetch(new URL(MANIFEST_URL, base)).then((response) =>
+    response.ok ? (response.json() as Promise<Manifest>) : null,
+  ))
   try {
-    const response = await fetch(new URL(MANIFEST_URL, base))
-    return response.ok ? ((await response.json()) as Manifest) : null
+    return await pending
   } catch {
+    if (manifest === pending) manifest = null
     return null
   }
+}
+
+/** Where the pair's module is and what runs it, or why it cannot run here. */
+async function prepare(
+  from: ConvertFormat,
+  to: ConvertFormat,
+  env: Env,
+): Promise<{ url: string; runner: Runner } | ConverterUnavailableError> {
+  const module = moduleFor(from, to)
+  if (!module) throw new Error(`No conversion from ${from} to ${to}.`)
+  const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
+  const listed = (await deployed(base))?.modules[module]
+  if (!listed) return new ConverterUnavailableError('not-deployed')
+  if (!(env.isolated ?? globalThis.crossOriginIsolated === true))
+    return new ConverterUnavailableError('not-isolated')
+  const runner = env.runner ?? defaultRunner
+  if (!runner) return new ConverterUnavailableError('not-deployed')
+  return { url: new URL(listed, base).href, runner }
 }
 
 /**
@@ -118,14 +139,9 @@ async function readManifest(base: string): Promise<Manifest | null> {
 export async function available(
   from: ConvertFormat,
   to: ConvertFormat,
-  env: { base?: string; isolated?: boolean; runner?: Runner } = {},
+  env: Env = {},
 ): Promise<boolean> {
-  const module = moduleFor(from, to)
-  if (!module || !(env.runner ?? defaultRunner)) return false
-  if (!(env.isolated ?? globalThis.crossOriginIsolated === true)) return false
-  const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
-  manifest ??= readManifest(base)
-  return !!(await manifest)?.modules[module]
+  return canConvert(from, to) && !((await prepare(from, to, env)) instanceof Error)
 }
 
 /**
@@ -137,24 +153,11 @@ export async function convert(
   from: ConvertFormat,
   to: ConvertFormat,
   options: ConvertOptions = {},
-  env: { base?: string; isolated?: boolean; runner?: Runner } = {},
+  env: Env = {},
 ): Promise<ConvertResult> {
-  const module = moduleFor(from, to)
-  if (!module) throw new Error(`No conversion from ${from} to ${to}.`)
-  const base = env.base ?? (typeof document === 'undefined' ? '' : document.baseURI)
-  manifest ??= readManifest(base)
-  const listed = (await manifest)?.modules[module]
-  if (!listed) throw new ConverterUnavailableError('not-deployed')
-  const isolated = env.isolated ?? globalThis.crossOriginIsolated === true
-  if (!isolated) throw new ConverterUnavailableError('not-isolated')
-  const runner = env.runner ?? defaultRunner
-  if (!runner) throw new ConverterUnavailableError('not-deployed')
-  return runner.run(
-    module,
-    new URL(listed, base).href,
-    { bytes, from, to, filter: FILTERS[to] },
-    options,
-  )
+  const ready = await prepare(from, to, env)
+  if (ready instanceof Error) throw ready
+  return ready.runner.run(ready.url, { bytes, from, to, filter: FILTERS[to] }, options)
 }
 
 /** Forget the manifest (tests; a deployment changing under a long-lived page). */
