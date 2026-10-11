@@ -69,3 +69,19 @@ export async function renderDiagrams(
   }
   return true
 }
+
+/**
+ * Draws the diagrams of the latest text: renders the missing ones, then drops
+ * every diagram that text does not use. Draws overlap (Mermaid renders one at a
+ * time), so each prunes against the newest call's sources, never its own: an
+ * older draw finishing late must not drop a diagram the newer text needs.
+ */
+export function diagramDrawer(diagrams: Diagrams, render?: RenderDiagram) {
+  let latest: string[] = []
+  return async (sources: string[]): Promise<boolean> => {
+    latest = sources
+    const changed = await renderDiagrams(sources, diagrams, render)
+    for (const source of diagrams.keys()) if (!latest.includes(source)) diagrams.delete(source)
+    return changed
+  }
+}

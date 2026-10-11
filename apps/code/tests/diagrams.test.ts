@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
-import { mermaidBlocks, renderDiagrams, type Diagrams } from '../src/diagrams'
+import { diagramDrawer, mermaidBlocks, renderDiagrams, type Diagrams } from '../src/diagrams'
 import { previewDocument } from '../src/preview'
 
 const text =
@@ -25,6 +25,27 @@ describe('Mermaid diagrams in the Markdown preview', () => {
     const svg = diagrams.get('graph TD; A-->B') as { svg: string }
     expect(svg.svg).toContain('<text>A</text>')
     expect(svg.svg).not.toContain('script')
+  })
+
+  it('an older draw finishing late keeps the diagrams the newer text needs', async () => {
+    // Mermaid renders one diagram at a time, in call order.
+    let queue = Promise.resolve()
+    const render = (source: string) => {
+      const done = queue.then(() => new Promise<void>((resolve) => setTimeout(resolve, 5)))
+      queue = done
+      return done.then(() => `<svg xmlns="http://www.w3.org/2000/svg"><text>${source}</text></svg>`)
+    }
+    const diagrams: Diagrams = new Map()
+    const draw = diagramDrawer(diagrams, render)
+    // A pasted text with two diagrams; before they render, the first is deleted and
+    // the second edited.
+    const first = draw(['graph TD; A-->B', 'graph TD; C-->D'])
+    const second = draw(['graph TD; C-->E'])
+    await Promise.all([first, second])
+    expect([...diagrams.keys()]).toEqual(['graph TD; C-->E'])
+    // A text without diagrams drops them all.
+    await draw([])
+    expect(diagrams.size).toBe(0)
   })
 
   it('shows a rendered diagram as an image, and the source while it renders or when it fails', () => {
