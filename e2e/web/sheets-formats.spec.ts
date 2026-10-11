@@ -5,7 +5,7 @@ import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import JSZip from 'jszip'
-import { editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
+import { closeActive, editor, fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -63,7 +63,7 @@ test('csv and tsv open as workbooks', async ({ page }, testInfo) => {
     await expect.poll(() => cell(frame, 'B2')).toBe(3)
     const saved = await saveDownload(page, testInfo, name.replace(/\.\w+$/, '.xlsx'))
     expect(saved.download.suggestedFilename()).toBe(name.replace(/\.\w+$/, '.xlsx'))
-    await page.locator('.tab[aria-selected="true"] .tab-close').click()
+    await closeActive(page)
   }
 })
 
