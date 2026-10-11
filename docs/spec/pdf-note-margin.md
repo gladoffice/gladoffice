@@ -11,6 +11,12 @@ replacement and annotation-index shifts. Every commit uses `annotationActions`
 and the existing document history. Local draft text is UI state only. Dates use
 `fromPdfDate`. PDF content is never translated or recolored for the theme.
 
+A margin thread is a comment: a Text note (even an empty one, so it can be typed
+into), or any other annotation whose root carries text or has replies. Textless
+stamps, check/cross marks (PDF-116), drawings and bare highlights stay off the
+margin and reserve no margin space, as in the legacy note margin, which showed only
+notes. The sidebar comments list still lists every annotation.
+
 `comment-threads.ts` groups existing records and resolves named targets; malformed
 or orphaned reply chains remain readable without looping. Nameless imported
 annotations are displayed and can be explicitly prepared through the existing
@@ -69,6 +75,7 @@ prevent commits. Removing a saved root/reply is the existing undoable operation.
 
 - `PDF comment cards align with page pins and avoid overlap while the active draft stays anchored`
 - `PDF comment threads reuse annotation names and preserve orphaned and nested replies`
+- `PDF comment margin leaves textless marks and stamps out but keeps notes and markup comments`
 - `PDF margin and sidebar edit the same saved thread with reply and delete undo`
 - `PDF comment drafts and leader lines survive zoom, facing view and live language changes`
 - `PDF margin rejects stale targets and keeps drafts after a failed or superseded save`
