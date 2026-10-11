@@ -271,7 +271,6 @@
       >{scopePreviewCss(leakCss, previewId)}</svelte:element
     >{/if}
   <!-- a link in a page never navigates this frame; Ctrl/Cmd+click opens it like the editor -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="pv-scroll" aria-hidden="true" bind:this={scroll} onclick={followLink}>
     {#each slices as slice, i}
       {@const parts = hfFor(i)}
