@@ -773,8 +773,6 @@ export default {
   'Frame slides': 'ใส่กรอบสไลด์',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'หากต้องการบันทึก PDF ที่มีข้อความจริง ให้เลือก “บันทึกเป็น PDF” เป็นเครื่องพิมพ์',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'หน้าเป็นรูปภาพ หากต้องการ PDF ที่มีข้อความจริง ให้ใช้ ไฟล์ › พิมพ์',
   // ── format background
   'Format background': 'จัดรูปแบบพื้นหลัง',
   Picture: 'รูปภาพ',

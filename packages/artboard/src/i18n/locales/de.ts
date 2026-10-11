@@ -779,8 +779,6 @@ export default {
   'Frame slides': 'Folien mit Rahmen',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Um ein PDF mit echtem Text zu speichern, wählen Sie „Als PDF speichern“ als Drucker.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Seiten sind Bilder. Für ein PDF mit echtem Text verwenden Sie Datei › Drucken.',
   // ── format background
   'Format background': 'Hintergrund formatieren',
   Picture: 'Bild',

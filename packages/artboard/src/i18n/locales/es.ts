@@ -782,8 +782,6 @@ export default {
   'Frame slides': 'Enmarcar diapositivas',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Para guardar un PDF con texto real, elija “Guardar como PDF” como impresora.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Las páginas son imágenes. Para un PDF con texto real, use Archivo › Imprimir.',
   // ── format background
   'Format background': 'Formato del fondo',
   Picture: 'Imagen',

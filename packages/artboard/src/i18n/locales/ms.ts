@@ -777,8 +777,6 @@ export default {
   'Frame slides': 'Bingkaikan slaid',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Untuk menyimpan PDF dengan teks sebenar, pilih “Simpan sebagai PDF” sebagai pencetak.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Halaman ialah gambar. Untuk PDF dengan teks sebenar, gunakan Fail › Cetak.',
   // ── format background
   'Format background': 'Format latar belakang',
   Picture: 'Imej',

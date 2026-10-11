@@ -781,8 +781,6 @@ export default {
   'Frame slides': 'Dia’s omlijnen',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Kies “Opslaan als PDF” als printer om een PDF met echte tekst op te slaan.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Pagina’s zijn afbeeldingen. Gebruik Bestand › Afdrukken voor een PDF met echte tekst.',
   // ── format background
   'Format background': 'Achtergrond opmaken',
   Picture: 'Afbeelding',

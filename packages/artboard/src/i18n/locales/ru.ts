@@ -780,8 +780,6 @@ export default {
   'Frame slides': 'Рамка вокруг слайдов',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Чтобы сохранить PDF с настоящим текстом, выберите «Сохранить как PDF» в качестве принтера.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Страницы — это изображения. Для PDF с настоящим текстом используйте Файл › Печать.',
   // ── format background
   'Format background': 'Формат фона',
   Picture: 'Изображение',

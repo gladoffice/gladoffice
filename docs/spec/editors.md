@@ -1606,10 +1606,11 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   content: paper white and black text in both themes.
 - **The shell:** Ctrl/⌘+P anywhere in the app goes to the active editor. An editor that
   takes the key itself wins; otherwise the editor frame prints, never the shell.
-- **Export as PDF** in the Export dialog stays a picture of each page (exact, and fonts
-  never go missing) until a text-capable PDF writer shared with Sheets lands: the hosted
-  fonts are WOFF2 subsets that jsPDF cannot embed. The dialog points to Print for a PDF
-  with real text.
+- **Export as PDF** in the Export dialog writes each page as a picture of everything but
+  its text, with the text drawn over it as real PDF text in the faces it uses, subset
+  (`@gladoffice/pdf-text`, shared with Sheets): selectable, searchable and sharp. Text in a
+  face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
+  Links on elements stay clickable.
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
   `print shows handouts, notes and ranges` (E2E: the sheets in the print root, with
   `window.print` stubbed).

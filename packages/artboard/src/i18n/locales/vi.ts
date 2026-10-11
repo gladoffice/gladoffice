@@ -775,8 +775,6 @@ export default {
   'Frame slides': 'Thêm khung cho trang chiếu',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Để lưu PDF có văn bản thật, hãy chọn “Lưu dưới dạng PDF” làm máy in.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Các trang là hình ảnh. Để có PDF với văn bản thật, hãy dùng Tệp › In.',
   // ── format background
   'Format background': 'Định dạng nền',
   Picture: 'Hình ảnh',

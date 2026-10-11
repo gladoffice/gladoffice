@@ -776,8 +776,6 @@ export default {
   'Frame slides': 'Orámovat snímky',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Chcete-li uložit PDF se skutečným textem, zvolte jako tiskárnu „Uložit jako PDF“.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Stránky jsou obrázky. Pro PDF se skutečným textem použijte Soubor › Tisk.',
   // ── format background
   'Format background': 'Formát pozadí',
   Picture: 'Obrázek',

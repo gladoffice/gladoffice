@@ -778,8 +778,6 @@ export default {
   'Frame slides': 'Beri bingkai pada slide',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Untuk menyimpan PDF dengan teks asli, pilih “Simpan sebagai PDF” sebagai printer.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Halaman berupa gambar. Untuk PDF dengan teks asli, gunakan File › Cetak.',
   // ── format background
   'Format background': 'Format latar belakang',
   Picture: 'Gambar',
