@@ -33,6 +33,9 @@ portaled panels explicitly owned by its controls. Outside presses, Escape,
 window blur, document switches and tab changes close the appropriate menus.
 Clicking the current menu trigger remains an ordinary toggle. Editor selection
 survives ribbon button gestures; editable inputs retain their native focus.
+A font or size box that applies on Enter, or cancels on Escape, hands focus back
+to the document at once, never a frame later: a deferred focus would take it from
+whatever control the user moved to next and send their typing into the document.
 
 Full, compact and collapsed densities preserve `aidocs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing
@@ -70,6 +73,7 @@ Acceptance criteria:
 - resets drawing tools when leaving Draw
 - preserves collapse and compact preferences and keyboard shortcuts
 - preserves all live-language labels, focused inputs and drafts
+- returns focus to the document at once so a later frame never takes it from the next control
 - dismisses only the owning ribbon's dropdowns and restores trigger focus
 - keeps persistent font actions alive across tabs and clears them on disposal
 - fences font stepping, painter and editing commands after permission loss
