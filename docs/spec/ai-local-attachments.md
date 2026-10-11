@@ -108,7 +108,9 @@ recognition (OCR) is off.]`. tesseract.js, its worker, its core and the language
 data load only when a recognition actually starts, always from the page origin
 (`tesseract.js/dist/worker.min.js`, `tesseract-core-simd-lstm.wasm.js` and
 `pdf/tessdata`, the files the PDF editor already ships). Stop terminates the OCR
-worker.
+worker, and the recognition in flight settles as canceled at once (tesseract.js
+never settles it on termination), so the next document in the tab is extracted and
+the file's charge is released.
 
 Cancellation and the time budget end extraction by terminating its worker
 (pdf.js: destroying its loading task). The existing accounting still applies: the
@@ -148,6 +150,7 @@ text registry.
 - `content that does not match the file type fails explicitly`
 - `password-protected documents fail explicitly`
 - `Stop and the time budget cancel extraction and keep the charge until settled`
+- `Stop and the time budget settle a recognition whose terminate never rejects it`
 - `attachment error codes have localized messages in every language`
 - E2E (`e2e/web/agent-attachments.spec.ts`): `docx and pdf attachments reach the
 mocked provider as extracted text only`, `pptx and ods attachments are read in

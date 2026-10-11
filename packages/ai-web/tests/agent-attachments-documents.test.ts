@@ -426,4 +426,43 @@ describe('document attachments', () => {
     expect(pending[1]!.signal.aborted).toBe(true)
     timed.dispose()
   })
+
+  it('Stop and the time budget settle a recognition whose terminate never rejects it', async () => {
+    // tesseract.js: terminate() kills the worker but never settles a recognize() in flight.
+    const terminate = vi.fn()
+    const recognize = vi.fn(() => new Promise<string>(() => {}))
+    const office = vi.fn(async () => 'docx text')
+    const registry = registryWith({
+      ocr: ocrOn,
+      backends: nodeBackends({ office, recognizer: async () => ({ recognize, terminate }) }),
+    })
+    const image = new File([smokePng()], 'photo.png', { type: 'image/png' })
+    const [ref] = registry.register([image])
+    const stopped = registry.capture('session', [ref!.id])
+    const reading = stopped.read(ref!.id, 0)
+    await vi.waitFor(() => expect(recognize).toHaveBeenCalledTimes(1))
+    stopped.dispose()
+    expect(await reading).toEqual({ ok: false, error: 'The attachment read was canceled.' })
+    expect(terminate).toHaveBeenCalled()
+    // The extraction settled: the file can be captured again and the queue moves on.
+    await vi.waitFor(() => registry.capture('session', [ref!.id]).dispose())
+    const [docx] = registry.register([fixture('fixtures/generated/simple.docx')])
+    const next = registry.capture('session', [docx!.id])
+    expect(await next.read(docx!.id, 0)).toMatchObject({ ok: true, text: 'docx text' })
+    next.dispose()
+
+    vi.useFakeTimers()
+    const timed = registry.capture('session', [ref!.id])
+    const slow = timed.read(ref!.id, 0)
+    await vi.waitFor(() => expect(recognize).toHaveBeenCalledTimes(2))
+    await vi.advanceTimersByTimeAsync(ATTACHMENT_LIMITS.ocrExtractionMs)
+    expect(await slow).toEqual({
+      ok: false,
+      error: 'Text extraction exceeded its time limit and was stopped.',
+    })
+    timed.dispose()
+    vi.useRealTimers()
+    await vi.waitFor(() => registry.capture('session', [ref!.id]).dispose())
+    registry.dispose()
+  })
 })
