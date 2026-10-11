@@ -854,7 +854,9 @@ export async function writeElements(
       else if (el.type === 'media') {
         const bytes = await urlBytes(el.src)
         const ext = mediaExtension(el.mimeType)
-        const poster = el.poster ? await load(el.poster) : null
+        const loaded = el.poster ? await load(el.poster).catch(() => null) : null
+        const poster = loaded && EXTENSIONS.has(loaded.ext) ? loaded : null
+        if (el.poster && !poster) notice.push({ page: index, kind: 'image-source', element: name })
         const added =
           bytes &&
           ext &&

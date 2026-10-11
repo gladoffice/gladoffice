@@ -251,7 +251,8 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
   plays (`MEDIA_TYPES`: mp4, m4v, webm, mov, mp3, m4a, wav, ogg) becomes a `media`
   element: the part's bytes as a data URL, the picture as its poster (src/media.ts).
   Export writes it back with `addMedia` (media part, poster, `a:videoFile`/`a:audioFile`
-  and `p14:media`). Loop, start automatically and volume live in the slide's timing in
+  and `p14:media`). A poster that fails to load, or is not a bitmap `addPicture` takes,
+  is left out like any other picture: the clip is still written. Loop, start automatically and volume live in the slide's timing in
   PowerPoint and are not written yet. A linked clip, or one the browser cannot play,
   shows its poster and is a hard trigger.
 

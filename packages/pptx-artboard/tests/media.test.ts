@@ -77,6 +77,40 @@ describe('pptx video and audio import and export as media', () => {
     expect(a!.animation).toMatchObject({ effect: 'play', trigger: 'auto' })
   })
 
+  it('a poster that fails to load or is not a bitmap is left out and the clip still saves', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Media' })
+    const failing = createMedia({
+      kind: 'video',
+      src: `data:video/mp4;base64,${toBase64(clip)}`,
+      mimeType: 'video/mp4',
+      poster: 'https://example.invalid/poster.png',
+      name: 'Failing',
+    })
+    const vector = createMedia({
+      kind: 'video',
+      src: `data:video/mp4;base64,${toBase64(clip)}`,
+      mimeType: 'video/mp4',
+      poster: 'vector',
+      name: 'Vector',
+    })
+    doc.pages[0]!.elements.push(failing, vector)
+    const loadImage = async (src: string) => {
+      if (src === 'vector') return { bytes: new TextEncoder().encode('<svg/>'), ext: 'svg' }
+      throw new Error('decode failed')
+    }
+    const { bytes, notice } = await exportPptx(doc, { loadImage })
+    expect(notice).toEqual([
+      { page: 0, kind: 'image-source', element: 'Failing' },
+      { page: 0, kind: 'image-source', element: 'Vector' },
+    ])
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const opened = await openPptx(bytes)
+    const pics = opened.deck.slides[0]!.elements
+    expect(pics.map((e) => e.type === 'picture' && e.media?.kind)).toEqual(['video', 'video'])
+    // the engine's placeholder frame stands in for the poster; no SVG part is written
+    expect([...opened.archive.entries.keys()].some((p) => p.endsWith('.svg'))).toBe(false)
+  })
+
   it('a linked clip stays a picture', async () => {
     const opened = await openPptx(await createBlankPptx())
     addMedia(opened, 0, {
