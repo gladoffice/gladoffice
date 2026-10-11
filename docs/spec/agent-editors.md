@@ -98,6 +98,8 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `generated design is schema-valid or rejected with a message`
 - `design surface restyles and fills content`
 - `run undo answers not-latest after a later manual edit`
+- `a run whose history is gone is forgotten`
+- `a surface that failed to load is loaded again on the next use`
 - `slides surface adds a slide from a layout and writes notes`
 - `design surface refuses edits in Slide Master view`
 - Browser (`e2e/web/agent-editors.spec.ts`, mocked provider): Code edit and run

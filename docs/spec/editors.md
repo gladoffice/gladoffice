@@ -812,6 +812,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
   - `fonts of every run are embedded`
   - `templates stay plain and validate`
   - `a text edit session with style commands is one undo step`
+  - `a link or highlight every run shares stays on the runs`
 
 ### Tables (Slides P1, schema 3)
 
@@ -856,7 +857,8 @@ Slides, and a real PowerPoint table on import and export.
 runs`, `gladoffice keeps tables and drops malformed cells`, `pptx tables import and export as
 tables`, `a table is inserted, edited, saved as pptx and reopened`, `table styles colour the header
 and bands under the cells own fills`, `a styled right-to-left table saves its look as cell
-fills`.
+fills`, `a cell set back to top vertical alignment loses its old one`, `a table inside a
+group scales its columns and rows with its box`.
 
 ### Charts (Slides P1, schema 3)
 
@@ -895,7 +897,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
   chartex (funnel, sunburst, waterfall …). Anything else stays a picture and is
   listed as `chart` (not editable yet). An imported chart left unchanged is saved as it
   was, byte for byte; an edited one is rewritten from the model.
-- **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
+- **Acceptance:** `a chart element draws through the PowerPoint chart layout`, `a chart
+renderer that failed to load is loaded again on the next use`,
   `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
 pptx`.
@@ -908,8 +911,9 @@ A `media` element plays a video or an audio clip embedded in the document.
   screen): the browser asks what to share (a screen, a window or a tab, with its sound);
   a bar shows the time and Stop recording. Stopping there, or with the browser's own Stop
   sharing, inserts the recording as a video (WebM; MP4 in Safari), saved into PowerPoint
-  as that clip. Acceptance: `records what is shared until it stops, as a webm file`,
-  `a screen recording saves as its webm clip and comes back`.
+  as that clip. A recorder that cannot start stops the shared screen. Acceptance:
+  `records what is shared until it stops, as a webm file`, `a screen recording saves as
+its webm clip and comes back`, `a recorder that cannot start stops the shared screen`.
 
 - **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
   blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a
@@ -1082,7 +1086,8 @@ view edits a layout and the slides follow`
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
 the section and its other slides`, `moving a section's first slide out keeps the section
-on its other slides`.
+on its other slides`, `a command that changes nothing makes no undo step and leaves the
+deck saved`.
 
 ### Bullets and numbering (Slides P3)
 
@@ -1585,15 +1590,16 @@ its order` (E2E).
 - **Playing:** an element starts hidden when its first effect in play order is an
   entrance. An emphasis plays and returns to the element as it is; an exit plays and
   leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
-  keeps the grown size; approx).
+  keeps the grown size; approx). The player finds an element by comparing its id, so an
+  id from a file never becomes part of a selector.
 - **Animate panel:** the selected element's effects as a list (kind, effect, trigger,
   duration, delay; remove); Add Animation appends an effect of any kind.
 - **PowerPoint:** emphasis and exit effects map to the engine presets (pulse 26, spin 8,
   grow 6, teeter 32; disappear 1, fade out 10, fly out 2, wipe out 22, shrink and turn
   30, zoom out 23) and come back as the same effects.
 - **Acceptance:** `an element's effects play in order: entrance, emphasis, exit`,
-  `emphasis and exit effects round-trip through PowerPoint`, `add animation lists
-several effects on one element` (E2E).
+  `emphasis and exit effects round-trip through PowerPoint`, `an element id with quotes or
+brackets still animates`, `add animation lists several effects on one element` (E2E).
 
 ### Paragraph controls (Slides P2)
 
