@@ -15,10 +15,6 @@ export interface EditableMenuOption {
   readonly label: string
   /** draws a separator above the entry */
   readonly sep?: boolean
-  /** group title shown above the entry (e.g. "System fonts") */
-  readonly heading?: string
-  /** CSS font-family the entry previews itself in (font name lists) */
-  readonly font?: string
 }
 
 /** The menu caret (10 px chevron; apps size and colour `.chev` in their CSS). */

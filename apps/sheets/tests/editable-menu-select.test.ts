@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The shared font name / size box (@gladoffice/ui/svelte/EditableMenuSelect.svelte):
-// Sheets commits on blur (Excel), Docs commits on Enter only (Word).
+// Enter or clicking away commits the draft (Excel), Escape reverts it.
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
@@ -22,7 +22,6 @@ afterEach(() => {
 function setup(props: Record<string, unknown> = {}) {
   const commits: string[] = []
   const picks: string[] = []
-  const events: string[] = []
   const target = document.body.appendChild(document.createElement('div'))
   const outside = document.body.appendChild(document.createElement('button'))
   const app = mount(EditableMenuSelect, {
@@ -33,9 +32,6 @@ function setup(props: Record<string, unknown> = {}) {
       options: OPTIONS,
       onPick: (value: string) => picks.push(value),
       commit: (text: string) => commits.push(text),
-      onFocus: () => events.push('focus'),
-      onBlur: () => events.push('blur'),
-      onDone: () => events.push('done'),
       ...props,
     },
   })
@@ -64,86 +60,10 @@ function setup(props: Record<string, unknown> = {}) {
     element.focus()
     flushSync()
   }
-  return { target, input, outside, commits, picks, events, type, press, focus, blurTo }
+  return { target, input, outside, commits, picks, type, press, focus, blurTo }
 }
 
-describe('EditableMenuSelect, commit on Enter (Docs)', () => {
-  it('Enter commits the typed text', () => {
-    const box = setup({ commitOn: 'enter' })
-    box.focus()
-    box.type('Georgia')
-    box.press('Enter')
-    expect(box.commits).toEqual(['Georgia'])
-    expect(document.activeElement).not.toBe(box.input)
-    expect(box.events).toEqual(['focus', 'blur', 'done'])
-  })
-
-  it('Escape cancels the draft', () => {
-    const box = setup({ commitOn: 'enter' })
-    box.focus()
-    box.type('Georgia')
-    box.press('Escape')
-    expect(box.commits).toEqual([])
-    expect(box.input.value).toBe('Aptos')
-    expect(box.events).toContain('done')
-  })
-
-  it('blur cancels the draft', () => {
-    const box = setup({ commitOn: 'enter' })
-    box.focus()
-    box.type('Georgia')
-    box.blurTo(box.outside)
-    expect(box.commits).toEqual([])
-    expect(box.input.value).toBe('Aptos')
-    expect(box.events).toEqual(['focus', 'blur'])
-  })
-
-  it('ignores Enter while an IME composes', () => {
-    const box = setup({ commitOn: 'enter' })
-    box.focus()
-    box.type('宋', { inputType: 'insertCompositionText', isComposing: true })
-    box.press('Enter', { isComposing: true })
-    expect(box.commits).toEqual([])
-    expect(document.activeElement).toBe(box.input)
-  })
-
-  it('arrow keys open the list, step through it and Enter picks the entry', () => {
-    let opened = 0
-    const box = setup({ commitOn: 'enter', arrowKeys: true, onOpen: () => opened++ })
-    box.focus()
-    box.press('ArrowDown')
-    expect(opened).toBe(1)
-    expect(box.input.value).toBe('Arial')
-    expect(box.target.querySelector('[role="option"].active')?.textContent?.trim()).toBe('Arial')
-    box.press('ArrowDown')
-    box.press('ArrowUp')
-    expect(box.input.value).toBe('Arial')
-    box.press('Enter')
-    expect(box.picks).toEqual(['Arial'])
-    expect(box.commits).toEqual([])
-    expect(box.target.querySelector('[role="listbox"]')).toBeNull()
-  })
-
-  it('autocomplete fills in the first matching entry and selects the completed tail', () => {
-    const box = setup({ commitOn: 'enter', autocomplete: true })
-    box.focus()
-    box.type('ca')
-    expect(box.input.value).toBe('Calibri')
-    expect([box.input.selectionStart, box.input.selectionEnd]).toEqual([2, 7])
-    expect(box.target.querySelector('[role="listbox"]')).not.toBeNull()
-    box.press('Enter')
-    expect(box.picks).toEqual(['Calibri'])
-  })
-
-  it('does not complete while deleting', () => {
-    const box = setup({ commitOn: 'enter', autocomplete: true })
-    box.focus()
-    box.type('ca', { inputType: 'deleteContentBackward' })
-    expect(box.input.value).toBe('ca')
-  })
-})
-
-describe('EditableMenuSelect, commit on blur (Sheets default)', () => {
+describe('EditableMenuSelect', () => {
   it('blur commits the typed text', () => {
     const box = setup()
     box.focus()
@@ -163,7 +83,16 @@ describe('EditableMenuSelect, commit on blur (Sheets default)', () => {
     expect(box.commits).toEqual(['Georgia'])
   })
 
-  it('arrow keys and typing leave the list closed unless enabled', () => {
+  it('ignores Enter while an IME composes', () => {
+    const box = setup()
+    box.focus()
+    box.type('宋', { inputType: 'insertCompositionText', isComposing: true })
+    box.press('Enter', { isComposing: true })
+    expect(box.commits).toEqual([])
+    expect(document.activeElement).toBe(box.input)
+  })
+
+  it('arrow keys and typing leave the list closed', () => {
     const box = setup()
     box.focus()
     box.press('ArrowDown')

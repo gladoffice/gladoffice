@@ -209,22 +209,22 @@ imports `@gladoffice/ui/<subpath>`, never the root barrel.** Each subpath below,
 everything it imports, is free of React and of the barrel
 (`packages/ui/tests/react-free-subpaths.test.ts`):
 
-| Subpath                                                | Contents                                                                                    |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
-| `@gladoffice/ui/svelte/Dropdown.svelte`                   | Themed select (`gs-dd` classes, `dropdown.css`)                                             |
-| `@gladoffice/ui/svelte/MenuSelect.svelte`                 | Ribbon dropdown anchored below its trigger (`menu-select` classes)                          |
-| `@gladoffice/ui/svelte/EditableMenuSelect.svelte`         | Font name and size box; `commitOn="blur"` (Excel) or `"enter"` (Word), arrows, autocomplete |
-| `@gladoffice/ui/svelte/ColorPicker.svelte`                | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props       |
-| `@gladoffice/ui/svelte/ColorDropdown.svelte`              | Colour tool or well with the palette, optionally an Excel split button                      |
-| `@gladoffice/ui/svelte/menu`                              | `MenuOption`, `EditableMenuOption`, the caret SVG                                           |
-| `@gladoffice/ui/FileMenu.svelte`                          | The shared File menu                                                                        |
-| `@gladoffice/ui/popover-dismiss`                          | `installPopoverDismiss`, `dismissPopover`, `subscribeChromePressed`                         |
-| `@gladoffice/ui/color-palette`                            | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                                     |
-| `@gladoffice/ui/shape-library`                            | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                               |
-| `@gladoffice/ui/shape-clip`                               | `shapeClipCss`                                                                              |
-| `@gladoffice/ui/symbol-fonts`                             | `isSymbolFontFamily`                                                                        |
-| `@gladoffice/ui/wheel-zoom`                               | Wheel zoom and paging classifiers                                                           |
-| `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                                 |
+| Subpath                                                | Contents                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `@gladoffice/ui/svelte/Dropdown.svelte`                   | Themed select (`gs-dd` classes, `dropdown.css`)                                       |
+| `@gladoffice/ui/svelte/MenuSelect.svelte`                 | Ribbon dropdown anchored below its trigger (`menu-select` classes)                    |
+| `@gladoffice/ui/svelte/EditableMenuSelect.svelte`         | Font name and size box; Enter or clicking away commits, Escape reverts                |
+| `@gladoffice/ui/svelte/ColorPicker.svelte`                | Word-style palette (`gcp-` classes, `color-picker.css`); labels and palette are props |
+| `@gladoffice/ui/svelte/ColorDropdown.svelte`              | Colour tool or well with the palette, optionally an Excel split button                |
+| `@gladoffice/ui/svelte/menu`                              | `MenuOption`, `EditableMenuOption`, the caret SVG                                     |
+| `@gladoffice/ui/FileMenu.svelte`                          | The shared File menu                                                                  |
+| `@gladoffice/ui/popover-dismiss`                          | `installPopoverDismiss`, `dismissPopover`, `subscribeChromePressed`                   |
+| `@gladoffice/ui/color-palette`                            | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
+| `@gladoffice/ui/shape-library`                            | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
+| `@gladoffice/ui/shape-clip`                               | `shapeClipCss`                                                                        |
+| `@gladoffice/ui/symbol-fonts`                             | `isSymbolFontFamily`                                                                  |
+| `@gladoffice/ui/wheel-zoom`                               | Wheel zoom and paging classifiers                                                     |
+| `@gladoffice/ui/font-list`, `@gladoffice/ui/wordart-presets` | Font lists, WordArt presets                                                           |
 
 The Svelte controls carry no strings and no app context: every label comes in as a
 prop. `Dropdown` and `ColorPicker` are styled by the shared `@gladoffice/ui/dropdown.css`
