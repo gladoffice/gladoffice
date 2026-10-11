@@ -897,16 +897,7 @@ class EditorStore {
 
   duplicatePage(i: number) {
     this.#mutate((d) => {
-      const copy: Page = JSON.parse(JSON.stringify(d.pages[i]))
-      copy.id = uid()
-      const reId = (els: CanvasElement[]) => {
-        for (const e of els) {
-          e.id = uid()
-          if (e.type === 'group') reId(e.children)
-        }
-      }
-      reId(copy.elements)
-      d.pages.splice(i + 1, 0, copy)
+      d.pages.splice(i + 1, 0, clonePageWithNewIds(d.pages[i]!))
     })
     this.pageIndex = i + 1
     this.selection = []

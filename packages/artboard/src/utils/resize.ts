@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 import { scaleTable } from './table'
-import type { ArtboardDocument, CanvasElement, Page } from '../types'
+import type { ArtboardDocument, CanvasElement, LineElement, Page } from '../types'
 import { elementAabb } from './geometry'
 import { uid } from './id'
 import { remapPageLinks } from './pages'
@@ -129,17 +129,27 @@ export function resizePageContent(
   for (const el of page.elements) resizeElement(el, from, to)
 }
 
-/** Deep copy of a page with fresh ids for the page and every element. */
+/**
+ * Deep copy of a page with fresh ids for the page and every element; connectors stay
+ * glued to the copies of their elements.
+ */
 export function clonePageWithNewIds(page: Page): Page {
   const copy: Page = JSON.parse(JSON.stringify(page))
   copy.id = uid()
+  const ids = new Map<string, string>()
+  const lines: LineElement[] = []
   const visit = (els: CanvasElement[]) => {
     for (const e of els) {
-      e.id = uid()
+      const id = uid()
+      ids.set(e.id, id)
+      e.id = id
       if (e.type === 'group') visit(e.children)
+      if (e.type === 'line') lines.push(e)
     }
   }
   visit(copy.elements)
+  for (const { connector: c } of lines)
+    for (const end of [c?.start, c?.end]) if (end) end.id = ids.get(end.id) ?? end.id
   return copy
 }
 

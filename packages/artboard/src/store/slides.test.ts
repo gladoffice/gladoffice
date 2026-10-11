@@ -2,7 +2,8 @@
 // Copy and paste slides (docs/spec/editors.md, Slides rail).
 import { describe, expect, it } from 'vitest'
 import { editor } from './editorStore.svelte'
-import { createDocument, createPage, createShape } from '../utils/factory'
+import { createDocument, createLine, createPage, createShape } from '../utils/factory'
+import type { LineElement } from '../types'
 import { sectionRanges } from '../sections/sections'
 
 describe('cut, copy and paste slides', () => {
@@ -87,6 +88,35 @@ describe('choosing several slides', () => {
     editor.chooseAllPages()
     editor.deletePages()
     expect(editor.doc.pages).toHaveLength(4)
+  })
+})
+
+describe('connectors on copied slides', () => {
+  it('a duplicated or pasted slide keeps its connectors glued to the copied shapes', () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const a = createShape({ id: 'a', x: 100, y: 100, width: 100, height: 100 })
+    const b = createShape({ id: 'b', x: 500, y: 100, width: 100, height: 100 })
+    const line = createLine({
+      id: 'c',
+      connector: { kind: 'straight', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+    })
+    doc.pages[0]!.elements = [a, b, line]
+    editor.loadDoc(doc)
+    const glued = (page: number) => {
+      const els = editor.doc.pages[page]!.elements
+      const c = els.find((e) => e.type === 'line') as LineElement
+      return [c.connector?.start?.id, c.connector?.end?.id]
+    }
+    const shapes = (page: number) =>
+      editor.doc.pages[page]!.elements.filter((e) => e.type === 'shape').map((e) => e.id)
+    editor.duplicatePages([0])
+    editor.duplicatePage(0)
+    editor.copyPage(0)
+    editor.pastePages(2, 'source')
+    for (const page of [1, 2, 3]) {
+      expect(shapes(page)).not.toEqual(['a', 'b'])
+      expect(glued(page)).toEqual(shapes(page))
+    }
   })
 })
 
