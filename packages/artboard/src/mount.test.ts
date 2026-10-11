@@ -273,7 +273,9 @@ describe('saving and the unsaved state', () => {
   it('an edit made while a pptx save is written stays unsaved and reaches the host', async () => {
     let release!: () => void
     const written: string[][] = []
+    const onDirty = vi.fn()
     const ctx = context({
+      onDirty,
       file: {
         id: 'deck',
         name: 'Deck.pptx',
@@ -283,7 +285,7 @@ describe('saving and the unsaved state', () => {
       } as OfficeFile,
       fromPptx: async () => ({
         doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
-        report: { compat: false, items: [] },
+        report: { compat: [], items: [] },
         loaded() {},
         // the worker save: slow for a large deck
         save: async (doc) => {
@@ -301,14 +303,14 @@ describe('saving and the unsaved state', () => {
     // the user keeps typing while the deck is written
     editor.addElements([createText({ id: 'two', text: 'Two' })])
     flushSync()
-    const reports = ctx.onDirty.mock.calls.length
+    const reports = onDirty.mock.calls.length
     release()
     await saving
     flushSync()
     expect(written).toEqual([['one']])
     expect(editor.dirty).toBe(true)
     // the host hears of the edit before the save resolves, so it keeps the tab unsaved
-    expect(ctx.onDirty.mock.calls.length).toBeGreaterThan(reports)
+    expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
   })
