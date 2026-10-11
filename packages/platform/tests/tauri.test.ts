@@ -30,13 +30,17 @@ class MemoryStorage implements PlatformStorage {
 }
 
 /** A fake desktop: a dictionary of files and the dialog answers to give. */
-function fakeDesktop(files: Record<string, string>, dialog: { open?: unknown; save?: unknown }) {
-  const calls: string[] = []
+function fakeDesktop(
+  files: Record<string, string>,
+  dialog: { open?: string[]; save?: string | null },
+  calls: { command: string; args: unknown }[] = [],
+) {
   ;(globalThis as Record<string, unknown>).__TAURI_INTERNALS__ = {
     async invoke(command: string, args: unknown, options?: { headers?: Record<string, string> }) {
-      calls.push(command)
-      if (command === 'plugin:dialog|open') return dialog.open
-      if (command === 'plugin:dialog|save') return dialog.save
+      calls.push({ command, args })
+      // Only the app's native commands record the user's choice; the plugin is not allowed.
+      if (command === 'pick_open_files') return dialog.open ?? []
+      if (command === 'pick_save_file') return dialog.save ?? null
       if (command === 'read_file') {
         const text = files[(args as { path: string }).path]
         if (text === undefined) throw new Error('missing')
@@ -76,7 +80,7 @@ describe('desktop files', () => {
 
   it('remembers the path across restarts and reuses the file ID', async () => {
     const files = { 'C:\\Docs\\report.docx': 'x' }
-    fakeDesktop(files, { open: 'C:\\Docs\\report.docx' })
+    fakeDesktop(files, { open: ['C:\\Docs\\report.docx'] })
     const storage = new MemoryStorage()
     const first = createPlatform({
       pickers: () => tauriPickers,
@@ -94,11 +98,38 @@ describe('desktop files', () => {
   })
 
   it('treats a dismissed dialog as a cancellation', async () => {
-    fakeDesktop({}, { open: null })
+    fakeDesktop({}, { open: [] })
     const platform = createPlatform({
       pickers: () => tauriPickers,
       storage: pathHandleStorage(new MemoryStorage()),
     })
     expect(await platform.files.open()).toEqual([])
+  })
+
+  it('desktop pickers ask the native commands, not the dialog plugin', async () => {
+    const files: Record<string, string> = {}
+    const calls: { command: string; args: unknown }[] = []
+    fakeDesktop(files, { save: '/home/me/new.md' }, calls)
+    const platform = createPlatform({
+      pickers: () => tauriPickers,
+      storage: pathHandleStorage(new MemoryStorage()),
+    })
+    await platform.files.open({ accept: ['.md'], multiple: true })
+    const file = {
+      id: 'n',
+      name: 'new.md',
+      bytes: new TextEncoder().encode('# New'),
+      mimeType: 'text/markdown',
+      lastModified: 0,
+    }
+    await platform.files.save(file, { saveAs: true })
+    expect(files['/home/me/new.md']).toBe('# New')
+    expect(calls.map((call) => call.command)).toEqual([
+      'pick_open_files',
+      'pick_save_file',
+      'write_file',
+    ])
+    expect(calls[0]!.args).toMatchObject({ multiple: true, filters: [{ extensions: ['md'] }] })
+    expect(calls[1]!.args).toMatchObject({ suggestedName: 'new.md' })
   })
 })

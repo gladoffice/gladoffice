@@ -42,6 +42,13 @@ export default {
   requestFailed: 'リクエストを完了できませんでした。未送信の下書きは保持されています。',
   attachmentFailed: '添付ファイルを準備できませんでした。',
   actionFailed: '操作を完了できませんでした。',
+  providerUnauthorized:
+    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+  providerRateLimited:
+    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+  providerUnreachable:
+    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
+  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
   providerUnavailable: '新しいリクエストを送るには、設定でプロバイダーを構成してください。',
   tools: 'ツールの動作',
   toolRunning: '{name}を実行中…',

@@ -43,6 +43,13 @@ export default {
   requestFailed: 'Het verzoek kon niet worden voltooid. Je niet-verstuurde concept blijft bewaard.',
   attachmentFailed: 'De bijlagen konden niet worden voorbereid.',
   actionFailed: 'De actie kon niet worden voltooid.',
+  providerUnauthorized:
+    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+  providerRateLimited:
+    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+  providerUnreachable:
+    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
+  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
   providerUnavailable: 'Stel in de instellingen een provider in om een nieuw verzoek te versturen.',
   tools: 'Toolactiviteit',
   toolRunning: '{name} wordt uitgevoerd…',

@@ -17,14 +17,6 @@ export const en = {
   useSettings: 'Use these settings',
   forgetKey: 'Forget key',
   askTitle: 'Ask AI',
-  askNote:
-    'Answers are suggestions. Check them before using them. This panel does not edit documents automatically.',
-  conversation: 'AI conversation',
-  yourMessage: 'Your message',
-  promptPlaceholder: 'Write a request or paste the text you want help with',
-  includeContext: 'Include current document text in this request',
-  send: 'Send to provider',
-  stop: 'Stop',
   storageUnavailable:
     'Browser storage is unavailable. Keys can still be used in memory where permitted.',
   savedRemembered: 'Saved in this browser. No network request was made.',
@@ -36,13 +28,6 @@ export const en = {
   forgetPartial:
     'The key is disabled for this page, but a previously saved key may remain in browser storage. Clear this site’s data in browser settings to remove it.',
   forgetFailed: 'Browser storage could not be cleared. Clear this site’s data in browser settings.',
-  chooseProviderFirst: 'Choose a provider and use your key settings above first.',
-  waitingFor: 'Waiting for {provider}…',
-  you: 'You',
-  ai: 'AI',
-  noText: 'No text was returned.',
-  maxTokens: 'The provider stopped at the output token limit.',
-  requestFailed: 'AI request failed.',
   help_anthropic:
     'Direct requests include Anthropic’s required direct-browser-access header. Your key and chosen text go only to api.anthropic.com.',
   help_openai:

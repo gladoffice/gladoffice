@@ -281,6 +281,22 @@ it.each([
   },
 )
 
+it.each([
+  ['unauthorized', agentPanelEnglish.providerUnauthorized],
+  ['rate-limit', agentPanelEnglish.providerRateLimited],
+  ['network', agentPanelEnglish.providerUnreachable],
+  ['endpoint', agentPanelEnglish.providerError],
+  [null, agentPanelEnglish.actionFailed],
+] as const)(
+  'provider failures reach the panel as their kind, never as provider text: %s',
+  (errorKind, message) => {
+    const { session, ui } = setup()
+    session.emit({ error: 'English diagnostic <b>not shown</b>', errorKind })
+    flushSync()
+    expect(ui.getByRole('status').textContent).toBe(message)
+  },
+)
+
 it('switching session models isolates drafts, queues, messages and attachments', () => {
   const { session, model, component, ui } = setup()
   model.setDraft('Draft A')

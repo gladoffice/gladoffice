@@ -18,14 +18,6 @@ export default {
   useSettings: 'Dùng các cài đặt này',
   forgetKey: 'Xóa khóa',
   askTitle: 'Hỏi AI',
-  askNote:
-    'Câu trả lời chỉ là gợi ý. Hãy kiểm tra trước khi dùng. Bảng này không tự động chỉnh sửa tài liệu.',
-  conversation: 'Cuộc trò chuyện với AI',
-  yourMessage: 'Tin nhắn của bạn',
-  promptPlaceholder: 'Viết yêu cầu hoặc dán đoạn văn bản bạn cần trợ giúp',
-  includeContext: 'Gửi kèm văn bản của tài liệu hiện tại trong yêu cầu này',
-  send: 'Gửi cho nhà cung cấp',
-  stop: 'Dừng',
   storageUnavailable:
     'Không dùng được bộ nhớ trình duyệt. Khóa vẫn có thể được dùng trong bộ nhớ tạm khi được phép.',
   savedRemembered: 'Đã lưu trong trình duyệt này. Không có yêu cầu mạng nào được gửi.',
@@ -38,13 +30,6 @@ export default {
     'Khóa đã bị tắt cho trang này, nhưng khóa đã lưu trước đó có thể vẫn còn trong bộ nhớ trình duyệt. Hãy xóa dữ liệu của trang này trong cài đặt trình duyệt để gỡ bỏ.',
   forgetFailed:
     'Không xóa được bộ nhớ trình duyệt. Hãy xóa dữ liệu của trang này trong cài đặt trình duyệt.',
-  chooseProviderFirst: 'Hãy chọn nhà cung cấp và áp dụng cài đặt khóa ở trên trước.',
-  waitingFor: 'Đang chờ {provider}…',
-  you: 'Bạn',
-  ai: 'AI',
-  noText: 'Không có văn bản nào được trả về.',
-  maxTokens: 'Nhà cung cấp đã dừng ở giới hạn token đầu ra.',
-  requestFailed: 'Yêu cầu AI thất bại.',
   help_anthropic:
     'Yêu cầu trực tiếp có kèm tiêu đề direct-browser-access mà Anthropic yêu cầu. Khóa và văn bản đã chọn chỉ được gửi đến api.anthropic.com.',
   help_openai:

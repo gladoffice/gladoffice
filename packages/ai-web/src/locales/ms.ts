@@ -18,14 +18,6 @@ export default {
   useSettings: 'Gunakan tetapan ini',
   forgetKey: 'Lupakan kunci',
   askTitle: 'Tanya AI',
-  askNote:
-    'Jawapan ialah cadangan. Semak sebelum menggunakannya. Panel ini tidak menyunting dokumen secara automatik.',
-  conversation: 'Perbualan AI',
-  yourMessage: 'Mesej anda',
-  promptPlaceholder: 'Tulis permintaan atau tampal teks yang anda perlukan bantuan',
-  includeContext: 'Sertakan teks dokumen semasa dalam permintaan ini',
-  send: 'Hantar kepada pembekal',
-  stop: 'Henti',
   storageUnavailable:
     'Storan pelayar tidak tersedia. Kunci masih boleh digunakan dalam memori jika dibenarkan.',
   savedRemembered: 'Disimpan dalam pelayar ini. Tiada permintaan rangkaian dibuat.',
@@ -38,13 +30,6 @@ export default {
     'Kunci dinyahdayakan untuk halaman ini, tetapi kunci yang disimpan sebelum ini mungkin kekal dalam storan pelayar. Kosongkan data tapak ini dalam tetapan pelayar untuk mengalih keluarnya.',
   forgetFailed:
     'Storan pelayar tidak dapat dikosongkan. Kosongkan data tapak ini dalam tetapan pelayar.',
-  chooseProviderFirst: 'Pilih pembekal dan gunakan tetapan kunci anda di atas terlebih dahulu.',
-  waitingFor: 'Menunggu {provider}…',
-  you: 'Anda',
-  ai: 'AI',
-  noText: 'Tiada teks dikembalikan.',
-  maxTokens: 'Pembekal berhenti pada had token output.',
-  requestFailed: 'Permintaan AI gagal.',
   help_anthropic:
     'Permintaan terus menyertakan pengepala direct-browser-access yang diwajibkan oleh Anthropic. Kunci anda dan teks yang dipilih hanya dihantar ke api.anthropic.com.',
   help_openai:

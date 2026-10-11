@@ -8,8 +8,11 @@ import {
   readProviderStream,
   toolInput,
   geminiToolInput,
+  ProviderError,
 } from './provider-stream'
 import type { AiConfiguration, Completion, CompletionRequest, Message, ToolCall } from './types'
+
+export { ProviderError, type ProviderErrorKind } from './provider-stream'
 
 type Json = Record<string, unknown>
 const object = (v: unknown): Json =>
@@ -193,7 +196,7 @@ export function buildRequest(
 function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
   const json = object(data)
   if (json.error || json.type === 'error')
-    throw new Error('The provider returned an error response.')
+    throw new ProviderError('endpoint', 'The provider returned an error response.')
   if (config.provider === 'anthropic') {
     const blocks = array(json.content).map(object)
     return {
@@ -211,7 +214,8 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
     const candidate = object(array(json.candidates)[0])
     const blocks = array(object(candidate.content).parts).map(object)
     if (!blocks.length)
-      throw new Error(
+      throw new ProviderError(
+        'endpoint',
         'The provider returned no content. The response may have been blocked by its safety filters.',
       )
     return {
@@ -237,7 +241,7 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
     }
   }
   const choice = object(array(json.choices)[0])
-  if (!choice.message) throw new Error('The provider returned no completion.')
+  if (!choice.message) throw new ProviderError('endpoint', 'The provider returned no completion.')
   const message = object(choice.message)
   const toolCalls: ToolCall[] = array(message.tool_calls).map((raw) => {
     const t = object(raw)
@@ -246,7 +250,8 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
     try {
       input = JSON.parse(string(fn.arguments))
     } catch {
-      throw new Error(
+      throw new ProviderError(
+        'endpoint',
         'The provider returned invalid tool arguments. No document action was applied.',
       )
     }
@@ -285,7 +290,8 @@ async function fetchCompletion(
     })
   } catch {
     if (options.signal?.aborted) throw new Error('Request canceled.')
-    throw new Error(
+    throw new ProviderError(
+      'network',
       'The browser could not reach this provider. Possible causes include CORS, a blocked redirect, offline access, or local-network permissions. The endpoint must allow your origin; GladOffice cannot bypass browser security.',
     )
   }
@@ -296,13 +302,13 @@ async function fetchCompletion(
   if (!response.ok) {
     void response.body?.cancel().catch(() => undefined)
     // Never reflect provider response bodies: they may echo keys, prompts, or untrusted markup.
-    const reason =
+    const [kind, reason] =
       response.status === 401 || response.status === 403
-        ? 'Check your API key and provider permissions.'
+        ? (['unauthorized', 'Check your API key and provider permissions.'] as const)
         : response.status === 429
-          ? 'The provider rate limit or quota was reached.'
-          : 'Check the model ID and endpoint in AI settings.'
-    throw new Error(`Provider returned HTTP ${response.status}. ${reason}`)
+          ? (['rate-limit', 'The provider rate limit or quota was reached.'] as const)
+          : (['endpoint', 'Check the model ID and endpoint in AI settings.'] as const)
+    throw new ProviderError(kind, `Provider returned HTTP ${response.status}. ${reason}`)
   }
   return response
 }
@@ -317,7 +323,8 @@ async function readCompletion(
     data = await readProviderJson(response, signal)
   } catch {
     if (signal?.aborted) throw new Error('Request canceled.')
-    throw new Error(
+    throw new ProviderError(
+      'endpoint',
       'The provider returned an invalid JSON response. Check the endpoint and model settings.',
     )
   }

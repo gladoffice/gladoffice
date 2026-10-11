@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentTrackPort, AgentTrackState } from '@gladoffice/platform'
 import type { AgentSession, AgentSessionAttachment, AgentSessionSnapshot } from './agent-session'
-import type { AgentPanelStrings } from './agent-panel-strings'
+import type { AgentPanelKey, AgentPanelStrings } from './agent-panel-strings'
+import type { ProviderErrorKind } from './client'
 import {
   agentAttachmentEnglish,
   attachmentErrorMessage,
@@ -116,6 +117,16 @@ export function agentReplySegments(text: string): AgentReplySegment[] {
   }
   if (last < text.length) segments.push({ text: text.slice(last) })
   return segments
+}
+/** The panel message for a session error: localized per provider failure kind. */
+export function agentPanelErrorKey(kind: ProviderErrorKind | null | undefined): AgentPanelKey {
+  return kind ? PROVIDER_ERROR_KEYS[kind] : 'actionFailed'
+}
+const PROVIDER_ERROR_KEYS: Record<ProviderErrorKind, AgentPanelKey> = {
+  unauthorized: 'providerUnauthorized',
+  'rate-limit': 'providerRateLimited',
+  network: 'providerUnreachable',
+  endpoint: 'providerError',
 }
 export function agentPanelBusy(status: AgentSessionSnapshot['status']): boolean {
   return ['preparing', 'running', 'stopping', 'indeterminate'].includes(status)

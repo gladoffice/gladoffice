@@ -30,6 +30,26 @@ stream emits `onDone` once, including cancellation and errors, and ignores late
 completion callbacks. Provider generations are checked before and after each
 request. Provider errors are summarized without reflecting thrown data.
 
+## Provider error kinds
+
+The completion client throws a `ProviderError` with a `kind` for failures of the
+request itself; its message is always fixed text, never provider data:
+
+| Kind           | Cause                                                                |
+| -------------- | -------------------------------------------------------------------- |
+| `unauthorized` | HTTP 401 or 403                                                      |
+| `rate-limit`   | HTTP 429                                                             |
+| `network`      | `fetch` rejected: offline, CORS, a blocked redirect or local network |
+| `endpoint`     | any other HTTP error, or an invalid, unsafe or incomplete response   |
+
+The transport reports one fixed message per kind and a generic message for
+anything else, including exceptions thrown by its own callbacks (`onDelta`,
+`onToolCall`). The session sets `error` to that message and `errorKind` to the
+kind (`null` for every other error), and the panel shows a localized message per
+kind, or its generic failure text. A run that fails reports outcome `error`; only
+Stop, revocation or an editor-side cancellation report `canceled`. The editor
+ledger still receives `canceled` for a failed run, since its edits stopped early.
+
 The skill freezes trusted prompt/catalog separately from bounded, untrusted
 editor context. It mints operation IDs outside model data, advances its expected
 stamp only from acknowledged source receipts, and never adopts a fresh stamp to
@@ -48,6 +68,16 @@ single-correction limit and races cancellation. Delayed verification cannot
 restart canceled or reset runs. Composed skills retain synchronous return values
 when every verifier called before the result is synchronous.
 
+## Snapshots
+
+`snapshot` and every listener receive one deeply frozen snapshot per change,
+shared by all listeners; a listener cannot change session state or what another
+listener sees. Nothing is deep-copied per streamed token: transcript messages are
+copied once into frozen structures that share their strings (attached image
+base64 is never duplicated) and are copied again only when the loop replaces a
+message field. Data still crosses trust boundaries as copies: Send clones its
+input, and editor requests receive their own clones.
+
 ## Acceptance test names
 
 - `settings intent invalidates access before persistence settles`
@@ -63,6 +93,11 @@ when every verifier called before the result is synchronous.
 - `undo remains available without a provider and never saves`
 - `asynchronous verification cannot restart a canceled or reset run`
 - `provider keys never enter session state, editor calls or errors`
+- `provider failures reach the panel as their kind, never as provider text`
+- `consumer callback exceptions keep the generic transport message`
+- `a failed run reports outcome error, not canceled`
+- `streamed deltas share one frozen copy of attached images instead of cloning per token`
+- `listeners cannot change session state or what other listeners see`
 
 These tests use mock provider responses and local contract fixtures. Real editor
 mutation/undo tests, the production dock, browser acceptance, and paid-provider

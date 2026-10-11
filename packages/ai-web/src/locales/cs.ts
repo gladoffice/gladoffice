@@ -18,14 +18,6 @@ export default {
   useSettings: 'Použít toto nastavení',
   forgetKey: 'Zapomenout klíč',
   askTitle: 'Zeptat se AI',
-  askNote:
-    'Odpovědi jsou návrhy. Před použitím je zkontrolujte. Tento panel dokumenty automaticky neupravuje.',
-  conversation: 'Konverzace s AI',
-  yourMessage: 'Vaše zpráva',
-  promptPlaceholder: 'Napište požadavek nebo vložte text, se kterým chcete pomoci',
-  includeContext: 'Zahrnout do tohoto požadavku text aktuálního dokumentu',
-  send: 'Odeslat poskytovateli',
-  stop: 'Zastavit',
   storageUnavailable:
     'Úložiště prohlížeče není k dispozici. Klíče lze tam, kde je to povoleno, stále používat v paměti.',
   savedRemembered: 'Uloženo v tomto prohlížeči. Neproběhl žádný síťový požadavek.',
@@ -38,13 +30,6 @@ export default {
     'Klíč je pro tuto stránku vypnutý, ale dříve uložený klíč může zůstat v úložišti prohlížeče. Chcete-li ho odstranit, vymažte data tohoto webu v nastavení prohlížeče.',
   forgetFailed:
     'Úložiště prohlížeče se nepodařilo vymazat. Vymažte data tohoto webu v nastavení prohlížeče.',
-  chooseProviderFirst: 'Nejprve výše vyberte poskytovatele a použijte nastavení klíče.',
-  waitingFor: 'Čeká se na {provider}…',
-  you: 'Vy',
-  ai: 'AI',
-  noText: 'Nebyl vrácen žádný text.',
-  maxTokens: 'Poskytovatel se zastavil na limitu výstupních tokenů.',
-  requestFailed: 'Požadavek na AI selhal.',
   help_anthropic:
     'Přímé požadavky obsahují hlavičku direct-browser-access, kterou Anthropic vyžaduje. Váš klíč a vybraný text jdou jen na api.anthropic.com.',
   help_openai:

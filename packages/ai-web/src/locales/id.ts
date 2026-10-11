@@ -18,14 +18,6 @@ export default {
   useSettings: 'Gunakan pengaturan ini',
   forgetKey: 'Lupakan kunci',
   askTitle: 'Tanya AI',
-  askNote:
-    'Jawaban hanyalah saran. Periksa sebelum menggunakannya. Panel ini tidak mengedit dokumen secara otomatis.',
-  conversation: 'Percakapan AI',
-  yourMessage: 'Pesan Anda',
-  promptPlaceholder: 'Tulis permintaan atau tempel teks yang ingin Anda mintai bantuan',
-  includeContext: 'Sertakan teks dokumen saat ini dalam permintaan ini',
-  send: 'Kirim ke penyedia',
-  stop: 'Hentikan',
   storageUnavailable:
     'Penyimpanan browser tidak tersedia. Kunci masih dapat digunakan di memori jika diizinkan.',
   savedRemembered: 'Disimpan di browser ini. Tidak ada permintaan jaringan yang dibuat.',
@@ -38,13 +30,6 @@ export default {
     'Kunci dinonaktifkan untuk halaman ini, tetapi kunci yang disimpan sebelumnya mungkin masih ada di penyimpanan browser. Hapus data situs ini di pengaturan browser untuk menghapusnya.',
   forgetFailed:
     'Penyimpanan browser tidak dapat dibersihkan. Hapus data situs ini di pengaturan browser.',
-  chooseProviderFirst: 'Pilih penyedia dan terapkan pengaturan kunci di atas terlebih dahulu.',
-  waitingFor: 'Menunggu {provider}…',
-  you: 'Anda',
-  ai: 'AI',
-  noText: 'Tidak ada teks yang dikembalikan.',
-  maxTokens: 'Penyedia berhenti di batas token keluaran.',
-  requestFailed: 'Permintaan AI gagal.',
   help_anthropic:
     'Permintaan langsung menyertakan header direct-browser-access yang diwajibkan Anthropic. Kunci dan teks pilihan Anda hanya dikirim ke api.anthropic.com.',
   help_openai:

@@ -6,7 +6,20 @@ const object = (value: unknown): Json =>
   value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {}
 const array = (value: unknown): unknown[] => (Array.isArray(value) ? value : [])
 const string = (value: unknown): string => (typeof value === 'string' ? value : '')
-const invalid = () => new Error('The provider returned an invalid or incomplete stream.')
+/** How a provider request failed; the panel shows one localized message per kind. */
+export type ProviderErrorKind = 'unauthorized' | 'rate-limit' | 'network' | 'endpoint'
+/** A failure of the provider request itself. Its message is fixed text, never provider data. */
+export class ProviderError extends Error {
+  constructor(
+    readonly kind: ProviderErrorKind,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'ProviderError'
+  }
+}
+const invalid = () =>
+  new ProviderError('endpoint', 'The provider returned an invalid or incomplete stream.')
 const checkAbort = (signal?: AbortSignal) => {
   if (signal?.aborted) throw new Error('Request canceled.')
 }
@@ -15,7 +28,8 @@ const MAX_STREAM_BYTES = 16 * 1024 * 1024
 /** Inspect decoded values, not their escaped JSON representation. */
 export function assertNoKey(value: unknown, key: string): void {
   if (typeof value === 'string') {
-    if (value.includes(key)) throw new Error('The provider returned an unsafe response.')
+    if (value.includes(key))
+      throw new ProviderError('endpoint', 'The provider returned an unsafe response.')
   } else if (value && typeof value === 'object') {
     for (const [name, child] of Object.entries(value)) {
       assertNoKey(name, key)
@@ -154,12 +168,18 @@ function inputObject(value: unknown): Json {
 /** Never reinterpret malformed or incomplete tool arguments as a zero-argument call. */
 export function toolInput(value: unknown): Json {
   if (!value || typeof value !== 'object' || Array.isArray(value))
-    throw new Error('The provider returned invalid tool arguments. No document action was applied.')
+    throw new ProviderError(
+      'endpoint',
+      'The provider returned invalid tool arguments. No document action was applied.',
+    )
   return value as Json
 }
 export function geminiToolInput(call: Json): Json {
   if (call.partialArgs !== undefined || call.willContinue === true)
-    throw new Error('The provider returned invalid tool arguments. No document action was applied.')
+    throw new ProviderError(
+      'endpoint',
+      'The provider returned invalid tool arguments. No document action was applied.',
+    )
   return toolInput(call.args === undefined ? {} : call.args)
 }
 export function assertCompletedTools(provider: Provider, completion: Completion): void {

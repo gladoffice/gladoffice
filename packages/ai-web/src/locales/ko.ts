@@ -18,14 +18,6 @@ export default {
   useSettings: '이 설정 사용',
   forgetKey: '키 지우기',
   askTitle: 'AI에게 묻기',
-  askNote:
-    '답변은 제안일 뿐입니다. 사용하기 전에 확인하세요. 이 패널은 문서를 자동으로 편집하지 않습니다.',
-  conversation: 'AI 대화',
-  yourMessage: '메시지',
-  promptPlaceholder: '요청을 쓰거나 도움이 필요한 텍스트를 붙여 넣으세요',
-  includeContext: '이 요청에 현재 문서의 텍스트 포함',
-  send: '제공업체로 보내기',
-  stop: '중지',
   storageUnavailable:
     '브라우저 저장소를 사용할 수 없습니다. 허용되는 경우 키를 메모리에서만 사용할 수 있습니다.',
   savedRemembered: '이 브라우저에 저장했습니다. 네트워크 요청은 없었습니다.',
@@ -38,13 +30,6 @@ export default {
     '이 페이지에서는 키를 사용 중지했지만, 이전에 저장한 키가 브라우저 저장소에 남아 있을 수 있습니다. 지우려면 브라우저 설정에서 이 사이트의 데이터를 삭제하세요.',
   forgetFailed:
     '브라우저 저장소를 지울 수 없습니다. 브라우저 설정에서 이 사이트의 데이터를 삭제하세요.',
-  chooseProviderFirst: '먼저 위에서 제공업체를 고르고 키 설정을 적용하세요.',
-  waitingFor: '{provider} 응답을 기다리는 중…',
-  you: '나',
-  ai: 'AI',
-  noText: '반환된 텍스트가 없습니다.',
-  maxTokens: '제공업체가 출력 토큰 한도에서 멈췄습니다.',
-  requestFailed: 'AI 요청에 실패했습니다.',
   help_anthropic:
     '직접 요청에는 Anthropic이 요구하는 direct-browser-access 헤더가 포함됩니다. 키와 선택한 텍스트는 api.anthropic.com으로만 전송됩니다.',
   help_openai:

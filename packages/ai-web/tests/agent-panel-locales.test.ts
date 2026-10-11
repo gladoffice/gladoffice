@@ -19,8 +19,8 @@ describe('shared AI panel dictionaries', () => {
     expect(languages).toHaveLength(20)
   })
 
-  it('uses the agreed 51-key English source and count placeholder', () => {
-    expect(sourceKeys).toHaveLength(51)
+  it('uses the agreed 55-key English source and count placeholder', () => {
+    expect(sourceKeys).toHaveLength(55)
     expect(agentPanelEnglish.changeCount).toBe('Changes: {count}')
   })
 

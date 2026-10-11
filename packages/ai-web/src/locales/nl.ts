@@ -18,14 +18,6 @@ export default {
   useSettings: 'Deze instellingen gebruiken',
   forgetKey: 'Sleutel vergeten',
   askTitle: 'AI vragen',
-  askNote:
-    'Antwoorden zijn suggesties. Controleer ze voordat je ze gebruikt. Dit paneel bewerkt documenten niet automatisch.',
-  conversation: 'AI-gesprek',
-  yourMessage: 'Je bericht',
-  promptPlaceholder: 'Schrijf een verzoek of plak de tekst waarbij je hulp wilt',
-  includeContext: 'Tekst van het huidige document meesturen met dit verzoek',
-  send: 'Naar provider verzenden',
-  stop: 'Stoppen',
   storageUnavailable:
     'Browseropslag is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt waar dat is toegestaan.',
   savedRemembered: 'Opgeslagen in deze browser. Er is geen netwerkverzoek gedaan.',
@@ -38,13 +30,6 @@ export default {
     'De sleutel is uitgeschakeld voor deze pagina, maar een eerder opgeslagen sleutel kan in de browseropslag achterblijven. Wis de gegevens van deze site in de browserinstellingen om hem te verwijderen.',
   forgetFailed:
     'De browseropslag kon niet worden gewist. Wis de gegevens van deze site in de browserinstellingen.',
-  chooseProviderFirst: 'Kies eerst een provider en pas hierboven je sleutelinstellingen toe.',
-  waitingFor: 'Wachten op {provider}…',
-  you: 'Jij',
-  ai: 'AI',
-  noText: 'Er is geen tekst teruggegeven.',
-  maxTokens: 'De provider stopte bij de limiet voor uitvoertokens.',
-  requestFailed: 'Het AI-verzoek is mislukt.',
   help_anthropic:
     'Directe verzoeken bevatten de door Anthropic vereiste header direct-browser-access. Je sleutel en gekozen tekst gaan alleen naar api.anthropic.com.',
   help_openai:

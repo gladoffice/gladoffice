@@ -138,6 +138,7 @@ Source tests and independent inverse review do not substitute for production-bro
 - [Native atomic-save contract](desktop-atomic-save.md)
 - [Linux native notice inventory](desktop-native-notices.md)
 - [Desktop verification gates](desktop-verification.md)
+- [Desktop file access and launch files](desktop-file-access.md)
 
 ## Provider retirement
 

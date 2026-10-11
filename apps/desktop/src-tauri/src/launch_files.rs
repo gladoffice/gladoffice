@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
+use std::path::Path;
+
 /// Extensions the suite opens; matches the file associations in tauri.conf.json.
 const OPENABLE: &[&str] = &[
     "docx", "docm", "dotx", "dotm", "doc", "odt", "rtf", "xlsx", "xlsm", "xltx", "xltm", "xls",
@@ -6,13 +8,14 @@ const OPENABLE: &[&str] = &[
     "markdown", "txt", "html", "htm", "svg", "json",
 ];
 
-/// Keep only arguments that name existing files the suite can open.
-pub fn openable_paths<I: IntoIterator<Item = String>>(args: I) -> Vec<String> {
+/// Keep only arguments that name existing files the suite can open. Relative
+/// arguments resolve against `cwd`, the directory of the instance that got them.
+pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<String> {
     args.into_iter()
         .skip(1)
         .filter(|arg| !arg.starts_with('-'))
-        .filter(|arg| {
-            let path = std::path::Path::new(arg);
+        .map(|arg| cwd.join(arg))
+        .filter(|path| {
             let extension = path
                 .extension()
                 .and_then(|e| e.to_str())
@@ -20,7 +23,37 @@ pub fn openable_paths<I: IntoIterator<Item = String>>(args: I) -> Vec<String> {
                 .unwrap_or_default();
             OPENABLE.contains(&extension.as_str()) && path.is_file()
         })
+        .filter_map(|path| path.into_os_string().into_string().ok())
         .collect()
+}
+
+/// Files handed to the app, held only until the page asks for them.
+#[derive(Default)]
+pub struct LaunchQueue {
+    ready: bool,
+    pending: Vec<String>,
+}
+
+impl LaunchQueue {
+    /// Queue the files while no page listens; otherwise return them to emit.
+    pub fn deliver(&mut self, files: Vec<String>) -> Option<Vec<String>> {
+        if self.ready {
+            return Some(files);
+        }
+        self.pending.extend(files);
+        None
+    }
+
+    /// The page has registered its listener: hand over the queue, then emit.
+    pub fn drain(&mut self) -> Vec<String> {
+        self.ready = true;
+        std::mem::take(&mut self.pending)
+    }
+
+    /// A page is loading and listens again only once it drains.
+    pub fn page_loading(&mut self) {
+        self.ready = false;
+    }
 }
 
 #[cfg(test)]
@@ -62,7 +95,7 @@ mod tests {
             .map(|extension| scratch.file(&format!("report.{extension}")))
             .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args), files);
+        assert_eq!(openable_paths(args, Path::new("/")), files);
     }
 
     #[test]
@@ -75,7 +108,7 @@ mod tests {
         .map(|extension| scratch.file(&format!("document.{extension}")))
         .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args), files);
+        assert_eq!(openable_paths(args, Path::new("/")), files);
     }
 
     #[test]
@@ -89,7 +122,7 @@ mod tests {
         .map(|extension| scratch.file(&format!("document.{extension}")))
         .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args), files);
+        assert_eq!(openable_paths(args, Path::new("/")), files);
     }
 
     #[test]
@@ -107,6 +140,37 @@ mod tests {
             directory.to_string_lossy().into_owned(),
             docx.clone(),
         ];
-        assert_eq!(openable_paths(args), vec![docx]);
+        assert_eq!(openable_paths(args, Path::new("/")), vec![docx]);
+    }
+
+    #[test]
+    fn relative_launch_arguments_resolve_against_the_sending_instances_directory() {
+        let scratch = Scratch::new();
+        let absolute = scratch.file("report.docx");
+        let args = vec!["gladoffice".to_string(), "report.docx".to_string(), "missing.docx".to_string()];
+        assert_eq!(openable_paths(args.clone(), &scratch.0), vec![absolute]);
+        let elsewhere = Scratch::new();
+        assert!(openable_paths(args, &elsewhere.0).is_empty());
+    }
+
+    #[test]
+    fn launch_files_queue_only_until_the_page_drains_them() {
+        let mut queue = LaunchQueue::default();
+        assert_eq!(queue.deliver(vec!["a".into()]), None);
+        assert_eq!(queue.deliver(vec!["b".into()]), None);
+        assert_eq!(queue.drain(), vec!["a".to_string(), "b".to_string()]);
+        assert_eq!(queue.deliver(vec!["c".into()]), Some(vec!["c".to_string()]));
+        assert!(queue.drain().is_empty());
+    }
+
+    #[test]
+    fn a_page_load_queues_again_without_replaying_earlier_files() {
+        let mut queue = LaunchQueue::default();
+        queue.deliver(vec!["a".into()]);
+        queue.drain();
+        assert!(queue.deliver(vec!["b".into()]).is_some());
+        queue.page_loading();
+        assert_eq!(queue.deliver(vec!["c".into()]), None);
+        assert_eq!(queue.drain(), vec!["c".to_string()]);
     }
 }

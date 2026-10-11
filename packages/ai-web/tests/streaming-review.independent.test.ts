@@ -421,7 +421,8 @@ describe('independent streaming protocol and security review', () => {
       const result = await session.send({ text: 'Append text' })
       expect(state.surface.execute).not.toHaveBeenCalled()
       expect(state.document()).toBe('base')
-      expect(result).toMatchObject({ accepted: true, outcome: 'canceled' })
+      // A malformed provider response fails the run; it is not a cancellation.
+      expect(result).toMatchObject({ accepted: true, outcome: 'error', errorKind: 'endpoint' })
       expect(fetch).toHaveBeenCalledOnce()
     },
   )

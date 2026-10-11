@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createAgentTransport } from '../src/agent-transport'
+import {
+  PROVIDER_FAILURES,
+  createAgentTransport,
+  providerFailureKind,
+} from '../src/agent-transport'
 import { forgetConfiguration, getAgentAccess, setConfiguration } from '../src/settings'
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -147,6 +151,62 @@ describe('shared loop provider transport', () => {
       expect(JSON.stringify(cb.onError.mock.calls)).not.toContain(config.apiKey)
       expect(cb.onDelta).not.toHaveBeenCalled()
       expect(cb.onToolCall).not.toHaveBeenCalled()
+    }
+  })
+  it.each([
+    [
+      'unauthorized',
+      () => new Response('{"error":"bad key PRIVATE_KEY_SENTINEL"}', { status: 401 }),
+    ],
+    ['unauthorized', () => new Response('denied', { status: 403 })],
+    ['rate-limit', () => new Response('slow down', { status: 429 })],
+    ['endpoint', () => new Response('<html>model not found</html>', { status: 404 })],
+    ['endpoint', () => new Response('not json', { status: 200 })],
+    ['network', () => Promise.reject(new TypeError('Failed to fetch PRIVATE_KEY_SENTINEL'))],
+  ] as const)(
+    'provider failures reach the panel as their kind, never as provider text: %s',
+    async (kind, reply) => {
+      await setConfiguration(config)
+      const cb = callbacks()
+      createAgentTransport({
+        accessGeneration: getAgentAccess().generation,
+        fetch: vi.fn().mockImplementation(reply),
+      }).stream(request, cb)
+      await vi.waitFor(() => expect(cb.onDone).toHaveBeenCalledOnce())
+      expect(cb.onError).toHaveBeenCalledExactlyOnceWith(PROVIDER_FAILURES[kind])
+      expect(providerFailureKind(cb.onError.mock.calls[0]![0])).toBe(kind)
+      expect(JSON.stringify(cb.onError.mock.calls)).not.toMatch(
+        /PRIVATE_KEY|model not found|denied/,
+      )
+    },
+  )
+  it('consumer callback exceptions keep the generic transport message', async () => {
+    await setConfiguration(config)
+    const event = (data: unknown) => `data: ${JSON.stringify(data)}\n\n`
+    const streamed = () =>
+      new Response(
+        event({ choices: [{ index: 0, delta: { content: 'Hi' } }] }) +
+          event({ choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] }) +
+          'data: [DONE]\n\n',
+        { headers: { 'content-type': 'text/event-stream' } },
+      )
+    for (const [fetch, failing] of [
+      [vi.fn().mockImplementation(async () => streamed()), 'onDelta'],
+      [vi.fn().mockImplementation(async () => response()), 'onDelta'],
+      [vi.fn().mockImplementation(async () => response()), 'onToolCall'],
+    ] as const) {
+      const cb = callbacks()
+      cb[failing].mockImplementation(() => {
+        throw new Error(`consumer failure ${config.apiKey}`)
+      })
+      createAgentTransport({ accessGeneration: getAgentAccess().generation, fetch }).stream(
+        request,
+        cb,
+      )
+      await vi.waitFor(() => expect(cb.onDone).toHaveBeenCalledOnce())
+      expect(cb.onError).toHaveBeenCalledOnce()
+      expect(providerFailureKind(cb.onError.mock.calls[0]![0])).toBeNull()
+      expect(JSON.stringify(cb.onError.mock.calls)).not.toContain(config.apiKey)
     }
   })
 })

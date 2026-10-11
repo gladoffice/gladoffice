@@ -78,17 +78,20 @@ function filters(types: PickerType[] | undefined) {
   }))
 }
 
+/** The dialogs run natively so the app records which paths the user granted. */
 export const tauriPickers: BrowserPickers = {
   async showOpenFilePicker({ multiple, types }) {
-    const picked = await invoke<string | string[] | null>('plugin:dialog|open', {
-      options: { multiple, filters: filters(types) },
+    const picked = await invoke<string[]>('pick_open_files', {
+      multiple: multiple ?? false,
+      filters: filters(types) ?? [],
     })
-    if (!picked || (Array.isArray(picked) && !picked.length)) throw cancelled()
-    return (Array.isArray(picked) ? picked : [picked]).map(pathHandle)
+    if (!picked.length) throw cancelled()
+    return picked.map(pathHandle)
   },
   async showSaveFilePicker({ suggestedName, types }) {
-    const path = await invoke<string | null>('plugin:dialog|save', {
-      options: { defaultPath: suggestedName, filters: filters(types) },
+    const path = await invoke<string | null>('pick_save_file', {
+      suggestedName: suggestedName ?? null,
+      filters: filters(types) ?? [],
     })
     if (!path) throw cancelled()
     return pathHandle(path)

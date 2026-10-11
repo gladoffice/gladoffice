@@ -18,14 +18,6 @@ export default {
   useSettings: 'Utiliser ces paramètres',
   forgetKey: 'Oublier la clé',
   askTitle: 'Demander à l’IA',
-  askNote:
-    'Les réponses sont des suggestions. Vérifiez-les avant de les utiliser. Ce panneau ne modifie pas les documents automatiquement.',
-  conversation: 'Conversation avec l’IA',
-  yourMessage: 'Votre message',
-  promptPlaceholder: 'Rédigez une demande ou collez le texte sur lequel vous voulez de l’aide',
-  includeContext: 'Inclure le texte du document actuel dans cette demande',
-  send: 'Envoyer au fournisseur',
-  stop: 'Arrêter',
   storageUnavailable:
     'Le stockage du navigateur n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire lorsque c’est permis.',
   savedRemembered: 'Enregistré dans ce navigateur. Aucune requête réseau n’a été effectuée.',
@@ -38,14 +30,6 @@ export default {
     'La clé est désactivée pour cette page, mais une clé enregistrée précédemment peut rester dans le stockage du navigateur. Effacez les données de ce site dans les paramètres du navigateur pour la supprimer.',
   forgetFailed:
     'Le stockage du navigateur n’a pas pu être effacé. Effacez les données de ce site dans les paramètres du navigateur.',
-  chooseProviderFirst:
-    'Choisissez d’abord un fournisseur et appliquez vos paramètres de clé ci-dessus.',
-  waitingFor: 'En attente de {provider}…',
-  you: 'Vous',
-  ai: 'IA',
-  noText: 'Aucun texte n’a été renvoyé.',
-  maxTokens: 'Le fournisseur s’est arrêté à la limite de jetons de sortie.',
-  requestFailed: 'La requête d’IA a échoué.',
   help_anthropic:
     'Les requêtes directes incluent l’en-tête direct-browser-access exigé par Anthropic. Votre clé et le texte choisi ne sont envoyés qu’à api.anthropic.com.',
   help_openai:

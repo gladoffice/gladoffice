@@ -18,15 +18,6 @@ export default {
   useSettings: 'Diese Einstellungen verwenden',
   forgetKey: 'Schlüssel vergessen',
   askTitle: 'KI fragen',
-  askNote:
-    'Antworten sind Vorschläge. Prüfen Sie sie vor der Verwendung. Dieses Fenster bearbeitet Dokumente nicht automatisch.',
-  conversation: 'KI-Unterhaltung',
-  yourMessage: 'Ihre Nachricht',
-  promptPlaceholder:
-    'Schreiben Sie eine Anfrage oder fügen Sie den Text ein, bei dem Sie Hilfe möchten',
-  includeContext: 'Text des aktuellen Dokuments in diese Anfrage aufnehmen',
-  send: 'An Anbieter senden',
-  stop: 'Stopp',
   storageUnavailable:
     'Der Browserspeicher ist nicht verfügbar. Schlüssel können, sofern erlaubt, weiterhin im Arbeitsspeicher verwendet werden.',
   savedRemembered: 'In diesem Browser gespeichert. Es wurde keine Netzwerkanfrage gesendet.',
@@ -39,14 +30,6 @@ export default {
     'Der Schlüssel ist für diese Seite deaktiviert, aber ein früher gespeicherter Schlüssel kann im Browserspeicher verbleiben. Löschen Sie die Daten dieser Website in den Browsereinstellungen, um ihn zu entfernen.',
   forgetFailed:
     'Der Browserspeicher konnte nicht geleert werden. Löschen Sie die Daten dieser Website in den Browsereinstellungen.',
-  chooseProviderFirst:
-    'Wählen Sie zuerst einen Anbieter und übernehmen Sie oben Ihre Schlüsseleinstellungen.',
-  waitingFor: 'Warten auf {provider}…',
-  you: 'Sie',
-  ai: 'KI',
-  noText: 'Es wurde kein Text zurückgegeben.',
-  maxTokens: 'Der Anbieter hat am Ausgabe-Token-Limit angehalten.',
-  requestFailed: 'Die KI-Anfrage ist fehlgeschlagen.',
   help_anthropic:
     'Direkte Anfragen enthalten den von Anthropic verlangten Header direct-browser-access. Ihr Schlüssel und der gewählte Text gehen nur an api.anthropic.com.',
   help_openai:

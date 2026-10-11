@@ -18,14 +18,6 @@ export default {
   useSettings: 'Użyj tych ustawień',
   forgetKey: 'Zapomnij klucz',
   askTitle: 'Zapytaj AI',
-  askNote:
-    'Odpowiedzi to sugestie. Sprawdź je przed użyciem. Ten panel nie edytuje dokumentów automatycznie.',
-  conversation: 'Rozmowa z AI',
-  yourMessage: 'Twoja wiadomość',
-  promptPlaceholder: 'Napisz prośbę lub wklej tekst, przy którym potrzebujesz pomocy',
-  includeContext: 'Dołącz tekst bieżącego dokumentu do tej prośby',
-  send: 'Wyślij do dostawcy',
-  stop: 'Zatrzymaj',
   storageUnavailable:
     'Pamięć przeglądarki jest niedostępna. Klucze nadal mogą być używane w pamięci, jeśli jest to dozwolone.',
   savedRemembered: 'Zapisano w tej przeglądarce. Nie wysłano żadnego żądania sieciowego.',
@@ -38,13 +30,6 @@ export default {
     'Klucz jest wyłączony dla tej strony, ale wcześniej zapisany klucz może pozostać w pamięci przeglądarki. Aby go usunąć, wyczyść dane tej witryny w ustawieniach przeglądarki.',
   forgetFailed:
     'Nie udało się wyczyścić pamięci przeglądarki. Wyczyść dane tej witryny w ustawieniach przeglądarki.',
-  chooseProviderFirst: 'Najpierw wybierz dostawcę i zastosuj powyżej ustawienia klucza.',
-  waitingFor: 'Oczekiwanie na {provider}…',
-  you: 'Ty',
-  ai: 'AI',
-  noText: 'Nie zwrócono żadnego tekstu.',
-  maxTokens: 'Dostawca zatrzymał się na limicie tokenów wyjściowych.',
-  requestFailed: 'Żądanie AI nie powiodło się.',
   help_anthropic:
     'Bezpośrednie żądania zawierają wymagany przez Anthropic nagłówek direct-browser-access. Twój klucz i wybrany tekst trafiają tylko do api.anthropic.com.',
   help_openai:

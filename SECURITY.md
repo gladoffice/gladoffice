@@ -108,19 +108,19 @@ not be described as having an unconditional ban on all non-AI external traffic.
 
 ## Tauri desktop boundary
 
-The desktop app embeds the static frontend and uses native dialogs and custom
-Rust commands (`apps/desktop/src-tauri/src/lib.rs`). The main-window capability
-file allows core, open/save dialogs and window-state functionality. This is a
-Tauri/webview application; Electron renderer flags and BrowserWindow watchdogs
-are not its security model.
+The desktop app embeds the static frontend and uses custom Rust commands
+(`apps/desktop/src-tauri/src/lib.rs`). The main-window capability file allows
+core and window-state functionality; the webview has no direct dialog permission.
+This is a Tauri/webview application; Electron renderer flags and BrowserWindow
+watchdogs are not its security model.
 
-The platform normally obtains paths from a picker, a remembered handle or an OS
-open event. However, the current native `read_file` and `write_file` commands
-accept paths supplied by the webview and do **not** independently enforce a
-selected-path allowlist. Trusted frontend execution is therefore a significant
-native-file trust boundary: a frontend compromise must not be assumed confined
-to the currently open document. Native path scoping is a hardening gap, not a
-protection supplied by the dialog permissions.
+The native open and save dialogs run inside the app's own commands, which record
+the paths the user chose. Launch arguments and OS open events are recorded the
+same way. `read_file` and `write_file` refuse any other path, so a compromised
+frontend cannot read or overwrite arbitrary files; it can still reach every file
+the user has granted, including earlier grants kept in `granted-paths.json` in the
+app data directory so that in-place save works after a restart. See
+[desktop file access](docs/spec/desktop-file-access.md).
 
 Writes use a sibling temporary file followed by rename. This is a save-integrity
 mechanism, not encryption, path authorization or a general crash-durability

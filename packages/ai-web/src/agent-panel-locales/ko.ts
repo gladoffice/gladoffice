@@ -42,6 +42,13 @@ export default {
   requestFailed: '요청을 완료하지 못했습니다. 보내지 않은 초안은 보관됩니다.',
   attachmentFailed: '첨부 파일을 준비하지 못했습니다.',
   actionFailed: '작업을 완료하지 못했습니다.',
+  providerUnauthorized:
+    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+  providerRateLimited:
+    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+  providerUnreachable:
+    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
+  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
   providerUnavailable: '새 요청을 보내려면 설정에서 제공업체를 구성하세요.',
   tools: '도구 활동',
   toolRunning: '{name} 실행 중…',
