@@ -24,11 +24,11 @@ for (const file of readdirSync(dir)
   const table = JSON.parse(readFileSync(join(dir, file), 'utf8'))
   let covered = 0
   for (const c of concepts) {
-    const terms = (table[c] ?? [])
-      .map((t) => String(t).toLowerCase().trim())
-      .filter((t) => t && t !== c)
+    const terms = (table[c] ?? []).map((t) => String(t).toLowerCase().trim()).filter(Boolean)
+    // a word spelled as in English ("logo" in German) covers the concept; the search
+    // already matches it, so only the other spellings are stored
     if (terms.length) covered++
-    for (const t of terms) merged[c].add(t)
+    for (const t of terms) if (t !== c) merged[c].add(t)
   }
   const ratio = covered / concepts.length
   console.log(`${ratio < MIN_COVERAGE ? '✗' : '✓'} ${lang.padEnd(8)} ${(ratio * 100).toFixed(1)}%`)

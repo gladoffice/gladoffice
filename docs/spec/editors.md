@@ -701,6 +701,13 @@ capture leaves the design unsaved`.
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.
+  - Search works in every UI language whatever the UI language is set to: a query word
+    maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
+    The lexicon covers every tag at least two templates share, so a template's subject
+    (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
+    languages, not only its category or style. `scripts/build-lexicon.mjs` fails when a
+    language covers less than 95 % of the concepts.
+  - Acceptance: `a template's subject is found from every UI language`
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)

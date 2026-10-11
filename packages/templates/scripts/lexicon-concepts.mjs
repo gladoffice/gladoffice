@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 /**
- * Concepts for the multilingual search lexicon: the 800 most frequent English
- * tags in the catalog (minus category ids and language names, which have their
- * own handling) plus a fixed list of common search intents.
+ * Concepts for the multilingual search lexicon: every English tag that at least
+ * two catalog templates share (minus category ids and language names, which have
+ * their own handling) plus a fixed list of common search intents, so a template's
+ * subject can be found from any UI language.
  * Writes lexicon/concepts.json. Translations live in lexicon/<lang>.json.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -54,8 +55,8 @@ for (const m of index)
     freq.set(k, (freq.get(k) ?? 0) + 1)
   }
 const top = [...freq.entries()]
+  .filter(([, n]) => n >= 2)
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  .slice(0, 800)
   .map(([k]) => k)
 const concepts = [...new Set([...top, ...INTENTS])]
 writeFileSync(
