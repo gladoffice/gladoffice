@@ -96,8 +96,8 @@ contacts the provider or the editor, never undoes and never saves.
 
 - `opening, inspecting, switching and configuring make no provider request`
 - `explicit Send runs the real AgentLoop with frozen selection and attachments`
-- `transport completes exactly once on success, failure and cancellation`
-- `transport rejects stale access before and after provider completion`
+- `cancel completes once immediately and ignores a late successful provider response`
+- `does not fetch with unavailable or stale access`
 - `provider revocation stops the run before the next tool call`
 - `an editor that stops answering ends the run with a clear error`
 - `Stop keeps the changes already made and lists them for undo`

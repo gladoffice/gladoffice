@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentToolDef, DocumentStamp } from '@gladoffice/platform';
+import type { AgentToolDef } from '@gladoffice/platform';
+import type { DocumentStamp } from './run-contract';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { formActions } from '@/app/forms/formActions';
 import { runDocumentOp, type DocumentOpCommit } from '@/app/document/runDocumentOp';

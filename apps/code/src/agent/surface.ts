@@ -1,23 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isolateHistory } from '@codemirror/commands'
-import { Annotation, ChangeSet, StateEffect, Text, Transaction } from '@codemirror/state'
-import { EditorView, type ViewUpdate } from '@codemirror/view'
-import type { ToolExecution } from '@gladoffice/platform'
+import { isolateHistory, undo, undoDepth } from '@codemirror/commands'
+import { ChangeSet, Text, Transaction } from '@codemirror/state'
+import type { EditorView } from '@codemirror/view'
+import type { ToolExecution, UndoStatus } from '@gladoffice/platform'
 import {
-  AgentLedgerError,
-  createAgentLedger,
-  type AgentLedgerHost,
-  type AgentLedgerSurface,
-} from '@gladoffice/platform/agent-ledger'
-import { catalogRevision } from '@gladoffice/platform/op-catalog'
+  AgentSurfaceError,
+  createAgentSurface,
+  type HostedAgentSurface,
+} from '@gladoffice/platform/agent-surface'
 import { applyTextOps, type TextFile } from './text-ops'
 import { textTools } from './tools'
 
 /**
- * The Code & Text agent surface (docs/spec/agent-editors.md): the shared ledger
- * around the mounted CodeMirror view. Edits are CodeMirror transactions isolated in
- * the editor history; undo maps each receipt's inverse over later changes and
- * conflicts when a later change touches what the agent wrote.
+ * The Code & Text agent surface (docs/spec/agent-editors.md) around the mounted
+ * CodeMirror view. Each `text_apply` is one transaction isolated in the editor
+ * history; a run is undone with the editor's own undo while its transactions are
+ * still the latest changes.
  */
 
 /** The selection captured for a run: offsets, lines and bounded text. */
@@ -28,19 +26,6 @@ export interface TextSelection {
   toLine: number
   text: string
 }
-
-interface LogEntry {
-  changes: ChangeSet
-  tag?: AgentTag
-}
-interface TextInverse {
-  entry: LogEntry
-  changes: ChangeSet
-  inverted: ChangeSet
-  undone: boolean
-}
-type AgentTag = { kind: 'receipt'; inverse: TextInverse } | { kind: 'undo' }
-const agentEdit = Annotation.define<AgentTag>()
 
 /** Paging bounds of `text_read` and the opening context. */
 export const READ_LIMITS = { lines: 400, chars: 24_000, contextLines: 200, contextChars: 16_000 }
@@ -61,41 +46,23 @@ export interface TextAgentOptions {
   file: () => { name: string; encoding: string; bom: boolean }
 }
 
+/** One run's history events: how many, and the document and history depth after the last. */
+interface RunEdits {
+  events: number
+  doc: Text
+  depth: number
+  /** A change by someone else came between two of the run's edits. */
+  split: boolean
+}
+
 export function createTextAgentSurface(
   options: TextAgentOptions,
-): AgentLedgerSurface<TextSelection> {
-  let revision = 0
-  let log: LogEntry[] = []
-  let watched: EditorView | undefined
-  const inverses: TextInverse[] = []
+): HostedAgentSurface<TextSelection> {
+  const runs = new Map<string, RunEdits>()
 
-  const record = (update: ViewUpdate) => {
-    for (const tr of update.transactions) {
-      if (!tr.docChanged) continue
-      revision++
-      const tag = tr.annotation(agentEdit)
-      const last = log.at(-1)
-      if (!tag) {
-        // nothing is kept without a live receipt; untracked edits in a row are one entry
-        if (!inverses.some((inverse) => !inverse.undone)) log = []
-        else if (last && !last.tag) last.changes = last.changes.compose(tr.changes)
-        else log.push({ changes: tr.changes })
-        continue
-      }
-      const entry: LogEntry = { changes: tr.changes, tag }
-      log.push(entry)
-      if (tag.kind === 'receipt') tag.inverse.entry = entry
-    }
-  }
-  /** The live view, watched for changes from the first time the agent sees it. */
   const view = (): EditorView => {
     const live = options.view()
-    if (!live) throw new AgentLedgerError('stale', 'The editor is not ready')
-    if (watched !== live) {
-      if (watched) throw new AgentLedgerError('stale', 'The editor was replaced')
-      watched = live
-      live.dispatch({ effects: StateEffect.appendConfig.of(EditorView.updateListener.of(record)) })
-    }
+    if (!live) throw new AgentSurfaceError('stale', 'The editor is not ready.')
     return live
   }
   const textFile = (doc: Text, eol: string): TextFile => {
@@ -129,11 +96,7 @@ export function createTextAgentSurface(
 
   const tools = textTools()
 
-  function apply(
-    live: EditorView,
-    ops: unknown,
-    commit: (inverse: TextInverse, summary: string) => void,
-  ): ToolExecution {
+  function apply(live: EditorView, ops: unknown, runId: string): ToolExecution {
     if (!Array.isArray(ops) || !ops.length)
       return {
         output: 'ops must be a non-empty array of text ops',
@@ -177,23 +140,21 @@ export function createTextAgentSurface(
       },
       state.doc.length,
     )
-    const inverse: TextInverse = {
-      entry: { changes },
-      changes,
-      inverted: changes.invert(state.doc),
-      undone: false,
-    }
-    inverses.push(inverse)
+    const previous = runs.get(runId)
     live.dispatch({
       changes,
-      annotations: [
-        agentEdit.of({ kind: 'receipt', inverse }),
-        isolateHistory.of('full'),
-        Transaction.userEvent.of('input.agent'),
-      ],
+      annotations: [isolateHistory.of('full'), Transaction.userEvent.of('input.agent')],
     })
-    commit(inverse, summary)
+    runs.set(runId, {
+      events: (previous?.events ?? 0) + 1,
+      doc: live.state.doc,
+      depth: undoDepth(live.state),
+      split:
+        !!previous &&
+        (previous.split || !previous.doc.eq(state.doc) || undoDepth(state) !== previous.depth),
+    })
     return {
+      mutated: true,
       output: JSON.stringify({
         applied: true,
         records: result.records,
@@ -203,19 +164,13 @@ export function createTextAgentSurface(
     }
   }
 
-  const host: AgentLedgerHost<TextSelection, TextInverse> = {
+  return createAgentSurface<TextSelection>({
     domain: 'text',
-    systemPrompt: SYSTEM_PROMPT,
-    catalogRevision: `text-${catalogRevision(tools)}`,
-    current: () => {
+    systemPrompt: () => SYSTEM_PROMPT,
+    tools: () => tools,
+    editable: () => {
       const live = options.view()
-      if (!live || (watched && watched !== live)) return null
-      if (!watched) view()
-      return { sessionId: options.sessionId, sourceGeneration: 1, revision: `r${revision}` }
-    },
-    permissions: () => {
-      const live = options.view()
-      return { read: !!live, edit: !!live && !live.state.readOnly }
+      return !!live && !live.state.readOnly
     },
     selection: () => {
       const live = options.view()
@@ -248,8 +203,7 @@ export function createTextAgentSurface(
         ...(last < total ? [`… lines ${last + 1}-${total} not shown: use text_read`] : []),
       ].join('\n')
     },
-    tools: (allowed) => tools.filter((t) => allowed.edit || t.effect === 'read'),
-    execute(call, { guard, commit }) {
+    execute(call, run) {
       const live = view()
       if (call.name === 'text_read') {
         const from = Math.max(1, Math.floor(Number(call.input.from ?? 1)) || 1)
@@ -274,49 +228,17 @@ export function createTextAgentSurface(
           summary: `Read lines ${from}-${last}`,
         }
       }
-      guard()
-      return apply(live, call.input.ops, (inverse, summary) =>
-        commit({ summary, inverse, undo: 'selective' }),
-      )
+      return apply(live, call.input.ops, run.id)
     },
-    undo(chosen, guard) {
-      guard()
+    undoRun(runId): UndoStatus {
+      const edits = runs.get(runId)
+      if (!edits) return 'gone'
       const live = view()
-      const picked = new Set(chosen)
-      const steps: ChangeSet[] = []
-      for (const inverse of chosen) {
-        const at = log.indexOf(inverse.entry)
-        if (at < 0) throw new AgentLedgerError('conflict', 'The edit is no longer in the history')
-        let ranges: [number, number][] = []
-        inverse.changes.iterChangedRanges((_fromA, _toA, fromB, toB) => ranges.push([fromB, toB]))
-        let mapped = inverse.inverted
-        for (const entry of log.slice(at + 1)) {
-          const neutral =
-            entry.tag?.kind === 'undo' ||
-            (entry.tag?.kind === 'receipt' &&
-              (picked.has(entry.tag.inverse) || entry.tag.inverse.undone))
-          if (!neutral && ranges.some(([from, to]) => entry.changes.touchesRange(from, to)))
-            throw new AgentLedgerError('conflict', 'A later edit touches this change')
-          ranges = ranges.map(([from, to]) => [
-            entry.changes.mapPos(from, -1),
-            entry.changes.mapPos(to, 1),
-          ])
-          mapped = mapped.map(entry.changes)
-        }
-        for (const step of steps) mapped = mapped.map(step)
-        steps.push(mapped)
-      }
-      const total = steps.reduce((all, step) => all.compose(step))
-      live.dispatch({
-        changes: total,
-        annotations: [
-          agentEdit.of({ kind: 'undo' }),
-          isolateHistory.of('full'),
-          Transaction.userEvent.of('input.agent'),
-        ],
-      })
-      for (const inverse of chosen) inverse.undone = true
+      if (edits.split || !live.state.doc.eq(edits.doc) || undoDepth(live.state) !== edits.depth)
+        return 'not-latest'
+      for (let step = 0; step < edits.events; step++) undo(live)
+      runs.delete(runId)
+      return 'undone'
     },
-  }
-  return createAgentLedger({ sessionId: options.sessionId, host })
+  })
 }

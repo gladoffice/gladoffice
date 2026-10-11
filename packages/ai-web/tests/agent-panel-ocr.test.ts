@@ -23,13 +23,11 @@ function setup(options: AgentPanelModelOptions, attachmentStrings = true) {
     access: { available: true, generation: 1 },
     context: null,
     messages: [],
-    receipts: [],
-    current: null,
+    runs: [],
     runId: null,
     text: '',
     error: null,
     tools: [],
-    undoneReceiptIds: [],
   }
   const session = {
     snapshot,

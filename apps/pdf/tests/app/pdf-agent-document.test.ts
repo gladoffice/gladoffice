@@ -10,7 +10,7 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { formActions } from '@/app/forms/formActions';
 import { annotationActions } from '@/app/annotations/annotationActions';
-import type { AgentContext } from '@gladoffice/platform';
+import type { AgentContext } from '@/app/ai/run-contract';
 
 let surface: ReturnType<typeof createPdfAgentSurface> | undefined;
 afterEach(() => {

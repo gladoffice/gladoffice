@@ -81,7 +81,7 @@ describe('real Sheets operations with mock-provider sessions', () => {
     expect(fetch).not.toHaveBeenCalled()
     const result = await session.send({ text: 'Set the input to 7 and calculate the total.' })
     expect(result).toMatchObject({ accepted: true, outcome: 'finished' })
-    expect(result.receipts).toHaveLength(1)
+    expect(result.changes).toHaveLength(1)
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(save).not.toHaveBeenCalled()
     expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(7)
@@ -98,11 +98,12 @@ describe('real Sheets operations with mock-provider sessions', () => {
     expect(f.state.editJournal.cells.get('data')?.get('0:1')?.formula).toBe('=A1*3')
     f.workbook.getSheetBySheetId('data')!.getRange('C1').setValue('Manual edit')
     await forgetConfiguration()
-    expect(await session.undo({ runId: result.runId })).toMatchObject({
-      ok: true,
-      value: { status: 'undone' },
-    })
-    expect(f.workbook.getSheetBySheetId('data')!.getRange('C1').getValue()).toBe('Manual edit')
+    // A later manual edit comes first; the user undoes it, then the run.
+    expect(await session.undo(result.runId)).toEqual({ ok: true, value: 'not-latest' })
+    await f.runtime.univerAPI.undo()
+    expect(f.workbook.getSheetBySheetId('data')!.getRange('C1').getValue()).toBeFalsy()
+    expect(await session.undo(result.runId)).toEqual({ ok: true, value: 'undone' })
+    expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(2)
     await expect
       .poll(() => f.workbook.getSheetBySheetId('total')!.getRange('A1').getValue(), {
         timeout: 3000,

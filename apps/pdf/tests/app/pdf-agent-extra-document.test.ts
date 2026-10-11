@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
-import type { AgentContext, CallResult } from '@gladoffice/platform';
+import type { AgentContext, CallResult } from '@/app/ai/run-contract';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';

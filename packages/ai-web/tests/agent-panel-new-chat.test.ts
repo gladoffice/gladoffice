@@ -9,13 +9,11 @@ function fakeSession() {
     access: { available: true, generation: 1 },
     context: null,
     messages: [],
-    receipts: [],
-    current: null,
+    runs: [],
     runId: null,
     text: '',
     error: null,
     tools: [],
-    undoneReceiptIds: [],
   }
   const listeners = new Set<(value: AgentSessionSnapshot) => void>()
   const emit = (next: Partial<AgentSessionSnapshot>) => {
@@ -40,7 +38,7 @@ function fakeSession() {
         runId: 'run-1',
         outcome: 'finished',
         text: '',
-        receipts: [],
+        changes: [],
         error: null,
       }
     }),
@@ -94,8 +92,8 @@ it('newChat keeps everything when the session refuses to clear', async () => {
   const releaseSelection = vi.fn()
   const model = createAgentPanelModel(session as unknown as AgentSession, { releaseSelection })
   model.enqueue({ id: 'a', selectionId: 'sel-a', summary: 'First' })
-  emit({ status: 'indeterminate', messages: [{ role: 'user', text: 'Old' }] })
-  session.stop.mockImplementationOnce(async () => {})
+  emit({ messages: [{ role: 'user', text: 'Old' }] })
+  session.clear.mockResolvedValueOnce(false)
   expect(await model.newChat()).toBe(false)
   expect(model.snapshot.queue).toHaveLength(1)
   expect(releaseSelection).not.toHaveBeenCalled()

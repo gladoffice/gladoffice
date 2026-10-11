@@ -6,6 +6,7 @@ import type { AgentHostPort, AgentLaunchRequest } from '@gladoffice/platform';
 import { TextLayer } from '@/app/components/stage/TextLayer';
 import { installPdfAgentEntry, getPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore } from '@/app/stores/viewStore';
@@ -98,7 +99,11 @@ async function setup(tool: string, input: Record<string, unknown>) {
     sessionId: 'mounted-entry',
     host: { requestAgent } as unknown as AgentHostPort,
   });
-  session = createAgentSession({ sessionId: 'mounted-entry', surface: entry.surface, fetch });
+  session = createAgentSession({
+    sessionId: 'mounted-entry',
+    surface: createPdfSharedSurface(surface, 'mounted-entry'),
+    fetch,
+  });
   model = createAgentPanelModel(session);
   const presets = await loadPdfAgentPresets('en');
   const onOpen = vi.fn(() => {
@@ -107,7 +112,6 @@ async function setup(tool: string, input: Record<string, unknown>) {
   });
   launcher = createAgentPanelLauncher({
     sessionId: 'mounted-entry',
-    sourceGeneration: useDocumentStore.getState().sourceGeneration,
     session,
     model,
     resolvePreset: (id) => presets.find((preset) => preset.id === id),
@@ -119,6 +123,7 @@ async function setup(tool: string, input: Record<string, unknown>) {
     apiKey: 'ENTRY_KEY_SENTINEL',
     remember: false,
   });
+  entry!.setAvailable(true);
   await waitFor(() => expect(getPdfAgentEntry().available).toBe(true));
   render(
     <>
@@ -186,10 +191,9 @@ it.each([
       const sent = results[0]!;
       if (!sent.ok || sent.value.kind !== 'sent') throw new Error('Missing completed preset run');
       await act(() => forgetConfiguration());
+      act(() => entry!.setAvailable(false));
       expect(getPdfAgentEntry().available).toBe(false);
-      await act(() =>
-        model!.undo({ runId: sent.value.kind === 'sent' ? sent.value.run.runId : '' }),
-      );
+      await act(() => model!.undo(sent.value.kind === 'sent' ? sent.value.run.runId : ''));
       expect(model!.snapshot.notice).toBe('undone');
       const restored = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
       try {

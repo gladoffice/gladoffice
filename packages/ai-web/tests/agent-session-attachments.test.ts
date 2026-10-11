@@ -62,7 +62,7 @@ describe('shared session local attachment composition', () => {
     await setConfiguration(config)
     const { refs, state, fetch, session } = setup()
     const result = await session.send({ text: 'Read my file', attachments: refs })
-    expect(result).toMatchObject({ accepted: true, outcome: 'finished', receipts: [] })
+    expect(result).toMatchObject({ accepted: true, outcome: 'finished', changes: [] })
     expect(fetch).toHaveBeenCalledTimes(2)
     const first = JSON.parse(fetch.mock.calls[0]![1].body)
     expect(first.tools.map((tool: { function: { name: string } }) => tool.function.name)).toEqual([
@@ -82,7 +82,7 @@ describe('shared session local attachment composition', () => {
   })
 
   it.each(['docs', 'sheets', 'pdf'] as const)(
-    'attachment reads preserve subsequent editor mutation receipts across domains: %s',
+    'attachment reads keep subsequent editor changes across domains: %s',
     async (domain) => {
       await setConfiguration(config)
       const { refs, state, fetch, session } = setup()
@@ -96,7 +96,7 @@ describe('shared session local attachment composition', () => {
         .mockResolvedValueOnce(response('Changed'))
       const result = await session.send({ text: 'Read and append', attachments: refs })
       expect(result).toMatchObject({ accepted: true, outcome: 'finished' })
-      expect(result.receipts).toHaveLength(1)
+      expect(result.changes).toHaveLength(1)
       expect(state.surface.execute).toHaveBeenCalledOnce()
       expect(state.surface.execute).toHaveBeenCalledWith(
         expect.objectContaining({ call: expect.objectContaining({ name: 'append' }) }),
@@ -192,7 +192,7 @@ describe('shared session local attachment composition', () => {
     await setConfiguration(config)
     const { refs, state, fetch, session } = setup()
     const context = state.context()
-    context.manifest.tools[0]!.tool.name = 'read_attachment'
+    context.manifest.tools[0]!.name = 'read_attachment'
     vi.mocked(state.surface.inspect).mockResolvedValue({ ok: true, value: context })
     expect(await session.send({ text: 'Read', attachments: refs })).toMatchObject({
       accepted: false,

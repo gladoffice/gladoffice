@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { EditorOutputReservation, Reply } from '@gladoffice/platform';
+import type { Reply } from '@/app/ai/run-contract';
 import { MutationGate } from '@/engine/mutation-reservation';
 import { useDocumentStore } from '@/app/stores/documentStore';
 
 /** One gate for the live PDF island, never used by isolated staging documents. */
 export const pdfMutationGate = new MutationGate();
 
-export async function reservePdfOutputMutations(): Promise<Reply<EditorOutputReservation>> {
+export async function reservePdfOutputMutations(): Promise<Reply<{ release(): void }>> {
   const state = useDocumentStore.getState();
   if (!state.doc || state.doc.isDisposed || !state.file || state.loading)
     return { ok: false, code: 'conflict', message: 'The PDF is not ready for a reservation' };

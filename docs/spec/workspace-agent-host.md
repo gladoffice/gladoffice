@@ -22,8 +22,8 @@ cross this boundary.
 
 Acceptance names:
 
-- `workspace mounts mint identities and attach only matching ready sessions`
-- `workspace stops the previous tab and settles cancellation before disposal`
+- `workspace mounts mint identities and expose real isolated sessions without provider requests`
+- `workspace deactivates the old tab and disposes its session before its editor`
 - `workspace late direct mounts cannot revive a closed tab`
 - `workspace sessions get their own trusted attachment registry`
 

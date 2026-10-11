@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   ICommandService,
+  IUniverInstanceService,
   LocaleType,
   LogLevel,
   Univer,
@@ -19,12 +20,7 @@ import {
   recordSheetRename,
   recordSetNumfmt,
 } from '../src/renderer/edit-journal'
-import { sheetsJournalPermit } from '../src/renderer/ai/shared-agent-mutation-authority'
-import {
-  createSheetsAgentHost,
-  type SheetsAgentHostOptions,
-} from '../src/renderer/ai/shared-agent-host'
-import { createSheetsAgentSurface } from '../src/renderer/ai/shared-agent'
+import { createSheetsAgentSurface, type SheetsAgentOptions } from '../src/renderer/ai/shared-agent'
 import {
   getActiveSheetInfo,
   readCells,
@@ -32,13 +28,14 @@ import {
   readSheetFeatures,
 } from '../src/renderer/ai/workbook-readers'
 import {
+  installJournalSuppressionUndoFilter,
   journalSuppression,
   type LazyWorkbookState,
   type UniverRuntime,
 } from '../src/renderer/univer-state'
 import { ensureLazyRangeLoaded } from '../src/renderer/univer-sync'
 import type { OpExecutorContext } from '../src/renderer/op-executor'
-import type { AgentContext, AgentHostPort, Reply } from '@gladoffice/platform'
+import type { AgentContext, Reply } from '@gladoffice/platform'
 export function value<T>(reply: Reply<T>): T {
   if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
   return reply.value
@@ -48,10 +45,11 @@ export function workbookFixture(
   realRangeLoading = false,
   beforeJournal?: (commands: ICommandService) => void,
   configure?: (univer: Univer) => void,
-  outputs?: AgentHostPort,
   canStart?: () => boolean,
-  hostOptions: Partial<SheetsAgentHostOptions> = {},
+  extra: Partial<SheetsAgentOptions> = {},
 ) {
+  // As in the App: grid writes of lazy loads never enter the undo history.
+  installJournalSuppressionUndoFilter()
   const univer = new Univer({ logLevel: LogLevel.ERROR, locale: LocaleType.EN_US, locales: {} })
   univer.registerPlugin(UniverFormulaEnginePlugin)
   univer.registerPlugin(UniverSheetsPlugin)
@@ -80,6 +78,8 @@ export function workbookFixture(
     },
   })
   const workbook = univer.__getInjector().createInstance(FWorkbook, raw as Workbook)
+  // As in the App, the open workbook is the focused unit (undo works on it).
+  univer.__getInjector().get(IUniverInstanceService).focusUnit('wb')
   const runtime = {
     univer,
     univerAPI: {
@@ -171,12 +171,7 @@ export function workbookFixture(
       refs.lazyWorkbookRef.current
     ) {
       const params = event.params as { subUnitId: string }
-      recordSetNumfmt(
-        refs.lazyWorkbookRef.current.editJournal,
-        params.subUnitId,
-        params,
-        sheetsJournalPermit(options),
-      )
+      recordSetNumfmt(refs.lazyWorkbookRef.current.editJournal, params.subUnitId, params)
     }
     if (
       event.id === 'sheet.mutation.set-worksheet-name' &&
@@ -190,7 +185,6 @@ export function workbookFixture(
         params.subUnitId,
         params.name,
         state.file.sheets.find((sheet) => sheet.id === params.subUnitId)?.name,
-        sheetsJournalPermit(options),
       )
     }
     if (
@@ -205,50 +199,47 @@ export function workbookFixture(
       refs.lazyWorkbookRef.current.editJournal,
       params.subUnitId,
       params.cellValue,
-      undefined,
-      sheetsJournalPermit(options),
     )
   })
   let editable = true
-  const host = createSheetsAgentHost({
-    sessionId: 'tab',
+  const executorContext = () =>
+    ({
+      runtime,
+      workbook,
+      state: refs.lazyWorkbookRef.current!,
+      lazyWorkbookRef: refs.lazyWorkbookRef,
+      setMessage() {},
+      setPendingEdits() {},
+      queueChartDataSync() {},
+      sparklineDisposablesRef: { current: [] },
+      sparklineTimerRef: { current: null },
+      shapeEditRef: { current() {} },
+      chartEditRef: { current() {} },
+      visualContext: () =>
+        ({
+          ...refs,
+          visualDisposablesRef: { current: [] },
+          visualInstallTimerRef: { current: null },
+          chartEditRef: { current() {} },
+          chartVectorRef: { current() {} },
+          shapeEditRef: { current() {} },
+          setMessage() {},
+          setRevision() {},
+          setPendingEdits() {},
+          refreshLazyVisuals() {},
+        }) as never,
+      pivotContext: () => {
+        throw new Error('Pivot context is not installed in this fixture')
+      },
+    }) as OpExecutorContext
+  const surface = createSheetsAgentSurface({
     planContext: () => ({
       ...refs,
       lazyPreviewRef: { current: null },
       autoApplySafePlan: async () => ({ ok: false }),
     }),
-    executorContext: () =>
-      ({
-        runtime,
-        workbook,
-        state: refs.lazyWorkbookRef.current!,
-        lazyWorkbookRef: refs.lazyWorkbookRef,
-        setMessage() {},
-        setPendingEdits() {},
-        queueChartDataSync() {},
-        sparklineDisposablesRef: { current: [] },
-        sparklineTimerRef: { current: null },
-        shapeEditRef: { current() {} },
-        chartEditRef: { current() {} },
-        visualContext: () =>
-          ({
-            ...refs,
-            visualDisposablesRef: { current: [] },
-            visualInstallTimerRef: { current: null },
-            chartEditRef: { current() {} },
-            chartVectorRef: { current() {} },
-            shapeEditRef: { current() {} },
-            setMessage() {},
-            setRevision() {},
-            setPendingEdits() {},
-            refreshLazyVisuals() {},
-          }) as never,
-        pivotContext: () => {
-          throw new Error('Pivot context is not installed in this fixture')
-        },
-      }) as OpExecutorContext,
-    permissions: () => ({ read: true, edit: editable }),
-    ...(canStart ? { canStart } : {}),
+    executorContext,
+    canStart: () => editable && (canStart?.() ?? true),
     selection: () => ({ sheetId: 'data', a1: 'A1' }),
     readers: () => ({
       getActiveSheetInfo: () => getActiveSheetInfo(refs),
@@ -272,59 +263,35 @@ export function workbookFixture(
       traceDependents: () => ({ dependents: [], truncated: false, incompleteSheets: [] }),
       proposeOperations: () => ({ ok: false, error: 'Use the guarded controller' }),
     }),
-    ...hostOptions,
+    ...extra,
   })
-  const surface = createSheetsAgentSurface({
-    sessionId: 'tab',
-    host,
-    ...(outputs ? { outputs } : {}),
-  })
-  let n = 0
-  const request = () => ({ sessionId: 'tab', requestId: `req-${++n}` })
-  const begin = async (runId = 'run'): Promise<AgentContext> => {
-    value(await surface.setAccess({ generation: 1, available: true }))
-    const context = value(await surface.inspect(request()))
-    value(
-      await surface.beginRun({
-        ...request(),
-        runId,
-        contextId: context.contextId,
-        expected: context.stamp,
-        policyRevision: context.manifest.policyRevision,
-        accessGeneration: 1,
-        attachmentIds: [],
-      }),
-    )
+  const begin = async (runId = 'run', attachmentIds: string[] = []): Promise<AgentContext> => {
+    const context = value(await surface.inspect({}))
+    value(await surface.beginRun({ runId, attachmentIds }))
     return context
   }
-  const execute = async (
-    input: Record<string, unknown>,
-    runId = 'run',
-    operationId = `op-${++n}`,
-  ) =>
+  const execute = async (input: Record<string, unknown>, runId = 'run') =>
     surface.execute({
-      ...request(),
       runId,
-      operationId,
-      expected: host.current()!,
       call: { id: 'provider-call', name: 'propose_operations', input },
     })
+  const end = async (runId = 'run') => value(await surface.endRun({ runId }))
+  const undo = async (runId = 'run') => value(await surface.undoRun({ runId }))
   return {
     runtime,
     workbook,
     state,
     refs,
-    host,
     surface,
-    request,
     begin,
     execute,
+    end,
+    undo,
     setEditable: (next: boolean) => {
       editable = next
     },
     dispose() {
       surface.dispose()
-      host.dispose()
       listener.dispose()
       univer.dispose()
     },

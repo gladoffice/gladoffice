@@ -7,6 +7,7 @@ import { runDocumentOp } from '@/app/document/runDocumentOp';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { extractPageText } from '@/engine/pdfium/text';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { capturePdfTextSelection, resolvePdfAgentPreset } from '@/app/ai/presets';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import {
@@ -81,7 +82,11 @@ it.each([
         }),
       );
     });
-    agent = createAgentSession({ sessionId: 'selection-runtime', surface, fetch });
+    agent = createAgentSession({
+      sessionId: 'selection-runtime',
+      surface: createPdfSharedSurface(surface, 'selection-runtime'),
+      fetch,
+    });
     await setConfiguration({
       provider: 'openai',
       model: 'mock',
@@ -108,13 +113,13 @@ it.each([
       if (presetId === 'pdf.rewrite') {
         expect(text).toContain('Better');
         expect(text).not.toContain('One True');
-        expect(result.receipts).toHaveLength(1);
+        expect(result.changes).toHaveLength(1);
       } else if (presetId === 'pdf.redact') {
         expect(text).not.toContain('One True');
-        expect(result.receipts[0]?.undo).toBe('selective');
+        expect(result.changes).toHaveLength(1);
       } else {
         expect(useDocumentStore.getState().file!.bytes).toEqual(before);
-        expect(result.receipts).toHaveLength(0);
+        expect(result.changes).toHaveLength(0);
       }
     } finally {
       saved.dispose();
@@ -128,10 +133,7 @@ it.each([
           name: 'later-note',
         });
       });
-      expect(await agent.undo({ runId: result.runId! })).toMatchObject({
-        ok: true,
-        value: { status: 'undone' },
-      });
+      expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' });
       const restored = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
       expect(extractPageText(restored, 0)).toBe('Hello GladOffice PDF');
       expect(readAnnotations(restored, 0).map((item) => item.contents)).toEqual([

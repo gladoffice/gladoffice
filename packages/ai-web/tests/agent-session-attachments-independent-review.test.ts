@@ -43,7 +43,7 @@ afterEach(async () => {
 
 describe('independent attachment session lifecycle review', () => {
   it.each(['docs', 'sheets', 'pdf'] as const)(
-    'read success and failure cannot mint or absorb %s editor receipts',
+    'read success and failure cannot mint or absorb %s editor changes',
     async (domain) => {
       await setConfiguration(config)
       const state = editor()
@@ -68,8 +68,7 @@ describe('independent attachment session lifecycle review', () => {
       const result = await session.send({ text: 'Read and edit twice', attachments: refs })
       expect(result).toMatchObject({ accepted: true, outcome: 'finished' })
       expect(state.document()).toBe('base A B')
-      expect(result.receipts).toHaveLength(2)
-      expect(new Set(result.receipts.map((receipt) => receipt.operationId)).size).toBe(2)
+      expect(result.changes).toHaveLength(2)
       expect(state.surface.execute).toHaveBeenCalledTimes(2)
       expect(state.surface.verifyResponse).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -85,9 +84,7 @@ describe('independent attachment session lifecycle review', () => {
         false,
         true,
       ])
-      expect(session.snapshot.receipts.map((receipt) => receipt.id)).toEqual(
-        result.receipts.map((receipt) => receipt.id),
-      )
+      expect(session.snapshot.runs[0]!.changes).toEqual(result.changes)
     },
   )
 
@@ -137,7 +134,7 @@ describe('independent attachment session lifecycle review', () => {
         .mockResolvedValueOnce(response('New complete'))
       const completed = await session.send({ text: 'Read new and append', attachments: nextRefs })
       expect(completed).toMatchObject({ outcome: 'finished' })
-      expect(completed.receipts).toHaveLength(1)
+      expect(completed.changes).toHaveLength(1)
       expect(nextEditor.document()).toBe('base NEW')
       const snapshotBefore = session.snapshot
       pending.resolve(new TextEncoder().encode('OLD-DELAYED-FIXTURE').buffer)

@@ -15,9 +15,7 @@ export default {
   preparing: 'Anfrage wird vorbereitet…',
   running: 'In Bearbeitung…',
   stopping: 'Vorgang wird gestoppt und abgeschlossene Änderungen werden geprüft…',
-  indeterminate: 'Der Änderungsstatus ist unklar. Prüfen Sie ihn, bevor Sie fortfahren.',
   disposed: 'Diese Dokumentsitzung wurde geschlossen.',
-  reconcile: 'Änderungsstatus prüfen',
   attach: 'Dateien anhängen',
   attaching: 'Anhänge werden vorbereitet…',
   attachments: 'Anhänge',
@@ -31,16 +29,12 @@ export default {
   restorePrompt: 'Letzten Prompt verwenden',
   changes: 'Änderungen',
   changeCount: 'Änderungen: {count}',
-  undoTool: 'Änderung rückgängig machen',
   undoRun: 'Durchlauf rückgängig machen',
   undoPending: 'Wird rückgängig gemacht…',
   undone: 'Rückgängig gemacht',
   undoConflict:
     'Diese Änderungen überschneiden sich mit späteren Arbeiten. Nichts wurde rückgängig gemacht.',
   undoExpired: 'Diese Änderungen können nicht mehr rückgängig gemacht werden.',
-  undoIndeterminate:
-    'Der Status des Rückgängigmachens ist unklar. Prüfen Sie ihn, bevor Sie fortfahren.',
-  undoTailOnly: 'Rückgängig machen ist nur möglich, solange dies die neuesten Änderungen sind.',
   requestFailed:
     'Die Anfrage konnte nicht abgeschlossen werden. Ihr ungesendeter Entwurf bleibt erhalten.',
   attachmentFailed: 'Die Anhänge konnten nicht vorbereitet werden.',

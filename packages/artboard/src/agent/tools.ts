@@ -40,7 +40,6 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
         { type: 'object', properties: { page: pageInput } },
       ),
       effect: 'read',
-      undo: 'none',
     },
     {
       tool: tool(
@@ -49,7 +48,6 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
         { type: 'object', properties: {} },
       ),
       effect: 'read',
-      undo: 'none',
     },
     {
       tool: tool(
@@ -57,8 +55,7 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
         `Edit the open design with a batch of ops: addElement, updateElement, removeElement, setText, setRichText, setFill, move, resize, addPage, removePage, fillFields. Atomic; one undo step. ${DESIGN_ELEMENT_FIELDS.join(' ')}`,
         { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
       ),
-      effect: 'source-edit',
-      undo: 'tail-only',
+      effect: 'edit',
     },
     {
       tool: tool(
@@ -70,8 +67,7 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
           required: ['document'],
         },
       ),
-      effect: 'source-edit',
-      undo: 'tail-only',
+      effect: 'edit',
     },
     {
       tool: tool(
@@ -86,8 +82,7 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
           },
         },
       ),
-      effect: 'source-edit',
-      undo: 'tail-only',
+      effect: 'edit',
     },
   ]
   const slides: AgentToolCapability[] = [
@@ -103,8 +98,7 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
           },
         },
       ),
-      effect: 'source-edit',
-      undo: 'tail-only',
+      effect: 'edit',
     },
     {
       tool: tool(
@@ -116,8 +110,7 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
           required: ['page', 'text'],
         },
       ),
-      effect: 'source-edit',
-      undo: 'tail-only',
+      effect: 'edit',
     },
   ]
   cache = { common, slides }

@@ -155,6 +155,7 @@ workers without leaving the page`
 - `abort and disposal settle pending reads and discard late bytes`
 - `read errors never expose host exception details`
 - `explicit Send composes local attachment reads without editor effects`
+- `attachment reads keep subsequent editor changes across domains`
 - `Send captures trusted file references before asynchronous preparation`
 - `unregistered and cross-session text attachments reject before provider requests`
 - `Stop and Forget prevent pending attachment content reaching another model turn`

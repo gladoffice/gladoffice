@@ -89,12 +89,10 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
       })
     : undefined
   const adapter = createDocsAgentSurface({
-    sessionId,
     getEditor: () => controller.editor,
     getSourceGeneration: () => currentDocGeneration(controller.editor),
-    getPolicy: policy,
+    editable: () => policy().editable,
     stores: controller.agentStores,
-    getExternalRevision: () => controller.agentStores.revision(),
     getNumIds,
     ...(writer
       ? {
@@ -150,10 +148,11 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         ? { ok: false, code: 'forbidden', message: 'The document is still opening.' }
         : null
   const surface: AgentSurface = {
-    ...adapter.surface,
-    async inspect(request) {
-      return unavailable() ?? adapter.surface.inspect(request)
-    },
+    inspect: async (request) => unavailable() ?? adapter.surface.inspect(request),
+    beginRun: (request) => adapter.surface.beginRun(request),
+    execute: (request) => adapter.surface.execute(request),
+    endRun: (request) => adapter.surface.endRun(request),
+    undoRun: (request) => adapter.surface.undoRun(request),
   }
   const mount = {
     surface,

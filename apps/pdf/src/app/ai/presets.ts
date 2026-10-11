@@ -106,10 +106,17 @@ export function capturePdfTextSelection(
     selection.start + selection.count > charCount(displayedDocument, selection.pageIndex)
   )
     return { ok: false, code: 'invalid', message: 'The PDF selection is invalid or too large' };
-  return surface.captureSelection({
+  const captured = surface.captureSelection({
     text: textRange(displayedDocument, selection.pageIndex, selection.start, selection.count),
     pages: [selection.pageIndex + 1],
   });
+  return captured.ok
+    ? captured
+    : {
+        ok: false,
+        code: captured.code === 'forbidden' ? 'forbidden' : 'invalid',
+        message: captured.message,
+      };
 }
 
 /** Invoke only from an explicit UI action. Compose never sends; the host owns preset dispatch. */

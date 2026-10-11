@@ -1,15 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { vi } from 'vitest'
-import type {
-  AgentContext,
-  AgentReceipt,
-  AgentSurface,
-  CallRequest,
-  CallResult,
-  DocumentStamp,
-  Reply,
-  RunState,
-} from '@gladoffice/platform'
+import type { AgentContext, AgentSurface, Reply, ToolExecution } from '@gladoffice/platform'
 export const config = {
   provider: 'openai' as const,
   apiKey: 'PRIVATE_KEY_SENTINEL',
@@ -47,40 +38,28 @@ export function response(text: string, tool = false) {
     }),
   )
 }
-export function editor(sessionId = 'session') {
-  let revision = 1
+/** A fake editor whose history is a stack of document texts; a run is undone from the top. */
+export function editor(_sessionId?: string) {
   let document = 'base'
-  let currentRun: RunState | undefined
-  let canceled = false
-  let access = { generation: 0, available: false }
-  let running: Promise<Reply<CallResult>> | null = null
+  const past: string[] = []
+  let active: string | null = null
+  const runs = new Map<string, { steps: number; top: string }>()
   const prepare = { pending: null as ReturnType<typeof deferred<void>> | null }
-  const acknowledgement = { pending: null as ReturnType<typeof deferred<void>> | null }
-  const stamp = (): DocumentStamp => ({ sessionId, sourceGeneration: 1, revision: `r${revision}` })
   const context = (selectionId?: string): AgentContext => ({
-    contextId: 'context',
-    stamp: stamp(),
     document,
     selection: selectionId ? { id: selectionId, summary: `captured ${selectionId}` } : null,
     manifest: {
-      version: 1,
       domain: 'pdf',
-      catalogRevision: 'v1',
-      policyRevision: 1,
       systemPrompt: 'Trusted application',
       tools: [
         {
-          tool: {
-            name: 'append',
-            description: 'Append text',
-            inputSchema: {
-              type: 'object',
-              required: ['text'],
-              properties: { text: { type: 'string' } },
-            },
+          name: 'append',
+          description: 'Append text',
+          inputSchema: {
+            type: 'object',
+            required: ['text'],
+            properties: { text: { type: 'string' } },
           },
-          effect: 'source-edit',
-          undo: 'tail-only',
         },
       ],
     },
@@ -90,85 +69,31 @@ export function editor(sessionId = 'session') {
       ok: true,
       value: context(request.selectionId),
     })),
-    setAccess: vi.fn<AgentSurface['setAccess']>(async (next) => {
-      if (
-        next.generation < access.generation ||
-        (next.generation === access.generation && next.available && !access.available)
-      )
-        return {
-          ok: false,
-          code: 'stale',
-          message: 'Access activation requires a fresh generation.',
-        }
-      if (next.generation !== access.generation || !next.available) canceled = true
-      access = next
-      if (running) await running.catch(() => undefined)
-      return { ok: true, value: currentRun ? [structuredClone(currentRun)] : [] }
-    }),
     beginRun: vi.fn<AgentSurface['beginRun']>(async (request) => {
-      if (
-        !access.available ||
-        access.generation !== request.accessGeneration ||
-        request.expected.revision !== stamp().revision
-      )
-        return { ok: false, code: 'stale', message: 'stale' }
-      canceled = false
-      currentRun = { runId: request.runId, status: 'active', current: stamp(), receipts: [] }
-      return { ok: true, value: structuredClone(currentRun) }
+      if (active) return { ok: false, code: 'busy', message: 'busy' }
+      active = request.runId
+      return { ok: true, value: null }
     }),
-    execute: vi.fn<AgentSurface['execute']>((request: CallRequest) => {
-      running = (async (): Promise<Reply<CallResult>> => {
-        if (prepare.pending) await prepare.pending.promise
-        if (canceled || request.expected.revision !== stamp().revision)
-          return { ok: false, code: 'aborted', message: 'stopped' }
-        const before = stamp()
-        document += String(request.call.input.text)
-        revision++
-        const receipt: AgentReceipt = {
-          id: `receipt-${revision}`,
-          runId: request.runId,
-          operationId: request.operationId,
-          summary: 'Appended text',
-          undo: 'tail-only',
-          kind: 'source-edit',
-          before,
-          after: stamp(),
-        }
-        currentRun!.current = stamp()
-        currentRun!.receipts.push(receipt)
-        if (acknowledgement.pending) await acknowledgement.pending.promise
-        return {
-          ok: true,
-          value: {
-            execution: { output: 'appended', summary: 'Appended text', mutated: true },
-            current: stamp(),
-            receipts: [receipt],
-          },
-        }
-      })()
-      return running
+    execute: vi.fn<AgentSurface['execute']>(async (request): Promise<Reply<ToolExecution>> => {
+      if (prepare.pending) await prepare.pending.promise
+      if (active !== request.runId) return { ok: false, code: 'stale', message: 'stopped' }
+      past.push(document)
+      document += String(request.call.input.text)
+      const entry = runs.get(request.runId) ?? { steps: 0, top: document }
+      runs.set(request.runId, { steps: entry.steps + 1, top: document })
+      return { ok: true, value: { output: 'appended', summary: 'Appended text', mutated: true } }
     }),
     endRun: vi.fn<AgentSurface['endRun']>(async (request) => {
-      if (request.outcome === 'canceled') canceled = true
-      if (running) await running.catch(() => undefined)
-      currentRun!.status = request.outcome
-      return { ok: true, value: structuredClone(currentRun!) }
+      if (active === request.runId) active = null
+      return { ok: true, value: null }
     }),
-    queryRun: vi.fn<AgentSurface['queryRun']>(async () => ({
-      ok: true,
-      value: structuredClone(currentRun!),
-    })),
-    undo: vi.fn<AgentSurface['undo']>(async () => {
-      document = 'base'
-      revision++
-      return {
-        ok: true,
-        value: {
-          status: 'undone',
-          undoneReceiptIds: currentRun!.receipts.map((r) => r.id),
-          current: stamp(),
-        },
-      }
+    undoRun: vi.fn<AgentSurface['undoRun']>(async (request) => {
+      const entry = runs.get(request.runId)
+      if (!entry) return { ok: true, value: 'gone' }
+      if (document !== entry.top) return { ok: true, value: 'not-latest' }
+      for (let step = 0; step < entry.steps; step++) document = past.pop()!
+      runs.delete(request.runId)
+      return { ok: true, value: 'undone' }
     }),
     verifyResponse: vi.fn<NonNullable<AgentSurface['verifyResponse']>>(async () => ({
       ok: true,
@@ -177,14 +102,12 @@ export function editor(sessionId = 'session') {
   }
   return {
     surface,
-    stamp,
     context,
     prepare,
-    acknowledgement,
     document: () => document,
     editManually(text: string) {
+      past.push(document)
       document = text
-      revision++
     },
   }
 }

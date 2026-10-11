@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentAccess, AgentHostPort, Reply } from '@gladoffice/platform';
+import type { AgentHostPort, Reply } from '@gladoffice/platform';
 import type { PdfDocument } from '@/engine/pdfium/document';
 import type { PdfAgentSurface } from '@/app/ai/agent-surface';
 import {
@@ -84,8 +84,8 @@ export function installPdfAgentEntry(options: {
   host?: AgentHostPort;
 }) {
   let disposed = false;
-  let access: AgentAccess = { generation: 0, available: false };
-  let accessRequest = 0;
+  /** AI availability as the shell reports it; the epoch moves on every change. */
+  const access = { generation: 0, available: false };
   let selectionEpoch = 0;
   let selection: PdfCapturedAgentSelection | null = null;
   const issued = new WeakSet<PdfPreparedAgentAction>();
@@ -198,37 +198,18 @@ export function installPdfAgentEntry(options: {
     if (state.textSelection && state.textSelection !== previous.textSelection) selectionEpoch++;
     sync();
   });
-  const setAccess: PdfAgentSurface['setAccess'] = async (next) => {
-    const ownRequest = ++accessRequest;
-    // Never leave a launch clickable while revocation is settling in-flight edits.
-    if (!next.available || next.generation !== access.generation) {
-      access = { ...access, available: false };
-      sync();
-    }
-    const result = await options.surface.setAccess(next);
-    if (!disposed && ownRequest === accessRequest && result.ok) {
-      access = { ...next };
-      sync();
-    }
-    return result;
-  };
-  const methods = new Map<PropertyKey, unknown>();
-  const surface = new Proxy(options.surface, {
-    get(target, property) {
-      if (property === 'setAccess') return setAccess;
-      const value: unknown = Reflect.get(target, property, target);
-      if (typeof value !== 'function') return value;
-      if (!methods.has(property)) methods.set(property, value.bind(target));
-      return methods.get(property);
-    },
-  });
   sync();
   return {
-    surface,
+    /** EditorHandle.setAi: launches are clickable only while a provider is configured. */
+    setAvailable(available: boolean) {
+      if (disposed || access.available === available) return;
+      access.available = available;
+      access.generation++;
+      sync();
+    },
     dispose() {
       if (disposed) return;
       disposed = true;
-      accessRequest++;
       stopDocument();
       stopSelection();
       selection = null;

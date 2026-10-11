@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { produce } from 'immer'
-import type { ToolExecution } from '@gladoffice/platform'
+import type { ToolExecution, UndoStatus } from '@gladoffice/platform'
 import {
-  AgentLedgerError,
-  createAgentLedger,
-  type AgentLedgerHost,
-  type AgentLedgerSurface,
-} from '@gladoffice/platform/agent-ledger'
-import { catalogRevision } from '@gladoffice/platform/op-catalog'
+  AgentSurfaceError,
+  createAgentSurface,
+  type HostedAgentSurface,
+} from '@gladoffice/platform/agent-surface'
 import { layoutsOf } from '../layouts/layouts'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { ArtboardDocument, CanvasElement } from '../types'
@@ -18,10 +16,10 @@ import { checkDesign, fontFamilies } from './validate'
 
 /**
  * The artboard agent surface (Design, Web & App and Slides;
- * docs/spec/agent-editors.md): the shared ledger around the editor store. Every edit
- * is one `mapDocument` (or one store command), so it is one step of the editor's
- * own history; receipts undo with the editor's undo while the history still ends
- * with them (tail-only).
+ * docs/spec/agent-editors.md) around the editor store. Every edit is one
+ * `mapDocument` (or one store command); when a run ends its steps are merged into one
+ * history entry, which "Undo run" undoes with the editor's own undo while it is the
+ * latest.
  */
 
 type Store = typeof editor
@@ -34,9 +32,13 @@ export interface ArtboardSelection {
   summary: string
 }
 
-interface ArtboardInverse {
-  /** the document the edit replaced (pushed onto the history by the edit) */
-  before: ArtboardDocument
+/** One run's history steps: the document before the first and after the last. */
+interface RunSteps {
+  first: ArtboardDocument
+  top: ArtboardDocument
+  steps: number
+  /** Someone else changed the document between two of the run's edits. */
+  split: boolean
 }
 
 /** Thrown inside an immer recipe to discard its draft. */
@@ -55,29 +57,17 @@ const DOMAIN_PROMPT = [
 const DECK_PROMPT =
   'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText.'
 
-const ids = new WeakMap<object, number>()
-let nextId = 0
-/** A stable number per object identity (history arrays), for revision stamps. */
-const identity = (value: object) => {
-  let id = ids.get(value)
-  if (id === undefined) ids.set(value, (id = ++nextId))
-  return id
-}
-
 function elementText(el: CanvasElement): string {
   if (el.type === 'text') return `text "${el.text.slice(0, 80)}"`
   if (el.type === 'shape') return `shape ${el.shapeId}`
   return el.type
 }
 
-export function createArtboardAgentSurface(options: {
-  sessionId: string
-  store?: Store
-}): AgentLedgerSurface<ArtboardSelection> {
+export function createArtboardAgentSurface(
+  options: { store?: Store } = {},
+): HostedAgentSurface<ArtboardSelection> {
   const store = options.store ?? editor
-  /** The history at which the newest live receipt sits, for tail-only undo. */
-  let tail: { past: readonly ArtboardDocument[]; top: ArtboardInverse } | null = null
-  const live: ArtboardInverse[] = []
+  const runs = new Map<string, RunSteps>()
 
   const deck = () => store.documentNow.kind === 'deck'
   const { common, slides } = artboardTools()
@@ -96,29 +86,26 @@ export function createArtboardAgentSurface(options: {
     })
     return true
   }
-  /** Run one store change and record it as a receipt when it made a history step. */
-  const edit = (
-    summary: string,
-    change: () => boolean,
-    commit: (summary: string, inverse: ArtboardInverse) => void,
-  ) => {
+  /** Run one store change and count it in the run's history steps. */
+  const edit = (runId: string, change: () => boolean) => {
     const before = store.doc
     const past = store.past
     if (!change()) return false
-    const inverse: ArtboardInverse = { before }
-    live.push(inverse)
+    const previous = runs.get(runId)
     // a change merged into a user's gesture has no history step of its own
-    tail =
-      store.past !== past && store.past.at(-1) === before
-        ? { past: store.past, top: inverse }
-        : null
-    commit(summary, inverse)
+    const stepped = store.past !== past && store.past.at(-1) === before
+    runs.set(runId, {
+      first: previous?.first ?? before,
+      top: store.doc,
+      steps: (previous?.steps ?? 0) + 1,
+      split: !stepped || (!!previous && (previous.split || previous.top !== before)),
+    })
     return true
   }
   const pageIndexOf = (doc: ArtboardDocument, value: unknown) => {
     const index = typeof value === 'number' ? value : Number(value)
     if (!Number.isInteger(index) || index < 0 || index >= doc.pages.length)
-      throw new AgentLedgerError('invalid', `page out of range (0-${doc.pages.length - 1})`)
+      throw new AgentSurfaceError('invalid', `page out of range (0-${doc.pages.length - 1})`)
     return index
   }
   const describe = (page?: number) => {
@@ -149,18 +136,10 @@ export function createArtboardAgentSurface(options: {
     summary,
   })
 
-  const host: AgentLedgerHost<ArtboardSelection, ArtboardInverse> = {
+  return createAgentSurface<ArtboardSelection>({
     domain: 'artboard',
-    get systemPrompt() {
-      return [...DOMAIN_PROMPT, ...(deck() ? [DECK_PROMPT] : [])].join('\n')
-    },
-    catalogRevision: `artboard-${catalogRevision([...common, ...slides])}`,
-    current: () => ({
-      sessionId: options.sessionId,
-      sourceGeneration: 1,
-      revision: `h${identity(store.past)}${store.masterView ? 'm' : ''}`,
-    }),
-    permissions: () => ({ read: true, edit: !store.masterView }),
+    systemPrompt: () => [...DOMAIN_PROMPT, ...(deck() ? [DECK_PROMPT] : [])].join('\n'),
+    editable: () => !store.masterView,
     selection: () => {
       const page = store.page
       if (!page || store.masterView) return null
@@ -193,12 +172,14 @@ export function createArtboardAgentSurface(options: {
           : `${json(describe(Math.min(store.pageIndex, doc.pages.length - 1))).slice(0, CONTEXT_CHARS)}\n(current page only: use design_read for the others)`
       return [...head, body].join('\n')
     },
-    tools: (allowed) =>
-      [...common, ...(deck() ? slides : [])].filter((t) => allowed.edit || t.effect === 'read'),
-    execute(call, { guard, commit }) {
+    tools: () => [...common, ...(deck() ? slides : [])],
+    execute(call, run) {
       const input = call.input
-      const record = (summary: string, inverse: ArtboardInverse) =>
-        commit({ summary, inverse, undo: 'tail-only' })
+      const edited = (output: unknown, summary: string): ToolExecution => ({
+        output: json(output),
+        summary,
+        mutated: true,
+      })
       switch (call.name) {
         case 'design_read': {
           const doc = store.documentNow
@@ -226,7 +207,6 @@ export function createArtboardAgentSurface(options: {
         case 'design_apply': {
           if (!Array.isArray(input.ops) || !input.ops.length)
             return rejected({ error: 'ops must be a non-empty array of design ops' }, 'Rejected')
-          guard()
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
           let next: ArtboardDocument
           try {
@@ -243,11 +223,10 @@ export function createArtboardAgentSurface(options: {
             return rejected({ applied: false, failure: outcome.failure }, 'Design edit rejected')
           const names = [...new Set(outcome.records.map((r) => r.op))].join(', ')
           const summary = `Design edit (${names})`
-          edit(summary, () => install(next), record)
-          return { output: json({ applied: true, records: outcome.records }), summary }
+          edit(run.id, () => install(next))
+          return edited({ applied: true, records: outcome.records }, summary)
         }
         case 'write_design': {
-          guard()
           const built = buildDesign(store.doc, input.document)
           if (!built.ok)
             return rejected(
@@ -265,16 +244,12 @@ export function createArtboardAgentSurface(options: {
             draft.height = built.doc.height
             draft.name = built.doc.name
           })
-          edit(summary, () => install(next), record)
+          edit(run.id, () => install(next))
           store.setPageIndex(0)
-          return {
-            output: json({
-              applied: true,
-              pages: built.doc.pages.length,
-              warnings: built.verdict.warnings,
-            }),
+          return edited(
+            { applied: true, pages: built.doc.pages.length, warnings: built.verdict.warnings },
             summary,
-          }
+          )
         }
         case 'restyle_design': {
           const palette = Array.isArray(input.palette) ? input.palette.map(String) : undefined
@@ -286,7 +261,6 @@ export function createArtboardAgentSurface(options: {
             return rejected({ error: 'palette takes 2-8 colors' }, 'Rejected')
           if (font && !fontFamilies().includes(font))
             return rejected({ error: `"${font}" is not a self-hosted font family` }, 'Rejected')
-          guard()
           let counts = { colors: 0, fonts: 0 }
           const next = produce(store.doc, (draft) => {
             counts = restyle(draft as ArtboardDocument, {
@@ -303,8 +277,8 @@ export function createArtboardAgentSurface(options: {
               'Restyle rejected',
             )
           const summary = `Restyled (${counts.colors} colors, ${counts.fonts} fonts)`
-          edit(summary, () => install(next), record)
-          return { output: json({ applied: true, ...counts }), summary }
+          edit(run.id, () => install(next))
+          return edited({ applied: true, ...counts }, summary)
         }
         case 'add_slide': {
           const doc = store.doc
@@ -320,26 +294,21 @@ export function createArtboardAgentSurface(options: {
             )
           const after =
             input.after === undefined ? doc.pages.length - 1 : pageIndexOf(doc, input.after)
-          guard()
           const summary = `Added a ${layout.name} slide`
-          edit(
-            summary,
-            () => {
-              store.addPage(after, layout)
-              return true
-            },
-            record,
-          )
+          edit(run.id, () => {
+            store.addPage(after, layout)
+            return true
+          })
           const page = store.doc.pages[after + 1]!
-          return {
-            output: json({
+          return edited(
+            {
               applied: true,
               page: after + 1,
               id: page.id,
               placeholders: page.elements.map((el) => el.id),
-            }),
+            },
             summary,
-          }
+          )
         }
         case 'set_slide_notes': {
           const doc = store.doc
@@ -347,34 +316,36 @@ export function createArtboardAgentSurface(options: {
           const text = typeof input.text === 'string' ? input.text : ''
           if ((doc.pages[page]!.notes ?? '') === text)
             return { output: json({ applied: true, changed: false }), summary: 'Notes unchanged' }
-          guard()
           const summary = `Notes of slide ${page + 1}`
-          edit(
-            summary,
-            () => {
-              store.setPageNotes(text, page)
-              return true
-            },
-            record,
-          )
-          return { output: json({ applied: true }), summary }
+          edit(run.id, () => {
+            store.setPageNotes(text, page)
+            return true
+          })
+          return edited({ applied: true }, summary)
         }
       }
-      throw new AgentLedgerError('unsupported', 'This tool is unavailable')
+      throw new AgentSurfaceError('unsupported', 'This tool is unavailable')
     },
-    undo(chosen, guard) {
-      guard()
+    endRun(runId) {
+      // Merge the run's history steps into one, while the history still ends with them.
+      const entry = runs.get(runId)
+      if (!entry || entry.split || entry.steps < 2 || store.doc !== entry.top) return
       const past = store.past
-      if (store.masterView || !tail || tail.past !== past || tail.top !== chosen[0])
-        throw new AgentLedgerError('conflict', 'Later edits follow this change')
-      if (chosen.some((inverse, k) => past[past.length - 1 - k] !== inverse.before))
-        throw new AgentLedgerError('conflict', 'Later edits follow this change')
-      for (let k = 0; k < chosen.length; k++) store.undo()
-      for (const inverse of chosen) live.splice(live.indexOf(inverse), 1)
-      // the next live receipt is the new tail only when the history still ends with it
-      const below = live.at(-1)
-      tail = below && store.past.at(-1) === below.before ? { past: store.past, top: below } : null
+      if (past[past.length - entry.steps] !== entry.first) return
+      store.past = past.slice(0, past.length - entry.steps + 1)
+      entry.steps = 1
     },
-  }
-  return createAgentLedger({ sessionId: options.sessionId, host })
+    undoRun(runId): UndoStatus {
+      const entry = runs.get(runId)
+      if (!entry) return 'gone'
+      if (store.masterView)
+        throw new AgentSurfaceError('forbidden', 'Close Slide Master view before undoing.')
+      const past = store.past
+      if (entry.split || store.doc !== entry.top || past[past.length - entry.steps] !== entry.first)
+        return 'not-latest'
+      for (let k = 0; k < entry.steps; k++) store.undo()
+      runs.delete(runId)
+      return 'undone'
+    },
+  })
 }

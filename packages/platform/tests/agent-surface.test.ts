@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { AgentSurfaceError, createAgentSurface } from '../src/agent-surface'
+import type { AgentToolCapability, UndoStatus } from '../src/agent'
+
+/** A tiny editor: a list of lines with an undo stack of whole states. */
+function editor() {
+  const doc = { lines: ['a', 'b'], selected: null as string | null, readOnly: false }
+  const past: string[][] = []
+  const runs = new Map<string, { steps: number; top: string[] }>()
+  const tools: AgentToolCapability[] = [
+    { tool: { name: 'read', description: 'read', inputSchema: {} }, effect: 'read' },
+    { tool: { name: 'append', description: 'append', inputSchema: {} }, effect: 'edit' },
+    { tool: { name: 'explode', description: 'explode', inputSchema: {} }, effect: 'edit' },
+    { tool: { name: 'refuse', description: 'refuse', inputSchema: {} }, effect: 'edit' },
+  ]
+  const surface = createAgentSurface<string>({
+    domain: 'text',
+    systemPrompt: () => 'Edit lines.',
+    tools: () => tools,
+    editable: () => !doc.readOnly,
+    selection: () => doc.selected,
+    summarize: (selection) => `Selected ${selection}`,
+    document: () => doc.lines.join('\n'),
+    execute(call, run) {
+      if (call.name === 'read') return { output: doc.lines.join('\n'), summary: 'Read' }
+      if (call.name === 'explode') throw new Error('internal detail')
+      if (call.name === 'refuse') throw new AgentSurfaceError('invalid', 'Line 9 does not exist.')
+      past.push(doc.lines)
+      doc.lines = [...doc.lines, String(call.input.text)]
+      const entry = runs.get(run.id) ?? { steps: 0, top: doc.lines }
+      runs.set(run.id, { steps: entry.steps + 1, top: doc.lines })
+      return { output: 'ok', mutated: true, summary: `Appended (${run.selection ?? 'none'})` }
+    },
+    undoRun(runId): UndoStatus {
+      const entry = runs.get(runId)
+      if (!entry) return 'gone'
+      if (doc.lines !== entry.top) return 'not-latest'
+      for (let step = 0; step < entry.steps; step++) doc.lines = past.pop()!
+      runs.delete(runId)
+      return 'undone'
+    },
+  })
+  return { doc, surface }
+}
+const call = (name: string, input: Record<string, unknown> = {}) => ({ id: name, name, input })
+
+describe('agent surface helper', () => {
+  it('agent surface keeps a captured selection after focus moves', async () => {
+    const { doc, surface } = editor()
+    doc.selected = 'b'
+    const context = await surface.inspect({})
+    expect(context.ok && context.value.selection?.summary).toBe('Selected b')
+    const id = context.ok ? context.value.selection!.id : ''
+    doc.selected = null
+    const again = await surface.inspect({ selectionId: id })
+    expect(again.ok && again.value.selection).toEqual({ id, summary: 'Selected b' })
+    await surface.beginRun({ runId: 'r1', selectionId: id, attachmentIds: [] })
+    const result = await surface.execute({ runId: 'r1', call: call('append', { text: 'c' }) })
+    expect(result.ok && result.value.summary).toBe('Appended (b)')
+    surface.releaseSelection(id)
+    expect(await surface.inspect({ selectionId: id })).toMatchObject({ ok: false, code: 'stale' })
+  })
+
+  it('agent surface refuses a second run and tools outside the catalog', async () => {
+    const { doc, surface } = editor()
+    expect((await surface.beginRun({ runId: 'r1', attachmentIds: [] })).ok).toBe(true)
+    expect(await surface.beginRun({ runId: 'r2', attachmentIds: [] })).toMatchObject({
+      ok: false,
+      code: 'busy',
+    })
+    expect(await surface.execute({ runId: 'r1', call: call('save') })).toMatchObject({
+      ok: false,
+      code: 'unsupported',
+    })
+    expect(await surface.execute({ runId: 'r2', call: call('read') })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
+    doc.readOnly = true
+    expect(await surface.execute({ runId: 'r1', call: call('append') })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    })
+    const context = await surface.inspect({})
+    expect(context.ok && context.value.manifest.tools.map((tool) => tool.name)).toEqual(['read'])
+    await surface.endRun({ runId: 'r1' })
+    expect(await surface.execute({ runId: 'r1', call: call('read') })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
+  })
+
+  it('agent surface keeps editor error messages and hides thrown ones', async () => {
+    const { surface } = editor()
+    await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+    expect(await surface.execute({ runId: 'r1', call: call('refuse') })).toEqual({
+      ok: false,
+      code: 'invalid',
+      message: 'Line 9 does not exist.',
+    })
+    expect(await surface.execute({ runId: 'r1', call: call('explode') })).toEqual({
+      ok: false,
+      code: 'invalid',
+      message: 'The editor could not run this tool.',
+    })
+  })
+
+  it('agent surface undoes a run only while it is the latest change', async () => {
+    const { doc, surface } = editor()
+    await surface.beginRun({ runId: 'r1', attachmentIds: [] })
+    await surface.execute({ runId: 'r1', call: call('append', { text: 'c' }) })
+    await surface.execute({ runId: 'r1', call: call('append', { text: 'd' }) })
+    expect(await surface.undoRun({ runId: 'r1' })).toMatchObject({ ok: false, code: 'busy' })
+    await surface.endRun({ runId: 'r1' })
+    const afterRun = doc.lines
+    doc.lines = [...doc.lines, 'manual']
+    expect(await surface.undoRun({ runId: 'r1' })).toEqual({ ok: true, value: 'not-latest' })
+    doc.lines = afterRun
+    expect(await surface.undoRun({ runId: 'r1' })).toEqual({ ok: true, value: 'undone' })
+    expect(doc.lines).toEqual(['a', 'b'])
+    expect(await surface.undoRun({ runId: 'r1' })).toEqual({ ok: true, value: 'gone' })
+  })
+})

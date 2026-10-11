@@ -12,12 +12,7 @@ import type {
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
 import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
 import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
-import type { AgentOutputDiscardRequest, AgentOutputDiscardResponse } from './agent-output-discard'
 import type { AgentNavigate, AgentTrackEvent, AgentTrackSet } from './agent-view-rpc'
-import type {
-  AgentOutputReservationRequest,
-  AgentOutputReservationResponse,
-} from './agent-output-reservation'
 import type { Lang } from '@gladoffice/i18n'
 import { isPlatformCancellation } from '@gladoffice/platform'
 
@@ -29,8 +24,6 @@ export type ShellToEditor =
   | AgentSelectionRelease
   | AgentNavigate
   | AgentTrackSet
-  | AgentOutputDiscardRequest
-  | AgentOutputReservationRequest
   | {
       type: 'initialize'
       kind: EditorKind
@@ -68,8 +61,6 @@ export type EditorToShell =
   | AgentWriterRequest
   | AgentQueueEvent
   | AgentTrackEvent
-  | AgentOutputDiscardResponse
-  | AgentOutputReservationResponse
   /** `queue`: the editor exposes a batch edit queue (docs/spec/workspace-agent-host.md). */
   | { type: 'agent-ready'; sessionId: string; available: boolean; queue?: boolean }
   | { type: 'ready' }

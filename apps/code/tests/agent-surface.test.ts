@@ -5,11 +5,11 @@ import { EditorView } from '@codemirror/view'
 import { undo as historyUndo } from '@codemirror/commands'
 import type {
   AgentSurface,
-  DocumentStamp,
   EditorContext,
   EditorHandle,
   OfficeFile,
   Reply,
+  ToolExecution,
 } from '@gladoffice/platform'
 import { mountEditor } from '../src/index'
 
@@ -40,80 +40,48 @@ async function open(original: OfficeFile, sessionId = 'code-mount-1') {
   const handle: EditorHandle = await mountEditor(host, context)
   const view = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
   const agent = handle.agent as AgentSurface
-  let n = 0
-  const request = () => ({ requestId: `r${++n}`, sessionId })
   const value = <T>(reply: Reply<T>): T => {
     if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
     return reply.value
   }
-  let generation = 100
   async function run(runId: string, calls: { name: string; input: Record<string, unknown> }[]) {
-    value(await agent.setAccess({ generation: ++generation, available: true }))
-    const context = value(await agent.inspect(request()))
-    value(
-      await agent.beginRun({
-        ...request(),
-        runId,
-        contextId: context.contextId,
-        expected: context.stamp,
-        policyRevision: context.manifest.policyRevision,
-        accessGeneration: generation,
-        attachmentIds: [],
-      }),
-    )
-    let expected: DocumentStamp = context.stamp
-    const results = []
-    for (const [i, call] of calls.entries()) {
-      const reply = await agent.execute({
-        ...request(),
-        runId,
-        operationId: `${runId}-op${i}`,
-        expected,
-        call: { id: `call${i}`, ...call },
-      })
-      results.push(reply)
-      if (reply.ok) expected = reply.value.current
-    }
-    value(await agent.endRun({ ...request(), runId, outcome: 'finished' }))
-    return { context, results }
+    value(await agent.beginRun({ runId, attachmentIds: [] }))
+    const results: ToolExecution[] = []
+    for (const [i, call] of calls.entries())
+      results.push(value(await agent.execute({ runId, call: { id: `call${i}`, ...call } })))
+    value(await agent.endRun({ runId }))
+    return results
   }
-  async function undo(target: { runId: string } | { receiptId: string }) {
-    const now = value(await agent.inspect(request())).stamp
-    return value(await agent.undo({ ...request(), target, expected: now }))
-  }
-  return { handle, view, agent, request, value, run, undo }
+  const undo = async (runId: string) => value(await agent.undoRun({ runId }))
+  return { handle, view, agent, value, run, undo }
 }
 
 describe('Code & Text agent surface', () => {
   it('text surface pages reads and captures the selection', async () => {
     const lines = Array.from({ length: 450 }, (_, i) => `line ${i + 1}`)
-    const { view, agent, request, value, run } = await open(
-      file('long.txt', utf8(`${lines.join('\n')}\n`)),
-    )
+    const { view, agent, value, run } = await open(file('long.txt', utf8(`${lines.join('\n')}\n`)))
     view.dispatch({
       selection: { anchor: view.state.doc.line(3).from, head: view.state.doc.line(4).to },
     })
-    value(await agent.setAccess({ generation: 100, available: true }))
-    const context = value(await agent.inspect(request()))
+    const context = value(await agent.inspect({}))
     expect(context.manifest.domain).toBe('text')
-    expect(context.manifest.tools.map((t) => t.tool.name)).toEqual(['text_read', 'text_apply'])
+    expect(context.manifest.tools.map((t) => t.name)).toEqual(['text_read', 'text_apply'])
     expect(context.document).toContain('long.txt (utf-8, LF line endings, 450 lines)')
     expect(context.document).toContain('200: line 200')
     expect(context.document).not.toContain('201: line 201')
     expect(context.selection?.summary).toBe('Lines 3-4 (13 characters): line 3\nline 4')
-    const { results } = await run('read', [
+    const results = await run('read', [
       { name: 'text_read', input: {} },
       { name: 'text_read', input: { from: 401 } },
     ])
-    const first = value(results[0]!).execution.output
-    expect(first.split('\n')[0]).toBe('lines 1-400 of 450')
-    expect(first).toContain('next: text_read {"from": 401}')
-    expect(value(results[1]!).execution.output).toContain('450: line 450')
+    expect(results[0]!.output.split('\n')[0]).toBe('lines 1-400 of 450')
+    expect(results[0]!.output).toContain('next: text_read {"from": 401}')
+    expect(results[1]!.output).toContain('450: line 450')
   })
 
   it('text surface applies ops as one undoable CodeMirror transaction', async () => {
     const { handle, view, run } = await open(file('a.md', utf8('# Title\n\nold text\n')))
-    const { results } = await run('edit', [
+    const [result] = await run('edit', [
       {
         name: 'text_apply',
         input: {
@@ -124,9 +92,7 @@ describe('Code & Text agent surface', () => {
         },
       },
     ])
-    const result = results[0]!
-    expect(result.ok && result.value.execution.mutated).toBe(true)
-    expect(result.ok && result.value.receipts).toHaveLength(1)
+    expect(result!.mutated).toBe(true)
     expect(view.state.doc.toString()).toBe('# Title\n\nnew text\nappended\n')
     expect(new TextDecoder().decode((await handle.save()).bytes)).toBe(
       '# Title\n\nnew text\nappended\n',
@@ -137,8 +103,8 @@ describe('Code & Text agent surface', () => {
   })
 
   it('text surface rejects an invalid batch without changing the document', async () => {
-    const { view, run } = await open(file('a.txt', utf8('one\ntwo\n')))
-    const { results } = await run('bad', [
+    const { view, run, undo } = await open(file('a.txt', utf8('one\ntwo\n')))
+    const [result] = await run('bad', [
       {
         name: 'text_apply',
         input: {
@@ -149,16 +115,15 @@ describe('Code & Text agent surface', () => {
         },
       },
     ])
-    const result = results[0]!
-    expect(result.ok && result.value.execution.isError).toBe(true)
-    expect(result.ok && result.value.execution.output).toContain('out_of_range')
-    expect(result.ok && result.value.receipts).toHaveLength(0)
+    expect(result!.isError).toBe(true)
+    expect(result!.output).toContain('out_of_range')
     expect(view.state.doc.toString()).toBe('one\ntwo\n')
+    expect(await undo('bad')).toBe('gone')
   })
 
-  it('text surface undo keeps later manual edits and conflicts on overlap', async () => {
+  it('text surface undoes a run only while it is the latest change', async () => {
     const { view, run, undo } = await open(file('a.txt', utf8('alpha\nbeta\ngamma\n')))
-    const { results } = await run('edit', [
+    await run('edit', [
       {
         name: 'text_apply',
         input: { ops: [{ op: 'replaceText', find: 'beta', replace: 'BETA' }] },
@@ -166,27 +131,15 @@ describe('Code & Text agent surface', () => {
       { name: 'text_apply', input: { ops: [{ op: 'insert', line: 4, text: 'delta' }] } },
     ])
     expect(view.state.doc.toString()).toBe('alpha\nBETA\ngamma\ndelta\n')
-    // a manual edit elsewhere survives the whole-run undo
+    // a later manual edit comes first: nothing is undone
     view.dispatch({ changes: { from: 0, to: 5, insert: 'ALPHA' } })
-    const undone = await undo({ runId: 'edit' })
-    expect(undone.status).toBe('undone')
-    expect(view.state.doc.toString()).toBe('ALPHA\nbeta\ngamma\n')
-
-    // a manual edit inside the agent's text makes undo conflict and change nothing
-    const second = await run('again', [
-      {
-        name: 'text_apply',
-        input: { ops: [{ op: 'replaceText', find: 'gamma', replace: 'GAMMA' }] },
-      },
-    ])
-    const receipt = second.results[0]!.ok ? second.results[0]!.value.receipts[0]! : null
-    const at = view.state.doc.toString().indexOf('GAMMA')
-    view.dispatch({ changes: { from: at + 1, to: at + 2, insert: 'x' } })
-    const before = view.state.doc.toString()
-    const conflict = await undo({ receiptId: receipt!.id })
-    expect(conflict.status).toBe('conflict')
-    expect(view.state.doc.toString()).toBe(before)
-    expect(results).toHaveLength(2)
+    expect(await undo('edit')).toBe('not-latest')
+    expect(view.state.doc.toString()).toBe('ALPHA\nBETA\ngamma\ndelta\n')
+    // the user undoes their own edit first; then Undo run reverts the whole run
+    historyUndo(view)
+    expect(await undo('edit')).toBe('undone')
+    expect(view.state.doc.toString()).toBe('alpha\nbeta\ngamma\n')
+    expect(await undo('edit')).toBe('gone')
   })
 
   it('text surface keeps UTF-16 encoding through an agent edit', async () => {
@@ -201,29 +154,10 @@ describe('Code & Text agent surface', () => {
     expect(new TextDecoder('utf-16le').decode(saved.slice(2))).toBe('Hi\r\nYo\r\n')
   })
 
-  it('agent surfaces keep sessions apart and reject stale generations', async () => {
+  it('a disposed editor answers disposed', async () => {
     const a = await open(file('a.txt', utf8('a\n')), 'mount-a')
-    const b = await open(file('b.txt', utf8('b\n')), 'mount-b')
-    expect(await b.agent.inspect({ requestId: 'x', sessionId: 'mount-a' })).toMatchObject({
-      ok: false,
-      code: 'invalid',
-    })
-    const context = a.value(await a.agent.inspect(a.request()))
-    a.value(await a.agent.setAccess({ generation: 3, available: true }))
-    // an older provider generation cannot begin a run
-    const begin = await a.agent.beginRun({
-      ...a.request(),
-      runId: 'old',
-      contextId: context.contextId,
-      expected: context.stamp,
-      policyRevision: context.manifest.policyRevision,
-      accessGeneration: 2,
-      attachmentIds: [],
-    })
-    expect(begin).toMatchObject({ ok: false, code: 'forbidden' })
     a.handle.dispose()
-    expect(await a.agent.inspect(a.request())).toMatchObject({ ok: false, code: 'disposed' })
-    b.handle.dispose()
+    expect(await a.agent.inspect({})).toMatchObject({ ok: false, code: 'disposed' })
   })
 
   it('has no agent without a shell session', async () => {

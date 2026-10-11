@@ -19,7 +19,8 @@ Writes prepare on an isolated real Docs editor using the canonical core executor
 then install the resulting steps on the live editor in one transaction. Failed
 preparation changes nothing. Calls serialize. The adapter checks that the source is
 the same and the document editable before preparation and again before installing;
-a source replaced meanwhile fails the call with `stale`. Stop aborts the call in
+a source replaced or a manual edit meanwhile fails the call with `stale` and changes
+nothing. Stop aborts the call in
 preparation; edits installed earlier stay in the run.
 
 Long-form writing is advertised only with an injected Docs writer. The reusable
@@ -84,7 +85,7 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 - `a run is one undo group and Undo run reverts it`
 - `Undo run answers not-latest after a later manual edit`
 - `body tools preserve track changes and mapped edit queues`
-- `async response verification cannot revive a canceled run`
+- `a manual edit while a tool prepares refuses the call`
 - `Stop settles an uncooperative writer and its late result cannot edit`
 - `picture tools resolve only explicit run attachments and never arbitrary URLs`
 - `external store tools commit real controller state and one normal undo group`

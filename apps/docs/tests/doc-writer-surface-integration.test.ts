@@ -38,11 +38,9 @@ async function fixture() {
   })
   const writer = createDocWriterController({ getTransport: () => ({ stream }) })
   const adapter = createDocsAgentSurface({
-    sessionId: 'writer-session',
     getEditor: () => editor,
     getSourceGeneration: () => source,
-    getExternalRevision: () => '0',
-    getPolicy: () => ({ revision: 1, editable }),
+    editable: () => editable,
     getNumIds: () => ({ bullet: null, ordered: null }),
     getWriter: () => writer,
   })
@@ -51,29 +49,13 @@ async function fixture() {
     () => writer.dispose(),
     () => adapter.dispose(),
   )
-  let next = 0
-  const request = () => ({ sessionId: 'writer-session', requestId: `request-${++next}` })
-  const context = value(await adapter.surface.inspect(request()))
-  expect(context.manifest.tools.some(({ tool }) => tool.name === 'write_document')).toBe(true)
+  const context = value(await adapter.surface.inspect({}))
+  expect(context.manifest.tools.some((tool) => tool.name === 'write_document')).toBe(true)
   expect(stream).not.toHaveBeenCalled()
-  value(await adapter.surface.setAccess({ generation: 1, available: true }))
-  value(
-    await adapter.surface.beginRun({
-      ...request(),
-      runId: 'run',
-      contextId: context.contextId,
-      expected: context.stamp,
-      policyRevision: context.manifest.policyRevision,
-      accessGeneration: 1,
-      attachmentIds: [],
-    }),
-  )
+  value(await adapter.surface.beginRun({ runId: 'run', attachmentIds: [] }))
   expect(stream).not.toHaveBeenCalled()
   const pending = adapter.surface.execute({
-    ...request(),
     runId: 'run',
-    operationId: 'write-op',
-    expected: context.stamp,
     call: {
       id: 'write',
       name: 'write_document',
@@ -92,7 +74,6 @@ async function fixture() {
     writer,
     adapter,
     pending,
-    request,
     decide,
     cancel,
     get callbacks() {
@@ -109,7 +90,7 @@ async function fixture() {
 }
 
 describe('reusable writer through the guarded shared Docs surface', () => {
-  it('a kept stopped stream installs one guarded receipt and whole-run undo preserves later manual text', async () => {
+  it('a kept stopped stream installs one undoable edit', async () => {
     const f = await fixture()
     f.callbacks.onDelta('<p>Accepted partial</p>')
     expect(f.writer.stop()).toBe(true)
@@ -118,27 +99,17 @@ describe('reusable writer through the guarded shared Docs surface', () => {
     expect(f.editor.state.doc.textContent).toBe('OriginalManual area')
     f.decide()
     const result = value(await f.pending)
-    expect(result.execution).toMatchObject({
+    expect(result).toMatchObject({
       mutated: true,
       output: expect.stringContaining('INCOMPLETE'),
     })
-    expect(result.receipts).toHaveLength(1)
     expect(f.editor.state.doc.child(1).textContent).toBe('Accepted partial')
-    value(await f.adapter.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
-    f.editor.commands.insertContentAt(f.editor.state.doc.content.size - 1, ' edited')
-    const current = value(await f.adapter.surface.inspect(f.request()))
-    const undone = value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run' },
-        expected: current.stamp,
-      }),
-    )
-    expect(undone.status).toBe('undone')
-    expect(f.editor.state.doc.textContent).toBe('OriginalManual area edited')
+    value(await f.adapter.surface.endRun({ runId: 'run' }))
+    expect(value(await f.adapter.surface.undoRun({ runId: 'run' }))).toBe('undone')
+    expect(f.editor.state.doc.textContent).toBe('OriginalManual area')
   })
 
-  it.each(['cancel', 'Forget', 'source', 'dispose'] as const)(
+  it.each(['cancel', 'source', 'dispose'] as const)(
     'terminal %s discards an open partial decision and rejects late provider output',
     async (kind) => {
       const f = await fixture()
@@ -147,10 +118,7 @@ describe('reusable writer through the guarded shared Docs surface', () => {
       await flush()
       const state = f.writer.snapshot
       if (state.status !== 'partial') throw new Error('Expected partial output')
-      if (kind === 'cancel')
-        await f.adapter.surface.endRun({ ...f.request(), runId: 'run', outcome: 'canceled' })
-      else if (kind === 'Forget')
-        await f.adapter.surface.setAccess({ generation: 2, available: false })
+      if (kind === 'cancel') await f.adapter.surface.endRun({ runId: 'run' })
       else if (kind === 'source') f.replaceSource()
       else f.adapter.dispose()
       expect((await f.pending).ok).toBe(false)

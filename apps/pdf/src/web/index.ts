@@ -6,18 +6,14 @@
  */
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import type {
-  EditorContext,
-  EditorHandle,
-  EditorOutputReservation,
-  OfficeFile,
-} from '@gladoffice/platform';
+import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
 import { htmlDir, htmlLang, isLang, type Lang } from '@gladoffice/i18n';
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import { App } from '@/app/App';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
-import { pdfMutationGate, reservePdfOutputMutations } from '@/app/document/mutation-reservation';
+import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/useFileActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -252,12 +248,17 @@ export async function mountEditor(
   };
   window.addEventListener('gladoffice-save-complete', onSaveComplete);
 
+  const openNew = context.openNew;
   const agent = context.agentSessionId
     ? createPdfAgentSurface({
         sessionId: context.agentSessionId,
-        ...(context.agentHost ? { host: context.agentHost } : {}),
+        ...(openNew ? { openOutput: (file: OfficeFile) => openNew(file) } : {}),
       })
     : undefined;
+  const shared =
+    agent && context.agentSessionId
+      ? createPdfSharedSurface(agent, context.agentSessionId)
+      : undefined;
 
   const entry =
     agent && context.agentSessionId
@@ -267,7 +268,6 @@ export async function mountEditor(
           ...(context.agentHost ? { host: context.agentHost } : {}),
         })
       : undefined;
-  const reservations = new Set<EditorOutputReservation>();
   const initialInert = container.inert === true;
   const updateInert = () => {
     if (!disposed && getPlatform() === platform)
@@ -277,35 +277,12 @@ export async function mountEditor(
   updateInert();
 
   return {
-    ...(agent ? { agent: entry?.surface ?? agent } : {}),
+    ...(shared ? { agent: shared } : {}),
     releaseAgentSelection(selectionId: string) {
       if (!disposed) agent?.releaseSelection(selectionId);
     },
-    async reserveAgentOutput() {
-      if (disposed || getPlatform() !== platform)
-        return {
-          ok: false as const,
-          code: 'disposed' as const,
-          message: 'The PDF mount is closed',
-        };
-      const reserved = await reservePdfOutputMutations();
-      if (!reserved.ok) return reserved;
-      if (disposed || getPlatform() !== platform) {
-        reserved.value.release();
-        return {
-          ok: false as const,
-          code: 'disposed' as const,
-          message: 'The PDF mount was replaced',
-        };
-      }
-      const owned = {
-        release() {
-          reservations.delete(owned);
-          reserved.value.release();
-        },
-      };
-      reservations.add(owned);
-      return { ok: true as const, value: owned };
+    setAi(available: boolean) {
+      if (!disposed) entry?.setAvailable(available);
     },
     async save(options) {
       const lease = pdfMutationGate.enter();
@@ -400,7 +377,6 @@ export async function mountEditor(
       entry?.dispose();
       agent?.dispose();
       stopReservationView();
-      for (const reservation of reservations) reservation.release();
       container.inert = initialInert;
       flushReadingPositions();
       disposed = true;

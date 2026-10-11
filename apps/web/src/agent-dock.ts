@@ -58,12 +58,9 @@ interface Entry {
   model: AgentPanelModel
   source: AgentDockSource
   launcher?: AgentPanelLauncher
-  generation?: number
-  /** Serializes launcher (re)creation for this session. */
-  ready: Promise<unknown>
 }
 type LaunchReply = Reply<AgentPanelLaunchOutcome>
-const fail = (code: 'stale' | 'disposed' | 'aborted', message: string): LaunchReply => ({
+const fail = (code: 'stale' | 'disposed', message: string): LaunchReply => ({
   ok: false,
   code,
   message,
@@ -113,32 +110,12 @@ export function createAgentDockController(deps: AgentDockDependencies) {
       session: source.session,
       model,
       source,
-      ready: Promise.resolve(),
     }
   }
-  /** Bind a launcher to the source generation a real inspection reports. */
-  async function launcher(entry: Entry, reuse = true): Promise<AgentPanelLauncher | LaunchReply> {
-    // The launcher inspects the exact selection itself; skip a second inspection
-    // while the session's last context still names the bound source generation.
-    if (
-      reuse &&
-      entry.launcher &&
-      entry.session.snapshot.context?.stamp.sourceGeneration === entry.generation
-    )
-      return entry.launcher
-    const reply = await entry.session.inspect()
-    if (entries.get(entry.tabId) !== entry) return fail('stale', 'The tab session ended.')
-    if (!reply.ok) return { ok: false, code: reply.code, message: 'The editor is not ready.' }
-    const generation = reply.value.stamp.sourceGeneration
-    if (entry.launcher && entry.generation === generation) return entry.launcher
-    const previous = entry.launcher
-    entry.launcher = undefined
-    await previous?.dispose()
-    if (entries.get(entry.tabId) !== entry) return fail('stale', 'The tab session ended.')
-    entry.generation = generation
-    entry.launcher = deps.createLauncher({
+  /** One launcher per tab session; it inspects the captured selection itself. */
+  function launcher(entry: Entry): AgentPanelLauncher {
+    entry.launcher ??= deps.createLauncher({
       sessionId: entry.sessionId,
-      sourceGeneration: generation,
       session: entry.session,
       model: entry.model,
       resolvePreset: (id) => deps.resolvePreset(entry.kind, id),
@@ -147,39 +124,14 @@ export function createAgentDockController(deps: AgentDockDependencies) {
         else throw new Error('The tab is no longer active.')
       },
     })
-    if (active !== entry.tabId) await entry.launcher.deactivate()
     return entry.launcher
   }
 
-  async function route(
-    entry: Entry,
-    request: AgentLaunchRequest,
-    reuse = true,
-  ): Promise<LaunchReply> {
-    if (active !== entry.tabId) return fail('stale', 'The tab is not active.')
-    const ready = entry.ready.then(() => launcher(entry, reuse))
-    entry.ready = ready.catch(() => {})
-    let bound: AgentPanelLauncher | LaunchReply
-    try {
-      bound = await ready
-    } catch {
-      return fail('aborted', 'The editor action could not be prepared.')
-    }
-    if ('ok' in bound) return bound
-    if (active !== entry.tabId) return fail('stale', 'The tab is not active.')
+  function route(entry: Entry, request: AgentLaunchRequest): Promise<LaunchReply> {
+    if (active !== entry.tabId) return Promise.resolve(fail('stale', 'The tab is not active.'))
+    const bound = launcher(entry)
     bound.activate()
-    const generation = entry.generation
-    const reply = await bound.launch(request)
-    // A reused launcher found a replaced source: bind a fresh one and try once more.
-    if (
-      reuse &&
-      !reply.ok &&
-      reply.code === 'stale' &&
-      entries.get(entry.tabId) === entry &&
-      entry.session.snapshot.context?.stamp.sourceGeneration !== generation
-    )
-      return route(entry, request, false)
-    return reply
+    return bound.launch(request)
   }
 
   return {

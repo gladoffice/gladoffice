@@ -7,13 +7,18 @@ function agent(): AgentSurface {
   const unsupported = async () =>
     ({ ok: false, code: 'unsupported', message: 'Not available' }) as const
   return {
-    inspect: unsupported,
+    inspect: vi.fn<AgentSurface['inspect']>(async () => ({
+      ok: true,
+      value: {
+        manifest: { domain: 'text', tools: [], systemPrompt: '' },
+        document: '',
+        selection: null,
+      },
+    })),
     beginRun: unsupported,
     execute: unsupported,
     endRun: unsupported,
-    queryRun: unsupported,
-    undo: unsupported,
-    setAccess: vi.fn<AgentSurface['setAccess']>(async () => ({ ok: true, value: [] })),
+    undoRun: unsupported,
   }
 }
 function handle(): EditorHandle {
@@ -43,7 +48,7 @@ it('editor endpoint forwards the latest AI availability when an asynchronous mou
   })
 })
 
-it('editor endpoint forwards live availability to the mounted handle without inventing access epochs', () => {
+it('editor runtime forwards AI availability and disposes its agent endpoint first', () => {
   const current = handle(),
     gate = vi.fn()
   const endpoint = createEditorAgentEndpoint({
@@ -56,30 +61,29 @@ it('editor endpoint forwards live availability to the mounted handle without inv
   endpoint.setAi(false)
   expect(current.setAi).toHaveBeenNthCalledWith(1, true)
   expect(current.setAi).toHaveBeenNthCalledWith(2, false)
-  expect(current.agent!.setAccess).not.toHaveBeenCalled()
+  expect(current.agent!.inspect).not.toHaveBeenCalled()
 })
 
-it('editor endpoint revokes the agent before the owner disposes the editor', () => {
-  const order: string[] = []
-  const current = handle()
-  current.agent!.setAccess = vi.fn<AgentSurface['setAccess']>(async () => {
-    order.push('revoke')
-    return { ok: true, value: [] }
-  })
-  current.dispose = () => {
-    order.push('dispose')
-  }
+it('editor endpoint stops answering once disposed, before the owner disposes the editor', async () => {
+  const current = handle(),
+    send = vi.fn()
   const endpoint = createEditorAgentEndpoint({
     sessionId: 'mount-a',
     handle: () => current,
-    send: vi.fn(),
+    send,
     setAvailability: vi.fn(),
   })
   endpoint.dispose()
-  current.dispose()
-  expect(order).toEqual(['revoke', 'dispose'])
-  endpoint.dispose()
-  expect(order).toEqual(['revoke', 'dispose'])
+  endpoint.receive({
+    type: 'agent-request',
+    sessionId: 'mount-a',
+    requestId: 'late',
+    method: 'inspect',
+    args: {},
+  })
+  await new Promise((resolve) => setTimeout(resolve))
+  expect(current.agent!.inspect).not.toHaveBeenCalled()
+  expect(send).not.toHaveBeenCalled()
 })
 
 it('editor endpoint reports absent surfaces and remains compatible with hosts without a session ID', () => {
@@ -118,32 +122,29 @@ it('editor endpoint handles typed agent requests only on its bound session', asy
     endpoint.receive({
       type: 'agent-request',
       sessionId: 'mount-b',
-      requestId: 'access',
-      method: 'setAccess',
-      args: { generation: 1, available: true },
+      requestId: 'inspect',
+      method: 'inspect',
+      args: {},
     }),
   ).toBe(true)
-  expect(current.agent!.setAccess).not.toHaveBeenCalled()
+  expect(current.agent!.inspect).not.toHaveBeenCalled()
   endpoint.receive({
     type: 'agent-request',
     sessionId: 'mount-a',
-    requestId: 'access',
-    method: 'setAccess',
-    args: { generation: 1, available: true },
+    requestId: 'inspect',
+    method: 'inspect',
+    args: {},
   })
   await vi.waitFor(() =>
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'agent-response',
-        requestId: 'access',
-        reply: { ok: true, value: [] },
+        requestId: 'inspect',
+        reply: expect.objectContaining({ ok: true }),
       }),
     ),
   )
-  expect(current.agent!.setAccess).toHaveBeenCalledExactlyOnceWith({
-    generation: 1,
-    available: true,
-  })
+  expect(current.agent!.inspect).toHaveBeenCalledExactlyOnceWith({})
 })
 
 it('editor endpoint does not announce a late mount after disposal', () => {

@@ -15,7 +15,7 @@ import { encryptFixture } from '../engine/helpers/fixtures';
 import { numberedPages } from '../engine/helpers/page-tools';
 import * as sequence from '@/engine/pdfdoc/page-tools-sequence-inverse';
 import * as redaction from '@/engine/pdfdoc/page-tools-redaction-inverse';
-import type { DocumentStamp } from '@gladoffice/platform';
+import type { DocumentStamp } from '@/app/ai/run-contract';
 
 let surface: ReturnType<typeof createPdfAgentSurface>;
 const sessionId = 'sequence';

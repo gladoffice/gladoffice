@@ -92,7 +92,7 @@ must connect its editor focus guard and dock positioning.
 - `streaming updates preserve the next draft and do not duplicate transcript text`
 - `Stop stays pending until the run ends and keeps its changes listed`
 - `provider removal hides new AI actions but keeps Undo run available`
-- `Undo run shows not-latest without dropping the run`
+- `Undo run shows not-latest or gone without dropping the run`
 - `switching session models isolates drafts, queues, messages and attachments`
 - `Enter sends, Shift+Enter and composition do not, and Escape stops`
 - `live locale and theme preserve focus and use RTL direction`

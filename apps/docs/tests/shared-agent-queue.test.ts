@@ -38,11 +38,9 @@ function fixture() {
   const from = editor.state.doc.child(0).nodeSize + 1
   addQueueAnchor(editor, 'second', from, from + 6)
   const adapter = createDocsAgentSurface({
-    sessionId: 'queue',
     getEditor: () => editor,
     getSourceGeneration: () => 1,
-    getPolicy: () => ({ revision: 1, editable: true }),
-    getExternalRevision: () => '0',
+    editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
   })
   const queue = createDocsAgentQueue({
@@ -86,20 +84,13 @@ it('the queue port publishes live and orphaned items and consumes only unchanged
   expect(f.items()[0].instruction).toBe('New instruction while acceptance is pending.')
   f.queue.consume(batch!.id)
   expect(f.items()).toHaveLength(1)
-  const stillCaptured = await f.adapter.surface.inspect({
-    requestId: 'inspect',
-    sessionId: 'queue',
-    selectionId: batch!.selectionId,
-  })
+  const stillCaptured = await f.adapter.surface.inspect({ selectionId: batch!.selectionId })
   expect(stillCaptured.ok).toBe(true)
   f.queue.releaseBatch(batch!.id)
-  expect(
-    await f.adapter.surface.inspect({
-      requestId: 'released',
-      sessionId: 'queue',
-      selectionId: batch!.selectionId,
-    }),
-  ).toMatchObject({ ok: false, code: 'expired' })
+  expect(await f.adapter.surface.inspect({ selectionId: batch!.selectionId })).toMatchObject({
+    ok: false,
+    code: 'stale',
+  })
   expect(listener).toHaveBeenCalled()
   unsubscribe()
 })

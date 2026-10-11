@@ -7,7 +7,6 @@
  * Extracted from App.tsx; the App component passes a SaveContext built fresh
  * per call so refs and state never go stale.
  */
-import { beginSheetsSourceActivity } from './ai/shared-agent-source-activity'
 import type { WorkbookFile, WorkbookFilterState } from '../shared/desktop-api'
 import {
   isSheetRemoved,
@@ -93,22 +92,6 @@ export interface SaveOutcome {
  * mode 'save-as' with it.
  */
 export async function handleSave(
-  ctx: SaveContext,
-  mode: 'save' | 'save-as' | 'recovery',
-  quiet = false,
-  explicitTarget?: { path: string; overwrite: boolean },
-): Promise<SaveOutcome> {
-  const journal = ctx.lazyWorkbookRef.current?.editJournal
-  const release = journal ? beginSheetsSourceActivity(journal) : () => {}
-  if (!release) return { ok: false, error: 'Workbook source is reserved' }
-  try {
-    return await handleSaveUnreserved(ctx, mode, quiet, explicitTarget)
-  } finally {
-    release()
-  }
-}
-
-async function handleSaveUnreserved(
   ctx: SaveContext,
   mode: 'save' | 'save-as' | 'recovery',
   quiet = false,

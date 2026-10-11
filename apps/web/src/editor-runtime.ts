@@ -20,8 +20,6 @@ import {
   type ShellToEditor,
 } from './protocol'
 import { applyDocumentLanguage } from './language'
-import { createAgentOutputReservation } from './agent-output-reservation'
-import { createAgentOutputDiscard } from './agent-output-discard'
 import { createAgentHostClient } from './agent-host-rpc'
 import { createAgentWriterClient } from './agent-writer-rpc'
 import { createEditorAgentEndpoint } from './agent-endpoint'
@@ -149,27 +147,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const agentWriter = message.agentSessionId
     ? createAgentWriterClient({ sessionId: message.agentSessionId, send })
     : undefined
-  const outputReservation = createAgentOutputReservation({
-    ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
-    reserve: () => handle?.reserveAgentOutput?.(),
-    send,
-  })
-  const outputDiscard = createAgentOutputDiscard({
-    ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
-    send,
-    dispose() {
-      disposed = true
-      outputReservation.dispose()
-      agentWriter?.dispose()
-      agentHost?.dispose()
-      agentEndpoint.dispose()
-      disposeHandle()
-      // Keep the owned port alive so a lost discard acknowledgement can replay.
-    },
-  })
   agentEndpoint.setAi(message.ai)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
-    if (outputReservation.receive(data) || outputDiscard.receive(data)) return
     if (
       files?.receive(data) ||
       agentHost?.receive(data) ||
@@ -178,10 +157,6 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     )
       return
     if (data.type === 'serialize') {
-      if (!data.background) {
-        outputDiscard.changed()
-        outputReservation.changed()
-      }
       if (data.background) {
         const active = document.activeElement
         let editing: boolean | undefined
@@ -246,8 +221,6 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       focusGuard.handOver(() => handle?.focus?.())
     } else if (data.type === 'dispose') {
       disposed = true
-      outputDiscard.dispose()
-      outputReservation.dispose()
       agentWriter?.dispose()
       agentHost?.dispose()
       agentEndpoint.dispose()
@@ -270,13 +243,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(message.template ? { template: message.template } : {}),
       ...(blank ? { blank } : {}),
       ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
-      onDirty: (dirty: boolean) => {
-        if (dirty) {
-          outputDiscard.changed()
-          outputReservation.changed()
-        }
-        send({ type: 'dirty', dirty })
-      },
+      onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       request: (command) => send({ type: 'command', command }),

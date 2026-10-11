@@ -1,12 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { mount, tick } from 'svelte'
-import type {
-  AgentContext,
-  AgentReceipt,
-  AgentSurface,
-  DocumentStamp,
-  RunState,
-} from '@gladoffice/platform'
+import type { AgentContext, AgentSurface } from '@gladoffice/platform'
 import { createAgentSession } from '../../src/agent-session'
 import { createAgentPanelModel } from '../../src/agent-panel'
 import type {
@@ -21,33 +15,18 @@ import PanelHost from './PanelHost.svelte'
 import '../../../ui/src/tokens.css'
 
 let fetchCount = 0
-let revision = 1
-let currentRun: RunState | null = null
-const stamp = (): DocumentStamp => ({
-  sessionId: 'browser-panel',
-  sourceGeneration: 1,
-  revision: `r${revision}`,
-})
+let undone = false
 const context = (selectionId?: string): AgentContext => ({
-  contextId: 'context',
-  stamp: stamp(),
   document: 'Local fixture',
   selection: selectionId ? { id: selectionId, summary: 'Frozen selection' } : null,
   manifest: {
-    version: 1,
     domain: 'pdf',
-    policyRevision: 1,
-    catalogRevision: 'host',
     systemPrompt: 'Test host',
     tools: [
       {
-        tool: {
-          name: 'append',
-          description: 'Append text',
-          inputSchema: { type: 'object', properties: {} },
-        },
-        effect: 'source-edit',
-        undo: 'tail-only',
+        name: 'append',
+        description: 'Append text',
+        inputSchema: { type: 'object', properties: {} },
       },
     ],
   },
@@ -56,57 +35,26 @@ const surface: AgentSurface = {
   async inspect(request) {
     return { ok: true, value: context(request.selectionId) }
   },
-  async setAccess() {
-    return { ok: true, value: currentRun ? [structuredClone(currentRun)] : [] }
+  async beginRun() {
+    return { ok: true, value: null }
   },
-  async beginRun(request) {
-    currentRun = { runId: request.runId, status: 'active', current: stamp(), receipts: [] }
-    return { ok: true, value: structuredClone(currentRun) }
-  },
-  async execute(request) {
-    const before = stamp()
-    revision++
-    const receipt: AgentReceipt = {
-      id: `receipt-${revision}`,
-      runId: request.runId,
-      operationId: request.operationId,
-      kind: 'source-edit',
-      before,
-      after: stamp(),
-      summary: 'A confirmed local change with a long receipt description for narrow layouts',
-      undo: 'tail-only',
-    }
-    currentRun!.receipts.push(receipt)
-    currentRun!.current = stamp()
+  async execute() {
     return {
       ok: true,
       value: {
-        current: stamp(),
-        receipts: [receipt],
-        execution: { output: 'Local test edit completed', summary: receipt.summary, mutated: true },
+        output: 'Local test edit completed',
+        summary: 'A confirmed local change with a long receipt description for narrow layouts',
+        mutated: true,
       },
     }
   },
-  async endRun(request) {
-    currentRun!.status = request.outcome
-    return { ok: true, value: structuredClone(currentRun!) }
+  async endRun() {
+    return { ok: true, value: null }
   },
-  async queryRun() {
-    return { ok: true, value: structuredClone(currentRun!) }
-  },
-  async undo(request) {
-    revision++
-    return {
-      ok: true,
-      value: {
-        status: 'undone',
-        current: stamp(),
-        undoneReceiptIds:
-          'receiptId' in request.target
-            ? [request.target.receiptId]
-            : currentRun!.receipts.map((receipt) => receipt.id),
-      },
-    }
+  async undoRun() {
+    if (undone) return { ok: true, value: 'gone' }
+    undone = true
+    return { ok: true, value: 'undone' }
   },
 }
 const fetchMock: typeof fetch = async () => {

@@ -19,7 +19,7 @@ import {
 } from '@/engine/pdfdoc/page-tools-sequence-inverse';
 import type { PdfImageInverse } from './image-executor';
 import type { PdfTextInverse } from './text-executor';
-import type { AgentErrorCode, AgentReceipt, DocumentStamp } from '@gladoffice/platform';
+import type { AgentErrorCode, AgentReceipt, DocumentStamp } from './run-contract';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
 import { RawPdf } from '@/engine/text/pdfdoc/raw';
 import { PdfDocument } from '@/engine/pdfium/document';

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Whole-run undo of a Sheets AI run that edited the sheet and created a CSV output,
-// after the user opened that output (docs/spec/workspace-agent-host.md, Reserved
-// output removal; docs/spec/sheets-agent.md). The provider is mocked: no request
-// leaves the machine.
+// A Sheets AI run that edited the sheet and created a CSV output: the output is an
+// ordinary unsaved tab, undone or closed on its own; Undo run reverts only the sheet
+// (docs/spec/agent-rpc.md, docs/spec/sheets-agent.md). The provider is mocked: no
+// request leaves the machine.
 import { expect, test, type FrameLocator, type Page, type Route } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 import { configureProvider } from './agent-helpers'
@@ -104,17 +104,18 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('Undo run restores the sheet and closes an opened CSV output', async ({ page }) => {
-  const { source } = await runAndOpenOutput(page)
+test('Undo run restores the sheet and leaves the CSV output tab open', async ({ page }) => {
+  const { source, output } = await runAndOpenOutput(page)
   await dock(page).getByRole('button', { name: 'Undo run' }).click()
-  await expect(outputTab(page)).toHaveCount(0)
   await expect.poll(() => cell(source, 'A1')).toBe(null)
+  await expect(outputTab(page)).toHaveCount(1)
+  await expect.poll(() => cell(output, 'A1')).toBe('AI value')
   await expect(
     dock(page).getByLabel('Changes', { exact: true }).getByText('Undone', { exact: true }).first(),
   ).toBeVisible()
 })
 
-test('Undo run refuses after the user edited the opened output', async ({ page }) => {
+test('editing the CSV output does not block Undo run on the sheet', async ({ page }) => {
   const { source, output } = await runAndOpenOutput(page)
   await outputTab(page).click()
   await output
@@ -129,8 +130,7 @@ test('Undo run refuses after the user edited the opened output', async ({ page }
   await expect.poll(() => cell(output, 'B2')).toBe('User edit')
   await page.locator('.tab').filter({ hasNotText: 'Export' }).filter({ hasText: /sheet/i }).click()
   await dock(page).getByRole('button', { name: 'Undo run' }).click()
-  await expect(dock(page)).toContainText('These changes overlap later work. Nothing was undone.')
+  await expect.poll(() => cell(source, 'A1')).toBe(null)
   await expect(outputTab(page)).toHaveCount(1)
-  await expect.poll(() => cell(source, 'A1')).toBe('AI value')
   await expect.poll(() => cell(output, 'B2')).toBe('User edit')
 })

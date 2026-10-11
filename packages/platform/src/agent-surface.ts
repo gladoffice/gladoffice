@@ -1,0 +1,234 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * An `AgentSurface` around a small editor host (docs/spec/agent-rpc.md): selection
+ * capture, one active run, serialized tool calls, the catalog check and error
+ * sanitizing. The host keeps the document authority: it validates tool input, edits
+ * through the editor's own undoable operations and undoes a run with the editor's
+ * own history. Imported as `@gladoffice/platform/agent-surface`.
+ */
+import type {
+  AgentContext,
+  AgentDomain,
+  AgentErrorCode,
+  AgentSurface,
+  AgentToolCall,
+  AgentToolCapability,
+  ExecutedToolCall,
+  Reply,
+  ToolExecution,
+  UndoStatus,
+} from './agent'
+
+/** A failure the editor explains; its message reaches the model. Other throws do not. */
+export class AgentSurfaceError extends Error {
+  constructor(
+    readonly code: AgentErrorCode,
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
+export interface AgentSurfaceRun<S> {
+  readonly id: string
+  /** The selection captured for this run. */
+  readonly selection: S | null
+  readonly attachmentIds: readonly string[]
+  /** Aborted by Stop (end of run) and disposal. */
+  readonly signal: AbortSignal
+}
+
+export interface AgentSurfaceHost<S> {
+  domain: AgentDomain
+  /** Trusted application text for the model, never document content. */
+  systemPrompt(): string
+  /** The current catalog. Edit tools are left out while `editable()` is false. */
+  tools(): AgentToolCapability[]
+  /** Whether the document can be edited now; true when omitted. */
+  editable?(): boolean
+  /** The live selection, captured by value; null when nothing is selected. */
+  selection(): S | null
+  summarize(selection: S): string
+  /** Bounded, untrusted document context for the model. */
+  document(selection: S | null): string
+  execute(call: AgentToolCall, run: AgentSurfaceRun<S>): ToolExecution | Promise<ToolExecution>
+  /** Called once when a run ends, after its last tool call (close its undo group). */
+  endRun?(runId: string): void
+  /** Undo the run's group if it is still the latest change in the editor. */
+  undoRun(runId: string): UndoStatus | Promise<UndoStatus>
+  verify?(text: string, executed: ExecutedToolCall[]): string | null | Promise<string | null>
+}
+
+export interface HostedAgentSurface<S> extends AgentSurface {
+  /** Freeze the live (or given) selection; its ID, or null when nothing is selected. */
+  captureSelection(selection?: S | null): string | null
+  /** Drop one captured selection; unknown IDs are ignored. */
+  releaseSelection(selectionId: string): void
+  /** Abort the active run's tool calls (the document was replaced); it ends at endRun. */
+  abortRun(): void
+  dispose(): void
+  readonly disposed: boolean
+}
+
+const MAX_SELECTIONS = 64
+const GENERIC = 'The editor could not run this tool.'
+const ok = <T>(value: T): Reply<T> => ({ ok: true, value })
+const fail = <T>(code: AgentErrorCode, message: string): Reply<T> => ({ ok: false, code, message })
+function failure<T>(error: unknown): Reply<T> {
+  return error instanceof AgentSurfaceError
+    ? fail(error.code, error.message)
+    : fail('invalid', GENERIC)
+}
+
+export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSurface<S> {
+  const prefix = globalThis.crypto.randomUUID()
+  let sequence = 0
+  let disposed = false
+  let queue: Promise<unknown> = Promise.resolve()
+  let active: (AgentSurfaceRun<S> & { controller: AbortController }) | null = null
+  const selections = new Map<string, S>()
+  const editable = () => host.editable?.() ?? true
+  const capture = (selection: S | null): string | null => {
+    if (selection === null) return null
+    const id = `${prefix}:selection:${++sequence}`
+    selections.set(id, selection)
+    if (selections.size > MAX_SELECTIONS) selections.delete(selections.keys().next().value!)
+    return id
+  }
+  const catalog = () => host.tools().filter((entry) => entry.effect === 'read' || editable())
+  const serialized = <T>(work: () => Promise<T>): Promise<T> => {
+    const result = queue.then(work)
+    queue = result.catch(() => undefined)
+    return result
+  }
+  const closed = () => fail<never>('disposed', 'The editor was closed.')
+
+  return {
+    get disposed() {
+      return disposed
+    },
+    captureSelection(selection) {
+      if (disposed) return null
+      try {
+        return capture(selection === undefined ? host.selection() : selection)
+      } catch {
+        return null
+      }
+    },
+    releaseSelection(selectionId) {
+      selections.delete(selectionId)
+    },
+    abortRun() {
+      active?.controller.abort()
+    },
+    async inspect({ selectionId }) {
+      if (disposed) return closed()
+      try {
+        let id: string | null
+        let selection: S | null
+        if (selectionId !== undefined) {
+          if (!selections.has(selectionId))
+            return fail('stale', 'The captured selection is no longer available.')
+          id = selectionId
+          selection = selections.get(selectionId)!
+        } else {
+          selection = host.selection()
+          id = capture(selection)
+        }
+        const context: AgentContext = {
+          manifest: {
+            domain: host.domain,
+            tools: catalog().map((entry) => entry.tool),
+            systemPrompt: host.systemPrompt(),
+          },
+          document: host.document(selection),
+          selection: id && selection !== null ? { id, summary: host.summarize(selection) } : null,
+        }
+        return ok(context)
+      } catch (error) {
+        return failure(error)
+      }
+    },
+    async beginRun({ runId, selectionId, attachmentIds }) {
+      if (disposed) return closed()
+      if (active) return fail('busy', 'Another AI run is active in this editor.')
+      if (selectionId !== undefined && !selections.has(selectionId))
+        return fail('stale', 'The captured selection is no longer available.')
+      const controller = new AbortController()
+      active = {
+        id: runId,
+        selection: selectionId !== undefined ? selections.get(selectionId)! : null,
+        attachmentIds: [...attachmentIds],
+        signal: controller.signal,
+        controller,
+      }
+      return ok(null)
+    },
+    execute({ runId, call }) {
+      if (disposed) return Promise.resolve(closed())
+      const run = active
+      if (!run || run.id !== runId) return Promise.resolve(fail('stale', 'The run has ended.'))
+      return serialized(async (): Promise<Reply<ToolExecution>> => {
+        if (disposed) return closed()
+        if (run.signal.aborted || active !== run) return fail('stale', 'The run was stopped.')
+        try {
+          const entry = host.tools().find((candidate) => candidate.tool.name === call.name)
+          if (!entry) return fail('unsupported', 'This tool is not available in this editor.')
+          if (entry.effect === 'edit' && !editable())
+            return fail('forbidden', 'The document is read-only.')
+          if (call.inputError)
+            return ok({
+              output: 'The tool input was not valid JSON.',
+              isError: true,
+              summary: 'Rejected',
+            })
+          return ok(await host.execute(structuredClone(call), run))
+        } catch (error) {
+          return failure(error)
+        }
+      })
+    },
+    async endRun({ runId }) {
+      const run = active
+      if (!run || run.id !== runId) return ok(null)
+      run.controller.abort()
+      await queue
+      if (active === run) active = null
+      try {
+        host.endRun?.(runId)
+      } catch {
+        /* The run's edits are already in the editor's history. */
+      }
+      return ok(null)
+    },
+    async undoRun({ runId }) {
+      if (disposed) return closed()
+      if (active) return fail('busy', 'Wait for the AI run to finish.')
+      return serialized(async () => {
+        try {
+          return ok(await host.undoRun(runId))
+        } catch (error) {
+          return failure<UndoStatus>(error)
+        }
+      })
+    },
+    async verifyResponse({ runId, text, executed }) {
+      const run = active
+      if (disposed || !host.verify || !run || run.id !== runId || run.signal.aborted)
+        return ok(null)
+      try {
+        const result = await host.verify(text, executed)
+        return ok(run.signal.aborted ? null : result)
+      } catch {
+        return ok(null)
+      }
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      active?.controller.abort()
+      active = null
+      selections.clear()
+    },
+  }
+}

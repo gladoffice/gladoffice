@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The shared agent panel beside the active editor (docs/spec/shell.md, Agent dock).
      Loaded lazily once a provider is configured; stays mounted afterwards so every
-     tab keeps its conversation and receipt Undo after Forget. -->
+     tab keeps its conversation and Undo run after Forget. -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
   import { format } from '@gladoffice/i18n'
@@ -117,20 +117,20 @@
     }
     return current.subscribe((next) => (snapshot = next))
   })
-  // After Forget, a tab's transcript and receipt Undo stay reachable while the dock is open.
+  // After Forget, a tab's transcript and Undo run stay reachable while the dock is open.
   const history = $derived(
     !!snapshot &&
       (snapshot.session.messages.length > 0 ||
-        snapshot.session.receipts.length > 0 ||
+        snapshot.session.runs.length > 0 ||
         snapshot.session.status !== 'idle'),
   )
   const shown = $derived(agentDock.open && !!tab && (ai.available || history))
-  // New chat: a conversation, a run or captured selections exist and nothing is uncertain.
+  // New chat: a conversation, a run or captured selections exist and no run is stopping.
   const canNewChat = $derived(
     !!snapshot &&
       !snapshot.disposed &&
       !snapshot.undoPending &&
-      !['stopping', 'indeterminate', 'disposed'].includes(snapshot.session.status) &&
+      !['stopping', 'disposed'].includes(snapshot.session.status) &&
       (snapshot.session.messages.length > 0 ||
         snapshot.session.status !== 'idle' ||
         snapshot.queue.length > 0 ||

@@ -74,54 +74,42 @@ async function fixture() {
   disposals.push(() => binding.dispose())
   flushSync()
   let sequence = 0
-  const request = () => ({ sessionId: 'mount-session', requestId: `request-${++sequence}` })
   const begin = async () => {
-    const captured = value(await binding.surface.inspect(request()))
-    const accessGeneration = ++sequence
-    value(await binding.surface.setAccess({ generation: accessGeneration, available: true }))
-    const runId = `run-${sequence}`
-    value(
-      await binding.surface.beginRun({
-        ...request(),
-        runId,
-        contextId: captured.contextId,
-        expected: captured.stamp,
-        policyRevision: captured.manifest.policyRevision,
-        accessGeneration,
-        attachmentIds: [],
-      }),
-    )
-    return { ...captured, runId }
+    const runId = `run-${++sequence}`
+    value(await binding.surface.beginRun({ runId, attachmentIds: [] }))
+    return { runId }
   }
-  return { controller, context, binding, request, requestAgent, begin }
+  return { controller, context, binding, requestAgent, begin }
 }
 
-it('mount policy rejects loading and retains permission transitions even after returning to edit mode', async () => {
+it('mount policy rejects loading and refuses edits in read mode', async () => {
   const f = await fixture()
   const run = await f.begin()
   f.controller.setReadMode(true)
   flushSync()
-  f.controller.setReadMode(false)
-  flushSync()
   expect(
     await f.binding.surface.execute({
-      ...f.request(),
       runId: run.runId,
-      operationId: 'old-permission',
-      expected: run.stamp,
-      call: { id: 'read', name: 'read_blocks', input: { startBlockIndex: 0, endBlockIndex: 0 } },
+      call: {
+        id: 'edit',
+        name: 'replace_blocks',
+        input: { startBlockIndex: 0, endBlockIndex: 0, html: '<p>No.</p>' },
+      },
     }),
-  ).toMatchObject({ ok: false, code: 'stale' })
+  ).toMatchObject({ ok: false, code: 'forbidden' })
+  f.controller.setReadMode(false)
+  flushSync()
+  await f.binding.surface.endRun({ runId: run.runId })
   f.controller.setDocLoading(true)
   flushSync()
-  expect(await f.binding.surface.inspect(f.request())).toMatchObject({
+  expect(await f.binding.surface.inspect({})).toMatchObject({
     ok: false,
     code: 'forbidden',
   })
   expect(f.binding.launch()).toMatchObject({ ok: false, code: 'forbidden' })
   f.controller.setDocLoading(false)
   flushSync()
-  expect((await f.binding.surface.inspect(f.request())).ok).toBe(true)
+  expect((await f.binding.surface.inspect({})).ok).toBe(true)
 })
 
 it('explicit mount launch captures selection once without sending or launching on ordinary state changes', async () => {
@@ -139,12 +127,12 @@ it('explicit mount launch captures selection once without sending or launching o
     }),
   )
   f.controller.editor.commands.setTextSelection(1)
-  const captured = value(await f.binding.surface.inspect({ ...f.request(), selectionId: id }))
+  const captured = value(await f.binding.surface.inspect({ selectionId: id! }))
   expect(captured.selection?.summary).toBe('Original')
   f.binding.releaseSelection(id!)
-  expect(await f.binding.surface.inspect({ ...f.request(), selectionId: id })).toMatchObject({
+  expect(await f.binding.surface.inspect({ selectionId: id! })).toMatchObject({
     ok: false,
-    code: 'expired',
+    code: 'stale',
   })
   expect(f.binding.launch('send-preset')).toMatchObject({ ok: false, code: 'invalid' })
   f.context.agentHost = undefined
@@ -199,12 +187,13 @@ it('mount queue stays connected to controller changes and source replacement exp
   const batch = await f.binding.queue.prepareBatch()
   expect(batch).not.toBeNull()
   noteDocumentSwapped(f.controller.editor)
-  expect(
-    await f.binding.surface.inspect({ ...f.request(), selectionId: batch!.selectionId }),
-  ).toMatchObject({ ok: false, code: 'expired' })
+  expect(await f.binding.surface.inspect({ selectionId: batch!.selectionId })).toMatchObject({
+    ok: false,
+    code: 'stale',
+  })
   f.binding.queue.releaseBatch(batch!.id)
   f.binding.dispose()
-  expect(await f.binding.surface.inspect(f.request())).toMatchObject({
+  expect(await f.binding.surface.inspect({})).toMatchObject({
     ok: false,
     code: 'disposed',
   })
@@ -218,10 +207,7 @@ it('mount uses current tracked-change policy and live queue language', async () 
   const run = await f.begin()
   const result = value(
     await f.binding.surface.execute({
-      ...f.request(),
       runId: run.runId,
-      operationId: 'tracked-edit',
-      expected: run.stamp,
       call: {
         id: 'tracked',
         name: 'replace_blocks',
@@ -229,11 +215,11 @@ it('mount uses current tracked-change policy and live queue language', async () 
       },
     }),
   )
-  expect(result.execution.mutated).toBe(true)
+  expect(result.mutated).toBe(true)
   expect(JSON.stringify(f.controller.editor.getJSON())).toContain('"type":"ins"')
   expect(JSON.stringify(f.controller.editor.getJSON())).toContain('"type":"del"')
   expect(JSON.stringify(f.controller.editor.getJSON())).toContain('AI Assistant')
-  await f.binding.surface.endRun({ ...f.request(), runId: run.runId, outcome: 'finished' })
+  await f.binding.surface.endRun({ runId: run.runId })
   f.controller.editor.commands.setTextSelection({ from: 1, to: 5 })
   f.controller.queueAdd('Rewrite target.')
   flushSync()
@@ -264,10 +250,7 @@ it('the dock track toggle follows the document and overrides it per tab', async 
     const run = await f.begin()
     value(
       await f.binding.surface.execute({
-        ...f.request(),
         runId: run.runId,
-        operationId,
-        expected: run.stamp,
         call: {
           id: operationId,
           name: 'replace_blocks',
@@ -275,7 +258,7 @@ it('the dock track toggle follows the document and overrides it per tab', async 
         },
       }),
     )
-    await f.binding.surface.endRun({ ...f.request(), runId: run.runId, outcome: 'finished' })
+    await f.binding.surface.endRun({ runId: run.runId })
     return JSON.stringify(f.controller.editor.getJSON())
   }
   // A per-tab override off: AI edits apply directly although the document tracks.

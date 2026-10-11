@@ -62,7 +62,7 @@ editable and the shell host can read run attachments.
 - `Sheets run undo answers not-latest after a manual edit`
 - `Sheets edits apply in a streaming workbook`
 - `Sheets invalid DSL leaves model, journal and history unchanged`
-- `Sheets inspect and reads never save or request a provider`
+- `Sheets inspect, provider changes and reads never save or request a provider`
 - `Sheets mount registers the canonical surface without changing manual save behavior`
 - `create_document opens the sheet as a new unsaved CSV tab`
 - `imports every sheet of the attached spreadsheets and undoes with the run`

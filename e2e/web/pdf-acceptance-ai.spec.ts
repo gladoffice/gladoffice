@@ -142,7 +142,7 @@ test('PDF agent tools add a note and reverse pages as undoable edits that save a
   await expect(transcript(page)).toContainText('Added a note and reversed the pages.')
   expect(requests[0]).toContain('pdf_notes_add')
   expect(requests[0]).toContain('pdf_pages_reverse')
-  await expect(changes(page).getByRole('button', { name: 'Undo change' })).toHaveCount(2)
+  await expect(changes(page).locator('.receipt')).toHaveCount(2)
   await expect(page.locator('.tab[aria-selected="true"]')).toHaveClass(/is-dirty/)
 
   const edited = await saveDownload(page, info, 'agent-edited.pdf')

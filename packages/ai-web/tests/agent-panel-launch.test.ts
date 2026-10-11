@@ -40,7 +40,6 @@ async function setup() {
   )
   const launcher = createAgentPanelLauncher({
     sessionId: 'session',
-    sourceGeneration: 1,
     session,
     model,
     resolvePreset,
@@ -81,7 +80,7 @@ it('explicit preset sends exactly once without consuming unrelated drafts, attac
     value: { kind: 'sent', run: { accepted: true } },
   })
   expect(fetch).toHaveBeenCalledOnce()
-  expect(source.surface.inspect).toHaveBeenCalledOnce()
+  expect(source.surface.inspect).toHaveBeenCalledTimes(2)
   expect(source.surface.beginRun).toHaveBeenCalledWith(
     expect.objectContaining({ attachmentIds: [] }),
   )
@@ -106,25 +105,6 @@ it.each([
   expect(onOpen).not.toHaveBeenCalled()
   expect(fetch).not.toHaveBeenCalled()
 })
-it('identical pending and completed replay has one outcome; a new explicit action may send again', async () => {
-  const { launcher, fetch, onOpen } = await setup()
-  const first = launcher.launch(request())
-  expect(launcher.launch(request())).toBe(first)
-  expect((await first).ok).toBe(true)
-  expect(launcher.launch(request())).toBe(first)
-  expect((await launcher.launch(request({ requestId: 'action-2' }))).ok).toBe(true)
-  expect(fetch).toHaveBeenCalledTimes(2)
-  expect(onOpen).toHaveBeenCalledTimes(2)
-})
-it('changed payload cannot reuse an accepted identity', async () => {
-  const { launcher, fetch } = await setup()
-  await launcher.launch(request())
-  expect(await launcher.launch(request({ selectionId: 'other' }))).toMatchObject({
-    ok: false,
-    code: 'invalid',
-  })
-  expect(fetch).toHaveBeenCalledOnce()
-})
 it('freezes incoming payload before asynchronous selection inspection', async () => {
   const { launcher, source, model } = await setup()
   const action = request({ intent: 'compose' })
@@ -137,20 +117,20 @@ it('freezes incoming payload before asynchronous selection inspection', async ()
   )
   expect(model.snapshot.draft).toBe('Trusted rewrite')
 })
-it('wrong source and expired exact selection cannot fall back to whole-document send', async () => {
+it('an expired exact selection cannot fall back to whole-document send', async () => {
   const { launcher, source, fetch } = await setup()
   vi.mocked(source.surface.inspect).mockResolvedValueOnce({
     ok: true,
-    value: { ...source.context('captured'), stamp: { ...source.stamp(), sourceGeneration: 2 } },
+    value: source.context('other'),
   })
   expect(await launcher.launch(request())).toMatchObject({ ok: false, code: 'stale' })
   vi.mocked(source.surface.inspect).mockResolvedValueOnce({
     ok: false,
-    code: 'expired',
+    code: 'stale',
     message: 'private details',
   })
   const result = await launcher.launch(request({ requestId: 'action-2' }))
-  expect(result).toMatchObject({ ok: false, code: 'expired' })
+  expect(result).toMatchObject({ ok: false, code: 'stale' })
   expect(JSON.stringify(result)).not.toContain('private details')
   expect(fetch).not.toHaveBeenCalled()
 })
@@ -189,15 +169,6 @@ it('reentrant close during panel open prevents Send and preserves draft', async 
   expect(model.snapshot.draft).toBe('Keep')
   expect(fetch).not.toHaveBeenCalled()
 })
-it('editor mutation between inspection and begin rejects without refreshing scope or consuming drafts', async () => {
-  const { launcher, source, fetch, model, onOpen } = await setup()
-  model.setDraft('Keep')
-  onOpen.mockImplementation(() => source.editManually('User change'))
-  expect((await launcher.launch(request())).ok).toBe(false)
-  expect(model.snapshot.draft).toBe('Keep')
-  expect(source.surface.inspect).toHaveBeenCalledOnce()
-  expect(fetch).not.toHaveBeenCalled()
-})
 it('disposed launchers never reactivate, inspect or send', async () => {
   const { launcher, source, fetch } = await setup()
   await launcher.dispose()
@@ -226,7 +197,7 @@ it('busy session rejects launch without composer changes or an additional provid
   vi.mocked(source.surface.inspect).mockReturnValueOnce(gate.promise)
   const sending = session.send({ text: 'Existing run' })
   model.setDraft('Keep')
-  expect(await launcher.launch(request())).toMatchObject({ ok: false, code: 'conflict' })
+  expect(await launcher.launch(request())).toMatchObject({ ok: false, code: 'busy' })
   gate.resolve({ ok: true, value: source.context() })
   await sending
   expect(model.snapshot.draft).toBe('Keep')
@@ -246,24 +217,6 @@ it('an editor error or failing view callback does not expose private details', a
   expect(model.snapshot.draft).toBe('Keep')
   expect(fetch).not.toHaveBeenCalled()
 })
-it('caps new identities without evicting or changing a known exact replay', async () => {
-  const { launcher, source, fetch } = await setup()
-  const firstRequest = request({ presetId: 'unknown', requestId: 'known-0' })
-  const first = launcher.launch(firstRequest)
-  for (let i = 1; i < 256; i++)
-    await launcher.launch(request({ presetId: 'unknown', requestId: `known-${i}` }))
-  const next = request({ requestId: 'overflow' })
-  expect(await launcher.launch(next)).toMatchObject({ ok: false, code: 'expired' })
-  expect(launcher.launch(firstRequest)).toBe(first)
-  expect(await first).toMatchObject({ ok: false, code: 'invalid' })
-  expect(await launcher.launch({ ...firstRequest, presetId: 'rewrite' })).toMatchObject({
-    ok: false,
-    code: 'invalid',
-  })
-  expect(source.surface.inspect).not.toHaveBeenCalled()
-  expect(fetch).not.toHaveBeenCalled()
-})
-
 it('compose carries a typed instruction into the draft without a provider request', async () => {
   const { launcher, model, fetch, onOpen } = await setup()
   expect(
