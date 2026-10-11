@@ -14,7 +14,7 @@
     insertReferenceIndexMark,
     insertReferencesIndex,
   } from '../renderer/references-actions'
-  import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { closeMenuOnEscape, keepDocumentFocus } from '../renderer/ribbon-focus'
   import type { ReferencesProps } from './references-props'
   import Icon from './ReferencesIcon.svelte'
   import CaptionDialog from './ReferencesCaptionDialog.svelte'
@@ -117,13 +117,13 @@
     insertReferenceIndexMark(props.editor, term, request.at)
     dialog = null
   }
-  function escape(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || event.isComposing || !props.dropdown || dialog) return
-    event.preventDefault()
-    event.stopPropagation()
-    buttons[props.dropdown === 'citation' ? 'ribbonCitation' : 'ribbonIndex']?.focus()
-    closeMenu()
-  }
+  const escape = (event: KeyboardEvent) =>
+    closeMenuOnEscape(
+      event,
+      !!props.dropdown && !dialog,
+      closeMenu,
+      buttons[props.dropdown === 'citation' ? 'ribbonCitation' : 'ribbonIndex'],
+    )
   function keepFocus(event: PointerEvent | MouseEvent) {
     if (!(event.target instanceof Element) || event.target.closest('.modal-backdrop')) return
     keepDocumentFocus(props.editor, event)

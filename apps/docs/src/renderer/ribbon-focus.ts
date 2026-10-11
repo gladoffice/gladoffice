@@ -25,3 +25,18 @@ export function keepDocumentFocus(
 export function focusDocumentNow(editor: Editor): void {
   if (!editor.isDestroyed && !editor.view.hasFocus()) editor.view.focus()
 }
+
+/** Escape closes an open ribbon menu and returns focus to its opener; true when it did. */
+export function closeMenuOnEscape(
+  event: KeyboardEvent,
+  open: boolean,
+  close: () => void,
+  opener?: HTMLElement | null,
+): boolean {
+  if (event.key !== 'Escape' || event.isComposing || !open) return false
+  event.preventDefault()
+  event.stopPropagation()
+  close()
+  opener?.focus({ preventScroll: true })
+  return true
+}

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { onMount, tick } from 'svelte'
   import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
   import type { Editor } from '@tiptap/core'
@@ -310,13 +311,7 @@
   }
   function keyboard(event: KeyboardEvent) {
     if (!props.dropdown || event.isComposing) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      menus[props.dropdown]?.focus()
-      close()
-      return
-    }
+    if (closeMenuOnEscape(event, true, close, menus[props.dropdown])) return
     if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
       return
     const panel = root.querySelector('[data-rb-panel]')

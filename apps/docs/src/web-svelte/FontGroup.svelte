@@ -16,7 +16,7 @@
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import { homeCommandDefinitions } from '../renderer/home-commands'
-  import { focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { closeMenuOnEscape, focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
   import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
   import type { FontGroupProps } from './font-group-props'
@@ -408,14 +408,11 @@
   class="ribbon-group"
   data-font-group=""
   onmousedown={(event) => keepDocumentFocus(target, event)}
-  onkeydown={(event) => {
-    if (!event.isComposing && event.key === 'Escape' && menu && menuNames.has(menu)) {
-      event.preventDefault()
-      event.stopPropagation()
+  onkeydown={(event) =>
+    closeMenuOnEscape(event, !!menu && menuNames.has(menu), () => {
       cancel()
       returnFocus()
-    }
-  }}
+    })}
 >
   <div class="ribbon-group-items rb-font-group">
     <div class="rb-row">

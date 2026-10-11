@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { onDestroy, onMount, tick } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
@@ -79,15 +80,8 @@
     else actions.style(opened.kind, value, opened.target)
   }
   async function keydown(event: KeyboardEvent) {
-    if (event.isComposing) return
-    if (event.key === 'Escape' && menu) {
-      event.preventDefault()
-      event.stopPropagation()
-      const trigger = menu.trigger
-      menu = null
-      trigger.focus()
+    if (event.isComposing || closeMenuOnEscape(event, !!menu, () => (menu = null), menu?.trigger))
       return
-    }
     if (disabled || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const target = event.target as HTMLElement
     if (
