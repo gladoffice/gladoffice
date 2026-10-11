@@ -118,8 +118,14 @@ export async function converterAvailable(page: Page): Promise<boolean> {
   return !!(await converterManifest(page)) && (await page.evaluate(() => crossOriginIsolated))
 }
 
+/** Close the active tab; returns once it is gone or a close dialog asks about it. */
 export async function closeActive(page: Page): Promise<void> {
+  const tabs = page.locator('.tab')
+  const before = await tabs.count()
   await page.locator('.tab[aria-selected="true"] .tab-close').click()
+  await expect
+    .poll(async () => (await tabs.count()) < before || (await page.getByRole('dialog').count()) > 0)
+    .toBe(true)
 }
 
 export async function dropFile(

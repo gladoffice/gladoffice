@@ -76,8 +76,6 @@ test('docs: AI hides again once the key is forgotten, also in newly opened edito
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.ai-entry').first()).toBeVisible()
   await page.getByRole('button', { name: 'AI settings', exact: true }).click()
-  // Once configured, the panel folds its settings section away.
-  await page.locator('#ai-panel').getByText('AI provider and local key settings').click()
   await page.locator('#ai-panel').getByRole('button', { name: 'Forget key' }).click()
   await page.getByRole('button', { name: 'Close AI settings' }).click()
   await expect.poll(() => visibleAiLabels(frame)).toEqual([])

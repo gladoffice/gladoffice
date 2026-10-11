@@ -79,7 +79,6 @@ test('PDF AI controls appear only with a provider, send presets only on click an
 
   // Forgetting the key hides the PDF entry live.
   await page.locator('#ai-button').click()
-  await page.locator('#ai-panel').getByText('AI provider and local key settings').click()
   await page.locator('#ai-panel').getByRole('button', { name: 'Forget key' }).click()
   await page.getByRole('button', { name: 'Close AI settings' }).click()
   await expect(frame.getByTestId('pdf-ai-ribbon')).toHaveCount(0)
