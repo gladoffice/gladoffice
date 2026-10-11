@@ -251,4 +251,3 @@ export function createAgentDockController(deps: AgentDockDependencies) {
     },
   }
 }
-export type AgentDockController = ReturnType<typeof createAgentDockController>

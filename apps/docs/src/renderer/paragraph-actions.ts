@@ -2,13 +2,6 @@
 // Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { runUiOps } from '@gladoffice/docs-core/ai/ops'
-export function toggleParaSpace(
-  editor: Editor,
-  side: 'spaceBefore' | 'spaceAfter',
-  currentTwips: number,
-): void {
-  setParaAttrs(editor, { [side]: currentTwips > 0 ? 0 : 240, [`${side}Auto`]: null })
-}
 
 export function setParaAttrs(
   editor: Editor,
