@@ -93,3 +93,35 @@ it('sheet apply clears stale caches for unsupported dependent formulas', async (
     value: null,
   })
 })
+
+it('sheet apply keeps caches of unsupported formulas that do not depend on the edits', async () => {
+  // B1 is independent; D1 depends on the edit through C1
+  const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(5)', '=A1*2', '=GLADOFFICE_UNKNOWN(C1)']])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  let xml = await zip.file(name)!.async('string')
+  for (const cell of ['B1', 'D1']) {
+    xml = xml.replace(
+      new RegExp(`(<c r="${cell}"[^>]*>)([\\s\\S]*?)(</c>)`),
+      (_all, start, body, end) => `${start}${body.replace(/<v>[\s\S]*?<\/v>/, '')}<v>999</v>${end}`,
+    )
+  }
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  const grid = await cells(file, name)
+  expect(grid.get('B1')).toEqual({ formula: 'GLADOFFICE_UNKNOWN(5)', value: 999 })
+  expect(grid.get('C1')).toEqual({ formula: 'A1*2', value: 6 })
+  expect(grid.get('D1')).toEqual({ formula: 'GLADOFFICE_UNKNOWN(C1)', value: null })
+  expect(detail.cached_values).toBe(false)
+  const warning = detail.warnings.map((w: { message: string }) => w.message).join('\n')
+  expect(warning).toContain('table!D1')
+  expect(warning).not.toContain('table!B1')
+})
+
+it('sheet apply reports cached values when only independent unsupported formulas remain', async () => {
+  const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(5)', 7]])
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'C1', value: 8 }])
+  expect(detail.cached_values).toBe(true)
+  expect(detail.warnings ?? []).toEqual([])
+})

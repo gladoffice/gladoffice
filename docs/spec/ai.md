@@ -111,8 +111,16 @@ begin a run, execute a tool, end the run, undo the run.
   workbook, including existing formulas dependent on edited values and formulas on
   other sheets. Refresh their stored OOXML values in final row/column positions while
   preserving formulas, styles and unrelated members. The reported `formulas` count
-  remains the number explicitly written by the batch. Unsupported or unparsed formulas
-  have no stale cached value and retain the existing warning policy.
+  remains the number explicitly written by the batch. A formula the local engine
+  cannot evaluate (`#NAME?`, an unknown function, or `#ERROR!`, a reference it cannot
+  parse) loses its stored value only when it is _dirty_: the batch wrote it, or it
+  references, directly or through other formulas, a cell the batch wrote. A formula
+  whose references the CLI cannot follow (defined names, table or external references,
+  `INDIRECT`, `OFFSET`) or sits in a reference cycle counts as dirty, and so does every such formula when the batch
+  removes or moves rows or columns or removes a sheet. Every other unsupported formula
+  keeps its stored value untouched and is not reported. Dirty ones are reported in the
+  existing warnings (`uncached`, `unparsed`), and `cached_values` is false exactly when
+  at least one dirty formula was left without a value.
 
 ## Authoring prompts (development time)
 
@@ -142,5 +150,9 @@ begin a run, execute a tool, end the run, undo the run.
 - `sheet apply refreshes formula caches after row shifts and sheet renames`
 - `sheet apply keeps a literal replacement and recalculates its dependents`
 - `sheet apply clears stale caches for unsupported dependent formulas`
+- `sheet apply keeps caches of unsupported formulas that do not depend on the edits`
+- `sheet apply reports cached values when only independent unsupported formulas remain`
+- `changed formulas follow references across sheets and treat unresolvable ones as changed`
+- `changed formulas follow a reference chain as long as the sheet`
 - `the MCP server lists the same tools as the in-app catalog`
 - `no request leaves the page without a configured provider`
