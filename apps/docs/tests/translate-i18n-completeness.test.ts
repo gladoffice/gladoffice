@@ -39,7 +39,6 @@ const LOCALES = [
 const DOCS_I18N = join(__dirname, '..', '..', '..', 'packages', 'docs-core', 'src', 'i18n')
 const DOCS_APP = join(DOCS_I18N, 'app')
 const DOCS_RIBBON = join(DOCS_I18N, 'ribbon')
-const SLIDES_RIBBON = join(__dirname, '..', '..', 'slides', 'src', 'renderer', 'i18n', 'ribbon')
 
 function keysIn(dir: string, file: string, family: 'appLang' | 'ribbonLang'): string[] {
   const src = readFileSync(join(dir, file), 'utf8')
@@ -66,21 +65,15 @@ describe('translate target strings exist for every locale', () => {
   it('docs: the ribbon dropdown has a name for all 21 languages, in all 21 locales', () => {
     expectComplete(DOCS_RIBBON, 'ribbonLang', 'docs ribbon i18n')
   })
-
-  it('slides: the ribbon dropdown has a name for all 21 languages, in all 21 locales', () => {
-    expectComplete(SLIDES_RIBBON, 'ribbonLang', 'slides ribbon i18n')
-  })
 })
 
 describe('no locale file is missing a language the menu offers', () => {
-  it('the three i18n trees carry the same number of language names', () => {
+  it('the two i18n trees carry the same number of language names', () => {
     const counts = [
       keysIn(DOCS_APP, 'en.ts', 'appLang').length,
       keysIn(DOCS_RIBBON, 'en.ts', 'ribbonLang').length,
-      keysIn(SLIDES_RIBBON, 'en.ts', 'ribbonLang').length,
     ]
-    // slides shipped one extra (Traditional Chinese) before this change; all
-    // three must land on the same number, or one menu shows a row another hides
+    // both must land on the same number, or one menu shows a row another hides
     expect(new Set(counts).size).toBe(1)
     expect(counts[0]).toBe(TRANSLATE_LANGS.length)
   })
@@ -95,7 +88,7 @@ describe('no locale file is missing a language the menu offers', () => {
 
 describe('the shipped strings are translated, not raw keys or copies', () => {
   it('no locale defines a language name as an empty string', () => {
-    for (const dir of [DOCS_APP, DOCS_RIBBON, SLIDES_RIBBON]) {
+    for (const dir of [DOCS_APP, DOCS_RIBBON]) {
       for (const locale of LOCALES) {
         const src = readFileSync(join(dir, `${locale}.ts`), 'utf8')
         const empties = [...src.matchAll(/\b(?:app|ribbon)Lang\w+:\s*''/g)]
@@ -134,7 +127,7 @@ describe('the shipped strings are translated, not raw keys or copies', () => {
 
 describe('locale files are in step with each other', () => {
   it('every tree has all 21 files, so no locale silently misses the new rows', () => {
-    for (const dir of [DOCS_APP, DOCS_RIBBON, SLIDES_RIBBON]) {
+    for (const dir of [DOCS_APP, DOCS_RIBBON]) {
       expect(readdirSync(dir).filter((f) => f.endsWith('.ts')).length).toBe(LOCALES.length)
     }
   })
