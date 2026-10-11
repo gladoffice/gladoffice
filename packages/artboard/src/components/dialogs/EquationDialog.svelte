@@ -5,6 +5,7 @@
   import { t } from '../../i18n'
   import { createImage } from '../../utils/factory'
   import { insertElements } from '../actions'
+  import { toast } from '../overlays.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
   import {
@@ -72,6 +73,7 @@
       close()
     } catch {
       busy = false
+      toast(t('Could not draw the equation'))
     }
   }
 </script>
@@ -107,7 +109,9 @@
       {#if preview === null}
         <span class="text-xs text-ink-400">{t('The formula shows here as you type.')}</span>
       {:else if 'error' in preview}
-        <span class="text-xs text-danger">{preview.error}</span>
+        <!-- the parser's own message is English: the UI says it in its language -->
+        <span class="text-xs text-danger">{t('This formula cannot be read. Check the LaTeX.')}</span
+        >
       {:else}
         <span
           bind:this={previewNode}
