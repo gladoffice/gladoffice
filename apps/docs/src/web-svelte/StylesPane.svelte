@@ -114,6 +114,31 @@
       dialog = null
     }
   })
+  let menuElement = $state<HTMLDivElement>()
+  let menuPosition = $state({ left: 0, top: 0 })
+  // the open menu stays inside the window and takes focus, as other Docs menus do
+  $effect(() => {
+    if (!menu || !menuElement) return
+    const { width, height } = menuElement.getBoundingClientRect()
+    menuPosition = {
+      left: Math.max(0, Math.min(menu.x, window.innerWidth - width)),
+      top: Math.max(0, Math.min(menu.y, window.innerHeight - height)),
+    }
+    menuElement.querySelector<HTMLButtonElement>('button')?.focus()
+  })
+  function menuKey(event: KeyboardEvent) {
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || !menuElement) return
+    event.preventDefault()
+    const items = [...menuElement.querySelectorAll<HTMLButtonElement>('button')]
+    const at = items.indexOf(document.activeElement as HTMLButtonElement)
+    const next =
+      event.key === 'Home'
+        ? 0
+        : event.key === 'End'
+          ? items.length - 1
+          : (at + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+    items[next]?.focus()
+  }
   $effect(() => {
     if (!menu) return
     const close = () => {
@@ -122,7 +147,9 @@
     const escape = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
         event.preventDefault()
+        const opener = menu?.opener
         close()
+        if (opener?.isConnected) opener.focus({ preventScroll: true })
       }
     }
     window.addEventListener('blur', close)
@@ -136,6 +163,7 @@
     event.preventDefault()
     if (!canMutate() || (fs.sub && info.type !== 'character')) return
     menu = { x: event.clientX, y: event.clientY, info, opener: event.currentTarget as HTMLElement }
+    menuPosition = { left: event.clientX, top: event.clientY }
   }
   function updateFromSelection(info: StyleInfo) {
     menu = null
@@ -260,14 +288,18 @@
         menu = null
       }}
     >
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div
+        bind:this={menuElement}
         class="ctx-menu"
-        style:left={`${Math.max(0, Math.min(menu.x, window.innerWidth - 240))}px`}
-        style:top={`${menu.y}px`}
+        role="menu"
+        tabindex="-1"
+        style:left={`${menuPosition.left}px`}
+        style:top={`${menuPosition.top}px`}
         onmousedown={(event) => event.stopPropagation()}
+        onkeydown={menuKey}
       >
         <button
+          role="menuitem"
           class="ctx-item"
           onclick={() => {
             if (menu && canMutate()) {
@@ -277,12 +309,14 @@
           }}><span class="ctx-label">{t('ribbonStyleModify')}</span></button
         >
         <button
+          role="menuitem"
           class="ctx-item"
           onclick={() => {
             if (menu) updateFromSelection(menu.info)
           }}><span class="ctx-label">{t('ribbonStyleUpdateFromSelection')}</span></button
         >
         <button
+          role="menuitem"
           class="ctx-item"
           onclick={() => create(menu?.info.type === 'character' ? 'character' : 'paragraph')}
           ><span class="ctx-label">{t('ribbonStyleNew')}</span></button

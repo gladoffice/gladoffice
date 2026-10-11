@@ -417,6 +417,40 @@ it('Docs Svelte Styles creates a character style on the active sub-editor only',
   expect(sub.isActive('docTextStyle')).toBe(false)
 })
 
+it('Docs Svelte Styles pane menu stays on screen, takes focus and gives it back on Escape', async () => {
+  const ui = setup(true)
+  const card = ui.card('Heading1')
+  card.focus()
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, 200, 120),
+  )
+  card.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: window.innerWidth - 10,
+      clientY: window.innerHeight - 10,
+    }),
+  )
+  await tick()
+  flushSync()
+  const menu = ui.target.querySelector<HTMLElement>('.ctx-menu')!
+  expect(menu.getAttribute('role')).toBe('menu')
+  expect(parseFloat(menu.style.top) + 120).toBeLessThanOrEqual(window.innerHeight)
+  expect(parseFloat(menu.style.left) + 200).toBeLessThanOrEqual(window.innerWidth)
+  expect(document.activeElement).toBe(ui.textButton('ribbonStyleModify'))
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }),
+  )
+  expect(document.activeElement).toBe(ui.textButton('ribbonStyleUpdateFromSelection'))
+  document.activeElement!.dispatchEvent(
+    new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+  )
+  await tick()
+  expect(ui.target.querySelector('.ctx-menu')).toBeNull()
+  expect(document.activeElement).toBe(card)
+})
+
 it('Docs Svelte Styles restores the style card after a context-menu dialog closes', async () => {
   const ui = setup(true)
   const card = ui.card('Heading1')
