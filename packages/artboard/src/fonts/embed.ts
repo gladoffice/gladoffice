@@ -4,6 +4,7 @@ import type { CanvasElement, Page } from '../types'
 import { HOSTED, type HostedFace } from './hosted'
 import { familyFaces, fontFaceRule } from './loader'
 import { allRuns, resolveStyle } from '../text/runs'
+import { toBase64 } from '../utils/base64'
 
 /** A font file an export carries, with the rule that declares it. */
 export interface EmbeddedFont {
@@ -147,8 +148,5 @@ export function embeddedFontCss(
 
 /** base64 data URL of a font file (stand-alone SVG export) */
 export function fontDataUrl(bytes: Uint8Array): string {
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return `data:font/woff2;base64,${btoa(binary)}`
+  return `data:font/woff2;base64,${toBase64(bytes)}`
 }

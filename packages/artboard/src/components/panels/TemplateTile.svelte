@@ -9,6 +9,7 @@
   import { nearView } from '@gladoffice/ui/in-view'
   import { toast } from '../overlays.svelte'
   import { chooseAndApply } from './templates'
+  import { BADGE_CLASS, cardBadges } from '../../gallery/facets'
   import { cachedTemplate, fetchTemplate } from '../../gallery/templateCache'
 
   /**
@@ -76,13 +77,12 @@
     {:else}
       <div class="h-full w-full" style:background={placeholder}></div>
     {/if}
-    {#if (meta.pageCount ?? 1) > 1}
-      <span
-        class="absolute bottom-1 right-1 rounded-full bg-scrim/70 px-1.5 py-0.5 text-[9px] font-semibold text-on-scrim"
-      >
-        {t('{count} pages', { count: meta.pageCount ?? 1 })}
-      </span>
-    {/if}
+    <!-- the gallery card's page badges -->
+    <span class="absolute bottom-1 right-1 flex gap-1">
+      {#each cardBadges(meta, ['pages']) as badge (badge.text)}
+        <span class={BADGE_CLASS}>{t(badge.text, badge.params)}</span>
+      {/each}
+    </span>
   </div>
   <div class="mt-1 truncate text-[11px] text-ink-500">{loc.name}</div>
 </button>

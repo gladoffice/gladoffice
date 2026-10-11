@@ -10,7 +10,7 @@
   import type { Template, TemplateMeta } from '../types'
   import { cachedTemplate, fetchTemplate } from './templateCache'
   import TemplatePreview from './TemplatePreview.svelte'
-  import { DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
+  import { BADGE_CLASS, DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
@@ -81,9 +81,6 @@
     previewing = true
     void ensureLoaded().catch(() => undefined)
   }
-
-  const BADGE =
-    'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-on-scrim backdrop-blur-sm'
 </script>
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
@@ -149,7 +146,7 @@
           >
             {#each shown.filter((badge) => badge.corner === corner) as badge (badge.text)}
               <span
-                class={BADGE}
+                class={BADGE_CLASS}
                 title={badge.title ? t(badge.title, badge.titleParams) : undefined}
                 >{badgeText(badge)}</span
               >

@@ -21,6 +21,7 @@
   import { resolveKind } from '../../export/html/kind'
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
+  import { toBase64 } from '../../utils/base64'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
@@ -95,10 +96,7 @@
         complete: config.askAi,
         renderFirstPage: async () => {
           const blob = await rasterize(doc.pages[0], false, 'png')
-          const bytes = new Uint8Array(await blob.arrayBuffer())
-          let binary = ''
-          for (const byte of bytes) binary += String.fromCharCode(byte)
-          return { base64: btoa(binary), mime: 'image/png' }
+          return { base64: toBase64(new Uint8Array(await blob.arrayBuffer())), mime: 'image/png' }
         },
       })
       config.onOpenCode(`${safeFileName(doc.name)}.html`, html)

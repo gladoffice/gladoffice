@@ -226,6 +226,10 @@ export function filterByFacets(
   return list.filter((meta) => active.every(([filter, value]) => filter!.matches(meta, value)))
 }
 
+/** a card badge's look: on the scrim, in both themes */
+export const BADGE_CLASS =
+  'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-on-scrim backdrop-blur-sm'
+
 /** The badges a card shows for the host's chosen facets, in that order. */
 export function cardBadges(meta: TemplateMeta, ids: string[]): CardBadge[] {
   return ids.flatMap((id) => TEMPLATE_FACETS[id]?.badges?.(meta) ?? [])
