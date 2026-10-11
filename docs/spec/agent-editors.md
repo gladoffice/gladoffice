@@ -26,6 +26,18 @@ editor yet" state disappears for these editors because the handle now has a surf
   catalog loader and template-asset checks. The browser catalog takes the
   self-hosted font manifest and the shape library; `asset:` images are not
   available in a document and are reported.
+- The rules know every element type the editor makes: text, shape, line, image,
+  group, table, chart and media (tables, charts and media get shape checks only:
+  grid sizes, chart type and series, media kind and an inline or blob source). A
+  deck (`kind: 'deck'`, which an imported .pptx is) may name fonts that are not
+  self-hosted: each is a warning (the text renders in a fallback) and its script
+  coverage is not checked. Templates and other documents still need self-hosted
+  fonts. `isDesignWarning` tells warnings from errors for `design_check` and
+  `gladoffice design check` alike. Acceptance:
+  `a deck with a table, a chart and a video passes design_check`,
+  `a deck's fonts that are not self-hosted are warnings, a design's are errors`
+  (`packages/artboard/src/agent/validate.test.ts`,
+  `packages/templates/src/elements-validate.test.ts`).
 - In-app tools that share an MCP name (`text_read`, `text_apply`, `design_read`,
   `design_apply`, `design_check`) expose the same `ops` schema the MCP server
   derives from the same catalog. The MCP tools take a `file` path; the in-app tools
