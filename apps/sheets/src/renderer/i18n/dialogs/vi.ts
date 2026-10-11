@@ -250,8 +250,6 @@ export const vi = {
   dlgFcRotDown: 'Xoay xuống (−90°)',
   dlgFcRotVertical: 'Văn bản dọc',
   dlgFcFont: 'Phông chữ',
-  dlgFcFontsCommon: 'Phông chữ phổ biến',
-  dlgFcFontsSystem: 'Phông chữ hệ thống',
   dlgFcSize: 'Cỡ chữ',
   dlgFcBold: 'Đậm',
   dlgFcItalic: 'Nghiêng',

@@ -250,8 +250,6 @@ export const nl = {
   dlgFcRotDown: 'Omlaag draaien (−90°)',
   dlgFcRotVertical: 'Verticale tekst',
   dlgFcFont: 'Lettertype',
-  dlgFcFontsCommon: 'Veelgebruikte lettertypen',
-  dlgFcFontsSystem: 'Systeemlettertypen',
   dlgFcSize: 'Grootte',
   dlgFcBold: 'Vet',
   dlgFcItalic: 'Cursief',

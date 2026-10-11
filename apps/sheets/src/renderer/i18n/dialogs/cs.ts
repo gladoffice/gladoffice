@@ -252,8 +252,6 @@ export const cs = {
   dlgFcRotDown: 'Otočit dolů (−90°)',
   dlgFcRotVertical: 'Svislý text',
   dlgFcFont: 'Písmo',
-  dlgFcFontsCommon: 'Běžná písma',
-  dlgFcFontsSystem: 'Systémová písma',
   dlgFcSize: 'Velikost',
   dlgFcBold: 'Tučné',
   dlgFcItalic: 'Kurzíva',

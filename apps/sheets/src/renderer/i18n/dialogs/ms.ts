@@ -250,8 +250,6 @@ export const ms = {
   dlgFcRotDown: 'Putar ke bawah (−90°)',
   dlgFcRotVertical: 'Teks menegak',
   dlgFcFont: 'Fon',
-  dlgFcFontsCommon: 'Fon biasa',
-  dlgFcFontsSystem: 'Fon sistem',
   dlgFcSize: 'Saiz',
   dlgFcBold: 'Tebal',
   dlgFcItalic: 'Condong',

@@ -239,8 +239,6 @@ export const zh = {
   dlgFcRotDown: '向下旋转（−90°）',
   dlgFcRotVertical: '竖排文字',
   dlgFcFont: '字体',
-  dlgFcFontsCommon: '常用字体',
-  dlgFcFontsSystem: '系统字体',
   dlgFcSize: '字号',
   dlgFcBold: '加粗',
   dlgFcItalic: '倾斜',

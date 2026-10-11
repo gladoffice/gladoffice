@@ -244,8 +244,6 @@ export const he = {
   dlgFcRotDown: 'סיבוב למטה (−90°)',
   dlgFcRotVertical: 'טקסט אנכי',
   dlgFcFont: 'גופן',
-  dlgFcFontsCommon: 'גופנים נפוצים',
-  dlgFcFontsSystem: 'גופני מערכת',
   dlgFcSize: 'גודל',
   dlgFcBold: 'מודגש',
   dlgFcItalic: 'נטוי',

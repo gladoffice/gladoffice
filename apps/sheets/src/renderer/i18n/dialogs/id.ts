@@ -252,8 +252,6 @@ export const id = {
   dlgFcRotDown: 'Putar ke bawah (−90°)',
   dlgFcRotVertical: 'Teks vertikal',
   dlgFcFont: 'Font',
-  dlgFcFontsCommon: 'Font umum',
-  dlgFcFontsSystem: 'Font sistem',
   dlgFcSize: 'Ukuran',
   dlgFcBold: 'Tebal',
   dlgFcItalic: 'Miring',

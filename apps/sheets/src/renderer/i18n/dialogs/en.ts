@@ -251,8 +251,6 @@ export const en = {
   dlgFcRotDown: 'Rotate down (−90°)',
   dlgFcRotVertical: 'Vertical text',
   dlgFcFont: 'Font',
-  dlgFcFontsCommon: 'Common fonts',
-  dlgFcFontsSystem: 'System fonts',
   dlgFcSize: 'Size',
   dlgFcBold: 'Bold',
   dlgFcItalic: 'Italic',

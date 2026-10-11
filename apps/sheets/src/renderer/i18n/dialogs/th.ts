@@ -247,8 +247,6 @@ export const th = {
   dlgFcRotDown: 'หมุนลง (−90°)',
   dlgFcRotVertical: 'ข้อความแนวตั้ง',
   dlgFcFont: 'แบบอักษร',
-  dlgFcFontsCommon: 'แบบอักษรที่ใช้บ่อย',
-  dlgFcFontsSystem: 'แบบอักษรของระบบ',
   dlgFcSize: 'ขนาด',
   dlgFcBold: 'ตัวหนา',
   dlgFcItalic: 'ตัวเอียง',

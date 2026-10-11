@@ -250,8 +250,6 @@ export const hi = {
   dlgFcRotDown: 'नीचे घुमाएं (−90°)',
   dlgFcRotVertical: 'ऊर्ध्वाधर पाठ',
   dlgFcFont: 'फ़ॉन्ट',
-  dlgFcFontsCommon: 'सामान्य फ़ॉन्ट',
-  dlgFcFontsSystem: 'सिस्टम फ़ॉन्ट',
   dlgFcSize: 'आकार',
   dlgFcBold: 'मोटा',
   dlgFcItalic: 'तिरछा',
