@@ -26,7 +26,11 @@ In right-to-left languages the order mirrors.
   tab. Arrow keys move between tabs.
 - **Language menu.**
   - A language icon. Hovering it (mouse) or tapping it (touch) opens a menu that lists each
-    language in its own script; keyboard focus opens it too.
+    language in its own script; keyboard focus opens it too, and Enter or Space on the
+    button toggles it. Focus returning to the button after a choice or Escape does not
+    reopen it. Tests (`apps/web/tests/components/language-menu.test.ts`):
+    - `the language menu opens on keyboard focus and Enter toggles it closed and open`
+    - `choosing a language from the keyboard closes the menu and keeps it closed`
   - Choosing a language switches immediately: the shell, open editors and the AI panel
     all re-render.
   - The page is not reloaded, and the scroll position and unsaved work are kept.
@@ -86,8 +90,9 @@ In right-to-left languages the order mirrors.
   - Without it, the file is downloaded, and the shell says so.
   - Renaming is not converting: a picked name must keep the file's extension, in every
     editor, before anything is written. Plain text (Code & Text) may take any name,
-    except RTF, which stays a document. Tests: `rejects a workbook saved under a .csv
-    name before opening a writer` and `lets plain text take another extension`.
+    except RTF, which stays a document. Tests:
+    - `rejects a workbook saved under a .csv name before opening a writer`
+    - `lets plain text take another extension`
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   Save As then first shows a dialog with a "Save as type" list, preselected on the

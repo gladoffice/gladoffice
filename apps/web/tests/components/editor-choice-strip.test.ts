@@ -13,7 +13,10 @@ vi.mock('../../src/lib/theme.svelte', () => ({ theme: { choice: 'light', effecti
 vi.mock('../../src/lib/notices.svelte', () => ({ notify: vi.fn() }))
 vi.mock('../../src/lib/dialogs.svelte', () => ({}))
 vi.mock('../../src/lib/ui.svelte', () => ({ ui: {} }))
-vi.mock('../../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../../src/i18n/runtime.svelte', () => ({
+  t: (key: string) => key,
+  currentLang: () => 'en',
+}))
 vi.mock('../../src/prefetch', () => ({ prefetchEditor: vi.fn() }))
 
 const { Tab } = await import('../../src/lib/workspace.svelte')
