@@ -77,11 +77,9 @@
 
 <Popover align="end" width={260}>
   {#snippet trigger(open)}
-    <span class="contents" data-toolbar-link>
-      <IconBtn label={t('Link')} active={open || !!link}>
-        <Icon icon={Link2} size={15} />
-      </IconBtn>
-    </span>
+    <IconBtn data-toolbar-link label={t('Link')} active={open || !!link}>
+      <Icon icon={Link2} size={15} />
+    </IconBtn>
   {/snippet}
   {#snippet children()}
     <div class="space-y-3 p-3 text-xs">

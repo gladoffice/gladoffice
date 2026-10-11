@@ -81,7 +81,7 @@ test('a timed slide advances on its own', async ({ page }) => {
 test('a custom show plays its slides in its order', async ({ page }) => {
   const frame = await editor(page, 'slides')
   for (let i = 0; i < 2; i++) await frame.locator('[data-add-slide]').click()
-  await frame.locator('[data-show-menu-button] button').click()
+  await frame.locator('button[data-show-menu-button]').click()
   await frame.locator('[data-custom-shows-open]').click()
   await frame.locator('[data-show-new]').click()
   await frame.locator('[data-show-name]').fill('Short')

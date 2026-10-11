@@ -67,11 +67,13 @@
 
 <Popover width={248}>
   {#snippet trigger(open)}
-    <span class="contents" data-toolbar-picture-fill>
-      <IconBtn label={t('Picture or texture fill')} active={open || !!image}>
-        <Icon icon={ImagePlus} size={15} />
-      </IconBtn>
-    </span>
+    <IconBtn
+      data-toolbar-picture-fill
+      label={t('Picture or texture fill')}
+      active={open || !!image}
+    >
+      <Icon icon={ImagePlus} size={15} />
+    </IconBtn>
   {/snippet}
   {#snippet children()}
     <div class="flex flex-col gap-3 p-3 text-xs" data-picture-fill>

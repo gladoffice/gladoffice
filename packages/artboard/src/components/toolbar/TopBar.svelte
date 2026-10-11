@@ -132,11 +132,9 @@
       <!-- Slide Show › Start: from the beginning, from here, or a custom show -->
       <Popover align="end" width={220}>
         {#snippet trigger(open)}
-          <span class="contents" data-show-menu-button>
-            <IconBtn label={t('Slide show options')} active={open}>
-              <Icon icon={ChevronDown} size={14} />
-            </IconBtn>
-          </span>
+          <IconBtn data-show-menu-button label={t('Slide show options')} active={open}>
+            <Icon icon={ChevronDown} size={14} />
+          </IconBtn>
         {/snippet}
         {#snippet children(close)}
           {@const item = 'block w-full rounded-md px-3 py-1.5 text-left text-xs hover:bg-ink-50'}

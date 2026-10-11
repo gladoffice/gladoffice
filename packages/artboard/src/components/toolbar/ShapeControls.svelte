@@ -92,11 +92,9 @@
 
 <Popover width={240}>
   {#snippet trigger(open)}
-    <span class="contents" data-toolbar-change-shape>
-      <IconBtn label={t('Change shape')} active={open}>
-        <Icon icon={Shapes} size={15} />
-      </IconBtn>
-    </span>
+    <IconBtn data-toolbar-change-shape label={t('Change shape')} active={open}>
+      <Icon icon={Shapes} size={15} />
+    </IconBtn>
   {/snippet}
   {#snippet children(close)}
     <div class="max-h-80 overflow-y-auto pb-3" data-change-shape>
