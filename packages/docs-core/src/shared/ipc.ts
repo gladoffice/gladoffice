@@ -7,8 +7,6 @@ export interface PickImageResult {
   name: string
 }
 
-import type { AiPanelPrefs } from '@gladoffice/ui/ai-panel-prefs'
-
 // ---- agent protocol: canonical types live in @gladoffice/agent-core ----
 
 export type {
@@ -81,10 +79,6 @@ export interface CreateDocumentResult {
  * Docs editor's host is `DocsHost` in `apps/docs/src/web/host.ts`.
  */
 export interface DesktopApi {
-  /** AI panel text size + chat-input spellcheck (Settings → General in the shell) */
-  getAiPanelPrefs(): Promise<AiPanelPrefs>
-  setAiPanelPrefs(patch: Partial<AiPanelPrefs>): Promise<AiPanelPrefs>
-  onAiPanelPrefsChanged(handler: (prefs: AiPanelPrefs) => void): () => void
   /** AI create_document: build a new standalone file and open it in a new tab */
   createDocument(request: CreateDocumentRequest): Promise<CreateDocumentResult>
   webSearch(
@@ -124,12 +118,6 @@ export interface DesktopApi {
     prompt: string
     aspectRatio?: string
   }): Promise<{ url?: string; error?: string }>
-  /** file picker for chat attachments (multi-select) */
-  pickAttachments(): Promise<AttachmentAddResult | null>
-  /** validate dropped paths and return attachment metadata */
-  addAttachmentPaths(paths: string[]): Promise<AttachmentAddResult>
-  /** persist a pasted clipboard image (no local path) to a temp file and add it as an attachment */
-  addPastedImage(data: ArrayBuffer, ext: string): Promise<AttachmentAddResult>
   /** copy an embedded picture to the OS clipboard as a real bitmap + <img>
    *  html (r136: copying an image exported only the protected placeholder) */
   copyImageToClipboard(dataUrl: string, metaJson?: string): Promise<boolean>

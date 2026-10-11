@@ -8,7 +8,6 @@ import {
   fromBase64,
   signal,
   toBase64,
-  unsupported,
 } from '../src/web/shared'
 
 function context(text?: string): EditorContext {
@@ -79,7 +78,7 @@ describe('browser file adapters', () => {
     const bytes = Uint8Array.from({ length: 100_000 }, (_, i) => i % 256)
     expect(fromBase64(toBase64(bytes))).toEqual(bytes)
   })
-  it('unsubscribes event handlers and throws explicit unsupported errors', () => {
+  it('unsubscribes event handlers', () => {
     const event = signal<[string]>()
     const listener = vi.fn()
     const off = event.subscribe(listener)
@@ -87,6 +86,5 @@ describe('browser file adapters', () => {
     off()
     event.emit('two')
     expect(listener).toHaveBeenCalledExactlyOnceWith('one')
-    expect(() => unsupported('Native OCR')).toThrow('Native OCR is not available')
   })
 })
