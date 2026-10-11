@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
+import { isFontFamilyName } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
@@ -49,7 +50,9 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
     `  --page-width: ${doc.width}px;`,
     `  --page-height: ${doc.height}px;`,
     ...colors.map((c, i) => `  --color-${i + 1}: ${c};`),
-    ...fonts.map((f, i) => `  --font-${i + 1}: '${f.family}', system-ui, sans-serif;`),
+    ...fonts
+      .filter((f) => isFontFamilyName(f.family))
+      .map((f, i) => `  --font-${i + 1}: '${f.family}', system-ui, sans-serif;`),
     '}',
     '',
   ]

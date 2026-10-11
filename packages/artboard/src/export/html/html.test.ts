@@ -258,6 +258,16 @@ describe('buildHtmlFiles', () => {
     expect(readme).toMatch(/agent/i)
   })
 
+  it('a hostile font family cannot break out of tokens.css', () => {
+    const d = deck()
+    const family =
+      "x', sans-serif; } body { background: url(https://evil.example/t.png) } :root { --z: 'y"
+    d.pages[0].elements.push(createText({ text: 'x', fontFamily: family }))
+    const css = text(buildHtmlFiles(d), 'tokens.css')
+    expect(css).toContain("--font-1: 'Inter'")
+    expect(css).not.toContain('evil.example')
+  })
+
   it('a hostile background color cannot break out of the page styles', () => {
     const d = doc()
     d.kind = 'site'

@@ -692,12 +692,23 @@ capture leaves the design unsaved`.
   - A file is untrusted: what reaches markup is checked when it is read. Rotation,
     opacity and stroke widths are finite numbers (a bad one takes its default), and a
     picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
-    path or empty, never another site (anything else becomes an empty frame).
+    path or empty, never another site (anything else becomes an empty frame); a source
+    with a control character (a tab or newline the URL parser drops) is not a path. Font
+    weights are integers from 1 to 1000 (else 400), font families plain names (letters,
+    digits, spaces, dots and hyphens, else Inter), picture filters finite numbers (else
+    neutral). The SVG export writes weights and filters as numbers and the HTML export's
+    `tokens.css` leaves out a family that is not a plain name, whatever the document holds.
   - Acceptance:
     - `an .gladoffice deck opens in Slides and every other kind in Design`
     - `an .gladoffice file reopens in the editor its kind names`
     - `a crafted stroke width in an .gladoffice file cannot inject markup into a connector`
     - `a picture loads only from the file itself or our origin, never from another site`
+    - `a picture path with a tab or a newline cannot load from another site`
+    - `a crafted font weight in an .gladoffice file cannot inject markup into the SVG export`
+    - `crafted picture filters in an .gladoffice file cannot inject markup into the SVG export`
+    - `a crafted font family in an .gladoffice file is not a family`
+    - `the SVG export writes font weights and picture filters as numbers`
+    - `a hostile font family cannot break out of tokens.css`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.

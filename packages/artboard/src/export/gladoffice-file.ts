@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type {
-  ArtboardDocument,
-  CanvasElement,
-  ChartElement,
-  MediaElement,
-  TableCell,
-  TableElement,
+import {
+  NEUTRAL_FILTERS,
+  type ArtboardDocument,
+  type CanvasElement,
+  type ChartElement,
+  type ImageElement,
+  type ImageFilters,
+  type MediaElement,
+  type TableCell,
+  type TableElement,
 } from '../types'
-import { cleanParagraphs, sanitizeParagraphs } from '../text/runs'
+import { cleanParagraphs, isFontFamilyName, isFontWeight, sanitizeParagraphs } from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
@@ -151,7 +154,7 @@ function sanitizeChart(el: ChartElement) {
     ...(PALETTE_NAMES.has(c.palette as string)
       ? { palette: c.palette as ChartElement['chart']['palette'] }
       : {}),
-    ...(c.fontFamily ? { fontFamily: str(c.fontFamily, 100) } : {}),
+    ...(isFontFamilyName(c.fontFamily) ? { fontFamily: c.fontFamily } : {}),
     ...(color(c.background) ? { background: color(c.background) } : {}),
     ...(Number.isInteger(c.style) && (c.style as number) >= 1 && (c.style as number) <= 9
       ? { style: c.style as number }
@@ -325,6 +328,25 @@ function validBackgroundImage(v: unknown): boolean {
 
 /** a picture from the document itself, a same-origin path, or an empty frame; never remote */
 const IMAGE_SRC = /^(data:image\/[a-z0-9.+-]+[;,]|blob:|\/(?![/\\])|$)/i
+const HERE = 'https://gladoffice.invalid'
+
+function safeImageSrc(src: unknown): boolean {
+  if (typeof src !== 'string' || !IMAGE_SRC.test(src)) return false
+  // the URL parser drops tabs and newlines, so `/\t/host` would name another host
+  if (/\p{Cc}/u.test(src)) return false
+  return !src.startsWith('/') || new URL(src, HERE).origin === HERE
+}
+
+const FILTER_KEYS = Object.keys(NEUTRAL_FILTERS) as (keyof ImageFilters)[]
+
+/** a picture's filters: each a finite number, else neutral */
+function sanitizeFilters(el: ImageElement) {
+  const raw = (el.filters ?? {}) as unknown as Record<string, unknown>
+  const clean = { ...NEUTRAL_FILTERS }
+  if (typeof raw === 'object')
+    for (const k of FILTER_KEYS) if (isFiniteNumber(raw[k])) clean[k] = raw[k]
+  el.filters = clean
+}
 
 /**
  * Numbers that renderers write into markup are finite numbers (a bad one takes its
@@ -343,7 +365,15 @@ function sanitizeBasics(el: CanvasElement) {
     if (el.stroke !== undefined && typeof el.stroke !== 'string') delete el.stroke
   } else if (e.strokeWidth !== undefined && !(isFiniteNumber(e.strokeWidth) && e.strokeWidth >= 0))
     delete e.strokeWidth
-  if (el.type === 'image' && !(typeof el.src === 'string' && IMAGE_SRC.test(el.src))) el.src = ''
+  if (el.type === 'image') {
+    if (!safeImageSrc(el.src)) el.src = ''
+    sanitizeFilters(el)
+  }
+  // text that reaches markup: a weight is a number, a family a plain name
+  if (el.type === 'text' || el.type === 'table') {
+    if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
+    if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
+  }
 }
 
 function sanitizeExtras(doc: ArtboardDocument) {
@@ -360,12 +390,14 @@ function sanitizeExtras(doc: ArtboardDocument) {
         !Array.isArray(r.placeholders)
       )
         return []
-      const placeholders = (r.placeholders as Record<string, unknown>[]).filter(
-        (ph) =>
-          ph &&
-          ROLES.has(ph.role as string) &&
-          ['x', 'y', 'width', 'height', 'fontSize'].every((k) => isFiniteNumber(ph[k])),
-      )
+      const placeholders = (r.placeholders as Record<string, unknown>[])
+        .filter(
+          (ph) =>
+            ph &&
+            ROLES.has(ph.role as string) &&
+            ['x', 'y', 'width', 'height', 'fontSize'].every((k) => isFiniteNumber(ph[k])),
+        )
+        .map(({ fontWeight, ...ph }) => (isFontWeight(fontWeight) ? { ...ph, fontWeight } : ph))
       return [{ ...r, placeholders }]
     })
     if (clean.length) raw.layouts = clean
@@ -607,8 +639,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
         (k) => typeof colors[k] === 'string' && /^#[0-9a-f]{6}$/i.test(colors[k] as string),
       ) &&
       !!fonts &&
-      typeof fonts.major === 'string' &&
-      typeof fonts.minor === 'string'
+      isFontFamilyName(fonts.major) &&
+      isFontFamilyName(fonts.minor)
     if (!ok) delete raw.theme
   }
   if (raw.sections !== undefined) {

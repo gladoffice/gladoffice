@@ -435,16 +435,30 @@ export function replaceRange(el: TextElement, start: number, end: number, text: 
 /** a CSS-safe string value: no quotes, semicolons, braces or angle brackets */
 const SAFE_VALUE = /^[^;"'\\{}<>]+$/
 
+/**
+ * A font family name from a file: letters, digits, spaces, dots and hyphens in any
+ * script, nothing a stylesheet or markup could read as syntax.
+ */
+export function isFontFamilyName(v: unknown): v is string {
+  return typeof v === 'string' && /^[\p{L}\p{N}\p{M} _.-]{1,100}$/u.test(v)
+}
+
+/** a font weight from a file: an integer from 1 to 1000 */
+export function isFontWeight(v: unknown): v is number {
+  return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 1000
+}
+
 function cleanOverride(k: RunStyleKey, v: unknown): unknown {
   switch (k) {
     case 'fontFamily':
+      return isFontFamilyName(v) ? v : undefined
     case 'color':
     case 'highlight':
       return typeof v === 'string' && SAFE_VALUE.test(v) ? v : undefined
     case 'fontSize':
       return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 4000 ? v : undefined
     case 'fontWeight':
-      return typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 1000 ? v : undefined
+      return isFontWeight(v) ? v : undefined
     case 'letterSpacing':
       return typeof v === 'number' && Number.isFinite(v) ? v : undefined
     case 'baseline':
