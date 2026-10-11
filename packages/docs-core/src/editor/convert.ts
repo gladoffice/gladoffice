@@ -3512,7 +3512,7 @@ function indentSame(a: ParaFormat | undefined, b: ParaFormat | undefined): boole
 
 function normalizedFormat(format: ParaFormat | undefined): unknown {
   if (!format) return null
-  return [
+  const key = [
     format.align ?? null,
     format.lineSpacing ?? null,
     format.lineRule ?? null,
@@ -3539,6 +3539,9 @@ function normalizedFormat(format: ParaFormat | undefined): unknown {
     format.overflowPunct ?? null,
     format.emptyRunSizeHalfPoints ?? null,
   ]
+  // a format with only display-only fields (borderReset...) saves as none: the editor
+  // hands back no format for it, which must not read as an edit
+  return key.every((v) => v === null || v === false) ? null : key
 }
 
 export function signatureOfBlock(block: Block): string {
