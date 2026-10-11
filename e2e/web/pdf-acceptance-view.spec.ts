@@ -46,8 +46,11 @@ test('PDF File New opens a blank tab beside a dirty PDF and its saved page reope
     .click()
   const blank = await editor(page, 'pdf')
   await expect(page.locator('.tab')).toHaveCount(2)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled')
+  // Named and clean like Home ▸ New PDF: only the edited source tab is dirty.
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Untitled PDF')
   await expect(blank.getByTestId('page-count')).toContainText('1')
+  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/is-dirty/)
+  await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
   // The source tab keeps its unsaved edit.
   await expect(page.locator('.tab', { hasText: 'sample.pdf' })).toHaveClass(/is-dirty/)
   const saved = await saveDownload(page, info, 'new-blank.pdf')

@@ -1,7 +1,6 @@
 import { t } from 'i18next';
-import { getPlatform, PDF_FILTER, type OpenedFile, type Platform } from '@/platform';
+import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
 import { isPdfError } from '@/engine/errors';
-import { createBlankDocument } from '@/engine/pdfium/create';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 
@@ -66,11 +65,9 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
   }
 }
 
-let pendingNew: { host: Platform; document: object | null; task: Promise<boolean> } | null = null;
-
 export function canCreateNewPdf(): boolean {
   try {
-    return !!getPlatform().openNew && !useDocumentStore.getState().loading;
+    return !!getPlatform().newDocument && !useDocumentStore.getState().loading;
   } catch {
     return false;
   }
@@ -78,33 +75,7 @@ export function canCreateNewPdf(): boolean {
 
 /** A new document belongs to the shell; creating it never mutates the source. */
 export function newBlank(): Promise<boolean> {
-  if (!canCreateNewPdf()) return Promise.resolve(false);
-  const host = getPlatform();
-  const document = useDocumentStore.getState().doc;
-  if (pendingNew?.host === host && pendingNew.document === document) return pendingNew.task;
-  const isCurrent = () =>
-    getPlatform() === host &&
-    useDocumentStore.getState().doc === document &&
-    !useDocumentStore.getState().loading;
-  const task = (async () => {
-    try {
-      const bytes = await createBlankDocument();
-      return isCurrent() && (host.openNew?.({ name: t('app.untitled'), bytes }) ?? false);
-    } catch (error) {
-      if (isCurrent())
-        useUiStore
-          .getState()
-          .showError(
-            t('dialogs.error.title'),
-            error instanceof Error ? error.message : String(error),
-          );
-      return false;
-    }
-  })().finally(() => {
-    if (pendingNew?.task === task) pendingNew = null;
-  });
-  pendingNew = { host, document, task };
-  return task;
+  return Promise.resolve(canCreateNewPdf() && getPlatform().newDocument!());
 }
 
 const actions = {

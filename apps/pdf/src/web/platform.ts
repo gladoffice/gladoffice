@@ -18,6 +18,12 @@ export function gladofficePlatform(
   } = {},
 ): Platform {
   return {
+    // The shell's own New route, as Home and Docs use: an "Untitled PDF" tab that starts clean.
+    newDocument() {
+      if (options.isCurrent?.() === false) return false;
+      window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'pdf' } }));
+      return true;
+    },
     ...(options.openNew
       ? {
           openNew(file: OpenedFile) {

@@ -80,6 +80,10 @@ test('PDF check and cross place ordinary compact stamps that survive save', asyn
     await page.mouse.click(box.x + offset, box.y + 200)
     await expect(frame.getByTestId('status-bar')).toContainText('Modified')
   }
+  // Marks are not comments: no "(no text)" cards beside the page (PDF-077, PDF-116).
+  await expect(frame.locator('[data-testid^="annot-0-"][data-subtype="13"]')).toHaveCount(2)
+  await expect(frame.getByTestId('margin-thread')).toHaveCount(0)
+  await expect(frame.getByTestId('comment-margin')).toHaveCount(0)
   const saved = await saveDownload(page, info, 'marks.pdf')
   await inspectPdf(saved.bytes, (document) => {
     const stamps = readAnnotations(document, 0).filter(

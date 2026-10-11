@@ -96,15 +96,21 @@ export function buildCommentThreads(
     if (item !== root) groups.get(root)!.push(item);
   }
   const reservedIds = new Set([...named.keys()].map((name) => `${pageIndex}:${name}`));
-  return [...groups].map(([root, replies]) => {
-    let id = `${pageIndex}:${root.name}`;
-    if (!root.name || duplicate.has(root.name)) {
-      id = `${pageIndex}:@${root.index}`;
-      while (reservedIds.has(id)) id += '@';
-      reservedIds.add(id);
-    }
-    return { id, pageIndex, root, replies };
-  });
+  // The margin holds comments: notes, and markup that carries text or replies. A textless
+  // stamp, check/cross mark, drawing or bare highlight is not a comment (legacy parity).
+  const isComment = (root: AnnotationInfo, replies: readonly AnnotationInfo[]) =>
+    root.subtype === ANNOT.TEXT || !!root.contents.trim() || replies.length > 0;
+  return [...groups]
+    .filter(([root, replies]) => isComment(root, replies))
+    .map(([root, replies]) => {
+      let id = `${pageIndex}:${root.name}`;
+      if (!root.name || duplicate.has(root.name)) {
+        id = `${pageIndex}:@${root.index}`;
+        while (reservedIds.has(id)) id += '@';
+        reservedIds.add(id);
+      }
+      return { id, pageIndex, root, replies };
+    });
 }
 
 /** A selected reply selects its root's card; the sidebar still owns its selection. */
