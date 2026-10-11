@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentHostPort, AgentSurface, OfficeFile, Reply } from '@gladoffice/platform'
+import type {
+  AgentHostPort,
+  AgentSurface,
+  EditorContext,
+  OfficeFile,
+  Reply,
+} from '@gladoffice/platform'
 import type { HostedAgentSurface } from '@gladoffice/platform/agent-surface'
 import type { FrozenSelection } from './tools'
 
@@ -8,7 +14,7 @@ export interface SheetsAgentBinding {
   /** The shell's agent host: launches and run attachment reads. */
   readonly host?: AgentHostPort
   /** Opens an unsaved AI output (create_document) in a new tab. */
-  readonly openNew?: (file: OfficeFile) => void
+  readonly openNew?: EditorContext['openNew']
   readonly surface: AgentSurface
   register(surface: HostedAgentSurface<FrozenSelection> | null): void
   /** EditorHandle.releaseAgentSelection: drop a capture the shell no longer holds. */
@@ -31,7 +37,7 @@ export interface SheetsAgentBinding {
 export function createSheetsAgentBinding(
   sessionId: string,
   host?: AgentHostPort,
-  openNew?: (file: OfficeFile) => void,
+  openNew?: EditorContext['openNew'],
 ): SheetsAgentBinding {
   let controller: HostedAgentSurface<FrozenSelection> | null = null
   let navigator: ((href: string) => void) | null = null

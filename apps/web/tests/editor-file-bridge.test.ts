@@ -79,3 +79,13 @@ it('live export acknowledgements retain success cancellation and failure semanti
   expect(await canceled).toBe(false)
   await failure
 })
+it('an AI output opens in the background, a user copy in front', () => {
+  const send = vi.fn()
+  const bridge = createEditorFileBridge({ kind: 'sheets', send })
+  bridge.openNew(file, { background: true })
+  bridge.openNew(file)
+  expect(send.mock.calls.map(([message]) => message)).toEqual([
+    { type: 'new-document', kind: 'sheets', file, background: true },
+    { type: 'new-document', kind: 'sheets', file },
+  ])
+})

@@ -52,7 +52,7 @@ interface EditorContext {
   onDirty(dirty: boolean): void
   onTitle(title: string): void
   request(command: 'save' | 'save-as' | 'open' | 'home'): void
-  openNew?(file: OfficeFile): void // a derived, unsaved document in a new tab, in its own editor
+  openNew?(file: OfficeFile, options?: { background?: boolean }): void // a derived, unsaved document in a new tab, in its own editor; AI outputs open in the background
   exportFile?(file: OfficeFile): Promise<boolean> // save an export via the shell; false if closed
   blank?: DesignBlank // a new design's canvas (Home's Web & App card)
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found

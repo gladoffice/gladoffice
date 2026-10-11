@@ -252,7 +252,10 @@ export async function mountEditor(
   const agent = context.agentSessionId
     ? createPdfAgentSurface({
         sessionId: context.agentSessionId,
-        ...(openNew ? { openOutput: (file: OfficeFile) => openNew(file) } : {}),
+        // behind the PDF, whose dock holds the conversation
+        ...(openNew
+          ? { openOutput: (file: OfficeFile) => openNew(file, { background: true }) }
+          : {}),
       })
     : undefined;
   const shared =

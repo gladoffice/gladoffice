@@ -24,8 +24,14 @@ export function createEditorFileBridge(options: {
         }
       })
     },
-    openNew(file: OfficeFile): void {
-      if (!disposed) options.send({ type: 'new-document', kind: options.kind, file })
+    openNew(file: OfficeFile, open?: { background?: boolean }): void {
+      if (disposed) return
+      options.send({
+        type: 'new-document',
+        kind: options.kind,
+        file,
+        ...(open?.background ? { background: true } : {}),
+      })
     },
     receive(message: ShellToEditor): boolean {
       if (message.type !== 'exported') return false

@@ -62,8 +62,10 @@ interface AgentContext {
   editor wrote. A thrown exception never crosses: the surface helper and the RPC
   server answer a fixed generic message instead.
 - **Output in another tab.** A tool that derives a new document (Sheets' CSV copy,
-  PDF extracts) opens it with the ordinary `EditorContext.openNew(file)`: a new,
-  unsaved tab. Each tab is undone or closed on its own; there is no cross-tab undo.
+  PDF extracts) opens it with the ordinary `EditorContext.openNew(file, { background:
+true })`: a new, unsaved tab behind the one whose dock holds the conversation. Each
+  tab is undone or closed on its own; there is no cross-tab undo. Acceptance: `an AI
+output opens in the background, a user copy in front`.
 - **Saving** stays a user action. No tool saves, exports or downloads.
 
 `createAgentSurface(host)` (`@gladoffice/platform/agent-surface`) implements the

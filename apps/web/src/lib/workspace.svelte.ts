@@ -603,7 +603,13 @@ function receive(tab: Tab, data: EditorToShell): void {
   } else if (data.type === 'new-document') {
     if (!editorKinds.includes(data.kind)) return
     // a derived file opens in its own editor (a design's generated HTML in Code & Text)
-    const created = createTab((data.file && kindForFile(data.file)) || data.kind, data.file)
+    // an AI output opens behind the tab whose conversation made it
+    const created = createTab(
+      (data.file && kindForFile(data.file)) || data.kind,
+      data.file,
+      undefined,
+      !data.background,
+    )
     // A derived copy exists nowhere yet: closing it asks to save.
     if (data.file) created.dirty = true
   } else if (data.type === 'save-formats') {

@@ -78,7 +78,7 @@ export type EditorToShell =
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }
   /** a blank document of a kind, or an unsaved one the editor derived (`file`) */
-  | { type: 'new-document'; kind: EditorKind; file?: OfficeFile }
+  | { type: 'new-document'; kind: EditorKind; file?: OfficeFile; background?: boolean }
   | { type: 'command'; command: 'save' | 'save-as' | 'open' | 'home' | 'palette' }
   /** what opening a .pptx found, and which Slides editor shows it */
   | { type: 'import-report'; summary: ImportSummary }

@@ -10,6 +10,7 @@ import type {
   AgentHostPort,
   AgentToolCapability,
   AgentToolDef,
+  EditorContext,
   OfficeFile,
   Reply,
   ToolExecution,
@@ -102,7 +103,7 @@ export interface SheetsAgentOptions {
   /** Run attachment bytes from the shell (merge_attached_workbooks). */
   readAttachment?: AgentHostPort['readAttachment']
   /** Opens an unsaved document in a new tab (create_document). */
-  openNew?(file: OfficeFile): void
+  openNew?: EditorContext['openNew']
 }
 interface HistoryItem {
   unitID: string
@@ -380,14 +381,18 @@ export function createSheetsAgentSurface(
       '_',
     )
     const name = `${base.slice(0, 200)}.csv`
-    options.openNew!({
-      id: crypto.randomUUID(),
-      name,
-      mimeType: 'text/csv',
-      // UTF-8 BOM, as in the existing CSV export, so spreadsheet apps detect UTF-8.
-      bytes: new TextEncoder().encode(`\uFEFF${content}`),
-      lastModified: Date.now(),
-    })
+    options.openNew!(
+      {
+        id: crypto.randomUUID(),
+        name,
+        mimeType: 'text/csv',
+        // UTF-8 BOM, as in the existing CSV export, so spreadsheet apps detect UTF-8.
+        bytes: new TextEncoder().encode(`\uFEFF${content}`),
+        lastModified: Date.now(),
+      },
+      // behind the workbook, whose dock holds the conversation
+      { background: true },
+    )
     return {
       output: `Created the unsaved document ${name} in a new tab. It is not saved; the workbook is unchanged.`,
       summary,

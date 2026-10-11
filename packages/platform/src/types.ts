@@ -34,8 +34,11 @@ export interface EditorContext {
   onTitle(title: string): void
   /** Ask the shell to run a file command (the File menu of an in-page editor). */
   request?(command: 'save' | 'save-as' | 'open' | 'home'): void
-  /** Open a new, unsaved document the editor derived from this one (e.g. a resized copy). */
-  openNew?(file: OfficeFile): void
+  /**
+   * Open a new, unsaved document the editor derived from this one (e.g. a resized copy).
+   * `background`: an AI output opens without taking the user away from the conversation.
+   */
+  openNew?(file: OfficeFile, options?: { background?: boolean }): void
   /**
    * Save an export (a PNG, a zip…) through the shell: the save picker, a download or
    * the desktop dialog. True once written; false if the user closed the dialog.
