@@ -338,8 +338,6 @@ export async function createSheetsBridge(context: EditorContext) {
     ),
     readLocalImage: async ({ path }: { path: string }) => services.api.readAttachmentImage(path),
     fetchImage: services.unsupported('Remote image downloads; open a local image instead'),
-    // The browser draws its own picker, so there is no source list to offer.
-    captureScreenSources: services.unsupported('A list of capturable windows'),
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
       const bytes = await pagesToPdf(request)
@@ -362,7 +360,6 @@ export async function createSheetsBridge(context: EditorContext) {
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const }
     },
-    replyRecoveryPrompt: () => {},
     reportMcpResult: services.unsupported('Desktop command integration'),
     signalMcpReady: () => {},
   }
@@ -371,7 +368,6 @@ export async function createSheetsBridge(context: EditorContext) {
     'onWorkbookRenamed',
     'onSidecarCrashed',
     'onCloseSaveRequest',
-    'onRecoveryPrompt',
     'onMcpCommand',
   ])
     Object.assign(api, {

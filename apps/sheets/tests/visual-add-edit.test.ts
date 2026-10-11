@@ -13,11 +13,8 @@ import {
   updateVisualAdd,
   toSaveVisualAdds,
 } from '../src/renderer/edit-journal'
-import {
-  workbookChartEditSchema,
-  workbookVisualAddSchema,
-  type WorkbookVisualObject,
-} from '../src/shared/desktop-api'
+import { workbookVisualAddSchema, type WorkbookVisualObject } from '../src/shared/desktop-api'
+import { workbookChartEditSchema } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 
 const textBox = (): WorkbookVisualObject => ({
   id: 'added-shape-abc-1',
