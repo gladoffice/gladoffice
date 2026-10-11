@@ -2,11 +2,10 @@
 // A chart from the pptx-render tree as a standalone SVG picture: what Slides shows for a
 // chart its model cannot edit (docs/spec/pptx-mapping.md, Not yet editable). The chart
 // part is saved as it was while the picture is left alone.
+import { escapeXmlAttr } from '@gladoffice/pptx-engine'
 import type { ChartRenderNode, RenderFill } from '@gladoffice/pptx-render'
 
 const n = (v: number) => String(Math.round(v * 100) / 100)
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 /** colours come from the file: only plain colour syntax gets through */
 const color = (c: string | undefined, fallback = 'none') =>
   c && /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i.test(c.trim()) ? c.trim() : fallback
@@ -58,7 +57,7 @@ export function chartSvg(node: ChartRenderNode): string {
     )
   for (const p of node.paths ?? [])
     out.push(
-      `<path d="${esc(p.d)}" fill="${color(p.fill)}"` +
+      `<path d="${escapeXmlAttr(p.d)}" fill="${color(p.fill)}"` +
         (p.stroke ? ` stroke="${color(p.stroke)}" stroke-width="${n(p.strokeWidthPx ?? 1)}"` : '') +
         (p.dy ? ` transform="translate(0 ${n(p.dy)})"` : '') +
         '/>',
@@ -88,7 +87,7 @@ export function chartSvg(node: ChartRenderNode): string {
       `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}" fill="${color(s.color)}"/>`,
     )
   for (const l of node.labels) {
-    const family = l.fontFamily ? `'${esc(l.fontFamily)}', ` : ''
+    const family = l.fontFamily ? `'${escapeXmlAttr(l.fontFamily)}', ` : ''
     const box =
       l.fill || l.stroke
         ? `<rect x="${n(l.x)}" y="${n(l.y)}" width="${n(l.w ?? 0)}" height="${n(l.fontSizePx * 1.3)}" fill="${color(l.fill)}" stroke="${color(l.stroke)}"/>`
@@ -97,7 +96,7 @@ export function chartSvg(node: ChartRenderNode): string {
       ? ` transform="rotate(${n(l.rotationDeg)} ${n(l.x)} ${n(l.y)})"`
       : ''
     out.push(
-      `${box}<text x="${n(l.x)}" y="${n(l.y + l.fontSizePx * 0.9)}" font-family="${family}Calibri, Carlito, sans-serif" font-size="${n(l.fontSizePx)}" fill="${color(l.color, '#000000')}"${l.bold ? ' font-weight="700"' : ''}${l.italic ? ' font-style="italic"' : ''}${rotate}>${esc(l.text)}</text>`,
+      `${box}<text x="${n(l.x)}" y="${n(l.y + l.fontSizePx * 0.9)}" font-family="${family}Calibri, Carlito, sans-serif" font-size="${n(l.fontSizePx)}" fill="${color(l.color, '#000000')}"${l.bold ? ' font-weight="700"' : ''}${l.italic ? ' font-style="italic"' : ''}${rotate}>${escapeXmlAttr(l.text)}</text>`,
     )
   }
   if (node.border)

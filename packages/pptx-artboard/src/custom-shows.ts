@@ -4,7 +4,7 @@
 // relationships.
 import type { ArtboardDocument, CustomShow } from '@gladoffice/artboard/model'
 import { uid } from '@gladoffice/artboard/model'
-import { unescapeXml, type OpenedPptx } from '@gladoffice/pptx-engine'
+import { escapeXmlAttr, unescapeXml, type OpenedPptx } from '@gladoffice/pptx-engine'
 
 const PRES = 'ppt/presentation.xml'
 const SLIDE_REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide'
@@ -19,8 +19,6 @@ function slideRels(opened: OpenedPptx): Map<string, string> {
 
 /** A show read from a file keeps its `id` there (hyperlinks to a show name it). */
 const SOURCE_ID = /^pptx-(\d+)$/
-const escape = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /** The deck's custom shows, their slides as page ids (`pageIds` in slide order). */
 export function readCustomShows(opened: OpenedPptx, pageIds: string[]): CustomShow[] | undefined {
@@ -71,7 +69,7 @@ export function writeCustomShows(opened: OpenedPptx, doc: ArtboardDocument): voi
   }
   const shows = all.map(
     (show) =>
-      `<p:custShow name="${escape(show.name)}" id="${idOf(show)}"><p:sldLst>${show.pages
+      `<p:custShow name="${escapeXmlAttr(show.name)}" id="${idOf(show)}"><p:sldLst>${show.pages
         .flatMap((id) => (ridOf.get(id) ? [`<p:sld r:id="${ridOf.get(id)}"/>`] : []))
         .join('')}</p:sldLst></p:custShow>`,
   )

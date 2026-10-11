@@ -2,7 +2,7 @@
 // Preserve resources referenced by retained table XML without fetching external images.
 import { XMLBuilder, XMLParser } from 'fast-xml-parser'
 import type { PptxTableImageSource } from '@gladoffice/artboard/model'
-import type { PackageArchive } from '@gladoffice/pptx-engine'
+import { escapeXmlAttr, type PackageArchive } from '@gladoffice/pptx-engine'
 import { toBase64 } from './media'
 import { partPath } from './part-path'
 
@@ -24,8 +24,6 @@ const R = 'http://schemas.openxmlformats.org/package/2006/relationships'
 const relsPath = (owner: string) => owner.replace(/([^/]+)$/, '_rels/$1.rels')
 const put = (archive: PackageArchive, path: string, value: string) =>
   archive.entries.set(path, new TextEncoder().encode(value))
-const escape = (value: string) =>
-  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 function contentType(types: Node, path: string): unknown {
   const extension = path.split('.').at(-1)?.toLowerCase()
   return (list(types.Override).find((t) => t['@_PartName'] === '/' + path) ??
@@ -160,6 +158,6 @@ export function writeTableImages(
       if (!rid) missing()
     }
     const rid = mapped.get(id)
-    return rid ? ` r:${attr}="${escape(rid)}"` : ''
+    return rid ? ` r:${attr}="${escapeXmlAttr(rid)}"` : ''
   })
 }

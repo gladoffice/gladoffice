@@ -12,13 +12,12 @@ import {
   type TableElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
-import { generateParagraphXml, type Paragraph } from '@gladoffice/pptx-engine'
+import { escapeXmlAttr, generateParagraphXml, type Paragraph } from '@gladoffice/pptx-engine'
 import { emu, hexColor } from './units'
 import { TABLE_FLAGS, tableProvenance, cellProvenance, tableStyleId } from './table-styles'
 
 /** PowerPoint's built-in "No Style, No Grid": the cells' own fills and lines are all there is */
 const NO_STYLE = '{2D5ABB26-0587-4C30-8999-92F81FD0307C}'
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
 const solid = (css: string) => {
   const hex = hexColor(css)
@@ -98,11 +97,11 @@ export function tableXml(
   const style = tableStyleId(t.styleId) ?? (t.pptxStyle ? undefined : NO_STYLE)
   const grid = t.columns.map((w) => `<a:gridCol w="${emu(w)}"/>`).join('')
   return (
-    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${esc(t.name ?? `Table ${id}`)}"/>` +
+    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="${escapeXmlAttr(t.name ?? `Table ${id}`)}"/>` +
     '<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>' +
     `<p:xfrm${t.rotation ? ` rot="${Math.round(t.rotation * 60000)}"` : ''}><a:off x="${emu(t.x)}" y="${emu(t.y)}"/><a:ext cx="${emu(t.width)}" cy="${emu(t.height)}"/></p:xfrm>` +
     '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table">' +
-    `<a:tbl><a:tblPr${t.rtl ? ' rtl="1"' : ''}${flags}>${style ? `<a:tableStyleId>${esc(style)}</a:tableStyleId>` : ''}</a:tblPr><a:tblGrid>${grid}</a:tblGrid>${rows}</a:tbl>` +
+    `<a:tbl><a:tblPr${t.rtl ? ' rtl="1"' : ''}${flags}>${style ? `<a:tableStyleId>${escapeXmlAttr(style)}</a:tableStyleId>` : ''}</a:tblPr><a:tblGrid>${grid}</a:tblGrid>${rows}</a:tbl>` +
     '</a:graphicData></a:graphic></p:graphicFrame>'
   )
 }

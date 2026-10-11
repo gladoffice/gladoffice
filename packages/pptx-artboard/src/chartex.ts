@@ -3,6 +3,7 @@
 // histogram, Pareto, box and whisker, treemap (docs/spec/pptx-mapping.md, Charts). They
 // are read here and drawn as an SVG picture, like the funnel and the sunburst.
 import { XMLParser } from 'fast-xml-parser'
+import { escapeXmlAttr } from '@gladoffice/pptx-engine'
 
 export type ChartExKind = 'waterfall' | 'histogram' | 'pareto' | 'boxWhisker' | 'treemap'
 
@@ -121,8 +122,6 @@ export function parseChartEx(xml: string, palette: string[] = OFFICE): ChartEx |
 
 const INK = '#595959'
 const GRID = '#D9D9D9'
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const n = (v: number) => String(Math.round(v * 100) / 100)
 
 /** round axis steps: 1, 2 or 5 times a power of ten */
@@ -155,7 +154,7 @@ function frame(c: ChartEx, w: number, h: number, lo: number, hi: number, right =
   let top = fs
   if (c.title) {
     out.push(
-      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${esc(c.title)}</text>`,
+      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${escapeXmlAttr(c.title)}</text>`,
     )
     top = fs * 3
   }
@@ -174,7 +173,7 @@ function frame(c: ChartEx, w: number, h: number, lo: number, hi: number, right =
     const y = yOf(v)
     out.push(
       `<line x1="${n(f.x)}" y1="${n(y)}" x2="${n(f.x + f.w)}" y2="${n(y)}" stroke="${GRID}" stroke-width="1"/>`,
-      `<text x="${n(f.x - fs * 0.4)}" y="${n(y + fs * 0.35)}" text-anchor="end" font-size="${fs}" fill="${INK}">${esc(label(v))}</text>`,
+      `<text x="${n(f.x - fs * 0.4)}" y="${n(y + fs * 0.35)}" text-anchor="end" font-size="${fs}" fill="${INK}">${escapeXmlAttr(label(v))}</text>`,
     )
   }
   return { f, yOf }
@@ -185,7 +184,7 @@ function categoryLabels(f: Frame, labels: string[], slot: number) {
     const max = Math.max(1, Math.floor(slot / (f.fs * 0.55)))
     const shown = l.length > max ? `${l.slice(0, Math.max(1, max - 1))}…` : l
     f.out.push(
-      `<text x="${n(f.x + slot * (i + 0.5))}" y="${n(f.y + f.h + f.fs * 1.3)}" text-anchor="middle" font-size="${f.fs}" fill="${INK}">${esc(shown)}</text>`,
+      `<text x="${n(f.x + slot * (i + 0.5))}" y="${n(f.y + f.h + f.fs * 1.3)}" text-anchor="middle" font-size="${f.fs}" fill="${INK}">${escapeXmlAttr(shown)}</text>`,
     )
   })
 }
@@ -395,7 +394,7 @@ function treemap(c: ChartEx, w: number, h: number): string[] {
   let top = 0
   if (c.title) {
     out.push(
-      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${esc(c.title)}</text>`,
+      `<text x="${n(w / 2)}" y="${n(fs * 1.6)}" text-anchor="middle" font-size="${n(fs * 1.4)}" fill="${INK}">${escapeXmlAttr(c.title)}</text>`,
     )
     top = fs * 2.6
   }
@@ -435,7 +434,7 @@ function treemap(c: ChartEx, w: number, h: number): string[] {
       )
       if (b.w > fs * 2 && b.h > fs * 1.5)
         out.push(
-          `<text x="${n(b.x + fs * 0.4)}" y="${n(b.y + fs * 1.2)}" font-size="${fs}" fill="#FFFFFF">${esc(leaves[i] ?? '')}</text>`,
+          `<text x="${n(b.x + fs * 0.4)}" y="${n(b.y + fs * 1.2)}" font-size="${fs}" fill="#FFFFFF">${escapeXmlAttr(leaves[i] ?? '')}</text>`,
         )
     })
   })

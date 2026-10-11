@@ -10,6 +10,7 @@ import {
   type TableElement,
 } from '@gladoffice/artboard/model'
 import {
+  escapeXmlAttr,
   parseClrMap,
   parseTheme,
   resolveColorNode,
@@ -85,7 +86,7 @@ function materializeText(value: string, theme: Theme | undefined): string {
               : script === 'cs'
                 ? theme?.minorCsFont
                 : theme?.minorFont
-        return font ? before + font.replace(/&/g, '&amp;').replace(/"/g, '&quot;') + after : match
+        return font ? before + escapeXmlAttr(font) + after : match
       },
     )
 }
