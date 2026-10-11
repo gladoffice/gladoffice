@@ -7,7 +7,7 @@ use std::io::{Cursor, Write};
 use std::sync::Arc;
 use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
 
-/// Browser limits are deliberately lower than the disk-streaming sidecar.
+/// Workbooks live in worker memory, so inputs are bounded.
 pub const MAX_WORKBOOK_BYTES: usize = 128 * 1024 * 1024;
 pub const MAX_ENTRY_BYTES: u64 = 64 * 1024 * 1024;
 pub const MAX_TOTAL_UNCOMPRESSED_BYTES: u64 = 256 * 1024 * 1024;
@@ -24,7 +24,7 @@ pub fn open_archive(bytes: &[u8]) -> Result<ZipArchive<SourceFile>, SidecarError
             "Workbook exceeds the browser's 128 MiB input limit.".into(),
         ));
     }
-    let mut zip = ZipArchive::new(SourceFile::memory(Arc::from(bytes)))?;
+    let mut zip = ZipArchive::new(SourceFile::new(Arc::from(bytes)))?;
     archive::validate_entries(&mut zip)?;
     let mut total = 0u64;
     for i in 0..zip.len() {
@@ -67,7 +67,8 @@ pub fn read_entries(bytes: &[u8], names: &[String]) -> Result<Vec<BytesEntry>, S
     let mut total = 0u64;
     let mut entries = Vec::new();
     for name in names {
-        let mut entry = crate::zip_entry(&mut zip, name)?;
+        let mut entry = crate::zip_entry(&mut zip, name)
+            .map_err(|_| SidecarError::Workbook(format!("Workbook is missing {name}.")))?;
         let declared = entry.size();
         total = total.saturating_add(declared);
         if total > MAX_TOTAL_UNCOMPRESSED_BYTES {
@@ -98,7 +99,9 @@ pub fn scan_entries(
     let mut zip = open_archive(bytes)?;
     let mut found = Vec::new();
     for name in names {
-        if archive::entry_text_contains(crate::zip_entry(&mut zip, name)?, needle)? {
+        let entry = crate::zip_entry(&mut zip, name)
+            .map_err(|_| SidecarError::Workbook(format!("Workbook is missing {name}.")))?;
+        if archive::entry_text_contains(entry, needle)? {
             found.push(name.clone());
         }
     }
@@ -120,20 +123,14 @@ pub fn save_archive(
         .iter()
         .map(|e| e.name.as_str())
         .collect::<HashSet<_>>();
-    let names_only = |entries: &[BytesEntry]| {
-        entries
-            .iter()
-            .map(|e| archive::EntryContent {
-                name: e.name.clone(),
-                content_path: Default::default(),
-            })
-            .collect::<Vec<_>>()
-    };
+    fn names_of(entries: &[BytesEntry]) -> Vec<&str> {
+        entries.iter().map(|e| e.name.as_str()).collect()
+    }
     archive::validate_edit_sets(
         &source_names,
-        &names_only(replacements),
-        removals,
-        &names_only(additions),
+        &names_of(replacements),
+        &removals.iter().map(String::as_str).collect::<Vec<_>>(),
+        &names_of(additions),
     )?;
     let replacements = replacements
         .iter()

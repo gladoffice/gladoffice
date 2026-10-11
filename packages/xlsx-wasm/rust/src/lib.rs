@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use wasm_bindgen::prelude::*;
 use xlsx_sidecar::{
     CellRange, WorkbookSessions, browser,
-    recalc::{BrowserRecalcCache, RecalcEdit, RecalcRead},
+    recalc::{RecalcCache, RecalcEdit, RecalcRead},
 };
 
 fn error(value: impl std::fmt::Display) -> JsValue {
@@ -28,7 +28,7 @@ fn from_js<T: serde::de::DeserializeOwned>(value: JsValue) -> Result<T, JsValue>
 pub struct XlsxEngine {
     sessions: WorkbookSessions,
     originals: HashMap<String, (String, Vec<u8>)>,
-    recalc: BrowserRecalcCache,
+    recalc: RecalcCache,
 }
 #[wasm_bindgen]
 impl XlsxEngine {
@@ -37,7 +37,7 @@ impl XlsxEngine {
         Self {
             sessions: WorkbookSessions::new(),
             originals: HashMap::new(),
-            recalc: BrowserRecalcCache::default(),
+            recalc: RecalcCache::default(),
         }
     }
     pub fn open(

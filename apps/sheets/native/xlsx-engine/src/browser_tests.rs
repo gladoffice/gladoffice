@@ -11,12 +11,6 @@ fn browser_open_reads_shared_parser_metadata_and_cells_without_files() {
         .unwrap();
     assert_eq!(book.name, "fixture.xlsx");
     assert_eq!(book.sheets.len(), 1);
-    assert!(
-        sessions.sessions[&book.session_id]
-            .cache_directory
-            .as_os_str()
-            .is_empty()
-    );
     let range = CellRange {
         start_row: 0,
         end_row: 2,
@@ -89,7 +83,7 @@ fn browser_clean_archive_is_byte_identical_and_edited_archive_preserves_other_en
 
 #[test]
 fn browser_ironcalc_reuses_model_and_rebuilds_for_undo() {
-    let mut cache = recalc::BrowserRecalcCache::default();
+    let mut cache = recalc::RecalcCache::default();
     let read = recalc::RecalcRead {
         sheet: "Sheet1".into(),
         range: CellRange {

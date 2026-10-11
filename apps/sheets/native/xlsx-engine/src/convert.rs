@@ -6,28 +6,13 @@
 //! fresh workbook, not a byte-preserving edit.
 
 use std::collections::HashMap;
-use std::fs::File;
 use std::io::{Cursor, Read, Seek, Write};
-use std::path::Path;
 
-use calamine::{Data, Reader, Sheets, open_workbook_auto, open_workbook_auto_from_rs};
+use calamine::{Data, Reader, Sheets, open_workbook_auto_from_rs};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
 
 use crate::SidecarError;
-
-pub struct ConvertResult {
-    pub sheets: usize,
-    pub cells: usize,
-}
-
-pub fn convert_to_xlsx(source: &Path, target: &Path) -> Result<ConvertResult, SidecarError> {
-    let mut workbook = open_workbook_auto(source)
-        .map_err(|error| SidecarError::Workbook(format!("Unable to read the workbook: {error}")))?;
-    let (file, result) = convert_workbook(&mut workbook, File::create(target)?)?;
-    file.sync_all()?;
-    Ok(result)
-}
 
 pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
     if source.len() > crate::browser::MAX_WORKBOOK_BYTES {
@@ -37,21 +22,19 @@ pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
     }
     let mut workbook = open_workbook_auto_from_rs(Cursor::new(source))
         .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
-    let (target, _) = convert_workbook(&mut workbook, Cursor::new(Vec::new()))?;
-    Ok(target.into_inner())
+    Ok(convert_workbook(&mut workbook, Cursor::new(Vec::new()))?.into_inner())
 }
 
 fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     workbook: &mut Sheets<R>,
     target: W,
-) -> Result<(W, ConvertResult), SidecarError> {
+) -> Result<W, SidecarError> {
     let names: Vec<String> = workbook.sheet_names().to_vec();
     if names.is_empty() {
         return Err(SidecarError::Workbook("The workbook has no sheets.".into()));
     }
 
     let mut sheet_xmls: Vec<String> = Vec::new();
-    let mut cells = 0usize;
     for name in &names {
         let range = workbook
             .worksheet_range(name)
@@ -69,9 +52,7 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
                 }
             }
         }
-        let (xml, sheet_cells) = worksheet_xml(&range, &formula_map);
-        cells += sheet_cells;
-        sheet_xmls.push(xml);
+        sheet_xmls.push(worksheet_xml(&range, &formula_map));
     }
 
     let mut writer = ZipWriter::new(target);
@@ -93,29 +74,17 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     for (index, xml) in sheet_xmls.iter().enumerate() {
         add(&format!("xl/worksheets/sheet{}.xml", index + 1), xml)?;
     }
-    let target = writer.finish()?;
-    Ok((
-        target,
-        ConvertResult {
-            sheets: names.len(),
-            cells,
-        },
-    ))
+    Ok(writer.finish()?)
 }
 
-fn worksheet_xml(
-    range: &calamine::Range<Data>,
-    formulas: &HashMap<(u32, u32), String>,
-) -> (String, usize) {
+fn worksheet_xml(range: &calamine::Range<Data>, formulas: &HashMap<(u32, u32), String>) -> String {
     // Rows carrying values plus rows carrying only formulas.
     let mut rows: HashMap<u32, Vec<(u32, String)>> = HashMap::new();
-    let mut cells = 0usize;
     let (start_row, start_col) = range.start().unwrap_or((0, 0));
     for (row, column, value) in range.used_cells() {
         let absolute = (start_row + row as u32, start_col + column as u32);
         let formula = formulas.get(&absolute).map(String::as_str);
         if let Some(cell) = cell_xml(absolute, value, formula) {
-            cells += 1;
             rows.entry(absolute.0).or_default().push((absolute.1, cell));
         }
     }
@@ -124,7 +93,6 @@ fn worksheet_xml(
             .get_value((position.0, position.1))
             .is_some_and(|v| *v != Data::Empty);
         if !covered {
-            cells += 1;
             rows.entry(position.0).or_default().push((
                 position.1,
                 format!(
@@ -157,12 +125,9 @@ fn worksheet_xml(
         ),
         _ => "A1:A1".into(),
     };
-    (
-        format!(
-            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="{dimension}"/><sheetData>{body}</sheetData></worksheet>"#,
-        ),
-        cells,
     )
 }
 
@@ -280,10 +245,9 @@ const STYLES_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::io::Read;
 
-    fn read_entry(path: &Path, name: &str) -> String {
-        let mut archive = zip::ZipArchive::new(File::open(path).unwrap()).unwrap();
+    fn read_entry(bytes: &[u8], name: &str) -> String {
+        let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).unwrap();
         let mut entry = archive.by_name(name).unwrap();
         let mut content = String::new();
         entry.read_to_string(&mut content).unwrap();
@@ -294,28 +258,21 @@ mod tests {
     fn converts_a_calamine_readable_workbook_into_minimal_xlsx() {
         // calamine reads xlsx through the same auto-detect path as xls, so a
         // generated xlsx fixture exercises the converter end to end.
-        let dir = tempfile::tempdir().unwrap();
-        let source = dir.path().join("source.xlsx");
-        convert_fixture(&source);
-        let target = dir.path().join("converted.xlsx");
-
-        let result = convert_to_xlsx(&source, &target).unwrap();
-        assert_eq!(result.sheets, 1);
-        assert!(result.cells >= 4);
+        let target = convert_to_xlsx_bytes(&convert_fixture()).unwrap();
 
         let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
         assert!(sheet.contains(
             r#"<c r="A1" t="inlineStr"><is><t xml:space="preserve">Name &amp; Co</t></is></c>"#
         ));
         assert!(sheet.contains(r#"<c r="B1"><v>42</v></c>"#));
+        assert!(sheet.contains(r#"<c r="A2" t="b"><v>1</v></c>"#));
         assert!(sheet.contains(r#"<c r="B2"><f>B1*2</f>"#));
         let workbook = read_entry(&target, "xl/workbook.xml");
         assert!(workbook.contains(r#"<sheet name="Data" sheetId="1" r:id="rId1"/>"#));
     }
 
-    fn convert_fixture(path: &Path) {
-        let file = File::create(path).unwrap();
-        let mut writer = ZipWriter::new(file);
+    fn convert_fixture() -> Vec<u8> {
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
         let options = SimpleFileOptions::default();
         let mut add = |name: &str, content: &str| {
             writer.start_file(name, options).unwrap();
@@ -341,6 +298,6 @@ mod tests {
             "xl/worksheets/sheet1.xml",
             r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:B2"/><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Name &amp; Co</t></is></c><c r="B1"><v>42</v></c></row><row r="2"><c r="A2" t="b"><v>1</v></c><c r="B2"><f>B1*2</f><v>84</v></c></row></sheetData></worksheet>"#,
         );
-        writer.finish().unwrap();
+        writer.finish().unwrap().into_inner()
     }
 }
