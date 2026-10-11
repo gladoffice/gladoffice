@@ -44,7 +44,10 @@ function aimedAt(root: HTMLElement, e: KeyboardEvent): boolean {
 }
 
 /** Full Canva-style keyboard map on window; returns the cleanup. */
-export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => void {
+export function bindShortcuts(
+  config: Pick<EditorConfig, 'request'>,
+  root: HTMLElement,
+): () => void {
   // first arrow press opens one undo step, closed on keyup
   let nudging = false
 
