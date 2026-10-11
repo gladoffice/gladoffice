@@ -122,9 +122,7 @@ export default {
   openFailed: 'לא ניתן לפתוח את הקובץ: {error}',
   readFailed: 'לא ניתן לקרוא את „{name}”: {error}',
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
-  themeSaveFailed: 'לא ניתן לשמור את ערכת הנושא: {error}',
   languageSaveFailed: 'הדפדפן הזה אינו מאפשר לשמור את בחירת השפה.',
-  prefsFailed: 'לא ניתן לטעון את ההעדפות: {error}',
   recoveryAvailable: 'קיים עותק שחזור מקומי של „{name}”.',
   restore: 'שחזור',
   restored:

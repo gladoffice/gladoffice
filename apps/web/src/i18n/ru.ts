@@ -130,9 +130,7 @@ export default {
   openFailed: 'Не удалось открыть файл: {error}',
   readFailed: 'Не удалось прочитать «{name}»: {error}',
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
-  themeSaveFailed: 'Не удалось сохранить тему: {error}',
   languageSaveFailed: 'Этот браузер не позволяет сохранить выбор языка.',
-  prefsFailed: 'Не удалось загрузить настройки: {error}',
   recoveryAvailable: 'Есть локальная копия «{name}» для восстановления.',
   restore: 'Восстановить',
   restored:

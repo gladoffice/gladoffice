@@ -4,8 +4,6 @@
   import { fileTile, githubMark, icon } from '../icons'
   import { t } from '../i18n/runtime.svelte'
   import { theme, toggleTheme } from '../lib/theme.svelte'
-  import { notify } from '../lib/notices.svelte'
-  import { messageForError } from '../file-kind'
   import { workspace, ai, activate, activeTab, closeTab, type Tab } from '../lib/workspace.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import LanguageMenu from './LanguageMenu.svelte'
@@ -36,11 +34,6 @@
           : (index + (forward ? 1 : -1) + buttons.length) % buttons.length
     buttons[next].focus()
     buttons[next].click()
-  }
-  function toggle(): void {
-    toggleTheme().catch((error) =>
-      notify(t('themeSaveFailed', { error: messageForError(error) }), true),
-    )
   }
 </script>
 
@@ -99,7 +92,7 @@
       id="theme-button"
       aria-label={t(theme.effective === 'dark' ? 'themeIsDark' : 'themeIsLight')}
       title={t(theme.effective === 'dark' ? 'switchToLight' : 'switchToDark')}
-      onclick={toggle}>{@html icon(theme.effective === 'dark' ? 'moon' : 'sun')}</button
+      onclick={toggleTheme}>{@html icon(theme.effective === 'dark' ? 'moon' : 'sun')}</button
     >
     {#if activeTab() && (ai.available || agentDock.open)}
       <button

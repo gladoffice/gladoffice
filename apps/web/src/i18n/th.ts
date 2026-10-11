@@ -125,9 +125,7 @@ export default {
   openFailed: 'เปิดไฟล์ไม่ได้: {error}',
   readFailed: 'อ่าน “{name}” ไม่ได้: {error}',
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
-  themeSaveFailed: 'บันทึกธีมไม่ได้: {error}',
   languageSaveFailed: 'เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกภาษาที่เลือก',
-  prefsFailed: 'โหลดการตั้งค่าไม่ได้: {error}',
   recoveryAvailable: 'มีสำเนากู้คืนในเครื่องของ “{name}”',
   restore: 'กู้คืน',
   restored:

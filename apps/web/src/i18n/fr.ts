@@ -134,9 +134,7 @@ export default {
   openFailed: 'Impossible d’ouvrir le fichier : {error}',
   readFailed: 'Impossible de lire « {name} » : {error}',
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
-  themeSaveFailed: 'Impossible d’enregistrer le thème : {error}',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
-  prefsFailed: 'Impossible de charger les préférences : {error}',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
   restore: 'Restaurer',
   restored:

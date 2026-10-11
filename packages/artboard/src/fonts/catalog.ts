@@ -89,10 +89,8 @@ export interface SearchFontsOptions {
 export function searchFonts(
   query: string,
   category: string,
-  opts: number | SearchFontsOptions = {},
+  o: SearchFontsOptions = {},
 ): FontInfo[] {
-  // legacy call sites pass a plain numeric limit as the third argument
-  const o: SearchFontsOptions = typeof opts === 'number' ? { limit: opts } : opts
   const limit = o.limit ?? 400
   const q = query.trim().toLowerCase()
   const hasCjkQuery = /[぀-ヿ㐀-鿿가-힯]/.test(query)

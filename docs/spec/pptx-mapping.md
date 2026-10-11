@@ -675,7 +675,7 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
    - `speaker notes survive export`
    - `entrance animations map to pptx timing` (done, with transitions and their speed)
    - `page links become slide jumps` (done; element links import too)
-   - `gladoffice schema 3 migrates 1 and 2` (done, with `hidden` and `verticalAlign`)
+   - `gladoffice schema 3 keeps hidden slides and vertical alignment` (done)
 4. **Import:** text, pictures, shapes, backgrounds and decorations, with the report.
    - `pptx corpus imports with a report and no crash`: the three local decks, decks built
      by the engine, and an opt-in `CORPUS_DIRS` sweep as in

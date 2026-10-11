@@ -19,11 +19,21 @@ describe('.gladoffice round trip', () => {
   it.each([
     ['garbage', 'not json at all'],
     ['wrong schema', JSON.stringify({ schema: 3, name: 'x', width: 1, height: 1, pages: [] })],
-    ['no pages', JSON.stringify({ schema: 1, name: 'x', width: 100, height: 100, pages: [] })],
+    ['no pages', JSON.stringify({ schema: 3, name: 'x', width: 100, height: 100, pages: [] })],
+    [
+      'an earlier schema',
+      JSON.stringify({
+        schema: 2,
+        name: 'x',
+        width: 100,
+        height: 100,
+        pages: [{ id: 'p', background: '#fff', elements: [] }],
+      }),
+    ],
     [
       'bad element type',
       JSON.stringify({
-        schema: 1,
+        schema: 3,
         name: 'x',
         width: 100,
         height: 100,
@@ -130,10 +140,10 @@ describe('pictures in .gladoffice', () => {
   })
 })
 
-describe('.gladoffice schema 2 (text runs)', () => {
-  const v1 = (text: string, extra: Record<string, unknown> = {}) =>
+describe('.gladoffice text runs', () => {
+  const textDoc = (text: string, extra: Record<string, unknown> = {}) =>
     JSON.stringify({
-      schema: 1,
+      schema: 3,
       name: 'old',
       width: 100,
       height: 100,
@@ -146,8 +156,8 @@ describe('.gladoffice schema 2 (text runs)', () => {
       ],
     })
 
-  it('schema 1 documents load as schema 2 with the same text', () => {
-    const doc = parseGladOfficeFile(v1('Hello\nworld'))
+  it('a text box without runs loads with the same text', () => {
+    const doc = parseGladOfficeFile(textDoc('Hello\nworld'))
     expect(doc.schema).toBe(3)
     const el = doc.pages[0].elements[0] as TextElement
     expect(el.text).toBe('Hello\nworld')
@@ -183,13 +193,7 @@ describe('.gladoffice schema 2 (text runs)', () => {
     expect([b.fillPattern, b.bevel]).toEqual([undefined, undefined])
   })
 
-  it('gladoffice schema 3 migrates 1 and 2', () => {
-    for (const schema of [1, 2]) {
-      const doc = parseGladOfficeFile(v1('Title').replace('"schema":1', `"schema":${schema}`))
-      expect(doc.schema).toBe(3)
-      expect(doc.pages[0].hidden).toBeUndefined()
-      expect((doc.pages[0].elements[0] as TextElement).verticalAlign).toBeUndefined()
-    }
+  it('gladoffice schema 3 keeps hidden slides and vertical alignment', () => {
     const doc = createDocument({ name: 'deck', width: 1920, height: 1080 })
     doc.pages[0].hidden = true
     doc.pages[0].elements.push(createText({ text: 'Centred', verticalAlign: 'middle' }))
@@ -217,7 +221,7 @@ describe('.gladoffice schema 2 (text runs)', () => {
 
   it('runs that do not match the text are discarded on load', () => {
     const doc = parseGladOfficeFile(
-      v1('edited by a tool', { paragraphs: [{ runs: [{ text: 'old', fontWeight: 700 }] }] }),
+      textDoc('edited by a tool', { paragraphs: [{ runs: [{ text: 'old', fontWeight: 700 }] }] }),
     )
     const el = doc.pages[0].elements[0] as TextElement
     expect(el.text).toBe('edited by a tool')

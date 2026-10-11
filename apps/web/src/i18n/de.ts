@@ -134,9 +134,7 @@ export default {
   openFailed: 'Die Datei konnte nicht geöffnet werden: {error}',
   readFailed: '„{name}“ konnte nicht gelesen werden: {error}',
   storageUnavailable: 'Der Browserspeicher ist nicht verfügbar: {error}',
-  themeSaveFailed: 'Das Design konnte nicht gespeichert werden: {error}',
   languageSaveFailed: 'Dieser Browser erlaubt nicht, die Sprachauswahl zu speichern.',
-  prefsFailed: 'Einstellungen konnten nicht geladen werden: {error}',
   recoveryAvailable: 'Eine lokale Wiederherstellungskopie von „{name}“ ist verfügbar.',
   restore: 'Wiederherstellen',
   restored:

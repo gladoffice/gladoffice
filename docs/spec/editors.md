@@ -729,7 +729,7 @@ capture leaves the design unsaved`.
 Text boxes carry per-run styling, so one word can be bold or another colour. It is the
 text model of Design, Web & App and Slides (PPTX text runs map onto it).
 
-- **Model** (`TextElement`, `.gladoffice` schema 2):
+- **Model** (`TextElement`, `.gladoffice` schema 3):
   - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
     `underline`, `strike`, `color`, `letterSpacing`) and its box-level properties (`align`,
     `lineHeight`, `listStyle`, `textTransform`, `shadow`, `backgroundColor`, outline,
@@ -1664,12 +1664,13 @@ Two fields PowerPoint decks need most, both optional and absent by default
   (`cropX`, `cropY`, `cropScale`) applies. Everything draws through `cropGeometry`, so
   the canvas and every export agree. Cropping the picture in the editor goes back to
   cover-fit.
-- `serializeDoc` writes schema 3; `parseGladOfficeFile` reads 1, 2 and 3. Unknown values are
-  dropped.
+- `serializeDoc` writes schema 3 and `parseGladOfficeFile` reads only schema 3 (earlier
+  schemas never shipped). Unknown values are dropped.
 - PPTX import reads both (no more `text.vertical-align` approximation); export writes
   `anchor` and `show="0"`.
 - **Acceptance:**
-  - `gladoffice schema 3 migrates 1 and 2`
+  - `gladoffice schema 3 keeps hidden slides and vertical alignment`
+  - `rejects an earlier schema`
   - `a fixed-height text box aligns its text top, middle or bottom`
   - `hidden slides are skipped when presenting`
   - `pptx anchors and hidden slides round-trip`

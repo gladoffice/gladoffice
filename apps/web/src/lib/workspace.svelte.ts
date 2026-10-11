@@ -1147,7 +1147,6 @@ export async function restoreSession(startupRoute: string): Promise<void> {
     )
     let recovered = 0
     for (const saved of session.tabs) {
-      if (['markdown', 'html'].includes(saved.kind)) saved.kind = 'code'
       if (!editorKinds.includes(saved.kind)) continue
       const original = await platform.files.get(saved.fileId)
       const recovery = await platform.autosave.get(saved.fileId)

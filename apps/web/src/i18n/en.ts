@@ -134,9 +134,7 @@ export const en = {
   openFailed: 'Could not open the file: {error}',
   readFailed: 'Could not read “{name}”: {error}',
   storageUnavailable: 'Browser storage is unavailable: {error}',
-  themeSaveFailed: 'Could not save theme: {error}',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
-  prefsFailed: 'Preferences could not load: {error}',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   restore: 'Restore',
   restored:

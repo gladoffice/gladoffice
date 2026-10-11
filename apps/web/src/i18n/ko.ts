@@ -129,9 +129,7 @@ export default {
   openFailed: '파일을 열 수 없습니다: {error}',
   readFailed: '“{name}”을(를) 읽을 수 없습니다: {error}',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
-  themeSaveFailed: '테마를 저장할 수 없습니다: {error}',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
-  prefsFailed: '환경설정을 불러올 수 없습니다: {error}',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',
   restore: '복원',
   restored:

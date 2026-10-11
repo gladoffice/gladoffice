@@ -44,8 +44,6 @@ export async function mountEditor(
   // fallback face beats refusing to open the workbook.
   await document.fonts.load('16px Calibri', '0123456789').catch(() => {})
   const bridge = await createSheetsBridge(context)
-  const theme = await context.platform.settings.get('theme', 'system')
-  if (theme !== 'system') document.documentElement.setAttribute('data-theme', theme)
   applyAiPanelPrefs(await window.desktopApi.getAiPanelPrefs())
   container.textContent = ''
   // The Svelte frame first: Univer starts inside it, and its key listeners must

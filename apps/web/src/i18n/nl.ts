@@ -130,9 +130,7 @@ export default {
   openFailed: 'Het bestand kan niet worden geopend: {error}',
   readFailed: '‘{name}’ kan niet worden gelezen: {error}',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
-  themeSaveFailed: 'Het thema kan niet worden opgeslagen: {error}',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
-  prefsFailed: 'Voorkeuren konden niet worden geladen: {error}',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',
   restore: 'Herstellen',
   restored:
