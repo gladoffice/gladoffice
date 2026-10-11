@@ -408,13 +408,62 @@ function sanitizeBasics(el: CanvasElement) {
   }
   for (const k of ['backgroundColor', 'strokeColor', 'borderColor'])
     if (e[k] !== undefined && !isPlainColor(e[k])) delete e[k]
-  const shadow = e.shadow as Record<string, unknown> | undefined
-  if (shadow !== undefined && !(shadow && isPlainColor(shadow.color))) delete e.shadow
+  if (e.shadow !== undefined && !validShadow(e.shadow)) delete e.shadow
+  // what the canvas writes into a style attribute: known words and finite numbers
+  if (el.type === 'text' || el.type === 'table') {
+    if (!ALIGNS.has(el.align)) el.align = 'left'
+    if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = 24
+    if (!isFiniteNumber(el.lineHeight)) el.lineHeight = 1.25
+    if (!isFiniteNumber(el.letterSpacing)) el.letterSpacing = 0
+  }
+  if (el.type === 'text' && el.textTransform !== undefined && !TRANSFORMS.has(el.textTransform))
+    delete el.textTransform
+  if (el.type === 'image') {
+    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
+    if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
+    if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
+    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
+  }
+}
+
+const ALIGNS = new Set<string>(['left', 'center', 'right', 'justify'])
+const TRANSFORMS = new Set<string>(['none', 'uppercase', 'lowercase', 'capitalize'])
+
+/** a shadow of finite numbers in a plain colour */
+function validShadow(v: unknown): boolean {
+  const s = v as Record<string, unknown> | null
+  return !!s && isPlainColor(s.color) && [s.x, s.y, s.blur].every(isFiniteNumber)
+}
+
+/** Set as Default Shape: what a new shape takes, each field well-formed, or none */
+function validDefaultShape(v: unknown): boolean {
+  const d = v as Record<string, unknown> | null
+  return (
+    !!d &&
+    typeof d === 'object' &&
+    (d.fill === undefined || validFill(d.fill)) &&
+    (d.stroke === undefined || isPlainColor(d.stroke)) &&
+    (d.strokeWidth === undefined || (isFiniteNumber(d.strokeWidth) && d.strokeWidth >= 0)) &&
+    (d.strokeStyle === undefined ||
+      ['solid', 'dashed', 'dotted', 'dash-dot'].includes(d.strokeStyle as string)) &&
+    (d.shadow === undefined || validShadow(d.shadow))
+  )
 }
 
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
+  if (raw.defaultShape !== undefined && !validDefaultShape(raw.defaultShape))
+    delete raw.defaultShape
+  if (raw.guides !== undefined) {
+    const guides = Array.isArray(raw.guides)
+      ? (raw.guides as Record<string, unknown>[]).filter(
+          (g) => !!g && (g.orient === 'v' || g.orient === 'h') && isFiniteNumber(g.pos),
+        )
+      : []
+    if (guides.length) raw.guides = guides
+    else delete raw.guides
+  }
   if (raw.layouts !== undefined) {
     const layouts = Array.isArray(raw.layouts) ? (raw.layouts as unknown[]) : []
     const clean = layouts.flatMap((l) => {

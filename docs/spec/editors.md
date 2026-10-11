@@ -708,7 +708,10 @@ extension of its own file`.
     fills, outlines and gradient stops, shadows, borders, table text) is a plain colour
     (hex, `rgb()`/`rgba()` or a name) or a gradient of them; a required one takes its
     default (white page, transparent fill, black text), an optional one goes, so a
-    `url(…)` never reaches a style. The SVG export writes weights and filters as numbers and the HTML export's
+    `url(…)` never reaches a style. What the canvas writes into a style attribute is a
+    known word or a finite number: text and table alignment and text transform, font
+    size, line height and letter spacing, shadow offsets and blur, picture corners and
+    crop; Set as Default Shape and ruler guides likewise, or they go. The SVG export writes weights and filters as numbers and the HTML export's
     `tokens.css` leaves out a family that is not a plain name, whatever the document holds.
   - Acceptance:
     - `an .gladoffice deck opens in Slides and every other kind in Design`
@@ -722,6 +725,7 @@ extension of its own file`.
     - `the SVG export writes font weights and picture filters as numbers`
     - `a hostile font family cannot break out of tokens.css`
     - `every colour from an .gladoffice file is a plain colour: a url() never reaches a style`
+    - `crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.

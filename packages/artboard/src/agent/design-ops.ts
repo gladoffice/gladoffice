@@ -604,7 +604,7 @@ export function applyDesignOpsInPlace(
  * batch may add or remove pages before an old error.
  */
 export function newErrors(before: string[], after: string[]): string[] {
-  const key = (e: string) => e.replace(/\bpage\d+/g, 'page')
+  const key = (e: string) => e.replace(/\bpage ?\d+/g, 'page')
   const left = new Map<string, number>()
   for (const e of before) left.set(key(e), (left.get(key(e)) ?? 0) + 1)
   return after.filter((e) => {

@@ -316,6 +316,38 @@ describe('untrusted .gladoffice values that reach markup', () => {
     expect((doc.pages[0].elements as ImageElement[]).map((el) => el.src)).toEqual(['', '', '', ''])
   })
 
+  it('crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style', () => {
+    const css = 'left;background:url(https://evil.example/t.png)'
+    const text = {
+      ...createText({ id: 't', text: 'x' }),
+      align: css,
+      textTransform: css,
+      fontSize: css,
+      lineHeight: css,
+      letterSpacing: css,
+      shadow: { x: css, y: 1, blur: 2, color: '#000000' },
+    }
+    const table = { ...createTable({ rows: 1, cols: 1 }), align: css, fontSize: css }
+    const image = { ...createImage({ id: 'i' }), radius: css, cropX: css, cropScale: css }
+    const doc = parseGladOfficeFile(
+      fileWith([text, table, image], {
+        defaultShape: { fill: 'url(https://evil.example/f.png)', strokeWidth: css },
+        guides: [
+          { orient: 'v', pos: css },
+          { orient: 'h', pos: 10 },
+        ],
+      }),
+    )
+    expect(JSON.stringify(doc)).not.toContain('evil.example')
+    const [t, tb, i] = doc.pages[0].elements as [TextElement, TableElement, ImageElement]
+    expect(t).toMatchObject({ align: 'left', fontSize: 24, lineHeight: 1.25, letterSpacing: 0 })
+    expect([t.textTransform, t.shadow]).toEqual([undefined, undefined])
+    expect(tb).toMatchObject({ align: 'left', fontSize: 24 })
+    expect(i).toMatchObject({ radius: 0, cropX: 0.5, cropScale: 1 })
+    expect(doc.defaultShape).toBeUndefined()
+    expect(doc.guides).toEqual([{ orient: 'h', pos: 10 }])
+  })
+
   it('every colour from an .gladoffice file is a plain colour: a url() never reaches a style', () => {
     const url = 'url(https://evil.example/t.png)'
     const gradient = (color: string) => ({
