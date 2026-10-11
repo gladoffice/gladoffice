@@ -103,7 +103,6 @@ export async function mountEditor(
   if (context.agentSessionId) {
     flushSync()
     agent = createTextAgentSurface({
-      sessionId: context.agentSessionId,
       view: () => view,
       file: () => ({ name, encoding: decoded.encoding, bom: decoded.bom }),
     })

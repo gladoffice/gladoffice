@@ -40,7 +40,6 @@ const SYSTEM_PROMPT = [
 ].join('\n')
 
 export interface TextAgentOptions {
-  sessionId: string
   view: () => EditorView | undefined
   /** File name, encoding and byte-order mark for the context (saving stays with the mount). */
   file: () => { name: string; encoding: string; bom: boolean }
