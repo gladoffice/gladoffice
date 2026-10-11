@@ -62,8 +62,9 @@ is created. The production converter is the `@gladoffice/office-convert` package
 show the same unavailable message. Save as type offers doc, odt and rtf only when
 `available('docx', format)` resolved true at mount (module deployed, page cross-origin
 isolated, runner set); until the modules are hosted it is false. The editor reports itself mounted (when the shell reads the list) only after that probe has answered, or after 5 s at most, so a slow manifest read never leaves the formats out. While converting, the editor shows the phase (downloading the
-converter with its percentage, starting it, converting) with a Cancel button;
-cancelling, closing the tab or replacing the document discards a late result. While a
+converter with its percentage, starting it, converting) with a Cancel button; both
+follow a live language switch, also while a file is still opening. Cancelling,
+closing the tab or replacing the document discards a late result. While a
 file opens, the editor tells the shell (`EditorContext.onOpeningProgress`) so the
 shell's loading screen does not cover that progress and its Cancel (shell.md,
 Opening); a cancelled opening leaves the tab's failure panel with "The document
@@ -94,6 +95,7 @@ Acceptance criteria:
 - `Docs office converter adapter maps directions, warnings, progress and cancellation`
 - `Docs office converter adapter reports an unavailable converter in the user's language`
 - `Docs browser entry shows converter progress and cancels an opening conversion`
+- `Docs converter progress follows a live language switch while a file opens`
 - `Docs browser entry tells the shell while an opening conversion shows its progress`
 - `Docs office converter adapter is ready once it knows which formats it writes`
 - `Docs browser entry lists its save formats only once the converter has answered`

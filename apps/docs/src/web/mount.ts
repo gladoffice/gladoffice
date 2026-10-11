@@ -18,7 +18,7 @@ import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
 import { createComponentProps } from '../web-svelte/component-props.svelte'
-import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
+import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
 import {
   commonApi,
   createSession,
@@ -52,7 +52,7 @@ import {
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
 import { readDocxPartBase64 } from '@gladoffice/docx-engine'
 import { createDocsConverter } from './docs-converter'
-import { showConversionProgress } from './convert-progress'
+import { showConversionProgress, type ConversionProgress } from './convert-progress'
 import { docsSaveFormats, encodeDocsAs, savedName } from './save-as'
 
 export interface DocsFormatOptions {
@@ -119,6 +119,16 @@ export async function mountEditor(
     const conversion = new AbortController()
     cleanups.push(() => conversion.abort())
     const converter = formats.converter ?? createDocsConverter()
+    // Shown conversion progress follows the language from the start, while a file
+    // still opens and before the rest of the entry listens (setLang below).
+    const progressBoxes = new Set<ConversionProgress>()
+    const followLanguage = (value: string) => {
+      if (disposed || !isLang(value)) return false
+      currentLanguage = value
+      for (const box of progressBoxes) box.relabel()
+      return true
+    }
+    cleanups.push(onShellLanguageChanged(followLanguage))
     /**
      * One conversion through the office converter. A visible one shows its phase with
      * Cancel; cancelling, closing or replacing the document discards a late result.
@@ -135,6 +145,7 @@ export async function mountEditor(
       const progress = visible
         ? showConversionProgress(container, () => currentLanguage, stop)
         : undefined
+      if (progress) progressBoxes.add(progress)
       // an opening file's progress and Cancel stay in front of the shell's loading screen
       const opening = !!progress && request.direction === 'import'
       if (opening) context.onOpeningProgress?.(true)
@@ -168,6 +179,7 @@ export async function mountEditor(
       } finally {
         conversion.signal.removeEventListener('abort', stop)
         progress?.close()
+        if (progress) progressBoxes.delete(progress)
         if (opening) context.onOpeningProgress?.(false)
       }
     }
@@ -223,8 +235,7 @@ export async function mountEditor(
         )
     }
     const setLang = (value: string) => {
-      if (disposed || !isLang(value)) return
-      currentLanguage = value
+      if (!isLang(value) || !followLanguage(value)) return
       setModuleLang(value)
       document.documentElement.lang = htmlLang(value)
       document.documentElement.dir = htmlDir(value)
