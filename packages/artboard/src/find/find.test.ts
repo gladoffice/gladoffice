@@ -5,7 +5,7 @@ import { createDocument, createPage, createText } from '../utils/factory'
 import { createTable, editCellText } from '../utils/table'
 import { setPlainText, styleRange } from '../text/runs'
 import type { TableElement, TextElement } from '../types'
-import { findMatches, replaceAll, replaceMatch } from './find'
+import { findMatches, nextAfterReplace, replaceAll, replaceMatch } from './find'
 
 function doc() {
   const d = createDocument({ width: 1920, height: 1080 })
@@ -45,5 +45,90 @@ describe('find and replace', () => {
     expect(a.paragraphs![0]!.runs[0]).toMatchObject({ text: 'Revenue', fontWeight: 700 })
     expect(replaceAll(d, 'sales', 'deals', { wholeWords: true })).toBe(2)
     expect(a.text).toBe('Revenue grew. deals\nWholesales')
+  })
+
+  it('a match across runs keeps the style of every other run in the box', () => {
+    const d = createDocument({ width: 800, height: 600 })
+    const el = createText({ id: 'x', text: 'Hello world' })
+    el.paragraphs = [
+      {
+        runs: [
+          { text: 'Hel', fontWeight: 700 },
+          { text: 'lo ' },
+          { text: 'world', color: '#ff0000' },
+        ],
+      },
+    ]
+    d.pages[0]!.elements = [el]
+    const [m] = findMatches(d, 'Hello')
+    expect(replaceMatch(d, m!, 'Hello', 'Bye')).toBe(true)
+    expect(el.text).toBe('Bye world')
+    // the replacement takes the style of the run it starts in; "world" stays red
+    expect(el.paragraphs?.[0]?.runs).toEqual([
+      { text: 'Bye', fontWeight: 700 },
+      { text: ' ' },
+      { text: 'world', color: '#ff0000' },
+    ])
+  })
+
+  it("a match that starts a run takes that run's style", () => {
+    const d = createDocument({ width: 800, height: 600 })
+    const el = createText({ id: 'x', text: 'Hello world' })
+    el.paragraphs = [{ runs: [{ text: 'Hello ' }, { text: 'world', color: '#ff0000' }] }]
+    d.pages[0]!.elements = [el]
+    const [m] = findMatches(d, 'world')
+    expect(replaceMatch(d, m!, 'world', 'earth')).toBe(true)
+    expect(el.paragraphs?.[0]?.runs).toEqual([
+      { text: 'Hello ' },
+      { text: 'earth', color: '#ff0000' },
+    ])
+  })
+
+  it('replace all across a run boundary keeps the styling', () => {
+    const d = createDocument({ width: 800, height: 600 })
+    const el = createText({ id: 'x', text: 'cats and cat' })
+    el.paragraphs = [
+      {
+        runs: [{ text: 'cat', fontWeight: 700 }, { text: 's and ' }, { text: 'cat', italic: true }],
+      },
+    ]
+    d.pages[0]!.elements = [el]
+    expect(replaceAll(d, 'cat', 'dog', { wholeWords: true })).toBe(1)
+    expect(el.text).toBe('cats and dog')
+    expect(el.paragraphs?.[0]?.runs).toEqual([
+      { text: 'cat', fontWeight: 700 },
+      { text: 's and ' },
+      { text: 'dog', italic: true },
+    ])
+  })
+
+  it('after Replace the next match shown is after the replacement', () => {
+    const d = createDocument({ width: 800, height: 600 })
+    d.pages[0]!.elements = [
+      createText({ id: 'x', text: 'cat cat' }),
+      createText({ id: 'y', text: 'cat' }),
+    ]
+    // "cat" becomes "Cat", which still matches: the second "cat" comes next
+    let before = findMatches(d, 'cat')
+    replaceMatch(d, before[0]!, 'cat', 'Cat')
+    let after = findMatches(d, 'cat')
+    expect(after[nextAfterReplace(before, 0, after, 'Cat'.length)]).toMatchObject({
+      id: 'x',
+      start: 4,
+    })
+    // "cat" becomes "cats": the next match is the one in the next box
+    before = findMatches(d, 'cat')
+    replaceMatch(d, before[1]!, 'cat', 'cats')
+    after = findMatches(d, 'cat')
+    expect(after[nextAfterReplace(before, 1, after, 'cats'.length)]).toMatchObject({
+      id: 'y',
+      start: 0,
+    })
+    // after the last match it wraps to the first
+    before = findMatches(d, 'cat')
+    replaceMatch(d, before[2]!, 'cat', 'cat')
+    after = findMatches(d, 'cat')
+    expect(nextAfterReplace(before, 2, after, 3)).toBe(0)
+    expect(nextAfterReplace(before, 0, [], 3)).toBe(-1)
   })
 })

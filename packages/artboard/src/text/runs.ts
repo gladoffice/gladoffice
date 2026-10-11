@@ -394,8 +394,8 @@ export function replaceText(el: TextElement, fn: (text: string) => string): void
 }
 
 /**
- * Replace the plain-text range [start, end) with `text` (mutates `el`): inside one run it
- * keeps that run's style; across runs the new text takes the first run's style.
+ * Replace the plain-text range [start, end) with `text` (mutates `el`): the new text takes
+ * the style of the run the range starts in; the other runs keep theirs.
  */
 export function replaceRange(el: TextElement, start: number, end: number, text: string): void {
   if (!el.paragraphs) {
@@ -406,18 +406,25 @@ export function replaceRange(el: TextElement, start: number, end: number, text: 
   let placed = false
   const paragraphs = el.paragraphs.map((p, pi) => {
     if (pi > 0) pos += 1
-    const runs = p.runs.map((r) => {
+    const runs = p.runs.map((r, ri) => {
       const a = pos
       const b = a + r.text.length
       pos = b
-      if (placed || start < a || start > b) return r
-      // the run where the range starts takes the new text; later runs lose their part
+      if (placed) {
+        // a later run loses the part the range covers
+        const from = Math.max(start, a)
+        const to = Math.min(end, b)
+        return to > from ? { ...r, text: r.text.slice(0, from - a) + r.text.slice(to - a) } : r
+      }
+      // the run the range starts in (at a paragraph's end: its last run) takes the new text
+      const last = ri === p.runs.length - 1
+      if (start < a || start > b || (start === b && !last)) return r
       placed = true
       return { ...r, text: r.text.slice(0, start - a) + text + r.text.slice(Math.min(end, b) - a) }
     })
     return { ...p, runs }
   })
-  // what the range covered beyond the first run goes too
+  // a range across paragraphs cannot be cut from runs: the check below falls back
   const whole = el.text.slice(0, start) + text + el.text.slice(end)
   if (paragraphsText(paragraphs) === whole) setParagraphs(el, paragraphs)
   else setPlainText(el, whole)

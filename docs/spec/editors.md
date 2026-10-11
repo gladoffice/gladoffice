@@ -1122,11 +1122,15 @@ deleted in the pane` (E2E).
   the canvas searches every text of the document, text boxes, grouped text and table
   cells, page by page. Enter and Shift+Enter (or the arrows) go to the next and previous
   match: its page opens and its element is selected. Match case and Whole words only.
-- **Replace** changes the match shown, keeping the style of the run it sits in, and
-  moves on; **Replace All** changes every match as one undo step and says how many.
+- **Replace** changes the match shown, which takes the style of the run it starts in
+  (a match across runs leaves the other runs' styles alone), and moves on to the first
+  match after the new text; **Replace All** changes every match the same way, as one
+  undo step, and says how many.
 - **Acceptance:** `finds in text boxes and table cells, with match case and whole words`,
-  `replaces one match keeping its run style, or all of them`, `find and replace across
-the slides` (E2E).
+  `replaces one match keeping its run style, or all of them`, `a match across runs keeps
+the style of every other run in the box`, `replace all across a run boundary keeps the
+styling`, `after Replace the next match shown is after the replacement`, `find and
+replace across the slides` (E2E).
 
 ### Context menus (Slides P2)
 
