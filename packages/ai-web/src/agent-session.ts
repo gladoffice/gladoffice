@@ -135,12 +135,45 @@ const failure = <T>(code: AgentErrorCode, message: string): Reply<T> => ({
 const SAFE_ERROR = 'The editor request could not be completed.'
 const UNCERTAIN = 'The editor outcome is not yet known. Reconcile before sending another request.'
 const clone = <T>(value: T): T => structuredClone(value)
+/** Freeze session-owned data in place. A frozen object's children are already frozen. */
+const deepFreeze = <T>(value: T): T => {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value)
+    for (const child of Object.values(value)) deepFreeze(child)
+  }
+  return value
+}
+/** A frozen structural copy that shares strings, so image base64 is never duplicated. */
+const frozenCopy = <T>(value: T): T => {
+  if (!value || typeof value !== 'object') return value
+  if (Array.isArray(value)) return Object.freeze(value.map(frozenCopy)) as T
+  const copy: Record<string, unknown> = {}
+  for (const [key, child] of Object.entries(value)) copy[key] = frozenCopy(child)
+  return Object.freeze(copy) as T
+}
 
 /** One conversation per mounted editor; does not own the editor or its history. */
 export function createAgentSession(options: AgentSessionOptions): AgentSession {
   const attachmentRegistry =
     options.attachments?.sessionId === options.sessionId ? options.attachments : undefined
   const displayLabels = new WeakMap<AgentMessage, string>()
+  // The loop owns its messages and may replace their fields (compaction), so each
+  // published copy remembers the field values it was made from.
+  const messageCopies = new WeakMap<AgentMessage, { fields: unknown[]; copy: AgentMessage }>()
+  const displayCopies = new WeakMap<AgentMessage, AgentMessage>()
+  const publicMessage = (message: AgentMessage): AgentMessage => {
+    const fields = Object.values(message)
+    const cached = messageCopies.get(message)
+    if (
+      cached &&
+      cached.fields.length === fields.length &&
+      cached.fields.every((field, index) => field === fields[index])
+    )
+      return cached.copy
+    const copy = frozenCopy(message)
+    messageCopies.set(message, { fields, copy })
+    return copy
+  }
   let history: AgentMessage[] = []
   const listeners = new Set<(snapshot: AgentSessionSnapshot) => void>()
   const instanceId = globalThis.crypto.randomUUID()
@@ -174,10 +207,25 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     undoneReceiptIds: [],
     incomplete: false,
   }
+  // One read-only snapshot per change, shared by every listener: nothing is
+  // deep-copied per streamed token. Data crossing to the editor is cloned there.
+  const publish = (): AgentSessionSnapshot =>
+    Object.freeze({
+      ...state,
+      access: deepFreeze(state.access),
+      context: deepFreeze(state.context),
+      messages: deepFreeze(state.messages),
+      ...(state.displayMessages ? { displayMessages: deepFreeze(state.displayMessages) } : {}),
+      receipts: deepFreeze(state.receipts),
+      current: deepFreeze(state.current),
+      tools: deepFreeze(state.tools),
+      undoneReceiptIds: deepFreeze(state.undoneReceiptIds),
+    })
   const notify = () => {
+    const snapshot = publish()
     for (const listener of [...listeners]) {
       try {
-        listener(clone(state))
+        listener(snapshot)
       } catch {
         /* Presentation cannot interrupt editor settlement. */
       }
@@ -541,13 +589,20 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                         }
                       }
                     }
-                    state.messages = clone(messages)
-                    state.displayMessages = messages.map((message) =>
-                      clone(
-                        message.role === 'user' && displayLabels.has(message)
-                          ? { ...message, text: displayLabels.get(message)! }
-                          : message,
-                      ),
+                    const copies = messages.map(publicMessage)
+                    state.messages = Object.freeze(copies)
+                    state.displayMessages = Object.freeze(
+                      messages.map((message, index) => {
+                        const copy = copies[index]!
+                        const label = message.role === 'user' && displayLabels.get(message)
+                        if (!label) return copy
+                        let display = displayCopies.get(copy)
+                        if (!display) {
+                          display = Object.freeze({ ...copy, text: label })
+                          displayCopies.set(copy, display)
+                        }
+                        return display
+                      }),
                     )
                   }
                   const loop = new AgentLoop({
@@ -615,8 +670,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                   if (current(run)) {
                     loop.run(
                       frozen.text,
+                      // Already a private copy: `frozen` cloned the input at Send.
                       attachments.flatMap((attachment) =>
-                        attachment.image ? [clone(attachment.image)] : [],
+                        attachment.image ? [attachment.image] : [],
                       ),
                     )
                     result = await loopDone
@@ -739,12 +795,12 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
   }
   return {
     get snapshot() {
-      return clone(state)
+      return publish()
     },
     subscribe(listener) {
       listeners.add(listener)
       try {
-        listener(clone(state))
+        listener(publish())
       } catch {
         /* Isolate UI errors. */
       }

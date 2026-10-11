@@ -68,6 +68,16 @@ single-correction limit and races cancellation. Delayed verification cannot
 restart canceled or reset runs. Composed skills retain synchronous return values
 when every verifier called before the result is synchronous.
 
+## Snapshots
+
+`snapshot` and every listener receive one deeply frozen snapshot per change,
+shared by all listeners; a listener cannot change session state or what another
+listener sees. Nothing is deep-copied per streamed token: transcript messages are
+copied once into frozen structures that share their strings (attached image
+base64 is never duplicated) and are copied again only when the loop replaces a
+message field. Data still crosses trust boundaries as copies: Send clones its
+input, and editor requests receive their own clones.
+
 ## Acceptance test names
 
 - `settings intent invalidates access before persistence settles`
@@ -86,6 +96,8 @@ when every verifier called before the result is synchronous.
 - `provider failures reach the panel as their kind, never as provider text`
 - `consumer callback exceptions keep the generic transport message`
 - `a failed run reports outcome error, not canceled`
+- `streamed deltas share one frozen copy of attached images instead of cloning per token`
+- `listeners cannot change session state or what other listeners see`
 
 These tests use mock provider responses and local contract fixtures. Real editor
 mutation/undo tests, the production dock, browser acceptance, and paid-provider

@@ -52,7 +52,10 @@ it('uses only the stored editor context, frozen before asynchronous preparation'
     return { ok: true, value: [] }
   })
   const publicContext = session.snapshot.context!
-  publicContext.manifest.systemPrompt = 'forged'
+  // Snapshots are read-only: a listener cannot rewrite the stored context.
+  expect(() => {
+    publicContext.manifest.systemPrompt = 'forged'
+  }).toThrow(TypeError)
   const sending = session.send({ text: 'Read', selectionId: 'captured', contextId: 'context' })
   vi.mocked(source.surface.inspect).mockResolvedValueOnce({
     ok: true,
