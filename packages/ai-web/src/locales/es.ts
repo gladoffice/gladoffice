@@ -17,6 +17,7 @@ export default {
     'Sin marcar: solo en memoria; se borra al cerrar o recargar la página. Marcada: se guarda sin cifrar en este perfil del navegador hasta que la olvides o borres los datos del sitio. Los scripts de este origen y las extensiones del navegador pueden acceder a ella. Nunca uses una clave compartida.',
   useSettings: 'Usar estos ajustes',
   forgetKey: 'Olvidar clave',
+  askTitle: 'Preguntar a la IA',
   storageUnavailable:
     'El almacenamiento del navegador no está disponible. Las claves aún pueden usarse en memoria cuando esté permitido.',
   savedRemembered: 'Guardado en este navegador. No se hizo ninguna solicitud de red.',

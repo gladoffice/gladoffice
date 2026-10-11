@@ -17,6 +17,7 @@ export default {
     'Tidak dicentang: hanya di memori, dihapus saat halaman ini ditutup atau dimuat ulang. Dicentang: disimpan tanpa enkripsi di profil browser ini sampai Anda melupakannya atau menghapus data situs. Skrip dari origin ini dan ekstensi browser dapat mengaksesnya. Jangan pernah menggunakan kunci bersama.',
   useSettings: 'Gunakan pengaturan ini',
   forgetKey: 'Lupakan kunci',
+  askTitle: 'Tanya AI',
   storageUnavailable:
     'Penyimpanan browser tidak tersedia. Kunci masih dapat digunakan di memori jika diizinkan.',
   savedRemembered: 'Disimpan di browser ini. Tidak ada permintaan jaringan yang dibuat.',

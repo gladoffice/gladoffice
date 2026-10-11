@@ -17,6 +17,7 @@ export default {
     'Uit: alleen in het geheugen, gewist zodra deze pagina sluit of opnieuw laadt. Aan: onversleuteld opgeslagen in dit browserprofiel totdat je hem vergeet of de sitegegevens wist. Scripts van deze oorsprong en browserextensies kunnen erbij. Gebruik nooit een gedeelde sleutel.',
   useSettings: 'Deze instellingen gebruiken',
   forgetKey: 'Sleutel vergeten',
+  askTitle: 'AI vragen',
   storageUnavailable:
     'Browseropslag is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt waar dat is toegestaan.',
   savedRemembered: 'Opgeslagen in deze browser. Er is geen netwerkverzoek gedaan.',

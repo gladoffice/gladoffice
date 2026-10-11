@@ -17,6 +17,7 @@ export default {
     'Non selezionato: solo in memoria, cancellata alla chiusura o al ricaricamento della pagina. Selezionato: salvata senza crittografia in questo profilo del browser finché non la dimentichi o cancelli i dati del sito. Gli script di questa origine e le estensioni del browser possono accedervi. Non usare mai una chiave condivisa.',
   useSettings: 'Usa queste impostazioni',
   forgetKey: 'Dimentica chiave',
+  askTitle: 'Chiedi all’IA',
   storageUnavailable:
     'L’archiviazione del browser non è disponibile. Le chiavi possono comunque essere usate in memoria, dove consentito.',
   savedRemembered: 'Salvata in questo browser. Non è stata fatta alcuna richiesta di rete.',

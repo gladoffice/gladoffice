@@ -33,3 +33,13 @@ export async function loadPdfAgentPresets(
     }),
   )
 }
+
+/** Reuse reviewed site terminology; entry labels never come from model or document data. */
+export async function loadPdfAgentEntryLabels(rawLanguage: string): Promise<{ ask: string }> {
+  const lang = normalizeLang(rawLanguage)
+  const dictionary =
+    lang === 'en'
+      ? (await import('./locales/en')).en
+      : ((await import(`./locales/${lang}.ts`)) as { default: { askTitle: string } }).default
+  return { ask: dictionary.askTitle }
+}

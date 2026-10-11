@@ -17,6 +17,7 @@ export default {
     'Tidak ditanda: dalam memori sahaja, dipadam apabila halaman ini ditutup atau dimuat semula. Ditanda: disimpan tanpa penyulitan dalam profil pelayar ini sehingga anda melupakannya atau mengosongkan data tapak. Skrip daripada asalan ini dan sambungan pelayar mungkin dapat mengaksesnya. Jangan sekali-kali gunakan kunci yang dikongsi.',
   useSettings: 'Gunakan tetapan ini',
   forgetKey: 'Lupakan kunci',
+  askTitle: 'Tanya AI',
   storageUnavailable:
     'Storan pelayar tidak tersedia. Kunci masih boleh digunakan dalam memori jika dibenarkan.',
   savedRemembered: 'Disimpan dalam pelayar ini. Tiada permintaan rangkaian dibuat.',

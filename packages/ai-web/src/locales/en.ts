@@ -16,6 +16,7 @@ export const en = {
     'Unchecked: memory only, cleared when this page closes or reloads. Checked: stored unencrypted in this browser profile until forgotten or site data is cleared. Scripts on this origin and browser extensions may access it. Never use a shared key.',
   useSettings: 'Use these settings',
   forgetKey: 'Forget key',
+  askTitle: 'Ask AI',
   storageUnavailable:
     'Browser storage is unavailable. Keys can still be used in memory where permitted.',
   savedRemembered: 'Saved in this browser. No network request was made.',

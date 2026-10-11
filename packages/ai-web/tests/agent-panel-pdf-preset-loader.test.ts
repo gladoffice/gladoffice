@@ -25,3 +25,10 @@ it('normalizes unknown input to English and never imports an arbitrary path', as
     ...agentPanelPdfPresetEnglish['pdf.summarize'],
   })
 })
+
+it.each(LANGS)('loads the existing Ask AI entry label for %s', async (lang) => {
+  const { loadPdfAgentEntryLabels } = await import('../src/agent-panel-pdf-presets')
+  const module = await import(`../src/locales/${lang}.ts`)
+  const existing = lang === 'en' ? module.en : module.default
+  expect(await loadPdfAgentEntryLabels(lang)).toEqual({ ask: existing.askTitle })
+})

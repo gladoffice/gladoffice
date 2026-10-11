@@ -17,6 +17,7 @@ export default {
     'Desmarcado: apenas na memória, apagada ao fechar ou recarregar a página. Marcado: armazenada sem criptografia neste perfil do navegador até você esquecê-la ou limpar os dados do site. Scripts desta origem e extensões do navegador podem acessá-la. Nunca use uma chave compartilhada.',
   useSettings: 'Usar estas configurações',
   forgetKey: 'Esquecer chave',
+  askTitle: 'Perguntar à IA',
   storageUnavailable:
     'O armazenamento do navegador não está disponível. As chaves ainda podem ser usadas na memória quando permitido.',
   savedRemembered: 'Salvo neste navegador. Nenhuma solicitação de rede foi feita.',

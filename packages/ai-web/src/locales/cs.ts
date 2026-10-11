@@ -17,6 +17,7 @@ export default {
     'Nezaškrtnuto: jen v paměti, smaže se při zavření nebo obnovení stránky. Zaškrtnuto: uložen nešifrovaně v tomto profilu prohlížeče, dokud ho nezapomenete nebo nevymažete data webu. Skripty z tohoto původu a rozšíření prohlížeče k němu mohou mít přístup. Nikdy nepoužívejte sdílený klíč.',
   useSettings: 'Použít toto nastavení',
   forgetKey: 'Zapomenout klíč',
+  askTitle: 'Zeptat se AI',
   storageUnavailable:
     'Úložiště prohlížeče není k dispozici. Klíče lze tam, kde je to povoleno, stále používat v paměti.',
   savedRemembered: 'Uloženo v tomto prohlížeči. Neproběhl žádný síťový požadavek.',
