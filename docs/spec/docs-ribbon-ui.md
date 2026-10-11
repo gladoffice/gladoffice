@@ -42,7 +42,10 @@ of the New Style dialog (Styles pane). They use `focusDocumentNow`
 (`apps/docs/src/renderer/ribbon-focus.ts`), not Tiptap's `focus()` command, which
 focuses again inside the next animation frame (50-70 ms in headless WebKit). Ribbon
 buttons keep `chain().focus()`: the document never loses focus on their press, so
-that command does nothing late.
+that command does nothing late. A Header & Footer distance box that commits because
+the user left it (Tab, a click elsewhere) does not refocus the strip at all: focus
+stays where the user moved it (`distance boxes hand focus on: Tab reaches the next
+box and a body click leaves the header`, `e2e/web/docs-header-footer.spec.ts`).
 
 Full, compact and collapsed densities preserve `aidocs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing

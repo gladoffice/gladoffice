@@ -6214,8 +6214,15 @@ export function createDocumentController(options: DocumentControllerOptions) {
         break
       case 'distance':
         setHfDistance(cur?.section ?? activeSection, action.kind, action.twips)
-        // A distance box commits on Enter; a deferred focus would take the next box.
-        if (hfEditorRef.current && sub) focusDocumentNow(sub)
+        // Enter commits while the box still has focus: hand it back to the strip now, as
+        // a frame later it would take the next control. A commit on leaving the box (Tab,
+        // a click) keeps focus where the user moved it.
+        if (
+          hfEditorRef.current &&
+          sub &&
+          sub.view.dom.ownerDocument.activeElement?.tagName === 'INPUT'
+        )
+          focusDocumentNow(sub)
         break
       case 'titlePg':
         toggleTitlePg(action.on)
