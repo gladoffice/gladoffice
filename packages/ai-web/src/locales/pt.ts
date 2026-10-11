@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar no armazenamento do navegador e voltar após recarregar. Limpe os dados deste site nas configurações do navegador para removê-la.',
   saveFailed: 'Não foi possível salvar as configurações.',
-  forgotten: 'A chave e esta conversa foram apagadas.',
+  forgotten: 'A chave foi apagada.',
   forgetPartial:
     'A chave está desativada nesta página, mas uma chave salva antes pode continuar no armazenamento do navegador. Limpe os dados deste site nas configurações do navegador para removê-la.',
   forgetFailed:

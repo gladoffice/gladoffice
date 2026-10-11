@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v úložišti prohlížeče a po obnovení se vrátit. Chcete-li ho odstranit, vymažte data tohoto webu v nastavení prohlížeče.',
   saveFailed: 'Nastavení se nepodařilo uložit.',
-  forgotten: 'Klíč a tato konverzace byly vymazány.',
+  forgotten: 'Klíč byl vymazán.',
   forgetPartial:
     'Klíč je pro tuto stránku vypnutý, ale dříve uložený klíč může zůstat v úložišti prohlížeče. Chcete-li ho odstranit, vymažte data tohoto webu v nastavení prohlížeče.',
   forgetFailed:

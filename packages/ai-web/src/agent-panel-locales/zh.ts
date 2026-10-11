@@ -42,13 +42,11 @@ export default {
   requestFailed: '无法完成请求。未发送的草稿已保留。',
   attachmentFailed: '无法准备附件。',
   actionFailed: '无法完成操作。',
-  providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
-  providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+  providerUnauthorized: '服务商拒绝了API密钥。请在AI设置中检查密钥及其权限。',
+  providerRateLimited: '已达到服务商的速率限制或配额。请稍等片刻或检查你的套餐，然后重试。',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    '无法连接到服务商。请检查网络连接。自定义端点必须允许来自此应用的请求（CORS）。',
+  providerError: '服务商返回了错误。请在AI设置中检查模型ID和端点。',
   providerUnavailable: '请在设置中配置服务商，以发送新请求。',
   tools: '工具活动',
   toolRunning: '正在运行{name}…',

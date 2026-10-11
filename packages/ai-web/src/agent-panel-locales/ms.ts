@@ -43,12 +43,12 @@ export default {
   attachmentFailed: 'Lampiran tidak dapat disediakan.',
   actionFailed: 'Tindakan tidak dapat diselesaikan.',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'Pembekal menolak kunci API. Semak kunci dan kebenarannya dalam tetapan AI.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'Had kadar atau kuota pembekal telah dicapai. Tunggu sebentar atau semak pelan anda, kemudian cuba lagi.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'Pembekal tidak dapat dihubungi. Semak sambungan anda. Titik akhir tersuai mesti membenarkan permintaan daripada aplikasi ini (CORS).',
+  providerError: 'Pembekal mengembalikan ralat. Semak ID model dan titik akhir dalam tetapan AI.',
   providerUnavailable: 'Tetapkan pembekal dalam tetapan untuk menghantar permintaan baharu.',
   tools: 'Aktiviti alat',
   toolRunning: 'Menjalankan {name}…',

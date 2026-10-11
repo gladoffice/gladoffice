@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Pronta per questa sessione. La nuova chiave non è stata salvata, ma una chiave salvata in precedenza potrebbe restare nell’archiviazione del browser e tornare dopo il ricaricamento. Cancella i dati di questo sito nelle impostazioni del browser per rimuoverla.',
   saveFailed: 'Impossibile salvare le impostazioni.',
-  forgotten: 'La chiave e questa conversazione sono state cancellate.',
+  forgotten: 'La chiave è stata cancellata.',
   forgetPartial:
     'La chiave è disattivata per questa pagina, ma una chiave salvata in precedenza potrebbe restare nell’archiviazione del browser. Cancella i dati di questo sito nelle impostazioni del browser per rimuoverla.',
   forgetFailed:

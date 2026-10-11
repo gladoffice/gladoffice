@@ -643,6 +643,7 @@
     "signatureHint": "Přetažením umístíte prázdné pole podpisu; podepište jej přes Ochrana ▸ Podepsat.",
     "name": "Název",
     "tooltip": "Popisek",
+    "tooltipSigned": "Tento PDF je digitálně podepsaný. Změna popisku pole by zneplatnila jeho podpisy, proto popisek nebyl změněn.",
     "value": "Hodnota",
     "options": "Možnosti (jedna na řádek)",
     "exportValue": "Exportní hodnota",

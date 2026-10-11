@@ -44,13 +44,13 @@ export default {
     'Permintaan tidak dapat diselesaikan. Draf Anda yang belum dikirim tetap disimpan.',
   attachmentFailed: 'Lampiran tidak dapat disiapkan.',
   actionFailed: 'Tindakan tidak dapat diselesaikan.',
-  providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+  providerUnauthorized: 'Penyedia menolak kunci API. Periksa kunci dan izinnya di pengaturan AI.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'Batas laju atau kuota penyedia telah tercapai. Tunggu sebentar atau periksa paket Anda, lalu coba lagi.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'Penyedia tidak dapat dijangkau. Periksa koneksi Anda. Endpoint kustom harus mengizinkan permintaan dari aplikasi ini (CORS).',
+  providerError:
+    'Penyedia mengembalikan kesalahan. Periksa ID model dan endpoint di pengaturan AI.',
   providerUnavailable: 'Konfigurasikan penyedia di pengaturan untuk mengirim permintaan baru.',
   tools: 'Aktivitas alat',
   toolRunning: 'Menjalankan {name}…',

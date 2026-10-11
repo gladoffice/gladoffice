@@ -643,6 +643,7 @@
     "signatureHint": "Seret untuk meletakkan medan tandatangan kosong; tandatangani dengan Lindungi ▸ Tandatangani.",
     "name": "Nama",
     "tooltip": "Petua alat",
+    "tooltipSigned": "PDF ini ditandatangani secara digital. Menukar petua alat medan akan membatalkan tandatangannya, jadi petua alat tidak ditukar.",
     "value": "Nilai",
     "options": "Pilihan (satu setiap baris)",
     "exportValue": "Nilai eksport",

@@ -643,6 +643,7 @@
     "signatureHint": "Sleep om een leeg handtekeningveld te plaatsen; onderteken het met Beveiligen ▸ Ondertekenen.",
     "name": "Naam",
     "tooltip": "Knopinfo",
+    "tooltipSigned": "Deze PDF is digitaal ondertekend. Als je de knopinfo van een veld wijzigt, worden de handtekeningen ongeldig, dus de knopinfo is niet gewijzigd.",
     "value": "Waarde",
     "options": "Opties (één per regel)",
     "exportValue": "Exportwaarde",

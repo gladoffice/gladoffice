@@ -643,6 +643,7 @@
     "signatureHint": "拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。",
     "name": "名称",
     "tooltip": "提示文字",
+    "tooltipSigned": "此 PDF 已进行数字签名。更改域的提示文字会使其签名失效，因此未更改提示文字。",
     "value": "值",
     "options": "选项（每行一个）",
     "exportValue": "导出值",

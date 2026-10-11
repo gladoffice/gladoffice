@@ -643,6 +643,7 @@
     "signatureHint": "Trascina per inserire un campo firma vuoto; firmalo con Proteggi ▸ Firma.",
     "name": "Nome",
     "tooltip": "Descrizione comando",
+    "tooltipSigned": "Questo PDF è firmato digitalmente. Modificare la descrizione comando di un campo invaliderebbe le sue firme, quindi la descrizione comando non è stata modificata.",
     "value": "Valore",
     "options": "Opzioni (una per riga)",
     "exportValue": "Valore di esportazione",

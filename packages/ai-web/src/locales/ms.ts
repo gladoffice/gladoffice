@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Sedia untuk sesi ini. Kunci baharu tidak disimpan, tetapi kunci yang disimpan sebelum ini mungkin kekal dalam storan pelayar dan kembali selepas dimuat semula. Kosongkan data tapak ini dalam tetapan pelayar untuk mengalih keluarnya.',
   saveFailed: 'Tidak dapat menyimpan tetapan.',
-  forgotten: 'Kunci dan perbualan ini telah dikosongkan.',
+  forgotten: 'Kunci telah dikosongkan.',
   forgetPartial:
     'Kunci dinyahdayakan untuk halaman ini, tetapi kunci yang disimpan sebelum ini mungkin kekal dalam storan pelayar. Kosongkan data tapak ini dalam tetapan pelayar untuk mengalih keluarnya.',
   forgetFailed:

@@ -643,6 +643,7 @@
     "signatureHint": "Faites glisser pour placer un champ de signature vide ; signez-le via Protéger ▸ Signer.",
     "name": "Nom",
     "tooltip": "Info-bulle",
+    "tooltipSigned": "Ce PDF est signé numériquement. Modifier l’info-bulle d’un champ invaliderait ses signatures, donc l’info-bulle n’a pas été modifiée.",
     "value": "Valeur",
     "options": "Options (une par ligne)",
     "exportValue": "Valeur d'exportation",

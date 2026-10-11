@@ -643,6 +643,7 @@
     "signatureHint": "拖曳以放置空白簽名欄位；請透過「保護 ▸ 簽名」為其簽名。",
     "name": "名稱",
     "tooltip": "提示文字",
+    "tooltipSigned": "此 PDF 已進行數位簽章。變更欄位的提示文字會使其簽章失效，因此未變更提示文字。",
     "value": "值",
     "options": "選項（每行一個）",
     "exportValue": "匯出值",

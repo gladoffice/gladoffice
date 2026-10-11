@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trong bộ nhớ trình duyệt và xuất hiện lại sau khi tải lại. Hãy xóa dữ liệu của trang này trong cài đặt trình duyệt để gỡ bỏ.',
   saveFailed: 'Không lưu được cài đặt.',
-  forgotten: 'Đã xóa khóa và cuộc trò chuyện này.',
+  forgotten: 'Đã xóa khóa.',
   forgetPartial:
     'Khóa đã bị tắt cho trang này, nhưng khóa đã lưu trước đó có thể vẫn còn trong bộ nhớ trình duyệt. Hãy xóa dữ liệu của trang này trong cài đặt trình duyệt để gỡ bỏ.',
   forgetFailed:

@@ -43,12 +43,13 @@ export default {
   attachmentFailed: 'تعذّر إعداد المرفقات.',
   actionFailed: 'تعذّر إكمال الإجراء.',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'رفض المزوّد مفتاح API. تحقق من المفتاح وصلاحياته في إعدادات الذكاء الاصطناعي.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'تم بلوغ حد المعدّل أو الحصة لدى المزوّد. انتظر قليلًا أو راجع خطتك، ثم حاول مرة أخرى.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'تعذّر الوصول إلى المزوّد. تحقق من اتصالك. يجب أن تسمح نقطة النهاية المخصصة بالطلبات من هذا التطبيق (CORS).',
+  providerError:
+    'أعاد المزوّد خطأً. تحقق من معرّف النموذج ونقطة النهاية في إعدادات الذكاء الاصطناعي.',
   providerUnavailable: 'اضبط مزوّدًا في الإعدادات لإرسال طلب جديد.',
   tools: 'نشاط الأدوات',
   toolRunning: 'جارٍ تشغيل {name}…',

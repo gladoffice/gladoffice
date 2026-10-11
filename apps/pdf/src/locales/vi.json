@@ -643,6 +643,7 @@
     "signatureHint": "Kéo để đặt trường chữ ký trống; ký bằng Bảo vệ ▸ Ký.",
     "name": "Tên",
     "tooltip": "Chú giải công cụ",
+    "tooltipSigned": "PDF này đã được ký số. Thay đổi chú giải công cụ của trường sẽ làm mất hiệu lực các chữ ký của nó, nên chú giải công cụ không được thay đổi.",
     "value": "Giá trị",
     "options": "Tùy chọn (mỗi dòng một mục)",
     "exportValue": "Giá trị xuất",

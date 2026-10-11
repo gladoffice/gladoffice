@@ -42,13 +42,12 @@ export default {
   requestFailed: 'לא ניתן היה להשלים את הבקשה. הטיוטה שלא נשלחה נשמרה.',
   attachmentFailed: 'לא ניתן היה להכין את הקבצים המצורפים.',
   actionFailed: 'לא ניתן היה להשלים את הפעולה.',
-  providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+  providerUnauthorized: 'הספק דחה את מפתח ה-API. יש לבדוק את המפתח ואת ההרשאות שלו בהגדרות AI.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'הושגה מגבלת הקצב או המכסה של הספק. יש להמתין רגע או לבדוק את התוכנית, ואז לנסות שוב.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'לא ניתן להגיע אל הספק. יש לבדוק את החיבור. נקודת קצה מותאמת אישית חייבת לאפשר בקשות מהאפליקציה הזו (CORS).',
+  providerError: 'הספק החזיר שגיאה. יש לבדוק את מזהה המודל ואת נקודת הקצה בהגדרות AI.',
   providerUnavailable: 'יש להגדיר ספק בהגדרות כדי לשלוח בקשה חדשה.',
   tools: 'פעילות כלים',
   toolRunning: 'הרצת {name}…',

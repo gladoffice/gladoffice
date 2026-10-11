@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Gotowe na tę sesję. Nowy klucz nie został zapisany, ale wcześniej zapisany klucz może pozostać w pamięci przeglądarki i wrócić po przeładowaniu. Aby go usunąć, wyczyść dane tej witryny w ustawieniach przeglądarki.',
   saveFailed: 'Nie udało się zapisać ustawień.',
-  forgotten: 'Klucz i ta rozmowa zostały usunięte.',
+  forgotten: 'Klucz został usunięty.',
   forgetPartial:
     'Klucz jest wyłączony dla tej strony, ale wcześniej zapisany klucz może pozostać w pamięci przeglądarki. Aby go usunąć, wyczyść dane tej witryny w ustawieniach przeglądarki.',
   forgetFailed:

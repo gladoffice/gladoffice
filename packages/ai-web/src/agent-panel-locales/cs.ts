@@ -43,12 +43,12 @@ export default {
   attachmentFailed: 'Přílohy se nepodařilo připravit.',
   actionFailed: 'Akci se nepodařilo dokončit.',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'Poskytovatel odmítl klíč API. Zkontrolujte klíč a jeho oprávnění v nastavení AI.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'Bylo dosaženo limitu četnosti požadavků nebo kvóty poskytovatele. Chvíli počkejte nebo zkontrolujte svůj tarif a zkuste to znovu.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'Poskytovatele se nepodařilo kontaktovat. Zkontrolujte připojení. Vlastní koncový bod musí povolovat požadavky z této aplikace (CORS).',
+  providerError: 'Poskytovatel vrátil chybu. Zkontrolujte ID modelu a koncový bod v nastavení AI.',
   providerUnavailable: 'Pro odeslání nového požadavku nastavte poskytovatele v nastavení.',
   tools: 'Aktivita nástrojů',
   toolRunning: 'Provádění {name}…',

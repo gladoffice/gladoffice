@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di penyimpanan browser dan kembali setelah dimuat ulang. Hapus data situs ini di pengaturan browser untuk menghapusnya.',
   saveFailed: 'Tidak dapat menyimpan pengaturan.',
-  forgotten: 'Kunci dan percakapan ini telah dihapus.',
+  forgotten: 'Kunci telah dihapus.',
   forgetPartial:
     'Kunci dinonaktifkan untuk halaman ini, tetapi kunci yang disimpan sebelumnya mungkin masih ada di penyimpanan browser. Hapus data situs ini di pengaturan browser untuk menghapusnya.',
   forgetFailed:

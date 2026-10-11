@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan in de browseropslag achterblijven en na opnieuw laden terugkomen. Wis de gegevens van deze site in de browserinstellingen om hem te verwijderen.',
   saveFailed: 'Instellingen konden niet worden opgeslagen.',
-  forgotten: 'De sleutel en dit gesprek zijn gewist.',
+  forgotten: 'De sleutel is gewist.',
   forgetPartial:
     'De sleutel is uitgeschakeld voor deze pagina, maar een eerder opgeslagen sleutel kan in de browseropslag achterblijven. Wis de gegevens van deze site in de browserinstellingen om hem te verwijderen.',
   forgetFailed:

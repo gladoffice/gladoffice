@@ -44,12 +44,13 @@ export default {
   attachmentFailed: 'De bijlagen konden niet worden voorbereid.',
   actionFailed: 'De actie kon niet worden voltooid.',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'De provider heeft de API-sleutel geweigerd. Controleer de sleutel en de bijbehorende rechten in de AI-instellingen.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'De limiet of het quotum van de provider is bereikt. Wacht even of controleer je abonnement en probeer het daarna opnieuw.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'De provider kon niet worden bereikt. Controleer je verbinding. Een aangepast eindpunt moet verzoeken van deze app toestaan (CORS).',
+  providerError:
+    'De provider gaf een fout terug. Controleer de model-ID en het eindpunt in de AI-instellingen.',
   providerUnavailable: 'Stel in de instellingen een provider in om een nieuw verzoek te versturen.',
   tools: 'Toolactiviteit',
   toolRunning: '{name} wordt uitgevoerd…',

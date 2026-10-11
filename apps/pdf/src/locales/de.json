@@ -643,6 +643,7 @@
     "signatureHint": "Ziehen, um ein leeres Signaturfeld zu platzieren; signieren Sie es mit Schützen ▸ Signieren.",
     "name": "Name",
     "tooltip": "QuickInfo",
+    "tooltipSigned": "Dieses PDF ist digital signiert. Das Ändern der QuickInfo eines Felds würde die Signaturen ungültig machen, daher wurde die QuickInfo nicht geändert.",
     "value": "Wert",
     "options": "Optionen (eine pro Zeile)",
     "exportValue": "Exportwert",

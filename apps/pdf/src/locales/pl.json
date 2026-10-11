@@ -643,6 +643,7 @@
     "signatureHint": "Przeciągnij, aby umieścić puste pole podpisu; podpisz je poleceniem Zabezpieczenia ▸ Podpisz.",
     "name": "Nazwa",
     "tooltip": "Podpowiedź",
+    "tooltipSigned": "Ten plik PDF jest podpisany cyfrowo. Zmiana podpowiedzi pola unieważniłaby jego podpisy, dlatego podpowiedź nie została zmieniona.",
     "value": "Wartość",
     "options": "Opcje (po jednej w wierszu)",
     "exportValue": "Wartość eksportu",

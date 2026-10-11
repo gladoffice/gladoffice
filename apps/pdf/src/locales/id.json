@@ -643,6 +643,7 @@
     "signatureHint": "Seret untuk menempatkan bidang tanda tangan kosong; tandatangani dengan Lindungi ▸ Tanda tangani.",
     "name": "Nama",
     "tooltip": "Tooltip",
+    "tooltipSigned": "PDF ini ditandatangani secara digital. Mengubah tooltip bidang akan membatalkan tanda tangannya, sehingga tooltip tidak diubah.",
     "value": "Nilai",
     "options": "Opsi (satu per baris)",
     "exportValue": "Nilai ekspor",

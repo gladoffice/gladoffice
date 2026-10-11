@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Für diese Sitzung bereit. Der neue Schlüssel wurde nicht gespeichert, aber ein früher gespeicherter Schlüssel kann im Browserspeicher verbleiben und nach dem Neuladen zurückkehren. Löschen Sie die Daten dieser Website in den Browsereinstellungen, um ihn zu entfernen.',
   saveFailed: 'Einstellungen konnten nicht gespeichert werden.',
-  forgotten: 'Schlüssel und diese Unterhaltung wurden gelöscht.',
+  forgotten: 'Der Schlüssel wurde gelöscht.',
   forgetPartial:
     'Der Schlüssel ist für diese Seite deaktiviert, aber ein früher gespeicherter Schlüssel kann im Browserspeicher verbleiben. Löschen Sie die Daten dieser Website in den Browsereinstellungen, um ihn zu entfernen.',
   forgetFailed:

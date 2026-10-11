@@ -43,12 +43,12 @@ export default {
   attachmentFailed: 'अटैचमेंट तैयार नहीं किए जा सके।',
   actionFailed: 'कार्रवाई पूरी नहीं की जा सकी।',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'प्रदाता ने API कुंजी अस्वीकार कर दी। AI सेटिंग में कुंजी और उसकी अनुमतियाँ जाँचें।',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'प्रदाता की दर सीमा या कोटा पूरा हो गया है। थोड़ी देर प्रतीक्षा करें या अपना प्लान जाँचें, फिर दोबारा कोशिश करें।',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'प्रदाता तक पहुँचा नहीं जा सका। अपना कनेक्शन जाँचें। कस्टम एंडपॉइंट को इस ऐप से अनुरोधों की अनुमति देनी होगी (CORS)।',
+  providerError: 'प्रदाता ने त्रुटि लौटाई। AI सेटिंग में मॉडल ID और एंडपॉइंट जाँचें।',
   providerUnavailable: 'नया अनुरोध भेजने के लिए सेटिंग में प्रदाता कॉन्फ़िगर करें।',
   tools: 'टूल गतिविधि',
   toolRunning: '{name} चलाया जा रहा है…',

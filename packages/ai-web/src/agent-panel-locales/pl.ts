@@ -43,12 +43,13 @@ export default {
   attachmentFailed: 'Nie udało się przygotować załączników.',
   actionFailed: 'Nie udało się wykonać działania.',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'Dostawca odrzucił klucz API. Sprawdź klucz i jego uprawnienia w ustawieniach AI.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'Osiągnięto limit szybkości lub limit wykorzystania u dostawcy. Poczekaj chwilę lub sprawdź swój plan, a następnie spróbuj ponownie.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'Nie można połączyć się z dostawcą. Sprawdź połączenie. Własny punkt końcowy musi zezwalać na żądania z tej aplikacji (CORS).',
+  providerError:
+    'Dostawca zwrócił błąd. Sprawdź identyfikator modelu i punkt końcowy w ustawieniach AI.',
   providerUnavailable: 'Skonfiguruj dostawcę w ustawieniach, aby wysłać nowe żądanie.',
   tools: 'Aktywność narzędzi',
   toolRunning: 'Wykonywanie {name}…',

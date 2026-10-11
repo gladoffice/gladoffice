@@ -643,6 +643,7 @@
     "signatureHint": "Arrastre para colocar un campo de firma vacío; fírmelo con Proteger ▸ Firmar.",
     "name": "Nombre",
     "tooltip": "Información sobre herramientas",
+    "tooltipSigned": "Este PDF está firmado digitalmente. Cambiar la información sobre herramientas de un campo invalidaría sus firmas, por lo que no se cambió.",
     "value": "Valor",
     "options": "Opciones (una por línea)",
     "exportValue": "Valor de exportación",

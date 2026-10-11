@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Listo para esta sesión. La nueva clave no se guardó, pero una clave guardada antes puede seguir en el almacenamiento del navegador y volver tras recargar. Borra los datos de este sitio en los ajustes del navegador para eliminarla.',
   saveFailed: 'No se pudieron guardar los ajustes.',
-  forgotten: 'Se borraron la clave y esta conversación.',
+  forgotten: 'Se borró la clave.',
   forgetPartial:
     'La clave está desactivada en esta página, pero una clave guardada antes puede seguir en el almacenamiento del navegador. Borra los datos de este sitio en los ajustes del navegador para eliminarla.',
   forgetFailed:

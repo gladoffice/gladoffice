@@ -43,12 +43,12 @@ export default {
   attachmentFailed: 'Không thể chuẩn bị các tệp đính kèm.',
   actionFailed: 'Không thể hoàn tất thao tác.',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'Nhà cung cấp đã từ chối khóa API. Hãy kiểm tra khóa và quyền của khóa trong cài đặt AI.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'Đã đạt giới hạn tốc độ hoặc hạn mức của nhà cung cấp. Hãy chờ một lát hoặc kiểm tra gói của bạn, rồi thử lại.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'Không thể kết nối đến nhà cung cấp. Hãy kiểm tra kết nối của bạn. Điểm cuối tùy chỉnh phải cho phép yêu cầu từ ứng dụng này (CORS).',
+  providerError: 'Nhà cung cấp trả về lỗi. Hãy kiểm tra ID mô hình và điểm cuối trong cài đặt AI.',
   providerUnavailable: 'Hãy cấu hình nhà cung cấp trong cài đặt để gửi yêu cầu mới.',
   tools: 'Hoạt động công cụ',
   toolRunning: 'Đang chạy {name}…',

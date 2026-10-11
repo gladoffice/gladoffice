@@ -43,12 +43,12 @@ export default {
   attachmentFailed: 'Не удалось подготовить вложения.',
   actionFailed: 'Не удалось выполнить действие.',
   providerUnauthorized:
-    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+    'Поставщик отклонил API-ключ. Проверьте ключ и его разрешения в настройках ИИ.',
   providerRateLimited:
-    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+    'Достигнут лимит запросов или квота поставщика. Подождите немного или проверьте свой тариф, затем повторите попытку.',
   providerUnreachable:
-    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
-  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
+    'Не удалось связаться с поставщиком. Проверьте подключение. Пользовательская конечная точка должна разрешать запросы из этого приложения (CORS).',
+  providerError: 'Поставщик вернул ошибку. Проверьте ID модели и конечную точку в настройках ИИ.',
   providerUnavailable: 'Настройте поставщика в настройках, чтобы отправить новый запрос.',
   tools: 'Активность инструментов',
   toolRunning: 'Выполняется {name}…',

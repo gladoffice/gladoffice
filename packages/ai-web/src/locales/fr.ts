@@ -25,7 +25,7 @@ export default {
   sessionNotStored:
     'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester dans le stockage du navigateur et revenir après un rechargement. Effacez les données de ce site dans les paramètres du navigateur pour la supprimer.',
   saveFailed: 'Impossible d’enregistrer les paramètres.',
-  forgotten: 'La clé et cette conversation ont été effacées.',
+  forgotten: 'La clé a été effacée.',
   forgetPartial:
     'La clé est désactivée pour cette page, mais une clé enregistrée précédemment peut rester dans le stockage du navigateur. Effacez les données de ce site dans les paramètres du navigateur pour la supprimer.',
   forgetFailed:

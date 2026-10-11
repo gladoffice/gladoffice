@@ -643,6 +643,7 @@
     "signatureHint": "Arraste para colocar um campo de assinatura vazio; assine-o com Proteger ▸ Assinar.",
     "name": "Nome",
     "tooltip": "Dica de ferramenta",
+    "tooltipSigned": "Este PDF está assinado digitalmente. Alterar a dica de ferramenta de um campo invalidaria as assinaturas, por isso a dica de ferramenta não foi alterada.",
     "value": "Valor",
     "options": "Opções (uma por linha)",
     "exportValue": "Valor de exportação",
