@@ -1364,10 +1364,13 @@ round-trips through PowerPoint`.
   or a key still moves on at once.
 - **Rehearse Timings:** the Animate panel starts a show with a timer in the corner; each
   slide's time is how long it stayed; at the end "Keep the new slide timings?" saves
-  them on every slide shown (one undo step).
+  them on every slide shown (one undo step). The show ends the same way, asking once,
+  whether it is left with the page's Esc, the end of the show or the browser's own Esc
+  out of full screen.
 - **PowerPoint:** `<p:transition advTm>` imports and exports as `advanceAfter`.
 - **Acceptance:** `slide timings round-trip through PowerPoint`, `a timed slide advances
-on its own`.
+on its own`, `leaving a rehearsal with the browser's Esc asks about the timings and ends
+it`, `leaving with Esc in the page asks about the timings once`.
 
 ### Motion paths (Slides P3)
 

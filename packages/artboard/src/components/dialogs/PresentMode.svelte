@@ -55,6 +55,8 @@
   const hasBuilds = $derived(buildTimeline(page).clicks.length > 0)
 
   const exit = () => {
+    // once: leaving full screen after the page's own Esc comes back here
+    if (!ui.presenting) return
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined)
     if (rehearsing) {
       record()
@@ -165,9 +167,9 @@
     if (!ui.reading) root.requestFullscreen?.().catch(() => undefined)
     poke()
     const onResize = () => (size = { w: window.innerWidth, h: window.innerHeight })
-    // leaving fullscreen with the browser's own Esc ends the presentation
+    // leaving fullscreen with the browser's own Esc ends the presentation, as Esc does
     const onFs = () => {
-      if (!document.fullscreenElement) ui.presenting = false
+      if (!document.fullscreenElement) exit()
     }
     const onKey = (e: KeyboardEvent) => {
       if (menu || grid) {
