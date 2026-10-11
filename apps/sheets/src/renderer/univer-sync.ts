@@ -2908,33 +2908,6 @@ async function loadRange(
   lastIndexedRow: number | null = null,
   bulk = false,
 ): Promise<void> {
-  if (!lazyWorkbookRef.current) return
-  await loadRangeUnreserved(
-    runtime,
-    lazyWorkbookRef,
-    worksheet,
-    range,
-    setMessage,
-    isRetry,
-    waitForRequestedRange,
-    waitStalls,
-    lastIndexedRow,
-    bulk,
-  )
-}
-
-async function loadRangeUnreserved(
-  runtime: UniverRuntime,
-  lazyWorkbookRef: { current: LazyWorkbookState | null },
-  worksheet: UniverWorksheet,
-  range: IRange,
-  setMessage: (message: string) => void,
-  isRetry = false,
-  waitForRequestedRange = false,
-  waitStalls = 0,
-  lastIndexedRow: number | null = null,
-  bulk = false,
-): Promise<void> {
   const state = lazyWorkbookRef.current
   if (!state) return
   const sheetId = worksheet.getSheetId()

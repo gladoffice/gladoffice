@@ -145,7 +145,7 @@ interface OpRun {
   /// Called only AFTER a mutation actually committed (end of each op, plus the
   /// intermediate commit points of multi-step handlers): a throw before any
   /// call really is "unchanged".
-  readonly markApplied: (change?: unknown) => void
+  readonly markApplied: () => void
   readonly userFacing: boolean
   readonly assertCurrent: () => void
 }
@@ -287,9 +287,11 @@ export function beginUndoBatch(
   try {
     undoBatching = batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null
   } catch (error: unknown) {
-    // Univer allows one batch per unit. A user action that starts while an
-    // AI apply holds the batch runs its commands unbatched, as it did before
-    // user-action batches existed; the AI paths keep failing loudly.
+    // Univer allows one batch per unit, and every command pushed for the unit
+    // while it is open joins it. A user action that starts while an AI apply
+    // holds the batch therefore cannot open its own: its commands join the AI
+    // run's undo item, and one Undo reverts both. The AI paths keep failing
+    // loudly.
     if (!options.userAction) throw error
     return { settle() {} }
   }
@@ -519,7 +521,7 @@ async function applyChangePlanNow(
             : [{ v: change.after.value, f: null, si: null }],
         ])
       }
-      run.markApplied({ sheetId: change.sheetId, address: change.address })
+      run.markApplied()
     }
     // Same facade setters as the ribbon, so the edit journal records them
     // (indent included — it lands as a pd patch in set-range-values).
@@ -712,9 +714,7 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (guard) throw new Error(guard)
     const original = state.sheetProtections.get(op.sheetId)?.protected ?? false
     recordSheetProtection(state.editJournal, op.sheetId, op.protected, original)
-    run.markApplied({
-      property: { sheetId: op.sheetId, kind: 'sheet-protection', value: op.protected },
-    })
+    run.markApplied()
     return
   } else if (op.op === 'set_filter') {
     const target = sheetById(op.sheetId)
