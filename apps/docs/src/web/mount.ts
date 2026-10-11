@@ -804,6 +804,8 @@ export async function mountEditor(
       await waitUntilReady()
       reportFormat(importedDiagnostics)
     }
+    // the shell reads Save as type once mounted: doc, odt and rtf need the probe's answer
+    await converter.ready
     return handle
   } catch (error) {
     try {

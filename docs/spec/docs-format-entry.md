@@ -61,7 +61,7 @@ is created. The production converter is the `@gladoffice/office-convert` package
 `ConverterUnavailableError` with reason `not-deployed` or `not-isolated`); both reasons
 show the same unavailable message. Save as type offers doc, odt and rtf only when
 `available('docx', format)` resolved true at mount (module deployed, page cross-origin
-isolated, runner set); until the modules are hosted it is false. While converting, the editor shows the phase (downloading the
+isolated, runner set); until the modules are hosted it is false. The editor reports itself mounted (when the shell reads the list) only after that probe has answered, or after 5 s at most, so a slow manifest read never leaves the formats out. While converting, the editor shows the phase (downloading the
 converter with its percentage, starting it, converting) with a Cancel button;
 cancelling, closing the tab or replacing the document discards a late result. While a
 file opens, the editor tells the shell (`EditorContext.onOpeningProgress`) so the
@@ -95,6 +95,8 @@ Acceptance criteria:
 - `Docs office converter adapter reports an unavailable converter in the user's language`
 - `Docs browser entry shows converter progress and cancels an opening conversion`
 - `Docs browser entry tells the shell while an opening conversion shows its progress`
+- `Docs office converter adapter is ready once it knows which formats it writes`
+- `Docs browser entry lists its save formats only once the converter has answered`
 - `Docs browser entry reports conversion progress to the saving shell`
 - `Docs browser entry reports an unavailable converter when opening odt, rtf and doc`
 
@@ -137,7 +139,8 @@ Browser acceptance (`e2e/web/docs-save-as-formats.spec.ts`):
 Browser acceptance with the converter (`e2e/web/docs-converter.spec.ts`, only on a build
 made with `GLADOFFICE_CONVERT_DIR`; Chromium, Firefox and WebKit):
 
-- `Save as type lists doc, odt and rtf when the converter is present`
+- `Save as type lists doc, odt and rtf when the converter is present` (with the
+  converter's manifest answering 2 s late)
 - `docx saves as doc through the converter and reopens with its text`, and the same for
   odt and rtf: the saved bytes are an OLE file, an ODF zip whose `mimetype` is
   `application/vnd.oasis.opendocument.text`, or start with `{\rtf`; the tab reopens on

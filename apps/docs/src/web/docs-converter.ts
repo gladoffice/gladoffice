@@ -17,6 +17,8 @@ export type OfficeConvertApi = Pick<
 }
 
 const legacyFormats: DocsLegacyFormat[] = ['doc', 'odt', 'rtf']
+/** How long the editor waits for the converter's answers before mounting without them. */
+const PROBE_MS = 5_000
 
 export function createDocsConverter(api: OfficeConvertApi = officeConvert): DocsLegacyConverter {
   // Save as type lists a converter format only once the converter is known to write it
@@ -24,12 +26,20 @@ export function createDocsConverter(api: OfficeConvertApi = officeConvert): Docs
   // probe counts as available for every supported pair.
   const probe = api.available ?? (async (from, to) => api.canConvert(from, to))
   const writable = new Set<DocsLegacyFormat>()
-  for (const format of legacyFormats)
-    void probe('docx', format).then(
-      (yes) => yes && writable.add(format),
-      () => {},
-    )
+  // the editor mounts after the answers (a manifest read), never more than PROBE_MS late
+  const ready = Promise.race([
+    Promise.all(
+      legacyFormats.map((format) =>
+        probe('docx', format).then(
+          (yes) => void (yes && writable.add(format)),
+          () => {},
+        ),
+      ),
+    ).then(() => {}),
+    new Promise<void>((resolve) => setTimeout(resolve, PROBE_MS)),
+  ])
   return {
+    ready,
     canExport: (format: DocsLegacyFormat) => api.canConvert('docx', format) && writable.has(format),
     async convert({ direction, format, bytes, signal, onProgress }) {
       const from = direction === 'import' ? format : 'docx'

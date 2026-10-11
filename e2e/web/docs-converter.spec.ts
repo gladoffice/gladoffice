@@ -84,26 +84,35 @@ async function savedAs(page: Page, info: import('@playwright/test').TestInfo, fo
   return saved.bytes
 }
 
-test('Save as type lists doc, odt and rtf when the converter is present', async ({ page }) => {
-  const frame = await typedDocument(page)
-  await frame.locator('.gladoffice-file-menu-trigger').click()
-  await frame.getByRole('menuitem', { name: /^Save As…/ }).click()
-  const chooser = page.locator('#save-format-dialog')
-  await expect(chooser).toBeVisible()
-  await expect(chooser.locator('select option')).toHaveText([
-    'Word Document (.docx)',
-    'Word Macro-Enabled Document (.docm)',
-    'Word Template (.dotx)',
-    'Word Macro-Enabled Template (.dotm)',
-    'Word 97–2003 Document (.doc)',
-    'OpenDocument Text (.odt)',
-    'Rich Text Format (.rtf)',
-    'Plain Text (.txt)',
-    'Markdown (.md)',
-    'Web Page (.html)',
-  ])
-  await chooser.getByRole('button', { name: 'Cancel' }).click()
-  await expect(chooser).toBeHidden()
+test.describe(() => {
+  // the delayed manifest below must reach the test's route, not the service worker
+  test.use({ serviceWorkers: 'block' })
+  test('Save as type lists doc, odt and rtf when the converter is present', async ({ page }) => {
+    // even when the editor's converter check answers late (Firefox once lost this race)
+    await page.route(/\/convert\/manifest\.json$/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 2_000))
+      await route.continue()
+    })
+    const frame = await typedDocument(page)
+    await frame.locator('.gladoffice-file-menu-trigger').click()
+    await frame.getByRole('menuitem', { name: /^Save As…/ }).click()
+    const chooser = page.locator('#save-format-dialog')
+    await expect(chooser).toBeVisible()
+    await expect(chooser.locator('select option')).toHaveText([
+      'Word Document (.docx)',
+      'Word Macro-Enabled Document (.docm)',
+      'Word Template (.dotx)',
+      'Word Macro-Enabled Template (.dotm)',
+      'Word 97–2003 Document (.doc)',
+      'OpenDocument Text (.odt)',
+      'Rich Text Format (.rtf)',
+      'Plain Text (.txt)',
+      'Markdown (.md)',
+      'Web Page (.html)',
+    ])
+    await chooser.getByRole('button', { name: 'Cancel' }).click()
+    await expect(chooser).toBeHidden()
+  })
 })
 
 for (const format of ['doc', 'odt', 'rtf'] as const)
@@ -187,53 +196,57 @@ for (const format of ['doc', 'odt'] as const) {
   })
 }
 
-test('opening through the converter shows its progress and cancels to a tab that retries', async ({
-  page,
-}) => {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(error.message))
-  // in the dark theme, which the editor follows before it has mounted
-  await page.emulateMedia({ colorScheme: 'dark' })
-  // hold the last part of the module, so the download stays in progress until Cancel
-  let release!: () => void
-  const held = new Promise<void>((resolve) => (release = resolve))
-  const part = /\/convert\/writer[^/]*\/soffice\.4\.[^/]*\.wasm$/
-  await page.route(part, async (route) => {
-    await held
-    await route.continue().catch(() => {})
-  })
-  const rtf = Buffer.from(
-    '{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\f0\\pard GladOffice RTF probe\\par}',
-  )
-  await dropFile(page, 'Progress.rtf', rtf, MIME.rtf)
-  const frame = page.frameLocator('iframe[data-editor-kind="docs"]').last()
-  const status = frame.locator('.docs-conversion[role="status"]')
-  await expect(status).toContainText(/Downloading the document converter… \d+\s?%/)
-  const cancel = status.getByRole('button', { name: 'Cancel' })
-  // the page behind the progress and the progress itself are dark
-  const dark = (selector: string) =>
-    frame.locator(selector).evaluate((element) => {
-      const [r, g, b] = getComputedStyle(element).backgroundColor.match(/\d+/g)!.map(Number)
-      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! < 96
+test.describe(() => {
+  // the held download below must reach the test's route, not the service worker
+  test.use({ serviceWorkers: 'block' })
+  test('opening through the converter shows its progress and cancels to a tab that retries', async ({
+    page,
+  }) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    // in the dark theme, which the editor follows before it has mounted
+    await page.emulateMedia({ colorScheme: 'dark' })
+    // hold the last part of the module, so the download stays in progress until Cancel
+    let release!: () => void
+    const held = new Promise<void>((resolve) => (release = resolve))
+    const part = /\/convert\/writer[^/]*\/soffice\.4\.[^/]*\.wasm$/
+    await page.route(part, async (route) => {
+      await held
+      await route.continue().catch(() => {})
     })
-  expect(await dark('body')).toBe(true)
-  expect(await dark('.docs-conversion')).toBe(true)
-  // the progress is in front of the user: nothing in the shell covers it
-  const box = (await cancel.boundingBox())!
-  expect(
-    await page.evaluate(
-      ({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('data-editor-kind'),
-      { x: box.x + box.width / 2, y: box.y + box.height / 2 },
-    ),
-  ).toBe('docs')
-  await cancel.click()
-  // the tab says so and offers to try again
-  const panel = page.locator('.editor-panel:not([hidden]) .editor-error')
-  await expect(panel).toContainText('The document conversion was cancelled.')
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Progress.rtf')
-  release()
-  await page.unroute(part)
-  await panel.getByRole('button', { name: 'Try again' }).click()
-  await expect(content(await docs(page))).toContainText('GladOffice RTF probe')
-  expect(errors).toEqual([])
+    const rtf = Buffer.from(
+      '{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\f0\\pard GladOffice RTF probe\\par}',
+    )
+    await dropFile(page, 'Progress.rtf', rtf, MIME.rtf)
+    const frame = page.frameLocator('iframe[data-editor-kind="docs"]').last()
+    const status = frame.locator('.docs-conversion[role="status"]')
+    await expect(status).toContainText(/Downloading the document converter… \d+\s?%/)
+    const cancel = status.getByRole('button', { name: 'Cancel' })
+    // the page behind the progress and the progress itself are dark
+    const dark = (selector: string) =>
+      frame.locator(selector).evaluate((element) => {
+        const [r, g, b] = getComputedStyle(element).backgroundColor.match(/\d+/g)!.map(Number)
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! < 96
+      })
+    expect(await dark('body')).toBe(true)
+    expect(await dark('.docs-conversion')).toBe(true)
+    // the progress is in front of the user: nothing in the shell covers it
+    const box = (await cancel.boundingBox())!
+    expect(
+      await page.evaluate(
+        ({ x, y }) => document.elementFromPoint(x, y)?.getAttribute('data-editor-kind'),
+        { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+      ),
+    ).toBe('docs')
+    await cancel.click()
+    // the tab says so and offers to try again
+    const panel = page.locator('.editor-panel:not([hidden]) .editor-error')
+    await expect(panel).toContainText('The document conversion was cancelled.')
+    await expect(page.locator('.tab[aria-selected="true"]')).toContainText('Progress.rtf')
+    release()
+    await page.unroute(part)
+    await panel.getByRole('button', { name: 'Try again' }).click()
+    await expect(content(await docs(page))).toContainText('GladOffice RTF probe')
+    expect(errors).toEqual([])
+  })
 })
