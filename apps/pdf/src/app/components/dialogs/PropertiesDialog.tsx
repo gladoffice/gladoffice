@@ -12,12 +12,14 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { Button, Modal, ModalButtons } from './Modal';
 import { Field, Row, TextInput } from './form';
 
-function fmtSize(n: number): string {
-  return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
+function fmtSize(n: number, lang: string): string {
+  return n > 1024 * 1024
+    ? `${(n / 1024 / 1024).toLocaleString(lang, { maximumFractionDigits: 2 })} MB`
+    : `${Math.round(n / 1024).toLocaleString(lang)} KB`;
 }
 
 export function PropertiesDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const doc = useDocumentStore((s) => s.doc);
   const file = useDocumentStore((s) => s.file);
   const pages = useDocumentStore((s) => s.pages);
@@ -78,7 +80,7 @@ export function PropertiesDialog({ onClose }: { onClose: () => void }) {
           <dt className="text-slate-500">{t('dialogs.properties.file')}</dt>
           <dd>{file.name}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.size')}</dt>
-          <dd>{fmtSize(file.bytes.length)}</dd>
+          <dd>{fmtSize(file.bytes.length, i18n.language)}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.pages')}</dt>
           <dd>
             {pages.length} · {Math.round(pages[0]?.width ?? 0)} ×{' '}
@@ -87,9 +89,9 @@ export function PropertiesDialog({ onClose }: { onClose: () => void }) {
           <dt className="text-slate-500">{t('dialogs.properties.producer')}</dt>
           <dd>{meta.producer || '—'}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.created')}</dt>
-          <dd>{created ? created.toLocaleString() : meta.creationDate || '—'}</dd>
+          <dd>{created ? created.toLocaleString(i18n.language) : meta.creationDate || '—'}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.modified')}</dt>
-          <dd>{modified ? modified.toLocaleString() : meta.modDate || '—'}</dd>
+          <dd>{modified ? modified.toLocaleString(i18n.language) : meta.modDate || '—'}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.security')}</dt>
           <dd>
             {encrypted ? t('dialogs.properties.encrypted') : t('dialogs.properties.notEncrypted')}

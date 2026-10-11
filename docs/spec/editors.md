@@ -622,7 +622,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
   switch back to the current language) is discarded.
   Error dialogs never show an engine's or browser's English message: a failure the
   editor did not word for the user (a `UserFacingError`) reads a translated generic
-  sentence, and the raw error goes to the console.
+  sentence, and the raw error goes to the console. Dates and file sizes are formatted
+  in the UI language, not the browser's.
 - **Browser parity:** editing an existing text object keeps its embedded font whenever
   that font contains the replacement glyphs. Redaction removes the underlying content;
   saving and reopening must confirm the removal through text extraction. Form creation,
@@ -676,6 +677,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `PDF links open only http, https and mailto addresses`
   - `PDF operation failures show a translated message, never the engine text`
   - `PDF open failures show a translated message, never the engine text`
+  - `PDF dates in properties and comments follow the UI language`
   - `pdf images convert to a new file, export and print`
   - `pdf OCR adds a searchable text layer using self-hosted assets`
   - `pdf tabs preserve edits and ask before discarding them`
