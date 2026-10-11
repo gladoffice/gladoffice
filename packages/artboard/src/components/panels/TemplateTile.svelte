@@ -8,7 +8,8 @@
   import { getEditorConfig } from '../config'
   import { nearView } from '@gladoffice/ui/in-view'
   import { toast } from '../overlays.svelte'
-  import { cachedTemplate, chooseAndApply, fetchTemplate } from './templates'
+  import { chooseAndApply } from './templates'
+  import { cachedTemplate, fetchTemplate } from '../../gallery/templateCache'
 
   /**
    * A template in the panel: its palette as a placeholder, a live render of its first page

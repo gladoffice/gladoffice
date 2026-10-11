@@ -8,32 +8,6 @@ import { copyPages } from '../../utils/resize'
 import { docKindFor } from '../../utils/pages'
 import { resolveKind } from '../../export/html/kind'
 
-// ───────────────────────────── template content cache
-
-const templateCache = new Map<string, Template>()
-const pendingLoads = new Map<string, Promise<Template>>()
-
-export const cachedTemplate = (id: string) => templateCache.get(id) ?? null
-
-export function fetchTemplate(
-  id: string,
-  load: (id: string) => Promise<Template>,
-): Promise<Template> {
-  const cached = templateCache.get(id)
-  if (cached) return Promise.resolve(cached)
-  let pending = pendingLoads.get(id)
-  if (!pending) {
-    pending = load(id)
-      .then((tpl) => {
-        templateCache.set(id, tpl)
-        return tpl
-      })
-      .finally(() => pendingLoads.delete(id))
-    pendingLoads.set(id, pending)
-  }
-  return pending
-}
-
 // ───────────────────────────── apply template
 
 type ApplyMode = 'page' | 'add' | 'design'

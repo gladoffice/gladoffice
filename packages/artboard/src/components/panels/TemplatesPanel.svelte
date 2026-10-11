@@ -4,11 +4,8 @@
   import type { TemplateMeta } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { locale, t } from '../../i18n'
-  import {
-    buildTemplateSearch,
-    buildTemplateSearchAsync,
-    type TemplateSearch,
-  } from '../../search/templateSearch'
+  import type { TemplateSearch } from '../../search/templateSearch'
+  import { basicSearch, getCatalogSearch } from '../../gallery/catalogSearch'
   import { catalogLanguages, languageName, rankByLanguage, sameAspect } from '../../utils/lang'
   import { getEditorConfig } from '../config'
   import { inView } from '@gladoffice/ui/in-view'
@@ -22,32 +19,26 @@
   const templates = library?.index ?? []
   const loadTemplate = library?.load
   const categoryLabel = library?.categoryLabel
-  const loadSearchResources = library?.loadSearchResources
 
   let query = $state('')
   let category = $state('all')
   let lang = $state('mine')
   let sizeMode = $state<'this' | 'all'>('this')
 
-  // the basic index answers at once; the multilingual one is built in the background
-  // after the first query (its data is heavy) and takes over when ready
-  const basicEngine = templates.length ? buildTemplateSearch(templates) : null
+  // the basic index answers at once; the catalog's multilingual one (shared with the
+  // gallery, its data heavy) loads after the first query and takes over when ready
   let fullEngine = $state.raw<TemplateSearch | null>(null)
-  const wantsFull = $derived(!!query.trim() && !!loadSearchResources && !fullEngine)
   $effect(() => {
-    if (!wantsFull) return
+    if (!library || !query.trim() || fullEngine) return
     let alive = true
-    loadSearchResources!()
-      .then((r) => buildTemplateSearchAsync(templates, r))
-      .then((built) => {
-        if (alive) fullEngine = built
-      })
-      .catch(() => undefined)
+    void getCatalogSearch(library).then((built) => {
+      if (alive) fullEngine = built
+    })
     return () => {
       alive = false
     }
   })
-  const engine = $derived(fullEngine ?? basicEngine)
+  const engine = $derived(fullEngine ?? (library ? basicSearch(library) : null))
 
   const docSize = $derived({ width: editor.doc.width, height: editor.doc.height })
   const sizeMatches = $derived(templates.filter((m) => sameAspect(m, docSize)).length)
