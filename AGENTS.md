@@ -31,48 +31,6 @@ GladOffice.` after their SPDX line (one short sentence, the same everywhere). A 
 - **English** in code, comments, commit messages and tracked `.md` files
   (`bun run check:english-comments`). Chat with the user in their language.
 
-## Working style
-
-The goal is features the user can use, not evidence that work happened. These rules
-come from reviewing earlier agent work (2026-10-11): most time went into repeated
-verification, defensive layers and paperwork, while user-visible bugs slipped through.
-
-- **Work in whole slices.** Finish one user-visible piece (a ribbon group, a dialog,
-  a panel) before verifying and committing it. Do not run full checks for a small
-  extraction or refactor.
-- **Verify in tiers, never above the tier the change needs:**
-  - while coding: the unit tests of the touched files and the type check;
-  - before a commit: the package's unit tests, lint, and the relevant Chromium E2E
-    files;
-  - before merging into `next`: `typecheck:all`, `test:all`, the build and the
-    Chromium E2E suite;
-  - Firefox and WebKit full runs and the 21-language matrix: only at milestones the
-    owner names.
-  - One pass is a pass; do not rerun a suite to "confirm" it. A failure that passes
-    when rerun alone is noted in one line as flaky, then move on.
-- **No defensive code.** Write code only for callers that exist now. GladOffice was never
-  released, so there is no old data: no compatibility layers, placeholders, migrations
-  or adapters for old settings, old interfaces or old platforms. When a feature goes,
-  its callers, types and tests go with it. Calls within one page or between same-origin
-  frames do not lose messages: no replay, receipts, reconciliation or idempotency ids;
-  report errors to the user instead. A limit or quota must come with its release.
-  When unsure, choose the simpler design.
-- **Porting is rewriting.** When moving React code to Svelte 5, write Svelte (assign
-  `$state`, use `$derived`, plain event handlers); do not reproduce `setX`, `useEffect`
-  or ref patterns. Delete paths the target platform cannot reach.
-- **Test what the user sees.** Every feature gets at least one test that goes from a
-  user action to the visible result, including error messages that tell the user what
-  to do. File-format changes are run against real files, not only hand-made samples.
-  No tests that only check that a button exists, and no stubbing out the behaviour
-  under test.
-- **Little paperwork.** Commit bodies are three to six lines: what changed, which
-  checks ran, the numbers. No hashes, receipts or "bounded evidence" language, and no
-  new status or evidence files. In `TODO.md`, update only the line that changed.
-- **Reports are not stopping points.** When the user asks for progress, say in a
-  sentence or two which pieces are done and which remain, then keep working. Give no
-  percentage without a basis, and do not narrate each check while working. Put owner
-  decisions in `TODO.md` and continue with work that does not depend on them.
-
 ## Who does what
 
 - Work lands on `next`; `main` is fast-forwarded to `next` after every update (user
@@ -111,8 +69,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   --project=chromium --timeout 60000 --max-failures 3
 ```
 
-- Keep runs short: `--max-failures`, Chromium only unless the change is engine-specific
-  or a milestone is due (see "Verify in tiers").
+- Keep runs short: `--max-failures`, one project first, then the other engines.
 - On this Linux box `/tmp` is a tmpfs with per-user quotas; long runs can fail when
   Chromium cannot write there. Run E2E with `TMPDIR=~/.cache/gladoffice-e2e-tmp`.
 - WebKit on this Linux box needs
