@@ -85,6 +85,13 @@ In right-to-left languages the order mirrors.
   except while the editor shows its own opening progress (`EditorContext.onOpeningProgress`,
   sent as `opening-progress`): a Docs file converting through the office converter
   shows its phase and Cancel, which must stay in front of the user.
+  An editor that has not loaded after 15 s, or that fails to start, gets a panel with
+  "Could not open …" and Try again, worded in the current language (an editor's own
+  failure reason is shown as it came); an editor that loads after all removes the
+  panel. A save asked of an island before its editor loaded fails with the shell's
+  own "not ready" text. Tests: `an editor that loads after the 15 s limit clears its
+failure panel`, `a capture before the editor has loaded fails as not ready, without
+English text`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.

@@ -182,8 +182,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
           return
         }
       }
+      // the shell words it in the user's language
+      if (!handle) {
+        send({ type: 'failed', requestId: data.requestId, message: '', notReady: true })
+        return
+      }
       try {
-        if (!handle) throw new Error('The editor is still loading. Please try again in a moment.')
         send({
           type: 'serialized',
           requestId: data.requestId,

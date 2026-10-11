@@ -79,7 +79,14 @@ export type EditorToShell =
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
-  | { type: 'failed'; message: string; requestId?: string; cancelled?: boolean }
+  | {
+      type: 'failed'
+      message: string
+      requestId?: string
+      cancelled?: boolean
+      /** the editor has not loaded yet; the shell says so in the user's language */
+      notReady?: boolean
+    }
   | { type: 'dropped-files'; files: File[] }
   /** save an export (a PNG, a zip…) through the shell's platform */
   | { type: 'export'; requestId: string; file: OfficeFile }

@@ -82,8 +82,11 @@ export class Tab {
   openingProgress = $state(false)
   saving = $state(false)
   saveMethod = $state<'file-system' | 'download' | undefined>()
-  /** Set when the editor could not start; the panel offers a retry. */
-  failure = $state<string | undefined>()
+  /**
+   * Set when the editor could not start; the panel offers a retry. `true`: it did not
+   * load in time (the panel says so in the current language); otherwise the reason.
+   */
+  failure = $state<string | true | undefined>()
   /** Mount identity is never saved or restored with a tab. */
   agentSessionId = crypto.randomUUID()
   agentSession = $state<AgentSession | undefined>()
@@ -550,7 +553,7 @@ export function createTab(
   if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
   workspace.tabs.push(tab)
   tab.loadingTimer = window.setTimeout(() => {
-    if (!tab.closed && !tab.channel) tab.failure = t('editorLoadFailed')
+    if (!tab.closed && !tab.channel) tab.failure = true
   }, 15_000)
   if (activateOnCreate) activate(tab.id)
   return tab
@@ -564,6 +567,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.openingProgress = data.shown
   } else if (data.type === 'mounted') {
     tab.mounted = true
+    // a slow editor that loads after all leaves no failure panel behind
+    tab.failure = undefined
     void armFirstRecovery(tab)
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
@@ -598,6 +603,7 @@ function receive(tab: Tab, data: EditorToShell): void {
         clearTimeout(request.timer)
         requests.delete(data.requestId)
         if (data.type === 'serialized') request.resolve(data.file)
+        else if (data.notReady) request.reject(new Error(t('editorNotReady')))
         else request.reject(captureFailureError(data))
       }
     } else if (data.type === 'failed') tab.failure = data.message
@@ -674,6 +680,7 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
 /** An island editor finished loading in its iframe: give it its own channel. */
 function connect(tab: Tab): void {
   clearTimeout(tab.loadingTimer)
+  if (tab.failure === true) tab.failure = undefined
   const channel = new MessageChannel()
   tab.channel = channel.port1
   attachAgent(tab)

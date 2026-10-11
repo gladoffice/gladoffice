@@ -88,3 +88,17 @@ it("an editor's own opening progress lifts the loading screen until it ends", as
   expect(tab.mounted).toBe(true)
   expect(tab.openingProgress).toBe(false)
 })
+
+it('an editor that loads after the 15 s limit clears its failure panel', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const tab = workspace.createTab('docs', file)
+  vi.advanceTimersByTime(15_000)
+  vi.useRealTimers()
+  // the panel says the editor did not load, in the current language
+  expect(tab.failure).toBe(true)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (): Promise<EditorHandle> => ({ save: vi.fn(), dispose: vi.fn() }),
+  }))
+  expect(tab.mounted).toBe(true)
+  expect(tab.failure).toBeUndefined()
+})
