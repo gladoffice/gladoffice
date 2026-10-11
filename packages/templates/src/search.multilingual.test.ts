@@ -62,6 +62,34 @@ describe('search in any language (real catalog)', () => {
     ])
       tagged(q, 'wedding')
   })
+  it("a template's subject is found from every UI language", () => {
+    // one subject word per UI language (zh-TW typed in Traditional characters)
+    for (const q of [
+      'porcelain',
+      '瓷器',
+      '磁器',
+      '도자기',
+      'porcelaine',
+      'porzellan',
+      'porcelana',
+      'เครื่องลายคราม',
+      'porselen',
+      'фарфор',
+      'خزف',
+      'porcellana',
+      'porcelán',
+      'porselein',
+      'porselin',
+      'פורצלן',
+      'चीनी मिट्टी',
+      'đồ sứ',
+    ])
+      tagged(q, 'porcelain')
+    for (const q of ['sauna', 'サウナ', '사우나', 'сауна', 'ساونا', 'ซาวน่า', 'xông hơi', 'סאונה'])
+      tagged(q, 'sauna')
+    for (const q of ['倉庫', 'entrepôt', 'almacén', 'magazzino', 'sklad', 'gudang', 'nhà kho'])
+      tagged(q, 'warehouse')
+  })
   it('maps category words in any language', () => {
     for (const q of ['ppt', 'diapositivas', 'スライド', 'презентация', '幻灯片'])
       mostlyCategory(q, 'presentation')
