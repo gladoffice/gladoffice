@@ -16,7 +16,7 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { STROKE_STYLES } from './shared'
   import { designScale } from '../actions'
-  import { fillToCss } from '../../utils/fills'
+  import { fillToCss, setShapeFill } from '../../utils/fills'
   import { themeOf } from '../../utils/theme'
   import {
     applyShapeLook,
@@ -126,9 +126,7 @@
     editor.updateElements(
       ids,
       (el) => {
-        if (el.type !== 'shape') return
-        el.fill = fill
-        delete el.fillPattern
+        if (el.type === 'shape') setShapeFill(el, fill)
       },
       { transient: true },
     )}

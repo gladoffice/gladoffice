@@ -864,6 +864,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
     both ways.
   - Edit data: a grid of categories by series; add and remove rows and columns, rename
     series and categories, type numbers (blank for none). Changes are one undo step.
+    "Color single values" opens on when the chart has a point colour and then stays as
+    the user sets it while the data is edited.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so
   PowerPoint draws and restyles it; its Edit Data needs an embedded workbook, a later
   step). Import turns a chart into a chart element when the model covers it: one plot of
@@ -874,7 +876,7 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
 - **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
   `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
-pptx`.
+pptx`, `"Color single values" stays on while the data is edited`.
 
 ### Video and audio (Slides P1, schema 3)
 
@@ -1218,8 +1220,11 @@ off` (E2E).
 - **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
   its scale; offsets and alignment are approx) and exports through
   `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+- A shape has one fill at a time: choosing a solid colour or a gradient removes a
+  picture or pattern fill.
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
-small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
+small local PNGs`, `a picture fill draws as a pattern in the SVG export`, `a solid or
+gradient fill replaces a picture or pattern fill`.
 
 ### Pattern fill, group fill and bevel (Slides P3)
 

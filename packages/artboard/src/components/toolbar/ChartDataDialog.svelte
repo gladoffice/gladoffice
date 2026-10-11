@@ -17,15 +17,16 @@
   let { open, onClose, el }: { open: boolean; onClose: () => void; el: ChartElement } = $props()
 
   let draft = $state<ChartData>({ type: 'column', categories: [], series: [], legend: 'bottom' })
-  $effect(() => {
-    if (open) draft = structuredClone($state.snapshot(el.chart))
-  })
-  const pie = $derived(isPie(draft.type))
-  // a colour per value (PowerPoint's Format Data Point › Fill), shown on request
+  // a colour per value (PowerPoint's Format Data Point › Fill), shown on request: on when
+  // the dialog opens on a chart that has some, then the user's choice
   let pointColors = $state(false)
   $effect(() => {
-    if (open) pointColors = draft.series.some((s) => s.pointColors?.some(Boolean)) && !pie
+    if (!open) return
+    const chart = structuredClone($state.snapshot(el.chart))
+    draft = chart
+    pointColors = !isPie(chart.type) && chart.series.some((s) => s.pointColors?.some(Boolean))
   })
+  const pie = $derived(isPie(draft.type))
 
   const parse = (text: string): number | null => {
     const v = text.trim().replace(/\s/g, '')
