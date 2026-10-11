@@ -387,6 +387,11 @@ export function readAnnotations(
   const n = doc.m.FPDFPage_GetAnnotCount(page);
   const out: AnnotationInfo[] = [];
   for (let i = 0; i < n; i++) {
+    // an /Annots entry that is not an annotation dictionary has no handle: skip it,
+    // keeping the others and their indices
+    const probe = doc.m.FPDFPage_GetAnnot(page, i);
+    if (!probe) continue;
+    doc.m.FPDFPage_CloseAnnot(probe);
     const info = readAnnotation(doc, pageIndex, i);
     if (
       !includeAll &&
