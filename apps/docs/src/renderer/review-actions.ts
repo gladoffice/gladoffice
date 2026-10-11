@@ -9,7 +9,6 @@
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import { nextNoteId, parseDocx, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
-import type { Dispatch, SetStateAction } from 'react'
 import type { ComparisonFile } from '../web/host'
 import type { DocState } from './doc-state'
 import {
@@ -41,6 +40,8 @@ import {
 } from '@gladoffice/docs-core/editor/revisions'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 
+type StateSetter<T> = (value: T | ((previous: T) => T)) => void
+
 /** open the note text dialog; id set = editing an existing note */
 export interface NotePrompt {
   kind: 'footnote' | 'endnote'
@@ -58,17 +59,17 @@ export interface ReviewContext {
   setNotePrompt: (value: NotePrompt | null) => void
   footnotes: NoteInfo[]
   endnotes: NoteInfo[]
-  setFootnotes: Dispatch<SetStateAction<NoteInfo[]>>
-  setEndnotes: Dispatch<SetStateAction<NoteInfo[]>>
+  setFootnotes: StateSetter<NoteInfo[]>
+  setEndnotes: StateSetter<NoteInfo[]>
   setNotesDirty: (dirty: boolean) => void
   comments: CommentInfo[]
-  setComments: Dispatch<SetStateAction<CommentInfo[]>>
+  setComments: StateSetter<CommentInfo[]>
   setCommentsDirty: (dirty: boolean) => void
   setCommentComposing: (composing: boolean) => void
   setShowComments: (show: boolean) => void
   /** highlight one thread in the comments pane (Previous / Next) */
   setCommentFocus: (focus: { id: string; nonce: number } | null) => void
-  setInkAnnotations: Dispatch<SetStateAction<InkAnnotation[]>>
+  setInkAnnotations: StateSetter<InkAnnotation[]>
   setInksDirty: (dirty: boolean) => void
   setCompareResult: (value: { otherName: string; entries: CompareEntry[] } | null) => void
 }

@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const pt = {
@@ -59,8 +55,6 @@ export const pt = {
   appNewDocCreated: 'Documento em branco criado. Descreva o que gerar no painel de IA à esquerda.',
   appNewFailed: 'Falha ao criar o documento: {error}',
   appSaveFailed: 'Falha ao salvar: {error}',
-  appAutoSavedAt: 'Salvo automaticamente ({time})',
-  appSaved: 'Salvo',
   appSectionBreakInserted: 'Quebra de seção inserida ({type})',
   appSectionBreakPending: 'Quebra de seção inserida; a nova seção entra em vigor após salvar',
   appBreakNextPage: 'Próxima página',
@@ -90,7 +84,6 @@ export const pt = {
   appExportHtml: 'Exportar HTML…',
   appExportPdfFailed: 'Falha ao exportar PDF: {error}',
   appExportHtmlFailed: 'Falha ao exportar HTML: {error}',
-  appPrintGroupFailed: 'falha ao imprimir o grupo de páginas',
   appPrintTitle: 'Imprimir',
   appPrintProgress: 'Preparando para imprimir…',
   appPrintRange: 'Intervalo',
@@ -115,8 +108,6 @@ export const pt = {
   appExportImagesFailed: 'Falha ao exportar imagens: {error}',
   appExportImagesCanceled: 'Exportação de imagens cancelada',
   appExportImages: 'Exportar páginas como imagens…',
-  appMixedExportOpening:
-    'Tamanhos de papel mistos: abrindo a visualização de paginação para exportar mesclando por página…',
   appSelectTextToComment: 'Selecione primeiro o texto a comentar',
   appCommentSelectionLost: 'A seleção não é mais válida; selecione novamente o texto a comentar',
   appCommentAdded: 'Comentário adicionado; gravado no documento ao salvar',
@@ -210,22 +201,15 @@ export const pt = {
   appInsertEndnote: 'Inserir nota de fim',
   appFootnotePlaceholder: 'Texto da nota de rodapé…',
   appEndnotePlaceholder: 'Texto da nota de fim…',
-  appAutoSave: 'Salvamento automático',
-  appAutoSaveTip: 'Salvamento automático (a cada 30 segundos e quando a janela perde o foco)',
   appSaveShortcutTip: 'Salvar (⌘S)',
   appUndo: 'Desfazer',
   appRedo: 'Refazer',
   appStartOpening: 'Abrindo…',
-  appDocPwdTitle: 'Protegido por senha',
-  appDocPwdBody: '"{name}" está protegido por senha. Digite a senha para abri-lo.',
   appDocPwdLabel: 'Senha',
-  appDocPwdPlaceholder: 'Digite a senha de abertura',
   appModifyPwdPlaceholder: 'Digite a senha de modificação',
   appPwdShow: 'Mostrar senha',
   appPwdHide: 'Ocultar senha',
   appDocPwdWrong: 'A senha está incorreta. Tente novamente.',
-  appDocPwdUnsupported:
-    'Não é possível descriptografar este documento: o esquema de criptografia não é compatível (ex.: criptografia por conta WPS). Remova a criptografia no aplicativo original e tente novamente.',
   appEncConfirmLabel: 'Confirmar senha',
   appEncMismatch: 'As senhas não coincidem',
   appSplitPaneLabel: 'Painel dividido (visualização somente leitura, rolagem independente)',
@@ -328,10 +312,6 @@ export const pt = {
   appAdjustListIndents: 'Ajustar recuos da lista…',
   appChangeListLevel: 'Alterar nível da lista',
   appNumberingValueSet: 'Valor de numeração definido como {value}',
-  appSpellNoSuggestions: 'Sem sugestões',
-  appSpellAddToDictionary: 'Adicionar ao dicionário',
-  appSpellIgnoreAll: 'Ignorar Tudo',
-  appSpellLanguage: 'Idioma',
   appSynonyms: 'Sinônimos',
   appSynonymsPrompt:
     'Quais são sinônimos ou expressões semelhantes melhores para "{text}"? Liste de 3 a 5 com uma breve explicação das diferenças; não modifique o documento.',
@@ -545,6 +525,4 @@ export const pt = {
     'O documento ainda está sendo aberto. Tente salvar novamente depois que ele for carregado.',
   appDocsClosed: 'Este documento está fechado.',
   appDocsSaveAsUnsupported: 'O Docs não consegue salvar como {format}.',
-  appExportNoPages: 'A prévia das páginas não tem páginas para exportar.',
-  appExportImagesEnded: 'A exportação das imagens de página foi encerrada.',
 } satisfies Record<keyof typeof zh, string>

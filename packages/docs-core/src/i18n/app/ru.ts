@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ru = {
@@ -59,8 +55,6 @@ export const ru = {
   appNewDocCreated: 'Создан пустой документ. Опишите содержимое для создания в панели ИИ слева',
   appNewFailed: 'Не удалось создать документ: {error}',
   appSaveFailed: 'Не удалось сохранить: {error}',
-  appAutoSavedAt: 'Автосохранение ({time})',
-  appSaved: 'Сохранено',
   appSectionBreakInserted: 'Вставлен разрыв раздела ({type})',
   appSectionBreakPending: 'Разрыв раздела вставлен; новый раздел вступит в силу после сохранения',
   appBreakNextPage: 'Следующая страница',
@@ -91,7 +85,6 @@ export const ru = {
   appExportHtml: 'Экспорт в HTML…',
   appExportPdfFailed: 'Не удалось экспортировать PDF: {error}',
   appExportHtmlFailed: 'Не удалось экспортировать HTML: {error}',
-  appPrintGroupFailed: 'не удалось напечатать группу страниц',
   appPrintTitle: 'Печать',
   appPrintProgress: 'Подготовка к печати…',
   appPrintRange: 'Диапазон печати',
@@ -116,8 +109,6 @@ export const ru = {
   appExportImagesFailed: 'Не удалось экспортировать изображения: {error}',
   appExportImagesCanceled: 'Экспорт изображений отменен',
   appExportImages: 'Экспорт страниц в виде изображений…',
-  appMixedExportOpening:
-    'Смешанные форматы бумаги: открывается предварительный просмотр страниц для постраничного объединения при экспорте…',
   appSelectTextToComment: 'Сначала выделите текст для примечания',
   appCommentSelectionLost: 'Выделение больше недействительно; выделите текст для примечания заново',
   appCommentAdded: 'Примечание добавлено; будет записано в документ при сохранении',
@@ -212,22 +203,15 @@ export const ru = {
   appInsertEndnote: 'Вставить концевую сноску',
   appFootnotePlaceholder: 'Текст сноски…',
   appEndnotePlaceholder: 'Текст концевой сноски…',
-  appAutoSave: 'Автосохранение',
-  appAutoSaveTip: 'Автосохранение (каждые 30 секунд и при потере фокуса окном)',
   appSaveShortcutTip: 'Сохранить (⌘S)',
   appUndo: 'Отменить',
   appRedo: 'Вернуть',
   appStartOpening: 'Открытие…',
-  appDocPwdTitle: 'Защищено паролем',
-  appDocPwdBody: '«{name}» защищён паролем. Введите пароль, чтобы открыть документ.',
   appDocPwdLabel: 'Пароль',
-  appDocPwdPlaceholder: 'Введите пароль для открытия',
   appModifyPwdPlaceholder: 'Введите пароль для изменения',
   appPwdShow: 'Показать пароль',
   appPwdHide: 'Скрыть пароль',
   appDocPwdWrong: 'Неверный пароль. Попробуйте ещё раз.',
-  appDocPwdUnsupported:
-    'Не удаётся расшифровать документ: способ шифрования не поддерживается (например, шифрование через аккаунт WPS). Снимите шифрование в исходном приложении и повторите попытку.',
   appEncConfirmLabel: 'Подтверждение пароля',
   appEncMismatch: 'Пароли не совпадают',
   appSplitPaneLabel: 'Разделенная область (просмотр только для чтения, независимая прокрутка)',
@@ -330,10 +314,6 @@ export const ru = {
   appAdjustListIndents: 'Изменить отступы в списке…',
   appChangeListLevel: 'Изменить уровень списка',
   appNumberingValueSet: 'Значение нумерации установлено: {value}',
-  appSpellNoSuggestions: 'Нет вариантов',
-  appSpellAddToDictionary: 'Добавить в словарь',
-  appSpellIgnoreAll: 'Пропустить все',
-  appSpellLanguage: 'Язык',
   appSynonyms: 'Синонимы',
   appSynonymsPrompt:
     'Какие есть более удачные синонимы или близкие выражения для «{text}»? Перечислите 3–5 с кратким пояснением различий; документ не изменяйте.',
@@ -546,6 +526,4 @@ export const ru = {
   appDocsStillOpening: 'Документ ещё открывается. Попробуйте сохранить снова после его загрузки.',
   appDocsClosed: 'Этот документ закрыт.',
   appDocsSaveAsUnsupported: 'Docs не может сохранить как {format}.',
-  appExportNoPages: 'В предпросмотре страниц нет страниц для экспорта.',
-  appExportImagesEnded: 'Экспорт изображений страниц завершён.',
 } satisfies Record<keyof typeof zh, string>

@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const en = {
@@ -58,8 +55,6 @@ export const en = {
   appNewDocCreated: 'Blank document created. Describe what to generate in the AI pane on the left.',
   appNewFailed: 'Failed to create document: {error}',
   appSaveFailed: 'Save failed: {error}',
-  appAutoSavedAt: 'AutoSaved ({time})',
-  appSaved: 'Saved',
   appSectionBreakInserted: 'Section break inserted ({type})',
   appSectionBreakPending: 'Section break inserted; the new section takes effect after saving',
   appBreakNextPage: 'Next Page',
@@ -87,7 +82,6 @@ export const en = {
   appExportHtml: 'Export HTML…',
   appExportPdfFailed: 'PDF export failed: {error}',
   appExportHtmlFailed: 'HTML export failed: {error}',
-  appPrintGroupFailed: 'failed to print page group',
   appPrintTitle: 'Print',
   appPrintProgress: 'Preparing to print…',
   appPrintRange: 'Range',
@@ -111,7 +105,6 @@ export const en = {
   appExportImagesFailed: 'Image export failed: {error}',
   appExportImagesCanceled: 'Image export canceled',
   appExportImages: 'Export Pages as Images…',
-  appMixedExportOpening: 'Mixed paper sizes: opening pagination preview to export pages merged…',
   appSelectTextToComment: 'Select the text to comment on first',
   appCommentSelectionLost: 'The selection is no longer valid; reselect the text to comment on',
   appCommentAdded: 'Comment added; written to the document on save',
@@ -202,22 +195,15 @@ export const en = {
   appInsertEndnote: 'Insert Endnote',
   appFootnotePlaceholder: 'Footnote text…',
   appEndnotePlaceholder: 'Endnote text…',
-  appAutoSave: 'AutoSave',
-  appAutoSaveTip: 'AutoSave (every 30 seconds and when the window loses focus)',
   appSaveShortcutTip: 'Save (⌘S)',
   appUndo: 'Undo',
   appRedo: 'Redo',
   appStartOpening: 'Opening…',
-  appDocPwdTitle: 'Password Protected',
-  appDocPwdBody: '"{name}" is password protected. Enter the password to open it.',
   appDocPwdLabel: 'Password',
-  appDocPwdPlaceholder: 'Enter the open password',
   appModifyPwdPlaceholder: 'Enter the password to modify',
   appPwdShow: 'Show password',
   appPwdHide: 'Hide password',
   appDocPwdWrong: 'The password is incorrect. Try again.',
-  appDocPwdUnsupported:
-    "This document can't be decrypted: its encryption scheme is not supported (e.g. WPS account encryption). Remove the encryption in the original app and retry.",
   appEncConfirmLabel: 'Confirm password',
   appEncMismatch: "The passwords don't match",
   appSplitPaneLabel: 'Split pane (read-only preview, scrolls independently)',
@@ -320,10 +306,6 @@ export const en = {
   appAdjustListIndents: 'Adjust List Indents…',
   appChangeListLevel: 'Change List Level',
   appNumberingValueSet: 'Numbering value set to {value}',
-  appSpellNoSuggestions: 'No Suggestions',
-  appSpellAddToDictionary: 'Add to Dictionary',
-  appSpellIgnoreAll: 'Ignore All',
-  appSpellLanguage: 'Language',
   appSynonyms: 'Synonyms',
   appSynonymsPrompt:
     'What are better synonyms or near-synonym expressions for "{text}"? List 3-5 with brief notes on the differences; do not modify the document.',
@@ -534,6 +516,4 @@ export const en = {
   appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
   appDocsClosed: 'This document is closed.',
   appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
 } satisfies Record<keyof typeof zh, string>

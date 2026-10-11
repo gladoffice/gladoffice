@@ -5,7 +5,6 @@ import {
   type DocProtection,
   type WriteProtection,
 } from '@gladoffice/docx-engine'
-import type { DesktopApi, OpenFileResult } from '@gladoffice/docs-core/shared/ipc'
 import type { TFunc } from '@gladoffice/docs-core/i18n/locale'
 import {
   PASSWORD_ENCRYPTION_UNAVAILABLE,
@@ -13,45 +12,25 @@ import {
 } from '../web-svelte/protection-props'
 import type { DocState } from './doc-state'
 
-export interface OpenPasswordPrompt {
-  /** A new object for each opened prompt; retain it across value, busy and error updates. */
-  requestKey: object
-  path: string
-  name: string
-  value: string
-  errorKey: '' | 'appDocPwdWrong' | 'appDocPwdUnsupported'
-  busy: boolean
-}
 export interface ModifyPasswordPrompt {
+  /** A new object for each opened prompt; retain it across value and error updates. */
   requestKey: object
   value: string
   errorKey: '' | 'appDocPwdWrong'
 }
 
-type StateUpdate<T> = T | ((previous: T) => T)
 export interface ProtectionActionsContext {
   /** Stable for one parent lifetime; replaced when a different parent owns the context. */
   lifetime: object
   doc: DocState | null
   editor: { readonly isDestroyed: boolean } | null
-  tornDown: boolean
   readMode: boolean
-  docPwdPrompt: OpenPasswordPrompt | null
   modifyPwdPrompt: ModifyPasswordPrompt | null
   showProtectDialog: boolean
   writeProtection: WriteProtection | null
-  protection: DocProtection | null
-  removePersonalInfo: boolean
   dirtyRef: { current: boolean }
-  openDocxDecrypt: DesktopApi['openDocxDecrypt']
-  confirmDocumentReplace: DesktopApi['confirmDocumentReplace']
-  setDocPassword: DesktopApi['setDocPassword']
-  commitOpenedFile(result: OpenFileResult): Promise<void>
-  resetFile(): Promise<void>
   passwordFailureMessage(): string
   t: TFunc
-  setDoc(next: StateUpdate<DocState | null>): void
-  setDocPwdPrompt(prompt: OpenPasswordPrompt | null): void
   setModifyPwdPrompt(prompt: ModifyPasswordPrompt | null): void
   setShowProtectDialog(open: boolean): void
   setWriteProtection(value: WriteProtection | null): void
@@ -67,11 +46,8 @@ export interface ProtectionActionsContext {
 /** Call invalidate synchronously before replacing a document or opening a different prompt. */
 export function createProtectionActions(getCurrentContext: () => ProtectionActionsContext) {
   let disposed = false
-  let openRequest: object | null = null
   let modifyRequest: object | null = null
-  let protectRequest: object | null = null
-  const live = (ctx: ProtectionActionsContext) =>
-    !disposed && !ctx.tornDown && !ctx.editor?.isDestroyed
+  const live = (ctx: ProtectionActionsContext) => !disposed && !ctx.editor?.isDestroyed
   function capture(ctx: ProtectionActionsContext) {
     const { lifetime, doc, editor } = ctx
     return () => {
@@ -85,66 +61,7 @@ export function createProtectionActions(getCurrentContext: () => ProtectionActio
     }
   }
   function invalidate() {
-    openRequest = null
     modifyRequest = null
-    protectRequest = null
-  }
-  async function submitOpenPassword() {
-    const ctx = getCurrentContext()
-    const prompt = ctx.docPwdPrompt
-    if (!live(ctx) || !prompt || prompt.busy || !prompt.value || openRequest) return
-    const request = (openRequest = {})
-    const alive = capture(ctx)
-    const current = () => {
-      const next = getCurrentContext().docPwdPrompt
-      return (
-        openRequest === request &&
-        alive() &&
-        next?.requestKey === prompt.requestKey &&
-        next.value === prompt.value &&
-        next.path === prompt.path
-      )
-    }
-    ctx.setDocPwdPrompt({ ...prompt, busy: true, errorKey: '' })
-    try {
-      const result = await ctx.openDocxDecrypt(prompt.path, prompt.value)
-      if (!current()) return
-      if (result.ok) {
-        // The encrypted-file open deferred its replace guard until decryption succeeded.
-        const confirmed = await getCurrentContext().confirmDocumentReplace()
-        if (!current()) return
-        const latest = getCurrentContext()
-        if (!confirmed) {
-          latest.setDocPwdPrompt({ ...latest.docPwdPrompt!, busy: false })
-          return
-        }
-        latest.setDocPwdPrompt(null)
-        await latest.commitOpenedFile(result.result)
-      } else {
-        getCurrentContext().setDocPwdPrompt({
-          ...prompt,
-          value: result.reason === 'wrong-password' ? '' : prompt.value,
-          busy: false,
-          errorKey: result.reason === 'wrong-password' ? 'appDocPwdWrong' : 'appDocPwdUnsupported',
-        })
-      }
-    } catch (error) {
-      if (current()) {
-        const latest = getCurrentContext()
-        latest.setDocPwdPrompt({ ...latest.docPwdPrompt!, busy: false })
-        throw error
-      }
-    } finally {
-      if (openRequest === request) openRequest = null
-    }
-  }
-  function cancelOpenPassword() {
-    openRequest = null
-    const ctx = getCurrentContext()
-    if (!live(ctx)) return
-    ctx.setDocPwdPrompt(null)
-    // A cancelled startup open lands on a blank document, instead of remaining on Opening.
-    if (!ctx.doc) void ctx.resetFile()
   }
   async function submitModifyPassword() {
     const ctx = getCurrentContext()
@@ -187,76 +104,41 @@ export function createProtectionActions(getCurrentContext: () => ProtectionActio
   }
   async function apply(result: ProtectDialogResult) {
     const ctx = getCurrentContext()
-    if (!live(ctx) || !ctx.doc || ctx.readMode || !ctx.showProtectDialog || protectRequest) return
-    const request = (protectRequest = {})
-    const alive = capture(ctx)
-    const { doc, writeProtection, protection, removePersonalInfo } = ctx
-    const current = () => {
-      const latest = getCurrentContext()
-      return (
-        protectRequest === request &&
-        alive() &&
-        !latest.readMode &&
-        latest.showProtectDialog &&
-        latest.writeProtection === writeProtection &&
-        latest.protection === protection &&
-        latest.removePersonalInfo === removePersonalInfo
-      )
+    if (!live(ctx) || !ctx.doc || ctx.readMode || !ctx.showProtectDialog) return
+    // The browser cannot write an encrypted DOCX: an open password is refused whole.
+    if (result.openPassword !== undefined)
+      throw Object.assign(new Error(ctx.passwordFailureMessage()), {
+        code: PASSWORD_ENCRYPTION_UNAVAILABLE,
+      })
+    let changed = false
+    if (result.writeProtection !== undefined) {
+      ctx.setWriteProtection(result.writeProtection)
+      ctx.setWriteProtectionDirty(true)
+      // A password configured by the current user must not lock that user out.
+      ctx.setModifyUnlocked(true)
+      changed = true
     }
-    try {
-      if (result.openPassword !== undefined) {
-        const response = await ctx.setDocPassword(doc.filePath, result.openPassword)
-        if (!current()) return
-        if (!response.ok)
-          throw Object.assign(new Error(getCurrentContext().passwordFailureMessage()), {
-            code: PASSWORD_ENCRYPTION_UNAVAILABLE,
-          })
-      }
-      if (!current()) return
-      const latest = getCurrentContext()
-      let changed = false
-      if (result.openPassword !== undefined) {
-        latest.setDoc((previous) =>
-          previous === doc ? { ...previous, encrypted: !!result.openPassword } : previous,
-        )
-        changed = true
-      }
-      if (result.writeProtection !== undefined) {
-        latest.setWriteProtection(result.writeProtection)
-        latest.setWriteProtectionDirty(true)
-        // A password configured by the current user must not lock that user out.
-        latest.setModifyUnlocked(true)
-        changed = true
-      }
-      if (result.protection !== undefined) {
-        latest.setProtection(result.protection)
-        latest.setProtectionDirty(true)
-        changed = true
-      }
-      if (result.removePersonalInfo !== undefined) {
-        latest.setRemovePersonalInfo(result.removePersonalInfo)
-        latest.setRemovePersonalInfoDirty(true)
-        changed = true
-      }
-      if (changed) {
-        latest.dirtyRef.current = true
-        latest.setStatus(latest.t('appProtectUpdated'))
-      }
-      latest.setShowProtectDialog(false)
-    } catch (error) {
-      if (current()) throw error
-    } finally {
-      if (protectRequest === request) protectRequest = null
+    if (result.protection !== undefined) {
+      ctx.setProtection(result.protection)
+      ctx.setProtectionDirty(true)
+      changed = true
     }
+    if (result.removePersonalInfo !== undefined) {
+      ctx.setRemovePersonalInfo(result.removePersonalInfo)
+      ctx.setRemovePersonalInfoDirty(true)
+      changed = true
+    }
+    if (changed) {
+      ctx.dirtyRef.current = true
+      ctx.setStatus(ctx.t('appProtectUpdated'))
+    }
+    ctx.setShowProtectDialog(false)
   }
   function cancelProtect() {
-    protectRequest = null
     const ctx = getCurrentContext()
     if (live(ctx)) ctx.setShowProtectDialog(false)
   }
   return {
-    submitOpenPassword,
-    cancelOpenPassword,
     submitModifyPassword,
     cancelModifyPassword,
     apply,

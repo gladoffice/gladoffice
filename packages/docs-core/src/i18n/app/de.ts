@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const de = {
@@ -60,8 +56,6 @@ export const de = {
     'Leeres Dokument erstellt. Beschreiben Sie im KI-Bereich links, was generiert werden soll',
   appNewFailed: 'Erstellen des Dokuments fehlgeschlagen: {error}',
   appSaveFailed: 'Speichern fehlgeschlagen: {error}',
-  appAutoSavedAt: 'Automatisch gespeichert ({time})',
-  appSaved: 'Gespeichert',
   appSectionBreakInserted: 'Abschnittsumbruch eingefügt ({type})',
   appSectionBreakPending:
     'Abschnittsumbruch eingefügt; der neue Abschnitt wird nach dem Speichern wirksam',
@@ -92,7 +86,6 @@ export const de = {
   appExportHtml: 'HTML exportieren…',
   appExportPdfFailed: 'PDF-Export fehlgeschlagen: {error}',
   appExportHtmlFailed: 'HTML-Export fehlgeschlagen: {error}',
-  appPrintGroupFailed: 'Drucken der Seitengruppe fehlgeschlagen',
   appPrintTitle: 'Drucken',
   appPrintProgress: 'Druck wird vorbereitet…',
   appPrintRange: 'Druckbereich',
@@ -117,8 +110,6 @@ export const de = {
   appExportImagesFailed: 'Bildexport fehlgeschlagen: {error}',
   appExportImagesCanceled: 'Bildexport abgebrochen',
   appExportImages: 'Seiten als Bilder exportieren…',
-  appMixedExportOpening:
-    'Gemischte Papierformate: Seitenvorschau wird geöffnet, um die Seiten zusammengeführt zu exportieren…',
   appSelectTextToComment: 'Wählen Sie zuerst den zu kommentierenden Text aus',
   appCommentSelectionLost:
     'Die Auswahl ist nicht mehr gültig; wählen Sie den zu kommentierenden Text erneut aus',
@@ -220,23 +211,15 @@ export const de = {
   appInsertEndnote: 'Endnote einfügen',
   appFootnotePlaceholder: 'Fußnotentext…',
   appEndnotePlaceholder: 'Endnotentext…',
-  appAutoSave: 'Automatisches Speichern',
-  appAutoSaveTip:
-    'Automatisches Speichern (alle 30 Sekunden und wenn das Fenster den Fokus verliert)',
   appSaveShortcutTip: 'Speichern (⌘S)',
   appUndo: 'Rückgängig',
   appRedo: 'Wiederholen',
   appStartOpening: 'Wird geöffnet…',
-  appDocPwdTitle: 'Kennwortgeschützt',
-  appDocPwdBody: '„{name}“ ist kennwortgeschützt. Geben Sie das Kennwort ein, um es zu öffnen.',
   appDocPwdLabel: 'Kennwort',
-  appDocPwdPlaceholder: 'Kennwort zum Öffnen eingeben',
   appModifyPwdPlaceholder: 'Kennwort zum Ändern eingeben',
   appPwdShow: 'Kennwort anzeigen',
   appPwdHide: 'Kennwort ausblenden',
   appDocPwdWrong: 'Das Kennwort ist falsch. Versuchen Sie es erneut.',
-  appDocPwdUnsupported:
-    'Dieses Dokument kann nicht entschlüsselt werden: Die Verschlüsselung wird nicht unterstützt (z. B. WPS-Konto-Verschlüsselung). Entfernen Sie die Verschlüsselung in der Ursprungsanwendung und versuchen Sie es erneut.',
   appEncConfirmLabel: 'Kennwort bestätigen',
   appEncMismatch: 'Die Kennwörter stimmen nicht überein',
   appSplitPaneLabel: 'Geteilter Bereich (schreibgeschützte Vorschau, unabhängig scrollbar)',
@@ -339,10 +322,6 @@ export const de = {
   appAdjustListIndents: 'Listeneinzug anpassen…',
   appChangeListLevel: 'Listenebene ändern',
   appNumberingValueSet: 'Nummerierungswert auf {value} festgelegt',
-  appSpellNoSuggestions: 'Keine Vorschläge',
-  appSpellAddToDictionary: 'Zum Wörterbuch hinzufügen',
-  appSpellIgnoreAll: 'Alle ignorieren',
-  appSpellLanguage: 'Sprache',
   appSynonyms: 'Synonyme',
   appSynonymsPrompt:
     'Welche besseren Synonyme oder ähnliche Ausdrücke gibt es für „{text}“? Nenne 3–5 mit kurzer Erläuterung der Unterschiede; das Dokument nicht ändern.',
@@ -557,6 +536,4 @@ export const de = {
     'Das Dokument wird noch geöffnet. Versuchen Sie es mit dem Speichern erneut, sobald es geladen ist.',
   appDocsClosed: 'Dieses Dokument ist geschlossen.',
   appDocsSaveAsUnsupported: 'Docs kann nicht als {format} speichern.',
-  appExportNoPages: 'Die Seitenvorschau enthält keine Seiten zum Exportieren.',
-  appExportImagesEnded: 'Der Export der Seitenbilder wurde beendet.',
 } satisfies Record<keyof typeof zh, string>

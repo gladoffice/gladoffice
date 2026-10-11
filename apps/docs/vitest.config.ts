@@ -45,7 +45,6 @@ export default defineConfig({
         '@gladoffice/ui/font-list': local('../../packages/ui/src/font-list.ts'),
         '@gladoffice/ui/shape-clip': local('../../packages/ui/src/shape-clip.ts'),
         '@gladoffice/ui/wordart-presets': local('../../packages/ui/src/wordart-presets.ts'),
-        '@gladoffice/ui/headless-export': local('../../packages/ui/src/headless-export.ts'),
         '@gladoffice/ui/safe-external-url': local('../../packages/ui/src/safe-external-url.ts'),
         '@gladoffice/ui/in-view': local('../../packages/ui/src/in-view.ts'),
         '@gladoffice/ui/color-palette': local('../../packages/ui/src/color-palette.ts'),

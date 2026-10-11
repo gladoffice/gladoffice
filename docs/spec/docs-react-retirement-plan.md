@@ -13,8 +13,7 @@ entries `@tiptap/react`, `@tiptap/extensions`, `marked`, `@gladoffice/file-parse
 `@gladoffice/font-metrics` are deleted. An import walk from `web/index.ts`, every test,
 the scripts and the Vitest config reached none of them. The seven-file AI branch
 remains, because the shell dock does not yet cover its entry points; see
-[docs-legacy-ai-boundary.md](docs-legacy-ai-boundary.md). The `tests/web` harness
-still uses the React Vite plugin and was not migrated. Update (2026-10-11): the last
+[docs-legacy-ai-boundary.md](docs-legacy-ai-boundary.md). Update (2026-10-11): the last
 Docs-local TSX files (`renderer/i18n/locale.tsx`, `renderer/components/icons.tsx`,
 `web/GladOfficeMark.tsx`) had no importer left and are deleted; Docs code imports the
 string tables from `@gladoffice/docs-core/i18n/locale`. The prototype
@@ -119,16 +118,14 @@ rg -n 'components/ListDialogs|i18n/locale' apps/docs/src/renderer/paragraph-grou
 ## Dependency and graph checks
 
 `@tiptap/react` has one source consumer: App.tsx. Remove the Docs manifest dependency
-and update the lockfile after App retires. Keep React, ReactDOM, their types and
-shared UI dependencies while the seven-file AI branch remains. The Vite React plugin is also imported by
-`apps/docs/tests/web/vite.config.ts`; keep it until that harness is retired or
-migrated. Do not remove workspace dependencies needed by other editors. Keep the migrated renderer CSS, fonts and browser styles.
+and update the lockfile after App retires. React, ReactDOM, `@types/react-dom` and
+the Vite React plugin are gone from the Docs manifest (2026-10-11); `@types/react`
+and `"jsx": "react-jsx"` stay only because the `@gladoffice/ui` barrel still re-exports
+React components. Do not remove workspace dependencies needed by other editors. Keep the migrated renderer CSS, fonts and browser styles.
 
-There is a second browser-test entry: `apps/docs/tests/web/harness.ts` dynamically
-imports `web/index.ts`, while its Vite config installs only `react()`. The native
-entry needs Svelte compilation there. Move useful roundtrip assertions into the
-central 4174 E2E suite or update that harness deliberately; its old Playwright
-config starts a separate server on 4194. This audit did not start that server.
+The old browser harness under `apps/docs/tests/web` (React Vite plugin, its own
+server on 4194, Markdown and HTML editors that no longer exist) is deleted
+(2026-10-11). Its DOCX cases live on in `e2e/web/docs-source-roundtrip.spec.ts`.
 
 Retirement acceptance criteria:
 

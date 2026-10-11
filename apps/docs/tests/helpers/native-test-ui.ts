@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component } from 'svelte'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import { createComponentProps } from '../../src/web-svelte/component-props.svelte'
 import type { DocumentController } from '../../src/renderer/document-controller.svelte'
+import { testHost } from './docs-host'
 
 const cleanups = new Set<() => Promise<void>>()
 afterEach(async () => {
@@ -90,33 +90,12 @@ export const NATIVE_ROOT_PRELOAD_MS = 180_000
 
 export async function nativeRoot() {
   const { default: Docs } = await import('../../src/web-svelte/Docs.svelte')
-  const host = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      getRecentFiles: async () => [],
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        if (key in target) return Reflect.get(target, key)
-        return String(key).startsWith('on') ? () => () => {} : vi.fn(async () => null)
-      },
-    },
-  )
   let controller!: DocumentController
   const view = render(Docs, {
-    host,
+    host: testHost(),
     lang: 'en',
     onReady: (value: DocumentController) => {
       controller = value
-    },
-    webHost: {
-      register: () => () => {},
-      onDirty: vi.fn(),
-      pickComparisonFile: async () => null,
-      requestSave: vi.fn(),
     },
   })
   await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))

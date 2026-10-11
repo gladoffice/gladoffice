@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import type { Reply } from '@gladoffice/platform'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { runtimeRoot } from './document-runtime-harness.svelte'
@@ -9,6 +8,7 @@ import { createDocumentController } from '../src/renderer/document-controller.sv
 import { currentDocGeneration } from '../src/renderer/file-actions'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 import { captureDocsStores } from '../src/renderer/ai/document-stores'
+import { testHost } from './helpers/docs-host'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }
 const disposals: Array<() => void> = []
@@ -26,48 +26,27 @@ const value = <T>(reply: Reply<T>): T => {
   return reply.value
 }
 async function fixture() {
-  const save = vi.fn(async () => null)
-  const api = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      saveDocx: save,
-      saveDocxAs: save,
-      saveDocxNew: save,
-      saveDocxTo: save,
-      exportHtml: save,
-      exportPdf: save,
-      writeRecoveryCopy: save,
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        return key in target
-          ? Reflect.get(target, key)
-          : String(key).startsWith('on')
-            ? () => () => {}
-            : vi.fn(async () => null)
-      },
+  // an AI run never saves or exports the document
+  const save = vi.fn()
+  let serialize!: () => Promise<{ bytes: Uint8Array; name: string }>
+  const api = testHost({
+    requestSave: save,
+    exportFile: async (file) => {
+      save(file)
+      return true
     },
-  )
+    register(fn) {
+      serialize = fn
+      return () => {}
+    },
+  })
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
-  let serialize!: () => Promise<{ bytes: Uint8Array; name: string }>
   const dispose = runtimeRoot(() => {
     controller = createDocumentController({
       host: api,
       lang: () => 'en',
       root: () => target,
-      webHost: {
-        pickComparisonFile: async () => null,
-        onDirty: vi.fn(),
-        requestSave: vi.fn(),
-        register(fn) {
-          serialize = fn
-          return () => {}
-        },
-      },
     })
     controller.editor.unmount()
     controller.editor.mount(target)

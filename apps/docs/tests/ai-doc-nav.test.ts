@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 import { Editor } from '@tiptap/core'
-import { Markdown } from '@gladoffice/ui'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-import { DOC_NAV_SCHEME, navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
+import { navigateToBlock, parseDocNavHref } from '@gladoffice/docs-core/ai/doc-nav'
 import { AGENT_SYSTEM_PROMPT } from '@gladoffice/docs-core/ai/protocol'
 
 const editors = new Set<Editor>()
@@ -22,33 +19,6 @@ describe('doc-nav href parsing', () => {
     expect(parseDocNavHref('docnav://block/-1')).toBeNull()
     expect(parseDocNavHref('docnav://para/7')).toBeNull()
     expect(parseDocNavHref('https://example.com')).toBeNull()
-  })
-})
-
-describe('Markdown nav links', () => {
-  const nav = { scheme: DOC_NAV_SCHEME, onNavigate: () => {} }
-
-  it('renders docnav links as anchors and keeps other links literal', () => {
-    const html = renderToStaticMarkup(
-      createElement(Markdown, {
-        text: 'See [Chapter 2](docnav://block/4) and [site](https://example.com).',
-        nav,
-      }),
-    )
-    expect(html).toContain('class="ai-md-nav"')
-    expect(html).toContain('href="docnav://block/4"')
-    expect(html).toContain('Chapter 2')
-    // external links keep the pre-existing literal rendering
-    expect(html).toContain('[site](https://example.com)')
-    expect(html).not.toContain('href="https://example.com"')
-  })
-
-  it('without a nav prop every link stays literal (other apps unchanged)', () => {
-    const html = renderToStaticMarkup(
-      createElement(Markdown, { text: 'See [Chapter 2](docnav://block/4).' }),
-    )
-    expect(html).toContain('[Chapter 2](docnav://block/4)')
-    expect(html).not.toContain('<a')
   })
 })
 

@@ -7,7 +7,7 @@
   let { agentWriter, ...props }: BrowserDocsProps = $props()
 </script>
 
-<Docs {...props} legacyWindowBridge={true} />
+<Docs {...props} />
 {#if agentWriter && props.aiAvailable}
   <AiWriterStatus writer={agentWriter} lang={props.lang} />
 {/if}

@@ -55,6 +55,7 @@ function ui() {
     isProtected: false,
     commentsAllowed: false,
     onTableInserted: vi.fn(),
+    pickImage: vi.fn(async () => null),
   })
   const target = document.body.appendChild(document.createElement('div'))
   const component = mount(Insert, { target, props })
@@ -319,7 +320,7 @@ it('Docs Svelte Insert cancels stale menus and deferred picture insertion', asyn
   await tick()
   expect(view.props.editor.state.doc).toBe(original)
   let resolve!: (value: { name: string; mime: string; base64: string }) => void
-  vi.stubGlobal('desktop', { pickImage: () => new Promise((result) => (resolve = result)) })
+  view.props.pickImage = () => new Promise((result) => (resolve = result))
   await view.click('ribbonPicture')
   view.props.documentKey = 'next'
   resolve({ name: 'Test', mime: 'image/png', base64: 'YQ==' })

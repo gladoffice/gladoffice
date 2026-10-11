@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const nl = {
@@ -60,8 +56,6 @@ export const nl = {
     'Leeg document gemaakt. Beschrijf in het AI-paneel links wat er gegenereerd moet worden.',
   appNewFailed: 'Document maken mislukt: {error}',
   appSaveFailed: 'Opslaan mislukt: {error}',
-  appAutoSavedAt: 'Automatisch opgeslagen ({time})',
-  appSaved: 'Opgeslagen',
   appSectionBreakInserted: 'Sectie-einde ingevoegd ({type})',
   appSectionBreakPending:
     'Sectie-einde ingevoegd; de nieuwe sectie wordt van kracht na het opslaan',
@@ -92,7 +86,6 @@ export const nl = {
   appExportHtml: 'HTML exporteren…',
   appExportPdfFailed: 'PDF-export mislukt: {error}',
   appExportHtmlFailed: 'HTML-export mislukt: {error}',
-  appPrintGroupFailed: 'afdrukken van paginagroep mislukt',
   appPrintTitle: 'Afdrukken',
   appPrintProgress: 'Afdrukken voorbereiden…',
   appPrintRange: 'Afdrukbereik',
@@ -117,8 +110,6 @@ export const nl = {
   appExportImagesFailed: 'Exporteren van afbeeldingen mislukt: {error}',
   appExportImagesCanceled: 'Export van afbeeldingen geannuleerd',
   appExportImages: "Pagina's exporteren als afbeeldingen…",
-  appMixedExportOpening:
-    'Gemengde papierformaten: pagineringsvoorbeeld wordt geopend om per pagina samengevoegd te exporteren…',
   appSelectTextToComment: 'Selecteer eerst de tekst waarop je een opmerking wilt plaatsen',
   appCommentSelectionLost:
     'De selectie is niet meer geldig; selecteer de tekst voor de opmerking opnieuw',
@@ -218,23 +209,15 @@ export const nl = {
   appInsertEndnote: 'Eindnoot invoegen',
   appFootnotePlaceholder: 'Voetnoottekst…',
   appEndnotePlaceholder: 'Eindnoottekst…',
-  appAutoSave: 'Automatisch opslaan',
-  appAutoSaveTip: 'Automatisch opslaan (elke 30 seconden en wanneer het venster de focus verliest)',
   appSaveShortcutTip: 'Opslaan (⌘S)',
   appUndo: 'Ongedaan maken',
   appRedo: 'Opnieuw',
   appStartOpening: 'Openen…',
-  appDocPwdTitle: 'Met wachtwoord beveiligd',
-  appDocPwdBody:
-    '"{name}" is met een wachtwoord beveiligd. Voer het wachtwoord in om het te openen.',
   appDocPwdLabel: 'Wachtwoord',
-  appDocPwdPlaceholder: 'Voer het openingswachtwoord in',
   appModifyPwdPlaceholder: 'Voer het wijzigingswachtwoord in',
   appPwdShow: 'Wachtwoord tonen',
   appPwdHide: 'Wachtwoord verbergen',
   appDocPwdWrong: 'Het wachtwoord is onjuist. Probeer het opnieuw.',
-  appDocPwdUnsupported:
-    'Dit document kan niet worden ontsleuteld: de versleuteling wordt niet ondersteund (bijv. WPS-accountversleuteling). Verwijder de versleuteling in de oorspronkelijke app en probeer het opnieuw.',
   appEncConfirmLabel: 'Wachtwoord bevestigen',
   appEncMismatch: 'De wachtwoorden komen niet overeen',
   appSplitPaneLabel: 'Gesplitst deelvenster (alleen-lezen voorbeeld, onafhankelijk scrollen)',
@@ -337,10 +320,6 @@ export const nl = {
   appAdjustListIndents: 'Lijstinspringing aanpassen…',
   appChangeListLevel: 'Lijstniveau wijzigen',
   appNumberingValueSet: 'Nummeringswaarde ingesteld op {value}',
-  appSpellNoSuggestions: 'Geen suggesties',
-  appSpellAddToDictionary: 'Toevoegen aan woordenboek',
-  appSpellIgnoreAll: 'Alles negeren',
-  appSpellLanguage: 'Taal',
   appSynonyms: 'Synoniemen',
   appSynonymsPrompt:
     'Wat zijn betere synoniemen of vergelijkbare uitdrukkingen voor "{text}"? Noem er 3-5 met een korte toelichting op de verschillen; wijzig het document niet.',
@@ -553,6 +532,4 @@ export const nl = {
     'Het document wordt nog geopend. Probeer opnieuw op te slaan zodra het is geladen.',
   appDocsClosed: 'Dit document is gesloten.',
   appDocsSaveAsUnsupported: 'Docs kan niet opslaan als {format}.',
-  appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
-  appExportImagesEnded: 'De export van de pagina-afbeeldingen is beëindigd.',
 } satisfies Record<keyof typeof zh, string>

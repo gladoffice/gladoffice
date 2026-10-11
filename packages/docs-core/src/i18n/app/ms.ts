@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ms = {
@@ -60,8 +56,6 @@ export const ms = {
     'Dokumen kosong telah dibuat. Terangkan kandungan yang hendak dijana di panel AI sebelah kiri.',
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',
-  appAutoSavedAt: 'Disimpan secara automatik ({time})',
-  appSaved: 'Disimpan',
   appSectionBreakInserted: 'Pemisah seksyen disisipkan ({type})',
   appSectionBreakPending:
     'Pemisah seksyen disisipkan; seksyen baharu berkuat kuasa selepas disimpan',
@@ -92,7 +86,6 @@ export const ms = {
   appExportHtml: 'Eksport HTML…',
   appExportPdfFailed: 'Eksport PDF gagal: {error}',
   appExportHtmlFailed: 'Eksport HTML gagal: {error}',
-  appPrintGroupFailed: 'gagal mencetak kumpulan halaman',
   appPrintTitle: 'Cetak',
   appPrintProgress: 'Bersedia untuk mencetak…',
   appPrintRange: 'Julat cetakan',
@@ -117,8 +110,6 @@ export const ms = {
   appExportImagesFailed: 'Eksport imej gagal: {error}',
   appExportImagesCanceled: 'Eksport imej dibatalkan',
   appExportImages: 'Eksport halaman sebagai imej…',
-  appMixedExportOpening:
-    'Saiz kertas bercampur: membuka pratonton penomboran halaman untuk eksport dengan gabungan mengikut halaman…',
   appSelectTextToComment: 'Pilih dahulu teks yang hendak dikomen',
   appCommentSelectionLost: 'Pilihan tidak lagi sah; pilih semula teks yang hendak dikomen',
   appCommentAdded: 'Komen ditambah; ditulis ke dokumen semasa disimpan',
@@ -213,22 +204,15 @@ export const ms = {
   appInsertEndnote: 'Sisipkan Nota Hujung',
   appFootnotePlaceholder: 'Teks nota kaki…',
   appEndnotePlaceholder: 'Teks nota hujung…',
-  appAutoSave: 'Autosimpan',
-  appAutoSaveTip: 'Autosimpan (setiap 30 saat dan apabila tetingkap hilang fokus)',
   appSaveShortcutTip: 'Simpan (⌘S)',
   appUndo: 'Buat asal',
   appRedo: 'Buat semula',
   appStartOpening: 'Membuka…',
-  appDocPwdTitle: 'Dilindungi Kata Laluan',
-  appDocPwdBody: '"{name}" dilindungi kata laluan. Masukkan kata laluan untuk membukanya.',
   appDocPwdLabel: 'Kata laluan',
-  appDocPwdPlaceholder: 'Masukkan kata laluan buka',
   appModifyPwdPlaceholder: 'Masukkan kata laluan ubah suai',
   appPwdShow: 'Tunjukkan kata laluan',
   appPwdHide: 'Sembunyikan kata laluan',
   appDocPwdWrong: 'Kata laluan salah. Cuba lagi.',
-  appDocPwdUnsupported:
-    'Dokumen ini tidak dapat dinyahsulit: skema penyulitannya tidak disokong (cth. penyulitan akaun WPS). Alih keluar penyulitan dalam aplikasi asal dan cuba lagi.',
   appEncConfirmLabel: 'Sahkan kata laluan',
   appEncMismatch: 'Kata laluan tidak sepadan',
   appSplitPaneLabel: 'Anak tetingkap terpisah (pratonton baca sahaja, tatal berasingan)',
@@ -331,10 +315,6 @@ export const ms = {
   appAdjustListIndents: 'Laraskan Inden Senarai…',
   appChangeListLevel: 'Tukar Aras Senarai',
   appNumberingValueSet: 'Nilai penomboran ditetapkan kepada {value}',
-  appSpellNoSuggestions: 'Tiada cadangan',
-  appSpellAddToDictionary: 'Tambah ke kamus',
-  appSpellIgnoreAll: 'Abaikan Semua',
-  appSpellLanguage: 'Bahasa',
   appSynonyms: 'Sinonim',
   appSynonymsPrompt:
     'Apakah sinonim atau ungkapan hampir sama yang lebih baik untuk "{text}"? Senaraikan 3-5 dengan penjelasan ringkas tentang perbezaannya; jangan ubah dokumen.',
@@ -546,6 +526,4 @@ export const ms = {
   appDocsStillOpening: 'Dokumen masih dibuka. Cuba simpan semula selepas dokumen siap dimuatkan.',
   appDocsClosed: 'Dokumen ini telah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
-  appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
-  appExportImagesEnded: 'Eksport imej halaman telah tamat.',
 } satisfies Record<keyof typeof zh, string>

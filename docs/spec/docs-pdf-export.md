@@ -5,7 +5,7 @@
 File › Export PDF and File › Export Pages as Images… write real files from the
 document's laid-out pages (DOCS-307, DOCS-309). The page preview's Export PDF button
 runs the same PDF export from the open preview. A browser has no `printToPDF`, so
-the browser host builds the PDF bytes itself; `window.print()` stays the Print route
+Docs builds the PDF bytes itself; `window.print()` stays the Print route
 and is never used for an export.
 
 ## Pages
@@ -85,21 +85,13 @@ Everything loads only when the user exports: `pdf-lib`, fontkit, `modern-screens
 the hb-subset wasm, the faces, PDF.js and the ZIP writer. Nothing is added to the
 initial bundle and there are no third-party requests.
 
-## Browser host methods
+## Code path
 
-The Docs renderer keeps its desktop contract; the browser host implements it:
-
-- `exportPdf` renders every sheet of the owning preview not marked `pv-print-skip`,
-  each at its own size, and exports the file. `printPdfBuffer` renders the same
-  selection into bytes, and `saveMergedPdf` joins such parts in order and exports
-  them. Browser exports skip the desktop's chunking and render all sheets in one pass,
-  so each face is embedded once.
-- `pickExportImagesTarget` returns an in-memory staging name instead of opening a
-  folder picker; `exportPdf` keeps bytes for that name in memory, `takeExportPdf`
-  hands them over once, `writeExportImage` collects the PNGs and
-  `finishExportImages` writes the PNG or ZIP.
-- The failures these methods report themselves (no pages to export, a page-image
-  export that has already ended) are in the user's language.
+`file-actions.ts` renders every sheet of the preview not marked `pv-print-skip`, each
+at its own size, in one pass (`web/pdf-export/render.ts`), so each face is embedded
+once. The PDF bytes go straight to the host's `exportFile`; Export Pages as Images
+takes the same bytes in memory, draws the PNGs and hands one PNG or ZIP to
+`exportFile`. No file name, base64 string or staging name stands in for the bytes.
 
 ## Acceptance tests
 
@@ -108,12 +100,10 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs PDF faces map Office families to metric-compatible self-hosted faces`
 - `Docs PDF faces fall back through Carlito, Liberation Sans and Noto CJK`
 - `Docs PDF pages keep each sheet's paper size and orientation`
-- `Docs PDF export host writes rendered bytes through the platform export without save receipts`
-- `Docs PDF export host returns cancellation without fallback`
-- `Docs PDF export host drops renders whose document closed or changed`
-- `Docs PDF export host renders parts and merges them in page order`
-- `Docs page-image export stages the PDF in memory and writes one PNG or one ZIP`
-- `Docs PDF export host reports its own failures in the user's language`
+- `Docs PDF export writes rendered bytes through the shell export without save receipts`
+- `Docs PDF export returns cancellation without fallback`
+- `Docs PDF export drops renders whose document closed or changed`
+- `Docs page-image export renders the PDF in memory and writes one PNG or one ZIP`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`
 

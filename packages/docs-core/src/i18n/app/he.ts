@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const he = {
@@ -57,8 +53,6 @@ export const he = {
   appNewDocCreated: 'נוצר מסמך ריק. תארו בחלונית ה-AI משמאל מה ליצור.',
   appNewFailed: 'יצירת המסמך נכשלה: {error}',
   appSaveFailed: 'השמירה נכשלה: {error}',
-  appAutoSavedAt: 'נשמר אוטומטית ({time})',
-  appSaved: 'נשמר',
   appSectionBreakInserted: 'הוסף מעבר מקטע ({type})',
   appSectionBreakPending: 'הוסף מעבר מקטע; המקטע החדש ייכנס לתוקף לאחר השמירה',
   appBreakNextPage: 'עמוד הבא',
@@ -86,7 +80,6 @@ export const he = {
   appExportHtml: 'ייצוא HTML…',
   appExportPdfFailed: 'ייצוא PDF נכשל: {error}',
   appExportHtmlFailed: 'ייצוא HTML נכשל: {error}',
-  appPrintGroupFailed: 'הדפסת קבוצת העמודים נכשלה',
   appPrintTitle: 'הדפסה',
   appPrintProgress: 'מתכונן להדפסה…',
   appPrintRange: 'טווח הדפסה',
@@ -110,8 +103,6 @@ export const he = {
   appExportImagesFailed: 'ייצוא התמונות נכשל: {error}',
   appExportImagesCanceled: 'ייצוא התמונות בוטל',
   appExportImages: 'ייצוא עמודים כתמונות…',
-  appMixedExportOpening:
-    'גודלי נייר מעורבים: נפתחת תצוגה מקדימה של עימוד לייצוא עם איחוד לפי עמודים…',
   appSelectTextToComment: 'תחילה סמנו את הטקסט שעליו תרצו להעיר',
   appCommentSelectionLost: 'הסימון אינו תקף עוד; סמנו שוב את הטקסט להערה',
   appCommentAdded: 'ההערה נוספה; תיכתב למסמך בעת השמירה',
@@ -201,22 +192,15 @@ export const he = {
   appInsertEndnote: 'הוספת הערת סיום',
   appFootnotePlaceholder: 'טקסט הערת שוליים…',
   appEndnotePlaceholder: 'טקסט הערת סיום…',
-  appAutoSave: 'שמירה אוטומטית',
-  appAutoSaveTip: 'שמירה אוטומטית (כל 30 שניות וכאשר החלון מאבד מיקוד)',
   appSaveShortcutTip: 'שמירה (⌘S)',
   appUndo: 'ביטול פעולה',
   appRedo: 'ביצוע מחדש',
   appStartOpening: 'פותח…',
-  appDocPwdTitle: 'מוגן בסיסמה',
-  appDocPwdBody: '"{name}" מוגן בסיסמה. הזינו את הסיסמה כדי לפתוח אותו.',
   appDocPwdLabel: 'סיסמה',
-  appDocPwdPlaceholder: 'הזינו את סיסמת הפתיחה',
   appModifyPwdPlaceholder: 'הזינו את סיסמת השינוי',
   appPwdShow: 'הצג סיסמה',
   appPwdHide: 'הסתר סיסמה',
   appDocPwdWrong: 'הסיסמה שגויה. נסו שוב.',
-  appDocPwdUnsupported:
-    'לא ניתן לפענח מסמך זה: שיטת ההצפנה אינה נתמכת (למשל הצפנת חשבון WPS). הסירו את ההצפנה ביישום המקורי ונסו שוב.',
   appEncConfirmLabel: 'אימות סיסמה',
   appEncMismatch: 'הסיסמאות אינן תואמות',
   appSplitPaneLabel: 'חלונית מפוצלת (תצוגה מקדימה לקריאה בלבד, גלילה עצמאית)',
@@ -319,10 +303,6 @@ export const he = {
   appAdjustListIndents: 'כוונן כניסות רשימה…',
   appChangeListLevel: 'שנה רמת רשימה',
   appNumberingValueSet: 'ערך המספור הוגדר ל-{value}',
-  appSpellNoSuggestions: 'אין הצעות',
-  appSpellAddToDictionary: 'הוסף למילון',
-  appSpellIgnoreAll: 'התעלם מהכל',
-  appSpellLanguage: 'שפה',
   appSynonyms: 'מילים נרדפות',
   appSynonymsPrompt:
     'אילו מילים נרדפות או ביטויים קרובים טובים יותר יש עבור "{text}"? פרט 3-5 עם הסבר קצר על ההבדלים; אל תשנה את המסמך.',
@@ -530,6 +510,4 @@ export const he = {
   appDocsStillOpening: 'המסמך עדיין נפתח. נסו לשמור שוב לאחר שייטען.',
   appDocsClosed: 'מסמך זה סגור.',
   appDocsSaveAsUnsupported: 'Docs אינו יכול לשמור בפורמט {format}.',
-  appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
-  appExportImagesEnded: 'ייצוא תמונות העמודים הסתיים.',
 } satisfies Record<keyof typeof zh, string>

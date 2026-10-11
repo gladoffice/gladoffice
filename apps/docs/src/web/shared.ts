@@ -31,7 +31,6 @@ export const failure = (feature: string) => ({
   ok: false as const,
   error: `${feature} is not available in the browser edition.`,
 })
-export const noEvent = () => () => {}
 
 export function toBase64(bytes: Uint8Array): string {
   let binary = ''
@@ -115,29 +114,17 @@ export function isByteBuffer(value: unknown): value is Uint8Array {
   )
 }
 
-export function createSession(
-  context: EditorContext,
-  extension: string,
-  mimeType: string,
-  options: { listenForSaves?: boolean } = {},
-) {
+export function createSession(context: EditorContext, extension: string, mimeType: string) {
   const initialId = context.file?.id ?? crypto.randomUUID()
   const contentType = context.file?.mimeType || mimeType
   let name = context.file?.name ?? `Untitled.${extension}`
   let current: OfficeFile | undefined = context.file
     ? { ...context.file, bytes: context.file.bytes.slice() }
     : undefined
-  const urls = new Set<string>()
   const adoptSaved = (file: OfficeFile) => {
     current = { ...file, bytes: file.bytes.slice() }
     name = file.name
   }
-  const saved = (event: Event) => {
-    const file = (event as CustomEvent<{ file?: OfficeFile }>).detail?.file
-    if (!file || file.id !== (current?.id ?? initialId) || !isByteBuffer(file.bytes)) return
-    adoptSaved(file)
-  }
-  if (options.listenForSaves !== false) window.addEventListener('gladoffice-save-complete', saved)
 
   const makeFile = (bytes: Uint8Array, nextName = name): OfficeFile => {
     name = nextName
@@ -173,26 +160,6 @@ export function createSession(
       return `${current?.id ?? initialId}/${name}`
     },
     makeFile,
-    objectUrl(bytes: Uint8Array, type = contentType) {
-      const url = URL.createObjectURL(new Blob([exactBuffer(bytes)], { type }))
-      urls.add(url)
-      return url
-    },
-    async persist(bytes: Uint8Array, saveAs = false, nextName = name) {
-      const file = await context.platform.files.save(makeFile(bytes, nextName), { saveAs })
-      current = file
-      name = file.name
-      context.onTitle(file.name)
-      return file
-    },
-    async recover(bytes: Uint8Array) {
-      await context.platform.autosave.put(makeFile(bytes))
-    },
-    dispose() {
-      window.removeEventListener('gladoffice-save-complete', saved)
-      for (const url of urls) URL.revokeObjectURL(url)
-      urls.clear()
-    },
   }
 }
 
@@ -208,17 +175,11 @@ export function commonApi(
   const lifetime = new AbortController()
   const prefs = signal<[typeof DEFAULT_AI_PANEL_PREFS]>()
   const ai = createLegacyAiBridge()
-  const themes = signal<[BrowserTheme]>()
-  const currentTheme = (): BrowserTheme => {
-    const theme = document.documentElement.dataset.theme
-    return theme === 'light' || theme === 'dark' ? theme : 'system'
-  }
   const themeChanged = (event: Event) => {
     const theme = (event as CustomEvent<{ theme?: unknown }>).detail?.theme
     if (theme !== 'light' && theme !== 'dark' && theme !== 'system') return
     if (theme === 'system') delete document.documentElement.dataset.theme
     else document.documentElement.dataset.theme = theme
-    themes.emit(theme)
   }
   window.addEventListener('gladoffice-theme-changed', themeChanged)
   return {
@@ -226,22 +187,7 @@ export function commonApi(
     getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
     onLanguageChanged: onShellLanguageChanged,
     getTheme: async () => context.platform.settings.get<BrowserTheme>('theme', 'system'),
-    onThemeChanged(handler: (theme: BrowserTheme) => void) {
-      let subscribed = true
-      const off = themes.subscribe(handler)
-      queueMicrotask(() => {
-        if (subscribed) handler(currentTheme())
-      })
-      return () => {
-        subscribed = false
-        off()
-      }
-    },
     getDocumentTheme: async () => context.platform.settings.get('documentTheme', 'follow' as const),
-    onDocumentThemeChanged: noEvent,
-    // The outer shell owns recovery autosaves, including tabs in the background.
-    getAutoSaveDefault: async () => ({ on: false, updatedAt: 1 }),
-    onAutoSaveDefaultChanged: noEvent,
     getAiPanelPrefs: async () =>
       context.platform.settings.get('aiPanelPrefs', {
         ...DEFAULT_AI_PANEL_PREFS,
@@ -254,9 +200,6 @@ export function commonApi(
       return next
     },
     onAiPanelPrefsChanged: prefs.subscribe,
-    onChromePressed: noEvent,
-    consumeHeadlessExport: async () => null,
-    headlessExportDone: () => unsupported('Command-line headless export'),
     aiGenerateImage: async () => ({
       error: 'Cloud image generation is unavailable. Insert an image file instead.',
     }),
@@ -308,7 +251,6 @@ export function commonApi(
         throw error
       }
     },
-    onViewImage: noEvent,
     // Files dropped from the browser have no OS path. Insertion uses File bytes.
     getPathForFile: () => '',
     addAttachmentPaths: async () => ({
@@ -325,7 +267,6 @@ export function commonApi(
       if (lifetime.signal.aborted) return
       lifetime.abort()
       window.removeEventListener('gladoffice-theme-changed', themeChanged)
-      themes.clear()
       prefs.clear()
       ai.dispose()
     },

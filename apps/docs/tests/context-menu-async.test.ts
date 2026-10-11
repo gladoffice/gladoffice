@@ -3,7 +3,6 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { pasteFromClipboard, pastePayload } from '@gladoffice/docs-core/editor/paste-actions'
-import { applySpellingSuggestion } from '@gladoffice/docs-core/editor/spell-replace'
 
 const editors: Editor[] = []
 afterEach(() => {
@@ -88,27 +87,4 @@ it('context bitmap paste checks the caller after FileReader completion', () => {
   } finally {
     vi.unstubAllGlobals()
   }
-})
-it('context spelling fallback checks the caller after the Blink grace period', async () => {
-  vi.useFakeTimers()
-  const editor = makeEditor()
-  let allowed = true
-  applySpellingSuggestion(
-    editor,
-    3,
-    'mispelled',
-    'misspelled',
-    async () => {},
-    () => allowed,
-  )
-  await Promise.resolve()
-  await Promise.resolve()
-  allowed = false
-  await vi.advanceTimersByTimeAsync(200)
-  expect(editor.state.doc.textContent).toBe('mispelled word')
-})
-it('context spelling rejects a caller before direct fallback', () => {
-  const editor = makeEditor()
-  applySpellingSuggestion(editor, 3, 'mispelled', 'misspelled', undefined, () => false)
-  expect(editor.state.doc.textContent).toBe('mispelled word')
 })

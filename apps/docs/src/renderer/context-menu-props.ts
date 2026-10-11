@@ -9,12 +9,10 @@ export interface ContextMenuState {
   y: number
   /** src of the picture under the pointer, when the click landed on one */
   imageSrc?: string | null
-  /** claim sequence of the right-click this menu answers (pairs it with Chromium's data) */
+  /** which opening this menu answers: a new right-click or menu key starts a new session */
   seq?: number
   /** document position under the click (the caret for a keyboard-invoked menu) */
   pos?: number | null
-  /** Chromium's misspelling under the pointer, relayed by the main process after the menu opened */
-  spell?: { word: string; suggestions: string[] } | null
   /** hyperlink under the pointer as rendered (a TOC line counts: Word treats its entries as links) */
   link?: { href: string; toc?: boolean; tocTitle?: string } | null
 }
@@ -53,6 +51,4 @@ export interface EditorContextMenuProps {
   onTableDialog?: (kind: TableDialogKind) => void
   /** section content width the AutoFit / Distribute commands fit the grid into */
   sectionContentWidthPx?: number
-  /** re-mark existing text after the session dictionary or languages changed */
-  onRespell?: () => void
 }

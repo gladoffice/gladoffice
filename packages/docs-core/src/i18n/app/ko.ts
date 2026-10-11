@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ko = {
@@ -61,8 +57,6 @@ export const ko = {
     '빈 문서를 만들었습니다. 왼쪽 AI 패널에서 생성할 내용을 바로 입력할 수 있습니다',
   appNewFailed: '새로 만들기 실패: {error}',
   appSaveFailed: '저장 실패: {error}',
-  appAutoSavedAt: '자동 저장됨 ({time})',
-  appSaved: '저장됨',
   // Section breaks
   appSectionBreakInserted: '구역 나누기를 삽입했습니다({type})',
   appSectionBreakPending: '구역 나누기를 삽입했습니다. 새 구역은 저장 후 적용됩니다',
@@ -96,7 +90,6 @@ export const ko = {
   appExportHtml: 'HTML 내보내기…',
   appExportPdfFailed: 'PDF 내보내기 실패: {error}',
   appExportHtmlFailed: 'HTML 내보내기 실패: {error}',
-  appPrintGroupFailed: '페이지 그룹 인쇄 실패',
   appPrintTitle: '인쇄',
   appPrintProgress: '인쇄 준비 중…',
   appPrintRange: '인쇄 범위',
@@ -121,8 +114,6 @@ export const ko = {
   appExportImagesFailed: '이미지 내보내기 실패: {error}',
   appExportImagesCanceled: '이미지 내보내기를 취소했습니다',
   appExportImages: '페이지를 이미지로 내보내기…',
-  appMixedExportOpening:
-    '용지 크기가 혼합된 문서: 페이지 미리 보기를 열어 페이지별로 병합하여 내보내는 중…',
   // Comments
   appSelectTextToComment: '메모를 추가할 텍스트를 먼저 선택하세요',
   appCommentSelectionLost:
@@ -221,23 +212,16 @@ export const ko = {
   appFootnotePlaceholder: '각주 내용…',
   appEndnotePlaceholder: '미주 내용…',
   // Quick actions bar
-  appAutoSave: '자동 저장',
-  appAutoSaveTip: '자동 저장(30초마다, 창 포커스가 해제될 때)',
   appSaveShortcutTip: '저장 (⌘S)',
   appUndo: '실행 취소',
   appRedo: '다시 실행',
   // Start screen
   appStartOpening: '여는 중…',
-  appDocPwdTitle: '암호로 보호됨',
-  appDocPwdBody: '"{name}"은(는) 암호로 보호되어 있습니다. 열려면 암호를 입력하세요.',
   appDocPwdLabel: '암호',
-  appDocPwdPlaceholder: '열기 암호 입력',
   appModifyPwdPlaceholder: '수정 암호 입력',
   appPwdShow: '암호 표시',
   appPwdHide: '암호 숨기기',
   appDocPwdWrong: '암호가 올바르지 않습니다. 다시 시도하세요.',
-  appDocPwdUnsupported:
-    '이 문서를 해독할 수 없습니다. 지원되지 않는 암호화 방식(예: WPS 계정 암호화)일 수 있습니다. 원본 앱에서 암호화를 해제한 후 다시 시도하세요.',
   appEncConfirmLabel: '암호 확인',
   appEncMismatch: '암호가 일치하지 않습니다',
   // View
@@ -345,10 +329,6 @@ export const ko = {
   appAdjustListIndents: '목록 들여쓰기 조정…',
   appChangeListLevel: '목록 수준 변경',
   appNumberingValueSet: '번호 값이 {value}(으)로 설정됨',
-  appSpellNoSuggestions: '추천 단어 없음',
-  appSpellAddToDictionary: '사전에 추가',
-  appSpellIgnoreAll: '모두 무시',
-  appSpellLanguage: '언어',
   appSynonyms: '동의어',
   appSynonymsPrompt:
     '"{text}"의 더 나은 동의어나 유사 표현을 3-5개 나열하고 차이를 간단히 설명해 주세요. 문서는 수정하지 마세요.',
@@ -565,6 +545,4 @@ export const ko = {
   appDocsStillOpening: '문서를 아직 여는 중입니다. 로드가 완료된 후 다시 저장해 보세요.',
   appDocsClosed: '이 문서는 닫혀 있습니다.',
   appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',
-  appExportNoPages: '페이지 미리 보기에 내보낼 페이지가 없습니다.',
-  appExportImagesEnded: '페이지 이미지 내보내기가 종료되었습니다.',
 } satisfies Record<keyof typeof zh, string>

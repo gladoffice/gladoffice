@@ -204,86 +204,6 @@ it('Svelte context menu keeps hover submenus open when the pointer enters a chil
   expect(editor.state.doc.firstChild!.childCount).toBe(3)
 })
 
-it('Svelte context menu discards a late spelling fallback after the selection changes', async () => {
-  vi.useFakeTimers()
-  const editor = makeEditor()
-  Object.assign(window, { desktop: { spellReplace: vi.fn(async () => {}) } })
-  const view = render(editor, {
-    menu: { x: 10, y: 10, pos: 2, spell: { word: 'EVs', suggestions: ['Eve'] } },
-  })
-  click(view.target, 'spelling-0')
-  editor.commands.setTextSelection(10)
-  await vi.advanceTimersByTimeAsync(200)
-  expect(editor.state.doc.textContent).toBe('EVs market research')
-})
-
-it('Svelte context menu preserves spelling suggestions and dictionary order', async () => {
-  const editor = makeEditor()
-  const setLanguages = vi.fn(async () => ({ active: ['en', 'fr'], available: ['fr', 'en', 'de'] }))
-  Object.assign(window, {
-    desktop: {
-      spellLanguages: async () => ({ active: ['en'], available: ['fr', 'en', 'de'] }),
-      spellSetLanguages: setLanguages,
-    },
-  })
-  const respell = vi.fn()
-  const view = render(editor, {
-    onRespell: respell,
-    menu: {
-      x: 10,
-      y: 10,
-      pos: 2,
-      spell: { word: 'EVs', suggestions: ['One', 'Two', 'Three', 'Four', 'Five', 'Six'] },
-    },
-  })
-  await settle()
-  expect(view.target.querySelectorAll('[data-menu-id^="spelling-"]')).toHaveLength(5)
-  const labels = [...view.target.querySelectorAll('.ctx-label')].map((node) => node.textContent)
-  expect(labels.slice(5, 7)).toEqual([
-    translate('en', 'appSpellIgnoreAll'),
-    translate('en', 'appSpellAddToDictionary'),
-  ])
-  click(view.target, 'spellLanguage')
-  await settle()
-  expect(
-    [...view.target.querySelectorAll('.ctx-submenu [data-menu-id]')].map((node) =>
-      node.getAttribute('data-menu-id'),
-    ),
-  ).toEqual(['language-en', 'language-fr', 'language-de'])
-  expect(item(view.target, 'language-en').disabled).toBe(true)
-  click(view.target, 'language-fr')
-  await settle()
-  expect(setLanguages).toHaveBeenCalledExactlyOnceWith(['en', 'fr'])
-  expect(respell).toHaveBeenCalledOnce()
-})
-
-it.each(['ignoreWord', 'addWord'] as const)(
-  'Svelte context menu keeps dictionary callbacks scoped to their captured target: %s',
-  async (id) => {
-    const editor = makeEditor()
-    let done!: (ok: boolean) => void
-    const operation = vi.fn(
-      () =>
-        new Promise<boolean>((resolve) => {
-          done = resolve
-        }),
-    )
-    Object.assign(window, { desktop: { spellIgnoreWord: operation, spellAddWord: operation } })
-    const respell = vi.fn()
-    const view = render(editor, {
-      onRespell: respell,
-      menu: { x: 10, y: 10, pos: 2, spell: { word: 'EVs', suggestions: [] } },
-    })
-    expect(item(view.target, 'spellNone').disabled).toBe(true)
-    click(view.target, id)
-    expect(operation).toHaveBeenCalledExactlyOnceWith('EVs')
-    editor.commands.insertContentAt(1, 'Changed ')
-    done(true)
-    await settle()
-    expect(respell).not.toHaveBeenCalled()
-  },
-)
-
 it.each(['selection', 'permission', 'documentKey', 'dispose', 'cancel'] as const)(
   'Svelte context menu discards late clipboard work: %s',
   async (reason) => {
@@ -319,47 +239,30 @@ it.each(['selection', 'permission', 'documentKey', 'dispose', 'cancel'] as const
   },
 )
 
-it('Svelte context menu discards late spelling lookups and replaces claim sessions', async () => {
+it('Svelte context menu starts a new session for each opening, even at the same spot', async () => {
   const editor = makeEditor()
-  let done!: (languages: { active: string[]; available: string[] }) => void
-  Object.assign(window, {
-    desktop: {
-      spellLanguages: () =>
-        new Promise((resolve) => {
-          done = resolve
-        }),
-    },
-  })
-  const view = render(editor, {
-    menu: { x: 10, y: 10, seq: 1, pos: 2, spell: { word: 'EVs', suggestions: ['Eve'] } },
-  })
-  const oldButton = item(view.target, 'font')
-  flushSync(() => {
-    view.props.menu = { x: 15, y: 15, seq: 2, pos: 10 }
-  })
-  done({ active: ['en'], available: ['en', 'fr'] })
-  await settle()
-  expect(view.target.querySelector('[data-menu-id="spellLanguage"]')).toBeNull()
-  flushSync(() => oldButton.click())
-  expect(view.props.onFontDialog).not.toHaveBeenCalled()
+  const view = render(editor, { menu: { x: 10, y: 10, seq: 1, pos: 2 } })
+  for (const menu of [
+    { x: 10, y: 10, seq: 2, pos: 2 },
+    { x: 15, y: 15, seq: 3, pos: 10 },
+  ]) {
+    const oldButton = item(view.target, 'font')
+    flushSync(() => {
+      view.props.menu = menu
+    })
+    await settle()
+    expect(item(view.target, 'font')).not.toBe(oldButton)
+    flushSync(() => oldButton.click())
+    expect(view.props.onFontDialog).not.toHaveBeenCalled()
+  }
   click(view.target, 'font')
   expect(view.props.onFontDialog).toHaveBeenCalledOnce()
 })
 
-it.each(['outside', 'blur', 'chrome', 'escape', 'dispose'] as const)(
+it.each(['outside', 'blur', 'escape', 'dispose'] as const)(
   'Svelte context menu closes once and releases editor and window listeners: %s',
   async (reason) => {
     const editor = makeEditor()
-    let chrome!: () => void
-    const offChrome = vi.fn()
-    Object.assign(window, {
-      desktop: {
-        onChromePressed: (callback: () => void) => {
-          chrome = callback
-          return offChrome
-        },
-      },
-    })
     const off = vi.spyOn(editor, 'off')
     const view = render(editor)
     await settle()
@@ -370,15 +273,13 @@ it.each(['outside', 'blur', 'chrome', 'escape', 'dispose'] as const)(
       flushSync(() => outside.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
     }
     if (reason === 'blur') flushSync(() => window.dispatchEvent(new Event('blur')))
-    if (reason === 'chrome') flushSync(chrome)
     if (reason === 'escape') key(document.activeElement!, 'Escape')
     await view.dispose()
     flushSync(() => old.click())
     key(document.body, 'Escape')
-    flushSync(chrome)
+    flushSync(() => window.dispatchEvent(new Event('blur')))
     expect(view.close).toHaveBeenCalledTimes(reason === 'dispose' ? 0 : 1)
     expect(view.props.onFontDialog).not.toHaveBeenCalled()
-    expect(offChrome).toHaveBeenCalledOnce()
     expect(off).toHaveBeenCalledWith('transaction', expect.any(Function))
     if (reason === 'outside') expect(document.activeElement).toBe(outside)
   },

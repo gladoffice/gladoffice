@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const cs = {
@@ -59,8 +55,6 @@ export const cs = {
   appNewDocCreated: 'Prázdný dokument vytvořen. Popište v panelu AI vlevo, co má vygenerovat.',
   appNewFailed: 'Dokument se nepodařilo vytvořit: {error}',
   appSaveFailed: 'Uložení se nezdařilo: {error}',
-  appAutoSavedAt: 'Automaticky uloženo ({time})',
-  appSaved: 'Uloženo',
   appSectionBreakInserted: 'Konec oddílu vložen ({type})',
   appSectionBreakPending: 'Konec oddílu vložen; nový oddíl se projeví po uložení',
   appBreakNextPage: 'Další stránka',
@@ -89,7 +83,6 @@ export const cs = {
   appExportHtml: 'Exportovat HTML…',
   appExportPdfFailed: 'Export PDF se nezdařil: {error}',
   appExportHtmlFailed: 'Export HTML se nezdařil: {error}',
-  appPrintGroupFailed: 'tisk skupiny stránek se nezdařil',
   appPrintTitle: 'Tisk',
   appPrintProgress: 'Příprava tisku…',
   appPrintRange: 'Rozsah',
@@ -114,8 +107,6 @@ export const cs = {
   appExportImagesFailed: 'Export obrázků se nezdařil: {error}',
   appExportImagesCanceled: 'Export obrázků zrušen',
   appExportImages: 'Exportovat stránky jako obrázky…',
-  appMixedExportOpening:
-    'Různé velikosti papíru: otevírá se náhled stránkování pro sloučený export stránek…',
   appSelectTextToComment: 'Nejprve vyberte text, ke kterému chcete přidat komentář',
   appCommentSelectionLost: 'Výběr již není platný; znovu vyberte text ke komentování',
   appCommentAdded: 'Komentář přidán; do dokumentu se zapíše při uložení',
@@ -208,22 +199,15 @@ export const cs = {
   appInsertEndnote: 'Vložit vysvětlivku',
   appFootnotePlaceholder: 'Text poznámky pod čarou…',
   appEndnotePlaceholder: 'Text vysvětlivky…',
-  appAutoSave: 'Automatické ukládání',
-  appAutoSaveTip: 'Automatické ukládání (každých 30 sekund a při ztrátě fokusu okna)',
   appSaveShortcutTip: 'Uložit (⌘S)',
   appUndo: 'Zpět',
   appRedo: 'Znovu',
   appStartOpening: 'Otevírání…',
-  appDocPwdTitle: 'Chráněno heslem',
-  appDocPwdBody: 'Dokument „{name}“ je chráněn heslem. Zadejte heslo pro jeho otevření.',
   appDocPwdLabel: 'Heslo',
-  appDocPwdPlaceholder: 'Zadejte heslo pro otevření',
   appModifyPwdPlaceholder: 'Zadejte heslo pro úpravy',
   appPwdShow: 'Zobrazit heslo',
   appPwdHide: 'Skrýt heslo',
   appDocPwdWrong: 'Heslo je nesprávné. Zkuste to znovu.',
-  appDocPwdUnsupported:
-    'Tento dokument nelze dešifrovat: jeho šifrovací schéma není podporováno (např. šifrování účtem WPS). Odeberte šifrování v původní aplikaci a zkuste to znovu.',
   appEncConfirmLabel: 'Potvrdit heslo',
   appEncMismatch: 'Hesla se neshodují',
   appSplitPaneLabel: 'Rozdělené podokno (náhled jen pro čtení, posouvá se nezávisle)',
@@ -326,10 +310,6 @@ export const cs = {
   appAdjustListIndents: 'Upravit odsazení seznamu…',
   appChangeListLevel: 'Změnit úroveň seznamu',
   appNumberingValueSet: 'Hodnota číslování nastavena na {value}',
-  appSpellNoSuggestions: 'Žádné návrhy',
-  appSpellAddToDictionary: 'Přidat do slovníku',
-  appSpellIgnoreAll: 'Přeskočit vše',
-  appSpellLanguage: 'Jazyk',
   appSynonyms: 'Synonyma',
   appSynonymsPrompt:
     'Jaká jsou lepší synonyma nebo blízké výrazy pro „{text}“? Uveďte 3–5 s krátkým vysvětlením rozdílů; dokument neupravujte.',
@@ -542,6 +522,4 @@ export const cs = {
   appDocsStillOpening: 'Dokument se ještě otevírá. Zkuste uložit znovu, až se načte.',
   appDocsClosed: 'Tento dokument je zavřený.',
   appDocsSaveAsUnsupported: 'Docs nedokáže uložit jako {format}.',
-  appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
-  appExportImagesEnded: 'Export obrázků stránek skončil.',
 } satisfies Record<keyof typeof zh, string>

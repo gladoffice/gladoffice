@@ -22,10 +22,10 @@ undo assertions; no source fix is included in this report commit.
 
 The focused run is **9 passed, 1 failed across two new files**, using one worker:
 
-- `svelte-docs-retirement-dispatch.test.ts`: five passes. DOCS-285 now has actual
-  save-action coverage in `Docs native Save reports successful persistence in the visible status` and `Docs native Save reports host failures without losing dirty content or undo: %s` (returned and thrown host errors). These assert serialized
-  content, visible status, dirty state and undo; they do not feed strings directly
-  to the StatusBar. DOCS-292 adds `Docs native Ctrl+Y redoes the undone edit without changing its content` and `Docs native Ctrl+Y respects read mode and form-field ownership`.
+- `svelte-docs-retirement-dispatch.test.ts`: five passes. DOCS-285 had save-action
+  coverage through the Electron save path; that path and its two tests were deleted on
+  2026-10-11, and browser Save is covered by
+  `Docs browser Save asks the shell without serializing the document first`. DOCS-292 adds `Docs native Ctrl+Y redoes the undone edit without changing its content` and `Docs native Ctrl+Y respects read mode and form-field ownership`.
 - `svelte-docs-retirement-mac.test.ts`: four passes and the red painter case above.
   `Docs native Mac endnote uses Meta+Alt+E and leaves the Dock chord unclaimed`
   closes the distinct DOCS-301 branch. `Docs native Mac paste formatting respects ownership and permission: %s` covers form inputs, composition and read mode.

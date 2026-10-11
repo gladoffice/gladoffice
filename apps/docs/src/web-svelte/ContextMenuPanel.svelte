@@ -11,12 +11,9 @@
     subscribeSubEditorState,
   } from '@gladoffice/docs-core/editor/active-editor'
   import { readClipboardPayload, pastePayload } from '@gladoffice/docs-core/editor/paste-actions'
-  import { applySpellingSuggestion } from '@gladoffice/docs-core/editor/spell-replace'
-  import type { SpellLanguages } from '@gladoffice/docs-core/shared/ipc'
   import type { EditorContextMenuProps } from '../renderer/context-menu-props'
   import { contextMenuItems, type ContextMenuItem } from '../renderer/context-menu-model'
   import { contextMenuPosition } from '../renderer/context-menu-position'
-  import { spellcheckEnabled } from '../renderer/spellcheck-pref'
 
   let { props }: { props: EditorContextMenuProps & { lang: Lang } } = $props()
   const source = untrack(() => props.editor)
@@ -31,19 +28,17 @@
   let busy = $state(false)
   let disposed = false
   let committed = false
-  let spellLangs = $state<SpellLanguages | null>(null)
-  let lookup = 0
   let pos = $state({ left: 8, top: 8, maxWidth: 240, maxHeight: 600 })
   let childPos = $state({ left: 8, top: 8, maxWidth: 240, maxHeight: 600 })
   const rtl = $derived(htmlDir(props.lang) === 'rtl')
-  function targetValid(edit = false, selection = true) {
+  function targetValid(edit = false) {
     return (
       props.editor === source &&
       !source.isDestroyed &&
       Object.is(documentKey, props.documentKey) &&
       (getActiveSubEditor() ?? source) === source &&
       source.state.doc === initial.doc &&
-      (!selection || source.state.selection.eq(initial.selection)) &&
+      source.state.selection.eq(initial.selection) &&
       (!edit || (props.canEdit !== false && !props.readOnly && source.isEditable))
     )
   }
@@ -55,12 +50,12 @@
     void revision
     return valid && targetValid(true)
   })
-  const initialItems = untrack(() => contextMenuItems(props, props.lang, source.isEditable, null))
+  const initialItems = untrack(() => contextMenuItems(props, props.lang, source.isEditable))
   const items = $derived.by(() => {
     void revision
     return source.isDestroyed
       ? initialItems
-      : contextMenuItems({ ...props, editor: source }, props.lang, writable, spellLangs)
+      : contextMenuItems({ ...props, editor: source }, props.lang, writable)
   })
   const disabled = (item: ContextMenuItem) =>
     disposed ||
@@ -91,7 +86,6 @@
     if (closed || disposed) return
     committed = action
     closed = true
-    lookup++
     if (focus) restoreFocus()
     props.onClose()
   }
@@ -242,24 +236,9 @@
     void props.menu.x
     void props.menu.y
     void submenu
-    void spellLangs
     void tick().then(() => {
       if (!disposed) position()
     })
-  })
-  $effect(() => {
-    const spell = props.menu.spell
-    if (!spell || !writable || !spellcheckEnabled()) return
-    const id = ++lookup
-    void window.desktop
-      ?.spellLanguages?.()
-      .then((languages) => {
-        if (!disposed && !closed && id === lookup && targetValid(true)) spellLangs = languages
-      })
-      .catch(() => undefined)
-    return () => {
-      lookup++
-    }
   })
   async function invoke(item: ContextMenuItem) {
     if (disabled(item) || !targetValid(!!item.edit)) return
@@ -287,39 +266,12 @@
     close(true, true)
     if (item.requiresAi && props.aiAvailable === false) return
     if (item.edit) source.view.dispatch(closeHistory(source.state.tr))
-    if (item.spelling) {
-      const spell = props.menu.spell
-      let expectedSelection = source.state.selection
-      if (spell)
-        applySpellingSuggestion(
-          source,
-          props.menu.pos ?? null,
-          spell.word,
-          item.spelling,
-          window.desktop?.spellReplace,
-          () =>
-            committed && targetValid(true, false) && source.state.selection.eq(expectedSelection),
-        )
-      expectedSelection = source.state.selection
-      return
-    }
     try {
-      if (item.dictionary) {
-        const operation =
-          item.dictionary.kind === 'add'
-            ? window.desktop?.spellAddWord?.(item.dictionary.value as string)
-            : item.dictionary.kind === 'ignore'
-              ? window.desktop?.spellIgnoreWord?.(item.dictionary.value as string)
-              : window.desktop?.spellSetLanguages?.(item.dictionary.value as string[])
-        await operation
-        if (committed && targetValid(true)) props.onRespell?.()
-      } else {
-        const result = item.run?.()
-        if (item.edit && !source.isDestroyed) source.view.dispatch(closeHistory(source.state.tr))
-        await result
-      }
+      const result = item.run?.()
+      if (item.edit && !source.isDestroyed) source.view.dispatch(closeHistory(source.state.tr))
+      await result
     } catch {
-      /* Clipboard and dictionary services may be unavailable. */
+      /* Clipboard services may be unavailable. */
     }
   }
   onMount(() => {
@@ -331,7 +283,6 @@
     source.on('destroy', refresh)
     const offSub = subscribeSubEditorState(refresh)
     const blur = () => close()
-    const offChrome = window.desktop?.onChromePressed?.(blur)
     window.addEventListener('mousedown', outside)
     window.addEventListener('keydown', keydown)
     window.addEventListener('blur', blur)
@@ -344,12 +295,10 @@
     })
     return () => {
       disposed = true
-      lookup++
       source.off('transaction', refresh)
       source.off('update', refresh)
       source.off('destroy', refresh)
       offSub()
-      offChrome?.()
       window.removeEventListener('mousedown', outside)
       window.removeEventListener('keydown', keydown)
       window.removeEventListener('blur', blur)

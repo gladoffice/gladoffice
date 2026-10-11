@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ar = {
@@ -58,8 +54,6 @@ export const ar = {
     'تم إنشاء مستند فارغ. صِف المحتوى المراد إنشاؤه في لوحة الذكاء الاصطناعي على اليسار',
   appNewFailed: 'فشل إنشاء المستند: {error}',
   appSaveFailed: 'فشل الحفظ: {error}',
-  appAutoSavedAt: 'تم الحفظ التلقائي ({time})',
-  appSaved: 'تم الحفظ',
   appSectionBreakInserted: 'تم إدراج فاصل مقطعي ({type})',
   appSectionBreakPending: 'تم إدراج فاصل مقطعي؛ يسري المقطع الجديد بعد الحفظ',
   appBreakNextPage: 'الصفحة التالية',
@@ -87,7 +81,6 @@ export const ar = {
   appExportHtml: 'تصدير HTML…',
   appExportPdfFailed: 'فشل تصدير PDF: {error}',
   appExportHtmlFailed: 'فشل تصدير HTML: {error}',
-  appPrintGroupFailed: 'فشلت طباعة مجموعة الصفحات',
   appPrintTitle: 'طباعة',
   appPrintProgress: 'جارٍ التحضير للطباعة…',
   appPrintRange: 'نطاق الطباعة',
@@ -112,8 +105,6 @@ export const ar = {
   appExportImagesFailed: 'فشل تصدير الصور: {error}',
   appExportImagesCanceled: 'تم إلغاء تصدير الصور',
   appExportImages: 'تصدير الصفحات كصور…',
-  appMixedExportOpening:
-    'أحجام ورق مختلطة: جارٍ فتح معاينة ترقيم الصفحات للتصدير مع الدمج حسب الصفحات…',
   appSelectTextToComment: 'حدد النص المراد التعليق عليه أولاً',
   appCommentSelectionLost: 'لم يعد التحديد صالحًا؛ أعد تحديد النص المراد التعليق عليه',
   appCommentAdded: 'تمت إضافة التعليق؛ سيُكتب في المستند عند الحفظ',
@@ -204,22 +195,15 @@ export const ar = {
   appInsertEndnote: 'إدراج تعليق ختامي',
   appFootnotePlaceholder: 'نص الحاشية السفلية…',
   appEndnotePlaceholder: 'نص التعليق الختامي…',
-  appAutoSave: 'حفظ تلقائي',
-  appAutoSaveTip: 'حفظ تلقائي (كل 30 ثانية وعند فقدان النافذة للتركيز)',
   appSaveShortcutTip: 'حفظ (⌘S)',
   appUndo: 'تراجع',
   appRedo: 'إعادة',
   appStartOpening: 'جارٍ الفتح…',
-  appDocPwdTitle: 'محمي بكلمة مرور',
-  appDocPwdBody: '"{name}" محمي بكلمة مرور. أدخل كلمة المرور لفتحه.',
   appDocPwdLabel: 'كلمة المرور',
-  appDocPwdPlaceholder: 'أدخل كلمة مرور الفتح',
   appModifyPwdPlaceholder: 'أدخل كلمة مرور التعديل',
   appPwdShow: 'إظهار كلمة المرور',
   appPwdHide: 'إخفاء كلمة المرور',
   appDocPwdWrong: 'كلمة المرور غير صحيحة. حاول مرة أخرى.',
-  appDocPwdUnsupported:
-    'يتعذر فك تشفير هذا المستند: أسلوب التشفير غير مدعوم (مثل تشفير حساب WPS). أزل التشفير في التطبيق الأصلي ثم أعد المحاولة.',
   appEncConfirmLabel: 'تأكيد كلمة المرور',
   appEncMismatch: 'كلمتا المرور غير متطابقتين',
   appSplitPaneLabel: 'جزء مقسوم (معاينة للقراءة فقط، تمرير مستقل)',
@@ -322,10 +306,6 @@ export const ar = {
   appAdjustListIndents: 'ضبط المسافات البادئة للقائمة…',
   appChangeListLevel: 'تغيير مستوى القائمة',
   appNumberingValueSet: 'تم تعيين قيمة الترقيم إلى {value}',
-  appSpellNoSuggestions: 'لا توجد اقتراحات',
-  appSpellAddToDictionary: 'إضافة إلى القاموس',
-  appSpellIgnoreAll: 'تجاهل الكل',
-  appSpellLanguage: 'اللغة',
   appSynonyms: 'مرادفات',
   appSynonymsPrompt:
     'ما المرادفات أو التعبيرات القريبة الأفضل لـ "{text}"؟ اذكر 3-5 مع شرح موجز للفروق، ولا تعدّل المستند.',
@@ -534,6 +514,4 @@ export const ar = {
   appDocsStillOpening: 'لا يزال المستند قيد الفتح. حاول الحفظ مرة أخرى بعد اكتمال تحميله.',
   appDocsClosed: 'هذا المستند مغلق.',
   appDocsSaveAsUnsupported: 'لا يستطيع Docs الحفظ بصيغة {format}.',
-  appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
-  appExportImagesEnded: 'انتهى تصدير صور الصفحات.',
 } satisfies Record<keyof typeof zh, string>

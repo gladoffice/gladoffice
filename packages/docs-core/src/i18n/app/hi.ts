@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const hi = {
@@ -59,8 +55,6 @@ export const hi = {
   appNewDocCreated: 'खाली दस्तावेज़ बनाया गया। बाईं ओर AI पैनल में बताएँ कि क्या जनरेट करना है।',
   appNewFailed: 'दस्तावेज़ बनाने में विफल: {error}',
   appSaveFailed: 'सहेजने में विफल: {error}',
-  appAutoSavedAt: 'स्वतः सहेजा गया ({time})',
-  appSaved: 'सहेजा गया',
   appSectionBreakInserted: 'अनुभाग विराम सम्मिलित किया गया ({type})',
   appSectionBreakPending: 'अनुभाग विराम सम्मिलित किया गया; नया अनुभाग सहेजने के बाद प्रभावी होगा',
   appBreakNextPage: 'अगला पृष्ठ',
@@ -89,7 +83,6 @@ export const hi = {
   appExportHtml: 'HTML निर्यात करें…',
   appExportPdfFailed: 'PDF निर्यात विफल: {error}',
   appExportHtmlFailed: 'HTML निर्यात विफल: {error}',
-  appPrintGroupFailed: 'पृष्ठ समूह प्रिंट करने में विफल',
   appPrintTitle: 'प्रिंट करें',
   appPrintProgress: 'मुद्रण की तैयारी हो रही है…',
   appPrintRange: 'प्रिंट श्रेणी',
@@ -114,8 +107,6 @@ export const hi = {
   appExportImagesFailed: 'छवि निर्यात विफल: {error}',
   appExportImagesCanceled: 'छवि निर्यात रद्द किया गया',
   appExportImages: 'पृष्ठों को छवियों के रूप में निर्यात करें…',
-  appMixedExportOpening:
-    'मिश्रित कागज़ आकार: पृष्ठ अनुसार मर्ज करके निर्यात के लिए पृष्ठांकन पूर्वावलोकन खोला जा रहा है…',
   appSelectTextToComment: 'पहले वह टेक्स्ट चुनें जिस पर टिप्पणी करनी है',
   appCommentSelectionLost: 'चयन अब मान्य नहीं है; टिप्पणी के लिए टेक्स्ट फिर से चुनें',
   appCommentAdded: 'टिप्पणी जोड़ी गई; सहेजने पर दस्तावेज़ में लिखी जाएगी',
@@ -208,22 +199,15 @@ export const hi = {
   appInsertEndnote: 'अंत टिप्पणी सम्मिलित करें',
   appFootnotePlaceholder: 'पाद टिप्पणी का टेक्स्ट…',
   appEndnotePlaceholder: 'अंत टिप्पणी का टेक्स्ट…',
-  appAutoSave: 'स्वतः सहेजना',
-  appAutoSaveTip: 'स्वतः सहेजना (हर 30 सेकंड में और विंडो का फ़ोकस हटने पर)',
   appSaveShortcutTip: 'सहेजें (⌘S)',
   appUndo: 'पूर्ववत करें',
   appRedo: 'फिर से करें',
   appStartOpening: 'खोला जा रहा है…',
-  appDocPwdTitle: 'पासवर्ड से सुरक्षित',
-  appDocPwdBody: '"{name}" पासवर्ड से सुरक्षित है। खोलने के लिए पासवर्ड दर्ज करें।',
   appDocPwdLabel: 'पासवर्ड',
-  appDocPwdPlaceholder: 'खोलने का पासवर्ड दर्ज करें',
   appModifyPwdPlaceholder: 'संशोधन पासवर्ड दर्ज करें',
   appPwdShow: 'पासवर्ड दिखाएँ',
   appPwdHide: 'पासवर्ड छिपाएँ',
   appDocPwdWrong: 'पासवर्ड गलत है। फिर से प्रयास करें।',
-  appDocPwdUnsupported:
-    'इस दस्तावेज़ को डिक्रिप्ट नहीं किया जा सकता: इसकी एन्क्रिप्शन विधि समर्थित नहीं है (जैसे WPS खाता एन्क्रिप्शन)। मूल ऐप में एन्क्रिप्शन हटाकर फिर से प्रयास करें।',
   appEncConfirmLabel: 'पासवर्ड की पुष्टि करें',
   appEncMismatch: 'पासवर्ड मेल नहीं खाते',
   appSplitPaneLabel: 'विभाजित फलक (केवल-पठन पूर्वावलोकन, स्वतंत्र स्क्रॉल)',
@@ -326,10 +310,6 @@ export const hi = {
   appAdjustListIndents: 'सूची इंडेंट समायोजित करें…',
   appChangeListLevel: 'सूची स्तर बदलें',
   appNumberingValueSet: 'क्रमांकन मान {value} पर सेट किया गया',
-  appSpellNoSuggestions: 'कोई सुझाव नहीं',
-  appSpellAddToDictionary: 'शब्दकोश में जोड़ें',
-  appSpellIgnoreAll: 'सभी को अनदेखा करें',
-  appSpellLanguage: 'भाषा',
   appSynonyms: 'पर्यायवाची',
   appSynonymsPrompt:
     '"{text}" के लिए बेहतर पर्यायवाची या मिलते-जुलते भाव क्या हैं? 3-5 सूचीबद्ध करें और अंतर संक्षेप में बताएं; दस्तावेज़ में बदलाव न करें।',
@@ -541,6 +521,4 @@ export const hi = {
   appDocsStillOpening: 'दस्तावेज़ अभी खुल रहा है। लोड होने के बाद फिर से सहेजने का प्रयास करें।',
   appDocsClosed: 'यह दस्तावेज़ बंद है।',
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',
-  appExportNoPages: 'पेज पूर्वावलोकन में निर्यात करने के लिए कोई पेज नहीं है।',
-  appExportImagesEnded: 'पेज इमेज का निर्यात समाप्त हो गया है।',
 } satisfies Record<keyof typeof zh, string>

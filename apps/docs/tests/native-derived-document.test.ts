@@ -10,11 +10,23 @@ import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/web/mount'
+import type { DocsHost } from '../src/web/host'
 
 const cleanups: (() => void | Promise<void>)[] = []
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-const CURRENT_DOCUMENT = 'gladoffice:current-document'
 const bridge = () => (window as unknown as { __gladofficeDocs?: { editor: Editor } }).__gladofficeDocs
+// The host the entry hands its controller: View › New Window calls it.
+const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
+vi.mock('../src/renderer/document-controller.svelte', async (original) => {
+  const actual = await original<typeof import('../src/renderer/document-controller.svelte')>()
+  return {
+    ...actual,
+    createDocumentController: (options: Parameters<typeof actual.createDocumentController>[0]) => {
+      hosts.last = options.host
+      return actual.createDocumentController(options)
+    },
+  }
+})
 
 beforeEach(() => {
   localStorage.clear()
@@ -24,7 +36,6 @@ beforeEach(() => {
   vi.stubGlobal('URL', NodeURL)
   if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
   vi.spyOn(globalThis, 'fetch')
-  vi.stubGlobal('desktop', undefined)
   vi.stubGlobal('__gladofficeAiSessionVault', null)
   vi.stubGlobal('CSS', { escape: (value: string) => value })
   vi.stubGlobal('matchMedia', (media: string) =>
@@ -128,7 +139,7 @@ async function open(options: { file?: OfficeFile | null; canDerive?: boolean } =
   window.addEventListener('gladoffice-new-request', blank)
   cleanups.push(() => window.removeEventListener('gladoffice-new-request', blank))
   const handle = await mountEditor(target, ctx)
-  const api = window.desktop
+  const api = hosts.last!
   let disposed = false
   const dispose = async () => {
     if (disposed) return
@@ -138,8 +149,7 @@ async function open(options: { file?: OfficeFile | null; canDerive?: boolean } =
     flushSync()
   }
   cleanups.push(dispose)
-  const path = ctx.file ? `${ctx.file.id}/${ctx.file.name}` : CURRENT_DOCUMENT
-  return { ctx, target, handle, api, path, blank, dispose }
+  return { ctx, target, handle, api, blank, dispose }
 }
 async function ready(view: Awaited<ReturnType<typeof open>>) {
   const file = await view.handle.save()
@@ -168,7 +178,7 @@ it('Docs New Window derives a saved document without changing the source', async
   const view = await open()
   const { editor, file } = await ready(view)
   const titleCalls = vi.mocked(view.ctx.onTitle).mock.calls.length
-  await view.api.openNewTab(view.path)
+  await view.api.openCopy()
   const copy = copied(view)
   expect(copy).toMatchObject({ name: file.name, mimeType: file.mimeType, bytes: file.bytes })
   expect(copy.id).not.toBe(file.id)
@@ -187,7 +197,7 @@ it('Docs New Window includes unsaved edits and preserves source undo and dirty s
   const view = await open()
   const { editor, file } = await ready(view)
   append(editor, ' Unsaved edit.')
-  await view.api.openNewTab(view.path)
+  await view.api.openCopy()
   const copy = copied(view)
   expect(copy.id).not.toBe(file.id)
   expect(copy).toMatchObject({ name: file.name, mimeType: DOCX_MIME })
@@ -203,12 +213,12 @@ it('Docs New Window includes unsaved edits and preserves source undo and dirty s
   expect(editor.state.doc.textContent).toBe('Original document. Unsaved edit.')
 })
 
-it('Docs New Window copies a pathless edited document through an explicit sentinel', async () => {
+it('Docs New Window copies a pathless edited document', async () => {
   const view = await open({ file: null })
   const { editor, file } = await ready(view)
   const titleCalls = vi.mocked(view.ctx.onTitle).mock.calls.length
   append(editor, 'New unsaved content.')
-  await view.api.openNewTab(CURRENT_DOCUMENT)
+  await view.api.openCopy()
   const copy = copied(view)
   expect(copy.id).not.toBe(file.id)
   expect(copy.name).toBe(file.name)
@@ -234,7 +244,7 @@ it('Docs New Window preserves Markdown source format and exact untouched bytes',
     bytes: new TextEncoder().encode('\uFEFF# Heading\r\n\r\nOriginal Markdown.\r\n'),
   }
   const view = await open({ file })
-  await view.api.openNewTab(view.path)
+  await view.api.openCopy()
   const copy = copied(view)
   expect(copy.id).not.toBe(file.id)
   expect(copy).toMatchObject({ name: 'Notes.md', mimeType: 'text/markdown', bytes: file.bytes })
@@ -246,7 +256,7 @@ it('Docs New Window preserves Markdown source format and exact untouched bytes',
 it('Docs New Window fails explicitly when the host cannot open derived documents', async () => {
   const view = await open({ canDerive: false })
   const { file } = await ready(view)
-  const result = await view.api.openNewTab(view.path).then(
+  const result = await view.api.openCopy().then(
     () => null,
     (error) => error,
   )
@@ -260,28 +270,24 @@ it('Docs New Window cancels pending serialization and ignores stale callbacks af
   const view = await open()
   const { editor } = await ready(view)
   append(editor, 'Pending copy.')
-  const pending = view.api.openNewTab(view.path).then(
+  const pending = view.api.openCopy().then(
     () => undefined,
     () => undefined,
   )
   await view.dispose()
   await pending
-  await view.api.openNewTab(view.path).catch(() => {})
+  await view.api.openCopy().catch(() => {})
   expect(view.ctx.openNew).not.toHaveBeenCalled()
   expect(view.blank).not.toHaveBeenCalled()
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
 })
 
-it.each([null, undefined])(
-  'Docs New Window keeps null and omitted arguments as blank-document commands (%s)',
-  async (argument) => {
-    const view = await open()
-    const { file } = await ready(view)
-    if (argument === undefined) await view.api.openNewTab()
-    else await view.api.openNewTab(argument)
-    expect(view.blank).toHaveBeenCalledOnce()
-    expect((view.blank.mock.calls[0][0] as CustomEvent).detail).toEqual({ kind: 'docs' })
-    expect(view.ctx.openNew).not.toHaveBeenCalled()
-    expect(await view.handle.save()).toEqual(file)
-  },
-)
+it('Docs New Window without a document asks the shell for a blank document', async () => {
+  const view = await open()
+  const { file } = await ready(view)
+  view.api.requestNew()
+  expect(view.blank).toHaveBeenCalledOnce()
+  expect((view.blank.mock.calls[0][0] as CustomEvent).detail).toEqual({ kind: 'docs' })
+  expect(view.ctx.openNew).not.toHaveBeenCalled()
+  expect(await view.handle.save()).toEqual(file)
+})

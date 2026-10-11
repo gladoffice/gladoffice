@@ -2,13 +2,13 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { NodeSelection } from '@tiptap/pm/state'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { getActiveSubEditor, setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang, translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { buildShapeParagraphXml, parseDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
+import { testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {
   throw new Error('Native shape selection must not import React')
@@ -65,21 +65,7 @@ async function settle() {
   flushSync()
 }
 async function ui() {
-  const host = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      getRecentFiles: async () => [],
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        if (key in target) return Reflect.get(target, key)
-        return String(key).startsWith('on') ? () => () => {} : vi.fn(async () => null)
-      },
-    },
-  )
+  const host = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: DocumentController
   const component = mount(Docs, {
@@ -90,12 +76,6 @@ async function ui() {
       onReady: (value: DocumentController) => {
         controller = value
       },
-      webHost: {
-        register: () => () => {},
-        onDirty: vi.fn(),
-        pickComparisonFile: async () => null,
-        requestSave: vi.fn(),
-      },
     },
   })
   cleanups.push(async () => {
@@ -104,7 +84,6 @@ async function ui() {
   })
   await settle()
   await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
-  controller.setAutoSave(false)
   controller.editor.view.setProps({ handleScrollToSelection: () => true })
   const xml = buildShapeParagraphXml({
     prst: 'rect',

@@ -29,25 +29,24 @@ whether the dialog may change this document, independently of body editability.
 
 The password prompt keeps its caller-owned value, error and busy state. Empty or
 busy submissions are ignored, including Enter. Composition Enter is ignored.
-Cancel retains the caller's distinct semantics: abort opening an encrypted document,
-or continue in read-only mode for a modify password. Returned callback promises
-also lock the prompt; asynchronous document opening and unlocking remain guarded by
-the root against cancellation and document replacement. Password reveal preserves
+Cancel continues in read-only mode for a modify password. Returned callback promises
+also lock the prompt; asynchronous unlocking remains guarded by the root against
+cancellation and document replacement. (The prompt for opening an encrypted document
+needed the Electron decrypt path and was deleted on 2026-10-11; the browser refuses
+encrypted files before mounting.) Password reveal preserves
 the input focus and selection, ignores disabled controls and stays unavailable for
 sentinel values. Pending caret restoration is cancelled on disposal and never
 steals focus from another control.
 
 The framework-free protection actions own request cancellation as well as the
 dialogs. Each asynchronous continuation checks the current document, editor,
-parent lifetime, prompt identity and value. Busy/error changes retain a prompt's
+parent lifetime, prompt identity and value. Error changes retain a prompt's
 request key; opening another prompt creates a new key. Cancellation and opening
 read-only invalidate requests synchronously, before a UI render. Document
-replacement and teardown invalidate every pending protection action. Decryption
-must finish and pass the existing replacement confirmation before loading a file.
-Protection changes commit together only after the password host operation succeeds;
-failed or unsupported encryption leaves the dialog open with a translated error,
-without changing privacy, restrictions, dirty flags or the document's encryption
-state. This preserves the browser edition's existing unavailable encryption host.
+replacement and teardown invalidate every pending protection action.
+Protection changes commit together. The browser cannot write an encrypted DOCX, so
+any change to the password to open is refused whole: the dialog stays open with a
+translated error, without changing privacy, restrictions or dirty flags.
 Known unavailable-encryption failures retain a typed reason code, so both the
 error prefix and reason relabel when the UI language changes after a failed apply.
 
@@ -65,47 +64,39 @@ Acceptance criteria:
 - `Docs Svelte password reveal preserves caret and cleans up pending work`
 - `Docs protection restrictions and privacy persist through save and reopen`
 - `Docs modify-password cancellation opens read-only and retry unlocks editing`
-- `Docs protection actions fence decryption across cancellation and replacement confirmation`
-- `Docs protection actions preserve prompt identity through busy and error updates`
 - `Docs protection actions fence password verification after opening read-only`
-- `Docs protection actions ignore stale results after document replacement or teardown`
-- `Docs protection actions commit all requested settings only after host success`
+- `Docs protection actions ignore stale verification after document replacement or teardown`
+- `Docs protection actions commit all requested settings at once`
+- `Docs protection actions reject unsupported encryption without partial changes and permit retry`
 - `Docs protection actions allow removing configured editing restrictions`
 - `Docs Svelte protection awaits application and displays host failures without closing`
 - `Docs protection host failure keeps the dialog open without partial settings`
 - `Docs protection keeps the same document editable across adapter prop updates`
 - `Docs Svelte protection relabels unavailable encryption failures across all UI languages`
 
-The browser entry's password host answers `{ ok: false }` without a dialog of its own:
-the translated dialog error above is the only message, so the user never sees an
+The translated dialog error above is the only message, so the user never sees an
 untranslated alert first.
-
-- `Docs browser entry refuses password encryption without an alert of its own`
 
 ## Root integration contract
 
 `createProtectionActions(getCurrentContext)` is created once per parent lifetime.
 The getter reads current refs, including the file-action context's document/editor,
-`tornDown`, read mode, security settings and prompts. `lifetime` is a stable object
-for that parent. `OpenPasswordPrompt` and `ModifyPasswordPrompt` add `requestKey: {}`
-when a prompt is opened; subsequent value/error/busy updates spread the existing
-prompt and retain that key. `passwordFailureMessage` returns the existing translator's
+read mode, security settings and the modify prompt. `lifetime` is a stable object
+for that parent. `ModifyPasswordPrompt` adds `requestKey: {}` when the prompt is
+opened; subsequent value/error updates spread the existing prompt and retain that key. `passwordFailureMessage` returns the existing translator's
 `appProtectPasswordUnavailable` label.
 
-Wire the password prompts' `onSubmit` directly to `submitOpenPassword` and
-`submitModifyPassword`, retaining their promises. Wire cancel/open-read-only to
-`cancelOpenPassword` and `cancelModifyPassword`. Wire Protect Document's `onApply`
+Wire the modify-password prompt's `onSubmit` directly to `submitModifyPassword`,
+retaining its promise, and open-read-only to `cancelModifyPassword`. Wire Protect Document's `onApply`
 to `apply` and `onCancel` to `cancelProtect`; its `canEdit` remains
 `!!doc && !readMode`, independently of enforced restrictions, and `documentKey` is
 `doc`. The helper closes Protect Document after successful application.
 
-Call `invalidate()` synchronously before creating a new prompt, changing either
+Call `invalidate()` synchronously before creating a new prompt, changing the
 password value, opening Protect Document again, entering read mode, or starting
-an accepted document replacement/new/reset action. Password changes retain the
-request key but invalidate pending work even if a value is later restored. Busy and
-error updates do not invalidate requests. Invalidate before publishing replacement
-state, so a callback resolving before the next UI render cannot mutate it. Existing
-replacement confirmation stays in the guarded file actions; encrypted-file opening
-runs that confirmation inside `submitOpenPassword` after decryption. Final parent
-teardown calls `dispose()` before destroying its editor/context. No App callback
-should additionally close Protect Document before `apply` has completed.
+a document replacement. Password changes retain the request key but invalidate
+pending work even if a value is later restored. Error updates do not invalidate
+requests. Invalidate before publishing replacement state, so a callback resolving
+before the next UI render cannot mutate it. Final parent teardown calls `dispose()`
+before destroying its editor/context. No App callback should additionally close
+Protect Document before `apply` has completed.

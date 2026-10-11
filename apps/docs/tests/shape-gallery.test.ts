@@ -2,10 +2,10 @@
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import { SHAPE_GALLERY_GROUPS } from '../../../packages/ui/src/shape-gallery'
+import { SHAPE_GALLERY_GROUPS } from '../src/renderer/insert-shape-gallery'
 import { shapeBackgroundCss, shapePreviewPathD } from '@gladoffice/docs-core/editor/shape-svg'
 
-// The docs gallery (ribbon-tabs' DOC_SHAPE_GROUPS) is the full shared set, Lines included
+// The Docs Insert › Shapes gallery is the full shared set, Lines included
 const galleryPrsts = SHAPE_GALLERY_GROUPS.flatMap((group) =>
   group.shapes.map((shape) => shape.prst),
 )

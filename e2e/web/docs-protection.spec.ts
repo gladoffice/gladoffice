@@ -2,7 +2,6 @@
 import { expect, test } from '@playwright/test'
 import { hashProtectionPassword, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
@@ -16,10 +15,7 @@ test('Docs protection host failure keeps the dialog open without partial setting
   const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Atomic protection</w:t></w:r></w:p>' })
   await dropFile(page, 'Atomic-protection.docx', Buffer.from(bytes), MIME)
   const frame = await editor(page, 'docs')
-  await frame.locator('body').evaluate(() => {
-    const host = (window as unknown as { desktop: DesktopApi }).desktop
-    host.setDocPassword = async () => ({ ok: false })
-  })
+  // the browser cannot encrypt a DOCX: an open password always fails
   await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
   await frame.getByRole('button', { name: 'Protect Document', exact: true }).click()
   const dialog = frame.locator('.protect-dialog')

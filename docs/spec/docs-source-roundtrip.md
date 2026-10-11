@@ -19,7 +19,7 @@ identical, and every member except `word/document.xml` must retain identical byt
 The edited document XML must contain the new text through the parser.
 
 These carry forward the two Docs cases from the obsolete standalone browser
-harness. Its source files, Markdown/HTML cases and 4194 server are unchanged. Browser
+harness, which is deleted (2026-10-11). Browser
 execution uses the existing central preview on 4174 and the shared Playwright
 configuration, without project-specific skips or custom servers. Authored tests
 must not be reported as browser-verified until that execution succeeds.

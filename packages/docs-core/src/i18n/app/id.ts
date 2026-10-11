@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const id = {
@@ -60,8 +56,6 @@ export const id = {
     'Dokumen kosong telah dibuat. Jelaskan konten yang ingin dibuat di panel AI sebelah kiri',
   appNewFailed: 'Gagal membuat dokumen: {error}',
   appSaveFailed: 'Gagal menyimpan: {error}',
-  appAutoSavedAt: 'Disimpan otomatis ({time})',
-  appSaved: 'Disimpan',
   appSectionBreakInserted: 'Pemisah bagian disisipkan ({type})',
   appSectionBreakPending: 'Pemisah bagian disisipkan; bagian baru berlaku setelah disimpan',
   appBreakNextPage: 'Halaman Berikutnya',
@@ -91,7 +85,6 @@ export const id = {
   appExportHtml: 'Ekspor HTML…',
   appExportPdfFailed: 'Gagal mengekspor PDF: {error}',
   appExportHtmlFailed: 'Gagal mengekspor HTML: {error}',
-  appPrintGroupFailed: 'gagal mencetak grup halaman',
   appPrintTitle: 'Cetak',
   appPrintProgress: 'Menyiapkan pencetakan…',
   appPrintRange: 'Rentang cetak',
@@ -116,8 +109,6 @@ export const id = {
   appExportImagesFailed: 'Gagal mengekspor gambar: {error}',
   appExportImagesCanceled: 'Ekspor gambar dibatalkan',
   appExportImages: 'Ekspor halaman sebagai gambar…',
-  appMixedExportOpening:
-    'Ukuran kertas campuran: membuka pratinjau paginasi untuk mengekspor halaman yang digabungkan…',
   appSelectTextToComment: 'Pilih teks yang ingin dikomentari terlebih dahulu',
   appCommentSelectionLost: 'Pilihan tidak lagi valid; pilih kembali teks yang ingin dikomentari',
   appCommentAdded: 'Komentar ditambahkan; ditulis ke dokumen saat disimpan',
@@ -210,22 +201,15 @@ export const id = {
   appInsertEndnote: 'Sisipkan Catatan Akhir',
   appFootnotePlaceholder: 'Teks catatan kaki…',
   appEndnotePlaceholder: 'Teks catatan akhir…',
-  appAutoSave: 'Simpan Otomatis',
-  appAutoSaveTip: 'Simpan otomatis (setiap 30 detik dan saat jendela kehilangan fokus)',
   appSaveShortcutTip: 'Simpan (⌘S)',
   appUndo: 'Urungkan',
   appRedo: 'Ulangi',
   appStartOpening: 'Membuka…',
-  appDocPwdTitle: 'Dilindungi Kata Sandi',
-  appDocPwdBody: '"{name}" dilindungi kata sandi. Masukkan kata sandi untuk membukanya.',
   appDocPwdLabel: 'Kata sandi',
-  appDocPwdPlaceholder: 'Masukkan kata sandi buka',
   appModifyPwdPlaceholder: 'Masukkan kata sandi ubah',
   appPwdShow: 'Tampilkan kata sandi',
   appPwdHide: 'Sembunyikan kata sandi',
   appDocPwdWrong: 'Kata sandi salah. Coba lagi.',
-  appDocPwdUnsupported:
-    'Dokumen ini tidak dapat didekripsi: skema enkripsinya tidak didukung (mis. enkripsi akun WPS). Hapus enkripsi di aplikasi asal lalu coba lagi.',
   appEncConfirmLabel: 'Konfirmasi kata sandi',
   appEncMismatch: 'Kata sandi tidak cocok',
   appSplitPaneLabel: 'Panel terpisah (pratinjau baca-saja, dapat digulir secara independen)',
@@ -328,10 +312,6 @@ export const id = {
   appAdjustListIndents: 'Sesuaikan Indentasi Daftar…',
   appChangeListLevel: 'Ubah Tingkat Daftar',
   appNumberingValueSet: 'Nilai penomoran diatur ke {value}',
-  appSpellNoSuggestions: 'Tidak ada saran',
-  appSpellAddToDictionary: 'Tambahkan ke kamus',
-  appSpellIgnoreAll: 'Abaikan Semua',
-  appSpellLanguage: 'Bahasa',
   appSynonyms: 'Sinonim',
   appSynonymsPrompt:
     'Apa sinonim atau ungkapan serupa yang lebih baik untuk "{text}"? Sebutkan 3-5 dengan penjelasan singkat perbedaannya; jangan ubah dokumen.',
@@ -543,6 +523,4 @@ export const id = {
   appDocsStillOpening: 'Dokumen masih dibuka. Coba simpan lagi setelah dokumen selesai dimuat.',
   appDocsClosed: 'Dokumen ini sudah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
-  appExportNoPages: 'Pratinjau halaman tidak memiliki halaman untuk diekspor.',
-  appExportImagesEnded: 'Ekspor gambar halaman telah berakhir.',
 } satisfies Record<keyof typeof zh, string>

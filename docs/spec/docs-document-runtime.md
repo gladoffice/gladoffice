@@ -4,8 +4,9 @@
 
 The Svelte Docs root composes the existing document controls around one Tiptap editor.
 A native rune controller owns document state and the existing file, numbering, review,
-protection, pagination and section actions. It receives host capabilities explicitly;
-its import graph does not load React or a global host registry.
+protection, pagination and section actions. It receives its host (`DocsHost`,
+`apps/docs/src/web/host.ts`) explicitly; its import graph does not load React or a
+global host registry.
 
 The controller retains immutable document identities and publishes live state to the
 ribbon and dialogs. Selection changes update the ribbon without replacing document
@@ -23,8 +24,8 @@ Acceptance tests:
 
 - `Docs rune controller opens a blank document and serializes undoable edits`
 - `Docs rune controller keeps file capabilities isolated between editors`
-- `Docs rune controller does not hydrate a disposed editor after pending boot resolves`
-- `Docs runtime import graph is free of React and global host registries`
+- `Docs rune controller does not hydrate a disposed editor after the boot settles`
+- `Docs runtime import graph is free of React and releases its automation hook`
 - `Docs supplied editor surface retains editor identity and releases host on disposal`
 - `Docs Svelte root retains direct print preview and the complete migrated control surface`
 
@@ -51,9 +52,10 @@ those patches would lose saved changes unless the editor were destructively
 rebased. Adoption therefore preserves both ProseMirror content and undo history.
 Active header, footer and textbox drafts participate in the same saved snapshot
 before blur commits them to the body or section model. A draft undo returns to the
-clean baseline; close checks, automatic saves and recovery use that baseline.
-Prepared initialization claims bootstrap ownership before awaiting work, so a late
-empty pending-open response cannot replace an imported document.
+clean baseline; the shell's dirty mark and recovery use that baseline.
+Prepared initialization claims bootstrap ownership before awaiting work, so the
+initial or blank document, settled after the current task, cannot replace an
+imported document.
 
 - `Docs saved adoption preserves undo and accumulated OOXML patches across repeated saves`
 - `Docs saved adoption keeps edits made during persistence dirty`
@@ -68,9 +70,9 @@ archive. The controller rejects stale and disposed initialization results.
 - `Docs prepared import installs enriched content before its clean baseline`
 - `Docs prepared import cannot replace a disposed controller`
 
-Legacy window diagnostics are an explicit iframe adapter option. Their cleanup
-removes only the bridge still owned by that controller; the default controller
-publishes capabilities through its returned API.
+While mounted, the controller publishes `window.__gladofficeDocs` (the live editor, its
+status line and HTML export) for test automation; disposal removes only the hook
+still owned by that controller. Everything else goes through its returned API.
 
 - `Docs Svelte root quick access undo and redo reflect the live history`
 - `Docs Svelte root dispatches Save Save As and Open shortcuts to its own host`
@@ -78,10 +80,8 @@ publishes capabilities through its returned API.
 - `Docs Svelte root releases its editor and ignores keyboard events after disposal`
 - `Docs Svelte root sends shortcuts only to the focused document host`
 - `Docs native root preserves quick access history and saved document content`
-- `Docs rune controllers do not serialize unrelated host save queues`
 - `Docs prepared import respects an invalidated host request before replacement`
-- `Docs host save completion cannot rename a replacement document`
-- `Docs Svelte root opens the same document path from View New Tab`
+- `Docs Svelte root opens the same document again from View New Tab`
 
 A host serializing another file format can capture an opaque `DocumentSaveReceipt`
 immediately before serialization, then pass it to `adoptSavedFile` after persistence.
@@ -89,9 +89,7 @@ The controller validates its own receipt and document identity rather than match
 DOCX bytes. The snapshot baseline and undo semantics are the same for every format.
 
 - `Docs opaque save receipts acknowledge Markdown bytes and preserve later edits`
-- `Docs section break schedules the existing document automatic save`
-- `Docs prepared import wins over a pending blank bootstrap`
-- `Docs acknowledged snapshots govern close checks and automatic save after undo`
+- `Docs prepared import wins over the blank bootstrap`
 - `Docs Svelte root refreshes comment availability and navigation after editor transactions`
 - `Docs Svelte root enables insertion dialogs before a formatting dialog has opened`
 - `Docs Svelte root scopes zoom wheel events to the owning document`

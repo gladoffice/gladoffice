@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const th = {
@@ -58,8 +54,6 @@ export const th = {
   appNewDocCreated: 'สร้างเอกสารเปล่าแล้ว อธิบายเนื้อหาที่ต้องการสร้างได้ในแผง AI ทางซ้าย',
   appNewFailed: 'สร้างเอกสารไม่สำเร็จ: {error}',
   appSaveFailed: 'บันทึกไม่สำเร็จ: {error}',
-  appAutoSavedAt: 'บันทึกอัตโนมัติแล้ว ({time})',
-  appSaved: 'บันทึกแล้ว',
   appSectionBreakInserted: 'แทรกตัวแบ่งส่วนแล้ว ({type})',
   appSectionBreakPending: 'แทรกตัวแบ่งส่วนแล้ว ส่วนใหม่จะมีผลหลังจากบันทึก',
   appBreakNextPage: 'หน้าถัดไป',
@@ -89,7 +83,6 @@ export const th = {
   appExportHtml: 'ส่งออก HTML…',
   appExportPdfFailed: 'ส่งออก PDF ไม่สำเร็จ: {error}',
   appExportHtmlFailed: 'ส่งออก HTML ไม่สำเร็จ: {error}',
-  appPrintGroupFailed: 'พิมพ์กลุ่มหน้าไม่สำเร็จ',
   appPrintTitle: 'พิมพ์',
   appPrintProgress: 'กำลังเตรียมพิมพ์…',
   appPrintRange: 'ช่วงการพิมพ์',
@@ -113,8 +106,6 @@ export const th = {
   appExportImagesFailed: 'ส่งออกรูปภาพไม่สำเร็จ: {error}',
   appExportImagesCanceled: 'ยกเลิกการส่งออกรูปภาพแล้ว',
   appExportImages: 'ส่งออกหน้าเป็นรูปภาพ…',
-  appMixedExportOpening:
-    'เอกสารมีขนาดกระดาษผสม: กำลังเปิดตัวอย่างการแบ่งหน้าเพื่อส่งออกแบบรวมทีละหน้า…',
   appSelectTextToComment: 'เลือกข้อความที่ต้องการใส่ข้อคิดเห็นก่อน',
   appCommentSelectionLost:
     'ส่วนที่เลือกไม่ถูกต้องแล้ว โปรดเลือกข้อความที่ต้องการใส่ข้อคิดเห็นอีกครั้ง',
@@ -207,22 +198,15 @@ export const th = {
   appInsertEndnote: 'แทรกอ้างอิงท้ายเรื่อง',
   appFootnotePlaceholder: 'ข้อความเชิงอรรถ…',
   appEndnotePlaceholder: 'ข้อความอ้างอิงท้ายเรื่อง…',
-  appAutoSave: 'บันทึกอัตโนมัติ',
-  appAutoSaveTip: 'บันทึกอัตโนมัติ (ทุก 30 วินาทีและเมื่อหน้าต่างไม่ได้โฟกัส)',
   appSaveShortcutTip: 'บันทึก (⌘S)',
   appUndo: 'เลิกทำ',
   appRedo: 'ทำซ้ำ',
   appStartOpening: 'กำลังเปิด…',
-  appDocPwdTitle: 'มีการป้องกันด้วยรหัสผ่าน',
-  appDocPwdBody: '"{name}" ได้รับการป้องกันด้วยรหัสผ่าน โปรดป้อนรหัสผ่านเพื่อเปิด',
   appDocPwdLabel: 'รหัสผ่าน',
-  appDocPwdPlaceholder: 'ป้อนรหัสผ่านเพื่อเปิด',
   appModifyPwdPlaceholder: 'ป้อนรหัสผ่านสำหรับแก้ไข',
   appPwdShow: 'แสดงรหัสผ่าน',
   appPwdHide: 'ซ่อนรหัสผ่าน',
   appDocPwdWrong: 'รหัสผ่านไม่ถูกต้อง โปรดลองอีกครั้ง',
-  appDocPwdUnsupported:
-    'ไม่สามารถถอดรหัสเอกสารนี้ได้: รูปแบบการเข้ารหัสไม่รองรับ (เช่น การเข้ารหัสด้วยบัญชี WPS) โปรดยกเลิกการเข้ารหัสในแอปต้นทางแล้วลองใหม่',
   appEncConfirmLabel: 'ยืนยันรหัสผ่าน',
   appEncMismatch: 'รหัสผ่านไม่ตรงกัน',
   appSplitPaneLabel: 'แยกหน้าต่าง (ตัวอย่างแบบอ่านอย่างเดียว เลื่อนแยกกันได้)',
@@ -325,10 +309,6 @@ export const th = {
   appAdjustListIndents: 'ปรับการเยื้องรายการ…',
   appChangeListLevel: 'เปลี่ยนระดับรายการ',
   appNumberingValueSet: 'ตั้งค่าลำดับเลขเป็น {value} แล้ว',
-  appSpellNoSuggestions: 'ไม่มีคำแนะนำ',
-  appSpellAddToDictionary: 'เพิ่มลงพจนานุกรม',
-  appSpellIgnoreAll: 'ละเว้นทั้งหมด',
-  appSpellLanguage: 'ภาษา',
   appSynonyms: 'คำพ้องความหมาย',
   appSynonymsPrompt:
     'มีคำพ้องความหมายหรือสำนวนใกล้เคียงที่ดีกว่าสำหรับ "{text}" ไหม โปรดแสดง 3-5 คำพร้อมอธิบายความแตกต่างโดยย่อ และอย่าแก้ไขเอกสาร',
@@ -537,6 +517,4 @@ export const th = {
   appDocsStillOpening: 'เอกสารยังเปิดอยู่ ลองบันทึกอีกครั้งหลังจากโหลดเสร็จแล้ว',
   appDocsClosed: 'เอกสารนี้ถูกปิดแล้ว',
   appDocsSaveAsUnsupported: 'Docs ไม่สามารถบันทึกเป็น {format} ได้',
-  appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
-  appExportImagesEnded: 'การส่งออกรูปภาพของหน้าสิ้นสุดแล้ว',
 } satisfies Record<keyof typeof zh, string>

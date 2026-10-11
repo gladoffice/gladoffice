@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const pl = {
@@ -59,8 +55,6 @@ export const pl = {
   appNewDocCreated: 'Utworzono pusty dokument. Opisz w panelu AI po lewej, co wygenerować.',
   appNewFailed: 'Nie udało się utworzyć dokumentu: {error}',
   appSaveFailed: 'Zapisywanie nie powiodło się: {error}',
-  appAutoSavedAt: 'Zapisano automatycznie ({time})',
-  appSaved: 'Zapisano',
   appSectionBreakInserted: 'Wstawiono podział sekcji ({type})',
   appSectionBreakPending: 'Wstawiono podział sekcji; nowa sekcja zacznie obowiązywać po zapisaniu',
   appBreakNextPage: 'Następna strona',
@@ -90,7 +84,6 @@ export const pl = {
   appExportHtml: 'Eksportuj HTML…',
   appExportPdfFailed: 'Eksport PDF nie powiódł się: {error}',
   appExportHtmlFailed: 'Eksport HTML nie powiódł się: {error}',
-  appPrintGroupFailed: 'nie udało się wydrukować grupy stron',
   appPrintTitle: 'Drukuj',
   appPrintProgress: 'Przygotowywanie do drukowania…',
   appPrintRange: 'Zakres wydruku',
@@ -115,8 +108,6 @@ export const pl = {
   appExportImagesFailed: 'Eksport obrazów nie powiódł się: {error}',
   appExportImagesCanceled: 'Anulowano eksport obrazów',
   appExportImages: 'Eksportuj strony jako obrazy…',
-  appMixedExportOpening:
-    'Mieszane rozmiary papieru: otwieranie podglądu podziału na strony w celu eksportu ze scaleniem według stron…',
   appSelectTextToComment: 'Najpierw zaznacz tekst do skomentowania',
   appCommentSelectionLost:
     'Zaznaczenie jest już nieaktualne; zaznacz ponownie tekst do skomentowania',
@@ -213,22 +204,15 @@ export const pl = {
   appInsertEndnote: 'Wstaw przypis końcowy',
   appFootnotePlaceholder: 'Treść przypisu dolnego…',
   appEndnotePlaceholder: 'Treść przypisu końcowego…',
-  appAutoSave: 'Autozapis',
-  appAutoSaveTip: 'Autozapis (co 30 sekund oraz gdy okno traci fokus)',
   appSaveShortcutTip: 'Zapisz (⌘S)',
   appUndo: 'Cofnij',
   appRedo: 'Ponów',
   appStartOpening: 'Otwieranie…',
-  appDocPwdTitle: 'Chroniony hasłem',
-  appDocPwdBody: '„{name}” jest chroniony hasłem. Wprowadź hasło, aby go otworzyć.',
   appDocPwdLabel: 'Hasło',
-  appDocPwdPlaceholder: 'Wprowadź hasło otwarcia',
   appModifyPwdPlaceholder: 'Wprowadź hasło modyfikacji',
   appPwdShow: 'Pokaż hasło',
   appPwdHide: 'Ukryj hasło',
   appDocPwdWrong: 'Hasło jest nieprawidłowe. Spróbuj ponownie.',
-  appDocPwdUnsupported:
-    'Nie można odszyfrować tego dokumentu: schemat szyfrowania nie jest obsługiwany (np. szyfrowanie kontem WPS). Usuń szyfrowanie w oryginalnej aplikacji i spróbuj ponownie.',
   appEncConfirmLabel: 'Potwierdź hasło',
   appEncMismatch: 'Hasła nie są zgodne',
   appSplitPaneLabel: 'Podzielone okienko (podgląd tylko do odczytu, niezależne przewijanie)',
@@ -331,10 +315,6 @@ export const pl = {
   appAdjustListIndents: 'Dopasuj wcięcia listy…',
   appChangeListLevel: 'Zmień poziom listy',
   appNumberingValueSet: 'Wartość numerowania ustawiona na {value}',
-  appSpellNoSuggestions: 'Brak sugestii',
-  appSpellAddToDictionary: 'Dodaj do słownika',
-  appSpellIgnoreAll: 'Ignoruj wszystkie',
-  appSpellLanguage: 'Język',
   appSynonyms: 'Synonimy',
   appSynonymsPrompt:
     'Jakie są lepsze synonimy lub bliskie wyrażenia dla „{text}”? Wymień 3–5 z krótkim objaśnieniem różnic; nie modyfikuj dokumentu.',
@@ -548,6 +528,4 @@ export const pl = {
     'Dokument jest jeszcze otwierany. Spróbuj zapisać ponownie po jego załadowaniu.',
   appDocsClosed: 'Ten dokument jest zamknięty.',
   appDocsSaveAsUnsupported: 'Docs nie może zapisać jako {format}.',
-  appExportNoPages: 'Podgląd stron nie zawiera stron do wyeksportowania.',
-  appExportImagesEnded: 'Eksport obrazów stron został zakończony.',
 } satisfies Record<keyof typeof zh, string>

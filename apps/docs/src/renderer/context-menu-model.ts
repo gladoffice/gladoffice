@@ -41,8 +41,6 @@ import {
 } from '@gladoffice/docs-core/editor/table-ops'
 import { linkRangeAt, linkTarget, removeLink } from '@gladoffice/docs-core/editor/link-actions'
 import { fieldRangeAt, toggleFieldCodes } from '@gladoffice/docs-core/editor/field-codes'
-import type { SpellLanguages } from '@gladoffice/docs-core/shared/ipc'
-import { spellcheckEnabled } from './spellcheck-pref'
 import { TRANSLATE_LANGS, appLangKey } from '@gladoffice/docs-core/ai/translate-langs'
 import { WRAP_OPTIONS } from './wrap-options'
 import type { ContextMenuState, EditorContextMenuProps } from './context-menu-props'
@@ -63,8 +61,6 @@ export interface ContextMenuItem {
   edit?: boolean
   run?: () => void | Promise<unknown>
   paste?: 'default' | 'text'
-  spelling?: string
-  dictionary?: { kind: 'add' | 'ignore' | 'language'; value: string | string[] }
 }
 const CELL_ALIGN: Array<[CellVAlign, CellHAlign, StringKey]> = [
   ['top', 'left', 'ribbonAlignTopLeft'],
@@ -84,7 +80,7 @@ const TEXT_DIRECTIONS: Array<[CellTextDirection, StringKey]> = [
 ]
 export function contextMenuClaim(menu: ContextMenuState): string {
   return menu.seq !== undefined
-    ? `claim:${menu.seq}`
+    ? `open:${menu.seq}`
     : JSON.stringify([menu.x, menu.y, menu.pos, menu.imageSrc, menu.link])
 }
 export function enterFirstTableCell(editor: Editor) {
@@ -101,7 +97,6 @@ export function contextMenuItems(
   props: EditorContextMenuProps,
   lang: Lang,
   writable: boolean,
-  spellLangs: SpellLanguages | null,
 ): ContextMenuItem[] {
   const { editor, menu } = props
   if (editor.isDestroyed) return []
@@ -124,69 +119,6 @@ export function contextMenuItems(
     command(editor.state, editor.view.dispatch)
   }
   const items: ContextMenuItem[] = []
-  const spell = spellcheckEnabled() && writable ? menu.spell : null
-  if (spell) {
-    if (!spell.suggestions.length)
-      items.push(item('spellNone', 'appSpellNoSuggestions', { disabled: true }))
-    spell.suggestions.slice(0, 5).forEach((word, index) =>
-      items.push({
-        id: `spelling-${index}`,
-        label: word,
-        edit: true,
-        strong: true,
-        spelling: word,
-      }),
-    )
-    items.push(
-      separator('spelling'),
-      edit('ignoreWord', 'appSpellIgnoreAll', {
-        dictionary: { kind: 'ignore', value: spell.word },
-      }),
-      edit('addWord', 'appSpellAddToDictionary', {
-        dictionary: { kind: 'add', value: spell.word },
-      }),
-    )
-    if (spellLangs?.available.length) {
-      let names: Intl.DisplayNames | null = null
-      try {
-        names = new Intl.DisplayNames([lang], { type: 'language' })
-      } catch {
-        /* Locale names fall back to their language codes. */
-      }
-      const name = (code: string) => {
-        try {
-          return names?.of(code) ?? code
-        } catch {
-          return code
-        }
-      }
-      const order = [
-        ...spellLangs.active,
-        ...spellLangs.available
-          .filter((code) => !spellLangs.active.includes(code))
-          .sort((a, b) => name(a).localeCompare(name(b), lang)),
-      ]
-      items.push(
-        edit('spellLanguage', 'appSpellLanguage', {
-          children: order.map((code) => {
-            const checked = spellLangs.active.includes(code)
-            const active = checked
-              ? spellLangs.active.filter((value) => value !== code)
-              : [...spellLangs.active, code]
-            return {
-              id: `language-${code}`,
-              label: `${checked ? '✓ ' : ''}${name(code)}`,
-              checked,
-              edit: true,
-              disabled: active.length === 0,
-              dictionary: { kind: 'language', value: active },
-            }
-          }),
-        }),
-      )
-    }
-    items.push(separator('spelling-end'))
-  }
   if (menu.imageSrc)
     items.push(
       item('viewImage', 'appViewImage', { run: () => props.onViewImage(menu.imageSrc!) }),

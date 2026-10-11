@@ -3,7 +3,7 @@
 import type { Editor } from '@tiptap/core'
 import type { Block, SourceInfo } from '@gladoffice/docx-engine'
 import type { Lang } from '@gladoffice/i18n'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
+import type { DocsZoteroHost } from '../web/host'
 
 export interface ReferencesProps {
   editor: Editor
@@ -22,7 +22,7 @@ export interface ReferencesProps {
   canEdit?: boolean
   readOnly?: boolean
   documentKey?: unknown
-  onZoteroCommand?: DesktopApi['zoteroCommand']
+  onZoteroCommand?: DocsZoteroHost['command']
   onAlert?: (message: string) => void
   lang: Lang
 }

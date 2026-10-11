@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor, notifySubEditorState } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
+import { testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {
   throw new Error('The native Docs root must not import React')
@@ -51,32 +51,7 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 async function ui(aiAvailable = false) {
-  const onDirty = vi.fn()
-  const openNewTab = vi.fn(async () => {})
-  const openDocx = vi.fn(async () => null)
-  const saveDocxNew = vi.fn(async () => ({ ok: false as const }))
-  const saveDocxAs = vi.fn(async () => ({ ok: false as const }))
-  const requestSave = vi.fn()
-  const api = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      getRecentFiles: async () => [],
-      openDocx,
-      openNewTab,
-      saveDocxNew,
-      saveDocxAs,
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        if (key in target) return Reflect.get(target, key)
-        if (String(key).startsWith('on')) return () => () => {}
-        return vi.fn(async () => null)
-      },
-    },
-  )
+  const api = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: DocumentController
   const instance = mount(Docs, {
@@ -87,12 +62,6 @@ async function ui(aiAvailable = false) {
       aiAvailable,
       onReady: (value: DocumentController) => {
         controller = value
-      },
-      webHost: {
-        register: () => () => {},
-        onDirty,
-        pickComparisonFile: async () => null,
-        requestSave,
       },
     },
   })
@@ -121,12 +90,9 @@ async function ui(aiAvailable = false) {
     target,
     controller,
     key,
-    openDocx,
-    openNewTab,
-    saveDocxNew,
-    saveDocxAs,
-    requestSave,
-    onDirty,
+    requestOpen: api.requestOpen,
+    openCopy: api.openCopy,
+    requestSave: api.requestSave,
     dispose,
   }
 }
@@ -148,17 +114,14 @@ it('Docs Svelte root quick access undo and redo reflect the live history', async
   expect(controller.editor.getText()).toContain('Undoable root edit')
 })
 it('Docs Svelte root dispatches Save Save As and Open shortcuts to its own host', async () => {
-  const { controller, key, openDocx, saveDocxNew, saveDocxAs, requestSave } = await ui()
+  const { controller, key, requestOpen, requestSave } = await ui()
   controller.editor.commands.insertContent('Save shortcut')
   expect(key('KeyS', 's', { ctrlKey: true }).defaultPrevented).toBe(true)
-  await vi.waitFor(() => expect(requestSave).toHaveBeenLastCalledWith(false))
+  expect(requestSave).toHaveBeenLastCalledWith(false)
   expect(key('KeyS', 's', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(true)
-  await vi.waitFor(() => expect(requestSave).toHaveBeenLastCalledWith(true))
-  // the browser shell captures the document itself; Docs builds no bytes for it
-  expect(saveDocxNew).not.toHaveBeenCalled()
-  expect(saveDocxAs).not.toHaveBeenCalled()
+  expect(requestSave).toHaveBeenLastCalledWith(true)
   expect(key('KeyO', 'o', { ctrlKey: true }).defaultPrevented).toBe(true)
-  await vi.waitFor(() => expect(openDocx).toHaveBeenCalledTimes(1))
+  expect(requestOpen).toHaveBeenCalledTimes(1)
 })
 it('Docs Svelte root dispatches note comment date time and formatting mark shortcuts', async () => {
   const { controller, key } = await ui()
@@ -185,17 +148,17 @@ it('Docs Svelte root dispatches note comment date time and formatting mark short
   expect(controller.showMarks).toBe(true)
 })
 it('Docs Svelte root releases its editor and ignores keyboard events after disposal', async () => {
-  const { controller, key, openDocx, dispose } = await ui()
+  const { controller, key, requestOpen, dispose } = await ui()
   const editor = controller.editor
   const destroyed = vi.fn()
   editor.on('destroy', destroyed)
   key('KeyO', 'o', { ctrlKey: true })
-  await vi.waitFor(() => expect(openDocx).toHaveBeenCalledTimes(1))
+  expect(requestOpen).toHaveBeenCalledTimes(1)
   await dispose()
   cleanups.pop()
   expect(destroyed).toHaveBeenCalledTimes(1)
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO', key: 'o', ctrlKey: true }))
-  expect(openDocx).toHaveBeenCalledTimes(1)
+  expect(requestOpen).toHaveBeenCalledTimes(1)
 })
 it('Docs Svelte root retains direct print preview and the complete migrated control surface', async () => {
   const { target, controller } = await ui()
@@ -206,34 +169,35 @@ it('Docs Svelte root retains direct print preview and the complete migrated cont
   expect(target.querySelector('.app > .pagination-preview')).not.toBeNull()
 })
 
-it('Docs runtime import graph is free of React and global host registries', async () => {
-  const { target } = await ui()
+it('Docs runtime import graph is free of React and releases its automation hook', async () => {
+  const { target, controller, dispose } = await ui()
   expect(target.querySelector('[data-docs-root="svelte"]')).not.toBeNull()
-  expect((window as unknown as Record<string, unknown>).__gladofficeDocs).toBeUndefined()
-  expect((window as unknown as Record<string, unknown>).__gladofficeDocs).toBeUndefined()
+  const hook = () => (window as unknown as { __gladofficeDocs?: { editor: unknown } }).__gladofficeDocs
+  expect(hook()?.editor).toBe(controller.editor)
+  await dispose()
+  cleanups.pop()
+  expect(hook()).toBeUndefined()
 })
 it('Docs Svelte root sends shortcuts only to the focused document host', async () => {
   const first = await ui()
   const second = await ui()
   first.key('KeyO', 'o', { ctrlKey: true })
-  await vi.waitFor(() => expect(first.openDocx).toHaveBeenCalledTimes(1))
-  expect(second.openDocx).not.toHaveBeenCalled()
+  expect(first.requestOpen).toHaveBeenCalledTimes(1)
+  expect(second.requestOpen).not.toHaveBeenCalled()
   second.key('KeyO', 'o', { ctrlKey: true })
-  await vi.waitFor(() => expect(second.openDocx).toHaveBeenCalledTimes(1))
-  expect(first.openDocx).toHaveBeenCalledTimes(1)
+  expect(second.requestOpen).toHaveBeenCalledTimes(1)
+  expect(first.requestOpen).toHaveBeenCalledTimes(1)
 })
 
-it('Docs Svelte root opens the same document path from View New Tab', async () => {
-  const { controller, target, openNewTab } = await ui()
-  controller.setDoc({ ...controller.doc!, filePath: 'current-document.docx' })
-  flushSync()
+it('Docs Svelte root opens the same document again from View New Tab', async () => {
+  const { target, openCopy } = await ui()
   target.querySelector<HTMLButtonElement>('[data-ribbon-tab="view"]')!.click()
   flushSync()
   const button = [...target.querySelectorAll<HTMLButtonElement>('button')].find(
     (element) => element.textContent?.trim() === translate('en', 'ribbonNewTab'),
   )!
   button.click()
-  expect(openNewTab).toHaveBeenCalledExactlyOnceWith('current-document.docx')
+  expect(openCopy).toHaveBeenCalledOnce()
 })
 
 it('Docs Svelte root refreshes comment availability and navigation after editor transactions', async () => {

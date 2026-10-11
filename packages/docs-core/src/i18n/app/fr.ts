@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const fr = {
@@ -59,8 +55,6 @@ export const fr = {
   appNewDocCreated: 'Document vierge créé. Décrivez le contenu à générer dans le volet IA à gauche',
   appNewFailed: 'Échec de la création du document : {error}',
   appSaveFailed: "Échec de l'enregistrement : {error}",
-  appAutoSavedAt: 'Enregistrement automatique ({time})',
-  appSaved: 'Enregistré',
   appSectionBreakInserted: 'Saut de section inséré ({type})',
   appSectionBreakPending:
     "Saut de section inséré ; la nouvelle section prendra effet après l'enregistrement",
@@ -92,7 +86,6 @@ export const fr = {
   appExportHtml: 'Exporter en HTML…',
   appExportPdfFailed: "Échec de l'exportation PDF : {error}",
   appExportHtmlFailed: "Échec de l'exportation HTML : {error}",
-  appPrintGroupFailed: "échec de l'impression du groupe de pages",
   appPrintTitle: 'Imprimer',
   appPrintProgress: 'Préparation de l’impression…',
   appPrintRange: 'Étendue',
@@ -117,8 +110,6 @@ export const fr = {
   appExportImagesFailed: 'Échec de l’exportation des images : {error}',
   appExportImagesCanceled: 'Exportation des images annulée',
   appExportImages: 'Exporter les pages en images…',
-  appMixedExportOpening:
-    "Formats de papier mixtes : ouverture de l'aperçu de pagination pour exporter les pages fusionnées…",
   appSelectTextToComment: "Sélectionnez d'abord le texte à commenter",
   appCommentSelectionLost:
     "La sélection n'est plus valide ; sélectionnez à nouveau le texte à commenter",
@@ -217,24 +208,15 @@ export const fr = {
   appInsertEndnote: 'Insérer une note de fin',
   appFootnotePlaceholder: 'Texte de la note de bas de page…',
   appEndnotePlaceholder: 'Texte de la note de fin…',
-  appAutoSave: 'Enregistrement automatique',
-  appAutoSaveTip:
-    'Enregistrement automatique (toutes les 30 secondes et lorsque la fenêtre perd le focus)',
   appSaveShortcutTip: 'Enregistrer (⌘S)',
   appUndo: 'Annuler',
   appRedo: 'Rétablir',
   appStartOpening: 'Ouverture…',
-  appDocPwdTitle: 'Protégé par mot de passe',
-  appDocPwdBody:
-    '« {name} » est protégé par un mot de passe. Saisissez le mot de passe pour l’ouvrir.',
   appDocPwdLabel: 'Mot de passe',
-  appDocPwdPlaceholder: 'Saisissez le mot de passe d’ouverture',
   appModifyPwdPlaceholder: 'Saisissez le mot de passe de modification',
   appPwdShow: 'Afficher le mot de passe',
   appPwdHide: 'Masquer le mot de passe',
   appDocPwdWrong: 'Le mot de passe est incorrect. Réessayez.',
-  appDocPwdUnsupported:
-    'Impossible de déchiffrer ce document : son chiffrement n’est pas pris en charge (p. ex. chiffrement par compte WPS). Supprimez le chiffrement dans l’application d’origine, puis réessayez.',
   appEncConfirmLabel: 'Confirmer le mot de passe',
   appEncMismatch: 'Les mots de passe ne correspondent pas',
   appSplitPaneLabel: 'Volet fractionné (aperçu en lecture seule, défilement indépendant)',
@@ -337,10 +319,6 @@ export const fr = {
   appAdjustListIndents: 'Ajuster les retraits de liste…',
   appChangeListLevel: 'Modifier le niveau de liste',
   appNumberingValueSet: 'Valeur de numérotation définie sur {value}',
-  appSpellNoSuggestions: 'Aucune suggestion',
-  appSpellAddToDictionary: 'Ajouter au dictionnaire',
-  appSpellIgnoreAll: 'Ignorer tout',
-  appSpellLanguage: 'Langue',
   appSynonyms: 'Synonymes',
   appSynonymsPrompt:
     'Quels sont de meilleurs synonymes ou expressions proches pour « {text} » ? Listez-en 3 à 5 avec une brève explication des différences, sans modifier le document.',
@@ -553,6 +531,4 @@ export const fr = {
     'Le document est encore en cours d’ouverture. Réessayez d’enregistrer une fois qu’il sera chargé.',
   appDocsClosed: 'Ce document est fermé.',
   appDocsSaveAsUnsupported: 'Docs ne peut pas enregistrer au format {format}.',
-  appExportNoPages: 'L’aperçu des pages ne contient aucune page à exporter.',
-  appExportImagesEnded: 'L’exportation des images de page est terminée.',
 } satisfies Record<keyof typeof zh, string>

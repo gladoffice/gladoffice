@@ -8,9 +8,9 @@ exercise. They mount `Docs.svelte`, use its real controller and commands, and ch
 the resulting document or serialized archive.
 
 Quick access preserves the distinction between requesting persistence and
-acknowledging it. Save sends current edited bytes; a failed host response leaves
-the document dirty and its undo history available. The desktop AutoSave toggle
-persists its preference and enables or disables the existing blur save trigger.
+acknowledging it. Save asks the shell to save; until the shell acknowledges a save
+the document stays dirty and its undo history available. Docs has no AutoSave
+toggle: the suite owns recovery autosave.
 
 Page Number Format opens from both Insert and Header & Footer. It changes the
 section targeted by the launcher, including the trailing section. Restart writes
@@ -30,8 +30,7 @@ opened earlier.
 
 Acceptance criteria:
 
-- `Docs quick Save sends edited bytes without acknowledging a failed write`
-- `Docs quick AutoSave toggle controls the desktop blur save trigger`
+- `Docs quick Save asks the shell to save and keeps the edit undoable`
 - `Docs Insert page-number format saves only the selected section numbering`
 - `Docs Header Footer page-number format continues the final section numbering`
 - `Docs Header Footer page-number format targets the edited header section instead of the body caret`
