@@ -152,9 +152,8 @@ made with `GLADOFFICE_CONVERT_DIR`; Chromium, Firefox and WebKit):
   the progress is in front of the user (in the dark theme too), Cancel leaves the
   failure panel, and Try again opens the file
 
-Known gap (converter, `tools/lo-wasm`): the Writer module ships only the OpenSymbol
-font, so LibreOffice's default font becomes OpenSymbol and a document exported to Word
-97 a second time (doc → docx → doc) marks its text font as a symbol font; converted
-back, the text arrives as `w:sym` characters, which the editor shows as empty
-paragraphs. `a doc file edited and saved reopens with its text` is marked as an
-expected failure until the module carries a text font.
+The converter carries one text font (Liberation Sans Regular) besides OpenSymbol. With
+OpenSymbol alone it became LibreOffice's default font, and a document exported to Word 97
+a second time (doc → docx → doc) had its text font marked as a symbol font: converted
+back, the text arrived as `w:sym` characters, shown as empty paragraphs.
+`a doc file edited and saved reopens with its text` covers it.
