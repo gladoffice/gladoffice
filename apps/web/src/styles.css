@@ -1098,6 +1098,9 @@ h2 {
      inside its frame and cannot move out of a notice's way (docs/spec/shell.md). */
   .notices {
     position: static;
+    /* A flex item (of #app) with a z-index stacks even when static; the strip would
+       then cover the header's menus. */
+    z-index: auto;
     flex-shrink: 0;
     max-width: none;
     max-height: 25dvh;
