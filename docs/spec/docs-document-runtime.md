@@ -107,3 +107,14 @@ browsing context without an opener or referrer, so the linked page cannot reach 
 navigate the editor.
 
 - `Docs external links open without an opener or referrer`
+
+Saving never lets a model value break out of its XML attribute. Paragraph
+properties rebuilt from the model (drop cap, positioned frame, tab stops, text
+direction, alignment) write enumerated values only from their OOXML value lists,
+numbers as whole numbers, and every other string escaped; this holds for values that
+arrive from a pasted clipboard payload and for a .docx whose own values carry quotes.
+
+- `Docs save validates drop cap, frame, tab, text direction and alignment values`
+- `Docs save keeps valid drop cap, frame and tab values`
+- `Docs save keeps a document whose own frame values carry quotes well-formed`
+- `Docs paste keeps typed clipboard payload values inside their XML attributes`

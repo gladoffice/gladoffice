@@ -169,3 +169,45 @@ it('Docs paste never saves table cell or row properties carried by pasted HTML',
   expect(out.doc).toContain('<w:tbl>')
   expect(out.doc).not.toContain('INJECTED-T')
 })
+
+it('Docs paste keeps typed clipboard payload values inside their XML attributes', () => {
+  const brk = 'x"/><w:r><w:t>INJECTED</w:t></w:r><w:y a="'
+  const payload = (keys: string[]) =>
+    enc(JSON.stringify(Object.fromEntries(keys.map((k) => [k, brk]))))
+  const para = payload([
+    'styleId',
+    'align',
+    'lineRule',
+    'eaLang',
+    'shadingFill',
+    'borderReset',
+    'frameBox',
+    'emptyRunFont',
+    'borders',
+    'borderLines',
+    'textDirection',
+  ])
+  const run = payload([
+    'color',
+    'font',
+    'fontAscii',
+    'eastAsiaFont',
+    'csFont',
+    'highlight',
+    'shading',
+    'textOutline',
+    'textEffect',
+    'glow',
+    'bdr',
+    'vertAlign',
+    'em',
+    'caps',
+    'eaLang',
+    'styleId',
+  ])
+  const e = editor()
+  e.view.pasteHTML(
+    `<p>pre</p><p data-para="${para}"><span data-doc-style="${run}">styled</span></p><p>post</p>`,
+  )
+  expect(paragraphXml(e)).not.toContain('<w:t>INJECTED</w:t>')
+})
