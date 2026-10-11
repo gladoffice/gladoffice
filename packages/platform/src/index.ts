@@ -19,7 +19,6 @@ export {
   PlatformCancelledError,
   UnsupportedCapabilityError,
   isPlatformCancellation,
-  unsupportedCapability,
 } from './errors'
 export { mimeTypeForName } from './browser'
 export { isTauri, onDesktopOpen } from './tauri'

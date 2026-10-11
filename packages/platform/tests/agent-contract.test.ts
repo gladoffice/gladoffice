@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, expectTypeOf, it } from 'vitest'
+import { expectTypeOf, it } from 'vitest'
 import type {
   AgentToolDef,
   AgentToolCall,
@@ -18,15 +18,4 @@ it('shared agent contract preserves agent-core tool and execution shapes', () =>
   >().toEqualTypeOf<ExecutedToolCall[]>()
   expectTypeOf<EditorHandle['agent']>().toEqualTypeOf<AgentSurface | undefined>()
   expectTypeOf<ReturnType<AgentSurface['undoRun']>>().toEqualTypeOf<Promise<Reply<UndoStatus>>>()
-})
-
-it('shared agent data roundtrips without executable values or provider keys', () => {
-  const context: AgentContext = {
-    manifest: { domain: 'pdf', tools: [], systemPrompt: 'Use the validated PDF tools.' },
-    document: 'Two pages',
-    selection: { id: 'selection-a', summary: 'Page 1' },
-  }
-  const copy = structuredClone(context)
-  expect(copy).toEqual(context)
-  expect(JSON.stringify(copy)).not.toMatch(/apiKey|sk-/)
 })

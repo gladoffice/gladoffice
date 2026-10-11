@@ -101,16 +101,6 @@ export function canonicalJson(value: unknown): string {
   return JSON.stringify(value) ?? 'null'
 }
 
-/** A short, synchronous revision tag for a catalog (FNV-1a; not a security hash). */
-export function catalogRevision(value: unknown): string {
-  let hash = 0x811c9dc5
-  for (const ch of canonicalJson(value)) {
-    hash ^= ch.codePointAt(0)!
-    hash = Math.imul(hash, 0x01000193) >>> 0
-  }
-  return hash.toString(16).padStart(8, '0')
-}
-
 // ── typo suggestions ──────────────────────────────────────────────────
 
 /** Optimal-string-alignment distance: one transposition counts as one edit, so "blod" is one step from "bold". */

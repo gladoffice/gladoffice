@@ -67,7 +67,6 @@ export interface HostedAgentSurface<S> extends AgentSurface {
   /** Abort the active run's tool calls (the document was replaced); it ends at endRun. */
   abortRun(): void
   dispose(): void
-  readonly disposed: boolean
 }
 
 const MAX_SELECTIONS = 64
@@ -104,9 +103,6 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
   const closed = () => fail<never>('disposed', 'The editor was closed.')
 
   return {
-    get disposed() {
-      return disposed
-    },
     captureSelection(selection) {
       if (disposed) return null
       try {

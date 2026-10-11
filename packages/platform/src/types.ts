@@ -148,10 +148,6 @@ export interface SaveResult {
   method: 'file-system' | 'download'
   persistedLocally: boolean
 }
-export type PlatformEvent =
-  | { type: 'saved'; result: SaveResult }
-  | { type: 'error'; error: Error; operation: string }
-  | { type: 'settings-changed'; key: string; value: unknown }
 
 export interface Platform {
   files: {
@@ -164,7 +160,6 @@ export interface Platform {
     export(file: OfficeFile): Promise<SaveResult['method']>
     get(id: string): Promise<OfficeFile | undefined>
     recent(): Promise<OfficeFile[]>
-    remove(id: string): Promise<void>
     lastSaveResult(id: string): SaveResult | undefined
   }
   settings: {
@@ -177,9 +172,7 @@ export interface Platform {
     list(): Promise<OfficeFile[]>
     remove(id: string): Promise<void>
   }
-  clipboard: { readText(): Promise<string>; writeText(text: string): Promise<void> }
   dialogs: { confirm(message: string): Promise<boolean>; alert(message: string): Promise<void> }
-  subscribe(listener: (event: PlatformEvent) => void): () => void
 }
 
 /** Structural subset: browsers without File System Access still compile and run this package. */

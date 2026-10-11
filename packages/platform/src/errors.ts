@@ -35,10 +35,6 @@ export class UnsupportedCapabilityError extends PlatformError {
   }
 }
 
-export function unsupportedCapability(capability: string): never {
-  throw new UnsupportedCapabilityError(capability)
-}
-
 export function isPlatformCancellation(error: unknown): boolean {
   return error instanceof PlatformCancelledError || errorName(error) === 'AbortError'
 }

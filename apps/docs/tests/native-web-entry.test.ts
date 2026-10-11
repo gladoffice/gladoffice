@@ -15,7 +15,6 @@ import type {
   EditorContext,
   EditorHandle,
   OfficeFile,
-  PlatformEvent,
   PlatformStorage,
   StoreName,
 } from '@gladoffice/platform'
@@ -168,14 +167,11 @@ function context(file: OfficeFile): EditorContext {
         fromFile: vi.fn(),
         get: vi.fn(),
         recent: vi.fn(async () => []),
-        remove: vi.fn(),
         lastSaveResult: vi.fn(),
       },
       settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
       autosave: { put: vi.fn(), get: vi.fn(), list: vi.fn(async () => []), remove: vi.fn() },
-      clipboard: { readText: vi.fn(async () => ''), writeText: vi.fn() },
       dialogs: { confirm: vi.fn(async () => true), alert: vi.fn() },
-      subscribe: () => () => {},
     },
   }
 }
@@ -950,8 +946,6 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     const output = vi.spyOn(platform.files, 'export')
     const save = vi.spyOn(platform.files, 'save')
     const recovery = vi.spyOn(platform.autosave, 'put')
-    const events: PlatformEvent[] = []
-    cleanups.push(platform.subscribe((event) => events.push(event)))
     ctx.platform = platform
     ctx.exportFile = vi.fn(async (file) => {
       await platform.files.export(file)
@@ -1000,7 +994,6 @@ it.each(['shell picker', 'shell download', 'shell cancel'])(
     expect(save).not.toHaveBeenCalled()
     expect(recovery).not.toHaveBeenCalled()
     expect(storage.write).not.toHaveBeenCalled()
-    expect(events.some((event) => event.type === 'saved')).toBe(false)
     expect(platform.files.lastSaveResult(source.id)).toBeUndefined()
     expect(platform.files.lastSaveResult(html.id)).toBeUndefined()
     expect(platform.files.lastSaveResult(image.id)).toBeUndefined()

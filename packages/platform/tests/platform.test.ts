@@ -11,7 +11,6 @@ import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
 import type {
   BrowserFileHandle,
   OfficeFile,
-  PlatformEvent,
   PlatformStorage,
   StorageMutation,
   StoreName,
@@ -305,21 +304,18 @@ describe('browser platform', () => {
     expect(await platform.files.recent()).toEqual([])
   })
 
-  it('reports picker cancellation without an error event or modifying state', async () => {
+  it('reports picker cancellation without an error or modifying state', async () => {
     const { storage } = fixture()
     const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
     const platform = createPlatform({
       storage,
       pickers: () => ({ showOpenFilePicker: cancel, showSaveFilePicker: cancel }),
     })
-    const events: PlatformEvent[] = []
-    platform.subscribe((event) => events.push(event))
     expect(await platform.files.open()).toEqual([])
     expect(cancel).toHaveBeenCalledWith({ multiple: false })
     await expect(platform.files.save(file(), { saveAs: true })).rejects.toBeInstanceOf(
       PlatformCancelledError,
     )
-    expect(events).toEqual([])
     expect(await platform.files.recent()).toEqual([])
   })
 
@@ -449,25 +445,20 @@ describe('browser platform', () => {
   it('does not misreport interrupted writes or storage aborts as user cancellation', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle()
-    const events: PlatformEvent[] = []
     writer.write.mockRejectedValue(new DOMException('Device interrupted', 'AbortError'))
     const platform = createPlatform({
       storage,
       pickers: () => ({ showSaveFilePicker: async () => handle }),
     })
-    platform.subscribe((event) => events.push(event))
     await expect(platform.files.save(file(), { saveAs: true })).rejects.toMatchObject({
       code: 'io-error',
     })
-    expect(events).toContainEqual(expect.objectContaining({ type: 'error' }))
     storage.fail = new DOMException('Transaction aborted', 'AbortError')
     await expect(platform.autosave.put(file())).rejects.toMatchObject({ code: 'io-error' })
   })
 
   it('explicitly distinguishes download initiation from an in-place save', async () => {
     const { platform, download } = fixture()
-    const events: PlatformEvent[] = []
-    const unsubscribe = platform.subscribe((event) => events.push(event))
     const saved = await platform.files.save(file())
     expect(download).toHaveBeenCalledExactlyOnceWith(saved)
     expect(platform.files.lastSaveResult(saved.id)).toEqual({
@@ -475,13 +466,6 @@ describe('browser platform', () => {
       method: 'download',
       persistedLocally: true,
     })
-    expect(events[0]).toMatchObject({
-      type: 'saved',
-      result: { method: 'download', persistedLocally: true },
-    })
-    unsubscribe()
-    await platform.files.save(file())
-    expect(events).toHaveLength(1)
   })
 
   it('preserves a typed-array slice rather than its entire backing buffer', async () => {
@@ -558,35 +542,13 @@ describe('browser platform', () => {
     }
   })
 
-  it('keeps permission failure and unsupported clipboard explicit', async () => {
-    const { storage } = fixture()
-    const denied = createPlatform({
-      storage,
-      clipboard: () => ({
-        readText: async () => {
-          throw new DOMException('Denied', 'NotAllowedError')
-        },
-        writeText: async () => {},
-      }),
-    })
-    await expect(denied.clipboard.readText()).rejects.toMatchObject({ code: 'permission-denied' })
-    const unsupported = createPlatform({ storage, clipboard: () => undefined })
-    await expect(unsupported.clipboard.writeText('hello')).rejects.toBeInstanceOf(
+  it('keeps permission failure and unsupported dialogs explicit', async () => {
+    const { platform, storage } = fixture()
+    storage.fail = new DOMException('Denied', 'NotAllowedError')
+    await expect(platform.autosave.put(file())).rejects.toMatchObject({ code: 'permission-denied' })
+    await expect(createPlatform({ storage }).dialogs.confirm('Discard?')).rejects.toBeInstanceOf(
       UnsupportedCapabilityError,
     )
-  })
-
-  it('deletes only the chosen local document and its recovery, never other files or settings', async () => {
-    const { platform } = fixture()
-    const original = await platform.files.fromFile(browserFile())
-    const other = await platform.files.fromFile(browserFile('other.xlsx'))
-    await platform.autosave.put(original)
-    await platform.settings.set('theme', 'dark')
-    await platform.files.remove(original.id)
-    expect(await platform.files.get(original.id)).toBeUndefined()
-    expect(await platform.autosave.get(original.id)).toBeUndefined()
-    expect(await platform.files.get(other.id)).toEqual(other)
-    expect(await platform.settings.get('theme', 'light')).toBe('dark')
   })
 
   it('returns dialog decisions rather than assuming approval', async () => {
