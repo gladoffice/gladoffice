@@ -59,6 +59,11 @@ class MemoryStorage implements PlatformStorage {
   }
 }
 
+/** The text of every notice shown so far (lazy notices are read as the shell shows them). */
+const notified = () =>
+  f.notify.mock.calls.map(([message]: unknown[]) =>
+    typeof message === 'function' ? message() : message,
+  )
 const encode = (value: string) => Uint8Array.from(new TextEncoder().encode(value))
 const text = (file: OfficeFile | undefined) => file && new TextDecoder().decode(file.bytes)
 const officeFile = (id: string, name: string, content: string): OfficeFile => ({
@@ -158,7 +163,7 @@ it('a successful save removes an older recovery copy so a reload opens the saved
   const restored = workspace.workspace.tabs[0]!
   expect(text(restored.file)).toBe('v2')
   expect(restored.dirty).toBe(false)
-  expect(f.notify).not.toHaveBeenCalledWith('recoveryAvailable', false, expect.anything())
+  expect(notified()).not.toContain('recoveryAvailable')
 })
 
 it('an edit made during a save keeps a recovery copy of the newer content', async () => {
@@ -198,7 +203,7 @@ it.each([
   vi.resetModules()
   workspace = await import('../src/lib/workspace.svelte')
   await workspace.restoreSession('home')
-  expect(f.notify).not.toHaveBeenCalledWith('recoveryAvailable', false, expect.anything())
+  expect(notified()).not.toContain('recoveryAvailable')
 })
 
 it('closing a clean tab on a saved file keeps the file and its recent entry', async () => {
@@ -237,7 +242,7 @@ it('an opened file viewed without edits gets no recovery copy and comes back cle
   ])
   // neither tab was edited, so neither comes back as unsaved work
   expect(workspace.workspace.tabs.map((restored) => restored.dirty)).toEqual([false, false])
-  expect(f.notify).not.toHaveBeenCalledWith('restored')
+  expect(notified()).not.toContain('restored')
 })
 
 it('closing a clean tab removes its recovery copy, so an older copy is never offered as newer', async () => {
@@ -249,7 +254,7 @@ it('closing a clean tab removes its recovery copy, so an older copy is never off
   await workspace.closeTab(tab)
   expect(await platform.autosave.get('report')).toBeUndefined()
   await reload([])
-  expect(f.notify).not.toHaveBeenCalledWith('recoveryAvailable', false, expect.anything())
+  expect(notified()).not.toContain('recoveryAvailable')
 })
 
 it('reopening in the other editor after Discard opens the saved file, not the discarded edit', async () => {

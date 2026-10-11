@@ -215,7 +215,9 @@ function saveSession(): Promise<void> {
   }
   return platform.settings
     .set('shell.session', session)
-    .catch((error) => notify(t('rememberTabsFailed', { error: messageForError(error) }), true))
+    .catch((error) =>
+      notify(() => t('rememberTabsFailed', { error: messageForError(error) }), true),
+    )
 }
 
 function scheduleSession(): void {
@@ -276,7 +278,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
     if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
     const message = messageForError(error)
     if (message !== tab.lastAutosaveError)
-      notify(t('recoveryFailed', { name: tab.title, error: message }), true)
+      notify(() => t('recoveryFailed', { name: tab.title, error: message }), true)
     tab.lastAutosaveError = message
   }
 }
@@ -331,7 +333,7 @@ async function removeRecovery(id: string): Promise<void> {
   try {
     await platform.autosave.remove(id)
   } catch (error) {
-    notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
+    notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
   }
 }
 
@@ -385,14 +387,17 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     return true
   } catch (error) {
     if (error instanceof SavePersistenceError) {
+      const { method } = error.result
+      const detail = error.message
       notify(
-        t(error.result.method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {
-          error: error.message,
-        }),
+        () =>
+          t(method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {
+            error: detail,
+          }),
         true,
       )
     } else if (!isPlatformCancellation(error))
-      notify(t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
+      notify(() => t('saveFailed', { name: tab.title, error: messageForError(error) }), true)
     return false
   } finally {
     tab.saving = false
@@ -424,7 +429,7 @@ export async function closeTab(tab: Tab): Promise<void> {
           if (tab.file) await platform.autosave.remove(tab.file.id)
         })
       } catch (error) {
-        notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
+        notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
         tab.closing = false
         return
       }
@@ -437,7 +442,7 @@ export async function closeTab(tab: Tab): Promise<void> {
     try {
       await tab.recovery.discard(() => platform.autosave.remove(id))
     } catch (error) {
-      notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
+      notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
     }
   }
   tab.closing = true
@@ -806,7 +811,7 @@ export async function openFile(opened: OfficeFile): Promise<void> {
   try {
     if (template) file = await fromTemplate(opened)
   } catch (error) {
-    notify(t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
+    notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
     return
   }
   const existing = workspace.tabs.find(
@@ -822,7 +827,7 @@ export async function openFile(opened: OfficeFile): Promise<void> {
   }
   const kind = kindForFile(file)
   if (!kind) {
-    notify(t('unsupportedType', { name: file.name }), true)
+    notify(() => t('unsupportedType', { name: file.name }), true)
     return
   }
   void prefetchEditor(kind, true)
@@ -847,7 +852,7 @@ export async function openFile(opened: OfficeFile): Promise<void> {
       tab.saveAsFirst = true
     }
   } catch (error) {
-    notify(t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
+    notify(() => t('openNamedFailed', { name: file.name, error: messageForError(error) }), true)
   }
 }
 
@@ -860,7 +865,7 @@ export async function openFiles(accept = supportedExtensions): Promise<void> {
     await refreshRecent()
   } catch (error) {
     if (!isPlatformCancellation(error))
-      notify(t('openFailed', { error: messageForError(error) }), true)
+      notify(() => t('openFailed', { error: messageForError(error) }), true)
   } finally {
     opening = false
   }
@@ -874,14 +879,14 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
       kind = kindForFile({ name: file.name, mimeType: file.type, bytes })
     }
     if (!kind) {
-      notify(t('unsupportedType', { name: file.name }), true)
+      notify(() => t('unsupportedType', { name: file.name }), true)
       continue
     }
     void prefetchEditor(kind, true)
     try {
       await openFile(await platform.files.fromFile(file))
     } catch (error) {
-      notify(t('readFailed', { name: file.name, error: messageForError(error) }), true)
+      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), true)
     }
   }
   await refreshRecent()
@@ -893,7 +898,7 @@ export async function refreshRecent(): Promise<void> {
     recent.unavailable = false
   } catch (error) {
     recent.unavailable = true
-    notify(t('storageUnavailable', { error: messageForError(error) }), true)
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   } finally {
     recent.loaded = true
   }
@@ -964,8 +969,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const original = await platform.files.get(recovery.id)
       const kind = kindForFile(recovery)
       if (!kind || !hasRecoveryChanges(original, recovery)) continue
-      notify(t('recoveryAvailable', { name: recovery.name }), false, {
-        label: t('restore'),
+      notify(() => t('recoveryAvailable', { name: recovery.name }), false, {
+        label: () => t('restore'),
         run: () => {
           createTab(kind, recovery, {
             id: crypto.randomUUID(),
@@ -982,9 +987,9 @@ export async function restoreSession(startupRoute: string): Promise<void> {
         findTab(startupRoute) || startupRoute === 'home' ? startupRoute : session.active,
         false,
       )
-    if (recovered) notify(t('restored', { n: recovered }))
+    if (recovered) notify(() => t('restored', { n: recovered }))
   } catch (error) {
-    notify(t('restoreTabsFailed', { error: messageForError(error) }), true)
+    notify(() => t('restoreTabsFailed', { error: messageForError(error) }), true)
   } finally {
     restoreFinished = true
     scheduleSession()

@@ -180,7 +180,10 @@ the other editor after Discard opens the saved file, not the discarded edit`.
 Status messages, errors and offers such as "Update ready · Reload" appear in one live
 region (`#notices`, `aria-live="polite"`; each notice is `role="status"`, or `alert` for
 an error). Plain status messages leave after 7 s; errors and notices with an action stay
-until dismissed. A notice never takes focus.
+until dismissed. A notice never takes focus. The shell's own notices are worded when
+shown, so one that stays follows a language switch; a note an editor already translated
+is shown as written. Test: `a notice that stays follows a language switch; an editor
+note stays as written`.
 
 - **Wide windows:** a stack at the bottom inline-end corner, over the page.
 - **Phones (650px and narrower):** a strip between the header and the editor, in the

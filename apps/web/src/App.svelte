@@ -33,7 +33,9 @@
     dockLoading = true
     import('./components/AgentDock.svelte')
       .then((module) => (AgentDock = module.default))
-      .catch((error) => notify(t('agentDockLoadFailed', { error: messageForError(error) }), true))
+      .catch((error) =>
+        notify(() => t('agentDockLoadFailed', { error: messageForError(error) }), true),
+      )
       .finally(() => (dockLoading = false))
   })
 
