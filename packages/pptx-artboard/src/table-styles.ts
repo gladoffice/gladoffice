@@ -65,7 +65,9 @@ export function tableStyleId(value: unknown): string | undefined {
 function materializeText(value: string, theme: Theme | undefined): string {
   return value
     .replace(
-      /<a:(schemeClr|sysClr|prstClr)\b[^>]*(?:\/>|>[\s\S]*?<\/a:\1>)/g,
+      // attributes end at the first unquoted `/>` or `>`: a self-closing node never runs on
+      // to a later node's end tag
+      /<a:(schemeClr|sysClr|prstClr)\b(?:[^>"/]|"[^"]*"|\/(?!>))*(?:\/>|>[\s\S]*?<\/a:\1>)/g,
       (match) => builder.build(materialize(parse(match), theme)) as string,
     )
     .replace(

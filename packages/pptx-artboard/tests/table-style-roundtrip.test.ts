@@ -315,6 +315,25 @@ describe('PowerPoint table style round trips', () => {
     const body = /<a:txBody>[\s\S]*?<\/a:txBody>/.exec(xml)![0]
     expect(body.indexOf('<a:br')).toBeLessThan(body.indexOf('<a:t>B'))
   })
+  it('a self-closing theme colour before a nested one keeps the cell text intact', async () => {
+    // a scheme colour with no children, then one with a modifier in the next run: each is
+    // materialised on its own, never as one span from the first to the second's end tag
+    const bytes = await fixture({ id: CUSTOM, style: custom() })
+    const zip = await JSZip.loadAsync(bytes)
+    const slide = await zip.file('ppt/slides/slide1.xml')!.async('string')
+    const run = (fill: string, text: string) =>
+      `<a:r><a:rPr><a:solidFill>${fill}</a:solidFill></a:rPr><a:t>${text}</a:t></a:r>`
+    zip.file(
+      'ppt/slides/slide1.xml',
+      slide.replace(
+        /<a:txBody>[\s\S]*?<\/a:txBody>/,
+        `<a:txBody><a:bodyPr/><a:lstStyle/><a:p>${run('<a:schemeClr val="tx1"/>', 'A')}</a:p><a:p>${run('<a:schemeClr val="accent1"><a:lumMod val="75000"/></a:schemeClr>', 'B')}</a:p></a:txBody>`,
+      ),
+    )
+    const { first, back } = await roundtrip(await zip.generateAsync({ type: 'uint8array' }))
+    expect(first.rows[0]!.cells[0]!.text).toBe('A\nB')
+    expect(back.rows[0]!.cells[0]!.text).toBe('A\nB')
+  })
   it('style identifiers are schema-valid canonical GUIDs on export', async () => {
     for (const styleId of ['not-a-guid', CUSTOM.toLowerCase()]) {
       const doc = createDocument({ width: 1920, height: 1080 })
