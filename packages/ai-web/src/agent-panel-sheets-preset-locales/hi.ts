@@ -13,7 +13,6 @@ export default {
     prompt: 'इस शीट के डेटा का विश्लेषण करें और मुख्य निष्कर्ष, रुझान और विसंगतियों का सारांश दें',
   },
   'sheets.translate': {
-    label: 'अनुवाद करें',
     prompt: 'चयनित रेंज के पाठ का {language} में अनुवाद करें और अनुवाद उन्हीं सेल में लिखें।',
   },
 } satisfies AgentPanelSheetsPresetStrings

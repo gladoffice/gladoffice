@@ -13,7 +13,6 @@ export default {
     prompt: 'Przeanalizuj dane w tym arkuszu i podsumuj kluczowe wnioski, trendy i anomalie',
   },
   'sheets.translate': {
-    label: 'Przetłumacz',
     prompt:
       'Przetłumacz tekst z zaznaczonego zakresu na {language} i wpisz tłumaczenia do tych samych komórek.',
   },

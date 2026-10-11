@@ -13,7 +13,6 @@ export default {
     prompt: 'Analisis data dalam helaian ini dan rumuskan penemuan utama, arah aliran dan anomali',
   },
   'sheets.translate': {
-    label: 'Terjemah',
     prompt:
       'Terjemahkan teks dalam julat terpilih ke {language} dan tulis semula ke sel yang sama.',
   },

@@ -14,7 +14,6 @@ export default {
       'Phân tích dữ liệu trong trang tính này và tóm tắt các phát hiện chính, xu hướng và điểm bất thường',
   },
   'sheets.translate': {
-    label: 'Dịch',
     prompt:
       'Dịch văn bản trong vùng đã chọn sang {language} và ghi lại bản dịch vào chính các ô đó.',
   },

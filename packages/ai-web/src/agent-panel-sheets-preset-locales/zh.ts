@@ -13,7 +13,6 @@ export default {
     prompt: '分析这个表格的数据,总结关键发现、趋势和异常',
   },
   'sheets.translate': {
-    label: '翻译',
     prompt: '把当前选中区域的文本翻译成{language},并把译文写回原单元格。',
   },
 } satisfies AgentPanelSheetsPresetStrings
