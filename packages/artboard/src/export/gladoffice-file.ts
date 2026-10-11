@@ -28,9 +28,10 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
 /** .gladoffice project files — plain JSON snapshots of the document model, schema 3. */
 
-/** Serialize a document for saving (refreshes updatedAt). */
+/** Serialize a document for saving: an unchanged document gives the same text (edits stamp
+ * `updatedAt`, saving does not). */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify({ ...doc, schema: 3, updatedAt: Date.now() }, null, 0)
+  return JSON.stringify({ ...doc, schema: 3 }, null, 0)
 }
 
 const ELEMENT_TYPES = new Set([

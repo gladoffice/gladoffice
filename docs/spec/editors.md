@@ -675,12 +675,20 @@ original deck`, `a changed element keeps its place in the stacking order`.
   document manager are folded into the GladOffice shell.
 - **Storage:** documents are files (`.gladoffice`), with recovery like every other editor.
   artboard's own IndexedDB "My designs" store is removed.
-  - A save marks the document saved only if it did not change while the file was being
-    written (a `.pptx` is written in a worker); an edit made meanwhile stays unsaved and
-    is reported to the shell again, so the tab stays unsaved. A recovery capture
-    (`save({ background: true })`) never marks it saved. Acceptance: `an edit made while
-a pptx save is written stays unsaved and reaches the host`, `a background (recovery)
-capture leaves the design unsaved`.
+  - A save marks the document saved when the shell confirms the write (`saved(file)`),
+    and only if it did not change since it was captured (a `.pptx` is written in a
+    worker); a cancelled or failed save leaves it unsaved. An edit made meanwhile stays
+    unsaved and is reported to the shell again, so the tab stays unsaved. Edits stamp
+    `updatedAt` (each its own stamp); display-only changes (a measured text height) do
+    not, and are not edits. A recovery capture (`save({ background: true })`) never
+    marks it saved. Saving does not stamp the document, so an unchanged document
+    serializes to the same bytes. A PowerPoint tab's title keeps its own file's
+    extension (`.pptx`, `.pptm`, `.ppsx`). Acceptance: `an edit made while a pptx save is
+written stays unsaved and reaches the host`, `a background (recovery) capture leaves
+the design unsaved`, `a save the host never confirms leaves the design unsaved`, `a
+display-only change during a save does not keep the design unsaved`, `an unchanged
+design serializes the same bytes every time`, `a PowerPoint tab title keeps the
+extension of its own file`.
   - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
     website or an app. It is a JSON snapshot of the document model
     (`packages/artboard/src/export/gladoffice-file.ts`), media type

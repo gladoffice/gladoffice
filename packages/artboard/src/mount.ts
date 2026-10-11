@@ -55,8 +55,6 @@ export type HostCommand = 'save' | 'save-as' | 'open' | 'home'
 export interface ArtboardEditorContext extends EditorContext {
   /** spec: current chrome theme (default light) */
   theme?: Theme
-  /** spec: a provider is configured (no AI control exists yet in this editor) */
-  ai?: boolean
   /** spec: ask the host to run a command it owns (Ctrl/Cmd+S sends `save`) */
   request?: (command: HostCommand) => void
   /** PowerPoint export of a deck (the island provides it) */
@@ -146,6 +144,9 @@ export async function mountEditor(
   // report the title and the unsaved state when they change (the editor reports often)
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
   const pptx = !!source
+  // A new design keeps one ID for its whole life, like every other editor's documents.
+  let fileId = context.file?.id ?? crypto.randomUUID()
+  let fileName = context.file?.name
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   const config: EditorConfig = {
@@ -184,7 +185,7 @@ export async function mountEditor(
     storage: context.platform?.settings,
     onTitle: (title) => {
       // a PowerPoint file keeps its extension in the tab, like every opened file
-      if (pptx) title = `${title}.pptx`
+      if (pptx) title = `${title}${/\.\w+$/.exec(fileName ?? '')?.[0] ?? '.pptx'}`
       if (title !== lastTitle) context.onTitle((lastTitle = title))
     },
     onDirty: (dirty) => {
@@ -214,21 +215,23 @@ export async function mountEditor(
   const entry = { dispose }
   active = entry
 
-  // A new design keeps one ID for its whole life, like every other editor's documents.
-  let fileId = context.file?.id ?? crypto.randomUUID()
-  let fileName = context.file?.name
+  /** the edit stamp of the last user save's capture, until the host confirms the write */
+  let pending: number | null = null
   /**
-   * After the document `captured` was written: a user save marks it saved unless it changed
-   * meanwhile; an edit made during the save is reported again, because the host counts
-   * reports and would otherwise take the tab for saved. A recovery capture saves nothing.
+   * After the document stamped `captured` was serialized: an edit made meanwhile is
+   * reported again, because the host counts reports and would otherwise take the tab for
+   * saved. A user save is marked saved only when the host confirms the write (`saved`);
+   * a recovery capture saves nothing. Display-only changes (no stamp) are not edits.
    */
-  const settle = (captured: ArtboardDocument, background: boolean) => {
-    if (editor.doc !== captured) context.onDirty((lastDirty = true))
-    else if (!background) editor.markSaved()
+  const settle = (captured: number, background: boolean) => {
+    if (editor.doc.updatedAt !== captured) {
+      pending = null
+      context.onDirty((lastDirty = true))
+    } else if (!background) pending = captured
   }
   return {
     async save(options): Promise<OfficeFile> {
-      const captured = editor.doc
+      const captured = editor.doc.updatedAt
       const background = !!options?.background
       if (source) {
         // with the slides, also while Slide Master view is open
@@ -250,6 +253,8 @@ export async function mountEditor(
     saved(file) {
       fileId = file.id
       fileName = file.name
+      if (pending !== null && editor.doc.updatedAt === pending) editor.markSaved()
+      pending = null
     },
     ...(agent ? { agent } : {}),
     dispose,
@@ -259,7 +264,8 @@ export async function mountEditor(
     setLang,
     setTheme,
     setAi() {
-      // no AI control in this editor yet; the agent surface comes in phase 9
+      // nothing to switch here: the shell's agent panel drives the agent surface, and
+      // "Generate semantic code" goes through `askAi`
     },
   }
 }

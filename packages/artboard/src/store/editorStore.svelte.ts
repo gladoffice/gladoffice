@@ -185,7 +185,8 @@ class EditorStore {
     this.doc = opts.noHistory
       ? next
       : produce(next, (draft) => {
-          draft.updatedAt = Date.now()
+          // every edit gets its own stamp, even two in the same millisecond (saving compares them)
+          draft.updatedAt = Math.max(Date.now(), this.doc.updatedAt + 1)
         })
     // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
     if (!opts.noHistory) this.dirty = true
