@@ -202,10 +202,11 @@ open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
-unused. It offers: new document of each kind, open file, recent
-files, switch tab, theme, language, AI settings, opening or closing the AI assistant
-(while a provider is configured and an editor tab is active), and the active editor's
-commands.
+unused. It offers: new document of each kind, open file (any, or a PDF), save and
+save as (while an editor tab is active), Home, switch tab, theme, language, AI
+settings, and opening or closing the AI assistant (while a provider is configured
+and an editor tab is active). Recent files are on Home; editor commands are in each
+editor's own menus.
 
 ## Agent dock
 
