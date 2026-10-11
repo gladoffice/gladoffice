@@ -7,9 +7,15 @@ type Render = (data: ChartElement['chart'], width: number, height: number) => st
 let render: Render | null = null
 let loading: Promise<Render> | null = null
 
-/** Load the chart renderer (once). */
+/** Load the chart renderer (once; a failed load is tried again on the next call). */
 export function loadChartRenderer(): Promise<Render> {
-  loading ??= import('@gladoffice/pptx-artboard/chart').then((m) => (render = m.chartToSvg))
+  loading ??= import('@gladoffice/pptx-artboard/chart').then(
+    (m) => (render = m.chartToSvg),
+    (err: unknown) => {
+      loading = null
+      throw err
+    },
+  )
   return loading
 }
 

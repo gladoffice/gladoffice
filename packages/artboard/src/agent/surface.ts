@@ -96,6 +96,9 @@ export function createArtboardAgentSurface(
     const past = store.past
     const previous = runs.get(runId)
     if (!change()) return false
+    // forget runs whose start left the history for good (a new document, the history limit)
+    const live = new Set([...store.past, ...store.future, store.doc])
+    for (const [id, entry] of runs) if (id !== runId && !live.has(entry.first)) runs.delete(id)
     // a change merged into a user's gesture has no history step of its own
     const stepped = store.past !== past && store.past.at(-1) === before
     runs.set(runId, {

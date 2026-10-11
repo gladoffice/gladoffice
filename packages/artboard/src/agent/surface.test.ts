@@ -273,6 +273,20 @@ describe('artboard agent surface', () => {
     expect((byId('title') as TextElement).text).toBe('Hello {{Name}}')
   })
 
+  it('a run whose history is gone is forgotten', async () => {
+    const { begin, undo } = open(design())
+    const run = await begin('old')
+    await run.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'AI text' }] })
+    await run.end()
+    // another document: the run's steps are no longer in any history
+    editor.loadDoc(design())
+    const next = await begin('new')
+    await next.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'Later' }] })
+    await next.end()
+    expect(await undo('old')).toBe('gone')
+    expect(await undo('new')).toBe('undone')
+  })
+
   it('run undo still undoes after a display-only change such as a measured text height', async () => {
     const { begin, undo } = open(design())
     const run = await begin('run')
