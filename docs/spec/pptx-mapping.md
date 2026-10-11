@@ -275,8 +275,11 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
   - each rendered cell (`TableCellRender`, R/render-tree.ts:392) gives its text (the
     cell paragraphs, as a text box would, re-expressed against the table style), its
     resolved fill (table style applied; a gradient keeps its first stop,
-    `table.cell-gradient`, approx), its four borders, its `gridSpan`/`rowSpan` and its
-    vertical anchor; cells a merge covers are `merged`;
+    `table.cell-gradient`, approx), its four borders, its `gridSpan`/`rowSpan` (cut at
+    the grid's edge) and its vertical anchor; cells a merge covers are `merged`;
+  - an unchanged cell exports its original `a:txBody`, matched to the parsed cell by
+    position; a merged cell may be self-closing (`<a:tc hMerge="1"/>`), and a row whose
+    cell count does not match keeps no original text;
   - the most common text look becomes the table's text style, the most common line its
     border, and the median inset its padding; cells keep what differs.
 - Export writes a `p:graphicFrame` with an `a:tbl` built in `src/table.ts` (the engine's

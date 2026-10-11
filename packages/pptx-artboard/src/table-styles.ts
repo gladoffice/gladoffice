@@ -396,10 +396,19 @@ export function styledTable(src: PptxTable, context: TableStyleContext): StyledT
   const rows = array(tbl['a:tr']),
     nr = rows.length,
     nc = src.colWidths.length
-  const rawRows = [...src.anchor.originalXml.matchAll(/<a:tr\b[^>]*>[\s\S]*?<\/a:tr>/g)]
+  // each cell's own text XML, kept on export while its text is unchanged; a merged cell is
+  // often self-closing (`<a:tc hMerge="1"/>`), and when the counts disagree with the parsed
+  // tree no cell takes another's text
+  const rawRows = [
+    ...src.anchor.originalXml.matchAll(/<a:tr\b[^>]*\/>|<a:tr\b[^>]*>[\s\S]*?<\/a:tr>/g),
+  ]
+  if (rawRows.length !== rows.length) rawRows.length = 0
   rows.forEach((row, r) => {
-    const rawCells = [...(rawRows[r]?.[0] ?? '').matchAll(/<a:tc\b[^>]*>[\s\S]*?<\/a:tc>/g)]
     const tcs = array(row['a:tc'])
+    let rawCells = [
+      ...(rawRows[r]?.[0] ?? '').matchAll(/<a:tc\b[^>]*\/>|<a:tc\b[^>]*>[\s\S]*?<\/a:tc>/g),
+    ]
+    if (rawCells.length !== tcs.length) rawCells = []
     const cols = tableRowGridCols(
       tcs.map((tc) => ({
         gridSpan: Number(tc['@_gridSpan'] ?? 1),
