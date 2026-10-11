@@ -51,7 +51,7 @@ function text(node: any): string {
   if (typeof node === 'object')
     return Object.entries(node)
       .filter(([k]) => !k.startsWith('@_'))
-      .map(([k, v]) => (k === 'a:t' || k === '#text' || k === 'cx:v' ? text(v) : text(v)))
+      .map(([, v]) => text(v))
       .join('')
   return ''
 }
@@ -409,27 +409,33 @@ function treemap(c: ChartEx, w: number, h: number): string[] {
     const name = p || names[i - 1] || ''
     names.push(name)
   })
-  const groups = [...new Set(names)]
+  // each group's leaves, groups in order of first appearance
+  const byName = new Map<string, number[]>()
+  names.forEach((name, i) => {
+    const members = byName.get(name) ?? []
+    if (i < sizes.length) members.push(i)
+    byName.set(name, members)
+  })
+  const groups = [...byName.values()]
   const area = { x: 1, y: top + 1, w: w - 2, h: h - top - 2 }
   const groupBoxes = squarify(
-    groups.map((g) => sizes.reduce((a, s, i) => a + (names[i] === g ? s : 0), 0)),
+    groups.map((members) => members.reduce((a, i) => a + sizes[i]!, 0)),
     area,
   )
-  groups.forEach((g, gi) => {
-    const members = sizes.map((s, i) => ({ s, i })).filter(({ i }) => names[i] === g)
+  groups.forEach((members, gi) => {
     const boxes = squarify(
-      members.map((m) => m.s),
+      members.map((i) => sizes[i]!),
       groupBoxes[gi]!,
     )
     const color = c.palette[gi % c.palette.length]!
-    members.forEach((m, k) => {
+    members.forEach((i, k) => {
       const b = boxes[k]!
       out.push(
         `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(Math.max(0, b.w))}" height="${n(Math.max(0, b.h))}" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>`,
       )
       if (b.w > fs * 2 && b.h > fs * 1.5)
         out.push(
-          `<text x="${n(b.x + fs * 0.4)}" y="${n(b.y + fs * 1.2)}" font-size="${fs}" fill="#FFFFFF">${esc(leaves[m.i] ?? '')}</text>`,
+          `<text x="${n(b.x + fs * 0.4)}" y="${n(b.y + fs * 1.2)}" font-size="${fs}" fill="#FFFFFF">${esc(leaves[i] ?? '')}</text>`,
         )
     })
   })

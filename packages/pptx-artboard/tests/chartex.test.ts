@@ -115,6 +115,25 @@ describe('chartex charts the renderer lacks are drawn here', () => {
     expect(svg).toContain('Apples')
   })
 
+  it('a treemap groups leaves by their top level in first-appearance order, sparse names included', () => {
+    const chart = parseChartEx(
+      chartEx({
+        layout: 'treemap',
+        cats: [
+          ['Apples', 'Pears', 'Kale', 'Leek', 'Plums'],
+          ['Fruit', '', 'Veg', '', 'Fruit'],
+        ],
+        values: [[40, 20, 30, 10, 15]],
+      }),
+    )!
+    const svg = chartExSvg(chart, 600, 400)
+    const fills = [...svg.matchAll(/<rect [^>]*fill="(#[0-9A-F]+)"/g)].map((m) => m[1])
+    // Fruit (Apples, Pears, Plums) then Veg (Kale, Leek), each group's leaves in order
+    expect(fills).toEqual(['#4472C4', '#4472C4', '#4472C4', '#ED7D31', '#ED7D31'])
+    const labels = [...svg.matchAll(/fill="#FFFFFF">([^<]+)</g)].map((m) => m[1])
+    expect(labels).toEqual(['Apples', 'Pears', 'Plums', 'Kale', 'Leek'])
+  })
+
   it('funnels and unknown layouts are left to the renderer', () => {
     expect(parseChartEx(chartEx({ layout: 'funnel', values: [[1, 2]] }))).toBeNull()
     expect(parseChartEx('<nope')).toBeNull()
