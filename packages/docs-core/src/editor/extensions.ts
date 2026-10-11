@@ -3880,6 +3880,13 @@ export const ImageCopyExtension = Extension.create({
   },
 })
 
+/** Attributes that pasted HTML never sets: Tiptap would otherwise read each one from
+ *  an HTML attribute of the same name. */
+function htmlInert<T extends Record<string, object>>(attrs: T): T {
+  for (const spec of Object.values(attrs)) Object.assign(spec, { parseHTML: () => null })
+  return attrs
+}
+
 export const DocProtected = Node.create({
   name: 'docProtected',
   group: 'block',
@@ -3889,7 +3896,9 @@ export const DocProtected = Node.create({
   draggable: true,
   selectable: true,
   addAttributes() {
-    return {
+    // Pasted HTML never fills these: parseHTML below rebuilds a copied picture from its
+    // image and size, and every other payload (XML, revisions, indexes) stays default.
+    return htmlInert({
       docxIndex: { default: null as number | null },
       blockRevision: { default: null as Record<string, string> | null },
       blockType: { default: 'passthrough' },
@@ -3996,7 +4005,7 @@ export const DocProtected = Node.create({
       imageReplace: { default: null as { base64: string; mime: string } | null },
       /** new chart awaiting embedding at save time (data snapshot; edits live in chartDisplay) */
       genChart: { default: null as NewChart | null },
-    }
+    })
   },
   parseHTML() {
     /** a copied picture rebuilds from its inner img + meta payload; other

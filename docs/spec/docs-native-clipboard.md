@@ -31,10 +31,13 @@ Pasted HTML never supplies an inline equation's markup or OMML. A pasted
 keeps neither its `mathml` nor its `omml` attribute: the OMML saves verbatim into the
 document XML, and the MathML would reach the page as live markup. An inline equation
 always renders the MathML that the escaping OMML converter builds from its OMML, never
-a stored markup string.
+a stored markup string. Likewise a pasted `div[data-doc-protected]` never carries a
+protected block's payload: only a copied picture rebuilds, from its image and size,
+and the generated XML, revisions and document indexes keep their defaults.
 
 Acceptance:
 
 - `Docs paste ignores inline equation markup carried by pasted HTML`
 - `Docs Markdown paste ignores inline equation markup carried by inline HTML`
 - `Docs inline equations render their MathML from the OMML, not a stored markup string`
+- `Docs paste never takes a protected block payload from pasted HTML`
