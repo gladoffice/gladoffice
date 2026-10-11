@@ -108,6 +108,21 @@ navigate the editor.
 
 - `Docs external links open without an opener or referrer`
 
+A link target enters a document only through one allowlist (`safeLinkHref`): an
+internal bookmark (`#name`) or an `http:`, `https:` or `mailto:` address, the same
+rule the Markdown paste lane applies. Pasted HTML, AI output (inline HTML and
+formatting operations) and an opened .docx keep a link with any other target
+(`javascript:`, `file:`, `data:`, relative paths) as plain text, and rendered
+editor HTML (split view, HTML export) writes only an allowed `href`. A pasted
+relationship id is never reused; saving allocates its own.
+
+- `Docs link allowlist accepts http, https, mailto and bookmarks only`
+- `Docs paste turns links with unsafe targets into plain text`
+- `Docs AI output turns links with unsafe targets into plain text`
+- `Docs import turns hyperlinks with unsafe targets into plain text`
+- `Docs rendered HTML carries only safe link targets`
+- `Docs paste never saves an unsafe hyperlink target or a pasted relationship id`
+
 Saving never lets a model value break out of its XML attribute. Paragraph
 properties rebuilt from the model (drop cap, positioned frame, tab stops, text
 direction, alignment) write enumerated values only from their OOXML value lists,

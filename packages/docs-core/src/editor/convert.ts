@@ -68,6 +68,7 @@ import { parseTextOutlineAttr } from './text-outline'
 import { charScaleXAttr, parseGlowAttr, parseTextEffectAttr } from './text-effects'
 import { shapeWrapOf } from './floating-z-order'
 import { applyShapeWrapForSaveAt } from './shape-wrap-save'
+import { safeLinkHref } from './link-actions'
 
 /** minimal ProseMirror JSON shapes */
 export interface PmMark {
@@ -1579,11 +1580,13 @@ function runMarks(run: Run): PmMark[] {
   if (run.italic) marks.push({ type: 'italic' })
   if (run.underline) marks.push({ type: 'underline' })
   if (run.strike) marks.push({ type: 'strike' })
-  if (run.link)
+  // a hyperlink to an unsafe target (javascript:, file:, ...) opens as plain text
+  const href = run.link ? safeLinkHref(run.link.href) : null
+  if (run.link && href)
     marks.push({
       type: 'link',
       attrs: {
-        href: run.link.href,
+        href,
         rId: run.link.rId ?? null,
         tooltip: run.link.tooltip ?? null,
         plain: run.link.plain === true,

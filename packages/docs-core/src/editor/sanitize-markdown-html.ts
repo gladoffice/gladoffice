@@ -6,20 +6,18 @@
  *
  * `marked` is a converter, not a sanitiser: it copies link targets and raw
  * inline HTML through untouched, so whatever the clipboard carried becomes
- * markup. CSP covers inline event handlers, but a `javascript:` href is a
- * navigation, not an inline handler, so no script-src rule stops it — and the
- * target is stored in the document model and written back out to .docx. The
+ * markup. A `script-src` policy without 'unsafe-inline' blocks inline event
+ * handlers and `javascript:` navigations alike, but only where the page is
+ * served with that policy (not every host or preview is), and the target is
+ * also stored in the document model and written back out to .docx. The
  * converted HTML is therefore cleaned here, before it reaches the ProseMirror
  * node view, so every consumer of the paste path shares one gate.
  *
- * URL-bearing attributes go through `safeExternalUrl`, the protocol allowlist
- * the rest of the suite already applies to `shell.openExternal`: a target
- * this app would refuse to open is never stored in the first place.
+ * URL-bearing attributes go through `safeLinkHref`, the link allowlist every
+ * other entry point applies (http, https, mailto, internal bookmarks): a
+ * target this app would refuse to open is never stored in the first place.
  */
-import { safeExternalUrl } from '@gladoffice/ui/safe-external-url'
-
-/// Protocol allowlist for a link target, matching the open-external gate.
-const LINK_PROTOCOLS = ['http:', 'https:', 'mailto:'] as const
+import { safeLinkHref } from './link-actions'
 
 /**
  * Elements that execute, embed a foreign document, or take over URL
@@ -67,9 +65,6 @@ const URL_ATTRIBUTES = new Set([
 /// Attributes that execute or load a document inline whatever their value.
 const DROPPED_ATTRIBUTES = new Set(['srcdoc'])
 
-/** An in-document anchor has no protocol, so it cannot execute. */
-const isFragment = (value: string): boolean => value.startsWith('#')
-
 function cleanAttributes(el: Element): void {
   for (const { name, value } of Array.from(el.attributes)) {
     const attr = name.toLowerCase()
@@ -80,8 +75,7 @@ function cleanAttributes(el: Element): void {
       continue
     }
     if (!URL_ATTRIBUTES.has(attr)) continue
-    const url = value.trim()
-    if (isFragment(url) || safeExternalUrl(url, { allowedProtocols: LINK_PROTOCOLS })) continue
+    if (safeLinkHref(value)) continue
     el.removeAttribute(name)
   }
   for (const child of Array.from(el.children)) cleanAttributes(child)

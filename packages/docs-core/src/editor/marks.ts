@@ -12,6 +12,7 @@ import { t } from '../i18n/locale'
 import { dkBackground } from './dark-page'
 import { runBorderDecls } from './run-border'
 import { fillInk } from './shading-ink'
+import { safeLinkHref } from './link-actions'
 import { textColorDecls } from './text-color'
 import type { RevisionDisplayMode } from './revision-view'
 import { parseTextOutlineAttr, textOutlineDecl } from './text-outline'
@@ -127,7 +128,9 @@ export const LinkMark = Mark.create({
       {
         tag: 'a[href]',
         getAttrs: (el) => {
-          const href = (el as HTMLElement).getAttribute('href') ?? ''
+          // an unsafe target (javascript:, file:, ...) leaves the text unlinked
+          const href = safeLinkHref((el as HTMLElement).getAttribute('href'))
+          if (!href) return false
           const title = (el as HTMLElement).getAttribute('title')
           // the render-side hover fallback (title = href) is display-only —
           // parsing it back as a stored tooltip would write w:tooltip into
@@ -141,7 +144,8 @@ export const LinkMark = Mark.create({
     return [
       'a',
       {
-        href: mark.attrs.href,
+        // only an allowed target reaches the DOM (split view, HTML export)
+        href: safeLinkHref(mark.attrs.href),
         class: mark.attrs.plain ? 'doc-link doc-link-plain' : 'doc-link',
         // Word parity: hovering a link shows its target even without a
         // stored tooltip (links were uninspectable)
