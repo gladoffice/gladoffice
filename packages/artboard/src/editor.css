@@ -165,8 +165,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-ink-900) 60%, transparent);
-  color: var(--ab-on-dark);
+  /* dark over any poster, in both themes */
+  background: color-mix(in srgb, var(--color-scrim) 60%, transparent);
+  color: var(--color-on-scrim);
   transform: translate(-50%, -50%);
   pointer-events: auto;
 }
