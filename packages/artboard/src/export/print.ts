@@ -2,7 +2,7 @@
 // Print (docs/spec/editors.md, Print): what goes on which sheet, and how big a sheet is.
 import { textParagraphs, paragraphsText } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
-import { pageHeight } from '../utils/pages'
+import { pageHeight, PX_PER_INCH } from '../utils/pages'
 
 export type PrintLayout = 'slides' | 'notes' | 'outline' | 'handouts'
 export type PerSheet = 1 | 2 | 3 | 4 | 6 | 9
@@ -39,8 +39,6 @@ export const PRINT_DEFAULTS: PrintOptions = {
 
 export const PER_SHEET: PerSheet[] = [1, 2, 3, 4, 6, 9]
 
-/** a slide's pixels in inches: 6350 EMU a px, 914400 EMU an inch */
-const PX_PER_INCH = 144
 const PAPER: Record<Paper, [number, number]> = { a4: [8.268, 11.693], letter: [8.5, 11] }
 /** regions that print on Letter */
 const LETTER = new Set([

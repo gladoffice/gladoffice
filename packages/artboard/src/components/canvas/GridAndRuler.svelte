@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
+  import { PX_PER_INCH } from '../../utils/pages'
   import { ui } from '../uiState.svelte'
 
   /**
@@ -10,17 +11,15 @@
    */
   let { height }: { height: number } = $props()
 
-  /** page px an inch: a slide px is 6350 EMU, an inch 914400 */
-  const INCH = 144
   const z = $derived(editor.zoom)
   const W = $derived(editor.doc.width)
   const ticks = (length: number) => {
-    const half = length / 2 / INCH
+    const half = length / 2 / PX_PER_INCH
     const out: { at: number; label: string | null; major: boolean }[] = []
     for (let i = -Math.floor(half * 8); i <= Math.floor(half * 8); i++) {
       const inch = i / 8
       out.push({
-        at: length / 2 + inch * INCH,
+        at: length / 2 + inch * PX_PER_INCH,
         label: i % 8 === 0 ? String(Math.abs(inch)) : null,
         major: i % 4 === 0,
       })
@@ -41,14 +40,14 @@
     <defs>
       <pattern
         id="oab-grid"
-        width={INCH / 2}
-        height={INCH / 2}
+        width={PX_PER_INCH / 2}
+        height={PX_PER_INCH / 2}
         patternUnits="userSpaceOnUse"
-        x={(W / 2) % (INCH / 2)}
-        y={(height / 2) % (INCH / 2)}
+        x={(W / 2) % (PX_PER_INCH / 2)}
+        y={(height / 2) % (PX_PER_INCH / 2)}
       >
         <path
-          d="M {INCH / 2} 0 L 0 0 0 {INCH / 2}"
+          d="M {PX_PER_INCH / 2} 0 L 0 0 0 {PX_PER_INCH / 2}"
           fill="none"
           stroke="currentColor"
           stroke-width={1 / z}
