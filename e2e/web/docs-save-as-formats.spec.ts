@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Save As › Save as type in Docs, and doc/odt/rtf without the converter
-// (docs/spec/docs-format-entry.md).
+// (docs/spec/docs-format-entry.md). With the converter, docs-converter.spec.ts covers them.
 import { expect, test } from '@playwright/test'
 import JSZip from 'jszip'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
-import { dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { converterAvailable, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const PROBE = 'GladOffice Save As probe'
@@ -76,11 +76,16 @@ test('the Save as type chooser cancels cleanly and names what a format loses', a
   await expect(chooser.locator('.save-format-notice')).toHaveText('')
   await chooser.locator('select').selectOption('txt')
   await expect(chooser.locator('.save-format-notice')).toContainText('formatting')
+  // doc, odt and rtf are listed only when the converter can write them here
+  const converted = (await converterAvailable(page))
+    ? ['Word 97–2003 Document (.doc)', 'OpenDocument Text (.odt)', 'Rich Text Format (.rtf)']
+    : []
   await expect(chooser.locator('select option')).toHaveText([
     'Word Document (.docx)',
     'Word Macro-Enabled Document (.docm)',
     'Word Template (.dotx)',
     'Word Macro-Enabled Template (.dotm)',
+    ...converted,
     'Plain Text (.txt)',
     'Markdown (.md)',
     'Web Page (.html)',
@@ -96,6 +101,7 @@ for (const [extension, mime] of [
   ['odt', 'application/vnd.oasis.opendocument.text'],
 ] as const)
   test(`${extension} shows the unavailable converter message cleanly`, async ({ page }) => {
+    test.skip(await converterAvailable(page), 'the converter is available here')
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await dropFile(page, `Legacy.${extension}`, Buffer.from('{\\rtf1 Legacy}'), mime)

@@ -66,6 +66,10 @@ In right-to-left languages the order mirrors.
 ## Files
 
 - **Opening.** Open (Ctrl/⌘O), from the file picker, a drop, or the PWA file handler.
+  Until the editor has mounted, the shell covers the tab with its loading screen,
+  except while the editor shows its own opening progress (`EditorContext.onOpeningProgress`,
+  sent as `opening-progress`): a Docs file converting through the office converter
+  shows its phase and Cancel, which must stay in front of the user.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
@@ -237,6 +241,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - `a first visit follows the system theme; a choice persists`
 - `right-to-left languages mirror the header`
 - `dropping a file opens it in the matching editor`
+- `an editor's own opening progress lifts the loading screen until it ends`
 - `the file picker includes Design projects and all registered editors`
 - `an unknown text file opens in Code & Text`
 - `unsaved work survives a reload and is offered on close`

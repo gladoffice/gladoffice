@@ -285,6 +285,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
         send({ type: 'dirty', dirty })
       },
       onTitle: (title: string) => send({ type: 'title', title }),
+      onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       request: (command) => send({ type: 'command', command }),
       openNew: bridge.openNew,
       exportFile: bridge.exportFile,
