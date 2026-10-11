@@ -2,7 +2,9 @@
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
 import { createDocument, createPage, createTable, type TableElement } from '@gladoffice/artboard/model'
+import { openPptx } from '@gladoffice/pptx-engine'
 import { exportPptx, importPptx, savePptxOnto } from '../src/index'
+import { tableStyleContext } from '../src/table-styles'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 const MEDIUM = '{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}'
 async function multitheme() {
@@ -147,4 +149,23 @@ it('editing one themed table does not recolor an untouched table using the same 
   expect(await afterZip.file('ppt/slides/slide2.xml')!.async('string')).toBe(
     await beforeZip.file('ppt/slides/slide2.xml')!.async('string'),
   )
+})
+
+it('table style contexts parse each theme and the table styles part once per archive', async () => {
+  const { archive } = await openPptx(await multitheme())
+  const first = tableStyleContext(archive, 'ppt/slides/slide1.xml')
+  const again = tableStyleContext(archive, 'ppt/slideLayouts/slideLayout1.xml')
+  const other = tableStyleContext(archive, 'ppt/slides/slide2.xml')
+  expect(again.theme!.colors).toBe(first.theme!.colors)
+  expect(again.styles).toBe(first.styles)
+  expect(again.theme).not.toBe(first.theme)
+  expect(first.theme!.colors.accent1).toBe('#BB2200')
+  expect(other.theme!.colors.accent1).toBe('#0055CC')
+  // a theme written since is read again
+  const theme = archive.readText('ppt/theme/theme1.xml')!
+  archive.entries.set(
+    'ppt/theme/theme1.xml',
+    new TextEncoder().encode(theme.replace('BB2200', '00AA44')),
+  )
+  expect(tableStyleContext(archive, 'ppt/slides/slide1.xml').theme!.colors.accent1).toBe('#00AA44')
 })
