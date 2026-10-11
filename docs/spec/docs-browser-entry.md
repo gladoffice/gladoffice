@@ -61,7 +61,10 @@ captured payload; a foreign file with identical bytes cannot rename this editor.
 Capture and acknowledgement share a serial queue. A capture requested after a
 persistence notification waits until the saved baseline has been adopted. Recovery
 captures return current bytes without retaining a persistence receipt; only user
-save captures can be acknowledged by the shell. Byte buffers passed from another
+save captures can be acknowledged by the shell. Only the latest user save capture waits
+for an acknowledgement: the shell runs one user save at a time, so a newer user
+capture releases an earlier unacknowledged one (a cancelled or failed save) instead
+of keeping its document snapshot until the next successful save. Byte buffers passed from another
 frame or realm are accepted by type, while ordinary arrays and other views are rejected.
 
 Markdown imports use the existing enriched-document session. The host keeps the
@@ -81,6 +84,7 @@ Acceptance criteria:
 
 - `Docs browser entry reports open and save failures in the user's language`
 - `Docs browser Save asks the shell without serializing the document first`
+- `Docs browser entry releases an unacknowledged capture when the next user save captures`
 - `Docs browser spelling preserves immediate selection and keyboard input after enabling`
 - `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
 - `Docs first press into an unfocused editor keeps the caret at the press`

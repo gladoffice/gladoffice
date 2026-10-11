@@ -381,6 +381,22 @@ it('Docs browser entry adopts saved identity without resetting undo or cleaning 
   expect(await view.handle.save()).toEqual(final)
 })
 
+it('Docs browser entry releases an unacknowledged capture when the next user save captures', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  append(editor, ' Cancelled save.')
+  const cancelled = await view.handle.save()
+  append(editor, ' Next save.')
+  const next = await view.handle.save()
+  acknowledge(view.handle, { ...cancelled, name: 'Cancelled.docx' })
+  await crypto.subtle.digest('SHA-256', cancelled.bytes.slice().buffer)
+  await new Promise<void>((resolve) => window.setTimeout(resolve, 50))
+  expect(view.ctx.onTitle).not.toHaveBeenCalledWith('Cancelled.docx')
+  acknowledge(view.handle, { ...next, name: 'Next.docx' })
+  await vi.waitFor(() => expect(view.ctx.onTitle).toHaveBeenLastCalledWith('Next.docx'))
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+})
+
 it('Docs browser entry handles iframe saved events and rejects foreign acknowledgements', async () => {
   const view = await open()
   const editor = await editorReady()

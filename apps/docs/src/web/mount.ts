@@ -575,6 +575,9 @@ export async function mountEditor(
     const remember = async (file: OfficeFile, capture: Capture) => {
       const key = await digest(file.bytes)
       if (disposed) throw closedError()
+      // The shell runs one user save at a time: an earlier capture that was never
+      // acknowledged belongs to a cancelled or failed save, so release its snapshot.
+      for (const stale of captures.keys()) if (stale !== key) captures.delete(stale)
       // Retain the earliest matching capture: a later recovery capture must not
       // replace the document snapshot associated with a pending user save.
       if (!captures.has(key)) captures.set(key, capture)
