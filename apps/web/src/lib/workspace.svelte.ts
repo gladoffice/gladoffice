@@ -313,8 +313,11 @@ function exportWithUserGesture(file: OfficeFile): Promise<'file-system' | 'downl
   return askGesture(file.name, () => platform.files.export(file))
 }
 
-/** An editor's export: saved by the shell, which tells the editor how it went. */
-async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Promise<void> {
+/**
+ * An editor's export, written by the shell (docs/spec/shell.md, Exports): true when
+ * written, false when the user closed the dialog; never a save or a recent file.
+ */
+async function exportFromEditor(file: OfficeFile): Promise<boolean> {
   try {
     const method = await exportWithUserGesture(file)
     notify(
@@ -322,13 +325,20 @@ async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Prom
         ? t('downloadStartedFor', { name: file.name })
         : t('savedName', { name: file.name }),
     )
-    tab.send({ type: 'exported', requestId, outcome: 'saved' })
+    return true
   } catch (error) {
-    tab.send(
-      isPlatformCancellation(error)
-        ? { type: 'exported', requestId, outcome: 'canceled' }
-        : { type: 'exported', requestId, outcome: 'failed', message: messageForError(error) },
-    )
+    if (isPlatformCancellation(error)) return false
+    throw error
+  }
+}
+
+/** An island's export: the shell writes it and tells the editor how it went. */
+async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Promise<void> {
+  try {
+    const saved = await exportFromEditor(file)
+    tab.send({ type: 'exported', requestId, outcome: saved ? 'saved' : 'canceled' })
+  } catch (error) {
+    tab.send({ type: 'exported', requestId, outcome: 'failed', message: messageForError(error) })
   }
 }
 
@@ -955,6 +965,10 @@ export async function mountInPage(
       },
       onTitle: (title) => receiveMounted({ type: 'title', title }),
       request: (command) => receiveMounted({ type: 'command', command }),
+      exportFile: (file) =>
+        disposed || tab.agentSessionId !== sessionId
+          ? Promise.resolve(false)
+          : exportFromEditor(file),
     })
     if (disposed) return handle.dispose()
     handle.setTheme?.(theme.effective)
