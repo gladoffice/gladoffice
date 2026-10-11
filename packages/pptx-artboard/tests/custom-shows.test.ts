@@ -2,7 +2,7 @@
 // Custom slide shows in PowerPoint files (docs/spec/editors.md, Custom slide shows).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { createDocument, createPage } from '@gladoffice/artboard/model'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -58,5 +58,38 @@ describe('custom slide shows', () => {
     )
     const after = await importPptx((await savePptxOnto(back, base2)).bytes)
     expect(after.doc.customShows![0]!.pages).toEqual([after.doc.pages[0]!.id])
+  })
+
+  /** The fixture with smart tags and a custom show PowerPoint numbered 5. */
+  const withShow = () => {
+    const zip = unzipSync(
+      new Uint8Array(
+        readFileSync(resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')),
+      ),
+    )
+    const name = 'ppt/presentation.xml'
+    zip[name] = strToU8(
+      strFromU8(zip[name]!).replace(
+        /<p:notesSz\b[^>]*\/>/,
+        (notesSz) =>
+          `${notesSz}<p:smartTags r:id="rId7"/><p:custShowLst><p:custShow name="Five" id="5">` +
+          '<p:sldLst><p:sld r:id="rId8"/></p:sldLst></p:custShow></p:custShowLst>',
+      ),
+    )
+    return zipSync(zip)
+  }
+
+  it('custom shows keep their ids, and new ones take free ids after smartTags', async () => {
+    const bytes = withShow()
+    const { doc, source } = await importPptx(bytes)
+    expect(doc.customShows!.map((s) => s.name)).toEqual(['Five'])
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    doc.customShows = [{ id: 'new', name: 'New', pages: [doc.pages[0]!.id] }, ...doc.customShows!]
+    const saved = (await savePptxOnto(doc, base)).bytes
+    const pres = strFromU8(unzipSync(saved)['ppt/presentation.xml']!)
+    expect(pres).toContain('<p:custShow name="New" id="0">')
+    expect(pres).toContain('<p:custShow name="Five" id="5">')
+    expect(pres.indexOf('<p:smartTags')).toBeLessThan(pres.indexOf('<p:custShowLst>'))
+    if (xmllintAvailable()) expect(await validatePptx(saved)).toEqual([])
   })
 })

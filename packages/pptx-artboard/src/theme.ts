@@ -2,7 +2,7 @@
 // The deck's theme (docs/spec/editors.md, Themes): the slide master's colour scheme and
 // Latin heading and body fonts, read into `doc.theme` and written back.
 import type { DocTheme } from '@gladoffice/artboard/model'
-import { parseTheme, patchThemeXml, type OpenedPptx } from '@gladoffice/pptx-engine'
+import { parseTheme, patchThemeXml, unescapeXml, type OpenedPptx } from '@gladoffice/pptx-engine'
 
 const SLOTS = [
   'dk1',
@@ -45,7 +45,9 @@ export function readTheme(entries: Map<string, Uint8Array>): DocTheme | undefine
     if (!c || !/^#?[0-9a-f]{6}/i.test(c)) return undefined
     colors[slot] = `#${c.replace(/^#/, '').slice(0, 6).toLowerCase()}`
   }
-  const name = /<a:clrScheme name="([^"]*)"/.exec(xml)?.[1]
+  const raw = /<a:clrScheme name="([^"]*)"/.exec(xml)?.[1]
+  // the writer escapes it again
+  const name = raw && unescapeXml(raw)
   return {
     ...(name ? { name } : {}),
     colors,

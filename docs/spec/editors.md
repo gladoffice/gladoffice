@@ -1213,12 +1213,14 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   and the other placeholders, the new body font. Tables follow too. Other colours and
   fonts stay.
 - **PowerPoint:** the slide master's theme part (`clrScheme` and `fontScheme`'s Latin
-  fonts) imports as `doc.theme`. Export writes `doc.theme` into the new deck's theme;
+  fonts) imports as `doc.theme`; the colour scheme's name is read unescaped, as text.
+  Export writes `doc.theme` into the new deck's theme;
   saving onto the original rewrites the masters' theme parts only when the theme
   changed (`patchThemeXml`).
 - **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
 slide`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
-unless the theme changed`.
+unless the theme changed`, `a colour scheme name with an ampersand keeps its spelling
+through saves`.
 
 ### WordArt (Slides P3)
 
@@ -1477,9 +1479,12 @@ through PowerPoint`.
   hidden); Home and End go to its first and last slide. Ending the show forgets it.
 - **PowerPoint:** `p:custShowLst` in presentation.xml (`p:custShow name id` with
   `p:sldLst` of slide relationships) imports and exports; a deck whose shows did not
-  change keeps presentation.xml as it was.
-- **Acceptance:** `custom shows round-trip through PowerPoint`, `a custom show plays its
-slides in its order` (E2E).
+  change keeps presentation.xml as it was. A show from the file keeps its `id`
+  (hyperlinks to a show use it), a new one takes the lowest free one, and the list is
+  written in schema order (after `p:smartTags` and `p:embeddedFontLst`).
+- **Acceptance:** `custom shows round-trip through PowerPoint`, `custom shows keep their
+ids, and new ones take free ids after smartTags`, `a custom show plays its slides in
+its order` (E2E).
 
 ### Slide show tools (Slides P2)
 

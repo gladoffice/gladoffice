@@ -2,7 +2,7 @@
 // The deck theme (docs/spec/editors.md, Themes; parity row 104).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import { applyTheme, createDocument, createText, THEMES } from '@gladoffice/artboard/model'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
@@ -38,5 +38,26 @@ describe('deck theme', () => {
     const saved = await savePptxOnto(doc, base)
     const back = (await importPptx(saved.bytes)).doc
     expect(back.theme).toMatchObject({ colors: earth.colors, fonts: earth.fonts })
+  })
+
+  it('a colour scheme name with an ampersand keeps its spelling through saves', async () => {
+    const zip = unzipSync(business())
+    const part = 'ppt/theme/theme1.xml'
+    zip[part] = strToU8(
+      strFromU8(zip[part]!).replace(
+        /<a:clrScheme name="[^"]*"/,
+        '<a:clrScheme name="Blue &amp; Gold"',
+      ),
+    )
+    const bytes = zipSync(zip)
+    const { doc, source } = await importPptx(bytes)
+    expect(doc.theme?.name).toBe('Blue & Gold')
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    doc.theme = { ...doc.theme!, colors: { ...doc.theme!.colors, accent1: '#123456' } }
+    const saved = await savePptxOnto(doc, base)
+    expect(strFromU8(unzipSync(saved.bytes)[part]!)).toContain(
+      '<a:clrScheme name="Blue &amp; Gold"',
+    )
+    expect((await importPptx(saved.bytes)).doc.theme?.name).toBe('Blue & Gold')
   })
 })
