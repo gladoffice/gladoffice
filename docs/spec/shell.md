@@ -225,7 +225,8 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   or pastes. They are registered with the tab session's
   `createAgentAttachmentRegistry` (docs/spec/ai-local-attachments.md); a refused file
   shows the localized reason (unsupported, too large, too many, image without OCR)
-  and is not attached. An OCR checkbox beside Attach, off for each new tab session,
+  and is not attached. A file the composer and "Use last prompt" no longer offer is removed
+  from the registry (`releaseAttachment`), so its size and count are freed. An OCR checkbox beside Attach, off for each new tab session,
   opts that session into on-device text recognition for images and scanned PDF pages
   (docs/spec/ai-local-attachments.md, Shell dock OCR toggle).
 - **Language and theme** follow the shell live: the panel's dictionaries load lazily
@@ -301,6 +302,7 @@ Unit tests (`apps/web/tests/agent-dock.test.ts`):
 - `launch failures leave the composer untouched and are reported once`
 - `send-preset resolves only trusted presets for the tab kind`
 - `attachments register only picked files with the tab session registry`
+- `removing an attachment chip frees it in the tab session registry`
 - `dispose releases every model`
 - `a failed launch releases its captured selection`
 - `New chat abandons the writer, releases queued selections and clears the session`

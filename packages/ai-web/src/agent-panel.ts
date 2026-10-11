@@ -40,6 +40,8 @@ export interface AgentPanelModelOptions {
   prepareAttachments?: (files: readonly File[]) => Promise<readonly AgentSessionAttachment[]>
   /** Tell the editor to drop a captured selection the composer no longer holds. */
   releaseSelection?: (selectionId: string) => void
+  /** Drop a prepared attachment that neither the composer nor "Use last prompt" offers. */
+  releaseAttachment?: (id: string) => void
   /** The session's opt-in to on-device text recognition for attachments; off at first. */
   ocr?: { set(enabled: boolean): void }
   /** The editor's "Track AI edits as revisions" state (Docs). */
@@ -169,10 +171,27 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     batch?: AgentPanelPreparedBatch
     consumption?: Promise<void>
   } | null = null
+  let heldAttachments = new Set<string>()
   function emit(next: Partial<AgentPanelSnapshot> = {}) {
     if (state.disposed) return
     state = { ...state, ...next }
+    releaseAttachments()
     for (const listener of listeners) listener(state)
+  }
+  /** Release every attachment that left both the draft and the last request. */
+  function releaseAttachments() {
+    const held = new Set(
+      [...state.attachments, ...(lastRequest?.attachments ?? [])].map((item) => item.id),
+    )
+    for (const id of heldAttachments) {
+      if (held.has(id)) continue
+      try {
+        options.releaseAttachment?.(id)
+      } catch {
+        /* The registry is closed with its session. */
+      }
+    }
+    heldAttachments = held
   }
   function acceptPending() {
     if (!pending || pending.accepted || state.disposed) return
