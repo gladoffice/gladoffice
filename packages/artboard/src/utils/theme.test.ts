@@ -2,7 +2,9 @@
 // The deck's theme (docs/spec/editors.md, Shape Styles and Themes).
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import { createChart } from '../chart/data'
 import { createDocument, createShape, createText } from './factory'
+import { createTable } from './table'
 import { applyTheme, OFFICE_THEME, THEMES, themeOf } from './theme'
 import type { ShapeElement, TextElement } from '../types'
 
@@ -53,5 +55,55 @@ describe('deck theme', () => {
     )
     expect(shape.fill).toBe('#7f4f24')
     expect(title.fontFamily).toBe('Oswald')
+  })
+
+  it('a theme recolours tables, charts, pattern fills, bullets, glows and highlights', () => {
+    const accent = '#4472c4'
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const table = createTable({ rows: 1, cols: 1, color: accent })
+    table.borderColor = accent
+    table.rows[0]!.cells[0] = {
+      text: 'c',
+      fill: accent,
+      borders: { top: { color: accent, width: 1 } },
+      paragraphs: [{ runs: [{ text: 'c', color: accent, highlight: accent }] }],
+    }
+    const chart = createChart({ type: 'column' })
+    chart.chart.series[0]!.color = accent
+    chart.chart.series[0]!.pointColors = [accent, null]
+    chart.chart.background = accent
+    chart.chart.color = accent
+    const pattern = createShape({
+      fillPattern: { preset: 'pct50', fg: accent, bg: '#ffffff' },
+      glow: { color: accent, size: 4 },
+    })
+    const text = createText({
+      text: 'ab',
+      bulletColor: accent,
+      paragraphs: [{ runs: [{ text: 'a', highlight: accent }, { text: 'b' }] }],
+    })
+    doc.pages[0]!.elements.push(table, chart, pattern, text)
+    const ocean = THEMES.find((th) => th.name === 'Ocean')!
+    const to = ocean.colors.accent1
+    applyTheme(doc, ocean)
+    const cell = table.rows[0]!.cells[0]!
+    expect([table.color, table.borderColor, cell.fill, cell.borders!.top!.color]).toEqual([
+      to,
+      to,
+      to,
+      to,
+    ])
+    expect(cell.paragraphs![0]!.runs[0]).toMatchObject({ color: to, highlight: to })
+    const c = chart.chart
+    expect([c.series[0]!.color, c.series[0]!.pointColors, c.background, c.color]).toEqual([
+      to,
+      [to, null],
+      to,
+      to,
+    ])
+    expect(pattern.fillPattern).toMatchObject({ fg: to, bg: '#ffffff' })
+    expect(pattern.glow!.color).toBe(to)
+    expect(text.bulletColor).toBe(to)
+    expect(text.paragraphs![0]!.runs[0]!.highlight).toBe(to)
   })
 })

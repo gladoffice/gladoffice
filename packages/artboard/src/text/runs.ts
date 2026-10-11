@@ -369,9 +369,17 @@ export function mapRunColors(el: TextElement, fn: (color: string) => string): vo
     el,
     el.paragraphs.map((p) => ({
       ...p,
-      runs: p.runs.map((r) => (r.color === undefined ? r : { ...r, color: fn(r.color) })),
+      runs: p.runs.map((r) => mapRunColor(r, fn)),
     })),
   )
+}
+
+/** a run with its colour and highlight mapped */
+export function mapRunColor<R extends TextRunStyle>(run: R, fn: (color: string) => string): R {
+  const out = { ...run }
+  if (run.color !== undefined) out.color = fn(run.color)
+  if (run.highlight !== undefined) out.highlight = fn(run.highlight)
+  return out
 }
 
 /**

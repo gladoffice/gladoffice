@@ -1262,7 +1262,9 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   `doc.theme` and, on every slide and master page: each colour equal to one of the old
   theme's slots becomes the new theme's colour for that slot; text in the old heading
   font, and title placeholders, take the new heading font; text in the old body font,
-  and the other placeholders, the new body font. Tables follow too. Other colours and
+  and the other placeholders, the new body font. Tables (text, borders, cell fills and
+  runs), charts (series, points, chart area), pattern fills, glows, bullet colours and
+  run highlights follow too, as they do in Recolor. Other colours and
   fonts stay.
 - **PowerPoint:** the slide master's theme part (`clrScheme` and `fontScheme`'s Latin
   fonts) imports as `doc.theme`; the colour scheme's name is read unescaped, as text.
@@ -1270,7 +1272,7 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   saving onto the original rewrites the masters' theme parts only when the theme
   changed (`patchThemeXml`).
 - **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
-slide`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
+slide`, `a theme recolours tables, charts, pattern fills, bullets, glows and highlights`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
 unless the theme changed`, `a colour scheme name with an ampersand keeps its spelling
 through saves`.
 
