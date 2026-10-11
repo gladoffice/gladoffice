@@ -50,9 +50,9 @@ export interface EditorConfig {
   askAi?: (request: SemanticRequest) => Promise<string>
   /**
    * save an export through the host (picker, download or desktop dialog); false when
-   * the user closed the dialog. Without it, exports download directly.
+   * the user closed the dialog
    */
-  saveExport?: (blob: Blob, name: string) => Promise<boolean>
+  saveExport: (blob: Blob, name: string) => Promise<boolean>
   /**
    * a deck as PowerPoint (`@gladoffice/pptx-artboard`, loaded by the host on demand);
    * `skipped` counts the elements the file could not hold. Hidden without it.

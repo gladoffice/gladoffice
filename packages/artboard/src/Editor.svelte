@@ -43,7 +43,7 @@
    * The whole editor, filling its container. It edits a copy of `doc` (loaded on mount);
    * the host reads the document back from the store when it saves.
    */
-  let { doc, config = {} }: { doc: ArtboardDocument; config?: EditorConfig } = $props()
+  let { doc, config }: { doc: ArtboardDocument; config: EditorConfig } = $props()
 
   setEditorConfig(untrack(() => config))
   editor.loadDoc(untrack(() => doc))

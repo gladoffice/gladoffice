@@ -16,7 +16,7 @@ import { layoutsOf, nextLayout } from '../../layouts/layouts'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
 import { tableMenuItems } from './tableCommands'
-import { downloadBlob, safeFileName } from '../../export/gladoffice-file'
+import { safeFileName } from '../../export/gladoffice-file'
 import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 
@@ -30,6 +30,7 @@ export function openCanvasMenu(
   x: number,
   y: number,
   targetId: string | null,
+  /** `save` hands a picture to the host (the editor's `saveExport`) */
   opts: { save?: (blob: Blob, filename: string) => Promise<boolean> } = {},
 ) {
   if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
@@ -296,8 +297,7 @@ async function saveAsPicture(
     number: editor.pageIndex + 1,
   })
   const name = `${safeFileName(els.length === 1 ? (els[0]!.name ?? t('Picture')) : t('Picture'))}.png`
-  if (save) await save(blob, name)
-  else downloadBlob(blob, name)
+  await save?.(blob, name)
 }
 
 /**

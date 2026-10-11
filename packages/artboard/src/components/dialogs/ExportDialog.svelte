@@ -17,7 +17,7 @@
   import { t } from '../../i18n'
   import { rasterizePage } from '../../export/rasterize'
   import { exportPdf } from '../../export/pdf'
-  import { downloadBlob, safeFileName, serializeDoc } from '../../export/gladoffice-file'
+  import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
@@ -130,11 +130,7 @@
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
-  const save = async (blob: Blob, filename: string): Promise<boolean> => {
-    if (config.saveExport) return config.saveExport(blob, filename)
-    downloadBlob(blob, filename)
-    return true
-  }
+  const save = (blob: Blob, filename: string) => config.saveExport(blob, filename)
 
   const handleExport = async () => {
     if (exporting) return
