@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../../src/renderer/document-controller.svelte'
+import { testHost } from './docs-host'
 
 const cleanups: (() => Promise<void>)[] = []
 beforeEach(() => {
@@ -52,32 +52,8 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
-/** `desktop` mounts without a browser web host, so Save runs the desktop host save. */
-export async function nativeRetirementDocs({ desktop = false } = {}) {
-  const saveNew = vi.fn<DesktopApi['saveDocxNew']>(async () => ({
-    ok: true,
-    path: 'Saved.docx',
-  }))
-  const saveExisting = vi.fn<DesktopApi['saveDocx']>(async () => ({ ok: true }))
-  const host = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      getRecentFiles: async () => [],
-      getAutoSaveDefault: async () => ({ on: false, updatedAt: 1 }),
-      getAiSettings: async () => null,
-      saveDocxNew: saveNew,
-      saveDocx: saveExisting,
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        if (key in target) return Reflect.get(target, key)
-        return String(key).startsWith('on') ? () => () => {} : vi.fn(async () => null)
-      },
-    },
-  )
+export async function nativeRetirementDocs() {
+  const host = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: DocumentController
   const instance = mount(Docs, {
@@ -86,16 +62,6 @@ export async function nativeRetirementDocs({ desktop = false } = {}) {
       host,
       lang: 'en',
       aiAvailable: false,
-      ...(desktop
-        ? {}
-        : {
-            webHost: {
-              register: () => () => {},
-              onDirty: vi.fn(),
-              pickComparisonFile: async () => null,
-              requestSave: vi.fn(),
-            },
-          }),
       onReady: (value: DocumentController) => {
         controller = value
       },
@@ -127,5 +93,5 @@ export async function nativeRetirementDocs({ desktop = false } = {}) {
     flushSync()
     return event
   }
-  return { target, controller, key, saveNew, saveExisting }
+  return { target, controller, key, host }
 }

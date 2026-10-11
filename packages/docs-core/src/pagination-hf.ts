@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 // Header/footer variant resolution and page-number sequences / formats.
-import type { HeaderFooter, HfImage, HfPartInfo, SectionInfo } from '@gladoffice/docx-engine'
+import type { HeaderFooter, HfImage, SectionInfo } from '@gladoffice/docx-engine'
 
 import type { PageSlice } from './pagination-types'
 
@@ -83,42 +82,6 @@ export function effectiveHfRefs(sections: SectionInfo[]): SectionHfRefs[] {
     prev = cur
   }
   return out
-}
-
-function hfHasContent(hf: HeaderFooter | HfPartInfo | null | undefined): boolean {
-  if (!hf) return false
-  if ((hf as HeaderFooter).pageNumber || (hf as HfPartInfo).hasPageNumber) return true
-  if (hf.text.trim()) return true
-  if ((hf as HfPartInfo).images?.length) return true
-  return (hf.paras ?? []).some((p) => p.runs.some((r) => r.text.trim()))
-}
-
-/**
- * Direct (no-preview) PDF export prints the edit canvas, where the header/footer exists
- * once per document instead of once per page — so any printable header/footer must force
- * the preview-merge export path. Empty parts don't count.
- */
-export function hasPrintableHeaderFooter(input: {
-  /** local edit state: global header/footer, active variants, per-section edits */
-  edited: Array<HeaderFooter | null | undefined>
-  sections: SectionInfo[]
-  hfParts?: Record<string, HfPartInfo>
-  evenOddHf?: boolean
-}): boolean {
-  if (input.edited.some(hfHasContent)) return true
-  const refs = effectiveHfRefs(input.sections)
-  return refs.some((ref, i) => {
-    const variants: HfVariant[] = ['default']
-    if (input.sections[i]?.titlePg) variants.push('first')
-    if (input.evenOddHf) variants.push('even')
-    return variants.some((v) => {
-      const h = ref.header[v]
-      const f = ref.footer[v]
-      return (
-        hfHasContent(h ? input.hfParts?.[h] : null) || hfHasContent(f ? input.hfParts?.[f] : null)
-      )
-    })
-  })
 }
 
 /** Header/footer variant a page renders: the titlePg first page of its section

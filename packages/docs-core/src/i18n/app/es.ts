@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const es = {
@@ -60,8 +56,6 @@ export const es = {
     'Documento en blanco creado. Describa el contenido que desea generar en el panel de IA de la izquierda',
   appNewFailed: 'Error al crear el documento: {error}',
   appSaveFailed: 'Error al guardar: {error}',
-  appAutoSavedAt: 'Guardado automáticamente ({time})',
-  appSaved: 'Guardado',
   appSectionBreakInserted: 'Salto de sección insertado ({type})',
   appSectionBreakPending:
     'Salto de sección insertado; la nueva sección se aplicará después de guardar',
@@ -92,7 +86,6 @@ export const es = {
   appExportHtml: 'Exportar HTML…',
   appExportPdfFailed: 'Error al exportar PDF: {error}',
   appExportHtmlFailed: 'Error al exportar HTML: {error}',
-  appPrintGroupFailed: 'error al imprimir el grupo de páginas',
   appPrintTitle: 'Imprimir',
   appPrintProgress: 'Preparando la impresión…',
   appPrintRange: 'Intervalo',
@@ -117,8 +110,6 @@ export const es = {
   appExportImagesFailed: 'Error al exportar imágenes: {error}',
   appExportImagesCanceled: 'Exportación de imágenes cancelada',
   appExportImages: 'Exportar páginas como imágenes…',
-  appMixedExportOpening:
-    'Tamaños de papel mixtos: abriendo la vista previa de paginación para exportar las páginas combinadas…',
   appSelectTextToComment: 'Seleccione primero el texto que desea comentar',
   appCommentSelectionLost:
     'La selección ya no es válida; vuelva a seleccionar el texto que desea comentar',
@@ -215,22 +206,15 @@ export const es = {
   appInsertEndnote: 'Insertar nota al final',
   appFootnotePlaceholder: 'Texto de la nota al pie…',
   appEndnotePlaceholder: 'Texto de la nota al final…',
-  appAutoSave: 'Autoguardado',
-  appAutoSaveTip: 'Autoguardado (cada 30 segundos y cuando la ventana pierde el foco)',
   appSaveShortcutTip: 'Guardar (⌘S)',
   appUndo: 'Deshacer',
   appRedo: 'Rehacer',
   appStartOpening: 'Abriendo…',
-  appDocPwdTitle: 'Protegido con contraseña',
-  appDocPwdBody: '«{name}» está protegido con contraseña. Escriba la contraseña para abrirlo.',
   appDocPwdLabel: 'Contraseña',
-  appDocPwdPlaceholder: 'Escriba la contraseña de apertura',
   appModifyPwdPlaceholder: 'Escriba la contraseña de modificación',
   appPwdShow: 'Mostrar contraseña',
   appPwdHide: 'Ocultar contraseña',
   appDocPwdWrong: 'La contraseña es incorrecta. Inténtelo de nuevo.',
-  appDocPwdUnsupported:
-    'No se puede descifrar este documento: su cifrado no es compatible (p. ej., cifrado por cuenta de WPS). Quite el cifrado en la aplicación original y vuelva a intentarlo.',
   appEncConfirmLabel: 'Confirmar contraseña',
   appEncMismatch: 'Las contraseñas no coinciden',
   appSplitPaneLabel: 'Panel dividido (vista previa de solo lectura, desplazamiento independiente)',
@@ -333,10 +317,6 @@ export const es = {
   appAdjustListIndents: 'Ajustar sangrías de lista…',
   appChangeListLevel: 'Cambiar nivel de lista',
   appNumberingValueSet: 'Valor de numeración establecido en {value}',
-  appSpellNoSuggestions: 'Sin sugerencias',
-  appSpellAddToDictionary: 'Agregar al diccionario',
-  appSpellIgnoreAll: 'Omitir todas',
-  appSpellLanguage: 'Idioma',
   appSynonyms: 'Sinónimos',
   appSynonymsPrompt:
     '¿Qué sinónimos o expresiones similares mejores hay para «{text}»? Enumera de 3 a 5 con una breve explicación de las diferencias, sin modificar el documento.',
@@ -549,6 +529,4 @@ export const es = {
     'El documento aún se está abriendo. Vuelve a intentar guardarlo cuando termine de cargarse.',
   appDocsClosed: 'Este documento está cerrado.',
   appDocsSaveAsUnsupported: 'Docs no puede guardar como {format}.',
-  appExportNoPages: 'La vista previa de páginas no tiene páginas que exportar.',
-  appExportImagesEnded: 'La exportación de imágenes de página ha finalizado.',
 } satisfies Record<keyof typeof zh, string>

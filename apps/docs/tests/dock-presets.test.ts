@@ -4,7 +4,6 @@
 // -> real Docs editor operations, against a mocked provider.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { loadDocsAgentPresets } from '@gladoffice/docs-core/ai/agent-presets'
 import type { AgentHostPort, AgentLaunchRequest, EditorContext } from '@gladoffice/platform'
@@ -15,6 +14,7 @@ import { createAgentSession } from '../../../packages/ai-web/src/agent-session'
 import { createAgentPanelModel } from '../../../packages/ai-web/src/agent-panel'
 import { createAgentPanelLauncher } from '../../../packages/ai-web/src/agent-panel-launch'
 import { forgetConfiguration, setConfiguration } from '../../../packages/ai-web/src/settings'
+import { testHost } from './helpers/docs-host'
 vi.mock('@gladoffice/agent-core', () => import('../../../packages/agent-core/src/index'))
 const settings = vi.hoisted(() => ({ get: vi.fn(async () => null), set: vi.fn(async () => {}) }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings } }))
@@ -61,23 +61,7 @@ async function fixture(replies: Response[]) {
     model: 'mock-model',
     remember: false,
   })
-  const api = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        return key in target
-          ? Reflect.get(target, key)
-          : String(key).startsWith('on')
-            ? () => () => {}
-            : vi.fn(async () => null)
-      },
-    },
-  )
+  const api = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
   const release = runtimeRoot(() => {

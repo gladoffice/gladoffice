@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ja = {
@@ -60,8 +56,6 @@ export const ja = {
   appNewDocCreated: '空白の文書を作成しました。左側の AI パネルで生成したい内容を記述できます',
   appNewFailed: '新規作成に失敗しました: {error}',
   appSaveFailed: '保存に失敗しました: {error}',
-  appAutoSavedAt: '自動保存しました ({time})',
-  appSaved: '保存しました',
   // Section breaks
   appSectionBreakInserted: 'セクション区切りを挿入しました({type})',
   appSectionBreakPending:
@@ -96,7 +90,6 @@ export const ja = {
   appExportHtml: 'HTML のエクスポート…',
   appExportPdfFailed: 'PDF のエクスポートに失敗しました: {error}',
   appExportHtmlFailed: 'HTML のエクスポートに失敗しました: {error}',
-  appPrintGroupFailed: 'ページ グループの印刷に失敗しました',
   appPrintTitle: '印刷',
   appPrintProgress: '印刷を準備しています…',
   appPrintRange: '印刷範囲',
@@ -121,8 +114,6 @@ export const ja = {
   appExportImagesFailed: '画像のエクスポートに失敗しました：{error}',
   appExportImagesCanceled: '画像のエクスポートをキャンセルしました',
   appExportImages: 'ページを画像としてエクスポート…',
-  appMixedExportOpening:
-    '用紙サイズが混在する文書:ページ プレビューを開き、ページごとに結合してエクスポートしています…',
   // Comments
   appSelectTextToComment: 'コメントを付けるテキストを先に選択してください',
   appCommentSelectionLost:
@@ -222,23 +213,16 @@ export const ja = {
   appFootnotePlaceholder: '脚注の内容…',
   appEndnotePlaceholder: '文末脚注の内容…',
   // Quick actions bar
-  appAutoSave: '自動保存',
-  appAutoSaveTip: '自動保存(30 秒ごと、およびウィンドウのフォーカスが外れたとき)',
   appSaveShortcutTip: '上書き保存 (⌘S)',
   appUndo: '元に戻す',
   appRedo: 'やり直し',
   // Start screen
   appStartOpening: '開いています…',
-  appDocPwdTitle: 'パスワード保護されています',
-  appDocPwdBody: '「{name}」はパスワードで保護されています。開くにはパスワードを入力してください。',
   appDocPwdLabel: 'パスワード',
-  appDocPwdPlaceholder: '開くパスワードを入力',
   appModifyPwdPlaceholder: '書き込みパスワードを入力',
   appPwdShow: 'パスワードを表示',
   appPwdHide: 'パスワードを非表示',
   appDocPwdWrong: 'パスワードが正しくありません。もう一度入力してください。',
-  appDocPwdUnsupported:
-    'この文書は復号できません:サポートされていない暗号化方式です(WPS アカウント暗号化など)。元のアプリで暗号化を解除してから再試行してください。',
   appEncConfirmLabel: 'パスワードの確認',
   appEncMismatch: 'パスワードが一致しません',
   // View
@@ -346,10 +330,6 @@ export const ja = {
   appAdjustListIndents: 'リストのインデントの調整…',
   appChangeListLevel: 'リストのレベルの変更',
   appNumberingValueSet: '番号を {value} に設定しました',
-  appSpellNoSuggestions: '修正候補なし',
-  appSpellAddToDictionary: '辞書に追加',
-  appSpellIgnoreAll: 'すべて無視',
-  appSpellLanguage: '言語',
   appSynonyms: '類義語',
   appSynonymsPrompt:
     '「{text}」のより良い類義語や言い換え表現を 3〜5 個挙げ、違いを簡潔に説明してください。ドキュメントは変更しないでください。',
@@ -567,6 +547,4 @@ export const ja = {
     'ドキュメントはまだ開いている途中です。読み込みが完了してから、もう一度保存してください。',
   appDocsClosed: 'このドキュメントは閉じられています。',
   appDocsSaveAsUnsupported: 'Docs では {format} として保存できません。',
-  appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
-  appExportImagesEnded: 'ページ画像のエクスポートが終了しました。',
 } satisfies Record<keyof typeof zh, string>

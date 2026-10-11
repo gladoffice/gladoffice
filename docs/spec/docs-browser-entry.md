@@ -8,12 +8,12 @@ capabilities. The legacy React AI surfaces remain a separate optional boundary
 until phase 9b. No React document root or ribbon is mounted by this entry.
 
 Browser spelling uses the editable element's native spelling attribute. Opening
-a document, enabling spelling or requesting a recheck never pauses selection
-observation, consumes the user's keystrokes or injects native desktop keystrokes.
-The first pointer selection remains available to immediate ribbon commands.
-Enabling spelling and requesting a recheck are separate transitions: both retain
-an existing range, leave ordinary typing keydown and keypress uncancelled, and observe
-the next pointer selection without waiting for a native spelling response.
+a document or enabling spelling never pauses selection observation, consumes the
+user's keystrokes or injects native keystrokes. The first pointer selection remains
+available to immediate ribbon commands. Enabling spelling retains an existing range,
+leaves ordinary typing keydown and keypress uncancelled, and observes the next pointer
+selection without waiting for a native spelling response. Spelling suggestions come
+from the browser's own context menu (Shift+right-click).
 
 A mouse press that also focuses the editor (the first click after the shell or
 another frame had focus) places the caret where it was pressed, in every browser
@@ -44,7 +44,7 @@ baseline for subsequent clean captures. Notifications from another document or
 after disposal are ignored.
 
 Save and Save As from the Docs UI (quick access, File menu, shortcuts) only ask the
-shell to save (`DocsWebHost.requestSave`); the shell then captures the document once.
+shell to save (`DocsHost.requestSave`); the shell then captures the document once.
 Docs does not build a DOCX of its own before asking, and starts no automatic save of
 its own: the shell's recovery autosave covers that.
 
@@ -52,7 +52,7 @@ HTML export goes through `context.exportFile` or the platform export capability;
 cancelled exports report cancellation and do not change the source identity or
 recent documents. Live shell language and provider changes update existing
 components without rebuilding the document. Disposal releases the controller,
-observers, listeners, object URLs and only the legacy bridge owned by this mount.
+observers, listeners and only the `__gladofficeDocs` automation hook owned by this mount.
 Failed preferences or UI initialization releases the same resources before the
 mount rejects. Language changes received during asynchronous initialization are
 retained and applied before the first document surface becomes interactive.
@@ -86,7 +86,6 @@ Acceptance criteria:
 - `Docs browser Save asks the shell without serializing the document first`
 - `Docs browser entry releases an unacknowledged capture when the next user save captures`
 - `Docs browser spelling preserves immediate selection and keyboard input after enabling`
-- `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
 - `Docs first press into an unfocused editor keeps the caret at the press`
 - `Docs press after a pending focus restore moves the selection to the press`
 - `Docs press inside the selected range keeps the range for dragging`

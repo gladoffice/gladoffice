@@ -288,7 +288,7 @@ describe('EditorContextMenu picture items', () => {
   })
 })
 
-describe('EditorContextMenu — Word hyperlink / field / spelling items', () => {
+describe('EditorContextMenu — Word hyperlink / field items', () => {
   const byLabel = (container: Element, label: string) =>
     [...container.querySelectorAll<HTMLButtonElement>('.ctx-item')].find(
       (b) => b.querySelector('.ctx-label')?.textContent === label,
@@ -418,30 +418,6 @@ describe('EditorContextMenu — Word hyperlink / field / spelling items', () => 
     remount()
     act(() => byLabel(container, 'Toggle Field Codes')!.click())
     expect(editor.view.dom.querySelector('.doc-field-code')?.textContent).toBe('{ PAGE }')
-    unmount()
-    editor.destroy()
-  })
-
-  it('lists Ignore All before Add to Dictionary and routes it to the session skip list', async () => {
-    const editor = createEditor()
-    const spellIgnoreWord = vi.fn(() => Promise.resolve(true))
-    const spellAddWord = vi.fn(() => Promise.resolve(true))
-    vi.stubGlobal('desktop', { spellIgnoreWord, spellAddWord })
-    const onRespell = vi.fn()
-    const { container, unmount } = render(EditorContextMenu, {
-      ...menuProps(editor, {
-        menu: { x: 10, y: 10, pos: 2, spell: { word: 'EVs', suggestions: ['Eve'] } },
-        onRespell,
-      }),
-      lang: 'en',
-    })
-    const names = labels(container)
-    expect(names.slice(0, 3)).toEqual(['Eve', 'Ignore All', 'Add to Dictionary'])
-    act(() => byLabel(container, 'Ignore All')!.click())
-    expect(spellIgnoreWord).toHaveBeenCalledWith('EVs')
-    expect(spellAddWord).not.toHaveBeenCalled()
-    await act(async () => {})
-    expect(onRespell).toHaveBeenCalled()
     unmount()
     editor.destroy()
   })

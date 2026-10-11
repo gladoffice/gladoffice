@@ -2,7 +2,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount, type ComponentProps } from 'svelte'
 import { closeHistory } from '@tiptap/pm/history'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { getActiveSubEditor, setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang, translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { parseDocx, readSections } from '@gladoffice/docx-engine'
@@ -10,6 +9,7 @@ import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-doc
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {
   throw new Error('Native root parity must not load React')
@@ -54,29 +54,8 @@ afterEach(async () => {
   document.body.replaceChildren()
 })
 
-async function ui(desktop = false) {
-  const saveNew = vi.fn(async (_name: string, _bytes: ArrayBuffer) => ({ ok: false as const }))
-  const saveExisting = vi.fn(async (_path: string, _bytes: ArrayBuffer, _auto?: boolean) => ({
-    ok: false as const,
-  }))
-  const host = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      getRecentFiles: async () => [],
-      getAutoSaveDefault: async () => ({ on: false, updatedAt: 1 }),
-      saveDocxNew: saveNew,
-      saveDocx: saveExisting,
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        if (key in target) return Reflect.get(target, key)
-        return String(key).startsWith('on') ? () => () => {} : vi.fn(async () => null)
-      },
-    },
-  )
+async function ui() {
+  const host = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: DocumentController
   const props = createComponentProps<ComponentProps<typeof Docs>>({
@@ -85,16 +64,6 @@ async function ui(desktop = false) {
     onReady: (value: DocumentController) => {
       controller = value
     },
-    ...(desktop
-      ? {}
-      : {
-          webHost: {
-            register: () => () => {},
-            onDirty: vi.fn(),
-            pickComparisonFile: async () => null,
-            requestSave: vi.fn(),
-          },
-        }),
   })
   const instance = mount(Docs, { target, props })
   cleanups.push(async () => {
@@ -104,7 +73,7 @@ async function ui(desktop = false) {
   flushSync()
   await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
   flushSync()
-  return { target, controller, saveNew, saveExisting, props }
+  return { target, controller, host, props }
 }
 function button(root: ParentNode, key: StringKey) {
   const label = translate('en', key)
@@ -177,52 +146,19 @@ function pageNumberDialog(view: Awaited<ReturnType<typeof ui>>) {
   return dialog
 }
 
-it('Docs quick Save sends edited bytes without acknowledging a failed write', async () => {
-  const view = await ui(true)
+it('Docs quick Save asks the shell to save and keeps the edit undoable', async () => {
+  const view = await ui()
   const save = button(view.target, 'appSaveShortcutTip')
   expect(save.disabled).toBe(true)
   view.controller.editor.commands.insertContent('Quick access bytes')
   flushSync()
   expect(save.disabled).toBe(false)
   click(save)
-  await vi.waitFor(() => expect(view.saveNew).toHaveBeenCalledOnce())
-  const parsed = await parseDocx(new Uint8Array(view.saveNew.mock.calls[0][1]))
-  expect(
-    parsed.blocks.flatMap((block) => block.runs?.map((run) => run.text) ?? []).join(''),
-  ).toContain('Quick access bytes')
+  expect(view.host.requestSave).toHaveBeenCalledExactlyOnceWith(false)
   expect(view.controller.hasUnsavedChanges).toBe(true)
   expect(save.disabled).toBe(false)
   click(button(view.target, 'appUndo'))
   expect(view.controller.editor.getText()).not.toContain('Quick access bytes')
-})
-
-it('Docs quick AutoSave toggle controls the desktop blur save trigger', async () => {
-  const view = await ui(true)
-  view.controller.setDoc({ ...view.controller.doc!, filePath: 'autosave.docx' })
-  flushSync()
-  const toggle = view.target.querySelector<HTMLInputElement>('.autosave-toggle input')!
-  expect(toggle.checked).toBe(false)
-  click(toggle)
-  expect(view.controller.autoSave).toBe(true)
-  expect(JSON.parse(localStorage.getItem('gladoffice-docs.autoSave')!)).toMatchObject({
-    on: true,
-    base: 1,
-  })
-  view.controller.editor.commands.insertContent('Blur autosave bytes')
-  flushSync()
-  window.dispatchEvent(new Event('blur'))
-  await vi.waitFor(() => expect(view.saveExisting).toHaveBeenCalledOnce())
-  expect(view.saveExisting.mock.calls[0][0]).toBe('autosave.docx')
-  expect(view.saveExisting.mock.calls[0][2]).toBe(true)
-  const parsed = await parseDocx(new Uint8Array(view.saveExisting.mock.calls[0][1]))
-  expect(
-    parsed.blocks.flatMap((block) => block.runs?.map((run) => run.text) ?? []).join(''),
-  ).toContain('Blur autosave bytes')
-  click(toggle)
-  expect(view.controller.autoSave).toBe(false)
-  window.dispatchEvent(new Event('blur'))
-  await Promise.resolve()
-  expect(view.saveExisting).toHaveBeenCalledOnce()
 })
 
 it('Docs Insert page-number format saves only the selected section numbering', async () => {

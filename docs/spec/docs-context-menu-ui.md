@@ -17,8 +17,9 @@ entry. Restoring it exposes the same
 captured selection. The optional prop defaults to true only for compatibility
 with legacy callers; the native root supplies the current host capability.
 
-Every baseline entry remains: spelling suggestions (up to five), Ignore All, Add to
-Dictionary and language dictionaries; image View/Save; Cut/Copy/Paste/Keep Text Only;
+Every baseline entry remains except the spelling entries, which needed the Electron
+spellchecker (the browser's own menu, on Shift+right-click, offers its suggestions):
+image View/Save; Cut/Copy/Paste/Keep Text Only;
 Font and Paragraph; all table insert/delete/select, merge/split, distribute, nine
 alignments, three text directions, three AutoFit choices and properties; update,
 toggle and edit field; restart/continue/value/indents and nine list levels; synonyms
@@ -29,16 +30,15 @@ existing successful-write-before-delete rule. Parent-owned dialogs and operation
 keep their callbacks.
 
 The menu captures the editor, document, selection and clicked target for one opening.
-Late spelling data for that same claim may update without resetting focus. A new
-right-click claim starts a new menu session. Hosts pass live `canEdit`, `readOnly`
+A new right-click starts a new menu session. Hosts pass live `canEdit`, `readOnly`
 and a stable `documentKey`; mutating entries recheck all guards at activation.
 Changing the selection, document, editor or active subeditor invalidates the captured
 target. Read-only documents retain Copy, image inspection/export, safe link access,
 field-code display and table selection. All document mutations, including list,
 wrapping and comments, require permission. A confirmed action closes once before
 its synchronous callback. Old menu nodes and disposed callbacks cannot act again.
-Pending clipboard reads or spelling lookups cannot act on a different target or
-after cancellation; rejected clipboard/dictionary promises do not leak errors.
+Pending clipboard reads cannot act on a different target or after cancellation;
+rejected clipboard promises do not leak errors.
 
 Mouse hover and touch/click open submenus. Keyboard opening focuses the first
 enabled visible entry; Up/Down, Home/End and locale-aware typeahead navigate the
@@ -46,12 +46,12 @@ current menu. Enter/Space activate. Forward/Back arrows open/close submenus with
 RTL direction respected. Escape closes the submenu first, then the main menu;
 composition keystrokes are ignored. Focus returns to the captured editor after
 keyboard dismissal or an action, without stealing focus from an outside click.
-Outside pointer presses, window blur and shell chrome notifications close the menu.
-Listeners, timers, pending lookups and editor subscriptions are released on disposal.
+Outside pointer presses and window blur close the menu.
+Listeners, timers and editor subscriptions are released on disposal.
 
 Root and submenu positions stay within the viewport, including negative coordinates,
 bottom/right edges and RTL layouts. Small viewports can scroll menus. All 21 UI
-languages update labels, dictionary names and shortcuts without replacing focused
+languages update labels and shortcuts without replacing focused
 entries, changing the captured selection or closing an open submenu.
 Actual root/submenu size changes are observed and reclamped, including growth
 after the initial width constraint is relaxed and shrinking after content or
@@ -74,11 +74,9 @@ Acceptance criteria:
 - `Svelte context menu preserves list callbacks and all nine levels`
 - `Svelte context menu preserves wrapping and undo`
 - `Svelte context menu preserves stacking actions`
-- `Svelte context menu preserves spelling suggestions and dictionary order`
 - `Svelte context menu rejects stale targets and late permission changes`
 - `Svelte context menu discards late clipboard work`
-- `Svelte context menu discards late spelling lookups and replaces claim sessions`
-- `Svelte context menu discards a late spelling fallback after the selection changes`
+- `Svelte context menu replaces its session when the menu moves`
 - `Svelte context menu supports keyboard, touch and viewport placement`
 - `Svelte context menu reclamps measured growth and submenus and releases observers`
 - `Svelte context menu preserves focused entries in all 21 languages`

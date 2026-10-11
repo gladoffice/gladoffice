@@ -2,12 +2,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { getLang, setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import type { AgentHostPort, EditorContext, Reply } from '@gladoffice/platform'
 import { runtimeRoot } from './document-runtime-harness.svelte'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
 import { createDocsAgentMount } from '../src/renderer/ai/mount-controller.svelte'
+import { testHost } from './helpers/docs-host'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }
 const disposals: Array<() => void> = []
@@ -25,23 +25,7 @@ const value = <T>(reply: Reply<T>): T => {
   return reply.value
 }
 async function fixture() {
-  const api = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        return key in target
-          ? Reflect.get(target, key)
-          : String(key).startsWith('on')
-            ? () => () => {}
-            : vi.fn(async () => null)
-      },
-    },
-  )
+  const api = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
   const release = runtimeRoot(() => {

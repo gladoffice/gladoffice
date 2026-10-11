@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { decodeText, encodeText } from '@gladoffice/platform'
-import type { DesktopApi, PickImageResult } from '@gladoffice/docs-core/shared/ipc'
+import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import { textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
@@ -11,6 +11,7 @@ import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 import { createMarkdownSession } from '../src/web/markdown-session'
+import { testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {
   throw new Error('Native Markdown root must not import React')
@@ -96,23 +97,7 @@ function decoder() {
 }
 async function ui(markdown: boolean | null = true, text = 'First\n\nSecond\n') {
   const pickImage = vi.fn<() => Promise<PickImageResult | null>>(async () => null)
-  const host = new Proxy(
-    {
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      getRecentFiles: async () => [],
-      pickImage,
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        if (key in target) return Reflect.get(target, key)
-        if (String(key).startsWith('on')) return () => () => {}
-        return vi.fn(async () => null)
-      },
-    },
-  )
+  const host = testHost({ pickImage })
   let controller!: DocumentController
   const props = createComponentProps<ComponentProps<typeof Docs> & { markdown?: boolean }>({
     host,
@@ -121,12 +106,6 @@ async function ui(markdown: boolean | null = true, text = 'First\n\nSecond\n') {
     ...(markdown === null ? {} : { markdown }),
     onReady: (value: DocumentController) => {
       controller = value
-    },
-    webHost: {
-      register: () => () => {},
-      onDirty: vi.fn(),
-      pickComparisonFile: async () => null,
-      requestSave: vi.fn(),
     },
   })
   const target = document.body.appendChild(document.createElement('div'))
@@ -146,7 +125,6 @@ async function ui(markdown: boolean | null = true, text = 'First\n\nSecond\n') {
   cleanup.push(dispose)
   await settle()
   await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
-  controller.setAutoSave(false)
   controller.editor.view.setProps({ handleScrollToSelection: () => true })
   const open = async (content = text) => {
     const result = await session.open({

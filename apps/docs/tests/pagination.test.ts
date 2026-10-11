@@ -36,7 +36,6 @@ import {
   cellLinesOf,
   rowSplitCss,
   effectiveHfRefs,
-  hasPrintableHeaderFooter,
   hfVariantOf,
   insertParityBlanks,
   lineBreakBoundaries,
@@ -453,64 +452,6 @@ describe('multi-section slicing', () => {
     expect(eff[1].footer).toEqual({ default: 'rF1' })
     expect(eff[2].header).toEqual({ default: 'rH2', first: 'rHF1' })
     expect(eff[2].footer).toEqual({ default: 'rF3' })
-  })
-
-  it('hasPrintableHeaderFooter: empty header/footer does not force; non-empty (including inherited refs/variants/images) forces', () => {
-    const empty = { text: ' ', hasPageNumber: false, paras: [] }
-    const filled = { text: 'Confidential', hasPageNumber: false, paras: [] }
-    const pageNum = { text: '', hasPageNumber: true, paras: [] }
-    const imageOnly = { text: '', hasPageNumber: false, paras: [], images: [{ dataUrl: 'd' }] }
-
-    expect(hasPrintableHeaderFooter({ edited: [null], sections: [sec({})] })).toBe(false)
-    expect(hasPrintableHeaderFooter({ edited: [{ text: '  ' }], sections: [] })).toBe(false)
-    expect(
-      hasPrintableHeaderFooter({ edited: [{ text: '', pageNumber: true }], sections: [] }),
-    ).toBe(true)
-    expect(hasPrintableHeaderFooter({ edited: [{ text: 'Chapter 1' }], sections: [] })).toBe(true)
-    expect(
-      hasPrintableHeaderFooter({
-        edited: [{ text: '', paras: [{ runs: [{ text: 'footer' }] }] }],
-        sections: [],
-      }),
-    ).toBe(true)
-
-    const refs = [sec({}, { headerRefs: { default: 'rH' }, footerRefs: {} })]
-    expect(hasPrintableHeaderFooter({ edited: [], sections: refs, hfParts: { rH: empty } })).toBe(
-      false,
-    )
-    expect(hasPrintableHeaderFooter({ edited: [], sections: refs, hfParts: { rH: filled } })).toBe(
-      true,
-    )
-    expect(
-      hasPrintableHeaderFooter({ edited: [], sections: refs, hfParts: { rH: imageOnly } }),
-    ).toBe(true)
-
-    // a later section inherits the previous section's refs
-    const inherit = [sec({}, { footerRefs: { default: 'rF' } }), sec({})]
-    expect(
-      hasPrintableHeaderFooter({ edited: [], sections: inherit, hfParts: { rF: pageNum } }),
-    ).toBe(true)
-
-    // first/even variants only count when titlePg / evenOddHf is enabled
-    const first = (titlePg: boolean) => [sec({}, { titlePg, headerRefs: { first: 'rHF' } })]
-    expect(
-      hasPrintableHeaderFooter({ edited: [], sections: first(false), hfParts: { rHF: filled } }),
-    ).toBe(false)
-    expect(
-      hasPrintableHeaderFooter({ edited: [], sections: first(true), hfParts: { rHF: filled } }),
-    ).toBe(true)
-    const even = [sec({}, { headerRefs: { even: 'rHE' } })]
-    expect(hasPrintableHeaderFooter({ edited: [], sections: even, hfParts: { rHE: filled } })).toBe(
-      false,
-    )
-    expect(
-      hasPrintableHeaderFooter({
-        edited: [],
-        sections: even,
-        hfParts: { rHE: filled },
-        evenOddHf: true,
-      }),
-    ).toBe(true)
   })
 
   it('pageNumbers: pgNumType w:start restarts numbering, otherwise continuous', () => {

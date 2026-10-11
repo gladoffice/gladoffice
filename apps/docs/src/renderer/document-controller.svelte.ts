@@ -14,24 +14,18 @@ import {
   type DocumentDraftSnapshot,
 } from './document-save-snapshot'
 export type { DocumentSaveReceipt } from './document-save-snapshot'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import type { Lang } from '@gladoffice/i18n'
-import type { DocsWebHost } from '../web/host'
+import type { DocsHost, DocsOpenFile } from '../web/host'
 import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
 import { createZoomWheelClassifier } from '../../../../packages/ui/src/wheel-zoom'
-import {
-  createDocumentTheme,
-  createDocumentAutoSavePreference,
-} from './document-preferences.svelte'
+import { createDocumentTheme } from './document-preferences.svelte'
 import { applyParagraphStyle } from './style-actions'
 import { focusDocumentNow } from './ribbon-focus'
 import { setParaAttrs, clearParagraphFormatting } from './paragraph-actions'
-import { insertPageBreakAt } from './insert-actions'
 import { AI_REWRITE_ACK_KEY } from '../web-svelte/review-props'
 type SetStateAction<T> = T | ((previous: T) => T)
 type CSSProperties = Record<string, string | number | undefined>
 type DocumentMouseEvent = MouseEvent
-import { fetchDocBytes } from './doc-bytes'
 import { createDocumentCommands } from './document-commands'
 import type { PaginationContext } from './pagination-controller'
 import { measureNoteHeightDom } from './note-dom'
@@ -40,14 +34,13 @@ import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actio
 import { scriptFontHtml } from '@gladoffice/docs-core/editor/script-fonts'
 import { DOC_CSS_COMMITTED_EVENT } from '@gladoffice/docs-core/editor/cjk-punct-shrink'
 
-import { handleDocsControl, type ControlRequest } from './control'
 import {
   DOMParser as PmDOMParser,
   type Mark as PmMark,
   type Node as ProseMirrorNode,
   Slice as PmSlice,
 } from '@tiptap/pm/model'
-import { NodeSelection, TextSelection, type Command } from '@tiptap/pm/state'
+import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { wordRangeAtCaret } from '@gladoffice/docs-core/editor/comments'
 import {
   setFieldInstr,
@@ -110,7 +103,6 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import type { AiDocContent, MenuCommand, OpenDocxResult } from '@gladoffice/docs-core/shared/ipc'
 import { ZoteroDocumentController } from './zotero/controller'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import {
@@ -197,7 +189,6 @@ import {
   noteLineHeightPx,
   textHasCjk,
 } from '@gladoffice/docs-core/line-metrics'
-import { saveUntilPersisted } from './save-until-persisted'
 import { SPELLCHECK_KEY, spellcheckEnabled } from './spellcheck-pref'
 import { cachedByDoc } from './doc-cache'
 import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
@@ -216,25 +207,13 @@ import type { ContextMenuState } from './context-menu-props'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { closeHistory } from '@tiptap/pm/history'
 import { createDocsAgentStores } from './ai/store-access'
-import { showToast } from '@gladoffice/docs-core/components/toast-bus'
-import { setTableAutoFit, toggleRepeatHeaderRows } from '@gladoffice/docs-core/editor/table-properties'
-import { distributeSelectedColumns } from '@gladoffice/docs-core/editor/table-sizing'
-import {
-  distributeRowsEvenly,
-  editableOrToast,
-  ensureCaretInTable,
-  insertRowsOrColumns,
-  selectTablePart,
-  splitTableAtSelection,
-} from '@gladoffice/docs-core/editor/table-ops'
-import { deleteColumn, deleteRow, deleteTable, mergeCells } from '@tiptap/pm/tables'
+import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
 import type { DocStats } from './view-controls'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
 import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import {
   createProtectionActions,
   type ProtectionActionsContext,
-  type OpenPasswordPrompt,
   type ModifyPasswordPrompt,
 } from './protection-actions'
 import {
@@ -263,7 +242,7 @@ import {
 } from '@gladoffice/docs-core/editor/revisions'
 import { initialMarkupMode, revisionHiddenIn } from '@gladoffice/docs-core/editor/revision-view'
 import { docBodyFont, docHasCjk, docLineFactor, docStyleCss, docThemeCss } from './doc-style-css'
-import { isDocDirty, runGuardedCandidate, runGuardedDocumentAction } from './doc-dirty'
+import { isDocDirty } from './doc-dirty'
 import {
   EMPTY_HF_VARIANTS,
   restingHfAreaVariant,
@@ -277,17 +256,15 @@ import {
 } from './doc-state'
 import {
   buildDocBytes,
-  applyAiDocContent as applyAiDocContentImpl,
   exportPdf as exportPdfImpl,
   exportHtml as exportHtmlImpl,
   exportImages as exportImagesImpl,
   loadFile as loadFileImpl,
   newFile as newFileImpl,
   printDoc as printDocImpl,
-  save as saveImpl,
-  writeRecoveryCopy as writeRecoveryCopyImpl,
   type FileActionContext,
   type PendingPdfExport,
+  type PdfTake,
 } from './file-actions'
 import { cancelPhasedContent, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
@@ -396,43 +373,16 @@ function blockNoteScanRuns(b: Block): NonNullable<Block['runs']> {
   if (b.table) walkTable(b.table)
   return out
 }
-const TABLE_MENU_COMMANDS: Partial<Record<MenuCommand, (widthPx: number) => Command>> = {
-  'table-insert-rows-above': (w) => insertRowsOrColumns(1, 'above', w),
-  'table-insert-rows-below': (w) => insertRowsOrColumns(1, 'below', w),
-  'table-insert-cols-left': (w) => insertRowsOrColumns(1, 'left', w),
-  'table-insert-cols-right': (w) => insertRowsOrColumns(1, 'right', w),
-  'table-delete-table': () => deleteTable,
-  'table-delete-columns': () => deleteColumn,
-  'table-delete-rows': () => deleteRow,
-  'table-select-table': () => selectTablePart('table'),
-  'table-select-column': () => selectTablePart('column'),
-  'table-select-row': () => selectTablePart('row'),
-  'table-select-cell': () => selectTablePart('cell'),
-  'table-merge-cells': () => mergeCells,
-  'table-split-table': () => splitTableAtSelection(),
-  'table-autofit-contents': (w) => setTableAutoFit('contents', w),
-  'table-autofit-window': (w) => setTableAutoFit('window', w),
-  'table-autofit-fixed': (w) => setTableAutoFit('fixed', w),
-  'table-distribute-columns': (w) => distributeSelectedColumns(w),
-  'table-repeat-header': () => toggleRepeatHeaderRows(),
-}
-function replacesDocument(result: NonNullable<OpenDocxResult>): boolean {
-  return !('needsPassword' in result)
-}
 export interface DocumentControllerOptions {
-  host: DesktopApi
-  webHost?: DocsWebHost
+  host: DocsHost
   lang: () => Lang
   root: () => HTMLElement | null
   aiAvailable?: () => boolean
   active?: () => boolean
-  /** The isolated legacy frame exposes compatibility diagnostics for its adapter. */
-  legacyWindowBridge?: boolean
 }
 export function createDocumentController(options: DocumentControllerOptions) {
   let disposed = false
   const host = options.host
-  const webHost = options.webHost
   const lang = $derived(options.lang())
   const t: TFunc = (key, values) => translate(options.lang(), key, values)
   const ownsKeyboardEvent = (event: KeyboardEvent): boolean => {
@@ -446,8 +396,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
         (active instanceof Node && root.contains(active)))
     )
   }
-  function exposeLegacyWindow(values: Record<string, unknown>): (() => void) | undefined {
-    if (!options.legacyWindowBridge) return
+  /** Test automation reads the live editor from `window.__gladofficeDocs`. */
+  function exposeOnWindow(values: Record<string, unknown>): () => void {
     const target = window as unknown as Record<string, unknown>
     Object.assign(target, values)
     return () => {
@@ -456,7 +406,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       }
     }
   }
-  const theme = createDocumentTheme(host)
+  const theme = createDocumentTheme()
   let doc = $state.raw<DocState | null>(null)
   const setDoc = (
     value: DocState | null | ((previous: DocState | null) => DocState | null),
@@ -473,26 +423,13 @@ export function createDocumentController(options: DocumentControllerOptions) {
         lifetime: protectionLifetime.current,
         doc: fileCtxRef.current.doc,
         editor: fileCtxRef.current.editor,
-        tornDown,
         readMode,
-        docPwdPrompt,
         modifyPwdPrompt,
         showProtectDialog,
         writeProtection,
-        protection,
-        removePersonalInfo,
         dirtyRef,
-        openDocxDecrypt: host.openDocxDecrypt,
-        confirmDocumentReplace: host.confirmDocumentReplace,
-        setDocPassword: host.setDocPassword,
-        commitOpenedFile,
-        resetFile: async () => {
-          await resetFile()
-        },
         passwordFailureMessage: () => t('appProtectPasswordUnavailable'),
         t,
-        setDoc,
-        setDocPwdPrompt,
         setModifyPwdPrompt,
         setShowProtectDialog,
         setWriteProtection,
@@ -523,26 +460,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  const bootPendingRef: {
-    current: Promise<[OpenDocxResult, boolean, AiDocContent | null]> | null
-  } = { current: null }
-
   const bootHandledRef = { current: false }
-
-  let docPwdPrompt = $state.raw<OpenPasswordPrompt | null>(null)
-  const setDocPwdPrompt = (
-    value:
-      | OpenPasswordPrompt
-      | null
-      | ((previous: OpenPasswordPrompt | null) => OpenPasswordPrompt | null),
-  ): void => {
-    docPwdPrompt =
-      typeof value === 'function'
-        ? (value as (previous: OpenPasswordPrompt | null) => OpenPasswordPrompt | null)(
-            docPwdPrompt,
-          )
-        : value
-  }
 
   let showProtectDialog = $state.raw(false)
   const setShowProtectDialog = (
@@ -570,12 +488,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
             modifyPwdPrompt,
           )
         : value
-  }
-
-  let _recent = $state.raw<string[]>([])
-  const setRecent = (value: string[] | ((previous: string[]) => string[])): void => {
-    _recent =
-      typeof value === 'function' ? (value as (previous: string[]) => string[])(_recent) : value
   }
 
   let spellcheck = $state.raw(spellcheckEnabled())
@@ -1909,22 +1821,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  const autoSavePreference = createDocumentAutoSavePreference(options.host)
-  const desktopAutoSave = $derived(autoSavePreference.value)
-  const setAutoSave = autoSavePreference.set
-
-  const autoSave = $derived(webHost ? false : desktopAutoSave)
-
-  let tornDown = $state.raw(false)
-  const setTornDown = (
-    value: typeof tornDown | ((previous: typeof tornDown) => typeof tornDown),
-  ): void => {
-    tornDown =
-      typeof value === 'function'
-        ? (value as (previous: typeof tornDown) => typeof tornDown)(tornDown)
-        : value
-  }
-
   let editQueue = $state.raw<DocsEditQueueItem[]>([])
   const setEditQueue = (
     value: DocsEditQueueItem[] | ((previous: DocsEditQueueItem[]) => DocsEditQueueItem[]),
@@ -2116,27 +2012,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  const ctxSeq = { current: 0 }
-
-  $effect(() => {
-    void []
-    return untrack(() => {
-      host.armContextMenu?.()
-      return host.onContextMenuRequest?.((req) => {
-        setCtxMenu((prev) =>
-          prev && prev.seq === req.seq
-            ? {
-                ...prev,
-                spell: req.misspelledWord
-                  ? { word: req.misspelledWord, suggestions: req.suggestions }
-                  : null,
-              }
-            : prev,
-        )
-      })
-    })
-  })
-
   let viewImage = $state.raw<string | null>(null)
   const setViewImage = (
     value: string | null | ((previous: string | null) => string | null),
@@ -2146,11 +2021,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         ? (value as (previous: string | null) => string | null)(viewImage)
         : value
   }
-
-  $effect(() => {
-    void []
-    return untrack(() => host.onViewImage?.((src) => setViewImage(src)))
-  })
 
   const saveImageAs = $derived.by(() => {
     void []
@@ -2237,10 +2107,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   }
 
   const dirtyRef = { current: false }
-
-  const saveInFlightRef = { current: false }
-
-  const saveIncompleteRef = { current: false }
 
   const editorRef: { current: Editor | null } = { current: null }
 
@@ -2456,7 +2322,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
               for (const src of htmlImgSrcs.slice(0, 10)) {
                 const ed = editorRef.current
                 if (!ed) return
-                const fetched = await host.fetchImage(src)
+                const fetched = await host.fetchImage?.(src)
                 if (disposed || ed.isDestroyed || ed !== editorRef.current) return
                 if (fetched) {
                   await insertImageFromDataUrl(
@@ -2521,7 +2387,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       onFocus: () => setActiveSubEditor(null),
       onUpdate: ({ transaction }) => {
         if (transaction.docChanged) {
-          webHost?.onDirty(true)
+          host.onDirty(true)
           dirtyRef.current = true
         }
         forceRender()
@@ -2581,7 +2447,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       isCurrent,
     )
   }
-  const releaseHost = bindDocsHost(editor, options.host)
+  const releaseHost = bindDocsHost(editor, host)
   $effect(() => () => {
     disposed = true
     cancelPhasedContent(editor.view)
@@ -2732,18 +2598,11 @@ export function createDocumentController(options: DocumentControllerOptions) {
         }
         if (docChanged) {
           dirtyRef.current = true
-          webHost?.onDirty(true)
+          host.onDirty(true)
         }
         forceRender()
       }),
     )
-  })
-
-  $effect(() => {
-    void []
-    return untrack(() => {
-      void host.getRecentFiles().then(setRecent)
-    })
   })
 
   $effect(() => {
@@ -2753,38 +2612,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
     })
   })
 
-  const spellcheckWasOn = { current: untrack(() => spellcheckActive) }
-
-  const respellKickBusy = { current: false }
-
-  let respellNonce = $state.raw(0)
-  const setRespellNonce = (
-    value: typeof respellNonce | ((previous: typeof respellNonce) => typeof respellNonce),
-  ): void => {
-    respellNonce =
-      typeof value === 'function'
-        ? (value as (previous: typeof respellNonce) => typeof respellNonce)(respellNonce)
-        : value
-  }
-
-  const respellNonceSeen = { current: 0 }
-
-  const spellDiag = (line: string) => {
-    try {
-      host.spellDiag?.(line)
-    } catch {
-      /* diagnostics only */
-    }
-  }
-
   $effect(() => {
-    void [editor, spellcheck, spellcheckActive, respellNonce]
+    void [editor, spellcheck, spellcheckActive]
     return untrack(() => {
-      let cancelRespellKick = () => {}
       localStorage.setItem(SPELLCHECK_KEY, spellcheck ? '1' : '0')
-      spellDiag(
-        `toggle spellcheck=${spellcheckActive} platform=${navigator.platform} composing=${editor.view.composing}`,
-      )
       // setOptions (not a direct DOM write): ProseMirror re-applies editorProps
       // attributes on every updateState, so only the props route sticks
       editor.setOptions({
@@ -2796,193 +2627,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
           },
         },
       })
-      // Blink only respells an editable as a consequence of real (trusted)
-      // typing of a word-committing character inside it. A retest ruled
-      // everything else out pixel by pixel: attribute flips, focus cycles (the
-      // first attempt at this fix), script or execCommand edits, fresh DOM
-      // nodes, session spellchecker kicks, synthetic clicks and arrow keys —
-      // even a typed zero-width space — existing typos stay unmarked. So on the
-      // re-enable transition, have the main process type one trusted space at
-      // the caret and remove it again by script (a trusted Backspace would work
-      // too, but its deletion re-suppresses the caret paragraph's markers).
-      // ProseMirror must not see any of it: its DOM observer is paused (no
-      // transaction, no history entry, no dirty flag) and a capture-phase key
-      // shield keeps its keymap and other key handlers out of the round trip —
-      // the same shield also tells us when the keystroke has actually landed.
-      const respellRequested = respellNonce !== respellNonceSeen.current
-      // Browser hosts cannot inject trusted native keys. Suspending observation
-      // for that desktop-only round trip would swallow real input and selections.
-      if (!webHost && spellcheckActive && (!spellcheckWasOn.current || respellRequested)) {
-        let attempts = 0
-        // cancel a pending retry/rAF if the effect re-runs (another off/on) or the
-        // component unmounts — two overlapping kick chains would each pause the DOM
-        // observer and install the key shield, swallowing keystrokes twice
-        let cancelled = false
-        let rafId = 0
-        let retryTimer: ReturnType<typeof setTimeout> | undefined
-        cancelRespellKick = () => {
-          cancelled = true
-          if (rafId) cancelAnimationFrame(rafId)
-          if (retryTimer !== undefined) clearTimeout(retryTimer)
-        }
-        const runKick = () => {
-          if (cancelled) return
-          const view = editor.view
-          const dom = view.dom
-          if (!dom.isConnected) return spellDiag('kick abandoned: editor gone')
-          if (!spellcheckActiveRef.current) return spellDiag('kick canceled: toggled off again')
-          // a live IME composition (French dead keys, CJK input) or an in-flight
-          // kick used to make the re-enable return silently, so existing typos
-          // were never re-marked (one "the toggle worked only once" path).
-          // Retry for a few seconds instead of dropping the kick.
-          if (view.composing || respellKickBusy.current) {
-            spellDiag(
-              `kick deferred composing=${view.composing} busy=${respellKickBusy.current} attempt=${attempts}`,
-            )
-            if (attempts++ < 8) retryTimer = setTimeout(runKick, 600)
-            else spellDiag('kick gave up after retries')
-            return
-          }
-          respellKickBusy.current = true
-          spellDiag('kick start')
-          const sub = getActiveSubEditor()
-          const prev = document.activeElement as HTMLElement | null
-          // the caret can sit pages away from the viewport (last edit position);
-          // focusing and typing there scrolls it into view and the toggle
-          // "jumps to another page". Pin the scroller
-          // for the whole round trip: the reset runs inside the scroll event,
-          // before paint, so no jump ever shows.
-          const scroller = scrollContainerRef.current
-          const pinTop = scroller?.scrollTop ?? 0
-          const pinLeft = scroller?.scrollLeft ?? 0
-          const pinScroll = () => {
-            if (!scroller) return
-            if (scroller.scrollTop !== pinTop) scroller.scrollTop = pinTop
-            if (scroller.scrollLeft !== pinLeft) scroller.scrollLeft = pinLeft
-          }
-          scroller?.addEventListener('scroll', pinScroll, true)
-          view.focus() // puts the DOM caret where the state says it is
-          const sel = window.getSelection()
-          // typing over a range would replace it — kick from a caret instead;
-          // view.focus() below restores the real selection from PM state after
-          if (sel && !sel.isCollapsed) sel.collapseToEnd()
-          // the kick inserts exactly one space at the caret; snapshot the caret
-          // text node so the scrub can restore it byte-identically
-          const caretNode = sel?.anchorNode
-          const caretText = caretNode instanceof Text ? caretNode : null
-          const caretData = caretText?.data ?? null
-          let sawKick = false
-          let kickDown = false
-          let kickPress = false
-          // shield: PM's keymap must not see the kick, and the user's own keys
-          // must not mutate the DOM while the observer is paused (the dwell
-          // below makes that window user-noticeable on Windows) — swallow them.
-          // Exactly one space keydown and the keypress it produces pass (the
-          // kick); a later user space would land behind PM's back too
-          const shield = (e: KeyboardEvent) => {
-            let pass = false
-            if (e.key === ' ') {
-              if (e.type === 'keydown' && !kickDown) pass = kickDown = true
-              else if (e.type === 'keypress' && !kickPress) pass = kickPress = true
-            }
-            if (pass && e.type === 'keypress') sawKick = true
-            else if (!pass) e.preventDefault()
-            e.stopPropagation()
-          }
-          document.addEventListener('keydown', shield, true)
-          document.addEventListener('keypress', shield, true)
-          const observer = (
-            view as unknown as { domObserver: { stop: () => void; start: () => void } }
-          ).domObserver
-          observer.stop()
-          const scrub = () => {
-            // caret in a text node: remove exactly the one inserted character.
-            // deleteData keeps the node's other spell markers alive — a whole
-            // `data` reassignment would wipe the paragraph's fresh squiggles.
-            if (caretText && caretData !== null && caretText.data !== caretData) {
-              const now = caretText.data
-              if (now.length === caretData.length + 1) {
-                let i = 0
-                while (i < caretData.length && now[i] === caretData[i]) i++
-                caretText.deleteData(i, 1)
-              }
-              if (caretText.data !== caretData) caretText.data = caretData
-              return
-            }
-            // the space landed elsewhere: Blink canonicalizes the insertion point
-            // (end of a link, mark boundary, empty paragraph) into a sibling or
-            // fresh text node — the caret it left sits right after the space
-            if (!sawKick) return
-            const after = window.getSelection()
-            const node = after?.anchorNode
-            if (!(node instanceof Text) || !after || after.anchorOffset === 0) return
-            if (node === caretText) return
-            const ch = node.data[after.anchorOffset - 1]
-            if (ch === ' ' || ch === '\u00a0') node.deleteData(after.anchorOffset - 1, 1)
-          }
-          void host
-            .respellKick()
-            .catch(() => undefined)
-            .then(async () => {
-              try {
-                // the IPC can resolve before the input pipeline delivers the
-                // keystroke — wait for the shield to see it (or give up quietly:
-                // a kick that never landed left nothing to scrub)
-                const deadline = Date.now() + 800
-                while (!sawKick && Date.now() < deadline) {
-                  await new Promise((r) => setTimeout(r, 30))
-                }
-                // Blink respells from an idle task and drops the answer if the text
-                // changed meanwhile: scrub behind the task and the checker's reply
-                if (sawKick) {
-                  await new Promise<void>((r) => {
-                    if (typeof requestIdleCallback === 'function')
-                      requestIdleCallback(() => r(), { timeout: 400 })
-                    else setTimeout(r, 250)
-                  })
-                  await new Promise((r) =>
-                    setTimeout(r, /win/i.test(navigator.platform) ? 900 : 150),
-                  )
-                }
-                scrub()
-              } finally {
-                // a throw anywhere above must not leave the DOM observer stopped,
-                // the capture-phase key shield swallowing the user's keystrokes,
-                // or the busy latch held — any of those outlives the toggle and
-                // reads as "spellcheck died for good, even new typing").
-                observer.start()
-                document.removeEventListener('keydown', shield, true)
-                document.removeEventListener('keypress', shield, true)
-                respellKickBusy.current = false
-                spellDiag(`kick done landed=${sawKick}`)
-                // the kick already focused the main editor and collapsed the
-                // range, so the selection/textbox-routing/focus resync must run
-                // whenever the editor is still live — including a still-mounted
-                // re-toggle (cancelled) — or the user is left typing in the body
-                // with a dropped selection. Only a detached/destroyed view (where
-                // focus would throw) is skipped.
-                if (dom.isConnected) {
-                  view.focus() // resync the DOM selection from PM state
-                  // ribbon toggle during textbox editing: keep the routing and
-                  // hand the keyboard back where it was — typing must not replace
-                  // the box
-                  if (sub) {
-                    setActiveSubEditor(sub)
-                    if (prev && prev !== dom) prev.focus({ preventScroll: true })
-                  }
-                  // unpin after the focus resync so its selection scroll is caught too
-                  pinScroll()
-                }
-                // always drop the pin listener, even on a torn-down round trip
-                scroller?.removeEventListener('scroll', pinScroll, true)
-              }
-            })
-        }
-        rafId = requestAnimationFrame(runKick)
-      }
-      spellcheckWasOn.current = spellcheckActive
-      respellNonceSeen.current = respellNonce
-      return () => cancelRespellKick()
     })
   })
 
@@ -3111,41 +2755,13 @@ export function createDocumentController(options: DocumentControllerOptions) {
   $effect(() => {
     void [doc]
     return untrack(() => {
-      document.title = doc ? doc.fileName : 'GladOffice Docs'
+      if (doc) host.onTitle(doc.fileName)
     })
   })
 
   $effect(() => {
     void [protectionActions]
-    return untrack(() => {
-      const unsubscribe = host.onTeardown?.(() => {
-        protectionActions.dispose()
-        setTornDown(true)
-      })
-      return () => {
-        protectionActions.dispose()
-        unsubscribe?.()
-      }
-    })
-  })
-
-  $effect(() => {
-    void [darkPage]
-    return untrack(() => {
-      // The AI assistant is the shell's agent dock; this editor has no AI sidebar.
-      host.reportViewMenuState?.({ aiSidebar: false, darkCanvas: darkPage })
-    })
-  })
-
-  $effect(() => {
-    void [tornDown]
-    return untrack(() => {
-      if (tornDown || webHost) return
-      const timer = window.setInterval(() => {
-        if (hasUnsavedChanges) void writeRecoveryCopyImpl(fileCtxRef.current)
-      }, 30_000)
-      return () => window.clearInterval(timer)
-    })
+    return untrack(() => () => protectionActions.dispose())
   })
 
   $effect(() => {
@@ -3230,18 +2846,15 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const fileCtxRef = {
     get current(): FileActionContext {
       return {
-        host: host,
+        host,
         editor,
         doc,
         dirtyRef,
-        saveInFlightRef,
-        saveIncompleteRef,
         pendingMixedExportRef,
         bumpPendingExportTick: () => setPendingExportTick((n) => n + 1),
         printAutoOpenedPreviewRef,
         setShowPrintDialog,
         setStatus,
-        setRecent,
         setDoc,
         setAiPanelKey,
         setDocCss,
@@ -3369,24 +2982,13 @@ export function createDocumentController(options: DocumentControllerOptions) {
         onRevisionsLoaded: (has) =>
           setRevisionDisplay((prev) => initialMarkupMode(prev, markupPickedRef.current, has)),
         setCompareResult,
-        promptDocxPassword: (info) => {
-          protectionActions.invalidate()
-          setDocPwdPrompt({
-            requestKey: {},
-            path: info.path,
-            name: info.name,
-            value: '',
-            errorKey: '',
-            busy: false,
-          })
-        },
       }
     },
   }
 
   const loadFile = $derived.by(() => {
     void [protectionActions]
-    return async (result: OpenDocxResult) => {
+    return async (result: DocsOpenFile) => {
       bootHandledRef.current = true
       protectionActions.invalidate()
       const outcome = await loadFileImpl(fileCtxRef.current, result)
@@ -3406,65 +3008,21 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
-  const commitOpenedFile = $derived.by(() => {
-    void [loadFile]
-    return async (result: OpenDocxResult) => {
-      if (!result) return
-      await loadFile(result)
-    }
-  })
-
   $effect(() => {
-    void []
-    return untrack(() =>
-      host.onRenamedDocx(({ oldPath, newPath }) => {
-        setDoc((prev) =>
-          prev && prev.filePath === oldPath
-            ? {
-                ...prev,
-                filePath: newPath,
-                fileName: newPath.split(/[\\/]/).pop() ?? prev.fileName,
-              }
-            : prev,
-        )
-      }),
-    )
-  })
-
-  $effect(() => {
-    void [commitOpenedFile, editor, loadFile, resetFile]
+    void [editor]
     return untrack(() => {
       if (!editor) return
-      const unsubscribe = host.onOpenDocx((result) => {
-        void commitOpenedFile(result)
-      })
-      // With no pending file the window lands directly in the editor on a blank document
-      // (the AI panel carries the generate-from-prompt flow). StrictMode runs the mount
-      // effect twice but the pending queues can only be consumed once, so the consume
-      // Promise lives in a ref and its result is processed only once.
-      bootPendingRef.current ??= Promise.all([
-        host.consumePendingOpenDocx(),
-        // Still consume the one-shot new-blank flag so it doesn't leak into the next open
-        host.consumeNewBlankDoc(),
-        host.consumeAiDocContent(),
-      ])
-      void bootPendingRef.current
-        .then(async ([pending, , aiContent]) => {
+      // Settled after the current task: a prepared import (initializeDocument) that
+      // started meanwhile wins over the initial or blank document.
+      void Promise.resolve(host.initialFile)
+        .then(async (initial) => {
           if (disposed || editor.isDestroyed || bootHandledRef.current) return
           bootHandledRef.current = true
           // A failed open (corrupt file etc.) falls back to a blank document —
           // otherwise the tab shows "Opening…" forever with only a status-bar
           // line explaining why (a GenOffice issue).
-          // 'password': the prompt is up; its cancel path lands on blank instead.
-          const outcome = pending ? await loadFile(pending) : 'canceled'
+          const outcome = initial ? await loadFile(initial) : 'canceled'
           if (outcome === 'canceled') await resetFile()
-          if (aiContent && !pending) {
-            // fileCtxRef refreshes per render: wait until resetFile's setDoc landed
-            for (let i = 0; i < 100 && !fileCtxRef.current.doc; i++) {
-              await new Promise((resolve) => setTimeout(resolve, 20))
-            }
-            await applyAiDocContentImpl(fileCtxRef.current, aiContent)
-          }
         })
         // Open failures also land on a blank document, or the tab stays at "Opening…" forever
         .catch(() => {
@@ -3472,67 +3030,15 @@ export function createDocumentController(options: DocumentControllerOptions) {
           bootHandledRef.current = true
           void resetFile().catch(() => {})
         })
-      return unsubscribe
     })
   })
 
-  const openFile = $derived.by(() => {
-    void [commitOpenedFile]
-    return () =>
-      runGuardedCandidate(
-        () => host.confirmDocumentReplace(),
-        () => host.openDocx(),
-        commitOpenedFile,
-        replacesDocument,
-      )
-  })
+  /** The shell opens files and new documents in their own tabs. */
+  const openFile = () => host.requestOpen()
+  const newFile = () => host.requestNew()
 
-  const newFile = $derived.by(() => {
-    void [resetFile]
-    return () => {
-      if (webHost) {
-        window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'docs' } }))
-        return Promise.resolve(true)
-      }
-      return runGuardedDocumentAction(() => host.confirmDocumentReplace(), resetFile)
-    }
-  })
-
-  const openRecent = $derived.by(() => {
-    void [commitOpenedFile]
-    return (path: string) =>
-      runGuardedCandidate(
-        () => host.confirmDocumentReplace(),
-        () => host.openDocxPath(path),
-        commitOpenedFile,
-        replacesDocument,
-      )
-  })
-
-  const save = $derived.by(() => {
-    void []
-    return (saveAs: boolean, auto = false) => {
-      // the browser shell saves by capturing the document itself: building a DOCX
-      // here would be thrown away, and recovery autosave is the shell's
-      if (webHost) {
-        if (!auto) webHost.requestSave(saveAs)
-        return Promise.resolve(false)
-      }
-      return saveImpl(fileCtxRef.current, saveAs, auto)
-    }
-  })
-
-  const pendingSectionSaveRef = $state({ current: false })
-
-  $effect(() => {
-    void [pendingSectionSaveRef.current, doc?.filePath]
-    return untrack(() => {
-      if (pendingSectionSaveRef.current && doc?.filePath) {
-        pendingSectionSaveRef.current = false
-        void save(false, true)
-      }
-    })
-  })
+  /** The shell saves by capturing the document through the registered serializer. */
+  const save = (saveAs: boolean) => host.requestSave(saveAs)
 
   const effectiveSectPrXml = (idx: number): string | null => {
     const sec = sections[idx]
@@ -3640,7 +3146,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         nextColumn: t('appBreakNextPage'),
       }
       if (doc.filePath) {
-        pendingSectionSaveRef.current = true
         setStatus(t('appSectionBreakInserted', { type: labels[type] }))
       } else {
         setStatus(t('appSectionBreakPending'))
@@ -3876,8 +3381,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   $effect(() => {
     void [setZoteroDocumentData]
-    return untrack(() =>
-      host.onZoteroRequest(async (request) => {
+    return untrack(() => {
+      const zotero = host.zotero
+      return zotero?.onRequest(async (request) => {
         try {
           const activeEditor = editorRef.current
           if (!activeEditor) throw new Error('No active GladOffice document')
@@ -3892,16 +3398,16 @@ export function createDocumentController(options: DocumentControllerOptions) {
             })
           zoteroControllerRef.current = controller
           const result = await controller.handle(request)
-          host.respondToZotero({ requestId: request.requestId, ok: true, result })
+          zotero.respond({ requestId: request.requestId, ok: true, result })
         } catch (error) {
-          host.respondToZotero({
+          zotero.respond({
             requestId: request.requestId,
             ok: false,
             error: error instanceof Error ? error.message : String(error),
           })
         }
-      }),
-    )
+      })
+    })
   })
 
   $effect(() => {
@@ -4006,12 +3512,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const exportPdf = $derived.by(() => {
     void []
-    return (outPath?: string) => exportPdfImpl(fileCtxRef.current, outPath)
+    return (take?: PdfTake) => exportPdfImpl(fileCtxRef.current, take)
   })
 
   const exportHtml = $derived.by(() => {
     void []
-    return (outPath?: string) => exportHtmlImpl(fileCtxRef.current, outPath)
+    return () => exportHtmlImpl(fileCtxRef.current)
   })
 
   const exportImages = $derived.by(() => {
@@ -4026,13 +3532,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const documentCommands = $derived.by(() => {
     void [exportHtml, printDoc, exportPdf, exportImages]
-    // a browser host writes PDF and page-image bytes itself (docs-pdf-export.md)
-    const pdfExport = (host as { pdfFromPreview?: boolean }).pdfFromPreview === true
     return (() =>
       createDocumentCommands({
         hasDocument: () => !!fileCtxRef.current.doc,
         print: printDoc,
-        ...(pdfExport ? { exportPdf: () => exportPdf(), exportImages: () => exportImages() } : {}),
+        exportPdf: () => exportPdf(),
+        exportImages: () => exportImages(),
         exportHtml: () => exportHtml(),
         preferences: () => setShowPreferences(true),
         shortcuts: () => setShowShortcuts(true),
@@ -4060,17 +3565,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
       }
       window.addEventListener('keydown', onKeyDown)
       return () => window.removeEventListener('keydown', onKeyDown)
-    })
-  })
-
-  $effect(() => {
-    void [exportPdf, exportImages]
-    return untrack(() => {
-      return exposeLegacyWindow({
-        __exportPdf: exportPdf,
-        __exportImages: exportImages,
-        __openPagePreview: () => setShowPagePreview(true),
-      })
     })
   })
 
@@ -4115,7 +3609,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
           setStatus(t('appExportPdfFailed', { error: 'pagination preview produced no pages' }))
           return
         }
-        void exportPdf(pending.outPath).then(pending.resolve, () => pending.resolve(false))
+        void exportPdf(pending.take).then(pending.resolve, () => pending.resolve(false))
       }, 1200)
       return () => window.clearTimeout(timer)
     })
@@ -4145,13 +3639,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const reviewCtxRef = {
     get current(): ReviewContext {
       return {
-        pickComparisonFile: async () => {
-          if (webHost) return webHost.pickComparisonFile()
-          const other = await host.openDocx()
-          if (!other) return null
-          if ('needsPassword' in other) throw new Error(t('appDocPwdTitle'))
-          return { name: other.name, bytes: await fetchDocBytes(other.dataUrl) }
-        },
+        pickComparisonFile: () => host.pickComparisonFile(),
         editor,
         doc,
         dirtyRef,
@@ -5127,12 +4615,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
-  const anyDirtyRef = {
-    get current() {
-      return hasUnsavedChanges
-    },
-  }
-
   let acknowledgedSave = $state.raw<DocumentSaveSnapshot | null>(null)
   const pendingSerializations: Array<{ bytes: Uint8Array; receipt: DocumentSaveReceipt }> = []
   const receipts = new WeakMap<
@@ -5191,9 +4673,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
           path: input.file.id,
           name: input.file.name,
           hash: input.file.id,
-          dataUrl: '',
+          bytes: input.docxBytes,
         },
-        { bytes: input.docxBytes, parsed: input.parsed, isCurrent },
+        { parsed: input.parsed, isCurrent },
       )
       if (outcome !== 'ok' || !isCurrent() || doc?.parsed !== input.parsed) return false
       await waitForFullContent(editor.view)
@@ -5214,11 +4696,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
           .run()
       }
       dirtyRef.current = false
-      saveIncompleteRef.current = false
       pendingSerializations.splice(0, pendingSerializations.length)
       acknowledgedSave = snapshotFor(fileCtxRef.current)
       forceRender()
-      webHost?.onDirty(false)
+      host.onDirty(false)
       return true
     } finally {
       if (generation === preparedGeneration) {
@@ -5281,12 +4762,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
     if (
       result.clean !== false &&
       documentSaveSnapshotsEqual(snapshot, snapshotFor(fileCtxRef.current))
-    ) {
+    )
       dirtyRef.current = false
-      saveIncompleteRef.current = false
-    }
     forceRender()
-    webHost?.onDirty(hasUnsavedChanges)
+    host.onDirty(hasUnsavedChanges)
     return true
   }
 
@@ -5325,7 +4804,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       removePersonalInfo,
     ]
     return untrack(() => {
-      webHost?.onDirty(hasUnsavedChanges)
+      host.onDirty(hasUnsavedChanges)
     })
   })
 
@@ -5333,73 +4812,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void [editor, doc, docLoading]
     return untrack(() => {
       if (!editor || !doc || docLoading) return
-      return webHost?.register(serializeDocument)
-    })
-  })
-
-  $effect(() => {
-    void [doc, save, autoSave]
-    return untrack(() => {
-      const offCheck = host.onCloseCheck?.(() => {
-        host.reportCloseCheck({
-          dirty: !!doc && hasUnsavedChanges,
-          autoSave: autoSave && !!doc?.filePath,
-          filePath: doc?.filePath ?? null,
-        })
-      })
-      const offSave = host.onCloseSaveRequest?.(() => {
-        // Closing must not report success while edits are still unpersisted, so a
-        // save that raced with typing is retried until the file catches up.
-        // save(false) never prompts — a pathless first save lands silently in the
-        // default folder — so retrying is always safe; reporting "persisted" just
-        // because the snapshot had no path yet would close over mid-save edits.
-        void saveUntilPersisted({
-          save: () => save(false),
-          wasIncomplete: () => saveIncompleteRef.current,
-          hasPath: () => true,
-        }).then(
-          (ok) => host.reportCloseSaveResult(ok === true),
-          () => host.reportCloseSaveResult(false),
-        )
-      })
-      return () => {
-        offCheck?.()
-        offSave?.()
-      }
-    })
-  })
-
-  $effect(() => {
-    void [tornDown, autoSave, doc, editor, save]
-    return untrack(() => {
-      if (tornDown || !autoSave || !doc || !doc.filePath) return
-      const tick = () => {
-        if (!hasUnsavedChanges) return
-        if (editor?.view.composing) return // don't interrupt IME input
-        const active = document.activeElement as HTMLElement | null
-        if (active?.closest('td[contenteditable], .doc-textbox')) return // mid in-place edit
-        void save(false, true)
-      }
-      const id = window.setInterval(tick, 30_000)
-      window.addEventListener('blur', tick)
-      return () => {
-        window.clearInterval(id)
-        window.removeEventListener('blur', tick)
-      }
-    })
-  })
-
-  $effect(() => {
-    void [editor, save]
-    return untrack(() => {
-      const handler = () => {
-        const cur = fileCtxRef.current
-        if (!cur.doc || cur.doc.filePath || !anyDirtyRef.current) return
-        if (editor?.view.composing) return
-        void save(false, true)
-      }
-      window.addEventListener('ai-docs-run-done', handler)
-      return () => window.removeEventListener('ai-docs-run-done', handler)
+      return host.register(serializeDocument)
     })
   })
 
@@ -5688,207 +5101,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     })
   })
 
-  $effect(() => {
-    void [
-      editor,
-      doc,
-      newFile,
-      openFile,
-      openRecent,
-      save,
-      exportPdf,
-      exportHtml,
-      exportImages,
-      printDoc,
-      zoomFit,
-      openStats,
-      startNewComment,
-      runAiProofread,
-      toggleTableGridlines,
-      tableSectionWidthPx,
-      updateDarkPage,
-      documentCommands,
-    ]
-    return untrack(() => {
-      return host.onMenuCommand((command, payload) => {
-        const align = (value: 'left' | 'center' | 'right' | 'justify') =>
-          editor && setSelectionAlign(editor, value)
-        switch (command) {
-          case 'new':
-            void newFile()
-            break
-          case 'open':
-            void openFile()
-            break
-          case 'open-path':
-            if (payload) void openRecent(payload)
-            break
-          case 'save':
-            void save(false)
-            break
-          case 'save-as':
-            void save(true)
-            break
-          case 'undo':
-            editor?.chain().focus().undo().run()
-            break
-          case 'redo':
-            editor?.chain().focus().redo().run()
-            break
-          case 'zoom-in':
-          case 'zoom-out':
-          case 'zoom-100':
-          case 'shortcuts':
-          case 'preferences':
-          case 'print':
-          case 'export-html':
-            void documentCommands.execute(command)
-            break
-          case 'zoom-set':
-            if (payload) setZoom(clampDocsZoom(Number(payload)))
-            break
-          case 'zoom-page-width':
-            zoomFit('width')
-            break
-          case 'zoom-whole-page':
-            zoomFit('page')
-            break
-          case 'toggle-ai':
-            launchAgent('compose')
-            break
-          case 'toggle-dark':
-            updateDarkPage(!darkPageRef.current)
-            break
-          case 'insert-table':
-            // Word semantics: the menu opens the Insert Table dialog (custom rows/cols)
-            if (editor && doc) setShowTableModal(true)
-            break
-          case 'insert-image':
-            if (editor && doc) void pickDocumentImage()
-            break
-          case 'insert-page-break':
-            if (editor && doc) insertPageBreakAt(editor)
-            break
-          case 'insert-link':
-            if (editor && doc) setShowLinkModal(true)
-            break
-          case 'insert-equation':
-            if (editor && doc) setShowEquationModal(true)
-            break
-          // Menu parity with the shortcuts and the right-click menu
-          case 'insert-comment':
-            if (editor && doc) {
-              setShowComments(true)
-              startNewComment()
-            }
-            break
-          case 'font-dialog':
-            if (doc) setShowFontDialog(true)
-            break
-          case 'paragraph-dialog':
-            if (doc) setShowParaDialog(true)
-            break
-          case 'word-count':
-            if (doc) openStats()
-            break
-          case 'ai-proofread':
-            if (doc) runAiProofread()
-            break
-          case 'autocorrect-options':
-            setShowAutoCorrect(true)
-            break
-          case 'table-gridlines':
-            toggleTableGridlines()
-            break
-          case 'table-insert-cells':
-          case 'table-delete-cells':
-          case 'table-split-cells':
-          case 'table-properties':
-            if (!editor || !doc || !editableOrToast(editor)) break
-            if (!ensureCaretInTable(editor.state, editor.view.dispatch)) {
-              showToast(t('ribbonNotInTable'), 'error')
-              break
-            }
-            tableDialogOptions = {}
-            setTableDialog(
-              command === 'table-insert-cells'
-                ? 'insertCells'
-                : command === 'table-delete-cells'
-                  ? 'deleteCells'
-                  : command === 'table-split-cells'
-                    ? 'splitCells'
-                    : 'properties',
-            )
-            break
-          default:
-            if (command.startsWith('table-')) {
-              if (!editor || !doc) break
-              // selecting is fine on a read-only document; everything else edits
-              if (!command.startsWith('table-select-') && !editableOrToast(editor)) break
-              if (!ensureCaretInTable(editor.state, editor.view.dispatch)) {
-                showToast(t('ribbonNotInTable'), 'error')
-                break
-              }
-              editor.view.focus()
-              const cmd = TABLE_MENU_COMMANDS[command]?.(tableSectionWidthPx)
-              if (command === 'table-distribute-rows') distributeRowsEvenly(editor.view)
-              else if (cmd) cmd(editor.state, editor.view.dispatch)
-            }
-            break
-          // menu accelerators reach the strip / textbox editor that has focus, like the ribbon
-          case 'bold':
-            ;(getActiveSubEditor() ?? editor)?.chain().focus().toggleMark('bold').run()
-            break
-          case 'italic':
-            ;(getActiveSubEditor() ?? editor)?.chain().focus().toggleMark('italic').run()
-            break
-          case 'underline':
-            ;(getActiveSubEditor() ?? editor)?.chain().focus().toggleMark('underline').run()
-            break
-          case 'align-left':
-            align('left')
-            break
-          case 'align-center':
-            align('center')
-            break
-          case 'align-right':
-            align('right')
-            break
-          case 'align-justify':
-            align('justify')
-            break
-          case 'page-setup':
-            setRibbonTabRequest({ tab: 'layout', nonce: Date.now() })
-            break
-          case 'find':
-            if (doc) {
-              setShowFind(true)
-              setFindFocusInput((n) => n + 1)
-            }
-            break
-          case 'replace':
-            if (doc) {
-              setShowFind(true)
-              setFindFocusReplace((n) => n + 1)
-            }
-            break
-          case 'goto':
-            if (doc) {
-              setShowFind(true)
-              setFindFocusGoTo((n) => n + 1)
-            }
-            break
-          case 'export-pdf':
-            void exportPdf()
-            break
-          case 'export-images':
-            void exportImages()
-            break
-        }
-      })
-    })
-  })
-
   const jumpToAnchor = $derived.by(() => {
     void [doc]
     return (anchor: string, tocTitle = '') => {
@@ -5954,16 +5166,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
     return (e: DocumentMouseEvent) => {
       if (readMode || isProtected) return
       if (!(e.target as HTMLElement).closest('.doc-page')) return
-      if (webHost) {
-        // A browser shows its own menu unless prevented. Shift+right-click
-        // keeps it, the only place its spelling suggestions appear.
-        if (e.shiftKey && (e.clientX !== 0 || e.clientY !== 0)) return
-        e.preventDefault()
-      }
-      // desktop: no preventDefault: Blink must still request a context menu so
-      // the main process receives the misspelling data it relays to this menu
-      const seq = ++ctxSeq.current
-      host.claimContextMenu?.(seq)
+      // A browser shows its own menu unless prevented. Shift+right-click
+      // keeps it, the only place its spelling suggestions appear.
+      if (e.shiftKey && (e.clientX !== 0 || e.clientY !== 0)) return
+      e.preventDefault()
       // keyboard-invoked (Shift+F10 / menu key): no pointer, open at the caret
       const fromKeyboard = e.clientX === 0 && e.clientY === 0
       let x = e.clientX
@@ -6030,7 +5236,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
               tocTitle: tocLine.dataset.tocTitle ?? '',
             }
           : null
-      setCtxMenu({ x, y, seq, pos, imageSrc, link })
+      setCtxMenu({ x, y, pos, imageSrc, link })
     }
   })
 
@@ -6241,30 +5447,18 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   $effect(() => {
-    void []
-    return untrack(() => {
-      return exposeLegacyWindow({
-        __gladofficeControl: (req: ControlRequest) => handleDocsControl(req, editor, doc !== null),
-      })
-    })
-  })
-
-  $effect(() => {
     void [editor]
     return untrack(() => (editor ? installSelectionBar(editor) : undefined))
   })
 
   $effect(() => {
-    void [editor, openRecent, save, status, exportPdf, exportHtml]
+    void [editor, status, exportHtml]
     return untrack(() => {
-      return exposeLegacyWindow({
+      return exposeOnWindow({
         __gladofficeDocs: {
           editor,
-          openPath: (path: string) => openRecent(path),
-          save: () => save(false),
           getStatus: () => status,
-          exportPdfTo: (path: string) => exportPdf(path),
-          exportHtmlTo: (path: string) => exportHtml(path),
+          exportHtml: () => exportHtml(),
         },
       })
     })
@@ -6758,7 +5952,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     ].join(' '),
   )
   return {
-    webHost,
     serializeDocument,
     captureSaveReceipt,
     initializeDocument,
@@ -6767,7 +5960,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get disposed() {
       return disposed
     },
-    control: (request: ControlRequest) => handleDocsControl(request, editor, doc !== null),
     get twipsToPx() {
       return twipsToPx
     },
@@ -6880,17 +6072,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setDocLoading() {
       return setDocLoading
     },
-    get bootPendingRef() {
-      return bootPendingRef
-    },
     get bootHandledRef() {
       return bootHandledRef
-    },
-    get docPwdPrompt() {
-      return docPwdPrompt
-    },
-    get setDocPwdPrompt() {
-      return setDocPwdPrompt
     },
     get showProtectDialog() {
       return showProtectDialog
@@ -6903,12 +6086,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get setModifyPwdPrompt() {
       return setModifyPwdPrompt
-    },
-    get _recent() {
-      return _recent
-    },
-    get setRecent() {
-      return setRecent
     },
     get spellcheck() {
       return spellcheck
@@ -7585,21 +6762,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setCompareResult() {
       return setCompareResult
     },
-    get desktopAutoSave() {
-      return desktopAutoSave
-    },
-    get setAutoSave() {
-      return setAutoSave
-    },
-    get autoSave() {
-      return autoSave
-    },
-    get tornDown() {
-      return tornDown
-    },
-    get setTornDown() {
-      return setTornDown
-    },
     get editQueue() {
       return editQueue
     },
@@ -7684,9 +6846,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setCtxMenu() {
       return setCtxMenu
     },
-    get ctxSeq() {
-      return ctxSeq
-    },
     get viewImage() {
       return viewImage
     },
@@ -7740,12 +6899,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get dirtyRef() {
       return dirtyRef
-    },
-    get saveInFlightRef() {
-      return saveInFlightRef
-    },
-    get saveIncompleteRef() {
-      return saveIncompleteRef
     },
     get editorRef() {
       return editorRef
@@ -7808,24 +6961,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setHfDistance() {
       return setHfDistance
     },
-    get spellcheckWasOn() {
-      return spellcheckWasOn
-    },
-    get respellKickBusy() {
-      return respellKickBusy
-    },
-    get respellNonce() {
-      return respellNonce
-    },
-    get setRespellNonce() {
-      return setRespellNonce
-    },
-    get respellNonceSeen() {
-      return respellNonceSeen
-    },
-    get spellDiag() {
-      return spellDiag
-    },
     get zoomAnchorRef() {
       return zoomAnchorRef
     },
@@ -7877,23 +7012,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get resetFile() {
       return resetFile
     },
-    get commitOpenedFile() {
-      return commitOpenedFile
-    },
     get openFile() {
       return openFile
     },
     get newFile() {
       return newFile
     },
-    get openRecent() {
-      return openRecent
-    },
     get save() {
       return save
-    },
-    get pendingSectionSaveRef() {
-      return pendingSectionSaveRef
     },
     get effectiveSectPrXml() {
       return effectiveSectPrXml
@@ -8172,9 +7298,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get runAiProofread() {
       return runAiProofread
-    },
-    get anyDirtyRef() {
-      return anyDirtyRef
     },
     get hasUnsavedChanges() {
       return hasUnsavedChanges

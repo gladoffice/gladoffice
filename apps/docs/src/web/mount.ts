@@ -9,7 +9,6 @@ import {
   type EditorSaveOptions,
   type OfficeFile,
 } from '@gladoffice/platform'
-import type { DesktopApi, OpenDocxResult } from '@gladoffice/docs-core/shared/ipc'
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
@@ -27,17 +26,14 @@ import {
   isByteBuffer,
   applyBrowserPreferences,
   failure,
-  noEvent,
   requestShellSave,
   readImageBytes,
   signal,
-  unsupported,
 } from './shared'
-import type { DocsSerialization, DocsWebHost } from './host'
+import type { DocsHost, DocsSerialization } from './host'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
-import { createPdfExportHost } from './pdf-export/host'
 import {
   docsFormatForName,
   docsMimeType,
@@ -212,10 +208,7 @@ export async function mountEditor(
       if (previousWeb === undefined) delete document.documentElement.dataset.gladofficeWeb
       else document.documentElement.dataset.gladofficeWeb = previousWeb
     })
-    const session = createSession({ ...context, file: sourceFile }, sourceFormat, mime, {
-      listenForSaves: false,
-    })
-    cleanups.push(() => session.dispose())
+    const session = createSession({ ...context, file: sourceFile }, sourceFormat, mime)
     const common = commonApi(context, () =>
       controller && !controller.editor.isDestroyed
         ? currentDocGeneration(controller.editor)
@@ -266,155 +259,65 @@ export async function mountEditor(
     }
     let serializer: (() => Promise<DocsSerialization>) | undefined
     const ready = signal()
-    const closeCheck = signal()
     const teardown = signal()
-    const menu = signal<[string, string?]>()
-    const dataUrl = context.file && !textFile ? session.objectUrl(editingBytes!) : undefined
-    const open: OpenDocxResult =
-      context.file && !textFile
-        ? { path: session.path, name: session.name, dataUrl: dataUrl!, hash: context.file.id }
-        : null
-    let pending = open
-    // File > Export PDF and page images: real bytes from the preview's sheets
-    const pdfExport = createPdfExportHost({
-      context,
-      root: () => container,
-      owner: () => {
-        const editor = controller?.editor
-        if (disposed || !editor || editor.isDestroyed) return null
-        const generation = currentDocGeneration(editor)
-        return () =>
-          !disposed &&
-          !editor.isDestroyed &&
-          controller?.editor === editor &&
-          currentDocGeneration(editor) === generation
-      },
-    })
     const askShellToSave = (saveAs: boolean) => {
       if (context.request) context.request(saveAs ? 'save-as' : 'save')
       else requestShellSave(saveAs)
     }
-    const requestSave = async (_name?: unknown, _bytes?: unknown, auto?: unknown) => {
-      if (auto !== true) askShellToSave(false)
-      return { ok: false }
-    }
-    const requestSaveAs = async () => {
-      askShellToSave(true)
-      return { ok: false }
-    }
-    const requestOpen = async () => {
-      if (context.request) context.request('open')
-      else window.dispatchEvent(new CustomEvent('gladoffice-open-request'))
-      return null
-    }
-    const desktop = {
-      ...common,
-      getSystemLocale: async () => navigator.language,
-      openDocx: requestOpen,
-      openDocxPath: requestOpen,
-      confirmDocumentReplace: async () =>
-        context.platform.dialogs.confirm('Replace this document? Unsaved changes will be lost.'),
-      openDocxDecrypt: async () => ({
-        ok: false,
-        reason: 'unsupported',
-        error: 'Encrypted DOCX files must be decrypted before opening in the browser.',
-      }),
-      convertAltChunkHtml: async () => null,
-      // the protection dialog shows its own translated error for { ok: false }
-      setDocPassword: async () => ({ ok: false }),
-      docPasswordIntentRevision: async () => 0,
-      discardDocPasswordIntents: async () => ({ ok: true }),
-      consumePendingOpenDocx: async () => {
-        const result = pending
-        pending = null
-        return result
-      },
-      consumeNewBlankDoc: async () => !context.file,
-      consumeAiDocContent: async () => null,
-      onOpenDocx: noEvent,
-      onRenamedDocx: noEvent,
-      createDocument: async () => failure('Creating another document from the legacy AI tool'),
-      saveDocx: requestSave,
-      saveDocxAs: requestSaveAs,
-      saveDocxNew: requestSave,
-      saveDocxTo: async () => failure('Saving to an OS path'),
-      writeRecoveryCopy: async (_path: string, data: ArrayBuffer) => {
-        if (outputReservation.held) return { ok: false }
-        if (markdown) {
-          const capture = await markdown.serialize()
-          if (!capture.ok) return { ok: false }
-          await context.platform.autosave.put(capture.file)
-          return { ok: true }
+    let lastTitle = session.name
+    const host: DocsHost = {
+      initialFile:
+        context.file && !textFile
+          ? {
+              path: session.path,
+              name: session.name,
+              hash: context.file.id,
+              bytes: editingBytes!.slice(),
+            }
+          : null,
+      register(fn) {
+        serializer = fn
+        if (!markdown) loading = false
+        reportDirty(controller?.hasUnsavedChanges ?? false)
+        ready.emit()
+        return () => {
+          if (serializer === fn) serializer = undefined
         }
-        if (isDocsLegacy(sourceFormat)) {
-          const source = session.file
-          const converted = await convert(
-            {
-              direction: 'export',
-              format: sourceFormat,
-              bytes: new Uint8Array(data),
-              isCurrent: () => !disposed && session.file === source,
-            },
-            false,
-          )
-          await session.recover(converted.bytes)
-        } else await session.recover(new Uint8Array(data))
-        return { ok: true }
       },
-      onTeardown: teardown.subscribe,
-      respellKick: async () => {}, // Native browser spellcheck already runs without injected keystrokes.
-      spellDiag: () => {}, // No telemetry or on-disk diagnostic log.
-      armContextMenu: () => {},
-      claimContextMenu: () => {},
-      onContextMenuRequest: noEvent,
-      spellAddWord: async () => {
-        await context.platform.dialogs.alert(
-          'Use your browser’s spelling context menu to add a word.',
-        )
-        return false
+      onDirty: reportDirty,
+      onTitle(title) {
+        if (disposed || title === lastTitle) return
+        lastTitle = title
+        context.onTitle(title)
       },
-      spellIgnoreWord: async () => false,
-      spellReplace: async () => unsupported('Native spelling replacement'),
-      spellLanguages: async () => ({ active: [navigator.language], available: [] }),
-      spellSetLanguages: async () => ({ active: [navigator.language], available: [] }),
-      getRecentFiles: async () => [], // The suite home owns browser recents.
+      requestSave: askShellToSave,
+      requestOpen() {
+        if (context.request) context.request('open')
+        else window.dispatchEvent(new CustomEvent('gladoffice-open-request'))
+      },
+      requestNew() {
+        window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'docs' } }))
+      },
+      async openCopy() {
+        if (disposed) return
+        if (!context.openNew) throw new Error('Opening a derived document is not available.')
+        await enqueue(async () => {
+          const file = await captureCurrent(true, true)
+          if (disposed) return
+          context.openNew!({ ...file, id: crypto.randomUUID(), bytes: file.bytes.slice() })
+        })
+      },
+      async exportFile(file) {
+        const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
+        if (context.exportFile) return context.exportFile(exported)
+        await context.platform.files.export(exported)
+        return true
+      },
+      pickComparisonFile: async () =>
+        (await context.platform.files.open({ accept: ['.docx', '.docm', '.dotx', '.dotm'] }))[0] ??
+        null,
       pickImage: common.pickImageData,
-      fontMetrics: async () => null, // Canvas + bundled metric-compatible fonts remain available.
-      print: async () => {
-        window.print()
-        return { ok: true }
-      },
-      ...pdfExport,
-      exportHtml: async (defaultName: string, html: string) => {
-        const editor = controller?.editor
-        if (disposed || !editor || editor.isDestroyed) return { ok: false }
-        const generation = currentDocGeneration(editor)
-        const isCurrent = () =>
-          !disposed &&
-          !editor?.isDestroyed &&
-          controller?.editor === editor &&
-          currentDocGeneration(editor) === generation
-        const file = {
-          id: crypto.randomUUID(),
-          name:
-            defaultName.replace(
-              /\.(?:docx|docm|dotx|dotm|md|markdown|txt|html?|doc|odt|rtf)$/i,
-              '',
-            ) + '.html',
-          bytes: new TextEncoder().encode(html),
-          mimeType: 'text/html',
-          lastModified: Date.now(),
-        }
-        try {
-          if (context.exportFile) {
-            if (!(await context.exportFile(file))) return { ok: false }
-          } else await context.platform.files.export(file)
-          return isCurrent() ? { ok: true, path: file.name } : { ok: false }
-        } catch (error) {
-          if (!isCurrent() || isPlatformCancellation(error)) return { ok: false }
-          throw error
-        }
-      },
+      saveImageAs: common.saveImageAs,
       async copyImageToClipboard(src: string) {
         try {
           if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')
@@ -427,55 +330,13 @@ export async function mountEditor(
           return false
         }
       },
-      openNewTab: async (openPath?: string | null) => {
-        if (disposed) return
-        if (!openPath) {
-          window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'docs' } }))
-          return
-        }
-        if (!context.openNew) unsupported('Opening a derived document')
-        await enqueue(async () => {
-          const file = await captureCurrent(true, true)
-          if (disposed) return
-          context.openNew!({ ...file, id: crypto.randomUUID(), bytes: file.bytes.slice() })
-        })
-      },
-      listDocsTabs: async () => [],
-      focusDocsTab: async () => unsupported('Native window switching; use suite tabs'),
-      onMenuCommand: menu.subscribe,
-      onCloseCheck: closeCheck.subscribe,
-      reportCloseCheck: (state: { dirty: boolean }) => reportDirty(state.dirty),
-      onCloseSaveRequest: noEvent,
-      reportCloseSaveResult: () => {},
-      reportViewMenuState: () => {},
-      zoteroCommand: async () => ({
-        ok: false,
-        errorCode: 'connection-refused',
-        error: 'The desktop Zotero integration is unavailable in the browser.',
-      }),
-      onZoteroRequest: noEvent,
-      respondToZotero: () => unsupported('Desktop Zotero integration'),
-    } as unknown as DesktopApi
-    const previous = window.desktop
-    window.desktop = desktop
-    cleanups.push(() => {
-      if (window.desktop === desktop) window.desktop = previous
-    })
-    const webHost: DocsWebHost = {
-      pickComparisonFile: async () =>
-        (await context.platform.files.open({ accept: ['.docx', '.docm', '.dotx', '.dotm'] }))[0] ??
-        null,
-      register(fn) {
-        serializer = fn
-        if (!markdown) loading = false
-        reportDirty(controller?.hasUnsavedChanges ?? false)
-        ready.emit()
-        return () => {
-          if (serializer === fn) serializer = undefined
-        }
-      },
-      onDirty: reportDirty,
-      requestSave: askShellToSave,
+      // AI tool services docs-core reads from a bound editor
+      fetchImage: common.fetchImage,
+      webSearch: common.webSearch,
+      imageSearch: common.imageSearch,
+      analyzeMedia: common.analyzeMedia,
+      aiGenerateImage: common.aiGenerateImage,
+      createDocument: async () => failure('Creating another document from the legacy AI tool'),
     }
     await applyBrowserPreferences(common)
     setLang(currentLanguage)
@@ -483,8 +344,7 @@ export async function mountEditor(
     cleanups.push(installScreenTips())
     cleanups.push(installEditState())
     const props = createComponentProps<BrowserDocsProps>({
-      host: desktop,
-      webHost,
+      host,
       lang: currentLanguage,
       markdown: markdownFile,
       aiAvailable: document.documentElement.dataset.gladofficeAi === 'on',
@@ -511,18 +371,6 @@ export async function mountEditor(
       attributeFilter: ['data-gladoffice-ai'],
     })
     context.onTitle(session.name)
-    let lastTitle = session.name
-    const titleObserver = new MutationObserver(() => {
-      if (document.title && document.title !== lastTitle && document.title !== 'GladOffice Docs') {
-        lastTitle = document.title
-        context.onTitle(lastTitle)
-      }
-    })
-    cleanups.push(() => titleObserver.disconnect())
-    titleObserver.observe(document.querySelector('title') ?? document.head, {
-      childList: true,
-      subtree: true,
-    })
     const closedError = () => new Error(translate(currentLanguage, 'appDocsClosed'))
     const waitUntilReady = async () => {
       if (disposed) throw closedError()

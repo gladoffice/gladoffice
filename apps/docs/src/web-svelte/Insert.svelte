@@ -61,7 +61,7 @@
     isProtected: boolean
     commentsAllowed: boolean
     onTableInserted: () => void
-    pickImage?: () => Promise<PickImageResult | null>
+    pickImage: () => Promise<PickImageResult | null>
     onError?: (error: unknown) => void
     documentKey?: unknown
     readOnly?: boolean

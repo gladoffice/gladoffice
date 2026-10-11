@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const it = {
@@ -59,8 +55,6 @@ export const it = {
   appNewDocCreated: 'Documento vuoto creato. Descrivi cosa generare nel pannello IA a sinistra.',
   appNewFailed: 'Creazione del documento non riuscita: {error}',
   appSaveFailed: 'Salvataggio non riuscito: {error}',
-  appAutoSavedAt: 'Salvato automaticamente ({time})',
-  appSaved: 'Salvato',
   appSectionBreakInserted: 'Interruzione di sezione inserita ({type})',
   appSectionBreakPending:
     'Interruzione di sezione inserita; la nuova sezione avrà effetto dopo il salvataggio',
@@ -91,7 +85,6 @@ export const it = {
   appExportHtml: 'Esporta HTML…',
   appExportPdfFailed: 'Esportazione PDF non riuscita: {error}',
   appExportHtmlFailed: 'Esportazione HTML non riuscita: {error}',
-  appPrintGroupFailed: 'stampa del gruppo di pagine non riuscita',
   appPrintTitle: 'Stampa',
   appPrintProgress: 'Preparazione della stampa…',
   appPrintRange: 'Intervallo',
@@ -115,8 +108,6 @@ export const it = {
   appExportImagesFailed: 'Esportazione delle immagini non riuscita: {error}',
   appExportImagesCanceled: 'Esportazione immagini annullata',
   appExportImages: 'Esporta pagine come immagini…',
-  appMixedExportOpening:
-    "Formati carta misti: apertura dell'anteprima di impaginazione per esportare unendo per pagina…",
   appSelectTextToComment: 'Seleziona prima il testo da commentare',
   appCommentSelectionLost: 'La selezione non è più valida; riseleziona il testo da commentare',
   appCommentAdded: 'Commento aggiunto; scritto nel documento al salvataggio',
@@ -215,22 +206,15 @@ export const it = {
   appInsertEndnote: 'Inserisci nota di chiusura',
   appFootnotePlaceholder: 'Testo della nota a piè di pagina…',
   appEndnotePlaceholder: 'Testo della nota di chiusura…',
-  appAutoSave: 'Salvataggio automatico',
-  appAutoSaveTip: 'Salvataggio automatico (ogni 30 secondi e quando la finestra perde il focus)',
   appSaveShortcutTip: 'Salva (⌘S)',
   appUndo: 'Annulla',
   appRedo: 'Ripristina',
   appStartOpening: 'Apertura…',
-  appDocPwdTitle: 'Protetto da password',
-  appDocPwdBody: '"{name}" è protetto da password. Inserisci la password per aprirlo.',
   appDocPwdLabel: 'Password',
-  appDocPwdPlaceholder: 'Inserisci la password di apertura',
   appModifyPwdPlaceholder: 'Inserisci la password di modifica',
   appPwdShow: 'Mostra password',
   appPwdHide: 'Nascondi password',
   appDocPwdWrong: 'La password non è corretta. Riprova.',
-  appDocPwdUnsupported:
-    'Impossibile decrittografare il documento: lo schema di crittografia non è supportato (ad es. crittografia con account WPS). Rimuovi la crittografia nell’app originale e riprova.',
   appEncConfirmLabel: 'Conferma password',
   appEncMismatch: 'Le password non corrispondono',
   appSplitPaneLabel: 'Riquadro diviso (anteprima in sola lettura, scorrimento indipendente)',
@@ -333,10 +317,6 @@ export const it = {
   appAdjustListIndents: 'Regola rientri elenco…',
   appChangeListLevel: 'Cambia livello elenco',
   appNumberingValueSet: 'Valore numerazione impostato su {value}',
-  appSpellNoSuggestions: 'Nessun suggerimento',
-  appSpellAddToDictionary: 'Aggiungi al dizionario',
-  appSpellIgnoreAll: 'Ignora tutto',
-  appSpellLanguage: 'Lingua',
   appSynonyms: 'Sinonimi',
   appSynonymsPrompt:
     'Quali sinonimi o espressioni simili migliori esistono per "{text}"? Elencane 3-5 con una breve spiegazione delle differenze; non modificare il documento.',
@@ -550,6 +530,4 @@ export const it = {
     'Il documento è ancora in apertura. Riprova a salvare quando sarà stato caricato.',
   appDocsClosed: 'Questo documento è chiuso.',
   appDocsSaveAsUnsupported: 'Docs non può salvare come {format}.',
-  appExportNoPages: 'L’anteprima delle pagine non contiene pagine da esportare.',
-  appExportImagesEnded: 'L’esportazione delle immagini delle pagine è terminata.',
 } satisfies Record<keyof typeof zh, string>

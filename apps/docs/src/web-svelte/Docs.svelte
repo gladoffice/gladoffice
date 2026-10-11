@@ -5,8 +5,7 @@
   import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'
   import AiAskPopover from './AiAskPopover.svelte'
   import type { Lang } from '@gladoffice/i18n'
-  import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
-  import type { DocsWebHost } from '../web/host'
+  import type { DocsHost } from '../web/host'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import {
     createDocumentController,
@@ -59,33 +58,28 @@
   import type { MarkdownInsertRequest } from '../renderer/markdown-tools'
   let {
     host,
-    webHost,
     lang,
     onReady,
     aiAvailable = false,
     active = true,
     markdown = false,
-    legacyWindowBridge = false,
   }: {
-    host: DesktopApi
-    webHost?: DocsWebHost
+    host: DocsHost
     lang: Lang
     onReady?: (controller: DocumentController) => void
     aiAvailable?: boolean
     active?: boolean
     markdown?: boolean
-    legacyWindowBridge?: boolean
   } = $props()
   let root: HTMLDivElement
   const vm = createDocumentController({
     host: untrack(() => host),
-    webHost: untrack(() => webHost),
     lang: () => lang,
     root: () => root ?? null,
     aiAvailable: () => aiAvailable,
     active: () => active,
-    legacyWindowBridge: untrack(() => legacyWindowBridge),
   })
+  const zotero = untrack(() => host.zotero)
   const t: TFunc = (key, values) => translate(lang, key, values)
   let rootClick: MouseEvent | undefined
   let readModeFocusRequest: Element | null | undefined
@@ -180,12 +174,6 @@
     disabled={!vm.hasDoc || !vm.histState.canRedo}
     onclick={() => vm.editor?.chain().focus().redo().run()}
     ><QuickActionIcon size={16} kind="redo" /></button
-  ><label class={`autosave-toggle ${vm.autoSave ? 'on' : ''}`} data-tip={t('appAutoSaveTip')}
-    ><span class="autosave-knob"></span><span class="autosave-text">{t('appAutoSave')}</span><input
-      type="checkbox"
-      checked={vm.autoSave}
-      onchange={(e) => vm.setAutoSave(e.currentTarget.checked)}
-    /></label
   ><span class="qa-sep" aria-hidden="true"></span>{/snippet}
 <div
   bind:this={root}
@@ -251,7 +239,7 @@
     inkCount={vm.inkAnnotations.length}
     sources={vm.sources}
     documentCommands={vm.documentCommands}
-    zoteroAvailable={!(() => vm.webHost)()}
+    zoteroAvailable={!!zotero}
     zoteroNoteFields={vm.footnotes.some((note) => note.zoteroField) ||
       vm.endnotes.some((note) => note.zoteroField)}
     zoom={Math.round(vm.zoom)}
@@ -277,10 +265,7 @@
     isProtected={vm.isProtected}
     commentsAllowed={vm.commentsAllowed}
     trackChangesForced={vm.trackChangesForced}
-    protectActive={vm.isProtected ||
-      vm.trackChangesForced ||
-      (vm.doc?.encrypted ?? false) ||
-      !!vm.writeProtection?.hash}
+    protectActive={vm.isProtected || vm.trackChangesForced || !!vm.writeProtection?.hash}
     filePath={vm.doc?.filePath ?? null}
     viewMode={vm.viewMode}
     readMode={vm.readMode}
@@ -290,13 +275,13 @@
     onReadMode={setUiReadMode}
     pickImage={() => host.pickImage()}
     windowCommands={{
-      openNew: () =>
-        host.openNewTab(vm.doc?.filePath ?? (vm.doc ? 'gladoffice:current-document' : null)),
-      list: () => host.listDocsTabs(),
-      focus: (id) => host.focusDocsTab(id),
+      openNew: async () => (vm.doc ? host.openCopy() : host.requestNew()),
+      // the suite tab strip lists the tabs (DOCS-177 proposes dropping this menu)
+      list: async () => [],
+      focus: async () => {},
     }}
     {aiAvailable}
-    onZoteroCommand={vm.webHost ? undefined : (command) => host.zoteroCommand(command)}
+    onZoteroCommand={zotero ? (command) => zotero.command(command) : undefined}
     onError={(error) => vm.setStatus(error instanceof Error ? error.message : String(error))}
     {lang}
   />
@@ -704,7 +689,6 @@
       onUpdateFields={vm.updateFields}
       onEditField={vm.setFieldEdit}
       onOpenLink={(href) => vm.openLink(href, vm.ctxMenu?.link?.tocTitle)}
-      onRespell={() => requestAnimationFrame(() => vm.setRespellNonce((n) => n + 1))}
       onTableDialog={vm.ribbonActions.onTableDialog}
       sectionContentWidthPx={vm.tableSectionWidthPx}
       {lang}
@@ -950,7 +934,10 @@
       {lang}
     />{/if}{#if vm.doc && vm.showPrintDialog}<Print
       previewRoot={() => root?.querySelector<HTMLElement>('.pagination-preview') ?? null}
-      print={(scale) => host.print(scale)}
+      print={async () => {
+        window.print()
+        return { ok: true }
+      }}
       onClose={vm.closePrintDialog}
       setStatus={vm.setStatus}
       {lang}
@@ -964,27 +951,9 @@
     />{/if}{#if vm.showPreferences}<Preferences
       onClose={() => vm.setShowPreferences(false)}
       {lang}
-    />{/if}{#if vm.docPwdPrompt}<PasswordDialog
-      title={t('appDocPwdTitle')}
-      body={t('appDocPwdBody', { name: vm.docPwdPrompt.name })}
-      label={t('appDocPwdLabel')}
-      placeholder={t('appDocPwdPlaceholder')}
-      value={vm.docPwdPrompt.value}
-      error={vm.docPwdPrompt.errorKey ? t(vm.docPwdPrompt.errorKey) : ''}
-      busy={vm.docPwdPrompt.busy}
-      submitLabel={vm.docPwdPrompt.busy ? t('appStartOpening') : t('appOk')}
-      cancelLabel={t('appCancel')}
-      onChange={(value) => {
-        vm.protectionActions.invalidate()
-        if (vm.docPwdPrompt) vm.setDocPwdPrompt({ ...vm.docPwdPrompt, value, errorKey: '' })
-      }}
-      onSubmit={vm.protectionActions.submitOpenPassword}
-      onCancel={vm.protectionActions.cancelOpenPassword}
-      {lang}
     />{/if}{#if vm.showProtectDialog}<ProtectDialog
       canEdit={!!vm.doc && !vm.readMode}
       documentKey={vm.doc}
-      encrypted={vm.doc?.encrypted ?? false}
       writeProtection={vm.writeProtection}
       protection={vm.protection}
       removePersonalInfo={vm.removePersonalInfo}

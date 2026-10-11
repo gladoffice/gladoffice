@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   appScTitle: '键盘快捷键',
@@ -58,8 +54,6 @@ export const zh = {
   appNewDocCreated: '已新建空白文档,可在左侧 AI 面板直接描述要生成的内容',
   appNewFailed: '新建失败: {error}',
   appSaveFailed: '保存失败: {error}',
-  appAutoSavedAt: '已自动保存 ({time})',
-  appSaved: '已保存',
   // Section breaks
   appSectionBreakInserted: '已插入分节符({type})',
   appSectionBreakPending: '已插入分节符,保存后新节生效',
@@ -92,7 +86,6 @@ export const zh = {
   appExportHtml: '导出 HTML…',
   appExportPdfFailed: '导出 PDF 失败: {error}',
   appExportHtmlFailed: '导出 HTML 失败: {error}',
-  appPrintGroupFailed: '打印分组失败',
   appPrintTitle: '打印',
   appPrintProgress: '正在准备打印…',
   appPrintRange: '打印范围',
@@ -116,7 +109,6 @@ export const zh = {
   appExportImagesFailed: '导出图片失败：{error}',
   appExportImagesCanceled: '已取消导出图片',
   appExportImages: '将页面导出为图片…',
-  appMixedExportOpening: '混合纸张文档:正在打开分页预览并按页合并导出…',
   // Comments
   appSelectTextToComment: '先选中要批注的文字',
   appCommentSelectionLost: '选区已失效,请重新选中要批注的文字',
@@ -210,23 +202,16 @@ export const zh = {
   appFootnotePlaceholder: '脚注内容…',
   appEndnotePlaceholder: '尾注内容…',
   // Quick actions bar
-  appAutoSave: '自动保存',
-  appAutoSaveTip: '自动保存(每 30 秒及窗口失焦时)',
   appSaveShortcutTip: '保存 (⌘S)',
   appUndo: '撤销',
   appRedo: '恢复',
   // Start screen
   appStartOpening: '正在打开…',
-  appDocPwdTitle: '文档已加密',
-  appDocPwdBody: '“{name}”设有打开密码,请输入密码以打开。',
   appDocPwdLabel: '密码',
-  appDocPwdPlaceholder: '输入打开密码',
   appModifyPwdPlaceholder: '输入修改密码',
   appPwdShow: '显示密码',
   appPwdHide: '隐藏密码',
   appDocPwdWrong: '密码不正确,请重试',
-  appDocPwdUnsupported:
-    '无法解密此文档:加密方式不受支持(例如 WPS 账号加密),请在原软件中解除加密后重试',
   appEncConfirmLabel: '确认密码',
   appEncMismatch: '两次输入的密码不一致',
   // View
@@ -334,10 +319,6 @@ export const zh = {
   appAdjustListIndents: '调整列表缩进…',
   appChangeListLevel: '更改列表级别',
   appNumberingValueSet: '编号值已设置为 {value}',
-  appSpellNoSuggestions: '无拼写建议',
-  appSpellAddToDictionary: '添加到词典',
-  appSpellIgnoreAll: '全部忽略',
-  appSpellLanguage: '语言',
   appSynonyms: '同义词',
   appSynonymsPrompt:
     '“{text}”有哪些更好的同义词或近义表达?请列出 3-5 个并简要说明差别,不要修改文档。',
@@ -549,6 +530,4 @@ export const zh = {
   appDocsStillOpening: '文档仍在打开中。请在加载完成后再次尝试保存。',
   appDocsClosed: '此文档已关闭。',
   appDocsSaveAsUnsupported: 'Docs 无法另存为 {format}。',
-  appExportNoPages: '页面预览中没有可导出的页面。',
-  appExportImagesEnded: '页面图片导出已结束。',
 }

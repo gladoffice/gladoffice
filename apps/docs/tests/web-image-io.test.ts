@@ -7,7 +7,21 @@ import { undoDepth } from '@tiptap/pm/history'
 import { PlatformCancelledError, type EditorContext } from '@gladoffice/platform'
 import { commonApi, fromBase64 } from '../src/web/shared'
 import { mountEditor } from '../src/web/mount'
+import type { DocsHost } from '../src/web/host'
 import { nativeRootEnvironment } from './helpers/native-test-ui'
+
+// The host the entry hands its controller (the editor's image clipboard).
+const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
+vi.mock('../src/renderer/document-controller.svelte', async (original) => {
+  const actual = await original<typeof import('../src/renderer/document-controller.svelte')>()
+  return {
+    ...actual,
+    createDocumentController: (options: Parameters<typeof actual.createDocumentController>[0]) => {
+      hosts.last = options.host
+      return actual.createDocumentController(options)
+    },
+  }
+})
 
 const cleanups: (() => void | Promise<void>)[] = []
 const bytes = new Uint8Array([0, 1, 255, 127, 128])
@@ -234,7 +248,7 @@ async function nativeEntry() {
   })
   const before = await handle.save()
   const editor = (window as unknown as { __gladofficeDocs: { editor: Editor } }).__gladofficeDocs.editor
-  return { api: window.desktop, handle, before, editor }
+  return { api: hosts.last!, handle, before, editor }
 }
 function clipboard(write?: (items: ClipboardItem[]) => Promise<void>) {
   const previous = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
@@ -273,7 +287,7 @@ it('Docs native image clipboard copies embedded data without fetching it', async
   const view = await nativeEntry()
   const document = view.editor.state.doc
   const history = undoDepth(view.editor.state)
-  expect(await view.api.copyImageToClipboard(dataUrl)).toBe(true)
+  expect(await view.api.copyImageToClipboard!(dataUrl)).toBe(true)
   expect(write).toHaveBeenCalledOnce()
   const item = write.mock.calls[0][0][0]
   expect(item.types).toEqual(['image/png'])
@@ -291,7 +305,7 @@ it.each(['unavailable', 'write rejected'] as const)(
     })
     clipboard(failure === 'unavailable' ? undefined : write)
     const view = await nativeEntry()
-    expect(await view.api.copyImageToClipboard(dataUrl)).toBe(false)
+    expect(await view.api.copyImageToClipboard!(dataUrl)).toBe(false)
     expect(write).toHaveBeenCalledTimes(failure === 'unavailable' ? 0 : 1)
     expect(fetch).not.toHaveBeenCalled()
   },

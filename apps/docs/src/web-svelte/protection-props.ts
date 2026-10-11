@@ -24,7 +24,8 @@ export const MODE_LABEL_KEYS = {
 export const KEEP_PASSWORD = '\u0001'.repeat(8)
 
 export interface ProtectDialogProps {
-  encrypted: boolean
+  /** The document already has an open password (a host that can encrypt). */
+  encrypted?: boolean
   writeProtection: WriteProtection | null
   protection: DocProtection | null
   removePersonalInfo: boolean

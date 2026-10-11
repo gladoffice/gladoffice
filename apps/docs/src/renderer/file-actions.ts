@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 /**
  * Document lifecycle: open/new (full state reset from a parsed docx), the
- * save pipeline (PM doc → save plan → docx bytes → reparse), and PDF export.
- * Extracted from App.tsx; the App component passes a FileActionContext built
- * fresh per call (wrapped in useCallback with the original dependency lists)
- * so state never goes stale.
+ * serialization (PM doc → save plan → docx bytes) the shell captures on save,
+ * print, and the PDF, page-image and HTML exports. The controller passes a
+ * FileActionContext built fresh per call so state never goes stale.
  */
 import type { Editor } from '@tiptap/core'
 import { focusDocumentStart } from './document-initial-focus'
@@ -48,17 +46,15 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import type { AiDocContent, DesktopApi, OpenDocxResult } from '@gladoffice/docs-core/shared/ipc'
+import type { DocsHost, DocsOpenFile } from '../web/host'
 import {
   hfVariantsFromParsed,
-  openedFileStartsDirty,
   type DocState,
   type HfVariantKey,
   type HfVariantsState,
   type PendingNumbering,
 } from './doc-state'
 import { hfSaveOptions } from './hf-sections'
-import { fetchDocBytes } from './doc-bytes'
 import { parseDocxOffThread } from './parse-off-thread'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { docTextLength, docWeight, openTierFor } from './large-document'
@@ -88,68 +84,31 @@ import {
   type InkTool,
 } from '@gladoffice/docs-core/editor/ink'
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
-import {
-  isBlankDocument,
-  parseHtmlFragment,
-  replaceBlockRange,
-} from '@gladoffice/docs-core/ai/protocol'
+import { parseHtmlFragment } from '@gladoffice/docs-core/ai/protocol'
 import { carryDocSeen } from '@gladoffice/docs-core/ai/tools'
-import { isDocDirty, resetCrossDocEditState } from './doc-dirty'
+import { resetCrossDocEditState } from './doc-dirty'
 import { pruneUnreferencedNumbering } from './numbering-actions'
 import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
-import { createSaveSerializer } from './save-until-persisted'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
 import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
-import { hasPrintableHeaderFooter } from '@gladoffice/docs-core/pagination'
-import { clearPrintZoom, setPrintZoom } from './print-zoom'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { buildStandaloneHtml } from './html-export'
 
+/** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
+export type PdfTake = (pdf: Uint8Array) => void
 /** An export waiting for the pagination preview to mount; resolve settles the caller's exportPdf promise. */
-export type PendingPdfExport = { outPath?: string; resolve: (ok: boolean) => void }
-
-/** File capabilities supplied by the current editor's host. */
-export type DocsFileHost = BrowserPdfHost &
-  Pick<
-    DesktopApi,
-    | 'discardDocPasswordIntents'
-    | 'docPasswordIntentRevision'
-    | 'exportHtml'
-    | 'exportPdf'
-    | 'getRecentFiles'
-    | 'getSystemLocale'
-    | 'pickExportImagesTarget'
-    | 'printPdfBuffer'
-    | 'saveDocx'
-    | 'saveDocxAs'
-    | 'saveDocxNew'
-    | 'saveDocxTo'
-    | 'saveMergedPdf'
-    | 'takeExportPdf'
-    | 'writeExportImage'
-    | 'writeRecoveryCopy'
-  >
-
-/** Browser-only export capabilities (docs/spec/docs-pdf-export.md). */
-interface BrowserPdfHost {
-  /** no printToPDF: the host renders the preview's sheets itself, all in one pass */
-  readonly pdfFromPreview?: boolean
-  /** writes the page images collected by writeExportImage (one PNG or one ZIP) */
-  finishExportImages?(dir: string): Promise<{ ok: boolean; path?: string; error?: string }>
-}
+export type PendingPdfExport = { take?: PdfTake; resolve: (ok: boolean) => void }
 
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
 
 /** The App state the file actions need; built fresh per call. */
 export interface FileActionContext {
-  host: DocsFileHost
+  host: Pick<DocsHost, 'exportFile'>
   editor: Editor | null
   doc: DocState | null
   dirtyRef: { current: boolean }
-  saveInFlightRef: { current: boolean }
-  saveIncompleteRef: { current: boolean }
   pendingMixedExportRef: { current: PendingPdfExport | false }
   /** re-arms the deferred-export effect even when the preview is already open */
   bumpPendingExportTick: () => void
@@ -157,7 +116,6 @@ export interface FileActionContext {
   printAutoOpenedPreviewRef: { current: boolean }
   setShowPrintDialog: (show: boolean) => void
   setStatus: (status: string) => void
-  setRecent: (paths: string[]) => void
   setDoc: StateSetter<DocState | null>
   setAiPanelKey: StateSetter<number>
   setDocCss: (css: string) => void
@@ -285,8 +243,6 @@ export interface FileActionContext {
   /** document opened: Word shows a document with tracked changes in Simple Markup */
   onRevisionsLoaded: (hasRevisions: boolean) => void
   setCompareResult: (value: { otherName: string; entries: CompareEntry[] } | null) => void
-  /** password-protected docx: open the password prompt (decrypt-retry loop lives in App) */
-  promptDocxPassword: (info: { path: string; name: string }) => void
 }
 
 /** Drop the undo stack: undo across an open/reparse boundary resurrects stale
@@ -355,7 +311,7 @@ function applyDocLayoutSettings(editor: Editor, parsed: ParsedDocFull): void {
  * load error — the boot path falls back to a blank document instead of leaving
  * the tab on "Opening…" forever.
  */
-export type LoadFileOutcome = 'ok' | 'canceled' | 'password' | 'failed' | 'superseded'
+export type LoadFileOutcome = 'ok' | 'canceled' | 'failed' | 'superseded'
 
 /** appends a streamed tail chunk at the document end, outside undo history and the AI freshness baseline */
 export function appendStreamedNodes(editor: Editor, nodes: PmNode[]): void {
@@ -411,8 +367,6 @@ function phasedHostFor(
 interface FileLifecycle {
   openGeneration: number
   docGeneration: number
-  pathlessDocSavedPath: string | null
-  serialize: ReturnType<typeof createSaveSerializer>
 }
 const legacyFileOwner = {}
 const fileLifecycles = new WeakMap<object, FileLifecycle>()
@@ -420,12 +374,7 @@ function fileLifecycle(owner: object | null | undefined): FileLifecycle {
   const key = owner ?? legacyFileOwner
   let state = fileLifecycles.get(key)
   if (!state) {
-    state = {
-      openGeneration: 0,
-      docGeneration: 0,
-      pathlessDocSavedPath: null,
-      serialize: createSaveSerializer(),
-    }
+    state = { openGeneration: 0, docGeneration: 0 }
     fileLifecycles.set(key, state)
   }
   return state
@@ -433,25 +382,21 @@ function fileLifecycle(owner: object | null | undefined): FileLifecycle {
 
 export async function loadFile(
   ctx: FileActionContext,
-  result: OpenDocxResult,
-  prepared?: { bytes: Uint8Array; parsed: ParsedDocFull; isCurrent?: () => boolean },
+  result: DocsOpenFile,
+  prepared?: { parsed: ParsedDocFull; isCurrent?: () => boolean },
 ): Promise<LoadFileOutcome> {
-  if (!result || !ctx.editor) return 'canceled'
+  if (!ctx.editor) return 'canceled'
   const isCurrent = () => prepared?.isCurrent?.() !== false
   if (!isCurrent()) return 'superseded'
-  if ('needsPassword' in result) {
-    ctx.promptDocxPassword({ path: result.path, name: result.name })
-    return 'password'
-  }
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = ++lifecycle.openGeneration
   try {
-    const bytes = prepared?.bytes ?? (await fetchDocBytes(result.dataUrl))
+    const bytes = result.bytes
     // a 0-byte .docx (touch, failed download) is not a corrupt archive but an
     // empty document: open the blank template under the file's own path
     const parsed =
       prepared?.parsed ??
-      (await parseDocxOffThread(bytes.byteLength === 0 ? await blankDocxBytes(ctx.host) : bytes, {
+      (await parseDocxOffThread(bytes.byteLength === 0 ? await blankDocxBytes() : bytes, {
         owned: true,
       }))
     if (!isCurrent() || ctx.editor.isDestroyed || generation !== lifecycle.openGeneration)
@@ -495,14 +440,8 @@ export async function loadFile(
       filePath: result.path,
       fileName: result.name,
       hash: result.hash,
-      encrypted: result.encrypted,
     })
     ctx.onRevisionsLoaded(blocksHaveRevisions(parsed.blocks))
-    // this tab's document was replaced: a password parked for the previous
-    // unsaved draft is stale and must not encrypt this document's saves.
-    // Done here, not in the main process's loadDocx — Review > Compare also
-    // opens files without replacing the current document.
-    discardStalePasswordIntents(ctx.host, ctx.editor)
     ctx.setAiPanelKey((k) => k + 1)
     ctx.setDocCss(docStyleCss(parsed))
     ctx.setSection(readSectionSettings(parsed))
@@ -572,9 +511,7 @@ export async function loadFile(
     ctx.setRemovePersonalInfoDirty(false)
     ctx.onWriteProtectionLoaded(parsed.writeProtection)
     ctx.setCompareResult(null)
-    // Recovery content still only exists in the autosave copy. Keep it dirty
-    // until an explicit/automatic save lands it on the original path.
-    ctx.dirtyRef.current = openedFileStartsDirty(result)
+    ctx.dirtyRef.current = false
     const missing = checkMissingFonts(collectDocFonts(parsed))
     // one status line per open: the Read Mode explanation outranks the rest
     if (tier === 'readOnly') {
@@ -590,7 +527,6 @@ export async function loadFile(
     } else {
       ctx.setStatus(t('appOpenedFile', { name: result.name }))
     }
-    void ctx.host.getRecentFiles().then(ctx.setRecent)
     return 'ok'
   } catch (err) {
     if (!isCurrent() || ctx.editor.isDestroyed || generation !== lifecycle.openGeneration)
@@ -602,18 +538,11 @@ export async function loadFile(
   }
 }
 
-async function systemLocale(host: DocsFileHost): Promise<string> {
-  try {
-    return (await host.getSystemLocale?.()) || navigator.language
-  } catch {
-    return navigator.language
-  }
-}
-
-async function blankDocxBytes(host: DocsFileHost): Promise<Uint8Array> {
+/** Word derives the new-document paper size from the regional locale. */
+function blankDocxBytes(): Promise<Uint8Array> {
   return buildBlankDocx({
     eastAsiaFont: defaultEastAsiaFontFor(getLang()),
-    paperSize: paperSizeForLocale(await systemLocale(host)),
+    paperSize: paperSizeForLocale(navigator.language),
   })
 }
 
@@ -623,7 +552,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = ++lifecycle.openGeneration
   try {
-    const bytes = await blankDocxBytes(ctx.host)
+    const bytes = await blankDocxBytes()
     const parsed = await parseDocx(bytes)
     if (ctx.editor.isDestroyed || generation !== lifecycle.openGeneration) return
     setLazyMediaHashes([])
@@ -646,9 +575,6 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     // a very large document opened in Read Mode must not leave it on for the new one
     ctx.setReadMode(false)
     ctx.setLargeDocSpellOff(false)
-    // a fresh blank draft starts unencrypted: drop any pending password left by
-    // the previous draft (its DocState, including the encrypted flag, is gone)
-    discardStalePasswordIntents(ctx.host, ctx.editor)
     ctx.setAiPanelKey((k) => k + 1)
     ctx.setDocCss(docStyleCss(parsed))
     ctx.setSection(readSectionSettings(parsed))
@@ -705,50 +631,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
   }
 }
 
-/** Plain text of a PM node's inline content. */
-function pmNodeText(node: PmNode): string {
-  if (node.text) return node.text
-  return (node.content ?? []).map(pmNodeText).join('')
-}
-
-/** Sanitize a heading into a safe filename base: strip illegal path chars, collapse whitespace, cap length; null if invalid. (Mirrors slides' draft naming.) */
-export function sanitizeFileBaseName(raw: string): string | null {
-  const cleaned = raw
-    // eslint-disable-next-line no-control-regex -- stripping control chars is the point here
-    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    // Strip leading/trailing dots (Windows disallows a trailing dot; a hidden-file prefix is meaningless here)
-    .replace(/^\.+|\.+$/g, '')
-    .trim()
-  if (!cleaned) return null
-  // Windows device names stay reserved with an extension (CON.docx is still
-  // CON): decline them so the first save keeps the Untitled name instead of
-  // proposing a file Windows cannot create (same family as the pdf/shell guards).
-  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(cleaned)) return null
-  return cleaned.length > 40 ? cleaned.slice(0, 40).trim() : cleaned
-}
-
-/**
- * Docs' analog of slides' deckName: a still-untitled document takes its file name
- * from the first heading, so the first silent save (and with it the shell tab
- * title) picks up a content-derived name instead of "Untitled.docx".
- */
-function deriveAutoFileName(editor: Editor): string | null {
-  const body = (editor.getJSON() as PmNode).content ?? []
-  for (const node of body) {
-    if (node.type !== 'docHeading') continue
-    const base = sanitizeFileBaseName(pmNodeText(node))
-    if (base) return `${base}.docx`
-  }
-  return null
-}
-
-/**
- * Serialize the current editor/document state to .docx bytes — the shared
- * serialization half of save(); no dialogs, no state changes. Also used for
- * crash-recovery copies.
- */
+/** Serialize the current editor/document state to .docx bytes; no dialogs, no state changes. */
 export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array | null> {
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = lifecycle.docGeneration
@@ -861,72 +744,9 @@ export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array 
   return bytes
 }
 
-/**
- * Crash-recovery copy: serialize the dirty document and hand the
- * bytes to the main process, which stores them under userData. Best-effort —
- * a failure only means this tick's copy is skipped.
- *
- * A dirty document that never got a path can't have a recovery copy (the main
- * process only accepts allowlisted paths), so it is silently persisted into the
- * default folder first (same save-new path as the first manual save); every
- * later tick then covers it like any opened file.
- */
-export async function writeRecoveryCopy(ctx: FileActionContext): Promise<void> {
-  const { doc, editor } = ctx
-  if (!doc || !editor || ctx.saveInFlightRef.current || !isDocDirty(ctx)) return
-  // an edit during a phased open marks the document dirty while the tail is
-  // still streaming: a snapshot now would persist a truncated document. The
-  // next tick covers it.
-  if (isPhasedContentPending(ctx.editor?.view)) return
-  if (!doc.filePath) {
-    if (isBlankDocument(editor)) return
-    if (editor.view.composing) return
-    const active = document.activeElement as HTMLElement | null
-    if (active?.closest('td[contenteditable], .doc-textbox')) return
-    await save(ctx, false, true)
-    return
-  }
-  try {
-    const bytes = await buildDocBytes(ctx)
-    if (!bytes) return
-    const buffer = bytes.buffer.slice(
-      bytes.byteOffset,
-      bytes.byteOffset + bytes.byteLength,
-    ) as ArrayBuffer
-    await ctx.host.writeRecoveryCopy(doc.filePath, buffer)
-  } catch {
-    /* best-effort */
-  }
-}
-
-/**
- * Drop unsaved password intents left by a replaced document — queued behind any
- * in-flight save: writeRecoveryCopy silently save-new's a dirty pathless
- * draft, and that save must still consume the draft's desired password (the
- * draft stays protected on disk) before the swap-triggered clear lands.
- */
-function discardStalePasswordIntents(host: DocsFileHost, editor: Editor | null): void {
-  // Start the IPC now, before the replacement document can record a password.
-  // The destructive half stays serialized behind an old in-flight save.
-  const throughRevision = host.docPasswordIntentRevision()
-  void fileLifecycle(editor).serialize(
-    async () => {
-      await host.discardDocPasswordIntents(await throughRevision)
-      return false // not a save: a queued save pass must never reuse this result
-    },
-    () => false,
-  )
-}
-
-/**
- * Path assigned by the first save of a still-pathless document (silent save-new
- * or Save As). A queued save whose ctx snapshot predates that first save still
- * sees `doc.filePath === null`; without this it would re-run the save-new path
- * and create a duplicate file. Reset whenever a different document is loaded.
- */
+/** A different document was loaded: work started for the previous one must not land. */
 export function noteDocumentSwapped(editor?: Editor | null): void {
   const lifecycle = fileLifecycle(editor)
-  lifecycle.pathlessDocSavedPath = null
   lifecycle.docGeneration++
   // The temporary iframe AI panel still reads the no-argument generation.
   // Scoped controllers keep their own counter; legacy callers see every swap.
@@ -935,40 +755,6 @@ export function noteDocumentSwapped(editor?: Editor | null): void {
 
 export function currentDocGeneration(editor?: Editor | null): number {
   return fileLifecycle(editor).docGeneration
-}
-
-export function save(
-  ctx: FileActionContext,
-  saveAs: boolean,
-  auto = false,
-  newDocName?: string,
-  explicitTarget?: ExplicitSaveTarget,
-): Promise<boolean> {
-  // A save arriving mid-flight waits for the current one instead of failing.
-  // Reuse the finished pass only when it left nothing behind — judged by the
-  // composite dirty check (header/section/theme edits do not set dirtyRef), plus
-  // in-flight edit/password races. A pass that left anything runs its own pass;
-  // saveOnce resolves a stale pathless snapshot via pathlessDocSavedPath, so
-  // the retry can no longer create a duplicate file.
-  const lifecycle = fileLifecycle(ctx.editor)
-  const generation = lifecycle.docGeneration
-  return lifecycle.serialize(
-    async () => {
-      const settled = ctx.settleFontSettings ? await ctx.settleFontSettings() : ctx
-      if (lifecycle.docGeneration !== generation || ctx.editor?.isDestroyed) return false
-      return saveOnce(settled, saveAs, auto, newDocName, explicitTarget)
-    },
-    // an explicit MCP target must always write, never reuse an earlier pass
-    () => !saveAs && !explicitTarget && !ctx.saveIncompleteRef.current && !isDocDirty(ctx),
-  )
-}
-
-/** an MCP-driven explicit output target: write to this absolute path, no dialog */
-export interface ExplicitSaveTarget {
-  path: string
-  overwrite: boolean
-  /** receives the main process's reason when the write is refused */
-  onError?: (message: string) => void
 }
 
 /** the parsed fragment flags every node aiChanged (yellow highlight); a boot-time fill is not a reviewable AI edit */
@@ -1008,262 +794,6 @@ export function aiDocContentNodes(html: string): PmNode[] {
 }
 
 /**
- * Boot-time half of the AI create_document tool: fill the fresh blank
- * document with the queued content (same restricted-HTML pipeline as
- * insert_content), then silently save it under the tool-provided title.
- * The save runs even when nothing could be parsed — the tool already
- * reported the document as created, so an unsaved untitled tab would lie.
- */
-export async function applyAiDocContent(
-  ctx: FileActionContext,
-  content: AiDocContent,
-): Promise<void> {
-  const { editor, doc } = ctx
-  if (!editor || !doc) return
-  const nodes = aiDocContentNodes(content.html)
-  if (nodes.length > 0) {
-    replaceBlockRange(editor, 0, editor.state.doc.childCount - 1, nodes)
-    // the document is born with this content: undo must not reach back to empty
-    resetEditorHistory(editor)
-  }
-  await save(ctx, false, true, `${content.title}.docx`)
-}
-
-async function saveOnce(
-  ctx: FileActionContext,
-  saveAs: boolean,
-  auto: boolean,
-  newDocName?: string,
-  explicitTarget?: ExplicitSaveTarget,
-): Promise<boolean> {
-  const { doc, editor } = ctx
-  if (!doc || !editor) return false
-  const lifecycle = fileLifecycle(editor)
-  const generation = lifecycle.docGeneration
-  const isCurrent = () => !editor.isDestroyed && lifecycle.docGeneration === generation
-  ctx.saveInFlightRef.current = true
-  ctx.saveIncompleteRef.current = false
-  try {
-    // a mid-stream save would serialize (and write) a truncated document
-    await waitForFullContent(ctx.editor?.view)
-    // the wait ended because another document replaced this one: nothing to write
-    if (lifecycle.docGeneration !== generation || ctx.editor?.isDestroyed) return false
-    // flush pending in-place table cell / textbox edits into the PM doc first
-    window.dispatchEvent(new Event('ai-docs-commit-tables'))
-    // identity snapshot: detects edits that arrive while the save is in flight
-    const fontSettingsVersion = ctx.fontSettingsVersionRef?.current
-    const docSnapshot = editor.state.doc
-    const selectionPos = editor.state.selection.from
-    const bytes = await buildDocBytes(ctx)
-    if (!bytes || !isCurrent()) return false
-    const buffer = bytes.buffer.slice(
-      bytes.byteOffset,
-      bytes.byteOffset + bytes.byteLength,
-    ) as ArrayBuffer
-    // a pathless snapshot may belong to a document that an earlier queued pass
-    // already landed on disk — overwrite that file instead of creating another
-    let savedPath = doc.filePath ?? lifecycle.pathlessDocSavedPath
-    let passwordIntentPending = false
-    let fullBytes: Uint8Array | undefined
-    if (explicitTarget) {
-      // MCP-driven explicit output: no dialog, no derived name — always write to
-      // the caller's path (overwrite policy is enforced in the main process).
-      const result = await ctx.host.saveDocxTo(
-        explicitTarget.path,
-        buffer,
-        explicitTarget.overwrite,
-      )
-      if (!isCurrent()) return false
-      if (!result.ok) {
-        ctx.setStatus(t('appSaveFailed', { error: result.error ?? '' }))
-        showToast(t('appSaveFailed', { error: result.error ?? '' }), 'error')
-        explicitTarget.onError?.(result.error ?? '')
-        return false
-      }
-      savedPath = result.path!
-      passwordIntentPending = result.passwordIntentPending === true
-      if (result.dataUrl) fullBytes = await fetchDocBytes(result.dataUrl)
-      if (isCurrent() && !doc.filePath) lifecycle.pathlessDocSavedPath = savedPath
-    } else if (saveAs || !savedPath) {
-      // A never-saved document still called "Untitled" gets a name derived from its first heading
-      const autoName =
-        !doc.filePath && doc.fileName === t('appUntitledDocx') ? deriveAutoFileName(editor) : null
-      // Save As keeps the dialog; a new document's first save lands silently in the default
-      // folder. The source path identifies the desired password state to snapshot.
-      const result = saveAs
-        ? await ctx.host.saveDocxAs(autoName ?? doc.fileName, buffer, doc.filePath)
-        : await ctx.host.saveDocxNew(newDocName ?? autoName ?? doc.fileName, buffer)
-      if (!isCurrent()) return false
-      if (!result.ok) {
-        if (result.error) {
-          ctx.setStatus(t('appSaveFailed', { error: result.error }))
-          if (!auto) showToast(t('appSaveFailed', { error: result.error }), 'error')
-        }
-        return false
-      }
-      savedPath = result.path!
-      passwordIntentPending = result.passwordIntentPending === true
-      if (result.dataUrl) fullBytes = await fetchDocBytes(result.dataUrl)
-      if (isCurrent() && !doc.filePath) lifecycle.pathlessDocSavedPath = savedPath
-    } else {
-      const result = await ctx.host.saveDocx(savedPath, buffer, auto)
-      if (!isCurrent()) return false
-      if (!result.ok) {
-        // external-modified: the main process already prompted (or the autosave
-        // deferred to a manual save) — stay dirty, no second dialog/error banner
-        if (result.reason !== 'external-modified') {
-          ctx.setStatus(t('appSaveFailed', { error: result.error ?? '' }))
-          if (!auto) showToast(t('appSaveFailed', { error: result.error ?? '' }), 'error')
-        }
-        return false
-      }
-      passwordIntentPending = result.passwordIntentPending === true
-      if (result.dataUrl) fullBytes = await fetchDocBytes(result.dataUrl)
-    }
-    // parse before the identity check: a document opened during this await must not be rewritten
-    if (!isCurrent()) return false
-    const reparsed = await parseDocxOffThread(fullBytes ?? bytes)
-    if (!isCurrent()) return false
-    if (
-      editor.state.doc !== docSnapshot ||
-      passwordIntentPending ||
-      ctx.fontSettingsVersionRef?.current !== fontSettingsVersion
-    ) {
-      // The user kept editing, opened another document or chose another
-      // password after the main process captured this save. Keep the live state
-      // dirty; replacing it with the saved snapshot or marking it clean would
-      // consume the newer intent.
-      if (passwordIntentPending) ctx.dirtyRef.current = true
-      ctx.saveIncompleteRef.current = true
-      ctx.setDoc((prev) =>
-        prev
-          ? {
-              ...prev,
-              filePath: savedPath,
-              fileName: savedPath?.split(/[\\/]/).pop() ?? prev.fileName,
-            }
-          : prev,
-      )
-      ctx.setStatus(
-        auto ? t('appAutoSavedAt', { time: new Date().toLocaleTimeString() }) : t('appSaved'),
-      )
-      // No success toast: the doc is still dirty (state raced the save), and the
-      // close-guard's saveUntilPersisted retries would repeat it on every pass —
-      // the converging complete save below toasts once.
-      return true
-    }
-    // Reload from saved bytes so docxIndex anchors point at the new file.
-    setLazyMediaHashes(reparsed.extras.lazyMediaHashes)
-    setDocFontTable(reparsed.fontTable)
-    editor.storage.listNumbering.styles = reparsed.styles
-    editor.storage.listNumbering.docDefaults = reparsed.docDefaults
-    editor.storage.listNumbering.defs = reparsed.numbering
-    applyDocLayoutSettings(editor, reparsed)
-    const rebasedPm = blocksToPmDoc(reparsed.blocks, readSections(reparsed), pmDocOptions(reparsed))
-    let unchanged = false
-    try {
-      unchanged = editor.state.doc.eq(editor.schema.nodeFromJSON(rebasedPm))
-    } catch {
-      /* unrepresentable → rewrite */
-    }
-    // Equal doc: skip the rewrite so undo history, caret and scroll survive.
-    if (!unchanged) {
-      editor.commands.setContent(rebasedPm as never)
-      resetEditorHistory(editor)
-      const chain = editor
-        .chain()
-        .setTextSelection(Math.min(selectionPos, editor.state.doc.content.size))
-      if (!auto) chain.scrollIntoView()
-      chain.run()
-    }
-    ctx.setDocCss(docStyleCss(reparsed))
-    ctx.setDoc((prev) =>
-      prev
-        ? {
-            ...prev,
-            parsed: reparsed,
-            filePath: savedPath,
-            fileName: savedPath?.split(/[\\/]/).pop() ?? prev.fileName,
-          }
-        : prev,
-    )
-    ctx.setSection(readSectionSettings(reparsed))
-    ctx.setSections(readSections(reparsed))
-    ctx.setSectionDirty(false)
-    ctx.setPageColor(readPageColor(reparsed))
-    ctx.setPageColorDirty(false)
-    ctx.setHeader(
-      reparsed.headerText || reparsed.headerHasPageNumber || reparsed.headerParas?.length
-        ? {
-            text: reparsed.headerText ?? '',
-            pageNumber: reparsed.headerHasPageNumber,
-            paras: reparsed.headerParas ?? undefined,
-          }
-        : null,
-    )
-    ctx.setHeaderDirty(false)
-    ctx.setFooter(
-      reparsed.footerText || reparsed.footerHasPageNumber || reparsed.footerParas?.length
-        ? {
-            text: reparsed.footerText ?? '',
-            pageNumber: reparsed.footerHasPageNumber,
-            paras: reparsed.footerParas ?? undefined,
-          }
-        : null,
-    )
-    ctx.setFooterDirty(false)
-    ctx.setHfVariants(hfVariantsFromParsed(reparsed))
-    resetCrossDocEditState(ctx)
-    ctx.setHfVariantsDirty([])
-    ctx.setTitlePg(reparsed.titlePg ?? false)
-    ctx.setTitlePgDirty(false)
-    ctx.setEvenOddHf(reparsed.evenAndOddHeaders ?? false)
-    ctx.setEvenOddHfDirty(false)
-    ctx.setMirrorMargins(reparsed.mirrorMargins ?? false)
-    ctx.setMirrorMarginsDirty(false)
-    ctx.setComments(reparsed.comments)
-    ctx.setCommentsDirty(false)
-    ctx.setWatermark(reparsed.watermarkText ?? null)
-    ctx.setWatermarkDirty(false)
-    ctx.setWatermarkStyle(null)
-    ctx.setWatermarkPicture(null)
-    ctx.setInkAnnotations(annotationsFromParsed(reparsed.inks))
-    ctx.setInksDirty(false)
-    ctx.setFootnotes(reparsed.footnotes)
-    ctx.setEndnotes(reparsed.endnotes)
-    ctx.setNotesDirty(false)
-    ctx.setSources(reparsed.sources)
-    ctx.setSourcesDirty(false)
-    ctx.setZoteroDocumentData(reparsed.zoteroDocumentData)
-    ctx.setZoteroDocumentDataDirty(false)
-    ctx.setThemeFonts(reparsed.themeFonts ?? null)
-    ctx.setThemeFontsDirty(false)
-    ctx.setThemeColors(reparsed.themeColors ?? null)
-    ctx.setThemeColorsDirty(false)
-    ctx.setProtection(reparsed.protection)
-    ctx.setProtectionDirty(false)
-    // no onWriteProtectionLoaded here: saving must not re-lock the session
-    ctx.setWriteProtection(reparsed.writeProtection)
-    ctx.setWriteProtectionDirty(false)
-    ctx.setRemovePersonalInfo(reparsed.removePersonalInfo)
-    ctx.setRemovePersonalInfoDirty(false)
-    ctx.dirtyRef.current = false
-    ctx.setStatus(
-      auto ? t('appAutoSavedAt', { time: new Date().toLocaleTimeString() }) : t('appSaved'),
-    )
-    if (!auto) showToast(t('appSaved'))
-    return true
-  } catch (err) {
-    if (!isCurrent()) return false
-    ctx.setStatus(t('appSaveFailed', { error: String(err) }))
-    if (!auto) showToast(t('appSaveFailed', { error: String(err) }), 'error')
-    return false
-  } finally {
-    ctx.saveInFlightRef.current = false
-  }
-}
-
-/**
  * Print via the pagination preview so each printed sheet is exactly one editor page
  * (WYSIWYG). Printing the continuous canvas instead would let Chromium auto-paginate:
  * middle pages lose the per-page top/bottom margins and the breaks drift from the
@@ -1284,115 +814,64 @@ export function printDoc(ctx: FileActionContext): void {
   ctx.setShowPrintDialog(true)
 }
 
-type PrintGroup = { w: number; h: number; from: number; to: number }
+const SOURCE_SUFFIX = /\.(?:docx|docm|dotx|dotm|md|markdown|txt|html?|doc|odt|rtf)$/i
+const fileStem = (name: string) => name.replace(SOURCE_SUFFIX, '')
 
-function chunkPrintGroups(groups: PrintGroup[], size: number): PrintGroup[] {
-  const chunked: PrintGroup[] = []
-  for (const g of groups) {
-    for (let s = g.from; s <= g.to; s += size) {
-      chunked.push({ w: g.w, h: g.h, from: s, to: Math.min(s + size - 1, g.to) })
-    }
-  }
-  return chunked
+/** One export's owner: false once the editor closed or another document replaced this one. */
+function exportOwner(editor: Editor | null): () => boolean {
+  const lifecycle = fileLifecycle(editor)
+  const generation = lifecycle.docGeneration
+  const openGeneration = lifecycle.openGeneration
+  return () =>
+    !editor?.isDestroyed &&
+    lifecycle.docGeneration === generation &&
+    lifecycle.openGeneration === openGeneration
 }
 
-async function printGroupsMerged(
-  ctx: FileActionContext,
-  fileName: string,
-  pvPages: HTMLElement[],
-  groups: PrintGroup[],
-  scale: number,
-  outPath?: string,
-): Promise<boolean> {
-  const parts: string[] = []
-  // every printToPDF flips the whole document between print and screen media;
-  // pv-exporting parks the covered editor's subtree layout for the export's
-  // duration so each flip only relays out the group's own pages (hundreds of
-  // table-heavy pages otherwise stall Chromium's print for minutes per chunk)
-  const appRoot = document.querySelector('.app')
-  appRoot?.classList.add('pv-exporting')
-  try {
-    const queue = [...groups]
-    while (queue.length > 0) {
-      const g = queue.shift() as PrintGroup
-      pvPages.forEach((page, i) => {
-        page.classList.toggle('pv-print-skip', i < g.from || i > g.to)
-        page.classList.toggle('pv-print-tail', i === g.to)
-      })
-      const part = await ctx.host.printPdfBuffer(g.w, g.h, scale)
-      if (part.ok && part.base64) {
-        parts.push(part.base64)
-        continue
-      }
-      if (g.to > g.from) {
-        // Chromium rejects heavy print jobs non-deterministically; bisect the
-        // failed range so each retry carries fewer pages
-        const mid = Math.floor((g.from + g.to) / 2)
-        queue.unshift({ ...g, to: mid }, { ...g, from: mid + 1 })
-        continue
-      }
-      ctx.setStatus(t('appExportPdfFailed', { error: part.error ?? t('appPrintGroupFailed') }))
-      return false
-    }
-  } finally {
-    appRoot?.classList.remove('pv-exporting')
-    pvPages.forEach((page) => page.classList.remove('pv-print-skip', 'pv-print-tail'))
-  }
-  const result = await ctx.host.saveMergedPdf(fileName, parts, outPath)
-  const mixed = groups.some((g) => g.w !== groups[0].w || g.h !== groups[0].h)
-  ctx.setStatus(
-    result.ok
-      ? mixed
-        ? t('appExportedPdfMixed', { path: result.path ?? '', n: parts.length })
-        : t('appExportedPdf', { path: result.path ?? '' })
-      : result.error
-        ? t('appExportPdfFailed', { error: result.error })
-        : t('appExportPdfCanceled'),
-  )
-  return result.ok
-}
-
-/** Browser host: the preview's sheets rendered and exported by the host in one call. */
+/** The preview's sheets rendered into one PDF, handed to `take` or to the shell's export. */
 async function exportPreviewPdf(
   ctx: FileActionContext,
   fileName: string,
   sheets: HTMLElement[],
-  outPath?: string,
+  take?: PdfTake,
 ): Promise<boolean> {
-  const editor = ctx.editor
-  const lifecycle = fileLifecycle(editor)
-  const generation = lifecycle.docGeneration
-  const openGeneration = lifecycle.openGeneration
-  const isCurrent = () =>
-    !editor?.isDestroyed &&
-    lifecycle.docGeneration === generation &&
-    lifecycle.openGeneration === openGeneration
-  const pxToTwips = (px: string) => Math.round((Number.parseFloat(px) / 96) * 1440)
+  const owned = exportOwner(ctx.editor)
+  // closing the preview removes its sheets, which cancels the export
+  const isCurrent = () => owned() && sheets.every((sheet) => sheet.isConnected)
   const sizes = sheets.map((page) => `${page.style.width}x${page.style.height}`)
   const groups = sizes.filter((size, i) => i === 0 || size !== sizes[i - 1]).length
+  const name = `${fileStem(fileName)}.pdf`
   try {
-    const result = await ctx.host.exportPdf(
-      fileName,
-      pxToTwips(sheets[0].style.width),
-      pxToTwips(sheets[0].style.height),
-      outPath,
-    )
+    const { renderSheets } = await import('../web/pdf-export/render')
+    const bytes = await renderSheets(sheets, isCurrent)
     // closed or replaced while rendering: nothing to report to another document
-    if (!isCurrent()) return false
+    if (!owned()) return false
+    if (!isCurrent()) {
+      ctx.setStatus(t('appExportPdfCanceled'))
+      return false
+    }
+    if (take) {
+      take(bytes)
+      return true
+    }
+    const ok = await ctx.host.exportFile({ name, bytes, mimeType: 'application/pdf' })
+    if (!owned()) return false
     ctx.setStatus(
-      result.ok
+      ok
         ? groups > 1
-          ? t('appExportedPdfMixed', { path: result.path ?? '', n: groups })
-          : t('appExportedPdf', { path: result.path ?? '' })
-        : result.error
-          ? t('appExportPdfFailed', { error: result.error })
-          : t('appExportPdfCanceled'),
+          ? t('appExportedPdfMixed', { path: name, n: groups })
+          : t('appExportedPdf', { path: name })
+        : t('appExportPdfCanceled'),
     )
-    return result.ok
+    return ok
   } catch (error) {
-    if (!isCurrent()) return false
+    if (!owned()) return false
+    const cancelled =
+      !isCurrent() ||
+      isPlatformCancellation(error) ||
+      (error instanceof Error && error.name === 'PdfExportCancelled')
     ctx.setStatus(
-      isPlatformCancellation(error)
+      cancelled
         ? t('appExportPdfCanceled')
         : t('appExportPdfFailed', {
             error: error instanceof Error ? error.message : String(error),
@@ -1402,26 +881,29 @@ async function exportPreviewPdf(
   }
 }
 
-/** Park the export until the preview mounts; the App effect re-runs it and settles the promise. */
-function deferExportToPreview(ctx: FileActionContext, outPath?: string): Promise<boolean> {
+/** Park the export until the preview mounts; the controller effect re-runs it and settles the promise. */
+function deferExportToPreview(ctx: FileActionContext, take?: PdfTake): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     const prev = ctx.pendingMixedExportRef.current
     if (prev) prev.resolve(false)
-    ctx.pendingMixedExportRef.current = { outPath, resolve }
+    ctx.pendingMixedExportRef.current = { take, resolve }
     ctx.setShowPagePreview(true)
     ctx.bumpPendingExportTick()
   })
 }
 
-// Concurrent exports would trample each other's pv-print-skip classes and
-// interleave print jobs; while one is printing, further calls report busy.
-// A parked deferral must not hold the flag (its resume call has to get
-// through), so the defer paths return without await: the finally runs at
-// return time and the flag clears while the export is parked.
+// Concurrent exports would trample each other's pv-print-skip classes; while one
+// is rendering, further calls report busy. A parked deferral must not hold the
+// flag (its resume call has to get through), so the defer path returns without
+// await: the finally runs at return time and the flag clears while it is parked.
 let printJobActive = false
 
-/** Resolves true only when a PDF was written to disk. */
-export async function exportPdf(ctx: FileActionContext, outPath?: string): Promise<boolean> {
+/**
+ * Every sheet of the pagination preview at its own paper size, rendered in one pass
+ * so each face is embedded once; a closed preview opens first. Resolves true only
+ * when the PDF reached its destination (the shell's export, or `take`).
+ */
+export async function exportPdf(ctx: FileActionContext, take?: PdfTake): Promise<boolean> {
   const { doc } = ctx
   if (!doc) return false
   await waitForFullContent(ctx.editor?.view)
@@ -1432,128 +914,13 @@ export async function exportPdf(ctx: FileActionContext, outPath?: string): Promi
   printJobActive = true
   try {
     ctx.setStatus(t('appExportingPdf'))
-    // browser host: every sheet of the preview at its own paper size, in one pass
-    // (no chunking, so each face is embedded once); a closed preview opens first
-    if (ctx.host.pdfFromPreview) {
-      const pages = [...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page')]
-      if (pages.length === 0) return deferExportToPreview(ctx, outPath)
-      const sheets = pages.filter((page) => !page.classList.contains('pv-print-skip'))
-      // every sheet marked for a print job still in flight: busy, not a fresh preview
-      if (sheets.length === 0) return false
-      return await exportPreviewPdf(ctx, doc.fileName, sheets, outPath)
-    }
-    // with the pagination preview open: group by actual pv-page size. Mixed paper →
-    // print group by group (other pages hidden for printing), then merge in page order
-    // with pdf-lib; each page keeps its section's paper size
-    const pvPages = [...document.querySelectorAll('.pv-page')] as HTMLElement[]
-    if (pvPages.length > 0) {
-      const scale = setPrintZoom()
-      const pxToTwips = (px: number) => Math.round((px / 96) * 1440)
-      let groups: PrintGroup[] = []
-      pvPages.forEach((page, i) => {
-        const w = pxToTwips(parseFloat(page.style.width))
-        const h = pxToTwips(parseFloat(page.style.height))
-        const last = groups[groups.length - 1]
-        if (last && last.w === w && last.h === h) last.to = i
-        else groups.push({ w, h, from: i, to: i })
-      })
-      // Chromium's printToPDF can fail outright or paint later pages blank when
-      // one job carries many heavy pages (40 table-heavy pages fail reliably;
-      // repeated failed jobs can take down the renderer). Chunk through the
-      // group-merge path so each print job stays small.
-      const PRINT_CHUNK = 10
-      if (pvPages.length > PRINT_CHUNK) groups = chunkPrintGroups(groups, PRINT_CHUNK)
-      if (groups.length > 1) {
-        return await printGroupsMerged(ctx, doc.fileName, pvPages, groups, scale, outPath)
-      }
-      // preview open but uniform paper: single export at the preview size
-      const g = groups[0]
-      if (g) {
-        const result = await ctx.host.exportPdf(doc.fileName, g.w, g.h, outPath, scale)
-        if (result.ok) {
-          ctx.setStatus(t('appExportedPdf', { path: result.path ?? '' }))
-          return true
-        }
-        if (!result.error) {
-          ctx.setStatus(t('appExportPdfCanceled'))
-          return false
-        }
-        // whole-document print job failed: retry the same pages in smaller jobs
-        // and merge (the failed attempt already authorized result.path)
-        const retryPath = outPath ?? result.path
-        if (pvPages.length > 1 && retryPath) {
-          ctx.setStatus(t('appExportingPdf'))
-          return await printGroupsMerged(
-            ctx,
-            doc.fileName,
-            pvPages,
-            chunkPrintGroups([g], PRINT_CHUNK / 2),
-            scale,
-            retryPath,
-          )
-        }
-        ctx.setStatus(t('appExportPdfFailed', { error: result.error }))
-        return false
-      }
-    }
-    // preview closed: mixed paper auto-opens the preview and uses the merge path; uniform paper exports directly
-    const sizeKey = (w: number, h: number) => `${w}x${h}`
-    const counts = new Map<string, { w: number; h: number; n: number }>()
-    const list =
-      ctx.sections.length > 0
-        ? ctx.sections.map((sec) => sec.settings)
-        : ctx.section
-          ? [ctx.section]
-          : []
-    for (const st of list) {
-      const key = sizeKey(st.pageWidth, st.pageHeight)
-      const cur = counts.get(key) ?? { w: st.pageWidth, h: st.pageHeight, n: 0 }
-      cur.n += 1
-      counts.set(key, cur)
-    }
-    // headers/footers exist once on the edit canvas (not once per page), so direct
-    // print would show them on the last page only — force the preview-merge path too
-    const mixedPaper = counts.size > 1
-    // direct print pads every page by the odd-page margins: mirrored even pages need the per-page sheets
-    if (
-      mixedPaper ||
-      ctx.mirrorMargins ||
-      hasPrintableHeaderFooter({
-        edited: [
-          ctx.header,
-          ctx.footer,
-          ...(ctx.titlePg ? [ctx.hfVariants.headerFirst, ctx.hfVariants.footerFirst] : []),
-          ...(ctx.evenOddHf ? [ctx.hfVariants.headerEven, ctx.hfVariants.footerEven] : []),
-          ...Object.values(ctx.sectionHfEdits),
-        ],
-        sections: ctx.sections,
-        hfParts: doc.parsed.hfParts ?? undefined,
-        evenOddHf: ctx.evenOddHf,
-      })
-    ) {
-      if (mixedPaper) ctx.setStatus(t('appMixedExportOpening'))
-      return deferExportToPreview(ctx, outPath)
-    }
-    const major = [...counts.values()][0]
-    const result = await ctx.host.exportPdf(
-      doc.fileName,
-      major?.w ?? ctx.section?.pageWidth ?? 12240,
-      major?.h ?? ctx.section?.pageHeight ?? 15840,
-      outPath,
-    )
-    if (result.ok) {
-      ctx.setStatus(t('appExportedPdf', { path: result.path ?? '' }))
-      return true
-    }
-    if (!result.error) {
-      ctx.setStatus(t('appExportPdfCanceled'))
-      return false
-    }
-    // direct print of a heavy canvas failed: reroute through the preview so the
-    // retry can print in chunks; the failed attempt already authorized result.path
-    return deferExportToPreview(ctx, outPath ?? result.path)
+    const pages = [...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page')]
+    if (pages.length === 0) return deferExportToPreview(ctx, take)
+    const sheets = pages.filter((page) => !page.classList.contains('pv-print-skip'))
+    // every sheet marked for a print job still in flight: busy, not a fresh preview
+    if (sheets.length === 0) return false
+    return await exportPreviewPdf(ctx, doc.fileName, sheets, take)
   } finally {
-    clearPrintZoom()
     printJobActive = false
   }
 }
@@ -1561,64 +928,38 @@ export async function exportPdf(ctx: FileActionContext, outPath?: string): Promi
 /** PNG resolution of "Export as Images" (2x the 96 dpi screen page) */
 const IMAGE_EXPORT_DPI = 192
 
-/** Export as images: the PDF export (same pagination, mixed paper and chunking)
-    runs against a temp file, which pdf.js then rasterizes one page per PNG into
-    the picked folder. Resolves true only when every page was written. */
+/**
+ * Export Pages as Images: the PDF export renders in memory, PDF.js draws each page
+ * into a PNG, and one destination gets the PNG (one page) or a ZIP of all pages.
+ * Resolves true only when that file was written.
+ */
 export async function exportImages(ctx: FileActionContext): Promise<boolean> {
   const { doc, editor } = ctx
   if (!doc) return false
-  const lifecycle = fileLifecycle(editor)
-  const generation = lifecycle.docGeneration
-  const openGeneration = lifecycle.openGeneration
-  const isCurrent = () =>
-    !editor?.isDestroyed &&
-    lifecycle.docGeneration === generation &&
-    lifecycle.openGeneration === openGeneration
-  const target = await ctx.host.pickExportImagesTarget()
-  if (!target) return false
+  const isCurrent = exportOwner(editor)
   ctx.setStatus(t('appExportingImages'))
   const fail = (error: string) => {
     if (isCurrent()) ctx.setStatus(t('appExportImagesFailed', { error }))
     return false
   }
-  // The PDF stage keeps its own status lines (progress, busy, cancel, failure
-  // already say what happened); only its two success lines are hidden, the
-  // image stage replaces them
-  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const pdfDone = [
-    new RegExp(`^${esc(t('appExportedPdf', { path: target.pdfPath }))}$`),
-    new RegExp(
-      `^${esc(t('appExportedPdfMixed', { path: target.pdfPath, n: '@N@' })).replace('@N@', '\\d+')}$`,
-    ),
-  ]
-  const staged: FileActionContext = {
-    ...ctx,
-    setStatus: (s) => {
-      if (!pdfDone.some((re) => re.test(s))) ctx.setStatus(s)
-    },
-  }
-  if (!(await exportPdf(staged, target.pdfPath))) {
-    void ctx.host.takeExportPdf(target.pdfPath)
-    return false
-  }
-  const pdf = await ctx.host.takeExportPdf(target.pdfPath)
-  if (!pdf.ok || !pdf.base64) return fail(pdf.error ?? '')
-  const baseName = doc.fileName.replace(
-    /\.(?:docx|docm|dotx|dotm|md|markdown|txt|html?|doc|odt|rtf)$/i,
-    '',
-  )
+  let pdf: Uint8Array | undefined
+  const rendered = await exportPdf(ctx, (bytes) => {
+    pdf = bytes
+  })
+  if (!rendered || !pdf) return false
+  const stem = fileStem(doc.fileName)
   try {
     const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
     const { default: workerUrl } = await import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url')
     pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
-    const bytes = Uint8Array.from(atob(pdf.base64), (c) => c.charCodeAt(0))
-    const task = pdfjs.getDocument({ data: bytes, useWasm: false })
+    const task = pdfjs.getDocument({ data: pdf, useWasm: false })
     const pdfDoc = await task.promise
     try {
       const count = pdfDoc.numPages
       ctx.setStatus(t('appExportImagesProgress', { count }))
       const pad = count >= 100 ? 3 : 2
       const canvas = document.createElement('canvas')
+      const images: { name: string; bytes: Uint8Array }[] = []
       for (let i = 1; i <= count; i++) {
         const page = await pdfDoc.getPage(i)
         const viewport = page.getViewport({ scale: IMAGE_EXPORT_DPI / 72 })
@@ -1628,58 +969,52 @@ export async function exportImages(ctx: FileActionContext): Promise<boolean> {
         page.cleanup()
         const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/png'))
         if (!blob) return fail('PNG encoding failed')
-        const png = await blob.arrayBuffer()
-        let b64 = ''
-        const u8 = new Uint8Array(png)
-        for (let o = 0; o < u8.length; o += 0x8000) {
-          b64 += String.fromCharCode(...u8.subarray(o, o + 0x8000))
-        }
-        const r = await ctx.host.writeExportImage(
-          target.dir,
-          `${baseName}-${String(i).padStart(pad, '0')}.png`,
-          btoa(b64),
-        )
-        if (!r.ok) return fail(r.error ?? '')
+        images.push({
+          name: `${stem}-${String(i).padStart(pad, '0')}.png`,
+          bytes: new Uint8Array(await blob.arrayBuffer()),
+        })
         if (!isCurrent()) return false
       }
-      // browser host: the collected images go to one destination (a PNG or a ZIP)
-      let dir = target.dir
-      if (ctx.host.finishExportImages) {
-        const written = await ctx.host.finishExportImages(target.dir)
-        if (!isCurrent()) return false
-        if (!written.ok) {
-          if (written.error) return fail(written.error)
-          ctx.setStatus(t('appExportImagesCanceled'))
-          return false
-        }
-        dir = written.path ?? dir
-      }
-      ctx.setStatus(t('appExportImagesDone', { count, dir }))
-      return true
+      const file =
+        images.length === 1
+          ? { ...images[0]!, mimeType: 'image/png' }
+          : {
+              name: `${stem}-pages.zip`,
+              bytes: await zipFiles(images),
+              mimeType: 'application/zip',
+            }
+      const ok = await ctx.host.exportFile(file)
+      if (!isCurrent()) return false
+      ctx.setStatus(
+        ok ? t('appExportImagesDone', { count, dir: file.name }) : t('appExportImagesCanceled'),
+      )
+      return ok
     } finally {
       await task.destroy()
     }
   } catch (err) {
+    if (isPlatformCancellation(err)) {
+      if (isCurrent()) ctx.setStatus(t('appExportImagesCanceled'))
+      return false
+    }
     return fail(String(err))
   }
 }
 
-/** Resolves true only when an HTML file was written to disk. */
+async function zipFiles(files: { name: string; bytes: Uint8Array }[]): Promise<Uint8Array> {
+  const { default: JSZip } = await import('jszip')
+  const zip = new JSZip()
+  for (const file of files) zip.file(file.name, file.bytes)
+  return zip.generateAsync({ type: 'uint8array' })
+}
+
+/** Resolves true only when the HTML file reached its destination. */
 export async function exportHtml(
-  ctx: Pick<FileActionContext, 'doc' | 'editor' | 'setStatus'> & {
-    host: Pick<DocsFileHost, 'exportHtml'>
-  },
-  outPath?: string,
+  ctx: Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>,
 ): Promise<boolean> {
   const { doc, editor } = ctx
   if (!doc || !editor || editor.isDestroyed) return false
-  const lifecycle = fileLifecycle(editor)
-  const generation = lifecycle.docGeneration
-  const openGeneration = lifecycle.openGeneration
-  const isCurrent = () =>
-    !editor.isDestroyed &&
-    lifecycle.docGeneration === generation &&
-    lifecycle.openGeneration === openGeneration
+  const isCurrent = exportOwner(editor)
   await waitForFullContent(editor.view)
   if (!isCurrent()) return false
   ctx.setStatus(t('appExportingHtml'))
@@ -1688,24 +1023,20 @@ export async function exportHtml(
     getComputedStyle(root).getPropertyValue('--section-content-w'),
   )
   const html = buildStandaloneHtml(root, {
-    title: doc.fileName.replace(
-      /\.(?:docx|docm|dotx|dotm|md|markdown|txt|html?|doc|odt|rtf)$/i,
-      '',
-    ),
+    title: fileStem(doc.fileName),
     lang: getLang(),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
   })
+  const name = `${fileStem(doc.fileName)}.html`
   try {
-    const result = await ctx.host.exportHtml(doc.fileName, html, outPath)
+    const ok = await ctx.host.exportFile({
+      name,
+      bytes: new TextEncoder().encode(html),
+      mimeType: 'text/html',
+    })
     if (!isCurrent()) return false
-    ctx.setStatus(
-      result.ok
-        ? t('appExportedHtml', { path: result.path ?? '' })
-        : result.error
-          ? t('appExportHtmlFailed', { error: result.error })
-          : t('appExportHtmlCanceled'),
-    )
-    return result.ok
+    ctx.setStatus(ok ? t('appExportedHtml', { path: name }) : t('appExportHtmlCanceled'))
+    return ok
   } catch (error) {
     if (!isCurrent()) return false
     ctx.setStatus(

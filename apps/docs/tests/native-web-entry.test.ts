@@ -23,7 +23,7 @@ import { createPlatform } from '@gladoffice/platform'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { strings } from '@gladoffice/docs-core/i18n/strings'
 import { mountEditor } from '../src/web/mount'
-import { getDocsWebHost, setDocsWebHost } from '../src/web/host'
+import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
 import { validateDocsFamily } from '../src/web/docs-formats'
 
@@ -40,10 +40,23 @@ const bridge = () =>
       __gladofficeDocs?: {
         editor: Editor
         getStatus(): string
-        exportHtmlTo(path: string): Promise<boolean>
+        exportHtml(): Promise<boolean>
       }
     }
   ).__gladofficeDocs
+// The host the entry hands its controller, read back for the host's own cases.
+const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
+vi.mock('../src/renderer/document-controller.svelte', async (original) => {
+  const actual = await original<typeof import('../src/renderer/document-controller.svelte')>()
+  return {
+    ...actual,
+    createDocumentController: (options: Parameters<typeof actual.createDocumentController>[0]) => {
+      hosts.last = options.host
+      return actual.createDocumentController(options)
+    },
+  }
+})
+const host = () => hosts.last!
 
 beforeEach(() => {
   if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
@@ -104,7 +117,6 @@ beforeEach(() => {
       return new Response(bytes, { headers: { 'Content-Type': blob.type } })
     }),
   )
-  vi.stubGlobal('desktop', undefined)
   // Explicitly unconfigured; the actual AI bridge need not read unavailable IndexedDB.
   vi.stubGlobal('__gladofficeAiSessionVault', null)
   vi.stubGlobal(
@@ -138,7 +150,6 @@ afterEach(async () => {
   vi.unstubAllGlobals()
   document.body.replaceChildren()
   delete (window as unknown as Record<string, unknown>).__gladofficeDocs
-  delete (window as unknown as Record<string, unknown>).__gladofficeControl
 })
 
 function context(file: OfficeFile): EditorContext {
@@ -256,9 +267,6 @@ it.each(['theme', 'aiPanelPrefs'] as const)(
       if (requested === key) throw failure
       return fallback
     }
-    const previousDesktop = { owner: 'previous-entry' } as unknown as typeof window.desktop
-    vi.stubGlobal('desktop', previousDesktop)
-    const previousWebHost = getDocsWebHost()
     const target = document.body.appendChild(document.createElement('div'))
     const addWindow = vi.spyOn(window, 'addEventListener')
     const removeWindow = vi.spyOn(window, 'removeEventListener')
@@ -270,7 +278,6 @@ it.each(['theme', 'aiPanelPrefs'] as const)(
       for (const args of addWindow.mock.calls) window.removeEventListener(...args)
       for (const args of addDocument.mock.calls) document.removeEventListener(...args)
       for (const url of sourceUrls.keys()) URL.revokeObjectURL(url)
-      setDocsWebHost(previousWebHost)
       delete document.documentElement.dataset.gladofficeWeb
     })
     await expect(
@@ -280,18 +287,6 @@ it.each(['theme', 'aiPanelPrefs'] as const)(
       }),
     ).rejects.toBe(failure)
     expect.soft(sourceUrls.size, 'Failed initialization must revoke acquired source URLs').toBe(0)
-    expect
-      .soft(
-        window.desktop === previousDesktop,
-        'Failed initialization must restore the previous host',
-      )
-      .toBe(true)
-    expect
-      .soft(
-        getDocsWebHost() === previousWebHost,
-        'Failed initialization must release the serialization host',
-      )
-      .toBe(true)
     expect.soft(liveListeners(addWindow.mock.calls, removeWindow.mock.calls)).toEqual([])
     expect.soft(liveListeners(addDocument.mock.calls, removeDocument.mock.calls)).toEqual([])
     expect.soft(document.documentElement.dataset.gladofficeWeb).toBeUndefined()
@@ -430,14 +425,12 @@ it('Docs browser entry exports through the shell and preserves cancellation', as
   const view = await open()
   await editorReady()
   const original = await view.handle.save()
-  const result = await window.desktop.exportHtml('Source.docx', '<p>Exported document</p>')
-  expect(result).toMatchObject({ ok: false })
-  expect(result.error).toBeUndefined()
-  expect(result.path).toBeUndefined()
+  expect(await bridge()!.exportHtml()).toBe(false)
+  expect(bridge()!.getStatus()).toBe(translate('en', 'appExportHtmlCanceled'))
   expect(view.ctx.exportFile).toHaveBeenCalledOnce()
   const exported = vi.mocked(view.ctx.exportFile!).mock.calls[0][0]
   expect(exported).toMatchObject({ name: 'Source.html', mimeType: 'text/html' })
-  expect(new TextDecoder().decode(exported.bytes)).toBe('<p>Exported document</p>')
+  expect(new TextDecoder().decode(exported.bytes)).toContain('Original document.')
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
   expect(await view.handle.save()).toEqual(original)
 })
@@ -493,9 +486,6 @@ it('Docs browser entry releases its editor and legacy bridge on disposal', async
   expect(bridge() === undefined, 'The disposed entry must release its __gladofficeDocs hook').toBe(
     true,
   )
-  expect((window as unknown as Record<string, unknown>).__gladofficeControl).toBeUndefined()
-  expect(getDocsWebHost()).toBeUndefined()
-  expect(window.desktop).toBeUndefined()
   expect(sourceUrls.size).toBe(0)
   expect(observers.every((observer) => observer.disconnect.mock.calls.length > 0)).toBe(true)
   for (const [type, callback] of hooks) {
@@ -826,7 +816,7 @@ it.each(['docm', 'dotx', 'dotm'] as const)(
     )
     const openNew = vi.fn()
     view.ctx.openNew = openNew
-    await window.desktop.openNewTab('copy')
+    await host().openCopy()
     expect(openNew).toHaveBeenCalledWith(
       expect.objectContaining({ name: `Renamed.${extension}`, bytes: capture.bytes }),
     )
@@ -906,11 +896,6 @@ it('Docs browser entry routes injected legacy conversion through save and recove
   const capture = await handle.save()
   expect(new TextDecoder().decode(capture.bytes)).toBe('{\\rtf1 Original document. Legacy edit.}')
   expect(capture.name).toBe('source.rtf')
-  const request = convert.mock.calls.at(-1)![0]
-  await window.desktop.writeRecoveryCopy('ignored', request.bytes.slice().buffer)
-  expect(ctx.platform.autosave.put).toHaveBeenCalledWith(
-    expect.objectContaining({ name: 'source.rtf', bytes: capture.bytes }),
-  )
   acknowledge(handle, { ...capture, name: 'renamed.rtf' })
   await vi.waitFor(() => expect(ctx.onTitle).toHaveBeenLastCalledWith('renamed.rtf'))
   expect((await handle.save()).bytes).toEqual(capture.bytes)
@@ -950,9 +935,9 @@ it('Docs browser entry reports conversion progress to the saving shell', async (
 it('Docs browser entry rejects retained HTML export callbacks after disposal', async () => {
   const view = await open()
   await editorReady()
-  const retained = window.desktop.exportHtml
+  const retained = bridge()!.exportHtml
   await view.dispose()
-  expect(await retained('Closed.docx', '<p>Closed content</p>')).toEqual({ ok: false })
+  expect(await retained()).toBe(false)
   expect(view.ctx.exportFile).not.toHaveBeenCalled()
   expect(view.ctx.platform.files.export).not.toHaveBeenCalled()
 })
@@ -1027,11 +1012,11 @@ it.each([
     const historyBefore = undoDepth(editor.state)
     const captured = await handle.save({ background: true })
     const successful = !route.endsWith('cancel')
-    const htmlResult = await bridge()!.exportHtmlTo('')
+    const htmlResult = await bridge()!.exportHtml()
     flushSync()
     expect(htmlResult, bridge()!.getStatus()).toBe(successful)
     const imageBytes = new Uint8Array([0, 1, 255, 127, 128])
-    expect(await window.desktop.saveImageAs('data:image/png;base64,AAH/f4A=')).toEqual(
+    expect(await host().saveImageAs('data:image/png;base64,AAH/f4A=')).toEqual(
       successful ? { ok: true, path: 'Image.png' } : { ok: false },
     )
     expect(output).toHaveBeenCalledTimes(2)
@@ -1094,19 +1079,19 @@ it.each(['success', 'failure'])(
           reject = fail
         }),
     )
-    const pending = window.desktop.exportHtml('Source.docx', '<p>Captured output</p>')
-    expect(view.ctx.exportFile).toHaveBeenCalledOnce()
+    const pending = bridge()!.exportHtml()
+    await vi.waitFor(() => expect(view.ctx.exportFile).toHaveBeenCalledOnce())
     await view.dispose()
     if (outcome === 'success') resolve(true)
     else reject(new Error('Old output failed'))
-    expect(await pending).toEqual({ ok: false })
+    expect(await pending).toBe(false)
   },
 )
 
 it('Docs browser entry binds image exports to the owning source generation', async () => {
   const view = await open()
   const editor = await editorReady()
-  const exporting = window.desktop.saveImageAs('data:image/png;base64,AAH/f4A=')
+  const exporting = host().saveImageAs('data:image/png;base64,AAH/f4A=')
   noteDocumentSwapped(editor)
   expect(await exporting).toEqual({ ok: false })
   expect(view.ctx.exportFile).not.toHaveBeenCalled()
@@ -1382,7 +1367,7 @@ it.each(['md', 'txt'] as const)(
     expect(new TextDecoder().decode(source.bytes)).toContain('Typed in Docs.')
   },
 )
-it('Docs browser entry output reservation blocks edits, saves and recovery until release', async () => {
+it('Docs browser entry output reservation blocks edits and saves until release', async () => {
   const { handle, target } = await open(undefined, 'output-session')
   const editor = await editorReady()
   const reserved = await handle.reserveAgentOutput!()
@@ -1392,7 +1377,6 @@ it('Docs browser entry output reservation blocks edits, saves and recovery until
   expect(editor.state.doc.textContent).not.toContain('Blocked')
   await expect(handle.save()).rejects.toThrow(/reserved/)
   await expect(handle.save({ background: true })).rejects.toThrow(/reserved/)
-  expect(await window.desktop.writeRecoveryCopy('', new ArrayBuffer(0))).toEqual({ ok: false })
   expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'conflict' })
   reserved.value.release()
   reserved.value.release()
@@ -1412,13 +1396,6 @@ it('Docs browser entry releases an output reservation on dispose', async () => {
   await dispose()
   expect(target.inert).toBe(false)
   expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'disposed' })
-})
-
-it('Docs browser entry refuses password encryption without an alert of its own', async () => {
-  const view = await open()
-  await editorReady()
-  expect(await window.desktop.setDocPassword('Source.docx', 'secret')).toEqual({ ok: false })
-  expect(view.ctx.platform.dialogs.alert).not.toHaveBeenCalled()
 })
 
 /** Stand-in French strings for keys that may still carry English placeholders. */

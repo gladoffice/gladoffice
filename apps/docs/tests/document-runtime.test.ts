@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
+import type { DocsHost } from '../src/web/host'
+import { testHost } from './helpers/docs-host'
 import { runtimeRoot } from './document-runtime-harness.svelte'
 import { currentDocGeneration } from '../src/renderer/file-actions'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
@@ -19,46 +20,24 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-function host(overrides: Partial<DesktopApi> = {}): DesktopApi {
-  const noEvent = () => () => {}
-  return new Proxy(overrides as DesktopApi, {
-    get(target, key) {
-      if (key in target) return Reflect.get(target, key)
-      if (String(key).startsWith('on')) return noEvent
-      return vi.fn(async () => null)
+function runtime(overrides: Partial<DocsHost> = {}) {
+  let serializer: (() => Promise<{ bytes: Uint8Array; name: string }>) | undefined
+  const api = testHost({
+    register(fn) {
+      serializer = fn
+      return () => {
+        serializer = undefined
+      }
     },
-  })
-}
-
-function runtime(overrides: Partial<DesktopApi> = {}, web = true) {
-  const api = host({
-    consumePendingOpenDocx: async () => null,
-    consumeNewBlankDoc: async () => true,
-    consumeAiDocContent: async () => null,
-    getSystemLocale: async () => 'en',
     ...overrides,
   })
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
-  let serializer: (() => Promise<{ bytes: Uint8Array; name: string }>) | undefined
   const dispose = runtimeRoot(() => {
     controller = createDocumentController({
       host: api,
       lang: () => 'en',
       root: () => target,
-      webHost: web
-        ? {
-            pickComparisonFile: async () => null,
-            onDirty: vi.fn(),
-            requestSave: vi.fn(),
-            register(fn) {
-              serializer = fn
-              return () => {
-                serializer = undefined
-              }
-            },
-          }
-        : undefined,
     })
     controller.editor.unmount()
     controller.editor.mount(target)
@@ -71,52 +50,46 @@ function runtime(overrides: Partial<DesktopApi> = {}, web = true) {
   return { api, controller, target, serialize: () => serializer!(), dispose }
 }
 
-it.each(['enabling', 'rechecking'] as const)(
-  'Docs browser spelling preserves immediate selection and keyboard input after %s',
-  async (transition) => {
-    localStorage.setItem(SPELLCHECK_KEY, transition === 'enabling' ? '0' : '1')
-    const respellKick = vi.fn(async () => {})
-    const { controller } = runtime({ respellKick })
-    try {
-      await vi.waitFor(() => expect(controller.doc).not.toBeNull())
-      controller.editor.setOptions({
-        editorProps: {
-          ...controller.editor.options.editorProps,
-          handleScrollToSelection: () => true,
-        },
+it('Docs browser spelling preserves immediate selection and keyboard input after enabling', async () => {
+  localStorage.setItem(SPELLCHECK_KEY, '0')
+  const { controller } = runtime()
+  try {
+    await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+    controller.editor.setOptions({
+      editorProps: {
+        ...controller.editor.options.editorProps,
+        handleScrollToSelection: () => true,
+      },
+    })
+    controller.editor.commands.insertContent('First word')
+    controller.editor.commands.setTextSelection({ from: 1, to: 6 })
+    controller.editor.view.focus()
+    controller.setSpellcheck(true)
+    flushSync()
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    expect(controller.editor.view.dom.getAttribute('spellcheck')).toBe('true')
+    expect(document.getSelection()!.toString()).toBe('First')
+    for (const type of ['keydown', 'keypress']) {
+      const key = new KeyboardEvent(type, {
+        key: 'q',
+        code: 'KeyQ',
+        bubbles: true,
+        cancelable: true,
       })
-      controller.editor.commands.insertContent('First word')
-      controller.editor.commands.setTextSelection({ from: 1, to: 6 })
-      controller.editor.view.focus()
-      if (transition === 'enabling') controller.setSpellcheck(true)
-      else controller.setRespellNonce((previous) => previous + 1)
-      flushSync()
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
-      expect(controller.editor.view.dom.getAttribute('spellcheck')).toBe('true')
-      expect(document.getSelection()!.toString()).toBe('First')
-      for (const type of ['keydown', 'keypress']) {
-        const key = new KeyboardEvent(type, {
-          key: 'q',
-          code: 'KeyQ',
-          bubbles: true,
-          cancelable: true,
-        })
-        controller.editor.view.dom.dispatchEvent(key)
-        expect(key.defaultPrevented, type).toBe(false)
-      }
-      const text = controller.editor.view.dom.querySelector('p')!.firstChild!
-      document.getSelection()!.collapse(text, 2)
-      document.dispatchEvent(new Event('selectionchange'))
-      expect(controller.editor.state.selection.from).toBe(3)
-      expect(controller.editor.getText()).toBe('First word')
-      expect(respellKick).not.toHaveBeenCalled()
-    } finally {
-      controller.setSpellcheck(false)
-      flushSync()
-      localStorage.removeItem(SPELLCHECK_KEY)
+      controller.editor.view.dom.dispatchEvent(key)
+      expect(key.defaultPrevented, type).toBe(false)
     }
-  },
-)
+    const text = controller.editor.view.dom.querySelector('p')!.firstChild!
+    document.getSelection()!.collapse(text, 2)
+    document.dispatchEvent(new Event('selectionchange'))
+    expect(controller.editor.state.selection.from).toBe(3)
+    expect(controller.editor.getText()).toBe('First word')
+  } finally {
+    controller.setSpellcheck(false)
+    flushSync()
+    localStorage.removeItem(SPELLCHECK_KEY)
+  }
+})
 
 it('Docs rune controller opens a blank document and serializes undoable edits', async () => {
   const { controller, serialize } = runtime()
@@ -145,16 +118,10 @@ it('Docs rune controller keeps file capabilities isolated between editors', asyn
   expect(first.controller.editor.getText()).not.toContain('Second editor')
 })
 
-it('Docs rune controller does not hydrate a disposed editor after pending boot resolves', async () => {
-  let resolve!: (value: null) => void
-  const pending = new Promise<null>((done) => {
-    resolve = done
-  })
-  const instance = runtime({ consumePendingOpenDocx: () => pending })
+it('Docs rune controller does not hydrate a disposed editor after the boot settles', async () => {
+  const instance = runtime()
   instance.dispose()
-  resolve(null)
-  await pending
-  await Promise.resolve()
+  await new Promise((done) => setTimeout(done, 20))
   expect((instance.controller.editor as Editor).isDestroyed).toBe(true)
   expect(instance.controller.doc).toBeNull()
 })
@@ -270,33 +237,6 @@ it('Docs prepared import cannot replace a disposed controller', async () => {
   ).toBe(false)
 })
 
-it('Docs rune controllers do not serialize unrelated host save queues', async () => {
-  let release!: (value: { ok: false }) => void
-  const pending = new Promise<{ ok: false }>((resolve) => {
-    release = resolve
-  })
-  const firstWrite = vi.fn(() => pending)
-  const secondWrite = vi.fn(async () => ({ ok: false as const }))
-  const first = runtime({ saveDocxNew: firstWrite }, false)
-  const second = runtime({ saveDocxNew: secondWrite }, false)
-  await vi.waitFor(() =>
-    expect(first.controller.sections.length && second.controller.sections.length).toBeGreaterThan(
-      0,
-    ),
-  )
-  first.controller.editor.commands.insertContent('First host save')
-  second.controller.editor.commands.insertContent('Second host save')
-  const firstSave = first.controller.save(false)
-  await vi.waitFor(() => expect(firstWrite).toHaveBeenCalledTimes(1))
-  const secondSave = second.controller.save(false)
-  try {
-    await vi.waitFor(() => expect(secondWrite).toHaveBeenCalledTimes(1))
-  } finally {
-    release({ ok: false })
-    await Promise.all([firstSave, secondSave])
-  }
-})
-
 it('Docs prepared import respects an invalidated host request before replacement', async () => {
   const { controller } = runtime()
   await vi.waitFor(() => expect(controller.doc).not.toBeNull())
@@ -313,26 +253,6 @@ it('Docs prepared import respects an invalidated host request before replacement
     }),
   ).toBe(false)
   expect(controller.doc?.parsed).toBe(original)
-})
-
-it('Docs host save completion cannot rename a replacement document', async () => {
-  let release!: (value: { ok: true; path: string }) => void
-  const pending = new Promise<{ ok: true; path: string }>((resolve) => {
-    release = resolve
-  })
-  const write = vi.fn(() => pending)
-  const { controller } = runtime({ saveDocxNew: write }, false)
-  await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
-  controller.editor.commands.insertContent('Document being saved')
-  const saving = controller.save(false)
-  await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(1))
-  await controller.resetFile()
-  const replacement = controller.doc
-  release({ ok: true, path: 'Older document.docx' })
-  await saving
-  expect(controller.doc?.parsed).toBe(replacement?.parsed)
-  expect(controller.doc?.filePath).toBeNull()
-  expect(controller.doc?.fileName).toBe(replacement?.fileName)
 })
 
 it('Docs opaque save receipts acknowledge Markdown bytes and preserve later edits', async () => {
@@ -357,28 +277,11 @@ it('Docs opaque save receipts acknowledge Markdown bytes and preserve later edit
   expect(controller.adoptSavedFile(saved, { receipt })).toBe(false)
 })
 
-it('Docs section break schedules the existing document automatic save', async () => {
-  const write = vi.fn(async () => ({ ok: false as const }))
-  const { controller } = runtime({ saveDocx: write }, false)
-  await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
-  controller.setDoc({ ...controller.doc!, filePath: 'existing.docx' })
-  flushSync()
-  controller.insertSectionBreak('nextPage')
-  flushSync()
-  await vi.waitFor(() => expect(write).toHaveBeenCalledTimes(1))
-  expect(write).toHaveBeenCalledWith('existing.docx', expect.any(ArrayBuffer), true)
-  expect(controller.pendingSectionSaveRef.current).toBe(false)
-})
-
-it('Docs prepared import wins over a pending blank bootstrap', async () => {
+it('Docs prepared import wins over the blank bootstrap', async () => {
   const { buildBlankDocx, parseDocx } = await import('@gladoffice/docx-engine')
   const docxBytes = await buildBlankDocx()
   const parsed = await parseDocx(docxBytes)
-  let resolve!: (value: null) => void
-  const pending = new Promise<null>((done) => {
-    resolve = done
-  })
-  const { controller } = runtime({ consumePendingOpenDocx: () => pending })
+  const { controller } = runtime()
   expect(
     await controller.initializeDocument({
       file: { id: 'prepared', name: 'Prepared.docx' },
@@ -390,44 +293,10 @@ it('Docs prepared import wins over a pending blank bootstrap', async () => {
       },
     }),
   ).toBe(true)
-  resolve(null)
-  await pending
   await new Promise((done) => setTimeout(done, 50))
   flushSync()
   expect(controller.doc?.parsed).toBe(parsed)
   expect(controller.editor.getText()).toBe('Prepared wins')
-})
-
-it('Docs acknowledged snapshots govern close checks and automatic save after undo', async () => {
-  let check!: () => void
-  const report = vi.fn()
-  const write = vi.fn(async () => ({ ok: false as const }))
-  const { controller } = runtime(
-    {
-      onCloseCheck: (callback) => {
-        check = callback
-        return () => {}
-      },
-      reportCloseCheck: report,
-      saveDocx: write,
-    },
-    false,
-  )
-  await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0))
-  controller.editor.commands.insertContent('Saved document')
-  controller.ribbonActions.onHeader({ text: 'Saved metadata' })
-  const saved = await controller.serializeDocument()
-  expect(controller.adoptSavedFile({ ...saved, id: 'saved.docx' })).toBe(true)
-  controller.setAutoSave(true)
-  controller.editor.commands.insertContent(' later')
-  controller.editor.commands.undo()
-  flushSync()
-  expect(controller.hasUnsavedChanges).toBe(false)
-  check()
-  expect(report).toHaveBeenLastCalledWith({ dirty: false, autoSave: true, filePath: 'saved.docx' })
-  window.dispatchEvent(new Event('blur'))
-  await new Promise((done) => setTimeout(done, 50))
-  expect(write).not.toHaveBeenCalled()
 })
 
 it('Docs scoped replacement generations preserve legacy AI invalidation', async () => {

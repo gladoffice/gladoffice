@@ -6,13 +6,13 @@ import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import { unzipSync } from 'fflate'
 import { LANGS, htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'
 import type { EditorContext } from '@gladoffice/platform'
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 import { getLang, setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
 import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 import { commonApi } from '../src/web/shared'
 import { AI_REWRITE_ACK_KEY } from '../src/web-svelte/review-props'
+import { testHost } from './helpers/docs-host'
 
 const cleanups: (() => void | Promise<void>)[] = []
 const initialLang = getLang()
@@ -95,25 +95,7 @@ async function ui() {
     },
   } as unknown as EditorContext
   const common = commonApi(context)
-  const host = new Proxy(
-    {
-      ...common,
-      consumePendingOpenDocx: async () => null,
-      consumeNewBlankDoc: async () => true,
-      consumeAiDocContent: async () => null,
-      getSystemLocale: async () => 'en',
-      getRecentFiles: async () => [],
-      getAiSettings: async () => null,
-      onAiSettingsChanged: () => () => {},
-    } as unknown as DesktopApi,
-    {
-      get(target, key) {
-        if (key in target) return Reflect.get(target, key)
-        if (String(key).startsWith('on')) return () => () => {}
-        return vi.fn(async () => null)
-      },
-    },
-  )
+  const host = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: DocumentController
   const props = createComponentProps({
@@ -122,12 +104,6 @@ async function ui() {
     aiAvailable: false,
     onReady: (value: DocumentController) => {
       controller = value
-    },
-    webHost: {
-      register: () => () => {},
-      onDirty: vi.fn(),
-      pickComparisonFile: async () => null,
-      requestSave: vi.fn(),
     },
   })
   const instance = mount(Docs, { target, props })

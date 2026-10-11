@@ -74,8 +74,8 @@ export function insertTableAt(editor: Editor, rows: number, cols: number): void 
 
 export async function insertImageViaDialog(
   editor: Editor,
-  isCurrent: () => boolean = () => true,
-  pickImage: () => Promise<PickImageResult | null> = () => window.desktop.pickImage(),
+  isCurrent: () => boolean,
+  pickImage: () => Promise<PickImageResult | null>,
 ): Promise<void> {
   if (editor.isDestroyed || !editor.isEditable || !isCurrent()) return
   const picked = await pickImage()

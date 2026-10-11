@@ -18,7 +18,7 @@
   import PasswordInput from './PasswordInput.svelte'
   import FieldError from './FieldError.svelte'
   let {
-    encrypted,
+    encrypted = false,
     writeProtection,
     protection,
     removePersonalInfo,

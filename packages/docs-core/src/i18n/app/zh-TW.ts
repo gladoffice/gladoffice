@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const zhTW = {
@@ -57,8 +53,6 @@ export const zhTW = {
   appNewDocCreated: '已建立空白文件,可在左側 AI 面板直接描述要產生的內容',
   appNewFailed: '建立失敗: {error}',
   appSaveFailed: '儲存失敗: {error}',
-  appAutoSavedAt: '已自動儲存 ({time})',
-  appSaved: '已儲存',
   appSectionBreakInserted: '已插入分節符號({type})',
   appSectionBreakPending: '已插入分節符號,儲存後新節生效',
   appBreakNextPage: '下一頁',
@@ -86,7 +80,6 @@ export const zhTW = {
   appExportHtml: '匯出 HTML…',
   appExportPdfFailed: '匯出 PDF 失敗: {error}',
   appExportHtmlFailed: '匯出 HTML 失敗: {error}',
-  appPrintGroupFailed: '列印分組失敗',
   appPrintTitle: '列印',
   appPrintProgress: '正在準備列印…',
   appPrintRange: '列印範圍',
@@ -110,7 +103,6 @@ export const zhTW = {
   appExportImagesFailed: '匯出圖片失敗：{error}',
   appExportImagesCanceled: '已取消匯出圖片',
   appExportImages: '將頁面匯出為圖片…',
-  appMixedExportOpening: '混合紙張文件:正在開啟分頁預覽並按頁合併匯出…',
   appSelectTextToComment: '請先選取要加註解的文字',
   appCommentSelectionLost: '選取範圍已失效,請重新選取要加註解的文字',
   appCommentAdded: '已新增註解,儲存後寫入文件',
@@ -197,22 +189,15 @@ export const zhTW = {
   appInsertEndnote: '插入章節附註',
   appFootnotePlaceholder: '註腳內容…',
   appEndnotePlaceholder: '章節附註內容…',
-  appAutoSave: '自動儲存',
-  appAutoSaveTip: '自動儲存(每 30 秒及視窗失去焦點時)',
   appSaveShortcutTip: '儲存 (⌘S)',
   appUndo: '復原',
   appRedo: '重做',
   appStartOpening: '正在開啟…',
-  appDocPwdTitle: '文件已加密',
-  appDocPwdBody: '「{name}」設有開啟密碼,請輸入密碼以開啟。',
   appDocPwdLabel: '密碼',
-  appDocPwdPlaceholder: '輸入開啟密碼',
   appModifyPwdPlaceholder: '輸入修改密碼',
   appPwdShow: '顯示密碼',
   appPwdHide: '隱藏密碼',
   appDocPwdWrong: '密碼不正確,請重試',
-  appDocPwdUnsupported:
-    '無法解密此文件:加密方式不受支援(例如 WPS 帳號加密),請在原軟體中解除加密後重試',
   appEncConfirmLabel: '確認密碼',
   appEncMismatch: '兩次輸入的密碼不一致',
   appSplitPaneLabel: '分割窗格(唯讀預覽,可獨立捲動)',
@@ -315,10 +300,6 @@ export const zhTW = {
   appAdjustListIndents: '調整清單縮排…',
   appChangeListLevel: '變更清單階層',
   appNumberingValueSet: '編號值已設為 {value}',
-  appSpellNoSuggestions: '無拼字建議',
-  appSpellAddToDictionary: '加入字典',
-  appSpellIgnoreAll: '全部忽略',
-  appSpellLanguage: '語言',
   appSynonyms: '同義詞',
   appSynonymsPrompt:
     '「{text}」有哪些更好的同義詞或近義表達?請列出 3-5 個並簡要說明差別,不要修改文件。',
@@ -524,6 +505,4 @@ export const zhTW = {
   appDocsStillOpening: '文件仍在開啟中。請在載入完成後再次嘗試儲存。',
   appDocsClosed: '此文件已關閉。',
   appDocsSaveAsUnsupported: 'Docs 無法另存為 {format}。',
-  appExportNoPages: '頁面預覽中沒有可匯出的頁面。',
-  appExportImagesEnded: '頁面圖片匯出已結束。',
 } satisfies Record<keyof typeof zh, string>

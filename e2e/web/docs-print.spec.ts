@@ -56,18 +56,15 @@ test('Docs print browser preserves ranges and cancellation without changing cont
   const paragraphs = content.locator(':scope > p')
   const before = await paragraphs.allTextContents()
   expect(before).toEqual(['First printed page', 'Second printed page'])
+  // window.print() reports nothing back: record the sheets it would print
   await frame.locator('.app').evaluate((app) => {
-    const host = (
-      window as unknown as { desktop: { print(scale: number): Promise<{ ok: boolean }> } }
-    ).desktop
-    host.print = async () => {
+    window.print = () => {
       const preview = app.querySelector(':scope > .pagination-preview')!
       const selected = [...preview.querySelectorAll<HTMLElement>('.pv-page:not(.pv-print-skip)')]
       app.setAttribute(
         'data-selected-print-pages',
         selected.map((sheet) => sheet.dataset.pvPage).join(','),
       )
-      return { ok: false }
     }
   })
   await content.click()
@@ -84,10 +81,14 @@ test('Docs print browser preserves ranges and cancellation without changing cont
     await notice.getByRole('button', { name: 'Dismiss notification' }).click()
   await dialog.getByRole('button', { name: 'Print', exact: true }).click()
   await expect(frame.locator('.app')).toHaveAttribute('data-selected-print-pages', '1')
-  await expect(dialog).toBeVisible()
-  await expect(range).toHaveValue('2')
-  await expect(frame.locator('.pagination-preview .pv-print-skip')).toHaveCount(0)
-  await range.focus()
+  // printing closes the dialog and the preview it opened
+  await expect(dialog).toHaveCount(0)
+  await expect(frame.locator('.pagination-preview')).toHaveCount(0)
+  // a cancelled print changes nothing either
+  await content.click()
+  await page.keyboard.press('ControlOrMeta+p')
+  await expect(dialog.locator('.print-preview-nav')).toContainText('1 / 2')
+  await dialog.getByRole('radio', { name: 'Custom range', exact: true }).focus()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(frame.locator('.pagination-preview')).toHaveCount(0)

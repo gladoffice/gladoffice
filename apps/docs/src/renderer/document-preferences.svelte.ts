@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 
-export function createDocumentTheme(host: DesktopApi) {
+/** The UI and page themes, from the shell's `data-theme`/`data-doc-theme` and the system. */
+export function createDocumentTheme() {
   function uiDark() {
     const value = document.documentElement.dataset.theme
     return (
@@ -22,8 +21,6 @@ export function createDocumentTheme(host: DesktopApi) {
       ui = uiDark()
       page = documentDark()
     }
-    const offUi = host.onThemeChanged?.(update)
-    const offPage = host.onDocumentThemeChanged?.(update)
     const media = window.matchMedia?.('(prefers-color-scheme: dark)')
     media?.addEventListener('change', update)
     const observer = new MutationObserver(update)
@@ -32,8 +29,6 @@ export function createDocumentTheme(host: DesktopApi) {
       attributeFilter: ['data-theme', 'data-doc-theme'],
     })
     return () => {
-      offUi?.()
-      offPage?.()
       observer.disconnect()
       media?.removeEventListener('change', update)
     }
@@ -44,49 +39,6 @@ export function createDocumentTheme(host: DesktopApi) {
     },
     get documentDark() {
       return page
-    },
-  }
-}
-
-export function createDocumentAutoSavePreference(host: DesktopApi) {
-  let global = { on: false, updatedAt: 0 }
-  function resolve(raw: string | null) {
-    if (raw === '1' || raw === '0') return global.updatedAt === 0 ? raw === '1' : global.on
-    try {
-      const value = JSON.parse(raw ?? 'null')
-      if (value && typeof value.on === 'boolean' && value.base === global.updatedAt)
-        return value.on as boolean
-    } catch {
-      /* Invalid preferences follow the shell default. */
-    }
-    return global.on
-  }
-  let value = $state(resolve(localStorage.getItem('gladoffice-docs.autoSave')))
-  $effect(() => {
-    let alive = true
-    const apply = (next: typeof global) => {
-      if (!alive || !next || typeof next.on !== 'boolean' || typeof next.updatedAt !== 'number')
-        return
-      global = next
-      value = resolve(localStorage.getItem('gladoffice-docs.autoSave'))
-    }
-    void host
-      .getAutoSaveDefault?.()
-      .then(apply)
-      .catch(() => {})
-    const off = host.onAutoSaveDefaultChanged?.(apply)
-    return () => {
-      alive = false
-      off?.()
-    }
-  })
-  return {
-    get value() {
-      return value
-    },
-    set(on: boolean) {
-      localStorage.setItem('gladoffice-docs.autoSave', JSON.stringify({ on, base: global.updatedAt }))
-      value = on
     },
   }
 }

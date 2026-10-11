@@ -49,18 +49,13 @@ function context(text?: string): EditorContext {
 }
 
 describe('browser file adapters', () => {
-  it('forwards live shell theme changes and removes listeners on disposal', async () => {
+  it('forwards live shell theme changes and removes listeners on disposal', () => {
     const api = commonApi(context())
-    const listener = vi.fn()
-    const off = api.onThemeChanged(listener)
-    await Promise.resolve()
     window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'dark' } }))
     expect(document.documentElement.dataset.theme).toBe('dark')
-    expect(listener).toHaveBeenLastCalledWith('dark')
-    off()
     api.dispose()
     window.dispatchEvent(new CustomEvent('gladoffice-theme-changed', { detail: { theme: 'light' } }))
-    expect(listener).toHaveBeenLastCalledWith('dark')
+    expect(document.documentElement.dataset.theme).toBe('dark')
     delete document.documentElement.dataset.theme
   })
 

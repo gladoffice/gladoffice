@@ -37,7 +37,7 @@ the Electron app or a desktop tool; the row says whether a replacement is worth 
 
 | Area                         | File                                 | Rows | present | better | missing | drop? | desktop-only | present without test |
 | ---------------------------- | ------------------------------------ | ---- | ------- | ------ | ------- | ----- | ------------ | -------------------- |
-| Docs                         | [docs.md](docs.md)                   | 328  | 295     | 3      | 9       | 6     | 15           | 74                   |
+| Docs                         | [docs.md](docs.md)                   | 328  | 295     | 3      | 8       | 6     | 16           | 74                   |
 | Sheets                       | [sheets.md](sheets.md)               | 201  | 184     | 1      | 0       | 6     | 10           | 38                   |
 | Slides (GenOffice, deleted)  | [slides.md](slides.md)               | 217  | 193     | 0      | 4       | 0     | 20           | 33                   |
 | PDF                          | [pdf.md](pdf.md)                     | 130  | 77      | 17     | 28      | 5     | 3            | 17                   |
@@ -59,9 +59,8 @@ prefetch of the design editor, the persistent-storage request, and design export
 going through the shell's platform (save picker, download or desktop dialog; they never
 become recent files).
 
-- **Docs:** Compare opens the chosen file in a new tab instead of comparing; Print
-  (⌘P), Export HTML, Preferences and the Keyboard Shortcuts dialog (⌘/) exist but have
-  no entry point in the browser; ⌘= / ⌘- / ⌘0 zoom the whole browser page.
+- **Docs:** Print (⌘P), Export HTML, Preferences and the Keyboard Shortcuts dialog (⌘/)
+  exist but have no entry point in the browser; ⌘= / ⌘- / ⌘0 zoom the whole browser page.
 - **PDF:** GenOffice-only features lost in the switch to gladoffice-pdf: keyboard page
   navigation, the comments margin, the outline built from headings, two-page view,
   night mode, last reading position, forms navigation and the required-field check,

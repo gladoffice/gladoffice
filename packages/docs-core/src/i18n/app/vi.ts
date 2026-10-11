@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const vi = {
@@ -58,8 +54,6 @@ export const vi = {
   appNewDocCreated: 'Đã tạo tài liệu trống. Mô tả nội dung cần tạo trong ngăn AI ở bên trái.',
   appNewFailed: 'Tạo tài liệu thất bại: {error}',
   appSaveFailed: 'Lưu thất bại: {error}',
-  appAutoSavedAt: 'Đã tự động lưu ({time})',
-  appSaved: 'Đã lưu',
   appSectionBreakInserted: 'Đã chèn dấu ngắt phần ({type})',
   appSectionBreakPending: 'Đã chèn dấu ngắt phần; phần mới sẽ có hiệu lực sau khi lưu',
   appBreakNextPage: 'Trang tiếp theo',
@@ -88,7 +82,6 @@ export const vi = {
   appExportHtml: 'Xuất HTML…',
   appExportPdfFailed: 'Xuất PDF thất bại: {error}',
   appExportHtmlFailed: 'Xuất HTML thất bại: {error}',
-  appPrintGroupFailed: 'In nhóm trang thất bại',
   appPrintTitle: 'In',
   appPrintProgress: 'Đang chuẩn bị in…',
   appPrintRange: 'Phạm vi',
@@ -112,8 +105,6 @@ export const vi = {
   appExportImagesFailed: 'Xuất hình ảnh thất bại: {error}',
   appExportImagesCanceled: 'Đã hủy xuất hình ảnh',
   appExportImages: 'Xuất các trang thành hình ảnh…',
-  appMixedExportOpening:
-    'Nhiều khổ giấy: đang mở bản xem trước phân trang để xuất các trang đã gộp…',
   appSelectTextToComment: 'Chọn đoạn văn bản cần bình luận trước',
   appCommentSelectionLost: 'Vùng chọn không còn hiệu lực; hãy chọn lại đoạn văn bản cần bình luận',
   appCommentAdded: 'Đã thêm bình luận; sẽ được ghi vào tài liệu khi lưu',
@@ -206,22 +197,15 @@ export const vi = {
   appInsertEndnote: 'Chèn chú thích cuối tài liệu',
   appFootnotePlaceholder: 'Văn bản chú thích cuối trang…',
   appEndnotePlaceholder: 'Văn bản chú thích cuối tài liệu…',
-  appAutoSave: 'Tự động lưu',
-  appAutoSaveTip: 'Tự động lưu (mỗi 30 giây và khi cửa sổ mất tiêu điểm)',
   appSaveShortcutTip: 'Lưu (⌘S)',
   appUndo: 'Hoàn tác',
   appRedo: 'Làm lại',
   appStartOpening: 'Đang mở…',
-  appDocPwdTitle: 'Được bảo vệ bằng mật khẩu',
-  appDocPwdBody: '"{name}" được bảo vệ bằng mật khẩu. Nhập mật khẩu để mở.',
   appDocPwdLabel: 'Mật khẩu',
-  appDocPwdPlaceholder: 'Nhập mật khẩu mở',
   appModifyPwdPlaceholder: 'Nhập mật khẩu sửa đổi',
   appPwdShow: 'Hiện mật khẩu',
   appPwdHide: 'Ẩn mật khẩu',
   appDocPwdWrong: 'Mật khẩu không chính xác. Vui lòng thử lại.',
-  appDocPwdUnsupported:
-    'Không thể giải mã tài liệu này: phương thức mã hóa không được hỗ trợ (ví dụ: mã hóa tài khoản WPS). Hãy gỡ bỏ mã hóa trong ứng dụng gốc và thử lại.',
   appEncConfirmLabel: 'Xác nhận mật khẩu',
   appEncMismatch: 'Mật khẩu không khớp',
   appSplitPaneLabel: 'Chia ngăn (xem trước chỉ đọc, cuộn độc lập)',
@@ -324,10 +308,6 @@ export const vi = {
   appAdjustListIndents: 'Điều chỉnh thụt lề danh sách…',
   appChangeListLevel: 'Thay đổi cấp danh sách',
   appNumberingValueSet: 'Đã đặt giá trị đánh số thành {value}',
-  appSpellNoSuggestions: 'Không có gợi ý',
-  appSpellAddToDictionary: 'Thêm vào từ điển',
-  appSpellIgnoreAll: 'Bỏ qua tất cả',
-  appSpellLanguage: 'Ngôn ngữ',
   appSynonyms: 'Từ đồng nghĩa',
   appSynonymsPrompt:
     'Có những từ đồng nghĩa hoặc cách diễn đạt gần nghĩa nào hay hơn cho "{text}"? Hãy liệt kê 3-5 từ kèm giải thích ngắn gọn về sự khác biệt; không sửa đổi tài liệu.',
@@ -538,6 +518,4 @@ export const vi = {
   appDocsStillOpening: 'Tài liệu vẫn đang được mở. Hãy thử lưu lại sau khi tài liệu tải xong.',
   appDocsClosed: 'Tài liệu này đã đóng.',
   appDocsSaveAsUnsupported: 'Docs không thể lưu dưới dạng {format}.',
-  appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
-  appExportImagesEnded: 'Quá trình xuất ảnh trang đã kết thúc.',
 } satisfies Record<keyof typeof zh, string>
