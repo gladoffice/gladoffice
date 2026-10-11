@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import '../engine/helpers/pdfium';
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { BookmarksPanel } from '@/app/components/panels/BookmarksPanel';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
@@ -10,6 +10,9 @@ import { writeBookmarks, readBookmarks } from '@/engine/pdfium/bookmarks';
 import { headingFixture } from '../engine/helpers/headingFixture';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { initI18n, changeLanguage } from '@/app/i18n';
+import { SvelteFeature } from '@/app/components/SvelteFeature';
+import HeadingOutline from '@/web-svelte/HeadingOutline.svelte';
+import en from '@/locales/en.json';
 
 afterEach(() => {
   cleanup();
@@ -87,4 +90,31 @@ it('PDF embedded bookmarks win and stale heading scans cannot replace a new outl
   await waitFor(() => expect(view.getByText('Authored bookmark')).toBeTruthy());
   expect(view.queryByTestId('heading-outline')).toBeNull();
   expect(view.queryByText('Chapter 1')).toBeNull();
+});
+
+it('PDF heading outline toggles have their own name and indent on the logical start side', async () => {
+  await initI18n();
+  await changeLanguage('en');
+  const nodes = [
+    {
+      title: 'Introduction',
+      pageIndex: 0,
+      fraction: 0.1,
+      children: [{ title: 'Detail', pageIndex: 0, fraction: 0.3, children: [] }],
+    },
+  ];
+  const view = render(
+    <SvelteFeature component={HeadingOutline} props={{ lang: 'en', nodes, onNavigate: vi.fn() }} />,
+  );
+  expect(view.getAllByRole('button', { name: 'Introduction' })).toHaveLength(1);
+  expect(view.getByRole('button', { name: en.view.subheadings })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  expect(view.getByRole('region', { name: en.view.headingOutline })).toBeInTheDocument();
+  for (const list of view.container.querySelectorAll('ul')) {
+    expect(list).toHaveClass('ps-3');
+    expect(list).not.toHaveClass('pl-3');
+  }
+  expect(view.getByTestId('heading-.0')).toHaveClass('text-start');
 });

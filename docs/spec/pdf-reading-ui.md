@@ -159,17 +159,17 @@ This does not change document mutation authorities or global touch-scroll policy
 - `PDF stage pointer cancellation does not open an invisible signature dialog`
 - `PDF stage pointer cancellation ends hand panning and permits a fresh gesture`
 
+`apps/pdf/tests/app/pdf-stage-pointer-cancel.test.tsx` uses real DOM PointerEvent
+instances against the mounted production stage, real PDFium page geometry and
+the existing stores. Canvas worker painting is stubbed; the test is not a browser
+or actual-device touch acceptance result.
+
 Dragging an edited text run (its frame or Ctrl+drag) listens on the window for the
 rest of the gesture. A `pointercancel` ends that drag without moving or selecting
 the run, and unmounting the run mid-drag removes its window listeners.
 
 - `PDF text drag ends on pointer cancel without moving the run`
 - `PDF text drag listeners are removed when the run unmounts mid-drag`
-
-`apps/pdf/tests/app/pdf-stage-pointer-cancel.test.tsx` uses real DOM PointerEvent
-instances against the mounted production stage, real PDFium page geometry and
-the existing stores. Canvas worker painting is stubbed; the test is not a browser
-or actual-device touch acceptance result.
 
 ## Heading navigation
 
@@ -180,8 +180,12 @@ wrapped headings, rejects repeated headers and ambiguous size distributions,
 and uses size tiers for nesting. It navigates to the heading baseline without
 writing bookmarks or dirtying the file. Page/text revisions invalidate the
 result; canceled, disposed or replaced document scans cannot publish later.
+Each expand/collapse toggle is named `view.subheadings` (the heading title names only
+its navigation button), and the tree indents on the logical start side, so it
+mirrors in right-to-left languages.
 
 - `PDF generated outline groups headings and ignores repeated or ambiguous titles`
+- `PDF heading outline toggles have their own name and indent on the logical start side`
 - `PDF bookmark fallback navigates to heading geometry without changing document bytes`
 - `PDF embedded bookmarks win and stale heading scans cannot replace a new outline`
 
