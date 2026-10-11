@@ -750,6 +750,9 @@ export async function mountInPage(
       else if (message.type === 'ai') endpoint.setAi(message.available)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
       else if (message.type === 'focus') handle?.focus?.()
+      // the editor prints itself; printing this page would print the shell
+      else if (message.type === 'print')
+        window.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))
       else if (message.type === 'dispose') {
         disposed = true
         endpoint.dispose()

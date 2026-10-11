@@ -105,3 +105,12 @@ it('a failed page editor export rejects with the reason', async () => {
   f.files.export.mockRejectedValueOnce(new Error('Disk full'))
   await expect(context.exportFile!(docx)).rejects.toThrow('Disk full')
 })
+
+it('Ctrl+P from the shell reaches an in-page editor as one print request', async () => {
+  await mounted()
+  const seen = vi.fn()
+  window.addEventListener('gladoffice-print-request', seen)
+  workspace.workspace.tabs[0]!.send({ type: 'print' })
+  window.removeEventListener('gladoffice-print-request', seen)
+  expect(seen).toHaveBeenCalledTimes(1)
+})

@@ -93,6 +93,11 @@ In right-to-left languages the order mirrors.
     except RTF, which stays a document. Tests:
     - `rejects a workbook saved under a .csv name before opening a writer`
     - `lets plain text take another extension`
+- **Printing.** Ctrl/⌘P asks the active editor to print (`{ type: 'print' }`); the
+  editor prints with its own dialog or page, never the shell page. An editor mounted
+  in the shell page gets it as an `gladoffice-print-request` event. A key the editor
+  already handled (Code's own Ctrl/⌘P in its text) is not sent again. Test:
+  `Ctrl+P from the shell reaches an in-page editor as one print request`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
