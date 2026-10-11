@@ -431,3 +431,35 @@ it('Docs Svelte Styles restores the style card after a context-menu dialog close
   await tick()
   expect(document.activeElement).toBe(card)
 })
+
+it('Docs Svelte Styles returns focus to the document at once so a later frame never takes it from the next control', async () => {
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+  const ui = setup(true)
+  const search = ui.target.querySelector<HTMLInputElement>('input[type="search"]')!
+  const focus = vi.spyOn(ui.editor.view.dom, 'focus')
+  const create = async (name: string, type: 'paragraph' | 'character') => {
+    ui.textButton('ribbonStyleNew').click()
+    await tick()
+    await ui.fill('ribbonStyleDialogType', type)
+    await ui.fill('ribbonStyleDialogName', name)
+    focus.mockClear()
+    ui.field('ribbonStyleDialogName').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    )
+    // the document has focus before the key handler returns
+    expect(focus).toHaveBeenCalled()
+    await tick()
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    // the user moves on before the next frame: no frame takes focus back
+    search.focus()
+    focus.mockClear()
+    for (const frame of frames.splice(0)) frame(performance.now())
+    expect(focus).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(search)
+  }
+  await create('Quick paragraph', 'paragraph')
+  expect(ui.editor.isActive('docParagraph', { styleId: 'Quickparagraph' })).toBe(true)
+  await create('Quick character', 'character')
+  expect(ui.editor.getAttributes('docTextStyle').styleId).toBe('Quickcharacter')
+})

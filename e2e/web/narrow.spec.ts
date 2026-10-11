@@ -316,6 +316,45 @@ async function expectUncoveredByShell(page: Page, control: Locator) {
   )
 }
 
+/**
+ * Opens the header Language menu and checks every language lies wholly inside the
+ * window and inside the menu's visible area, takes a tap at its centre, and that
+ * the page itself never scrolled to show it.
+ */
+async function expectLanguageMenuInside(page: Page): Promise<Locator> {
+  await page.locator('#language-button').click()
+  // the menu's name is translated; find it by its place in the header
+  const list = page.locator('.language-menu [role="menu"]')
+  const items = list.getByRole('menuitemradio')
+  await expect(items).toHaveCount(21)
+  const view = page.viewportSize()!
+  const inside = (box: { x: number; y: number; width: number; height: number }, label: string) => {
+    expect(box.x, label).toBeGreaterThanOrEqual(0)
+    expect(box.y, label).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width, label).toBeLessThanOrEqual(view.width)
+    expect(box.y + box.height, label).toBeLessThanOrEqual(view.height)
+  }
+  const menu = (await list.boundingBox())!
+  inside(menu, 'menu')
+  for (const item of await items.all()) {
+    await item.scrollIntoViewIfNeeded()
+    const label = (await item.textContent()) ?? ''
+    const box = (await item.boundingBox())!
+    inside(box, label)
+    expect(box.y, label).toBeGreaterThanOrEqual(menu.y)
+    expect(box.y + box.height, label).toBeLessThanOrEqual(menu.y + menu.height)
+    const hit = await item.evaluate((element) => {
+      const r = element.getBoundingClientRect()
+      return element.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+    })
+    expect(hit, label).toBe(true)
+    // a trial click runs the same hit test as a click without switching the language
+    await item.click({ trial: true, timeout: 2000 })
+  }
+  expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0])
+  return list
+}
+
 for (const viewport of [
   { width: 390, height: 844 },
   { width: 320, height: 640 },
@@ -334,13 +373,24 @@ for (const viewport of [
         'application/octet-stream',
       )
       await expect(notices).toHaveCount(1)
-      await page.locator('#language-button').click()
-      const items = page.getByRole('menu', { name: 'Language' }).getByRole('menuitemradio')
-      await expect(items).toHaveCount(21)
-      // a trial click runs the same hit test as a click without switching the language
-      for (const item of await items.all()) await item.click({ trial: true, timeout: 2000 })
+      await expectLanguageMenuInside(page)
       await expect(notices).toHaveCount(1)
     })
+
+    for (const lang of ['en', 'ar', 'he'] as const)
+      test(`the ${lang} language menu stays inside the window and scrolls when taller at ${viewport.width} × ${viewport.height}`, async ({
+        page,
+      }) => {
+        await page.addInitScript((code) => localStorage.setItem('gladoffice-lang', code), lang)
+        await page.reload()
+        await expect(page.locator('html')).toHaveAttribute('dir', lang === 'en' ? 'ltr' : 'rtl')
+        await expectLanguageMenuInside(page)
+        // a window shorter than the menu: the menu scrolls, the page does not
+        await page.keyboard.press('Escape')
+        await page.setViewportSize({ width: viewport.width, height: 360 })
+        const list = await expectLanguageMenuInside(page)
+        expect(await list.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true)
+      })
 
     test(`shell notices never cover an editor dialog at ${viewport.width} × ${viewport.height}`, async ({
       page,

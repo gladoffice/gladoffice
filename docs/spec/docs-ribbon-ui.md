@@ -36,6 +36,16 @@ survives ribbon button gestures; editable inputs retain their native focus.
 A font or size box that applies on Enter, or cancels on Escape, hands focus back
 to the document at once, never a frame later: a deferred focus would take it from
 whatever control the user moved to next and send their typing into the document.
+The same holds for every box that commits on Enter and then returns focus: the
+Layout indent and spacing boxes, the Header & Footer distance boxes and the name box
+of the New Style dialog (Styles pane). They use `focusDocumentNow`
+(`apps/docs/src/renderer/ribbon-focus.ts`), not Tiptap's `focus()` command, which
+focuses again inside the next animation frame (50-70 ms in headless WebKit). Ribbon
+buttons keep `chain().focus()`: the document never loses focus on their press, so
+that command does nothing late. A Header & Footer distance box that commits because
+the user left it (Tab, a click elsewhere) does not refocus the strip at all: focus
+stays where the user moved it (`distance boxes hand focus on: Tab reaches the next
+box and a body click leaves the header`, `e2e/web/docs-header-footer.spec.ts`).
 
 Full, compact and collapsed densities preserve `aidocs.ribbonCollapsed`, including
 legacy 0/1 values. Active-tab presses and tab double-clicks preserve the existing
@@ -74,6 +84,8 @@ Acceptance criteria:
 - preserves collapse and compact preferences and keyboard shortcuts
 - preserves all live-language labels, focused inputs and drafts
 - returns focus to the document at once so a later frame never takes it from the next control
+  (`svelte-font-group`; Layout fields in `svelte-design-layout`, header distance in
+  `svelte-docs-parity`, New Style in `svelte-styles`)
 - dismisses only the owning ribbon's dropdowns and restores trigger focus
 - keeps persistent font actions alive across tabs and clears them on disposal
 - fences font stepping, painter and editing commands after permission loss
