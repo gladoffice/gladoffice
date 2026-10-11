@@ -107,7 +107,7 @@ const RENAME_RETRIES = 4
 
 /**
  * Same-directory temp file + rename: an interrupted `apply` leaves the old
- * file or the new one, never a truncated one. Mirrors the app's atomic-write:
+ * file or the new one, never a truncated one. The only writer of CLI outputs:
  * the target's mode is kept, a locked target is retried with backoff and,
  * failing that, overwritten in place so a finished edit is never dropped.
  */

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync, writeFileSync } from 'node:fs'
+import { chmodSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import JSZip from 'jszip'
 import { expect, it } from 'vitest'
@@ -117,6 +117,13 @@ it('sheet apply keeps caches of unsupported formulas that do not depend on the e
   const warning = detail.warnings.map((w: { message: string }) => w.message).join('\n')
   expect(warning).toContain('table!D1')
   expect(warning).not.toContain('table!B1')
+})
+
+it.skipIf(process.platform === 'win32')("sheet apply keeps the workbook's file mode", async () => {
+  const file = await book(tempDir(), [[2, '=A1*2']])
+  chmodSync(file, 0o600)
+  await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A1', value: 3 }])
+  expect(statSync(file).mode & 0o777).toBe(0o600)
 })
 
 it('sheet apply reports cached values when only independent unsupported formulas remain', async () => {

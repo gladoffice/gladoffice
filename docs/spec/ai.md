@@ -121,6 +121,9 @@ begin a run, execute a tool, end the run, undo the run.
   keeps its stored value untouched and is not reported. Dirty ones are reported in the
   existing warnings (`uncached`, `unparsed`), and `cached_values` is false exactly when
   at least one dirty formula was left without a value.
+- **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
+  the other edited documents: a temp file in the same directory renamed over the target,
+  keeping an existing file's permissions.
 
 ## Authoring prompts (development time)
 
@@ -151,6 +154,7 @@ begin a run, execute a tool, end the run, undo the run.
 - `sheet apply keeps a literal replacement and recalculates its dependents`
 - `sheet apply clears stale caches for unsupported dependent formulas`
 - `sheet apply keeps caches of unsupported formulas that do not depend on the edits`
+- `sheet apply keeps the workbook's file mode`
 - `sheet apply reports cached values when only independent unsupported formulas remain`
 - `changed formulas follow references across sheets and treat unresolvable ones as changed`
 - `changed formulas follow a reference chain as long as the sheet`
