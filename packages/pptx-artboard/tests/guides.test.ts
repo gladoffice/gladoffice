@@ -108,7 +108,9 @@ describe('guides', () => {
     delete doc.guides
     const saved = (await savePptxOnto(doc, base)).bytes
     expect(p15List(saved)).toBeUndefined()
-    expect(strFromU8(unzipSync(saved)['ppt/presentation.xml']!)).not.toContain('<p:extLst></p:extLst>')
+    expect(strFromU8(unzipSync(saved)['ppt/presentation.xml']!)).not.toContain(
+      '<p:extLst></p:extLst>',
+    )
     expect((await importPptx(saved)).doc.guides).toBeUndefined()
     if (xmllintAvailable()) expect(await validatePptx(saved)).toEqual([])
   })

@@ -24,7 +24,8 @@ async function deckWithRows(rows: string[]): Promise<Uint8Array> {
   return zip.generateAsync({ type: 'uint8array' })
 }
 
-const texts = (t: TableElement) => t.rows.map((row) => row.cells.map((c) => (c.merged ? '-' : c.text)))
+const texts = (t: TableElement) =>
+  t.rows.map((row) => row.cells.map((c) => (c.merged ? '-' : c.text)))
 const table = (doc: { pages: { elements: unknown[] }[] }) =>
   doc.pages[0]!.elements.find((e) => (e as TableElement).type === 'table') as TableElement
 

@@ -71,7 +71,9 @@ describe('Set as Default Shape', () => {
   const withDefaults = (defaults: string) => {
     const zip = unzipSync(
       new Uint8Array(
-        readFileSync(resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')),
+        readFileSync(
+          resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
+        ),
       ),
     )
     const name = 'ppt/theme/theme1.xml'
@@ -119,4 +121,3 @@ describe('Set as Default Shape', () => {
     expect((await importPptx(saved)).doc.defaultShape).toEqual({ fill: '#112233' })
   })
 })
-

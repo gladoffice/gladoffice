@@ -64,7 +64,9 @@ describe('custom slide shows', () => {
   const withShow = () => {
     const zip = unzipSync(
       new Uint8Array(
-        readFileSync(resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')),
+        readFileSync(
+          resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
+        ),
       ),
     )
     const name = 'ppt/presentation.xml'

@@ -667,7 +667,7 @@ function elementEnd(xml: string, from: number, tag: string): number {
   const re = new RegExp(`<!--[\\s\\S]*?-->|<(/?)${tag}\\b[^>]*?(/?)>`, 'g')
   re.lastIndex = from
   let depth = 0
-  for (let m; (m = re.exec(xml)); ) {
+  for (let m; (m = re.exec(xml));) {
     if (m[0].startsWith('<!--')) continue
     if (m[1]) depth--
     else if (!m[2]) depth++

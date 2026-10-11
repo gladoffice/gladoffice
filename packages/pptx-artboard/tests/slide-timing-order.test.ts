@@ -27,7 +27,9 @@ const SLIDE_EXT =
  * and a slide-level extLst, no timing yet. */
 async function powerPointDeck(slideExt: boolean): Promise<Uint8Array> {
   const doc = createDocument({ width: 960, height: 540 })
-  doc.pages[0]!.elements.push(createShape({ shapeId: 'rect', x: 10, y: 10, width: 100, height: 80 }))
+  doc.pages[0]!.elements.push(
+    createShape({ shapeId: 'rect', x: 10, y: 10, width: 100, height: 80 }),
+  )
   const zip = unzipSync((await exportPptx(doc)).bytes)
   let xml = strFromU8(zip[SLIDE]!)
   expect(xml).not.toContain('<p:timing')
