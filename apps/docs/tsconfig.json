@@ -22,6 +22,5 @@
       "@gladoffice/ui": ["../../packages/ui/src/index.ts"]
     }
   },
-  "exclude": ["tests/web"],
   "include": ["src", "tests", "vitest.config.ts"]
 }
