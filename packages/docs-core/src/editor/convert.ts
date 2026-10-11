@@ -703,6 +703,9 @@ function blockToPmNode(
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
+          // a heading in a content control (a bibliography's title) carries the control's
+          // shell like a paragraph, or regenerating it drops the control's opening tags
+          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
           pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
           paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
           blockRevision: block.blockRevision ?? null,
@@ -724,6 +727,7 @@ function blockToPmNode(
           hiddenBookmarks: block.hiddenBookmarks ?? null,
           commentStarts: block.commentStarts ?? null,
           commentEnds: block.commentEnds ?? null,
+          sdtShell: block.sdtShell ? JSON.stringify(block.sdtShell) : null,
           pPrChange: block.pPrChangeInfo ? JSON.stringify(block.pPrChangeInfo) : null,
           paraMarkDel: block.paraMarkDel ? JSON.stringify(block.paraMarkDel) : null,
           blockRevision: block.blockRevision ?? null,
@@ -3047,6 +3051,17 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
   const hiddenBookmarks = nodeBookmarks(node, 'hiddenBookmarks')
   const commentStarts = nodeBookmarks(node, 'commentStarts')
   const commentEnds = nodeBookmarks(node, 'commentEnds')
+  // the content control shell (serialized as JSON) of a paragraph, heading or list item
+  const sdtShell = node.attrs?.sdtShell
+    ? (() => {
+        try {
+          const parsed = JSON.parse(String(node.attrs.sdtShell))
+          return parsed && typeof parsed === 'object' ? parsed : undefined
+        } catch {
+          return undefined
+        }
+      })()
+    : undefined
   if (node.type === 'docHeading') {
     const pPrChange = node.attrs?.pPrChange as string | null | undefined
     const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']
@@ -3061,6 +3076,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       commentStarts,
       commentEnds,
       runs,
+      ...(sdtShell ? { sdtShell } : {}),
       ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
       ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
     }
@@ -3084,6 +3100,7 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
         commentStarts,
         commentEnds,
         runs,
+        ...(sdtShell ? { sdtShell } : {}),
         ...(pPrChange !== undefined ? { pPrChange: pPrChange ?? null } : {}),
         ...(blockRevision !== undefined ? { blockRevision: blockRevision ?? null } : {}),
       }
@@ -3097,19 +3114,9 @@ export function pmNodeToGeneratedBlock(node: PmNode): GeneratedBlock {
       commentStarts,
       commentEnds,
       runs: [{ text: '• ' }, ...runs],
+      ...(sdtShell ? { sdtShell } : {}),
     }
   }
-  // Extract sdtShell from node attrs (serialized as JSON)
-  const sdtShell = node.attrs?.sdtShell
-    ? (() => {
-        try {
-          const parsed = JSON.parse(String(node.attrs.sdtShell))
-          return parsed && typeof parsed === 'object' ? parsed : undefined
-        } catch {
-          return undefined
-        }
-      })()
-    : undefined
   // pPrChange: propagate to GeneratedBlock so applyRawPPr can strip it when accepted
   const pPrChange = node.attrs?.pPrChange as string | null | undefined
   const blockRevision = node.attrs?.blockRevision as GeneratedBlock['blockRevision']

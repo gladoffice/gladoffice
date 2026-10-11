@@ -59,6 +59,39 @@ describe('docx corpus findings', () => {
     expect(xml).toContain('<wps:wsp')
   })
 
+  // Known gap (packages/docx-engine save of multi-block content controls): LibreOffice's
+  // FDO74775.docx and FDO75133.docx hold the bibliography Word inserts, a Bibliographies
+  // building block (heading + a bibliography content control whose field spans
+  // paragraphs). Typing in the heading saved </w:sdtContent></w:sdt> without the outer
+  // control's opening tags: Word refuses the file and Docs cannot reopen it.
+  it('editing the heading of a Word bibliography saves a well-formed document', async () => {
+    const run = (inner: string) => `<w:r>${inner}</w:r>`
+    const { editor, save } = await open(
+      '<w:sdt><w:sdtPr><w:docPartObj><w:docPartGallery w:val="Bibliographies"/>' +
+        '<w:docPartUnique/></w:docPartObj></w:sdtPr><w:sdtEndPr/><w:sdtContent>' +
+        '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Bibliography</w:t></w:r></w:p>' +
+        '<w:sdt><w:sdtPr><w:bibliography/></w:sdtPr><w:sdtEndPr/><w:sdtContent><w:p>' +
+        run('<w:fldChar w:fldCharType="begin"/>') +
+        run('<w:instrText xml:space="preserve"> BIBLIOGRAPHY </w:instrText>') +
+        run('<w:fldChar w:fldCharType="separate"/>') +
+        run('<w:t>John, B. (1995). Suburbs.</w:t>') +
+        '</w:p><w:p>' +
+        run('<w:fldChar w:fldCharType="end"/>') +
+        '</w:p></w:sdtContent></w:sdt></w:sdtContent></w:sdt>',
+    )
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isTextblock && node.textContent === 'Bibliography') at = pos + 1
+      return at < 0
+    })
+    editor.view.dispatch(editor.state.tr.insertText('X', at))
+    const { xml } = await save()
+    editor.destroy()
+    expect(xml).toContain('XBibliography')
+    const dom = new DOMParser().parseFromString(xml, 'application/xml')
+    expect(dom.getElementsByTagName('parsererror')).toHaveLength(0)
+  })
+
   // Known gap (upstream design, packages/docx-engine/src/parse.ts, the "Anchored decorative
   // shape" branch): a paragraph with text and a text-less DrawingML shape (rule, box,
   // connector) is an editable text paragraph whose shape is not in the run model, so typing
