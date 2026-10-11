@@ -1321,3 +1321,10 @@ it('Docs browser entry releases an output reservation on dispose', async () => {
   expect(target.inert).toBe(false)
   expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'disposed' })
 })
+
+it('Docs browser entry refuses password encryption without an alert of its own', async () => {
+  const view = await open()
+  await editorReady()
+  expect(await window.desktop.setDocPassword('Source.docx', 'secret')).toEqual({ ok: false })
+  expect(view.ctx.platform.dialogs.alert).not.toHaveBeenCalled()
+})

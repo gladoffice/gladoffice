@@ -76,6 +76,12 @@ Acceptance criteria:
 - `Docs protection keeps the same document editable across adapter prop updates`
 - `Docs Svelte protection relabels unavailable encryption failures across all UI languages`
 
+The browser entry's password host answers `{ ok: false }` without a dialog of its own:
+the translated dialog error above is the only message, so the user never sees an
+untranslated alert first.
+
+- `Docs browser entry refuses password encryption without an alert of its own`
+
 ## Root integration contract
 
 `createProtectionActions(getCurrentContext)` is created once per parent lifetime.

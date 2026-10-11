@@ -312,12 +312,8 @@ export async function mountEditor(
         error: 'Encrypted DOCX files must be decrypted before opening in the browser.',
       }),
       convertAltChunkHtml: async () => null,
-      setDocPassword: async () => {
-        await context.platform.dialogs.alert(
-          'DOCX password encryption is unavailable in this browser edition.',
-        )
-        return { ok: false }
-      },
+      // the protection dialog shows its own translated error for { ok: false }
+      setDocPassword: async () => ({ ok: false }),
       docPasswordIntentRevision: async () => 0,
       discardDocPasswordIntents: async () => ({ ok: true }),
       consumePendingOpenDocx: async () => {
