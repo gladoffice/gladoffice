@@ -127,7 +127,8 @@ test('PDF sidebar resizes by keyboard and pointer, clamps and restores its width
   const handle = (await separator.boundingBox())!
   await page.mouse.move(handle.x + 2, handle.y + handle.height / 2)
   await page.mouse.down()
-  await page.mouse.move(handle.x - 400, handle.y + handle.height / 2, { steps: 8 })
+  // Stay inside the window: past the minimum, not past the browser edge.
+  await page.mouse.move(handle.x - 250, handle.y + handle.height / 2, { steps: 8 })
   await page.mouse.up()
   await expect(separator).toHaveAttribute('aria-valuenow', '120')
   await separator.focus()
