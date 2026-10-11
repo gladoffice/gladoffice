@@ -2844,7 +2844,7 @@ function tableCellHtml(node: PmNode): Record<string, string> {
     // `background` shorthand that shares the attribute with a custom property
     cellColor ? `color:#${cellColor};${dkColor(cellColor)}` : '',
     cellFill ? `background-color:#${cellFill};${dkBackground(`#${cellFill}`)}` : '',
-    node.attrs.align ? `text-align:${node.attrs.align}` : '',
+    node.attrs.align ? textAlignDecl(String(node.attrs.align)) : '',
     node.attrs.noWrap ? 'white-space:nowrap' : '',
     node.attrs.vAlign && node.attrs.vAlign !== 'top'
       ? `vertical-align:${node.attrs.vAlign === 'center' ? 'middle' : 'bottom'}`

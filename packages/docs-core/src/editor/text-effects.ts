@@ -98,7 +98,10 @@ export function charScaleXDecls(json: string): string[] {
 
 /** text-align for a paragraph w:jc; distribute spreads every line, the last one included */
 export function textAlignDecl(align: string): string {
-  return align === 'distribute'
-    ? 'text-align:justify;text-align-last:justify;text-justify:distribute'
-    : `text-align:${align}`
+  if (align === 'distribute')
+    return 'text-align:justify;text-align-last:justify;text-justify:distribute'
+  // a stored value reaches the inline style only as a CSS keyword
+  return TEXT_ALIGN.has(align) ? `text-align:${align}` : ''
 }
+
+const TEXT_ALIGN = new Set(['left', 'center', 'right', 'justify', 'start', 'end'])

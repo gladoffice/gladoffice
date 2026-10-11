@@ -70,6 +70,8 @@ it('Docs paste keeps colours from clipboard payloads as hex values', () => {
   const para = JSON.stringify({
     shadingFill: CSS,
     shadingDisplay: CSS,
+    align: CSS,
+    textDirection: CSS,
     emptyRunFont: QUOTED,
     borders: 'tblr',
     borderLines: JSON.stringify({ t: { color: CSS }, b: { color: CSS } }),
@@ -89,7 +91,7 @@ it('Docs renders colours from an opened document only as hex values', () => {
     content: [
       {
         type: 'docParagraph',
-        attrs: { shadingFill: CSS },
+        attrs: { shadingFill: CSS, align: CSS },
         content: [
           {
             type: 'text',
@@ -107,7 +109,7 @@ it('Docs renders colours from an opened document only as hex values', () => {
             content: [
               {
                 type: 'docTableCell',
-                attrs: { fill: CSS, color: CSS },
+                attrs: { fill: CSS, color: CSS, align: CSS },
                 content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'c' }] }],
               },
             ],

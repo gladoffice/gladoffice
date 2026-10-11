@@ -76,6 +76,7 @@ cell text colour, cell and table border lines; list marker colour. This holds fo
 clipboard payloads (`data-para`, `data-doc-style`, which drop non-hex colours on
 parse) and for values from an opened document. Font names become the body of a quoted
 CSS string without quotes, backslashes, separators or control characters.
+Paragraph and table cell alignment reach styles only as CSS `text-align` keywords.
 
 Acceptance:
 

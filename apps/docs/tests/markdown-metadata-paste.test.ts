@@ -6,11 +6,13 @@ import { Editor, getAttributesFromExtensions, resolveExtensions } from '@tiptap/
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { HTML_PARSED_ATTRIBUTES } from '@gladoffice/docs-core/editor/html-inert'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
+import { MarkdownKeymap } from '../src/renderer/markdown-keymap'
 
 // jsdom has no ClipboardEvent; ProseMirror's pasteHTML only needs the constructor
 ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
 
-const extensions = [...editorExtensions, MarkdownMetadata]
+// the list the document controller mounts
+const extensions = [...editorExtensions, MarkdownMetadata, MarkdownKeymap]
 const editors: Editor[] = []
 afterEach(() => {
   for (const e of editors.splice(0)) e.destroy()
