@@ -67,8 +67,9 @@ export function gladofficePlatform(
         throw error;
       }
     },
+    // A link in a PDF is untrusted: only web and mail addresses leave the editor.
     async openExternal(url) {
-      window.open(url, '_blank', 'noopener,noreferrer');
+      if (/^(https?|mailto):/i.test(url)) window.open(url, '_blank', 'noopener,noreferrer');
     },
   };
 }

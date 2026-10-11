@@ -635,6 +635,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
   renderer can finish loading its temporary frames. A kept stylesheet escapes every
   `<` it reads back from CSSOM, so an escaped `</style>` cannot end its element. Temporary frames are removed on
   completion or failure.
+  A link annotation opens in a new browser tab only for an `http`, `https` or `mailto`
+  address; any other scheme in the file is ignored.
   The PDF chrome maps Tailwind's white to the theme surface, so text on red and green
   status colours (error and success toasts, the danger button) uses `--pdf-on-accent`
   to stay light in the dark theme.
@@ -668,6 +670,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf batch exports sequential Bates files and a report`
   - `pdf HTML conversion paginates without executing scripts or requesting external resources`
   - `PDF HTML conversion keeps a stylesheet that unescapes to a closing tag inside its style element`
+  - `PDF links open only http, https and mailto addresses`
   - `pdf images convert to a new file, export and print`
   - `pdf OCR adds a searchable text layer using self-hosted assets`
   - `pdf tabs preserve edits and ask before discarding them`

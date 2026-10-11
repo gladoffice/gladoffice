@@ -134,3 +134,22 @@ describe('PDF derived export platform route', () => {
     expect(await pending).toEqual({ ok: true, name: 'copy.pdf' });
   });
 });
+
+describe('PDF link targets', () => {
+  it('PDF links open only http, https and mailto addresses', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const platform = gladofficePlatform(fixture().host, { exportFile: async () => true });
+    const allowed = ['https://example.com/a', 'HTTP://example.com/', 'mailto:someone@example.com'];
+    for (const uri of [
+      ...allowed,
+      'javascript:alert(1)',
+      'file:///etc/passwd',
+      'data:text/html,<p>x</p>',
+      'blob:https://example.com/id',
+      'not a url',
+    ])
+      await platform.openExternal(uri);
+    expect(open.mock.calls.map(([url]) => url)).toEqual(allowed);
+    open.mockRestore();
+  });
+});
