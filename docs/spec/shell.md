@@ -112,6 +112,24 @@ timeout`, `a save that stops reporting progress still times out`.
   new Slides and compatibility mode in place (docs/spec/editors.md, Opening PowerPoint
   files). A `.pptx` rebuilt by the new Slides asks where on its first save.
 
+## Notices
+
+Status messages, errors and offers such as "Update ready · Reload" appear in one live
+region (`#notices`, `aria-live="polite"`; each notice is `role="status"`, or `alert` for
+an error). Plain status messages leave after 7 s; errors and notices with an action stay
+until dismissed. A notice never takes focus.
+
+- **Wide windows:** a stack at the bottom inline-end corner, over the page.
+- **Phones (650px and narrower):** a strip between the header and the editor, in the
+  page flow, so it never covers an editor. An editor's dialogs live inside its frame and
+  cannot move out of the way of something the shell draws over the frame; the strip
+  shrinks the frame instead. The strip takes at most a quarter of the window's height
+  and scrolls when more notices stack up.
+- Acceptance: `shell notices never cover an editor dialog at 390 × 844` and
+  `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every button of a
+  Docs dialog (Font) and a Sheets dialog (Format Cells) is on screen and the point a
+  tap lands on belongs to the editor frame.
+
 ## Focus
 
 An editor frame never takes focus from the shell on its own. Inside its frame an

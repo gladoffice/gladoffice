@@ -294,3 +294,88 @@ for (const kind of ['slides', 'design'] as const)
     await frame.getByRole('menuitem', { name: /^Print/ }).click()
     await fits('Print')
   })
+
+/**
+ * A control inside an editor frame is not covered by anything of the shell page: the
+ * point the user taps lands on the editor's frame, inside the window.
+ */
+async function expectUncoveredByShell(page: Page, control: Locator) {
+  await expectReachable(control)
+  const box = (await control.boundingBox())!
+  const hit = await page.evaluate(
+    ({ x, y }) => {
+      const element = document.elementFromPoint(x, y)
+      if (!element) return 'nothing'
+      if (element.tagName === 'IFRAME') return 'editor'
+      return element.closest('#notices') ? 'a notice' : element.outerHTML.slice(0, 120)
+    },
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+  )
+  expect(hit, await control.evaluate((e) => e.getAttribute('aria-label') ?? e.textContent)).toBe(
+    'editor',
+  )
+}
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 320, height: 640 },
+])
+  test.describe(`phone ${viewport.width} × ${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test(`shell notices never cover an editor dialog at ${viewport.width} × ${viewport.height}`, async ({
+      page,
+    }) => {
+      // a stack of notices takes at most a quarter of the phone's height and scrolls
+      const notices = page.locator('#notices .notice')
+      const refuse = (name: string) =>
+        dropFile(page, name, Buffer.from([0, 1, 2, 0xff, 0]), 'application/octet-stream')
+      for (const name of ['first.bin', 'second.bin', 'third.bin']) await refuse(name)
+      await expect(notices).toHaveCount(3)
+      const strip = (await page.locator('#notices').boundingBox())!
+      expect(strip.height).toBeLessThanOrEqual(viewport.height / 4 + 1)
+      await expect(page.locator('#panels')).toBeInViewport({ ratio: 1 })
+      while ((await notices.count()) > 1) {
+        await clickReachable(notices.first().getByRole('button', { name: 'Dismiss notification' }))
+      }
+      // one notice that stays until dismissed: a refused file
+      await expect(notices).toHaveCount(1)
+      await expect(notices.first()).toHaveAttribute('role', 'alert')
+
+      // Docs: Format › Font (Ctrl+D), a tall dialog with its actions at the bottom
+      await page.locator('.create-card.docs').click()
+      const docs = await editor(page, 'docs')
+      await docs.locator('.tiptap').first().click()
+      await page.keyboard.press('ControlOrMeta+d')
+      const font = docs.getByRole('dialog')
+      await expect(font).toBeVisible()
+      await expect(notices).toHaveCount(1)
+      for (const button of await font.locator('button:enabled:visible').all())
+        await expectUncoveredByShell(page, button)
+      await font.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await expect(font).toHaveCount(0)
+
+      // Sheets: Format Cells (Ctrl+1)
+      await page.locator('.brand').click()
+      await page.locator('.create-card.sheets').click()
+      const sheets = await editor(page, 'sheets')
+      await expect(sheets.locator('#univer-container canvas').first()).toBeVisible()
+      await page.waitForTimeout(1500)
+      await sheets
+        .locator('canvas[id^="univer-sheet-main-canvas"]')
+        .click({ position: { x: 80, y: 40 } })
+      await page.keyboard.press('ControlOrMeta+1')
+      const cells = sheets.getByRole('dialog')
+      await expect(cells).toBeVisible()
+      await expect(notices).toHaveCount(1)
+      for (const button of await cells.locator('button:enabled:visible').all())
+        await expectUncoveredByShell(page, button)
+      await cells.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await expect(cells).toHaveCount(0)
+
+      // the notice stays readable and dismissable
+      await expect(notices.first()).toBeInViewport({ ratio: 1 })
+      await clickReachable(notices.first().getByRole('button', { name: 'Dismiss notification' }))
+      await expect(notices).toHaveCount(0)
+    })
+  })
