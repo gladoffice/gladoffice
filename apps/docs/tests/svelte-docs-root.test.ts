@@ -314,3 +314,37 @@ it('Docs proofreading refuses read mode before confirmation or an AI preset', as
   expect(confirm).toHaveBeenCalledOnce()
   expect(launch).not.toHaveBeenCalled()
 })
+it('Docs split view links never navigate the editor frame', async () => {
+  const { target, controller } = await ui()
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  controller.editor.commands.setContent({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        content: [
+          {
+            type: 'text',
+            text: 'site',
+            marks: [{ type: 'link', attrs: { href: 'https://example.com/page' } }],
+          },
+        ],
+      },
+    ],
+  })
+  controller.setSplitView(true)
+  flushSync()
+  const link = await vi.waitFor(() => {
+    const a = target.querySelector<HTMLAnchorElement>('.split-doc a[href]')
+    expect(a).not.toBeNull()
+    return a!
+  })
+  const plain = new MouseEvent('click', { bubbles: true, cancelable: true })
+  link.dispatchEvent(plain)
+  expect(plain.defaultPrevented).toBe(true)
+  expect(open).not.toHaveBeenCalled()
+  const withCtrl = new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })
+  link.dispatchEvent(withCtrl)
+  expect(withCtrl.defaultPrevented).toBe(true)
+  expect(open).toHaveBeenCalledWith('https://example.com/page', '_blank', 'noopener,noreferrer')
+})

@@ -544,7 +544,11 @@
                   style={previewStyle({ ...vm.docZoomStyle, zoom: String(vm.zoom / 100) })}
                 >
                   <div class="page-wrap">
-                    <div class="doc-page ProseMirror split-doc">{@html vm.splitHtml}</div>
+                    <!-- links follow the main editor's click rule: never navigate this frame -->
+                    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+                    <div class="doc-page ProseMirror split-doc" onclick={vm.onDocClick}>
+                      {@html vm.splitHtml}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -855,6 +859,7 @@
         {lang}
       />{/key}{/if}{#if vm.doc && vm.showPagePreview && vm.section}<PagePreview
       source={vm.editor.view.dom}
+      onOpenLink={(href) => vm.openLink(href)}
       section={vm.section}
       canvasTop={vm.canvasTop}
       sections={vm.sections}

@@ -75,6 +75,8 @@ export type PreviewProps = {
   revisionView?: EditorView | null
   onExportPdf: () => void
   onClose: () => void
+  /** Ctrl/Cmd+click on a link in a page: the editor's Open Hyperlink (allowlisted targets only) */
+  onOpenLink?: (href: string) => void
   /** While true (e.g. the print dialog is stacked on top), Escape must not close the preview */
   suppressEscape?: boolean
 

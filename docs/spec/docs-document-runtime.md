@@ -123,6 +123,14 @@ relationship id is never reused; saving allocates its own.
 - `Docs rendered HTML carries only safe link targets`
 - `Docs paste never saves an unsafe hyperlink target or a pasted relationship id`
 
+The split view and Print Preview render the editor's HTML outside the editor, so
+they take the same link click rule: a click on a link never navigates the editor
+frame, and Ctrl/Cmd+click opens it through Open Hyperlink (allowlisted targets, new
+browsing context without an opener).
+
+- `Docs split view links never navigate the editor frame`
+- `Docs print preview links never navigate the editor frame`
+
 Saving never lets a model value break out of its XML attribute. Paragraph
 properties rebuilt from the model (drop cap, positioned frame, tab stops, text
 direction, alignment) write enumerated values only from their OOXML value lists,
