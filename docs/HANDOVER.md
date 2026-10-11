@@ -66,8 +66,8 @@ On `claude/dot-integration` `52d3d3805` (contains `next` `f3252001f`), merged in
   artboard 457, web 89 + 532 + 5 + 256, and the rest.
 - `build:web` and `check-web-build`: 65.9 KiB Brotli initial JavaScript (budget
   150 KiB), every editor lazy.
-- E2E on the production build at port 4174: Chromium full suite 575 passed,
-  10 skipped (including PWA offline, `offline.spec.ts`); Firefox Docs milestone (`docs-*`, i18n, layout, narrow) 292 passed,
+- E2E on the production build at port 4174: Chromium full suite 575 passed
+  (including PWA offline, `offline.spec.ts`), 10 skipped; Firefox Docs milestone (`docs-*`, i18n, layout, narrow) 292 passed,
   9 skipped; WebKit Docs milestone 291 passed, 10 skipped. Skips are the converter
   specs (the plain build has no converter) and, on WebKit, the native clipboard
   test (WebKit on Linux cannot carry HTML on the clipboard). The converter specs
