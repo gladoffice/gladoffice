@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeAll } from 'vitest';
+import { describe, expect, it, beforeAll, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -12,10 +12,14 @@ import {
   runDocumentOp,
 } from '@/app/document/runDocumentOp';
 import { useUiStore } from '@/app/stores/uiStore';
+import { PdfError } from '@/engine/errors';
+import en from '@/locales/en.json';
+import { initI18n } from '@/app/i18n';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 
 describe('document operations pipeline', () => {
   beforeAll(async () => {
+    await initI18n();
     await useDocumentStore
       .getState()
       .openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
@@ -97,5 +101,17 @@ describe('document operations pipeline', () => {
     expect(await pageActions.rotate([0], 1)).toBe(true);
     useUiStore.getState().setBusy(null);
     expect(useHistoryStore.getState().past).toHaveLength(history + 1);
+  });
+
+  it('PDF operation failures show a translated message, never the engine text', async () => {
+    useUiStore.setState({ errorDialog: null });
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(
+      await runDocumentOp('rotate', () => {
+        throw new PdfError('INTERNAL', 'FPDF_ImportPagesByIndex failed');
+      }),
+    ).toBe(false);
+    expect(useUiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
+    quiet.mockRestore();
   });
 });

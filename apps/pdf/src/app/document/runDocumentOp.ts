@@ -11,6 +11,7 @@ import { useHistoryStore, type Snapshot } from '@/app/stores/historyStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { saveDocument } from './saveDocument';
+import { errorMessage } from '@/app/error-message';
 
 let running = false;
 
@@ -175,7 +176,7 @@ export async function runDocumentOp(
     if (!(e instanceof DocumentOpCancelled))
       useUiStore
         .getState()
-        .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+        .showError(t('dialogs.error.title'), errorMessage(e));
     return false;
   } finally {
     running = false;
@@ -221,7 +222,7 @@ export async function runBytesOp(
     if (!(e instanceof DocumentOpCancelled))
       useUiStore
         .getState()
-        .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+        .showError(t('dialogs.error.title'), errorMessage(e));
     return false;
   } finally {
     running = false;

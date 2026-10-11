@@ -197,7 +197,8 @@
       "title": "Something went wrong",
       "invalidFile": "\"{{name}}\" is not a valid PDF file.",
       "unsupportedSecurity": "\"{{name}}\" uses a security handler that is not supported.",
-      "outOfMemory": "\"{{name}}\" is too large to open with the memory available. Close other tabs and try again."
+      "outOfMemory": "\"{{name}}\" is too large to open with the memory available. Close other tabs and try again.",
+      "unexpected": "This could not be completed. Try again."
     },
     "scope": {
       "title": "Pages",

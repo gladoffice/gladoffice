@@ -5,6 +5,7 @@ import { useUiStore } from '@/app/stores/uiStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 import { t } from 'i18next';
+import { errorMessage } from '@/app/error-message';
 
 function toDataUrl(rgba: Uint8ClampedArray, width: number, height: number): string {
   const canvas = document.createElement('canvas');
@@ -48,12 +49,8 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
   };
   if (!canPrint()) {
     const message = !readPermissions(doc).print
-      ? t('dialogs.print.permissionDenied', {
-          defaultValue: 'This document does not allow printing.',
-        })
-      : t('dialogs.print.highQualityDenied', {
-          defaultValue: 'This document allows printing only at 150 DPI or lower.',
-        });
+      ? t('dialogs.print.permissionDenied')
+      : t('dialogs.print.highQualityDenied');
     useUiStore.getState().showError(t('dialogs.error.title'), message);
     return false;
   }
@@ -180,7 +177,7 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     removeFrame();
     useUiStore
       .getState()
-      .showError(t('dialogs.error.title'), error instanceof Error ? error.message : String(error));
+      .showError(t('dialogs.error.title'), errorMessage(error));
     return false;
   }
 }

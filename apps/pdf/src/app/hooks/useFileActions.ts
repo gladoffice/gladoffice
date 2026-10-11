@@ -3,6 +3,7 @@ import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
 import { isPdfError } from '@/engine/errors';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
+import { errorMessage } from '@/app/error-message';
 
 /**
  * Files at least this big get a "may be slow" notice: the whole file lives in the
@@ -61,7 +62,7 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
       ui.showError(t('dialogs.error.title'), t('dialogs.error.outOfMemory', { name: file.name }));
       return;
     }
-    ui.showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+    ui.showError(t('dialogs.error.title'), errorMessage(e));
   }
 }
 

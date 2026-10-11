@@ -13,6 +13,7 @@ import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
 import { getPlatform, IMAGE_FILTER, type OpenedFile } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { readDocument, runDocumentOp } from '@/app/document/runDocumentOp';
+import { errorMessage } from '@/app/error-message';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { t } from 'i18next';
@@ -83,7 +84,7 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | nul
     return await fn();
   } catch (e) {
     if (e instanceof DOMException && e.name === 'AbortError') return null;
-    ui.showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+    ui.showError(t('dialogs.error.title'), errorMessage(e));
     return null;
   } finally {
     useUiStore.getState().setBusy(null);

@@ -620,6 +620,9 @@ original deck`, `a changed element keeps its place in the stacking order`.
 - **Languages:** the UI is translated from 4 languages to 21. The last requested
   language wins: a slower locale load that a later switch superseded (including a
   switch back to the current language) is discarded.
+  Error dialogs never show an engine's or browser's English message: a failure the
+  editor did not word for the user (a `UserFacingError`) reads a translated generic
+  sentence, and the raw error goes to the console.
 - **Browser parity:** editing an existing text object keeps its embedded font whenever
   that font contains the replacement glyphs. Redaction removes the underlying content;
   saving and reopening must confirm the removal through text extraction. Form creation,
@@ -671,6 +674,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf HTML conversion paginates without executing scripts or requesting external resources`
   - `PDF HTML conversion keeps a stylesheet that unescapes to a closing tag inside its style element`
   - `PDF links open only http, https and mailto addresses`
+  - `PDF operation failures show a translated message, never the engine text`
+  - `PDF open failures show a translated message, never the engine text`
   - `pdf images convert to a new file, export and print`
   - `pdf OCR adds a searchable text layer using self-hosted assets`
   - `pdf tabs preserve edits and ask before discarding them`

@@ -348,7 +348,6 @@ export function QuickSignDialog({
               <TextInput
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
-                placeholder="Jane Doe"
                 data-testid="quicksign-typed"
                 autoFocus
               />

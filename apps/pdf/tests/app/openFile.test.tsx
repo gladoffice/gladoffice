@@ -6,6 +6,7 @@ import { useUiStore } from '@/app/stores/uiStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { LARGE_FILE_BYTES, useFileActions } from '@/app/hooks/useFileActions';
 import { initI18n } from '@/app/i18n';
+import en from '@/locales/en.json';
 
 /** A file that reports `size` bytes without allocating them. */
 const fileOfSize = (size: number): OpenedFile => ({
@@ -46,6 +47,15 @@ describe('opening large files', () => {
     const { result } = renderHook(() => useFileActions());
     await result.current.openFile(fileOfSize(10));
     expect(useUiStore.getState().errorDialog?.message).toMatch(/too large to open/);
+  });
+
+  it('PDF open failures show a translated message, never the engine text', async () => {
+    openBytes.mockRejectedValue(new PdfError('PAGE_LOAD', 'Cannot load page 1'));
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = renderHook(() => useFileActions());
+    await result.current.openFile(fileOfSize(10));
+    expect(useUiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
+    quiet.mockRestore();
   });
 
   it('treats a refused ArrayBuffer the same way', async () => {

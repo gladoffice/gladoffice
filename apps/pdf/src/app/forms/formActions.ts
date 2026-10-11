@@ -53,6 +53,7 @@ import {
 } from './field-navigation';
 import { missingRequiredFields } from './required-fields';
 import { completedSignatureFields } from './signature-completion';
+import { UserFacingError } from '@/app/error-message';
 import { staticFormMark, type StaticFormMark } from './static-form-marks';
 
 const cache = new Map<string, FormField[]>();
@@ -299,7 +300,7 @@ export const formActions = {
     return runDocumentOp('field', (doc) => {
       // A tooltip edit rewrites the file, which would invalidate its signatures.
       if (patch.alternateName !== undefined && isSigned(doc))
-        throw new Error(i18next.t('forms.tooltipSigned'));
+        throw new UserFacingError(i18next.t('forms.tooltipSigned'));
       updateField(doc, pageIndex, index, patch);
     });
   },
