@@ -325,7 +325,7 @@ function FillControl({
   const controlRef = useRef<
     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | HTMLButtonElement | null
   >(null);
-  const pending = useRef<Promise<boolean> | null>(null);
+  const pending = useRef<{ value: string | boolean; work: Promise<boolean> } | null>(null);
   const rejected = useRef(false);
   // The page bitmap already draws each field's value from its PDF appearance (what
   // prints and what other viewers show). The HTML control only shows its own text
@@ -335,16 +335,17 @@ function FillControl({
     fontSize: Math.max(8, (field.fontSize || 10) * zoom),
     '--fill-color': rgbToHex(field.textColor ?? null) ?? '#000',
   } as React.CSSProperties;
-  // The existing operation owns values; this ref only joins blur and Finish to
-  // the same in-flight promise so a rejected script cannot race a success notice.
+  // The existing operation owns values; this ref joins blur and Finish to the same
+  // in-flight promise so a rejected script cannot race a success notice. A different
+  // value typed meanwhile is committed after it (formActions queues field commits).
   const commit = (
     v: string | boolean | string[],
     control?: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
   ): Promise<boolean> => {
-    if (pending.current) return pending.current;
-    if (useDocumentStore.getState().doc !== document || disabled) return Promise.resolve(false);
     const value = Array.isArray(v) ? v.join('\n') : v;
-    if (value === field.value) return Promise.resolve(!rejected.current);
+    if (pending.current?.value === value) return pending.current.work;
+    if (useDocumentStore.getState().doc !== document || disabled) return Promise.resolve(false);
+    if (!pending.current && value === field.value) return Promise.resolve(!rejected.current);
     const work = formActions
       .setValue(pageIndex, field.index, v)
       .then((ok) => {
@@ -359,13 +360,12 @@ function FillControl({
         return ok;
       })
       .finally(() => {
-        if (pending.current === work) pending.current = null;
+        if (pending.current?.work === work) pending.current = null;
       });
-    pending.current = work;
+    pending.current = { value, work };
     return work;
   };
   const commitDraft = (): Promise<boolean> => {
-    if (pending.current) return pending.current;
     const control = controlRef.current;
     if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement)
       return commit(control.value, control);

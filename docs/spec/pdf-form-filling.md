@@ -32,6 +32,9 @@ shadow field values. They are removed with the control. Async completion capture
 source identity, then rechecks the current document and permission after each
 await; document switching, revocation or disposal cannot focus or mutate a new
 source. Mutation-time checks use the existing document operation authority.
+Field commits run one at a time: a commit made while another is saving (another
+field, or newer text in the same field) waits for it and then applies, instead of
+being refused by the busy document pipeline and its control text reset.
 
 Check/cross marks are small transparent image stamps generated from deterministic
 line geometry, independent of installed fonts or canvas glyph support. The existing
@@ -51,6 +54,8 @@ Acceptance criteria:
 - `PDF Finish respects rejected field scripts, radio groups, read-only fields and digital signatures`
 - `PDF flat-form check and cross marks remain movable, removable and undoable after placement`
 - `PDF form controls preserve focus and update labels without remounting`
+- `PDF field commits made while another is saving apply in order instead of being dropped`
+- `PDF a second edit of the same field during its save is committed, not wiped`
 
 ## Source-session identity
 

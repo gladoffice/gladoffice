@@ -237,3 +237,33 @@ it('choosing a flat mark waits for an in-flight blur commit even after its contr
   expect(await mark).toBe(true);
   expect(settledBeforeCommit).toBe(false);
 });
+
+it('PDF field commits made while another is saving apply in order instead of being dropped', async () => {
+  await open();
+  const first = formActions.setValue(0, 0, 'Ada');
+  const second = formActions.setValue(1, 0, 'Lovelace');
+  expect(await first).toBe(true);
+  expect(await second).toBe(true);
+  expect(allFields(useDocumentStore.getState().doc!).map(({ field }) => field.value)).toEqual([
+    'Ada',
+    'Lovelace',
+    '',
+  ]);
+  expect(useHistoryStore.getState().past).toHaveLength(2);
+});
+
+it('PDF a second edit of the same field during its save is committed, not wiped', async () => {
+  await open();
+  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const input = view.getByTestId('fill-0-0') as HTMLInputElement;
+  fireEvent.focus(input);
+  fireEvent.input(input, { target: { value: 'Ad' } });
+  fireEvent.blur(input);
+  fireEvent.focus(input);
+  fireEvent.input(input, { target: { value: 'Ada Lovelace' } });
+  fireEvent.blur(input);
+  await act(async () => {
+    expect((await formActions.finishFilling()).status).toBe('missing');
+  });
+  expect(allFields(useDocumentStore.getState().doc!)[0]!.field.value).toBe('Ada Lovelace');
+});

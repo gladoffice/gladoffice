@@ -189,6 +189,75 @@ async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
     : null;
 }
 
+/** A rejected or stale field commit never adds a history entry. */
+async function applyFieldValue(
+  pageIndex: number,
+  index: number,
+  value: string | boolean | string[],
+  guard: DocumentOpGuard,
+): Promise<boolean> {
+  const captured = useDocumentStore.getState();
+  const expected = captured.doc;
+  if (
+    !expected ||
+    !canFillForms() ||
+    !Number.isInteger(pageIndex) ||
+    pageIndex < 0 ||
+    pageIndex >= expected.pageCount ||
+    !Number.isInteger(index) ||
+    index < 0
+  )
+    return false;
+  const field = readFields(expected, pageIndex).find((item) => item.index === index);
+  if (
+    !field ||
+    field.readOnly ||
+    field.type === FIELD.SIGNATURE ||
+    field.type === FIELD.PUSHBUTTON ||
+    field.type === FIELD.UNKNOWN
+  )
+    return false;
+  const assertCurrent = () => {
+    guard.assertCurrent?.();
+    const current = useDocumentStore.getState();
+    if (
+      current.doc !== expected ||
+      current.sourceGeneration !== captured.sourceGeneration ||
+      current.formScripts !== captured.formScripts ||
+      current.revision !== captured.revision ||
+      current.pageRevisions !== captured.pageRevisions ||
+      !canFillForms()
+    )
+      throw new DocumentOpCancelled();
+  };
+  let outcome: ScriptOutcome | null = null;
+  const ok = await runDocumentOp(
+    'fill',
+    async (doc) => {
+      assertCurrent();
+      const target = readFields(doc, pageIndex).find((item) => item.index === index);
+      if (
+        !target ||
+        target.name !== field.name ||
+        target.type !== field.type ||
+        target.readOnly
+      )
+        throw new DocumentOpCancelled();
+      if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
+      else {
+        outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
+        if (!outcome.accepted) throw new DocumentOpCancelled();
+      }
+    },
+    { assertCurrent, onCommitted: guard.onCommitted, run: guard.run },
+  );
+  if (useDocumentStore.getState().sourceGeneration === captured.sourceGeneration) {
+    report(outcome);
+    if (ok && !captured.formScripts) hintAvailableScripts();
+  }
+  return ok;
+}
+
 export const formActions = {
   /** Unsigned signature field (PDFium cannot create these; the raw writer appends one). */
   async createSignatureField(
@@ -234,74 +303,22 @@ export const formActions = {
       updateField(doc, pageIndex, index, patch);
     });
   },
-  /** A rejected or stale field commit never adds a history entry. */
+  /**
+   * One field commit at a time: a commit made while another is saving waits for it
+   * instead of being refused (and its text reset) by the busy document pipeline.
+   */
   setValue(
     pageIndex: number,
     index: number,
     value: string | boolean | string[],
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const captured = useDocumentStore.getState();
-    const expected = captured.doc;
-    if (
-      !expected ||
-      !canFillForms() ||
-      !Number.isInteger(pageIndex) ||
-      pageIndex < 0 ||
-      pageIndex >= expected.pageCount ||
-      !Number.isInteger(index) ||
-      index < 0
-    )
-      return Promise.resolve(false);
-    const field = expected && readFields(expected, pageIndex).find((item) => item.index === index);
-    if (
-      !field ||
-      field.readOnly ||
-      field.type === FIELD.SIGNATURE ||
-      field.type === FIELD.PUSHBUTTON ||
-      field.type === FIELD.UNKNOWN
-    )
-      return Promise.resolve(false);
-    const assertCurrent = () => {
-      guard.assertCurrent?.();
-      const current = useDocumentStore.getState();
-      if (
-        current.doc !== expected ||
-        current.sourceGeneration !== captured.sourceGeneration ||
-        current.formScripts !== captured.formScripts ||
-        current.revision !== captured.revision ||
-        current.pageRevisions !== captured.pageRevisions ||
-        !canFillForms()
-      )
-        throw new DocumentOpCancelled();
-    };
+    const { sourceGeneration } = useDocumentStore.getState();
+    const previous = pendingFieldCommit;
     const work = (async () => {
-      let outcome: ScriptOutcome | null = null;
-      const ok = await runDocumentOp(
-        'fill',
-        async (doc) => {
-          assertCurrent();
-          const target = readFields(doc, pageIndex).find((item) => item.index === index);
-          if (
-            !target ||
-            target.name !== field.name ||
-            target.type !== field.type ||
-            target.readOnly
-          )
-            throw new DocumentOpCancelled();
-          if (!captured.formScripts) setFieldValue(doc, pageIndex, index, value);
-          else {
-            outcome = await commitFieldValue(doc, pageIndex, index, value, getFormScriptRunner());
-            if (!outcome.accepted) throw new DocumentOpCancelled();
-          }
-        },
-        { assertCurrent, onCommitted: guard.onCommitted, run: guard.run },
-      );
-      if (useDocumentStore.getState().sourceGeneration === captured.sourceGeneration) {
-        report(outcome);
-        if (ok && !captured.formScripts) hintAvailableScripts();
-      }
-      return ok;
+      if (previous) await previous.catch(() => false);
+      if (useDocumentStore.getState().sourceGeneration !== sourceGeneration) return false;
+      return applyFieldValue(pageIndex, index, value, guard);
     })();
     pendingFieldCommit = work;
     void work
