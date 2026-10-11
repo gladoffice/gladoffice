@@ -60,8 +60,9 @@ describe('previews', () => {
 
   it('an HTML preview or print cannot navigate away with a meta refresh', () => {
     const httpEquiv = (page: string) =>
-      [...new DOMParser().parseFromString(page, 'text/html').querySelectorAll('meta[http-equiv]')]
-        .map((meta) => meta.getAttribute('http-equiv'))
+      [
+        ...new DOMParser().parseFromString(page, 'text/html').querySelectorAll('meta[http-equiv]'),
+      ].map((meta) => meta.getAttribute('http-equiv'))
     for (const meta of [
       '<meta http-equiv="refresh" content="0;url=https://example.com/">',
       '<META HTTP-EQUIV=Refresh CONTENT="0; URL=https://example.com/">',
