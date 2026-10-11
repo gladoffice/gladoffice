@@ -446,6 +446,7 @@ export const en = {
   'Responsive HTML and CSS written by your AI provider, opened as code':
     'Responsive HTML and CSS written by your AI provider, opened as code',
   'Could not generate code: {error}': 'Could not generate code: {error}',
+  'The AI reply had no HTML file.': 'The AI reply had no HTML file.',
   'Export…': 'Export…',
   'Resize design…': 'Resize design…',
   'Bulk create from spreadsheet…': 'Bulk create from spreadsheet…',

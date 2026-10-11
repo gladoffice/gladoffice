@@ -1732,9 +1732,13 @@ Two fields PowerPoint decks need most, both optional and absent by default
     colours, fonts) and a PNG of its first page to the user's provider through
     `@gladoffice/ai-web`. The reply's HTML file opens in a new Code & Text tab. The button
     carries `.gladoffice-ai`, so it is hidden until a provider is configured.
+    A failure is told in the UI language: provider failures with the AI panel's own
+    messages per failure kind (`agentPanelErrorKey`), never the provider's text.
 - **Acceptance:**
   - `web design exports a zip with index.html and assets`
   - `semantic export opens the generated code in Code & Text (mocked provider)`
+  - `AI failures in Generate semantic code are told in the UI language, never the
+provider’s text`
 
 ## Code & Text
 

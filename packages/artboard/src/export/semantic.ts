@@ -4,6 +4,7 @@
 // user's own AI provider, which answers with one responsive, semantic HTML file.
 import type { ArtboardDocument, CanvasElement, DocKind } from '../types'
 import { designPalette } from '../utils/recolor'
+import { t } from '../i18n'
 import { buildReadme } from './html/readme'
 
 export interface SemanticRequest {
@@ -67,6 +68,6 @@ export async function generateSemanticCode(
     image,
   })
   const html = extractHtml(reply)
-  if (!html) throw new Error('The AI reply had no HTML file.')
+  if (!html) throw new Error(t('The AI reply had no HTML file.'))
   return html
 }
