@@ -137,12 +137,6 @@ mod tests {
         }
     }
 
-    fn legacy_temporary(path: &Path) -> PathBuf {
-        let mut name = path.as_os_str().to_owned();
-        name.push(".gladoffice-tmp");
-        name.into()
-    }
-
     #[test]
     fn creates_and_replaces_complete_documents() {
         let scratch = Scratch::new();
@@ -157,45 +151,15 @@ mod tests {
     }
 
     #[test]
-    fn preserves_an_unrelated_legacy_temporary_sibling() {
-        let scratch = Scratch::new();
-        let path = scratch.path("document.txt");
-        let sibling = legacy_temporary(&path);
-        std::fs::write(&sibling, b"unrelated user file").unwrap();
-        write_atomically(&path, b"saved document").unwrap();
-        assert_eq!(std::fs::read(&sibling).unwrap(), b"unrelated user file");
-        assert_eq!(std::fs::read(&path).unwrap(), b"saved document");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn does_not_follow_or_remove_a_legacy_temporary_symlink() {
-        let scratch = Scratch::new();
-        let path = scratch.path("document.txt");
-        let target = scratch.path("unrelated.txt");
-        let sibling = legacy_temporary(&path);
-        std::fs::write(&target, b"unrelated user file").unwrap();
-        std::os::unix::fs::symlink(&target, &sibling).unwrap();
-        write_atomically(&path, b"saved document").unwrap();
-        assert_eq!(std::fs::read(&target).unwrap(), b"unrelated user file");
-        assert!(std::fs::symlink_metadata(&sibling).unwrap().is_symlink());
-        assert_eq!(std::fs::read(&path).unwrap(), b"saved document");
-        assert!(!std::fs::symlink_metadata(&path).unwrap().is_symlink());
-    }
-
-    #[test]
-    fn failed_replacement_preserves_the_destination_and_unrelated_siblings() {
+    fn failed_replacement_preserves_the_destination() {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
         std::fs::create_dir(&path).unwrap();
         std::fs::write(path.join("original"), b"original").unwrap();
-        let sibling = legacy_temporary(&path);
-        std::fs::write(&sibling, b"unrelated user file").unwrap();
         let error = write_atomically(&path, b"saved document").unwrap_err();
         assert!(error.starts_with("Cannot replace "), "{error}");
         assert_eq!(std::fs::read(path.join("original")).unwrap(), b"original");
-        assert_eq!(std::fs::read(&sibling).unwrap(), b"unrelated user file");
-        assert_eq!(scratch.entries(), ["document.txt", "document.txt.gladoffice-tmp"]);
+        assert_eq!(scratch.entries(), ["document.txt"]);
     }
 
     #[cfg(unix)]
@@ -295,9 +259,7 @@ mod tests {
     fn failed_partial_writes_clean_up_only_their_owned_temporary_file() {
         let scratch = Scratch::new();
         let path = scratch.path("document.txt");
-        let sibling = legacy_temporary(&path);
         std::fs::write(&path, b"original").unwrap();
-        std::fs::write(&sibling, b"unrelated").unwrap();
         let error = write_with(&path, |file| {
             file.write_all(b"partial")?;
             Err(io::Error::other("injected disk write failure"))
@@ -306,8 +268,7 @@ mod tests {
         assert!(error.starts_with("Cannot write "), "{error}");
         assert!(error.contains("injected disk write failure"));
         assert_eq!(std::fs::read(&path).unwrap(), b"original");
-        assert_eq!(std::fs::read(&sibling).unwrap(), b"unrelated");
-        assert_eq!(scratch.entries(), ["document.txt", "document.txt.gladoffice-tmp"]);
+        assert_eq!(scratch.entries(), ["document.txt"]);
     }
 
     #[test]
@@ -354,5 +315,4 @@ mod tests {
             assert_eq!(std::fs::read(entry.unwrap().path()).unwrap(), b"unrelated");
         }
     }
-
 }

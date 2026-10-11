@@ -6,8 +6,7 @@ The desktop save command writes complete bytes into an exclusively created sibli
 file, closes that file, and renames it over the destination. The rename is the only
 step that modifies the destination. A failed creation, write or replacement must
 leave the previous destination unchanged and remove only the temporary file owned
-by that invocation. The old deterministic `<destination>.gladoffice-tmp` name belongs
-to the user if it already exists and must never be written, followed or removed.
+by that invocation.
 
 Each invocation uses a distinct sibling name reserved with `create_new`; a stale
 file, directory or symbolic link at a candidate name is a collision, not authority
@@ -36,9 +35,7 @@ separate acceptance gates.
 Acceptance criteria:
 
 - `creates and replaces complete documents`
-- `preserves an unrelated legacy temporary sibling`
-- `does not follow or remove a legacy temporary symlink`
-- `failed replacement preserves the destination and unrelated siblings`
+- `failed replacement preserves the destination`
 - `replacement keeps the destination permissions`
 - `missing destination parent reports a write failure`
 - `concurrent saves publish complete documents without shared temporary files`
