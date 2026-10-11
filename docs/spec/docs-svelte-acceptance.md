@@ -133,10 +133,9 @@ file name. New-root event installation and actual browser layout remain separate
 
 ### CH: Ribbon and quick access (R)
 
-Production tab/context selection and injected quick actions still belong to React Ribbon/App. Existing collapse tests use the React hook, not the replacement ribbon. Shared tooltip tests prove the mechanism, not annotation of every Docs control.
+Shared tooltip tests prove the mechanism, not annotation of every Docs control.
 
-- [ribbon-collapse.test.ts](../../apps/docs/tests/ribbon-collapse.test.ts): `double-clicking toggles relative to the state before the first click`.
-- [ribbon-compact.test.ts](../../apps/docs/tests/ribbon-compact.test.ts): `collapse and compact are independent axes`.
+- [svelte-ribbon.test.ts](../../apps/docs/tests/svelte-ribbon.test.ts): `preserves collapse and compact preferences and keyboard shortcuts`.
 - [screentip-a11y.test.ts](../../packages/ui/tests/screentip-a11y.test.ts): `shows on focus and links the anchor through aria-describedby`.
 
 ### FILE: Files, recovery and browser launchers (R/H)
@@ -796,8 +795,8 @@ not a claim that every generated case ran in this audit.
 | Ref  | Existing test file and representative exact case                                                                                                                                                             |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | L001 | [shape-format-arrange.test.ts](../../apps/docs/tests/shape-format-arrange.test.ts) — `is only on screen while a shape is selected`                                                                           |
-| L002 | [ribbon-collapse.test.ts](../../apps/docs/tests/ribbon-collapse.test.ts) — `pressing the selected tab collapses; pressing another tab only switches`                                                         |
-| L003 | [ribbon-compact.test.ts](../../apps/docs/tests/ribbon-compact.test.ts) — `starts at full: no compact class, band visible, tab selected`                                                                      |
+| L002 | [svelte-ribbon.test.ts](../../apps/docs/tests/svelte-ribbon.test.ts) — `preserves collapse and compact preferences and keyboard shortcuts`                                                                   |
+| L003 | [svelte-ribbon.test.ts](../../apps/docs/tests/svelte-ribbon.test.ts) — `compacts before folding and restores original group nodes and keyboard focus`                                                        |
 | L004 | [protected-text-edit.test.ts](../../apps/docs/tests/protected-text-edit.test.ts) — `double-click edits visible text and round-trips through targeted XML patches`                                            |
 | L005 | [docs-source-roundtrip.spec.ts](../../e2e/web/docs-source-roundtrip.spec.ts) — `DOCX clean bytes are exact and edited output reopens in the actual word processor`                                           |
 | L006 | [corpus.spec.ts](../../e2e/web/corpus.spec.ts) — `docs: unsaved edits survive a reload and still ask to save on close`                                                                                       |

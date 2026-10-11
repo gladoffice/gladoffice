@@ -3,6 +3,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
+    // the @gladoffice/ui barrel still re-exports React components
     "jsx": "react-jsx",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],

@@ -118,8 +118,10 @@ rg -n 'components/ListDialogs|i18n/locale' apps/docs/src/renderer/paragraph-grou
 ## Dependency and graph checks
 
 `@tiptap/react` has one source consumer: App.tsx. Remove the Docs manifest dependency
-and update the lockfile after App retires. Keep React, ReactDOM, their types and
-shared UI dependencies while the seven-file AI branch remains. Do not remove workspace dependencies needed by other editors. Keep the migrated renderer CSS, fonts and browser styles.
+and update the lockfile after App retires. React, ReactDOM, `@types/react-dom` and
+the Vite React plugin are gone from the Docs manifest (2026-10-11); `@types/react`
+and `"jsx": "react-jsx"` stay only because the `@gladoffice/ui` barrel still re-exports
+React components. Do not remove workspace dependencies needed by other editors. Keep the migrated renderer CSS, fonts and browser styles.
 
 The old browser harness under `apps/docs/tests/web` (React Vite plugin, its own
 server on 4194, Markdown and HTML editors that no longer exist) is deleted
