@@ -3,7 +3,7 @@
 // (docs/spec/editors.md, Context menus).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { strFromU8, unzipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   absoluteCommands,
@@ -66,4 +66,57 @@ describe('Set as Default Shape', () => {
     const { doc: back } = await importPptx(saved)
     expect(back.defaultShape).toEqual({ fill: '#123456', strokeWidth: 0 })
   })
+
+  /** The fixture deck with these theme object defaults (as PowerPoint writes them). */
+  const withDefaults = (defaults: string) => {
+    const zip = unzipSync(
+      new Uint8Array(
+        readFileSync(resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')),
+      ),
+    )
+    const name = 'ppt/theme/theme1.xml'
+    zip[name] = strToU8(
+      strFromU8(zip[name]!).replace(
+        /<a:objectDefaults\/>|<a:objectDefaults>[\s\S]*?<\/a:objectDefaults>/,
+        `<a:objectDefaults>${defaults}</a:objectDefaults>`,
+      ),
+    )
+    return zipSync(zip)
+  }
+  const STYLE =
+    '<a:style><a:lnRef idx="2"><a:schemeClr val="accent1"><a:shade val="50000"/></a:schemeClr></a:lnRef>' +
+    '<a:fillRef idx="1"><a:schemeClr val="accent1"/></a:fillRef><a:effectRef idx="0"><a:schemeClr val="accent1"/></a:effectRef>' +
+    '<a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></a:style>'
+
+  it('an empty spDef spPr is no default, whatever the text box and line defaults say', async () => {
+    const bytes = withDefaults(
+      `<a:spDef><a:spPr/><a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/>${STYLE}</a:spDef>` +
+        '<a:lnDef><a:spPr><a:ln w="38100"><a:solidFill><a:srgbClr val="00FF00"/></a:solidFill></a:ln></a:spPr>' +
+        '<a:bodyPr/><a:lstStyle/></a:lnDef>' +
+        '<a:txDef><a:spPr><a:noFill/></a:spPr><a:bodyPr wrap="none" rtlCol="0"/><a:lstStyle/></a:txDef>',
+    )
+    expect((await importPptx(bytes)).doc.defaultShape).toBeUndefined()
+  })
+
+  it('a changed default shape keeps the spDef style and the other object defaults', async () => {
+    const txDef =
+      '<a:txDef><a:spPr><a:noFill/></a:spPr><a:bodyPr wrap="none" rtlCol="0"/><a:lstStyle/></a:txDef>'
+    const bytes = withDefaults(
+      '<a:spDef><a:spPr><a:solidFill><a:srgbClr val="AABBCC"/></a:solidFill></a:spPr>' +
+        `<a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/>${STYLE}</a:spDef>${txDef}`,
+    )
+    const { doc, source } = await importPptx(bytes)
+    expect(doc.defaultShape).toEqual({ fill: '#AABBCC' })
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    doc.defaultShape = { fill: '#112233' }
+    const saved = (await savePptxOnto(doc, base)).bytes
+    const theme = strFromU8(unzipSync(saved)['ppt/theme/theme1.xml']!)
+    expect(theme).toContain(
+      '<a:spDef><a:spPr><a:solidFill><a:srgbClr val="112233"/></a:solidFill></a:spPr>' +
+        `<a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/>${STYLE}</a:spDef>${txDef}`,
+    )
+    if (xmllintAvailable()) expect(await validatePptx(saved)).toEqual([])
+    expect((await importPptx(saved)).doc.defaultShape).toEqual({ fill: '#112233' })
+  })
 })
+

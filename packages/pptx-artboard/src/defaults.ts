@@ -24,10 +24,15 @@ function color(xml: string, theme: string): string | undefined {
   return m ? `#${m[1]!.toUpperCase()}` : undefined
 }
 
+const SP_DEF = /<a:spDef\b[^>]*\/>|<a:spDef\b[^>]*>[\s\S]*?<\/a:spDef>/
+/** spDef's own shape properties: an `<a:spPr/>` is none, and lnDef's and txDef's never count. */
+const SP_PR = /<a:spPr\b[^>]*\/>|<a:spPr\b[^>]*>([\s\S]*?)<\/a:spPr>/
+
 /** The deck's default shape look, when its theme sets one. */
 export function readDefaultShape(opened: OpenedPptx): ShapeDefaults | undefined {
   const theme = opened.archive.readText(themePath(opened)) ?? ''
-  const spPr = /<a:spDef>[\s\S]*?<a:spPr>([\s\S]*?)<\/a:spPr>/.exec(theme)?.[1]
+  const spDef = SP_DEF.exec(theme)?.[0] ?? ''
+  const spPr = SP_PR.exec(spDef)?.[1]
   if (!spPr) return undefined
   const look: ShapeDefaults = {}
   const ln = /<a:ln\b([^>]*)(?:\/>|>([\s\S]*?)<\/a:ln>)/.exec(spPr)
@@ -65,15 +70,22 @@ export function writeDefaultShape(opened: OpenedPptx, look: ShapeDefaults | unde
       : width !== undefined || look?.stroke
         ? `<a:ln${width ? ` w="${emu(width)}"` : ''}>${solid(look?.stroke)}</a:ln>`
         : ''
-  const spDef = look
-    ? `<a:spDef><a:spPr>${fill === 'transparent' ? '<a:noFill/>' : solid(fill)}${line}</a:spPr>` +
-      '<a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/></a:spDef>'
-    : ''
-  const strip = (inner: string) => inner.replace(/<a:spDef>[\s\S]*?<\/a:spDef>/, '')
+  const spPr = look
+    ? `<a:spPr>${fill === 'transparent' ? '<a:noFill/>' : solid(fill)}${line}</a:spPr>`
+    : '<a:spPr/>'
   let next: string
   const open = /<a:objectDefaults>([\s\S]*?)<\/a:objectDefaults>/.exec(theme)
-  if (open)
-    next = theme.replace(open[0], `<a:objectDefaults>${spDef}${strip(open[1]!)}</a:objectDefaults>`)
+  const old = open && SP_DEF.exec(open[1]!)?.[0]
+  // an existing spDef keeps its bodyPr, lstStyle, style and extLst: only spPr changes
+  const spDef =
+    old && SP_PR.test(old)
+      ? old.replace(SP_PR, () => spPr)
+      : look
+        ? `<a:spDef>${spPr}<a:bodyPr rtlCol="0" anchor="ctr"/><a:lstStyle/></a:spDef>`
+        : ''
+  if (open && old) next = theme.replace(open[0], () => open[0].replace(old, () => spDef))
+  else if (open)
+    next = theme.replace(open[0], `<a:objectDefaults>${spDef}${open[1]!}</a:objectDefaults>`)
   else if (/<a:objectDefaults\/>/.test(theme))
     next = theme.replace('<a:objectDefaults/>', `<a:objectDefaults>${spDef}</a:objectDefaults>`)
   else
