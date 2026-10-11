@@ -120,23 +120,26 @@ export function switchRowColumn(chart: ChartData): void {
  * background, text colour, gridlines, data labels and legend; the data and the colour
  * palette stay.
  */
-export const CHART_STYLES: Partial<ChartData>[] = [
-  { background: undefined, color: undefined, gridlines: true, dataLabels: false, legend: 'bottom' },
-  { background: undefined, color: undefined, gridlines: false, dataLabels: true, legend: 'bottom' },
-  { background: undefined, color: undefined, gridlines: false, dataLabels: false, legend: 'none' },
-  { background: '#f2f2f2', color: undefined, gridlines: true, dataLabels: false, legend: 'bottom' },
-  {
-    background: '#404040',
-    color: '#ffffff',
-    gridlines: false,
-    dataLabels: false,
-    legend: 'bottom',
-  },
-  { background: undefined, color: undefined, gridlines: true, dataLabels: true, legend: 'right' },
-  { background: '#1f3864', color: '#ffffff', gridlines: true, dataLabels: false, legend: 'top' },
-  { background: '#e7e6e6', color: '#262626', gridlines: false, dataLabels: true, legend: 'bottom' },
-  { background: '#000000', color: '#ffffff', gridlines: false, dataLabels: true, legend: 'none' },
-]
+export const CHART_STYLES: Partial<ChartData>[] = (
+  [
+    // background, text colour, gridlines, data labels, legend
+    [undefined, undefined, true, false, 'bottom'],
+    [undefined, undefined, false, true, 'bottom'],
+    [undefined, undefined, false, false, 'none'],
+    ['#f2f2f2', undefined, true, false, 'bottom'],
+    ['#404040', '#ffffff', false, false, 'bottom'],
+    [undefined, undefined, true, true, 'right'],
+    ['#1f3864', '#ffffff', true, false, 'top'],
+    ['#e7e6e6', '#262626', false, true, 'bottom'],
+    ['#000000', '#ffffff', false, true, 'none'],
+  ] as const
+).map(([background, color, gridlines, dataLabels, legend]) => ({
+  background,
+  color,
+  gridlines,
+  dataLabels,
+  legend,
+}))
 
 export function applyChartStyle(chart: ChartData, n: number): void {
   const preset = CHART_STYLES[n - 1]
