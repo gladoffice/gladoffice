@@ -7,9 +7,8 @@ import { CliError, EXIT } from '../result'
 
 /**
  * The spreadsheet engine (Calamine reader, IronCalc recalculation) as the
- * browser runs it: packages/xlsx-wasm, loaded in-process. It replaces the
- * desktop app's native xlsx-sidecar and answers the same JSON protocol, so
- * the methods below keep the sidecar client's path-based shape.
+ * browser runs it: packages/xlsx-wasm, loaded in-process. The methods take
+ * file paths and answer the engine's JSON protocol.
  */
 let ready: Promise<void> | null = null
 
