@@ -82,7 +82,7 @@
   }
 
   const PRIMARY =
-    'mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700'
+    'mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700'
 </script>
 
 <Modal {open} onClose={close} title={t('Resize design')}>
@@ -174,7 +174,7 @@
       <span
         aria-hidden="true"
         class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {scaleContent
-          ? 'border-brand-600 bg-brand-600 text-white'
+          ? 'border-brand-600 bg-brand-600 text-on-brand'
           : 'border-ink-300 bg-surface text-transparent'}"
       >
         <Icon icon={Check} size={12} strokeWidth={3} />

@@ -191,7 +191,7 @@
             data-print-range
             class="mt-2 h-8 w-full rounded-lg border bg-surface px-2 text-sm text-ink-900 outline-none focus:border-brand-400 {badRange &&
             o.custom
-              ? 'border-red-400'
+              ? 'border-danger'
               : 'border-ink-200'}"
           />
         {/if}
@@ -261,7 +261,7 @@
         data-print-go
         disabled={!sheets.length || busy}
         onclick={print}
-        class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-50"
+        class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-50"
       >
         <Icon icon={Printer} size={16} />
         {t('Print')}

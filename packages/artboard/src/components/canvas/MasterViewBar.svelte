@@ -22,7 +22,7 @@
     type="button"
     data-close-master-view
     onclick={() => editor.closeMasterView()}
-    class="ms-auto flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1 font-semibold text-white hover:bg-brand-700"
+    class="ms-auto flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1 font-semibold text-on-brand hover:bg-brand-700"
   >
     <Icon icon={X} size={13} />
     {t('Close Master View')}

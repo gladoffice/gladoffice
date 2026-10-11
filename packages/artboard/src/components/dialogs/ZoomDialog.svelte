@@ -83,7 +83,7 @@
         type="button"
         data-zoom-insert
         disabled={!picked.length || busy}
-        class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-40"
+        class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-700 disabled:opacity-40"
         onclick={() => void insert()}>{t('Insert')}</button
       >
     </div>

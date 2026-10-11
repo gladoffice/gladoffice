@@ -77,7 +77,7 @@
     {/if}
     {#if (meta.pageCount ?? 1) > 1}
       <span
-        class="absolute bottom-1 right-1 rounded-full bg-scrim/70 px-1.5 py-0.5 text-[9px] font-semibold text-white"
+        class="absolute bottom-1 right-1 rounded-full bg-scrim/70 px-1.5 py-0.5 text-[9px] font-semibold text-on-scrim"
       >
         {t('{count} pages', { count: meta.pageCount ?? 1 })}
       </span>

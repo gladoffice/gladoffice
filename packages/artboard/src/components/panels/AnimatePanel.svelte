@@ -311,7 +311,7 @@
               type="button"
               aria-label={t('Remove animation')}
               onclick={() => remove(i)}
-              class="rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-red-600"
+              class="rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-danger"
             >
               <Icon icon={Trash2} size={12} />
             </button>
@@ -443,7 +443,7 @@
       <button
         type="button"
         onclick={() => animateAll(false)}
-        class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 font-semibold text-white hover:bg-brand-600"
+        class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 font-semibold text-on-brand hover:bg-brand-600"
       >
         <Icon icon={Sparkles} size={14} />
         {t('Auto-animate this page')}

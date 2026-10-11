@@ -179,7 +179,7 @@
           type="button"
           disabled={busy || !template}
           onclick={onUse}
-          class="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-60"
+          class="w-full rounded-xl bg-brand-600 py-3 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-60"
         >
           {busy ? t('Opening…') : t('Use this template')}
         </button>

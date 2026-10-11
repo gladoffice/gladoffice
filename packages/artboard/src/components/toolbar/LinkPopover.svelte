@@ -104,7 +104,7 @@
         </select>
       </label>
       {#if target?.kind === 'missing'}
-        <p class="text-[11px] font-medium text-amber-600">{t('Page deleted')}</p>
+        <p class="text-[11px] font-medium text-warning">{t('Page deleted')}</p>
       {/if}
       <label class="block">
         <span class="mb-1 block font-semibold text-ink-500">{t('Or a web address')}</span>
@@ -123,18 +123,18 @@
           />
           <button
             type="button"
-            class="rounded-md bg-brand-600 px-2 font-semibold text-white hover:bg-brand-700"
+            class="rounded-md bg-brand-600 px-2 font-semibold text-on-brand hover:bg-brand-700"
             onclick={applyUrl}
           >
             {t('Apply')}
           </button>
         </div>
-        {#if invalid}<p class="mt-1 text-[11px] text-red-600">{t('Not a valid link')}</p>{/if}
+        {#if invalid}<p class="mt-1 text-[11px] text-danger">{t('Not a valid link')}</p>{/if}
       </label>
       {#if link}
         <button
           type="button"
-          class="text-[11px] font-semibold text-ink-500 hover:text-red-600"
+          class="text-[11px] font-semibold text-ink-500 hover:text-danger"
           onclick={() => {
             url = ''
             setLink(undefined)

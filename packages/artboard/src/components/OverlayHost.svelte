@@ -59,7 +59,7 @@
   {#key overlays.toast.id}
     <div
       role="status"
-      class="oab-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-scrim/90 py-2 pl-4 text-sm font-medium text-white shadow-lg"
+      class="oab-pop fixed bottom-20 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-full bg-scrim/90 py-2 pl-4 text-sm font-medium text-on-scrim shadow-lg"
       style:padding-right={action ? '6px' : '16px'}
       style:pointer-events={action ? 'auto' : 'none'}
     >
@@ -71,7 +71,7 @@
             overlays.toast = null
             action.onClick()
           }}
-          class="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+          class="rounded-full bg-on-scrim/15 px-3 py-1 text-xs font-semibold text-on-scrim transition-colors hover:bg-on-scrim/25"
         >
           {action.label}
         </button>
@@ -111,15 +111,15 @@
               ? 'text-left'
               : ''} {c.primary
               ? c.danger
-                ? 'bg-red-600 text-white hover:bg-red-700'
-                : 'bg-brand-600 text-white hover:bg-brand-700'
+                ? 'bg-danger text-on-brand hover:bg-danger/90'
+                : 'bg-brand-600 text-on-brand hover:bg-brand-700'
               : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
           >
             {c.label}
             {#if c.hint}
               <span
                 class="mt-0.5 block text-xs font-normal {c.primary
-                  ? 'text-white/80'
+                  ? 'text-on-brand/80'
                   : 'text-ink-400'}">{c.hint}</span
               >
             {/if}
@@ -163,7 +163,7 @@
             item.onClick()
           }}
           class="flex w-full items-center justify-between gap-6 px-3 py-1.5 text-left text-[13px] transition-colors hover:bg-ink-50 disabled:pointer-events-none disabled:opacity-40 {item.danger
-            ? 'text-red-600'
+            ? 'text-danger'
             : 'text-ink-800'}"
         >
           <span>{item.label}</span>

@@ -103,10 +103,7 @@
           : t('All changes saved — click to save again')}
         class="flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-600"
       >
-        <span
-          class="h-1.5 w-1.5 shrink-0 rounded-full {editor.dirty
-            ? 'bg-amber-500'
-            : 'bg-emerald-500'}"
+        <span class="h-1.5 w-1.5 shrink-0 rounded-full {editor.dirty ? 'bg-warning' : 'bg-success'}"
         ></span>
         <span class="hidden sm:inline">{editor.dirty ? t('Unsaved changes') : t('Saved')}</span>
       </button>
@@ -203,7 +200,7 @@
       title={t('Export design')}
       aria-label={t('Export')}
       onclick={() => (ui.dialog = 'export')}
-      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
+      class="flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-brand-600 px-3 text-xs font-semibold text-on-brand transition-colors hover:bg-brand-700"
     >
       <Icon icon={Download} size={14} />
       <span class="hidden sm:inline">{t('Export')}</span>

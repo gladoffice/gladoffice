@@ -52,7 +52,10 @@
   dependencies.
 - **Theme tokens only** in UI chrome: every stylesheet and Svelte `<style>` block under
   `apps/` and `packages/` except the engine packages (`check-theme-colors`, with a short
-  list of intended exceptions in the script).
+  list of intended exceptions in the script). In the artboard editor's markup, a class
+  from Tailwind's default palette (`bg-red-600`, `text-white`, `bg-black/50`) counts as
+  a raw colour: its classes take the tokens of `packages/artboard/src/theme.css`
+  (`on-brand`, `scrim`/`on-scrim`, `danger`, `warning`, `success`, `note`, `show`).
 - **English** in code and tracked docs (`check-english-comments`).
 - **Licence headers and inventory:** `bun run licenses` and
   `tools/gen-web-notices.mjs`.

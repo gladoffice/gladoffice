@@ -78,7 +78,7 @@
 
   const chip = (active: boolean) =>
     `rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-      active ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-500 hover:bg-ink-200'
+      active ? 'bg-brand-600 text-on-brand' : 'bg-ink-100 text-ink-500 hover:bg-ink-200'
     }`
 </script>
 

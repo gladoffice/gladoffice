@@ -90,7 +90,7 @@
   }
 
   const BADGE =
-    'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm'
+    'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-on-scrim backdrop-blur-sm'
 </script>
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
@@ -168,7 +168,7 @@
         class="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-scrim/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
       >
         <span
-          class="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow"
+          class="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-on-brand shadow"
         >
           {busy ? t('Opening…') : t('Click to edit')}
         </span>

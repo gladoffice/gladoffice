@@ -243,7 +243,7 @@
           type="button"
           class="h-6 w-6 rounded-full border-2 {i === stopIndex
             ? 'border-brand-500'
-            : 'border-white'} shadow"
+            : 'border-surface'} shadow"
           style:background={s.color}
           onclick={() => (stopIndex = i)}
           title={t('Stop {n}', { n: i + 1 })}
@@ -267,7 +267,7 @@
       {#if gradient.stops.length > 2}
         <button
           type="button"
-          class="ml-auto flex h-6 w-6 items-center justify-center rounded-lg text-ink-400 hover:text-red-500"
+          class="ml-auto flex h-6 w-6 items-center justify-center rounded-lg text-ink-400 hover:text-danger"
           title={t('Remove stop')}
           onclick={() => {
             const stops = gradient.stops.filter((_, j) => j !== stopIndex)

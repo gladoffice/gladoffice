@@ -303,7 +303,7 @@
     else forward()
   }
 
-  const ROUND_BTN = 'flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/15'
+  const ROUND_BTN = 'flex h-8 w-8 items-center justify-center rounded-full hover:bg-on-scrim/15'
 </script>
 
 <svelte:head>
@@ -313,7 +313,7 @@
 <div
   bind:this={root}
   role="presentation"
-  class="fixed inset-0 z-[120] flex select-none justify-center bg-black {long
+  class="fixed inset-0 z-[120] flex select-none justify-center bg-show {long
     ? 'items-start overflow-y-auto overflow-x-hidden'
     : 'items-center overflow-hidden'}"
   style:cursor={chrome ? 'default' : 'none'}
@@ -380,7 +380,7 @@
     <!-- Rehearse Timings: this slide's time so far -->
     <div
       data-rehearse-timer
-      class="absolute left-4 top-4 rounded-lg bg-ink-900/90 px-3 py-1.5 text-sm tabular-nums text-white"
+      class="absolute left-4 top-4 rounded-lg bg-scrim/90 px-3 py-1.5 text-sm tabular-nums text-on-scrim"
     >
       {Math.floor(rehearsed / 60000)}:{String(Math.floor((rehearsed / 1000) % 60)).padStart(2, '0')}
     </div>
@@ -390,7 +390,7 @@
     <!-- PowerPoint's end of the show: black, one more click or key to leave -->
     <div
       data-show-ended
-      class="absolute inset-0 flex items-start justify-center bg-black pt-8 text-sm text-white/70"
+      class="absolute inset-0 flex items-start justify-center bg-show pt-8 text-sm text-on-scrim/70"
     >
       {t('End of slide show, click to exit.')}
     </div>
@@ -400,14 +400,14 @@
     <!-- PowerPoint's black (B) or white (W) screen -->
     <div
       data-show-screen={tools.screen}
-      class="absolute inset-0 {tools.screen === 'black' ? 'bg-black' : 'bg-white'}"
+      class="absolute inset-0 {tools.screen === 'black' ? 'bg-show' : 'bg-show-white'}"
     ></div>
   {/if}
 
   <div
     role="toolbar"
     tabindex="-1"
-    class="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-scrim/75 px-2 py-1 text-white shadow-lg backdrop-blur transition-opacity {chrome
+    class="absolute bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-scrim/75 px-2 py-1 text-on-scrim shadow-lg backdrop-blur transition-opacity {chrome
       ? 'opacity-100'
       : 'opacity-0'}"
     onclick={(e) => e.stopPropagation()}
@@ -434,14 +434,14 @@
     >
       <Icon icon={ChevronRight} size={18} />
     </button>
-    <span class="mx-1 h-4 w-px bg-white/25"></span>
+    <span class="mx-1 h-4 w-px bg-on-scrim/25"></span>
     <button
       type="button"
       aria-label={t('Pen')}
       title={t('Pen (Ctrl+P)')}
       aria-pressed={tools.tool === 'pen'}
       onclick={() => tools.use('pen')}
-      class="{ROUND_BTN} {tools.tool === 'pen' ? 'bg-white/25' : ''}"
+      class="{ROUND_BTN} {tools.tool === 'pen' ? 'bg-on-scrim/25' : ''}"
     >
       <Icon icon={PenLine} size={16} />
     </button>
@@ -451,7 +451,7 @@
       title={t('Laser pointer (Ctrl+L)')}
       aria-pressed={tools.tool === 'laser'}
       onclick={() => tools.use('laser')}
-      class="{ROUND_BTN} {tools.tool === 'laser' ? 'bg-white/25' : ''}"
+      class="{ROUND_BTN} {tools.tool === 'laser' ? 'bg-on-scrim/25' : ''}"
     >
       <Icon icon={Pointer} size={16} />
     </button>
@@ -465,7 +465,7 @@
     >
       <Icon icon={MonitorOff} size={16} />
     </button>
-    <span class="mx-1 h-4 w-px bg-white/25"></span>
+    <span class="mx-1 h-4 w-px bg-on-scrim/25"></span>
     <button
       type="button"
       aria-label={t('Exit presentation')}
@@ -482,7 +482,7 @@
       role="menu"
       tabindex="-1"
       data-show-menu
-      class="absolute z-10 min-w-52 rounded-xl bg-ink-900/95 py-1 text-sm text-white shadow-2xl"
+      class="absolute z-10 min-w-52 rounded-xl bg-scrim/95 py-1 text-sm text-on-scrim shadow-2xl"
       style:left="{menu.x}px"
       style:top="{menu.y}px"
       onclick={(e) => e.stopPropagation()}
@@ -495,7 +495,7 @@
           role="menuitem"
           disabled={item.disabled}
           onclick={pick(item.run)}
-          class="block w-full px-4 py-1.5 text-left hover:bg-white/10 disabled:opacity-40"
+          class="block w-full px-4 py-1.5 text-left hover:bg-on-scrim/10 disabled:opacity-40"
           >{item.label}</button
         >
       {/each}
@@ -509,7 +509,7 @@
       role="dialog"
       tabindex="-1"
       aria-label={t('See All Slides')}
-      class="oab-scroll absolute inset-0 z-10 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 overflow-y-auto bg-ink-950/95 p-8"
+      class="oab-scroll absolute inset-0 z-10 grid auto-rows-min grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-4 overflow-y-auto bg-scrim/95 p-8"
       onclick={(e) => e.stopPropagation()}
       onkeydown={(e) => e.stopPropagation()}
     >
@@ -533,7 +533,7 @@
             targetWidth={200}
             number={i + 1}
           />
-          <span class="mt-1 block text-xs text-white/70">{i + 1}</span>
+          <span class="mt-1 block text-xs text-on-scrim/70">{i + 1}</span>
         </button>
       {/each}
     </div>

@@ -447,7 +447,7 @@
                   e.stopPropagation()
                   deletePageWithUndo(i)
                 }}
-                class="{PAGE_BTN} hover:text-red-600"
+                class="{PAGE_BTN} hover:text-danger"
               >
                 <Icon icon={Trash2} size={11} />
               </button>

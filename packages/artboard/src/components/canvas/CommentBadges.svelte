@@ -16,7 +16,7 @@
   <button
     type="button"
     data-comment-badge={c.id}
-    class="absolute flex h-6 w-6 items-center justify-center rounded-md bg-amber-300 text-ink-900 shadow"
+    class="absolute flex h-6 w-6 items-center justify-center rounded-md bg-note text-on-note shadow"
     style:left="{c.x}px"
     style:top="{c.y}px"
     style:transform="scale({1 / editor.zoom})"

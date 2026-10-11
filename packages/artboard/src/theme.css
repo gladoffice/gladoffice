@@ -37,8 +37,21 @@
   --color-scrim: #1f232d;
   /* text and icons on the scrim, in both themes */
   --color-on-scrim: #ffffff;
-  /* recording and other alerts, in both themes */
+  /* text and icons on brand-600 buttons and on danger, in both themes */
+  --color-on-brand: #ffffff;
+  /* errors, destructive actions and the recording dot */
   --color-danger: #d13438;
+  /* the status colors: unsaved, a deleted link target; saved, matched fields */
+  --color-warning: #b45309;
+  --color-warning-soft: #fffbeb;
+  --color-success: #047857;
+  --color-success-soft: #ecfdf5;
+  /* comment badges on the canvas: a sticky note, the same in both themes */
+  --color-note: #fcd34d;
+  --color-on-note: #1f232d;
+  /* the slide show's backdrop and its black (B) and white (W) screens, in both themes */
+  --color-show: #000000;
+  --color-show-white: #ffffff;
 }
 
 .gladoffice-artboard {
@@ -91,11 +104,11 @@
 
   --color-surface: #202227;
   --color-scrim: #000000;
-  /* the few status colors (notices, the saved dot) */
-  --color-amber-50: #3a2f12;
-  --color-amber-800: #f3d68a;
-  --color-emerald-50: #13301f;
-  --color-emerald-700: #6fd59a;
+  --color-danger: #f0585d;
+  --color-warning: #f3c14b;
+  --color-warning-soft: #3a2f12;
+  --color-success: #6fd59a;
+  --color-success-soft: #13301f;
 
   --ab-canvas: #111216;
   --ab-canvas-glow: rgb(91 108 244 / 8%);
