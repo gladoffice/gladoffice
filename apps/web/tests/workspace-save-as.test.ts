@@ -28,6 +28,7 @@ const f = vi.hoisted(() => ({
     export: vi.fn(),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
   },
   askSaveFormat: vi.fn(),
   notify: vi.fn(),

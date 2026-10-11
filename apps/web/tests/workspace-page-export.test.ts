@@ -22,6 +22,7 @@ const f = vi.hoisted(() => ({
     export: vi.fn(async (_file: unknown): Promise<'file-system' | 'download'> => 'download'),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
   },
   notify: vi.fn(),
 }))

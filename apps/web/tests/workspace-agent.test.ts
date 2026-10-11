@@ -30,6 +30,7 @@ const f = vi.hoisted(() => ({
     export: vi.fn(),
     recent: vi.fn(async () => []),
     lastSaveResult: vi.fn(),
+    get: vi.fn(async () => undefined),
   },
   confirm: vi.fn(async () => 'discard'),
 }))
