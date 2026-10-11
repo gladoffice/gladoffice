@@ -43,6 +43,9 @@
 - Static output must fit Cloudflare Pages: no more than 20,000 files and no file over
   25 MiB.
 - Lighthouse desktop on `/`: performance 95 or higher, and accessibility 100.
+- CI checks the paint and Lighthouse budgets with `tools/check-web-performance.mjs` on
+  its Lighthouse report (`tools/tests/check-web-performance.test.mjs`), and the
+  initial-shell budget with `tools/check-web-build.mjs` after every web build.
 
 ## Code
 
