@@ -643,6 +643,7 @@
     "signatureHint": "Drag to place an empty signature field; sign it with Protect ▸ Sign.",
     "name": "Name",
     "tooltip": "Tooltip",
+    "tooltipSigned": "This PDF is digitally signed. Changing a field tooltip would invalidate its signatures, so the tooltip was not changed.",
     "value": "Value",
     "options": "Options (one per line)",
     "exportValue": "Export value",

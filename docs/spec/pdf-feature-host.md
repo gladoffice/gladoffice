@@ -82,7 +82,10 @@ pointer. Its stable revision token includes document and editor revisions. All
 user paths await the same exact-state confirmation before currentDocumentBytes;
 recovery never opens or dismisses a confirmation. A canceled confirmation throws
 AbortError before serialization. A source change during serialization rejects the
-result without persisting or clearing dirty state. Original bytes
+result without persisting or clearing dirty state. An edit within the same source
+during serialization (revision, document wrapper or change count) serializes once
+more; if another edit lands, a user save rejects with `app.saveFailed`, never an
+AbortError the shell would treat as a cancel, and the tab stays dirty. Original bytes
 remain saveable while a password/error prevents opening them.
 
 Only user captures produce a save-completion receipt. Receipt identity, source
@@ -97,6 +100,8 @@ from New/generated-document routing.
 - `PDF background capture does not disturb a pending user XFA confirmation`
 - `PDF stale serialization and saved receipts cannot clean or replace a newer source`
 - `PDF host disposal cancels pending saves and flushes reading state`
+- `PDF save retries once when an edit lands during serialization`
+- `PDF save reports a failure, not a cancel, when edits keep landing during serialization`
 
 ## Shared AI island lifecycle
 

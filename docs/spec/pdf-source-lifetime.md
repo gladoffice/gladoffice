@@ -35,3 +35,16 @@ and leaves the previous displayed source usable.
 
 A `setFile`/Save As update during a same-session replacement keeps its new identity:
 installation takes the latest file metadata and only replaces the PDF bytes.
+
+## Undo and redo
+
+Undo and redo are ignored while a document operation runs or the busy overlay is
+shown (OCR, compression, page tools); they also hold the operation lock while
+restoring, so no operation starts halfway through. The history step moves and the
+document becomes dirty only after `replaceBytes` installs the snapshot. A refused
+or failed replacement leaves history, redo and dirty state unchanged.
+
+- `undo whose replacement is refused keeps the history step and the clean state`
+- `redo whose replacement is refused keeps the redo step and the clean state`
+- `undo during a running document operation is ignored and the operation commits`
+- `undo while the busy overlay is shown is ignored`

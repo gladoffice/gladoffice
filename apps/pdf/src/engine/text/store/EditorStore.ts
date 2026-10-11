@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import {
   MutationReservedError,
   type MutationGate,
@@ -16,7 +17,6 @@ import { resetCmapCache } from '@/engine/text/charcode/CmapResolver';
 import { resetContentStreamCache } from '@/engine/text/charcode/ContentStreamResolver';
 import {
   resetCharCoverageCache,
-  resetDroppedBase14Chars,
   resetOnPageAdvCache,
   resetPerCharBranchPtrs,
 } from '@/engine/text/commands/editTextHelpers';
@@ -34,8 +34,6 @@ function resetCharcodeCaches(): void {
   resetOnPageAdvCache();
   // The per-char ptr set is doc-scoped since PDFium reuses pointers.
   resetPerCharBranchPtrs();
-  // The dropped-char record is per-session/per-document, not pointer-keyed.
-  resetDroppedBase14Chars();
   resetCharCoverageCache();
   // FontFaces are keyed by font pointer, which PDFium reuses across documents.
   resetEmbeddedFaces();

@@ -45,7 +45,7 @@ The separate 18 behavior-test entries in the ledger must not be counted as these
 | PDF-113 | Native controls allow local Tab navigation. No document-wide Previous/Next field controls or progress. `allFields` and current field selection exist.                                                                                                                                                        | Legacy `App.tsx:stepFormWidget` wraps and scrolls/focuses the target, including virtualized pages; `form-catalog.ts` defines ordering. **P08**.                                                                                      |
 | PDF-114 | Field `required`, `readOnly`, values, checked state and options are read/written, but no Finish validation.                                                                                                                                                                                                  | Legacy `completeForm` checks logical required fields, focuses the first missing field and reports completion. A visual signature never satisfies a required digital signature. **P08**.                                              |
 | PDF-116 | Add-text and stamp placement exist, but no check/cross flat-form tools. Creating an AcroForm checkbox would change the requested behavior.                                                                                                                                                                   | `static-form-fill.ts` and tests paint transparent check/cross images for the existing movable placement pipeline. **P08**.                                                                                                           |
-| PDF-117 | `engine/text/util/documentRisks.ts:detectSaveRisks` detects XFA types 2/3 and has focused tests. No app/web caller presents the warning.                                                                                                                                                                     | Legacy form catalog detects XFA and warns about AcroForm-only support. Adapt the detector to the live `PdfDocument`; the existing helper currently expects `EditorDocument`. **P09**.                                                |
+| PDF-117 | The legacy `documentRisks.ts:detectSaveRisks` (deleted 2026-10-11) detected XFA types 2/3. No app/web caller presents the warning.                                                                                                                                                                           | Legacy form catalog detects XFA and warns about AcroForm-only support. Adapt the detector to the live `PdfDocument`; the existing helper currently expects `EditorDocument`. **P09**.                                                |
 | PDF-128 | `pageActions.reorder` and `engine/pdfdoc/reorder.ts` already apply permutations while retaining page objects. No Reverse command.                                                                                                                                                                            | Legacy reverse-page action. Call the existing permutation path with reversed indices; retain its identity-preservation assertions. **P10**.                                                                                          |
 | PDF-130 | Insert/crop/rotate exists; there is no scale-all-pages-to-paper operation. Changing only the page box would clip rather than scale.                                                                                                                                                                          | `main/save-pdf.ts:setPageSizeBytes` scales content and annotations uniformly, centers using the media-box origin, accounts for rotation, and sets media/crop boxes. **P11**.                                                         |
 | PDF-132 | `pageActions.combine` merges files; it does not place several source pages on one sheet. No N-up operation.                                                                                                                                                                                                  | `main/save-pdf.ts:mergePagesBytes`: 2–16 pages, horizontal/vertical traversal, separator option, mixed sizes/rotation, blank sources, incomplete last sheet. **P12**.                                                                |
@@ -332,8 +332,8 @@ Acceptance in **new** `app/field-navigation.test.ts`,
 ### P09 — XFA notice and save warning, owner R
 
 Add **new** `app/forms/xfa-warning.ts` and `web-svelte/XfaWarning.svelte`.
-R may narrowly adapt `engine/text/util/documentRisks.ts` to a small shared detector
-input if necessary, preserving its existing tests. I wires open/save lifecycles
+Detection lives in `engine/pdfium/xfa.ts` (`detectXfaForm`); the legacy
+`documentRisks.ts` save-risk detector had no caller and was deleted on 2026-10-11. I wires open/save lifecycles
 in the real web mount, including user save versus background recovery; warnings
 must not spawn dialogs during recovery. Detect through PDFium, not a raw `/XFA`
 substring that could occur in page text. Present the translated AcroForm-only
@@ -345,9 +345,6 @@ Acceptance in **new** `app/xfa-warning.test.ts` and `pdf-xfa-warning.spec.ts`:
 - `PDF XFA forms show the AcroForm-only warning while ordinary AcroForms do not`
 - `PDF user save warns about XFA data loss and cancellation leaves the document and dirty state intact`
 - `PDF background recovery does not open an XFA confirmation dialog`
-
-Do not copy `describeSaveRisks` English bullets directly into UI or assume all its
-historical encryption wording describes the current protected save implementation.
 
 ### P10 — reverse page order, owner G
 

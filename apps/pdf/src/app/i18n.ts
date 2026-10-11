@@ -12,13 +12,24 @@ const bundles = import.meta.glob<Record<string, unknown>>('../locales/*.json', {
   import: 'default',
 });
 
-/** Switch the UI language live. A failed fetch throws and keeps the current language. */
-export async function changeLanguage(lng: Lang): Promise<void> {
+let languageRequest = 0;
+
+/**
+ * Switch the UI language live. A failed fetch throws and keeps the current language.
+ * Resolves false when a later request superseded this one while its strings loaded.
+ */
+export async function changeLanguage(lng: Lang): Promise<boolean> {
+  const request = ++languageRequest;
   if (!i18next.hasResourceBundle(lng, 'translation')) {
     const loader = bundles[`../locales/${lng}.json`];
-    if (loader) i18next.addResourceBundle(lng, 'translation', await loader(), true, true);
+    if (loader) {
+      const bundle = await loader();
+      i18next.addResourceBundle(lng, 'translation', bundle, true, true);
+      if (request !== languageRequest) return false;
+    }
   }
   await i18next.changeLanguage(lng);
+  return request === languageRequest;
 }
 
 let initPromise: Promise<void> | null = null;
@@ -37,7 +48,9 @@ export function initI18n(lng: Lang = 'en'): Promise<void> {
       });
     })();
   }
-  return initPromise.then(() => (lng === 'en' ? undefined : changeLanguage(lng)));
+  return initPromise.then(async () => {
+    if (lng !== 'en') await changeLanguage(lng);
+  });
 }
 
 export { i18next };

@@ -168,10 +168,12 @@ export class PdfDocument {
   save(options: SaveOptions = {}): Uint8Array {
     this.assertAlive();
     const m = this.m;
+    // A tooltip needs a full rewrite; never break the signatures an incremental save keeps.
+    if (options.incremental && this.fieldTooltips.size)
+      throw new PdfError('UNSUPPORTED', 'A field tooltip cannot change in a signed document');
     const writer = m.PDFiumExt_OpenFileWriter();
     try {
-      const incremental =
-        !!options.incremental && !this.redactedObjects && !this.fieldTooltips.size;
+      const incremental = !!options.incremental && !this.redactedObjects;
       const ok = m.FPDF_SaveAsCopy(
         this.handle,
         writer,

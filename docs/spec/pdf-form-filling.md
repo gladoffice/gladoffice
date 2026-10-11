@@ -75,3 +75,14 @@ and history unchanged.
 - `XFDF export refuses fill-only documents and accepts an owner-unlocked source`
 - `XFDF export cancels stale source, revision and permission captures before delivery`
 - `XFDF export delivers current field values without changing source identity or history`
+
+## Field tooltips on signed documents
+
+A field tooltip (`/TU`, `alternateName`) is written by a full rewrite, which would
+invalidate every digital signature. On a signed document, the field properties
+refuse the tooltip edit with the error dialog `forms.tooltipSigned` and leave the
+bytes, history and dirty state unchanged. `PdfDocument.save({ incremental: true })`
+with a pending tooltip throws `UNSUPPORTED` instead of silently rewriting.
+
+- `formActions.update refuses a tooltip change on a signed PDF and keeps the signature`
+- `a signed document never falls back to a full rewrite for a field tooltip`

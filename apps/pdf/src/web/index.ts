@@ -317,9 +317,7 @@ export async function mountEditor(
           throw cancelled();
         if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
           throw cancelled();
-        const target = useDocumentStore.getState();
-        const revision = revisionToken();
-        const startedChanges = changes;
+        let target = useDocumentStore.getState();
         if (
           disposed ||
           target.loading ||
@@ -328,41 +326,56 @@ export async function mountEditor(
           (!background && generation !== userSaveGeneration)
         )
           throw cancelled();
-        // Unopened password/error cases preserve their exact original bytes.
-        const bytes = target.doc
-          ? await currentDocumentBytes()
-          : context.file
-            ? context.file.bytes.slice()
-            : await createBlankDocument();
-        const current = useDocumentStore.getState();
-        if (
-          disposed ||
-          getPlatform() !== platform ||
-          current.loading ||
-          current.doc !== target.doc ||
-          current.sourceGeneration !== target.sourceGeneration ||
-          current.doc?.isDisposed ||
-          revisionToken() !== revision ||
-          changes !== startedChanges ||
-          (!background && generation !== userSaveGeneration)
-        )
-          throw cancelled();
-        if (!bytes) throw new Error(i18next.t('app.saveFailed'));
-        if (!background)
-          lastSaved = {
+        for (let attempt = 1; ; attempt++) {
+          const revision = revisionToken();
+          const startedChanges = changes;
+          // Unopened password/error cases preserve their exact original bytes.
+          const bytes = target.doc
+            ? await currentDocumentBytes()
+            : context.file
+              ? context.file.bytes.slice()
+              : await createBlankDocument();
+          const current = useDocumentStore.getState();
+          if (
+            disposed ||
+            getPlatform() !== platform ||
+            current.loading ||
+            current.sourceGeneration !== target.sourceGeneration ||
+            current.doc?.isDisposed ||
+            (!background && generation !== userSaveGeneration)
+          )
+            throw cancelled();
+          if (
+            current.doc !== target.doc ||
+            revisionToken() !== revision ||
+            changes !== startedChanges
+          ) {
+            // An edit landed while serializing: try once more, then report a failure
+            // (the shell ignores an AbortError, so a user save would vanish silently).
+            if (attempt < 2) {
+              target = current;
+              continue;
+            }
+            if (background) throw cancelled();
+            throw new Error(i18next.t('app.saveFailed'));
+          }
+          if (!bytes) throw new Error(i18next.t('app.saveFailed'));
+          if (!background)
+            lastSaved = {
+              bytes: bytes.slice(),
+              changes,
+              sourceGeneration: current.sourceGeneration,
+              document: current.doc,
+              generation,
+            };
+          return {
+            id: identity.id,
+            name: target.file?.name ?? identity.name ?? 'Untitled.pdf',
             bytes: bytes.slice(),
-            changes,
-            sourceGeneration: current.sourceGeneration,
-            document: current.doc,
-            generation,
+            mimeType: 'application/pdf',
+            lastModified: Date.now(),
           };
-        return {
-          id: identity.id,
-          name: target.file?.name ?? identity.name ?? 'Untitled.pdf',
-          bytes: bytes.slice(),
-          mimeType: 'application/pdf',
-          lastModified: Date.now(),
-        };
+        }
       } finally {
         lease.release();
       }
@@ -373,9 +386,9 @@ export async function mountEditor(
         ?.focus({ preventScroll: true });
     },
     async setLang(next) {
-      if (disposed || !isLang(next) || next === lang) return;
-      await changeLanguage(next);
-      if (disposed) return;
+      // No early return for the current language: it must supersede a pending switch.
+      if (disposed || !isLang(next)) return;
+      if (!(await changeLanguage(next)) || disposed) return;
       lang = next;
       cjkPreferences.setLanguage(next);
       document.documentElement.lang = htmlLang(next);
