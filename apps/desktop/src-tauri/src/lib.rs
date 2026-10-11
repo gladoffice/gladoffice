@@ -97,10 +97,9 @@ struct DialogFilter {
 
 fn file_dialog(
     app: &AppHandle,
-    window: &tauri::Window,
     filters: Vec<DialogFilter>,
 ) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
-    let mut dialog = app.dialog().file().set_parent(window);
+    let mut dialog = app.dialog().file();
     for filter in filters {
         let extensions: Vec<&str> = filter.extensions.iter().map(String::as_str).collect();
         dialog = dialog.add_filter(filter.name, &extensions);
@@ -121,7 +120,12 @@ async fn pick_open_files(
     multiple: bool,
     filters: Vec<DialogFilter>,
 ) -> Result<Vec<String>, String> {
-    let dialog = file_dialog(&app, &window, filters);
+    let dialog = file_dialog(&app, filters);
+    // Parented like the dialog plugin's own open command: not on Linux.
+    #[cfg(any(windows, target_os = "macos"))]
+    let dialog = dialog.set_parent(&window);
+    #[cfg(not(any(windows, target_os = "macos")))]
+    let _ = &window;
     let picked = if multiple {
         dialog.blocking_pick_files().unwrap_or_default()
     } else {
@@ -140,7 +144,7 @@ async fn pick_save_file(
     suggested_name: Option<String>,
     filters: Vec<DialogFilter>,
 ) -> Result<Option<String>, String> {
-    let mut dialog = file_dialog(&app, &window, filters);
+    let mut dialog = file_dialog(&app, filters).set_parent(&window);
     if let Some(name) = suggested_name {
         dialog = dialog.set_file_name(name);
     }

@@ -84,6 +84,8 @@ node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-
 node apps/desktop/scripts/preflight.mjs
 rustc --edition=2021 --test apps/desktop/src-tauri/src/launch_files.rs -o /tmp/gladoffice-launch-files-tests
 /tmp/gladoffice-launch-files-tests
+rustc --edition=2021 --test apps/desktop/src-tauri/src/granted_paths.rs -o /tmp/gladoffice-granted-paths-tests
+/tmp/gladoffice-granted-paths-tests
 cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib
 (cd apps/desktop && bunx tauri build --bundles deb)
 node apps/desktop/scripts/verify-deb.mjs /absolute/path/to/gladoffice.deb
