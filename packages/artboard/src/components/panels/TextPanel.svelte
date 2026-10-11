@@ -7,6 +7,7 @@
   import { ensurePreviewFont } from '../../fonts/loader'
   import { designScale, insertElements, visibleCenter } from '../actions'
   import { dragPayload } from './dragData'
+  import { slideNumberBox } from '../../footer/footer'
   import WordArtGallery from '../pickers/WordArtGallery.svelte'
   import { applyWordArt, wordArtLook } from '../../text/wordArt'
   import { themeOf } from '../../utils/theme'
@@ -155,25 +156,7 @@
     type="button"
     data-insert-slide-number
     class={CARD}
-    onclick={() => {
-      const k = designScale()
-      const fontSize = Math.round(24 * k)
-      insertElements([
-        {
-          ...createText({
-            text: '#',
-            fontSize,
-            align: 'right',
-            width: Math.round(120 * k),
-            height: Math.round(fontSize * 1.4),
-            x: editor.doc.width - Math.round(160 * k),
-            y: editor.doc.height - Math.round(70 * k),
-          }),
-          field: 'slide-number',
-          name: t('Slide number'),
-        },
-      ])
-    }}
+    onclick={() => insertElements([{ ...slideNumberBox(editor.doc), name: 'Slide number' }])}
   >
     <span class="text-sm text-ink-700">{t('Slide number')}</span>
   </button>
