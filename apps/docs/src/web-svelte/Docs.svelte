@@ -272,9 +272,6 @@
     pickImage={() => host.pickImage()}
     windowCommands={{
       openNew: async () => (vm.doc ? host.openCopy() : host.requestNew()),
-      // the suite tab strip lists the tabs (DOCS-177 proposes dropping this menu)
-      list: async () => [],
-      focus: async () => {},
     }}
     {aiAvailable}
     onError={(error) => vm.setStatus(error instanceof Error ? error.message : String(error))}

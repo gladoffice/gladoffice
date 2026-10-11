@@ -819,8 +819,6 @@ export const zhTW = {
   ribbonNewTabTip: '新增索引標籤：在新索引標籤中開啟目前文件',
   ribbonSplit: '分割',
   ribbonSplitTip: '分割：將編輯區分為上下兩個窗格，可分別捲動檢視文件不同部分',
-  ribbonSwitchTabs: '切換索引標籤',
-  ribbonSwitchTabsTip: '切換至其他索引標籤',
   ribbonGroupWindow: '視窗',
   ribbonSelect: '選取',
   ribbonSelectTip: '選取：離開繪圖，回到文字編輯',

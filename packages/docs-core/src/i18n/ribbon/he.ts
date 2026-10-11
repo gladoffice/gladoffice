@@ -827,8 +827,6 @@ export const he = {
   ribbonNewTabTip: 'כרטיסייה חדשה: פתח את המסמך הנוכחי בכרטיסייה חדשה',
   ribbonSplit: 'פצל',
   ribbonSplitTip: 'פצל את העורך לשתי חלוניות הנגללות באופן עצמאי',
-  ribbonSwitchTabs: 'החלף כרטיסיות',
-  ribbonSwitchTabsTip: 'עבור לכרטיסייה אחרת',
   ribbonGroupWindow: 'חלון',
   ribbonSelect: 'בחר',
   ribbonSelectTip: 'בחירה: צא מהציור וחזור לעריכת טקסט',

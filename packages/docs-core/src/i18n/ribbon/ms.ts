@@ -844,8 +844,6 @@ export const ms = {
   ribbonNewTabTip: 'Tab baharu: buka dokumen semasa dalam tab baharu',
   ribbonSplit: 'Pisah',
   ribbonSplitTip: 'Pisahkan editor kepada dua anak tetingkap yang menatal secara berasingan',
-  ribbonSwitchTabs: 'Tukar Tab',
-  ribbonSwitchTabsTip: 'Beralih ke tab lain',
   ribbonGroupWindow: 'Tetingkap',
   ribbonSelect: 'Pilih',
   ribbonSelectTip: 'Pilih: keluar daripada lukisan dan kembali ke pengeditan teks',

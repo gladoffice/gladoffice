@@ -61,8 +61,6 @@ function ui() {
     pickImage: vi.fn().mockResolvedValue(null),
     windowCommands: {
       openNew: vi.fn().mockResolvedValue(undefined),
-      list: vi.fn().mockResolvedValue([]),
-      focus: vi.fn().mockResolvedValue(undefined),
     },
   })
   const target = document.body.appendChild(document.createElement('div'))

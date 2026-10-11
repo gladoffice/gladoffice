@@ -2117,12 +2117,6 @@ th.cell-rev-del {
   align-items: flex-end;
 }
 
-/* Switch Windows sits at the ribbon's right edge — anchor right so it isn't clipped */
-.layout-menu.align-right {
-  left: auto;
-  right: anchor(right);
-}
-
 .layout-para {
   gap: 14px;
 }

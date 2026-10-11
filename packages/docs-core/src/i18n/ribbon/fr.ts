@@ -850,8 +850,6 @@ export const fr = {
   ribbonNewTabTip: 'Nouvel onglet : ouvrir le document actuel dans un nouvel onglet',
   ribbonSplit: 'Fractionner',
   ribbonSplitTip: "Fractionner : diviser la zone d'édition en deux volets à défilement indépendant",
-  ribbonSwitchTabs: "Changer d'onglet",
-  ribbonSwitchTabsTip: 'Passer à un autre onglet',
   ribbonGroupWindow: 'Fenêtre',
   ribbonSelect: 'Sélectionner',
   ribbonSelectTip: "Sélectionner : quitter le dessin et revenir à l'édition de texte",

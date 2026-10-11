@@ -847,8 +847,6 @@ export const de = {
   ribbonSplit: 'Teilen',
   ribbonSplitTip:
     'Teilen: Bearbeitungsbereich in zwei unabhängig scrollbare Fensterbereiche aufteilen',
-  ribbonSwitchTabs: 'Registerkarte wechseln',
-  ribbonSwitchTabsTip: 'Zu einer anderen Registerkarte wechseln',
   ribbonGroupWindow: 'Fenster',
   ribbonSelect: 'Auswählen',
   ribbonSelectTip: 'Auswählen: Zeichnen beenden und zur Textbearbeitung zurückkehren',

@@ -23,8 +23,6 @@ export function mountNativeRibbon(
     pickImage: async () => null,
     windowCommands: {
       openNew: async () => undefined,
-      list: async () => [],
-      focus: async () => undefined,
     },
     ...overrides,
   })

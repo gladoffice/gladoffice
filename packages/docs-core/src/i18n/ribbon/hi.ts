@@ -840,8 +840,6 @@ export const hi = {
   ribbonNewTabTip: 'नया टैब: वर्तमान दस्तावेज़ को नए टैब में खोलें',
   ribbonSplit: 'विभाजित करें',
   ribbonSplitTip: 'संपादक को दो फलकों में विभाजित करें जो स्वतंत्र रूप से स्क्रॉल होते हैं',
-  ribbonSwitchTabs: 'टैब बदलें',
-  ribbonSwitchTabsTip: 'दूसरे टैब पर जाएँ',
   ribbonGroupWindow: 'विंडो',
   ribbonSelect: 'चुनें',
   ribbonSelectTip: 'चुनें: आरेखण से बाहर निकलें और पाठ संपादन पर लौटें',

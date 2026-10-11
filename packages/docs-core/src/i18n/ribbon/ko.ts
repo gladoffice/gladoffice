@@ -852,8 +852,6 @@ export const ko = {
   ribbonSplit: '분할',
   ribbonSplitTip:
     '분할: 편집 영역을 위아래 두 창으로 나누어 문서의 서로 다른 부분을 각각 스크롤하여 보기',
-  ribbonSwitchTabs: '탭 전환',
-  ribbonSwitchTabsTip: '다른 탭으로 전환',
   ribbonGroupWindow: '창',
   // Draw
   ribbonSelect: '선택',

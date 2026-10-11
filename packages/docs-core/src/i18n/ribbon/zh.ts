@@ -839,8 +839,6 @@ export const zh = {
   ribbonNewTabTip: '新建标签:在新标签中打开当前文档',
   ribbonSplit: '拆分',
   ribbonSplitTip: '拆分:将编辑区分为上下两个窗格,可分别滚动查看文档不同部分',
-  ribbonSwitchTabs: '切换标签',
-  ribbonSwitchTabsTip: '切换到其他标签',
   ribbonGroupWindow: '窗口',
   // Draw
   ribbonSelect: '选择',

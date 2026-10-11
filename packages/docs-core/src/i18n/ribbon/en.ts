@@ -836,8 +836,6 @@ export const en = {
   ribbonNewTabTip: 'New tab: open the current document in a new tab',
   ribbonSplit: 'Split',
   ribbonSplitTip: 'Split the editor into two panes that scroll independently',
-  ribbonSwitchTabs: 'Switch Tabs',
-  ribbonSwitchTabsTip: 'Switch to another tab',
   ribbonGroupWindow: 'Window',
   ribbonSelect: 'Select',
   ribbonSelectTip: 'Select: exit drawing and return to text editing',

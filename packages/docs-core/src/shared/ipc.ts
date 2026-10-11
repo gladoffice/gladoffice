@@ -58,13 +58,6 @@ export interface AttachmentImageResult {
   error?: string
 }
 
-/** an open docs tab, for View → Switch Tab */
-export interface DocsTabInfo {
-  id: string
-  title: string
-  focused: boolean
-}
-
 /** target file type of the AI create_document tool */
 export type CreateDocumentType = 'docx' | 'pdf' | 'md' | 'html'
 

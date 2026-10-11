@@ -1,14 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
-  import type { DocsTabInfo } from '@gladoffice/docs-core/shared/ipc'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { stepDocsZoom } from '../renderer/wheel-zoom'
   import type { ViewTabProps, WindowCommands } from '../renderer/view-controls'
   import Icon from './ViewIcon.svelte'
-  import Caret from './ClipboardIcon.svelte'
   let {
     hasDoc,
     zoom,
@@ -36,56 +33,6 @@
     lang,
   }: ViewTabProps & { windowCommands: WindowCommands; lang: Lang } = $props()
   const t: TFunc = (key, values) => translate(lang, key, values)
-  let winMenuOpen = $state(false)
-  let windows = $state<DocsTabInfo[]>([])
-  let winMenu: HTMLDivElement
-  let windowTrigger: HTMLButtonElement
-  let request = 0
-  let disposed = false
-  function closeWindows() {
-    ++request
-    winMenuOpen = false
-  }
-  async function toggleWindows() {
-    if (winMenuOpen) {
-      closeWindows()
-      return
-    }
-    const current = ++request
-    windows = []
-    winMenuOpen = true
-    try {
-      const tabs = await windowCommands.list()
-      if (!disposed && winMenuOpen && request === current) windows = tabs
-    } catch {
-      if (!disposed && request === current) closeWindows()
-    }
-  }
-  $effect(() => {
-    if (!winMenuOpen) return
-    const pointer = (event: PointerEvent) => {
-      if (!winMenu.contains(event.target as Node)) closeWindows()
-    }
-    const key = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.isComposing && !event.defaultPrevented) {
-        event.preventDefault()
-        closeWindows()
-        windowTrigger.focus()
-      }
-    }
-    document.addEventListener('pointerdown', pointer, true)
-    window.addEventListener('keydown', key, true)
-    window.addEventListener('blur', closeWindows)
-    return () => {
-      document.removeEventListener('pointerdown', pointer, true)
-      window.removeEventListener('keydown', key, true)
-      window.removeEventListener('blur', closeWindows)
-    }
-  })
-  onDestroy(() => {
-    disposed = true
-    closeWindows()
-  })
 </script>
 
 <div class="ribbon-group">
@@ -334,37 +281,6 @@
       </span>
       <span>{t('ribbonSplit')}</span>
     </button>
-    <div class="rb-split-wrap" bind:this={winMenu}>
-      <button
-        class="rb-big"
-        data-tip={t('ribbonSwitchTabsTip')}
-        aria-expanded={winMenuOpen}
-        aria-haspopup="menu"
-        bind:this={windowTrigger}
-        onclick={() => void toggleWindows()}
-      >
-        <span class="rb-big-icon">
-          <Icon kind="SwitchWindows" />
-          <Caret kind="caret" size={10} />
-        </span>
-        <span>{t('ribbonSwitchTabs')}</span>
-      </button>
-      {#if winMenuOpen}
-        <div class="layout-menu align-right" role="menu">
-          {#each windows as item (item.id)}
-            <button
-              role="menuitem"
-              onclick={() => {
-                void windowCommands.focus(item.id)
-                closeWindows()
-              }}
-            >
-              {item.focused ? '✓ ' : ''}{item.title || 'GladOffice Docs'}
-            </button>
-          {/each}
-        </div>
-      {/if}
-    </div>
   </div>
   <div class="ribbon-group-label">{t('ribbonGroupWindow')}</div>
 </div>

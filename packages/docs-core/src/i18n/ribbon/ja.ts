@@ -853,8 +853,6 @@ export const ja = {
   ribbonNewTabTip: '新しいタブ:現在のドキュメントを新しいタブで開く',
   ribbonSplit: '分割',
   ribbonSplitTip: '分割:編集領域を上下 2 つのウィンドウに分け、別々にスクロールして表示可能',
-  ribbonSwitchTabs: 'タブの切り替え',
-  ribbonSwitchTabsTip: '別のタブに切り替え',
   ribbonGroupWindow: 'ウィンドウ',
   // Draw
   ribbonSelect: '選択',
