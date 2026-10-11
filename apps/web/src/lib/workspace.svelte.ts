@@ -341,6 +341,15 @@ async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Prom
   }
 }
 
+/** Remove a recovery copy nothing needs any more; a failure is reported, never thrown. */
+async function removeRecovery(id: string): Promise<void> {
+  try {
+    await platform.autosave.remove(id)
+  } catch (error) {
+    notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
+  }
+}
+
 export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   while (tab.agentCommands.wait()) await tab.agentCommands.wait()
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
@@ -366,6 +375,9 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
       ...(format ? { extensions: format.extensions } : {}),
     })
     tab.saveAsFirst = false
+    // Every recovery copy predates this save (the queue is paused), so none may come
+    // back over the saved file; an edit made since is copied again in `finally`.
+    if (tab.generation === generation) await removeRecovery(saved.id)
     // another format: the tab now edits the saved file, reopened in its place
     if (format && current && format.id !== current.id) {
       if (tab.generation === generation) reopen = saved
@@ -434,6 +446,17 @@ export async function closeTab(tab: Tab): Promise<void> {
         tab.closing = false
         return
       }
+    }
+  } else if (tab.file && !tab.agentOutput) {
+    // A clean document that was never saved (a new one, or a converted copy under a
+    // new id) has nothing to recover: its copy would only be offered on the next start.
+    const { id } = tab.file
+    tab.closing = true
+    try {
+      if (!(await platform.files.get(id)))
+        await tab.recovery.discard(() => platform.autosave.remove(id))
+    } catch (error) {
+      notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
     }
   }
   tab.closing = true

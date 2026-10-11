@@ -119,6 +119,13 @@ timeout`, `a save that stops reporting progress still times out`.
   - A recovery copy is written within seconds of each edit.
   - Open tabs come back after a reload.
   - Closing a tab with unsaved changes asks Save, Discard or Cancel.
+  - A successful save removes the tab's recovery copy, unless the user edited during
+    the save (the next recovery copy then follows). A recovery copy written before the
+    save is older than the saved file and is never restored over it. Test:
+    `a successful save removes an older recovery copy so a reload opens the saved file`.
+  - Closing a clean tab that has no saved file (a new document, or a converted copy of
+    an opened CSV, XLS or ODS file) removes its recovery copy, so the next start does
+    not offer it. Test: `closing an untouched new document leaves no recovery copy`.
 - Every editor shows the same **File** menu: Open, Save, Save As, then that editor's
   export items.
 - **PowerPoint files** open in a Slides tab, with a strip above the editor when the
