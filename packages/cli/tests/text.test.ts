@@ -44,6 +44,20 @@ describe('gladoffice text', () => {
     expect((await run(['text', 'read', binary, '--json'])).json().error).toBe('unsupported')
   })
 
+  it('refuses a file that is not UTF-8 and leaves its bytes alone', async () => {
+    // "café" in Windows-1252: a lenient decoder would write U+FFFD back in place
+    const bytes = Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a])
+    const path = file(bytes, 'menu.txt')
+    const read = await run(['text', 'read', path, '--json'])
+    expect(read.code).not.toBe(0)
+    expect(read.json()).toMatchObject({ error: 'unsupported' })
+    expect(read.stdout).toContain('not UTF-8')
+    const r = await apply(path, [{ op: 'replaceText', find: 'caf', replace: 'CAF' }])
+    expect(r.code).not.toBe(0)
+    expect(r.json().error).toBe('unsupported')
+    expect(readFileSync(path)).toEqual(bytes)
+  })
+
   it('replaces line ranges, inserts and replaces exact text, keeping CRLF and the BOM', async () => {
     const path = file('﻿a\r\nb\r\nc\r\n')
     const r = await apply(path, [

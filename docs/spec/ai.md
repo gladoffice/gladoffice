@@ -93,6 +93,9 @@ interface AgentSurface {
     fallback. Unknown fields remain unchanged.
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept.
+    Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
+    `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
+    file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
 - **Removed:**
   - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.
