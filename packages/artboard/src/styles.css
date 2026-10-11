@@ -813,9 +813,6 @@
 .gladoffice-artboard .auto-rows-min {
     grid-auto-rows: min-content;
   }
-.gladoffice-artboard .grid-cols-1 {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
 .gladoffice-artboard .grid-cols-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1195,12 +1192,6 @@
     background-color: color-mix(in srgb, #1f232d 65%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-scrim) 65%, transparent);
-    }
-  }
-.gladoffice-artboard .bg-scrim\/70 {
-    background-color: color-mix(in srgb, #1f232d 70%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-scrim) 70%, transparent);
     }
   }
 .gladoffice-artboard .bg-scrim\/75 {
@@ -2030,9 +2021,6 @@
     .gladoffice-artboard .sm\:grid-cols-3 {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
-    .gladoffice-artboard .sm\:grid-cols-4 {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
     .gladoffice-artboard .sm\:flex-row {
       flex-direction: row;
     }
@@ -2066,9 +2054,6 @@
     }
     .gladoffice-artboard .lg\:inline {
       display: inline;
-    }
-    .gladoffice-artboard .lg\:grid-cols-4 {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
 @media (width >= 80rem) {
