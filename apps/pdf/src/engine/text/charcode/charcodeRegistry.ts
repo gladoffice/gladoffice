@@ -35,18 +35,8 @@ export interface CharcodeEvent {
     | 'no-font';
 }
 
-const eventListeners = new Set<(e: CharcodeEvent) => void>();
 const recentEvents: CharcodeEvent[] = [];
 const MAX_RECENT = 50;
-
-export function subscribeCharcodeEvents(cb: (e: CharcodeEvent) => void): () => void {
-  eventListeners.add(cb);
-  return () => eventListeners.delete(cb);
-}
-
-export function getRecentCharcodeEvents(): CharcodeEvent[] {
-  return [...recentEvents];
-}
 
 function emitEvent(e: CharcodeEvent): void {
   recentEvents.push(e);
@@ -58,21 +48,6 @@ function emitEvent(e: CharcodeEvent): void {
         __charcode_events?: CharcodeEvent[];
       }
     ).__charcode_events = [...recentEvents];
-  }
-  for (const cb of eventListeners) {
-    try {
-      cb(e);
-    } catch {
-      /* swallow listener errors */
-    }
-  }
-}
-
-/** Test-only: clear the in-memory recent-events buffer + window hook. */
-export function _clearRecentCharcodeEventsForTests(): void {
-  recentEvents.length = 0;
-  if (typeof window !== 'undefined') {
-    (window as unknown as { __charcode_events?: CharcodeEvent[] }).__charcode_events = [];
   }
 }
 

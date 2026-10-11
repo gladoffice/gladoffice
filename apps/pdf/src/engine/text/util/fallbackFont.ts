@@ -15,11 +15,6 @@ interface ExtendedPdfiumRuntime {
   HEAPU8: Uint8Array;
 }
 
-/** Test/debug hook: the default fallback program is loaded. */
-export function isFallbackFontReady(): boolean {
-  return !!fallbackFontFor('A');
-}
-
 // Embed the Unicode fallback font into `doc` (once) and return its FPDF font
 // handle, or 0 when the bytes aren't ready or the load failed.
 export function loadFallbackFontInto(doc: EditorDocument, text = 'A'): number {

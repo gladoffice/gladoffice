@@ -37,27 +37,6 @@ export function findVisiblePageIndex(): number {
   return best;
 }
 
-// The TRUE page index of the page nearest the viewport centre - unlike {@link
-// findVisiblePageIndex}, which returns a DOM-array position.
-export function visiblePageNumber(): number {
-  const pages = pageElements();
-  if (pages.length === 0) return 0;
-  const midY = window.innerHeight / 2;
-  let best = 0;
-  let bestDist = Number.POSITIVE_INFINITY;
-  for (const el of pages) {
-    const n = Number((el.dataset.testid ?? '').replace('pdf-editor-page-', ''));
-    if (!Number.isFinite(n)) continue;
-    const rect = el.getBoundingClientRect();
-    const dist = Math.abs(rect.top + rect.height / 2 - midY);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = n;
-    }
-  }
-  return best;
-}
-
 /** All real page surfaces in DOM order, skipping placeholders/error tiles. */
 export function pageElements(): HTMLElement[] {
   return Array.from(
