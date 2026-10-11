@@ -91,6 +91,7 @@
           ></span><span>{t(preset.label)}</span></button
         >{/each}
       {#each imported as info (info.styleId)}<button
+          aria-pressed={ribbon.info?.attrs.tblStyleId === info.styleId}
           class={`table-style-card${ribbon.info?.attrs.tblStyleId === info.styleId ? ' active' : ''}`}
           disabled={!ribbon.editable}
           data-tip={t('ribbonApplyTableStyleTip', { name: info.name })}
@@ -169,6 +170,7 @@
           ></button
         >{/snippet}
       {#each TABLE_BORDER_MENU as mode}<button
+          aria-pressed={mode === pen.mode}
           class:active={mode === pen.mode}
           disabled={!ribbon.menuEnabled}
           onclick={() => borders(mode, true)}

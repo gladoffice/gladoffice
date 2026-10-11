@@ -87,6 +87,7 @@
 <div data-rb-panel="" style="display: contents">
   <div bind:this={root} class="gcp-palette docs-color-pop">
     <button
+      aria-pressed={!selected}
       type="button"
       disabled={!canEdit}
       class={`gcp-auto${!selected ? ' selected' : ''}`}

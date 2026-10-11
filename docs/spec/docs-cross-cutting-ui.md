@@ -27,12 +27,15 @@ mount adapter owns shell theme forwarding and the document root's `lang`/`dir`.
 Tests distinguish these boundaries from browser layout. The existing responsive
 browser matrix remains responsible for visual RTL order and usable geometry.
 Page widgets that carry UI text (the footnote area's tooltip) are rebuilt on a
-language change.
+language change. A selected state is never shown by colour only: ribbon and menu
+choices expose it as `aria-pressed` (or `aria-checked`/`aria-selected` under a
+menu, grid or listbox role).
 
 Acceptance criteria:
 
 - `Docs native theme switching preserves authored content and serialized document parts`
 - `page widgets with UI text are rebuilt when the UI language changes`
+- `Svelte ribbon menus expose the current choice with aria-pressed, not only colour`
 - `Docs native live languages preserve the focused link draft and document direction`
 
 ## Root keyboard routes

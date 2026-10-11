@@ -282,6 +282,7 @@
         onClose={ribbon.close}
       >
         {#each TABLE_AUTO_FIT_OPTIONS as [value, label]}<button
+            aria-pressed={mode === value}
             class:active={mode === value}
             disabled={!ribbon.menuEnabled}
             onclick={() => menuCommand(setTableAutoFit(value, sectionContentWidthPx))}
@@ -315,6 +316,8 @@
     <div class="table-tool-row">
       <div class="cell-align-grid" role="group" aria-label={t('ribbonCellAlignment')}>
         {#each CELL_ALIGN_GRID as [v, h, label]}<button
+            aria-pressed={(ribbon.info?.cell.vAlign ?? 'top') === v &&
+              (ribbon.info?.align ?? 'left') === h}
             class:active={(ribbon.info?.cell.vAlign ?? 'top') === v &&
               (ribbon.info?.align ?? 'left') === h}
             disabled={!ribbon.editable}
@@ -338,6 +341,7 @@
           onClose={ribbon.close}
         >
           {#each CELL_TEXT_DIRECTIONS as [direction, label]}<button
+              aria-pressed={(ribbon.info?.cell.textDirection ?? 'lrTb') === direction}
               class:active={(ribbon.info?.cell.textDirection ?? 'lrTb') === direction}
               disabled={!ribbon.menuEnabled}
               onclick={() => menuCommand(setCellTextDirection(direction))}

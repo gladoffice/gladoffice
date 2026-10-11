@@ -263,6 +263,18 @@ it('Svelte page palette preserves selected swatches, arrow focus and live labels
   expect(view.props.onPick).toHaveBeenCalledOnce()
 })
 
+it('Svelte ribbon menus expose the current choice with aria-pressed, not only colour', () => {
+  const view = layout()
+  flushSync(() => {
+    view.props.section = { ...view.props.section!, orientation: 'landscape' }
+  })
+  menu(view.target, 'orient')
+  expect(choices(view.target).map((button) => button.getAttribute('aria-pressed'))).toEqual([
+    'false',
+    'true',
+  ])
+})
+
 it('Svelte Layout retains all page setup presets, captions and section scopes', () => {
   setMeasurementUnit('cm')
   const view = layout()

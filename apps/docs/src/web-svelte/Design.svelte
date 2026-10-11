@@ -144,6 +144,8 @@
       onClose={close}
     >
       {#each THEME_FONT_PRESETS as preset}<button
+          aria-pressed={themeFonts?.minor === preset.fonts.minor &&
+            themeFonts?.major === preset.fonts.major}
           disabled={!menuEnabled}
           class:active={themeFonts?.minor === preset.fonts.minor &&
             themeFonts?.major === preset.fonts.major}
@@ -211,6 +213,7 @@
       bind:button={watermarkButton}
     >
       {#each watermarkPresets as text}<button
+          aria-pressed={watermark === text}
           disabled={!menuEnabled}
           class:active={watermark === text}
           onclick={() => apply(() => onWatermark(text))}>{text}</button
@@ -218,6 +221,7 @@
       <button disabled={!menuEnabled} onclick={customWatermark}>{t('ribbonWatermarkCustom')}</button
       >
       <button
+        aria-pressed={!watermark}
         disabled={!menuEnabled}
         class:active={!watermark}
         onclick={() => apply(() => onWatermark(null))}>{t('ribbonWatermarkRemove')}</button
@@ -235,6 +239,7 @@
       onClose={close}
     >
       {#each [true, false] as border}<button
+          aria-pressed={section?.pageBorder === border}
           disabled={!menuEnabled || menuTarget?.section !== section}
           class:active={section?.pageBorder === border}
           onclick={() =>

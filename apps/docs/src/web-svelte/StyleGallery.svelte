@@ -155,6 +155,7 @@
     {@const label = styleLabel(info, t)}
     {@const clipped = !inMenu && clippedKeys.has(key)}
     <button
+      aria-pressed={active === key}
       class={`style-card${isChar ? ' style-card-char' : ''}${active === key ? ' active' : ''}`}
       disabled={clipped || !editable || (!isChar && !!fs.sub)}
       style:visibility={clipped ? 'hidden' : undefined}
