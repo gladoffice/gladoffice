@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { spawn } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createInterface } from 'node:readline'
-import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { z } from 'zod'
 
 import { blankXlsxBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { saveWorkbookViaSidecar } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
-import { XlsxSidecarClient } from './xlsx-sidecar-client'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
 import { workbookRangeResultSchema } from '../src/shared/desktop-api'
 import { buildCompatibilityFixture } from './fixture-builder'
 
@@ -31,12 +27,12 @@ const openResultSchema = z.object({
   ),
 })
 
-describe('XLSX Rust sidecar', () => {
+describe('XLSX engine (WASM)', () => {
   it('opens a workbook and reads a sparse cell range', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'xlsx-sidecar-test-'))
+    const directory = await mkdtemp(join(tmpdir(), 'xlsx-engine-test-'))
     const path = join(directory, 'fixture.xlsx')
     await writeFile(path, await buildCompatibilityFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     let sessionId: string | null = null
     try {
       const opened = openResultSchema.parse(await client.open(path))
@@ -69,44 +65,6 @@ describe('XLSX Rust sidecar', () => {
     } finally {
       if (sessionId) await client.close(sessionId)
       client.stop()
-      await rm(directory, { recursive: true, force: true })
-    }
-  })
-
-  it('skips a queued request whose out-of-band cancel arrived first', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'xlsx-cancel-test-'))
-    const path = join(directory, 'fixture.xlsx')
-    await writeFile(path, await buildCompatibilityFixture())
-    const child = spawn(sidecarBinaryPath(), [], { stdio: ['pipe', 'pipe', 'pipe'] })
-    try {
-      const lines = createInterface({ input: child.stdout })
-      const replies = new Map<string, { ok: boolean; error?: { code: string } }>()
-      const waiters = new Map<string, () => void>()
-      lines.on('line', (line) => {
-        const reply = JSON.parse(line) as { requestId: string; ok: boolean }
-        replies.set(reply.requestId, reply)
-        waiters.get(reply.requestId)?.()
-      })
-      const replyFor = (requestId: string) =>
-        new Promise<{ ok: boolean; error?: { code: string } }>((resolve) => {
-          const settled = replies.get(requestId)
-          if (settled) return resolve(settled)
-          waiters.set(requestId, () => resolve(replies.get(requestId)!))
-        })
-      const send = (request: Record<string, unknown>) =>
-        child.stdin.write(`${JSON.stringify({ version: 1, ...request })}\n`)
-
-      send({ requestId: 'c1', command: 'cancel', targetRequestId: 'victim' })
-      send({ requestId: 'victim', command: 'open', path })
-      send({ requestId: 'survivor', command: 'open', path })
-
-      expect((await replyFor('c1')).ok).toBe(true)
-      const victim = await replyFor('victim')
-      expect(victim.ok).toBe(false)
-      expect(victim.error?.code).toBe('cancelled')
-      expect((await replyFor('survivor')).ok).toBe(true)
-    } finally {
-      child.kill()
       await rm(directory, { recursive: true, force: true })
     }
   })
@@ -149,10 +107,10 @@ describe('XLSX Rust sidecar', () => {
       </sst>`,
     )
 
-    const directory = await mkdtemp(join(tmpdir(), 'xlsx-sidecar-crlf-'))
+    const directory = await mkdtemp(join(tmpdir(), 'xlsx-engine-crlf-'))
     const path = join(directory, 'crlf.xlsx')
     await writeFile(path, await zip.generateAsync({ type: 'nodebuffer' }))
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     let sessionId: string | null = null
     try {
       const opened = openResultSchema.parse(await client.open(path))
@@ -176,19 +134,18 @@ describe('XLSX Rust sidecar', () => {
   })
 
   it('opens a blankXlsxBuffer workbook and saves a first edit into it', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'xlsx-sidecar-blank-'))
+    const directory = await mkdtemp(join(tmpdir(), 'xlsx-engine-blank-'))
     const sourcePath = join(directory, 'blank.xlsx')
     const targetPath = join(directory, 'saved.xlsx')
     await writeFile(sourcePath, await blankXlsxBuffer())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     let sessionId: string | null = null
     try {
       const opened = openResultSchema.parse(await client.open(sourcePath))
       sessionId = opened.sessionId
       expect(opened.sheets.map((sheet) => sheet.name)).toEqual(['Sheet1'])
 
-      await saveWorkbookViaSidecar({
-        client,
+      await client.save({
         sourcePath,
         targetPath,
         edits: [
@@ -255,10 +212,10 @@ describe('XLSX Rust sidecar', () => {
       </pivotTableDefinition>`,
     )
 
-    const directory = await mkdtemp(join(tmpdir(), 'xlsx-sidecar-pivot-'))
+    const directory = await mkdtemp(join(tmpdir(), 'xlsx-engine-pivot-'))
     const path = join(directory, 'pivot.xlsx')
     await writeFile(path, await zip.generateAsync({ type: 'nodebuffer' }))
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     let sessionId: string | null = null
     try {
       const opened = (await client.open(path)) as {
@@ -280,7 +237,7 @@ describe('XLSX Rust sidecar', () => {
     const directory = await mkdtemp(join(tmpdir(), 'xlsx-visual-test-'))
     const path = join(directory, 'visuals.xlsx')
     await writeFile(path, await buildVisualFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     let sessionId: string | null = null
     try {
       const opened = z
@@ -391,7 +348,7 @@ describe('XLSX Rust sidecar', () => {
     const directory = await mkdtemp(join(tmpdir(), 'xlsx-structure-test-'))
     const path = join(directory, 'structure.xlsx')
     await writeFile(path, await buildStructureFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     let sessionId: string | null = null
     try {
       const opened = z
@@ -835,13 +792,6 @@ async function buildStructureFixture(): Promise<Buffer> {
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
-function sidecarBinaryPath(): string {
-  const executable = process.platform === 'win32' ? 'xlsx-sidecar.exe' : 'xlsx-sidecar'
-  return fileURLToPath(
-    new URL(`../native/xlsx-engine/target/release/${executable}`, import.meta.url),
-  )
-}
-
 async function buildVisualFixture(): Promise<Buffer> {
   const zip = new JSZip()
   zip.file(
@@ -937,21 +887,3 @@ async function buildVisualFixture(): Promise<Buffer> {
   )
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
-
-// On Windows an unrunnable sidecar binary (corrupt exe, AV-blocked —
-// CreateProcess errors outside Node's delayed-error set) makes spawn() throw
-// synchronously ("spawn UNKNOWN"). An empty binary path reproduces the same
-// synchronous-throw class cross-platform without needing a broken exe.
-describe('XlsxSidecarClient spawn failure', () => {
-  it('start() prewarm swallows synchronous spawn failures instead of crashing the caller', () => {
-    const client = new XlsxSidecarClient('')
-    expect(() => client.start()).not.toThrow()
-  })
-
-  it('requests reject with the binary path when the sidecar cannot spawn', async () => {
-    const client = new XlsxSidecarClient('')
-    await expect(client.open(join(tmpdir(), 'missing.xlsx'))).rejects.toThrow(
-      /XLSX sidecar failed to start/,
-    )
-  })
-})

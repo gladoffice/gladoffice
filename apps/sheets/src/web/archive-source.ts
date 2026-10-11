@@ -3,10 +3,16 @@ import type { EntrySource, MutationPlan } from '@gladoffice/xlsx-gateway/gateway
 import { normalizeOoxmlPartPrefix } from '@gladoffice/xlsx-gateway/gateway/xlsx-namespace'
 import type { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 
+/** The worker client's archive operations; tests pass the in-process engine. */
+type ArchiveClient = Pick<
+  XlsxWorkerClient,
+  'archiveManifest' | 'readEntries' | 'scanEntries' | 'saveArchive'
+>
+
 /** Only selected XML parts cross the worker boundary. Untouched compressed ZIP
  * members never round-trip through JavaScript or get recompressed on save. */
 export async function browserEntrySource(
-  client: XlsxWorkerClient,
+  client: ArchiveClient,
   bytes: Uint8Array,
 ): Promise<EntrySource> {
   const manifest = await client.archiveManifest(bytes)
@@ -36,7 +42,7 @@ export async function browserEntrySource(
   }
 }
 export async function applyBrowserPlan(
-  client: XlsxWorkerClient,
+  client: ArchiveClient,
   bytes: Uint8Array,
   plan: MutationPlan,
 ): Promise<Uint8Array> {

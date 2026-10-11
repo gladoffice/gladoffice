@@ -1,13 +1,12 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { afterAll, describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { z } from 'zod'
 
-import { XlsxSidecarClient } from './xlsx-sidecar-client'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
 
 const recalcResultSchema = z
   .object({
@@ -187,13 +186,13 @@ afterAll(async () => {
   await Promise.all(cleanups.map((directory) => rm(directory, { recursive: true, force: true })))
 })
 
-describe('sidecar IronCalc recalculation channel', () => {
+describe('IronCalc recalculation channel', () => {
   it('applies edits and returns recalculated formula values', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'xlsx-recalc-test-'))
     cleanups.push(directory)
     const path = join(directory, 'recalc.xlsx')
     await writeFile(path, await buildRecalcFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     try {
       const result = recalcResultSchema.parse(
         await client.recalcCells({
@@ -228,7 +227,7 @@ describe('sidecar IronCalc recalculation channel', () => {
     cleanups.push(directory)
     const path = join(directory, 'recalc.xlsx')
     await writeFile(path, await buildRecalcFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     try {
       const result = recalcResultSchema.parse(
         await client.recalcCells({
@@ -260,7 +259,7 @@ describe('sidecar IronCalc recalculation channel', () => {
     cleanups.push(directory)
     const path = join(directory, 'recalc.xlsx')
     await writeFile(path, await buildRecalcFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     const reads = [
       { sheet: 'Data', range: { startRow: 0, endRow: 2, startColumn: 0, endColumn: 0 } },
     ]
@@ -297,7 +296,7 @@ describe('sidecar IronCalc recalculation channel', () => {
     cleanups.push(directory)
     const path = join(directory, 'external.xlsx')
     await writeFile(path, await buildExternalLinkFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     try {
       const result = recalcResultSchema.parse(
         await client.recalcCells({
@@ -332,7 +331,7 @@ describe('sidecar IronCalc recalculation channel', () => {
     cleanups.push(directory)
     const path = join(directory, 'recalc.xlsx')
     await writeFile(path, await buildRecalcFixture())
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     try {
       const result = recalcResultSchema.parse(
         await client.recalcCells({
@@ -357,7 +356,7 @@ describe('sidecar IronCalc recalculation channel', () => {
     cleanups.push(directory)
     const path = join(directory, 'broken.xlsx')
     await writeFile(path, Buffer.from('not a zip'))
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     try {
       await expect(client.recalcCells({ path, edits: [], reads: [] })).rejects.toThrow()
     } finally {
@@ -365,10 +364,3 @@ describe('sidecar IronCalc recalculation channel', () => {
     }
   })
 })
-
-function sidecarBinaryPath(): string {
-  const executable = process.platform === 'win32' ? 'xlsx-sidecar.exe' : 'xlsx-sidecar'
-  return fileURLToPath(
-    new URL(`../native/xlsx-engine/target/release/${executable}`, import.meta.url),
-  )
-}

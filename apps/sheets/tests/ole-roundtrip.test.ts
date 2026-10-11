@@ -3,13 +3,11 @@
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import JSZip from 'jszip'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { saveWorkbookViaSidecar } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
-import { XlsxSidecarClient } from './xlsx-sidecar-client'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
 import { workbookFileSchema } from '../src/shared/desktop-api'
 
 const OLE_PARTS = [
@@ -109,11 +107,11 @@ async function buildOleFixture(): Promise<Buffer> {
 
 describe('embedded OLE objects', () => {
   let directory: string
-  let client: XlsxSidecarClient
+  let client: XlsxTestEngine
 
   beforeAll(async () => {
     directory = await mkdtemp(join(tmpdir(), 'xlsx-ole-roundtrip-'))
-    client = new XlsxSidecarClient(sidecarBinaryPath())
+    client = new XlsxTestEngine()
   })
 
   afterAll(async () => {
@@ -124,7 +122,7 @@ describe('embedded OLE objects', () => {
   it('surfaces the object as a read-only ole visual with its frame and preview', async () => {
     const sourcePath = join(directory, 'ole.xlsx')
     await writeFile(sourcePath, await buildOleFixture())
-    // The sidecar's open payload is the file schema minus the main-process
+    // The engine's open payload is the file schema minus the main-process
     // additions (sha256/readOnly); the visuals array is what matters here.
     const opened = workbookFileSchema
       .pick({ sessionId: true, visuals: true })
@@ -155,8 +153,7 @@ describe('embedded OLE objects', () => {
     const sourceBuffer = await buildOleFixture()
     await writeFile(sourcePath, sourceBuffer)
 
-    const result = await saveWorkbookViaSidecar({
-      client,
+    const result = await client.save({
       sourcePath,
       targetPath,
       edits: [{ sheetName: 'Data', row: 0, column: 0, writeValue: true, cell: { value: 2 } }],
@@ -193,8 +190,7 @@ describe('embedded OLE objects', () => {
     const targetPath = join(directory, 'ole-shift-saved.xlsx')
     await writeFile(sourcePath, await buildOleFixture())
 
-    const result = await saveWorkbookViaSidecar({
-      client,
+    const result = await client.save({
       sourcePath,
       targetPath,
       edits: [],
@@ -230,10 +226,3 @@ describe('embedded OLE objects', () => {
     expect(vml).toContain('<x:Anchor>1, 0, 3, 0, 5, 40, 5, 16</x:Anchor>')
   })
 })
-
-function sidecarBinaryPath(): string {
-  const executable = process.platform === 'win32' ? 'xlsx-sidecar.exe' : 'xlsx-sidecar'
-  return fileURLToPath(
-    new URL(`../native/xlsx-engine/target/release/${executable}`, import.meta.url),
-  )
-}

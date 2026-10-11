@@ -3,13 +3,12 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 
 import { StylesheetEditor } from '@gladoffice/xlsx-gateway/gateway/xlsx-styles'
-import { XlsxSidecarClient } from './xlsx-sidecar-client'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
 import { workbookRangeResultSchema } from '../src/shared/desktop-api'
 import { fromNeutralStyle, toNeutralStyle } from '../src/renderer/edit-journal'
 
@@ -93,9 +92,9 @@ describe('journal border mapping', () => {
   })
 })
 
-// The sidecar used to drop value-less styled cells, losing borders
+// The engine used to drop value-less styled cells, losing borders
 // on blank cells and around merged ranges.
-describe('sidecar read side keeps styled blanks', () => {
+describe('engine read side keeps styled blanks', () => {
   it('returns value-less bordered/filled cells with their style index', async () => {
     const zip = new JSZip()
     zip.file(
@@ -130,7 +129,7 @@ describe('sidecar read side keeps styled blanks', () => {
     const directory = await mkdtemp(join(tmpdir(), 'xlsx-borders-read-'))
     const path = join(directory, 'styled-blanks.xlsx')
     await writeFile(path, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }))
-    const client = new XlsxSidecarClient(sidecarBinaryPath())
+    const client = new XlsxTestEngine()
     let sessionId: string | null = null
     try {
       const opened = (await client.open(path)) as {
@@ -173,10 +172,3 @@ describe('sidecar read side keeps styled blanks', () => {
     }
   })
 })
-
-function sidecarBinaryPath(): string {
-  const executable = process.platform === 'win32' ? 'xlsx-sidecar.exe' : 'xlsx-sidecar'
-  return fileURLToPath(
-    new URL(`../native/xlsx-engine/target/release/${executable}`, import.meta.url),
-  )
-}
