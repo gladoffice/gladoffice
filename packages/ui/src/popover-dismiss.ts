@@ -91,6 +91,24 @@ export function installPopoverDismiss(
 }
 
 /**
+ * Escape inside `root` closes the open popover there and goes no further, so a dialog
+ * around the control stays open. A native listener on purpose: Svelte delegates
+ * `onkeydown` attributes to the app root, above the dialog, too late to stop it.
+ * Returns the teardown, so it fits a `$effect`.
+ */
+export function closeOnEscape(root: Element, close: () => void): () => void {
+  const onKey = (event: Event): void => {
+    const key = event as KeyboardEvent
+    if (key.key !== 'Escape' || key.isComposing) return
+    event.preventDefault()
+    event.stopPropagation()
+    close()
+  }
+  root.addEventListener('keydown', onKey)
+  return () => root.removeEventListener('keydown', onKey)
+}
+
+/**
  * Dismissal for a Svelte (or plain DOM) popover while it is open: a press
  * outside the given roots, window blur, a shell chrome press, or Escape closes
  * it. Returns the teardown, so it fits a `$effect`. With `blur: false` window

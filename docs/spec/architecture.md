@@ -218,7 +218,7 @@ everything it imports, is free of React and of the barrel
 | `@gladoffice/ui/svelte/ColorDropdown.svelte`              | Colour tool or well with the palette, optionally an Excel split button                |
 | `@gladoffice/ui/svelte/menu`                              | `MenuOption`, `EditableMenuOption`, the caret SVG                                     |
 | `@gladoffice/ui/FileMenu.svelte`                          | The shared File menu                                                                  |
-| `@gladoffice/ui/popover-dismiss`                          | `installPopoverDismiss`, `dismissPopover`, `subscribeChromePressed`                   |
+| `@gladoffice/ui/popover-dismiss`                          | `installPopoverDismiss`, `dismissPopover`, `closeOnEscape`                            |
 | `@gladoffice/ui/color-palette`                            | `THEME_COLORS`, `THEME_COLOR_SHADES`, `STANDARD_COLORS`                               |
 | `@gladoffice/ui/shape-library`                            | `SHAPE_GALLERY_GROUPS`, `shapePreviewPath`, `shapePreviewBox`                         |
 | `@gladoffice/ui/shape-clip`                               | `shapeClipCss`                                                                        |
@@ -230,3 +230,12 @@ The Svelte controls carry no strings and no app context: every label comes in as
 prop. `Dropdown` and `ColorPicker` are styled by the shared `@gladoffice/ui/dropdown.css`
 and `@gladoffice/ui/color-picker.css`; the `menu-select` and colour-tool styles stay per
 app, keyed on the class names.
+
+Escape in an open `Dropdown` or `MenuSelect` list or `ColorDropdown` palette closes
+only that popover and returns focus to the button that opened it: a native listener on
+the control's root (`closeOnEscape`) stops the key there, so a dialog around it stays
+open. (Svelte delegates `onkeydown` attributes to the app root, above the dialog, so
+they cannot stop it.) Acceptance (`apps/sheets/tests/popover-escape.test.ts`):
+`Escape in an open palette inside a dialog closes only the palette`,
+`Escape in an open list inside a dialog closes only the list`,
+`Escape in an open ribbon menu inside a dialog closes only the menu`.

@@ -5,7 +5,7 @@
      an anchored list (dropdown.css, gs-dd classes). Focus stays on the trigger;
      arrows, Home, End, Enter and Escape operate the open list. -->
 <script lang="ts" generics="K extends string">
-  import { installPopoverDismiss } from '../popover-dismiss'
+  import { closeOnEscape, installPopoverDismiss } from '../popover-dismiss'
 
   interface Option {
     readonly value: K
@@ -61,6 +61,9 @@
     return installPopoverDismiss(() => (open = false), { inside: () => [wrap] })
   })
   $effect(() => {
+    if (open && wrap) return closeOnEscape(wrap, () => (open = false))
+  })
+  $effect(() => {
     if (open) pop?.querySelectorAll('.gs-dd-item')[active]?.scrollIntoView?.({ block: 'nearest' })
   })
 
@@ -87,8 +90,7 @@
       }
       return
     }
-    if (event.key === 'Escape') open = false
-    else if (event.key === 'ArrowDown') move(1)
+    if (event.key === 'ArrowDown') move(1)
     else if (event.key === 'ArrowUp') move(-1)
     else if (event.key === 'Home') active = nextEnabled(0, 1)
     else if (event.key === 'End') active = nextEnabled(options.length - 1, -1)
@@ -97,8 +99,6 @@
       if (option) pick(option)
     } else return
     event.preventDefault()
-    // keys the open list handles stay here: a bubbling Escape would close the dialog
-    event.stopPropagation()
   }
 </script>
 

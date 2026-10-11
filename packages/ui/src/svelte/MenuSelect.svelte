@@ -6,7 +6,7 @@
      invisible button stretched over the host tool. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { dismissPopover } from '../popover-dismiss'
+  import { closeOnEscape, dismissPopover } from '../popover-dismiss'
   import { CARET_SVG, type MenuOption } from './menu'
 
   let {
@@ -36,6 +36,7 @@
 
   let open = $state(false)
   let wrap: HTMLDivElement | undefined = $state()
+  let trigger: HTMLButtonElement | undefined = $state()
   let shown: readonly MenuOption[] = $state.raw([])
 
   $effect(() => {
@@ -44,6 +45,13 @@
       () => (open = false),
       () => [wrap],
     )
+  })
+  $effect(() => {
+    if (!open || !wrap) return
+    return closeOnEscape(wrap, () => {
+      open = false
+      trigger?.focus()
+    })
   })
 
   function toggle(): void {
@@ -54,6 +62,7 @@
 
 <div bind:this={wrap} class="menu-select" class:menu-select-cover={cover}>
   <button
+    bind:this={trigger}
     type="button"
     class={cover ? 'cover-select' : className}
     data-tip={tip}

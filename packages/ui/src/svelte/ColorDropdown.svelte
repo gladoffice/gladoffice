@@ -10,7 +10,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import type { ColorSwatch } from '../color-palette'
-  import { dismissPopover } from '../popover-dismiss'
+  import { closeOnEscape, dismissPopover } from '../popover-dismiss'
   import ColorPicker from './ColorPicker.svelte'
   import { CARET_SVG } from './menu'
 
@@ -59,6 +59,8 @@
 
   let open = $state(false)
   let wrap: HTMLDivElement | undefined = $state()
+  let face: HTMLButtonElement | undefined = $state()
+  let caret: HTMLButtonElement | undefined = $state()
 
   $effect(() => {
     if (!open) return
@@ -68,10 +70,18 @@
       { blur: false },
     )
   })
+  $effect(() => {
+    if (!open || !wrap) return
+    return closeOnEscape(wrap, () => {
+      open = false
+      ;(split ? caret : face)?.focus()
+    })
+  })
 </script>
 
 <div bind:this={wrap} class="menu-select" class:color-split={split}>
   <button
+    bind:this={face}
     type="button"
     class={children ? 'color-tool' : 'color-well'}
     data-tip={tip}
@@ -86,6 +96,7 @@
   </button>
   {#if split}
     <button
+      bind:this={caret}
       type="button"
       class="color-tool-caret"
       class:is-active={open}
