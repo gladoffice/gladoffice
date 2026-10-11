@@ -194,7 +194,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - **Gate.** The dock code loads lazily the first time a provider is configured; the
   initial bundle carries only the header toggle. Until then no dock, toggle or palette
   entry exists. If the provider is removed (Forget) while the dock is open, the dock
-  stays open for that tab so its transcript and receipt Undo stay reachable, the
+  stays open for that tab so its transcript and Undo run stay reachable, the
   composer is replaced by the panel's "configure a provider" note, and once closed the
   toggle stays hidden until a provider is configured again.
 - **Placement.** On wide screens the dock is a fixed-width column at the inline end of
@@ -205,7 +205,7 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   (docs/spec/workspace-agent-host.md). The dock creates one `createAgentPanelModel`
   for it, keyed by that session, and shows the active tab's model. Switching tabs swaps
   models, deactivates the previous model (stopping its run) and keeps every tab's draft,
-  transcript and receipts. A session that ends (tab closed, editor remounted) disposes
+  transcript and runs. A session that ends (tab closed, editor remounted) disposes
   its model and launcher. Home has no dock.
 - **Editors without an agent surface** (Code, Design, Slides today) show a short note
   in the open dock instead of a composer.
@@ -217,11 +217,8 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   send a provider request.
 - **Editor launches.** An editor's `AgentHostPort.requestAgent` (compose with a
   captured selection, or a trusted preset) is routed through one
-  `createAgentPanelLauncher` per tab session, bound to the source generation the
-  dock reads from a real `session.inspect()`. While the session's last context still
-  names that generation the bound launcher is reused without a second inspection
-  (the launcher inspects the captured selection itself); if that inspection finds a
-  replaced source, the dock binds a fresh launcher and tries the launch once more. Launch requests for an inactive tab are ignored by the workspace. A failed
+  `createAgentPanelLauncher` per tab session; the launcher inspects the captured
+  selection itself. Launch requests for an inactive tab are ignored by the workspace. A failed
   launch shows a notice and leaves the composer untouched. PDF tabs get the trusted,
   localized PDF presets; other editors' launches without a preset compose only.
 - **Attachments.** The panel's Attach button and paste accept only files the user picks
@@ -242,9 +239,8 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   draft disappears and no Keep is offered), releases every captured selection still
   waiting in the composer, stops an active run and waits for its settlement, then
   clears the session's conversation (`AgentSession.clear`,
-  docs/spec/ai-session-runtime.md). Receipts stay listed and undoable; the unsent
-  draft text, its attachments and the editor-owned batch edit queue are kept. While
-  the change status is uncertain the button is disabled until it is checked. New
+  docs/spec/ai-session-runtime.md). Earlier runs stay listed and undoable; the unsent
+  draft text, its attachments and the editor-owned batch edit queue are kept. New
   chat never sends a provider request and never moves focus out of the dock.
 - **Batch edit queue.** A Docs tab's editor-owned queue of anchored edits (added with
   the Docs "Ask AI" popover) is shown in the dock's Queued edits section and driven
@@ -286,22 +282,22 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   (`apps/web/tests/workspace-page-export.test.ts`).
 - `no agent dock or toggle exists until a provider is configured`
 - `the agent dock runs a mocked Docs edit and undoes the whole run`
-- `per-change Undo in the dock reverts that change`
+- `Undo run says to undo later edits first when the run is not the latest change`
 - `Stop cancels a slow agent stream`
 - `each tab keeps its own agent conversation and closing a tab disposes it`
 - `a PDF AI action opens the dock and its trusted preset sends`
 - `the agent dock fits a phone screen as a bottom sheet`
 - `the agent dock follows the shell language and theme live`
 - `the command palette opens the agent dock`
-- `New chat clears the conversation and keeps receipt Undo`
+- `New chat clears the conversation and keeps Undo run`
 - `the Docs batch edit queue is shown and sent from the dock`
 
 Unit tests (`apps/web/tests/agent-dock.test.ts`):
 
 - `dock creates one model per session and disposes it when the session ends`
 - `switching tabs deactivates the previous model and keeps each history`
-- `launch binds the inspected source generation and replaces a stale launcher`
-- `a launch on an unchanged source inspects the editor once`
+- `one launcher per tab session routes editor launches`
+- `a launch whose tab becomes inactive while it inspects is refused`
 - `launch failures leave the composer untouched and are reported once`
 - `send-preset resolves only trusted presets for the tab kind`
 - `attachments register only picked files with the tab session registry`

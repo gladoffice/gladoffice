@@ -626,33 +626,20 @@ it('Docs browser entry exposes guarded real tools and revokes before controller 
   const editor = await editorReady()
   const surface = handle.agent!
   expect(surface).toBeDefined()
-  const request = { sessionId: 'docs-native-agent', requestId: 'native-request' }
-  const context = await surface.inspect(request)
+  const context = await surface.inspect({})
   expect(context.ok).toBe(true)
   if (!context.ok) throw new Error(context.message)
   expect(context.value.document).toContain('Original document.')
-  const names = context.value.manifest.tools.map(({ tool }) => tool.name)
+  const names = context.value.manifest.tools.map((tool) => tool.name)
   expect(names).toContain('set_header_footer')
   expect(names).not.toContain('insert_picture')
   expect(names).not.toContain('write_document')
-  const begin = {
-    ...request,
-    runId: 'native-run',
-    contextId: context.value.contextId,
-    expected: context.value.stamp,
-    policyRevision: context.value.manifest.policyRevision,
-    accessGeneration: 1,
-    attachmentIds: [],
-  }
   handle.setAi?.(true)
-  expect(await surface.beginRun(begin)).toMatchObject({ ok: false, code: 'forbidden' })
-  await surface.setAccess({ generation: 1, available: true })
-  expect(await surface.beginRun(begin)).toMatchObject({ ok: true })
+  expect(await surface.beginRun({ runId: 'native-run', attachmentIds: [] })).toMatchObject({
+    ok: true,
+  })
   const call = {
-    ...request,
     runId: 'native-run',
-    operationId: 'native-edit',
-    expected: context.value.stamp,
     call: {
       id: 'native-call',
       name: 'replace_blocks',
@@ -660,18 +647,14 @@ it('Docs browser entry exposes guarded real tools and revokes before controller 
     },
   }
   const changed = await surface.execute(call)
-  expect(changed).toMatchObject({ ok: true, value: { execution: { mutated: true } } })
+  expect(changed).toMatchObject({ ok: true, value: { mutated: true } })
   expect(editor.state.doc.textContent).toBe('Shared AI edit.')
   expect(ctx.platform.files.save).not.toHaveBeenCalled()
   expect(ctx.platform.files.export).not.toHaveBeenCalled()
-  const pending = surface.execute({
-    ...call,
-    operationId: 'late-edit',
-    expected: changed.ok ? changed.value.current : call.expected,
-  })
+  const pending = surface.execute(call)
   const closing = dispose()
   expect(await pending).toMatchObject({ ok: false, code: 'disposed' })
-  expect(await surface.inspect(request)).toMatchObject({ ok: false, code: 'disposed' })
+  expect(await surface.inspect({})).toMatchObject({ ok: false, code: 'disposed' })
   await closing
 })
 
@@ -704,25 +687,12 @@ it('Docs browser entry advertises write_document and shows the live draft card w
   })
   const editor = await editorReady()
   const surface = handle.agent!
-  const request = { sessionId: 'docs-native-writer', requestId: 'writer-request' }
-  const inspected = await surface.inspect(request)
+  const inspected = await surface.inspect({})
   if (!inspected.ok) throw new Error(inspected.message)
-  expect(inspected.value.manifest.tools.map(({ tool }) => tool.name)).toContain('write_document')
-  await surface.setAccess({ generation: 1, available: true })
-  await surface.beginRun({
-    ...request,
-    runId: 'writer-run',
-    contextId: inspected.value.contextId,
-    expected: inspected.value.stamp,
-    policyRevision: inspected.value.manifest.policyRevision,
-    accessGeneration: 1,
-    attachmentIds: [],
-  })
+  expect(inspected.value.manifest.tools.map((tool) => tool.name)).toContain('write_document')
+  await surface.beginRun({ runId: 'writer-run', attachmentIds: [] })
   const pending = surface.execute({
-    ...request,
     runId: 'writer-run',
-    operationId: 'writer-op',
-    expected: inspected.value.stamp,
     call: {
       id: 'writer-call',
       name: 'write_document',
@@ -736,7 +706,7 @@ it('Docs browser entry advertises write_document and shows the live draft card w
   expect(target.querySelector('.ai-writer-card')?.textContent).toContain(
     translate('en', 'aiWritingDocument', { blocks: 1 }),
   )
-  await surface.endRun({ ...request, runId: 'writer-run', outcome: 'canceled' })
+  await surface.endRun({ runId: 'writer-run' })
   expect((await pending).ok).toBe(false)
   expect(writeSignal?.aborted).toBe(true)
   flushSync()
@@ -763,19 +733,13 @@ it('Docs browser entry exposes its batch edit queue and releases captured select
   const unsubscribe = handle.agentQueue!.subscribe(rows)
   expect(rows).toHaveBeenLastCalledWith(expect.objectContaining({ items: [] }))
   const surface = handle.agent!
-  const request = { sessionId: 'docs-native-queue', requestId: 'queue-request' }
   editor.commands.setTextSelection({ from: 1, to: 9 })
-  const captured = await surface.inspect(request)
+  const captured = await surface.inspect({})
   if (!captured.ok) throw new Error(captured.message)
   const selectionId = captured.value.selection!.id
-  expect(await surface.inspect({ ...request, requestId: 'again', selectionId })).toMatchObject({
-    ok: true,
-  })
+  expect(await surface.inspect({ selectionId })).toMatchObject({ ok: true })
   handle.releaseAgentSelection!(selectionId)
-  expect(await surface.inspect({ ...request, requestId: 'released', selectionId })).toMatchObject({
-    ok: false,
-    code: 'expired',
-  })
+  expect(await surface.inspect({ selectionId })).toMatchObject({ ok: false, code: 'stale' })
   // Unknown IDs are ignored.
   handle.releaseAgentSelection!('unknown')
   unsubscribe()
@@ -1359,36 +1323,6 @@ it.each(['md', 'txt'] as const)(
     expect(new TextDecoder().decode(source.bytes)).toContain('Typed in Docs.')
   },
 )
-it('Docs browser entry output reservation blocks edits and saves until release', async () => {
-  const { handle, target } = await open(undefined, 'output-session')
-  const editor = await editorReady()
-  const reserved = await handle.reserveAgentOutput!()
-  if (!reserved.ok) throw new Error(reserved.message)
-  expect(target.inert).toBe(true)
-  append(editor, ' Blocked.')
-  expect(editor.state.doc.textContent).not.toContain('Blocked')
-  await expect(handle.save()).rejects.toThrow(/reserved/)
-  await expect(handle.save({ background: true })).rejects.toThrow(/reserved/)
-  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'conflict' })
-  reserved.value.release()
-  reserved.value.release()
-  expect(target.inert).toBe(false)
-  append(editor, ' Allowed.')
-  expect(editor.state.doc.textContent).toContain('Allowed.')
-  // The editor's own dirty state refuses before any dirty message reaches the shell.
-  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'conflict' })
-  expect((await handle.save()).mimeType).toBe(DOCX_MIME)
-})
-
-it('Docs browser entry releases an output reservation on dispose', async () => {
-  const { handle, target, dispose } = await open(undefined, 'output-session')
-  await editorReady()
-  const reserved = await handle.reserveAgentOutput!()
-  expect(reserved.ok).toBe(true)
-  await dispose()
-  expect(target.inert).toBe(false)
-  expect(await handle.reserveAgentOutput!()).toMatchObject({ ok: false, code: 'disposed' })
-})
 
 /** Stand-in French strings for keys that may still carry English placeholders. */
 function frenchStrings(values: Record<string, string>) {

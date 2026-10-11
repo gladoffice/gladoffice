@@ -3,13 +3,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
-import type {
-  AgentContext,
-  AgentReceipt,
-  AgentSurface,
-  DocumentStamp,
-  RunState,
-} from '@gladoffice/platform'
+import type { AgentContext, AgentSurface } from '@gladoffice/platform'
 import { createAgentSession, type AgentSession } from '../src/agent-session'
 import { createAgentPanelModel, type AgentPanelModel } from '../src/agent-panel'
 import { agentPanelEnglish } from '../src/agent-panel-strings'
@@ -72,39 +66,25 @@ function response(text: string, toolCount = 0) {
 }
 /** Contract fixture, not a production editor or evidence of real editor undo parity. */
 function editor() {
-  let revision = 1
-  let run: RunState | null = null
-  const changes = new Map<string, string>()
+  let edits: string[] = []
+  const runs = new Map<string, number>()
+  let latest: string | null = null
   const held = { end: null as ReturnType<typeof deferred<void>> | null }
-  const stamp = (): DocumentStamp => ({
-    sessionId: 'panel-session',
-    sourceGeneration: 1,
-    revision: `r${revision}`,
-  })
   const context = (selectionId?: string): AgentContext => ({
-    contextId: 'captured-context',
-    stamp: stamp(),
     document: 'Document content',
     selection: selectionId ? { id: selectionId, summary: 'Captured selection' } : null,
     manifest: {
-      version: 1,
       domain: 'pdf',
-      catalogRevision: 'panel-v1',
-      policyRevision: 1,
       systemPrompt: 'Trusted editor prompt',
       tools: [
         {
-          tool: {
-            name: 'append',
-            description: 'Append text',
-            inputSchema: {
-              type: 'object',
-              required: ['text'],
-              properties: { text: { type: 'string' } },
-            },
+          name: 'append',
+          description: 'Append text',
+          inputSchema: {
+            type: 'object',
+            required: ['text'],
+            properties: { text: { type: 'string' } },
           },
-          effect: 'source-edit',
-          undo: 'selective',
         },
       ],
     },
@@ -114,59 +94,35 @@ function editor() {
       ok: true,
       value: context(request.selectionId),
     })),
-    setAccess: vi.fn<AgentSurface['setAccess']>(async () => ({
-      ok: true,
-      value: run ? [structuredClone(run)] : [],
-    })),
-    beginRun: vi.fn<AgentSurface['beginRun']>(async (request) => {
-      run = { runId: request.runId, status: 'active', current: stamp(), receipts: [] }
-      return { ok: true, value: structuredClone(run) }
-    }),
+    beginRun: vi.fn<AgentSurface['beginRun']>(async () => ({ ok: true, value: null })),
     execute: vi.fn<AgentSurface['execute']>(async (request) => {
-      const before = stamp()
-      revision++
-      const receipt: AgentReceipt = {
-        id: `receipt-${revision}`,
-        runId: request.runId,
-        operationId: request.operationId,
-        summary: `Applied${request.call.input.text}`,
-        undo: 'selective',
-        kind: 'source-edit',
-        before,
-        after: stamp(),
-      }
-      changes.set(receipt.id, String(request.call.input.text))
-      run!.receipts.push(receipt)
-      run!.current = stamp()
+      edits = [...edits, String(request.call.input.text)]
+      runs.set(request.runId, (runs.get(request.runId) ?? 0) + 1)
+      latest = request.runId
       return {
         ok: true,
         value: {
-          current: stamp(),
-          receipts: [receipt],
-          execution: { output: 'Applied successfully', summary: receipt.summary, mutated: true },
+          output: 'Applied successfully',
+          summary: `Applied${request.call.input.text}`,
+          mutated: true,
         },
       }
     }),
-    endRun: vi.fn<AgentSurface['endRun']>(async (request) => {
+    endRun: vi.fn<AgentSurface['endRun']>(async () => {
       if (held.end) await held.end.promise
-      run!.status = request.outcome
-      return { ok: true, value: structuredClone(run!) }
+      return { ok: true, value: null }
     }),
-    queryRun: vi.fn<AgentSurface['queryRun']>(async () => ({
-      ok: true,
-      value: structuredClone(run!),
-    })),
-    undo: vi.fn<AgentSurface['undo']>(async (request) => {
-      const ids =
-        'receiptId' in request.target
-          ? [request.target.receiptId]
-          : run!.receipts.map((receipt) => receipt.id)
-      for (const id of ids) changes.delete(id)
-      revision++
-      return { ok: true, value: { status: 'undone', undoneReceiptIds: ids, current: stamp() } }
+    undoRun: vi.fn<AgentSurface['undoRun']>(async (request) => {
+      const count = runs.get(request.runId)
+      if (!count) return { ok: true, value: 'gone' }
+      if (latest !== request.runId) return { ok: true, value: 'not-latest' }
+      edits = edits.slice(0, -count)
+      runs.delete(request.runId)
+      latest = null
+      return { ok: true, value: 'undone' }
     }),
   }
-  return { surface, held, content: () => `base${[...changes.values()].join('')}` }
+  return { surface, held, content: () => `base${edits.join('')}` }
 }
 function setup(
   fetch: typeof globalThis.fetch,
@@ -241,7 +197,7 @@ it('real mocked AgentSession sends only after explicit UI submission', async () 
   expect(JSON.stringify(session.snapshot)).not.toContain(config.apiKey)
 })
 
-it('real mocked runtime forwards per-tool and whole-run Undo without provider traffic', async () => {
+it('real mocked runtime forwards Undo run without provider traffic', async () => {
   await setConfiguration(config)
   const fetch = vi
     .fn()
@@ -252,21 +208,22 @@ it('real mocked runtime forwards per-tool and whole-run Undo without provider tr
   model.setDraft('Apply two changes')
   flushSync()
   fireEvent.click(ui.getByRole('button', { name: 'Send' }))
-  await until(() => expect(ui.getAllByRole('button', { name: 'Undo change' })).toHaveLength(2))
+  await until(() => expect(ui.getByRole('button', { name: 'Undo run' })).toBeTruthy())
   await until(() => expect(session.snapshot.status).toBe('idle'))
   expect(fixture.content()).toBe('base edit-1 edit-2')
-  fireEvent.click(ui.getAllByRole('button', { name: 'Undo change' })[0])
-  await until(() => expect(fixture.content()).toBe('base edit-2'))
+  expect(ui.getAllByText('Applied edit-1').length).toBeGreaterThan(0)
+  expect(ui.getAllByText('Applied edit-2').length).toBeGreaterThan(0)
   await forgetConfiguration()
   flushSync()
   expect(ui.queryByRole('button', { name: 'Send' })).toBeNull()
   fireEvent.click(ui.getByRole('button', { name: 'Undo run' }))
   await until(() => expect(fixture.content()).toBe('base'))
-  expect(fixture.surface.undo).toHaveBeenCalledTimes(2)
+  await until(() => expect(ui.getAllByText(agentPanelEnglish.undone).length).toBeGreaterThan(0))
+  expect(fixture.surface.undoRun).toHaveBeenCalledOnce()
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 
-it('real runtime Stop retains a committed receipt while end acknowledgement is pending', async () => {
+it('real runtime Stop keeps a committed change while the editor ends the run', async () => {
   await setConfiguration(config)
   const next = deferred<Response>()
   const fetch = vi.fn().mockResolvedValueOnce(response('', 1)).mockReturnValueOnce(next.promise)
@@ -283,7 +240,7 @@ it('real runtime Stop retains a committed receipt while end acknowledgement is p
   expect(ui.getByRole('status').textContent).toContain('checking completed changes')
   fixture.held.end.resolve()
   await until(() => expect(session.snapshot.status).toBe('idle'))
-  expect(ui.getByRole('button', { name: 'Undo change' })).toBeTruthy()
+  expect(ui.getByRole('button', { name: 'Undo run' })).toBeTruthy()
   expect(fixture.content()).toBe('base edit-1')
   next.resolve(response('Late response'))
   await Promise.resolve()

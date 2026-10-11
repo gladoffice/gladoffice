@@ -33,13 +33,7 @@ export interface AgentPanelPreset {
   prompt: string
 }
 export type AgentPanelNotice =
-  | 'undone'
-  | 'undoConflict'
-  | 'undoExpired'
-  | 'undoIndeterminate'
-  | 'requestFailed'
-  | 'attachmentFailed'
-  | 'actionFailed'
+  'undone' | 'undoConflict' | 'undoExpired' | 'requestFailed' | 'attachmentFailed' | 'actionFailed'
 export interface AgentPanelModelOptions {
   editQueue?: { port: AgentPanelEditQueuePort; confirmClear?: (count: number) => Promise<boolean> }
   /** Registers explicit local files with the host's trusted attachment resolver. */
@@ -129,7 +123,7 @@ const PROVIDER_ERROR_KEYS: Record<ProviderErrorKind, AgentPanelKey> = {
   endpoint: 'providerError',
 }
 export function agentPanelBusy(status: AgentSessionSnapshot['status']): boolean {
-  return ['preparing', 'running', 'stopping', 'indeterminate'].includes(status)
+  return ['preparing', 'running', 'stopping'].includes(status)
 }
 
 /** UI state only. Execution, provider authority, transcripts and undo stay in AgentSession. */
@@ -163,7 +157,6 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
   let draftVersion = 0
   let attachmentVersion = 0
   let attachmentTask = 0
-  const unsettledBatches = new Set<string>()
   let lastRequest: SendInput | null = null
   let lastSelection: AgentPanelQueueItem | null = null
   let pending: {
@@ -217,16 +210,6 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
   }
   const unsubscribe = session.subscribe((snapshot) => {
     emit({ session: snapshot })
-    if (snapshot.status === 'idle') {
-      for (const id of unsettledBatches) {
-        unsettledBatches.delete(id)
-        void Promise.resolve()
-          .then(() => options.editQueue?.port.releaseBatch(id))
-          .catch(() => {
-            emit({ queueError: true })
-          })
-      }
-    }
     if (pending && snapshot.status === 'running' && snapshot.runId !== pending.beforeRunId)
       acceptPending()
   })
@@ -378,7 +361,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       return true
     },
     /** Explicit host preset action; unrelated composer work is never consumed. */
-    async sendPreset(input: Pick<SendInput, 'text' | 'selectionId'> & { contextId: string }) {
+    async sendPreset(input: Pick<SendInput, 'text' | 'selectionId'>) {
       if (queueBlocked() || state.preparingAttachments || !state.session.access.available)
         return undefined
       emit({ submitting: true, notice: null })
@@ -386,7 +369,6 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         const result = await session.send({
           text: input.text,
           ...(input.selectionId ? { selectionId: input.selectionId } : {}),
-          contextId: input.contextId,
         })
         if (!result.accepted) emit({ notice: 'requestFailed' })
         return result
@@ -527,14 +509,13 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         }
         emit({ submitting: true, queuePending: false, queuePreparing: false })
         const result = await session.send(input)
-        if (result.outcome === 'indeterminate') unsettledBatches.add(batch.id)
         if (result.accepted) acceptPending()
         else emit({ queueError: true })
         await pending?.consumption
       } catch {
         emit({ queueError: true })
       } finally {
-        if (batch && !unsettledBatches.has(batch.id)) {
+        if (batch) {
           try {
             await port.releaseBatch(batch.id)
           } catch {
@@ -632,15 +613,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         emit({ notice: 'actionFailed' })
       }
     },
-    async reconcile() {
-      if (state.disposed || state.session.status !== 'indeterminate') return
-      try {
-        await session.reconcile()
-      } catch {
-        emit({ notice: 'actionFailed' })
-      }
-    },
-    async undo(target: Parameters<AgentSession['undo']>[0]) {
+    async undo(runId: string) {
       if (
         state.disposed ||
         state.undoPending ||
@@ -651,19 +624,17 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         return
       emit({ undoPending: true, notice: null })
       try {
-        const result = await session.undo(target)
+        const result = await session.undo(runId)
         if (!result.ok) {
           emit({ notice: 'actionFailed' })
           return
         }
         const notice = {
           undone: 'undone',
-          'already-undone': 'undone',
-          conflict: 'undoConflict',
-          expired: 'undoExpired',
-          indeterminate: 'undoIndeterminate',
+          'not-latest': 'undoConflict',
+          gone: 'undoExpired',
         } as const
-        emit({ notice: notice[result.value.status] })
+        emit({ notice: notice[result.value] })
       } catch {
         emit({ notice: 'actionFailed' })
       } finally {

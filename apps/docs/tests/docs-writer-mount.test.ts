@@ -100,32 +100,16 @@ async function fixture(options: { writer?: boolean } = {}) {
   disposals.push(() => binding.dispose())
   flushSync()
   let sequence = 0
-  const request = () => ({ sessionId: SESSION, requestId: `request-${++sequence}` })
   const begin = async () => {
-    const captured = value(await binding.surface.inspect(request()))
-    value(await binding.surface.setAccess({ generation: 1, available: true }))
     const runId = `run-${++sequence}`
     snapshot = { ...snapshot, status: 'running', runId }
-    value(
-      await binding.surface.beginRun({
-        ...request(),
-        runId,
-        contextId: captured.contextId,
-        expected: captured.stamp,
-        policyRevision: captured.manifest.policyRevision,
-        accessGeneration: 1,
-        attachmentIds: [],
-      }),
-    )
-    return { ...captured, runId }
+    value(await binding.surface.beginRun({ runId, attachmentIds: [] }))
+    return { runId }
   }
   const write = async (input: Record<string, unknown> = { afterBlockIndex: 0 }) => {
     const run = await begin()
     const pending = binding.surface.execute({
-      ...request(),
       runId: run.runId,
-      operationId: `write-${sequence}`,
-      expected: run.stamp,
       call: { id: 'write', name: 'write_document', input: { plan: 'One paragraph', ...input } },
     })
     await vi.waitFor(() => expect(streams).toHaveLength(1))
@@ -139,7 +123,6 @@ async function fixture(options: { writer?: boolean } = {}) {
   return {
     controller,
     binding,
-    request,
     begin,
     write,
     texts,
@@ -156,7 +139,7 @@ async function fixture(options: { writer?: boolean } = {}) {
 
 it('the production mount advertises write_document only with a writer port', async () => {
   const tools = async (f: Awaited<ReturnType<typeof fixture>>) =>
-    value(await f.binding.surface.inspect(f.request())).manifest.tools.map(({ tool }) => tool.name)
+    value(await f.binding.surface.inspect({})).manifest.tools.map((tool) => tool.name)
   const without = await fixture({ writer: false })
   expect(await tools(without)).not.toContain('write_document')
   const f = await fixture()
@@ -178,8 +161,7 @@ it('a mounted write streams a visible live draft and installs one undoable edit'
   f.stream.onDelta('<p>Second</p>')
   f.stream.onDone()
   const result = value(await pending)
-  expect(result.execution.mutated).toBe(true)
-  expect(result.receipts).toHaveLength(1)
+  expect(result.mutated).toBe(true)
   expect(f.texts()).toEqual(['Original words.', 'Live draft', 'Second'])
   expect(f.binding.writer!.view.status).toBe('idle')
   expect(undoDepth(f.controller.editor.state)).toBe(depth + 1)
@@ -200,7 +182,7 @@ it('Stop then Keep adopts the partial through the guarded surface', async () => 
   expect(f.texts()).toEqual(['Original words.', 'Kept part'])
   expect(await f.binding.writer!.decide(true)).toBe(true)
   const result = value(await pending)
-  expect(result.execution).toMatchObject({
+  expect(result).toMatchObject({
     mutated: true,
     output: expect.stringContaining('INCOMPLETE'),
   })
@@ -220,7 +202,7 @@ it('Stop then Discard leaves the document unchanged', async () => {
   await vi.waitFor(() => expect(f.binding.writer!.view.status).toBe('partial'))
   expect(await f.binding.writer!.decide(false)).toBe(true)
   const result = value(await pending)
-  expect(result.execution.mutated).toBe(false)
+  expect(result.mutated).toBe(false)
   expect(f.controller.editor.state.doc.eq(before)).toBe(true)
   expect(undoDepth(f.controller.editor.state)).toBe(depth)
   expect(f.binding.writer!.view.status).toBe('idle')
@@ -234,8 +216,7 @@ it.each(['endRun', 'session stop', 'read only', 'dispose'] as const)(
     const { run, pending } = await f.write()
     f.stream.onDelta('<p>Never landed</p>')
     await vi.waitFor(() => expect(f.texts()).toContain('Never landed'))
-    if (kind === 'endRun')
-      await f.binding.surface.endRun({ ...f.request(), runId: run.runId, outcome: 'canceled' })
+    if (kind === 'endRun') await f.binding.surface.endRun({ runId: run.runId })
     else if (kind === 'session stop') f.setSession({ status: 'stopping' })
     else if (kind === 'read only') {
       f.controller.setReadMode(true)
@@ -244,7 +225,7 @@ it.each(['endRun', 'session stop', 'read only', 'dispose'] as const)(
     const reply = await pending
     // A shell-side stop fails the tool call; the editor run is then ended by the loop.
     if (kind === 'session stop')
-      expect(reply).toMatchObject({ ok: true, value: { execution: { mutated: false } } })
+      expect(reply).toMatchObject({ ok: true, value: { mutated: false } })
     else expect(reply.ok).toBe(false)
     expect(f.controller.editor.state.doc.eq(before)).toBe(true)
     expect(f.binding.writer!.view.status).toBe('idle')

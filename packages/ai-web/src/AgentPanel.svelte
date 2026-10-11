@@ -49,10 +49,7 @@
       snapshot.session.status !== 'disposed',
   )
   const visible = $derived(
-    available ||
-      snapshot.session.messages.length > 0 ||
-      snapshot.session.receipts.length > 0 ||
-      busy,
+    available || snapshot.session.messages.length > 0 || snapshot.session.runs.length > 0 || busy,
   )
   const canSend = $derived(
     available &&
@@ -72,12 +69,7 @@
       snapshot.session.status === 'disposed',
   )
   const selected = $derived(snapshot.queue.find((item) => item.id === snapshot.activeId))
-  const groups = $derived(
-    [...new Set(snapshot.session.receipts.map((item) => item.runId))].map((runId) => ({
-      runId,
-      receipts: snapshot.session.receipts.filter((item) => item.runId === runId),
-    })),
-  )
+  const groups = $derived(snapshot.session.runs)
   const messages = $derived(snapshot.session.displayMessages ?? snapshot.session.messages)
   const lastMessage = $derived(messages.at(-1))
   const queueDisabled = $derived(
@@ -322,35 +314,24 @@
             <div class="row">
               <strong
                 >{t('changeCount', {
-                  count: new Intl.NumberFormat(lang).format(group.receipts.length),
+                  count: new Intl.NumberFormat(lang).format(group.changes.length),
                 })}</strong
               >
-              <button
-                type="button"
-                disabled={undoDisabled ||
-                  group.receipts.every((receipt) =>
-                    snapshot.session.undoneReceiptIds.includes(receipt.id),
-                  )}
-                onclick={() => model.undo({ runId: group.runId })}>{t('undoRun')}</button
-              >
+              {#if group.undone}
+                <span class="muted">{t('undone')}</span>
+              {:else}
+                <button
+                  type="button"
+                  disabled={undoDisabled}
+                  onclick={() => model.undo(group.runId)}>{t('undoRun')}</button
+                >
+              {/if}
             </div>
-            {#each group.receipts as receipt (receipt.id)}
-              <div class="receipt" data-receipt-id={receipt.id}>
-                <p dir="auto">{receipt.summary}</p>
-                {#if snapshot.session.undoneReceiptIds.includes(receipt.id)}
-                  <span class="muted">{t('undone')}</span>
-                {:else}
-                  <button
-                    type="button"
-                    disabled={undoDisabled}
-                    onclick={() => model.undo({ receiptId: receipt.id })}>{t('undoTool')}</button
-                  >
-                {/if}
+            {#each group.changes as change, index (index)}
+              <div class="receipt" data-change-index={index}>
+                <p dir="auto">{change}</p>
               </div>
             {/each}
-            {#if group.receipts.some((receipt) => receipt.undo === 'tail-only')}<p class="muted">
-                {t('undoTailOnly')}
-              </p>{/if}
           </div>
         {/each}
       </section>
@@ -368,9 +349,6 @@
       {:else if snapshot.notice}{t(snapshot.notice)}
       {:else if snapshot.session.error}{t(agentPanelErrorKey(snapshot.session.errorKind))}{/if}
     </div>
-    {#if snapshot.session.status === 'indeterminate'}
-      <button type="button" onclick={() => model.reconcile()}>{t('reconcile')}</button>
-    {/if}
     {#if available}
       {#if snapshot.editQueue?.items.length}
         <section class="edit-queue" aria-label={tq('title')}>

@@ -28,14 +28,12 @@ import type { DocsAgentReads } from './agent-surface'
 import {
   captureDocsStores,
   draftDocsContext,
-  equalStoreValue,
   installDocsStores,
   type DocsStoreAuthority,
   type DocsStoreSnapshot,
 } from './document-stores'
 
 export interface DocsAgentStorePort extends DocsStoreAuthority {
-  revision(): string
   read(): DocsAgentReads
   prepare(editor: Editor): {
     accesses: DocsAgentReads
@@ -50,19 +48,9 @@ export function createDocsAgentStores(
   getReview: () => ReviewContext,
   getHeaderSections?: () => SectionInfo[],
 ): DocsAgentStorePort {
-  let previous: DocsStoreSnapshot | undefined
-  let revision = 0
   return {
     capture: () => captureDocsStores(getFile()),
     install: (next) => installDocsStores(getFile(), next),
-    revision() {
-      const next = captureDocsStores(getFile())
-      if (!previous || !equalStoreValue(previous, next)) {
-        revision++
-        previous = next
-      }
-      return String(revision)
-    },
     read: () => accesses(getFile(), getReview(), false, getHeaderSections?.()),
     prepare(editor) {
       const before = captureDocsStores(getFile())

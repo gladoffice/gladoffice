@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import type { AgentContext, Reply } from '@gladoffice/platform'
+import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
@@ -20,10 +20,7 @@ const value = <T>(reply: Reply<T>): T => {
   return reply.value
 }
 const paragraph = (text: string) => ({ type: 'docParagraph', content: [{ type: 'text', text }] })
-function fixture(
-  overrides: Partial<DocsAgentOptions> = {},
-  beforeAdapter?: (editor: Editor) => void,
-) {
+function fixture(overrides: Partial<DocsAgentOptions> = {}) {
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
@@ -32,62 +29,36 @@ function fixture(
       content: ['Alpha original.', 'Beta original.', 'Manual area.'].map(paragraph),
     },
   })
-  beforeAdapter?.(editor)
-  const state = { source: 1, policy: 1, editable: true, external: '0' }
-  const verify = vi.fn(async () => null as string | null)
+  const state = { source: 1, editable: true }
   const adapter = createDocsAgentSurface({
-    sessionId: 'docs-session',
     getEditor: () => editor,
     getSourceGeneration: () => state.source,
-    getPolicy: () => ({ revision: state.policy, editable: state.editable }),
-    getExternalRevision: () => state.external,
+    editable: () => state.editable,
     getNumIds: () => ({ bullet: null, ordered: null }),
-    verifyResponse: verify,
     ...overrides,
   })
   disposers.push(
     () => editor.destroy(),
     () => adapter.dispose(),
   )
+  const surface = adapter.surface
   let counter = 0
-  const request = () => ({ requestId: `request-${++counter}`, sessionId: 'docs-session' })
-  const inspect = async () => value(await adapter.surface.inspect(request()))
-  const begin = async (context?: AgentContext, runId = 'run-1', attachmentIds: string[] = []) => {
-    const captured = context ?? (await inspect())
-    value(await adapter.surface.setAccess({ generation: 1, available: true }))
-    value(
-      await adapter.surface.beginRun({
-        ...request(),
-        runId,
-        contextId: captured.contextId,
-        expected: captured.stamp,
-        policyRevision: captured.manifest.policyRevision,
-        accessGeneration: 1,
-        attachmentIds,
-      }),
+  const inspect = async (selectionId?: string) =>
+    value(await surface.inspect(selectionId ? { selectionId } : {}))
+  const begin = async (selectionId?: string, runId = 'run-1', attachmentIds: string[] = []) =>
+    value(await surface.beginRun({ runId, attachmentIds, ...(selectionId ? { selectionId } : {}) }))
+  const call = (name: string, input: Record<string, unknown>, runId = 'run-1') =>
+    surface.execute({ runId, call: { id: `tool-${++counter}`, name, input } })
+  const replace = (index: number, text: string, runId = 'run-1') =>
+    call(
+      'replace_blocks',
+      { startBlockIndex: index, endBlockIndex: index, html: `<p>${text}</p>` },
+      runId,
     )
-    return captured
-  }
-  const call = (
-    expected: AgentContext['stamp'],
-    name: string,
-    input: Record<string, unknown>,
-    operationId = `operation-${++counter}`,
-    runId = 'run-1',
-  ) => ({
-    ...request(),
-    runId,
-    operationId,
-    expected,
-    call: { id: `tool-${counter}`, name, input },
-  })
-  const replace = (stamp: AgentContext['stamp'], index: number, text: string) =>
-    call(stamp, 'replace_blocks', {
-      startBlockIndex: index,
-      endBlockIndex: index,
-      html: `<p>${text}</p>`,
-    })
-  return { editor, state, verify, adapter, request, inspect, begin, call, replace }
+  const end = async (runId = 'run-1') => value(await surface.endRun({ runId }))
+  const undo = async (runId = 'run-1') => value(await surface.undoRun({ runId }))
+  const text = (index: number) => editor.state.doc.child(index).textContent
+  return { editor, state, adapter, surface, inspect, begin, call, replace, end, undo, text }
 }
 
 describe('Docs shared agent surface', () => {
@@ -96,215 +67,122 @@ describe('Docs shared agent surface', () => {
     f.editor.commands.setTextSelection({ from: 1, to: 6 })
     const selection = value(f.adapter.captureSelection())
     f.editor.commands.setTextSelection(20)
-    const context = value(
-      await f.adapter.surface.inspect({ ...f.request(), selectionId: selection.id }),
-    )
+    const context: AgentContext = await f.inspect(selection.id)
     expect(context.document).toContain('Selected text (5 characters): "Alpha"')
-    expect(context.selection?.id).toBe(selection.id)
-    for (const { tool } of context.manifest.tools)
+    expect(context.selection).toEqual({ id: selection.id, summary: 'Alpha' })
+    for (const tool of context.manifest.tools)
       expect(tool).toEqual(AGENT_TOOLS.find((entry) => entry.name === tool.name))
-    expect(context.manifest.tools.some(({ tool }) => tool.name === 'web_search')).toBe(false)
-    await f.begin(context)
-    value(
-      await f.adapter.surface.execute(
-        f.call(context.stamp, 'replace_selection', { html: 'First' }),
-      ),
-    )
-    expect(f.editor.state.doc.child(0).textContent).toBe('First original.')
-    expect(f.editor.state.doc.child(1).textContent).toBe('Beta original.')
+    expect(context.manifest.tools.some((tool) => tool.name === 'web_search')).toBe(false)
+    await f.begin(selection.id)
+    value(await f.call('replace_selection', { html: 'First' }))
+    expect(f.text(0)).toBe('First original.')
+    expect(f.text(1)).toBe('Beta original.')
   })
 
   it('body tools edit the real document once and retain canonical tool output', async () => {
     const f = fixture()
-    const context = await f.begin()
-    const request = f.replace(context.stamp, 0, 'AI change.')
-    const result = value(await f.adapter.surface.execute(request))
-    expect(result.execution.mutated).toBe(true)
-    expect(result.execution.output).toContain('Replaced blocks 0-0')
-    expect(result.receipts).toHaveLength(1)
-    expect(result.receipts[0].undo).toBe('selective')
-    expect(value(await f.adapter.surface.execute({ ...request, requestId: 'retry' }))).toEqual(
-      result,
-    )
-    expect(
-      await f.adapter.surface.execute({ ...request, call: { ...request.call, input: {} } }),
-    ).toMatchObject({ ok: false, code: 'invalid' })
-    expect(f.editor.state.doc.child(0).textContent).toBe('AI change.')
-    expect(
-      value(await f.adapter.surface.queryRun({ ...f.request(), runId: 'run-1' })).receipts,
-    ).toHaveLength(1)
+    await f.begin()
+    const result: ToolExecution = value(await f.replace(0, 'AI change.'))
+    expect(result.mutated).toBe(true)
+    expect(result.output).toContain('Replaced blocks 0-0')
+    expect(f.text(0)).toBe('AI change.')
+    const bad = value(await f.call('replace_blocks', {}))
+    expect(bad.isError).toBe(true)
+    expect(f.text(0)).toBe('AI change.')
   })
 
   it('invalid operations reject atomically and unsupported hosted tools cannot run', async () => {
     const f = fixture()
-    const context = await f.begin()
+    await f.begin()
     const before = f.editor.getJSON()
     const result = value(
-      await f.adapter.surface.execute(
-        f.call(context.stamp, 'apply_ops', {
-          ops: [
-            { op: 'setFont', target: { blockIndexes: [0] }, bold: true },
-            { op: 'doesNotExist' },
-          ],
-        }),
-      ),
+      await f.call('apply_ops', {
+        ops: [{ op: 'setFont', target: { blockIndexes: [0] }, bold: true }, { op: 'doesNotExist' }],
+      }),
     )
-    expect(result.execution.isError).toBe(true)
-    expect(result.receipts).toEqual([])
+    expect(result.isError).toBe(true)
+    expect(result.mutated).toBe(false)
     expect(f.editor.getJSON()).toEqual(before)
-    expect(
-      await f.adapter.surface.execute(
-        f.call(context.stamp, 'create_document', { title: 'Bad', content: 'Bad' }),
-      ),
-    ).toMatchObject({ ok: false, code: 'unsupported' })
-  })
-
-  it.each(['source', 'revision', 'policy', 'permission', 'external'] as const)(
-    '%s changes reject staged mutations',
-    async (kind) => {
-      const f = fixture()
-      const context = await f.begin()
-      const pending = f.adapter.surface.execute(f.replace(context.stamp, 0, 'Should not land.'))
-      await Promise.resolve()
-      if (kind === 'source') f.state.source++
-      if (kind === 'revision') f.editor.commands.insertContentAt(1, 'Manual ')
-      if (kind === 'policy') f.state.policy++
-      if (kind === 'permission') f.state.editable = false
-      if (kind === 'external') f.state.external = '1'
-      expect(await pending).toMatchObject({
-        ok: false,
-        code: kind === 'permission' ? 'forbidden' : 'stale',
-      })
-      expect(f.editor.state.doc.textContent).not.toContain('Should not land.')
-    },
-  )
-
-  it.each(['cancel', 'Forget', 'dispose'] as const)('%s rejects staged edits', async (action) => {
-    const f = fixture()
-    const context = await f.begin()
-    const pending = f.adapter.surface.execute(f.replace(context.stamp, 0, 'Should not land.'))
-    await Promise.resolve()
-    const settle =
-      action === 'cancel'
-        ? f.adapter.surface.endRun({ ...f.request(), runId: 'run-1', outcome: 'canceled' })
-        : action === 'Forget'
-          ? f.adapter.surface.setAccess({ generation: 2, available: false })
-          : (f.adapter.dispose(), Promise.resolve())
-    expect(await pending).toMatchObject({
+    expect(await f.call('create_document', { title: 'Bad', content: 'Bad' })).toMatchObject({
       ok: false,
-      code: action === 'dispose' ? 'disposed' : 'aborted',
+      code: 'unsupported',
     })
-    await settle
-    expect(f.editor.state.doc.child(0).textContent).toBe('Alpha original.')
   })
 
-  it('cancel retains already committed receipts and provider removal still permits undo', async () => {
-    const f = fixture()
-    const context = await f.begin()
-    const done = value(await f.adapter.surface.execute(f.replace(context.stamp, 0, 'AI change.')))
-    const states = value(await f.adapter.surface.setAccess({ generation: 2, available: false }))
-    expect(states[0].receipts).toEqual(done.receipts)
-    expect(await f.adapter.surface.setAccess({ generation: 1, available: true })).toMatchObject({
-      ok: false,
-      code: 'stale',
-    })
-    const undone = value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: done.current,
-      }),
-    )
-    expect(undone.status).toBe('undone')
-    expect(f.editor.state.doc.child(0).textContent).toBe('Alpha original.')
-  })
-
-  it('whole-run undo preserves unrelated later manual changes', async () => {
-    const f = fixture()
-    const context = await f.begin()
-    const first = value(await f.adapter.surface.execute(f.replace(context.stamp, 0, 'AI first.')))
-    value(await f.adapter.surface.execute(f.replace(first.current, 1, 'AI second.')))
-    value(await f.adapter.surface.endRun({ ...f.request(), runId: 'run-1', outcome: 'finished' }))
-    const end = f.editor.state.doc.content.size - 1
-    f.editor.commands.insertContentAt(end, ' User addition.')
-    f.state.external = 'manual-watermark'
-    const current = await f.inspect()
-    const result = value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: current.stamp,
-      }),
-    )
-    expect(result.status).toBe('undone')
-    expect(result.undoneReceiptIds).toHaveLength(2)
-    expect(f.editor.state.doc.child(0).textContent).toBe('Alpha original.')
-    expect(f.editor.state.doc.child(1).textContent).toBe('Beta original.')
-    expect(f.editor.state.doc.child(2).textContent).toBe('Manual area. User addition.')
-    expect(f.state.external).toBe('manual-watermark')
-    expect(f.editor.commands.undo()).toBe(true)
-    expect(f.editor.state.doc.child(0).textContent).toBe('AI first.')
-    expect(f.editor.state.doc.child(2).textContent).toBe('Manual area. User addition.')
-  })
-
-  it('overlapping manual edits make whole-run undo atomic conflict', async () => {
-    const f = fixture()
-    const context = await f.begin()
-    const first = value(await f.adapter.surface.execute(f.replace(context.stamp, 0, 'AI first.')))
-    value(await f.adapter.surface.execute(f.replace(first.current, 1, 'AI second.')))
-    f.editor.commands.insertContentAt(1, 'Manual overlap ')
-    const before = f.editor.getJSON()
-    const current = await f.inspect()
-    const result = value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: current.stamp,
-      }),
-    )
-    expect(result.status).toBe('conflict')
-    expect(f.editor.getJSON()).toEqual(before)
-  })
-
-  it('whole-run undo handles repeated rewrites of the same block', async () => {
-    const f = fixture()
-    const context = await f.begin()
-    const first = value(await f.adapter.surface.execute(f.replace(context.stamp, 0, 'AI first.')))
-    const second = value(
-      await f.adapter.surface.execute(f.replace(first.current, 0, 'AI second version.')),
-    )
-    expect(
-      value(
-        await f.adapter.surface.undo({
-          ...f.request(),
-          target: { runId: 'run-1' },
-          expected: second.current,
-        }),
-      ).status,
-    ).toBe('undone')
-    expect(f.editor.state.doc.child(0).textContent).toBe('Alpha original.')
-  })
-
-  it('async response verification cannot revive a canceled run', async () => {
+  it('a replaced source rejects staged mutations', async () => {
     const f = fixture()
     await f.begin()
-    let complete!: (text: string) => void
-    f.verify.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          complete = resolve
-        }),
-    )
-    const pending = f.adapter.surface.verifyResponse!({
-      ...f.request(),
-      runId: 'run-1',
-      text: 'Done.',
-      executed: [],
-    })
+    const pending = f.replace(0, 'Should not land.')
     await Promise.resolve()
-    await f.adapter.surface.endRun({ ...f.request(), runId: 'run-1', outcome: 'canceled' })
-    complete('Correct your claim.')
-    expect(await pending).toMatchObject({ ok: false, code: 'aborted' })
+    f.state.source++
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.editor.state.doc.textContent).not.toContain('Should not land.')
+  })
+
+  it('a manual edit while a tool prepares refuses the call', async () => {
+    const f = fixture()
+    await f.begin()
+    const pending = f.replace(0, 'Should not land.')
+    await Promise.resolve()
+    f.editor.commands.insertContentAt(1, 'Manual ')
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(f.text(0)).toBe('Manual Alpha original.')
+  })
+
+  it('a read-only document refuses edits', async () => {
+    const f = fixture()
+    f.state.editable = false
+    const context = await f.inspect()
+    expect(context.manifest.tools.some((tool) => tool.name === 'replace_blocks')).toBe(false)
+    await f.begin()
+    expect(await f.replace(0, 'No.')).toMatchObject({ ok: false, code: 'forbidden' })
+  })
+
+  it('Stop keeps edits already installed in the run', async () => {
+    const f = fixture()
+    await f.begin()
+    value(await f.replace(0, 'AI change.'))
+    const pending = f.replace(1, 'Should not land.')
+    await f.end()
+    expect(await pending).toMatchObject({ ok: false })
+    expect(f.text(0)).toBe('AI change.')
+    expect(f.text(1)).toBe('Beta original.')
+    expect(await f.undo()).toBe('undone')
+    expect(f.text(0)).toBe('Alpha original.')
+  })
+
+  it('a run is one undo group and Undo run reverts it', async () => {
+    const f = fixture()
+    await f.begin()
+    value(await f.replace(0, 'AI first.'))
+    value(await f.replace(1, 'AI second.'))
+    value(await f.replace(0, 'AI first again.'))
+    await f.end()
+    // the editor's own Undo reverts the whole run in one step
+    expect(f.editor.commands.undo()).toBe(true)
+    expect(f.text(0)).toBe('Alpha original.')
+    expect(f.text(1)).toBe('Beta original.')
+    expect(f.editor.commands.redo()).toBe(true)
+    expect(f.text(1)).toBe('AI second.')
+  })
+
+  it('Undo run answers not-latest after a later manual edit', async () => {
+    const f = fixture()
+    await f.begin()
+    value(await f.replace(0, 'AI first.'))
+    value(await f.replace(1, 'AI second.'))
+    await f.end()
+    const end = f.editor.state.doc.content.size - 1
+    f.editor.commands.insertContentAt(end, ' User addition.')
+    const before = f.editor.getJSON()
+    expect(await f.undo()).toBe('not-latest')
+    expect(f.editor.getJSON()).toEqual(before)
+    // undo in order: the user's edit first, then the AI step
+    f.editor.commands.undo()
+    expect(await f.undo()).toBe('undone')
+    expect(f.text(0)).toBe('Alpha original.')
+    expect(f.text(1)).toBe('Beta original.')
+    expect(await f.undo()).toBe('gone')
   })
 })
 
@@ -312,24 +190,15 @@ it('body tools preserve track changes and mapped edit queues', async () => {
   const f = fixture({ getTrack: () => ({ author: 'AI Assistant' }) })
   const start = f.editor.state.doc.child(0).nodeSize + 1
   addQueueAnchor(f.editor, 'queued', start, start + 4)
-  const context = await f.begin()
-  const result = value(
-    await f.adapter.surface.execute(f.replace(context.stamp, 0, 'Tracked change.')),
-  )
+  await f.begin()
+  value(await f.replace(0, 'Tracked change.'))
   expect(JSON.stringify(f.editor.getJSON())).toContain('"type":"ins"')
   expect(JSON.stringify(f.editor.getJSON())).toContain('"type":"del"')
   const anchor = queueAnchorRange(f.editor.state, 'queued')!
   expect(f.editor.state.doc.textBetween(anchor.from, anchor.to)).toBe('Beta')
-  expect(
-    value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: result.current,
-      }),
-    ).status,
-  ).toBe('undone')
-  expect(f.editor.state.doc.child(0).textContent).toBe('Alpha original.')
+  await f.end()
+  expect(await f.undo()).toBe('undone')
+  expect(f.text(0)).toBe('Alpha original.')
 })
 
 it('an injected writer commits through real canonical operations after preparation', async () => {
@@ -338,14 +207,12 @@ it('an injected writer commits through real canonical operations after preparati
     return { ok: true, html: '<p>Prepared final.</p>' }
   })
   const f = fixture({ getWriter: () => ({ write }) })
-  const context = await f.begin()
+  await f.begin()
   const result = value(
-    await f.adapter.surface.execute(
-      f.call(context.stamp, 'write_document', { plan: 'A short passage.', afterBlockIndex: 0 }),
-    ),
+    await f.call('write_document', { plan: 'A short passage.', afterBlockIndex: 0 }),
   )
-  expect(result.execution.mutated).toBe(true)
-  expect(f.editor.state.doc.child(1).textContent).toBe('Prepared final.')
+  expect(result.mutated).toBe(true)
+  expect(f.text(1)).toBe('Prepared final.')
   expect(write).toHaveBeenCalledTimes(1)
 })
 
@@ -358,19 +225,12 @@ it('Stop settles an uncooperative writer and its late result cannot edit', async
       }),
   )
   const f = fixture({ getWriter: () => ({ write }) })
-  const context = await f.begin()
-  const pending = f.adapter.surface.execute(
-    f.call(context.stamp, 'write_document', { plan: 'A passage.', afterBlockIndex: 0 }),
-  )
+  await f.begin()
+  const pending = f.call('write_document', { plan: 'A passage.', afterBlockIndex: 0 })
   await Promise.resolve()
   expect(write).toHaveBeenCalledTimes(1)
-  const stopped = await f.adapter.surface.endRun({
-    ...f.request(),
-    runId: 'run-1',
-    outcome: 'canceled',
-  })
-  expect(value(stopped).receipts).toEqual([])
-  expect(await pending).toMatchObject({ ok: false, code: 'aborted' })
+  await f.end()
+  expect(await pending).toMatchObject({ ok: false, code: 'stale' })
   finish({ ok: true, html: '<p>Too late.</p>' })
   await Promise.resolve()
   expect(f.editor.state.doc.textContent).not.toContain('Too late.')
@@ -396,119 +256,29 @@ it('picture tools resolve only explicit run attachments and never arbitrary URLs
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==',
   }))
   const f = fixture({ resolveAttachment })
-  const context = await f.begin(undefined, 'run-1', ['owner-image'])
-  const denied = await f.adapter.surface.execute(
-    f.call(context.stamp, 'insert_picture', {
-      url: 'https://external.invalid/private-image',
-      afterBlockIndex: 0,
-    }),
-  )
+  await f.begin(undefined, 'run-1', ['owner-image'])
+  const denied = await f.call('insert_picture', {
+    url: 'https://external.invalid/private-image',
+    afterBlockIndex: 0,
+  })
   expect(denied).toMatchObject({ ok: false, code: 'forbidden' })
   expect(resolveAttachment).not.toHaveBeenCalled()
-  const notAttached = await f.adapter.surface.execute(
-    f.call(context.stamp, 'insert_picture', { url: 'attachment:other-image', afterBlockIndex: 0 }),
-  )
+  const notAttached = await f.call('insert_picture', {
+    url: 'attachment:other-image',
+    afterBlockIndex: 0,
+  })
   expect(notAttached).toMatchObject({ ok: false, code: 'forbidden' })
   const result = value(
-    await f.adapter.surface.execute(
-      f.call(context.stamp, 'insert_picture', {
-        url: 'attachment:owner-image',
-        afterBlockIndex: 0,
-        altText: 'User image',
-      }),
-    ),
+    await f.call('insert_picture', {
+      url: 'attachment:owner-image',
+      afterBlockIndex: 0,
+      altText: 'User image',
+    }),
   )
-  expect(result.execution.mutated).toBe(true)
+  expect(result.mutated).toBe(true)
   expect(f.editor.state.doc.child(1).attrs.blockType).toBe('image')
   expect(f.editor.state.doc.child(1).attrs.genImage.altText).toBe('User image')
   expect(resolveAttachment).toHaveBeenCalledTimes(1)
-})
-
-it('selective undo preserves manual block insertions immediately beside AI content', async () => {
-  const f = fixture()
-  const context = await f.begin()
-  value(
-    await f.adapter.surface.execute(
-      f.call(context.stamp, 'insert_content', { afterBlockIndex: 0, html: '<p>AI inserted.</p>' }),
-    ),
-  )
-  const pos = f.editor.state.doc.child(0).nodeSize
-  f.editor.commands.insertContentAt(pos, paragraph('Manual neighbor.'))
-  const current = await f.inspect()
-  expect(
-    value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: current.stamp,
-      }),
-    ).status,
-  ).toBe('undone')
-  expect(f.editor.state.doc.childCount).toBe(4)
-  expect(f.editor.state.doc.child(1).textContent).toBe('Manual neighbor.')
-  expect(f.editor.state.doc.textContent).not.toContain('AI inserted.')
-})
-
-it('selective undo restores deleted blocks and preserves a later unrelated paragraph edit', async () => {
-  const f = fixture()
-  const context = await f.begin()
-  value(
-    await f.adapter.surface.execute(
-      f.call(context.stamp, 'apply_ops', {
-        ops: [{ op: 'deleteBlocks', target: { blockIndexes: [0] } }],
-      }),
-    ),
-  )
-  f.editor.commands.insertContentAt(f.editor.state.doc.content.size - 1, ' Manual addition.')
-  const current = await f.inspect()
-  expect(
-    value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: current.stamp,
-      }),
-    ).status,
-  ).toBe('undone')
-  expect(f.editor.state.doc.child(0).textContent).toBe('Alpha original.')
-  expect(f.editor.state.doc.child(2).textContent).toBe('Manual area. Manual addition.')
-})
-
-it('sparse formatting undo preserves manual changes between touched blocks', async () => {
-  const f = fixture()
-  const context = await f.begin()
-  value(
-    await f.adapter.surface.execute(
-      f.call(context.stamp, 'apply_ops', {
-        ops: [{ op: 'setFont', target: { blockIndexes: [0, 2] }, bold: true }],
-      }),
-    ),
-  )
-  const from = f.editor.state.doc.child(0).nodeSize + 1
-  f.editor.commands.insertContentAt(from, 'Manual middle ')
-  const current = await f.inspect()
-  expect(
-    value(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: current.stamp,
-      }),
-    ).status,
-  ).toBe('undone')
-  expect(f.editor.state.doc.child(1).textContent).toBe('Manual middle Beta original.')
-  expect(JSON.stringify(f.editor.state.doc.child(0).toJSON())).not.toContain('"type":"bold"')
-})
-
-it('a stale run cannot adopt a fresh stamp to bypass a manual edit', async () => {
-  const f = fixture()
-  await f.begin()
-  f.editor.commands.insertContentAt(1, 'Manual ')
-  const latest = await f.inspect()
-  expect(
-    await f.adapter.surface.execute(f.replace(latest.stamp, 0, 'Do not replace.')),
-  ).toMatchObject({ ok: false, code: 'stale' })
-  expect(f.editor.state.doc.child(0).textContent).toBe('Manual Alpha original.')
 })
 
 it('batch capture resolves live anchors bottom-up and preserves queue-order echo without consuming', async () => {
@@ -529,19 +299,15 @@ it('batch capture resolves live anchors bottom-up and preserves queue-order echo
   expect(batch.consumeQids).toEqual(['first', 'gone', 'last'])
   expect(queueAnchorRange(f.editor.state, 'first')).not.toBeNull()
   f.editor.commands.setTextSelection(20)
-  const context = value(
-    await f.adapter.surface.inspect({ ...f.request(), selectionId: batch.selectionId }),
-  )
-  await f.begin(context)
-  const outside = await f.adapter.surface.execute(f.replace(context.stamp, 1, 'Forbidden middle.'))
-  expect(outside).toMatchObject({ ok: false, code: 'forbidden' })
-  const first = value(
-    await f.adapter.surface.execute(f.replace(context.stamp, 2, 'Third queued edit.')),
-  )
-  value(await f.adapter.surface.execute(f.replace(first.current, 0, 'First queued edit.')))
-  expect(f.editor.state.doc.child(0).textContent).toBe('First queued edit.')
-  expect(f.editor.state.doc.child(1).textContent).toBe('Beta original.')
-  expect(f.editor.state.doc.child(2).textContent).toBe('Third queued edit.')
+  const context = await f.inspect(batch.selectionId)
+  expect(context.selection?.summary).toBe(batch.summary)
+  await f.begin(batch.selectionId)
+  expect(await f.replace(1, 'Forbidden middle.')).toMatchObject({ ok: false, code: 'forbidden' })
+  value(await f.replace(2, 'Third queued edit.'))
+  value(await f.replace(0, 'First queued edit.'))
+  expect(f.text(0)).toBe('First queued edit.')
+  expect(f.text(1)).toBe('Beta original.')
+  expect(f.text(2)).toBe('Third queued edit.')
 })
 
 it('batch locate and release use real anchors and expired captures cannot run', async () => {
@@ -554,9 +320,10 @@ it('batch locate and release use real anchors and expired captures cannot run', 
   expect(f.editor.state.selection.from).toBe(1)
   expect(value(f.adapter.locateQueue('missing'))).toBe(false)
   f.adapter.releaseSelection(batch.selectionId)
-  expect(
-    await f.adapter.surface.inspect({ ...f.request(), selectionId: batch.selectionId }),
-  ).toMatchObject({ ok: false, code: 'expired' })
+  expect(await f.surface.inspect({ selectionId: batch.selectionId })).toMatchObject({
+    ok: false,
+    code: 'stale',
+  })
 })
 
 it('a delayed attachment resolver cannot edit a replacement source', async () => {
@@ -568,130 +335,12 @@ it('a delayed attachment resolver cannot edit a replacement source', async () =>
       }),
   )
   const f = fixture({ resolveAttachment })
-  const context = await f.begin(undefined, 'run-1', ['image'])
-  const pending = f.adapter.surface.execute(
-    f.call(context.stamp, 'insert_picture', { url: 'attachment:image' }),
-  )
+  await f.begin(undefined, 'run-1', ['image'])
+  const pending = f.call('insert_picture', { url: 'attachment:image' })
   await Promise.resolve()
   expect(resolveAttachment).toHaveBeenCalledTimes(1)
   f.state.source++
   finish({ dataUrl: 'data:image/png;base64,AQID' })
   expect(await pending).toMatchObject({ ok: false, code: 'stale' })
   expect(f.editor.state.doc.childCount).toBe(3)
-})
-
-it.each(['source swap', 'subscriber edit', 'subscriber throw'] as const)(
-  '%s after an edit commit cannot reconcile as an empty successful run',
-  async (mode) => {
-    const f = fixture()
-    const context = await f.begin()
-    let fired = false
-    let during: ReturnType<typeof f.adapter.surface.queryRun> | undefined
-    f.editor.on('transaction', ({ transaction }) => {
-      if (fired || !transaction.docChanged) return
-      fired = true
-      during = f.adapter.surface.queryRun({ ...f.request(), runId: 'run-1' })
-      if (mode === 'source swap') f.state.source++
-      else if (mode === 'subscriber edit') f.editor.commands.insertContent('Subscriber edit.')
-      else throw new Error('Subscriber failed after the view accepted the transaction.')
-    })
-    expect(
-      await f.adapter.surface.execute(f.replace(context.stamp, 0, 'Committed AI text.')),
-    ).toMatchObject({ ok: false, code: 'indeterminate' })
-    expect(fired).toBe(true)
-    expect(await during).toMatchObject({ ok: false, code: 'indeterminate' })
-    expect(
-      await f.adapter.surface.endRun({ ...f.request(), runId: 'run-1', outcome: 'finished' }),
-    ).toMatchObject({ ok: false, code: 'indeterminate' })
-    expect(await f.adapter.surface.queryRun({ ...f.request(), runId: 'run-1' })).toMatchObject({
-      ok: false,
-      code: 'indeterminate',
-    })
-    expect(await f.adapter.surface.setAccess({ generation: 2, available: false })).toMatchObject({
-      ok: false,
-      code: 'indeterminate',
-    })
-    const fresh = await f.inspect()
-    expect(
-      await f.adapter.surface.beginRun({
-        ...f.request(),
-        runId: 'new-run',
-        contextId: fresh.contextId,
-        expected: fresh.stamp,
-        policyRevision: fresh.manifest.policyRevision,
-        accessGeneration: 2,
-        attachmentIds: [],
-      }),
-    ).toMatchObject({ ok: false, code: 'indeterminate' })
-  },
-)
-
-it.each(['source swap', 'subscriber edit', 'subscriber throw'] as const)(
-  '%s after undo cannot publish a false authoritative receipt ledger',
-  async (mode) => {
-    const f = fixture()
-    const context = await f.begin()
-    value(await f.adapter.surface.execute(f.replace(context.stamp, 0, 'AI change.')))
-    value(await f.adapter.surface.endRun({ ...f.request(), runId: 'run-1', outcome: 'finished' }))
-    let fired = false
-    f.editor.on('transaction', ({ transaction }) => {
-      if (fired || !transaction.docChanged) return
-      fired = true
-      if (mode === 'source swap') f.state.source++
-      else if (mode === 'subscriber edit') f.editor.commands.insertContent('Subscriber edit.')
-      else throw new Error('Undo subscriber failed after commit.')
-    })
-    const before = await f.inspect()
-    expect(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: before.stamp,
-      }),
-    ).toMatchObject({ ok: true, value: { status: 'indeterminate' } })
-    expect(fired).toBe(true)
-    expect(await f.adapter.surface.queryRun({ ...f.request(), runId: 'run-1' })).toMatchObject({
-      ok: false,
-      code: 'indeterminate',
-    })
-    const after = f.editor.getJSON()
-    const current = await f.inspect()
-    expect(
-      await f.adapter.surface.undo({
-        ...f.request(),
-        target: { runId: 'run-1' },
-        expected: current.stamp,
-      }),
-    ).toMatchObject({ ok: false, code: 'indeterminate' })
-    expect(f.editor.getJSON()).toEqual(after)
-  },
-)
-
-it('a manual commit hidden by an earlier throwing subscriber expires the map journal and active run', async () => {
-  const f = fixture({}, (editor) =>
-    editor.on('transaction', ({ transaction }) => {
-      if (transaction.getMeta('throwBeforeAgent')) throw new Error('Earlier listener failed.')
-    }),
-  )
-  const context = await f.begin()
-  const edited = value(await f.adapter.surface.execute(f.replace(context.stamp, 0, 'AI change.')))
-  expect(() =>
-    f.editor.view.dispatch(
-      f.editor.state.tr.insertText('Manual prefix. ', 1).setMeta('throwBeforeAgent', true),
-    ),
-  ).toThrow('Earlier listener failed.')
-  const manual = f.editor.getJSON()
-  expect(
-    await f.adapter.surface.execute(f.replace(edited.current, 1, 'Must not land.')),
-  ).toMatchObject({ ok: false, code: 'stale' })
-  const fresh = await f.inspect()
-  expect(fresh.stamp.revision).not.toBe(edited.current.revision)
-  expect(
-    await f.adapter.surface.undo({
-      ...f.request(),
-      target: { runId: 'run-1' },
-      expected: fresh.stamp,
-    }),
-  ).toMatchObject({ ok: true, value: { status: 'expired' } })
-  expect(f.editor.getJSON()).toEqual(manual)
 })

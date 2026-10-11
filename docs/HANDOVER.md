@@ -80,10 +80,11 @@ focus: an editor frame may not take focus back from the shell
 One dock in the shell serves every editor (`packages/ai-web`, `packages/agent-core`,
 contracts in `packages/platform`). Keys stay in memory unless the user chooses to
 remember them, then in IndexedDB unencrypted (`SECURITY.md`). AI edits go through
-the editors' own undoable operations. Sheets has a mixed source/output undo for a
-whole AI run, implemented as a saga with verified compensation; families that can
-only be undone from the tail (row and column changes, sheet add/delete, borders,
-rich fills, bulk ranges) refuse mixed undo (`docs/spec/sheets-agent.md`). Browser
+the editors' own undoable operations. The dock and the editors talk plain request
+and response over the tab's MessagePort (`docs/spec/agent-rpc.md`): no replay,
+receipts or reservations. One run is one undo group; "Undo run" works while the run
+is the latest change, otherwise the user undoes in order with the editor's Undo.
+AI output in another tab is just a new unsaved tab. Browser
 tests use a mocked provider; real providers are unrun.
 
 ### 3.3 PDF

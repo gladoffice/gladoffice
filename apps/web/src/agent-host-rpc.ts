@@ -1,75 +1,45 @@
 // SPDX-License-Identifier: Apache-2.0
+/**
+ * The editor's `AgentHostPort` across the tab's MessagePort (docs/spec/agent-rpc.md):
+ * editor launches (fire and forget) and run attachment reads (request and response).
+ */
 import type {
   AgentAttachmentFile,
   AgentAttachmentRequest,
   AgentHostPort,
   AgentLaunchRequest,
-  AgentOutputReceipt,
-  AgentOutputRequest,
-  AgentOutputUndoCommit,
-  AgentOutputUndoRequest,
-  AgentOutputUndoReservation,
-  AgentOutputUndoResult,
   Reply,
 } from '@gladoffice/platform'
 
-type Methods = {
-  publishOutput: { request: AgentOutputRequest; value: AgentOutputReceipt }
-  prepareOutputUndo: { request: AgentOutputUndoRequest; value: AgentOutputUndoReservation }
-  undoOutputs: { request: AgentOutputUndoCommit; value: AgentOutputUndoResult }
-  reserveOutputUndo: { request: AgentOutputUndoRequest; value: AgentOutputUndoReservation }
-  releaseOutputUndo: { request: AgentOutputUndoCommit; value: boolean }
-  readAttachment: { request: AgentAttachmentRequest; value: AgentAttachmentFile }
-}
-type Method = keyof Methods
 export type AgentHostRequest = {
-  [M in Method]: {
-    type: 'agent-host-request'
-    sessionId: string
-    requestId: string
-    method: M
-    args: Methods[M]['request']
-  }
-}[Method]
+  type: 'agent-host-request'
+  sessionId: string
+  requestId: string
+  args: AgentAttachmentRequest
+}
 export type AgentHostResponse = {
-  [M in Method]: {
-    type: 'agent-host-response'
-    sessionId: string
-    requestId: string
-    method: M
-    reply: Reply<Methods[M]['value']>
-  }
-}[Method]
+  type: 'agent-host-response'
+  sessionId: string
+  requestId: string
+  reply: Reply<AgentAttachmentFile>
+}
 export type AgentHostLaunch = {
   type: 'agent-host-launch'
   sessionId: string
   request: AgentLaunchRequest
 }
+const MAX_BYTES = 64 * 1024 * 1024
 const record = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
 const id = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= 256
 const keys = (value: Record<string, unknown>, allowed: string[]) =>
   Object.keys(value).every((key) => allowed.includes(key))
-const stamp = (value: unknown) =>
-  record(value) &&
-  keys(value, ['sessionId', 'sourceGeneration', 'revision']) &&
-  id(value.sessionId) &&
-  Number.isSafeInteger(value.sourceGeneration) &&
-  (value.sourceGeneration as number) >= 0 &&
-  id(value.revision)
-const failure = (
-  code: 'invalid' | 'disposed' | 'indeterminate' | 'unsupported',
-  message: string,
-): Reply<never> => ({ ok: false, code, message })
-const methods = [
-  'publishOutput',
-  'prepareOutputUndo',
-  'undoOutputs',
-  'reserveOutputUndo',
-  'releaseOutputUndo',
-  'readAttachment',
-]
+const failure = (code: 'invalid' | 'disposed' | 'timeout', message: string): Reply<never> => ({
+  ok: false,
+  code,
+  message,
+})
 /** A typed editor instruction: trimmed text of 1 to 4,096 characters (agent-panel-launch). */
 export function validLaunchInstruction(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 4096
@@ -86,214 +56,52 @@ function launch(value: unknown): value is AgentLaunchRequest {
     (value.instruction === undefined || validLaunchInstruction(value.instruction))
   )
 }
-function request(value: unknown): value is AgentHostRequest {
-  if (
-    !record(value) ||
-    !keys(value, ['type', 'sessionId', 'requestId', 'method', 'args']) ||
-    value.type !== 'agent-host-request' ||
-    !id(value.sessionId) ||
-    !id(value.requestId) ||
-    !methods.includes(value.method as string)
-  )
-    return false
-  const args = value.args
-  if (!record(args) || args.sessionId !== value.sessionId || args.requestId !== value.requestId)
-    return false
-  const base = ['sessionId', 'requestId']
-  if (value.method === 'undoOutputs' || value.method === 'releaseOutputUndo')
-    return keys(args, [...base, 'reservationId']) && id(args.reservationId)
-  if (value.method === 'prepareOutputUndo' || value.method === 'reserveOutputUndo')
-    return (
-      keys(args, [...base, 'receiptIds']) &&
-      Array.isArray(args.receiptIds) &&
-      args.receiptIds.length > 0 &&
-      args.receiptIds.length <= 128 &&
-      args.receiptIds.every(id)
-    )
-  if (value.method === 'readAttachment')
-    return (
-      keys(args, [...base, 'runId', 'operationId', 'attachmentId', 'accept']) &&
-      id(args.runId) &&
-      id(args.operationId) &&
-      id(args.attachmentId) &&
-      Array.isArray(args.accept) &&
-      args.accept.length > 0 &&
-      args.accept.length <= 16 &&
-      args.accept.every((entry) => typeof entry === 'string' && /^[a-z0-9]{1,8}$/.test(entry))
-    )
-  const file = args.file
+function attachmentRequest(value: unknown): value is AgentAttachmentRequest {
   return (
-    keys(args, [...base, 'runId', 'operationId', 'expected', 'accessGeneration', 'file']) &&
-    id(args.runId) &&
-    id(args.operationId) &&
-    stamp(args.expected) &&
-    (args.expected as Record<string, unknown>).sessionId === value.sessionId &&
-    Number.isSafeInteger(args.accessGeneration) &&
-    (args.accessGeneration as number) >= 0 &&
-    record(file) &&
-    keys(file, ['id', 'name', 'bytes', 'mimeType', 'lastModified']) &&
-    id(file.id) &&
-    typeof file.name === 'string' &&
-    file.name.length > 0 &&
-    file.name.length <= 1024 &&
-    typeof file.mimeType === 'string' &&
-    file.mimeType.length <= 256 &&
-    typeof file.lastModified === 'number' &&
-    Number.isFinite(file.lastModified) &&
-    ArrayBuffer.isView(file.bytes) &&
-    Object.prototype.toString.call(file.bytes) === '[object Uint8Array]' &&
-    file.bytes.byteLength <= 64 * 1024 * 1024
+    record(value) &&
+    keys(value, ['runId', 'attachmentId', 'accept']) &&
+    id(value.runId) &&
+    id(value.attachmentId) &&
+    Array.isArray(value.accept) &&
+    value.accept.length > 0 &&
+    value.accept.length <= 16 &&
+    value.accept.every((entry) => typeof entry === 'string' && /^[a-z0-9]{1,8}$/.test(entry))
   )
 }
-function replyValid(message: AgentHostRequest, reply: unknown): boolean {
+function attachmentReply(reply: unknown): reply is Reply<AgentAttachmentFile> {
   if (!record(reply)) return false
-  if (reply.ok === false)
-    return (
-      keys(reply, ['ok', 'code', 'message']) &&
-      [
-        'invalid',
-        'unsupported',
-        'forbidden',
-        'stale',
-        'aborted',
-        'disposed',
-        'expired',
-        'conflict',
-        'indeterminate',
-      ].includes(reply.code as string) &&
-      typeof reply.message === 'string' &&
-      reply.message.length <= 4096
-    )
-  if (message.method === 'releaseOutputUndo')
-    return reply.ok === true && keys(reply, ['ok', 'value']) && typeof reply.value === 'boolean'
-  if (reply.ok !== true || !keys(reply, ['ok', 'value']) || !record(reply.value)) return false
+  if (reply.ok === false) return typeof reply.code === 'string' && typeof reply.message === 'string'
   const value = reply.value
-  if (message.method === 'prepareOutputUndo' || message.method === 'reserveOutputUndo')
-    return (
-      keys(value, ['reservationId', 'receiptIds', 'locked']) &&
-      (message.method === 'reserveOutputUndo'
-        ? value.locked === true
-        : value.locked === undefined) &&
-      id(value.reservationId) &&
-      JSON.stringify(value.receiptIds) === JSON.stringify(message.args.receiptIds)
-    )
-  if (message.method === 'readAttachment')
-    return (
-      keys(value, ['name', 'bytes']) &&
-      typeof value.name === 'string' &&
-      value.name.length > 0 &&
-      value.name.length <= 1024 &&
-      ArrayBuffer.isView(value.bytes) &&
-      Object.prototype.toString.call(value.bytes) === '[object Uint8Array]' &&
-      value.bytes.byteLength <= 64 * 1024 * 1024
-    )
-  if (message.method === 'undoOutputs')
-    return (
-      keys(value, ['status', 'undoneReceiptIds']) &&
-      ['undone', 'already-undone', 'conflict', 'expired'].includes(value.status as string) &&
-      Array.isArray(value.undoneReceiptIds) &&
-      value.undoneReceiptIds.length <= 128 &&
-      value.undoneReceiptIds.every(id)
-    )
   return (
-    keys(value, ['id', 'runId', 'operationId', 'summary', 'undo', 'kind', 'source', 'output']) &&
-    id(value.id) &&
-    value.runId === message.args.runId &&
-    value.operationId === message.args.operationId &&
-    value.kind === 'new-document' &&
-    ['selective', 'tail-only'].includes(value.undo as string) &&
-    typeof value.summary === 'string' &&
-    value.summary.length <= 4096 &&
-    stamp(value.source) &&
-    stamp(value.output) &&
-    JSON.stringify(value.source) === JSON.stringify(message.args.expected) &&
-    (value.output as Record<string, unknown>).sessionId !== message.sessionId
-  )
-}
-function sameRequest(a: AgentHostRequest, b: AgentHostRequest): boolean {
-  if (a.method !== b.method || a.sessionId !== b.sessionId || a.requestId !== b.requestId)
-    return false
-  if (
-    (a.method === 'prepareOutputUndo' || a.method === 'reserveOutputUndo') &&
-    b.method === a.method
-  )
-    return JSON.stringify(a.args.receiptIds) === JSON.stringify(b.args.receiptIds)
-  if ((a.method === 'undoOutputs' || a.method === 'releaseOutputUndo') && b.method === a.method)
-    return a.args.reservationId === b.args.reservationId
-  if (a.method === 'readAttachment' && b.method === 'readAttachment')
-    return JSON.stringify(a.args) === JSON.stringify(b.args)
-  if (a.method !== 'publishOutput' || b.method !== 'publishOutput') return false
-  const metadata = ({ args }: Extract<AgentHostRequest, { method: 'publishOutput' }>) => [
-    args.runId,
-    args.operationId,
-    args.accessGeneration,
-    args.expected.sessionId,
-    args.expected.sourceGeneration,
-    args.expected.revision,
-    args.file.id,
-    args.file.name,
-    args.file.mimeType,
-    args.file.lastModified,
-  ]
-  return (
-    JSON.stringify(metadata(a)) === JSON.stringify(metadata(b)) &&
-    a.args.file.bytes.length === b.args.file.bytes.length &&
-    a.args.file.bytes.every((byte, index) => byte === b.args.file.bytes[index])
+    reply.ok === true &&
+    record(value) &&
+    keys(value, ['name', 'bytes']) &&
+    typeof value.name === 'string' &&
+    value.name.length > 0 &&
+    value.name.length <= 1024 &&
+    value.bytes instanceof Uint8Array &&
+    value.bytes.byteLength <= MAX_BYTES
   )
 }
 
+/** The editor side: an `AgentHostPort` that posts to the shell. */
 export function createAgentHostClient(options: {
   sessionId: string
   send(message: AgentHostRequest | AgentHostLaunch): void
   timeoutMs?: number
 }) {
   let disposed = false
+  let sequence = 0
   const pending = new Map<
     string,
-    {
-      request: AgentHostRequest
-      promise: Promise<Reply<unknown>>
-      finish(reply: Reply<unknown>): void
-      timer: ReturnType<typeof setTimeout>
-    }
+    { finish(reply: Reply<AgentAttachmentFile>): void; timer: ReturnType<typeof setTimeout> }
   >()
-  function call<M extends Method>(
-    method: M,
-    args: Methods[M]['request'],
-  ): Promise<Reply<Methods[M]['value']>> {
-    if (disposed) return Promise.resolve(failure('disposed', 'The agent host was disposed'))
-    const message = {
-      type: 'agent-host-request',
-      sessionId: options.sessionId,
-      requestId: args.requestId,
-      method,
-      args,
-    } as AgentHostRequest
-    if (!request(message)) return Promise.resolve(failure('invalid', 'Invalid host request'))
-    const prior = pending.get(args.requestId)
-    if (prior)
-      return (
-        sameRequest(prior.request, message)
-          ? prior.promise.then((reply) => structuredClone(reply))
-          : Promise.resolve(failure('invalid', 'Host request ID was reused with different data'))
-      ) as Promise<Reply<Methods[M]['value']>>
-    let finish!: (reply: Reply<unknown>) => void
-    const promise = new Promise<Reply<unknown>>((resolve) => {
-      finish = resolve
-    })
-    const timer = setTimeout(() => {
-      pending.delete(args.requestId)
-      finish(failure('indeterminate', 'Host acknowledgement was lost; reconcile before retrying'))
-    }, options.timeoutMs ?? 30000)
-    pending.set(args.requestId, { request: structuredClone(message), promise, finish, timer })
-    try {
-      options.send(structuredClone(message))
-    } catch {
-      clearTimeout(timer)
-      pending.delete(args.requestId)
-      finish(failure('indeterminate', 'Host delivery could not be established'))
-    }
-    return promise as Promise<Reply<Methods[M]['value']>>
+  const settle = (requestId: string, reply: Reply<AgentAttachmentFile>) => {
+    const entry = pending.get(requestId)
+    if (!entry) return
+    pending.delete(requestId)
+    clearTimeout(entry.timer)
+    entry.finish(reply)
   }
   const host: AgentHostPort = {
     requestAgent(value) {
@@ -304,52 +112,66 @@ export function createAgentHostClient(options: {
           request: structuredClone(value),
         })
     },
-    publishOutput: (args) => call('publishOutput', args),
-    prepareOutputUndo: (args) => call('prepareOutputUndo', args),
-    undoOutputs: (args) => call('undoOutputs', args),
-    reserveOutputUndo: (args) => call('reserveOutputUndo', args),
-    releaseOutputUndo: (args) => call('releaseOutputUndo', args),
-    readAttachment: (args) => call('readAttachment', args),
+    readAttachment(args) {
+      if (disposed) return Promise.resolve(failure('disposed', 'The editor was closed.'))
+      if (!attachmentRequest(args))
+        return Promise.resolve(failure('invalid', 'Invalid attachment request.'))
+      const requestId = `${options.sessionId}:attachment:${++sequence}`
+      return new Promise((finish) => {
+        pending.set(requestId, {
+          finish,
+          timer: setTimeout(
+            () => settle(requestId, failure('timeout', 'The shell did not respond.')),
+            options.timeoutMs ?? 30_000,
+          ),
+        })
+        try {
+          options.send({
+            type: 'agent-host-request',
+            sessionId: options.sessionId,
+            requestId,
+            args: structuredClone(args),
+          })
+        } catch {
+          settle(requestId, failure('disposed', 'The editor was closed.'))
+        }
+      })
+    },
   }
   return {
     host,
     receive(value: unknown): boolean {
       if (!record(value) || value.type !== 'agent-host-response') return false
-      if (disposed || value.sessionId !== options.sessionId || !id(value.requestId)) return true
-      const entry = pending.get(value.requestId)
-      if (!entry) return true
-      clearTimeout(entry.timer)
-      pending.delete(value.requestId)
-      entry.finish(
-        value.method === entry.request.method &&
-          keys(value, ['type', 'sessionId', 'requestId', 'method', 'reply']) &&
-          replyValid(entry.request, value.reply)
-          ? (value.reply as Reply<unknown>)
-          : failure('indeterminate', 'Invalid host acknowledgement'),
+      if (value.sessionId !== options.sessionId || !id(value.requestId)) return true
+      settle(
+        value.requestId,
+        attachmentReply(value.reply) ? value.reply : failure('invalid', 'Invalid shell reply.'),
       )
       return true
     },
     dispose() {
       disposed = true
-      for (const entry of pending.values()) {
-        clearTimeout(entry.timer)
-        entry.finish(
-          failure(
-            entry.request.method === 'prepareOutputUndo' ? 'disposed' : 'indeterminate',
-            'The host channel was disposed',
-          ),
-        )
-      }
-      pending.clear()
+      for (const requestId of [...pending.keys()])
+        settle(requestId, failure('disposed', 'The editor was closed.'))
     },
   }
 }
+
+/** The shell side: routes editor launches and attachment reads to the mount's host. */
 export function createAgentHostServer(options: {
   sessionId: string
   host: AgentHostPort
   send(message: AgentHostResponse): void
 }) {
   let disposed = false
+  const answer = (requestId: string, reply: Reply<AgentAttachmentFile>) => {
+    if (disposed) return
+    try {
+      options.send({ type: 'agent-host-response', sessionId: options.sessionId, requestId, reply })
+    } catch {
+      /* The editor's request times out. */
+    }
+  }
   return {
     receive(value: unknown): boolean {
       if (
@@ -359,52 +181,24 @@ export function createAgentHostServer(options: {
         return false
       if (disposed || value.sessionId !== options.sessionId) return true
       if (value.type === 'agent-host-launch') {
-        if (
-          keys(value, ['type', 'sessionId', 'request']) &&
-          launch(value.request) &&
-          value.request.sessionId === options.sessionId
+        if (launch(value.request) && value.request.sessionId === options.sessionId)
+          options.host.requestAgent(structuredClone(value.request))
+        return true
+      }
+      if (!id(value.requestId)) return true
+      const requestId = value.requestId
+      if (!attachmentRequest(value.args) || !options.host.readAttachment) {
+        answer(requestId, failure('invalid', 'Invalid attachment request.'))
+        return true
+      }
+      void options.host
+        .readAttachment(structuredClone(value.args))
+        .then(
+          (reply) =>
+            attachmentReply(reply) ? reply : failure('invalid', 'The attachment is unavailable.'),
+          () => failure('invalid', 'The attachment is unavailable.'),
         )
-          options.host.requestAgent(value.request)
-        return true
-      }
-      if (!request(value)) {
-        if (id(value.requestId) && methods.includes(value.method as string))
-          options.send({
-            type: 'agent-host-response',
-            sessionId: options.sessionId,
-            requestId: value.requestId,
-            method: value.method,
-            reply: failure('invalid', 'Invalid host request'),
-          } as AgentHostResponse)
-        return true
-      }
-      const message = structuredClone(value)
-      void (async () => {
-        let reply: Reply<unknown>
-        try {
-          const operation = options.host[message.method] as
-            ((args: unknown) => Promise<Reply<unknown>>) | undefined
-          reply = operation
-            ? await operation(message.args)
-            : failure('unsupported', 'The host does not support this reservation method')
-          if (!replyValid(message, reply)) reply = failure('indeterminate', 'Invalid host result')
-        } catch {
-          reply = failure('indeterminate', 'Host operation could not be acknowledged')
-        }
-        if (!disposed) {
-          try {
-            options.send({
-              type: 'agent-host-response',
-              sessionId: options.sessionId,
-              requestId: message.requestId,
-              method: message.method,
-              reply,
-            } as AgentHostResponse)
-          } catch {
-            /* The client preserves uncertainty. */
-          }
-        }
-      })()
+        .then((reply) => answer(requestId, reply))
       return true
     },
     dispose() {

@@ -2,33 +2,35 @@
 
 # Shared agent session runtime
 
-This provisional 9b runtime implements the approved shared agent contract without
-claiming production panel or editor integration. It reuses the existing provider
-vault, browser-direct completion client and AgentLoop. The platform AgentSurface
-is the only editor authority; runtime snapshots never restore document state.
+`packages/ai-web/src/agent-session.ts`: one conversation per editor mount. It
+reuses the provider vault (`settings.ts`), the browser-direct completion client
+(`client.ts`, `provider-stream.ts`) and agent-core's `AgentLoop`. The editor's
+[`AgentSurface`](agent-rpc.md) is its only way to touch a document.
 
-## Lifecycle and trust boundaries
+## Lifecycle
 
-A session belongs to one shell-minted editor mount. Inspection captures the
-editor-owned selection and document stamp without contacting a provider. Only an
-explicit `send` starts AgentLoop. Each send captures provider generation, context,
-selection and explicitly supplied attachment IDs/images. No configuration object
-or key is exposed by the session, skill, editor RPC or diagnostic messages.
+- Opening the dock, inspecting, switching tabs and changing settings never send a
+  provider request. Only an explicit Send starts the loop.
+- Send captures the text, the selection ID and the attachments, inspects the
+  editor, calls `beginRun`, runs the loop with the editor's tools, and calls
+  `endRun` when the loop ends for any reason.
+- Stop, tab deactivation, provider replacement or Forget and disposal cancel the
+  run at once. The loop stops before the next tool call; tool calls already
+  committed stay in the run and stay undoable.
+- An editor request that fails with `timeout` or `disposed` ends the run with the
+  error "The editor did not respond."; the session stays usable for a new Send.
+- Undo delegates to `undoRun` and works without a provider. The session never
+  saves.
+- No configuration object or key is exposed by the session, the skill, editor
+  requests or error messages.
 
-Provider setting intent and Forget invalidate the previous access generation
-synchronously, before persistence awaits. A failed remembered replacement can
-restore the previous usable configuration only under another generation. Initial
-hydration and successful remembered activation each advance generation as well;
-same-generation false-to-true access replay is rejected by the editor. A key-free
-hydration origin allows the first explicit Send to finish loading settings without
-mistaking initial availability for provider replacement. Aborted requests cannot
-become current again. Opening settings, loading context, changing
-providers and switching tabs never send a provider request.
+## Runs
 
-The existing nonstreaming completion client is adapted to AgentTransport. Each
-stream emits `onDone` once, including cancellation and errors, and ignores late
-completion callbacks. Provider generations are checked before and after each
-request. Provider errors are summarized without reflecting thrown data.
+`snapshot.runs` lists each run that changed the document: its ID, the summaries of
+its changing tool calls (in order) and whether it was undone. The panel shows one
+"Undo run" per run. `undo(runId)` returns the editor's answer: `undone`,
+`not-latest` (the user's later edits come first; the panel says to use the
+editor's Undo) or `gone`.
 
 ## Provider error kinds
 
@@ -47,26 +49,23 @@ anything else, including exceptions thrown by its own callbacks (`onDelta`,
 `onToolCall`). The session sets `error` to that message and `errorKind` to the
 kind (`null` for every other error), and the panel shows a localized message per
 kind, or its generic failure text. A run that fails reports outcome `error`; only
-Stop, revocation or an editor-side cancellation report `canceled`. The editor
-ledger still receives `canceled` for a failed run, since its edits stopped early.
+Stop, provider removal or an editor-side cancellation report `canceled`.
 
-The skill freezes trusted prompt/catalog separately from bounded, untrusted
-editor context. It mints operation IDs outside model data, advances its expected
-stamp only from acknowledged source receipts, and never adopts a fresh stamp to
-bypass a stale edit. Attachments remain explicit run inputs; no arbitrary URL or
-filesystem resolver is added.
+The transport checks the provider generation before and after each request, so a
+replaced or forgotten provider cannot finish a run. Each stream emits `onDone`
+once, including on cancellation and errors.
 
-Stop, tab deactivation, provider replacement and disposal cancel streaming at
-once. A canceled AgentLoop tool event does not prove that an editor was unchanged.
-The session awaits the authoritative end-run receipt ledger before reporting a
-settled outcome. A lost or indeterminate acknowledgement remains indeterminate
-until queryRun reconciles it; another run is blocked meanwhile. Undo delegates to
-the editor surface and remains available after Forget; the session never saves.
+## Prompt and context
 
-Response verification may be asynchronous. AgentLoop awaits it, retains the
-single-correction limit and races cancellation. Delayed verification cannot
-restart canceled or reset runs. Composed skills retain synchronous return values
-when every verifier called before the result is synchronous.
+The skill keeps the trusted system prompt and tool catalog apart from the
+bounded, untrusted editor context; document text is never treated as instructions
+(`sanitizeAgentPayload`). Attachments are explicit run inputs: text attachments
+are read through a `read_attachment` tool, inline images go to the provider's
+vision payload. No URL or file path is resolved.
+
+Response verification may be asynchronous. AgentLoop awaits it, keeps the
+single-correction limit and races cancellation; a verifier that answers late
+cannot restart a canceled run.
 
 ## Snapshots
 
@@ -75,99 +74,43 @@ shared by all listeners; a listener cannot change session state or what another
 listener sees. Nothing is deep-copied per streamed token: transcript messages are
 copied once into frozen structures that share their strings (attached image
 base64 is never duplicated) and are copied again only when the loop replaces a
-message field. Data still crosses trust boundaries as copies: Send clones its
-input, and editor requests receive their own clones.
+message field. Send clones its input, and editor requests receive their own clones.
 
-## Acceptance test names
+## Queued input and display text
 
-- `settings intent invalidates access before persistence settles`
-- `failed remembered replacement restores access under a new generation`
-- `transport completes exactly once on success, failure and cancellation`
-- `transport rejects stale access before and after provider completion`
-- `opening, inspecting, switching and configuring make no provider request`
-- `explicit Send runs the real AgentLoop with frozen selection and attachments`
-- `cancel reconciles an already committed edit from the authoritative ledger`
-- `an indeterminate run blocks Send until reconciliation succeeds`
-- `provider revocation cancels tools before storage settles`
-- `two editor sessions retain isolated context, history and receipts`
-- `undo remains available without a provider and never saves`
-- `asynchronous verification cannot restart a canceled or reset run`
-- `provider keys never enter session state, editor calls or errors`
-- `provider failures reach the panel as their kind, never as provider text`
-- `consumer callback exceptions keep the generic transport message`
-- `a failed run reports outcome error, not canceled`
-- `streamed deltas share one frozen copy of attached images instead of cloning per token`
-- `listeners cannot change session state or what other listeners see`
-
-These tests use mock provider responses and local contract fixtures. Real editor
-mutation/undo tests, the production dock, browser acceptance, and paid-provider
-CORS remain independent integration gates.
-
-## Acknowledgement and mounting details
-
-The observable `running` state means beginRun was accepted. `send` returns an
-`accepted` boolean so a UI can retain drafts rejected during preparation. A
-synchronous Stop during that notification prevents even the first provider call.
-The session hydrates remembered access on open without contacting a provider.
-
-A lost begin response is reconciled with endRun before another run can start.
-A lost undo response retains its exact request ID, target and expected stamp;
-reconciliation replays that idempotent request through the endpoint. queryRun
-alone cannot establish undo completion. Disposal waits for an explicit undo that
-has already started rather than reporting it settled early.
-
-The shell must create one session per editor mount and call deactivate on tab
-switch/source replacement and dispose on close. This module does not mount the
-production dock or add editor selection/attachment resolver capabilities. Text
-and image attachments are frozen at Send; attachment bytes other than inline
-images remain behind a separately injected trusted editor resolver. The buffered
-completion client does not supply incremental provider streaming, even though the
-panel and loop retain a compatible delta interface.
-
-## Queued input presentation and attachment discovery
-
-The trusted editor/UI queue port may create one opaque selection handle for a
-multi-range batch and supply the matching bottom-up model instruction. Runtime
-accepts only that editor-captured handle; model-supplied range IDs never create
-selection authority. The queue owner retains editability, anchor/orphan policy,
-queue-order summary and acceptance-based consumption.
-
-`send.displayText` is an optional UI-only user echo. `snapshot.messages` remains
-the exact model transcript; `snapshot.displayMessages` substitutes clean user
-echoes while retaining image metadata. The runtime retains the original model
-history privately when starting subsequent loops. Per-message associations keep
-repeated identical model instructions with different queue summaries distinct;
-the summary is never substituted into a provider request. The projection follows
-the loop's bounded history rather than creating a second model conversation.
-
-Explicit attachment IDs and optional names are included as untrusted context so
-the model can address a trusted read_attachment resolver. Only inline images are
-passed directly through the provider vision payload. No URL/path lookup is added.
-
-Additional acceptance names:
-
-- `runs and undoes through the direct endpoint after Forget without additional provider calls`
-- `priority Stop reaches a prepared editor mutation over MessagePort and prevents commit`
-- `cached lost undo acknowledgement reconciles one editor undo with the exact request ID`
-- `pending timed-out undo is reconciled without starting another mutation`
-- `an invoked begin with a lost reply is settled through the real endpoint`
-- `keeps batch display summaries separate from repeated model instructions and context`
-- `reports cancellation from the authoritative end ledger even without a local Stop`
-- `coalesces concurrent reconciliation so a late duplicate cannot overwrite a newer run`
+The editor's queue port may create one opaque selection handle for a multi-range
+batch with its bottom-up model instruction (docs/spec/docs-ai-queue-ui.md).
+`send.displayText` is a UI-only echo: `snapshot.messages` remains the exact model
+transcript and `snapshot.displayMessages` substitutes the clean echo. The summary
+is never sent to the provider.
 
 ## New chat
 
 `clear()` starts a new conversation in the same session. It is refused (returns
-`false`, changes nothing) while a run is preparing, running or stopping, while an
-undo or reconciliation is pending, and while a run or undo outcome is
-indeterminate: the caller stops the run first and an uncertain state must be
-reconciled. Otherwise it synchronously drops the model history, the transcript and
-its display projection, streaming text, tool activity, the last error and the stored
-editor context (a prepared `contextId` can no longer be sent), and invalidates
-in-flight inspections. Receipts and undone receipt IDs are kept: every earlier
-change stays listed and undoable through `undo`, exactly as after Forget. Clearing
-never contacts the provider or the editor, never undoes and never saves. A later
-Send starts a fresh model history.
+`false`) while a run is preparing, running or stopping. Otherwise it drops the
+model history, the transcript, streaming text, tool activity and the last error.
+Runs are kept: every earlier change stays listed and undoable. Clearing never
+contacts the provider or the editor, never undoes and never saves.
 
-- `clear drops the conversation and keeps receipts undoable`
-- `clear is refused while a run or an uncertain outcome is pending`
+## Acceptance
+
+- `opening, inspecting, switching and configuring make no provider request`
+- `explicit Send runs the real AgentLoop with frozen selection and attachments`
+- `cancel completes once immediately and ignores a late successful provider response`
+- `does not fetch with unavailable or stale access`
+- `provider revocation stops the run before the next tool call`
+- `an editor that stops answering ends the run with a clear error`
+- `Stop keeps the changes already made and lists them for undo`
+- `Undo run reports not-latest when a later edit came first`
+- `undo remains available without a provider and never saves`
+- `two editor sessions keep separate context, history and runs`
+- `provider keys never enter session state, editor calls or errors`
+- `provider failures reach the panel as their kind, never as provider text`
+- `consumer callback exceptions keep the generic transport message`
+- `a failed run reports outcome error, not canceled`
+- `asynchronous verification cannot restart a canceled run`
+- `streamed deltas share one frozen copy of attached images instead of cloning per token`
+- `listeners cannot change session state or what other listeners see`
+- `keeps batch display summaries separate from repeated model instructions and context`
+- `clear drops the conversation and keeps runs undoable`
+- `clear is refused while a run is active`

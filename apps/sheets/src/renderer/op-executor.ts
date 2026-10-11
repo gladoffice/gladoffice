@@ -6,9 +6,6 @@
  * records. Extracted from App.tsx so ribbon actions can run the same ops the
  * AI proposes; every function receives its App-scope context explicitly.
  */
-import { SheetsAgentError, type SheetsAgentCommit, type SheetsAgentGuard } from './ai/shared-agent'
-import { applyReservedSheetRename } from './ai/shared-agent-rename'
-import { applyReservedNumberFormat } from './ai/shared-agent-cell-sequence'
 import { IUndoRedoService } from '@univerjs/core'
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import {
@@ -149,14 +146,14 @@ interface OpRun {
   /// Called only AFTER a mutation actually committed (end of each op, plus the
   /// intermediate commit points of multi-step handlers): a throw before any
   /// call really is "unchanged".
-  readonly markApplied: (change?: SheetsAgentCommit) => void
+  readonly markApplied: (change?: unknown) => void
   readonly userFacing: boolean
   readonly assertCurrent: () => void
 }
 
 export interface ApplyPlanOptions {
-  /** Shared agent only: recheck authority at every asynchronous commit boundary. */
-  agentGuard?: SheetsAgentGuard
+  /** Shared agent only: throws to stop the plan between operations (Stop). */
+  agentGuard?: { assertCurrent(): void }
 
   /** Runs after the async prechecks and right before the first mutation; a
    * non-null outcome aborts with that outcome untouched. */
@@ -287,14 +284,11 @@ export async function precheckStructuralDeletes(
  * back the whole batch in one step). Settle before reading
  * `aiBulkUndoGate.dropped` or offering Undo/Redo to the caller.
  *
- * `userAction` is for ribbon and dialog actions that issue several native
- * commands (Subtotal, Cell Styles, Merge, font size and colour, borders). It makes Undo
- * run newer commands first, keeps formulas under style-only history intact on
- * Undo/Redo (`style-replay-undo.ts`), and leaves the AI undo cell budget out
- * of it, so the user's own action stays undoable as its separate commands were.
- * The AI paths keep the default: the shared agent orders its own native
- * inverse groups inside the batch (`recordNativeHistoryGroup`), so a second
- * reordering here would scramble them.
+ * Undo runs newer commands first and keeps formulas under style-only history
+ * intact on Undo/Redo (`style-replay-undo.ts`). `userAction` is for ribbon and
+ * dialog actions that issue several native commands (Subtotal, Cell Styles, Merge,
+ * font size and colour, borders): it leaves the AI undo cell budget out, so the
+ * user's own action stays undoable as its separate commands were.
  */
 export function beginUndoBatch(
   runtime: UniverRuntime,
@@ -318,8 +312,8 @@ export function beginUndoBatch(
   // Univer appends each command's undo group while batching. Undo must run
   // newer commands first (inserting rows or overwriting a cell depends on
   // this), preserving the mutation order inside each command's own group.
-  const subscription = options.userAction
-    ? service?.undoRedoStatus$.subscribe(() => {
+  const subscription = service
+    ? service.undoRedoStatus$.subscribe(() => {
         const top = service.pitchTopUndoElement()
         if (!top || top === previous || top.unitID !== batchUnitId) return
         if (top !== entry) {
@@ -345,8 +339,7 @@ export function beginUndoBatch(
       settled = true
       try {
         subscription?.unsubscribe()
-        // `entry` is only tracked for user actions: their style-only history
-        // replays without clearing the formulas underneath.
+        // Style-only history replays without clearing the formulas underneath.
         const top = service?.pitchTopUndoElement()
         if (top && top === entry) {
           preserveStyleReplay(runtime, top.undoMutations)
@@ -480,9 +473,8 @@ async function applyChangePlanNow(
       plannedCellContents,
       imageData,
       notices,
-      markApplied: (cell) => {
+      markApplied: () => {
         anyApplied = true
-        options.agentGuard?.committed(cell)
       },
       assertCurrent: () => options.agentGuard?.assertCurrent(),
       userFacing: options.userFacing ?? false,
@@ -548,62 +540,13 @@ async function applyChangePlanNow(
     for (const formatChange of plan.formatChanges) {
       run.assertCurrent()
       const range = sheetById(formatChange.sheetId).getRange(formatChange.range)
-      if (options.agentGuard) {
-        // A workbook observer can reenter synchronously between style commands.
-        // Guard and acknowledge each field instead of adopting the whole range.
-        const keys = [
-          'bold',
-          'italic',
-          'underline',
-          'strikethrough',
-          'fontFamily',
-          'fontSize',
-          'fontColor',
-          'fill',
-          'fillColor',
-          'numberFormat',
-          'horizontalAlign',
-          'verticalAlign',
-          'wrapText',
-          'textRotation',
-          'indent',
-          'border',
-        ] as const
-        for (const key of keys) {
-          const value = formatChange.format[key]
-          if (
-            value === undefined ||
-            (key === 'fillColor' && formatChange.format.fill !== undefined)
-          )
-            continue
-          run.assertCurrent()
-          const patch = { [key]: value }
-          if (key === 'numberFormat')
-            applyReservedNumberFormat(
-              ctx,
-              formatChange.sheetId,
-              formatChange.range,
-              String(value ?? 'General'),
-              options.agentGuard,
-            )
-          else applyFormatPatchToRange(range, patch)
-          run.markApplied({
-            format: { sheetId: formatChange.sheetId, range: formatChange.range, patch },
-          })
-        }
-      } else {
-        applyFormatPatchToRange(range, formatChange.format)
-        run.markApplied()
-      }
+      applyFormatPatchToRange(range, formatChange.format)
+      run.markApplied()
     }
     for (const rename of plan.sheetRenames) {
       run.assertCurrent()
-      if (options.agentGuard)
-        applyReservedSheetRename(ctx, rename.sheetId, rename.after, options.agentGuard)
-      else sheetById(rename.sheetId).setName(rename.after)
-      run.markApplied({
-        property: { sheetId: rename.sheetId, kind: 'sheet-name', value: rename.after },
-      })
+      sheetById(rename.sheetId).setName(rename.after)
+      run.markApplied()
     }
     if (options.successMessage !== null) {
       setMessage(options.successMessage ?? t('appAppliedJournaled'))
@@ -616,8 +559,6 @@ async function applyChangePlanNow(
     }
     return notices.length > 0 ? { ok: true, notices } : { ok: true }
   } catch (error: unknown) {
-    if (options.agentGuard && error instanceof SheetsAgentError && error.code === 'indeterminate')
-      throw error
     const reason = error instanceof Error ? error.message : t('appApplyTxFailed')
     setMessage(reason)
     // Settle here, not just in finally: the return value is computed first,

@@ -23,7 +23,7 @@ const chart = {
   anchorCell: 'D1',
 }
 describe('deferred chart source reads', () => {
-  for (const action of ['cancel', 'revoke', 'replace', 'manual', 'readonly', 'dispose'] as const)
+  for (const action of ['cancel', 'replace', 'readonly', 'dispose'] as const)
     it(`checks ${action} after the actual chart preparation awaits its source read`, async () => {
       const f = workbookFixture()
       fixtures.push(f)
@@ -33,16 +33,12 @@ describe('deferred chart source reads', () => {
       const pending = f.execute({ summary: 'Insert chart', operations: [chart] })
       await expect.poll(() => io.mock.calls.length).toBe(1)
       let control: Promise<unknown> | undefined
-      if (action === 'cancel')
-        control = f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'canceled' })
-      if (action === 'revoke') control = f.surface.setAccess({ generation: 2, available: false })
+      if (action === 'cancel') control = f.surface.endRun({ runId: 'run' })
       if (action === 'replace')
         f.refs.lazyWorkbookRef.current = {
           ...f.state,
           editJournal: structuredClone(f.state.editJournal),
         }
-      if (action === 'manual')
-        f.workbook.getSheetBySheetId('data')!.getRange('F1').setValue('Manual')
       if (action === 'readonly') f.setEditable(false)
       if (action === 'dispose') f.surface.dispose()
       read.resolve([
@@ -51,8 +47,8 @@ describe('deferred chart source reads', () => {
       ])
       const result = await pending
       if (result.ok) {
-        expect(result.value.execution.isError).toBe(true)
-        expect(result.value.receipts).toEqual([])
+        expect(result.value.isError).toBe(true)
+        expect(result.value.mutated).toBe(false)
       }
       expect(f.state.editJournal.visualAdds).toEqual([])
       await control

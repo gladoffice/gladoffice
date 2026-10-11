@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, describe, expect, it } from 'vitest'
-import { createSheetsAgentSurface } from '../src/renderer/ai/shared-agent'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { OfficeFile } from '@gladoffice/platform'
 import { value, workbookFixture } from './shared-agent-fixture'
 const fixtures: ReturnType<typeof workbookFixture>[] = []
-const fixture = (full = true) => {
-  const result = workbookFixture(full)
+const fixture = (full = true, extra: Parameters<typeof workbookFixture>[5] = {}) => {
+  const result = workbookFixture(full, false, undefined, undefined, undefined, extra)
   fixtures.push(result)
   return result
 }
@@ -16,52 +16,62 @@ const edit = (address: string, v: number) => ({
   operations: [{ op: 'set_cell', sheetId: 'data', address, value: v }],
 })
 describe('shared Sheets agent', () => {
-  it('requires a shell-owned session identity', () => {
-    expect(() => createSheetsAgentSurface({ sessionId: '' } as never)).toThrow()
-  })
   for (const full of [true, false])
-    it(`Sheets run undo preserves unrelated manual cells and styles in ${full ? 'full' : 'lazy'} mode`, async () => {
+    it(`Sheets run undo reverts the run while it is the latest change (${full ? 'full' : 'streaming'})`, async () => {
       const f = fixture(full)
       await f.begin()
-      const result = value(await f.execute(edit('A1', 7)))
-      expect(result.execution.isError).not.toBe(true)
-      expect(result.receipts).toHaveLength(1)
+      const first = value(await f.execute(edit('A1', 7)))
+      expect(first.isError).not.toBe(true)
+      expect(first.mutated).toBe(true)
+      value(await f.execute(edit('B1', 8)))
       expect(f.state.editJournal.cells.get('data')?.get('0:0')?.value).toBe(7)
-      value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
+      await f.end()
       const sheet = f.workbook.getSheetBySheetId('data')!
-      sheet.getRange('B1').setValue(99)
-      sheet.getRange('A1').setValues([[{ s: { bl: 1 } }]])
-      const undo = value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      )
-      expect(undo.status).toBe('undone')
+      expect(await f.undo()).toBe('undone')
       expect(sheet.getRange('A1').getValue()).toBe(2)
-      expect(sheet.getRange('B1').getValue()).toBe(99)
-      expect(sheet.getRange('A1').getCellDatas()[0]?.[0]?.s).toBeTruthy()
+      expect(sheet.getRange('B1').getValue()).toBeFalsy()
       expect(f.state.editJournal.cells.get('data')?.get('0:0')?.value).toBe(2)
+      expect(await f.undo()).toBe('gone')
     })
-  it('Sheets undo rejects overlapping manual edits atomically', async () => {
+  it('Sheets run undo reverts a value and a format written to the same cell in one plan', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(
+      await f.execute({
+        summary: 'Write and format A1',
+        operations: [
+          { op: 'set_cell', sheetId: 'data', address: 'A1', value: 9 },
+          { op: 'format_range', sheetId: 'data', range: 'A1', format: { bold: true } },
+        ],
+      }),
+    )
+    expect(result.mutated).toBe(true)
+    const a1 = f.workbook.getSheetBySheetId('data')!.getRange('A1')
+    expect(a1.getValue()).toBe(9)
+    expect(a1.getCellStyleData()?.bl).toBe(1)
+    await f.end()
+    // The batch undoes newer commands first: the format, then the value.
+    expect(await f.undo()).toBe('undone')
+    expect(a1.getValue()).toBe(2)
+    expect(a1.getCellStyleData()?.bl).not.toBe(1)
+  })
+  it('Sheets run undo answers not-latest after a manual edit', async () => {
     const f = fixture()
     await f.begin()
     value(await f.execute(edit('A1', 7)))
-    value(await f.execute(edit('B1', 8)))
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
+    await f.end()
     const sheet = f.workbook.getSheetBySheetId('data')!
-    sheet.getRange('A1').setValue(100)
-    expect(
-      value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      ).status,
-    ).toBe('conflict')
-    expect(sheet.getRange('B1').getValue()).toBe(8)
+    sheet.getRange('B1').setValue(99)
+    expect(await f.undo()).toBe('not-latest')
+    expect(sheet.getRange('A1').getValue()).toBe(7)
+    expect(sheet.getRange('B1').getValue()).toBe(99)
+  })
+  it('Sheets edits apply in a streaming workbook', async () => {
+    const f = fixture(false)
+    await f.begin()
+    const result = value(await f.execute(edit('C3', 5)))
+    expect(result.mutated).toBe(true)
+    expect(f.workbook.getSheetBySheetId('data')!.getRange('C3').getValue()).toBe(5)
   })
 })
 
@@ -69,306 +79,65 @@ describe('Sheets session guards', () => {
   it('Sheets invalid DSL leaves model, journal and history unchanged', async () => {
     const f = fixture()
     await f.begin()
-    const stamp = f.host.current()
     const result = value(
       await f.execute({
         summary: 'Invalid',
         operations: [{ op: 'set_cell', sheetId: 'missing', address: 'A1', value: 8 }],
       }),
     )
-    expect(result.execution.isError).toBe(true)
-    expect(result.receipts).toEqual([])
-    expect(f.host.current()).toEqual(stamp)
+    expect(result.isError).toBe(true)
+    expect(result.mutated).toBe(false)
     expect(f.state.editJournal.cells.size).toBe(0)
+    await f.end()
+    expect(await f.undo()).toBe('gone')
   })
-  it('Sheets replayed operation IDs commit once and keep authoritative receipts', async () => {
-    const f = fixture()
-    await f.begin()
-    const request = {
-      ...f.request(),
-      runId: 'run',
-      operationId: 'dedup',
-      expected: f.host.current()!,
-      call: { id: 'provider-id', name: 'propose_operations', input: edit('A1', 12) },
-    }
-    const [first, replay] = await Promise.all([
-      f.surface.execute(request),
-      f.surface.execute({ ...request, requestId: 'retry' }),
-    ])
-    expect(value(first)).toEqual(value(replay))
-    expect(value(first).receipts).toHaveLength(1)
-    expect(value(await f.surface.queryRun({ ...f.request(), runId: 'run' })).receipts).toHaveLength(
-      1,
-    )
-    expect(
-      await f.surface.execute({
-        ...request,
-        requestId: 'malformed-retry',
-        call: { ...request.call, input: edit('A1', 22) },
-      }),
-    ).toMatchObject({ ok: false, code: 'invalid' })
-  })
-  for (const action of ['cancel', 'revoke', 'dispose', 'readonly', 'replace', 'manual'] as const)
-    it(`Sheets queued mutation rejects ${action}`, async () => {
-      const f = fixture()
-      await f.begin()
-      const pending = f.execute(edit('A1', 9))
-      let control: Promise<unknown> | undefined
-      if (action === 'cancel')
-        control = f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'canceled' })
-      if (action === 'revoke') control = f.surface.setAccess({ generation: 2, available: false })
-      if (action === 'dispose') f.surface.dispose()
-      if (action === 'readonly') f.setEditable(false)
-      if (action === 'replace')
-        f.refs.lazyWorkbookRef.current = {
-          ...f.state,
-          editJournal: structuredClone(f.state.editJournal),
-        }
-      if (action === 'manual') f.workbook.getSheetBySheetId('data')!.getRange('B2').setValue(42)
-      const result = await pending
-      expect(result.ok).toBe(false)
-      expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(2)
-      await control
-    })
-  it('Sheets old captured selection cannot target a changed workbook', async () => {
-    const f = fixture()
-    const captured = value(f.surface.captureSelection())
-    f.workbook.getSheetBySheetId('data')!.getRange('A2').setValue(1)
-    expect(
-      await f.surface.inspect({ ...f.request(), selectionId: captured.selectionId }),
-    ).toMatchObject({ ok: false, code: 'stale' })
-  })
-  it('Sheets source replacement expires old undo receipts', async () => {
+  it('Sheets source replacement makes earlier runs gone', async () => {
     const f = fixture()
     await f.begin()
     value(await f.execute(edit('A1', 7)))
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
+    await f.end()
     f.refs.lazyWorkbookRef.current = {
       ...f.state,
       editJournal: structuredClone(f.state.editJournal),
     }
-    expect(
-      value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      ).status,
-    ).toBe('expired')
+    expect(await f.undo()).toBe('gone')
   })
-  it('Sheets two edits to the same cell undo as one run after provider removal', async () => {
+  it('a read-only workbook refuses edits', async () => {
     const f = fixture()
+    f.setEditable(false)
+    const context = value(await f.surface.inspect({}))
+    expect(context.manifest.tools.some((tool) => tool.name === 'propose_operations')).toBe(false)
     await f.begin()
-    value(await f.execute(edit('A1', 7)))
-    value(await f.execute(edit('A1', 8)))
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
-    value(await f.surface.setAccess({ generation: 2, available: false }))
-    expect(
-      value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      ).status,
-    ).toBe('undone')
-    expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(2)
+    expect(await f.execute(edit('A1', 7))).toMatchObject({ ok: false, code: 'forbidden' })
   })
 })
 
-describe('Sheets native history receipts', () => {
-  it('tail-only row sizing uses the native history and refuses to undo later manual work', async () => {
-    const f = fixture()
+describe('Sheets CSV output', () => {
+  it('create_document opens the sheet as a new unsaved CSV tab', async () => {
+    const openNew = vi.fn<(file: OfficeFile) => void>()
+    const f = fixture(true, { openNew })
+    const context = value(await f.surface.inspect({}))
+    expect(context.manifest.tools.some((tool) => tool.name === 'create_document')).toBe(true)
     await f.begin()
     const result = value(
-      await f.execute({
-        summary: 'Resize row',
-        operations: [{ op: 'set_row_height', sheetId: 'data', row: 1, count: 1, heightPoints: 30 }],
+      await f.surface.execute({
+        runId: 'run',
+        call: { id: 'csv', name: 'create_document', input: { sheetId: 'data', title: 'Copy' } },
       }),
     )
-    expect(result.execution.isError).not.toBe(true)
-    expect(result.receipts[0]?.undo).toBe('tail-only')
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
-    f.workbook.getSheetBySheetId('data')!.getRange('C2').setValue('Manual')
-    expect(
-      value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      ).status,
-    ).toBe('conflict')
-    expect(f.workbook.getSheetBySheetId('data')!.getSheet().getRowHeight(0)).toBe(40)
+    expect(result.isError).not.toBe(true)
+    expect(result.mutated).toBeFalsy()
+    expect(openNew).toHaveBeenCalledOnce()
+    const file = openNew.mock.calls[0]![0]
+    expect(file.name).toBe('Copy.csv')
+    expect(file.mimeType).toBe('text/csv')
+    expect(new TextDecoder().decode(file.bytes)).toContain('2')
+    await f.end()
+    expect(await f.undo()).toBe('gone')
   })
-  it('tail-only row sizing restores the native workbook when history is unchanged', async () => {
+  it('create_document is not offered without openNew', async () => {
     const f = fixture()
-    await f.begin()
-    const result = value(
-      await f.execute({
-        summary: 'Resize row',
-        operations: [{ op: 'set_row_height', sheetId: 'data', row: 1, count: 1, heightPoints: 30 }],
-      }),
-    )
-    expect(result.receipts).toHaveLength(1)
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
-    expect(
-      value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      ).status,
-    ).toBe('undone')
-    expect(f.workbook.getSheetBySheetId('data')!.getSheet().getRowHeight(0)).not.toBe(40)
-  })
-  it('journal-only protection joins native undo instead of leaving an untracked mutation', async () => {
-    const f = fixture()
-    await f.begin()
-    const result = value(
-      await f.execute({
-        summary: 'Protect',
-        operations: [{ op: 'protect_sheet', sheetId: 'data', protected: true }],
-      }),
-    )
-    expect(result.execution.isError).not.toBe(true)
-    expect(result.receipts).toHaveLength(1)
-    expect(f.state.editJournal.sheetProtection.get('data')).toBe(true)
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
-    expect(
-      value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      ).status,
-    ).toBe('undone')
-    expect(f.state.editJournal.sheetProtection.has('data')).toBe(false)
-  })
-})
-
-describe('reentrant workbook commit failures', () => {
-  for (const mode of ['replace', 'throw'] as const)
-    it(`does not clear uncertainty after a listener ${mode} following a committed cell`, async () => {
-      const f = fixture()
-      await f.begin()
-      const { ICommandService } = await import('@univerjs/core')
-      const listener = f.runtime.univer
-        .__getInjector()
-        .get(ICommandService)
-        .onCommandExecuted((event, options) => {
-          if (event.id !== 'sheet.mutation.set-range-values' || options?.fromFormula) return
-          if (mode === 'replace')
-            f.refs.lazyWorkbookRef.current = {
-              ...f.state,
-              editJournal: structuredClone(f.state.editJournal),
-            }
-          else throw new Error('Post-commit observer failed')
-        })
-      const result = await f.execute(edit('A1', 8))
-      listener.dispose()
-      expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(8)
-      expect(result).toMatchObject({ ok: false, code: 'indeterminate' })
-      expect(
-        await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'canceled' }),
-      ).toMatchObject({ ok: false, code: 'indeterminate' })
-      expect(await f.surface.queryRun({ ...f.request(), runId: 'run' })).toMatchObject({
-        ok: false,
-        code: 'indeterminate',
-      })
-    })
-})
-
-describe('no-op receipts', () => {
-  it('does not claim an edit receipt for an unchanged cell', async () => {
-    const f = fixture()
-    await f.begin()
-    const result = value(await f.execute(edit('A1', 2)))
-    expect(result.execution.mutated).toBe(false)
-    expect(result.receipts).toHaveLength(0)
-  })
-})
-
-describe('uncertain undo settlement', () => {
-  it('replays the same indeterminate undo without applying an inverse twice', async () => {
-    const f = fixture()
-    await f.begin()
-    value(await f.execute(edit('A1', 9)))
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
-    const request = { ...f.request(), expected: f.host.current()!, target: { runId: 'run' } }
-    const { ICommandService } = await import('@univerjs/core')
-    const listener = f.runtime.univer
-      .__getInjector()
-      .get(ICommandService)
-      .onCommandExecuted((event, options) => {
-        if (event.id === 'sheet.mutation.set-range-values' && !options?.fromFormula)
-          throw new Error('Undo observer failed after mutation')
-      })
-    expect(await f.surface.undo(request)).toMatchObject({ ok: false, code: 'indeterminate' })
-    listener.dispose()
-    expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(2)
-    f.workbook.getSheetBySheetId('data')!.getRange('A1').setValue(88)
-    expect(await f.surface.undo(request)).toMatchObject({ ok: false, code: 'indeterminate' })
-    expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(88)
-  })
-})
-
-describe('mixed native and selective receipts', () => {
-  it('whole-run native undo keeps model and journal in agreement across earlier cell edits', async () => {
-    const f = fixture()
-    await f.begin()
-    value(await f.execute(edit('A1', 9)))
-    value(
-      await f.execute({
-        summary: 'Protect',
-        operations: [{ op: 'protect_sheet', sheetId: 'data', protected: true }],
-      }),
-    )
-    value(await f.surface.endRun({ ...f.request(), runId: 'run', outcome: 'finished' }))
-    expect(
-      value(
-        await f.surface.undo({
-          ...f.request(),
-          expected: f.host.current()!,
-          target: { runId: 'run' },
-        }),
-      ).status,
-    ).toBe('undone')
-    expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(2)
-    expect(f.state.editJournal.cells.get('data')?.get('0:0')?.value).toBe(2)
-    expect(f.state.editJournal.sheetProtection.has('data')).toBe(false)
-  })
-})
-
-describe('partially acknowledged non-cell batches', () => {
-  it('retains uncertainty when a later cell mutation throws after an earlier non-cell commit', async () => {
-    const f = fixture()
-    await f.begin()
-    const { ICommandService } = await import('@univerjs/core')
-    const listener = f.runtime.univer
-      .__getInjector()
-      .get(ICommandService)
-      .onCommandExecuted((event) => {
-        if (event.id === 'sheet.mutation.set-range-values')
-          throw new Error('Post-cell observer failed')
-      })
-    const result = await f.execute({
-      summary: 'Protect and edit',
-      operations: [
-        { op: 'protect_sheet', sheetId: 'data', protected: true },
-        { op: 'set_cell', sheetId: 'data', address: 'A1', value: 41 },
-      ],
-    })
-    listener.dispose()
-    expect(f.state.editJournal.sheetProtection.get('data')).toBe(true)
-    expect(f.workbook.getSheetBySheetId('data')!.getRange('A1').getValue()).toBe(41)
-    expect(result).toMatchObject({ ok: false, code: 'indeterminate' })
-    expect(await f.surface.queryRun({ ...f.request(), runId: 'run' })).toMatchObject({
-      ok: false,
-      code: 'indeterminate',
-    })
+    const context = value(await f.surface.inspect({}))
+    expect(context.manifest.tools.some((tool) => tool.name === 'create_document')).toBe(false)
   })
 })

@@ -5,24 +5,19 @@ import { value, workbookFixture } from './shared-agent-fixture'
 const fixtures: ReturnType<typeof workbookFixture>[] = []
 afterEach(() => fixtures.splice(0).forEach((fixture) => fixture.dispose()))
 describe('Sheets mount binding', () => {
-  it('registers the canonical surface and retains access updates delivered before React starts', async () => {
+  it('Sheets mount registers the canonical surface without changing manual save behavior', async () => {
     const f = workbookFixture()
     fixtures.push(f)
     const binding = createSheetsAgentBinding('tab')
-    expect(await binding.surface.inspect(f.request())).toMatchObject({ ok: false, code: 'stale' })
-    value(await binding.surface.setAccess({ generation: 1, available: true }))
+    expect(await binding.surface.inspect({})).toMatchObject({ ok: false, code: 'stale' })
     binding.register(f.surface)
     expect(
-      value(await binding.surface.inspect(f.request())).manifest.tools.some(
-        (tool) => tool.tool.name === 'propose_operations',
+      value(await binding.surface.inspect({})).manifest.tools.some(
+        (tool) => tool.name === 'propose_operations',
       ),
     ).toBe(true)
-    expect(await binding.surface.setAccess({ generation: 1, available: false })).toMatchObject({
-      ok: false,
-      code: 'stale',
-    })
     binding.dispose()
-    expect(await binding.surface.inspect(f.request())).toMatchObject({
+    expect(await binding.surface.inspect({})).toMatchObject({
       ok: false,
       code: 'disposed',
     })
@@ -30,14 +25,8 @@ describe('Sheets mount binding', () => {
   it('launches a captured selection through the supplied host without a provider or save action', async () => {
     const f = workbookFixture()
     fixtures.push(f)
-    const requestAgent = vi.fn(),
-      publishOutput = vi.fn()
-    const binding = createSheetsAgentBinding('tab', {
-      requestAgent,
-      publishOutput,
-      prepareOutputUndo: vi.fn(),
-      undoOutputs: vi.fn(),
-    })
+    const requestAgent = vi.fn()
+    const binding = createSheetsAgentBinding('tab', { requestAgent })
     binding.register(f.surface)
     expect(binding.launch({ selection: { sheetId: 'data', a1: 'B2:C3' } })).toBe(true)
     expect(requestAgent).toHaveBeenCalledWith(
@@ -50,10 +39,8 @@ describe('Sheets mount binding', () => {
     )
     const launch = requestAgent.mock.calls[0]![0]
     expect(
-      value(await binding.surface.inspect({ ...f.request(), selectionId: launch.selectionId }))
-        .selection?.summary,
+      value(await binding.surface.inspect({ selectionId: launch.selectionId })).selection?.summary,
     ).toBe('data!B2:C3')
-    expect(publishOutput).not.toHaveBeenCalled()
     binding.dispose()
     expect(binding.launch()).toBe(false)
   })
@@ -61,12 +48,7 @@ describe('Sheets mount binding', () => {
     const f = workbookFixture()
     fixtures.push(f)
     const requestAgent = vi.fn()
-    const binding = createSheetsAgentBinding('tab', {
-      requestAgent,
-      publishOutput: vi.fn(),
-      prepareOutputUndo: vi.fn(),
-      undoOutputs: vi.fn(),
-    })
+    const binding = createSheetsAgentBinding('tab', { requestAgent })
     binding.register(f.surface)
     const selection = { sheetId: 'data', a1: 'B2:C3' }
     expect(binding.launch({ selection, presetId: 'sheets.translate:Deutsch' })).toBe(true)
@@ -111,17 +93,15 @@ describe('Sheets mount binding', () => {
     const binding = createSheetsAgentBinding('tab')
     binding.releaseSelection('before-start')
     binding.register(f.surface)
-    const kept = value(f.surface.captureSelection({ sheetId: 'data', a1: 'B2' })).selectionId
-    const dropped = value(f.surface.captureSelection({ sheetId: 'data', a1: 'C3' })).selectionId
+    const kept = f.surface.captureSelection({ sheetId: 'data', a1: 'B2' })!
+    const dropped = f.surface.captureSelection({ sheetId: 'data', a1: 'C3' })!
     binding.releaseSelection(dropped)
     binding.releaseSelection('unknown')
-    expect(await f.surface.inspect({ ...f.request(), selectionId: dropped })).toMatchObject({
+    expect(await f.surface.inspect({ selectionId: dropped })).toMatchObject({
       ok: false,
-      code: 'expired',
+      code: 'stale',
     })
-    expect(
-      value(await f.surface.inspect({ ...f.request(), selectionId: kept })).selection?.summary,
-    ).toBe('data!B2')
+    expect(value(await f.surface.inspect({ selectionId: kept })).selection?.summary).toBe('data!B2')
     binding.dispose()
     expect(() => binding.releaseSelection(kept)).not.toThrow()
   })

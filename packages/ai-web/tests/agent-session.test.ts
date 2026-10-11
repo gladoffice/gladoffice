@@ -15,6 +15,8 @@ function session(surface: AgentSurface, fetch: typeof globalThis.fetch, sessionI
   sessions.push(value)
   return value
 }
+const appendThenDone = () =>
+  vi.fn().mockResolvedValueOnce(response('', true)).mockResolvedValueOnce(response('Done'))
 afterEach(async () => {
   for (const value of sessions.splice(0)) await value.dispose()
   store.set.mockReset()
@@ -38,10 +40,7 @@ describe('shared agent session with the real loop', () => {
   it('explicit Send runs the real AgentLoop with frozen selection and attachments', async () => {
     await setConfiguration(config)
     const editorState = editor()
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce(response('', true))
-      .mockResolvedValueOnce(response('Done'))
+    const fetch = appendThenDone()
     const agent = session(editorState.surface, fetch)
     const result = await agent.send({
       text: 'Append',
@@ -50,57 +49,67 @@ describe('shared agent session with the real loop', () => {
         { id: 'attachment-1', name: 'photo.png', image: { base64: 'AA==', mime: 'image/png' } },
       ],
     })
-    expect(result).toMatchObject({ accepted: true, outcome: 'finished', text: 'Done' })
+    expect(result).toMatchObject({
+      accepted: true,
+      outcome: 'finished',
+      text: 'Done',
+      changes: ['Appended text'],
+    })
     expect(editorState.document()).toBe('base AI')
     expect(fetch).toHaveBeenCalledTimes(2)
     expect(editorState.surface.beginRun).toHaveBeenCalledWith(
-      expect.objectContaining({ attachmentIds: ['attachment-1'] }),
+      expect.objectContaining({ selectionId: 'saved-selection', attachmentIds: ['attachment-1'] }),
     )
     expect(agent.snapshot.context?.selection?.id).toBe('saved-selection')
-    expect(agent.snapshot.receipts).toHaveLength(1)
+    expect(agent.snapshot.runs).toEqual([
+      { runId: result.runId, changes: ['Appended text'], undone: false },
+    ])
     expect(agent.snapshot.messages[0]).toMatchObject({
       role: 'user',
       images: [{ base64: 'AA==', mime: 'image/png' }],
     })
     expect(JSON.stringify(agent.snapshot.messages)).toContain('attachment-1')
     expect(JSON.stringify(agent.snapshot.messages)).toContain('photo.png')
+  })
+  it('provider keys never enter session state, editor calls or errors', async () => {
+    await setConfiguration(config)
+    const editorState = editor()
+    const agent = session(editorState.surface, appendThenDone())
+    await agent.send({ text: 'Append' })
     expect(JSON.stringify(agent.snapshot)).not.toContain(config.apiKey)
-    for (const method of [
-      'inspect',
-      'setAccess',
-      'beginRun',
-      'execute',
-      'endRun',
-      'verifyResponse',
-    ] as const)
+    for (const method of ['inspect', 'beginRun', 'execute', 'endRun', 'verifyResponse'] as const)
       expect(JSON.stringify(vi.mocked(editorState.surface[method]!).mock.calls)).not.toContain(
         config.apiKey,
       )
   })
-  it('cancel reconciles an already committed edit from the authoritative ledger', async () => {
+  it('Stop keeps the changes already made and lists them for undo', async () => {
     await setConfiguration(config)
     const editorState = editor()
-    editorState.acknowledgement.pending = deferred<void>()
     const fetch = vi.fn().mockResolvedValueOnce(response('', true))
     const agent = session(editorState.surface, fetch)
+    const execute = vi.mocked(editorState.surface.execute).getMockImplementation()!
+    const gate = deferred<void>()
+    vi.mocked(editorState.surface.execute).mockImplementationOnce(async (request) => {
+      const reply = await execute(request)
+      await gate.promise
+      return reply
+    })
     const sending = agent.send({ text: 'Append' })
     await vi.waitFor(() => expect(editorState.document()).toBe('base AI'))
     const stopping = agent.stop()
     expect(agent.snapshot.status).toBe('stopping')
-    let settled = false
-    void stopping.then(() => {
-      settled = true
-    })
-    await new Promise((done) => setTimeout(done, 0))
-    expect(settled).toBe(false)
-    editorState.acknowledgement.pending.resolve()
+    gate.resolve()
     await stopping
-    expect(await sending).toMatchObject({ accepted: true, outcome: 'canceled' })
-    expect(agent.snapshot.receipts).toHaveLength(1)
+    const result = await sending
+    expect(result).toMatchObject({ accepted: true, outcome: 'canceled' })
+    expect(agent.snapshot.runs).toHaveLength(1)
     expect(agent.snapshot.status).toBe('idle')
+    expect(editorState.surface.endRun).toHaveBeenCalledOnce()
     expect(fetch).toHaveBeenCalledOnce()
+    expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' })
+    expect(editorState.document()).toBe('base')
   })
-  it('provider revocation cancels prepared tools before storage settles', async () => {
+  it('provider revocation stops the run before the next tool call', async () => {
     await setConfiguration(config)
     const editorState = editor()
     editorState.prepare.pending = deferred<void>()
@@ -115,41 +124,41 @@ describe('shared agent session with the real loop', () => {
     expect(agent.snapshot.status).toBe('stopping')
     editorState.prepare.pending.resolve()
     expect((await sending).outcome).toBe('canceled')
-    expect(editorState.document()).toBe('base')
-    expect(agent.snapshot.receipts).toEqual([])
+    expect(fetch).toHaveBeenCalledOnce()
     storage.resolve()
     await forgetting
   })
-  it('an indeterminate end acknowledgement blocks Send until reconciliation succeeds', async () => {
+  it('an editor that stops answering ends the run with a clear error', async () => {
     await setConfiguration(config)
     const editorState = editor()
-    vi.mocked(editorState.surface.endRun)
-      .mockReset()
-      .mockImplementationOnce(async () => ({
-        ok: false,
-        code: 'indeterminate',
-        message: config.apiKey,
-      }))
-    const fetch = vi.fn().mockResolvedValue(response('Done'))
-    const agent = session(editorState.surface, fetch)
-    const result = await agent.send({ text: 'Read' })
-    expect(result.outcome).toBe('indeterminate')
-    expect((await agent.send({ text: 'Do more' })).accepted).toBe(false)
-    expect(fetch).toHaveBeenCalledOnce()
-    vi.mocked(editorState.surface.queryRun).mockResolvedValueOnce({
-      ok: true,
-      value: {
-        runId: result.runId,
-        status: 'finished',
-        current: editorState.stamp(),
-        receipts: [],
-      },
+    vi.mocked(editorState.surface.execute).mockResolvedValueOnce({
+      ok: false,
+      code: 'timeout',
+      message: 'The editor did not respond.',
     })
-    await agent.reconcile()
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(response('', true))
+      .mockResolvedValue(response('More'))
+    const agent = session(editorState.surface, fetch)
+    const result = await agent.send({ text: 'Append' })
+    expect(result).toMatchObject({ outcome: 'error', error: 'The editor did not respond.' })
     expect(agent.snapshot.status).toBe('idle')
-    expect(JSON.stringify(agent.snapshot)).not.toContain(config.apiKey)
+    expect(editorState.surface.endRun).toHaveBeenCalledOnce()
+    expect(fetch).toHaveBeenCalledOnce()
+    expect((await agent.send({ text: 'Again' })).accepted).toBe(true)
   })
-  it('a delayed response verifier cannot restart a revoked run', async () => {
+  it('Undo run reports not-latest when a later edit came first', async () => {
+    await setConfiguration(config)
+    const editorState = editor()
+    const agent = session(editorState.surface, appendThenDone())
+    const result = await agent.send({ text: 'Append' })
+    editorState.editManually('base AI and mine')
+    expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'not-latest' })
+    expect(editorState.document()).toBe('base AI and mine')
+    expect(agent.snapshot.runs[0]!.undone).toBe(false)
+  })
+  it('asynchronous verification cannot restart a canceled run', async () => {
     await setConfiguration(config)
     const editorState = editor()
     const verification = deferred<Reply<string | null>>()
@@ -159,15 +168,15 @@ describe('shared agent session with the real loop', () => {
     const sending = agent.send({ text: 'Read' })
     await vi.waitFor(() => expect(editorState.surface.verifyResponse).toHaveBeenCalledOnce())
     await forgetConfiguration()
-    expect((await sending).outcome).toBe('canceled')
     verification.resolve({ ok: true, value: 'Do more work' })
+    expect((await sending).outcome).toBe('canceled')
     await new Promise((done) => setTimeout(done, 0))
     expect(fetch).toHaveBeenCalledOnce()
   })
-  it('two editor sessions retain isolated context, conversation and receipt history', async () => {
+  it('two editor sessions keep separate context, history and runs', async () => {
     await setConfiguration(config)
-    const a = editor('a')
-    const b = editor('b')
+    const a = editor()
+    const b = editor()
     const fetchA = vi
       .fn()
       .mockResolvedValueOnce(response('', true))
@@ -177,28 +186,23 @@ describe('shared agent session with the real loop', () => {
     const sessionB = session(b.surface, fetchB, 'b')
     await sessionA.send({ text: 'Change A', selectionId: 'selection-a' })
     await sessionB.send({ text: 'Read B', selectionId: 'selection-b' })
-    expect(sessionA.snapshot.receipts).toHaveLength(1)
-    expect(sessionB.snapshot.receipts).toEqual([])
+    expect(sessionA.snapshot.runs).toHaveLength(1)
+    expect(sessionB.snapshot.runs).toEqual([])
     expect(JSON.stringify(sessionB.snapshot.messages)).not.toContain('Change A')
     expect(sessionA.snapshot.context?.selection?.id).toBe('selection-a')
     expect(sessionB.snapshot.context?.selection?.id).toBe('selection-b')
   })
-  it('undo remains available without a provider and delegates to the editor', async () => {
+  it('undo remains available without a provider and never saves', async () => {
     await setConfiguration(config)
     const editorState = editor()
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce(response('', true))
-      .mockResolvedValueOnce(response('Done'))
+    const fetch = appendThenDone()
     const agent = session(editorState.surface, fetch)
     const result = await agent.send({ text: 'Append' })
     await forgetConfiguration()
-    expect(await agent.undo({ runId: result.runId })).toMatchObject({
-      ok: true,
-      value: { status: 'undone' },
-    })
+    expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' })
     expect(editorState.document()).toBe('base')
-    expect(agent.snapshot.undoneReceiptIds).toHaveLength(1)
+    expect(agent.snapshot.runs[0]!.undone).toBe(true)
+    expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'gone' })
     expect(fetch).toHaveBeenCalledTimes(2)
   })
   it('busy or unconfigured Send is rejected before acceptance without losing a draft', async () => {
@@ -232,70 +236,38 @@ describe('shared agent session with the real loop', () => {
     expect(fetch).not.toHaveBeenCalled()
     expect(editorState.surface.endRun).toHaveBeenCalledOnce()
   })
-  it('a lost begin acknowledgement is reconciled before another run can start', async () => {
+  it('a refused begin leaves no run and no provider request', async () => {
     await setConfiguration(config)
     const editorState = editor()
-    const begin = vi.mocked(editorState.surface.beginRun).getMockImplementation()!
-    vi.mocked(editorState.surface.beginRun).mockImplementationOnce(async (request) => {
-      await begin(request)
-      throw new Error(config.apiKey)
+    vi.mocked(editorState.surface.beginRun).mockResolvedValueOnce({
+      ok: false,
+      code: 'busy',
+      message: 'Another AI run is active in this editor.',
     })
     const fetch = vi.fn()
     const agent = session(editorState.surface, fetch)
     const result = await agent.send({ text: 'Prepare' })
-    expect(result.accepted).toBe(false)
-    expect(editorState.surface.endRun).toHaveBeenCalledOnce()
+    expect(result).toMatchObject({
+      accepted: false,
+      error: 'Another AI run is active in this editor.',
+    })
+    expect(editorState.surface.endRun).not.toHaveBeenCalled()
     expect(fetch).not.toHaveBeenCalled()
     expect(agent.snapshot.status).toBe('idle')
   })
-  it('a lost undo acknowledgement replays the exact undo request rather than querying the run', async () => {
+  it('dispose waits for a pending undo', async () => {
     await setConfiguration(config)
     const editorState = editor()
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce(response('', true))
-      .mockResolvedValueOnce(response('Done'))
-    const agent = session(editorState.surface, fetch)
-    const run = await agent.send({ text: 'Append' })
-    const undo = vi.mocked(editorState.surface.undo).getMockImplementation()!
-    let receipt: Awaited<ReturnType<AgentSurface['undo']>>
-    vi.mocked(editorState.surface.undo)
-      .mockImplementationOnce(async (request) => {
-        receipt = await undo(request)
-        throw new Error('Lost acknowledgement')
-      })
-      .mockImplementationOnce(async () => receipt)
-    expect(await agent.undo({ runId: run.runId })).toMatchObject({
-      ok: false,
-      code: 'indeterminate',
-    })
-    expect(agent.snapshot.status).toBe('indeterminate')
-    expect((await agent.send({ text: 'Wait' })).accepted).toBe(false)
-    await agent.reconcile()
-    expect(editorState.surface.queryRun).not.toHaveBeenCalled()
-    expect(vi.mocked(editorState.surface.undo).mock.calls[1]![0]).toEqual(
-      vi.mocked(editorState.surface.undo).mock.calls[0]![0],
-    )
-    expect(agent.snapshot.status).toBe('idle')
-    expect(agent.snapshot.undoneReceiptIds).toHaveLength(1)
-  })
-  it('dispose waits for a pending explicit undo instead of claiming a settled editor', async () => {
-    await setConfiguration(config)
-    const editorState = editor()
-    const fetch = vi
-      .fn()
-      .mockResolvedValueOnce(response('', true))
-      .mockResolvedValueOnce(response('Done'))
-    const agent = session(editorState.surface, fetch)
+    const agent = session(editorState.surface, appendThenDone())
     const run = await agent.send({ text: 'Append' })
     const gate = deferred<void>()
-    const undo = vi.mocked(editorState.surface.undo).getMockImplementation()!
-    vi.mocked(editorState.surface.undo).mockImplementationOnce(async (request) => {
+    const undo = vi.mocked(editorState.surface.undoRun).getMockImplementation()!
+    vi.mocked(editorState.surface.undoRun).mockImplementationOnce(async (request) => {
       await gate.promise
       return undo(request)
     })
-    const undoing = agent.undo({ runId: run.runId })
-    await vi.waitFor(() => expect(editorState.surface.undo).toHaveBeenCalledOnce())
+    const undoing = agent.undo(run.runId)
+    await vi.waitFor(() => expect(editorState.surface.undoRun).toHaveBeenCalledOnce())
     expect(agent.snapshot.status).toBe('preparing')
     let disposed = false
     const disposing = agent.dispose().then(() => {
@@ -375,43 +347,5 @@ describe('shared agent session with the real loop', () => {
     expect(JSON.stringify(secondRequest)).toContain('Same trusted batch instruction')
     expect(JSON.stringify(secondRequest)).toContain('captured batch-context')
     expect(JSON.stringify(agent.snapshot.messages)).not.toContain('queue summary')
-  })
-  it('reports cancellation from the authoritative end ledger even without a local Stop', async () => {
-    await setConfiguration(config)
-    const editorState = editor()
-    const end = vi.mocked(editorState.surface.endRun).getMockImplementation()!
-    vi.mocked(editorState.surface.endRun).mockImplementationOnce((request) =>
-      end({ ...request, outcome: 'canceled' }),
-    )
-    const agent = session(editorState.surface, vi.fn().mockResolvedValue(response('Read')))
-    expect((await agent.send({ text: 'Read' })).outcome).toBe('canceled')
-  })
-  it('coalesces concurrent reconciliation so a late duplicate cannot overwrite a newer run', async () => {
-    await setConfiguration(config)
-    const editorState = editor()
-    vi.mocked(editorState.surface.endRun).mockResolvedValueOnce({
-      ok: false,
-      code: 'indeterminate',
-      message: 'lost',
-    })
-    const agent = session(editorState.surface, vi.fn().mockResolvedValue(response('Read')))
-    const result = await agent.send({ text: 'Read' })
-    const pending = deferred<Reply<import('@gladoffice/platform').RunState>>()
-    vi.mocked(editorState.surface.queryRun).mockReturnValueOnce(pending.promise)
-    const first = agent.reconcile()
-    const second = agent.reconcile()
-    expect(editorState.surface.queryRun).toHaveBeenCalledOnce()
-    pending.resolve({
-      ok: true,
-      value: {
-        runId: result.runId,
-        status: 'finished',
-        current: editorState.stamp(),
-        receipts: [],
-      },
-    })
-    await first
-    await second
-    expect(agent.snapshot.status).toBe('idle')
   })
 })

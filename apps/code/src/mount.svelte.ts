@@ -12,7 +12,6 @@ import {
 } from '@gladoffice/platform'
 import CodeEditor from './CodeEditor.svelte'
 import { createTextAgentSurface } from './agent/surface'
-import { createCodeOutputReservation } from './output-reservation'
 import { loadStrings, translate } from './strings'
 import './code.css'
 
@@ -104,17 +103,13 @@ export async function mountEditor(
   if (context.agentSessionId) {
     flushSync()
     agent = createTextAgentSurface({
-      sessionId: context.agentSessionId,
       view: () => view,
       file: () => ({ name, encoding: decoded.encoding, bom: decoded.bom }),
     })
   }
-  const reservation = createCodeOutputReservation({ view: () => view, edited: () => edited })
 
   return {
-    reserveAgentOutput: async () => reservation.reserve(),
     async save(): Promise<OfficeFile> {
-      reservation.assertWritable()
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && !edited) return original
       return {
@@ -143,7 +138,6 @@ export async function mountEditor(
     ...(agent ? { agent } : {}),
     dispose: () => {
       agent?.dispose()
-      reservation.dispose()
       void unmount(app)
     },
   }

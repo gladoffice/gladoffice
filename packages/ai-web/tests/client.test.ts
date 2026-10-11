@@ -7,7 +7,6 @@ import {
   setConfiguration,
   validateConfiguration,
 } from '../src/settings'
-import { createLegacyAiBridge } from '../src/legacy'
 import type { AiConfiguration, CompletionRequest } from '../src/types'
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -250,13 +249,13 @@ describe('explicit local key storage', () => {
       }),
     )
     vi.stubGlobal('fetch', fetch)
-    const bridge = createLegacyAiBridge()
-    expect(await bridge.aiChat({ system: '', user: 'Hi', settings: {} as never })).toEqual({
-      ok: true,
-      content: 'Memory key worked',
+    const remembered = await getConfiguration()
+    const reply = await complete(remembered!, {
+      system: '',
+      messages: [{ role: 'user', text: 'Hi' }],
     })
+    expect(reply.text).toBe('Memory key worked')
     expect(fetch.mock.calls[0]![1].headers.authorization).toBe(`Bearer ${config.apiKey}`)
-    bridge.dispose()
   })
   it('revokes the memory key immediately when persistent forgetting fails', async () => {
     storage()
@@ -269,13 +268,6 @@ describe('explicit local key storage', () => {
     expect(await getConfiguration()).toBeNull()
     expect(await getConfiguration()).toBeNull()
     expect(store.get).toHaveBeenCalledTimes(reads)
-    const fetch = vi.fn()
-    vi.stubGlobal('fetch', fetch)
-    const bridge = createLegacyAiBridge()
-    const result = await bridge.aiChat({ system: '', user: 'Hi', settings: {} as never })
-    expect(result.ok).toBe(false)
-    expect(fetch).not.toHaveBeenCalled()
-    bridge.dispose()
   })
   it('does not resurrect a forgotten key from a previously started storage read', async () => {
     storage()
@@ -319,17 +311,5 @@ describe('explicit local key storage', () => {
     await getConfiguration()
     await forgetConfiguration()
     expect(fetch).not.toHaveBeenCalled()
-  })
-  it('legacy bridge keeps actual keys out of settings and rejects unconfigured sends', async () => {
-    storage()
-    const bridge = createLegacyAiBridge()
-    const fetch = vi.fn()
-    vi.stubGlobal('fetch', fetch)
-    const result = await bridge.aiChat({ system: '', user: 'Hi', settings: {} as never })
-    expect(result.ok).toBe(false)
-    expect(fetch).not.toHaveBeenCalled()
-    await setConfiguration(config)
-    expect(JSON.stringify(await bridge.getAiSettings())).not.toContain(config.apiKey)
-    bridge.dispose()
   })
 })

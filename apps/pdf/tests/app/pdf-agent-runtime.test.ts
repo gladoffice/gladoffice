@@ -6,6 +6,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import {
   createAgentSession,
@@ -104,7 +105,11 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
     );
   });
   surface = createPdfAgentSurface({ sessionId: 'pdf-runtime' });
-  agent = createAgentSession({ sessionId: 'pdf-runtime', surface, fetch: fetchMock });
+  agent = createAgentSession({
+    sessionId: 'pdf-runtime',
+    surface: createPdfSharedSurface(surface, 'pdf-runtime'),
+    fetch: fetchMock,
+  });
   await agent.inspect();
   expect(fetchMock).not.toHaveBeenCalled();
   await setConfiguration({
@@ -118,7 +123,7 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
     text: 'Rotate page two clockwise, fill Name with Ada, and add the review note.',
   });
   expect(result.outcome).toBe('finished');
-  expect(result.receipts).toHaveLength(3);
+  expect(result.changes).toHaveLength(3);
   expect(fetchMock).toHaveBeenCalledTimes(2);
   expect(getPlatform).not.toHaveBeenCalled();
   expect(JSON.stringify(result)).not.toContain('PROVIDER_KEY_SENTINEL');
@@ -144,14 +149,8 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
     },
     false,
   );
-  const undone = await agent.undo({ runId: result.runId! });
-  expect(undone).toMatchObject({
-    ok: true,
-    value: {
-      status: 'undone',
-      undoneReceiptIds: [expect.any(String), expect.any(String), expect.any(String)],
-    },
-  });
+  // The PDF run ledger still undoes selectively under later manual work.
+  expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' });
   const afterUndo = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
   try {
     expect(afterUndo.pageInfo(1).rotation).toBe(0);

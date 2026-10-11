@@ -103,11 +103,8 @@ async function fixture(replies: Response[]) {
   const session = createAgentSession({ surface: mount.surface, sessionId: 'dock-session', fetch })
   const model = createAgentPanelModel(session)
   const presets = await loadDocsAgentPresets('en')
-  const inspected = await session.inspect()
-  if (!inspected.ok) throw new Error(inspected.message)
   const launcher = createAgentPanelLauncher({
     sessionId: 'dock-session',
-    sourceGeneration: inspected.value.stamp.sourceGeneration,
     session,
     model,
     resolvePreset: (id) => presets.find((preset) => preset.id === id),
@@ -174,10 +171,7 @@ it('Docs ribbon, review and context menu AI actions launch trusted presets: Poli
   expect(f.userText()).toContain('selected words')
   expect(texts(f)).toEqual(['Original polished words remain.', 'Another paragraph stays intact.'])
   if (!reply.ok || reply.value.kind !== 'sent') throw new Error('not sent')
-  expect(await f.session.undo({ runId: reply.value.run.runId })).toMatchObject({
-    ok: true,
-    value: { status: 'undone' },
-  })
+  expect(await f.session.undo(reply.value.run.runId)).toEqual({ ok: true, value: 'undone' })
   expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
 })
 
@@ -205,7 +199,7 @@ it('Docs ribbon, review and context menu AI actions launch trusted presets: Tidy
   expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
   f.controller.editor.state.doc.forEach((node) => expect(node.attrs.align).toBe('center'))
   if (!reply.ok || reply.value.kind !== 'sent') throw new Error('not sent')
-  await f.session.undo({ runId: reply.value.run.runId })
+  await f.session.undo(reply.value.run.runId)
   f.controller.editor.state.doc.forEach((node) => expect(node.attrs.align).not.toBe('center'))
 })
 

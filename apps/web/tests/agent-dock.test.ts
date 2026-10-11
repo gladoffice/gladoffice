@@ -112,7 +112,7 @@ describe('agent dock controller', () => {
     expect(b.session.send).not.toHaveBeenCalled()
   })
 
-  it('launch binds the inspected source generation and replaces a stale launcher', async () => {
+  it('one launcher per tab session routes editor launches', async () => {
     const { controller, open, createLauncher } = setup()
     const a = fakeSession('s-a')
     controller.sync([source('a', a.session)], 'a')
@@ -122,33 +122,12 @@ describe('agent dock controller', () => {
     const model = controller.model('a')!
     expect(model.snapshot.queue.map((item) => item.selectionId)).toEqual(['sel-1'])
     expect(model.snapshot.activeId).toBe('r1')
-    expect(createLauncher).toHaveBeenCalledTimes(1)
-    expect(createLauncher.mock.calls[0][0].sourceGeneration).toBe(1)
-    // An identical replay shares the first outcome without a second launcher.
-    expect(await controller.launch('a', compose('s-a', 'r1', 'sel-1'))).toEqual(first)
-    expect(createLauncher).toHaveBeenCalledTimes(1)
-    a.setGeneration(2)
-    const replaced = await controller.launch('a', compose('s-a', 'r2', 'sel-2'))
-    expect(replaced).toEqual({ ok: true, value: { kind: 'composed' } })
-    expect(createLauncher).toHaveBeenCalledTimes(2)
-    expect(createLauncher.mock.calls[1][0].sourceGeneration).toBe(2)
-    expect(a.session.send).not.toHaveBeenCalled()
-  })
-
-  it('a launch on an unchanged source inspects the editor once', async () => {
-    const { controller, createLauncher } = setup()
-    const a = fakeSession('s-a')
-    controller.sync([source('a', a.session)], 'a')
-    await controller.launch('a', compose('s-a', 'r1', 'sel-1'))
+    model.removeQueued('r1')
     a.session.inspect.mockClear()
-    controller.model('a')!.removeQueued('r1')
-    expect(await controller.launch('a', compose('s-a', 'r2', 'sel-2'))).toEqual({
-      ok: true,
-      value: { kind: 'composed' },
-    })
-    expect(a.session.inspect).toHaveBeenCalledTimes(1)
-    expect(a.session.inspect).toHaveBeenCalledWith({ selectionId: 'sel-2' })
+    expect(await controller.launch('a', compose('s-a', 'r2', 'sel-2'))).toEqual(first)
     expect(createLauncher).toHaveBeenCalledTimes(1)
+    expect(a.session.inspect).toHaveBeenCalledExactlyOnceWith({ selectionId: 'sel-2' })
+    expect(a.session.send).not.toHaveBeenCalled()
   })
 
   it('launch failures leave the composer untouched and are reported once', async () => {
@@ -175,6 +154,27 @@ describe('agent dock controller', () => {
     expect(open).not.toHaveBeenCalled()
     // Unknown tabs fail without throwing.
     expect((await controller.launch('missing', compose('s-x', 'r4'))).ok).toBe(false)
+  })
+
+  it('a launch whose tab becomes inactive while it inspects is refused', async () => {
+    const { controller, open } = setup()
+    const a = fakeSession('s-a')
+    const b = fakeSession('s-b')
+    const sources = [source('a', a.session), source('b', b.session)]
+    controller.sync(sources, 'a')
+    const inspect = a.session.inspect.getMockImplementation()!
+    let release!: () => void
+    a.session.inspect.mockImplementationOnce(async (options) => {
+      await new Promise<void>((resolve) => (release = resolve))
+      return inspect(options)
+    })
+    const pending = controller.launch('a', compose('s-a', 'r1', 'sel'))
+    await vi.waitFor(() => expect(release).toBeDefined())
+    controller.sync(sources, 'b')
+    release()
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(controller.model('a')!.snapshot.queue).toEqual([])
+    expect(open).not.toHaveBeenCalled()
   })
 
   it('send-preset resolves only trusted presets for the tab kind', async () => {

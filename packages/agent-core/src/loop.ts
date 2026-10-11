@@ -271,7 +271,7 @@ const MAX_ALL_ERROR_TURNS = 8
 
 /**
  * Backoff schedule for in-place same-turn retries on empty-stream errors.
- * The "(empty stream)" suffix is a cross-layer contract with the ai-provider
+ * The "(empty stream)" suffix is a cross-layer contract with the provider
  * protocols: the gateway closed the SSE stream without content, tool calls, or
  * message framing — a transient soft-failure. The turn produced nothing and
  * history is untouched, so re-sending the identical request is idempotent;

@@ -102,7 +102,7 @@ it('PDF agent rotation run undo preserves later unrelated manual work', async ()
 });
 
 function rotateRequest(
-  expected: import('@gladoffice/platform').DocumentStamp,
+  expected: import('@/app/ai/run-contract').DocumentStamp,
   operationId = 'rotation',
   pages = [1],
   quarterTurns = 1,

@@ -1,27 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentAccess, AgentSurface, Reply } from '@gladoffice/platform'
+import type { AgentSurface, Reply } from '@gladoffice/platform'
 import type { createArtboardAgentSurface } from './surface'
 
 type Surface = ReturnType<typeof createArtboardAgentSurface>
-type Method = Exclude<keyof AgentSurface, 'setAccess'>
+type Method = keyof AgentSurface
 
 /**
  * The agent surface, loaded on first use (docs/spec/agent-editors.md): its tools,
- * validator and font manifest stay out of the editor's first chunk. Until a provider is
- * available, access changes are answered here without loading anything.
+ * validator and font manifest stay out of the editor's first chunk.
  */
-export function createLazyArtboardAgentSurface(sessionId: string): AgentSurface & {
-  dispose(): void
-} {
+export function createLazyArtboardAgentSurface(): AgentSurface & { dispose(): void } {
   let disposed = false
-  let access: AgentAccess = { generation: 0, available: false }
   let loading: Promise<Surface> | undefined
   const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
   const load = () =>
-    (loading ??= import('./surface').then(async ({ createArtboardAgentSurface }) => {
-      const surface = createArtboardAgentSurface({ sessionId })
+    (loading ??= import('./surface').then(({ createArtboardAgentSurface }) => {
+      const surface = createArtboardAgentSurface()
       if (disposed) surface.dispose()
-      else await surface.setAccess(access)
       return surface
     }))
   const call =
@@ -39,16 +34,8 @@ export function createLazyArtboardAgentSurface(sessionId: string): AgentSurface 
     beginRun: call('beginRun'),
     execute: call('execute'),
     endRun: call('endRun'),
-    queryRun: call('queryRun'),
-    undo: call('undo'),
-    reconcileUndo: call('reconcileUndo'),
+    undoRun: call('undoRun'),
     verifyResponse: call('verifyResponse'),
-    async setAccess(next) {
-      if (disposed) return closed
-      access = next
-      if (!loading && !next.available) return { ok: true, value: [] }
-      return (await load()).setAccess(next)
-    },
     dispose() {
       if (disposed) return
       disposed = true

@@ -10,7 +10,7 @@ import type {
   AgentSessionSnapshot,
   AgentSessionRunResult,
 } from '../src/agent-session'
-import type { AgentReceipt } from '@gladoffice/platform'
+import type { AgentRunRecord } from '../src/agent-session'
 import { agentPanelEnglish } from '../src/agent-panel-strings'
 import { LANGS } from '@gladoffice/i18n'
 import { createAgentPanelLocale } from '../src/agent-panel-locale'
@@ -28,13 +28,11 @@ function fakeSession() {
     access: { available: true, generation: 1 },
     context: null,
     messages: [],
-    receipts: [],
-    current: null,
+    runs: [],
     runId: null,
     text: '',
     error: null,
     tools: [],
-    undoneReceiptIds: [],
   }
   const listeners = new Set<(value: typeof snapshot) => void>()
   return {
@@ -56,15 +54,11 @@ function fakeSession() {
       runId: '',
       outcome: 'error',
       text: '',
-      receipts: [],
+      changes: [],
       error: 'Rejected',
     })),
     stop: vi.fn(async () => {}),
-    undo: vi.fn<AgentSession['undo']>(async () => ({
-      ok: true,
-      value: { status: 'undone', undoneReceiptIds: [], current: null },
-    })),
-    reconcile: vi.fn(async () => {}),
+    undo: vi.fn<AgentSession['undo']>(async () => ({ ok: true, value: 'undone' })),
     deactivate: vi.fn(async () => {}),
     dispose: vi.fn(async () => {}),
   }
@@ -143,24 +137,15 @@ async function settle() {
   await Promise.resolve()
   flushSync()
 }
-function receipt(id = 'receipt-1', runId = 'run-1'): AgentReceipt {
-  return {
-    id,
-    runId,
-    operationId: `op-${id}`,
-    summary: `Change ${id}`,
-    undo: 'tail-only',
-    kind: 'source-edit',
-    before: { sessionId: 'session', sourceGeneration: 1, revision: 'r1' },
-    after: { sessionId: 'session', sourceGeneration: 1, revision: 'r2' },
-  }
+function run(runId = 'run-1', changes = ['Change receipt-1']): AgentRunRecord {
+  return { runId, changes, undone: false }
 }
 const finished = (overrides: Partial<AgentSessionRunResult> = {}): AgentSessionRunResult => ({
   accepted: true,
   runId: 'run-1',
   outcome: 'finished',
   text: 'Done',
-  receipts: [],
+  changes: [],
   error: null,
   ...overrides,
 })
@@ -223,61 +208,55 @@ it('streaming updates preserve the next draft and do not duplicate transcript te
   expect(session.send).toHaveBeenCalledTimes(1)
 })
 
-it('Stop stays pending until authoritative settlement and retains committed receipts', async () => {
+it('Stop stays pending until the run ends and keeps its changes listed', async () => {
   const { session, ui } = setup()
   const stopped = deferred<void>()
   session.stop.mockImplementationOnce(() => {
     session.emit({ status: 'stopping' })
     return stopped.promise
   })
-  session.emit({ status: 'running', runId: 'run-1', receipts: [receipt()] })
+  session.emit({ status: 'running', runId: 'run-1', runs: [run('run-0')] })
   flushSync()
   fireEvent.click(ui.getByRole('button', { name: 'Stop' }))
   flushSync()
   expect(ui.getByRole('status').textContent).toContain('checking completed changes')
   expect((ui.getByRole('button', { name: 'Stop' }) as HTMLButtonElement).disabled).toBe(true)
-  expect((ui.getByRole('button', { name: 'Undo change' }) as HTMLButtonElement).disabled).toBe(true)
+  expect((ui.getByRole('button', { name: 'Undo run' }) as HTMLButtonElement).disabled).toBe(true)
   session.emit({ status: 'idle' })
   stopped.resolve()
   await settle()
-  expect((ui.getByRole('button', { name: 'Undo change' }) as HTMLButtonElement).disabled).toBe(
-    false,
-  )
+  expect((ui.getByRole('button', { name: 'Undo run' }) as HTMLButtonElement).disabled).toBe(false)
   expect(ui.getByText('Change receipt-1')).toBeTruthy()
 })
 
-it('provider removal hides new AI actions but keeps receipt Undo available', async () => {
+it('provider removal hides new AI actions but keeps Undo run available', async () => {
   const { session, ui } = setup()
-  session.emit({ access: { available: false, generation: 2 }, receipts: [receipt()] })
+  session.emit({ access: { available: false, generation: 2 }, runs: [run()] })
   flushSync()
   expect(ui.queryByRole('button', { name: 'Send' })).toBeNull()
   expect(ui.queryByRole('textbox')).toBeNull()
-  fireEvent.click(ui.getByRole('button', { name: 'Undo change' }))
+  fireEvent.click(ui.getByRole('button', { name: 'Undo run' }))
   await settle()
-  expect(session.undo).toHaveBeenCalledWith({ receiptId: 'receipt-1' })
+  expect(session.undo).toHaveBeenCalledWith('run-1')
   expect(session.send).not.toHaveBeenCalled()
 })
 
 it.each([
-  ['conflict', 'These changes overlap later work. Nothing was undone.'],
-  ['expired', 'Undo is no longer available for these changes.'],
-  ['indeterminate', 'The undo status is uncertain. Check it before continuing.'],
+  ['not-latest', agentPanelEnglish.undoConflict],
+  ['gone', agentPanelEnglish.undoExpired],
 ] as const)(
-  'per-tool and whole-run Undo display %s without dropping receipts',
+  'Undo run shows not-latest or gone without dropping the run: %s',
   async (status, message) => {
     const { session, ui } = setup()
-    session.emit({ receipts: [receipt(), receipt('receipt-2')] })
-    session.undo.mockResolvedValueOnce({
-      ok: true,
-      value: { status, undoneReceiptIds: [], current: null },
-    })
+    session.emit({ runs: [run('run-1', ['Change receipt-1', 'Change receipt-2'])] })
+    session.undo.mockResolvedValueOnce({ ok: true, value: status })
     flushSync()
     fireEvent.click(ui.getByRole('button', { name: 'Undo run' }))
     await settle()
-    expect(session.undo).toHaveBeenCalledWith({ runId: 'run-1' })
+    expect(session.undo).toHaveBeenCalledWith('run-1')
     expect(ui.getByRole('status').textContent).toBe(message)
-    expect(ui.getAllByRole('button', { name: 'Undo change' })).toHaveLength(2)
-    expect(ui.getByText('Undo is available only while these are the latest edits.')).toBeTruthy()
+    expect(ui.getByText('Change receipt-2')).toBeTruthy()
+    expect(ui.queryByRole('button', { name: 'Undo change' })).toBeNull()
   },
 )
 
@@ -391,17 +370,6 @@ it('panel text escapes model content and never starts resource requests', () => 
   flushSync()
   expect(ui.getAllByText(untrusted)).toHaveLength(2)
   expect(target.querySelector('img,iframe,script,a[href]')).toBeNull()
-})
-
-it('indeterminate settlement disables Send and Undo until explicit reconciliation', () => {
-  const { session, model, ui } = setup()
-  model.setDraft('Wait for certainty')
-  session.emit({ status: 'indeterminate', receipts: [receipt()] })
-  flushSync()
-  expect((ui.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
-  expect((ui.getByRole('button', { name: 'Undo run' }) as HTMLButtonElement).disabled).toBe(true)
-  fireEvent.click(ui.getByRole('button', { name: 'Check change status' }))
-  expect(session.reconcile).toHaveBeenCalledTimes(1)
 })
 
 it('unconfigured empty sessions render no AI controls', () => {

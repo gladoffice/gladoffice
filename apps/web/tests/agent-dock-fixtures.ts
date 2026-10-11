@@ -12,20 +12,17 @@ export function fakeSession(sessionId: string) {
     access: { available: true, generation: 1 },
     context: null,
     messages: [],
-    receipts: [],
-    current: null,
+    runs: [],
     runId: null,
     text: '',
     error: null,
     tools: [],
-    undoneReceiptIds: [],
   }
   const listeners = new Set<(value: AgentSessionSnapshot) => void>()
   const emit = (next: Partial<AgentSessionSnapshot>) => {
     snapshot = { ...snapshot, ...next }
     for (const listener of listeners) listener(snapshot)
   }
-  let contexts = 0
   const session = {
     get snapshot() {
       return snapshot
@@ -38,20 +35,11 @@ export function fakeSession(sessionId: string) {
     inspect: vi.fn<AgentSession['inspect']>(async (options = {}) => {
       if (inspectFails) return { ok: false, code: 'forbidden', message: 'Not ready' }
       const context: AgentContext = {
-        contextId: `context-${++contexts}`,
-        stamp: { sessionId, sourceGeneration: generation, revision: 'r1' },
-        document: '',
+        document: `${sessionId} generation ${generation}`,
         selection: options.selectionId
           ? { id: options.selectionId, summary: 'Captured words' }
           : null,
-        manifest: {
-          version: 1,
-          domain: 'text',
-          catalogRevision: '1',
-          policyRevision: 1,
-          tools: [],
-          systemPrompt: '',
-        },
+        manifest: { domain: 'text', tools: [], systemPrompt: '' },
       }
       emit({ context })
       return { ok: true, value: context }
@@ -61,12 +49,11 @@ export function fakeSession(sessionId: string) {
       runId: '',
       outcome: 'error',
       text: '',
-      receipts: [],
+      changes: [],
       error: 'Rejected',
     })),
     stop: vi.fn(async () => {}),
     undo: vi.fn(),
-    reconcile: vi.fn(async () => {}),
     deactivate: vi.fn(async () => {}),
     dispose: vi.fn(async () => {}),
     clear: vi.fn<AgentSession['clear']>(async () => {

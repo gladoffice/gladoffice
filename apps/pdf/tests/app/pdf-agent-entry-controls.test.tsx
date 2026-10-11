@@ -55,7 +55,7 @@ function dragSelection() {
   fireEvent(layer, new MouseEvent('pointerup', { bubbles: true, button: 0, ...point(13) }));
 }
 it('PDF native selection Ask AI preserves captured text after focus without sending', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   render(
     <>
       <TextLayer pageIndex={0} zoom={1} />
@@ -75,7 +75,7 @@ it('PDF native selection Ask AI preserves captured text after focus without send
     sessionId: 'entry',
     selectionId: expect.any(String),
   });
-  const context = await entry.surface.inspect({
+  const context = await surface.inspect({
     sessionId: 'entry',
     requestId: 'context',
     selectionId: request.selectionId,
@@ -84,7 +84,7 @@ it('PDF native selection Ask AI preserves captured text after focus without send
   expect(useDocumentStore.getState().dirty).toBe(false);
 });
 it('PDF preset opening prepares nothing remotely and an explicit preset sends once', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   render(<TextLayer pageIndex={0} zoom={1} />);
   dragSelection();
   const presets = await screen.findByText('Suggested prompts');
@@ -104,14 +104,14 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
   render(<TextLayer pageIndex={0} zoom={1} />);
   dragSelection();
   expect(screen.queryByText('Ask AI')).toBeNull();
-  await act(() => entry.surface.setAccess({ generation: 1, available: true }));
+  act(() => entry.setAvailable(true));
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
   act(() => useAnnotationStore.getState().setTextSelection(null));
   expect(screen.queryByText('Ask AI')).toBeNull();
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });
-  await act(() => entry.surface.setAccess({ generation: 2, available: false }));
+  act(() => entry.setAvailable(false));
   expect(screen.queryByText('Ask AI')).toBeNull();
   expect(requestAgent).not.toHaveBeenCalled();
 });
@@ -122,7 +122,7 @@ it('PDF ribbon has one-click document presets and follows live language and acce
     </Tooltip.Provider>,
   );
   expect(screen.queryByTestId('pdf-ai-ribbon')).toBeNull();
-  await act(() => entry.surface.setAccess({ generation: 1, available: true }));
+  act(() => entry.setAvailable(true));
   await screen.findByTestId('pdf-ai-ribbon');
   fireEvent.click(screen.getByText('Suggested prompts'));
   fireEvent.click(screen.getByRole('button', { name: 'Summarize' }));
@@ -141,7 +141,7 @@ it('PDF ribbon has one-click document presets and follows live language and acce
 });
 
 it('PDF cancelled native drags do not expose a captured AI action', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   render(<TextLayer pageIndex={0} zoom={1} />);
   dragSelection();
   await screen.findByRole('button', { name: 'Ask AI' });

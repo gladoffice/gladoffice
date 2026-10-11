@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentTransport } from '@gladoffice/agent-core'
-import type { AgentAccess, AgentWriterResult, AgentWriterUpdate } from '@gladoffice/platform'
+import type { AgentWriterResult, AgentWriterUpdate } from '@gladoffice/platform'
 import type { Lang } from '@gladoffice/i18n'
 import { createDocWriterController } from '@gladoffice/docs-core/ai/doc-writer-controller'
 import { aiLangDirectiveFor } from '@gladoffice/docs-core/ai/lang-directive'
 import { createAgentTransport } from '@gladoffice/ai-web/agent-transport'
-import { getAgentAccess, onAgentAccessChange } from '@gladoffice/ai-web/settings'
+import { getAgentAccess, onAgentAccessChange, type AgentAccess } from '@gladoffice/ai-web/settings'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import { isWriterRequest, type AgentWriterEvent, type AgentWriterRequest } from './agent-writer-rpc'
 

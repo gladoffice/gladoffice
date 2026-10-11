@@ -105,7 +105,7 @@ it('real AgentLoop executes streamed tools only after terminal validation', asyn
   expect(await run.result).toMatchObject({ accepted: true, outcome: 'finished', text: 'Finished' })
   expect(run.state.document()).toBe('base AI')
   expect(run.state.surface.execute).toHaveBeenCalledOnce()
-  expect(run.session.snapshot.receipts).toHaveLength(1)
+  expect(run.session.snapshot.runs).toHaveLength(1)
   expect(run.fetch).toHaveBeenCalledTimes(2)
 })
 
@@ -131,7 +131,7 @@ it.each(['stopped', 'failed'] as const)(
     )
     expect(run.state.surface.execute).not.toHaveBeenCalled()
     expect(run.state.document()).toBe('base')
-    expect(run.session.snapshot.receipts).toEqual([])
+    expect(run.session.snapshot.runs).toEqual([])
     expect(JSON.stringify(run.session.snapshot)).not.toContain(config.apiKey)
     expect(run.canceled).toHaveBeenCalledOnce()
   },

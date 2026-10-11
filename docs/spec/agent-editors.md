@@ -36,18 +36,13 @@ editor yet" state disappears for these editors because the handle now has a surf
 
 ## Lifecycle
 
-`packages/platform/src/agent-ledger.ts` implements the per-mount ledger shared by
-both editors, following the Sheets surface: session-bound requests, captured
-contexts and selections bound to their stamp, one active run, provider access
-generations, idempotent operation IDs (a changed retry rejects), serialized
-mutations, cancellation that keeps already committed receipts, idempotent undo
-requests and disposal. Editors supply only a host: stamp, permissions, selection,
-bounded context, tool catalog, tool execution with a commit callback, and undo.
+Both editors build their surface with `createAgentSurface` from
+`@gladoffice/platform/agent-surface` ([agent-rpc.md](agent-rpc.md)): selection
+capture, one active run, serialized calls and error sanitizing. Editors supply only
+a host: prompt, tools, bounded context, selection, tool execution and run undo.
 
 ## Code & Text
 
-- Stamp: the mount's session, source generation 1, a revision counter advanced by
-  every document change (a listener appended at runtime; the component is unchanged).
 - Context: file name, encoding, line ending, line count, the first lines numbered
   (bounded) and the captured selection (line range and bounded text).
 - `text_read {from?, count?}` pages numbered lines, at most 400 lines or 24,000
@@ -56,16 +51,14 @@ bounded context, tool catalog, tool execution with a commit callback, and undo.
   installs one CodeMirror transaction (common prefix and suffix trimmed) isolated in
   the editor history, so Ctrl/Cmd+Z undoes it too. Encoding, BOM and line endings
   stay with the mount's save path.
-- Undo is selective: each receipt keeps its change set and inverse. Undo maps the
-  inverse over every later change; a later change outside the AI's edit survives,
-  and one that touches the edited range makes the whole request `conflict` with no
-  change.
+- Run undo: CodeMirror joins history events only by time, so each `text_apply` is
+  one isolated history event and a run is that run's events. "Undo run" undoes them
+  with the editor's own undo while the document and history still end with them;
+  after a later edit it answers `not-latest`.
 
 ## Design and Slides
 
-- Stamp: revision follows the editor's history (`past` identity) and Slide Master
-  view, so derived measurements without history (text auto-height) do not stale a
-  run. Edits are refused in Slide Master view.
+- Edits are refused in Slide Master view.
 - Context: name, kind, size, page count, current page and the selected elements.
   `design_read {page?}` returns `describeDesign` (bounded; a large document asks for
   a page); decks add each slide's layout, notes and hidden state and the layout list.
@@ -81,8 +74,9 @@ bounded context, tool catalog, tool execution with a commit callback, and undo.
   optionally sets one self-hosted font family. "Fill content" is `fillFields`.
 - Decks only: `add_slide {layout?, after?}` adds a slide from a layout,
   `set_slide_notes {page, text}` writes speaker notes.
-- Undo is tail-only: a run (or its newest receipt) is undone with the editor's own
-  undo while the history still ends with that run's steps; otherwise `conflict`.
+- One run is one undo step: when the run ends and the history still ends with its
+  steps, they are merged into one history entry. "Undo run" undoes it with the
+  editor's own undo while it is the latest entry; otherwise `not-latest`.
 
 ## Acceptance
 
@@ -90,16 +84,15 @@ bounded context, tool catalog, tool execution with a commit callback, and undo.
 - `text surface pages reads and captures the selection`
 - `text surface applies ops as one undoable CodeMirror transaction`
 - `text surface rejects an invalid batch without changing the document`
-- `text surface undo keeps later manual edits and conflicts on overlap`
+- `text surface undoes a run only while it is the latest change`
 - `text surface keeps UTF-16 encoding through an agent edit`
-- `design surface applies catalog ops as one undo step and undoes the run`
+- `design surface applies catalog ops and undoes the run as one step`
 - `AI design generation produces a schema-valid document`
 - `generated design is schema-valid or rejected with a message`
 - `design surface restyles and fills content`
-- `whole-run undo conflicts after a later manual edit`
+- `run undo answers not-latest after a later manual edit`
 - `slides surface adds a slide from a layout and writes notes`
-- `design surface refuses edits in Slide Master view and stale stamps`
-- `agent surfaces keep sessions apart and reject stale generations`
+- `design surface refuses edits in Slide Master view`
 - Browser (`e2e/web/agent-editors.spec.ts`, mocked provider): Code edit and run
   undo; Design describe, restyle and fill with undo; Slides text edit and undo;
   two tabs keep separate sessions.

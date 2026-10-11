@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentStreamCallbacks, AgentStreamRequest, AgentTransport } from '@gladoffice/agent-core'
-import type { AgentAccess, AgentWriterUpdate } from '@gladoffice/platform'
+import type { AgentWriterUpdate } from '@gladoffice/platform'
+import type { AgentAccess } from '@gladoffice/ai-web/settings'
 import type { Lang } from '@gladoffice/i18n'
 import type { AgentSession, AgentSessionSnapshot } from '@gladoffice/ai-web/agent-session'
 import { aiLangDirectiveFor } from '@gladoffice/docs-core/ai/lang-directive'

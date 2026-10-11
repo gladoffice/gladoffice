@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { platform, type AgentAccess } from '@gladoffice/platform'
+import { platform } from '@gladoffice/platform'
 import type { AiConfiguration } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
@@ -9,6 +9,11 @@ const VAULT_KEY = '__gladofficeAiSessionVault'
 const REVISION_KEY = '__gladofficeAiSessionRevision'
 const LISTENERS_KEY = '__gladofficeAiConfigurationListeners'
 const ACCESS_LISTENERS_KEY = '__gladofficeAiAccessListeners'
+/** The provider vault's key-free state; the generation moves on every provider change. */
+export interface AgentAccess {
+  generation: number
+  available: boolean
+}
 export type AgentAccessChangeReason = 'configuration' | 'hydration'
 type AccessListener = (access: AgentAccess, reason: AgentAccessChangeReason) => void
 type VaultHost = typeof globalThis & {

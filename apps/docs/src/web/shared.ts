@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Browser-only adapters shared by the document, Markdown and HTML renderers. */
 import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
-import { createLegacyAiBridge } from '@gladoffice/ai-web'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 type BrowserTheme = 'light' | 'dark' | 'system'
 import { DEFAULT_AI_PANEL_PREFS, onShellLanguageChanged } from '@gladoffice/ui'
@@ -174,7 +173,6 @@ export function commonApi(
 ) {
   const lifetime = new AbortController()
   const prefs = signal<[typeof DEFAULT_AI_PANEL_PREFS]>()
-  const ai = createLegacyAiBridge()
   const themeChanged = (event: Event) => {
     const theme = (event as CustomEvent<{ theme?: unknown }>).detail?.theme
     if (theme !== 'light' && theme !== 'dark' && theme !== 'system') return
@@ -183,7 +181,6 @@ export function commonApi(
   }
   window.addEventListener('gladoffice-theme-changed', themeChanged)
   return {
-    ...ai,
     getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
     onLanguageChanged: onShellLanguageChanged,
     getTheme: async () => context.platform.settings.get<BrowserTheme>('theme', 'system'),
@@ -259,14 +256,11 @@ export function commonApi(
     addPastedImage: async () => unsupported('Legacy filesystem chat attachments'),
     readAttachment: async () => failure('Legacy filesystem chat attachments'),
     readAttachmentImage: async () => failure('Legacy filesystem chat attachments'),
-    setAiSettings: async () =>
-      unsupported('Legacy AI settings; configure BYOK in the suite Settings'),
     dispose() {
       if (lifetime.signal.aborted) return
       lifetime.abort()
       window.removeEventListener('gladoffice-theme-changed', themeChanged)
       prefs.clear()
-      ai.dispose()
     },
   }
 }

@@ -39,21 +39,17 @@ const select = () => {
   useAnnotationStore.getState().setTextSelection(selection);
   return capturePdfAgentSelection(useDocumentStore.getState().doc!, selection);
 };
-it('PDF entry gates visibility through accepted surface access and preserves methods', async () => {
+it('PDF entry gates visibility through the shell AI availability', async () => {
   expect(getPdfAgentEntry().available).toBe(false);
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   expect(getPdfAgentEntry().available).toBe(true);
-  expect(entry.surface.reconcileUndo).toBeTypeOf('function');
-  const context = await entry.surface.inspect({ sessionId: 'entry', requestId: 'inspect' });
+  const context = await surface.inspect({ sessionId: 'entry', requestId: 'inspect' });
   expect(context.ok).toBe(true);
-  const revoke = entry.surface.setAccess({ generation: 2, available: false });
-  expect(getPdfAgentEntry().available).toBe(false);
-  await revoke;
-  expect((await entry.surface.setAccess({ generation: 1, available: true })).ok).toBe(false);
+  entry.setAvailable(false);
   expect(getPdfAgentEntry().available).toBe(false);
 });
 it('PDF native selection Ask AI preserves captured text after focus without sending', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   expect(select().ok).toBe(true);
   const prepared = getPdfAgentEntry().prepare();
   expect(prepared.ok).toBe(true);
@@ -67,7 +63,7 @@ it('PDF native selection Ask AI preserves captured text after focus without send
     intent: 'compose',
     selectionId: expect.any(String),
   });
-  const context = await entry.surface.inspect({
+  const context = await surface.inspect({
     requestId: 'captured',
     sessionId: 'entry',
     selectionId: requestAgent.mock.calls[0]![0].selectionId,
@@ -75,11 +71,12 @@ it('PDF native selection Ask AI preserves captured text after focus without send
   expect(context.ok && context.value.document).toBe('One True');
 });
 it('PDF entry rejects source, revision, permission and provider changes after capture', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   select();
   const prepared = getPdfAgentEntry().prepare();
   if (!prepared.ok) throw new Error('Missing captured action');
-  await entry.surface.setAccess({ generation: 2, available: true });
+  entry.setAvailable(false);
+  entry.setAvailable(true);
   expect(getPdfAgentEntry().request(prepared.value, { intent: 'compose' }).ok).toBe(false);
   select();
   const revised = getPdfAgentEntry().prepare();
@@ -99,7 +96,7 @@ it('PDF entry rejects source, revision, permission and provider changes after ca
   expect(requestAgent).not.toHaveBeenCalled();
 });
 it('PDF selection controls hide on clear, source replacement, revoke and disposal', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   select();
   expect(getPdfAgentEntry().selection).not.toBeNull();
   useAnnotationStore.getState().setTextSelection(null);
@@ -114,7 +111,7 @@ it('PDF selection controls hide on clear, source replacement, revoke and disposa
 });
 
 it('PDF entry blocks permission drift and does not widen an uncaptured native selection', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   const native = { pageIndex: 0, start: 6, count: 8 };
   useAnnotationStore.getState().setTextSelection(native);
   expect(getPdfAgentEntry().prepare()).toMatchObject({ ok: false, code: 'stale' });
@@ -131,7 +128,7 @@ it('PDF entry blocks permission drift and does not widen an uncaptured native se
   expect(requestAgent).not.toHaveBeenCalled();
 });
 it('PDF entry prevents duplicate and foreign prepared actions', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   select();
   const prepared = getPdfAgentEntry().prepare();
   if (!prepared.ok) throw new Error('Missing action');
@@ -140,59 +137,13 @@ it('PDF entry prevents duplicate and foreign prepared actions', async () => {
   expect(getPdfAgentEntry().request(prepared.value, { intent: 'compose' }).ok).toBe(false);
   expect(requestAgent).toHaveBeenCalledTimes(1);
 });
-it('PDF entry keeps late activation hidden after revocation and disposal', async () => {
-  const settles = new Map<number, () => void>();
-  const original = surface.setAccess.bind(surface);
-  vi.spyOn(surface, 'setAccess').mockImplementation(async (access) => {
-    const result = await original(access);
-    if (access.available)
-      await new Promise<void>((resolve) => {
-        settles.set(access.generation, resolve);
-      });
-    return result;
-  });
-  const activating = entry.surface.setAccess({ generation: 1, available: true });
-  await vi.waitFor(() => expect(settles.has(1)).toBe(true));
-  expect(getPdfAgentEntry().available).toBe(false);
-  await entry.surface.setAccess({ generation: 2, available: false });
-  settles.get(1)!();
-  await activating;
-  expect(getPdfAgentEntry().available).toBe(false);
-  const activatingAgain = entry.surface.setAccess({ generation: 3, available: true });
-  await vi.waitFor(() => expect(settles.has(3)).toBe(true));
-  entry.dispose();
-  settles.get(3)!();
-  await activatingAgain;
-  expect(getPdfAgentEntry().available).toBe(false);
-});
-it('PDF entry forwards optional and future methods with their original receiver', async () => {
-  const extended = surface as typeof surface & { receiver(): unknown };
-  extended.receiver = function () {
-    return this;
-  };
-  const wrapped = entry.surface as typeof extended;
-  expect(wrapped.receiver()).toBe(surface);
-  expect(wrapped.receiver).toBe(wrapped.receiver);
-  const reconcile = vi.spyOn(surface, 'reconcileUndo');
-  await wrapped.reconcileUndo({
-    requestId: 'unknown',
-    sessionId: 'entry',
-    target: { runId: 'unknown' },
-    expected: {
-      sessionId: 'entry',
-      sourceGeneration: useDocumentStore.getState().sourceGeneration,
-      revision: 'unknown',
-    },
-  });
-  expect(reconcile).toHaveBeenCalledOnce();
-});
 it('PDF entry old disposal cannot hide a replacement session', async () => {
   const replacement = installPdfAgentEntry({
     surface,
     sessionId: 'entry',
     host: { requestAgent } as unknown as AgentHostPort,
   });
-  await replacement.surface.setAccess({ generation: 1, available: true });
+  replacement.setAvailable(true);
   entry.dispose();
   expect(getPdfAgentEntry().available).toBe(true);
   replacement.dispose();
@@ -200,7 +151,7 @@ it('PDF entry old disposal cannot hide a replacement session', async () => {
 });
 
 it('PDF entry rejects a superseded selection instead of sending an older prepared scope', async () => {
-  await entry.surface.setAccess({ generation: 1, available: true });
+  entry.setAvailable(true);
   select();
   const prepared = getPdfAgentEntry().prepare();
   if (!prepared.ok) throw new Error('Missing original capture');

@@ -33,8 +33,6 @@ export default defineConfig({
         '@gladoffice/docx-engine/lazy-media': local('../../packages/docx-engine/src/lazy-media.ts'),
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
         '@gladoffice/font-metrics': local('../../packages/font-metrics/src/index.ts'),
-        '@gladoffice/ai-provider/browser': local('../../packages/ai-provider/src/browser.ts'),
-        '@gladoffice/ai-provider': local('../../packages/ai-provider/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
         // the framework-free Docs core (packages/docs-core), by subpath

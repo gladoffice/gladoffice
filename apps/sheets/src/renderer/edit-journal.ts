@@ -1,10 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { CellValueType } from '@univerjs/core'
-import {
-  assertSheetsJournalWritable,
-  type SheetsJournalPermit,
-} from './ai/shared-agent-mutation-authority'
 
 import type {
   WorkbookCellEdit,
@@ -297,12 +293,10 @@ export function createEditJournal(): EditJournal {
 }
 
 export function recordNoteChange(journal: EditJournal, sheetId: string): void {
-  assertSheetsJournalWritable(journal)
   journal.noteDirty.add(sheetId)
 }
 
 export function recordPivotCacheRefresh(journal: EditJournal, cachePath: string): void {
-  assertSheetsJournalWritable(journal)
   journal.pivotCacheRefresh.add(cachePath)
 }
 
@@ -316,7 +310,6 @@ export function recordPivotRefreshUpdate(
   newOutputRef: string,
   relayout?: WorkbookPivotAdd,
 ): void {
-  assertSheetsJournalWritable(journal)
   journal.pivotRefreshUpdates.set(cachePath, {
     sheetId,
     newOutputRef,
@@ -329,7 +322,6 @@ export function recordPageSetup(
   sheetId: string,
   patch: PageSetupJournalState,
 ): void {
-  assertSheetsJournalWritable(journal)
   const state = journal.pageSetup.get(sheetId) ?? {}
   journal.pageSetup.set(sheetId, { ...state, ...patch })
 }
@@ -344,7 +336,6 @@ export function toSavePageSetupStates(
 }
 
 export function recordDefinedNamesChange(journal: EditJournal): void {
-  assertSheetsJournalWritable(journal)
   journal.definedNames.dirty = true
 }
 
@@ -353,12 +344,10 @@ export function recordWorkbookProtection(
   desired: boolean,
   original: boolean,
 ): void {
-  assertSheetsJournalWritable(journal)
   journal.workbookProtection.desired = desired === original ? null : desired
 }
 
 export function recordProtectedRangesChange(journal: EditJournal, sheetId: string): void {
-  assertSheetsJournalWritable(journal)
   journal.protectedRangesDirty.add(sheetId)
 }
 
@@ -367,7 +356,6 @@ export function recordThemeColors(
   name: string,
   values: readonly string[],
 ): void {
-  assertSheetsJournalWritable(journal)
   journal.theme.colors = { name, values: [...values] }
 }
 
@@ -377,7 +365,6 @@ export function recordThemeFonts(
   major: string,
   minor: string,
 ): void {
-  assertSheetsJournalWritable(journal)
   journal.theme.fonts = { name, major, minor }
 }
 
@@ -386,24 +373,16 @@ export function recordSheetProtection(
   sheetId: string,
   desired: boolean,
   original: boolean,
-  permit?: SheetsJournalPermit,
 ): void {
-  assertSheetsJournalWritable(
-    journal,
-    { kind: 'sheet-protection', sheetId, payload: { desired, original } },
-    permit,
-  )
   if (desired === original) journal.sheetProtection.delete(sheetId)
   else journal.sheetProtection.set(sheetId, desired)
 }
 
 export function recordCfChange(journal: EditJournal, sheetId: string): void {
-  assertSheetsJournalWritable(journal)
   journal.cfDirty.add(sheetId)
 }
 
 export function recordDvChange(journal: EditJournal, sheetId: string): void {
-  assertSheetsJournalWritable(journal)
   journal.dvDirty.add(sheetId)
 }
 
@@ -414,7 +393,6 @@ export function recordHyperlinkEdit(
   column: number,
   target: string | null,
 ): void {
-  assertSheetsJournalWritable(journal)
   const links = journal.hyperlinks.get(sheetId) ?? new Map<string, string | null>()
   links.set(`${row}:${column}`, target)
   journal.hyperlinks.set(sheetId, links)
@@ -443,12 +421,10 @@ export function toSaveHyperlinkEdits(journal: EditJournal): WorkbookHyperlinkEdi
 }
 
 export function recordFilterChange(journal: EditJournal, sheetId: string): void {
-  assertSheetsJournalWritable(journal)
   journal.filterDirty.add(sheetId)
 }
 
 export function recordSheetInsert(journal: EditJournal, sheetId: string, name: string): void {
-  assertSheetsJournalWritable(journal)
   // A re-insert of a previously removed sheet (undo of the removal) just
   // clears the mark; its journal entries were kept and stay valid.
   if (journal.sheets.removed.delete(sheetId)) return
@@ -456,7 +432,6 @@ export function recordSheetInsert(journal: EditJournal, sheetId: string, name: s
 }
 
 export function recordSheetRemove(journal: EditJournal, sheetId: string): void {
-  assertSheetsJournalWritable(journal)
   journal.sheets.removed.add(sheetId)
 }
 
@@ -469,7 +444,6 @@ export function recordSheetDuplicate(
   name: string,
   sourceSheetId: string,
 ): void {
-  assertSheetsJournalWritable(journal)
   if (journal.sheets.removed.delete(sheetId)) return
   journal.sheets.added.set(sheetId, { name, sourceSheetId })
   const sourceCells = journal.cells.get(sourceSheetId)
@@ -519,9 +493,7 @@ export function recordSheetRename(
   sheetId: string,
   name: string,
   originalName: string | undefined,
-  permit?: SheetsJournalPermit,
 ): void {
-  assertSheetsJournalWritable(journal, { kind: 'sheet-name', sheetId, payload: name }, permit)
   const added = journal.sheets.added.get(sheetId)
   if (added) {
     // Keep the duplicate provenance: dropping sourceSheetId here made a
@@ -539,7 +511,6 @@ export function isSheetRemoved(journal: EditJournal, sheetId: string): boolean {
 }
 
 export function recordSheetOrderChange(journal: EditJournal): void {
-  assertSheetsJournalWritable(journal)
   journal.sheets.orderDirty = true
 }
 
@@ -549,7 +520,6 @@ export function recordSheetHidden(
   hidden: boolean,
   originallyHidden: boolean,
 ): void {
-  assertSheetsJournalWritable(journal)
   if (hidden === originallyHidden) journal.sheets.hidden.delete(sheetId)
   else journal.sheets.hidden.set(sheetId, hidden)
 }
@@ -597,7 +567,6 @@ export function recordChartEdit(
   chartPath: string,
   edit: Omit<WorkbookChartEdit, 'chartPath'>,
 ): void {
-  assertSheetsJournalWritable(journal)
   let previous = journal.chartEdits.get(chartPath)
   if (edit.seriesSet && previous) {
     // A full series replacement invalidates any earlier per-index series
@@ -660,7 +629,6 @@ function mergeSeriesEdits(
 }
 
 export function recordTableAdd(journal: EditJournal, table: WorkbookTableAdd): void {
-  assertSheetsJournalWritable(journal)
   journal.tableAdds.push(table)
 }
 
@@ -675,7 +643,6 @@ export function updateTableAdd(
     columnNames?: readonly string[]
   },
 ): boolean {
-  assertSheetsJournalWritable(journal)
   const index = journal.tableAdds.findIndex(
     (t) => t.sheetId === sheetId && t.name.toLowerCase() === name.toLowerCase(),
   )
@@ -690,7 +657,6 @@ export function updateTableAdd(
 }
 
 export function recordPivotAdd(journal: EditJournal, pivot: WorkbookPivotAdd): void {
-  assertSheetsJournalWritable(journal)
   journal.pivotAdds.push(pivot)
 }
 
@@ -703,12 +669,10 @@ export interface SparklineAddEntry {
 }
 
 export function recordSparklineAdd(journal: EditJournal, entry: SparklineAddEntry): void {
-  assertSheetsJournalWritable(journal)
   journal.sparklineAdds.push(entry)
 }
 
 export function removeSparklineAdd(journal: EditJournal, id: string): boolean {
-  assertSheetsJournalWritable(journal)
   const index = journal.sparklineAdds.findIndex((entry) => entry.id === id)
   if (index < 0) return false
   journal.sparklineAdds.splice(index, 1)
@@ -734,7 +698,6 @@ export function toSaveSparklineAdds(journal: EditJournal): {
 /// Removes a session-added table (convert-to-range semantics: the baked
 /// cells stay). False for file-native tables — they are view-only.
 export function removeTableAdd(journal: EditJournal, sheetId: string, name: string): boolean {
-  assertSheetsJournalWritable(journal)
   const index = journal.tableAdds.findIndex(
     (table) => table.sheetId === sheetId && table.name.toLowerCase() === name.toLowerCase(),
   )
@@ -770,7 +733,6 @@ export function toSavePivotAdds(journal: EditJournal): WorkbookPivotAdd[] {
 }
 
 export function recordVisualAdd(journal: EditJournal, visual: WorkbookVisualObject): void {
-  assertSheetsJournalWritable(journal)
   journal.visualAdds.push(visual)
 }
 
@@ -796,7 +758,6 @@ export function recordVisualEdit(
     frameSize?: { width: number; height: number }
   },
 ): boolean {
-  assertSheetsJournalWritable(journal)
   if (visual.drawingPath === undefined || visual.drawingIndex === undefined) return false
   const previous = journal.visualEdits.get(visual.id)
   // A removal wins over any earlier move; a later move revives nothing.
@@ -816,7 +777,6 @@ export function recordVisualEdit(
 
 /// Drops a session visual outright (its object only exists in the journal).
 export function removeVisualAdd(journal: EditJournal, visualId: string): boolean {
-  assertSheetsJournalWritable(journal)
   const index = journal.visualAdds.findIndex((visual) => visual.id === visualId)
   if (index < 0) return false
   journal.visualAdds.splice(index, 1)
@@ -831,7 +791,6 @@ export function updateVisualAdd(
   visualId: string,
   changes: { anchor?: WorkbookVisualObject['anchor']; text?: string; fillColor?: string },
 ): boolean {
-  assertSheetsJournalWritable(journal)
   const index = journal.visualAdds.findIndex((visual) => visual.id === visualId)
   const current = journal.visualAdds[index]
   if (!current) return false
@@ -1269,7 +1228,6 @@ export function removeStructuralOp(
   sheetId: string,
   op: StructuralJournalOp,
 ): void {
-  assertSheetsJournalWritable(journal)
   const ops = journal.structuralOps.get(sheetId)
   if (!ops) return
   const index = ops.lastIndexOf(op)
@@ -1284,7 +1242,6 @@ export function recordStructuralOp(
   op: StructuralJournalOp,
   sheetName?: string,
 ): void {
-  assertSheetsJournalWritable(journal)
   const ops = journal.structuralOps.get(sheetId) ?? []
   // Undo of a just-recorded insert arrives as its exact inverse remove: cancel the
   // pair instead of stacking two shifting ops. Otherwise a refused insert (e.g. the
@@ -1460,7 +1417,6 @@ export function recordBulkConstantFill(
   journal: EditJournal,
   fill: WorkbookBulkConstantFill,
 ): BulkConstantFillRecord {
-  assertSheetsJournalWritable(journal)
   const entry: JournalBulkConstantFill =
     'journalId' in fill && typeof fill.journalId === 'number'
       ? (fill as JournalBulkConstantFill)
@@ -1509,7 +1465,6 @@ export function restoreJournalCells(
   sheetId: string,
   entries: readonly JournalEntry[],
 ): void {
-  assertSheetsJournalWritable(journal)
   if (entries.length === 0) return
   let cells = journal.cells.get(sheetId)
   if (!cells) {
@@ -1520,7 +1475,6 @@ export function restoreJournalCells(
 }
 
 export function removeBulkConstantFill(journal: EditJournal, fill: WorkbookBulkConstantFill): void {
-  assertSheetsJournalWritable(journal)
   const fills = journal.bulkConstantFills.get(fill.sheetId)
   if (!fills) return
   const journalId =
@@ -1605,9 +1559,7 @@ export function recordSetRangeValues(
   sheetId: string,
   cellValue: unknown,
   resolveSharedFormula?: SharedFormulaResolver,
-  permit?: SheetsJournalPermit,
 ): JournalEntry[] {
-  assertSheetsJournalWritable(journal, { kind: 'cells', sheetId, payload: cellValue }, permit)
   if (typeof cellValue !== 'object' || cellValue === null) return []
   const recorded: JournalEntry[] = []
   for (const [rowKey, rowValue] of Object.entries(cellValue)) {
@@ -1639,16 +1591,7 @@ export function recordSetNumfmt(
   journal: EditJournal,
   sheetId: string,
   params: unknown,
-  permit?: SheetsJournalPermit,
 ): JournalEntry[] {
-  const payload =
-    typeof params === 'object' && params !== null
-      ? {
-          refMap: (params as { refMap?: unknown }).refMap,
-          values: (params as { values?: unknown }).values,
-        }
-      : params
-  assertSheetsJournalWritable(journal, { kind: 'number-format', sheetId, payload }, permit)
   if (typeof params !== 'object' || params === null) return []
   const { refMap, values } = params as { refMap?: unknown; values?: unknown }
   if (
@@ -1697,7 +1640,6 @@ export function recordNeutralStyleEdit(
   column: number,
   delta: WorkbookStyleEdit,
 ): void {
-  assertSheetsJournalWritable(journal)
   let sheetEntries = journal.cells.get(sheetId)
   const previous = sheetEntries?.get(`${row}:${column}`)
   const entry: JournalEntry = previous

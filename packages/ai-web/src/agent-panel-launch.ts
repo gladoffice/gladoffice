@@ -22,8 +22,6 @@ export type AgentPanelLaunchOutcome =
   { kind: 'composed' } | { kind: 'sent'; run: AgentSessionRunResult }
 export interface AgentPanelLauncherOptions {
   sessionId: string
-  /** Bind to the editor-returned source; recreate session/model/launcher on replacement. */
-  sourceGeneration: number
   session: AgentSession
   model: AgentPanelModel
   /** Trusted bundled registry only. Document content cannot provide presets or prompts. */
@@ -45,13 +43,6 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
   let active = true
   let disposed = false
   let epoch = 0
-  const requests = new Map<
-    string,
-    {
-      fingerprint: string
-      result: Promise<Reply<AgentPanelLaunchOutcome>>
-    }
-  >()
   const blocked = () => {
     const state = options.model.snapshot
     return (
@@ -89,16 +80,6 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
       ...(input.presetId !== undefined ? { presetId: input.presetId } : {}),
       ...(input.instruction !== undefined ? { instruction: input.instruction.trim() } : {}),
     }
-    const fingerprint = JSON.stringify(request)
-    const prior = requests.get(request.requestId)
-    if (prior)
-      return prior.fingerprint === fingerprint
-        ? prior.result
-        : Promise.resolve(fail('invalid', 'This editor action identity was already used.'))
-    if (requests.size >= 256)
-      return Promise.resolve(
-        fail('expired', 'This editor action history is full. Reopen the source.'),
-      )
     const composer = options.model.snapshot
     const sameComposer = () => {
       const current = options.model.snapshot
@@ -117,11 +98,10 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
       epoch === ownEpoch &&
       options.session.snapshot.access.available &&
       options.session.snapshot.access.generation === generation
-    // Schedule after recording the promise so reentrant view callbacks share the same action.
-    const result = Promise.resolve()
+    return Promise.resolve()
       .then(async (): Promise<Reply<AgentPanelLaunchOutcome>> => {
         if (!valid()) return fail('stale', 'This editor action is no longer active.')
-        if (blocked()) return fail('conflict', 'Wait for the current editor action to finish.')
+        if (blocked()) return fail('busy', 'Wait for the current editor action to finish.')
         let preset: AgentPanelLaunchPreset | undefined
         try {
           const resolved = request.presetId ? options.resolvePreset(request.presetId) : undefined
@@ -145,30 +125,21 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
         // Trusted prompt first, then the editor-inspected selection as a value.
         if (preset?.selectionText)
           preset.prompt = preset.prompt.replaceAll('{text}', context.selection?.summary ?? '')
-        const current = options.session.snapshot.context
-        if (
-          !validId(context.contextId) ||
-          context.stamp.sessionId !== options.sessionId ||
-          context.stamp.sourceGeneration !== options.sourceGeneration ||
-          context.selection?.id !== request.selectionId ||
-          !current ||
-          current.contextId !== context.contextId ||
-          current.stamp.sourceGeneration !== options.sourceGeneration
-        )
-          return fail('stale', 'The captured editor source or selection changed.')
-        if (blocked()) return fail('conflict', 'Wait for the current editor action to finish.')
+        if (context.selection?.id !== request.selectionId)
+          return fail('stale', 'The captured editor selection changed.')
+        if (blocked()) return fail('busy', 'Wait for the current editor action to finish.')
         if (request.intent === 'compose' && !sameComposer())
-          return fail('conflict', 'The composer changed while preparing this action.')
+          return fail('busy', 'The composer changed while preparing this action.')
         try {
           options.onOpen()
         } catch {
-          return fail('aborted', 'The AI panel could not be opened.')
+          return fail('invalid', 'The AI panel could not be opened.')
         }
         if (!valid() || blocked()) return fail('stale', 'This editor action is no longer active.')
         if (request.intent === 'compose') {
           const draft = preset?.prompt ?? request.instruction
           if (!sameComposer())
-            return fail('conflict', 'The composer changed while preparing this action.')
+            return fail('busy', 'The composer changed while preparing this action.')
           const composed = options.model.composeLaunch({
             ...(context.selection
               ? {
@@ -184,20 +155,17 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
           })
           return composed
             ? { ok: true, value: { kind: 'composed' } }
-            : fail('conflict', 'The composer is busy.')
+            : fail('busy', 'The composer is busy.')
         }
         const run = await options.model.sendPreset({
           text: request.intent === 'send' ? request.instruction! : preset!.prompt,
-          contextId: context.contextId,
           ...(request.selectionId ? { selectionId: request.selectionId } : {}),
         })
         return run?.accepted
           ? { ok: true, value: { kind: 'sent', run } }
           : fail('stale', 'The prepared editor request was not accepted.')
       })
-      .catch(() => fail('aborted', 'The editor action could not be completed.'))
-    requests.set(request.requestId, { fingerprint, result })
-    return result
+      .catch(() => fail('invalid', 'The editor action could not be completed.'))
   }
   return {
     launch,
@@ -220,7 +188,6 @@ export function createAgentPanelLauncher(options: AgentPanelLauncherOptions) {
       disposed = true
       active = false
       epoch++
-      requests.clear()
       await options.model.deactivate()
     },
   }

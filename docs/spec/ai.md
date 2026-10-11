@@ -39,8 +39,12 @@ outside agents. The in-app agent gets the same descriptions as tool definitions.
   - the document's structured summary and the current selection as context;
   - document text treated as untrusted data.
 - **Edits.**
-  - Each tool call applies one undoable edit group and shows it in the panel. The user
-    can undo the whole run in one step.
+  - Each tool call applies an edit through the editor's own undoable operations and
+    shows it in the panel. One run is one undo group: "Undo run" undoes it while it
+    is still the latest change; otherwise the user undoes in order with the editor's
+    Undo ([agent-rpc.md](agent-rpc.md)).
+  - A tool that derives a new document opens it as a new unsaved tab, undone or
+    closed on its own.
   - The panel never saves files; saving stays a user action.
 - **Generation.**
   - "Describe a design or deck" asks the provider for an `.gladoffice` document that follows
@@ -52,16 +56,8 @@ outside agents. The in-app agent gets the same descriptions as tool definitions.
 - **Network.** The only outgoing request is the user's provider, after Send. Tests use a
   mocked provider; real CORS against each provider is a manual release check.
 
-```ts
-interface AgentSurface {
-  domain: 'docs' | 'sheets' | 'slides' | 'artboard' | 'text'
-  describe(): Promise<string> // structured summary for the prompt
-  selection(): Promise<string | null>
-  tools(): ToolDefinition[] // from the catalog
-  run(call: ToolCall): Promise<{ output: string; isError?: boolean }>
-  undoGroup(id: string): void
-}
-```
+The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
+begin a run, execute a tool, end the run, undo the run.
 
 ## Outside agents: CLI and MCP
 

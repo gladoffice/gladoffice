@@ -1,141 +1,133 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Shared agent RPC and lifecycle boundary
+# Agent surface and RPC
 
-Implements the transport portion of the approved
-9b proposal (`handoff/dot/ai-shared-contract-proposal.md` in the tag `archive/handoff`). Editor adapters
-remain responsible for live source/revision/permission validation, precommit
-cancellation and authoritative receipts. A transport success is not a provider,
-editor mutation or whole-run undo acceptance result.
+One AI dock in the shell serves every editor. The dock asks the editor's agent
+surface for context, the tool catalog and tool execution; the editor answers. That
+is the whole protocol: plain request and response over the tab's existing
+MessagePort (decided by the owner, 2026-10-11).
 
-`packages/platform/src/agent.ts` is the canonical type-only contract, reusing
-agent-core tool shapes. `AgentSurface` is optional on EditorHandle. The optional
-EditorContext.agentHost carries only explicit panel launch and acknowledged
-unsaved output publication; it does not change manual openNew or expose saving.
+Same-origin frames do not lose messages, and a frame that dies takes its session
+with it, so there is no replay, no receipts, no reconciliation and no ledger. A
+request that gets no answer in time, or a frame that goes away, ends the run with a
+clear error.
 
-`createAgentRpcClient({sessionId,send,timeoutMs?})` returns a surface proxy plus
-`receive(unknown):boolean` and `dispose()`. The server has the same receive/dispose
-shape and takes `{sessionId,surface:()=>AgentSurface|undefined,send}`. They coexist
-with existing port handlers rather than taking ownership of onmessage. The direct
-wrapper uses the same boundary over a local channel.
+## The surface
 
-Wire requests/replies carry a fixed method name, request ID and mount session ID.
-Every method has a validated argument/reply shape. Unknown fields at authority
-boundaries are rejected. Tool arguments remain JSON data, validated further by the
-editor catalog; credentials/configuration are not wire fields. Payloads are bounded
-to one MiB with at most 32 levels of JSON nesting. Errors use generic transport
-messages, never raw thrown exception text. No network or file I/O occurs here.
+`packages/platform/src/agent.ts` holds the type-only contract.
+`EditorHandle.agent` is optional; an editor without it shows "not available in
+this editor yet" in the dock.
 
-Begin/execute/undo serialize per endpoint. Access updates and canceled endRun are
-priority controls. Inspect/query/verification are nonmutating calls; finishing a
-run waits for queued mutations. Access begins unavailable; monotonically increasing
-generations invalidate queued work, and stale access updates cannot restore it.
-Every activation advances generation; same-generation false-to-true restoration
-is rejected, including after hydration or a delayed persistence result.
-Undo/query/cancel remain possible without a provider. The endpoint adds transport
-gates but cannot replace each editor's final live permission/source assertion.
+```ts
+interface AgentSurface {
+  inspect(request: { selectionId?: string }): Promise<Reply<AgentContext>>
+  beginRun(request: {
+    runId: string
+    selectionId?: string
+    attachmentIds: string[]
+  }): Promise<Reply<null>>
+  execute(request: { runId: string; call: AgentToolCall }): Promise<Reply<ToolExecution>>
+  endRun(request: { runId: string }): Promise<Reply<null>>
+  undoRun(request: { runId: string }): Promise<Reply<'undone' | 'not-latest' | 'gone'>>
+  verifyResponse?(request: {
+    runId: string
+    text: string
+    executed: ExecutedToolCall[]
+  }): Promise<Reply<string | null>>
+}
+interface AgentContext {
+  manifest: { domain: AgentDomain; tools: AgentToolDef[]; systemPrompt: string }
+  document: string // bounded, untrusted document data
+  selection: { id: string; summary: string } | null
+}
+```
 
-Replayed execution operation IDs return the same receipt without another commit,
-even when the transport request ID changes. Different arguments under the same
-operation ID reject. Undo uses its request ID for idempotency. Remembered mutation
-requests are bounded and never evicted into permission to replay; capacity failure
-rejects new mutation work while query/cancel/reconciliation remain available.
+- **Inspect** returns the trusted system prompt and tools, bounded document text
+  and the selection. Without `selectionId` it captures the live selection; with one
+  it returns that captured selection (a captured selection survives the composer
+  taking focus) or fails `stale` once it is released or the source was replaced.
+- **A run** is one Send. `beginRun` refuses (`busy`) while another run is active.
+  `execute` runs one tool; the editor validates the tool name against its current
+  catalog and the input against its schema, and checks its own permissions
+  (`forbidden` when read-only). Calls are serialized. `endRun` ends the run; Stop
+  calls it too. Tool calls committed before Stop stay part of the run.
+- **Undo.** One AI run is one undo group in the editor's own history. `undoRun`
+  undoes that group if it is still the latest change in the editor (`undone`);
+  otherwise it changes nothing and answers `not-latest`, and the user undoes in order
+  with the editor's own Undo (their later edits first, then the AI step). A run with
+  no changes, an unknown run, or a run whose source was replaced answers `gone`.
+  Selective undo of an AI run under later user edits is not offered.
+- **Errors** are `Reply` failures with a code (`invalid`, `unsupported`,
+  `forbidden`, `stale`, `busy`, `timeout`, `disposed`) and a short message the
+  editor wrote. A thrown exception never crosses: the surface helper and the RPC
+  server answer a fixed generic message instead.
+- **Output in another tab.** A tool that derives a new document (Sheets' CSV copy,
+  PDF extracts) opens it with the ordinary `EditorContext.openNew(file)`: a new,
+  unsaved tab. Each tab is undone or closed on its own; there is no cross-tab undo.
+- **Saving** stays a user action. No tool saves, exports or downloads.
 
-Disposal invalidates the endpoint and revokes access before editor destruction.
-An unacknowledged mutation at timeout/disposal is indeterminate, not proof of no
-change. Already completed receipts must be reconciled through the editor ledger.
-Late/foreign/duplicate responses cannot resolve another mount's request.
-Run creation, finish/cancel and access changes also need acknowledged settlement.
-A thrown or malformed result after invoking those methods is indeterminate, even
-though creating a run is not itself a document mutation. Pre-dispatch validation,
-stale-scope and permission failures remain definitive. Lost undo acknowledgements
-reconcile by replaying the exact UndoRequest ID/target/expected stamp; queryRun's
-ordinary receipt list does not prove an undo finished.
+`createAgentSurface(host)` (`@gladoffice/platform/agent-surface`) implements the
+contract around a small editor host: selection capture, one active run,
+serialized calls, catalog check, error sanitizing and run bookkeeping. The host
+supplies the prompt, tools, document text, selection, tool execution and
+`undoRun`. Code & Text, the artboard editors, Docs and Sheets use it; PDF keeps
+its own adapter behind the same contract.
 
-Acceptance:
+## RPC
 
-- `agent RPC roundtrips canonical context, tools and authoritative receipts`
-- `agent RPC rejects malformed, foreign and oversized authority envelopes`
-- `agent RPC serializes mutations but cancel and access revocation bypass the queue`
-- `agent RPC replays an operation exactly once and rejects changed retry arguments`
-- `agent RPC cancellation retains a receipt committed before acknowledgement`
-- `agent RPC rejects queued work after access or run revocation`
-- `agent RPC keeps query and undo available after provider removal`
-- `agent RPC timeouts and disposal do not claim an unacknowledged mutation was unchanged`
-- `agent RPC ignores late and foreign replies and sanitizes thrown errors`
-- `direct agent surfaces use the same RPC guards without a provider request`
-- `editor runtime forwards live AI availability and disposes its agent endpoint first`
+`createAgentRpcClient({ sessionId, send, timeoutMs })` returns a surface proxy
+plus `receive(message)`, `extend()` and `dispose()`.
+`createAgentRpcServer({ sessionId, surface, send })` returns `receive` and
+`dispose`. Both multiplex the tab's existing port; neither installs a global
+listener.
 
-The protocol/runtime integration registers the endpoint only for a shell-supplied
-agent session ID, and announces whether the mounted handle exposes the surface.
-Existing unmodified hosts remain compatible and simply have no agent endpoint.
-The coordinator owns workspace/direct-mount glue; Claude owns production panel
-mounting. These tests do not mark production 6b or shared panel acceptance passed.
+- Request `{ type: 'agent-request', sessionId, requestId, method, args }`, reply
+  `{ type: 'agent-response', sessionId, requestId, reply }`. The request ID only
+  pairs a reply with its request. Messages for another session, unknown methods,
+  arguments that are not plain JSON objects and payloads over 1 MiB are ignored or
+  answered `invalid`.
+- A request without a reply fails with `timeout` after 30 seconds. A Docs
+  `write_document` call streams for longer: while the writer reports activity the
+  workspace calls `extend()`, which restarts the deadline of the pending requests.
+- `dispose()` fails every pending request with `disposed`; a reply after that is
+  ignored. The shell disposes the client when the tab closes or its frame is
+  replaced, which ends a running session.
+- Keys, provider settings and file platform capabilities never cross. Tool
+  arguments are JSON data, validated again by the editor.
 
-## Runtime and host plumbing
+## Runtime plumbing
 
-The iframe initializer accepts optional `agentSessionId`; the owning shell mints
-one per mount and never substitutes a model argument, document name or reused tab
-ID. The same ID reaches `EditorContext.agentSessionId` unchanged. Missing IDs leave
-the adapter disabled. An initialized endpoint emits
-`{type:'agent-ready',sessionId,available:boolean}` after mounting. Availability here
-means the handle exposes an agent surface, not that a provider is configured.
+The shell mints an `agentSessionId` per editor mount and passes it in the iframe
+initializer and `EditorContext.agentSessionId`; without it the editor exposes no
+surface. After mounting, the editor runtime sends
+`{ type: 'agent-ready', sessionId, available }`, where `available` means the
+handle has a surface (not that a provider is configured). `setAi(available)` only
+shows or hides the editor's own AI controls. The endpoint is disposed before the
+editor is destroyed. A mount that resolves after its tab closed is destroyed
+without announcing a surface.
 
-The coordinator's workspace glue must:
-
-1. Keep a `createAgentRpcClient` per mounted session, send its requests through the
-   existing dedicated tab port, and route `agent-response` to that client's
-   `receive`. Ignore another session's ready announcement and dispose the proxy
-   when its mount closes. Direct mounts use `createDirectAgentSurface` and supply
-   the same session ID in EditorContext.
-2. Supply the configured-provider access epoch through `surface.setAccess` before
-   beginning a run. Existing `ai` messages only set UI availability and forward to
-   `EditorHandle.setAi`; the runtime does not invent epochs from a boolean.
-   Activation, hydration and persistence completion use a new authoritative
-   generation; old generations and same-generation restoration cannot authorize.
-3. Inject the approved optional `EditorContext.agentHost`. Its launch requests
-   contain captured selection/preset IDs, never tool authority. Its output method
-   validates the captured source/access/run, publishes an unsaved tab exactly once
-   by operation ID, and returns the installed output's authoritative receipt.
-   The iframe host bridge for this port is a separate integration task. Until it
-   exists, new-document tools must not be advertised; manual `openNew` is unchanged.
-4. Preserve receipts across cancellation and settle/reconcile unknown outcomes.
-   Dispose the agent endpoint before destroying its editor. A mount that resolves
-   after disposal is destroyed without announcing an agent surface or resuming
-   AI availability. Editor adapters must also revoke their own local work during
-   handle disposal, including mounts which complete after the endpoint closed.
-
-`apps/web/src/agent-endpoint.ts` supplies the production helper used by
-`editor-runtime.ts`. Its lifecycle tests exercise delayed mount, live availability,
-missing surfaces, foreign sessions, late disposal and revocation-before-destruction.
-They do not mount the shell, call a provider or accept the production panel.
-
-## Reconciliation of inner undo acknowledgements
-
-An adapter may expose a local-only `reconcileUndo` capability. It accepts only an
-already-recorded exact undo request and may query/replay that request's retained
-commit identity. It must not initiate a new inverse. The RPC endpoint invokes it
-only after the same undo envelope previously settled as indeterminate; concurrent
-replays share one pending reconciliation. Successful cached results remain cached,
-and adapters without the capability are never asked to execute undo twice.
-Malformed, thrown or foreign-stamp reconciliation replies remain indeterminate.
+`EditorContext.agentHost` carries what the editor may ask of the shell:
+`requestAgent` (open the dock with a captured selection, a preset or a typed
+instruction) and `readAttachment` (bytes of a file the user attached to the
+running run; see [workspace-agent-host.md](workspace-agent-host.md)).
 
 ## Docs writer channel
 
-`EditorContext.agentWriter` is an optional, credential-free port for the Docs
-long-form writer. It travels over the same owned tab port as the agent RPC but
-uses its own `agent-writer-request`/`agent-writer-event` envelopes, scoped by
-mount session and write request ID. The shell decides authority from its own
-running session; the editor only proposes a write for its current run ID. See
+`EditorContext.agentWriter` is the credential-free port for the Docs long-form
+writer. It travels over the same tab port as the agent RPC with its own
+`agent-writer-request`/`agent-writer-event` envelopes; see
 [the writer controller](docs-writer-controller.md#production-integration).
 
-A Docs `write_document` call stays unacknowledged for the whole stream and any
-open Keep/Discard choice. The shell writer host therefore reports liveness for
-its active write, and the workspace calls the client's local
-`extend(match)` for exactly that run's pending `write_document` execute. This
-restarts only that acknowledgement deadline (30 seconds by default); it never
-settles or replays a request, and the normal deadline resumes as soon as the
-write ends. Acceptance: `agent RPC extends only matching pending
-acknowledgements and still times out after liveness stops`, `writer host keeps
-the pending write call alive only while a write is active`, `writer liveness
-extends only the pending write_document acknowledgement`.
+## Acceptance
+
+- `agent RPC round-trips context, tool calls and run undo`
+- `agent RPC ignores foreign sessions and rejects malformed requests`
+- `agent RPC answers a thrown editor error with a generic message`
+- `agent RPC times out a request the editor never answers`
+- `agent RPC extend keeps a long tool call alive and still times out after activity stops`
+- `agent RPC disposal fails pending requests and ignores late replies`
+- `agent surface keeps a captured selection after focus moves`
+- `agent surface refuses a second run and tools outside the catalog`
+- `agent surface keeps editor error messages and hides thrown ones`
+- `agent surface undoes a run only while it is the latest change`
+- `editor runtime forwards AI availability and disposes its agent endpoint first`

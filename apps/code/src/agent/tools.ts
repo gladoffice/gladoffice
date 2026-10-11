@@ -34,7 +34,6 @@ export function textTools(): AgentToolCapability[] {
         },
       },
       effect: 'read',
-      undo: 'none',
     },
     {
       tool: {
@@ -43,8 +42,7 @@ export function textTools(): AgentToolCapability[] {
           'Edit the open text file with a batch of ops: replaceLines, insert, replaceText (exact text, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. Atomic; the file keeps its line ending, encoding and byte-order mark. One undoable change.',
         inputSchema: { type: 'object', properties: { ops: opsSchema }, required: ['ops'] },
       },
-      effect: 'source-edit',
-      undo: 'selective',
+      effect: 'edit',
     },
   ]
   return cache

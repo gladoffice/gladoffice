@@ -70,65 +70,35 @@ async function fixture() {
   flushSync()
   const stores = controller.agentStores
   const adapter = createDocsAgentSurface({
-    sessionId: 'store-session',
     getEditor: () => controller.editor,
     getSourceGeneration: () => currentDocGeneration(controller.editor),
-    getPolicy: () => ({ revision: 1, editable: !controller.isProtected && !controller.readMode }),
-    getExternalRevision: () => stores.revision(),
+    editable: () => !controller.isProtected && !controller.readMode,
     getNumIds: () => ({ bullet: null, ordered: null }),
     stores,
   })
   disposals.push(() => adapter.dispose())
+  value(await adapter.surface.beginRun({ runId: 'run', attachmentIds: [] }))
   let n = 0
-  const request = () => ({ requestId: `r${++n}`, sessionId: 'store-session' })
-  let stamp = value(await adapter.surface.inspect(request())).stamp
-  const context = value(await adapter.surface.inspect(request()))
-  value(await adapter.surface.setAccess({ generation: 1, available: true }))
-  value(
-    await adapter.surface.beginRun({
-      ...request(),
-      runId: 'run',
-      contextId: context.contextId,
-      expected: stamp,
-      policyRevision: 1,
-      accessGeneration: 1,
-      attachmentIds: [],
-    }),
-  )
   const call = async (name: string, input: Record<string, unknown>) => {
     const result = value(
-      await adapter.surface.execute({
-        ...request(),
-        runId: 'run',
-        operationId: `op${n}`,
-        expected: stamp,
-        call: { id: `tool${n}`, name, input },
-      }),
+      await adapter.surface.execute({ runId: 'run', call: { id: `tool${++n}`, name, input } }),
     )
-    expect(result.execution.isError, result.execution.output).not.toBe(true)
-    stamp = result.current
+    expect(result.isError, result.output).not.toBe(true)
     flushSync()
     return result
   }
   const undo = async () => {
-    const current = value(await adapter.surface.inspect(request()))
-    return value(
-      await adapter.surface.undo({
-        ...request(),
-        target: { runId: 'run' },
-        expected: current.stamp,
-      }),
-    )
+    value(await adapter.surface.endRun({ runId: 'run' }))
+    return value(await adapter.surface.undoRun({ runId: 'run' }))
   }
-  return { controller, stores, adapter, save, call, undo, request, serialize }
+  return { controller, stores, adapter, save, call, undo, serialize }
 }
 
 it('external store tools commit real controller state and one normal undo group', async () => {
   const f = await fixture()
   const before = f.stores.capture()
   const result = await f.call('insert_footnote', { text: 'A referenced fact.', blockIndex: 0 })
-  expect(result.execution.mutated).toBe(true)
-  expect(result.receipts).toHaveLength(1)
+  expect(result.mutated).toBe(true)
   expect(f.controller.footnotes).toHaveLength(1)
   expect(f.controller.editor.getJSON()).toMatchObject({ type: 'doc' })
   expect(f.controller.editor.commands.undo()).toBe(true)
@@ -140,7 +110,7 @@ it('external store tools commit real controller state and one normal undo group'
   expect(f.save).not.toHaveBeenCalled()
 })
 
-it('whole-run undo restores body comments notes header sections styles and watermarks while retaining later manual work', async () => {
+it('Undo run restores body comments notes header sections styles and watermarks together', async () => {
   const f = await fixture()
   const before = f.stores.capture()
   const body = f.controller.editor.getJSON()
@@ -155,27 +125,20 @@ it('whole-run undo restores body comments notes header sections styles and water
     paragraph: { align: 'center' },
   })
   await f.call('set_watermark', { text: 'AI draft', color: 'AABBCC' })
-  const context = value(await f.adapter.surface.inspect(f.request()))
+  const context = value(await f.adapter.surface.inspect({}))
   expect(context.document).toContain('AI review.')
   expect(context.document).toContain('AI footnote.')
   expect(context.document).toContain('AI header.')
   expect(context.document).toContain('AiStyle')
   expect(context.document).toContain('AI draft')
-  f.controller.editor.commands.insertContentAt(
-    f.controller.editor.state.doc.content.size - 1,
-    ' Manual addition.',
-  )
-  flushSync()
-  expect((await f.undo()).status).toBe('undone')
+  expect(await f.undo()).toBe('undone')
   flushSync()
   expect(f.stores.capture()).toEqual(before)
-  expect(f.controller.editor.state.doc.child(0).textContent).toBe('Alpha source.')
-  expect(f.controller.editor.state.doc.child(2).textContent).toBe('Manual area. Manual addition.')
-  expect(f.controller.editor.getJSON()).not.toEqual(body)
+  expect(f.controller.editor.getJSON()).toEqual(body)
   expect(f.save).not.toHaveBeenCalled()
 })
 
-it('an external overlap conflicts atomically without undoing earlier body tools', async () => {
+it('a later manual store change makes Undo run not-latest without changing anything', async () => {
   const f = await fixture()
   await f.call('replace_blocks', { startBlockIndex: 0, endBlockIndex: 0, html: '<p>AI body.</p>' })
   await f.call('set_watermark', { text: 'AI draft' })
@@ -183,7 +146,7 @@ it('an external overlap conflicts atomically without undoing earlier body tools'
   flushSync()
   const before = captureDocsStores(f.controller.fileCtxRef.current)
   const body = f.controller.editor.getJSON()
-  expect((await f.undo()).status).toBe('conflict')
+  expect(await f.undo()).toBe('not-latest')
   expect(captureDocsStores(f.controller.fileCtxRef.current)).toEqual(before)
   expect(f.controller.editor.getJSON()).toEqual(body)
 })
@@ -200,32 +163,8 @@ it('section break preparation never schedules the manual UI save route and seria
   const reopened = await parseDocx(serialized.bytes)
   expect(reopened.internal.documentXml).toContain('<w:sectPr')
   expect(reopened.internal.documentXml).toContain('continuous')
-  expect((await f.undo()).status).toBe('undone')
+  expect(await f.undo()).toBe('undone')
   expect(f.controller.editor.state.doc.childCount).toBe(3)
-})
-
-it('unrelated later notes and styles survive selective undo with dirty metadata intact', async () => {
-  const f = await fixture()
-  await f.call('insert_footnote', { blockIndex: 0, text: 'AI footnote.' })
-  await f.call('define_style', {
-    styleId: 'AiStyle',
-    name: 'AI style',
-    paragraph: { align: 'center' },
-  })
-  f.controller.setFootnotes([...f.controller.footnotes, { id: '2', text: 'Manual footnote.' }])
-  f.controller.setNotesDirty(true)
-  f.controller.setStyleUpserts({
-    ...f.controller.styleUpserts,
-    ManualStyle: { styleId: 'ManualStyle', name: 'Manual style' },
-  })
-  flushSync()
-  expect((await f.undo()).status).toBe('undone')
-  flushSync()
-  expect(f.controller.footnotes).toEqual([{ id: '2', text: 'Manual footnote.' }])
-  expect(f.controller.notesDirty).toBe(true)
-  expect(f.controller.styleUpserts).toEqual({
-    ManualStyle: { styleId: 'ManualStyle', name: 'Manual style' },
-  })
 })
 
 it('normal external-store undo remains usable after adapter disposal', async () => {
@@ -240,37 +179,24 @@ it('normal external-store undo remains usable after adapter disposal', async () 
   expect(f.controller.watermark).toBe('AI watermark')
 })
 
-it.each(['external edit', 'Forget'] as const)(
-  '%s rejects a prepared external-store mutation without partial state',
-  async (mode) => {
-    const f = await fixture()
-    const before = f.stores.capture()
-    const context = value(await f.adapter.surface.inspect(f.request()))
-    const pending = f.adapter.surface.execute({
-      ...f.request(),
-      runId: 'run',
-      operationId: 'late-store',
-      expected: context.stamp,
-      call: {
-        id: 'late',
-        name: 'set_header_footer',
-        input: { kind: 'header', view: 'first', text: 'Must not land.' },
-      },
-    })
-    await Promise.resolve()
-    if (mode === 'Forget') void f.adapter.surface.setAccess({ generation: 2, available: false })
-    else {
-      f.controller.setWatermark('Manual')
-      flushSync()
-    }
-    expect(await pending).toMatchObject({
-      ok: false,
-      code: mode === 'Forget' ? 'aborted' : 'stale',
-    })
-    expect(f.controller.titlePg).toBe(before.titlePg)
-    expect(f.controller.sectionHfEdits).toEqual(before.sectionHfEdits)
-  },
-)
+it('an external store edit during preparation refuses the call without partial state', async () => {
+  const f = await fixture()
+  const before = f.stores.capture()
+  const pending = f.adapter.surface.execute({
+    runId: 'run',
+    call: {
+      id: 'late',
+      name: 'set_header_footer',
+      input: { kind: 'header', view: 'first', text: 'Must not land.' },
+    },
+  })
+  await Promise.resolve()
+  f.controller.setWatermark('Manual')
+  flushSync()
+  expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+  expect(f.controller.titlePg).toBe(before.titlePg)
+  expect(f.controller.sectionHfEdits).toEqual(before.sectionHfEdits)
+})
 
 it('real controller serialization retains AI comments notes headers and style definitions', async () => {
   const f = await fixture()
@@ -291,11 +217,11 @@ it('real controller serialization retains AI comments notes headers and style de
   expect(f.save).not.toHaveBeenCalled()
 })
 
-it('a no-op external tool does not create a receipt or change dirty metadata', async () => {
+it('a no-op external tool changes nothing and leaves nothing to undo', async () => {
   const f = await fixture()
   const before = f.stores.capture()
   const result = await f.call('set_watermark', { text: null })
-  expect(result.execution.mutated).toBe(false)
-  expect(result.receipts).toEqual([])
+  expect(result.mutated).toBe(false)
+  expect(await f.undo()).toBe('gone')
   expect(f.stores.capture()).toEqual(before)
 })

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // merge_attached_workbooks on the dock path: run attachments come from the shell
-// host, sheets import through the Data > Merge Workbooks core, undo is tail-only.
+// host, sheets import through the Data > Merge Workbooks core and undo with the run.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AgentHostPort, AgentAttachmentRequest, Reply } from '@gladoffice/platform'
+import type { AgentAttachmentRequest, AgentAttachmentFile, Reply } from '@gladoffice/platform'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { t } from '../src/renderer/i18n/locale'
 import { value, workbookFixture } from './shared-agent-fixture'
@@ -19,21 +19,17 @@ const files: Record<string, { name: string; bytes: Uint8Array }> = {
 }
 function setup(attachmentIds = ['att-csv', 'att-notes', 'att-xlsx']) {
   const reads: AgentAttachmentRequest[] = []
-  const port = {
-    requestAgent: vi.fn(),
-    publishOutput: vi.fn(),
-    prepareOutputUndo: vi.fn(),
-    undoOutputs: vi.fn(),
-    async readAttachment(request: AgentAttachmentRequest) {
-      reads.push(request)
-      const file = files[request.attachmentId]
-      if (!file) return { ok: false, code: 'forbidden', message: 'unknown' }
-      const extension = file.name.split('.').pop()!
-      if (!request.accept.includes(extension))
-        return { ok: false, code: 'unsupported', message: 'not accepted' }
-      return { ok: true, value: { name: file.name, bytes: file.bytes } }
-    },
-  } as unknown as AgentHostPort
+  const readAttachment = async (
+    request: AgentAttachmentRequest,
+  ): Promise<Reply<AgentAttachmentFile>> => {
+    reads.push(request)
+    const file = files[request.attachmentId]
+    if (!file) return { ok: false, code: 'forbidden', message: 'unknown' }
+    const extension = file.name.split('.').pop()!
+    if (!request.accept.includes(extension))
+      return { ok: false, code: 'unsupported', message: 'not accepted' }
+    return { ok: true, value: { name: file.name, bytes: file.bytes } }
+  }
   const opened: { name: string; bytes: Uint8Array }[][] = []
   const openForMerge = vi.fn(async (sources: { name: string; bytes: Uint8Array }[]) => {
     opened.push(sources)
@@ -73,32 +69,15 @@ function setup(attachmentIds = ['att-csv', 'att-notes', 'att-xlsx']) {
       })),
     },
   })
-  const f = workbookFixture(true, false, undefined, undefined, port, undefined, {
+  const f = workbookFixture(true, false, undefined, undefined, undefined, {
     openForMerge,
+    readAttachment,
   })
   fixtures.push(f)
-  const begin = async () => {
-    value(await f.surface.setAccess({ generation: 1, available: true }))
-    const context = value(await f.surface.inspect(f.request()))
-    value(
-      await f.surface.beginRun({
-        ...f.request(),
-        runId: 'run',
-        contextId: context.contextId,
-        expected: context.stamp,
-        policyRevision: context.manifest.policyRevision,
-        accessGeneration: 1,
-        attachmentIds,
-      }),
-    )
-    return context
-  }
+  const begin = () => f.begin('run', attachmentIds)
   const merge = async (input: Record<string, unknown> = {}) =>
     f.surface.execute({
-      ...f.request(),
       runId: 'run',
-      operationId: `merge-${reads.length}`,
-      expected: f.host.current()!,
       call: { id: 'call', name: 'merge_attached_workbooks', input },
     })
   const names = () => f.workbook.getSheets().map((sheet) => sheet.getSheetName())
@@ -107,19 +86,17 @@ function setup(attachmentIds = ['att-csv', 'att-notes', 'att-xlsx']) {
 const result = <T>(reply: Reply<T>) => value(reply)
 
 describe('Sheets merge_attached_workbooks', () => {
-  it('imports every sheet of the attached spreadsheets and undoes as one tail-only run', async () => {
+  it('imports every sheet of the attached spreadsheets and undoes with the run', async () => {
     const ui = setup()
     const context = await ui.begin()
-    expect(context.manifest.tools.map((entry) => entry.tool.name)).toContain(
-      'merge_attached_workbooks',
-    )
+    expect(context.manifest.tools.map((tool) => tool.name)).toContain('merge_attached_workbooks')
     expect(context.manifest.systemPrompt).toContain('merge_attached_workbooks FIRST')
     const reply = result(await ui.merge())
-    expect(reply.execution).toMatchObject({ mutated: true })
-    expect(reply.execution.isError).toBeFalsy()
-    expect(reply.execution.output).toContain('Merged 2 sheets from 2 files')
+    expect(reply).toMatchObject({ mutated: true })
+    expect(reply.isError).toBeFalsy()
+    expect(reply.output).toContain('Merged 2 sheets from 2 files')
     // Refused files are named by index; the model's attachment list maps them.
-    expect(reply.execution.output).toContain('attachment 1 (not a spreadsheet)')
+    expect(reply.output).toContain('attachment 1 (not a spreadsheet)')
     expect(ui.names()).toEqual(['Data', 'Total', 'Sales', 'Costs'])
     const sales = ui.f.workbook.getSheetByName('Sales')!
     expect(sales.getRange('A2').getValue()).toBe('merge-source-0')
@@ -127,18 +104,8 @@ describe('Sheets merge_attached_workbooks', () => {
     expect(ui.reads[0]!.accept).toEqual(['xlsx', 'xlsm', 'xls', 'csv', 'tsv'])
     expect(ui.opened[0]!.map((file) => file.name)).toEqual(['Sales.csv', 'Costs.xlsx'])
     expect(ui.closeWorkbook).toHaveBeenCalledTimes(2)
-    expect(reply.receipts).toEqual([
-      expect.objectContaining({ kind: 'source-edit', undo: 'tail-only', runId: 'run' }),
-    ])
-    value(await ui.f.surface.endRun({ ...ui.f.request(), runId: 'run', outcome: 'finished' }))
-    const undone = result(
-      await ui.f.surface.undo({
-        ...ui.f.request(),
-        target: { runId: 'run' },
-        expected: ui.f.host.current()!,
-      }),
-    )
-    expect(undone.status).toBe('undone')
+    await ui.f.end()
+    expect(await ui.f.undo()).toBe('undone')
     expect(ui.names()).toEqual(['Data', 'Total'])
   })
 
@@ -146,9 +113,8 @@ describe('Sheets merge_attached_workbooks', () => {
     const ui = setup()
     await ui.begin()
     const reply = result(await ui.merge({ indexes: [1] }))
-    expect(reply.execution).toMatchObject({ isError: true, mutated: false })
-    expect(reply.execution.output).toContain('not a spreadsheet')
-    expect(reply.receipts).toEqual([])
+    expect(reply).toMatchObject({ isError: true, mutated: false })
+    expect(reply.output).toContain('not a spreadsheet')
     expect(ui.openForMerge).not.toHaveBeenCalled()
     expect(ui.names()).toEqual(['Data', 'Total'])
   })
@@ -158,10 +124,9 @@ describe('Sheets merge_attached_workbooks', () => {
     ui.f.state.editJournal.workbookProtection.desired = true
     await ui.begin()
     const reply = result(await ui.merge())
-    expect(reply.execution).toMatchObject({ isError: true, mutated: false })
+    expect(reply).toMatchObject({ isError: true, mutated: false })
     // The same refusal Data > Merge Workbooks shows for a locked structure.
-    expect(reply.execution.output).toContain(t('appMergeWorkbooksLocked'))
-    expect(reply.receipts).toEqual([])
+    expect(reply.output).toContain(t('appMergeWorkbooksLocked'))
     expect(ui.reads).toEqual([])
     expect(ui.openForMerge).not.toHaveBeenCalled()
     expect(ui.names()).toEqual(['Data', 'Total'])

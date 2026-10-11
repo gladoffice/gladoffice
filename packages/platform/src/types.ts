@@ -5,7 +5,6 @@ import type {
   AgentTrackPort,
   AgentSurface,
   AgentWriterPort,
-  Reply,
 } from './agent'
 export type EditorKind = 'docs' | 'sheets' | 'slides' | 'pdf' | 'design' | 'code'
 
@@ -104,17 +103,7 @@ export interface SaveFormat {
   notice?: 'macros' | 'lossy' | 'converter'
 }
 
-/** A real editor mutation lock, never merely a revision snapshot or disabled UI. */
-export interface EditorOutputReservation {
-  /** Idempotently restore ordinary editing after an aborted output removal. */
-  release(): void
-  /** Host transport leases can acknowledge exact release; local editor locks need not. */
-  releaseConfirmed?(): Promise<boolean>
-}
-
 export interface EditorHandle {
-  /** Quiesce and block every mutation/replacement/save authority until release/disposal. */
-  reserveAgentOutput?(): Promise<Reply<EditorOutputReservation>>
   /** Optional, guarded editor operations for the shared explicit-action agent. */
   agent?: AgentSurface
   /** The editor's batch edit queue for the shared agent panel (Docs). */

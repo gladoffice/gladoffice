@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 export type * from './types'
 export type * from './agent'
-export {
-  createAgentRpcClient,
-  createAgentRpcServer,
-  createDirectAgentSurface,
-  isAgentRpcRequest,
-  isAgentRpcResponse,
-} from './agent-rpc'
+export { createAgentRpcClient, createAgentRpcServer } from './agent-rpc'
 export type {
-  AgentRpcMethods,
   AgentRpcMethod,
   AgentRpcRequest,
   AgentRpcResponse,

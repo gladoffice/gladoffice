@@ -7,28 +7,7 @@ export interface PickImageResult {
   name: string
 }
 
-// ---- AI provider settings/config/streaming: canonical types live in @gladoffice/ai-provider ----
-
-import type {
-  AiChatRequest,
-  AiChatResponse,
-  AiSettings,
-  AiStreamChunk,
-  AiStreamRequest,
-} from '@gladoffice/ai-provider'
 import type { AiPanelPrefs } from '@gladoffice/ui/ai-panel-prefs'
-
-export type {
-  AiChatRequest,
-  AiChatResponse,
-  AiProviderConfig,
-  AiProviderId,
-  AiProviderMeta,
-  AiSettings,
-  AiStreamChunk,
-  AiStreamRequest,
-} from '@gladoffice/ai-provider'
-export { AI_PROVIDERS } from '@gladoffice/ai-provider/browser'
 
 // ---- agent protocol: canonical types live in @gladoffice/agent-core ----
 
@@ -130,9 +109,8 @@ export interface ZoteroRendererResponse {
 }
 
 /**
- * The members the old AI bridge (`createLegacyAiBridge`, `createDocsTransport`, the files
- * skill) and the editor capabilities in `../host.ts` still read. The Docs editor's host is
- * `DocsHost` in `apps/docs/src/web/host.ts`; this interface goes with the old AI bridge.
+ * The members the files skill and the editor capabilities in `../host.ts` still read. The
+ * Docs editor's host is `DocsHost` in `apps/docs/src/web/host.ts`.
  */
 export interface DesktopApi {
   /** AI panel text size + chat-input spellcheck (Settings → General in the shell) */
@@ -141,12 +119,6 @@ export interface DesktopApi {
   onAiPanelPrefsChanged(handler: (prefs: AiPanelPrefs) => void): () => void
   /** AI create_document: build a new standalone file and open it in a new tab */
   createDocument(request: CreateDocumentRequest): Promise<CreateDocumentResult>
-  getAiSettings(): Promise<AiSettings>
-  setAiSettings(settings: AiSettings): Promise<void>
-  aiChat(request: AiChatRequest): Promise<AiChatResponse>
-  /** start a streaming AI call; deltas arrive via onAiStream with the same requestId */
-  aiStream(request: AiStreamRequest): Promise<void>
-  aiStreamCancel(requestId: string): Promise<void>
   webSearch(
     query: string,
     maxResults?: number,
@@ -199,6 +171,4 @@ export interface DesktopApi {
   readAttachmentImage(path: string): Promise<AttachmentImageResult>
   /** absolute path of a File dropped onto the window (Electron webUtils) */
   getPathForFile(file: File): string
-  /** subscribe to AI stream chunks; returns unsubscribe */
-  onAiStream(handler: (chunk: AiStreamChunk) => void): () => void
 }

@@ -1,13 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import type { SheetsAgentBinding } from './ai/shared-agent-binding'
-import {
-  afterSheetsSourceReservation,
-  beginSheetsSourceActivity,
-  sheetsSourceReserved,
-} from './ai/shared-agent-source-activity'
-import { sheetsJournalPermit } from './ai/shared-agent-mutation-authority'
-import { createSheetsAgentHost } from './ai/shared-agent-host'
 import { createSheetsAgentSurface } from './ai/shared-agent'
 import { focusWorksheet } from './sheet-focus'
 import {
@@ -577,7 +570,6 @@ export function App({
       // AutoSave would silently flatten the user's file.
       if (
         !state ||
-        sheetsSourceReserved(state.editJournal) ||
         !shouldRunSaveTick({
           saveInFlight: saveInFlightRef.current,
           hasWorkbook: true,
@@ -618,7 +610,6 @@ export function App({
       // never race (see save-scheduler.ts).
       if (
         !state ||
-        sheetsSourceReserved(state.editJournal) ||
         !shouldRunSaveTick({
           saveInFlight: saveInFlightRef.current,
           hasWorkbook: true,
@@ -1032,12 +1023,16 @@ export function App({
   useEffect(() => {
     if (!agentBinding) return
     const openWorkbookFiles = window.desktopApi?.openWorkbookFilesForMerge
-    const host = createSheetsAgentHost({
-      sessionId: agentBinding.sessionId,
+    const readAttachment = agentBinding.host?.readAttachment
+    const surface = createSheetsAgentSurface({
       // merge_attached_workbooks: dock attachments open as merge sources.
       ...(openWorkbookFiles
         ? { openForMerge: (files) => openWorkbookFiles.call(window.desktopApi, files) }
         : {}),
+      ...(readAttachment
+        ? { readAttachment: (request) => readAttachment.call(agentBinding.host, request) }
+        : {}),
+      ...(agentBinding.openNew ? { openNew: agentBinding.openNew } : {}),
       planContext,
       readers: sheetsSkillDeps,
       selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),
@@ -1049,11 +1044,6 @@ export function App({
         return runtime && state && workbook ? opExecutorContext(runtime, workbook, state) : null
       },
     })
-    const surface = createSheetsAgentSurface({
-      sessionId: agentBinding.sessionId,
-      host,
-      ...(agentBinding.outputHost ? { outputs: agentBinding.outputHost } : {}),
-    })
     agentBinding.register(surface)
     // Citation links in dock answers select the cited range like the Name Box.
     agentBinding.setNavigator((href) => handleAiCitationRef.current(href))
@@ -1061,7 +1051,6 @@ export function App({
       agentBinding.setNavigator(null)
       agentBinding.register(null)
       surface.dispose()
-      host.dispose()
     }
     // The controller's mutable workbook/selection state lives in refs. Remounting
     // on every React render would lose a run's frozen selection and receipts.
@@ -1676,13 +1665,7 @@ export function App({
               state.editJournal.sheets.renamed.get(params.subUnitId) ??
               state.editJournal.sheets.added.get(params.subUnitId)?.name ??
               originalName
-            recordSheetRename(
-              state.editJournal,
-              params.subUnitId,
-              params.name,
-              originalName,
-              sheetsJournalPermit(event.options),
-            )
+            recordSheetRename(state.editJournal, params.subUnitId, params.name, originalName)
             if (previousName !== undefined && previousName !== params.name) {
               renameChartRefsForSheet(state, previousName, params.name)
             }
@@ -2002,18 +1985,12 @@ export function App({
         }
         const recorded =
           event.id === SET_NUMFMT_MUTATION
-            ? recordSetNumfmt(
-                state.editJournal,
-                params.subUnitId,
-                params,
-                sheetsJournalPermit(event.options),
-              )
+            ? recordSetNumfmt(state.editJournal, params.subUnitId, params)
             : recordSetRangeValues(
                 state.editJournal,
                 params.subUnitId,
                 params.cellValue,
                 sharedFormulaResolverFor(runtime, params.subUnitId),
-                sheetsJournalPermit(event.options),
               )
         if (recorded.length === 0) return
         setPendingEdits(journalSize(state.editJournal))
@@ -2568,8 +2545,7 @@ export function App({
         runtime.univer.dispose()
         if (univerRef.current === runtime) univerRef.current = null
       }
-      if (lazyState) afterSheetsSourceReservation(lazyState.editJournal, disposeSource)
-      else disposeSource()
+      disposeSource()
     }
   }, [setPendingEdits, chrome])
 
@@ -3219,20 +3195,6 @@ export function App({
     opened: WorkbookFile,
     opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
   ): Promise<boolean> {
-    const journal = lazyWorkbookRef.current?.editJournal
-    const release = journal ? beginSheetsSourceActivity(journal) : () => {}
-    if (!release) return false
-    try {
-      return await openLazyWorkbookUnreserved(opened, opts)
-    } finally {
-      release()
-    }
-  }
-
-  async function openLazyWorkbookUnreserved(
-    opened: WorkbookFile,
-    opts?: { continueChat?: boolean; onInitialRangeLoaded?: () => void },
-  ): Promise<boolean> {
     if (!(await commitActiveEditor())) return false
     const selected: WorkbookFile = {
       ...opened,
@@ -3584,9 +3546,6 @@ export function App({
     quiet = false,
     explicitTarget?: { path: string; overwrite: boolean },
   ): Promise<SaveOutcome> {
-    const journal = lazyWorkbookRef.current?.editJournal
-    if (journal && sheetsSourceReserved(journal))
-      return { ok: false, error: 'Workbook source is reserved' }
     const web = (window as Window & { gladofficeWeb?: { serializing: boolean } }).gladofficeWeb
     if (web && !web.serializing && mode !== 'recovery' && !quiet) {
       window.dispatchEvent(
@@ -3602,11 +3561,6 @@ export function App({
     return browser.gladofficeWeb?.runSave ? browser.gladofficeWeb.runSave(run) : run()
   }
   closeSaveRef.current = async () => {
-    const journal = lazyWorkbookRef.current?.editJournal
-    if (journal && sheetsSourceReserved(journal)) {
-      window.desktopApi?.reportCloseSaveResult?.(false)
-      return
-    }
     if (!(await commitActiveEditor())) {
       window.desktopApi?.reportCloseSaveResult?.(false)
       return

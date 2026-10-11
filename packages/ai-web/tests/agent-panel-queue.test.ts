@@ -25,13 +25,11 @@ function fixture() {
     access: { available: true, generation: 1 },
     context: null,
     messages: [],
-    receipts: [],
-    current: null,
+    runs: [],
     runId: null,
     text: '',
     error: null,
     tools: [],
-    undoneReceiptIds: [],
   }
   const listeners = new Set<(snapshot: AgentSessionSnapshot) => void>()
   const sending = deferred<AgentSessionRunResult>()
@@ -109,7 +107,7 @@ const complete = (accepted = true): AgentSessionRunResult => ({
   accepted,
   outcome: accepted ? 'finished' : 'error',
   text: '',
-  receipts: [],
+  changes: [],
   error: null,
 })
 
@@ -189,20 +187,6 @@ it('orphan-only and busy queues cannot mutate or send', async () => {
   expect(queue.editInstruction).not.toHaveBeenCalled()
   expect(queue.remove).not.toHaveBeenCalled()
   expect(queue.clear).not.toHaveBeenCalled()
-})
-
-it('an indeterminate batch keeps its capture until authoritative reconciliation', async () => {
-  const { model, queue, sending, emit } = fixture()
-  const task = model.sendEditQueue()
-  await Promise.resolve()
-  emit({ status: 'running', runId: 'run-1' })
-  emit({ status: 'indeterminate' })
-  sending.resolve({ ...complete(), outcome: 'indeterminate' })
-  await task
-  expect(queue.releaseBatch).not.toHaveBeenCalled()
-  emit({ status: 'idle' })
-  await Promise.resolve()
-  expect(queue.releaseBatch).toHaveBeenCalledWith('batch-1')
 })
 
 it('deactivation during batch preparation cannot start a background provider request', async () => {

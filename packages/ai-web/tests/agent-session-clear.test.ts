@@ -22,7 +22,7 @@ afterEach(async () => {
 })
 
 describe('New chat (AgentSession.clear)', () => {
-  it('clear drops the conversation and keeps receipts undoable', async () => {
+  it('clear drops the conversation and keeps runs undoable', async () => {
     await setConfiguration(config)
     const editorState = editor()
     const fetch = vi
@@ -34,8 +34,7 @@ describe('New chat (AgentSession.clear)', () => {
     const first = await agent.send({ text: 'Append' })
     expect(first.outcome).toBe('finished')
     expect(agent.snapshot.messages.length).toBeGreaterThan(0)
-    expect(agent.snapshot.receipts).toHaveLength(1)
-    const contextId = agent.snapshot.context!.contextId
+    expect(agent.snapshot.runs).toHaveLength(1)
 
     expect(await agent.clear()).toBe(true)
     const cleared = agent.snapshot
@@ -46,18 +45,13 @@ describe('New chat (AgentSession.clear)', () => {
     expect(cleared.tools).toEqual([])
     expect(cleared.error).toBeNull()
     expect(cleared.context).toBeNull()
-    expect(cleared.receipts).toHaveLength(1)
+    expect(cleared.runs).toHaveLength(1)
     // Clearing contacts neither the provider nor the editor.
     expect(fetch).toHaveBeenCalledTimes(2)
-    expect(editorState.surface.undo).not.toHaveBeenCalled()
-    // A prepared context from the old conversation cannot be sent.
-    expect((await agent.send({ text: 'Again', contextId })).accepted).toBe(false)
+    expect(editorState.surface.undoRun).not.toHaveBeenCalled()
 
     // The earlier change is still undoable.
-    expect(await agent.undo({ runId: first.runId })).toMatchObject({
-      ok: true,
-      value: { status: 'undone' },
-    })
+    expect(await agent.undo(first.runId)).toEqual({ ok: true, value: 'undone' })
     expect(editorState.document()).toBe('base')
 
     // A later Send starts from an empty model history.
@@ -67,10 +61,10 @@ describe('New chat (AgentSession.clear)', () => {
     }
     expect(JSON.stringify(body.messages)).not.toContain('Append')
     expect(JSON.stringify(body.messages)).toContain('New question')
-    expect(agent.snapshot.receipts).toHaveLength(1)
+    expect(agent.snapshot.runs).toHaveLength(1)
   })
 
-  it('clear is refused while a run or an uncertain outcome is pending', async () => {
+  it('clear is refused while a run is active', async () => {
     await setConfiguration(config)
     const editorState = editor()
     const reply = deferred<Response>()
@@ -86,20 +80,6 @@ describe('New chat (AgentSession.clear)', () => {
     await agent.stop()
     reply.resolve(response('Late'))
     await sending
-
-    vi.mocked(editorState.surface.endRun)
-      .mockReset()
-      .mockImplementationOnce(async () => ({
-        ok: false,
-        code: 'indeterminate',
-        message: 'lost',
-      }))
-    fetch.mockResolvedValueOnce(response('Done'))
-    const uncertain = await agent.send({ text: 'Read' })
-    expect(uncertain.outcome).toBe('indeterminate')
-    const messages = agent.snapshot.messages
-    expect(await agent.clear()).toBe(false)
-    expect(agent.snapshot.status).toBe('indeterminate')
-    expect(agent.snapshot.messages).toEqual(messages)
+    expect(await agent.clear()).toBe(true)
   })
 })

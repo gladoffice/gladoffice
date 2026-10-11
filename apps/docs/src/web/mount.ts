@@ -12,7 +12,6 @@ import {
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../renderer/document-controller.svelte'
 import { createDocsAgentMount } from '../renderer/ai/mount-controller.svelte'
-import { createDocsOutputReservation } from '../renderer/ai/output-reservation'
 import { currentDocGeneration } from '../renderer/file-actions'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
@@ -395,20 +394,11 @@ export async function mountEditor(
     }
     type Capture = { receipt: DocumentSaveReceipt; markdownReceipt?: MarkdownSaveReceipt }
     let operation: Promise<unknown> = Promise.resolve()
-    let queued = 0
     const enqueue = <T>(work: () => Promise<T>): Promise<T> => {
-      queued++
-      const result = operation.then(work).finally(() => queued--)
+      const result = operation.then(work)
       operation = result.catch(() => {})
       return result
     }
-    const outputReservation = createDocsOutputReservation({
-      editor: () => controller?.editor,
-      idle: () => !!serializer && !!controller && !controller.docLoading && !queued,
-      dirty: () => (markdown ? markdown.dirty : (controller?.hasUnsavedChanges ?? true)),
-      container,
-    })
-    cleanups.push(() => outputReservation.dispose())
     const captures = new Map<string, Capture>()
     cleanups.push(() => captures.clear())
     const digest = async (bytes: Uint8Array) => {
@@ -594,9 +584,6 @@ export async function mountEditor(
       get agent() {
         return agent?.surface
       },
-      async reserveAgentOutput() {
-        return outputReservation.reserve()
-      },
       // The shell dock drives this editor-owned queue across the tab channel.
       get agentQueue() {
         return agent?.queue
@@ -611,11 +598,6 @@ export async function mountEditor(
         return agent?.track
       },
       save(options?: EditorSaveOptions) {
-        try {
-          outputReservation.assertWritable()
-        } catch (error) {
-          return Promise.reject(error)
-        }
         return enqueue(() =>
           captureCurrent(options?.background, false, options?.format, options?.onProgress),
         )

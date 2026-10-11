@@ -127,10 +127,11 @@ Source tests and independent inverse review do not substitute for production-bro
 ## Current integration and acceptance references
 
 - [Current handover and local acceptance commands](../HANDOVER.md)
+- [Agent surface and RPC](agent-rpc.md)
 - [Shared AI session and streaming contract](ai-session-runtime.md)
 - [Local attachment reader contract](ai-local-attachments.md)
 - [Reusable Docs writer controller](docs-writer-controller.md)
-- [Sheets source and mixed-output authority](sheets-agent.md)
+- [Sheets agent](sheets-agent.md)
 - [Sheets action parity and one-step undo](sheets-priority-parity.md), with the
   [parity test coverage map](sheets-parity-test-inventory.md) and
   [chart Quick Layout parity](sheets-chart-parity.md)

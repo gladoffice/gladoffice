@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createAgentRpcClient } from '@gladoffice/platform'
 import type { AgentHostPort, AgentLaunchRequest, AgentSurface } from '@gladoffice/platform'
-import { getAgentAccess, onAgentAccessChange } from '@gladoffice/ai-web/settings'
+import { getAgentAccess } from '@gladoffice/ai-web/settings'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
 import type { AgentAttachmentRegistry } from '@gladoffice/ai-web/agent-attachments'
 import { normalizeLang, type Lang } from '@gladoffice/i18n'
 import type { AgentWriterHost } from './agent-writer-host'
 import { isWriterRequest, unavailableWriterEvent } from './agent-writer-rpc'
-import { createAgentOutputHost, type AgentOutputHostOptions } from './agent-output-host'
 import { createRemoteEditQueue, type RemoteEditQueue } from './agent-queue-rpc'
 import type { AgentEditQueuePort, AgentTrackPort } from '@gladoffice/platform'
 import { createRemoteTrack, isAgentTrackEvent } from './agent-view-rpc'
@@ -69,15 +68,16 @@ export interface WorkspaceAgentMount {
   deactivate(): Promise<void>
   dispose(): Promise<void>
 }
-export function createWorkspaceAgentMount(
-  options: Omit<AgentOutputHostOptions, 'surface' | 'access' | 'launch'> & {
-    send(message: ShellToEditor): void
-    changed(session: AgentSession | undefined): void
-    launch(request: AgentLaunchRequest): void
-    /** The shell's live language for the Docs writer; defaults to the page language. */
-    getLang?(): Lang
-  },
-): WorkspaceAgentMount {
+export function createWorkspaceAgentMount(options: {
+  sessionId: string
+  send(message: ShellToEditor): void
+  /** False once the tab closed or its mount was replaced. */
+  alive(): boolean
+  changed(session: AgentSession | undefined): void
+  launch(request: AgentLaunchRequest): void
+  /** The shell's live language for the Docs writer; defaults to the page language. */
+  getLang?(): Lang
+}): WorkspaceAgentMount {
   let disposed = false,
     ready = false
   let session: AgentSession | undefined
@@ -100,31 +100,27 @@ export function createWorkspaceAgentMount(
       /* The editor bounds its own capture map. */
     }
   }
-  const output = createAgentOutputHost({
-    ...options,
-    surface: client.surface,
-    access: getAgentAccess,
-    release,
+  const host: AgentHostPort = {
+    requestAgent(request) {
+      // Without a configured provider there is no dock to open: drop the capture.
+      if (
+        disposed ||
+        !options.alive() ||
+        request.sessionId !== options.sessionId ||
+        !getAgentAccess().available
+      ) {
+        if (request.selectionId) release(request.selectionId)
+        return
+      }
+      options.launch(request)
+    },
     // Run attachments come from this mount's own session, never another tab's.
-    readAttachment: (runId, attachmentId, accept) =>
+    readAttachment: ({ runId, attachmentId, accept }) =>
       session && !disposed
         ? session.readAttachmentFile(runId, attachmentId, accept)
-        : Promise.resolve({
-            ok: false,
-            code: 'stale',
-            message: 'The agent session is not ready.',
-          }),
-  })
-  const server = createAgentHostServer({
-    sessionId: options.sessionId,
-    host: output.host,
-    send: options.send,
-  })
-  const syncAccess = () => {
-    if (disposed || !ready) return
-    void output.surface.setAccess(getAgentAccess()).catch(() => {})
+        : Promise.resolve({ ok: false, code: 'stale', message: 'The agent session is not ready.' }),
   }
-  const unsubscribe = onAgentAccessChange(syncAccess)
+  const server = createAgentHostServer({ sessionId: options.sessionId, host, send: options.send })
   function createSession() {
     if (loading || session || disposed || !ready) return
     // The attachment registry and the writer host (with the Docs writer helpers) load
@@ -147,7 +143,7 @@ export function createWorkspaceAgentMount(
           })
           session = createAgentSession({
             sessionId: options.sessionId,
-            surface: output.surface,
+            surface: client.surface,
             attachments,
           })
           writer = createAgentWriterHost({
@@ -155,14 +151,8 @@ export function createWorkspaceAgentMount(
             send: options.send,
             session: () => session,
             getLang,
-            // A streaming write keeps its own pending execute acknowledgement alive.
-            onActivity: (runId) =>
-              client.extend(
-                (request) =>
-                  request.method === 'execute' &&
-                  request.args.runId === runId &&
-                  request.args.call.name === 'write_document',
-              ),
+            // A streaming write keeps its pending write_document call alive.
+            onActivity: () => client.extend(),
           })
           options.changed(session)
         },
@@ -176,8 +166,8 @@ export function createWorkspaceAgentMount(
   }
   return {
     sessionId: options.sessionId,
-    host: output.host,
-    surface: output.surface,
+    host,
+    surface: client.surface,
     get session() {
       return session
     },
@@ -236,10 +226,7 @@ export function createWorkspaceAgentMount(
       // Created before the session, so the dock's model is created with it.
       if (ready && message.queue === true && !queue)
         queue = createRemoteEditQueue({ sessionId: options.sessionId, send: options.send })
-      if (ready) {
-        syncAccess()
-        createSession()
-      }
+      if (ready) createSession()
       return true
     },
     releaseSelection: release,
@@ -251,7 +238,6 @@ export function createWorkspaceAgentMount(
     },
     async deactivate() {
       writer?.abandon()
-      output.invalidate()
       await session?.deactivate()
     },
     dispose() {
@@ -261,8 +247,6 @@ export function createWorkspaceAgentMount(
       writer?.dispose()
       queue?.dispose()
       track?.dispose()
-      output.dispose()
-      unsubscribe()
       closing = (async () => {
         await session?.dispose()
         server.dispose()

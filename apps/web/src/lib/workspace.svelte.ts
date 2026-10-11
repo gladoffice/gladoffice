@@ -58,13 +58,7 @@ import { ui } from './ui.svelte'
 import { createEditorAgentEndpoint } from '../agent-endpoint'
 import { createWorkspaceAgentMount, type WorkspaceAgentMount } from '../workspace-agent'
 import type { AgentSession } from '@gladoffice/ai-web/agent-session'
-import type { AgentLaunchRequest, EditorCapture, Reply } from '@gladoffice/platform'
-import type { AgentOutputTarget } from '../agent-output-host'
-import {
-  createAgentOutputReservation,
-  createAgentOutputReservationClient,
-} from '../agent-output-reservation'
-import { createAgentCommandReservation } from '../agent-command-reservation'
+import type { AgentLaunchRequest, EditorCapture } from '@gladoffice/platform'
 
 export interface SessionTab {
   id: string
@@ -95,10 +89,6 @@ export class Tab {
   agentSession = $state<AgentSession | undefined>()
   agentLaunch = $state<AgentLaunchRequest | undefined>()
   agentMount?: WorkspaceAgentMount
-  /** Agent-derived documents remain memory-only until the reader explicitly saves. */
-  agentOutput = false
-  agentCommands = createAgentCommandReservation()
-  outputReservations?: ReturnType<typeof createAgentOutputReservationClient>
   saveVersion = 0
   generation = 0
   closed = false
@@ -166,17 +156,6 @@ export const recent = $state<{ files: OfficeFile[]; loaded: boolean; unavailable
 /** Whether an AI provider is configured; editors hide all AI until it is. */
 export const ai = $state({ available: false })
 
-const outputDiscards = new Map<
-  string,
-  {
-    tab: Tab
-    sessionId: string
-    settle(reply: Reply<boolean>): void
-    promise: Promise<Reply<boolean>>
-    timer: ReturnType<typeof setTimeout>
-  }
->()
-
 const requests = new Map<
   string,
   {
@@ -221,7 +200,7 @@ function saveSession(): Promise<void> {
   clearTimeout(sessionTimer)
   const session: SavedSession = {
     tabs: workspace.tabs
-      .filter((tab) => tab.file && !tab.agentOutput)
+      .filter((tab) => tab.file)
       .map((tab) => ({
         id: tab.id,
         kind: tab.kind,
@@ -276,15 +255,14 @@ function serialize(tab: Tab, background = false, format?: string): Promise<Offic
 const keepStorage = persistentStorageRequest(globalThis.navigator?.storage)
 
 export function autosave(tab: Tab): Promise<void> {
-  if (tab.closed || tab.closing || !tab.mounted || tab.saving || tab.agentOutput)
-    return Promise.resolve()
+  if (tab.closed || tab.closing || !tab.mounted || tab.saving) return Promise.resolve()
   return tab.recovery.run(() => persistRecovery(tab))
 }
 
 async function persistRecovery(tab: Tab): Promise<void> {
   try {
     const file = await serialize(tab, true)
-    if (tab.closed || tab.agentOutput) return
+    if (tab.closed) return
     await platform.autosave.put(file)
     void keepStorage()
     tab.file = file
@@ -354,9 +332,7 @@ async function removeRecovery(id: string): Promise<void> {
 }
 
 export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
-  while (tab.agentCommands.wait()) await tab.agentCommands.wait()
   if (tab.closed || tab.closing || !tab.mounted || tab.saving) return false
-  tab.outputReservations?.cancel()
   tab.saving = true
   // A write can succeed even if the subsequent local recovery update fails.
   tab.saveVersion += 1
@@ -387,7 +363,6 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
       if (tab.generation === generation) reopen = saved
       else tab.saveAsFirst = true
     }
-    tab.agentOutput = false
     tab.file = saved
     tab.title = saved.name
     tab.named = true
@@ -425,9 +400,7 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
 
 let closing = false
 export async function closeTab(tab: Tab): Promise<void> {
-  while (tab.agentCommands.wait()) await tab.agentCommands.wait()
   if (tab.closed || tab.closing || tab.saving || closing) return
-  if (tab.outputReservations?.cancel()) tab.saveVersion++
   if (tab.dirty) {
     closing = true
     const answer = await askClose(tab.title).finally(() => (closing = false))
@@ -444,7 +417,7 @@ export async function closeTab(tab: Tab): Promise<void> {
       tab.closing = true
       try {
         await tab.recovery.discard(async () => {
-          if (tab.file && !tab.agentOutput) await platform.autosave.remove(tab.file.id)
+          if (tab.file) await platform.autosave.remove(tab.file.id)
         })
       } catch (error) {
         notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
@@ -452,7 +425,7 @@ export async function closeTab(tab: Tab): Promise<void> {
         return
       }
     }
-  } else if (tab.file && !tab.agentOutput) {
+  } else if (tab.file) {
     // A clean document that was never saved (a new one, or a converted copy under a
     // new id) has nothing to recover: its copy would only be offered on the next start.
     const { id } = tab.file
@@ -478,7 +451,6 @@ function finalizeRemovedTab(tab: Tab): void {
       /* Continue disposing the other resources. */
     }
   }
-  safely(() => tab.outputReservations?.dispose())
   safely(() => {
     void tab.agentMount?.dispose().catch(() => {})
   })
@@ -495,39 +467,14 @@ function finalizeRemovedTab(tab: Tab): void {
   }
 }
 
-/** One authoritative assignment removes the complete set before any teardown callback. */
-function removeTabs(tabs: Tab[], onCommitted?: () => void): void {
-  const removed = new Set(tabs)
-  for (const tab of tabs) tab.closed = true
-  workspace.tabs = workspace.tabs.filter((tab) => !removed.has(tab))
-  onCommitted?.()
-  for (const tab of tabs) finalizeRemovedTab(tab)
-  // Notifications/navigation are downstream of the established resource commit.
-  try {
-    if (tabs.some((tab) => workspace.active === tab.id))
-      activate(workspace.tabs.at(-1)?.id ?? 'home')
-    scheduleSession()
-  } catch {
-    /* A view notification cannot reverse an acknowledged resource commit. */
-  }
-}
-
-/** Only called after user close approval or an unchanged-output preflight. */
+/** Called after user close approval. */
 function removeTab(tab: Tab): void {
-  if (!tab.closed) removeTabs([tab])
-}
-
-const outputTabs = new WeakMap<AgentOutputTarget, Tab>()
-function commitAgentOutputs(targets: AgentOutputTarget[], onCommitted?: () => void): boolean {
-  const tabs = targets.map((target) => outputTabs.get(target))
-  if (
-    new Set(targets).size !== targets.length ||
-    tabs.some((tab) => !tab || tab.closed || !workspace.tabs.includes(tab))
-  )
-    return false
-  // No await, editor callback, I/O or teardown occurs before this one list commit.
-  removeTabs(tabs as Tab[], onCommitted)
-  return true
+  if (tab.closed) return
+  tab.closed = true
+  workspace.tabs = workspace.tabs.filter((other) => other !== tab)
+  finalizeRemovedTab(tab)
+  if (workspace.active === tab.id) activate(workspace.tabs.at(-1)?.id ?? 'home')
+  scheduleSession()
 }
 
 /** Close a tab (asking about unsaved changes) and open its file again in its place. */
@@ -607,25 +554,8 @@ export function createTab(
 /** Everything an editor tells the shell, whether it runs in an iframe or in the page. */
 function receive(tab: Tab, data: EditorToShell): void {
   if (tab.closed) return
-  if (tab.outputReservations?.receive(data) || tab.agentMount?.receive(data)) return
-  if (data.type === 'agent-output-discarded') {
-    const pending = outputDiscards.get(data.requestId)
-    if (pending?.tab === tab && pending.sessionId === data.sessionId) {
-      clearTimeout(pending.timer)
-      outputDiscards.delete(data.requestId)
-      pending.settle(
-        data.outcome === 'discarded'
-          ? { ok: true, value: true }
-          : data.outcome === 'conflict'
-            ? { ok: true, value: false }
-            : {
-                ok: false,
-                code: 'indeterminate',
-                message: 'The output discard must be reconciled',
-              },
-      )
-    }
-  } else if (data.type === 'opening-progress') {
+  if (tab.agentMount?.receive(data)) return
+  if (data.type === 'opening-progress') {
     tab.openingProgress = data.shown
   } else if (data.type === 'mounted') {
     tab.mounted = true
@@ -691,130 +621,6 @@ function receive(tab: Tab, data: EditorToShell): void {
   }
 }
 
-/** The output receipt owns this in-memory tab, never a file-system handle. */
-function adoptAgentOutput(file: OfficeFile): AgentOutputTarget {
-  const kind = kindForFile(file)
-  if (!kind) throw new Error('Unsupported output format')
-  const created = createTab(
-    kind,
-    { ...copyOfficeFile(file), id: crypto.randomUUID() },
-    undefined,
-    false,
-  )
-  created.agentOutput = true
-  created.dirty = true
-  const generation = created.generation,
-    saveVersion = created.saveVersion
-  const sessionId = created.agentSessionId,
-    fileId = created.file!.id
-  const discardId = crypto.randomUUID()
-  const target: AgentOutputTarget = {
-    reserved: () => !!created.agentCommands.wait(),
-    async reserve(signal) {
-      if (!target.unchanged())
-        return { ok: false, code: 'conflict', message: 'Output changed before reservation' }
-      const commands = created.agentCommands.reserve()
-      if (!commands.ok) return commands
-      if (!created.channel) return commands
-      if (!created.outputReservations) {
-        commands.value.release()
-        return {
-          ok: false,
-          code: 'unsupported',
-          message: 'The output has no mutation reservation endpoint',
-        }
-      }
-      const locked = await created.outputReservations.reserve(signal)
-      const editorLock = locked.ok ? locked.value : locked.cleanup
-      if (!editorLock) {
-        commands.value.release()
-        return locked
-      }
-      const combined = {
-        release() {
-          try {
-            editorLock.release()
-          } finally {
-            commands.value.release()
-          }
-        },
-        async releaseConfirmed() {
-          const released = editorLock.releaseConfirmed
-            ? await editorLock.releaseConfirmed()
-            : (editorLock.release(), true)
-          if (released) commands.value.release()
-          return released
-        },
-      }
-      if (!locked.ok) return { ...locked, cleanup: combined }
-      if (!target.unchanged())
-        return {
-          ok: false,
-          code: 'conflict',
-          message: 'Output changed during reservation',
-          cleanup: combined,
-        }
-      return { ok: true, value: combined }
-    },
-    stamp: { sessionId, sourceGeneration: 0, revision: `adopted:${generation}` },
-    unchanged: () =>
-      !created.closed &&
-      !created.closing &&
-      !created.saving &&
-      created.agentOutput &&
-      created.agentSessionId === sessionId &&
-      created.generation === generation &&
-      created.saveVersion === saveVersion &&
-      created.file?.id === fileId,
-    discard: () => removeTab(created),
-    get reserveRemote() {
-      if (!created.frame || !created.channel || !created.outputReservations) return undefined
-      return (signal: AbortSignal) => created.outputReservations!.reserve(signal)
-    },
-    get discardRemote() {
-      if (!created.frame || !created.channel) return undefined
-      return async () => {
-        const result = await discardOutputFrame(created, sessionId, discardId)
-        if (result.ok && result.value) removeTab(created)
-        return result
-      }
-    },
-  }
-  outputTabs.set(target, created)
-  return target
-}
-
-/** Keep the exact discard identity across timeouts; the frame keeps its reply ledger. */
-function discardOutputFrame(
-  tab: Tab,
-  sessionId: string,
-  requestId: string,
-): Promise<Reply<boolean>> {
-  const previous = outputDiscards.get(requestId)
-  if (previous) return previous.promise
-  if (tab.closed || tab.agentSessionId !== sessionId)
-    return Promise.resolve({
-      ok: false,
-      code: 'conflict',
-      message: 'The output was closed or replaced',
-    })
-  let settle!: (reply: Reply<boolean>) => void
-  const promise = new Promise<Reply<boolean>>((resolve) => {
-    settle = resolve
-  })
-  const timer = setTimeout(() => {
-    outputDiscards.delete(requestId)
-    settle({
-      ok: false,
-      code: 'indeterminate',
-      message: 'Output discard acknowledgement was lost; reconcile before retrying',
-    })
-  }, 30000)
-  outputDiscards.set(requestId, { tab, sessionId, settle, promise, timer })
-  tab.send({ type: 'agent-output-discard', sessionId, requestId, expectedGeneration: 0 })
-  return promise
-}
-
 /** Drop an unrouted editor launch and release its captured selection in the editor. */
 function dropAgentLaunch(tab: Tab, request = tab.agentLaunch): void {
   if (request === tab.agentLaunch) tab.agentLaunch = undefined
@@ -827,13 +633,6 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
     sessionId,
     send: (message) => tab.send(message),
     alive: () => !tab.closed && !tab.closing && tab.agentSessionId === sessionId,
-    sourceEpoch: () => tab.generation,
-    reserveSource: () =>
-      !tab.closed && !tab.closing && !tab.saving && tab.agentSessionId === sessionId
-        ? tab.agentCommands.reserve()
-        : { ok: false, code: 'conflict', message: 'The source tab is saving closing or replaced' },
-    adopt: adoptAgentOutput,
-    commitOutputs: commitAgentOutputs,
     changed: (session) => {
       if (tab.agentSessionId === sessionId) tab.agentSession = session
     },
@@ -850,22 +649,9 @@ function attachAgent(tab: Tab): WorkspaceAgentMount {
 
 /** An island editor finished loading in its iframe: give it its own channel. */
 function connect(tab: Tab): void {
-  const barrier = tab.agentCommands.wait()
-  if (barrier) {
-    void barrier.then(() => {
-      if (!tab.closed && !tab.channel) connect(tab)
-    })
-    return
-  }
   clearTimeout(tab.loadingTimer)
   const channel = new MessageChannel()
   tab.channel = channel.port1
-  tab.outputReservations?.dispose()
-  tab.outputReservations = createAgentOutputReservationClient({
-    sessionId: tab.agentSessionId,
-    expectedGeneration: 0,
-    send: (message) => tab.send(message),
-  })
   attachAgent(tab)
   channel.port1.onmessage = ({ data }: MessageEvent<EditorToShell>) => receive(tab, data)
   tab.frame!.contentWindow!.postMessage(
@@ -895,13 +681,10 @@ export async function mountInPage(
   container: HTMLElement,
   load: () => Promise<EditorModule>,
 ): Promise<void> {
-  while (tab.agentCommands.wait()) await tab.agentCommands.wait()
   if (tab.closed || tab.closing) return
   clearTimeout(tab.loadingTimer)
   let handle: EditorHandle | undefined
   let disposed = false
-  tab.outputReservations?.dispose()
-  tab.outputReservations = undefined
   const previousMount = tab.agentMount,
     previousChannel = tab.channel
   const sessionId = previousMount ? crypto.randomUUID() : tab.agentSessionId
@@ -920,16 +703,10 @@ export async function mountInPage(
     send: receiveMounted,
     setAvailability() {},
   })
-  const outputReservation = createAgentOutputReservation({
-    sessionId,
-    reserve: () => handle?.reserveAgentOutput?.(),
-    send: receiveMounted,
-  })
   tab.channel = {
     postMessage(message: ShellToEditor) {
-      if (outputReservation.receive(message) || endpoint.receive(message)) return
+      if (endpoint.receive(message)) return
       if (message.type === 'serialize') {
-        if (!message.background) outputReservation.changed()
         void (async () => {
           try {
             if (!handle) throw new Error(t('editorNotReady'))
@@ -951,18 +728,12 @@ export async function mountInPage(
       else if (message.type === 'focus') handle?.focus?.()
       else if (message.type === 'dispose') {
         disposed = true
-        outputReservation.dispose()
         endpoint.dispose()
         handle?.dispose()
       }
     },
     close() {},
   } as unknown as MessagePort
-  tab.outputReservations = createAgentOutputReservationClient({
-    sessionId,
-    expectedGeneration: 0,
-    send: (message) => tab.send(message),
-  })
   const agentMount = attachAgent(tab)
   endpoint.setAi(ai.available)
   try {
@@ -974,10 +745,7 @@ export async function mountInPage(
       file: tab.file,
       platform,
       lang: currentLang(),
-      onDirty: (dirty) => {
-        if (dirty) outputReservation.changed()
-        receiveMounted({ type: 'dirty', dirty })
-      },
+      onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title) => receiveMounted({ type: 'title', title }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       request: (command) => receiveMounted({ type: 'command', command }),

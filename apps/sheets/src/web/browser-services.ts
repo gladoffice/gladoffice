@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
-import { createLegacyAiBridge } from '@gladoffice/ai-web'
 import { isLang } from '@gladoffice/i18n'
 import { onShellLanguageChanged } from '@gladoffice/ui'
 import { Buffer } from 'buffer'
@@ -8,7 +7,6 @@ import { Buffer } from 'buffer'
 export function createBrowserServices(context: EditorContext) {
   const events = new EventTarget()
   const attachments = new Map<string, OfficeFile>()
-  const ai = createLegacyAiBridge()
   const subscribe = (name: string, callback: (detail: any) => void) => {
     const handler = (event: Event) => callback((event as CustomEvent).detail)
     events.addEventListener(name, handler)
@@ -48,7 +46,6 @@ export function createBrowserServices(context: EditorContext) {
     openInNewDocs: false,
   }
   const api = {
-    ...ai,
     getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
     onLanguageChanged: onShellLanguageChanged,
     onThemeChanged: (handler: (theme: any) => void) => {
@@ -68,7 +65,6 @@ export function createBrowserServices(context: EditorContext) {
     },
     onAiPanelPrefsChanged: (handler: (prefs: any) => void) => subscribe('aiPanelPrefs', handler),
     onChromePressed: (handler: () => void) => subscribe('chrome', handler),
-    setAiSettings: unsupported('Editing AI keys here; use the suite AI settings'),
     aiLogRunFailure: async () => {}, // Private local editor: no telemetry upload.
     webSearch: unsupported('Hosted web search'),
     imageSearch: unsupported('Hosted image search'),
@@ -123,7 +119,6 @@ export function createBrowserServices(context: EditorContext) {
     subscribe,
     unsupported,
     dispose: () => {
-      ai.dispose()
       window.removeEventListener('gladoffice-theme-changed', themeChanged)
     },
   }

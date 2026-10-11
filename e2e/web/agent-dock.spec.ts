@@ -144,7 +144,8 @@ test('the agent dock runs a mocked Docs edit and undoes the whole run', async ({
   expect(requests[0]).toContain('insert_content')
   expect(JSON.parse(requests[0]).stream).toBe(true)
   const changes = dock(page).getByLabel('Changes', { exact: true })
-  await expect(changes.getByRole('button', { name: 'Undo change' })).toBeVisible()
+  await expect(changes.locator('.receipt')).toHaveCount(1)
+  await expect(changes.getByRole('button', { name: 'Undo change' })).toHaveCount(0)
   await dock(page).getByRole('button', { name: 'Undo run' }).click()
   await expect(frame.locator('.tiptap').first()).not.toContainText('Inserted by the dock agent')
   await expect(
@@ -152,18 +153,27 @@ test('the agent dock runs a mocked Docs edit and undoes the whole run', async ({
   ).toBeVisible()
 })
 
-test('per-change Undo in the dock reverts that change', async ({ page }) => {
+test('Undo run says to undo later edits first when the run is not the latest change', async ({
+  page,
+}) => {
   await mockProvider(page, [streamedInsert('<p>One undoable change</p>'), text('Added.')])
   await configureProvider(page)
   const frame = await newDoc(page)
   await openDock(page)
   await composer(page).fill('Add one sentence.')
   await composer(page).press('Enter')
-  await expect(frame.locator('.tiptap').first()).toContainText('One undoable change')
-  const changes = dock(page).getByLabel('Changes', { exact: true })
-  await changes.getByRole('button', { name: 'Undo change' }).click()
-  await expect(frame.locator('.tiptap').first()).not.toContainText('One undoable change')
-  await expect(changes.getByText('Undone', { exact: true })).toBeVisible()
+  const editor = frame.locator('.tiptap').first()
+  await expect(editor).toContainText('One undoable change')
+  await expect(transcript(page)).toContainText('Added.')
+  // A later manual edit comes first.
+  await editor.click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type(' Typed by hand')
+  await expect(editor).toContainText('Typed by hand')
+  await dock(page).getByRole('button', { name: 'Undo run' }).click()
+  await expect(dock(page)).toContainText('Later edits came after this run.')
+  await expect(editor).toContainText('One undoable change')
+  await expect(editor).toContainText('Typed by hand')
 })
 
 test('Stop cancels a slow agent stream', async ({ page }) => {
@@ -304,7 +314,7 @@ test('the agent dock follows the shell language and theme live', async ({ page }
   expect(requests).toHaveLength(0)
 })
 
-test('New chat clears the conversation and keeps receipt Undo', async ({ page }) => {
+test('New chat clears the conversation and keeps Undo run', async ({ page }) => {
   const requests = await mockProvider(page, [
     streamedInsert('<p>Kept across New chat</p>'),
     text('I added the sentence.'),

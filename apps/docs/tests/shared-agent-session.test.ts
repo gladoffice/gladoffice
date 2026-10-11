@@ -59,11 +59,9 @@ function fixture(fetch: typeof globalThis.fetch) {
     },
   })
   const adapter = createDocsAgentSurface({
-    sessionId: 'real-docs',
     getEditor: () => editor,
     getSourceGeneration: () => 1,
-    getPolicy: () => ({ revision: 1, editable: true }),
-    getExternalRevision: () => '0',
+    editable: () => true,
     getNumIds: () => ({ bullet: null, ordered: null }),
   })
   const session = createAgentSession({ surface: adapter.surface, sessionId: 'real-docs', fetch })
@@ -75,7 +73,7 @@ function fixture(fetch: typeof globalThis.fetch) {
   return { editor, adapter, session }
 }
 
-it('the real shared loop applies canonical Docs tools and selectively undoes its whole run', async () => {
+it('the real shared loop applies canonical Docs tools and undoes its whole run', async () => {
   await setConfiguration(config)
   const fetch = vi
     .fn<typeof globalThis.fetch>()
@@ -97,14 +95,15 @@ it('the real shared loop applies canonical Docs tools and selectively undoes its
   expect(fetch).not.toHaveBeenCalled()
   const result = await f.session.send({ text: 'Update the first two paragraphs.' })
   expect(result.outcome, result.error ?? '').toBe('finished')
-  expect(result.receipts).toHaveLength(2)
+  expect(result.changes).toHaveLength(2)
   expect(f.editor.state.doc.child(0).textContent).toBe('First AI change.')
   expect(f.editor.state.doc.child(1).textContent).toBe('Second AI change.')
   f.editor.commands.insertContentAt(f.editor.state.doc.content.size - 1, ' Later manual work.')
-  const undone = await f.session.undo({ runId: result.runId })
-  expect(undone).toMatchObject({ ok: true, value: { status: 'undone' } })
+  expect(await f.session.undo(result.runId)).toEqual({ ok: true, value: 'not-latest' })
+  f.editor.commands.undo()
+  expect(await f.session.undo(result.runId)).toEqual({ ok: true, value: 'undone' })
   expect(f.editor.state.doc.child(0).textContent).toBe('First original.')
-  expect(f.editor.state.doc.child(2).textContent).toBe('Manual area. Later manual work.')
+  expect(f.editor.state.doc.child(1).textContent).toBe('Second original.')
   expect(fetch).toHaveBeenCalledTimes(2)
   expect(
     fetch.mock.calls.every(([url]) => String(url) === 'https://api.openai.com/v1/chat/completions'),
@@ -137,7 +136,7 @@ it('Stop ignores a delayed provider tool response and preserves the real documen
   )
   expect((await pending).outcome).toBe('canceled')
   expect(f.editor.getJSON()).toEqual(before)
-  expect(f.session.snapshot.receipts).toEqual([])
+  expect(f.session.snapshot.runs).toEqual([])
 })
 
 it('the shared session keeps explicit image attachments and captured selection without saving', async () => {
@@ -218,42 +217,11 @@ it('one shared batch run keeps ordered display text separate from canonical exec
     selectionId: batch.selectionId,
   })
   expect(result.outcome, result.error ?? '').toBe('finished')
-  expect(result.receipts).toHaveLength(2)
+  expect(result.changes).toHaveLength(2)
   const shown = f.session.snapshot.displayMessages?.find((message) => message.role === 'user')
   expect(shown).toMatchObject({ role: 'user', text: batch.displayText })
   expect(String(fetch.mock.calls[0][1]?.body)).toContain('ordered bottom-up')
   expect(items).toEqual([])
   queue.releaseBatch(batch.id)
   expect(f.editor.state.doc.child(1).textContent).toBe('Second original.')
-})
-
-it('the real shared session retains uncertainty after a subscriber throws following commit', async () => {
-  await setConfiguration(config)
-  const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(
-    response([
-      {
-        name: 'replace_blocks',
-        input: {
-          startBlockIndex: 0,
-          endBlockIndex: 0,
-          html: '<p>Committed before the callback failed.</p>',
-        },
-      },
-    ]),
-  )
-  const f = fixture(fetch)
-  let fired = false
-  f.editor.on('transaction', ({ transaction }) => {
-    if (fired || !transaction.docChanged) return
-    fired = true
-    throw new Error('External subscriber failed after commit.')
-  })
-  const result = await f.session.send({ text: 'Rewrite the first paragraph.' })
-  expect(result.outcome).toBe('indeterminate')
-  expect(f.editor.state.doc.child(0).textContent).toBe('Committed before the callback failed.')
-  expect(f.session.snapshot.status).toBe('indeterminate')
-  await f.session.reconcile()
-  expect(f.session.snapshot.status).toBe('indeterminate')
-  expect((await f.session.send({ text: 'Try again.' })).accepted).toBe(false)
-  expect(fetch).toHaveBeenCalledTimes(1)
 })

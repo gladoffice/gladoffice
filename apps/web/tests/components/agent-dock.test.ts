@@ -188,7 +188,7 @@ describe('AgentDock', () => {
     flushSync()
     ai.available = false
     flushSync()
-    // Transcript and receipts stay reachable after Forget.
+    // Transcript and runs stay reachable after Forget.
     expect(dock().hidden).toBe(false)
     expect(within(dock()).getByText('Earlier request')).toBeTruthy()
     a.fake.emit({ messages: [] })
