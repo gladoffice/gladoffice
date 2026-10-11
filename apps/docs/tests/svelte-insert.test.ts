@@ -443,7 +443,7 @@ it('Docs Svelte Insert Chart handles all kinds categories series and numeric val
 it('Docs Svelte Insert Chart reads decimal commas in the UI language', async () => {
   const view = dialog('chart')
   flushSync(() => {
-    view.props.lang = 'de'
+    Object.assign(view.props, { lang: 'de' })
   })
   const numbers = view.target.querySelectorAll<HTMLInputElement>('td input')
   input(numbers[0]!, '1.234,5')

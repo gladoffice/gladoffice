@@ -196,7 +196,12 @@ describe('quick style gallery (Word order and hiding)', () => {
   })
 
   it('style previews keep authored colours readable on a dark card', () => {
-    const black = stylePreviewCss({ styleId: 'Ink', name: 'Ink', display: { color: '000000' } })
+    const black = stylePreviewCss({
+      styleId: 'Ink',
+      name: 'Ink',
+      type: 'paragraph',
+      display: { color: '000000' },
+    })
     expect(black.color).toBe('#000000')
     const [r, g, b] = black.darkColor!.match(/[0-9a-f]{2}/gi)!.map((hex) => parseInt(hex, 16))
     expect(Math.min(r, g, b)).toBeGreaterThan(160)

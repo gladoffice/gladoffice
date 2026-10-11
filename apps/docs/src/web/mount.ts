@@ -41,6 +41,7 @@ import {
   validateDocsFamily,
   convertLegacyDocs,
   DocsConverterUnavailableError,
+  DocsFormatError,
   type DocsConversionRequest,
   type DocsConversionResult,
   type DocsLegacyConverter,
@@ -87,6 +88,11 @@ export async function mountEditor(
   ) {
     throw new Error(translate(currentLanguage, 'appDocsEncryptedUnsupported'))
   }
+  /** Format errors reach the shell in the UI language; others pass unchanged. */
+  const localized = (error: unknown) =>
+    error instanceof DocsFormatError
+      ? new Error(translate(currentLanguage, error.key, error.params), { cause: error })
+      : error
   let disposed = false
   const cleanups: Array<() => void> = []
   let agent: ReturnType<typeof createDocsAgentMount>
@@ -171,7 +177,7 @@ export async function mountEditor(
             translate(currentLanguage, 'appDocsConverterCancelled'),
             'AbortError',
           )
-        throw error
+        throw localized(error)
       } finally {
         conversion.signal.removeEventListener('abort', stop)
         progress?.close()
@@ -182,7 +188,9 @@ export async function mountEditor(
     let editingBytes = context.file?.bytes
     let importedDiagnostics: MarkdownDiagnostic[] = []
     if (context.file && isDocsFamily(sourceFormat))
-      await validateDocsFamily(context.file.bytes, sourceFormat)
+      await validateDocsFamily(context.file.bytes, sourceFormat).catch((error: unknown) => {
+        throw localized(error)
+      })
     if (context.file && isDocsLegacy(sourceFormat)) {
       const result = await convert(
         {
@@ -490,6 +498,8 @@ export async function mountEditor(
             true,
             keepAlive,
           ),
+      }).catch((error: unknown) => {
+        throw localized(error)
       })
       if (disposed) throw closedError()
       reportFormat(encoded.diagnostics)
@@ -626,25 +636,21 @@ export async function mountEditor(
       },
       dispose,
     }
+    // a failed open is released by the catch below, which keeps the open error
     if (markdown && context.file) {
-      try {
-        const opened = await markdown.open(sourceFile!)
-        if (!opened.ok) {
-          reportFormat(opened.diagnostics)
-          throw new Error(
-            translate(props.lang, 'appDocsFormatOpenUnsupported', {
-              details: diagnosticDetails(opened.diagnostics) || opened.reason,
-            }),
-          )
-        }
-        loading = false
-        flushSync()
-        reportDirty(false)
+      const opened = await markdown.open(sourceFile!)
+      if (!opened.ok) {
         reportFormat(opened.diagnostics)
-      } catch (error) {
-        handle.dispose()
-        throw error
+        throw new Error(
+          translate(props.lang, 'appDocsFormatOpenUnsupported', {
+            details: diagnosticDetails(opened.diagnostics) || opened.reason,
+          }),
+        )
       }
+      loading = false
+      flushSync()
+      reportDirty(false)
+      reportFormat(opened.diagnostics)
     }
     if (isDocsLegacy(sourceFormat) && importedDiagnostics.length) {
       await waitUntilReady()

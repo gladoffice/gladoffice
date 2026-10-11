@@ -1347,6 +1347,7 @@ it("Docs browser entry reports open and save failures in the user's language", a
     appDocsEncryptedUnsupported: 'FR chiffré',
     appDocsSaveAsUnsupported: 'FR type {format}',
     appDocsClosed: 'FR fermé',
+    appDocsFormatMismatch: 'FR format {format}',
   })
   const french = (file: OfficeFile) => ({ ...context(file), lang: 'fr' })
   const source = await docx()
@@ -1356,6 +1357,17 @@ it("Docs browser entry reports open and save failures in the user's language", a
   )
   const encrypted = { ...source, bytes: new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]) }
   await expect(mountEditor(target, french(encrypted))).rejects.toThrow('FR chiffré')
+  const macro = await JSZip.loadAsync(source.bytes)
+  const types = await macro.file('[Content_Types].xml')!.async('string')
+  macro.file(
+    '[Content_Types].xml',
+    types.replace(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
+      'application/vnd.ms-word.document.macroEnabled.main+xml',
+    ),
+  )
+  const mismatched = { ...source, bytes: await macro.generateAsync({ type: 'uint8array' }) }
+  await expect(mountEditor(target, french(mismatched))).rejects.toThrow('FR format docx')
   const handle = await mountEditor(target, french(source))
   cleanups.push(() => handle.dispose())
   await editorReady()

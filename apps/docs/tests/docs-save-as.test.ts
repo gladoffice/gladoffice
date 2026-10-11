@@ -158,6 +158,20 @@ it.each([
   },
 )
 
+it('Docs saves a package without document relationships as a template', async () => {
+  const zip = await JSZip.loadAsync(await buildBlankDocx())
+  zip.remove('word/_rels/document.xml.rels')
+  const source = await zip.generateAsync({ type: 'uint8array' })
+  const result = await encodeDocsAs('dotx', {
+    ...unused,
+    docx: async () => source,
+    document: () => ({ type: 'doc' }),
+    title: 'T',
+  })
+  await expect(validateDocsFamily(result.bytes, 'dotx')).resolves.toBeUndefined()
+  expect((await JSZip.loadAsync(result.bytes)).file('word/_rels/document.xml.rels')).toBeNull()
+})
+
 it('Docs encodes a plain docx as a template without touching its parts', async () => {
   const source = await buildBlankDocx()
   const result = await encodeDocsAs('dotx', {
@@ -186,8 +200,7 @@ it.each(['md', 'html', 'txt'] as const)(
     })
     const text = new TextDecoder().decode(result.bytes)
     expect(result.bytes.length).toBeGreaterThan(0)
-    for (const expected of texts.slice(0, 3))
-      expect(text).toContain(expected.trim().slice(0, 4))
+    for (const expected of texts.slice(0, 3)) expect(text).toContain(expected.trim().slice(0, 4))
     expect(result.diagnostics.every((item) => item.severity === 'warning')).toBe(true)
     if (target === 'html') {
       expect(text).toMatch(/^<!doctype html>/)

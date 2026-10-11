@@ -1,6 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
-import { parseDocx, readDocxPartBase64 } from '@gladoffice/docx-engine'
+import { readDocxPartBase64 } from '@gladoffice/docx-engine'
+import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import type { MarkdownDiagnostic } from '../renderer/markdown-files'
+
+/** A format error the entry shows in the UI language; the message stays English for logs. */
+export class DocsFormatError extends Error {
+  constructor(
+    message: string,
+    readonly key: StringKey,
+    readonly params: Record<string, string> = {},
+  ) {
+    super(message)
+    this.name = 'DocsFormatError'
+  }
+}
 
 export type DocsFamily = 'docx' | 'docm' | 'dotx' | 'dotm'
 export type DocsLegacyFormat = 'doc' | 'odt' | 'rtf'
@@ -36,18 +49,34 @@ export const isDocsFamily = (format: DocsFormat): format is DocsFamily =>
 export const isDocsLegacy = (format: DocsFormat): format is DocsLegacyFormat =>
   ['doc', 'odt', 'rtf'].includes(format)
 
-/** The engine owns ZIP reading and its limits; this adapter never rewrites an archive. */
+/**
+ * The engine owns ZIP reading and its limits; this adapter never rewrites an archive.
+ * Only the content types are read: the editor parses the body once, in its worker.
+ */
 export async function validateDocsFamily(bytes: Uint8Array, format: DocsFamily): Promise<void> {
   // Retain the established zero-byte DOCX -> blank document behavior.
   if (!bytes.length && format === 'docx') return
-  await parseDocx(bytes)
-  const part = await readDocxPartBase64(bytes, '[Content_Types].xml')
+  let part: string | null
+  try {
+    part = await readDocxPartBase64(bytes, '[Content_Types].xml')
+  } catch (error) {
+    throw Object.assign(
+      new DocsFormatError('The Word package cannot be read.', 'appDocsInvalidPackage'),
+      { cause: error },
+    )
+  }
   const xml = new DOMParser().parseFromString(part ? atob(part) : '', 'application/xml')
   const main = [...xml.getElementsByTagNameNS('*', 'Override')].find(
     (node) => node.getAttribute('PartName') === '/word/document.xml',
   )
-  if (main?.getAttribute('ContentType') !== mainTypes[format])
-    throw new Error(`The ${format} filename does not match the document content type.`)
+  if (!part || !main)
+    throw new DocsFormatError('The Word package has no main document.', 'appDocsInvalidPackage')
+  if (main.getAttribute('ContentType') !== mainTypes[format])
+    throw new DocsFormatError(
+      `The ${format} filename does not match the document content type.`,
+      'appDocsFormatMismatch',
+      { format },
+    )
 }
 
 export interface DocsConversionRequest {
@@ -102,26 +131,36 @@ export async function convertLegacyDocs(
     throw error
   }
   guard()
-  if (result.diagnostics.some((item) => item.severity === 'error'))
-    throw new Error(
-      `Document conversion failed: ${result.diagnostics.map((item) => item.code).join(', ')}`,
+  if (result.diagnostics.some((item) => item.severity === 'error')) {
+    const details = result.diagnostics.map((item) => item.code).join(', ')
+    throw new DocsFormatError(`Document conversion failed: ${details}`, 'appDocsConversionFailed', {
+      details,
+    })
+  }
+  const target = request.direction === 'import' ? 'docx' : request.format
+  const badOutput = () =>
+    new DocsFormatError(
+      `The converter returned no usable ${target}.`,
+      'appDocsConverterBadOutput',
+      {
+        format: target,
+      },
     )
-  if (!result.bytes.length) throw new Error('The converter returned an empty document.')
+  if (!result.bytes.length) throw badOutput()
   if (request.direction === 'import') await validateDocsFamily(result.bytes, 'docx')
   else if (request.format === 'rtf') {
     if (!new TextDecoder().decode(result.bytes.subarray(0, 16)).startsWith('{\\rtf'))
-      throw new Error('The converter did not return RTF bytes.')
+      throw badOutput()
   } else if (request.format === 'doc') {
     if (
       ![0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every(
         (value, index) => result.bytes[index] === value,
       )
     )
-      throw new Error('The converter did not return a binary Word document.')
+      throw badOutput()
   } else {
     const mime = await readDocxPartBase64(result.bytes, 'mimetype')
-    if (!mime || atob(mime) !== mimeTypes.odt)
-      throw new Error('The converter did not return ODT bytes.')
+    if (!mime || atob(mime) !== mimeTypes.odt) throw badOutput()
   }
   guard()
   return {

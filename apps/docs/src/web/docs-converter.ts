@@ -4,6 +4,7 @@
 import * as officeConvert from '@gladoffice/office-convert'
 import {
   DocsConverterUnavailableError,
+  DocsFormatError,
   type DocsLegacyConverter,
   type DocsLegacyFormat,
 } from './docs-formats'
@@ -56,7 +57,12 @@ export function createDocsConverter(api: OfficeConvertApi = officeConvert): Docs
           throw new DocsConverterUnavailableError({ cause: error })
         throw error
       }
-      if (result.format !== to) throw new Error(`The converter returned another format than ${to}.`)
+      if (result.format !== to)
+        throw new DocsFormatError(
+          `The converter returned another format than ${to}.`,
+          'appDocsConverterBadOutput',
+          { format: to },
+        )
       return {
         bytes: result.bytes,
         diagnostics: result.warnings.map((code) => ({

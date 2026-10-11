@@ -67,6 +67,20 @@ it.each(['docx', 'docm', 'dotx', 'dotm'] as const)(
 )
 it('Docs formats reject mismatched OOXML main content types', async () => {
   await expect(validateDocsFamily(await family('docm'), 'docx')).rejects.toThrow('content type')
+  await expect(validateDocsFamily(await family('docm'), 'docx')).rejects.toMatchObject({
+    key: 'appDocsFormatMismatch',
+    params: { format: 'docx' },
+  })
+})
+it('Docs formats validate a Word family from its content types without parsing the body', async () => {
+  // the body is parsed once, by the editor (in its worker); validation reads one part
+  const zip = await JSZip.loadAsync(await buildBlankDocx())
+  zip.file('word/document.xml', '<not-closed')
+  const bytes = await zip.generateAsync({ type: 'uint8array' })
+  await expect(validateDocsFamily(bytes, 'docx')).resolves.toBeUndefined()
+  await expect(validateDocsFamily(new Uint8Array([1, 2, 3]), 'docx')).rejects.toMatchObject({
+    key: 'appDocsInvalidPackage',
+  })
 })
 it('Docs legacy converter consumer refuses unavailable, invalid and aborted output', async () => {
   const request = {
