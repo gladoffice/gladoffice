@@ -46,6 +46,8 @@ export async function mountEditor(
   // what is on disk: replaced by each save, which may also rename the file
   let original = context.file
   let name = original?.name ?? newFileName
+  // an untitled file keeps one id, so each capture replaces the same recovery copy
+  const untitledId = crypto.randomUUID()
   const strings = await loadStrings(context.lang)
   const decoded = original
     ? decodeText(original.bytes)
@@ -117,7 +119,7 @@ export async function mountEditor(
       // Unedited files go back byte for byte, whatever their encoding.
       if (original && !edited) return original
       return {
-        id: original?.id ?? crypto.randomUUID(),
+        id: original?.id ?? untitledId,
         name,
         bytes: encodeText(text, decoded.encoding, decoded.bom),
         mimeType: original?.mimeType || mimeTypeForName(name),
@@ -127,7 +129,9 @@ export async function mountEditor(
     saved(file: OfficeFile) {
       original = file
       name = file.name
-      edited = false
+      // Text typed while the shell wrote this file is not in it: stay edited, so the
+      // next save writes it instead of returning the file on disk.
+      edited = text !== decodeText(file.bytes)?.text
       props.name = name
     },
     focus: () => view?.focus(),

@@ -1702,6 +1702,10 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   to a PDF.
 - **Fallback:** this editor opens any text file that no other editor claims. Encoding is
   detected (UTF-8, UTF-16 with BOM). A file that is not text is refused.
+- **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
+  reports a finished write, the file counts as edited again if its text differs from
+  the editor's, so text typed while the write ran goes into the next save. An untitled
+  file keeps one id for the whole session, so autosave replaces one recovery copy.
 - **Acceptance:**
   - `a text file opens, edits and saves byte-identically when unchanged`
   - `markdown preview renders and can be turned off`
@@ -1715,3 +1719,6 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.
+  - Unit (`apps/code/tests/mount.test.ts`): `an edit typed while a save is written is
+kept by the next save`, `a save that matches the text leaves the file unedited`,
+    `an untitled file keeps one id across captures`.
