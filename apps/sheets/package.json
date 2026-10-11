@@ -9,13 +9,13 @@
     "native:build": "cargo build --release --manifest-path native/xlsx-engine/Cargo.toml --config native/xlsx-engine/.cargo/config.toml",
     "native:test": "cargo test --manifest-path native/xlsx-engine/Cargo.toml --config native/xlsx-engine/.cargo/config.toml",
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.chrome.json --fail-on-warnings",
-    "test": "npm run native:test && npm run native:build && vitest run",
+    "test": "bun run native:test && bun run native:build && vitest run",
     "test:watch": "vitest",
     "fixtures": "tsx scripts/generate-fixtures.ts",
     "compat": "tsx scripts/verify-compatibility.ts",
     "benchmark": "tsx scripts/benchmark-xlsx.ts",
-    "benchmark:large": "npm run native:build && tsx scripts/benchmark-large-xlsx.ts",
-    "gate": "npm run typecheck && npm run fixtures && npm test && npm run compat"
+    "benchmark:large": "bun run native:build && tsx scripts/benchmark-large-xlsx.ts",
+    "gate": "bun run typecheck && bun run fixtures && bun run test && bun run compat"
   },
   "dependencies": {
     "@fluentui/react-icons": "^2.0.333",

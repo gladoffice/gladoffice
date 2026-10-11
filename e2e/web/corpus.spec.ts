@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Wider document coverage than roundtrip.spec.ts: more real upstream OOXML
 // fixtures, ZIP-member preservation after an edit, and every editor at phone
-// width. Generated fixtures come from `npm run fixtures` and
-// `npm run fixtures -w @gladoffice/sheets`.
+// width. Generated fixtures come from `bun run fixtures` and
+// `bun run --filter @gladoffice/sheets fixtures`.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import { basename, resolve } from 'node:path'

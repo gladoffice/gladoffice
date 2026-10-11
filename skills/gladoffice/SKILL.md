@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or an GladOffice design (.gladoffice: posters, social posts, web and app screens, slides) from a template or a blank size; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files. Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 3.0.0
+  version: 3.0.1
   cli: '>=0.10.0'
 ---
 
@@ -11,7 +11,7 @@ metadata:
 
 # gladoffice — GladOffice documents from the terminal
 
-`gladoffice` is an npm package (Node 22+). Run `gladoffice --version` first; if the command is not found, use `npx -y gladoffice` in its place below (or `npm install -g gladoffice` once). Every command runs locally on the GladOffice engines; nothing leaves the machine, and the GladOffice app does not need to be installed or running.
+`gladoffice` is an npm package (Node 22+). Run `gladoffice --version` first; if the command is not found, use `npx -y gladoffice` in its place below (or `npm install -g gladoffice` once; with Bun, `bunx gladoffice` or `bun add -g gladoffice`). Every command runs locally on the GladOffice engines; nothing leaves the machine, and the GladOffice app does not need to be installed or running.
 
 Always add `--json` when a program reads the output: one JSON object on stdout, `{ "status": "ok" | "partial", "command", "summary", "output_path"?, "warnings"?, "detail"? }` (`partial`: an `apply` with `--best-effort` / `--stop-on-error` wrote the file but lost ops) or `{ "status": "error", "code", "error", "message", "suggestion"?, "detail"? }`. Exit codes: `0` ok, `1` usage or rejected ops, `2` file not found / output exists, `3` conversion failed. `error` is the machine-readable reason (table under "When a command fails"), `suggestion` the next step in one sentence, including `did you mean "…"?` when a command, option, op name, element id or sheet name is one typo away. `detail` carries facts as fields (`failures[]` with `index`, `op`, `error`, `reason`, `valid_range`, `available`, `supported`, `usage`; `sheets`, `options`, `commands`); never parse `message`.
 

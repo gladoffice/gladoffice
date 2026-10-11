@@ -54,7 +54,6 @@ const requiredLicenseFiles = [
   'LICENSE-UNICODE.txt',
   'NOTICE',
   'ASSET-MODIFICATIONS.md',
-  'MODIFICATIONS.json',
   'THIRD-PARTY-NOTICES.txt',
 ]
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')

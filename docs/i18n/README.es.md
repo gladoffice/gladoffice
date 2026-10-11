@@ -8,12 +8,12 @@ Basada en GenOffice de Mainfunc, Inc., bajo Apache-2.0. El historial original se
 
 ## Compilar en Ubuntu
 
-Usa Node 22.12+ (se recomienda 24), npm 10+, Rust estable, el destino wasm32 y wasm-bindgen-cli 0.2.114:
+Usa Node 22.12+ (se recomienda 24), Bun 1.4+, Rust estable, el destino wasm32 y wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 El sitio estático se genera en `dist/`. Sírvelo mediante un servidor HTTP; abrir index.html como archivo no proporciona las API de módulos y service workers necesarias. La producción requiere HTTPS. Consulta apps/web/STATIC-HOSTING.md para configurar la caché, los tipos MIME y las cabeceras. No se ha desplegado ningún sitio web como parte de esta tarea del proyecto.
 
@@ -27,10 +27,10 @@ Las claves de AI se guardan solo en memoria de forma predeterminada y pueden rec
 
 Esta es una adaptación en curso, sin garantía de una equivalencia completa en el navegador. Lee docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md y el README web de cada editor para consultar las mediciones y las funciones nativas que no se admiten explícitamente. El informe final de entrega distingue las comprobaciones aprobadas, fallidas y no ejecutadas. El código fuente y las pruebas nativas existentes pueden conservarse para comparación fuera del grafo de compilación obligatorio del navegador; Electron, la CLI nativa, los servicios de actualización y el código empresarial no son dependencias web.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-Los navegadores compatibles con Playwright y las dependencias del sistema Linux deben estar instalados en la máquina de pruebas. Ejecuta `npx playwright install --with-deps chromium firefox webkit` antes de la suite para los tres navegadores. No consideres que una prueba ha pasado si falta un navegador.
+Los navegadores compatibles con Playwright y las dependencias del sistema Linux deben estar instalados en la máquina de pruebas. Ejecuta `bunx playwright install --with-deps chromium firefox webkit` antes de la suite para los tres navegadores. No consideres que una prueba ha pasado si falta un navegador.
 
 ## Licencias
 

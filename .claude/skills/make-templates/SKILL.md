@@ -5,7 +5,7 @@ description: Use when asked to create, generate or add GladOffice design templat
 
 # Making design templates
 
-All commands run from `packages/templates/` (npm workspace `@gladoffice/templates`). Read first: `packages/templates/AUTHORING.md` (schema, fonts, quality bar) and
+All commands run from `packages/templates/` (workspace `@gladoffice/templates`). Read first: `packages/templates/AUTHORING.md` (schema, fonts, quality bar) and
 `packages/templates/IMAGES.md` (artwork). They are authoritative; this skill is the workflow.
 
 ## Per template
@@ -27,13 +27,13 @@ All commands run from `packages/templates/` (npm workspace `@gladoffice/template
    Long web pages render at full height; also check the first 900 px alone (the gallery card).
 5. **Check** — `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
    Fonts must be self-hosted: a family outside `packages/artboard/fonts/manifest.json` fails
-   validation. To add one, run `npm run fonts:fetch -w @gladoffice/templates` once the template
+   validation. To add one, run `bun run --filter @gladoffice/templates fonts:fetch` once the template
    uses it (it downloads from Google Fonts at authoring time only; the app never does).
 6. **Language** — non-English on-canvas copy and the i18n.zh/fr blocks must be native-quality;
    `i18n.zh` is ALWAYS Simplified Chinese. If the session model is Fable, ALL translation and
    translation review goes to subagents with an explicit `model: 'opus'` or `model: 'sonnet'`.
 7. **Ship** — orchestrator only: `node scripts/build-index.mjs` → `node scripts/validate.mjs` →
-   `npm test -w @gladoffice/templates` → `npm run typecheck -w @gladoffice/templates` → commit (one commit per template or per small batch).
+   `bun run --filter @gladoffice/templates test` → `bun run --filter @gladoffice/templates typecheck` → commit (one commit per template or per small batch).
 
 ## Batches
 

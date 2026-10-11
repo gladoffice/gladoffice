@@ -171,7 +171,7 @@ function walk(directory: string): string[] {
   )
 }
 
-// The dev server shares its origin with `npm run preview`. A production worker
+// The dev server shares its origin with `bun run preview`. A production worker
 // left there keeps answering navigations from its cache, so the dev page never
 // loads. Serve a worker that clears GladOffice caches, unregisters itself and
 // reloads its pages; the browser installs it on its next update check.
@@ -337,7 +337,6 @@ function staticOutput(): Plugin {
         'NOTICE',
         'LICENSE-UNICODE.txt',
         'ASSET-MODIFICATIONS.md',
-        'MODIFICATIONS.json',
       ]) {
         const source = resolve(repoRoot, filename)
         if (existsSync(source)) cpSync(source, resolve(licenses, filename))

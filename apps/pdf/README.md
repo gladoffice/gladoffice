@@ -46,9 +46,9 @@ pages stay page images; OCR them first for editable text.
 ## Development
 
 ```bash
-npm run typecheck -w @gladoffice/pdf
-npm test -w @gladoffice/pdf          # engine (node) and app (jsdom) unit tests
-npm run dev                       # the GladOffice shell; open a PDF from Home
+bun run --filter @gladoffice/pdf typecheck
+bun run --filter @gladoffice/pdf test          # engine (node) and app (jsdom) unit tests
+bun run dev                       # the GladOffice shell; open a PDF from Home
 ```
 
 Strings: `src/locales/en.json` is the source; every GladOffice language has its own file,

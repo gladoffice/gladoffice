@@ -34,22 +34,24 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: 22
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           toolchain: stable
           targets: wasm32-unknown-unknown
-      - run: npm ci --ignore-scripts
+      - run: bun install --frozen-lockfile --ignore-scripts
       - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
-      - run: npm run build -w @gladoffice/xlsx-wasm
-      - run: npm run fixtures -w @gladoffice/sheets
-      - run: npm run test:web:unit
-      - run: npm run build:web
+      - run: bun run --filter @gladoffice/xlsx-wasm build
+      - run: bun run --filter @gladoffice/sheets fixtures
+      - run: bun run test:web:unit
+      - run: bun run build:web
       - run: node tools/check-web-build.mjs
-      - run: npx playwright install --with-deps ${{ matrix.engines }}
+      - run: bunx playwright install --with-deps ${{ matrix.engines }}
       - name: Browser round trips
         shell: bash
-        run: npx playwright test -c e2e/web/playwright.config.ts ${{ matrix.projects }}
+        run: bunx playwright test -c e2e/web/playwright.config.ts ${{ matrix.projects }}
 
   desktop:
     strategy:
@@ -75,7 +77,9 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: 22
-          cache: npm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           toolchain: stable
@@ -83,7 +87,7 @@ jobs:
       - name: Tauri system libraries
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - run: npm ci --ignore-scripts
+      - run: bun install --frozen-lockfile --ignore-scripts
       - name: Desktop verification script tests
         run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows
@@ -92,12 +96,12 @@ jobs:
         if: runner.os == 'Linux'
         run: node apps/desktop/scripts/preflight.mjs
       - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
-      - run: npm run build -w @gladoffice/xlsx-wasm
+      - run: bun run --filter @gladoffice/xlsx-wasm build
       - name: Native desktop tests
         run: cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml
       - name: Desktop bundle
         working-directory: apps/desktop
-        run: npx tauri build --bundles ${{ matrix.bundles }} ${{ matrix.args }}
+        run: bunx tauri build --bundles ${{ matrix.bundles }} ${{ matrix.args }}
       # Test fixtures do not certify the product: inspect the actual build output
       # and fail before upload if no package exists or any inspection fails.
       - name: Verify generated Linux packages

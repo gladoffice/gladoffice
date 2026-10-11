@@ -8,12 +8,12 @@ Baseada no GenOffice da Mainfunc, Inc., sob Apache-2.0. O histórico original é
 
 ## Compilar no Ubuntu
 
-Use Node 22.12+ (24 recomendado), npm 10+, Rust estável, o destino wasm32 e wasm-bindgen-cli 0.2.114:
+Use Node 22.12+ (24 recomendado), Bun 1.4+, Rust estável, o destino wasm32 e wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 O site estático é gerado em `dist/`. Sirva-o por um servidor HTTP; abrir index.html como arquivo não fornece as APIs de módulos e service workers necessárias. A produção exige HTTPS. Consulte apps/web/STATIC-HOSTING.md para configurar cache, tipos MIME e cabeçalhos. Nenhum site foi publicado como parte desta tarefa do projeto.
 
@@ -27,10 +27,10 @@ Por padrão, as chaves de AI ficam apenas na memória e podem ser lembradas loca
 
 Esta é uma adaptação em andamento, sem garantia de equivalência completa no navegador. Leia docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md e o README web de cada editor para consultar as medições e os recursos nativos explicitamente não suportados. O relatório final de entrega diferencia verificações aprovadas, reprovadas e não executadas. O código-fonte e os testes nativos existentes podem ser mantidos para comparação fora do grafo de compilação obrigatório do navegador; Electron, a CLI nativa, os serviços de atualização e o código empresarial não são dependências web.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-Os navegadores suportados pelo Playwright e as dependências de sistema Linux devem estar instalados na máquina de testes. Execute `npx playwright install --with-deps chromium firefox webkit` antes da suíte para os três navegadores. Não considere a ausência de um navegador como um teste aprovado.
+Os navegadores suportados pelo Playwright e as dependências de sistema Linux devem estar instalados na máquina de testes. Execute `bunx playwright install --with-deps chromium firefox webkit` antes da suíte para os três navegadores. Não considere a ausência de um navegador como um teste aprovado.
 
 ## Licenciamento
 

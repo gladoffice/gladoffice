@@ -250,19 +250,19 @@ They are recorded in full in `docs/spec/README.md` → "Decided by the user". In
 The original owner's `~/...` paths and installed libraries describe a
 different machine. The cloud checkout is under `gladoffice-cloud-20261010/gladoffice`,
 with sibling `gladoffice-workers` and evidence directories. Use the actual restored
-path. This run uses Node 24.19.0 and npm workspaces; the supported setup remains
-Node >=22.12, npm >=10, Python >=3.12, Rust stable, the wasm32 target and
+path. This run used Node 24.19.0 and npm workspaces; the supported setup is now
+Node >=22.12, Bun >=1.4 (the package manager since 2026-10-11), Python >=3.12, Rust stable, the wasm32 target and
 wasm-bindgen-cli 0.2.114.
 
 - The coordinator owns dependency preparation, generated WASM/fixtures and the
   single heavy build/browser/native slot. Workers must not independently install
   dependencies or launch parallel full builds/matrices.
-- Fresh inputs: `npm ci --ignore-scripts`, `npm run build:wasm`,
-  `npm run fixtures`, and `npm run fixtures -w @gladoffice/sheets`. A successful
+- Fresh inputs: `bun install --frozen-lockfile --ignore-scripts`, `bun run build:wasm`,
+  `bun run fixtures`, and `bun run --filter @gladoffice/sheets fixtures`. A successful
   worktree using shared dependencies does not prove an isolated install works.
-- Standard build: `npm run build:web`, then `node tools/check-web-build.mjs`.
+- Standard build: `bun run build:web`, then `node tools/check-web-build.mjs`.
   The opt-in supported low-memory profile is
-  `GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 npm run build:web`.
+  `GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 bun run build:web`.
   Default heap remains 8,192 MiB. Wait for the complete GladOffice compression/report
   and process exit; the earlier Vite timing message is not build completion.
   See [build profile evidence](../handoff/dot/build-profile-status.md).
@@ -752,11 +752,11 @@ WebAssembly converter. Native IronCalc and native PDFium only if users hit the l
 ### 5.0 Verification recipe before any merge into `next`
 
 ```bash
-npm install
-npm run typecheck:all          # needs generated WASM: npm run build:wasm
-npm run test:all               # long; rerun a timed-out file alone
-npm run lint && node tools/check-english-comments.mjs && npm run check:theme-colors && npm run licenses
-npm run build:web && node tools/check-web-build.mjs
+bun install
+bun run typecheck:all          # needs generated WASM: bun run build:wasm
+bun run test:all               # long; rerun a timed-out file alone
+bun run lint && node tools/check-english-comments.mjs && bun run check:theme-colors && bun run licenses
+bun run build:web && node tools/check-web-build.mjs
 # E2E: Chromium full, then Firefox and WebKit (see section 3)
 ```
 
@@ -812,7 +812,7 @@ reset or overwrite the owner's current `next`.
 Run the remaining checks on the restored/integrated current tree. The historical
 source IDs in section 1 identify cloud evidence; commands below use local HEAD.
 Current lockfile versions are Playwright **1.62.1**, Vite **7.3.7**, TypeScript
-**5.9.3** and Tauri CLI **2.12.1**. Use Node >=22.12, npm >=10, Python >=3.12,
+**5.9.3** and Tauri CLI **2.12.1**. Use Node >=22.12, Bun >=1.4, Python >=3.12,
 Rust >=1.88/stable, `wasm32-unknown-unknown` and wasm-bindgen-cli **0.2.114**.
 Keep downloaded prerequisites within the owner's normal approved setup. On Linux,
 use supported Playwright system libraries and native Tauri dependencies rather
@@ -820,28 +820,28 @@ than copying this cloud's Debian library paths into Ubuntu/macOS/Windows.
 
 ```sh
 node --version
-npm --version
+bun --version
 python3 --version
 rustc --version
 cargo --version
 git status --short
 git rev-parse HEAD 'HEAD^{tree}'
-npm ci --ignore-scripts
+bun install --frozen-lockfile --ignore-scripts
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.114 --locked
-npm run build:wasm
-npm run fixtures
-npm run fixtures -w @gladoffice/sheets
-npx playwright install --with-deps chromium firefox webkit
+bun run build:wasm
+bun run fixtures
+bun run --filter @gladoffice/sheets fixtures
+bunx playwright install --with-deps chromium firefox webkit
 mkdir -p "$HOME/.cache/gladoffice-e2e-tmp"
 export TMPDIR="$HOME/.cache/gladoffice-e2e-tmp"
-npm run typecheck:all
-npm run lint
-npm run check:english-comments
-npm run check:theme-colors
-npm run licenses
-npm run test:all
-GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 npm run build:web
+bun run typecheck:all
+bun run lint
+bun run check:english-comments
+bun run check:theme-colors
+bun run licenses
+bun run test:all
+GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 bun run build:web
 node tools/check-web-build.mjs
 cat dist/gladoffice-build.json
 ```
@@ -872,7 +872,7 @@ In terminal A, from the repository root, start only the production preview:
 
 ```sh
 cd apps/web
-npx vite preview --config vite.config.ts --port 4174 --strictPort
+bunx vite preview --config vite.config.ts --port 4174 --strictPort
 ```
 
 In terminal B, from the same repository root, retain each command's output and
@@ -880,13 +880,13 @@ exit status. Do not use 4173. First run the blocked targeted gates:
 
 ```sh
 export GLADOFFICE_TEST_URL=http://127.0.0.1:4174
-npx playwright test -c e2e/web/playwright.config.ts \
+bunx playwright test -c e2e/web/playwright.config.ts \
   e2e/web/docs-format-painter.spec.ts --project=chromium \
   --workers=1 --retries=0 --max-failures=3
-npx playwright test -c e2e/web/playwright.config.ts \
+bunx playwright test -c e2e/web/playwright.config.ts \
   'e2e/web/pdf-(?!mobile).*\.spec\.ts' --project=chromium \
   --workers=1 --retries=0 --max-failures=3
-npx playwright test -c e2e/web/playwright.config.ts \
+bunx playwright test -c e2e/web/playwright.config.ts \
   e2e/web/docs-native-clipboard.spec.ts --project=webkit \
   --workers=1 --retries=0 --max-failures=3
 ```
@@ -901,7 +901,7 @@ Then run the complete milestone sequentially against that same immutable build:
 
 ```sh
 for browser in chromium firefox webkit; do
-  GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test \
+  GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test \
     -c e2e/web/playwright.config.ts --project="$browser" \
     --workers=1 --retries=0 --max-failures=3 || break
 done
@@ -917,7 +917,7 @@ release check. Lighthouse 13.5.0 is lockfile-pinned; on the same preview and a
 supported local Chromium installation, measure without a sandbox bypass:
 
 ```sh
-npx lighthouse http://127.0.0.1:4174/ --preset=desktop \
+bunx lighthouse http://127.0.0.1:4174/ --preset=desktop \
   --only-categories=performance --chrome-flags="--headless" \
   --output=json --output-path=lighthouse-local.json
 node tools/check-web-performance.mjs lighthouse-local.json
@@ -942,16 +942,16 @@ failure, keep its trace/screenshot and do not count unreached flow steps:
 
 ```sh
 export GLADOFFICE_TEST_URL=http://127.0.0.1:4174
-npx playwright test -c e2e/web/playwright.config.ts \
+bunx playwright test -c e2e/web/playwright.config.ts \
   e2e/web/docs-mobile.spec.ts e2e/web/pdf-mobile.spec.ts --grep='en-390' \
   --project=firefox --workers=1 --retries=0 --max-failures=3
-npx playwright test -c e2e/web/playwright.config.ts \
+bunx playwright test -c e2e/web/playwright.config.ts \
   e2e/web/docs-mobile.spec.ts e2e/web/pdf-mobile.spec.ts --grep='en-320' \
   --project=firefox --workers=1 --retries=0 --max-failures=3
-npx playwright test -c e2e/web/playwright.config.ts \
+bunx playwright test -c e2e/web/playwright.config.ts \
   e2e/web/docs-mobile.spec.ts e2e/web/pdf-mobile.spec.ts --grep='(de|ar)-(320|390)' \
   --project=firefox --workers=1 --retries=0 --max-failures=3
-npx playwright test -c e2e/web/playwright.config.ts \
+bunx playwright test -c e2e/web/playwright.config.ts \
   e2e/web/pdf-mobile-properties.spec.ts --project=firefox \
   --workers=1 --retries=0 --max-failures=3
 ```

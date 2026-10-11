@@ -103,11 +103,11 @@ The source inventory found 563 native-oriented imports in 218 files in the pre-i
 `packages/xlsx-wasm/scripts/build.mjs --all` builds all three Rust profiles. Set `WASM_OPT` to Binaryen 123 to create separate optimizer candidates. No optimizer is required for the selected default `speed` build. See [the package README](packages/xlsx-wasm/README.md) for toolchain prerequisites and client contracts.
 
 ```
-npm run build:profiles -w @gladoffice/xlsx-wasm
-XLSX_WASM_PROFILE=release WASM_OPT=/path/to/wasm-opt npm run build -w @gladoffice/xlsx-wasm
-XLSX_WASM_PROFILE=speed npm run build -w @gladoffice/xlsx-wasm
-XLSX_BROWSER=firefox XLSX_PROFILES=release,small,speed,release-oz XLSX_TRIALS=5 XLSX_ROWS=1000 npm run profile -w @gladoffice/xlsx-wasm
-XLSX_BROWSER=firefox XLSX_PROFILES=release,small,speed,release-oz XLSX_TRIALS=3 XLSX_ROWS=10000 npm run profile -w @gladoffice/xlsx-wasm
+bun run --filter @gladoffice/xlsx-wasm build:profiles
+XLSX_WASM_PROFILE=release WASM_OPT=/path/to/wasm-opt bun run --filter @gladoffice/xlsx-wasm build
+XLSX_WASM_PROFILE=speed bun run --filter @gladoffice/xlsx-wasm build
+XLSX_BROWSER=firefox XLSX_PROFILES=release,small,speed,release-oz XLSX_TRIALS=5 XLSX_ROWS=1000 bun run --filter @gladoffice/xlsx-wasm profile
+XLSX_BROWSER=firefox XLSX_PROFILES=release,small,speed,release-oz XLSX_TRIALS=3 XLSX_ROWS=10000 bun run --filter @gladoffice/xlsx-wasm profile
 WASM_OPT=/path/to/wasm-opt node packages/xlsx-wasm/scripts/profile-codecs.mjs --prepare
 node packages/xlsx-wasm/scripts/profile-codecs.mjs
 ```
@@ -122,7 +122,7 @@ Sheets and Slides now reuse the bundled Docs `unicode-range` font subsets on dem
 
 ## Local Ubuntu verification (2026-10-08)
 
-Full `npm run build` on Ubuntu 26.04, Intel i7-12700H (20 threads), Node 24.21.0, **Rust 1.94.0**, wasm-bindgen 0.2.114. The machine was shared with other work, so this was not a quiet window. Evidence: [`handoff/evidence/ubuntu-local-20261008/`](handoff/evidence/ubuntu-local-20261008/README.md).
+Full `bun run build` on Ubuntu 26.04, Intel i7-12700H (20 threads), Node 24.21.0, **Rust 1.94.0**, wasm-bindgen 0.2.114. The machine was shared with other work, so this was not a quiet window. Evidence: [`handoff/evidence/ubuntu-local-20261008/`](handoff/evidence/ubuntu-local-20261008/README.md).
 
 **Initial shell JavaScript** (distribution `742c7c9f0e7a90dd`):
 
@@ -143,6 +143,6 @@ Full `npm run build` on Ubuntu 26.04, Intel i7-12700H (20 threads), Node 24.21.0
 
 Same order as the cloud figures; different CPU, compiler and load, so do not compare them row by row. The profile choice was not re-evaluated.
 
-**Lighthouse 13.5.0, desktop preset, local `npm run preview`:** performance 100 (FCP 0.2 s, LCP 0.3 s, TBT 0 ms, CLS 0) in three consecutive runs; accessibility, best practices and SEO 100 in light and dark mode after the Home contrast/ARIA/robots fixes. Loopback with simulated throttling is not a public-internet measurement.
+**Lighthouse 13.5.0, desktop preset, local `bun run preview`:** performance 100 (FCP 0.2 s, LCP 0.3 s, TBT 0 ms, CLS 0) in three consecutive runs; accessibility, best practices and SEO 100 in light and dark mode after the Home contrast/ARIA/robots fixes. Loopback with simulated throttling is not a public-internet measurement.
 
 **Engines.** Production-bundled XLSX client smoke passed in Chromium 151, Firefox 153 and WebKit 26.5 with zero main-thread WASM compile/instantiate calls and zero WASM requests before intent.

@@ -37,7 +37,7 @@ describe('the artboard stylesheet', () => {
     )
   })
 
-  it('is up to date with the components (npm run build:css)', { timeout: 60_000 }, () => {
+  it('is up to date with the components (bun run build:css)', { timeout: 60_000 }, () => {
     expect(build() === css).toBe(true)
   })
 })

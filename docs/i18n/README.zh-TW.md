@@ -8,12 +8,12 @@
 
 ## 在 Ubuntu 上建置
 
-使用 Node 22.12+（建議 24）、npm 10+、Rust 穩定版、wasm32 目標平台及 wasm-bindgen-cli 0.2.114：
+使用 Node 22.12+（建議 24）、Bun 1.4+、Rust 穩定版、wasm32 目標平台及 wasm-bindgen-cli 0.2.114：
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 靜態網站輸出至 `dist/`。請透過 HTTP 伺服器提供存取；以檔案方式開啟 index.html 無法提供所需的模組與 service worker API。正式環境需要 HTTPS。快取、MIME 類型及標頭設定請見 apps/web/STATIC-HOSTING.md。本專案任務並未部署任何網站。
 
@@ -27,10 +27,10 @@ AI 金鑰預設僅存於記憶體中，也可由使用者明確選擇在本機�
 
 這是仍在進行的移植，並不代表已實現完整的瀏覽器功能對等。請閱讀 docs/perf.md、packages/platform/VERIFY.md、apps/web/README.md 及各編輯器的 Web README，了解測量結果及明確不支援的原生功能。最終交接報告區分通過、失敗及未執行的檢查。現有原生原始碼及測試可能保留在強制執行的瀏覽器建置相依圖之外，供比對使用；Electron、原生 CLI、更新服務及企業版程式碼均非 Web 相依項目。
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-測試機器必須安裝 Playwright 支援的瀏覽器及 Linux 系統相依套件。在執行三瀏覽器測試套件前，執行 `npx playwright install --with-deps chromium firefox webkit`。不要將缺少瀏覽器視為測試通過。
+測試機器必須安裝 Playwright 支援的瀏覽器及 Linux 系統相依套件。在執行三瀏覽器測試套件前，執行 `bunx playwright install --with-deps chromium firefox webkit`。不要將缺少瀏覽器視為測試通過。
 
 ## 授權
 

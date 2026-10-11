@@ -30,7 +30,7 @@ export default defineConfig({
   ],
   webServer: {
     cwd: fileURLToPath(new URL('../../../../', import.meta.url)),
-    command: 'npx vite --config apps/docs/tests/web/vite.config.ts',
+    command: 'bunx vite --config apps/docs/tests/web/vite.config.ts',
     url: 'http://127.0.0.1:4194/harness.html',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

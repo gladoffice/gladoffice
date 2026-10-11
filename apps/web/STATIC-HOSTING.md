@@ -2,7 +2,7 @@
 
 # Static hosting
 
-`npm run build` writes the self-contained root `dist/`. This project does not deploy it. Serve through HTTPS (localhost works for development). Both the root and a subdirectory work because assets, editor frames, service-worker scope, and hash routes are relative. No application backend, account, environment secret, COOP/COEP or SharedArrayBuffer is required.
+`bun run build` writes the self-contained root `dist/`. This project does not deploy it. Serve through HTTPS (localhost works for development). Both the root and a subdirectory work because assets, editor frames, service-worker scope, and hash routes are relative. No application backend, account, environment secret, COOP/COEP or SharedArrayBuffer is required.
 
 The generated `gladoffice-build.json` records initial JavaScript Brotli sizes, lazy editor chunks, and their exact browser module graph. The Vite plugin rejects Electron, Node built-ins, main/preload code, and enterprise code while building. `node tools/check-web-build.mjs` independently verifies output and the initial 150 KiB budget.
 

@@ -8,12 +8,12 @@
 
 ## בנייה על Ubuntu
 
-השתמשו ב-Node 22.12+ (מומלץ 24), ב-npm 10+, ב-Rust יציב, ביעד wasm32 וב-wasm-bindgen-cli 0.2.114:
+השתמשו ב-Node 22.12+ (מומלץ 24), ב-Bun 1.4+, ב-Rust יציב, ביעד wasm32 וב-wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 האתר הסטטי נוצר ב-`dist/`. יש להגיש אותו דרך שרת HTTP; פתיחת index.html כקובץ אינה מספקת את ממשקי ה-API הנדרשים למודולים ול-service workers. סביבת ייצור מחייבת HTTPS. ראו apps/web/STATIC-HOSTING.md להגדרות מטמון, MIME וכותרות. לא פורסם אתר במסגרת משימת הפרויקט הזאת.
 
@@ -27,10 +27,10 @@
 
 זוהי הסבה שעדיין בעבודה, ואין בה הבטחה לתאימות מלאה של היכולות בדפדפן. קראו את docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md ואת README של גרסת הווב של כל עורך לקבלת מדידות ותכונות נייטיב שמוצהר שאינן נתמכות. דוח המסירה הסופי מבחין בין בדיקות שעברו, נכשלו ולא הורצו. קוד המקור ובדיקות הנייטיב הקיימים עשויים להישאר לצורך השוואה מחוץ לגרף הבנייה המחייב של הדפדפן; Electron, ה-CLI הנייטיבי, שירותי העדכון וקוד המהדורה הארגונית אינם תלויות ווב.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-יש להתקין במחשב הבדיקה את הדפדפנים שבהם Playwright תומך ואת תלויות המערכת של Linux. הריצו `npx playwright install --with-deps chromium firefox webkit` לפני חבילת הבדיקות לשלושת הדפדפנים. אל תחשיבו דפדפן חסר כבדיקה שעברה.
+יש להתקין במחשב הבדיקה את הדפדפנים שבהם Playwright תומך ואת תלויות המערכת של Linux. הריצו `bunx playwright install --with-deps chromium firefox webkit` לפני חבילת הבדיקות לשלושת הדפדפנים. אל תחשיבו דפדפן חסר כבדיקה שעברה.
 
 ## רישוי
 

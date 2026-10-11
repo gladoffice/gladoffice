@@ -12,13 +12,13 @@ under the `upstream` remote; see UPSTREAM.md for the exact baseline.
 
 ## Build on Ubuntu
 
-Use Node 22.12+ (24 recommended), npm 10+, Rust stable, the wasm32 target, and
+Use Node 22.12+ (24 recommended), Bun 1.4+, Rust stable, the wasm32 target, and
 wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 The static site is emitted to `dist/`. Serve through an HTTP server; opening
 index.html as a file does not provide the required module/service-worker APIs.
@@ -48,11 +48,11 @@ handoff report distinguishes passed, failed and unrun checks. Existing native
 source/tests may remain outside the enforced browser build graph for comparison;
 Electron, native CLI, update services and enterprise code are not web dependencies.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
 Playwright's supported browsers and Linux system dependencies must be installed
-on the test machine. Run `npx playwright install --with-deps chromium firefox webkit`
+on the test machine. Run `bunx playwright install --with-deps chromium firefox webkit`
 before the three-browser suite. Do not treat a missing browser as a passing test.
 
 ## Licensing

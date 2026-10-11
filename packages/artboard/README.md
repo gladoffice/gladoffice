@@ -18,7 +18,7 @@ artboard (Apache-2.0, same author; see `NOTICE`). Svelte 5, mounted directly in 
 
 ## Styles
 
-`src/styles.css` is generated (`npm run build:css -w @gladoffice/artboard`) from Tailwind,
+`src/styles.css` is generated (`bun run --filter @gladoffice/artboard build:css`) from Tailwind,
 `src/theme.css` (chrome tokens, light and dark) and `src/editor.css`. Every rule is scoped
 under `.gladoffice-artboard`, which each entry point puts around its markup; the stylesheet is
 imported by the entry points. The only global addition is one `<style>` element of
@@ -38,6 +38,6 @@ other 20 languages and load on demand. Template content stays in English, French
 
 ## Dev harness
 
-`npm run dev -w @gladoffice/artboard` serves `dev/` on port 4177: blank, template and `.gladoffice`
+`bun run --filter @gladoffice/artboard dev` serves `dev/` on port 4177: blank, template and `.gladoffice`
 documents, save and reopen, language and theme switches, and the template gallery.
 `dev/render.html` is the page `packages/templates/tools/render.mjs` drives.

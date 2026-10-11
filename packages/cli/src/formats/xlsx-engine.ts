@@ -18,7 +18,7 @@ function loadEngine(): Promise<void> {
     const path = xlsxWasmPath()
     if (!path) {
       throw new CliError(EXIT.conversion, 'the spreadsheet engine (xlsx wasm) was not found', {
-        hint: 'in a checkout, run `npm run build:wasm`; or set GLADOFFICE_XLSX_WASM',
+        hint: 'in a checkout, run `bun run build:wasm`; or set GLADOFFICE_XLSX_WASM',
       })
     }
     await initXlsxWasm({ module_or_path: readFileSync(path) })

@@ -54,7 +54,7 @@ remove a whole directory based on the old App's imports.
    `main.tsx`; merely replacing the browser mount leaves this parallel App live.
    Repository search finds `DOCS_RENDERER_URL` only in the config comment and
    `DOCS_DEV_PORT` only in that config, with no shell consumer. Normal repository
-   `npm run dev` uses the web shell. If standalone renderer development is retained
+   `bun run dev` uses the web shell. If standalone renderer development is retained
    instead, it needs an explicit native host adapter; it must not retain App.
 3. Migrate the consumers below, then delete every
    `renderer/components/*.tsx` file except `AiAskPopover.tsx`, `icons.tsx` and

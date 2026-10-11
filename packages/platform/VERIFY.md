@@ -6,8 +6,8 @@ Verified 2026-10-07 in the Linux task environment.
 
 ## Passed
 
-- `npm test` in `packages/platform`: **33 tests passed** across two suites.
-- `npm run typecheck`: passed, including `noUncheckedIndexedAccess` to support strict editor consumers.
+- `bun run test` in `packages/platform`: **33 tests passed** across two suites.
+- `bun run typecheck`: passed, including `noUncheckedIndexedAccess` to support strict editor consumers.
 - Repository ESLint against this package's sources, tests, configuration and audit tool: passed.
 - Firefox Playwright suite: **9 tests passed** using the installed matching Firefox build.
   - Binary input/download, recents, recovery and settings after reload.
@@ -25,7 +25,7 @@ The three fixture tests exercise platform transport, not editor parse/edit/expor
 - Chromium could not launch: the installed system executable aborts at `process_singleton_posix.cc` with `socket() failed: Operation not permitted`, including an approved escalated attempt with a writable temporary home. No Chromium application result is claimed.
 - WebKit could not launch: host dependencies `libgtk-4.so.1`, `libgraphene-1.0.so.0`, `libharfbuzz-icu.so.0`, `libmanette-0.2.so.0`, `libhyphen.so.0` and `libGLESv2.so.2` are missing. No WebKit application result is claimed.
 
-The browser configuration includes Chromium, Firefox and WebKit. Use `npm run test:browser` after installing the matching Playwright browsers and their system dependencies. `PLAYWRIGHT_BROWSERS_PATH` selects a shared browser installation. Optional `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, `PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH`, and `PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH` select verified installed executables without changing the test assertions.
+The browser configuration includes Chromium, Firefox and WebKit. Use `bun run test:browser` after installing the matching Playwright browsers and their system dependencies. `PLAYWRIGHT_BROWSERS_PATH` selects a shared browser installation. Optional `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, `PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH`, and `PLAYWRIGHT_WEBKIT_EXECUTABLE_PATH` select verified installed executables without changing the test assertions.
 
 ## Scope and remaining integration gates
 

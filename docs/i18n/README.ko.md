@@ -8,12 +8,12 @@ Mainfunc, Inc.의 GenOffice를 기반으로 하며 Apache-2.0 라이선스를 �
 
 ## Ubuntu에서 빌드하기
 
-Node 22.12+(24 권장), npm 10+, Rust 안정 버전, wasm32 타깃, wasm-bindgen-cli 0.2.114를 사용하세요.
+Node 22.12+(24 권장), Bun 1.4+, Rust 안정 버전, wasm32 타깃, wasm-bindgen-cli 0.2.114를 사용하세요.
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 정적 사이트는 `dist/`에 생성됩니다. HTTP 서버로 제공해야 합니다. index.html을 파일로 열면 필요한 모듈 및 service worker API를 사용할 수 없습니다. 운영 환경에는 HTTPS가 필요합니다. 캐시, MIME, 헤더 설정은 apps/web/STATIC-HOSTING.md를 참고하세요. 이 프로젝트 작업에서는 웹사이트를 배포하지 않았습니다.
 
@@ -27,10 +27,10 @@ AI 키는 기본적으로 메모리에만 저장되며, 명시적으로 선택�
 
 현재 포팅이 진행 중이며, 브라우저에서의 완전한 기능 동등성을 보장하지 않습니다. 측정 결과와 명시적으로 지원하지 않는 네이티브 기능은 docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md 및 각 편집기의 웹 README를 참고하세요. 최종 인계 보고서는 통과, 실패, 미실행 검사를 구분합니다. 비교를 위해 기존 네이티브 소스와 테스트가 강제 적용되는 브라우저 빌드 의존성 그래프 밖에 남아 있을 수 있습니다. Electron, 네이티브 CLI, 업데이트 서비스, 엔터프라이즈 코드는 웹 의존성이 아닙니다.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-테스트 컴퓨터에는 Playwright가 지원하는 브라우저와 Linux 시스템 의존성을 설치해야 합니다. 세 브라우저 테스트 스위트를 실행하기 전에 `npx playwright install --with-deps chromium firefox webkit`를 실행하세요. 브라우저가 없다는 이유로 테스트를 통과한 것으로 처리하지 마세요.
+테스트 컴퓨터에는 Playwright가 지원하는 브라우저와 Linux 시스템 의존성을 설치해야 합니다. 세 브라우저 테스트 스위트를 실행하기 전에 `bunx playwright install --with-deps chromium firefox webkit`를 실행하세요. 브라우저가 없다는 이유로 테스트를 통과한 것으로 처리하지 마세요.
 
 ## 라이선스
 

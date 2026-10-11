@@ -8,12 +8,12 @@ Mainfunc, Inc. के GenOffice पर आधारित, Apache-2.0 के अ
 
 ## Ubuntu पर बिल्ड करें
 
-Node 22.12+ (24 की अनुशंसा), npm 10+, Rust का स्थिर संस्करण, wasm32 टारगेट और wasm-bindgen-cli 0.2.114 का उपयोग करें:
+Node 22.12+ (24 की अनुशंसा), Bun 1.4+, Rust का स्थिर संस्करण, wasm32 टारगेट और wasm-bindgen-cli 0.2.114 का उपयोग करें:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 स्थिर वेबसाइट `dist/` में बनती है। इसे HTTP सर्वर से उपलब्ध कराएँ; index.html को फ़ाइल के रूप में खोलने पर मॉड्यूल और service worker के आवश्यक API उपलब्ध नहीं होते। प्रोडक्शन में HTTPS आवश्यक है। कैश, MIME और हेडर की सेटिंग के लिए apps/web/STATIC-HOSTING.md देखें। इस प्रोजेक्ट कार्य के तहत कोई वेबसाइट तैनात नहीं की गई है।
 
@@ -27,10 +27,10 @@ AI कुंजियाँ डिफ़ॉल्ट रूप से केव�
 
 यह पोर्ट अभी प्रगति में है; ब्राउज़र में सभी क्षमताओं की पूर्ण समानता की गारंटी नहीं है। माप और स्पष्ट रूप से असमर्थित नेटिव सुविधाओं के लिए docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md और प्रत्येक एडिटर का वेब README पढ़ें। अंतिम हैंडऑफ़ रिपोर्ट पास, विफल और न चलाई गई जाँचों को अलग-अलग बताती है। तुलना के लिए मौजूदा नेटिव सोर्स और टेस्ट अनिवार्य ब्राउज़र बिल्ड ग्राफ़ से बाहर रखे जा सकते हैं; Electron, नेटिव CLI, अपडेट सेवाएँ और एंटरप्राइज़ कोड वेब की निर्भरताएँ नहीं हैं।
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-टेस्ट मशीन पर Playwright के समर्थित ब्राउज़र और Linux सिस्टम निर्भरताएँ स्थापित होनी चाहिए। तीन-ब्राउज़र टेस्ट सूट से पहले `npx playwright install --with-deps chromium firefox webkit` चलाएँ। किसी ब्राउज़र की अनुपस्थिति को टेस्ट पास होना न मानें।
+टेस्ट मशीन पर Playwright के समर्थित ब्राउज़र और Linux सिस्टम निर्भरताएँ स्थापित होनी चाहिए। तीन-ब्राउज़र टेस्ट सूट से पहले `bunx playwright install --with-deps chromium firefox webkit` चलाएँ। किसी ब्राउज़र की अनुपस्थिति को टेस्ट पास होना न मानें।
 
 ## लाइसेंस
 

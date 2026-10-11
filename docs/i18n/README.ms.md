@@ -8,12 +8,12 @@ Berasaskan GenOffice oleh Mainfunc, Inc., di bawah Apache-2.0. Sejarah asal dike
 
 ## Membina pada Ubuntu
 
-Gunakan Node 22.12+ (24 disyorkan), npm 10+, Rust stabil, sasaran wasm32 dan wasm-bindgen-cli 0.2.114:
+Gunakan Node 22.12+ (24 disyorkan), Bun 1.4+, Rust stabil, sasaran wasm32 dan wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 Laman statik dihasilkan ke `dist/`. Sediakan laman melalui pelayan HTTP; membuka index.html sebagai fail tidak menyediakan API modul dan service worker yang diperlukan. Penggunaan produksi memerlukan HTTPS. Lihat apps/web/STATIC-HOSTING.md untuk konfigurasi cache, MIME dan pengepala. Tiada laman web dilancarkan dalam tugasan projek ini.
 
@@ -27,10 +27,10 @@ Secara lalai, kunci AI disimpan dalam memori sahaja dan boleh diingati secara se
 
 Ini ialah proses pemindahan yang masih berjalan, tanpa jaminan kesetaraan penuh dalam pelayar. Baca docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md dan README web setiap editor untuk ukuran serta ciri natif yang dinyatakan tidak disokong. Laporan serah tugas akhir membezakan semakan yang lulus, gagal dan belum dijalankan. Kod sumber dan ujian natif sedia ada boleh dikekalkan untuk perbandingan di luar graf binaan pelayar yang dikuatkuasakan; Electron, CLI natif, perkhidmatan kemas kini dan kod perusahaan bukan kebergantungan web.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-Pelayar yang disokong Playwright dan kebergantungan sistem Linux mesti dipasang pada mesin ujian. Jalankan `npx playwright install --with-deps chromium firefox webkit` sebelum set ujian tiga pelayar. Jangan anggap ketiadaan pelayar sebagai ujian yang lulus.
+Pelayar yang disokong Playwright dan kebergantungan sistem Linux mesti dipasang pada mesin ujian. Jalankan `bunx playwright install --with-deps chromium firefox webkit` sebelum set ujian tiga pelayar. Jangan anggap ketiadaan pelayar sebagai ujian yang lulus.
 
 ## Pelesenan
 

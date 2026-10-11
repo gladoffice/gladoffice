@@ -8,12 +8,12 @@ Mainfunc, Inc. の GenOffice を基にしており、ライセンスは Apache-2
 
 ## Ubuntu でのビルド
 
-Node 22.12+（24 推奨）、npm 10+、Rust stable、wasm32 ターゲット、wasm-bindgen-cli 0.2.114 を使用してください。
+Node 22.12+（24 推奨）、Bun 1.4+、Rust stable、wasm32 ターゲット、wasm-bindgen-cli 0.2.114 を使用してください。
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 静的サイトは `dist/` に出力されます。HTTP サーバー経由で配信してください。index.html をファイルとして開いても、必要なモジュールや service worker の API は利用できません。本番環境には HTTPS が必要です。キャッシュ、MIME、ヘッダーの設定は apps/web/STATIC-HOSTING.md を参照してください。このプロジェクトの作業では、ウェブサイトのデプロイは行っていません。
 
@@ -27,10 +27,10 @@ AI キーは標準ではメモリー内だけに保持され、明示的に選�
 
 これは移植作業の途中であり、ブラウザーでの完全な機能同等性を保証するものではありません。測定結果と、明示的に非対応となっているネイティブ機能については、docs/perf.md、packages/platform/VERIFY.md、apps/web/README.md、および各エディターのウェブ版 README を参照してください。最終引き継ぎレポートでは、成功、失敗、未実行のチェックを区別します。比較のため、既存のネイティブソースやテストを、適用されるブラウザービルドの依存関係グラフの外に残す場合があります。Electron、ネイティブ CLI、更新サービス、エンタープライズコードはウェブ版の依存関係ではありません。
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-テストマシンには、Playwright がサポートするブラウザーと Linux のシステム依存関係をインストールする必要があります。3 ブラウザーのテストスイートを実行する前に、`npx playwright install --with-deps chromium firefox webkit` を実行してください。ブラウザーがない場合をテスト成功と見なさないでください。
+テストマシンには、Playwright がサポートするブラウザーと Linux のシステム依存関係をインストールする必要があります。3 ブラウザーのテストスイートを実行する前に、`bunx playwright install --with-deps chromium firefox webkit` を実行してください。ブラウザーがない場合をテスト成功と見なさないでください。
 
 ## ライセンス
 

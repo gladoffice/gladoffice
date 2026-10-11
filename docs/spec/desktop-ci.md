@@ -9,7 +9,7 @@ The Cargo tests exercise the production launch routing, percent-decoded native
 paths and atomic saves; the standalone Rust routing test is not a replacement.
 
 Linux additionally runs the existing read-only desktop preflight after installing
-its prerequisites and npm dependencies, before expensive WASM/native builds. The
+its prerequisites and package dependencies, before expensive WASM/native builds. The
 preflight deliberately has no macOS/Windows readiness claim and must not block
 those jobs solely because its native checks only support Linux. Their own Cargo
 and bundle commands remain mandatory gates.

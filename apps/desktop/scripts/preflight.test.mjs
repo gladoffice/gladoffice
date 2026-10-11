@@ -88,7 +88,7 @@ test('desktop preflight accepts adequate installed build prerequisites', () => {
     minimumRust: '1.88',
     probe: (command) => ({
       ok: true,
-      detail: command === 'rustc' ? 'rustc 1.88.0' : command === 'npm' ? '10.0.0' : 'available',
+      detail: command === 'rustc' ? 'rustc 1.88.0' : command === 'bun' ? '1.4.2' : 'available',
     }),
   })
   assert.deepEqual(

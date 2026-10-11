@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+
 # GladOffice Sheets
 
 An AI-native spreadsheet app for macOS and Windows.
@@ -30,8 +31,8 @@ An AI-native spreadsheet app for macOS and Windows.
 
 ```bash
 brew install rust
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 The local planner accepts:
@@ -53,7 +54,7 @@ The UI opens external XLSX packages in streaming mode. The Rust sidecar indexes 
 Run the large-workbook gate with:
 
 ```bash
-npm run benchmark:large -- "/path/to/workbook.xlsx"
+bun run benchmark:large -- "/path/to/workbook.xlsx"
 ```
 
 ## Scope

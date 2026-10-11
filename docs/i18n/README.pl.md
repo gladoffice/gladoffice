@@ -8,12 +8,12 @@ Oparty na GenOffice firmy Mainfunc, Inc., na licencji Apache-2.0. Oryginalna his
 
 ## Budowanie na Ubuntu
 
-Użyj Node 22.12+ (zalecany 24), npm 10+, stabilnego Rust, celu wasm32 i wasm-bindgen-cli 0.2.114:
+Użyj Node 22.12+ (zalecany 24), Bun 1.4+, stabilnego Rust, celu wasm32 i wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 Statyczna witryna jest generowana w `dist/`. Udostępniaj ją przez serwer HTTP; otwarcie index.html jako pliku nie zapewnia wymaganych API modułów i service workerów. Środowisko produkcyjne wymaga HTTPS. Konfigurację pamięci podręcznej, typów MIME i nagłówków opisuje apps/web/STATIC-HOSTING.md. W ramach tego zadania projektowego nie wdrożono żadnej witryny.
 
@@ -27,10 +27,10 @@ Klucze AI domyślnie pozostają tylko w pamięci i mogą być zapamiętane lokal
 
 To trwające przenoszenie do przeglądarki, bez gwarancji pełnej zgodności funkcjonalnej. Zapoznaj się z docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md i webowym README każdego edytora, aby poznać pomiary oraz jawnie niewspierane funkcje natywne. Końcowy raport przekazania rozróżnia kontrole zakończone powodzeniem, niepowodzeniem i niewykonane. Istniejący natywny kod źródłowy i testy mogą pozostać do porównania poza obowiązującym grafem budowania dla przeglądarki; Electron, natywna CLI, usługi aktualizacji i kod wersji enterprise nie są zależnościami webowymi.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-Na komputerze testowym muszą być zainstalowane przeglądarki obsługiwane przez Playwright i zależności systemowe Linux. Przed zestawem testów dla trzech przeglądarek uruchom `npx playwright install --with-deps chromium firefox webkit`. Nie uznawaj braku przeglądarki za zaliczenie testu.
+Na komputerze testowym muszą być zainstalowane przeglądarki obsługiwane przez Playwright i zależności systemowe Linux. Przed zestawem testów dla trzech przeglądarek uruchom `bunx playwright install --with-deps chromium firefox webkit`. Nie uznawaj braku przeglądarki za zaliczenie testu.
 
 ## Licencje
 

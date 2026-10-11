@@ -20,5 +20,5 @@ Markdown remote images display local placeholders while preserving their authore
 
 ## Verification
 
-Unit coverage: `cd apps/docs && npx vitest run tests/web-adapter.test.ts`.
-Browser contract coverage: `npx playwright test --config apps/docs/tests/web/playwright.config.mts` from the repository root. The harness uses the real editors, real DOCX engine and browser platform. It asserts exact clean DOCX bytes; edited DOCX reopen; Markdown BOM/CRLF preservation; HTML source/preview separation and sandbox isolation; no picker on serialization. `GLADOFFICE_CHROMIUM_PATH` may select an installed Chromium executable. Test configurations are not part of the production graph.
+Unit coverage: `cd apps/docs && bunx vitest run tests/web-adapter.test.ts`.
+Browser contract coverage: `bunx playwright test --config apps/docs/tests/web/playwright.config.mts` from the repository root. The harness uses the real editors, real DOCX engine and browser platform. It asserts exact clean DOCX bytes; edited DOCX reopen; Markdown BOM/CRLF preservation; HTML source/preview separation and sandbox isolation; no picker on serialization. `GLADOFFICE_CHROMIUM_PATH` may select an installed Chromium executable. Test configurations are not part of the production graph.

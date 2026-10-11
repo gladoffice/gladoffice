@@ -69,8 +69,8 @@ Acceptance criteria:
 - `deb inspection fails closed when expected build license inputs are unavailable`
 
 Run one scheduled heavy build at a time. The reproducible Linux sequence is the
-supported toolchain setup, `npm ci`, generated WASM, full Tauri Cargo tests,
-`cd apps/desktop && npx tauri build --bundles deb`, then the deb inspector. The
+supported toolchain setup, `bun install --frozen-lockfile`, generated WASM, full Tauri Cargo tests,
+`cd apps/desktop && bunx tauri build --bundles deb`, then the deb inspector. The
 Tauri beforeBuildCommand already invokes the web build. Do not start a second web
 build in parallel or claim a stale dist verifies the current source. macOS/Windows
 CI, signing/notarization and installed OS integration remain distinct gates.
@@ -85,7 +85,7 @@ node apps/desktop/scripts/preflight.mjs
 rustc --edition=2021 --test apps/desktop/src-tauri/src/launch_files.rs -o /tmp/gladoffice-launch-files-tests
 /tmp/gladoffice-launch-files-tests
 cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib
-(cd apps/desktop && npx tauri build --bundles deb)
+(cd apps/desktop && bunx tauri build --bundles deb)
 node apps/desktop/scripts/verify-deb.mjs /absolute/path/to/gladoffice.deb
 ```
 

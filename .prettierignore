@@ -7,7 +7,6 @@ target/
 coverage/
 
 # Generated artifacts and dependency-managed metadata.
-package-lock.json
 apps/*/build/
 
 # Local-only acceptance drivers are intentionally outside CI.

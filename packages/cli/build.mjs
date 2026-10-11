@@ -64,7 +64,7 @@ async function bundle() {
   if (missing.length) {
     throw new Error(
       `missing build inputs:\n${missing.map(([from]) => `  ${from}`).join('\n')}\n` +
-        'run `npm run build:wasm` at the repository root for the spreadsheet engine',
+        'run `bun run build:wasm` at the repository root for the spreadsheet engine',
     )
   }
   // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean

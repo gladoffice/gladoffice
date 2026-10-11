@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+
 # @gladoffice/html2docx
 
 HTML → DOCX conversion for the HTML app's "Export as Word": the page is rendered
@@ -30,7 +31,7 @@ the driver.
 CLI (single file, needs Chrome; `CHROME_PATH` overrides the lookup):
 
 ```bash
-npx tsx packages/html2docx/tools/cli.ts input.html output.docx --verbose
+bunx tsx packages/html2docx/tools/cli.ts input.html output.docx --verbose
 ```
 
 ## Layout

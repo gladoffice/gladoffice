@@ -28,10 +28,13 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   when changed. gladoffice-pdf and artboard code is Apache-2.0 (same author as GladOffice).
   Record copied assets in `ASSET-MODIFICATIONS.md`.
 - **English** in code, comments, commit messages and tracked `.md` files
-  (`npm run check:english-comments`). Chat with the user in their language.
+  (`bun run check:english-comments`). Chat with the user in their language.
 
 ## Who does what
 
+- Work lands on `next`; `main` is fast-forwarded to `next` after every update (user
+  decision, 2026-10-11). In the main checkout, which has `main` checked out, use
+  `git merge --ff-only next`.
 - Several agents may work at once. Give each one its own git worktree and a
   disjoint set of files; merge through commits, not by editing the same tree.
 - **Translations are never written or reviewed by the coordinating model.**
@@ -44,19 +47,24 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
 ## Commands
 
 ```bash
-npm install
-npm run dev                     # Vite dev server (the user's own, usually :4173)
-npm run build:web               # static build into dist/
+bun install
+bun run dev                     # Vite dev server (the user's own, usually :4173)
+bun run build:web               # static build into dist/
 node tools/check-web-build.mjs  # bundle graph and initial-JS budget
-npm run typecheck:all
-npm run test:all
+bun run typecheck:all
+bun run test:all
 ```
+
+- Bun is the package manager (`bun install`, `bun run`, `bunx`; `bun.lock`). Vite,
+  Vitest and Playwright still run on Node. Run a workspace's script with
+  `bun run --filter @gladoffice/web build`. Never `bun test`: that is Bun's own test runner,
+  not the `test` script.
 
 End-to-end tests run against a preview on **port 4174**, never the user's 4173:
 
 ```bash
-(cd apps/web && npx vite preview --config vite.config.ts --port 4174 --strictPort &)
-GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test -c e2e/web/playwright.config.ts \
+(cd apps/web && bunx vite preview --config vite.config.ts --port 4174 --strictPort &)
+GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts \
   --project=chromium --timeout 60000 --max-failures 3
 ```
 
@@ -78,7 +86,7 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 npx playwright test -c e2e/web/playwri
 - **Theme:** two states, light and dark. The first visit follows the system; a
   choice is stored in `localStorage['gladoffice-theme']`. Colours come from the tokens
   in `packages/ui/src/tokens.css`; never write raw colours in component CSS
-  (`npm run check:theme-colors`). Document content (page fills, slide content,
+  (`bun run check:theme-colors`). Document content (page fills, slide content,
   exports) never uses chrome tokens and exports identically in both themes.
 - **Language:** 21 languages (`@gladoffice/i18n`). Switching is live, with no reload.
   English is in the initial bundle; other languages load on demand. Every UI

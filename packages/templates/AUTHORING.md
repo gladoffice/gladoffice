@@ -302,7 +302,7 @@ Optional entrance animations (played in present mode and in the HTML export):
 Use EXACT `fontFamily` strings below (weights in parentheses). Only these families are
 self-hosted (`packages/artboard/fonts/manifest.json`); the validator rejects any other.
 To use a new Google Fonts family, write the template, then run
-`npm run fonts:fetch -w @gladoffice/templates` and commit the new files under
+`bun run --filter @gladoffice/templates fonts:fetch` and commit the new files under
 `packages/artboard/fonts/`. No italics are hosted (the browser slants the upright face).
 Static CJK families host one regular and one bold weight; other weights render with the
 nearest one. **Text in Chinese/Japanese/Korean/Arabic/Hebrew/Thai/Devanagari etc. MUST use

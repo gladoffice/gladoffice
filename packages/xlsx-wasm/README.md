@@ -11,12 +11,12 @@ Install Rust stable with `wasm32-unknown-unknown` and `wasm-bindgen-cli` **0.2.1
 ```
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.114 --locked
-npm run build -w @gladoffice/xlsx-wasm
+bun run --filter @gladoffice/xlsx-wasm build
 ```
 
 Run this before the Vite web build. Generated glue and binaries under `generated/` are intentionally not committed. Vite discovers the worker and emits its `.wasm` URL as a hashed asset. Static hosts must serve it with `Content-Type: application/wasm`.
 
-`npm run build:profiles -w @gladoffice/xlsx-wasm` builds size (`s`), minimum-size (`z`), and speed (`3`) profiles, all with LTO, one codegen unit, aborting panics, and stripped output. Optional `WASM_OPT=/path/to/wasm-opt` writes comparison variants to separate profile directories; the Rust-only build has no Binaryen prerequisite. The default is `speed`. Set `XLSX_WASM_PROFILE=small` or `release` to choose a size-oriented Rust profile. The default selection and measurements are explained in the repository `PERF.md`.
+`bun run --filter @gladoffice/xlsx-wasm build:profiles` builds size (`s`), minimum-size (`z`), and speed (`3`) profiles, all with LTO, one codegen unit, aborting panics, and stripped output. Optional `WASM_OPT=/path/to/wasm-opt` writes comparison variants to separate profile directories; the Rust-only build has no Binaryen prerequisite. The default is `speed`. Set `XLSX_WASM_PROFILE=small` or `release` to choose a size-oriented Rust profile. The default selection and measurements are explained in the repository `PERF.md`.
 
 ## Client API
 
@@ -48,11 +48,11 @@ Browser inputs are capped at 128 MiB compressed, 64 MiB per decoded ZIP entry, a
 ## Verification and profiling
 
 ```
-npm run test -w @gladoffice/xlsx-wasm
-npm run typecheck -w @gladoffice/xlsx-wasm
-npm run test:rust -w @gladoffice/xlsx-wasm
-npm run test:browser -w @gladoffice/xlsx-wasm
-XLSX_BROWSER=firefox npm run profile -w @gladoffice/xlsx-wasm
+bun run --filter @gladoffice/xlsx-wasm test
+bun run --filter @gladoffice/xlsx-wasm typecheck
+bun run --filter @gladoffice/xlsx-wasm test:rust
+bun run --filter @gladoffice/xlsx-wasm test:browser
+XLSX_BROWSER=firefox bun run --filter @gladoffice/xlsx-wasm profile
 node packages/xlsx-wasm/scripts/audit-native.mjs
 ```
 

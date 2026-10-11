@@ -12,7 +12,7 @@
  *   - Page-start line text location: mid-paragraph/mid-table cut points report the exact line text
  *
  * How to run:
- *   npx vitest run tests/pagination-parity.test.ts
+ *   bunx vitest run tests/pagination-parity.test.ts
  *
  * CI policy: skipIf when no baseline; runnable in any environment.
  */
@@ -650,7 +650,7 @@ async function runParity(stem: string, baseline: BaselineEntry): Promise<ParityR
   const slices = computeSectionedSlicesF2(blocks, geoms, cursor)
   const ourPages = slices.length
 
-  // Diagnostics: DEBUG_STEM=14 npx vitest run tests/pagination-parity.test.ts
+  // Diagnostics: DEBUG_STEM=14 bunx vitest run tests/pagination-parity.test.ts
   const blockByDocxIdxDebug = process.env.DEBUG_STEM
     ? new Map(parsed.blocks.map((b) => [b.docxIndex, b]))
     : null

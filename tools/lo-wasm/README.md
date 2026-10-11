@@ -32,7 +32,7 @@ node package.mjs out/convert source=~/build/lo-wasm/core \
   writer=~/build/lo-wasm/core/instdir:~/build/lo-wasm/trimmed3 \
   impress=~/build/lo-wasm/build-impress/instdir:~/build/lo-wasm/trimmed-impress \
   calc=~/build/lo-wasm/build-calc/instdir:~/build/lo-wasm/trimmed-calc
-GLADOFFICE_CONVERT_DIR=$PWD/out/convert npm run build:web
+GLADOFFICE_CONVERT_DIR=$PWD/out/convert bun run build:web
 ```
 
 Each module goes into `convert/<module>.<hash>/`: the wasm in parts under 24 MiB (Cloudflare

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const png = join(mkdtempSync(join(tmpdir(), 'gladoffice-icon-')), 'icon.png')
 execFileSync('resvg', ['-w', '1024', '-h', '1024', resolve(app, '../web/public/favicon.svg'), png])
-execFileSync('npx', ['tauri', 'icon', png, '-o', 'src-tauri/icons'], {
+execFileSync('bunx', ['tauri', 'icon', png, '-o', 'src-tauri/icons'], {
   cwd: app,
   stdio: 'inherit',
 })

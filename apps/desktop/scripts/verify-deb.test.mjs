@@ -36,7 +36,6 @@ const licenseFiles = Object.fromEntries(
     'LICENSE-UNICODE.txt',
     'NOTICE',
     'ASSET-MODIFICATIONS.md',
-    'MODIFICATIONS.json',
     'THIRD-PARTY-NOTICES.txt',
     'apps/docs/fonts/LICENSE-OFL.txt',
     'packages/vendor/NOTICE',

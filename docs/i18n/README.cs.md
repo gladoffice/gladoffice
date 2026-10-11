@@ -8,12 +8,12 @@ Vychází z GenOffice od Mainfunc, Inc., pod licencí Apache-2.0. Původní hist
 
 ## Sestavení na Ubuntu
 
-Použijte Node 22.12+ (doporučeno 24), npm 10+, stabilní Rust, cíl wasm32 a wasm-bindgen-cli 0.2.114:
+Použijte Node 22.12+ (doporučeno 24), Bun 1.4+, stabilní Rust, cíl wasm32 a wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 Statický web se vytvoří v `dist/`. Zpřístupněte jej přes HTTP server; otevření index.html jako souboru neposkytuje potřebná API modulů a service workerů. Produkční provoz vyžaduje HTTPS. Nastavení mezipaměti, MIME typů a hlaviček najdete v apps/web/STATIC-HOSTING.md. V rámci tohoto projektového úkolu nebyl nasazen žádný web.
 
@@ -27,10 +27,10 @@ Klíče AI se standardně uchovávají pouze v paměti a na základě výslovné
 
 Jde o probíhající portování, nikoli o záruku úplné funkční shody v prohlížeči. Měření a výslovně nepodporované nativní funkce najdete v docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md a ve webovém README každého editoru. Závěrečná předávací zpráva rozlišuje úspěšné, neúspěšné a neprovedené kontroly. Stávající nativní zdrojový kód a testy mohou zůstat pro srovnání mimo závazný graf sestavení pro prohlížeč; Electron, nativní CLI, aktualizační služby a podnikový kód nejsou webovými závislostmi.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-Na testovacím počítači musí být nainstalovány prohlížeče podporované Playwrightem a systémové závislosti Linuxu. Před sadou testů pro všechny tři prohlížeče spusťte `npx playwright install --with-deps chromium firefox webkit`. Chybějící prohlížeč nepovažujte za úspěšný test.
+Na testovacím počítači musí být nainstalovány prohlížeče podporované Playwrightem a systémové závislosti Linuxu. Před sadou testů pro všechny tři prohlížeče spusťte `bunx playwright install --with-deps chromium firefox webkit`. Chybějící prohlížeč nepovažujte za úspěšný test.
 
 ## Licence
 

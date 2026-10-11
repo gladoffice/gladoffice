@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dev harness for the artboard editor (index.html) and the template render page used by
-// packages/templates/tools (render.html). `npm run dev -w @gladoffice/artboard` → :4177
+// packages/templates/tools (render.html). `bun run --filter @gladoffice/artboard dev` → :4177
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'

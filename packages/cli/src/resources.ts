@@ -44,7 +44,7 @@ export function pdfiumWasmPath(): string {
   throw new Error('pdfium.wasm not found (set GLADOFFICE_PDFIUM_WASM)')
 }
 
-/** The spreadsheet engine (packages/xlsx-wasm, built by `npm run build:wasm`). */
+/** The spreadsheet engine (packages/xlsx-wasm, built by `bun run build:wasm`). */
 export function xlsxWasmPath(): string | null {
   if (process.env.GLADOFFICE_XLSX_WASM) return process.env.GLADOFFICE_XLSX_WASM
   const root = workspaceRoot()

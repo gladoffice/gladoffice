@@ -35,8 +35,10 @@ jobs:
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: package-lock.json
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
 
       - name: Setup Rust
         # SHA-pinned (third-party action); the ref no longer selects the
@@ -51,10 +53,10 @@ jobs:
           workspaces: apps/sheets/native/xlsx-engine
 
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Check dependency licenses
-        run: npm run licenses
+        run: bun run licenses
 
       - name: Check Rust dependency licenses (xlsx-sidecar)
         uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
@@ -73,7 +75,7 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             FORMAT_BASE_REF=$(git rev-parse HEAD^1)
           fi
-          npm run format:check
+          bun run format:check
 
       - name: Check theme colors
         env:
@@ -82,7 +84,7 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             FORMAT_BASE_REF=$(git rev-parse HEAD^1)
           fi
-          npm run check:theme-colors
+          bun run check:theme-colors
 
       # skills/*/SKILL.md ship to users' agent directories; a body change
       # without a metadata.version bump would never be offered as an update.
@@ -93,7 +95,7 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             FORMAT_BASE_REF=$(git rev-parse HEAD^1)
           fi
-          npm run check:skill-version
+          bun run check:skill-version
 
       # Added lines only: Han text outside locale tables, review-tool tags,
       # feedback-ledger ids, sample-corpus ids, internal PR numbers, personal
@@ -114,16 +116,16 @@ jobs:
       # Keep tracked code comments and contributor-facing documentation
       # English-only; functional CJK strings and AI prompt examples are allowed.
       - name: Check comments/docs are English-only
-        run: npm run check:english-comments
+        run: bun run check:english-comments
 
       - name: Lint
-        run: npm run lint
+        run: bun run lint
 
       - name: Typecheck
-        run: npm run typecheck
+        run: bun run typecheck
 
       - name: Regenerate test fixtures
-        run: npm run fixtures
+        run: bun run fixtures
 
       # Generation is byte-deterministic (zip entry mtimes are pinned in
       # tests/helpers/build-docx.ts); a diff here means the generator and the
@@ -137,11 +139,11 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
 
       - name: Test
-        run: npm test
+        run: bun run test
 
       # Preservation gate: a no-op-adjacent edit through the OOXML gateway must
       # leave every untouched package entry byte-identical (fails closed otherwise).
       - name: Sheets compatibility gate
         run: |
-          npm run fixtures -w @gladoffice/sheets
-          npm run compat -w @gladoffice/sheets
+          bun run --filter @gladoffice/sheets fixtures
+          bun run --filter @gladoffice/sheets compat

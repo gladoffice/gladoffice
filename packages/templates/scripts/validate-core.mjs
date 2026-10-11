@@ -31,7 +31,7 @@ export function loadCatalog() {
   const shapesSource = readFileSync(join(editorSrc, 'data', 'shapes.ts'), 'utf8')
   const SHAPE_IDS = new Set([...shapesSource.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]))
   // only self-hosted families (packages/artboard/fonts); a new family needs
-  // `npm run fonts:fetch -w @gladoffice/templates` first
+  // `bun run --filter @gladoffice/templates fonts:fetch` first
   const { families } = JSON.parse(
     readFileSync(join(editorSrc, '..', 'fonts', 'manifest.json'), 'utf8'),
   )

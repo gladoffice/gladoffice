@@ -28,7 +28,12 @@ const position = (text) => {
 
 test('desktop CI runs script regressions and full locked native tests before bundling', () => {
   const scripts = step('Desktop verification script tests')
-  for (const file of ['preflight.test.mjs', 'verify-deb.test.mjs', 'native-notices.test.mjs', 'ci.test.mjs'])
+  for (const file of [
+    'preflight.test.mjs',
+    'verify-deb.test.mjs',
+    'native-notices.test.mjs',
+    'ci.test.mjs',
+  ])
     assert.ok(scripts.includes(`apps/desktop/scripts/${file}`))
   assert.match(scripts, /run: node --test /)
   const native = step('Native desktop tests')
@@ -36,9 +41,9 @@ test('desktop CI runs script regressions and full locked native tests before bun
     native,
     /run: cargo test --locked --manifest-path apps\/desktop\/src-tauri\/Cargo.toml\s*$/,
   )
-  assert.ok(position('npm ci --ignore-scripts') < position('node --test '))
+  assert.ok(position('bun install --frozen-lockfile --ignore-scripts') < position('node --test '))
   assert.ok(position('node --test ') < position('cargo test --locked'))
-  assert.ok(position('cargo test --locked') < position('npx tauri build'))
+  assert.ok(position('cargo test --locked') < position('bunx tauri build'))
   for (const gate of [scripts, native]) assert.doesNotMatch(gate, /continue-on-error:|if:/)
 })
 
@@ -47,7 +52,10 @@ test('desktop CI limits native preflight to Linux and runs it before heavy build
   assert.match(preflight, /if: runner\.os == 'Linux'/)
   assert.match(preflight, /run: node apps\/desktop\/scripts\/preflight.mjs/)
   assert.ok(position('Tauri system libraries') < position('Linux desktop preflight'))
-  assert.ok(position('npm ci --ignore-scripts') < position('Linux desktop preflight'))
+  assert.ok(
+    position('bun install --frozen-lockfile --ignore-scripts') <
+      position('Linux desktop preflight'),
+  )
   assert.ok(position('Linux desktop preflight') < position('cargo install wasm-bindgen-cli'))
   assert.doesNotMatch(preflight, /continue-on-error:|\|\| true/)
 })
@@ -61,7 +69,7 @@ test('desktop CI inspects actual generated debs before upload and fails on missi
     /packages=\(apps\/desktop\/src-tauri\/target\/release\/bundle\/deb\/\*\.deb\)/,
   )
   assert.match(inspection, /node apps\/desktop\/scripts\/verify-deb.mjs "\$package"/)
-  assert.ok(position('npx tauri build') < position('Verify generated Linux packages'))
+  assert.ok(position('bunx tauri build') < position('Verify generated Linux packages'))
   assert.ok(position('Verify generated Linux packages') < position('actions/upload-artifact@'))
   assert.doesNotMatch(inspection, /continue-on-error:|\|\| true/)
   assert.match(
@@ -88,7 +96,7 @@ test('desktop CI preserves Linux Windows and both macOS package targets', () => 
   assert.match(step('Desktop bundle'), /working-directory: apps\/desktop/)
   assert.match(
     step('Desktop bundle'),
-    /npx tauri build --bundles \$\{\{ matrix.bundles \}\} \$\{\{ matrix.args \}\}/,
+    /bunx tauri build --bundles \$\{\{ matrix.bundles \}\} \$\{\{ matrix.args \}\}/,
   )
 })
 

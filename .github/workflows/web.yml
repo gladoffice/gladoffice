@@ -22,42 +22,45 @@ jobs:
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
         with:
           node-version: 22
-          cache: npm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - name: Rust and WASM target
         uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4
         with:
           toolchain: stable
           targets: wasm32-unknown-unknown
       - name: Install browser dependencies without desktop lifecycle scripts
-        run: npm ci --ignore-scripts
+        run: bun install --frozen-lockfile --ignore-scripts
       - name: Install matching WASM bindings generator
         run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - name: Build spreadsheet engine
-        run: npm run build -w @gladoffice/xlsx-wasm
+        run: bun run --filter @gladoffice/xlsx-wasm build
       # Generated, not committed: the CLI suite and the browser fixture corpus read them.
       - name: Generate sheets fixtures
-        run: npm run fixtures -w @gladoffice/sheets
+        run: bun run --filter @gladoffice/sheets fixtures
       - name: Typecheck all upstream and browser workspaces
-        run: npm run typecheck:all
+        run: bun run typecheck:all
       - name: All upstream and browser unit tests
-        run: npm run test:all
+        run: bun run test:all
       - name: Lint source
-        run: npm run lint
+        run: bun run lint
       - name: Build static distribution
-        run: npm run build
+        run: bun run build
       - name: Enforce browser-only graph and initial JS budget
         run: node tools/check-web-build.mjs
       - name: Install three browser engines
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: bunx playwright install --with-deps chromium firefox webkit
       - name: Real editor browser round trips
-        run: npx playwright test -c e2e/web/playwright.config.ts
+        run: bunx playwright test -c e2e/web/playwright.config.ts
       - name: Lighthouse desktop performance
         shell: bash
         run: |
-          npm run preview -w @gladoffice/web > /tmp/gladoffice-preview.log 2>&1 &
+          bun run --filter @gladoffice/web preview > /tmp/gladoffice-preview.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID"' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           export CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
-          npx lighthouse http://127.0.0.1:4173/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse.json
+          bunx lighthouse http://127.0.0.1:4173/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse.json
           node tools/check-web-performance.mjs lighthouse.json

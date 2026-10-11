@@ -14,8 +14,8 @@ account, no network.
 Node 22.12 or newer.
 
 ```bash
-npx -y gladoffice --version          # run without installing
-npm install -g gladoffice            # or put `gladoffice` on the PATH
+npx -y gladoffice --version          # run without installing (with Bun: bunx gladoffice --version)
+npm install -g gladoffice            # or put `gladoffice` on the PATH (with Bun: bun add -g gladoffice)
 gladoffice skill install all         # teach the coding agents on this machine the workflow
 gladoffice mcp install all           # and/or register the MCP server with them
 ```
@@ -197,12 +197,12 @@ overrides it, so a hand-edited copy is not overwritten without `--force`);
 ## Building from the repository
 
 ```bash
-npm install
-npm run build:wasm                 # the spreadsheet engine (Rust → WASM), once
+bun install
+bun run build:wasm                 # the spreadsheet engine (Rust → WASM), once
 node packages/cli/bin/gladoffice info file.docx   # builds dist/ on first run and when sources change
-npm run build -w gladoffice           # or build explicitly
-npm test -w gladoffice
-cd packages/cli && npm pack --dry-run
+bun run --filter gladoffice build     # or build explicitly
+bun run --filter gladoffice test
+cd packages/cli && bun pm pack --dry-run
 ```
 
 `build.mjs` bundles the CLI and every workspace engine it uses

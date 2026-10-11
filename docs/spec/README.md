@@ -67,8 +67,9 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 
 ### Decided by the agent (change if you disagree)
 
-- **Package manager.** Stay on npm workspaces. The imported pnpm projects are converted;
-  `workspace:*` becomes `*`.
+- **Package manager.** Bun workspaces (`bun.lock`; user decision, 2026-10-11; npm before
+  that). Vite, Vitest and Playwright still run on Node. The imported pnpm projects are
+  converted; `workspace:*` becomes `*`.
 - **Toolchain.** Stay on Vite 7 with `@sveltejs/vite-plugin-svelte` 6 and TypeScript 5.9.
   artboard used Vite 8 and TypeScript 6; it is moved down. A Vite 8 upgrade is a
   separate later step.

@@ -8,12 +8,12 @@
 
 ## Сборка на Ubuntu
 
-Используйте Node 22.12+ (рекомендуется 24), npm 10+, стабильный Rust, целевую платформу wasm32 и wasm-bindgen-cli 0.2.114:
+Используйте Node 22.12+ (рекомендуется 24), Bun 1.4+, стабильный Rust, целевую платформу wasm32 и wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 Статический сайт создаётся в `dist/`. Предоставляйте его через HTTP-сервер: открытие index.html как файла не обеспечивает необходимые API модулей и service worker. Для рабочего размещения требуется HTTPS. Настройка кеша, MIME-типов и заголовков описана в apps/web/STATIC-HOSTING.md. В рамках этой задачи проекта ни один сайт не был развёрнут.
 
@@ -27,10 +27,10 @@
 
 Это перенос в процессе разработки, без гарантии полного соответствия возможностей в браузере. Измерения и явно неподдерживаемые нативные функции описаны в docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md и веб-README каждого редактора. Итоговый отчёт передачи различает успешные, неудачные и невыполненные проверки. Существующие нативные исходники и тесты могут сохраняться для сравнения вне обязательного графа браузерной сборки; Electron, нативный CLI, службы обновления и корпоративный код не являются веб-зависимостями.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-На тестовой машине должны быть установлены поддерживаемые Playwright браузеры и системные зависимости Linux. Перед набором тестов для трёх браузеров выполните `npx playwright install --with-deps chromium firefox webkit`. Отсутствие браузера не означает успешного прохождения теста.
+На тестовой машине должны быть установлены поддерживаемые Playwright браузеры и системные зависимости Linux. Перед набором тестов для трёх браузеров выполните `bunx playwright install --with-deps chromium firefox webkit`. Отсутствие браузера не означает успешного прохождения теста.
 
 ## Лицензирование
 

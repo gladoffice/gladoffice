@@ -684,13 +684,13 @@ Suggested order for continued improvement:
 Command line:
 
 ```bash
-npx tsx packages/html2docx/tools/cli.ts input.html output.docx --verbose
+bunx tsx packages/html2docx/tools/cli.ts input.html output.docx --verbose
 ```
 
 Linux:
 
 ```bash
-CHROME_PATH=/usr/bin/chromium npx tsx packages/html2docx/tools/cli.ts input.html output.docx
+CHROME_PATH=/usr/bin/chromium bunx tsx packages/html2docx/tools/cli.ts input.html output.docx
 ```
 
 As a module: see [README.md](./README.md) — `convertHtmlToDocx({ url }, driver, options)` returns the DOCX bytes together with the IR and stats; the IR can be saved for debugging, rule analysis, or as a test snapshot.

@@ -3,7 +3,7 @@
  * P1+P2 end-to-end verification (pure engine layer, no Electron)
  * Covers: chart workbook / character styles / image posOffset / tab stops / drop caps /
  * SDT / full revision semantics
- * Run: cd packages/docx-engine && npx vitest run tests/verify16-p1p2.test.ts
+ * Run: cd packages/docx-engine && bunx vitest run tests/verify16-p1p2.test.ts
  */
 
 import JSZip from 'jszip'

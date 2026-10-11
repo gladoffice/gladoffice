@@ -5,7 +5,7 @@
 Run from the repository root:
 
 ```
-npx playwright test -c packages/ai-web/tests/browser/playwright.config.ts --project=firefox
+bunx playwright test -c packages/ai-web/tests/browser/playwright.config.ts --project=firefox
 ```
 
 The configuration also defines Chromium and WebKit projects. Use Playwright's normal browser installation or `PLAYWRIGHT_FIREFOX_EXECUTABLE_PATH` for a supplied Firefox binary.

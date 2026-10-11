@@ -1,7 +1,7 @@
 /**
  * Opt-in corpus sweep: apply every engine mutator to every element of each deck in CORPUS_DIRS,
  * save, and report schema violations the edit introduced (tools/ooxml-validate, differential).
- *   CORPUS_DIRS=/path/a,/path/b FUZZ_OUT=/tmp/fuzz.json npx vitest run tests/corpus-edit-fuzz.test.ts
+ *   CORPUS_DIRS=/path/a,/path/b FUZZ_OUT=/tmp/fuzz.json bunx vitest run tests/corpus-edit-fuzz.test.ts
  * Skipped without CORPUS_DIRS; the report is written to FUZZ_OUT, never asserted.
  */
 import { it } from 'vitest'

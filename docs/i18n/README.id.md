@@ -8,12 +8,12 @@ Berbasis GenOffice oleh Mainfunc, Inc., dengan lisensi Apache-2.0. Riwayat asli 
 
 ## Membangun di Ubuntu
 
-Gunakan Node 22.12+ (24 disarankan), npm 10+, Rust stabil, target wasm32, dan wasm-bindgen-cli 0.2.114:
+Gunakan Node 22.12+ (24 disarankan), Bun 1.4+, Rust stabil, target wasm32, dan wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 Situs statis dihasilkan ke `dist/`. Sajikan melalui server HTTP; membuka index.html sebagai file tidak menyediakan API modul dan service worker yang diperlukan. Produksi memerlukan HTTPS. Lihat apps/web/STATIC-HOSTING.md untuk konfigurasi cache, MIME, dan header. Tidak ada situs web yang diterapkan dalam tugas proyek ini.
 
@@ -27,10 +27,10 @@ Secara bawaan, kunci AI hanya disimpan dalam memori dan dapat diingat secara lok
 
 Ini adalah proses porting yang masih berlangsung, tanpa jaminan kesetaraan penuh di browser. Baca docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md, dan README web setiap editor untuk pengukuran serta fitur native yang secara eksplisit tidak didukung. Laporan serah terima akhir membedakan pemeriksaan yang lulus, gagal, dan belum dijalankan. Kode sumber dan pengujian native yang ada dapat dipertahankan untuk perbandingan di luar graf build browser yang diwajibkan; Electron, CLI native, layanan pembaruan, dan kode enterprise bukan dependensi web.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-Browser yang didukung Playwright dan dependensi sistem Linux harus terpasang pada mesin pengujian. Jalankan `npx playwright install --with-deps chromium firefox webkit` sebelum rangkaian pengujian tiga browser. Jangan menganggap browser yang tidak tersedia sebagai pengujian yang lulus.
+Browser yang didukung Playwright dan dependensi sistem Linux harus terpasang pada mesin pengujian. Jalankan `bunx playwright install --with-deps chromium firefox webkit` sebelum rangkaian pengujian tiga browser. Jangan menganggap browser yang tidak tersedia sebagai pengujian yang lulus.
 
 ## Lisensi
 

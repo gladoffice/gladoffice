@@ -6,8 +6,8 @@
 
 | Level           | Tool                                  | Where                        | Runs                           |
 | --------------- | ------------------------------------- | ---------------------------- | ------------------------------ |
-| Unit            | Vitest                                | each package's `tests/`      | `npm run test:all`             |
-| Engine fidelity | Vitest and fixtures                   | engine packages, `fixtures/` | `npm run test:all`             |
+| Unit            | Vitest                                | each package's `tests/`      | `bun run test:all`             |
+| Engine fidelity | Vitest and fixtures                   | engine packages, `fixtures/` | `bun run test:all`             |
 | Browser E2E     | Playwright: Chromium, Firefox, WebKit | `e2e/web/`                   | against a preview on port 4174 |
 | Build checks    | Node scripts                          | `tools/check-*.mjs`          | after every web build          |
 
@@ -19,8 +19,8 @@
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **Worktree isolation.** `lint ignores nested worktrees and still checks authored source`:
   root lint excludes `.claude/worktrees/` and resolves TypeScript configuration from
-  its own checkout. Parallel checkouts must not change the result of `npm run lint`.
-- **Validator dependencies.** A root `npm install` supplies the JavaScript dependencies
+  its own checkout. Parallel checkouts must not change the result of `bun run lint`.
+- **Validator dependencies.** A root `bun install` supplies the JavaScript dependencies
   of `tools/ooxml-validate`; they must not rely on an undeclared transitive dependency.
   The existing `ooxml-schema` and `schema-safe-patches` suites exercise this gate.
 - **Parity suite.** The `e2e/web` cases present at tag `legacy-web-v0` are the parity
@@ -52,7 +52,7 @@
   dependencies.
 - **Theme tokens only** in component CSS (`check-theme-colors`).
 - **English** in code and tracked docs (`check-english-comments`).
-- **Licence headers and inventory:** `npm run licenses` and
+- **Licence headers and inventory:** `bun run licenses` and
   `tools/gen-web-notices.mjs`.
 
 ## Release checks (manual, before each release)

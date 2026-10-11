@@ -32,8 +32,8 @@ export default defineConfig({
     ? undefined
     : {
         command: process.env.GLADOFFICE_TEST_DEV
-          ? 'npm run dev -w @gladoffice/web'
-          : 'npm run preview -w @gladoffice/web',
+          ? 'bun run --filter @gladoffice/web dev'
+          : 'bun run --filter @gladoffice/web preview',
         url: 'http://127.0.0.1:4173',
         reuseExistingServer: !process.env.CI,
         timeout: 30_000,

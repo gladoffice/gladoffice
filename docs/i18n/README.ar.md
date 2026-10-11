@@ -8,12 +8,12 @@
 
 ## البناء على Ubuntu
 
-استخدم Node 22.12+ (يُوصى بالإصدار 24)، وnpm 10+، وRust المستقر، والهدف wasm32، وwasm-bindgen-cli 0.2.114:
+استخدم Node 22.12+ (يُوصى بالإصدار 24)، وBun 1.4+، وRust المستقر، والهدف wasm32، وwasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 يُنشأ الموقع الثابت في `dist/`. قدّمه عبر خادم HTTP؛ فتح index.html كملف لا يتيح واجهات API المطلوبة للوحدات وعمال الخدمة. يتطلب الاستخدام الإنتاجي HTTPS. راجع apps/web/STATIC-HOSTING.md لإعدادات التخزين المؤقت وMIME والترويسات. لم يُنشر أي موقع ويب ضمن مهمة المشروع هذه.
 
@@ -27,10 +27,10 @@
 
 هذا نقل إلى المتصفح لا يزال قيد التنفيذ، ولا يضمن تكافؤًا كاملًا في المتصفح. اقرأ docs/perf.md وpackages/platform/VERIFY.md وapps/web/README.md وREADME الخاص بالويب لكل محرر للاطلاع على القياسات وميزات التطبيقات الأصلية غير المدعومة صراحةً. يميز تقرير التسليم النهائي بين الفحوص الناجحة والفاشلة والتي لم تُنفَّذ. قد تبقى الشيفرة والاختبارات الأصلية القائمة للمقارنة خارج مخطط بناء المتصفح المفروض؛ ولا تُعد Electron أو CLI الأصلي أو خدمات التحديث أو شيفرة المؤسسات تبعيات للويب.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-يجب تثبيت المتصفحات التي يدعمها Playwright وتبعيات نظام Linux على جهاز الاختبار. نفّذ `npx playwright install --with-deps chromium firefox webkit` قبل مجموعة اختبارات المتصفحات الثلاثة. لا تعتبر غياب متصفح نجاحًا للاختبار.
+يجب تثبيت المتصفحات التي يدعمها Playwright وتبعيات نظام Linux على جهاز الاختبار. نفّذ `bunx playwright install --with-deps chromium firefox webkit` قبل مجموعة اختبارات المتصفحات الثلاثة. لا تعتبر غياب متصفح نجاحًا للاختبار.
 
 ## التراخيص
 

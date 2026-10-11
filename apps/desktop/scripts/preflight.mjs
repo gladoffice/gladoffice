@@ -109,7 +109,7 @@ export function inspectSources({ config, desktop, native, shell, nativeRoot }) {
     check(
       'frontend-build',
       config.build.frontendDist === '../../../dist' &&
-        config.build.beforeBuildCommand === 'npm --prefix ../.. run build:web',
+        config.build.beforeBuildCommand === 'bun --cwd ../.. run build:web',
       'Tauri builds the shared frontend itself',
     ),
     check(
@@ -156,14 +156,14 @@ export function probeEnvironment({
   const checks = [
     check('node', atLeast(nodeVersion, '22.12.0'), `Node ${nodeVersion}; requires >=22.12.0`),
   ]
-  for (const command of ['cargo', 'rustc', 'npm']) {
+  for (const command of ['cargo', 'rustc', 'bun']) {
     const result = probe(command, ['--version'])
     const version = result.detail.match(/\b(\d+\.\d+\.\d+)/)?.[1]
     const valid =
       command === 'rustc'
         ? version && atLeast(version, minimumRust)
-        : command === 'npm'
-          ? version && atLeast(version, '10')
+        : command === 'bun'
+          ? version && atLeast(version, '1.4.0')
           : true
     checks.push(check(command, Boolean(result.ok && valid), result.detail))
   }

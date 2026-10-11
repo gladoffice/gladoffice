@@ -1,11 +1,11 @@
 /**
- * Dependency license gate: every production npm dependency must
- * carry a license from the permissive allowlist, so a copyleft dependency
- * cannot slip into a release. Reads license fields from package-lock.json
- * (no install needed); the Rust sidecar equivalent is cargo-deny
- * (apps/sheets/native/xlsx-engine/deny.toml).
+ * Dependency license gate: every production dependency must carry a license from
+ * the permissive allowlist, so a copyleft dependency cannot slip into a release.
+ * Walks the installed packages (run after `bun install`) from each workspace's
+ * dependencies, optional and peer dependencies, never devDependencies; the Rust
+ * sidecar equivalent is cargo-deny (apps/sheets/native/xlsx-engine/deny.toml).
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -80,21 +80,62 @@ function isAllowed(expr) {
   return ALLOWED.has(withParts[0].trim())
 }
 
-const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8'))
-const violations = []
+const readJson = (path) => JSON.parse(readFileSync(path, 'utf8'))
+const root = readJson(join(ROOT, 'package.json'))
+const workspaces = [ROOT]
+for (const pattern of root.workspaces) {
+  const base = join(ROOT, pattern.replace(/\/\*$/, ''))
+  for (const name of readdirSync(base))
+    if (existsSync(join(base, name, 'package.json'))) workspaces.push(join(base, name))
+}
+const local = new Set(workspaces.map((dir) => readJson(join(dir, 'package.json')).name))
 
-for (const [path, info] of Object.entries(lock.packages)) {
-  const idx = path.lastIndexOf('node_modules/')
-  if (idx === -1) continue // workspace roots
-  if (info.dev || info.link) continue
-  const name = path.slice(idx + 'node_modules/'.length)
-  const license = info.license || EXCEPTIONS[name]
-  if (!license) {
-    violations.push(`${name}: no license field in lockfile (add to EXCEPTIONS after verifying)`)
-  } else if (!isAllowed(license)) {
-    violations.push(`${name}: ${license}`)
+/** The directory Node resolves `name` to from `from`, or null when it is not installed. */
+function resolve(name, from) {
+  for (let dir = from; ; dir = dirname(dir)) {
+    const candidate = join(dir, 'node_modules', name)
+    if (existsSync(join(candidate, 'package.json'))) return candidate
+    if (dir === ROOT || dirname(dir) === dir) return null
   }
 }
+
+const runtime = (pkg) =>
+  Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies, ...pkg.peerDependencies })
+
+const violations = []
+const seen = new Set()
+const queue = workspaces.map((dir) => [dir, readJson(join(dir, 'package.json'))])
+while (queue.length) {
+  const [dir, pkg] = queue.pop()
+  for (const name of runtime(pkg)) {
+    if (local.has(name)) continue
+    const found = resolve(name, dir)
+    // optional and platform-specific packages may not be installed here
+    if (!found || seen.has(found)) continue
+    seen.add(found)
+    const dep = readJson(join(found, 'package.json'))
+    queue.push([found, dep])
+    const license =
+      (typeof dep.license === 'string' ? dep.license : dep.license?.type) ??
+      dep.licenses?.map((l) => l.type ?? l).join(' OR ') ??
+      EXCEPTIONS[name]
+    if (!license) {
+      violations.push(`${name}: no license field (add to EXCEPTIONS after verifying)`)
+    } else if (!isAllowed(license)) {
+      violations.push(`${name}: ${license}`)
+    }
+  }
+}
+if (process.env.LICENSES_LIST)
+  console.log(
+    [...seen]
+      .map((dir) => {
+        const pkg = readJson(join(dir, 'package.json'))
+        return `${pkg.name}@${pkg.version}`
+      })
+      .sort()
+      .join('\n'),
+  )
 
 if (violations.length > 0) {
   console.error('Disallowed or unknown licenses in production dependencies:\n')
@@ -103,4 +144,4 @@ if (violations.length > 0) {
   process.exit(1)
 }
 
-console.log('All production npm dependency licenses are within the allowlist.')
+console.log(`All ${seen.size} production dependency licenses are within the allowlist.`)

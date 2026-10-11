@@ -8,12 +8,12 @@ Basiert auf GenOffice von Mainfunc, Inc., unter Apache-2.0. Der ursprüngliche V
 
 ## Unter Ubuntu bauen
 
-Verwenden Sie Node 22.12+ (24 empfohlen), npm 10+, Rust stable, das wasm32-Ziel und wasm-bindgen-cli 0.2.114:
+Verwenden Sie Node 22.12+ (24 empfohlen), Bun 1.4+, Rust stable, das wasm32-Ziel und wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 Die statische Website wird in `dist/` ausgegeben. Stellen Sie sie über einen HTTP-Server bereit; das Öffnen von index.html als Datei bietet nicht die erforderlichen Modul- und Service-Worker-APIs. Für den Produktionsbetrieb ist HTTPS erforderlich. Die Konfiguration von Cache, MIME-Typen und Headern ist in apps/web/STATIC-HOSTING.md beschrieben. Im Rahmen dieser Projektaufgabe wurde keine Website bereitgestellt.
 
@@ -27,10 +27,10 @@ AI-Schlüssel bleiben standardmäßig ausschließlich im Arbeitsspeicher und kö
 
 Dies ist eine laufende Portierung, keine Zusicherung vollständiger Funktionsgleichheit im Browser. Messwerte und ausdrücklich nicht unterstützte native Funktionen finden Sie in docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md und im Web-README jedes Editors. Der abschließende Übergabebericht unterscheidet bestandene, fehlgeschlagene und nicht ausgeführte Prüfungen. Bestehender nativer Quellcode und native Tests können zum Vergleich außerhalb des verbindlichen Browser-Build-Graphen erhalten bleiben; Electron, die native CLI, Aktualisierungsdienste und Enterprise-Code sind keine Web-Abhängigkeiten.
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-Die von Playwright unterstützten Browser und die Linux-Systemabhängigkeiten müssen auf dem Testrechner installiert sein. Führen Sie `npx playwright install --with-deps chromium firefox webkit` vor der Testsuite für alle drei Browser aus. Ein fehlender Browser bedeutet keinen bestandenen Test.
+Die von Playwright unterstützten Browser und die Linux-Systemabhängigkeiten müssen auf dem Testrechner installiert sein. Führen Sie `bunx playwright install --with-deps chromium firefox webkit` vor der Testsuite für alle drei Browser aus. Ein fehlender Browser bedeutet keinen bestandenen Test.
 
 ## Lizenzierung
 

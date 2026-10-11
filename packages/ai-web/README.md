@@ -48,7 +48,7 @@ keeping production keys server-side. GladOffice supplies no key and no backend:
 
 ## Verification
 
-`npm test -w @gladoffice/ai-web` covers provider payloads, authentication headers,
+`bun run --filter @gladoffice/ai-web test` covers provider payloads, authentication headers,
 CORS/redirect safety, key-free URLs, explicit storage, quota errors, Gemini tool
 signatures, and no-network settings operations. Real provider calls require the
 user's own key and have not been made during development.

@@ -7,7 +7,7 @@
   "build": {
     "frontendDist": "../../../dist",
     "devUrl": "http://localhost:4173",
-    "beforeBuildCommand": "npm --prefix ../.. run build:web"
+    "beforeBuildCommand": "bun --cwd ../.. run build:web"
   },
   "app": {
     "windows": [

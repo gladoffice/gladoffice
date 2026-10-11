@@ -10,7 +10,7 @@ The normal default build remains unchanged.
 
 ## Invocation and environment
 
-`GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 npm run build:web` selects the
+`GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 bun run build:web` selects the
 profile. The profile defaults to 4,608 MiB old-space when no heap override is given;
 the normal build keeps its existing 8,192 MiB default. A heap limit is not a total
 RAM limit: buffers, native tools, browsers and other processes require headroom.
@@ -20,7 +20,7 @@ coordinator pause acknowledgements; per-exec PID visibility alone was insufficie
 
 The flag accepts only unset, `0` and `1`. Development and preview configuration do
 not activate this build-only profile. The normal heap validation remains enforced.
-The standard npm command and generated `dist/` path stay the same. A build must
+The standard build command and generated `dist/` path stay the same. A build must
 finish successfully before its distribution is served or accepted.
 
 ## Mechanism and safety limits
@@ -60,7 +60,7 @@ Test names are the acceptance criteria:
   continue passing against the supported helpers.
 
 After integration, coordinate one quiet build of the latest integrated source
-through `npm run build:web`, followed by `node tools/check-web-build.mjs` and the
+through `bun run build:web`, followed by `node tools/check-web-build.mjs` and the
 required production-browser acceptance. The frozen diagnostic at source `59436b8`
 passed build/artifact checks and had 7,648 byte-identical common output files versus
 its earlier overlay, but that evidence does not validate later source/config edits.

@@ -8,12 +8,12 @@
 
 ## บิลด์บน Ubuntu
 
-ใช้ Node 22.12+ (แนะนำ 24), npm 10+, Rust รุ่นเสถียร, เป้าหมาย wasm32 และ wasm-bindgen-cli 0.2.114:
+ใช้ Node 22.12+ (แนะนำ 24), Bun 1.4+, Rust รุ่นเสถียร, เป้าหมาย wasm32 และ wasm-bindgen-cli 0.2.114:
 
-    npm ci --ignore-scripts
+    bun install --frozen-lockfile --ignore-scripts
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
-    NODE_OPTIONS=--max-old-space-size=4096 npm run build
+    NODE_OPTIONS=--max-old-space-size=4096 bun run build
 
 เว็บไซต์แบบสแตติกถูกสร้างไว้ใน `dist/` ให้บริการผ่านเซิร์ฟเวอร์ HTTP การเปิด index.html เป็นไฟล์ไม่ทำให้ใช้งาน API ของโมดูลและ service worker ที่จำเป็นได้ การใช้งานจริงต้องใช้ HTTPS ดูการตั้งค่าแคช MIME และเฮดเดอร์ได้ใน apps/web/STATIC-HOSTING.md ยังไม่มีการนำเว็บไซต์ขึ้นใช้งานในงานโครงการนี้
 
@@ -27,10 +27,10 @@
 
 นี่เป็นการพอร์ตที่ยังอยู่ระหว่างดำเนินการ ไม่ได้รับรองว่าความสามารถบนเบราว์เซอร์เทียบเท่าครบถ้วน อ่าน docs/perf.md, packages/platform/VERIFY.md, apps/web/README.md และ README สำหรับเว็บของตัวแก้ไขแต่ละตัวเพื่อดูผลการวัดและความสามารถแบบเนทีฟที่ระบุว่าไม่รองรับ รายงานส่งมอบสุดท้ายแยกการตรวจสอบที่ผ่าน ไม่ผ่าน และยังไม่ได้รัน ซอร์สโค้ดและการทดสอบแบบเนทีฟเดิมอาจคงไว้เพื่อเปรียบเทียบนอกกราฟการบิลด์สำหรับเบราว์เซอร์ที่บังคับใช้ Electron, CLI แบบเนทีฟ บริการอัปเดต และโค้ดรุ่นองค์กรไม่ได้เป็นส่วนพึ่งพาของเว็บ
 
-    npm run check:web
-    npm run test:e2e:web
+    bun run check:web
+    bun run test:e2e:web
 
-เครื่องทดสอบต้องติดตั้งเบราว์เซอร์ที่ Playwright รองรับและส่วนพึ่งพาระดับระบบของ Linux รัน `npx playwright install --with-deps chromium firefox webkit` ก่อนชุดทดสอบสามเบราว์เซอร์ อย่าถือว่าการไม่มีเบราว์เซอร์เป็นผลการทดสอบที่ผ่าน
+เครื่องทดสอบต้องติดตั้งเบราว์เซอร์ที่ Playwright รองรับและส่วนพึ่งพาระดับระบบของ Linux รัน `bunx playwright install --with-deps chromium firefox webkit` ก่อนชุดทดสอบสามเบราว์เซอร์ อย่าถือว่าการไม่มีเบราว์เซอร์เป็นผลการทดสอบที่ผ่าน
 
 ## สัญญาอนุญาต
 
