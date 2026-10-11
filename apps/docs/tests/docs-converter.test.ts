@@ -13,14 +13,13 @@ function fakeApi(overrides: Partial<OfficeConvertApi> = {}): OfficeConvertApi {
     convert: vi.fn(async (_bytes, _from, to) => ({
       bytes: to === 'docx' ? await buildBlankDocx() : new TextEncoder().encode('{\\rtf1 x}'),
       format: to,
-      warnings: ['Embedded object omitted'],
     })),
     ConverterUnavailableError: Unavailable,
     ...overrides,
   }
 }
 
-it('Docs office converter adapter maps directions, warnings, progress and cancellation', async () => {
+it('Docs office converter adapter maps directions, progress and cancellation', async () => {
   const api = fakeApi()
   const converter = createDocsConverter(api)
   const onProgress = vi.fn()
@@ -33,9 +32,7 @@ it('Docs office converter adapter maps directions, warnings, progress and cancel
   expect(vi.mocked(api.convert).mock.calls[0][0]).toEqual(source)
   expect(vi.mocked(api.convert).mock.calls[0][0]).not.toBe(source)
   expect(vi.mocked(api.convert).mock.calls[0][3]?.onProgress).toBe(onProgress)
-  expect(imported.diagnostics).toEqual([
-    { code: 'Embedded object omitted', path: 'doc', severity: 'warning' },
-  ])
+  expect(imported.diagnostics).toEqual([])
   const exported = await convertLegacyDocs(
     { direction: 'export', format: 'rtf', bytes: await buildBlankDocx() },
     converter,
@@ -53,7 +50,7 @@ it('Docs office converter adapter maps directions, warnings, progress and cancel
       (_bytes, _from, to, options) =>
         new Promise<officeConvert.ConvertResult>((resolve) => {
           expect(options?.signal).toBe(abort.signal)
-          finish = async () => resolve({ bytes: await buildBlankDocx(), format: to, warnings: [] })
+          finish = async () => resolve({ bytes: await buildBlankDocx(), format: to })
         }),
     ),
   })
@@ -72,7 +69,6 @@ it('Docs office converter adapter refuses output in another format', async () =>
     convert: vi.fn(async () => ({
       bytes: await buildBlankDocx(),
       format: 'odt' as const,
-      warnings: [],
     })),
   })
   await expect(

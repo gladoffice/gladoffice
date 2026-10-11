@@ -218,6 +218,7 @@ export function commonApi(
     async pickImageData() {
       const [file] = await context.platform.files.open({
         accept: ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg'],
+        record: false,
       })
       return file ? { base64: toBase64(file.bytes), mime: file.mimeType, name: file.name } : null
     },

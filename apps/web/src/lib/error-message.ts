@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+import { PlatformError, type PlatformErrorCode } from '@gladoffice/platform'
+import { messageForError as ownMessage } from '../file-kind'
+import type { ShellKey } from '../i18n/en'
+import { t } from '../i18n/runtime.svelte'
+
+const keys: Partial<Record<PlatformErrorCode, ShellKey>> = {
+  'permission-denied': 'errorPermissionDenied',
+  'quota-exceeded': 'errorStorageFull',
+  'storage-unavailable': 'errorStorageUnavailable',
+  'storage-blocked': 'errorStorageBlocked',
+  unsupported: 'errorUnsupported',
+  'wrong-extension': 'errorWrongExtension',
+}
+
+/**
+ * An error for a shell notice: a platform error by its code in the UI language (a failed
+ * read or write by the browser's own detail), any other error by its own message.
+ */
+export function messageForError(error: unknown): string {
+  if (error instanceof PlatformError) {
+    const key = keys[error.code]
+    if (key) return t(key, error.params)
+    if (error.params.detail) return error.params.detail
+  }
+  return ownMessage(error)
+}

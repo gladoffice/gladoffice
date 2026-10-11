@@ -76,7 +76,8 @@ export function createBrowserServices(context: EditorContext) {
         throw new Error('Unsafe link protocol')
       window.open(parsed.href, '_blank', 'noopener,noreferrer')
     },
-    pickAttachments: async () => addFiles(await context.platform.files.open({ multiple: true })),
+    pickAttachments: async () =>
+      addFiles(await context.platform.files.open({ multiple: true, record: false })),
     addAttachmentPaths: async (ids: string[]) =>
       addFiles(
         (await Promise.all(ids.map((id) => context.platform.files.get(id)))).filter(

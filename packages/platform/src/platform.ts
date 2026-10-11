@@ -15,7 +15,6 @@ import type {
   OfficeFile,
   OpenOptions,
   Platform,
-  PlatformEvent,
   PlatformStorage,
   SaveOptions,
   SaveResult,
@@ -29,7 +28,6 @@ export interface PlatformOptions {
   pickers?: () => BrowserPickers
   inputFiles?: (options: OpenOptions) => Promise<File[]>
   download?: (file: OfficeFile) => Promise<void>
-  clipboard?: () => Pick<Clipboard, 'readText' | 'writeText'> | undefined
   confirm?: (message: string) => boolean | Promise<boolean>
   alert?: (message: string) => void | Promise<void>
   now?: () => number
@@ -49,7 +47,7 @@ export class SavePersistenceError extends PlatformError {
       `${outcome}, but the browser copy could not be updated. Keep this tab open until you verify your file. ${error.message}`,
       error.code,
       'Save browser copy',
-      { cause },
+      { cause, params: error.params },
     )
     this.name = 'SavePersistenceError'
   }
@@ -90,30 +88,16 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
   const pickers =
     options.pickers ??
     (() => (typeof window === 'undefined' ? {} : (window as unknown as BrowserPickers)))
-  const listeners = new Set<(event: PlatformEvent) => void>()
   const handles = new Map<string, BrowserFileHandle | null>()
   const imported = new WeakMap<File, string>()
   const saveResults = new Map<string, SaveResult>()
   const saves = new Map<string, Promise<OfficeFile>>()
 
-  function emit(event: PlatformEvent) {
-    for (const listener of listeners) {
-      // A UI subscriber must not turn a completed disk write into an apparent write failure.
-      try {
-        listener(event)
-      } catch (error) {
-        console.error('GladOffice platform event listener failed', error)
-      }
-    }
-  }
-
   async function visible<T>(operation: string, fn: () => Promise<T>): Promise<T> {
     try {
       return await fn()
     } catch (cause) {
-      const error = platformError(cause, operation)
-      if (!isPlatformCancellation(error)) emit({ type: 'error', error, operation })
-      throw error
+      throw platformError(cause, operation)
     }
   }
 
@@ -147,8 +131,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   async function openFiles(openOptions: OpenOptions = {}): Promise<OfficeFile[]> {
     const picker = pickers().showOpenFilePicker
+    const record = openOptions.record ?? true
     if (!picker) {
       const files = await (options.inputFiles ?? inputFiles)(openOptions)
+      if (!record) return Promise.all(files.map((source) => readInput(source)))
       // Persist the whole selection atomically; one unreadable file cannot partly replace recents.
       const imports = await Promise.all(
         files.map(async (source) => ({ source, file: await readInput(source) })),
@@ -175,6 +161,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (isPlatformCancellation(error)) return []
       throw error
     }
+    if (!record)
+      return Promise.all(selected.map(async (handle) => readInput(await handle.getFile())))
     return importHandles(selected)
   }
 
@@ -250,11 +238,7 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       try {
         await writer.abort?.(error)
       } catch (abortError) {
-        emit({
-          type: 'error',
-          operation: 'Abort incomplete save',
-          error: platformError(abortError, 'Abort incomplete save'),
-        })
+        console.error('GladOffice could not abort an incomplete save', abortError)
       }
       throw error
     }
@@ -296,14 +280,15 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
         : sourceExtension &&
           targetExtension !== sourceExtension &&
           (sourceExtension === 'rtf' || !isTextFile(input.bytes)))
-    )
+    ) {
+      const extension = saveOptions.extensions?.[0] ?? sourceExtension
       throw new PlatformError(
-        saveOptions.extensions
-          ? `Choose a filename ending in .${saveOptions.extensions[0]} for this file type. Changing the extension does not convert this file.`
-          : 'Choose a filename with the same document extension. Changing the extension does not convert this file.',
-        'unsupported',
+        `Choose a filename ending in .${extension}. Changing the extension does not convert this file.`,
+        'wrong-extension',
         'Save file',
+        { params: { extension } },
       )
+    }
     const file: OfficeFile = { ...input, name: handle?.name ?? input.name, lastModified: now() }
     let method: SaveResult['method']
     if (handle) {
@@ -337,10 +322,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       await storage.write(mutations)
       result.persistedLocally = true
     } catch (error) {
-      emit({ type: 'saved', result: { ...result, file: copyOfficeFile(result.file) } })
       throw new SavePersistenceError(result, error)
     }
-    emit({ type: 'saved', result: { ...result, file: copyOfficeFile(result.file) } })
     return copyOfficeFile(file)
   }
 
@@ -375,18 +358,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
             .sort((a, b) => b.accessedAt - a.accessedAt)
             .map((entry) => copyOfficeFile(entry.file))
         }),
-      remove: (id) =>
-        visible('Remove browser copy', async () => {
-          await storage.write(
-            ['files', 'handles', 'autosaves'].map((store) => ({
-              store: store as 'files' | 'handles' | 'autosaves',
-              key: id,
-              delete: true,
-            })),
-          )
-          handles.delete(id)
-          saveResults.delete(id)
-        }),
       lastSaveResult(id) {
         const result = saveResults.get(id)
         return result ? { ...result, file: copyOfficeFile(result.file) } : undefined
@@ -399,10 +370,9 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           return entry ? entry.value : fallback
         }),
       set: <T>(key: string, value: T) =>
-        visible('Save setting', async () => {
-          await storage.write([{ store: 'settings', key, value: { value } }])
-          emit({ type: 'settings-changed', key, value })
-        }),
+        visible('Save setting', () =>
+          storage.write([{ store: 'settings', key, value: { value } }]),
+        ),
     },
     autosave: {
       put(file) {
@@ -427,24 +397,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           storage.write([{ store: 'autosaves', key: id, delete: true }]),
         ),
     },
-    clipboard: {
-      readText: () =>
-        visible('Read clipboard', async () => {
-          const clipboard = options.clipboard
-            ? options.clipboard()
-            : globalThis.navigator?.clipboard
-          if (!clipboard?.readText) throw new UnsupportedCapabilityError('Clipboard reading')
-          return clipboard.readText()
-        }),
-      writeText: (text) =>
-        visible('Write clipboard', async () => {
-          const clipboard = options.clipboard
-            ? options.clipboard()
-            : globalThis.navigator?.clipboard
-          if (!clipboard?.writeText) throw new UnsupportedCapabilityError('Clipboard writing')
-          await clipboard.writeText(text)
-        }),
-    },
     dialogs: {
       confirm: (message) =>
         visible('Confirm', async () => {
@@ -459,12 +411,6 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
           if (typeof window === 'undefined') throw new UnsupportedCapabilityError('Alert dialog')
           window.alert(message)
         }),
-    },
-    subscribe(listener) {
-      listeners.add(listener)
-      return () => {
-        listeners.delete(listener)
-      }
     },
   }
 }

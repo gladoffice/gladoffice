@@ -204,7 +204,11 @@ function measureWords(
     range.setEnd(node, i + length)
     const rect = range.getClientRects()[0]
     i += length
-    if (!rect || rect.width === 0) continue
+    if (!rect || rect.width === 0) {
+      // a combining mark has no advance of its own: it draws over the letter before it
+      if (current && /\p{M}/u.test(char)) current.text += char
+      continue
+    }
     // a new line, or a gap the layout put in (justified text)
     if (current && (Math.abs(rect.top - current.top) > 1 || rect.left < current.right - 1)) flush()
     if (!current) current = { text: '', x: rect.left, top: rect.top, height: rect.height, right: 0 }

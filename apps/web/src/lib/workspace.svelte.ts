@@ -25,9 +25,9 @@ import {
   kindForFile,
   editorChoiceFor,
   rememberEditor,
-  messageForError,
   supportedExtensions,
 } from '../file-kind'
+import { messageForError } from './error-message'
 import { fromTemplate, isTemplate } from '../templates'
 import { prefetchEditor } from '../prefetch'
 import {
@@ -383,7 +383,7 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     if (error instanceof SavePersistenceError) {
       notify(
         t(error.result.method === 'download' ? 'downloadedButNoRecovery' : 'savedButNoRecovery', {
-          error: error.message,
+          error: messageForError(error),
         }),
         true,
       )

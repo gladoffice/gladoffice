@@ -204,9 +204,9 @@ export async function createSheetsBridge(context: EditorContext) {
     headlessExportDone: services.unsupported('Desktop headless export'),
     selectWorkbooksForMerge: async () =>
       Promise.all(
-        (await context.platform.files.open({ accept: ['.xlsx'], multiple: true })).map(
-          async (file) => (await open(file)).metadata,
-        ),
+        (
+          await context.platform.files.open({ accept: ['.xlsx'], multiple: true, record: false })
+        ).map(async (file) => (await open(file)).metadata),
       ),
     // Dock attachments arrive as bytes; csv/tsv/xls convert like a normal open.
     openWorkbookFilesForMerge: async (files: { name: string; bytes: Uint8Array }[]) =>

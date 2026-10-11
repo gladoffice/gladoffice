@@ -57,14 +57,7 @@ export function createDocsConverter(api: OfficeConvertApi = officeConvert): Docs
         throw error
       }
       if (result.format !== to) throw new Error(`The converter returned another format than ${to}.`)
-      return {
-        bytes: result.bytes,
-        diagnostics: result.warnings.map((code) => ({
-          code,
-          path: 'doc',
-          severity: 'warning' as const,
-        })),
-      }
+      return { bytes: result.bytes, diagnostics: [] }
     },
   }
 }

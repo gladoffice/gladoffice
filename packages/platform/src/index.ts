@@ -19,8 +19,8 @@ export {
   PlatformCancelledError,
   UnsupportedCapabilityError,
   isPlatformCancellation,
-  unsupportedCapability,
 } from './errors'
+export type { PlatformErrorCode } from './errors'
 export { mimeTypeForName } from './browser'
 export { isTauri, onDesktopOpen } from './tauri'
 import { createPlatform } from './platform'

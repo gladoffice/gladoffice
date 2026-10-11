@@ -11,7 +11,6 @@ import { mimeTypeForName, pickerTypes, safeDownloadName } from '../src/browser'
 import type {
   BrowserFileHandle,
   OfficeFile,
-  PlatformEvent,
   PlatformStorage,
   StorageMutation,
   StoreName,
@@ -104,13 +103,31 @@ describe('browser platform', () => {
         mimeType: mimeTypeForName(`source.${extension}`),
       }
       await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-        code: 'unsupported',
+        code: 'wrong-extension',
       })
       expect(handle.createWritable).not.toHaveBeenCalled()
       expect(writer.write).not.toHaveBeenCalled()
       expect(await platform.files.get(input.id)).toBeUndefined()
     },
   )
+
+  it('a wrong extension rejects with a stable code and the extension to use', async () => {
+    const { storage } = fixture()
+    const { handle } = mockHandle('report.txt')
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    const input = { ...file(), name: 'report.docx' }
+    await expect(
+      platform.files.save(input, { saveAs: true, extensions: ['docx', 'docm'] }),
+    ).rejects.toMatchObject({ code: 'wrong-extension', params: { extension: 'docx' } })
+    // without a chosen format, the source's own extension is the one to keep
+    await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+      code: 'wrong-extension',
+      params: { extension: 'docx' },
+    })
+  })
 
   it.each(['doc', 'odt', 'rtf'])(
     'rejects a renamed %s output before opening a writer',
@@ -123,7 +140,7 @@ describe('browser platform', () => {
       })
       const input = { ...file(), name: `source.${extension}` }
       await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-        code: 'unsupported',
+        code: 'wrong-extension',
       })
       expect(handle.createWritable).not.toHaveBeenCalled()
       expect(writer.write).not.toHaveBeenCalled()
@@ -143,7 +160,7 @@ describe('browser platform', () => {
     })
     const input = { ...file(), name: from, mimeType: mimeTypeForName(from) }
     await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-      code: 'unsupported',
+      code: 'wrong-extension',
     })
     expect(handle.createWritable).not.toHaveBeenCalled()
     expect(writer.write).not.toHaveBeenCalled()
@@ -159,7 +176,7 @@ describe('browser platform', () => {
     // xlsx bytes start with a zip header, never plain text
     const input = { ...file(), name: 'People.xlsx', bytes: new Uint8Array([80, 75, 3, 4, 0, 0]) }
     await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
-      code: 'unsupported',
+      code: 'wrong-extension',
       message: expect.stringContaining('does not convert'),
     })
     expect(handle.createWritable).not.toHaveBeenCalled()
@@ -197,7 +214,7 @@ describe('browser platform', () => {
     }
     await expect(
       platform.files.save(input, { saveAs: true, extensions: ['md', 'markdown'] }),
-    ).rejects.toMatchObject({ code: 'unsupported', message: expect.stringContaining('.md') })
+    ).rejects.toMatchObject({ code: 'wrong-extension', message: expect.stringContaining('.md') })
     expect(picker).toHaveBeenLastCalledWith({
       suggestedName: 'notes.md',
       types: [{ description: 'Files', accept: { 'text/markdown': ['.md', '.markdown'] } }],
@@ -223,7 +240,7 @@ describe('browser platform', () => {
     })
     await expect(
       picking.files.save(input, { saveAs: true, extensions: ['txt'] }),
-    ).rejects.toMatchObject({ code: 'unsupported' })
+    ).rejects.toMatchObject({ code: 'wrong-extension' })
     expect(handle.createWritable).not.toHaveBeenCalled()
   })
 
@@ -305,22 +322,37 @@ describe('browser platform', () => {
     expect(await platform.files.recent()).toEqual([])
   })
 
-  it('reports picker cancellation without an error event or modifying state', async () => {
+  it('reports picker cancellation without an error or modifying state', async () => {
     const { storage } = fixture()
     const cancel = vi.fn().mockRejectedValue(new DOMException('User cancelled', 'AbortError'))
     const platform = createPlatform({
       storage,
       pickers: () => ({ showOpenFilePicker: cancel, showSaveFilePicker: cancel }),
     })
-    const events: PlatformEvent[] = []
-    platform.subscribe((event) => events.push(event))
     expect(await platform.files.open()).toEqual([])
     expect(cancel).toHaveBeenCalledWith({ multiple: false })
     await expect(platform.files.save(file(), { saveAs: true })).rejects.toBeInstanceOf(
       PlatformCancelledError,
     )
-    expect(events).toEqual([])
     expect(await platform.files.recent()).toEqual([])
+  })
+
+  it.each([
+    ['file input', false],
+    ['native picker', true],
+  ])('a file picked with record false never becomes a recent file (%s)', async (_, native) => {
+    const { storage } = fixture()
+    const { handle } = mockHandle('photo.png')
+    const platform = createPlatform({
+      storage,
+      pickers: () => (native ? { showOpenFilePicker: async () => [handle] } : {}),
+      inputFiles: async () => [browserFile('photo.png')],
+    })
+    const [picked] = await platform.files.open({ accept: ['.png'], record: false })
+    expect(picked).toMatchObject({ name: 'photo.png' })
+    expect(await platform.files.recent()).toEqual([])
+    expect(await platform.files.get(picked!.id)).toBeUndefined()
+    expect(storage.stores.get('handles')?.size ?? 0).toBe(0)
   })
 
   it('deduplicates repeated native opens by handle identity', async () => {
@@ -449,25 +481,20 @@ describe('browser platform', () => {
   it('does not misreport interrupted writes or storage aborts as user cancellation', async () => {
     const { storage } = fixture()
     const { handle, writer } = mockHandle()
-    const events: PlatformEvent[] = []
     writer.write.mockRejectedValue(new DOMException('Device interrupted', 'AbortError'))
     const platform = createPlatform({
       storage,
       pickers: () => ({ showSaveFilePicker: async () => handle }),
     })
-    platform.subscribe((event) => events.push(event))
     await expect(platform.files.save(file(), { saveAs: true })).rejects.toMatchObject({
       code: 'io-error',
     })
-    expect(events).toContainEqual(expect.objectContaining({ type: 'error' }))
     storage.fail = new DOMException('Transaction aborted', 'AbortError')
     await expect(platform.autosave.put(file())).rejects.toMatchObject({ code: 'io-error' })
   })
 
   it('explicitly distinguishes download initiation from an in-place save', async () => {
     const { platform, download } = fixture()
-    const events: PlatformEvent[] = []
-    const unsubscribe = platform.subscribe((event) => events.push(event))
     const saved = await platform.files.save(file())
     expect(download).toHaveBeenCalledExactlyOnceWith(saved)
     expect(platform.files.lastSaveResult(saved.id)).toEqual({
@@ -475,13 +502,6 @@ describe('browser platform', () => {
       method: 'download',
       persistedLocally: true,
     })
-    expect(events[0]).toMatchObject({
-      type: 'saved',
-      result: { method: 'download', persistedLocally: true },
-    })
-    unsubscribe()
-    await platform.files.save(file())
-    expect(events).toHaveLength(1)
   })
 
   it('preserves a typed-array slice rather than its entire backing buffer', async () => {
@@ -489,6 +509,15 @@ describe('browser platform', () => {
     const backing = new Uint8Array([9, 8, 1, 2, 3, 7])
     await platform.files.save(file({ bytes: backing.subarray(2, 5) }))
     expect(download.mock.calls[0]![0].bytes).toEqual(new Uint8Array([1, 2, 3]))
+  })
+
+  it('a failed read or write carries the browser detail apart from the operation', async () => {
+    const { platform, storage } = fixture()
+    storage.fail = new Error('Disk unplugged')
+    await expect(platform.autosave.put(file())).rejects.toMatchObject({
+      code: 'io-error',
+      params: { detail: 'Disk unplugged' },
+    })
   })
 
   it('surfaces local quota errors even after external download starts', async () => {
@@ -558,35 +587,13 @@ describe('browser platform', () => {
     }
   })
 
-  it('keeps permission failure and unsupported clipboard explicit', async () => {
-    const { storage } = fixture()
-    const denied = createPlatform({
-      storage,
-      clipboard: () => ({
-        readText: async () => {
-          throw new DOMException('Denied', 'NotAllowedError')
-        },
-        writeText: async () => {},
-      }),
-    })
-    await expect(denied.clipboard.readText()).rejects.toMatchObject({ code: 'permission-denied' })
-    const unsupported = createPlatform({ storage, clipboard: () => undefined })
-    await expect(unsupported.clipboard.writeText('hello')).rejects.toBeInstanceOf(
+  it('keeps permission failure and unsupported dialogs explicit', async () => {
+    const { platform, storage } = fixture()
+    storage.fail = new DOMException('Denied', 'NotAllowedError')
+    await expect(platform.autosave.put(file())).rejects.toMatchObject({ code: 'permission-denied' })
+    await expect(createPlatform({ storage }).dialogs.confirm('Discard?')).rejects.toBeInstanceOf(
       UnsupportedCapabilityError,
     )
-  })
-
-  it('deletes only the chosen local document and its recovery, never other files or settings', async () => {
-    const { platform } = fixture()
-    const original = await platform.files.fromFile(browserFile())
-    const other = await platform.files.fromFile(browserFile('other.xlsx'))
-    await platform.autosave.put(original)
-    await platform.settings.set('theme', 'dark')
-    await platform.files.remove(original.id)
-    expect(await platform.files.get(original.id)).toBeUndefined()
-    expect(await platform.autosave.get(original.id)).toBeUndefined()
-    expect(await platform.files.get(other.id)).toEqual(other)
-    expect(await platform.settings.get('theme', 'light')).toBe('dark')
   })
 
   it('returns dialog decisions rather than assuming approval', async () => {

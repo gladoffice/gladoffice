@@ -3,9 +3,10 @@ import { mount } from 'svelte'
 import '../../../packages/ui/src/tokens.css'
 import './styles.css'
 import App from './App.svelte'
-import { readHashRoute, messageForError } from './file-kind'
+import { readHashRoute } from './file-kind'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage } from './language'
+import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
 import {
   ai,

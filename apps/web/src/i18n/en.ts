@@ -134,6 +134,17 @@ export const en = {
   openFailed: 'Could not open the file: {error}',
   readFailed: 'Could not read “{name}”: {error}',
   storageUnavailable: 'Browser storage is unavailable: {error}',
+  errorPermissionDenied:
+    'The browser denied permission. Your document is still open; allow access or use Save As.',
+  errorStorageFull:
+    'Browser storage is full. Download your document before clearing storage or closing this tab.',
+  errorStorageUnavailable:
+    'This browser cannot open local storage, so documents cannot be recovered after the tab closes.',
+  errorStorageBlocked:
+    'Another GladOffice tab is blocking a storage update. Close that tab and try again.',
+  errorUnsupported: 'This browser does not support this action.',
+  errorWrongExtension:
+    'Choose a file name ending in .{extension}. Changing the extension does not convert the file.',
   languageSaveFailed: 'This browser does not allow saving the language choice.',
   recoveryAvailable: 'A local recovery copy of “{name}” is available.',
   restore: 'Restore',

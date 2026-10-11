@@ -93,6 +93,29 @@ describe('Export PDF page DOM', () => {
     expect(words.every((word) => word.face === face)).toBe(true)
   })
 
+  it('a combining mark with no advance of its own stays in its word', async () => {
+    layOut()
+    // decomposed "été rose\u0301": each accent draws over the letter before it, 0 px wide
+    const value = 'e\u0301te\u0301 rose\u0301'
+    const marks = new Set([1, 4, 10])
+    Range.prototype.getClientRects = function (this: Range) {
+      const i = this.startOffset
+      const advance = [...value.slice(0, i)].filter((_, at) => !marks.has(at)).length * 10
+      const width = marks.has(i) ? 0 : 10
+      const rect = { x: advance, y: 0, left: advance, top: 0, width, height: 12 }
+      return [{ ...rect, right: advance + width, bottom: 12 }] as unknown as DOMRectList
+    }
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span data-rect="0,0,90,12" style="${text}">${value}</span></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text)).toEqual(['e\u0301te\u0301', 'rose\u0301'])
+  })
+
   it('right-to-left text is read letter by letter, each with its face', async () => {
     layOut()
     // each later letter sits left of the one before

@@ -37,14 +37,11 @@ function context(text?: string): EditorContext {
         fromFile: vi.fn(),
         get: vi.fn(),
         recent: vi.fn(async () => []),
-        remove: vi.fn(),
         lastSaveResult: vi.fn(),
       },
       settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
       autosave: { put: vi.fn(), get: vi.fn(), list: vi.fn(async () => []), remove: vi.fn() },
-      clipboard: { readText: vi.fn(), writeText: vi.fn() },
       dialogs: { confirm: vi.fn(async () => true), alert: vi.fn() },
-      subscribe: () => () => {},
     },
   }
 }

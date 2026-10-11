@@ -144,6 +144,13 @@ frame, one job at a time`, `a failed or cancelled job drops the frame and the ne
 starts afresh`, `a job queued behind a failed job runs on a fresh frame`, `a queued
 job cancelled before its turn keeps the working frame`, `an idle converter frame is
 dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`.
+  A job stops reporting after three quiet minutes. While a module downloads, its frame
+  reports progress as the bytes arrive (a share of `parts.json`'s `bytes`), not only
+  when a part ends, so a slow first download that keeps moving never times out:
+  `the converter frame reports download progress as the bytes arrive`. The list of
+  deployed modules (`convert/manifest.json`) is read once per page; a missing list
+  means not deployed, but a request that failed (offline, a network error) is asked
+  again on the next check: `a module list that failed to load is read again`.
 - **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)

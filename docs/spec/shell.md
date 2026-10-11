@@ -85,6 +85,11 @@ In right-to-left languages the order mirrors.
   except while the editor shows its own opening progress (`EditorContext.onOpeningProgress`,
   sent as `opening-progress`): a Docs file converting through the office converter
   shows its phase and Cancel, which must stay in front of the user.
+- **Picked sources are not recent files.** A file an editor picks to use, not to open
+  in a tab (a picture to insert, an AI attachment, a workbook to merge, a document to
+  compare, pages to insert into a PDF), is read with `files.open({ record: false })`:
+  it never appears in Recent files and leaves nothing in browser storage. Test:
+  `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
@@ -166,6 +171,13 @@ until dismissed. A notice never takes focus.
 - Acceptance: `header menus open over the notice strip at 390 × 844` and
   `… at 320 × 640` (`e2e/web/narrow.spec.ts`): with a notice shown, every item of the
   Language menu lies wholly inside the window and takes the click.
+- **Platform errors in the UI language.** A failure from `@gladoffice/platform` carries a
+  stable `code` and the `params` its text needs: a wrong extension carries the
+  `extension` to use, a failed read or write the browser's own `detail`. The shell shows
+  the code's string in the UI language, never the platform's English message; a save
+  whose browser copy failed shows that reason the same way. Tests:
+  `a wrong extension rejects with a stable code and the extension to use`,
+  `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
 
 ## Focus
 

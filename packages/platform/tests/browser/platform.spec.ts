@@ -152,15 +152,21 @@ test('dropping same-named files preserves both byte streams as separate document
     const second = await platform.files.fromFile(
       new File([new Uint8Array([2, 0, 128])], 'same.pdf'),
     )
-    await platform.autosave.put(first)
-    await platform.files.remove(first.id)
+    const recent = await platform.files.recent()
     return {
       distinct: first.id !== second.id,
-      removed: (await platform.autosave.get(first.id)) === undefined,
-      remaining: (await platform.files.recent()).map((file) => Array.from(file.bytes)),
+      stored: [first.id, second.id].map((id) =>
+        Array.from(recent.find((file) => file.id === id)?.bytes ?? []),
+      ),
     }
   })
-  expect(result).toEqual({ distinct: true, removed: true, remaining: [[2, 0, 128]] })
+  expect(result).toEqual({
+    distinct: true,
+    stored: [
+      [1, 0, 255],
+      [2, 0, 128],
+    ],
+  })
 })
 
 // These exercise platform transport only; editor parse/edit roundtrips have separate gates.

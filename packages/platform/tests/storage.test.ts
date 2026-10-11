@@ -94,6 +94,18 @@ describe('IndexedDB durability', () => {
     })
   })
 
+  it('names a storage update blocked by another tab with its own code', async () => {
+    const blocked = {
+      open: () => {
+        const request = {} as IDBOpenDBRequest
+        queueMicrotask(() => request.onblocked?.(new Event('blocked') as IDBVersionChangeEvent))
+        return request
+      },
+    } as unknown as IDBFactory
+    const storage = new IndexedDbStorage('blocked', () => blocked)
+    await expect(storage.get('settings', 'x')).rejects.toMatchObject({ code: 'storage-blocked' })
+  })
+
   it('can reopen after close and safely handles empty writes', async () => {
     const storage = new IndexedDbStorage('reopen-test', () => factory)
     await storage.write([])

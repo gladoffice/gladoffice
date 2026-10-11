@@ -57,7 +57,7 @@ export class IndexedDbStorage implements PlatformStorage {
         reject(
           new PlatformError(
             'Another GladOffice tab is blocking a storage update. Close that tab and retry.',
-            'storage-unavailable',
+            'storage-blocked',
             'Open local storage',
           ),
         )
