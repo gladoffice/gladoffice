@@ -153,6 +153,63 @@ describe('an open folded group', () => {
   })
 })
 
+describe('a folded group wider than the window', () => {
+  const offsetWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')!
+  afterEach(() => Object.defineProperty(HTMLElement.prototype, 'offsetWidth', offsetWidth))
+
+  it('a folded group wider than the window clamps to the left edge without an effect loop', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    available = 80 * groups(mounted.target).length
+    resize!()
+    await settle()
+    // A phone: the Font group's popup is as wide as the window itself.
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get() {
+        return (this as HTMLElement).classList.contains('ribbon-group-pop') ? window.innerWidth : 0
+      },
+    })
+    const fold = groups(mounted.target).at(-1)!.querySelector<HTMLElement>('.ribbon-group-fold')!
+    fold.getBoundingClientRect = () => ({ left: 300, bottom: 40 }) as DOMRect
+    click(fold)
+    await settle()
+    const pop = mounted.target.querySelector<HTMLElement>('.ribbon-group-pop')!
+    expect(pop).not.toBeNull()
+    expect(pop.style.left).toBe('8px')
+    expect(pop.style.top).toBe('44px')
+  })
+
+  it('a folded group that fits opens under its button', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    available = 80 * groups(mounted.target).length
+    resize!()
+    await settle()
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get() {
+        return (this as HTMLElement).classList.contains('ribbon-group-pop') ? 200 : 0
+      },
+    })
+    const fold = groups(mounted.target).at(-1)!.querySelector<HTMLElement>('.ribbon-group-fold')!
+    fold.getBoundingClientRect = () => ({ left: 100, bottom: 40 }) as DOMRect
+    click(fold)
+    await settle()
+    expect(mounted.target.querySelector<HTMLElement>('.ribbon-group-pop')!.style.left).toBe('100px')
+    // near the right edge it moves left just enough to stay 8px inside the window
+    click(fold)
+    fold.getBoundingClientRect = () => ({ left: window.innerWidth - 50, bottom: 40 }) as DOMRect
+    click(fold)
+    await settle()
+    expect(mounted.target.querySelector<HTMLElement>('.ribbon-group-pop')!.style.left).toBe(
+      `${window.innerWidth - 208}px`,
+    )
+  })
+})
+
 describe('the AI gate', () => {
   it('keeps folded groups while AI is off (it hides only groups left without a control)', async () => {
     // jsdom applies no stylesheet; run the gate's real selector against the real DOM.

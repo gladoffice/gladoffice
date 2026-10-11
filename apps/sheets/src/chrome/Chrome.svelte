@@ -96,12 +96,10 @@
       () => [groupPop, ribbon.children[opened]],
     )
   })
-  // keep the open group inside the window
-  $effect(() => {
-    if (!groupPop) return
-    const overflow = popAt.left + groupPop.offsetWidth - (window.innerWidth - 8)
-    if (overflow > 0) popAt = { ...popAt, left: Math.max(8, popAt.left - overflow) }
-  })
+  // the open group stays inside the window, 8px from its edges
+  let popWidth = $state(0)
+  let windowWidth = $state(window.innerWidth)
+  const popLeft = $derived(Math.max(8, Math.min(popAt.left, windowWidth - 8 - popWidth)))
 
   function toggleGroup(index: number, button: HTMLElement): void {
     if (openGroup === index) {
@@ -146,6 +144,7 @@
   })
 </script>
 
+<svelte:window bind:innerWidth={windowWidth} />
 <main class="app-shell" inert={s.openingWorkbook} aria-busy={s.openingWorkbook}>
   <header class="excel-header {collapse.rootClass}">
     <nav
@@ -245,9 +244,10 @@
                 class="ribbon-group-pop"
                 role="group"
                 aria-label={label}
-                style:left="{popAt.left}px"
+                style:left="{popLeft}px"
                 style:top="{popAt.top}px"
                 bind:this={groupPop}
+                bind:offsetWidth={popWidth}
                 onclick={closeAfterCommand}
               >
                 <div class="ribbon-group-content">

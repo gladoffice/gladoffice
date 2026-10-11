@@ -488,7 +488,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   provider is configured.
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
   button that opens the whole group below it, as in Excel; the band never scrolls a
-  command out of reach. A new workbook (and a new deck) starts clean.
+  command out of reach. The open group keeps 8px inside the window: it moves left
+  as far as the window's left edge, and a group wider than the window wraps onto more
+  rows. Acceptance: `a folded group wider than the window clamps to the left edge
+without an effect loop`. A new workbook (and a new deck) starts clean.
   On a phone a dialog card fits the window: below its 420px floor it takes the window's
   width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
   Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the

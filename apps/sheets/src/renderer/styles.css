@@ -733,12 +733,18 @@ html.gladoffice-popover-open .ribbon-tabs {
   position: fixed;
   z-index: 20;
   display: flex;
-  height: 72px;
+  /* a group wider than a phone window wraps onto more rows instead of leaving it */
+  max-width: calc(100vw - 16px);
+  min-height: 72px;
   padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow-menu);
+}
+
+.ribbon-group-pop > .ribbon-group-content {
+  flex-wrap: wrap;
 }
 
 .ribbon-group-content {
