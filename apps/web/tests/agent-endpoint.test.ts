@@ -86,7 +86,7 @@ it('editor endpoint stops answering once disposed, before the owner disposes the
   expect(send).not.toHaveBeenCalled()
 })
 
-it('editor endpoint reports absent surfaces and remains compatible with hosts without a session ID', () => {
+it('editor endpoint reports absent surfaces', () => {
   const current = handle()
   delete current.agent
   const send = vi.fn()
@@ -98,15 +98,7 @@ it('editor endpoint reports absent surfaces and remains compatible with hosts wi
   })
   endpoint.ready()
   expect(send).toHaveBeenCalledWith({ type: 'agent-ready', sessionId: 'mount-a', available: false })
-  send.mockClear()
-  const legacy = createEditorAgentEndpoint({
-    handle: () => current,
-    send,
-    setAvailability: vi.fn(),
-  })
-  legacy.ready()
-  expect(send).not.toHaveBeenCalled()
-  expect(legacy.receive({ type: 'focus' })).toBe(false)
+  expect(endpoint.receive({ type: 'focus' })).toBe(false)
 })
 
 it('editor endpoint handles typed agent requests only on its bound session', async () => {

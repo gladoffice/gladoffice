@@ -36,7 +36,14 @@ it('an island editor hears about the saved file through its handle and the save 
         origin: location.origin,
         source: window.parent,
         ports: [channel.port2 as unknown as MessagePort],
-        data: { type: 'initialize', kind: 'design', theme: 'light', lang: 'en', ai: false },
+        data: {
+          type: 'initialize',
+          kind: 'design',
+          theme: 'light',
+          lang: 'en',
+          ai: false,
+          agentSessionId: 's',
+        },
       }),
     )
     await vi.waitFor(() => expect(state.mounted).toBe(true))

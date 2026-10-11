@@ -31,7 +31,14 @@ it('a capture before the editor has loaded fails as not ready, without English t
         origin: location.origin,
         source: window.parent,
         ports: [channel.port2 as unknown as MessagePort],
-        data: { type: 'initialize', kind: 'design', theme: 'light', lang: 'en', ai: false },
+        data: {
+          type: 'initialize',
+          kind: 'design',
+          theme: 'light',
+          lang: 'en',
+          ai: false,
+          agentSessionId: 's',
+        },
       }),
     )
     channel.port1.postMessage({ type: 'serialize', requestId: 'r1', background: false })

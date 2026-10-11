@@ -122,13 +122,8 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   const message = event.data
   if (message?.type !== 'initialize' || !Object.hasOwn(loaders, message.kind) || !event.ports[0])
     return
-  if (
-    message.agentSessionId !== undefined &&
-    (typeof message.agentSessionId !== 'string' ||
-      !message.agentSessionId.length ||
-      message.agentSessionId.length > 256)
-  )
-    return
+  const sessionId = message.agentSessionId
+  if (typeof sessionId !== 'string' || !sessionId.length || sessionId.length > 256) return
   port = event.ports[0]
   files = createEditorFileBridge({ kind: message.kind, send })
   let currentTheme = message.theme
@@ -136,17 +131,13 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   applyDocumentLanguage(lang)
   setTheme(currentTheme)
   const agentEndpoint = createEditorAgentEndpoint({
-    ...(message.agentSessionId ? { sessionId: message.agentSessionId } : {}),
+    sessionId,
     handle: () => handle,
     send,
     setAvailability: setAiAvailable,
   })
-  const agentHost = message.agentSessionId
-    ? createAgentHostClient({ sessionId: message.agentSessionId, send })
-    : undefined
-  const agentWriter = message.agentSessionId
-    ? createAgentWriterClient({ sessionId: message.agentSessionId, send })
-    : undefined
+  const agentHost = createAgentHostClient({ sessionId, send })
+  const agentWriter = createAgentWriterClient({ sessionId, send })
   agentEndpoint.setAi(message.ai)
   port.onmessage = async ({ data }: MessageEvent<ShellToEditor>) => {
     if (
@@ -238,9 +229,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     const blank =
       message.blank ?? (slides && !message.file && !message.template ? NEW_DECK : undefined)
     const context: EditorContext = {
-      ...(message.agentSessionId ? { agentSessionId: message.agentSessionId } : {}),
-      ...(agentHost ? { agentHost: agentHost.host } : {}),
-      ...(agentWriter ? { agentWriter: agentWriter.port } : {}),
+      agentSessionId: sessionId,
+      agentHost: agentHost.host,
+      agentWriter: agentWriter.port,
       file: message.file,
       platform,
       lang,

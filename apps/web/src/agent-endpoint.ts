@@ -10,7 +10,7 @@ import {
 } from './agent-view-rpc'
 
 export interface EditorAgentEndpointOptions {
-  sessionId?: string
+  sessionId: string
   handle(): EditorHandle | undefined
   send(message: EditorToShell): void
   setAvailability(available: boolean): void
@@ -20,35 +20,29 @@ export interface EditorAgentEndpointOptions {
 export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
   let disposed = false
   let available = false
-  const sessionId = options.sessionId
-  const server = sessionId
-    ? createAgentRpcServer({
-        sessionId,
-        surface: () => options.handle()?.agent,
-        send: options.send,
-      })
-    : undefined
+  const { sessionId } = options
+  const server = createAgentRpcServer({
+    sessionId,
+    surface: () => options.handle()?.agent,
+    send: options.send,
+  })
   // The editor-owned batch edit queue and selection release share the owned channel.
-  const queue = sessionId
-    ? createEditQueueServer({
-        sessionId,
-        queue: () => options.handle()?.agentQueue,
-        send: options.send,
-      })
-    : undefined
+  const queue = createEditQueueServer({
+    sessionId,
+    queue: () => options.handle()?.agentQueue,
+    send: options.send,
+  })
   // The dock's track toggle and citation links share the owned channel too.
-  const track = sessionId
-    ? createTrackServer({
-        sessionId,
-        track: () => options.handle()?.agentTrack,
-        send: options.send,
-      })
-    : undefined
+  const track = createTrackServer({
+    sessionId,
+    track: () => options.handle()?.agentTrack,
+    send: options.send,
+  })
   return {
     receive(message: unknown): boolean {
-      if (server?.receive(message) || queue?.receive(message)) return true
+      if (server.receive(message) || queue.receive(message)) return true
       if (isAgentTrackSet(message)) {
-        if (!disposed) track?.receive(message)
+        if (!disposed) track.receive(message)
         return true
       }
       if (isAgentNavigate(message)) {
@@ -83,7 +77,6 @@ export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
       if (disposed) return
       const handle = options.handle()
       handle?.setAi?.(available)
-      if (!sessionId) return
       options.send({
         type: 'agent-ready',
         sessionId,
@@ -91,16 +84,16 @@ export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
         ...(handle?.agentQueue ? { queue: true } : {}),
         ...(handle?.agentTrack ? { track: true } : {}),
       })
-      queue?.start()
-      track?.start()
+      queue.start()
+      track.start()
     },
     dispose() {
       if (disposed) return
       disposed = true
       // Access is revoked synchronously before the runtime destroys the editor.
-      server?.dispose()
-      queue?.dispose()
-      track?.dispose()
+      server.dispose()
+      queue.dispose()
+      track.dispose()
     },
   }
 }

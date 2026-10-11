@@ -35,7 +35,14 @@ it('actual iframe runtime retires pending exports before editor disposal and ign
         origin: location.origin,
         source: window.parent,
         ports: [channel.port2 as unknown as MessagePort],
-        data: { type: 'initialize', kind: 'docs', theme: 'light', lang: 'en', ai: false },
+        data: {
+          type: 'initialize',
+          kind: 'docs',
+          theme: 'light',
+          lang: 'en',
+          ai: false,
+          agentSessionId: 's',
+        },
       }),
     )
     await vi.waitFor(() => expect(state.context).toBeDefined())

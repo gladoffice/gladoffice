@@ -34,7 +34,7 @@ export type ShellToEditor =
       blank?: DesignBlank
       ai: boolean
       /** Shell-minted per mount; never supplied by a tool or document. */
-      agentSessionId?: string
+      agentSessionId: string
     }
   /** `format`: the type a user Save As chose (docs/spec/shell.md, Save as type) */
   | { type: 'serialize'; requestId: string; background?: boolean; format?: string }
