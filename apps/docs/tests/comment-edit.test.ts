@@ -131,6 +131,36 @@ describe('CommentsPanel editing', () => {
     editor.destroy()
   })
 
+  it('shows comment dates in the UI language', () => {
+    const editor = makeEditor()
+    const date = '2026-01-02T03:04:00Z'
+    const { unmount, container } = render(CommentsPanel, {
+      comments: [{ id: 'c1', author: 'A', text: 'note', date }] as CommentInfo[],
+      docNode: editor.state.doc,
+      composing: false,
+      onSubmitNew: noop,
+      onReply: noop,
+      onEdit: noop,
+      onResolve: noop,
+      onCancelNew: noop,
+      onDelete: noop,
+      onClose: noop,
+      lang: 'de',
+    })
+    expect(container.querySelector('.comment-date')!.textContent).toBe(
+      new Date(date).toLocaleString('de-DE', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+    )
+    void unmount()
+    container.remove()
+    editor.destroy()
+  })
+
   const mountOne = (handlers: {
     onEdit?: (id: string, text: string) => void
     onResolve?: (id: string, done: boolean) => void

@@ -34,8 +34,11 @@ there are no available anchors; it never falls back to another document. The
 temporary legacy adapter retains the document-wide lookup only when the prop is
 omitted. Editor roots pass `editor.view.dom` (or null while unavailable), and a root
 change updates summaries and subsequent navigation without losing comment drafts.
+Comment dates are formatted in the UI language.
 
 Acceptance criteria:
+
+- `shows comment dates in the UI language`
 
 - `Docs Svelte Review dispatches comment commands and revision menus`
 - `Docs Svelte Review rechecks read-only protection and forced tracking in open menus`

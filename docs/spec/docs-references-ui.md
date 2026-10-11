@@ -25,8 +25,8 @@ switches. Caption label selection uses a stable translation key so Figure, Table
 Equation remain selected and relabel correctly. Caption numbers count existing SEQ
 fields, including original XML blocks; matching treats labels literally. Index marking
 starts from the selected text and inserts a trimmed XE mark at its captured position,
-clamped to the current document. Index insertion keeps unique sorted terms and the
-existing generated field XML. These editor operations remain undoable and saveable.
+clamped to the current document. Index insertion keeps unique terms, sorted in the
+UI language's collation, and the existing generated field XML. These editor operations remain undoable and saveable.
 
 Every mutation rechecks document availability, explicit permission/read mode and the
 live editor's editable/destroyed state. Menus and dialogs opened before permission
@@ -64,6 +64,7 @@ Acceptance criteria:
 - `Docs Svelte References creates every source type with trimmed unique tags`
 - `Docs Svelte References numbers caption labels from existing sequence fields`
 - `Docs Svelte References marks selected text and inserts a unique sorted index`
+- `the index sorts its entries in the UI language`
 - `Docs Svelte References rechecks permissions in already open menus and dialogs`
 - `Docs Svelte References rejects main-body operations while a subeditor is active`
 - `Docs Svelte References closes stale dialogs after editor or document replacement`

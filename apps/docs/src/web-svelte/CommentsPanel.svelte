@@ -5,7 +5,7 @@
   import type { Node as PmNode } from '@tiptap/pm/model'
   import type { CommentInfo } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
-  import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+  import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import Icon from './ReviewIcon.svelte'
   let {
     comments,
@@ -78,7 +78,7 @@
     const date = new Date(iso)
     return Number.isNaN(date.getTime())
       ? ''
-      : date.toLocaleString(undefined, {
+      : date.toLocaleString(DATE_LOCALES[lang], {
           year: 'numeric',
           month: '2-digit',
           day: '2-digit',

@@ -327,7 +327,8 @@
             >
             <button
               disabled={!writable}
-              onclick={() => command(() => insertReferencesIndex(props.editor, t), true)}
+              onclick={() =>
+                command(() => insertReferencesIndex(props.editor, t, props.lang), true)}
               >{t('ribbonInsertIndex')}</button
             >
           </div>{/if}
