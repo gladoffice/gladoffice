@@ -1439,12 +1439,6 @@ export function recordStructuralOp(
   }
 }
 
-export function structuralOpCount(journal: EditJournal): number {
-  let total = 0
-  for (const ops of journal.structuralOps.values()) total += ops.length
-  return total
-}
-
 export function toSaveStructuralOps(journal: EditJournal): WorkbookStructuralOp[] {
   const ops: WorkbookStructuralOp[] = []
   for (const [sheetId, sheetOps] of journal.structuralOps) {

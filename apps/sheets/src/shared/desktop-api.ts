@@ -2177,7 +2177,6 @@ export type WorkbookStructuralOp = z.infer<typeof workbookStructuralOpSchema>
 export type WorkbookHyperlinkEdit = z.infer<typeof workbookHyperlinkEditSchema>
 export type WorkbookCfState = z.infer<typeof workbookCfStateSchema>
 export type WorkbookDvState = z.infer<typeof workbookDvStateSchema>
-export type WorkbookPageSetupState = z.infer<typeof workbookPageSetupStateSchema>
 export type WorkbookNoteState = z.infer<typeof workbookNoteStateSchema>
 export type WorkbookSheetOp = z.infer<typeof workbookSheetOpSchema>
 export type WorkbookFilterState = z.infer<typeof workbookFilterStateSchema>
@@ -2208,7 +2207,6 @@ export type WorkbookVisualAdd = z.infer<typeof workbookVisualAddSchema>
 export type WorkbookTableAdd = z.infer<typeof workbookTableAddSchema>
 export type WorkbookPivotAdd = z.infer<typeof workbookPivotAddSchema>
 export type WorkbookCellStyle = z.infer<typeof cellStyleSchema>
-export type WorkbookConditionalRule = z.infer<typeof conditionalRuleSchema>
 
 // ---- AI settings + chat/stream: canonical types live in @gladoffice/ai-provider,
 // shared with apps/docs. Validated here like every other renderer→main request in
@@ -2339,10 +2337,6 @@ export const aiStreamRequestSchema = z
     maxTokens: z.number().int().positive().optional(),
   })
   .strict()
-
-export type AiSettingsInput = z.infer<typeof aiSettingsInputSchema>
-export type AiChatRequestInput = z.infer<typeof aiChatRequestSchema>
-export type AiStreamRequestInput = z.infer<typeof aiStreamRequestSchema>
 
 const pdfPageVariantSchema = z
   .object({

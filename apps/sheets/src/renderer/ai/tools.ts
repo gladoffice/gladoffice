@@ -35,9 +35,6 @@ import { guideCatalogSummary, loadGuides } from './guides'
  * the preview card only remains as a manual fallback when apply fails).
  */
 
-/** raw shape the model sends for one operation; validated against workbookOperationSchema */
-export type ProposedOperation = Record<string, unknown>
-
 export interface SheetRef {
   readonly id: string
   readonly name: string
@@ -173,9 +170,6 @@ export interface TraceDependentsOutcome {
   readonly incompleteSheets: readonly string[]
   readonly error?: string
 }
-
-/** every file type create_document can produce */
-export type CreateDocumentFileType = 'xlsx' | 'csv' | 'docx' | 'pdf' | 'md' | 'html'
 
 /** create_document request handed to the App: xlsx/csv name a worksheet to
  * export; docx/pdf/md/html carry AI-authored content (routed to the docs flow).

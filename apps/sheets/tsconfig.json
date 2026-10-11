@@ -14,10 +14,9 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "types": ["node", "vite/client"],
-    // file-parse ships as TS source and its deps fail this package's stricter compiler options;
-    // types go through a local shim (src/types/file-parse.d.ts) while the runtime bundle still uses the real source
+    // docx-engine ships as TS source and fails this package's stricter compiler options;
+    // types go through a local shim (src/types/docx-engine-math.d.ts) while the runtime bundle still uses the real source
     "paths": {
-      "@gladoffice/file-parse": ["./src/types/file-parse.d.ts"],
       "@gladoffice/docx-engine/math": ["./src/types/docx-engine-math.d.ts"]
     }
   },
