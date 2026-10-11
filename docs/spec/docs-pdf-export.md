@@ -58,7 +58,9 @@ family in an element's computed `font-family` maps to a face family, in order:
 Bold and italic pick the matching style; a face without one is drawn with synthetic
 bold. After the document's own families come Carlito, Liberation Sans, then Noto Sans
 SC (which also draws kana and traditional characters); each word uses the first face
-that has all its characters. Hangul and other scripts without a shipped TTF stay in the
+that has all its characters. A word is the run of letters the browser laid out on one
+line in reading order: a word wrapped in the middle is two words, and right-to-left
+text is placed letter by letter. Hangul and other scripts without a shipped TTF stay in the
 picture.
 
 ## Destinations and lifecycle
@@ -115,6 +117,8 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 
 - `reads only the words visible on the page and hides only those`
+- `a word the browser wraps in the middle is read as two pieces`
+- `right-to-left text is read letter by letter, each with its face`
 - `draws the page picture in this document until two drawings match`
 
 Browser (`e2e/web/docs-pdf-export.spec.ts`, Chromium):
