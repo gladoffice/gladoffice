@@ -107,11 +107,6 @@ function send(message: EditorToShell): void {
   port?.postMessage(message)
 }
 
-/** Editors with their own theme switch take light or dark; 'system' follows this frame's OS setting. */
-const darkScheme = window.matchMedia('(prefers-color-scheme: dark)')
-const effectiveTheme = (theme: string): 'light' | 'dark' =>
-  theme === 'dark' || (theme !== 'light' && darkScheme.matches) ? 'dark' : 'light'
-
 // Hidden from the first paint; the shell reports whether a provider is set up.
 setAiAvailable(false)
 
@@ -201,7 +196,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
-      handle?.setTheme?.(effectiveTheme(currentTheme))
+      handle?.setTheme?.(currentTheme)
       window.dispatchEvent(
         new CustomEvent('gladoffice-theme-changed', { detail: { theme: data.theme } }),
       )
@@ -254,11 +249,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     }
     setTheme(currentTheme)
     agentEndpoint.ready()
-    handle?.setTheme?.(effectiveTheme(currentTheme))
-    darkScheme.addEventListener('change', () => {
-      if (currentTheme !== 'light' && currentTheme !== 'dark')
-        handle?.setTheme?.(effectiveTheme(currentTheme))
-    })
+    handle?.setTheme?.(currentTheme)
     window.dispatchEvent(
       new CustomEvent('gladoffice-theme-changed', { detail: { theme: currentTheme } }),
     )

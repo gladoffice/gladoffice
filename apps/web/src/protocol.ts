@@ -28,7 +28,8 @@ export type ShellToEditor =
       type: 'initialize'
       kind: EditorKind
       file?: OfficeFile
-      theme: string
+      /** the theme in effect: a frame cannot be trusted to see the system setting */
+      theme: 'light' | 'dark'
       lang: Lang
       template?: string
       blank?: DesignBlank
@@ -49,7 +50,7 @@ export type ShellToEditor =
   | { type: 'focus' }
   /** Ctrl/⌘+P pressed in the shell: the editor prints (docs/spec/editors.md, Print) */
   | { type: 'print' }
-  | { type: 'theme'; theme: string }
+  | { type: 'theme'; theme: 'light' | 'dark' }
   | { type: 'lang'; lang: Lang }
   | { type: 'ai'; available: boolean }
   | { type: 'dispose' }
