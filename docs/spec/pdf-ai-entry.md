@@ -42,8 +42,6 @@ Acceptance test names:
 A mounted entry acceptance fixture also connects the native TextLayer to the real
 shared launcher, composer model and AgentSession with a mocked provider. Ask AI
 must focus the composer and retain its frozen selection without contacting the
-provider. Explicit summary/rewrite/redaction presets must reach that same runtime,
-respect selection-only tool scope, and preserve surrounding saved/reopened text.
-The resulting run remains locally undoable after provider removal, with no extra
-provider request and the original selected phrase restored in saved bytes.
+provider. Explicit summary/rewrite/redaction presets must reach that same runtime
+and respect selection-only tool scope ([pdf-agent.md](pdf-agent.md)).
 The fixture does not replace visual production-dock/browser acceptance.

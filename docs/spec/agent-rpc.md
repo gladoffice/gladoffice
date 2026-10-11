@@ -71,9 +71,10 @@ output opens in the background, a user copy in front`.
 `createAgentSurface(host)` (`@gladoffice/platform/agent-surface`) implements the
 contract around a small editor host: selection capture, one active run,
 serialized calls, catalog check, error sanitizing and run bookkeeping. The host
-supplies the prompt, tools, document text, selection, tool execution and
-`undoRun`. Code & Text, the artboard editors, Docs and Sheets use it; PDF keeps
-its own adapter behind the same contract.
+supplies the prompt, the tools (given the run's captured selection, so an editor
+can offer a narrower catalog for a selection), document text, selection, tool
+execution and `undoRun`. Every editor uses it: Code & Text, the artboard editors,
+Docs, Sheets and PDF ([pdf-agent.md](pdf-agent.md)).
 
 ## RPC
 
@@ -132,4 +133,5 @@ writer. It travels over the same tab port as the agent RPC with its own
 - `agent surface refuses a second run and tools outside the catalog`
 - `agent surface keeps editor error messages and hides thrown ones`
 - `agent surface undoes a run only while it is the latest change`
+- `agent surface offers the host's catalog for the captured selection`
 - `editor runtime forwards AI availability and disposes its agent endpoint first`

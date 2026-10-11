@@ -105,12 +105,12 @@ from New/generated-document routing.
 
 ## Shared AI island lifecycle
 
-A PDF island with a shell-minted `agentSessionId` exposes the real PDF-local
-`AgentSurface` on its editor handle. A legacy mount without that identifier does
-not advertise an agent. Availability starts disabled and is controlled only by
-acknowledged provider access epochs; mounting must not initiate a provider call.
-Disposal aborts the surface synchronously before tearing down the PDF document.
-An old surface cannot inspect or mutate a later document mounted in the frame.
+A PDF island with a shell-minted `agentSessionId` exposes the PDF agent surface
+([pdf-agent.md](pdf-agent.md)) on its editor handle. A mount without that
+identifier does not advertise an agent. The AI controls start hidden and follow
+`setAi`; mounting must not initiate a provider call. Disposal aborts the surface
+synchronously before tearing down the PDF document. Replacing the source stops
+the active run, so an old run cannot edit a later document in the frame.
 The production shared panel dock remains a separate shell-owner integration.
 
 Explicit AI launch actions carry a fresh shell-facing request ID. Transport retries
