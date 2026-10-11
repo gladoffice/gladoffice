@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import { readUtf16, writeUtf16 } from '@/engine/text/pdfiumShim';
 import type { ParagraphLineSlot, TextRun } from '@/engine/text/model/TextRun';
 import type { Page } from '@/engine/text/model/Page';
@@ -66,33 +67,6 @@ export function resetPerCharBranchPtrs(): void {
 /** Test-only: clear the verified-ptr set between cases. */
 export function _clearVerifiedPerCharPtrsForTests(): void {
   resetPerCharBranchPtrs();
-}
-
-// Characters that an edit could NOT represent and silently dropped: the source
-// font couldn't render them.
-const droppedBase14Chars = new Set<string>();
-
-/** Visible chars dropped this session because nothing could render them. */
-export function getDroppedBase14Chars(): string[] {
-  return [...droppedBase14Chars];
-}
-
-/** Doc-scoped reset for the dropped-char record. */
-export function resetDroppedBase14Chars(): void {
-  droppedBase14Chars.clear();
-}
-
-/** Test-only alias for {@link resetDroppedBase14Chars}. */
-export function _clearDroppedBase14CharsForTests(): void {
-  resetDroppedBase14Chars();
-}
-
-/** Record every VISIBLE char present in `original` but missing from `kept`. */
-function recordDroppedChars(original: string, kept: string): void {
-  const keptSet = new Set(kept);
-  for (const ch of original) {
-    if (!keptSet.has(ch) && ch.trim().length > 0) droppedBase14Chars.add(ch);
-  }
 }
 
 /** True when every character in `text` is also present in `pool`. */
@@ -753,7 +727,6 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         if (fp) return fp;
         // The bundled Noto fallback couldn't render the non-Latin chars either,
         // so the base-14 emit below drops them.
-        recordDroppedChars(text, base14Text);
       }
       if (base14Text.length === 0) return 0; // nothing representable - drop
       const p = newBase14();

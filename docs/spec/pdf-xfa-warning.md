@@ -4,8 +4,8 @@
 
 P09 adds an explicit warning at document open and at user save. PDFium's
 `FPDF_GetFormType` distinguishes full and foreground XFA (2 and 3) from ordinary
-AcroForms and page text mentioning `/XFA`. Detection is shared with the existing
-text-editor save-risk detector; its other risks and diagnostic strings stay unchanged.
+AcroForms and page text mentioning `/XFA`. Detection lives in
+`engine/pdfium/xfa.ts` (`detectXfaForm`).
 
 The controller receives a live snapshot containing the PDF document, logical
 document key, revision, save permission and explicit `willRewrite` flag. The host calls `sync()` after relevant
