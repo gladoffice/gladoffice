@@ -182,8 +182,9 @@
     ])
   }
 
-  /** delete chosen slides, with Undo on the toast */
+  /** delete chosen slides, with Undo on the toast; the last slide always stays */
   function removePages(indexes: number[]) {
+    if (!indexes.length || indexes.length >= editor.doc.pages.length) return
     if (indexes.length === 1) return deletePageWithUndo(indexes[0]!)
     editor.deletePages(indexes)
     toast(t('Slides deleted'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
@@ -221,7 +222,7 @@
     ) {
       e.preventDefault()
       e.stopPropagation()
-      if (editor.chosenPages.length < editor.doc.pages.length) removePages(editor.chosenPages)
+      removePages(editor.chosenPages)
       return
     }
     // PowerPoint's rail keys: up and down, Page Up and Page Down, Home and End
@@ -243,8 +244,10 @@
   }
   $effect(() => {
     if (!vertical || !rail) return
-    const thumbs = rail.querySelectorAll('[data-page-thumb]')
-    thumbs[editor.pageIndex]?.scrollIntoView({ block: 'nearest' })
+    // by its index: slides in a collapsed section have no thumbnail
+    rail
+      .querySelector(`[data-page-index="${editor.pageIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
   })
 
   const endDrag = () => {
@@ -337,6 +340,7 @@
           role="button"
           tabindex="0"
           data-page-thumb
+          data-page-index={i}
           data-chosen={chosen || active || undefined}
           data-hidden-slide={page.hidden || undefined}
           title={editor.masterView

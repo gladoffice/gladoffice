@@ -1030,7 +1030,9 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 - **Choosing several slides:** Shift-click (or Shift with the arrows, Home and End)
   extends the choice from the current slide, Ctrl/⌘-click adds or removes one, Ctrl/⌘+A
   chooses all; Copy, Cut, Delete (also the Delete key), Duplicate and Hide act on every
-  chosen slide, one undo step each. The deck always keeps one slide.
+  chosen slide, one undo step each. The deck always keeps one slide: cutting every slide
+  only copies them, with no Undo toast. The rail keeps the current slide in view, also
+  below a collapsed section.
 - **Sections:** `ArtboardDocument.sections` (`id`, `name`, `start` the first slide's page
   id, `collapsed`); a section runs to the next one's start, and once a deck has sections
   the first starts at slide 1. The rail shows each section's header (click to collapse or
@@ -1062,7 +1064,8 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
 the section and its other slides`, `moving a section's first slide out keeps the section
-on its other slides`.
+on its other slides`, `cutting every slide copies them and offers no Undo for an unrelated
+edit`, `the rail scrolls the current slide into view past a collapsed section`.
 
 ### Bullets and numbering (Slides P3)
 
