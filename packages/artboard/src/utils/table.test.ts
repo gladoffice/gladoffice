@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Tables (docs/spec/editors.md, Tables): the grid, its cells and its edits.
 import { describe, expect, it } from 'vitest'
-import { parseOab, serializeDoc } from '../export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import type { TableElement } from '../types'
 import { createDocument } from './factory'
 import {
@@ -194,7 +194,7 @@ describe('table styles colour the header and bands under the cells own fills', (
   })
 })
 
-describe('oab keeps tables and drops malformed cells', () => {
+describe('gladoffice keeps tables and drops malformed cells', () => {
   it('round-trips and repairs', () => {
     const doc = createDocument({ name: 't', width: 800, height: 600 })
     const t = createTable({ rows: 2, cols: 2, width: 200, height: 100 })
@@ -202,12 +202,12 @@ describe('oab keeps tables and drops malformed cells', () => {
     t.rows[0]!.cells[0]!.fill = '#ffeeaa'
     t.rows[0]!.cells[0]!.borders = { bottom: { color: '#000000', width: 2 } }
     doc.pages[0].elements.push(t)
-    const back = parseOab(serializeDoc(doc)).pages[0].elements[0] as TableElement
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements[0] as TableElement
     expect(back).toEqual(t)
     const raw = JSON.parse(serializeDoc(doc))
     raw.pages[0].elements[0].rows[0].cells[1] = { text: 5, fill: 'url(javascript:x)' }
     raw.pages[0].elements[0].rows[1].cells.pop()
-    const fixed = parseOab(JSON.stringify(raw)).pages[0].elements[0] as TableElement
+    const fixed = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as TableElement
     expect(fixed.rows[0]!.cells[1]).toEqual({ text: '' })
     expect(fixed.rows[1]!.cells).toHaveLength(2)
   })

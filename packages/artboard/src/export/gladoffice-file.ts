@@ -18,12 +18,12 @@ import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
 /**
- * .oab project files — plain JSON snapshots of the document model. Schema 2 added text
+ * .gladoffice project files — plain JSON snapshots of the document model. Schema 2 added text
  * runs (`TextElement.paragraphs`), schema 3 `TextElement.verticalAlign` and `Page.hidden`;
  * older files read as schema 3 without change (every addition is optional).
  */
 
-/** the schemas `parseOab` reads; it always returns the current one */
+/** the schemas `parseGladOfficeFile` reads; it always returns the current one */
 const SCHEMAS = new Set([1, 2, 3])
 
 /** Serialize a document for saving (refreshes updatedAt). */
@@ -677,10 +677,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
 }
 
-/** Parse + validate an .oab file. Throws on anything malformed. */
-export function parseOab(text: string): ArtboardDocument {
+/** Parse + validate an .gladoffice file. Throws on anything malformed. */
+export function parseGladOfficeFile(text: string): ArtboardDocument {
   const fail = (): never => {
-    throw new Error('Not a valid .oab design file')
+    throw new Error('Not a valid .gladoffice design file')
   }
 
   let raw: unknown

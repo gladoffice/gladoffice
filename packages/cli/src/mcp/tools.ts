@@ -410,8 +410,8 @@ export const TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Pages and elements of an GladOffice design (.oab: Design, Web & App, new Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
-    positionals: [{ key: 'file', description: 'path of the .oab' }],
+      'Pages and elements of an GladOffice design (.gladoffice: Design, Web & App, new Slides): element ids, type, geometry in page px, text with font and color, fills, image sources (data URLs summarized) and the {{field}} placeholders. The ids and page indexes are what design_apply ops target.',
+    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
     options: ['page'],
   },
   {
@@ -419,10 +419,10 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .oab design with a batch of ops: addElement, updateElement, removeElement, setText, setFill, move, resize, addPage, removePage, fillFields (guide design, or the gladoffice://guide/design resource). ' +
+      'Edit a .gladoffice design with a batch of ops: addElement, updateElement, removeElement, setText, setFill, move, resize, addPage, removePage, fillFields (guide design, or the gladoffice://guide/design resource). ' +
       READ_THEN_APPLY +
       'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check. dry_run validates without writing.',
-    positionals: [{ key: 'file', description: 'path of the .oab' }],
+    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
     options: [
       {
         key: 'ops',
@@ -442,21 +442,21 @@ export const TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Validate a .oab design with the validator the template library uses in CI: schema, colors and fills, self-hosted fonts and their script coverage, shape ids, links, animations, and estimated text overflow or off-page elements (warnings).',
-    positionals: [{ key: 'file', description: 'path of the .oab' }],
+      'Validate a .gladoffice design with the validator the template library uses in CI: schema, colors and fills, self-hosted fonts and their script coverage, shape ids, links, animations, and estimated text overflow or off-page elements (warnings).',
+    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
   },
   {
     name: 'design_create',
     command: 'design',
     verb: 'create',
     description:
-      'Create a .oab design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. Then design_read for the ids and design_apply to fill it.',
+      'Create a .gladoffice design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. Then design_read for the ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
       'name',
       { key: 'kind', choices: ['design', 'deck', 'site', 'app'] },
-      { key: 'out', description: 'output .oab path (required)', required: true },
+      { key: 'out', description: 'output .gladoffice path (required)', required: true },
       'force',
     ],
   },

@@ -8,7 +8,7 @@ import * as model from './model'
 
 describe('model entry', () => {
   it('model entry loads without svelte', () => {
-    expect(typeof model.parseOab).toBe('function')
+    expect(typeof model.parseGladOfficeFile).toBe('function')
     expect(typeof model.serializeDoc).toBe('function')
     expect(typeof model.docFromTemplate).toBe('function')
     expect(typeof model.textParagraphs).toBe('function')

@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // A stretched picture (schema 3): PowerPoint's crop fractions, the rest fills the box.
 import { describe, expect, it } from 'vitest'
-import { parseOab, serializeDoc } from '../export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { pageToSvg } from '../export/svg'
 import type { ImageElement } from '../types'
 import { cropGeometry } from './crop'
@@ -48,7 +48,7 @@ describe('a stretched picture fills its box and round-trips through pptx', () =>
       picture({ l: 0.9, t: 0, r: 0.5, b: 0 } as ImageElement['stretch']),
       picture('wide' as unknown as ImageElement['stretch']),
     )
-    const [a, b, c] = parseOab(serializeDoc(doc)).pages[0].elements as ImageElement[]
+    const [a, b, c] = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ImageElement[]
     expect(a.stretch).toEqual({ l: 0.1, t: 0.2, r: 0.3, b: 0 })
     expect(b.stretch).toBeUndefined()
     expect(c.stretch).toBeUndefined()

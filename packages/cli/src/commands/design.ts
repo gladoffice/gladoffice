@@ -29,9 +29,9 @@ const VERBS = ['read', 'apply', 'check', 'create']
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create an GladOffice design (.oab: the Design, Web & App and new Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator.',
+    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and new Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator.',
   usage:
-    'design read <file.oab> [--page n] | design apply <file.oab> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.oab> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.oab> [--force]',
+    'design read <file.gladoffice> [--page n] | design apply <file.gladoffice> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.gladoffice> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.gladoffice> [--force]',
   options: [
     { name: 'page', value: 'n', description: 'read: only this 0-based page' },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
@@ -39,7 +39,7 @@ export const designCommand: CommandDef = {
     {
       name: 'out',
       value: 'path',
-      description: 'apply: write here instead of in place; create: the new .oab (required)',
+      description: 'apply: write here instead of in place; create: the new .gladoffice (required)',
     },
     { name: 'force', description: 'overwrite an existing --out file' },
     {

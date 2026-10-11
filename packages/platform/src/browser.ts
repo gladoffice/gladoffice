@@ -13,7 +13,7 @@ const mimeTypes: Record<string, string> = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   pdf: 'application/pdf',
-  oab: 'application/vnd.gladoffice.oab+json',
+  gladoffice: 'application/vnd.gladoffice+json',
   md: 'text/markdown',
   markdown: 'text/markdown',
   html: 'text/html',

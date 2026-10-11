@@ -7,7 +7,7 @@ import type {
   DocKind,
   Template,
 } from '../../../artboard/src/types'
-import { parseOab, serializeDoc } from '../../../artboard/src/export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../../../artboard/src/export/gladoffice-file'
 import { createDocument, docFromTemplate } from '../../../artboard/src/utils/factory'
 import {
   applyDesignOps,
@@ -29,7 +29,7 @@ import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
 
 /**
- * GladOffice designs (`.oab`, the artboard JSON project the Design, Web & App
+ * GladOffice designs (`.gladoffice`, the artboard JSON project the Design, Web & App
  * and new Slides editors save): read, edit with a small op set, validate with
  * the template validator CI runs (packages/templates/scripts/validate-core.mjs)
  * and create from a template or a blank size. The document model, factory, parser
@@ -45,11 +45,11 @@ export type { DesignOpName, DesignOpRecord, DesignSummary, ElementSummary, PageS
 
 export function parseDesign(text: string, file: string): ArtboardDocument {
   try {
-    return parseOab(text)
+    return parseGladOfficeFile(text)
   } catch (err) {
     throw new CliError(
       EXIT.file,
-      `${file} is not a valid .oab design: ${err instanceof Error ? err.message : String(err)}`,
+      `${file} is not a valid .gladoffice design: ${err instanceof Error ? err.message : String(err)}`,
       undefined,
       {
         reason: 'invalid_argument',

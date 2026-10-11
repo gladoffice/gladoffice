@@ -7,7 +7,7 @@ import { loadTypedSchemas } from '../src/mcp/op-schemas'
 import { run, tempDir } from './helpers'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
-  const file = join(dir, 'poster.oab')
+  const file = join(dir, 'poster.gladoffice')
   const r = await run([
     'design',
     'create',
@@ -298,7 +298,7 @@ describe('gladoffice design', () => {
     expect(messages).toContain('unknown font "Comic Nope"')
     expect(messages).toContain('invalid color "reddish"')
 
-    const broken = join(dir, 'broken.oab')
+    const broken = join(dir, 'broken.gladoffice')
     writeFileSync(broken, '{"schema":2}')
     const parsed = (await run(['design', 'check', broken, '--json'])).json().detail
     expect(parsed.issues[0]).toMatchObject({ code: 'parse', level: 'error' })
@@ -307,7 +307,7 @@ describe('gladoffice design', () => {
 
   it('creates a design from a library template with its images inlined', async () => {
     const dir = tempDir()
-    const out = join(dir, 'app.oab')
+    const out = join(dir, 'app.gladoffice')
     const r = await run([
       'design',
       'create',
@@ -335,7 +335,7 @@ describe('gladoffice design', () => {
       '--template',
       'mobile-app-fitnes',
       '--out',
-      join(dir, 'x.oab'),
+      join(dir, 'x.gladoffice'),
       '--json',
     ])
     expect(typo.json()).toMatchObject({ error: 'file_not_found' })
@@ -347,7 +347,7 @@ describe('gladoffice design', () => {
       '--template',
       'x',
       '--out',
-      join(dir, 'y.oab'),
+      join(dir, 'y.gladoffice'),
       '--json',
     ])
     expect(both.code).toBe(1)
@@ -357,7 +357,7 @@ describe('gladoffice design', () => {
       '--blank',
       '10x10',
       '--out',
-      join(dir, 'z.oab'),
+      join(dir, 'z.gladoffice'),
       '--json',
     ])
     expect(size.json().error).toBe('invalid_argument')

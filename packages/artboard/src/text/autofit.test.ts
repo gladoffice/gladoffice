@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { createText } from '../utils/factory'
 import { fitted, nextShrinkStep } from './autofit'
-import { parseOab, serializeDoc } from '../export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { createDocument } from '../utils/factory'
 
 describe('shrink autofit', () => {
@@ -45,26 +45,26 @@ describe('shrink autofit', () => {
     expect(nextShrinkStep(el, 40, 100)).toBeNull()
   })
 
-  it('shrink autofit keeps its scale in oab, and a bad scale goes', () => {
+  it('shrink autofit keeps its scale in gladoffice, and a bad scale goes', () => {
     const doc = createDocument({ width: 800, height: 600 })
     doc.pages[0]!.elements.push(
       createText({ autoHeight: false, autofit: 'shrink', fontScale: 0.7, lnSpcReduction: 0.2 }),
       createText({ autofit: 'grow' as never, fontScale: 3, lnSpcReduction: -1 }),
     )
-    const back = parseOab(serializeDoc(doc)).pages[0]!.elements
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements
     expect(back[0]).toMatchObject({ autofit: 'shrink', fontScale: 0.7, lnSpcReduction: 0.2 })
     expect(back[1]).not.toHaveProperty('autofit')
     expect(back[1]).not.toHaveProperty('fontScale')
     expect(back[1]).not.toHaveProperty('lnSpcReduction')
   })
 
-  it('internal margins and wrap keep in oab, and bad ones go', () => {
+  it('internal margins and wrap keep in gladoffice, and bad ones go', () => {
     const doc = createDocument({ width: 800, height: 600 })
     doc.pages[0]!.elements.push(
       createText({ insets: { l: 1, t: 2, r: 3, b: 4 }, wrap: false }),
       createText({ insets: { l: -1, t: 2, r: 3 } as never, wrap: 'no' as never }),
     )
-    const back = parseOab(serializeDoc(doc)).pages[0]!.elements
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements
     expect(back[0]).toMatchObject({ insets: { l: 1, t: 2, r: 3, b: 4 }, wrap: false })
     expect(back[1]).not.toHaveProperty('insets')
     expect(back[1]).not.toHaveProperty('wrap')

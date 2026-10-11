@@ -30,7 +30,7 @@ export const editors: Record<EditorKind, { extensions: string[] }> = {
   // pptm keeps its macros and ppsx stays a show when saved
   slides: { extensions: ['pptx', 'pptm', 'ppsx', 'potx'] },
   pdf: { extensions: ['pdf'] },
-  design: { extensions: ['oab'] },
+  design: { extensions: ['gladoffice'] },
   // Code & Text also opens any other file whose bytes are text (kindForFile).
   code: {
     extensions: [
@@ -102,7 +102,7 @@ export function fileKind(name: string, mimeType = ''): EditorKind | undefined {
     'application/vnd.openxmlformats-officedocument.spreadsheetml.template': 'sheets',
     'application/vnd.ms-excel.template.macroenabled.12': 'sheets',
     'application/pdf': 'pdf',
-    'application/vnd.gladoffice.oab+json': 'design',
+    'application/vnd.gladoffice+json': 'design',
   }
   const mime = mimeType.toLowerCase()
   return mimeKinds[mime] ?? (mime.startsWith('text/') ? 'code' : undefined)
@@ -154,6 +154,12 @@ export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
   }
 }
 
+/**
+ * Whether an .gladoffice file holds a deck (docs/spec/shell.md). Only the document's own
+ * `kind` takes this value; inside a text value the quotes would be escaped.
+ */
+const isDeck = (bytes: Uint8Array) => /"kind"\s*:\s*"deck"/.test(new TextDecoder().decode(bytes))
+
 /** The editor for a file, looking at its bytes when the name and type do not say. */
 export function kindForFile(
   file: Pick<OfficeFile, 'name' | 'mimeType' | 'bytes'>,
@@ -161,6 +167,7 @@ export function kindForFile(
   const choice = editorChoiceFor(file.name)
   if (choice) return chosenEditor(choice)
   const kind = fileKind(file.name, file.mimeType)
+  if (kind === 'design' && isDeck(file.bytes)) return 'slides'
   if (kind) return kind
   const extension = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : ''
   if (binaryExtensions.has(extension)) return undefined

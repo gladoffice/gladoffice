@@ -31,7 +31,7 @@ Work down this list and take the first that applies:
    node tools/images/gen.mjs --provider openai|google|fal --prompt "<prompt>" \
      --name tidal-marsh-dawn --kind photo --author "<your model>" [--size 1536x1024] [--model <id>]
    ```
-   The model can also come from `OAB_IMAGE_MODEL`. Raw responses are cached in `.cache/images/`, so a
+   The model can also come from `GLADOFFICE_IMAGE_MODEL`. Raw responses are cached in `.cache/images/`, so a
    crash after generation costs nothing: re-run the same command.
 3. **Neither** — draw it in code. This always works:
    ```bash

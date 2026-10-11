@@ -16,7 +16,7 @@ import { layoutsOf, nextLayout } from '../../layouts/layouts'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
 import { tableMenuItems } from './tableCommands'
-import { downloadBlob, safeFileName } from '../../export/oab'
+import { downloadBlob, safeFileName } from '../../export/gladoffice-file'
 import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 

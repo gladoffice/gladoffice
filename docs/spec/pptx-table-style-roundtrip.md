@@ -36,7 +36,7 @@ changed flags again. Those UI/rendering hooks remain separate work.
 - `changed fills and borders export as overrides without baking other cells`
 - `changing banding flags does not retain old computed cell fills`
 - `unknown style IDs and absent flags remain intact`
-- `table style provenance survives an oab round trip`
+- `table style provenance survives an gladoffice round trip`
 - `unchanged styled tables save byte-identically`
 - `all 74 built-in definitions resolve and round-trip without cell fill overrides`
 - `first row overrides bottom corners in a single-row table`
@@ -61,13 +61,10 @@ diagonal borders and non-solid cell fill rendering remain approximate.
   invalidates the grid signature; export then retains visible formatting explicitly
   rather than applying another cell's provenance. Maintaining provenance across such
   edits requires table model/editing work outside this task's allowed files.
-- Existing `.oab` `sanitizeTable` passes only text/paragraphs to `sanitizeParagraphs`.
-  Uniform cell run formatting is promoted into that temporary holder and then lost
-  when only its paragraphs are copied back. `oab table sanitization preserves uniform
-cell run formatting` is an expected-failure reproduction. Style metadata survives,
-  but this pre-existing issue can lose header text formatting when reopening `.oab`.
-  Fix `packages/artboard/src/export/oab.ts` to re-express the sanitized holder against
-  the table base (including table look defaults), or retain the cleaned run overrides.
+- Fixed: `sanitizeTable` in `packages/artboard/src/export/gladoffice-file.ts` used to lose
+  uniform cell run formatting (it went through a temporary text holder). It now cleans a
+  cell's paragraphs with `cleanParagraphs`, so a cell keeps its runs' formatting as
+  written. `gladoffice table sanitization preserves uniform cell run formatting` passes.
 
 ## Verification (2026-10-10)
 
@@ -118,7 +115,7 @@ Acceptance:
 - `retained table picture fills resolve to their original bytes after patch save`
 - `retained table picture bullets resolve to their original bytes after fresh export`
 - `retained table picture bullets resolve to their original bytes after patch save`
-- `table image resources survive an oab metadata round trip`
+- `table image resources survive an gladoffice metadata round trip`
 - `retained custom style picture fills keep their own image relationships and bytes`
 - `copied tables with colliding source image IDs retain their distinct resources`
 - `missing table image metadata reports an image-source notice without dangling refs`
@@ -130,7 +127,7 @@ These are package-level preservation checks, not new canvas image-fill rendering
 
 The recovered resource change is verified; the recovery WIP checkpoint is resolved.
 On the table worktree, the complete `pptx-artboard` suite passes 126 ordinary tests
-plus the one expected-failure reproduction of the pre-existing `.oab` text sanitizer
+plus the one expected-failure reproduction of the pre-existing `.gladoffice` text sanitizer
 issue above. This includes nine image resource tests and the enabled local fixture
 corpus. Real `xmllint` schema validation is available and used. Eight independent
 fresh/patch probes also verify image bytes, MIME types, separate slide/style scopes,

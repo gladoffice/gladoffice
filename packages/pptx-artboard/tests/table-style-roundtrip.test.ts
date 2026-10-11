@@ -6,7 +6,7 @@ import {
   cellText,
   createDocument,
   createTable,
-  parseOab,
+  parseGladOfficeFile,
   serializeDoc,
   setCellText,
   type TableElement,
@@ -270,7 +270,7 @@ describe('PowerPoint table style round trips', () => {
     const table = createTable()
     doc.pages[0]!.elements = [table]
     Object.assign(table, { styleId: { invalid: true }, pptxStyle: { cells: null } })
-    await expect(exportPptx(parseOab(serializeDoc(doc)))).resolves.toHaveProperty('bytes')
+    await expect(exportPptx(parseGladOfficeFile(serializeDoc(doc)))).resolves.toHaveProperty('bytes')
   })
   it('typing into an empty styled header retains its inherited text look', async () => {
     const bytes = await fixture({ id: CUSTOM, style: custom() })
@@ -363,27 +363,27 @@ describe('PowerPoint table style round trips', () => {
     expect(back.bandRow).toBeUndefined()
     expect(xml).not.toContain('bandRow=')
   })
-  it('table style provenance survives an oab round trip', async () => {
+  it('table style provenance survives an gladoffice round trip', async () => {
     const { doc } = await importPptx(await fixture({ id: CUSTOM, style: custom() }))
-    const restored = parseOab(serializeDoc(doc))
+    const restored = parseGladOfficeFile(serializeDoc(doc))
     expect(restored).toBeTruthy()
     expect(JSON.parse(JSON.stringify(tableOf(restored).pptxStyle))).toEqual(
       JSON.parse(JSON.stringify(tableOf(doc).pptxStyle)),
     )
     expect(tableOf(restored)).toMatchObject({ styleId: CUSTOM, firstRow: true, bandRow: true })
   })
-  describe('the oab table sanitizer', () => {
+  describe('the gladoffice table sanitizer', () => {
     let before: TableElement['rows'][number]['cells'][number]['paragraphs']
     let after: typeof before
     beforeAll(async () => {
       const { doc } = await importPptx(await fixture({ id: CUSTOM, style: custom() }))
-      const restored = parseOab(serializeDoc(doc))
+      const restored = parseGladOfficeFile(serializeDoc(doc))
       before = tableOf(doc).rows[0]!.cells[0]!.paragraphs
       after = tableOf(restored).rows[0]!.cells[0]!.paragraphs
       expect(before?.[0]?.runs[0]?.color).toBe('#ffffff')
     })
     // cells keep uniform run formatting: there is no element to lift it to
-    it('oab table sanitization preserves uniform cell run formatting', () => {
+    it('gladoffice table sanitization preserves uniform cell run formatting', () => {
       expect(after).toEqual(before)
     })
   })

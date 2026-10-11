@@ -19,5 +19,5 @@ export function validatePages(
   cat: ValidationCatalog,
   options: { minElements: number; usedAssets?: Set<string> },
 ): string[]
-/** Validate one saved design document (.oab content). Returns error strings. */
+/** Validate one saved design document (.gladoffice content). Returns error strings. */
 export function validateDocument(doc: unknown, cat: ValidationCatalog): string[]

@@ -3,7 +3,7 @@
 # gladoffice
 
 `gladoffice` reads, creates and edits Word, Excel, PowerPoint, PDF, GladOffice
-design (`.oab`) and plain text files from the command line, and serves the
+design (`.gladoffice`) and plain text files from the command line, and serves the
 same commands as an MCP server, so coding agents (Claude Code, Codex, Cursor,
 Gemini CLI, …) can work on documents on disk. It runs the engines of the
 [GladOffice](https://gladoffice.org) office suite in plain Node: no desktop app, no
@@ -55,11 +55,11 @@ gladoffice docs read report.docx [--range 0-9] [--html] [--full] [--comments] [-
 gladoffice docs apply report.docx --ops ops.json [--dry-run]
 gladoffice docs check report.docx --json
 
-gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.oab
-gladoffice design create --template mobile-app-food-delivery-home --out app.oab   # a library id (repository checkout) or a template .json
-gladoffice design read launch.oab [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
-gladoffice design apply launch.oab --ops ops.json [--dry-run] [--out copy.oab]
-gladoffice design check launch.oab --json                   # the template validator CI runs
+gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.gladoffice
+gladoffice design create --template mobile-app-food-delivery-home --out app.gladoffice   # a library id (repository checkout) or a template .json
+gladoffice design read launch.gladoffice [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
+gladoffice design apply launch.gladoffice --ops ops.json [--dry-run] [--out copy.gladoffice]
+gladoffice design check launch.gladoffice --json                   # the template validator CI runs
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -88,9 +88,9 @@ stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
 atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
 write what applied and answer `status: "partial"`.
 
-### Designs (`.oab`)
+### Designs (`.gladoffice`)
 
-`.oab` is the JSON project the GladOffice Design, Web & App and new Slides
+`.gladoffice` is the JSON project the GladOffice Design, Web & App and new Slides
 editors save. `design apply` takes a JSON array of ops, run in order on one
 copy of the document (atomic):
 

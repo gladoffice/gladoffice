@@ -6,7 +6,7 @@ import {
   createDocument,
   createImage,
   createShape,
-  parseOab,
+  parseGladOfficeFile,
   serializeDoc,
   type ImageElement,
   type ImageRecolor,
@@ -80,7 +80,7 @@ describe('picture recolour', () => {
   it('picture recolour survives the native document format', () => {
     const doc = createDocument({ width: 1920, height: 1080 })
     doc.pages[0]!.elements = effects.map(({ value }) => createImage({ src: png, recolor: value }))
-    expect(pictures(parseOab(serializeDoc(doc))).map((el) => el.recolor)).toEqual(
+    expect(pictures(parseGladOfficeFile(serializeDoc(doc))).map((el) => el.recolor)).toEqual(
       effects.map(({ value }) => value),
     )
   })

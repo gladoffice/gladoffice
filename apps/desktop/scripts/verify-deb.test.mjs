@@ -21,10 +21,10 @@ import { readSources } from './preflight.mjs'
 const config = readSources().config
 const mimeDefinition = `<!-- SPDX-License-Identifier: MIT -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/vnd.gladoffice.oab+json">
-    <comment>GladOffice design</comment>
+  <mime-type type="application/vnd.gladoffice+json">
+    <comment>GladOffice document</comment>
     <sub-class-of type="application/json"/>
-    <glob pattern="*.oab"/>
+    <glob pattern="*.gladoffice"/>
   </mime-type>
 </mime-info>
 `
@@ -155,8 +155,8 @@ for (const [name, options, expected] of [
 
 for (const [name, customMime] of [
   ['missing', null],
-  ['wrong glob', mimeDefinition.replace('*.oab', '*.json')],
-  ['wrong MIME type', mimeDefinition.replace('vnd.gladoffice.oab+json', 'json')],
+  ['wrong glob', mimeDefinition.replace('*.gladoffice', '*.json')],
+  ['wrong MIME type', mimeDefinition.replace('vnd.gladoffice+json', 'json')],
   ['malformed XML', mimeDefinition.replace('</mime-info>', '')],
 ]) {
   test(`deb inspection rejects ${name} custom MIME metadata`, { skip: !hasDpkg }, () => {
@@ -265,7 +265,7 @@ for (const name of ['missing directory', 'missing root license', 'empty notices'
 }
 
 test(
-  'custom MIME definition compiles to a case-insensitive oab glob and JSON superclass',
+  'custom MIME definition compiles to a case-insensitive gladoffice glob and JSON superclass',
   {
     skip:
       process.platform !== 'linux' || spawnSync('update-mime-database', ['-v']).error !== undefined,
@@ -284,11 +284,11 @@ test(
       assert.equal(result.status, 0, result.stderr)
       assert.match(
         readFileSync(join(directory, 'globs2'), 'utf8'),
-        /^50:application\/vnd\.gladoffice\.oab\+json:\*\.oab$/m,
+        /^50:application\/vnd\.gladoffice\+json:\*\.gladoffice$/m,
       )
       assert.match(
         readFileSync(join(directory, 'subclasses'), 'utf8'),
-        /^application\/vnd\.gladoffice\.oab\+json application\/json$/m,
+        /^application\/vnd\.gladoffice\+json application\/json$/m,
       )
     } finally {
       rmSync(directory, { recursive: true, force: true })

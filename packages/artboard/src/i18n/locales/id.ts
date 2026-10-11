@@ -216,7 +216,7 @@ export default {
   'Best for sharing': 'Terbaik untuk berbagi',
   'Smaller file': 'File lebih kecil',
   'Print & multi-page': 'Cetak & multihalaman',
-  'Re-editable .oab': '.oab yang dapat diedit ulang',
+  'Re-editable .gladoffice': '.gladoffice yang dapat diedit ulang',
   Redo: 'Ulangi',
   Insert: 'Sisipkan',
   Edit: 'Edit',

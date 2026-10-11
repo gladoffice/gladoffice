@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
-  <mime-type type="application/vnd.gladoffice.oab+json">
-    <comment>GladOffice design</comment>
+  <mime-type type="application/vnd.gladoffice+json">
+    <comment>GladOffice document</comment>
     <sub-class-of type="application/json"/>
-    <glob pattern="*.oab"/>
+    <glob pattern="*.gladoffice"/>
   </mime-type>
 </mime-info>

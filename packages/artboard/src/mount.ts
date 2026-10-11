@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The GladOffice editor contract for the artboard editor (docs/spec/architecture.md):
- * `mountEditor(container, context)` opens an `.oab` file (or a blank design, or a design
+ * `mountEditor(container, context)` opens an `.gladoffice` file (or a blank design, or a design
  * made from a template) in the host page and returns an `EditorHandle`.
  */
 import { layoutElements, layoutsOf } from './layouts/layouts'
@@ -13,7 +13,7 @@ import type { EditorConfig, TemplateLibrary } from './components/config'
 import { setTheme } from './components/host.svelte'
 import { closeOverlays } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
-import { parseOab, serializeDoc } from './export/oab'
+import { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
 import type { SemanticRequest } from './export/semantic'
 import { setLang } from './i18n'
 import { editor } from './store/editorStore.svelte'
@@ -22,8 +22,8 @@ import { createDocument, docFromTemplate } from './utils/factory'
 import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 
-/** Media type of `.oab` files (a JSON snapshot of the design). */
-export const OAB_MIME = 'application/vnd.gladoffice.oab+json'
+/** Media type of `.gladoffice` files (a JSON snapshot of the design). */
+export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 
 /** What `fromPptx` returns: the deck, what its import found, and how to save it onto
@@ -95,10 +95,10 @@ const DEFAULT_BLANK: NonNullable<ArtboardEditorContext['blank']> = { width: 1080
 
 let active: { dispose: () => void } | null = null
 
-/** File name for a design title: the `.oab` extension is added once. */
-export function oabFileName(title: string): string {
+/** File name for a design title: the `.gladoffice` extension is added once. */
+export function gladofficeFileName(title: string): string {
   const cleaned = title.replace(/[/\\?%*:|"<>]/g, '').trim() || 'Untitled design'
-  return /\.oab$/i.test(cleaned) ? cleaned : `${cleaned}.oab`
+  return /\.gladoffice$/i.test(cleaned) ? cleaned : `${cleaned}.gladoffice`
 }
 
 /** a plain copy of the store's document (no state proxies) */
@@ -120,7 +120,7 @@ async function openDocument(
 }
 
 async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocument> {
-  if (context.file) return parseOab(new TextDecoder().decode(context.file.bytes))
+  if (context.file) return parseGladOfficeFile(new TextDecoder().decode(context.file.bytes))
   if (context.template) {
     if (!context.templates) throw new Error('A template id needs a template library')
     const template = await context.templates.load(context.template)
@@ -165,9 +165,9 @@ export async function mountEditor(
       ? (copy) =>
           context.openNew?.({
             id: crypto.randomUUID(),
-            name: oabFileName(copy.name),
+            name: gladofficeFileName(copy.name),
             bytes: new TextEncoder().encode(serializeDoc(copy)),
-            mimeType: OAB_MIME,
+            mimeType: GLADOFFICE_MIME,
             lastModified: Date.now(),
           })
       : undefined,
@@ -244,9 +244,9 @@ export async function mountEditor(
       editor.markSaved()
       return {
         id: fileId,
-        name: fileName ?? oabFileName(editor.doc.name),
+        name: fileName ?? gladofficeFileName(editor.doc.name),
         bytes,
-        mimeType: OAB_MIME,
+        mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
       }
     },

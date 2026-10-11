@@ -105,7 +105,7 @@ describe('closing master view moves placeholders and replaces background graphic
 describe('the Slide Master view in the editor', () => {
   it('opens on the masters, saves the slides, and closes as one undo step', async () => {
     const { editor } = await import('../store/editorStore.svelte')
-    const { parseOab, serializeDoc } = await import('../export/oab')
+    const { parseGladOfficeFile, serializeDoc } = await import('../export/gladoffice-file')
     const doc = deck()
     delete doc.masters
     editor.loadDoc(doc)
@@ -123,7 +123,7 @@ describe('the Slide Master view in the editor', () => {
     expect(editor.doc.pages[0]!.elements[0]).toMatchObject({ y: 640, text: 'Kept title' })
     expect(editor.doc.masters).toHaveLength(8)
     // the masters survive a save and a reload
-    expect(parseOab(serializeDoc(editor.doc)).masters).toHaveLength(8)
+    expect(parseGladOfficeFile(serializeDoc(editor.doc)).masters).toHaveLength(8)
     editor.undo()
     expect(editor.doc.pages[0]!.elements[0]!.y).not.toBe(640)
     expect(editor.doc.masters).toBeUndefined()

@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Design (the artboard editor): templates on Home open as designs, a blank
-// design starts from Home, and both save as .oab files.
+// design starts from Home, and both save as .gladoffice files.
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { fallbackFileApis, keepColorScheme } from './helpers'
+import {
+  closeActive,
+  editor,
+  fallbackFileApis,
+  keepColorScheme,
+  openFile,
+  saveDownload,
+} from './helpers'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -13,13 +20,13 @@ async function designReady(page: Page) {
   return page.frameLocator('iframe[data-editor-kind="design"]').last()
 }
 
-async function saveOab(page: Page, testInfo: import('@playwright/test').TestInfo) {
+async function saveDesign(page: Page, testInfo: import('@playwright/test').TestInfo) {
   const next = page.waitForEvent('download')
   await page.keyboard.press('Control+s')
   const download = await next
   const path = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(path)
-  expect(download.suggestedFilename()).toMatch(/\.oab$/)
+  expect(download.suggestedFilename()).toMatch(/\.gladoffice$/)
   return JSON.parse(await readFile(path, 'utf8')) as { pages?: unknown[] }
 }
 
@@ -28,14 +35,14 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('a template opens as a design and saves as oab', async ({ page }, testInfo) => {
+test('a template opens as a design and saves as gladoffice', async ({ page }, testInfo) => {
   const strip = page.locator('.templates-section')
   await expect(strip).toBeVisible({ timeout: 15_000 })
   await strip.getByTestId('template-card').first().click()
   const frame = await designReady(page)
   await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
   await frame.locator('body').click({ position: { x: 5, y: 5 } })
-  const saved = await saveOab(page, testInfo)
+  const saved = await saveDesign(page, testInfo)
   expect(saved.pages?.length).toBeGreaterThan(0)
 })
 
@@ -43,8 +50,27 @@ test('a blank design starts from Home', async ({ page }, testInfo) => {
   await page.getByRole('button', { name: 'New Design', exact: true }).click()
   await designReady(page)
   await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(/design/i)
-  const saved = await saveOab(page, testInfo)
+  const saved = await saveDesign(page, testInfo)
   expect(saved.pages?.length).toBe(1)
+})
+
+test('an .gladoffice file reopens in the editor its kind names', async ({ page }, testInfo) => {
+  for (const [button, kind, name] of [
+    ['New Slides', 'slides', 'Talk.gladoffice'],
+    ['New Design', 'design', 'Poster.gladoffice'],
+  ] as const) {
+    await page.getByRole('button', { name: button, exact: true }).click()
+    await editor(page, kind)
+    const saved = await saveDownload(page, testInfo, name)
+    expect(saved.download.suggestedFilename()).toMatch(/\.gladoffice$/)
+    const doc = JSON.parse(saved.bytes.toString('utf8')) as { kind?: string }
+    expect(doc.kind === 'deck').toBe(kind === 'slides')
+    await closeActive(page)
+    await openFile(page, saved.path)
+    await editor(page, kind)
+    await expect(page.locator(`.tab.${kind}[aria-selected="true"]`)).toHaveCount(1)
+    await closeActive(page)
+  }
 })
 
 test('fonts load only from our origin', async ({ page }) => {
@@ -96,7 +122,7 @@ test('resized copies open as new unsaved designs', async ({ page }, testInfo) =>
   await expect(copy).toHaveClass(/is-dirty/)
   const copyFrame = await designReady(page)
   await copyFrame.locator('body').click({ position: { x: 5, y: 5 } })
-  const saved = await saveOab(page, testInfo)
+  const saved = await saveDesign(page, testInfo)
   expect(saved.pages?.length).toBe(1)
   expect((saved as { width?: number; height?: number }).height).toBe(1920)
 })
@@ -281,7 +307,7 @@ test('a deck shows a slide rail and speaker notes, and notes survive save', asyn
   const slides = await rail.locator('[data-page-thumb]').count()
   expect(slides).toBeGreaterThan(1)
   await frame.locator('textarea[data-speaker-notes]').fill('Thank the volunteers')
-  const saved = await saveOab(page, testInfo)
+  const saved = await saveDesign(page, testInfo)
   expect((saved.pages as { notes?: string }[])[0]?.notes).toBe('Thank the volunteers')
 
   // presenter view: notes here, the slide in a second window that follows

@@ -2,13 +2,13 @@
 <script lang="ts">
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import { host } from '../components/host.svelte'
-  import { parseOab } from '../export/oab'
+  import { parseGladOfficeFile } from '../export/gladoffice-file'
   import { ensureDocumentFonts } from '../fonts/loader'
   import type { ArtboardDocument } from '../types'
 
   /**
    * Live render of a design's first page, fitted (never cropped) inside its container,
-   * for recent-file lists. Pass the parsed `doc`, or the `.oab` file's `bytes`; a file
+   * for recent-file lists. Pass the parsed `doc`, or the `.gladoffice` file's `bytes`; a file
    * that does not parse renders nothing.
    */
   let { doc, bytes }: { doc?: ArtboardDocument; bytes?: Uint8Array } = $props()
@@ -17,7 +17,7 @@
     if (doc) return doc
     if (!bytes) return null
     try {
-      return parseOab(new TextDecoder().decode(bytes))
+      return parseGladOfficeFile(new TextDecoder().decode(bytes))
     } catch {
       return null
     }

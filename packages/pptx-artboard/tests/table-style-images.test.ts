@@ -5,7 +5,7 @@ import { XMLParser } from 'fast-xml-parser'
 import {
   createDocument,
   createTable,
-  parseOab,
+  parseGladOfficeFile,
   serializeDoc,
   type TableElement,
 } from '@gladoffice/artboard/model'
@@ -97,9 +97,9 @@ for (const kind of ['fills', 'bullets'] as const)
       await expectImage(out.bytes, kind)
     })
 
-it('table image resources survive an oab metadata round trip', async () => {
+it('table image resources survive an gladoffice metadata round trip', async () => {
   const { doc } = await importPptx(await fixture('fills'))
-  const restored = parseOab(serializeDoc(doc))
+  const restored = parseGladOfficeFile(serializeDoc(doc))
   await expectImage((await exportPptx(restored)).bytes, 'fills')
 })
 

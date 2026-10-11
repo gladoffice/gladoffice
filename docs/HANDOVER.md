@@ -324,7 +324,7 @@ saved-byte evidence are retained in `docs/spec/pdf-*.md` and the PDF reports in
       `platform.files.save` with the export bytes; `docs/spec/editors.md` Design says what is
       expected.
 - [ ] **AI** (hidden until a provider is configured; see `docs/spec/ai.md` and 4.9):
-  - "Describe a design": the provider returns schema-valid `.oab` JSON, validated with
+  - "Describe a design": the provider returns schema-valid `.gladoffice` JSON, validated with
     `packages/templates/scripts/validate-core.mjs` `validateDocument`.
   - "Restyle" and "Fill content" as agent ops.
   - Test with a mocked provider: `AI design generation produces a schema-valid document`.
@@ -500,7 +500,7 @@ cases. Native compilation passes in **66.899 seconds**, bundling in **10.309
 seconds**, and the actual deb inspector exits 0 with **15/15 checks**. Its report
 explicitly says `installed: false, executed: false`.
 
-The inspector verifies `.oab` shared-MIME XML, launcher/associations/ELF, all
+The inspector verifies `.gladoffice` shared-MIME XML, launcher/associations/ELF, all
 **13 separately inspectable web legal files** and **two native notice/inventory
 files** byte-for-byte against current build inputs. The package includes the
 atomic-save repair: exclusive per-invocation sibling creation and owned cleanup
@@ -552,7 +552,7 @@ Remaining owner/platform gates:
 
 - Install the current package on a supported desktop; test OS association and
   double-click of a document, edit/save in place, Save As, native export cancel,
-  source identity/dirty state, and `.oab` MIME integration.
+  source identity/dirty state, and `.gladoffice` MIME integration.
 - Run prepared macOS/Windows CI after the owner establishes a remote and allows
   it. No push is authorized here. Signing/notarization are unconfigured.
 - PWA offline/recovery/file-handling, broader mobile scope beyond the accepted
@@ -1058,7 +1058,7 @@ PYTHON
 ```
 
 A non-installed launch does not test OS associations. Install only through the
-owner's approved flow, then test launcher/double-click and `.oab` MIME integration.
+owner's approved flow, then test launcher/double-click and `.gladoffice` MIME integration.
 macOS/Windows Cargo, native save/dialog and nsis/dmg checks remain platform gates;
 CI is prepared but requires an owner-authorized remote/run. No push or signing is
 authorized by this runbook.

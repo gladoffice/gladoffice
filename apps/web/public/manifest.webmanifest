@@ -45,7 +45,7 @@
         "application/vnd.openxmlformats-officedocument.presentationml.slideshow": [".ppsx"],
         "application/vnd.openxmlformats-officedocument.presentationml.template": [".potx"],
         "application/pdf": [".pdf"],
-        "application/vnd.gladoffice.oab+json": [".oab"],
+        "application/vnd.gladoffice+json": [".gladoffice"],
         "text/markdown": [".md", ".markdown"],
         "text/plain": [".txt"],
         "application/vnd.ms-word.document.macroEnabled.12": [".docm"],

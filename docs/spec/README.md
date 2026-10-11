@@ -86,7 +86,7 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 - **Home categories, in order:** Document, Spreadsheet, Presentation, PDF, Design,
   Web & App, Code & Text.
 - **Storage model.** Every editor works on files.
-  - Design, Web & App and new Slides documents are saved as `.oab` (an artboard JSON
+  - Design, Web & App and new Slides documents are saved as `.gladoffice` (an artboard JSON
     project) or exported.
   - Recent files and recovery copies live in IndexedDB, through `@gladoffice/platform`.
 

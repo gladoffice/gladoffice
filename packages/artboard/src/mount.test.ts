@@ -3,8 +3,8 @@
 import type { OfficeFile, Platform } from '@gladoffice/platform'
 import { flushSync } from 'svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { parseOab } from './export/oab'
-import { mountEditor, OAB_MIME, type ArtboardEditorContext } from './mount'
+import { parseGladOfficeFile } from './export/gladoffice-file'
+import { mountEditor, GLADOFFICE_MIME, type ArtboardEditorContext } from './mount'
 import { editor } from './store/editorStore.svelte'
 import { ui } from './components/uiState.svelte'
 import type { Template } from './types'
@@ -61,7 +61,7 @@ function container() {
 }
 
 describe('mountEditor', () => {
-  it('mounts a blank design, edits it and saves it as .oab bytes', async () => {
+  it('mounts a blank design, edits it and saves it as .gladoffice bytes', async () => {
     const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
     const handle = await mountEditor(container(), ctx)
     expect(ctx.onTitle).toHaveBeenLastCalledWith('Flyer')
@@ -74,9 +74,9 @@ describe('mountEditor', () => {
     const file = await handle.save()
     flushSync()
     expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
-    expect(file.name).toBe('Flyer.oab')
-    expect(file.mimeType).toBe(OAB_MIME)
-    const doc = parseOab(new TextDecoder().decode(file.bytes))
+    expect(file.name).toBe('Flyer.gladoffice')
+    expect(file.mimeType).toBe(GLADOFFICE_MIME)
+    const doc = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
     expect(doc.width).toBe(800)
     expect(doc.pages[0].elements.map((e) => e.id)).toEqual(['hello'])
     handle.dispose()
@@ -111,9 +111,9 @@ describe('mountEditor', () => {
     find(/Create copies \(1\)/).click()
     await vi.waitFor(() => expect(openNew).toHaveBeenCalledTimes(1))
     const file = openNew.mock.calls[0]![0] as OfficeFile
-    expect(file.name).toMatch(/^Post — .+\.oab$/)
-    expect(file.mimeType).toBe(OAB_MIME)
-    const copy = parseOab(new TextDecoder().decode(file.bytes))
+    expect(file.name).toMatch(/^Post — .+\.gladoffice$/)
+    expect(file.mimeType).toBe(GLADOFFICE_MIME)
+    const copy = parseGladOfficeFile(new TextDecoder().decode(file.bytes))
     expect([copy.width, copy.height]).toEqual([1080, 1920])
     // the open design is untouched
     expect([editor.doc.width, editor.doc.height]).toEqual([1080, 1080])
@@ -157,13 +157,13 @@ describe('mountEditor', () => {
     const saved = await first.save()
     first.dispose()
 
-    const file: OfficeFile = { ...saved, id: 'file-1', name: 'poster.oab' }
+    const file: OfficeFile = { ...saved, id: 'file-1', name: 'poster.gladoffice' }
     const ctx = context({ file })
     const handle = await mountEditor(container(), ctx)
     expect(editor.doc.pages[0].elements.map((e) => e.id)).toEqual(['kept'])
     const again = await handle.save()
     expect(again.id).toBe('file-1')
-    expect(again.name).toBe('poster.oab')
+    expect(again.name).toBe('poster.gladoffice')
     handle.dispose()
   })
 
@@ -191,8 +191,14 @@ describe('mountEditor', () => {
 
   it('rejects a file that is not a design', async () => {
     const bytes = new TextEncoder().encode('{"hello":1}')
-    const file: OfficeFile = { id: 'x', name: 'x.oab', bytes, mimeType: OAB_MIME, lastModified: 0 }
-    await expect(mountEditor(container(), context({ file }))).rejects.toThrow('.oab')
+    const file: OfficeFile = {
+      id: 'x',
+      name: 'x.gladoffice',
+      bytes,
+      mimeType: GLADOFFICE_MIME,
+      lastModified: 0,
+    }
+    await expect(mountEditor(container(), context({ file }))).rejects.toThrow('.gladoffice')
   })
 
   it('switches language and theme live', async () => {

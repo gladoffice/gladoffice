@@ -23,7 +23,7 @@ import {
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 
 const ABOUT =
-  'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .oab, plain text). Everything runs in this process; nothing is sent anywhere.'
+  'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .gladoffice, plain text). Everything runs in this process; nothing is sent anywhere.'
 const WORKFLOW = [
   'Editing: read the file with the *_read tool, write the ops with the op reference from guide (or the gladoffice://guide/* resources), then *_apply. A rejected op names its index and reason; fix that op and resend the whole batch.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
@@ -70,7 +70,7 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     uri: 'gladoffice://guide/design',
     name: 'Design ops reference',
     argv: ['guide', 'design'],
-    description: 'every design_apply op for .oab designs with its fields',
+    description: 'every design_apply op for .gladoffice designs with its fields',
   },
   {
     uri: 'gladoffice://guide/text',

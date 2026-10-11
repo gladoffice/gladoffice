@@ -103,7 +103,7 @@ function inspectPayload(directory, licensesDirectory, check) {
     check(
       'mime-resource',
       packaged.equals(source),
-      `Package-owned .oab MIME definition; expected SHA-256 ${digest(source)}; actual ${digest(packaged)}`,
+      `Package-owned .gladoffice MIME definition; expected SHA-256 ${digest(source)}; actual ${digest(packaged)}`,
     )
   } catch (error) {
     check('mime-resource', false, errorText(error))

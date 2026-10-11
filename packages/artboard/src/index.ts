@@ -5,8 +5,8 @@
 // the editor contract (also at `@gladoffice/artboard/mount`)
 export {
   mountEditor,
-  oabFileName,
-  OAB_MIME,
+  gladofficeFileName,
+  GLADOFFICE_MIME,
   type ArtboardEditorContext,
   type ArtboardEditorHandle,
   type HostCommand,
@@ -28,7 +28,7 @@ export type {
 export { createDocument, docFromTemplate } from './utils/factory'
 export { inlineTemplateImages } from './utils/inlineImages'
 export { pageHeight } from './utils/pages'
-export { serializeDoc, parseOab } from './export/oab'
+export { serializeDoc, parseGladOfficeFile } from './export/gladoffice-file'
 export { SIZE_PRESETS } from './data/presets'
 
 // gallery components for the host (Home template strip, template gallery, recent files);

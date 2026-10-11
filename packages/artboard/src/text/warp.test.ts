@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { createDocument, createText } from '../utils/factory'
 import { pageToSvg } from '../export/svg'
-import { parseOab, serializeDoc } from '../export/oab'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { warpDrawn, warpGlyphs, warpLength, warpPath, WARP_GALLERY } from './warp'
 
 const box = (preset: string) => ({
@@ -147,13 +147,13 @@ describe('WordArt warp', () => {
     expect(svg.querySelector(path.getAttribute('href')!)).not.toBeNull()
   })
 
-  it('a warp keeps in oab, and a bad one goes', () => {
+  it('a warp keeps in gladoffice, and a bad one goes', () => {
     const doc = createDocument({ width: 800, height: 600 })
     doc.pages[0]!.elements.push(
       createText({ warp: { preset: 'textWave1', adj: { adj1: 12500 } } }),
       createText({ warp: { preset: '<script>' } }),
     )
-    const [a, b] = parseOab(serializeDoc(doc)).pages[0]!.elements
+    const [a, b] = parseGladOfficeFile(serializeDoc(doc)).pages[0]!.elements
     expect(a).toMatchObject({ warp: { preset: 'textWave1', adj: { adj1: 12500 } } })
     expect(b).not.toHaveProperty('warp')
   })

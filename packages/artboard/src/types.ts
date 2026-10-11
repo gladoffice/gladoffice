@@ -602,7 +602,7 @@ export type PptxTableImageSource =
   | { type: string; data: string; contentType: string; extension: string }
   | { type: string; external: true; target: string }
 
-/** Table-level storage survives .oab cell sanitization. Canvas values remain editable. */
+/** Table-level storage survives .gladoffice cell sanitization. Canvas values remain editable. */
 export interface PptxTableStyleSource {
   styleId?: string
   /** Theme-resolved style definition, preserving regions instead of baking cell fills. */
@@ -762,7 +762,7 @@ export interface DocTheme {
 
 export interface ArtboardDocument {
   /** schema version (2 added text runs, 3 vertical alignment and hidden slides);
-   * `parseOab` migrates older ones */
+   * `parseGladOfficeFile` migrates older ones */
   schema: 3
   id: string
   name: string
