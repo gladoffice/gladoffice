@@ -13,9 +13,18 @@ log "emsdk: install 4.0.10"
 . $B/emsdk/emsdk_env.sh >> $B/emsdk.log 2>&1
 log "emcc: $(emcc --version | head -1)"
 if [ ! -d core ]; then log "core: clone (shallow)"; git clone -q --depth 1 https://github.com/LibreOffice/core.git core; fi
-# GladOffice patches (patches/*.patch): applied once, skipped when already in
+# GladOffice patches (patches/*.patch): applied once, skipped when already in; a patch that
+# neither applies nor is already in stops the build
 for p in "$HERE"/patches/*.patch; do
-  git -C core apply --check "$p" 2>/dev/null && git -C core apply "$p" && log "patch: $(basename "$p")"
+  if git -C core apply --check "$p" 2>/dev/null; then
+    git -C core apply "$p"
+    log "patch: $(basename "$p")"
+  elif git -C core apply --reverse --check "$p" 2>/dev/null; then
+    log "patch: $(basename "$p") already applied"
+  else
+    log "patch: $(basename "$p") does not apply to this checkout"
+    exit 1
+  fi
 done
 cd core
 log "core: $(git log -1 --format='%h %cd' --date=short)"

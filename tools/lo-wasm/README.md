@@ -21,7 +21,8 @@ formats; the measurements are under "Measurements (2026-10-10)" below).
 ## Patches
 
 `patches/*.patch` are applied to the LibreOffice checkout by `build-writer.sh` (the other
-modules reuse that checkout). `no-dynamic-execution.patch` links with
+modules reuse that checkout); one already applied is skipped, and one that conflicts
+stops the build. `no-dynamic-execution.patch` links with
 `-sDYNAMIC_EXECUTION=0`: embind then calls through closures instead of `new Function`, so
 the converter runs under the site's Content-Security-Policy, which has no `'unsafe-eval'`.
 
@@ -42,7 +43,8 @@ hidden converter frame `packages/office-convert` opens, one per module and page)
 passes it over a BroadcastChannel (the export filter comes with the job). It also carries LibreOffice's licence files and `SOURCE.txt` with
 `patches/`: MPL-2.0 asks that whoever receives the program can get its source, so the
 folder names the LibreOffice commit built and holds our changes to it.
-`convert/manifest.json` lists the modules.
+`convert/manifest.json` lists the modules; packaging one module again keeps the others in
+it and replaces only its own folder, so re-runs are safe.
 
 ## Trim ICU
 
