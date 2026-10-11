@@ -110,3 +110,46 @@ function autoInTurn(steps: Step[]): Step[] {
   }
   return out
 }
+
+/** The steps the Animations pane lists, in play order (a By Paragraph build once). */
+export function listedSteps(page: Page): (Step & { click: boolean })[] {
+  const timeline = buildTimeline(page)
+  return [
+    ...timeline.auto.map((s) => ({ ...s, click: false })),
+    ...timeline.clicks.flat().map((s) => ({ ...s, click: true })),
+  ].filter((s) => !s.more)
+}
+
+/**
+ * Move the listed step `i` one place earlier (`-1`) or later (`1`) in the play order,
+ * together with the steps it plays with (one click reveals the steps that share an
+ * order), past the neighbouring group. Orders are renumbered, one per group.
+ */
+export function moveStep(page: Page, i: number, dir: -1 | 1): void {
+  const effects = new Map<string, ElementAnimation[]>()
+  const walk = (els: CanvasElement[]) => {
+    for (const el of els) {
+      effects.set(el.id, effectsOf(el))
+      if (el.type === 'group') walk(el.children)
+    }
+  }
+  walk(page.elements)
+  // effectsOf returns the element's own effect objects: setting `order` edits the page
+  const groups: { effect: ElementAnimation; click: boolean }[][] = []
+  for (const s of listedSteps(page)) {
+    const effect = effects.get(s.id)?.[s.index ?? 0]
+    if (!effect) continue
+    const last = groups.at(-1)?.[0]
+    if (last && last.click === s.click && last.effect.order === effect.order)
+      groups.at(-1)!.push({ effect, click: s.click })
+    else groups.push([{ effect, click: s.click }])
+  }
+  const moved = groups.flat()[i]
+  const from = groups.findIndex((group) => group.some((step) => step === moved))
+  const to = from + dir
+  if (from < 0 || to < 0 || to >= groups.length) return
+  ;[groups[from], groups[to]] = [groups[to]!, groups[from]!]
+  groups.forEach((group, order) => {
+    for (const { effect } of group) effect.order = order
+  })
+}

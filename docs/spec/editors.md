@@ -1569,13 +1569,18 @@ its order` (E2E).
   leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
   keeps the grown size; approx).
 - **Animate panel:** the selected element's effects as a list (kind, effect, trigger,
-  duration, delay; remove); Add Animation appends an effect of any kind.
+  duration, delay; remove); Add Animation appends an effect of any kind. The page's
+  sequence moves a step up or down together with the steps that play with it (one click
+  reveals the steps sharing an order), past the neighbouring group. Picking an effect
+  previews it on the canvas; a new preview, or closing the pane, ends the one playing,
+  and the preview's keyframes go with the pane.
 - **PowerPoint:** emphasis and exit effects map to the engine presets (pulse 26, spin 8,
   grow 6, teeter 32; disappear 1, fade out 10, fly out 2, wipe out 22, shrink and turn
   30, zoom out 23) and come back as the same effects.
 - **Acceptance:** `an element's effects play in order: entrance, emphasis, exit`,
   `emphasis and exit effects round-trip through PowerPoint`, `add animation lists
-several effects on one element` (E2E).
+several effects on one element` (E2E), `moving a step keeps the steps one click reveals
+together`, `closing the pane stops its canvas preview and leaves no style behind`.
 
 ### Paragraph controls (Slides P2)
 
