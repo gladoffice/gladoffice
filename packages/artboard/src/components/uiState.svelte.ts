@@ -66,6 +66,32 @@ class UiState {
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
 
+  /**
+   * Back to a fresh editor, when it closes: the shared state must not carry a mode, a
+   * view or a recording into the next document. A recording under way stops, and what
+   * it recorded is dropped. Only the page strip's persisted fold stays.
+   */
+  reset() {
+    this.recording?.stop()
+    this.recording = null
+    this.dialog = null
+    this.presenting = false
+    this.rehearse = false
+    this.customShow = null
+    this.presenter = false
+    this.sorter = false
+    this.outline = false
+    this.reading = false
+    this.commentFocus = false
+    this.ruler = false
+    this.gridlines = false
+    this.guides = false
+    this.find = null
+    this.painter = null
+    this.drawShape = null
+    this.pen = null
+  }
+
   togglePages() {
     this.pagesCollapsed = !this.pagesCollapsed
     try {

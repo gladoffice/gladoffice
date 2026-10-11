@@ -206,8 +206,7 @@ export async function mountEditor(
     if (active === entry) active = null
     void unmount(app)
     closeOverlays()
-    ui.dialog = null
-    ui.presenting = false
+    ui.reset()
     editor.loadDoc(createDocument(DEFAULT_BLANK))
     container.replaceChildren()
   }

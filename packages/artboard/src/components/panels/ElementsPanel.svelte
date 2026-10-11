@@ -95,6 +95,8 @@
     if (!recording) return
     ui.recording = recording
     const file = await recording.done
+    // the editor closed meanwhile (ui.reset): the recording is dropped
+    if (ui.recording !== recording) return
     ui.recording = null
     if (file) await addMedia(file)
   }

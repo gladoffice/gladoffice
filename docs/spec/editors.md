@@ -705,7 +705,11 @@ capture leaves the design unsaved`.
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
   or `blank` (size, name, kind). One artboard editor is mounted at a time; mounting a
-  second one disposes the first. Its CSS is scoped under `.gladoffice-artboard`.
+  second one disposes the first. Disposing closes its dialogs, views (sorter, outline,
+  presenter view, the show) and modes (Find, pen, Format Painter, a shape to draw) and
+  stops a screen recording under way, dropping what it recorded, so nothing carries over
+  to the next document. Acceptance: `closing the editor leaves no view, mode or
+recording behind for the next document`. Its CSS is scoped under `.gladoffice-artboard`.
 - **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip`, `TemplateGallery`,
   `TemplateCard` and `DocThumb` take the template library and an `onOpen` callback; the
   shell decides how a template opens.

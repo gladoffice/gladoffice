@@ -259,6 +259,47 @@ describe('mountEditor', () => {
     expect([...added].filter(([, n]) => n !== 0)).toEqual([])
   })
 
+  it('closing the editor leaves no view, mode or recording behind for the next document', async () => {
+    const handle = await mountEditor(container(), context())
+    const stop = vi.fn()
+    Object.assign(ui, {
+      recording: { stop },
+      rehearse: true,
+      customShow: 'show',
+      sorter: true,
+      outline: true,
+      reading: true,
+      find: 'replace',
+      painter: 'sticky',
+      drawShape: 'rect',
+      pen: 'eraser',
+      commentFocus: true,
+    })
+    handle.dispose()
+    expect(stop).toHaveBeenCalledOnce()
+    const { dialog, presenting, presenter, recording, rehearse, customShow } = ui
+    const { sorter, outline, reading, find, painter, drawShape, pen, commentFocus } = ui
+    expect({
+      ...{ dialog, presenting, presenter, recording, rehearse, customShow },
+      ...{ sorter, outline, reading, find, painter, drawShape, pen, commentFocus },
+    }).toEqual({
+      dialog: null,
+      presenting: false,
+      presenter: false,
+      recording: null,
+      rehearse: false,
+      customShow: null,
+      sorter: false,
+      outline: false,
+      reading: false,
+      find: null,
+      painter: null,
+      drawShape: null,
+      pen: null,
+      commentFocus: false,
+    })
+  })
+
   it('one editor at a time: mounting again disposes the previous one', async () => {
     const a = container()
     await mountEditor(a, context())
