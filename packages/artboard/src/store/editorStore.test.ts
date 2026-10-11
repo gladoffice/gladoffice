@@ -30,6 +30,21 @@ describe('gestures and undo', () => {
   })
 })
 
+describe('no-op commands', () => {
+  it('a command that changes nothing makes no undo step and leaves the deck saved', () => {
+    const id = store().addSection('A')
+    store().markSaved()
+    const steps = store().past.length
+    store().renameSection(id, '   ')
+    store().moveSection(id, -1)
+    expect(store().past.length).toBe(steps)
+    expect(store().dirty).toBe(false)
+    store().renameSection(id, 'B')
+    expect(store().past.length).toBe(steps + 1)
+    expect(store().dirty).toBe(true)
+  })
+})
+
 describe('elements & history', () => {
   it('adds elements and selects them', () => {
     const el = createShape({})

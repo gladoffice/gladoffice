@@ -173,14 +173,20 @@ class EditorStore {
 
   /** Mutate the document immutably via immer */
   #mutate(fn: (doc: ArtboardDocument) => void, opts: UpdateOpts = {}) {
-    if (!opts.noHistory && !opts.transient) this.#checkpoint()
-    this.doc = produce(this.doc, (draft) => {
+    const next = produce(this.doc, (draft) => {
       fn(draft)
       // glued connector ends follow the elements they join
       const page = draft.pages[this.pageIndex]
       if (page) routeConnectors(page)
-      if (!opts.noHistory) draft.updatedAt = Date.now()
     })
+    // a command that changed nothing makes no undo step and leaves the document saved
+    if (next === this.doc) return
+    if (!opts.noHistory && !opts.transient) this.#checkpoint()
+    this.doc = opts.noHistory
+      ? next
+      : produce(next, (draft) => {
+          draft.updatedAt = Date.now()
+        })
     // derived-data syncs (noHistory) shouldn't flip the unsaved indicator
     if (!opts.noHistory) this.dirty = true
   }
