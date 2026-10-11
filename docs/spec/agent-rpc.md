@@ -3,7 +3,7 @@
 # Shared agent RPC and lifecycle boundary
 
 Implements the transport portion of the approved
-[9b proposal](../../handoff/dot/ai-shared-contract-proposal.md). Editor adapters
+9b proposal (`handoff/dot/ai-shared-contract-proposal.md` in the tag `archive/handoff`). Editor adapters
 remain responsible for live source/revision/permission validation, precommit
 cancellation and authoritative receipts. A transport success is not a provider,
 editor mutation or whole-run undo acceptance result.

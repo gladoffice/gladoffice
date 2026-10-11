@@ -10,7 +10,7 @@
 
 ## Dot 成果整合与接管（2026-10-10，Claude）
 
-- 原 Codex/Dot 剩余任务由 Claude 接管（交接说明见 [`handoff/dot/CLAUDE-CONTINUE.zh.md`](handoff/dot/CLAUDE-CONTINUE.zh.md)；Dot 导入核查见 [`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`](handoff/dot/LOCAL-IMPORT-AUDIT.zh.md)）。
+- 原 Codex/Dot 剩余任务由 Claude 接管（`handoff/` 已于 2026-10-11 移出工作树，下列路径在标签 `archive/handoff` 中；交接说明见 `handoff/dot/CLAUDE-CONTINUE.zh.md`；Dot 导入核查见 `handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`）。
 - [x] 整合最新 `next`（`d036cf5d`）：以冻结基线 `20945267` 做三方补丁（分支 `claude/dot-integration`），1,676 个文件，25 个冲突逐个处理；19 份翻译 README 在 next 一侧只有表格对齐变化，保留 Dot 的新译文并格式化，没有新写翻译。整仓类型检查、lint（0 错误/10 项已有警告）、英文与主题检查通过；全量单元测试全部通过（docs 4,575、sheets 3,187、pdf 1,580、templates 6,836、ai-web 495、docs-core 464 等）；生产构建通过，首屏 JS 60.0 KiB Brotli；Chromium E2E 见下。
 - [x] 真实实现缺口第一轮（已合入 `claude/dot-integration`，2026-10-10）：共享 AI 停靠面板与附件入口（Office/PDF/OCR 提取）、Docs writer 注入与草稿 Keep/Discard、Sheets 混合源/输出原子撤销（带校验的补偿）、AI 输出强保留与撤销、Code/Design/新 Slides 的 AI 接口（artboard 按需加载）、Docs 分页 PDF（`@gladoffice/pdf-text`：真实文字层、hb-subset 嵌字、链接）与逐页 PNG 导出、跨格式另存（Save as type 对话框）并接入真实 `@gladoffice/office-convert`（`available()` 探测，转换器未部署时 doc/odt/rtf 不出现）、清理旧 Docs React 根/Genspark 残留/无用依赖（-11,001 行）。
 - [x] 文件格式 `.oab` 改名 `.gladoffice`（2026-10-11；从未发布，所以不读 `.oab`）：设计、演示、网站、应用共用一个扩展名，MIME `application/vnd.gladoffice+json`；按文件里的 `kind` 选编辑器，deck 在 Slides 打开，其余在 Design（`apps/web/src/file-kind.ts`，`docs/spec/editors.md`）。桌面关联、PWA、Linux MIME、CLI 与技能同步改名；内部 CSS 前缀 `oab-` 和 `oabPlayer` 不变。

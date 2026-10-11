@@ -4,9 +4,13 @@
 
 Read this file, `AGENTS.md`, `docs/spec/README.md`, then the latest entries in
 `TODO.md`. Claude took over the remaining Codex/Dot work on 2026-10-10; its brief is
-[`handoff/dot/CLAUDE-CONTINUE.zh.md`](../handoff/dot/CLAUDE-CONTINUE.zh.md). The cloud
-plan [`handoff/dot/PLAN-20261010.md`](../handoff/dot/PLAN-20261010.md) and older status
+`handoff/dot/CLAUDE-CONTINUE.zh.md`. The cloud
+plan `handoff/dot/PLAN-20261010.md` and older status
 sections are historical evidence, not instructions to restore retired work.
+
+The `handoff/` directory (Codex/Dot prompts, reports and raw evidence) was removed
+from the tree on 2026-10-11. Every `handoff/...` path below still resolves in the
+tag `archive/handoff`: `git show archive/handoff:handoff/dot/PLAN-20261010.md`.
 
 ## 1. Where things stand
 
@@ -25,7 +29,7 @@ three-way patch from the verified frozen input `next` (`20945267`); snapshot
 recovery does not retain all cloud merge ancestry, so an ordinary merge was not
 used. The 25 conflicts (six code/ledger files, 19 translated READMEs whose `next`
 side only realigned tables) were resolved by hand. See the
-[local audit](../handoff/dot/LOCAL-IMPORT-AUDIT.zh.md) for the import evidence and
+local audit (`handoff/dot/LOCAL-IMPORT-AUDIT.zh.md`) for the import evidence and
 `TODO.md` for the integrated checks.
 The following cloud records keep their original source scope.
 
@@ -88,15 +92,15 @@ open on first use.
   passes complete ai-web **495/495 in 31 files** (5.70 seconds), docs-core
   **464/464 in seven files** (3.84 seconds), whole-repository types (173.73
   seconds, exit 0), and lint (51.82 seconds, exit 0, zero errors / ten retained
-  warnings). [AI receipt](../handoff/dot/evidence/integrated-ai-web-1047.json),
-  [Docs core](../handoff/dot/evidence/integrated-docs-core-1047.json),
-  [types](../handoff/dot/evidence/integrated-types-1047.json),
-  [lint](../handoff/dot/evidence/integrated-lint-1047.json).
+  warnings). AI receipt (`handoff/dot/evidence/integrated-ai-web-1047.json`),
+  Docs core (`handoff/dot/evidence/integrated-docs-core-1047.json`),
+  types (`handoff/dot/evidence/integrated-types-1047.json`),
+  lint (`handoff/dot/evidence/integrated-lint-1047.json`).
   The first whole-repository typecheck at `ee39a938` failed with exit 2 after
   116.02 seconds: Sheets' `exactOptionalPropertyTypes` exposed an explicitly
   undefined optional attachment capture. Its serial lint stage did not run.
   `03326c85` fixes construction by omitting the absent property without relaxing
-  the contract; the full retry above passes. The [failed attempt](../handoff/dot/evidence/integrated-types-1043.log)
+  the contract; the full retry above passes. The failed attempt (`handoff/dot/evidence/integrated-types-1043.log`)
   remains retained. These source passes do not establish production panel
   mounting, paid-provider behavior or a full all-workspace unit-suite pass.
   They precede the final phone/locale repairs in `242cfb3d`; affected source
@@ -108,30 +112,30 @@ open on first use.
   **363/363** and independent **43/43**, with package types/lint green. The four
   direct protocol modes support SSE, terminal-gated tools, bounded framing and
   cancellation. Failure regressions use actual AgentSession mutation checks.
-  See [the report](../handoff/dot/byok-streaming-status.md) and
-  [independent review](../handoff/dot/streaming-independent-review.md).
+  See the report (`handoff/dot/byok-streaming-status.md`) and
+  independent review (`handoff/dot/streaming-independent-review.md`).
 - **Local text attachments:** repaired source `6ab932e2` passes author **113/113**,
   independent **39/39**, combined **152/152 in ten files**, types and focused lint.
   Canceled unabortable reads retain resource charges until native settlement.
   The production picker/dock and rich Office/PDF extraction are not connected.
-  See [the report](../handoff/dot/attachment-reader-status.md) and
-  [independent review](../handoff/dot/attachment-independent-review.md).
+  See the report (`handoff/dot/attachment-reader-status.md`) and
+  independent review (`handoff/dot/attachment-independent-review.md`).
 - **Docs writer:** `3563be09`, integrated through `bb9619a6`, passes docs-core
   **464/464**, affected Docs **64/64**, types and lint. Its 37 new cases cover the
   controller, real canonical editor and guarded surface. Production writer
   injection and visible partial-draft UI remain missing. See
-  [the report](../handoff/dot/docs-writer-status.md).
+  the report (`handoff/dot/docs-writer-status.md`).
 - **PDF:** latest completed full suite is **1,577/1,577 in 194 files**, exit 0,
   190.58 seconds, at `deb8e8d`. Native-canvas environment warnings remain visible.
   This is earlier-source evidence, not a rerun on the latest integrated join.
-  [Source/command receipt](../handoff/dot/evidence/pdf-full-0930.json).
+  Source/command receipt (`handoff/dot/evidence/pdf-full-0930.json`).
 - **Sheets:** root `573eda8` passes **169/169 shared-agent tests in 18 files**,
   exit 0, 40.15 seconds. Independent number-format review passes **15/15 new**
   and **56/56 combined affected** cases; rename-cycle review passes **14/14**.
   These bounded source-only passes do not implement strong mixed source/output
-  atomicity. [Root receipt](../handoff/dot/evidence/root-final-sheets-0942.json),
-  [property review](../handoff/dot/sheets-property-review.md),
-  [number-format review](../handoff/dot/sheets-numfmt-independent-review.md).
+  atomicity. Root receipt (`handoff/dot/evidence/root-final-sheets-0942.json`),
+  property review (`handoff/dot/sheets-property-review.md`),
+  number-format review (`handoff/dot/sheets-numfmt-independent-review.md`).
 - **Latest completed web artifact:** source `242cfb3d2baa6190a3388ee86ccbab798e6e5fe9`,
   version **`568a3af3742f7204`**, 7,921 files / 462,432,365 bytes; initial Brotli
   JavaScript **60,169 bytes**, unchanged build-graph/budget checks passing. The
@@ -139,9 +143,9 @@ open on first use.
   `6565668c18c7786d758bb2ba8c36a96e4b02e21017160f615768829f2bba034b`.
   This 11:37 artifact is reused by the current native package below. Production
   shell/AI wiring remains incomplete; a successful build does not establish it.
-  [Artifact receipt](../handoff/dot/evidence/production-build-1137-receipt.json),
-  [build metrics](../handoff/dot/evidence/production-build-1137-metrics.json),
-  [build checker](../handoff/dot/evidence/production-build-1137-check.log).
+  Artifact receipt (`handoff/dot/evidence/production-build-1137-receipt.json`),
+  build metrics (`handoff/dot/evidence/production-build-1137-metrics.json`),
+  build checker (`handoff/dot/evidence/production-build-1137-check.log`).
 - **Bounded phone acceptance: 32/32 passes**, no failures, skips or unrun cases,
   on `242cfb3d` / `568a3af3742f7204`. Four serial Firefox phases pass **five
   English390 + five English320 + 20 German/Arabic at both widths + two Properties
@@ -152,7 +156,7 @@ open on first use.
   panel bounds, focus, sidebar preferences, desktop restoration and saved bytes.
   This closes the agreed bounded phone matrix, not all dialogs, 21 languages,
   three engines, physical devices, mobile IME, touch dragging or AI acceptance.
-  [Exact accepted report](../handoff/dot/mobile-production-1137-accepted.md).
+  Exact accepted report (`handoff/dot/mobile-production-1137-accepted.md`).
   Prior locale failures and source repairs remain in the dated mobile reports;
   final custom-tab field coverage is included, without weakening assertions.
 - **Non-mobile production PDF:** on older `14c4168` / `fce06ce10adc39a8`, both
@@ -160,27 +164,27 @@ open on first use.
   Each original full run was **38 passed / one failed**; documented coordinate
   and observer-timing harness repairs then pass isolated replays and **3/3**
   margin cases per engine. This is not two clean final-source aggregate runs.
-  [Exact report](../handoff/dot/pdf-production-final-status.md).
+  Exact report (`handoff/dot/pdf-production-final-status.md`).
 - **Earlier production Docs:** `59436b8` / `c21dbe86bec16676` passes Firefox
   **195/195**, including 87 Docs language/layout cases. Original WebKit scope
   was **191 passed / four failed of 195**. On `de1f274` / `da19150df481d127`,
   affected Firefox **23/23** and WebKit **22/22** pass. These historical scopes
   do not cover later agent, export or phone changes.
-  [Exact report](../handoff/dot/production-docs-browser-status.md).
+  Exact report (`handoff/dot/production-docs-browser-status.md`).
 - **Native source:** atomic-save tests pass **14/14**, routing **4/4**, plus 20
   additional 64-save concurrency runs. Desktop Node checks pass **57/57**; the
   root also included native-notices tests in the explicit CI list and reran
   **57/57**. Separately, the current `242cfb3d` real deb passes **15/15**
   extraction checks; it is not installed or executed. See section 4.10 and the
-  [actual package receipt](../handoff/dot/evidence/native-final-1154-completion.json).
-  [Save report](../handoff/dot/native-save-status.md),
-  [notices report](../handoff/dot/native-notices-status.md),
-  [CI integration log](../handoff/dot/evidence/native-ci-1041-green.log).
+  actual package receipt (`handoff/dot/evidence/native-final-1154-completion.json`).
+  Save report (`handoff/dot/native-save-status.md`),
+  notices report (`handoff/dot/native-notices-status.md`),
+  CI integration log (`handoff/dot/evidence/native-ci-1041-green.log`).
 - **Historical aggregate checks:** at `573eda8`, whole types exit 0 in 170.12
   seconds; lint exits 0 in 49.80 seconds with zero errors and ten retained
   warnings. Later source requires the current join's results rather than
-  relabeling these logs. [Types](../handoff/dot/evidence/root-final-types-0942.json),
-  [lint](../handoff/dot/evidence/root-final-lint-0942.json).
+  relabeling these logs. Types (`handoff/dot/evidence/root-final-types-0942.json`),
+  lint (`handoff/dot/evidence/root-final-lint-0942.json`).
 
 ### Recovery checkpoint, not a final delivery
 
@@ -190,13 +194,13 @@ The latest confirmed checkpoint at this update is
 `a8b4722343f28d8ae706f27ff1479633a8acac6076d7c92c4ceeba4b4db95274`.
 It captures **51 branches / five worktrees**, with CRC, payload, immutable base
 and STATUS checks passing. It is a regular checkpoint, not a fresh restore.
-[Validation](../handoff/dot/evidence/backup-113500-validation.json),
-[Library confirmation](../handoff/dot/evidence/backup-113500-library-receipt.json).
+Validation (`handoff/dot/evidence/backup-113500-validation.json`),
+Library confirmation (`handoff/dot/evidence/backup-113500-library-receipt.json`).
 
 The latest independent fresh restore remains **11:05**: all **51 committed branch
 trees / five index and working trees / 63,129 physical file entries**, including
 both dirty trees, match. File bytes/modes, exact STATUS and Git connectivity pass;
-new cloud ancestry was not required. [Fresh-restore receipt](../handoff/dot/evidence/backup-110500-fresh-restore.json).
+new cloud ancestry was not required. Fresh-restore receipt (`handoff/dot/evidence/backup-110500-fresh-restore.json`).
 Neither older checkpoint contains all later final evidence. The final cumulative
 archive must include this update and final checks, pass its own fresh restoration,
 and have a confirmed Library receipt before delivery is called complete.
@@ -265,7 +269,7 @@ wasm-bindgen-cli 0.2.114.
   `GLADOFFICE_BUILD_LOW_MEMORY=1 GLADOFFICE_BUILD_HEAP_MB=4608 bun run build:web`.
   Default heap remains 8,192 MiB. Wait for the complete GladOffice compression/report
   and process exit; the earlier Vite timing message is not build completion.
-  See [build profile evidence](../handoff/dot/build-profile-status.md).
+  See build profile evidence (`handoff/dot/build-profile-status.md`).
 - Production preview uses **4174**, never the owner's 4173. Use one browser at a
   time, `--workers=1`, `--max-failures=3`, and the existing assertions/timeouts.
   On this cloud host, preview and browser may need the same process namespace;
@@ -281,7 +285,7 @@ wasm-bindgen-cli 0.2.114.
 - Native Tauri build dependencies were assembled user-locally; this does not
   establish a supported GUI/display or another distro's ABI compatibility.
   The exact build environment and portable Ubuntu setup are in
-  [the Linux report](../handoff/dot/linux-package-status.md).
+  the Linux report (`handoff/dot/linux-package-status.md`).
 - Keep raw failure logs. A failed unit case that passes alone under reduced load
   should retain both results; resource pressure is not permission to erase a bug.
   Stop a known server PID by port, never with `pkill -f`.
@@ -324,9 +328,9 @@ rebuilds the document. Whether undo should survive a save is recorded in `TODO.m
   including actual native models and MessageChannel integration. That does not
   establish mounted production multi-frame behavior or other editors' atomicity.
 - Page operations, save/reopen and per-tool/whole-run undo are covered by the
-  acceptance specs above. Reports: [adapter status](../handoff/dot/pdf-ai-status.md),
-  [independent review](../handoff/dot/pdf-inverse-review.md), and
-  [output transaction status](../handoff/dot/output-transaction-status.md).
+  acceptance specs above. Reports: adapter status (`handoff/dot/pdf-ai-status.md`),
+  independent review (`handoff/dot/pdf-inverse-review.md`), and
+  output transaction status (`handoff/dot/output-transaction-status.md`).
 - All 32 bounded English/German/Arabic phone and Properties touch cases pass on
   the final artifact in section 1. Physical-device, broader gestures, all-dialog,
   all-language and cross-engine coverage remain separate.
@@ -383,7 +387,7 @@ the way: the first click in Firefox selects before focus is restored
 saves keep edits; narrow widths no longer overflow. The React AI panel is retired
 for the shell dock (`docs/spec/docs-legacy-ai-boundary.md`). On WebKit for Linux
 the native clipboard test is skipped, since that clipboard cannot carry HTML.
-See also [the Docs browser report](../handoff/dot/production-docs-browser-status.md).
+See also the Docs browser report (`handoff/dot/production-docs-browser-status.md`).
 
 Docs format entry points and export lifecycle repairs are already implemented,
 not a new task to recreate; remaining contracts are in sections 4.10 and 4.11.
@@ -475,8 +479,8 @@ AI does not initiate file saves. See [`SECURITY.md`](../SECURITY.md) for boundar
 and cancellation guards. The common runtime now retires pending export callbacks
 per mount. Exports do not create source-save receipts or recent-file entries;
 late cancellation cannot retract an already-dispatched external write. See the
-[Docs audit](../handoff/dot/docs-export-lifecycle-audit.md) and
-[PDF audit](../handoff/dot/pdf-export-audit.md).
+Docs audit (`handoff/dot/docs-export-lifecycle-audit.md`) and
+PDF audit (`handoff/dot/pdf-export-audit.md`).
 
 **Docs automatic PDF/page-image export is missing implementation (DOCS-307/309).**
 `apps/docs/src/web/mount.ts` still supplies failure stubs for automatic PDF,
@@ -512,19 +516,19 @@ The inspector verifies `.gladoffice` shared-MIME XML, launcher/associations/ELF,
 files** byte-for-byte against current build inputs. The package includes the
 atomic-save repair: exclusive per-invocation sibling creation and owned cleanup
 preserve unrelated sibling/symlink content. Exact tracked current evidence:
-[completion](../handoff/dot/evidence/native-final-1154-completion.json),
-[compile log](../handoff/dot/evidence/native-final-1154-command-0.log),
-[bundle log](../handoff/dot/evidence/native-final-1154-command-1.log),
-[actual inspector report](../handoff/dot/evidence/native-final-1154-verify.log).
+completion (`handoff/dot/evidence/native-final-1154-completion.json`),
+compile log (`handoff/dot/evidence/native-final-1154-command-0.log`),
+bundle log (`handoff/dot/evidence/native-final-1154-command-1.log`),
+actual inspector report (`handoff/dot/evidence/native-final-1154-verify.log`).
 Compilation and extraction are not installed GUI or full Cargo test-suite
 acceptance.
 
 Earlier source `16ed89d8` had a concurrent native attempt exit **101** after
 **73.811 seconds**, with rustc SIGKILL. OOM was not established. Its separate quiet
 retry passed before the final package above; both earlier records remain:
-[failed completion](../handoff/dot/evidence/native-final-failed-completion.json),
-[failed rustc log](../handoff/dot/evidence/native-final-failed-command-0.log),
-[earlier successful retry](../handoff/dot/evidence/native-final-passed-completion.json).
+failed completion (`handoff/dot/evidence/native-final-failed-completion.json`),
+failed rustc log (`handoff/dot/evidence/native-final-failed-command-0.log`),
+earlier successful retry (`handoff/dot/evidence/native-final-passed-completion.json`).
 The current package uses the established jobs=1, LTO=off, codegen-units=16,
 locked/offline environment. Neither older package is relabeled as current.
 
@@ -540,9 +544,9 @@ The complete Node preflight/synthetic-package/native-notices/CI suite passes
 **57/57**. The explicit cross-platform CI test list includes native-notices;
 the older report's request to add it is superseded by `ee39a938`. The pure Rust
 atomic-save suite passes **14/14**, but crash durability and installed-platform
-behavior remain separate. See [native save](../handoff/dot/native-save-status.md),
-[native notices](../handoff/dot/native-notices-status.md) and
-[metadata route](../handoff/dot/linux-package-metadata-status.md). Their earlier
+behavior remain separate. See native save (`handoff/dot/native-save-status.md`),
+native notices (`handoff/dot/native-notices-status.md`) and
+metadata route (`handoff/dot/linux-package-metadata-status.md`). Their earlier
 pending-package statements are superseded by this actual package receipt.
 
 **GUI/runtime is unaccepted.** The earlier `de1f274` package's bounded launch
@@ -550,8 +554,8 @@ attempt reached GTK's missing-display failure and exited **134**. The user-local
 `Cannot establish any listening sockets`. These are infrastructure failures,
 not a successful GUI smoke test. Dynamic-library resolution on the cloud host
 also does not establish Ubuntu 24.04/older-distro ABI compatibility. See the
-[exact runtime report](../handoff/dot/linux-runtime-status.md) and
-[result receipt](../handoff/dot/evidence/linux-runtime/result.json), including
+exact runtime report (`handoff/dot/linux-runtime-status.md`) and
+result receipt (`handoff/dot/evidence/linux-runtime/result.json`), including
 portable local commands. The exact Xvfb socket errno was not observed; do not
 invent one or claim OS integration from extraction.
 
@@ -662,7 +666,7 @@ real save/reopen tests. Macros are preserved as data, never executed. Plain text
 and HTML have explicit fidelity diagnostics; HTML output is a semantic subset,
 not arbitrary-page fidelity. Reuse `packages/markdown-docx` and native Markdown
 sessions rather than rebuilding converters. See
-[format evidence](../handoff/dot/docs-formats-status.md).
+format evidence (`handoff/dot/docs-formats-status.md`).
 
 - Cross-format Save As is done (branch `claude/docs-save-as`): the shell asks
   "Save as type" before serialization, the capture carries the format, Docs
@@ -719,7 +723,7 @@ WebAssembly converter. Native IronCalc and native PDFium only if users hit the l
   and Markdown structure. They track English SHA-256
   `664b68e2d8a45d961ddee7ee8a9960ca1f3a0777ee694e5ac4dcbaaf6d357570`.
   This is not 21-language runtime or native-speaker acceptance. See
-  [localization evidence](../handoff/dot/readme-localization-status.md).
+  localization evidence (`handoff/dot/readme-localization-status.md`).
 - Cleanup on `claude/cleanup` (2026-10-10): the old React Docs root, its 55
   adapters and helpers, `web/text-bridge.ts`, five unused Docs manifest
   dependencies (including `@tiptap/react`) and the desktop-only provider modules
@@ -735,7 +739,7 @@ WebAssembly converter. Native IronCalc and native PDFium only if users hit the l
   table is in `docs/spec/docs-legacy-ai-boundary.md`.
 - Knip already ran as an audit. Its findings include dynamic/public/owned entry
   points; it is not a license to delete everything flagged. See
-  [the classified audit](../handoff/dot/cleanup-audit.md). No clean final Knip
+  the classified audit (`handoff/dot/cleanup-audit.md`). No clean final Knip
   result is claimed. Recheck consumers before deleting remaining bridges,
   React roots, type-only packages or dependencies.
 - CLI formula-cache/rich-text repairs have historical saved-output evidence;

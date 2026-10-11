@@ -122,7 +122,7 @@ Sheets and Slides now reuse the bundled Docs `unicode-range` font subsets on dem
 
 ## Local Ubuntu verification (2026-10-08)
 
-Full `bun run build` on Ubuntu 26.04, Intel i7-12700H (20 threads), Node 24.21.0, **Rust 1.94.0**, wasm-bindgen 0.2.114. The machine was shared with other work, so this was not a quiet window. Evidence: [`handoff/evidence/ubuntu-local-20261008/`](handoff/evidence/ubuntu-local-20261008/README.md).
+Full `bun run build` on Ubuntu 26.04, Intel i7-12700H (20 threads), Node 24.21.0, **Rust 1.94.0**, wasm-bindgen 0.2.114. The machine was shared with other work, so this was not a quiet window. Evidence: `handoff/evidence/ubuntu-local-20261008/README.md` in the tag `archive/handoff`.
 
 **Initial shell JavaScript** (distribution `742c7c9f0e7a90dd`):
 
