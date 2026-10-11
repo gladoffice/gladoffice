@@ -23,7 +23,8 @@ All, Current and custom page ranges, disables invalid/empty ranges and duplicate
 jobs, and marks only selected source sheets for the existing system-print route.
 Cancellation keeps the user's range and current page. Success closes the sheet;
 reported or thrown failures show the existing translated status. Print markers
-and device-scale corrections are removed on completion and disposal. A pending
+are removed on completion and disposal. The sheets print at their own size: there
+is no device-scale zoom, which made HiDPI screens print at twice the size. A pending
 job cannot close or update a disposed dialog. The preview toolbar's Export PDF
 runs the same export as File › Export PDF in every host (in the browser, the
 real PDF of `docs-pdf-export.md`); Print stays on Ctrl/Cmd+P and File › Print. No
@@ -57,9 +58,9 @@ match the inert print-sheet clone without matching another editor's pages.
 - `Docs Svelte preview preserves columns repeated headers notes watermarks and markup`
 - `Docs Svelte preview keeps page clones and focus through all 21 languages`
 - `Docs Svelte preview scopes dynamic rules and releases Escape listeners`
-- `Docs preview bridge keeps printable pages as direct editor children across updates and disposal`
-- Existing pagination clone, comment/revision, pinned-float, lead-leak, print range,
-  print zoom and print stylesheet regression suites retain their assertions.
+- `Docs native preview keeps printable pages as direct editor children across updates and disposal`
+- Existing pagination clone, comment/revision, pinned-float, lead-leak, print range
+  and print stylesheet regression suites retain their assertions.
 - `Docs print browser preserves ranges and cancellation without changing content`
 - `Docs preview browser keeps rich page content, exports a PDF and prints`
 - `Docs print browser remains available in read-only mode`

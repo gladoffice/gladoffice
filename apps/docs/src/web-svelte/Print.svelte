@@ -5,7 +5,6 @@
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { parsePrintRange } from '../renderer/print-range'
-  import { clearPrintZoom, setPrintZoom } from '../renderer/print-zoom'
   import Dialog from './Dialog.svelte'
 
   let {
@@ -19,7 +18,7 @@
     onClose(): void
     setStatus(status: string): void
     previewRoot(): HTMLElement | null
-    print(scale: number): Promise<{ ok: boolean; error?: string }>
+    print(): Promise<{ ok: boolean; error?: string }>
   } = $props()
   const t = (key: StringKey, params?: Record<string, string | number>) =>
     translate(lang, key, params)
@@ -105,17 +104,15 @@
     const selection = new Set(selected)
     printing = true
     els.forEach((el, i) => el.classList.toggle('pv-print-skip', !selection.has(i)))
-    const scale = setPrintZoom(root)
     let released = false
     const release = () => {
       if (released) return
       released = true
-      clearPrintZoom(root)
       els.forEach((el) => el.classList.remove('pv-print-skip'))
     }
     releaseJob = release
     try {
-      const result = await print(scale)
+      const result = await print()
       if (disposed) return
       if (result.ok) onClose()
       else if (result.error) setStatus(t('appPrintFailed', { error: result.error }))

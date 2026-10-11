@@ -24,7 +24,6 @@ beforeEach(() => {
       disconnect = disconnect
     },
   )
-  Object.defineProperty(window, 'devicePixelRatio', { value: 2, configurable: true })
 })
 afterEach(async () => {
   for (const dispose of disposers.splice(0).reverse()) await dispose()
@@ -51,9 +50,9 @@ async function setup(root = source()) {
   const target = document.body.appendChild(document.createElement('div'))
   const close = vi.fn()
   const status = vi.fn()
-  const print = vi
-    .fn<(scale: number) => Promise<{ ok: boolean; error?: string }>>()
-    .mockResolvedValue({ ok: false })
+  const print = vi.fn<() => Promise<{ ok: boolean; error?: string }>>().mockResolvedValue({
+    ok: false,
+  })
   const props = createComponentProps({
     lang: 'en' as Lang,
     onClose: close,
@@ -153,7 +152,7 @@ it('Docs Svelte print fits source pages and validates all current and custom ran
     return { ok: false }
   })
   await ui.go()
-  expect(ui.print).toHaveBeenCalledWith(0.5)
+  expect(ui.print).toHaveBeenCalled()
   ui.root.replaceChildren()
   await vi.advanceTimersByTimeAsync(500)
   await tick()
@@ -168,7 +167,6 @@ it('Docs Svelte print keeps cancelled drafts and cleans successful and failed jo
   expect(ui.close).not.toHaveBeenCalled()
   expect(ui.range().value).toBe('2')
   expect(ui.root.querySelector('.pv-print-skip')).toBeNull()
-  expect(ui.root.style.getPropertyValue('--pv-print-zoom')).toBe('')
   ui.print.mockResolvedValueOnce({ ok: false, error: 'Printer unavailable' })
   await ui.go()
   expect(ui.status).toHaveBeenLastCalledWith(
@@ -183,11 +181,9 @@ it('Docs Svelte print keeps cancelled drafts and cleans successful and failed jo
   await ui.go()
   expect(ui.close).toHaveBeenCalledOnce()
   expect(ui.root.querySelector('.pv-print-skip')).toBeNull()
-  expect(ui.root.style.getPropertyValue('--pv-print-zoom')).toBe('')
 })
 it('Docs Svelte print scopes pages and releases pending jobs on disposal', async () => {
   const other = source()
-  other.style.setProperty('--pv-print-zoom', '3')
   const ui = await setup()
   await ui.choose('custom')
   await ui.draft('3')
@@ -202,11 +198,9 @@ it('Docs Svelte print scopes pages and releases pending jobs on disposal', async
   await tick()
   expect(ui.target.querySelector<HTMLButtonElement>('button.primary')!.disabled).toBe(true)
   expect(other.querySelector('.pv-print-skip')).toBeNull()
-  expect(other.style.getPropertyValue('--pv-print-zoom')).toBe('3')
   expect(ui.root.querySelectorAll('.pv-print-skip')).toHaveLength(2)
   await ui.dispose()
   expect(ui.root.querySelector('.pv-print-skip')).toBeNull()
-  expect(ui.root.style.getPropertyValue('--pv-print-zoom')).toBe('')
   expect(document.activeElement).toBe(ui.opener)
   expect(disconnect).toHaveBeenCalled()
   await vi.advanceTimersByTimeAsync(1000)
