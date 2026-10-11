@@ -283,6 +283,9 @@ export interface TextElement extends ElementBase {
   columnGap?: number
   /** the box shows a field instead of its text: the page's number, or today's date */
   field?: 'slide-number' | 'date'
+  /** a date box's PowerPoint field type when not datetime1 (datetime2–datetime13: a long
+   * date, a time), written back so the box keeps its format */
+  fieldType?: string
   /** one of the Header and Footer boxes */
   footer?: 'date' | 'text' | 'number'
   /** a layout placeholder: its prompt shows on the canvas while it is empty (schema 3) */

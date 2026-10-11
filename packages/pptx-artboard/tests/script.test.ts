@@ -10,7 +10,7 @@ import {
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { openPptx, type TextElement as PptxText } from '@gladoffice/pptx-engine'
-import { exportPptx, importPptx } from '../src/index'
+import { exportPptx, importPptx, savePptxOnto } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
 
@@ -183,6 +183,28 @@ describe('date fields', () => {
     expect(xml).toContain('type="datetime1"')
     const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as TextElement
     expect(back.field).toBe('date')
+  })
+
+  // LibreOffice's numfmt.pptx: a moved time field (datetime10) came back as a date
+  it('a date field keeps its PowerPoint format when its box is saved', async () => {
+    const { createDocument, createText } = await import('@gladoffice/artboard/model')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Times' })
+    doc.pages[0]!.elements.push({
+      ...createText({ text: '' }),
+      field: 'date',
+      fieldType: 'datetime10',
+    })
+    const { bytes } = await exportPptx(doc)
+    const opened = await importPptx(bytes)
+    const box = opened.doc.pages[0]!.elements[0] as TextElement
+    expect(box).toMatchObject({ field: 'date', fieldType: 'datetime10' })
+    const snapshot = structuredClone(opened.doc)
+    box.x += 10
+    const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
+    const xml = (await openPptx(saved.bytes)).deck.slides[0]!.elements.map(
+      (e) => e.anchor.originalXml,
+    ).join('')
+    expect(xml).toContain('type="datetime10"')
   })
 })
 
