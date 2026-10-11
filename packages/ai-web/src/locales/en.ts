@@ -24,7 +24,7 @@ export const en = {
   sessionNotStored:
     'Ready for this session. The new key was not stored, but a previously saved key may remain in browser storage and return after reload. Clear this site’s data in browser settings to remove it.',
   saveFailed: 'Could not save settings.',
-  forgotten: 'Key and this conversation were cleared.',
+  forgotten: 'The key was cleared.',
   forgetPartial:
     'The key is disabled for this page, but a previously saved key may remain in browser storage. Clear this site’s data in browser settings to remove it.',
   forgetFailed: 'Browser storage could not be cleared. Clear this site’s data in browser settings.',
