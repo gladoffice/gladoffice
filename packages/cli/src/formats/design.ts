@@ -22,6 +22,7 @@ import {
   type PageSummary,
 } from '../../../artboard/src/agent/design-ops'
 import { loadCatalog, validateDocument } from '../../../templates/scripts/validate-core.mjs'
+import { isDesignWarning } from '../../../templates/scripts/validate-rules.mjs'
 import type { IssueDraft } from '../check'
 import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { templatesDir } from '../resources'
@@ -103,14 +104,14 @@ function designCatalog(): Catalog {
   return catalog
 }
 
-/** The template validator's verdict on a design; layout heuristics are warnings. */
+/** The template validator's verdict; layout estimates and a deck's unhosted fonts warn. */
 export function checkDesign(doc: ArtboardDocument): IssueDraft[] {
   return (validateDocument(doc, designCatalog()) as string[]).map((message) => {
     const page = /^page(\d+)#/.exec(message)?.[1] ?? /^page (\d+)/.exec(message)?.[1]
-    const heuristic = /likely overflows|off-page/.test(message)
+    const warning = isDesignWarning(message)
     return {
-      code: heuristic ? 'layout' : 'schema',
-      level: heuristic ? 'warning' : 'error',
+      code: warning ? (/not self-hosted/.test(message) ? 'font' : 'layout') : 'schema',
+      level: warning ? 'warning' : 'error',
       path: page !== undefined ? `page ${page}` : 'document',
       message,
     }
@@ -119,7 +120,7 @@ export function checkDesign(doc: ArtboardDocument): IssueDraft[] {
 
 export const DESIGN_CHECKS = [
   'document schema (fields, types, colors, fills)',
-  'fonts are self-hosted and cover the text scripts',
+  'fonts are self-hosted (in a deck, a warning) and cover the text scripts',
   'shape ids, line caps, image sources, links and animations',
   'text overflow and off-page elements (estimates)',
 ]

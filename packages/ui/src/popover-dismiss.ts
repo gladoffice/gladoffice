@@ -7,9 +7,8 @@
  *
  *  1. a press anywhere outside the popover closes it
  *  2. window blur closes it (app/window switch)
- *  3. a press on the shell tab strip — a sibling WebContentsView whose input
- *     never reaches this document — closes it via the app:chrome-pressed IPC
- *     relay (the shell main process also broadcasts it on window drag)
+ *  3. a press on the shell chrome, whose input never reaches this document,
+ *     closes it through the host's onChromePressed relay (Sheets' desktopApi)
  *
  * Apps whose ribbon tab row doubles as the frameless-window drag region must
  * additionally suspend that region while a popover is open (drag regions
@@ -20,24 +19,6 @@
  */
 
 type ChromePressedApi = { onChromePressed?: (handler: () => void) => () => void }
-
-/** Each app's preload exposes the app:chrome-pressed subscription under its
- * own namespace; probe the known ones so callers never need to care. */
-export function subscribeChromePressed(handler: () => void): (() => void) | undefined {
-  const w = window as unknown as Record<string, ChromePressedApi | undefined>
-  for (const name of [
-    'slidesApi',
-    'desktopApi',
-    'desktop',
-    'pdfApi',
-    'markdownApi',
-    'aiOfficeTabs',
-  ]) {
-    const sub = w[name]?.onChromePressed
-    if (typeof sub === 'function') return sub.call(w[name], handler)
-  }
-  return undefined
-}
 
 /** open-popover refcount driving the html-level drag-region suspension class */
 let openPopovers = 0
@@ -76,7 +57,9 @@ export function installPopoverDismiss(
   if (inside) window.addEventListener('pointerdown', onPress, true)
   else window.addEventListener('mousedown', onPress)
   window.addEventListener('blur', onBlur)
-  const offChrome = subscribeChromePressed(close)
+  // Sheets' host API relays a press on the shell chrome outside this document
+  const host = (window as { desktopApi?: ChromePressedApi }).desktopApi
+  const offChrome = host?.onChromePressed?.(close)
   bumpOpenPopovers(1)
   let tornDown = false
   return () => {
@@ -88,6 +71,24 @@ export function installPopoverDismiss(
     offChrome?.()
     bumpOpenPopovers(-1)
   }
+}
+
+/**
+ * Escape inside `root` closes the open popover there and goes no further, so a dialog
+ * around the control stays open. A native listener on purpose: Svelte delegates
+ * `onkeydown` attributes to the app root, above the dialog, too late to stop it.
+ * Returns the teardown, so it fits a `$effect`.
+ */
+export function closeOnEscape(root: Element, close: () => void): () => void {
+  const onKey = (event: Event): void => {
+    const key = event as KeyboardEvent
+    if (key.key !== 'Escape' || key.isComposing) return
+    event.preventDefault()
+    event.stopPropagation()
+    close()
+  }
+  root.addEventListener('keydown', onKey)
+  return () => root.removeEventListener('keydown', onKey)
 }
 
 /**

@@ -270,7 +270,8 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 ## Acceptance (test names)
 
 - `home lists the seven categories in order`
-- `new document of each kind opens an editor with a File menu`
+- `every editor has a File menu on <platform>`, Linux and macOS: a new document of each
+  kind, and an opened PDF, shows the File menu (`e2e/web/file-menu.spec.ts`)
 - `the language menu opens on hover and on tap`
 - `switching language updates shell and open editors without a reload`
 - `switching language keeps unsaved work in place`
@@ -284,7 +285,10 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - `Ctrl+K opens the command palette and runs a command`
 - `an editor's own Ctrl+K wins over the command palette`
 - `an editor never pulls focus out of an open shell menu`
-- `the initial JavaScript stays under the budget`
+- `the initial JavaScript stays under the budget` and
+  `editor code in the initial shell fails the build check`
+  (`tools/tests/check-web-build.test.mjs`; `tools/check-web-build.mjs` applies them to
+  every web build)
 - `<Editor> <export> goes through the shell and stays out of recent files`, one per
   editor (`e2e/web/shell-exports.spec.ts`): Docs Export HTML, Sheets Export CSV, PDF
   Convert to images, Code Export as Word, Design Export PNG, Slides Export PowerPoint.

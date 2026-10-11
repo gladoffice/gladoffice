@@ -54,7 +54,7 @@ jobs:
         run: bunx playwright install --with-deps chromium firefox webkit
       - name: Real editor browser round trips
         run: bunx playwright test -c e2e/web/playwright.config.ts
-      - name: Lighthouse desktop performance
+      - name: Lighthouse desktop performance and accessibility
         shell: bash
         run: |
           bun run --filter @gladoffice/web preview > /tmp/gladoffice-preview.log 2>&1 &
@@ -62,5 +62,5 @@ jobs:
           trap 'kill "$SERVER_PID"' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ > /dev/null && break; sleep 1; done
           export CHROME_PATH="$(node -e "process.stdout.write(require('playwright').chromium.executablePath())")"
-          bunx lighthouse http://127.0.0.1:4173/ --preset=desktop --only-categories=performance --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse.json
+          bunx lighthouse http://127.0.0.1:4173/ --preset=desktop --only-categories=performance,accessibility --chrome-flags="--headless --no-sandbox" --output=json --output-path=lighthouse.json
           node tools/check-web-performance.mjs lighthouse.json

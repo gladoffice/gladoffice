@@ -24,11 +24,12 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const PART = 24 * 1024 * 1024
 const MODULES = ['writer', 'impress', 'calc']
-const here = new URL('./runtime/', import.meta.url).pathname
-const patches = new URL('./patches/', import.meta.url).pathname
+const here = fileURLToPath(new URL('./runtime/', import.meta.url))
+const patches = fileURLToPath(new URL('./patches/', import.meta.url))
 
 const [out, ...args] = process.argv.slice(2)
 const checkout = args.find((a) => a.startsWith('source='))?.slice('source='.length)
@@ -57,18 +58,31 @@ const manifest = existsSync(manifestPath)
   ? JSON.parse(readFileSync(manifestPath, 'utf8'))
   : { modules: {} }
 manifest.modules ??= {}
-for (const spec of specs) {
-  const [name, paths] = spec.split('=')
+// every argument is checked before anything in <out> changes
+const modules = specs.map((spec) => {
+  const [name, paths = ''] = spec.split('=')
   const [instdir, trimmed] = paths.split(':')
   if (!MODULES.includes(name)) throw new Error(`unknown module ${name}`)
-  const program = join(instdir, 'program')
+  if (!existsSync(join(instdir, 'program', 'soffice.wasm')))
+    throw new Error(`${name}: no program/soffice.wasm in ${instdir}`)
+  return { name, instdir, trimmed }
+})
+for (const { name, instdir, trimmed } of modules) {
   // the directory carries a hash of everything in it: a page never mixes two versions
   const staging = join(out, `.${name}`)
   // a run that stopped half-way leaves its staging folder: start it afresh
   rmSync(staging, { recursive: true, force: true })
   mkdirSync(staging, { recursive: true })
-  const dir = staging
+  try {
+    packageModule(name, instdir, trimmed, staging)
+  } finally {
+    rmSync(staging, { recursive: true, force: true })
+  }
+}
 
+/** Fills `staging`, then moves it into place and lists it before an older build goes. */
+function packageModule(name, instdir, trimmed, staging) {
+  const program = join(instdir, 'program')
   // the wasm in parts, each named by its content
   const wasm = readFileSync(join(program, 'soffice.wasm'))
   const parts = []
@@ -76,27 +90,30 @@ for (const spec of specs) {
     const part = wasm.subarray(at, at + PART)
     const hash = createHash('sha256').update(part).digest('hex').slice(0, 12)
     const file = `soffice.${i}.${hash}.wasm`
-    writeFileSync(join(dir, file), part)
+    writeFileSync(join(staging, file), part)
     parts.push(file)
   }
-  writeFileSync(join(dir, 'parts.json'), `${JSON.stringify({ wasm: parts, bytes: wasm.length })}\n`)
+  writeFileSync(
+    join(staging, 'parts.json'),
+    `${JSON.stringify({ wasm: parts, bytes: wasm.length })}\n`,
+  )
 
   // glue, data (trimmed when given), the converter page and its scripts
-  copyFileSync(join(program, 'soffice.js'), join(dir, 'soffice.js'))
+  copyFileSync(join(program, 'soffice.js'), join(staging, 'soffice.js'))
   const data = trimmed && existsSync(join(trimmed, 'soffice.data')) ? trimmed : program
   for (const file of ['soffice.data', 'soffice.data.js.metadata'])
-    copyFileSync(join(data, file), join(dir, file))
-  if (statSize(join(dir, 'soffice.data')) > 25 * 1024 * 1024)
+    copyFileSync(join(data, file), join(staging, file))
+  if (statSync(join(staging, 'soffice.data')).size > 25 * 1024 * 1024)
     throw new Error(`${name}: soffice.data is over 25 MiB; trim it (trim-data.mjs)`)
   for (const file of ['runner.html', 'runner.js', 'convert.js'])
-    copyFileSync(join(here, file), join(dir, file))
+    copyFileSync(join(here, file), join(staging, file))
   // LibreOffice's licence travels with it (MPL-2.0 and the third-party notices)
   for (const file of ['LICENSE', 'LICENSE.html', 'NOTICE', 'CREDITS.fodt'])
-    if (existsSync(join(instdir, file))) copyFileSync(join(instdir, file), join(dir, file))
-  writeFileSync(join(dir, 'SOURCE.txt'), source)
-  mkdirSync(join(dir, 'patches'), { recursive: true })
+    if (existsSync(join(instdir, file))) copyFileSync(join(instdir, file), join(staging, file))
+  writeFileSync(join(staging, 'SOURCE.txt'), source)
+  mkdirSync(join(staging, 'patches'), { recursive: true })
   for (const file of readdirSync(patches))
-    copyFileSync(join(patches, file), join(dir, 'patches', file))
+    copyFileSync(join(patches, file), join(staging, 'patches', file))
 
   const version = createHash('sha256')
   for (const file of readdirSync(staging, { recursive: true }).sort()) {
@@ -106,17 +123,14 @@ for (const spec of specs) {
   }
   const final = `${name}.${version.digest('hex').slice(0, 12)}`
   // the same hash is the same content: an earlier run's folder can stay
-  if (existsSync(join(out, final))) rmSync(staging, { recursive: true, force: true })
-  else renameSync(staging, join(out, final))
+  if (!existsSync(join(out, final))) renameSync(staging, join(out, final))
+  // the manifest names the new folder before the old one goes, so it never points at
+  // a missing folder, whichever module fails later
   manifest.modules[name] = `convert/${final}/`
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   // an older build of this module is no longer listed: it would only add to the site
   for (const old of readdirSync(out))
     if (old.startsWith(`${name}.`) && old !== final)
       rmSync(join(out, old), { recursive: true, force: true })
   console.log(`${final}: ${parts.length} wasm parts, ${(wasm.length / 1048576).toFixed(1)} MiB`)
-}
-writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
-
-function statSize(path) {
-  return statSync(path).size
 }

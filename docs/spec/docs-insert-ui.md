@@ -27,9 +27,9 @@ ribbon button. Dialogs use the shared focus trap and restore their launcher. Liv
 language switching updates existing nodes without resetting drafts or focus.
 Document preview colors remain document colors. No new translations are needed.
 
-The existing shared shape gallery mixes data with React JSX. Until its owner exposes
-a pure shared entry, Docs retains a bounded Apache-2.0 extraction of gallery data and
-geometry helpers, attributed to packages/ui/src/shape-gallery.tsx.
+The shared gallery data and geometry helpers are React-free in
+`@gladoffice/ui/shape-library`. Until Docs switches to that entry, it retains a bounded
+Apache-2.0 extraction of them, attributed to the former packages/ui/src/shape-gallery.tsx.
 
 Routing follows the original document boundary: cover/blank pages/page breaks,
 block pictures, floating shapes/text boxes/WordArt and charts act on the captured main document.

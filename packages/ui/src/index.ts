@@ -54,13 +54,12 @@ export {
 } from './wordart-presets'
 export {
   SHAPE_GALLERY_GROUPS,
-  ShapePreview,
-  shapeClipCss,
   shapePreviewBox,
   shapePreviewPath,
   type ShapeGalleryGroup,
   type ShapeGalleryShape,
-} from './shape-gallery'
+} from './shape-library'
+export { shapeClipCss } from './shape-clip'
 export {
   removeBackground,
   sampleBackgroundColors,

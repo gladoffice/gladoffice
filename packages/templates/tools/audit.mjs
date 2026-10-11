@@ -8,9 +8,11 @@
  * --strict exits 1 when anything is reported.
  */
 import { readFileSync, readdirSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { auditTemplate } from './audit-core.mjs'
-import { TEMPLATES_ROOT } from './lib/browser.mjs'
+
+const TEMPLATES_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
 const args = process.argv.slice(2)
 const strict = args.includes('--strict')

@@ -3,7 +3,7 @@
 // subpaths; the root barrel exports React components. Every exported .ts and
 // .svelte subpath, and everything it imports inside this package, must stay
 // clear of React and of the barrel.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -36,22 +36,30 @@ const entries = Object.entries(exports).filter(
 )
 
 describe('@gladoffice/ui React-free subpaths', () => {
-  it('exports the subpaths the Svelte editors use', () => {
-    const keys = entries.map(([key]) => key)
-    for (const key of [
-      './color-palette',
-      './popover-dismiss',
-      './shape-library',
-      './symbol-fonts',
-      './wheel-zoom',
-      './svelte/menu',
-      './svelte/Dropdown.svelte',
-      './svelte/MenuSelect.svelte',
-      './svelte/EditableMenuSelect.svelte',
-      './svelte/ColorPicker.svelte',
-      './svelte/ColorDropdown.svelte',
-    ])
-      expect(keys).toContain(key)
+  it('exports every subpath the workspace imports', () => {
+    const repo = resolve(pkg, '../..')
+    const used = new Set<string>()
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) walk(path)
+        else if (/\.(?:ts|tsx|svelte|mts)$/.test(entry.name))
+          for (const spec of specifiers(readFileSync(path, 'utf8')))
+            if (spec.startsWith('@gladoffice/ui/')) used.add(spec)
+      }
+    }
+    for (const root of ['apps', 'packages']) walk(join(repo, root))
+    expect(used.size).toBeGreaterThan(10)
+    const missing = [...used].filter((spec) => {
+      const key = `.${spec.slice('@gladoffice/ui'.length)}`
+      if (key in exports) return false
+      // wildcard subpaths ("./fonts/*")
+      return !Object.keys(exports).some(
+        (pattern) => pattern.endsWith('/*') && key.startsWith(pattern.slice(0, -1)),
+      )
+    })
+    expect(missing).toEqual([])
   })
 
   it('never reach React or the root barrel', () => {

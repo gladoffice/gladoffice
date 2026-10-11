@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+// The module graph rules tools/check-web-build.mjs applies to every web build.
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { checkModuleGraph } from '../check-web-build.mjs'
+
+const report = (initialModules, bytes = 20 * 1024) => ({
+  initialJavaScriptBrotli: bytes,
+  initialJavaScript: [{ file: 'assets/index.js' }],
+  modules: {
+    'assets/index.js': ['apps/web/src/main.ts', ...initialModules],
+    'assets/docs.js': ['apps/docs/src/web/mount.ts'],
+  },
+})
+
+test('the initial JavaScript stays under the budget', () => {
+  assert.deepEqual(checkModuleGraph(report([])), [])
+  assert.match(checkModuleGraph(report([], 151 * 1024)).join(), /over 150 KiB/)
+})
+
+test('editor code in the initial shell fails the build check', () => {
+  for (const id of [
+    '/repo/apps/sheets/src/web/index.ts',
+    '/repo/packages/artboard/src/mount.ts',
+    '/repo/packages/pptx-render/src/metrics.ts',
+    '/repo/packages/pptx-artboard/src/import.ts',
+    '/repo/node_modules/@univerjs/core/lib/es/index.js',
+    'C:\\repo\\packages\\docs-core\\src\\index.ts',
+  ])
+    assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
+  assert.deepEqual(checkModuleGraph(report(['/repo/packages/ui/src/tokens.css'])), [])
+})

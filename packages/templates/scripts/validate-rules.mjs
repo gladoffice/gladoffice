@@ -24,6 +24,17 @@ const ANIMATION_EFFECTS = new Set([
   'typewriter',
 ])
 const TRANSITIONS = new Set(['fade', 'push', 'zoom', 'wipe', 'split'])
+const CHART_TYPES = new Set([
+  'column',
+  'bar',
+  'line',
+  'area',
+  'pie',
+  'doughnut',
+  'scatter',
+  'radar',
+  'combo',
+])
 
 // Writing-system coverage: which catalog `s` script tags satisfy each script a
 // text run may contain. A font lacking the tag renders that text as tofu boxes.
@@ -48,6 +59,27 @@ export const SYSTEM_FONTS = ['Noto Color Emoji']
 
 export function checkColor(errors, c, where) {
   if (typeof c !== 'string' || !COLOR_RE.test(c)) errors.push(`invalid color "${c}" in ${where}`)
+}
+
+/**
+ * Messages that are worth a look but leave the document valid: the layout estimates
+ * and, in a deck, fonts that are not self-hosted (`design_check`, `gladoffice design check`).
+ */
+export function isDesignWarning(message) {
+  return /likely overflows|off-page|is not self-hosted/.test(message)
+}
+
+/**
+ * A family the catalog does not host is an error, except in a deck (`cat.fallbackFonts`):
+ * an imported .pptx names the author's fonts, and a fallback renders them. Returns
+ * whether the family is hosted.
+ */
+function checkFont(errors, family, where, cat, what = 'font') {
+  if (cat.FONTS.has(family)) return true
+  if (cat.fallbackFonts && typeof family === 'string' && family)
+    errors.push(`${where}: ${what} "${family}" is not self-hosted; a fallback renders it`)
+  else errors.push(`${where}: unknown ${what} "${family}"`)
+  return false
 }
 
 function checkFill(errors, fill, where) {
@@ -107,7 +139,7 @@ function checkElement(errors, el, W, H, path, cat) {
   switch (el.type) {
     case 'text': {
       if (typeof el.text !== 'string' || !el.text.length) errors.push(`${where}: empty text`)
-      if (!cat.FONTS.has(el.fontFamily)) errors.push(`${where}: unknown font "${el.fontFamily}"`)
+      checkFont(errors, el.fontFamily, where, cat)
       if (typeof el.fontSize !== 'number' || el.fontSize < 6 || el.fontSize > 600)
         errors.push(`${where}: fontSize out of range`)
       if (typeof el.fontWeight !== 'number') errors.push(`${where}: fontWeight must be numeric`)
@@ -124,6 +156,8 @@ function checkElement(errors, el, W, H, path, cat) {
       checkColor(errors, el.color, where)
       // script/font coverage: a font that can't render the text's script = tofu
       const checkScripts = (family, text) => {
+        // a deck's fallback font is unknown here: nothing to check
+        if (cat.fallbackFonts && !cat.FONTS.has(family)) return
         const scripts = cat.FONT_SCRIPTS.get(family) ?? new Set()
         for (const c of SCRIPT_CHECKS) {
           if (c.re.test(text) && !c.tags.some((t) => scripts.has(t)))
@@ -190,6 +224,48 @@ function checkElement(errors, el, W, H, path, cat) {
         errors.push(`${where}: filters object required`)
       break
     }
+    case 'table': {
+      const cols = el.columns
+      if (!Array.isArray(cols) || !cols.length || cols.some((w) => !(w > 0)))
+        errors.push(`${where}: columns must be a non-empty list of positive widths`)
+      if (!Array.isArray(el.rows) || !el.rows.length) errors.push(`${where}: rows required`)
+      else
+        for (const row of el.rows) {
+          if (typeof row?.height !== 'number' || row.cells?.length !== cols?.length) {
+            errors.push(`${where}: every row needs a height and one cell per column`)
+            break
+          }
+          for (const cell of row.cells) {
+            if (typeof cell?.text !== 'string') errors.push(`${where}: every cell needs a text`)
+            if (cell?.fill !== undefined) checkColor(errors, cell.fill, `${where} cell`)
+          }
+        }
+      checkFont(errors, el.fontFamily, where, cat)
+      checkColor(errors, el.color, where)
+      checkColor(errors, el.borderColor, where)
+      break
+    }
+    case 'chart': {
+      const c = el.chart
+      if (!CHART_TYPES.has(c?.type)) errors.push(`${where}: unknown chart type "${c?.type}"`)
+      else if (
+        !Array.isArray(c.categories) ||
+        !Array.isArray(c.series) ||
+        !c.series.length ||
+        c.series.some((s) => !Array.isArray(s?.values))
+      )
+        errors.push(`${where}: a chart needs categories and series with values`)
+      if (c?.fontFamily !== undefined) checkFont(errors, c.fontFamily, where, cat)
+      break
+    }
+    case 'media': {
+      if (el.kind !== 'video' && el.kind !== 'audio')
+        errors.push(`${where}: media kind must be video or audio`)
+      if (typeof el.src !== 'string' || !/^(?:data|blob):/.test(el.src))
+        errors.push(`${where}: media src must be a data or blob URL`)
+      if (typeof el.mimeType !== 'string') errors.push(`${where}: mimeType must be a string`)
+      break
+    }
     case 'group': {
       if (!Array.isArray(el.children) || !el.children.length)
         errors.push(`${where}: group needs children`)
@@ -225,8 +301,7 @@ function checkRuns(errors, el, where, cat) {
   const joined = paras.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
   if (joined !== el.text) errors.push(`${where}: runs do not join to the element's text`)
   for (const r of runs) {
-    if (r.fontFamily !== undefined && !cat.FONTS.has(r.fontFamily))
-      errors.push(`${where}: unknown run font "${r.fontFamily}"`)
+    if (r.fontFamily !== undefined) checkFont(errors, r.fontFamily, where, cat, 'run font')
     if (r.color !== undefined) checkColor(errors, r.color, `${where} run`)
     if (
       r.fontSize !== undefined &&
@@ -249,14 +324,19 @@ function checkRuns(errors, el, where, cat) {
  * is the template floor (a template page needs at least two elements; a
  * document page may be empty); `usedAssets` collects the `asset:` images.
  */
-export function validatePages(t, cat, { minElements, usedAssets = new Set() }) {
+export function validatePages(t, cat, { minElements, usedAssets = new Set(), fallbackFonts }) {
   const errors = []
   if (!Array.isArray(t.pages) || !t.pages.length) {
     errors.push('pages required')
     return errors
   }
   // per-document view of the catalog that records which assets the pages use
-  const catWithUsage = { ...cat, usedAssets, pageIds: new Set(t.pages.map((p) => p.id)) }
+  const catWithUsage = {
+    ...cat,
+    usedAssets,
+    fallbackFonts,
+    pageIds: new Set(t.pages.map((p) => p.id)),
+  }
   for (let i = 0; i < t.pages.length; i++) {
     const p = t.pages[i]
     if (!p.id) errors.push(`page ${i} missing id`)
@@ -304,6 +384,9 @@ export function validateDocument(doc, cat) {
     errors.push('bad dimensions')
   if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
     errors.push(`unknown kind "${doc.kind}"`)
-  errors.push(...validatePages(doc ?? {}, cat, { minElements: 0 }))
+  // an imported deck keeps its author's fonts (warnings, not errors)
+  errors.push(
+    ...validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: doc?.kind === 'deck' }),
+  )
   return errors
 }

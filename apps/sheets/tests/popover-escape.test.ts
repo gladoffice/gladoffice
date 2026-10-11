@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Escape in an open shared popover (@gladoffice/ui/svelte) closes that popover only:
+// the Sheets dialog around it stays open and focus goes back to the trigger.
+import { flushSync, mount, unmount } from 'svelte'
+import { afterEach, expect, it } from 'vitest'
+import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
+import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
+import { modal } from '../src/chrome/modal'
+import { click, keydown, mountChromePart, type Mounted } from './chrome-harness'
+
+let mounted: Mounted | undefined
+let cleanup: (() => void) | undefined
+afterEach(() => {
+  mounted?.destroy()
+  mounted = undefined
+  cleanup?.()
+  cleanup = undefined
+})
+
+/** Opens a real Sheets dialog (its card listens for Escape itself). */
+function openDialog(command: string, actions: Parameters<typeof mountChromePart>[2] = {}) {
+  mounted = mountChromePart(Dialogs, {}, actions)
+  mounted.chrome.run(command)
+  flushSync()
+  return mounted.target.querySelector<HTMLElement>('[role="dialog"]')!
+}
+
+function pressEscape(target: HTMLElement): void {
+  target.focus()
+  keydown(target, { key: 'Escape' })
+  flushSync()
+}
+
+it('Escape in an open palette inside a dialog closes only the palette', () => {
+  const card = openDialog('format-cells', { actions: { anchorValue: () => null } })
+  const tabs = [...card.querySelectorAll<HTMLButtonElement>('.dialog-tabs button')]
+  click(tabs.find((tab) => tab.textContent?.trim() === 'Font')!)
+  const well = card.querySelector<HTMLButtonElement>('.color-well')!
+  click(well)
+  pressEscape(card.querySelector<HTMLButtonElement>('.gcp-swatch')!)
+  expect(mounted!.chrome.dialog).not.toBeNull()
+  expect(card.querySelector('.gcp-swatch')).toBeNull()
+  expect(document.activeElement).toBe(well)
+})
+
+it('Escape in an open list inside a dialog closes only the list', () => {
+  const fields = [
+    { colIndex: 0, label: 'Region' },
+    { colIndex: 1, label: 'Sales' },
+  ]
+  const card = openDialog('subtotal-open', { actions: { pivotFields: () => fields } })
+  const trigger = card.querySelector<HTMLButtonElement>('.gs-dd-btn')!
+  click(trigger)
+  expect(card.querySelector('.gs-dd-pop')).not.toBeNull()
+  pressEscape(trigger)
+  expect(mounted!.chrome.dialog).not.toBeNull()
+  expect(card.querySelector('.gs-dd-pop')).toBeNull()
+})
+
+it('Escape in an open ribbon menu inside a dialog closes only the menu', () => {
+  // the dialog sits between the app root (where Svelte delegates onkeydown) and the menu
+  const root = document.body.appendChild(document.createElement('div'))
+  let closed = false
+  const app = mount(MenuSelect, {
+    target: root,
+    props: {
+      label: 'Border',
+      options: () => [
+        { value: 'a', label: 'Alpha' },
+        { value: 'b', label: 'Beta' },
+      ],
+      onPick: () => {},
+    },
+  })
+  flushSync()
+  const card = root.appendChild(document.createElement('div'))
+  card.setAttribute('role', 'dialog')
+  card.append(root.querySelector('.menu-select')!)
+  const action = modal(card, () => (closed = true))
+  cleanup = () => {
+    action.destroy()
+    void unmount(app)
+    root.remove()
+  }
+  const trigger = card.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')!
+  click(trigger)
+  pressEscape(card.querySelector<HTMLButtonElement>('[role="option"]')!)
+  expect(closed).toBe(false)
+  expect(card.querySelector('[role="listbox"]')).toBeNull()
+  expect(document.activeElement).toBe(trigger)
+  pressEscape(trigger)
+  expect(closed).toBe(true)
+})

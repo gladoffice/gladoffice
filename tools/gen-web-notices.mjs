@@ -433,14 +433,11 @@ export function generateWebNotices({
     }
   }
 
-  if (
-    packages.some(({ pkg }) => pkg.name === 'harfbuzzjs') ||
-    modules.some((id) => /apps\/pdf\/src\/shared\/radicals\.ts(?:\?|$)/.test(slash(id)))
-  ) {
+  if (packages.some(({ pkg }) => pkg.name === 'harfbuzzjs')) {
     add(
       'Unicode Character Database 17.0.0',
       'Unicode-3.0',
-      'https://www.unicode.org/Public/17.0.0/ucd/ (HarfBuzz character tables and/or PDF radical mappings)',
+      'https://www.unicode.org/Public/17.0.0/ucd/ (HarfBuzz character tables)',
       [{ file: 'LICENSE-UNICODE.txt', text: read(join(root, 'LICENSE-UNICODE.txt')) }],
     )
   }

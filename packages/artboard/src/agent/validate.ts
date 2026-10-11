@@ -3,6 +3,7 @@ import manifest from '../../fonts/manifest.json'
 import { SHAPES } from '../data/shapes'
 import type { ArtboardDocument } from '../types'
 import {
+  isDesignWarning,
   SYSTEM_FONTS,
   validateDocument,
   type ValidationCatalog,
@@ -38,14 +39,14 @@ export function fontFamilies(): string[] {
 export interface DesignVerdict {
   /** schema errors: the document is not valid */
   errors: string[]
-  /** layout estimates (likely overflow, off-page): worth a look, not invalid */
+  /** layout estimates and a deck's fonts that are not self-hosted: worth a look, not invalid */
   warnings: string[]
 }
 
-/** The validator's verdict; layout heuristics are warnings, as `gladoffice design check` reports them. */
+/** The validator's verdict, split as `gladoffice design check` splits it. */
 export function checkDesign(doc: ArtboardDocument): DesignVerdict {
   const verdict: DesignVerdict = { errors: [], warnings: [] }
   for (const message of validateDocument(doc, designCatalog()))
-    (/likely overflows|off-page/.test(message) ? verdict.warnings : verdict.errors).push(message)
+    (isDesignWarning(message) ? verdict.warnings : verdict.errors).push(message)
   return verdict
 }

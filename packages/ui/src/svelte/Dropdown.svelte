@@ -5,7 +5,8 @@
      an anchored list (dropdown.css, gs-dd classes). Focus stays on the trigger;
      arrows, Home, End, Enter and Escape operate the open list. -->
 <script lang="ts" generics="K extends string">
-  import { installPopoverDismiss } from '../popover-dismiss'
+  import { closeOnEscape, installPopoverDismiss } from '../popover-dismiss'
+  import { nextEnabledIndex, reconcileActiveIndex } from './menu'
 
   interface Option {
     readonly value: K
@@ -43,22 +44,16 @@
     open && options[active] !== undefined && !options[active]?.disabled ? active : null,
   )
 
-  const nextEnabled = (start: number, step: 1 | -1): number => {
-    for (let i = start; i >= 0 && i < options.length; i += step) if (!options[i]!.disabled) return i
-    return -1
-  }
-  const reconcile = (index: number): number => {
-    if (index >= 0 && index < options.length && !options[index]!.disabled) return index
-    const selected = options.findIndex((option) => option.value === value)
-    if (selected >= 0 && !options[selected]!.disabled) return selected
-    const start = index >= 0 && index < options.length ? index : 0
-    const forward = nextEnabled(start, 1)
-    return forward >= 0 ? forward : nextEnabled(Math.min(start, options.length - 1), -1)
-  }
+  const nextEnabled = (start: number, step: 1 | -1): number =>
+    nextEnabledIndex(options, start, step)
+  const reconcile = (index: number): number => reconcileActiveIndex(options, index, value)
 
   $effect(() => {
     if (!open) return
     return installPopoverDismiss(() => (open = false), { inside: () => [wrap] })
+  })
+  $effect(() => {
+    if (open && wrap) return closeOnEscape(wrap, () => (open = false))
   })
   $effect(() => {
     if (open) pop?.querySelectorAll('.gs-dd-item')[active]?.scrollIntoView?.({ block: 'nearest' })
@@ -87,8 +82,7 @@
       }
       return
     }
-    if (event.key === 'Escape') open = false
-    else if (event.key === 'ArrowDown') move(1)
+    if (event.key === 'ArrowDown') move(1)
     else if (event.key === 'ArrowUp') move(-1)
     else if (event.key === 'Home') active = nextEnabled(0, 1)
     else if (event.key === 'End') active = nextEnabled(options.length - 1, -1)
@@ -97,7 +91,8 @@
       if (option) pick(option)
     } else return
     event.preventDefault()
-    // keys the open list handles stay here: a bubbling Escape would close the dialog
+    // keys the open list consumes never reach a dialog's own key handling (Escape is
+    // stopped natively by closeOnEscape)
     event.stopPropagation()
   }
 </script>
