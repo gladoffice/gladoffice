@@ -82,7 +82,16 @@ const prettierEntry = join(repoRoot, 'node_modules', 'prettier', 'bin', 'prettie
 const prettierMode = mode === '--write' ? '--write' : '--check'
 const result = spawnSync(
   process.execPath,
-  [prettierEntry, prettierMode, '--ignore-unknown', '--', ...changedFiles],
+  [
+    prettierEntry,
+    prettierMode,
+    '--cache',
+    '--cache-strategy',
+    'content',
+    '--ignore-unknown',
+    '--',
+    ...changedFiles,
+  ],
   {
     cwd: repoRoot,
     stdio: 'inherit',
