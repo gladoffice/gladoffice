@@ -20,11 +20,14 @@ describe('syntax and preview choice', () => {
     expect(syntaxFor('README')).toBe('plain')
   })
 
-  it('previews Markdown, HTML and SVG only', () => {
+  it('previews Markdown, HTML, SVG, CSV and TSV only', () => {
     expect(previewKindFor('a.markdown')).toBe('markdown')
     expect(previewKindFor('a.html')).toBe('html')
     expect(previewKindFor('a.svg')).toBe('svg')
+    expect(previewKindFor('a.csv')).toBe('table')
+    expect(previewKindFor('a.tsv')).toBe('table')
     expect(previewKindFor('a.json')).toBeNull()
+    expect(previewKindFor('a.txt')).toBeNull()
   })
 })
 
