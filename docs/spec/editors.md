@@ -494,6 +494,13 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the
   edge. Acceptance: the Sheets half of `shell notices never cover an editor dialog`
   (shell.md, Notices).
+  A card taller than its window (a landscape phone, or a small phone with notices)
+  is capped at the window's height less 8px top and bottom and scrolls inside, so its
+  buttons stay reachable. The dropdowns and colour panels a dialog opens are fixed and
+  anchored to their trigger, so the scrolling card never clips them. A dropdown list
+  is never taller than the window, and when it fits on neither side of its trigger it
+  keeps to the window's top edge. Acceptance:
+  `a Sheets dialog taller than the window scrolls and keeps its dropdowns whole`.
 - **Acceptance:**
   - `Sheets chrome follows language and theme live`
   - `Sheets background selection keeps the shell language menu open`

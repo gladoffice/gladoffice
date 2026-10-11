@@ -379,3 +379,60 @@ for (const viewport of [
       await expect(notices).toHaveCount(0)
     })
   })
+
+test.describe('landscape phone 640 × 320', () => {
+  // the dialog opens upright and the phone then turns: at 320px the grid is too short
+  // to click a cell
+  test.use({ viewport: { width: 640, height: 844 } })
+
+  test('a Sheets dialog taller than the window scrolls and keeps its dropdowns whole', async ({
+    page,
+  }) => {
+    await page.locator('.create-card.sheets').click()
+    const sheets = await editor(page, 'sheets')
+    await expect(sheets.locator('#univer-container canvas').first()).toBeVisible()
+    await page.waitForTimeout(1500)
+    await sheets
+      .locator('canvas[id^="univer-sheet-main-canvas"]')
+      .click({ position: { x: 80, y: 40 } })
+    await page.keyboard.press('ControlOrMeta+1')
+    const cells = sheets.getByRole('dialog')
+    await expect(cells).toBeVisible()
+    await page.setViewportSize({ width: 640, height: 320 })
+    // the card stays inside the editor's window and scrolls instead
+    await expect
+      .poll(() =>
+        cells.evaluate((card) => {
+          const box = card.getBoundingClientRect()
+          return (
+            box.top >= 0 &&
+            box.bottom <= window.innerHeight &&
+            card.scrollHeight > card.clientHeight
+          )
+        }),
+      )
+      .toBe(true)
+    for (const name of ['OK', 'Cancel'])
+      await expectReachable(cells.getByRole('button', { name, exact: true }))
+    // a dropdown near the card's bottom opens whole, over the scrolled card
+    await cells.getByRole('button', { name: 'Alignment', exact: true }).click()
+    const trigger = cells.locator('.gs-dd-btn').last()
+    await trigger.scrollIntoViewIfNeeded()
+    await trigger.click()
+    const pop = sheets.locator('.gs-dd-pop')
+    await expect(pop).toBeVisible()
+    const whole = await pop.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const corners = [
+        [box.left + 4, box.top + 4],
+        [box.right - 4, box.bottom - 4],
+      ]
+      return (
+        box.top >= 0 &&
+        box.bottom <= window.innerHeight &&
+        corners.every(([x, y]) => element.contains(document.elementFromPoint(x!, y!)))
+      )
+    })
+    expect(whole).toBe(true)
+  })
+})
