@@ -84,4 +84,47 @@ describe('Code & Text editor', () => {
     expect(ctx.request).toHaveBeenCalledWith('save-as')
     handle.dispose()
   })
+
+  it('an edit typed while a save is written is kept by the next save', async () => {
+    const original = file('notes.txt', new TextEncoder().encode('a'))
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context(original))
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    editor.dispatch({ changes: { from: 1, insert: 'b' } })
+    flushSync()
+    const captured = await handle.save()
+    // typed while the shell writes "ab"
+    editor.dispatch({ changes: { from: 2, insert: 'c' } })
+    flushSync()
+    handle.saved?.({ ...captured, lastModified: 2 })
+    expect(new TextDecoder().decode((await handle.save()).bytes)).toBe('abc')
+    handle.dispose()
+  })
+
+  it('a save that matches the text leaves the file unedited', async () => {
+    const original = file('notes.txt', new TextEncoder().encode('a\r\nb\r\n'))
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context(original))
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    editor.dispatch({ changes: { from: 0, insert: 'z\r\n' } })
+    flushSync()
+    const written = { ...(await handle.save()), lastModified: 2 }
+    handle.saved?.(written)
+    expect(await handle.save()).toBe(written)
+    handle.dispose()
+  })
+
+  it('an untitled file keeps one id across captures', async () => {
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, context())
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    editor.dispatch({ changes: { from: 0, insert: 'x' } })
+    flushSync()
+    const first = await handle.save({ background: true })
+    editor.dispatch({ changes: { from: 1, insert: 'y' } })
+    flushSync()
+    const second = await handle.save({ background: true })
+    expect(second.id).toBe(first.id)
+    handle.dispose()
+  })
 })

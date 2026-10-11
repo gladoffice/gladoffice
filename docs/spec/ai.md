@@ -76,6 +76,9 @@ interface AgentSurface {
   - `docs`, `sheet` and `slides` (read, apply, check; `slides audit`);
   - `pdf read`, `guide`, `render` for PDF pages (PDFium);
   - `mcp` (stdio and HTTP), `mcp install|list|uninstall` and `skill install|list|path`.
+    HTTP without `--token` refuses requests whose `Origin` is not a loopback host
+    (`refuses a browser page from another origin, so a website cannot fill the disk`,
+    `still serves the MCP SDK client without a token`).
 - **Added:**
   - `design read|apply|check|create` for `.gladoffice`. Ops: `addElement`, `updateElement`,
     `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
@@ -93,6 +96,9 @@ interface AgentSurface {
     fallback. Unknown fields remain unchanged.
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept.
+    Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
+    `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
+    file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`.
 - **Removed:**
   - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.

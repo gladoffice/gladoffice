@@ -261,6 +261,13 @@ export async function startHttp(opts: HttpServeOptions): Promise<HttpHandle> {
         return
       }
     }
+    // No token: a web page could still send simple requests (a text/plain POST needs no
+    // CORS preflight) and fill the disk. Agents send no Origin; only loopback pages pass.
+    const origin = header(req.headers.origin)
+    if (!opts.token && origin !== undefined && !LOOPBACK_HOSTS.has(originHostname(origin))) {
+      json(res, 403, { error: 'origin not allowed' })
+      return
+    }
     if (!authorized(req)) {
       res.setHeader('www-authenticate', 'Bearer')
       json(res, 401, { error: 'missing or invalid bearer token' })
@@ -367,6 +374,15 @@ function header(value: string | string[] | undefined): string | undefined {
 function hostnameOf(hostHeader: string): string {
   try {
     return new URL(`http://${hostHeader}`).hostname
+  } catch {
+    return ''
+  }
+}
+
+/** The host an `Origin` header names, or '' for `null` and anything unparsable. */
+function originHostname(origin: string): string {
+  try {
+    return new URL(origin).hostname
   } catch {
     return ''
   }

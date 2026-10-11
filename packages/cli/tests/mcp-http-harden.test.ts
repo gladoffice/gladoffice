@@ -269,6 +269,44 @@ describe('mcp http loopback Host guard', () => {
     }
   })
 
+  it('refuses a browser page from another origin, so a website cannot fill the disk', async () => {
+    const base = `http://127.0.0.1:${handle.port}`
+    const upload = (origin?: string) =>
+      fetch(`${base}/files/drive-by.txt`, {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain', ...(origin ? { origin } : {}) },
+        body: 'x'.repeat(64),
+      })
+    const foreign = await upload('https://evil.example')
+    expect(foreign.status).toBe(403)
+    expect(await foreign.json()).toEqual({ error: 'origin not allowed' })
+    const opaque = await upload('null')
+    expect(opaque.status).toBe(403)
+    const mcp = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain', origin: 'https://evil.example' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }),
+    })
+    expect(mcp.status).toBe(403)
+    // command-line clients send no Origin; a page on this machine's loopback is local
+    expect((await upload()).status).toBe(201)
+    expect((await upload(`http://localhost:${handle.port}`)).status).toBe(201)
+    const health = await fetch(`${base}/health`, { headers: { origin: 'https://evil.example' } })
+    expect(health.status).toBe(200)
+  })
+
+  it('still serves the MCP SDK client without a token', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js')
+    const { StreamableHTTPClientTransport } =
+      await import('@modelcontextprotocol/sdk/client/streamableHttp.js')
+    const client = new Client({ name: 'origin-test', version: '0' })
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${handle.port}/mcp`)),
+    )
+    expect((await client.listTools()).tools.length).toBeGreaterThan(0)
+    await client.close()
+  })
+
   it('never reports a rejected Host as a server error', () => {
     expect(logs.some((line) => /invalid url|TypeError/i.test(line))).toBe(false)
   })

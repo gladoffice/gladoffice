@@ -6,6 +6,8 @@ import {
   textOpCatalogBody,
   type TextFile,
 } from '../../../../apps/code/src/agent/text-ops'
+// the editor's strict decoder (fatal UTF-8, BOM), bundled from source like text-ops
+import { decodeText as decodeBytes } from '../../../platform/src/text'
 import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { CliError, EXIT } from '../result'
 
@@ -13,7 +15,8 @@ import { CliError, EXIT } from '../result'
  * Plain text files (source code, Markdown, CSV, config): line-numbered reading
  * and a few edit ops. The ops are the Code & Text agent's catalog
  * (apps/code/src/agent/text-ops.ts); this module adds the UTF-8 file decoding the
- * CLI accepts and the guide's fingerprint.
+ * CLI accepts and the guide's fingerprint. A file that is not valid UTF-8 is
+ * refused, never rewritten with replacement characters.
  */
 
 export { applyTextOps, parseUnifiedDiff, type TextFile }
@@ -32,10 +35,14 @@ export function decodeText(bytes: Uint8Array, file: string): TextFile {
       suggestion: 'use the matching gladoffice command for documents (docs, sheet, slides, pdf)',
     })
   }
-  // ignoreBOM keeps the mark in the string, so it can be detected and written back
-  let text = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes)
-  const bom = text.startsWith(BOM)
-  if (bom) text = text.slice(1)
+  const decoded = decodeBytes(bytes)
+  if (!decoded) {
+    throw new CliError(EXIT.file, `${file} is not UTF-8 text`, undefined, {
+      reason: 'unsupported',
+      suggestion: 'convert it to UTF-8 first (for example with iconv), then edit it',
+    })
+  }
+  const { text, bom } = decoded
   const crlf = (text.match(/\r\n/g) ?? []).length
   const lf = (text.match(/\n/g) ?? []).length - crlf
   const eol = crlf > lf ? '\r\n' : '\n'
