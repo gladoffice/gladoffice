@@ -183,8 +183,11 @@ describe('audit log', () => {
     expect(redactArgv(['info', 'a.pdf', '--password'])).toEqual(['info', 'a.pdf', '--password'])
   })
 
-  it('defaults under ~/.gladoffice and honours GLADOFFICE_AUDIT_LOG', () => {
-    expect(auditLogPath({})).toMatch(/[\\/]\.gladoffice[\\/]cli-audit\.jsonl$/)
+  it('defaults under the gladoffice config folder and honours GLADOFFICE_AUDIT_LOG', () => {
+    expect(auditLogPath({ GLADOFFICE_CONFIG_DIR: join('cfg', 'gladoffice') })).toBe(
+      join('cfg', 'gladoffice', 'cli-audit.jsonl'),
+    )
+    expect(auditLogPath({ HOME: join('home', 'u') })).toMatch(/[\\/]gladoffice[\\/]cli-audit\.jsonl$/)
     expect(auditLogPath({ GLADOFFICE_AUDIT_LOG: 'off' })).toBeNull()
     expect(auditLogPath({ GLADOFFICE_AUDIT_LOG: '/x/y.jsonl' })).toBe('/x/y.jsonl')
   })
