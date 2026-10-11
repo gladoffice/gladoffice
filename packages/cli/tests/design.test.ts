@@ -276,9 +276,7 @@ describe('gladoffice design', () => {
   it('design apply refuses to write a design its ops leave invalid', async () => {
     const file = await blank(tempDir())
     const before = readFileSync(file, 'utf8')
-    const bad = await apply(file, [
-      { op: 'setFill', page: 0, fill: 'url(https://attacker.example/bg.png)' },
-    ])
+    const bad = await apply(file, [{ op: 'setFill', page: 0, fill: 'reddish' }])
     expect(bad.code).toBe(1)
     expect(bad.json()).toMatchObject({ error: 'op_rejected' })
     expect(bad.json().detail.check.new.join('\n')).toContain('invalid color')

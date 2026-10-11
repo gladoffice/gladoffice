@@ -67,6 +67,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   A batch that adds validator errors (a remote picture, a fill that is not a colour)
   is refused with them and changes nothing; errors the design already had stay
   allowed (page numbers aside). `gladoffice design apply` refuses to write the same way.
+  The op schemas take plain colours only (fills, gradient stops, text and run colours).
 - `write_design {document}` ("Describe a design"): pages of elements built with the
   editor factory (missing fields take the editor defaults, images become
   placeholders), checked with the shared validator. Schema errors reject the call
@@ -92,6 +93,7 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `design surface applies catalog ops and undoes the run as one step`
 - `design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill`
 - `design apply refuses to write a design its ops leave invalid`
+- `design ops take plain colours only: a url() fill is rejected by the op schema`
 - `AI design generation produces a schema-valid document`
 - `generated design is schema-valid or rejected with a message`
 - `design surface restyles and fills content`

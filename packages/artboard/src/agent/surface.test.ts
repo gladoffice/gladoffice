@@ -7,6 +7,7 @@ import { createDocument, createImage, createPage, createShape, createText } from
 import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { checkDesign } from './validate'
 import { createArtboardAgentSurface } from './surface'
+import { applyDesignOps } from './design-ops'
 
 function design(kind?: ArtboardDocument['kind']): ArtboardDocument {
   const doc = createDocument({ name: 'Poster', width: 1080, height: 1080 })
@@ -204,6 +205,34 @@ describe('artboard agent surface', () => {
     const removed = await run.call('design_apply', { ops: [{ op: 'removePage', page: 0 }] })
     expect(removed.ok && removed.value.mutated).toBe(true)
     await run.end()
+  })
+
+  it('design ops take plain colours only: a url() fill is rejected by the op schema', () => {
+    const doc = design()
+    const url = 'url(https://attacker.example/bg.png)'
+    for (const op of [
+      { op: 'setFill', page: 0, fill: url },
+      {
+        op: 'setFill',
+        id: 'box',
+        fill: {
+          type: 'linear',
+          angle: 0,
+          stops: [
+            { color: url, offset: 0 },
+            { color: '#000', offset: 1 },
+          ],
+        },
+      },
+      { op: 'addElement', page: 0, element: { type: 'text', text: 'x', color: url } },
+      { op: 'setRichText', id: 'title', paragraphs: [{ runs: [{ text: 'x', color: url }] }] },
+    ]) {
+      const out = applyDesignOps(doc, [op])
+      expect('failure' in out && out.failure.reason, JSON.stringify(op)).toBe('op_rejected')
+    }
+    expect(
+      'failure' in applyDesignOps(doc, [{ op: 'setFill', id: 'box', fill: 'rgba(0, 0, 0, 0.5)' }]),
+    ).toBe(false)
   })
 
   it('design surface restyles and fills content', async () => {

@@ -161,13 +161,18 @@ export function describeDesign(doc: ArtboardDocument, only?: number): DesignSumm
 const pageRef = z
   .union([z.number().int().min(0), z.string()])
   .describe('0-based page index or page id')
+/** a plain colour, nothing a stylesheet could load (as .gladoffice files take them) */
+const color = z
+  .string()
+  .regex(/^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i)
+  .describe('a CSS color (#rrggbb, rgba(), transparent)')
 const gradient = z.object({
   type: z.enum(['linear', 'radial']),
   angle: z.number(),
-  stops: z.array(z.object({ color: z.string(), offset: z.number() })).min(2),
+  stops: z.array(z.object({ color, offset: z.number() })).min(2),
 })
 const fill = z
-  .union([z.string(), gradient])
+  .union([color, gradient])
   .describe('a CSS color (#rrggbb, rgba(), transparent) or a gradient')
 const elementId = z.string().describe('element id from `design read`')
 const styleValue = z
@@ -183,7 +188,7 @@ const textRun = z
     italic: z.boolean().optional(),
     underline: z.boolean().optional(),
     strike: z.boolean().optional(),
-    color: styleValue.optional(),
+    color: color.optional(),
     letterSpacing: z.number().optional(),
   })
   .strict()
@@ -205,7 +210,7 @@ const newElement = z
     height: z.number().optional(),
     text: z.string().optional(),
     fill: fill.optional(),
-    color: z.string().optional(),
+    color: color.optional(),
   })
   .catchall(z.unknown())
 
