@@ -15,7 +15,6 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/ai-provider": "*",
     "@gladoffice/docx-engine": "*",
-    "@gladoffice/project-store": "*",
     "@gladoffice/ui": "*",
     "@tiptap/core": "3.31.0",
     "@tiptap/pm": "3.31.0",

@@ -56,7 +56,6 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
-    "@gladoffice/project-store": "*",
     "@sveltejs/vite-plugin-svelte": "^6.2.4",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.14",

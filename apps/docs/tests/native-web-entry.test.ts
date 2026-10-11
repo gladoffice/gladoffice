@@ -104,7 +104,6 @@ beforeEach(() => {
     }),
   )
   vi.stubGlobal('desktop', undefined)
-  vi.stubGlobal('projectApi', undefined)
   // Explicitly unconfigured; the actual AI bridge need not read unavailable IndexedDB.
   vi.stubGlobal('__gladofficeAiSessionVault', null)
   vi.stubGlobal(
