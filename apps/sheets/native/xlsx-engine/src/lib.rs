@@ -14,6 +14,7 @@ use zip::ZipArchive;
 pub mod archive;
 pub mod browser;
 pub mod convert;
+mod import_guard;
 pub mod recalc;
 mod richdata;
 mod shared_formulas;
@@ -103,35 +104,19 @@ impl WorkbookSessions {
         }
     }
 
-    /// Opens a workbook from its bytes. Sessions own one shared copy of the
-    /// bytes and index each worksheet in memory on its first read.
+    /// Opens a workbook from its bytes. The session keeps this one copy of
+    /// the bytes (recalculation imports the same copy) and indexes each
+    /// worksheet in memory on its first read.
     pub fn open_bytes(
         &mut self,
-        bytes: Vec<u8>,
+        bytes: impl Into<Arc<[u8]>>,
         name: &str,
         locale: &str,
         short_date_format: Option<&str>,
     ) -> Result<WorkbookMetadata, SidecarError> {
-        browser::open_archive(&bytes)?;
-        let bytes: Arc<[u8]> = bytes.into();
-        self.open_source(
-            ZipArchive::new(File::new(Arc::clone(&bytes)))?,
-            bytes,
-            name.to_owned(),
-            locale,
-            short_date_format,
-        )
-    }
-
-    fn open_source(
-        &mut self,
-        mut archive: ZipArchive<File>,
-        source_bytes: Arc<[u8]>,
-        name: String,
-        locale: &str,
-        short_date_format: Option<&str>,
-    ) -> Result<WorkbookMetadata, SidecarError> {
-        archive::validate_entries(&mut archive)?;
+        let source_bytes: Arc<[u8]> = bytes.into();
+        let mut archive = browser::open_archive(Arc::clone(&source_bytes))?;
+        let name = name.to_owned();
         let entry_count = archive.len();
         let mut color_context = visuals::read_theme_palette(&mut archive)?;
         visuals::read_indexed_palette(&mut archive, &mut color_context)?;
@@ -311,6 +296,7 @@ impl WorkbookSessions {
             session_id.clone(),
             WorkbookSession {
                 source_bytes,
+                name: name.clone(),
                 sheets: sheets.clone(),
                 runtimes,
                 shared_strings,
@@ -376,6 +362,14 @@ impl WorkbookSessions {
         session.read_formula_cells(sheet_index)
     }
 
+    /// The workbook bytes and file name behind a session.
+    pub fn source(&self, session_id: &str) -> Result<(&[u8], &str), SidecarError> {
+        self.sessions
+            .get(session_id)
+            .map(|session| (&*session.source_bytes, session.name.as_str()))
+            .ok_or_else(|| SidecarError::InvalidRequest("Unknown workbook session.".into()))
+    }
+
     pub fn close(&mut self, session_id: &str) -> Result<(), SidecarError> {
         self.sessions
             .remove(session_id)
@@ -438,6 +432,7 @@ impl WorkbookSessions {
 
 struct WorkbookSession {
     source_bytes: Arc<[u8]>,
+    name: String,
     sheets: Vec<SheetMetadata>,
     runtimes: Vec<SheetRuntime>,
     shared_strings: Arc<Vec<SharedString>>,

@@ -9,6 +9,7 @@ import type {
   RecalcRead,
   WorkerResponse,
 } from './protocol'
+export { MAX_ENTRY_BYTES } from './protocol'
 export type {
   ArchiveChanges,
   ArchiveEntry,

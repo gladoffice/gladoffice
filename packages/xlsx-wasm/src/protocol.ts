@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+/** Largest decoded ZIP entry the engine reads or writes
+ * (`MAX_ENTRY_BYTES` in apps/sheets/native/xlsx-engine/src/browser.rs). */
+export const MAX_ENTRY_BYTES = 64 * 1024 * 1024
 export interface CellRange {
   startRow: number
   endRow: number

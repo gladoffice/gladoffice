@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! wasm-bindgen boundary. This module is instantiated only in a dedicated Worker.
 use serde::Deserialize;
-use std::collections::HashMap;
+use std::sync::Arc;
 use wasm_bindgen::prelude::*;
 use xlsx_sidecar::{
     CellRange, WorkbookSessions, browser,
@@ -27,7 +27,6 @@ fn from_js<T: serde::de::DeserializeOwned>(value: JsValue) -> Result<T, JsValue>
 #[wasm_bindgen]
 pub struct XlsxEngine {
     sessions: WorkbookSessions,
-    originals: HashMap<String, (String, Vec<u8>)>,
     recalc: RecalcCache,
 }
 #[wasm_bindgen]
@@ -36,7 +35,6 @@ impl XlsxEngine {
     pub fn new() -> Self {
         Self {
             sessions: WorkbookSessions::new(),
-            originals: HashMap::new(),
             recalc: RecalcCache::default(),
         }
     }
@@ -47,14 +45,16 @@ impl XlsxEngine {
         locale: &str,
         short_date_format: Option<String>,
     ) -> Result<JsValue, JsValue> {
+        // The session's one copy of the bytes also feeds recalculation.
         let metadata = self
             .sessions
-            .open_bytes(bytes.to_vec(), name, locale, short_date_format.as_deref())
+            .open_bytes(
+                Arc::<[u8]>::from(bytes),
+                name,
+                locale,
+                short_date_format.as_deref(),
+            )
             .map_err(error)?;
-        self.originals.insert(
-            metadata.session_id.clone(),
-            (name.to_owned(), bytes.to_vec()),
-        );
         to_js(&metadata)
     }
     pub fn read_range(
@@ -99,10 +99,7 @@ impl XlsxEngine {
     ) -> Result<JsValue, JsValue> {
         let edits: Vec<RecalcEdit> = from_js(edits)?;
         let reads: Vec<RecalcRead> = from_js(reads)?;
-        let (name, bytes) = self
-            .originals
-            .get(session_id)
-            .ok_or_else(|| error("Unknown workbook session"))?;
+        let (bytes, name) = self.sessions.source(session_id).map_err(error)?;
         to_js(
             &self
                 .recalc
@@ -112,7 +109,6 @@ impl XlsxEngine {
     }
     pub fn close(&mut self, session_id: &str) -> Result<(), JsValue> {
         self.recalc.purge(session_id);
-        self.originals.remove(session_id);
         self.sessions.close(session_id).map_err(error)
     }
     pub fn convert_workbook(&self, bytes: &[u8]) -> Result<Vec<u8>, JsValue> {

@@ -155,7 +155,14 @@ fn browser_rejects_underdeclared_decompression_and_empty_archives() {
         }
     }
     assert!(changed);
-    assert!(browser::open_archive(&malicious).is_err());
+    assert!(browser::open_archive(malicious.as_slice().into()).is_err());
+    // Archive commands parse the central directory and inflate only what
+    // they are asked for: the lying entry fails, its neighbours still read.
+    assert!(browser::manifest(&malicious).is_ok());
+    assert!(browser::read_entries(&malicious, &["xl/workbook.xml".into()]).is_ok());
+    let lying = ["xl/worksheets/sheet1.xml".to_owned()];
+    assert!(browser::read_entries(&malicious, &lying).is_err());
+    assert!(browser::scan_entries(&malicious, &lying, "x").is_err());
     assert!(
         WorkbookSessions::new()
             .open_bytes(vec![], "bad.xlsx", "en", None)

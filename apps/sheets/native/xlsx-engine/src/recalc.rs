@@ -125,9 +125,10 @@ impl RecalcCache {
             })
         });
         let cached = resident.is_some();
-        // IronCalc's importer is strict and can panic on non-Excel producers
-        // (missing cellStyles, whitespace nodes). Unwinding builds (native
-        // tests) contain that to this request; the WASM build aborts instead.
+        // IronCalc can panic on input it does not expect. `load` refuses the
+        // workbooks known to panic its importer; for the rest, unwinding
+        // builds (native tests) contain the panic to this request, while the
+        // WASM build aborts and the worker client restarts the worker.
         let (mut entry, cells) = catch_unwind(AssertUnwindSafe(|| {
             let entry = match resident {
                 Some(entry) => entry,
@@ -135,9 +136,7 @@ impl RecalcCache {
             };
             run(entry, edits, reads)
         }))
-        .map_err(|_| {
-            SidecarError::Workbook("The formula engine could not process this workbook.".into())
-        })??;
+        .map_err(|_| SidecarError::Workbook(crate::import_guard::UNPROCESSABLE.into()))??;
         self.tick += 1;
         entry.last_used = self.tick;
         self.entries.insert(session_id.to_owned(), entry);
@@ -215,6 +214,7 @@ fn validate_request(edits: &[RecalcEdit], reads: &[RecalcRead]) -> Result<(), Si
 }
 
 fn load(bytes: &[u8], name: &str) -> Result<ResidentModel, SidecarError> {
+    crate::import_guard::check(bytes)?;
     let workbook =
         ironcalc::import::load_from_xlsx_bytes(bytes, name, "en", "UTC").map_err(|error| {
             SidecarError::Workbook(format!("Formula engine import failed: {error}"))
