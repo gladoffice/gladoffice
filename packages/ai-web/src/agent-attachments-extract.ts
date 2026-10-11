@@ -303,7 +303,10 @@ const defaultBackends: AttachmentBackends = {
         finish(() =>
           event.data.ok ? resolve(event.data.text) : reject(new Error('Unreadable document.')),
         )
-      worker.onerror = () => finish(() => reject(new Error('Unreadable document.')))
+      // a crash or an answer that cannot be deserialized ends the read at once, not at
+      // the time budget
+      worker.onerror = worker.onmessageerror = () =>
+        finish(() => reject(new Error('Unreadable document.')))
       const copy = bytes.slice()
       worker.postMessage({ kind, bytes: copy, maxChars } satisfies OfficeWorkerRequest, [
         copy.buffer,

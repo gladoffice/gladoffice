@@ -86,7 +86,8 @@ chunk carry none of them.
   loads), one `--- Page N ---` section per page.
 
 Office parsing runs in a dedicated module worker that is terminated when the read
-ends, is canceled or runs out of time; pdf.js parses in its own worker and the
+ends, is canceled or runs out of time (a worker error or an answer that cannot be
+deserialized ends the read as unreadable at once); pdf.js parses in its own worker and the
 Sheets converter in its worker. Nothing is uploaded or fetched from another origin:
 pdf.js, its worker, CMaps and standard fonts, the Sheets WASM and the OCR files are
 served from the page's own origin.
