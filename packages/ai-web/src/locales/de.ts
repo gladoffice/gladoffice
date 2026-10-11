@@ -17,7 +17,6 @@ export default {
     'Nicht aktiviert: nur im Arbeitsspeicher, gelöscht beim Schließen oder Neuladen der Seite. Aktiviert: unverschlüsselt in diesem Browserprofil gespeichert, bis Sie ihn vergessen oder die Websitedaten löschen. Skripte dieser Herkunft und Browsererweiterungen können darauf zugreifen. Verwenden Sie niemals einen geteilten Schlüssel.',
   useSettings: 'Diese Einstellungen verwenden',
   forgetKey: 'Schlüssel vergessen',
-  askTitle: 'KI fragen',
   storageUnavailable:
     'Der Browserspeicher ist nicht verfügbar. Schlüssel können, sofern erlaubt, weiterhin im Arbeitsspeicher verwendet werden.',
   savedRemembered: 'In diesem Browser gespeichert. Es wurde keine Netzwerkanfrage gesendet.',

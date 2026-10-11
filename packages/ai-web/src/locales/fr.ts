@@ -17,7 +17,6 @@ export default {
     'Décoché : en mémoire uniquement, effacée à la fermeture ou au rechargement de la page. Coché : stockée sans chiffrement dans ce profil de navigateur jusqu’à ce que vous l’oubliiez ou effaciez les données du site. Les scripts de cette origine et les extensions du navigateur peuvent y accéder. N’utilisez jamais une clé partagée.',
   useSettings: 'Utiliser ces paramètres',
   forgetKey: 'Oublier la clé',
-  askTitle: 'Demander à l’IA',
   storageUnavailable:
     'Le stockage du navigateur n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire lorsque c’est permis.',
   savedRemembered: 'Enregistré dans ce navigateur. Aucune requête réseau n’a été effectuée.',

@@ -17,7 +17,6 @@ export default {
     'Không chọn: chỉ trong bộ nhớ, bị xóa khi đóng hoặc tải lại trang. Có chọn: lưu không mã hóa trong hồ sơ trình duyệt này cho đến khi bạn xóa khóa hoặc xóa dữ liệu trang web. Tập lệnh trên nguồn gốc này và tiện ích mở rộng của trình duyệt có thể truy cập khóa. Đừng bao giờ dùng khóa dùng chung.',
   useSettings: 'Dùng các cài đặt này',
   forgetKey: 'Xóa khóa',
-  askTitle: 'Hỏi AI',
   storageUnavailable:
     'Không dùng được bộ nhớ trình duyệt. Khóa vẫn có thể được dùng trong bộ nhớ tạm khi được phép.',
   savedRemembered: 'Đã lưu trong trình duyệt này. Không có yêu cầu mạng nào được gửi.',

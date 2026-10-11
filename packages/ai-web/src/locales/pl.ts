@@ -17,7 +17,6 @@ export default {
     'Niezaznaczone: tylko w pamięci, usuwany po zamknięciu lub przeładowaniu strony. Zaznaczone: przechowywany bez szyfrowania w tym profilu przeglądarki, dopóki go nie zapomnisz lub nie wyczyścisz danych witryny. Skrypty z tego źródła i rozszerzenia przeglądarki mogą mieć do niego dostęp. Nigdy nie używaj wspólnego klucza.',
   useSettings: 'Użyj tych ustawień',
   forgetKey: 'Zapomnij klucz',
-  askTitle: 'Zapytaj AI',
   storageUnavailable:
     'Pamięć przeglądarki jest niedostępna. Klucze nadal mogą być używane w pamięci, jeśli jest to dozwolone.',
   savedRemembered: 'Zapisano w tej przeglądarce. Nie wysłano żadnego żądania sieciowego.',
