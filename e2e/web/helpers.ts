@@ -63,6 +63,16 @@ export async function editor(page: Page, kind: Kind): Promise<EditorRoot> {
   return frame
 }
 
+/** Whether Save As first shows the type chooser (several formats) or just downloads. */
+export const chooserOrDownload = (chooser: Locator, next: Promise<Download>) =>
+  Promise.race([
+    next.then(() => 'download' as const),
+    chooser.waitFor({ state: 'visible' }).then(
+      () => 'chooser' as const,
+      () => 'download' as const,
+    ),
+  ])
+
 /**
  * Save As by download. An editor that writes several formats first asks for the type
  * (docs/spec/shell.md, Save as type): `format` picks one, else the current one is kept.
@@ -76,14 +86,7 @@ export async function saveDownload(
   const next = page.waitForEvent('download')
   await fileMenuItem(page, /^Save As…/)
   const chooser = page.locator('#save-format-dialog')
-  const first = await Promise.race([
-    next.then(() => 'download' as const),
-    chooser.waitFor({ state: 'visible' }).then(
-      () => 'chooser' as const,
-      () => 'download' as const,
-    ),
-  ])
-  if (first === 'chooser') {
+  if ((await chooserOrDownload(chooser, next)) === 'chooser') {
     if (format) await chooser.locator('select').selectOption(format)
     await chooser.getByRole('button', { name: 'Save', exact: true }).click()
   } else if (format) throw new Error(`Save As offered no type to choose ${format}`)
