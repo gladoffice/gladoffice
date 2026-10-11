@@ -77,20 +77,25 @@ function mountLive(stops: TabStop[]): {
     last = next
     if (next) current = next
   })
+  const listeners = new Set<() => void>()
   const editor = {
     isActive: () => true,
     getAttributes: () => ({ tabStops: JSON.stringify(current) }),
+    on: (_event: string, listener: () => void) => listeners.add(listener),
+    off: (_event: string, listener: () => void) => listeners.delete(listener),
   } as unknown as Editor
   const view = mountSvelte(Ruler, {
     lang: 'en',
     section: section(),
     editor,
     onTabStopsChange,
-    revision: 0,
   })
   return {
     ...view,
-    render: () => view.update({ revision: view.props.revision! + 1 }),
+    render: () =>
+      flushSync(() => {
+        for (const listener of listeners) listener()
+      }),
     emitted: () => last,
     marker: (i) => view.container.querySelector(`[data-ruler-stop="${i}"]`),
   }

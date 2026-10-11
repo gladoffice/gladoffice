@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trackWritable } from './editor-writable.svelte'
   import { tick } from 'svelte'
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
@@ -57,30 +58,11 @@
   let trigger = $state<HTMLButtonElement>()
   let overflow = $state(false)
   let clippedKeys = $state<ReadonlySet<string>>(new Set())
-  let writable = $state(false)
-  const editable = $derived(canEdit && writable)
-  $effect(() => {
-    const main = editor
-    const current = target
-    const refresh = () => {
-      writable = !main.isDestroyed && main.isEditable && !current.isDestroyed && current.isEditable
-    }
-    refresh()
-    main.on('update', refresh)
-    main.on('destroy', refresh)
-    if (current !== main) {
-      current.on('update', refresh)
-      current.on('destroy', refresh)
-    }
-    return () => {
-      main.off('update', refresh)
-      main.off('destroy', refresh)
-      if (current !== main) {
-        current.off('update', refresh)
-        current.off('destroy', refresh)
-      }
-    }
-  })
+  const writable = trackWritable(
+    () => editor,
+    () => target,
+  )
+  const editable = $derived(canEdit && writable.current)
   $effect(() => {
     // Remeasure when translated labels, the card set or the expander change width.
     void entries.length

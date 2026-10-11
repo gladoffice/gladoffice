@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { trackWritable } from './editor-writable.svelte'
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'
   import {
@@ -63,7 +64,6 @@
     initial: StyleFormValues
     opener?: HTMLElement
   } | null>(null)
-  let writable = $state(false)
   const target = $derived(fs.sub ?? editor)
   const map = $derived(styles ?? new Map<string, StyleInfo>())
   const used = $derived(collectUsedStyleIds(fs.doc, map))
@@ -81,32 +81,17 @@
       : entries,
   )
   const active = $derived(activeStyleKey(fs, styles))
-  const editable = $derived(canEdit && writable)
+  const writable = trackWritable(
+    () => editor,
+    () => target,
+  )
+  const editable = $derived(canEdit && writable.current)
   const canMutate = () =>
     canEdit && !editor.isDestroyed && editor.isEditable && !target.isDestroyed && target.isEditable
   $effect(() => {
-    const main = editor
-    const current = target
+    void [editor, target]
     menu = null
     dialog = null
-    const refresh = () => {
-      writable = !main.isDestroyed && main.isEditable && !current.isDestroyed && current.isEditable
-    }
-    refresh()
-    main.on('update', refresh)
-    main.on('destroy', refresh)
-    if (current !== main) {
-      current.on('update', refresh)
-      current.on('destroy', refresh)
-    }
-    return () => {
-      main.off('update', refresh)
-      main.off('destroy', refresh)
-      if (current !== main) {
-        current.off('update', refresh)
-        current.off('destroy', refresh)
-      }
-    }
   })
   $effect(() => {
     if (!editable) {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
-import { flushSync, mount, tick, unmount } from 'svelte'
+import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { LANGS } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { pastePayload } from '@gladoffice/docs-core/editor/paste-actions'
@@ -11,7 +11,7 @@ import {
   takePastePayload,
 } from '@gladoffice/docs-core/editor/paste-options'
 import PasteOptions from '../src/web-svelte/PasteOptions.svelte'
-import { createPasteOptionsProps } from '../src/web-svelte/paste-options-props.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 import { makePasteEditor, caretIntoEmptyParagraph, runFonts } from './helpers/paste-editor'
 import { mockClipboard } from './helpers/clipboard'
 
@@ -46,7 +46,7 @@ function setup() {
     .spyOn(editor.view, 'coordsAtPos')
     .mockReturnValue({ left: 10, right: 20, top: 20, bottom: 40 })
   const target = document.body.appendChild(document.createElement('div'))
-  const props = createPasteOptionsProps({ editor, lang: 'en' })
+  const props = createComponentProps<ComponentProps<typeof PasteOptions>>({ editor, lang: 'en' })
   const component = mount(PasteOptions, { target, props })
   let mounted = true
   const dispose = async () => {

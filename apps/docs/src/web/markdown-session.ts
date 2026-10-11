@@ -44,25 +44,17 @@ export type MarkdownCapture =
       receipt: MarkdownSaveReceipt
       diagnostics: MarkdownDiagnostic[]
     }
-export interface MarkdownSessionSnapshot {
-  file: OfficeFile
-  source: MarkdownSource
-  document: JSONContent
-  dirty: boolean
-}
 interface OpenState {
   file: OfficeFile
   source: MarkdownSource
   baseline: string
   diagnostics: MarkdownDiagnostic[]
   revision: number
-  adoptedSequence: number
 }
 interface CapturedState {
   owner: OpenState
   generation: number
   revision: number
-  sequence: number
   document: string
   file: OfficeFile
   diagnostics: MarkdownDiagnostic[]
@@ -86,7 +78,6 @@ export function createMarkdownSession(
 ) {
   let state: OpenState | null = null
   let generation = 0
-  let sequence = 0
   let opening = false
   let disposed = false
   const receipts = new WeakMap<MarkdownSaveReceipt, CapturedState>()
@@ -130,7 +121,6 @@ export function createMarkdownSession(
           baseline: JSON.stringify(document),
           diagnostics: clone(imported.diagnostics),
           revision: 0,
-          adoptedSequence: 0,
         }
         return { ok: true, diagnostics: clone(imported.diagnostics) }
       } catch (error) {
@@ -147,20 +137,6 @@ export function createMarkdownSession(
       return document !== null && JSON.stringify(document) !== state.baseline
     },
 
-    /** Copies retain source metadata beside the live document; they are never routed as .md bytes. */
-    snapshot(): MarkdownSessionSnapshot | null {
-      if (disposed || opening || !state) return null
-      const document = currentDocument(state)
-      if (!document) return null
-      const json = JSON.stringify(document)
-      return {
-        file: copyFile(state.file),
-        source: clone(state.source),
-        document: JSON.parse(json) as JSONContent,
-        dirty: json !== state.baseline,
-      }
-    },
-
     /** Also used for recovery. Producing bytes does not acknowledge persistence. */
     async serialize(): Promise<MarkdownCapture> {
       if (disposed) return failure('disposed')
@@ -172,7 +148,6 @@ export function createMarkdownSession(
       if (!document) return failure('not-ready')
       if (document.attrs?.markdownId !== owner.source.id) return failure('stale')
       const json = JSON.stringify(document)
-      const captureSequence = ++sequence
       const isCurrent = () =>
         !disposed &&
         !opening &&
@@ -198,7 +173,6 @@ export function createMarkdownSession(
           owner,
           generation: request,
           revision,
-          sequence: captureSequence,
           document: json,
           file: copyFile(file),
           diagnostics: clone(diagnostics),
@@ -220,7 +194,6 @@ export function createMarkdownSession(
         capture.owner !== state ||
         capture.generation !== generation ||
         capture.revision !== state.revision ||
-        capture.sequence <= state.adoptedSequence ||
         !currentDocument(state) ||
         !sameBytes(file.bytes, capture.file.bytes)
       )
@@ -228,7 +201,6 @@ export function createMarkdownSession(
       state.file = copyFile(file)
       state.baseline = capture.document
       state.diagnostics = clone(capture.diagnostics)
-      state.adoptedSequence = capture.sequence
       state.revision++
       receipts.delete(receipt)
       return true

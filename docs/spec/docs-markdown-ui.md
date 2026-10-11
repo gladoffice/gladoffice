@@ -168,7 +168,6 @@ Lifecycle acceptance criteria (test names):
 - `Markdown sessions adopt saved identity without cleaning later edits`
 - `Markdown background captures preserve an earlier save receipt`
 - `Markdown sessions reject mismatched, foreign and out-of-order save receipts`
-- `Markdown sessions expose copied source and enriched document snapshots`
 - `Markdown sessions refuse unsupported saves and recovery without changing the baseline`
 - `Markdown sessions ignore imports superseded before initialization`
 - `Markdown sessions guard initialization superseded by a newer open`
@@ -210,10 +209,7 @@ single last-receipt variable that background recovery can replace. Only acknowle
 the matching save capture. Captures outstanding across adoption are obsolete and
 must be captured again before a further save.
 
-`snapshot()` returns a defensive copy of `{ file, source, document, dirty }` after
-initialization, or `null` while opening, after disposal, or for a foreign editor.
-`file` is the last persisted Markdown baseline, while `document` is current enriched
-JSON. `dirty` compares the current document to the persisted snapshot. `dispose()`
+`dirty` compares the current document to the persisted snapshot. `dispose()`
 invalidates work; it does not destroy the controller, which remains host-owned.
 The optional second factory argument injects the existing import/export adapter
 for controlled lifecycle tests; production uses the shared adapter by default.
