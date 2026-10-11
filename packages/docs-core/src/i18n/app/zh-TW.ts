@@ -505,4 +505,7 @@ export const zhTW = {
   appDocsStillOpening: '文件仍在開啟中。請在載入完成後再次嘗試儲存。',
   appDocsClosed: '此文件已關閉。',
   appDocsSaveAsUnsupported: 'Docs 無法另存為 {format}。',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

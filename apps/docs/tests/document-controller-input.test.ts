@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import type { Lang } from '@gladoffice/i18n'
+import type { DocsHost } from '../src/web/host'
+import { testHost } from './helpers/docs-host'
+import { runtimeRoot } from './document-runtime-harness.svelte'
+import { createDocumentController } from '../src/renderer/document-controller.svelte'
+
+;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }
+
+const disposals: (() => void)[] = []
+beforeEach(() => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+})
+afterEach(() => {
+  for (const dispose of disposals.splice(0)) dispose()
+  vi.restoreAllMocks()
+})
+
+async function runtime(overrides: Partial<DocsHost> = {}, lang: Lang = 'en') {
+  const target = document.body.appendChild(document.createElement('div'))
+  let controller!: ReturnType<typeof createDocumentController>
+  const dispose = runtimeRoot(() => {
+    controller = createDocumentController({
+      host: testHost(overrides),
+      lang: () => lang,
+      root: () => target,
+    })
+    controller.editor.unmount()
+    controller.editor.mount(target)
+  })
+  disposals.push(() => {
+    dispose()
+    target.remove()
+  })
+  flushSync()
+  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  return controller
+}
+
+it('pasting HTML that only references remote images never fetches them', async () => {
+  const fetchImage = vi.fn(async () => ({ base64: 'AAAA', mime: 'image/png' }))
+  const controller = await runtime({ fetchImage })
+  const data = new Map([
+    ['text/html', '<img src="https://images.example.com/cat.png">'],
+    ['text/plain', 'https://images.example.com/cat.png'],
+  ])
+  const event = {
+    clipboardData: { getData: (type: string) => data.get(type) ?? '', items: [] },
+  } as unknown as ClipboardEvent
+  let handled = false
+  controller.editor.view.someProp('handlePaste', (paste) => {
+    handled = paste(controller.editor.view, event, null as never) || handled
+    return handled
+  })
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  expect(handled).toBe(false)
+  expect(fetchImage).not.toHaveBeenCalled()
+})
+
+it('Ctrl+Alt+F inserts a footnote without opening Find', async () => {
+  const controller = await runtime()
+  controller.editor.commands.insertContent('Note target')
+  flushSync()
+  controller.editor.view.dom.focus()
+  controller.editor.view.dom.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      code: 'KeyF',
+      key: 'f',
+      ctrlKey: true,
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    }),
+  )
+  flushSync()
+  expect(controller.notePrompt?.kind).toBe('footnote')
+  expect(controller.showFind).toBe(false)
+})
+
+it('DATE and TIME fields use the UI language', async () => {
+  const controller = await runtime({}, 'de')
+  const now = new Date()
+  expect(controller.fieldValue('DATE')).toBe(now.toLocaleDateString('de-DE'))
+  expect(controller.fieldValue('TIME')).toBe(
+    now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+  )
+})

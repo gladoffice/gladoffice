@@ -375,6 +375,15 @@ it('Docs browser entry adopts saved identity without resetting undo or cleaning 
   expect(await view.handle.save()).toEqual(final)
 })
 
+it('Docs browser entry reports clean after undoing back to the opened DOCX', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  append(editor, ' Edited.')
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  flushSync(() => expect(editor.commands.undo()).toBe(true))
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+})
+
 it('Docs browser entry releases an unacknowledged capture when the next user save captures', async () => {
   const view = await open()
   const editor = await editorReady()

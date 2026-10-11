@@ -517,4 +517,7 @@ export const th = {
   appDocsStillOpening: 'เอกสารยังเปิดอยู่ ลองบันทึกอีกครั้งหลังจากโหลดเสร็จแล้ว',
   appDocsClosed: 'เอกสารนี้ถูกปิดแล้ว',
   appDocsSaveAsUnsupported: 'Docs ไม่สามารถบันทึกเป็น {format} ได้',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

@@ -526,4 +526,7 @@ export const ms = {
   appDocsStillOpening: 'Dokumen masih dibuka. Cuba simpan semula selepas dokumen siap dimuatkan.',
   appDocsClosed: 'Dokumen ini telah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

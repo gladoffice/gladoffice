@@ -526,4 +526,7 @@ export const ru = {
   appDocsStillOpening: 'Документ ещё открывается. Попробуйте сохранить снова после его загрузки.',
   appDocsClosed: 'Этот документ закрыт.',
   appDocsSaveAsUnsupported: 'Docs не может сохранить как {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

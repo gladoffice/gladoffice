@@ -518,4 +518,7 @@ export const vi = {
   appDocsStillOpening: 'Tài liệu vẫn đang được mở. Hãy thử lưu lại sau khi tài liệu tải xong.',
   appDocsClosed: 'Tài liệu này đã đóng.',
   appDocsSaveAsUnsupported: 'Docs không thể lưu dưới dạng {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

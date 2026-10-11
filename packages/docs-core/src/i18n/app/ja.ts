@@ -547,4 +547,7 @@ export const ja = {
     'ドキュメントはまだ開いている途中です。読み込みが完了してから、もう一度保存してください。',
   appDocsClosed: 'このドキュメントは閉じられています。',
   appDocsSaveAsUnsupported: 'Docs では {format} として保存できません。',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

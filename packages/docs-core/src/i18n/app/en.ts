@@ -516,4 +516,6 @@ export const en = {
   appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
   appDocsClosed: 'This document is closed.',
   appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

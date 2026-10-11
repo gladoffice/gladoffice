@@ -531,4 +531,7 @@ export const fr = {
     'Le document est encore en cours d’ouverture. Réessayez d’enregistrer une fois qu’il sera chargé.',
   appDocsClosed: 'Ce document est fermé.',
   appDocsSaveAsUnsupported: 'Docs ne peut pas enregistrer au format {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

@@ -510,4 +510,7 @@ export const he = {
   appDocsStillOpening: 'המסמך עדיין נפתח. נסו לשמור שוב לאחר שייטען.',
   appDocsClosed: 'מסמך זה סגור.',
   appDocsSaveAsUnsupported: 'Docs אינו יכול לשמור בפורמט {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

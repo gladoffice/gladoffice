@@ -21,6 +21,9 @@ Successful exports return `{ ok: true, path }`. Other export failures remain
 errors. Image exports never enter recent files, rename the source document or
 change its dirty state.
 
+Pasting HTML that only references remote images neither fetches them nor
+inserts anything: the editor's own paste rules accept only embedded image data.
+
 The production clipboard bridge uses the same validated image bytes to construct
 its `ClipboardItem`. Unsupported clipboard APIs and failed writes return false.
 Neither image export nor copying changes the document or its undo history.
@@ -35,3 +38,4 @@ Acceptance criteria:
 - `Docs Save Image As propagates export failures`
 - `Docs native image clipboard copies embedded data without fetching it`
 - `Docs native image clipboard rejects unavailable APIs and failed writes`
+- `pasting HTML that only references remote images never fetches them`

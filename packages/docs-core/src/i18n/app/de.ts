@@ -536,4 +536,7 @@ export const de = {
     'Das Dokument wird noch geöffnet. Versuchen Sie es mit dem Speichern erneut, sobald es geladen ist.',
   appDocsClosed: 'Dieses Dokument ist geschlossen.',
   appDocsSaveAsUnsupported: 'Docs kann nicht als {format} speichern.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

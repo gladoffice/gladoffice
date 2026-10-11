@@ -521,4 +521,7 @@ export const hi = {
   appDocsStillOpening: 'दस्तावेज़ अभी खुल रहा है। लोड होने के बाद फिर से सहेजने का प्रयास करें।',
   appDocsClosed: 'यह दस्तावेज़ बंद है।',
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

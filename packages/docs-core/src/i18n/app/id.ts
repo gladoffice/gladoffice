@@ -523,4 +523,7 @@ export const id = {
   appDocsStillOpening: 'Dokumen masih dibuka. Coba simpan lagi setelah dokumen selesai dimuat.',
   appDocsClosed: 'Dokumen ini sudah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

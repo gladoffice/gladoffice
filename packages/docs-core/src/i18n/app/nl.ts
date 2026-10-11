@@ -532,4 +532,7 @@ export const nl = {
     'Het document wordt nog geopend. Probeer opnieuw op te slaan zodra het is geladen.',
   appDocsClosed: 'Dit document is gesloten.',
   appDocsSaveAsUnsupported: 'Docs kan niet opslaan als {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

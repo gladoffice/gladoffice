@@ -530,4 +530,7 @@ export const zh = {
   appDocsStillOpening: '文档仍在打开中。请在加载完成后再次尝试保存。',
   appDocsClosed: '此文档已关闭。',
   appDocsSaveAsUnsupported: 'Docs 无法另存为 {format}。',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 }

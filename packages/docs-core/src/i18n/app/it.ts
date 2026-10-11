@@ -530,4 +530,7 @@ export const it = {
     'Il documento è ancora in apertura. Riprova a salvare quando sarà stato caricato.',
   appDocsClosed: 'Questo documento è chiuso.',
   appDocsSaveAsUnsupported: 'Docs non può salvare come {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>

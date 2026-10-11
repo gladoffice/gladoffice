@@ -528,4 +528,7 @@ export const pl = {
     'Dokument jest jeszcze otwierany. Spróbuj zapisać ponownie po jego załadowaniu.',
   appDocsClosed: 'Ten dokument jest zamknięty.',
   appDocsSaveAsUnsupported: 'Docs nie może zapisać jako {format}.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
 } satisfies Record<keyof typeof zh, string>
