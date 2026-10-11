@@ -241,8 +241,6 @@ export const zhTW = {
   dlgFcRotDown: '向下旋轉（−90°）',
   dlgFcRotVertical: '垂直文字',
   dlgFcFont: '字型',
-  dlgFcFontsCommon: '常用字型',
-  dlgFcFontsSystem: '系統字型',
   dlgFcSize: '字型大小',
   dlgFcBold: '粗體',
   dlgFcItalic: '斜體',

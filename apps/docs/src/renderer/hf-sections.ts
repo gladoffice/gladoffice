@@ -82,8 +82,6 @@ export function parseEditKey(key: string): {
   }
 }
 
-export const parseLinkKey = parseEditKey
-
 function refOf(sec: SectionInfo | undefined, kind: HfKind, variant: HfView): string | undefined {
   return sec ? (kind === 'header' ? sec.headerRefs : sec.footerRefs)[variant] : undefined
 }

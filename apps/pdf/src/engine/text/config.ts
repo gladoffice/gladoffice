@@ -36,10 +36,6 @@ export function setCjkFontSource(src: FallbackFontSource): void {
   cjkFallback = { ...src };
 }
 
-export function getCjkFontSource(): FallbackFontSource {
-  return cjkFallback;
-}
-
 export function setRegionalFontSource(region: CjkRegion, source: FallbackFontSource): void {
   if (region === 'SC') setCjkFontSource(source);
   else regionalFonts.set(region, { ...source });
@@ -59,6 +55,3 @@ export function setCjkRegion(region: CjkRegion): void {
 export function getCjkRegion(): CjkRegion {
   return cjkRegion;
 }
-
-/** Kept for ported code that prefixed asset URLs; assets are resolved through `FallbackFontSource.url` now. */
-export const BASE_PATH = '';

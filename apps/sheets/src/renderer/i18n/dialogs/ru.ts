@@ -252,8 +252,6 @@ export const ru = {
   dlgFcRotDown: 'Повернуть вниз (−90°)',
   dlgFcRotVertical: 'Вертикальный текст',
   dlgFcFont: 'Шрифт',
-  dlgFcFontsCommon: 'Основные шрифты',
-  dlgFcFontsSystem: 'Системные шрифты',
   dlgFcSize: 'Размер',
   dlgFcBold: 'Полужирный',
   dlgFcItalic: 'Курсив',

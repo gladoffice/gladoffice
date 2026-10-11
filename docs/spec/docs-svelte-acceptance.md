@@ -35,7 +35,8 @@ fixed an entry point.
 
 Production `apps/docs/src/web/mount.tsx` still calls `createRoot` with React `App`.
 `EditorSurface.svelte`, `Home.svelte`, `CommandBar.svelte` and `DocumentMenu.svelte`
-have useful tests but are not the production root/full ribbon/File menu. Existing
+(`Home.svelte` and `CommandBar.svelte` were deleted on 2026-10-11, superseded by
+`Ribbon.svelte`) have useful tests but are not the production root/full ribbon/File menu. Existing
 Svelte bridges therefore count as migrated feature UI, not completion of phase 6b.
 The parent has assigned the final root, Ribbon, Paragraph, Shape/ImageViewer and
 ContextMenu; those future commits are not counted here. AI panel replacement is
@@ -926,7 +927,7 @@ not a claim that every generated case ran in this audit.
 | L130 | [field-codes.test.ts](../../apps/docs/tests/field-codes.test.ts) — `rewrites instruction and result, keeps other marks, flags the field dirty`                                                               |
 | L131 | [autocorrect.test.ts](../../apps/docs/tests/autocorrect.test.ts) — `opens after a space or paragraph start and closes after a word`                                                                          |
 | L132 | [word-count.test.ts](../../apps/docs/tests/word-count.test.ts) — `counts asian chars one by one, punctuation included`                                                                                       |
-| L133 | [open-file.test.ts](../../apps/docs/tests/open-file.test.ts) — `finds Finder and Explorer document arguments case-insensitively`                                                                             |
+| L133 | `open-file.test.ts` and its Electron argv helper were deleted (2026-10-11); no browser or Tauri caller                                                                                                       |
 | L134 | [context-menu.spec.ts](../../e2e/web/context-menu.spec.ts) — `${item.kind}: its own context menu replaces the browser menu`                                                                                  |
 | L135 | [context-menu.test.ts](../../apps/docs/tests/context-menu.test.ts) — `disables selection-dependent items when nothing is selected`                                                                           |
 | L136 | [context-menu.spec.ts](../../e2e/web/context-menu.spec.ts) — `docs: Shift+right-click keeps the browser menu for native spelling suggestions`                                                                |

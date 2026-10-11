@@ -70,16 +70,6 @@ export function rectsIntersect(a: Rect, b: Rect): boolean {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 }
 
-function pointInRect(p: Point, r: Rect): boolean {
-  return p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height
-}
-
-/** Hit-test a point against a rotated rect by un-rotating the point */
-export function pointInRotatedRect(p: Point, r: RotatedRect): boolean {
-  const local = rotatePoint(p, rectCenter(r), -r.rotation)
-  return pointInRect(local, r)
-}
-
 export function elementAabb(el: CanvasElement): Rect {
   return aabbOf({ x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation })
 }

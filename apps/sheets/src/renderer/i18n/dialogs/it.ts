@@ -253,8 +253,6 @@ export const it = {
   dlgFcRotDown: 'Ruota verso il basso (−90°)',
   dlgFcRotVertical: 'Testo verticale',
   dlgFcFont: 'Carattere',
-  dlgFcFontsCommon: 'Caratteri comuni',
-  dlgFcFontsSystem: 'Caratteri di sistema',
   dlgFcSize: 'Dimensione',
   dlgFcBold: 'Grassetto',
   dlgFcItalic: 'Corsivo',

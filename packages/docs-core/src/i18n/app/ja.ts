@@ -47,7 +47,6 @@ export const ja = {
   appNew: '新規作成',
   appReady: '準備完了',
   appParagraph: '段落',
-  appCharacter: '文字',
   // File / save status
   appUntitledDocx: '無題の文書.docx',
   appOpenedFile: '{name} を開きました',
@@ -58,7 +57,6 @@ export const ja = {
   appDocLargeSpellOff:
     '大きな文書（{blocks} 段落）のため入力時のスペルチェックをオフにしました。「校閲 › スペル」でオンにできます',
   appFontsMissing: '文書のフォントが未インストールです: {names}（代替フォントで表示）',
-  appVerticalTextNotice: '縦書きテキストを含む文書です（現在は横書きで表示。保存には影響しません）',
   appNewDocCreated: '空白の文書を作成しました。左側の AI パネルで生成したい内容を記述できます',
   appNewFailed: '新規作成に失敗しました: {error}',
   appSaveFailed: '保存に失敗しました: {error}',
@@ -107,7 +105,6 @@ export const ja = {
   appPrintRangeCustom: 'ユーザー設定の範囲',
   appPrintRangeHint: '例:1,3,5-8',
   appPrintPageCount: '全 {n} ページ',
-  appPrintNoPages: '印刷できるページがありません',
   appPrintRendering: 'プレビューを生成しています…',
   appPrintFailed: '印刷に失敗しました: {error}',
   appPrintPrevPage: '前のページ',
@@ -244,13 +241,10 @@ export const ja = {
     'この文書は復号できません:サポートされていない暗号化方式です(WPS アカウント暗号化など)。元のアプリで暗号化を解除してから再試行してください。',
   appEncConfirmLabel: 'パスワードの確認',
   appEncMismatch: 'パスワードが一致しません',
-  appRecentDocs: '最近使った文書',
   // View
   appSplitPaneLabel: '分割ウィンドウ(読み取り専用プレビュー、独立してスクロール可能)',
   appRemoveSplit: '分割の解除',
   appExitReadMode: '閲覧モードを終了 (Esc)',
-  appExpandAiPanel: 'AI 編集パネルを展開',
-  appAiRail: 'AI',
   // Status bar / word count
   appPageOf: '{current} / {total} ページ',
   appWordCountTitle: '文字カウント',
@@ -329,14 +323,6 @@ export const ja = {
   appTabDecimal: '小数点揃え',
   appTabBar: '縦棒',
   appTabClear: 'クリア',
-  // AI settings
-  appAiSettings: 'AI 設定',
-  appChecking: '確認中…',
-  appLoggedIn: 'サインイン済み',
-  appLoggedInEmail: 'サインイン済み:{email}',
-  appNotLoggedIn: 'Use your own AI provider and API key in Settings.',
-  appWaitingBrowserLogin: 'ブラウザーでのサインインを待っています…',
-  appModel: 'モデル',
   // Context menu
   appCut: '切り取り',
   appCopy: 'コピー',
@@ -417,7 +403,6 @@ export const ja = {
   appSendToBack: '最背面へ移動',
   // Font dialog
   appFontDialogTitle: 'フォント',
-  appFontFamilyLabel: '日本語用のフォント / 英数字用のフォント',
   appFontStyleLabel: 'スタイル',
   appFontSizeLabel: 'サイズ',
   appFontRegular: '標準',
@@ -464,7 +449,6 @@ export const ja = {
   appLineValue: '設定値',
   appIndentLeft: '左インデント',
   appIndentRight: '右インデント',
-  appIndentFirstLine: '1 行目の字下げ',
   appSpaceBefore: '段落前の間隔',
   appSpaceAfter: '段落後の間隔',
   appParaTabIndents: 'インデントと行間隔',
@@ -545,12 +529,6 @@ export const ja = {
     'プレビューどおりにページ単位でエクスポートします。ヘッダー/フッターとページ番号は表示と一致します',
   // Styles pane
   appStylesTitle: 'スタイル',
-  appParagraphStyles: '段落スタイル',
-  appCharacterStyles: '文字スタイル',
-  appApplyStyle: 'スタイル {name} を適用',
-  appUpdateStyleTip: '現在の選択範囲の書式でこのスタイルを更新します(styles.xml に書き戻し)',
-  appNewStyleFromSelection: '選択範囲から新しいスタイルを作成',
-  appStyleNamePlaceholder: 'スタイル名',
   // Markdown block controls
   appMdBlockStyle: 'ブロックスタイル',
   appMdText: 'テキスト',

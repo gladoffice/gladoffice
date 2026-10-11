@@ -246,8 +246,6 @@ export const ko = {
   dlgFcRotDown: '아래쪽으로 회전(−90°)',
   dlgFcRotVertical: '세로 쓰기',
   dlgFcFont: '글꼴',
-  dlgFcFontsCommon: '자주 쓰는 글꼴',
-  dlgFcFontsSystem: '시스템 글꼴',
   dlgFcSize: '크기',
   dlgFcBold: '굵게',
   dlgFcItalic: '기울임꼴',

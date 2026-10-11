@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { documentFallbackFamily, loadValueFonts } from '../src/web/lazy-fonts'
+import { loadValueFonts } from '../src/web/lazy-fonts'
 
 afterEach(() => vi.unstubAllGlobals())
 describe('on-demand document font subsets', () => {
@@ -20,9 +20,15 @@ describe('on-demand document font subsets', () => {
     })
     expect(load).not.toHaveBeenCalled()
   })
-  it('chooses script-compatible CJK and Arabic font families', () => {
-    expect(documentFallbackFamily('日本語')).toBe('Noto Sans CJK GO')
-    expect(documentFallbackFamily('العربية')).toBe('Noto Sans Arabic')
-    expect(documentFallbackFamily('Résumé')).toBeUndefined()
+  it('chooses script-compatible CJK and Arabic font families', async () => {
+    const load = vi.fn(async (_font: string) => [])
+    vi.stubGlobal('document', { fonts: { load } })
+    await loadValueFonts({
+      cells: [{ value: '日本語' }, { value: 'العربية' }, { value: 'Résumé' }],
+    })
+    expect(load.mock.calls.map(([font]) => font).sort()).toEqual([
+      '16px "Noto Sans Arabic"',
+      '16px "Noto Sans CJK GO"',
+    ])
   })
 })

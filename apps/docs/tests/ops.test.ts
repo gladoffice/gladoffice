@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
-import { setModuleLang } from '../src/renderer/i18n/locale'
+import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 
 interface JsonNode {
   type: string

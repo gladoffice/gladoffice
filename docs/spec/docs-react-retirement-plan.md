@@ -14,8 +14,12 @@ entries `@tiptap/react`, `@tiptap/extensions`, `marked`, `@gladoffice/file-parse
 the scripts and the Vitest config reached none of them. The seven-file AI branch
 remains, because the shell dock does not yet cover its entry points; see
 [docs-legacy-ai-boundary.md](docs-legacy-ai-boundary.md). The `tests/web` harness
-still uses the React Vite plugin and was not migrated. The rest of this file is the
-original plan.
+still uses the React Vite plugin and was not migrated. Update (2026-10-11): the last
+Docs-local TSX files (`renderer/i18n/locale.tsx`, `renderer/components/icons.tsx`,
+`web/GladOfficeMark.tsx`) had no importer left and are deleted; Docs code imports the
+string tables from `@gladoffice/docs-core/i18n/locale`. The prototype
+`web-svelte/Home.svelte` and `CommandBar.svelte` (superseded by `Ribbon.svelte`) are
+deleted with their tests. The rest of this file is the original plan.
 Paths below are relative to `apps/docs/src` unless otherwise stated.
 
 ## Entry and retention boundary

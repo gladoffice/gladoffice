@@ -282,9 +282,3 @@ export function installActiveCellDataValidationChrome(runtime: UniverRuntime): {
     },
   }
 }
-
-export function installActiveCellDataValidationDropdown(runtime: UniverRuntime): {
-  dispose(): void
-} {
-  return installActiveCellDataValidationChrome(runtime)
-}

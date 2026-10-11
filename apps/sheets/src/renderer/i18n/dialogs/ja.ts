@@ -250,8 +250,6 @@ export const ja = {
   dlgFcRotDown: '下向きに回転（−90°）',
   dlgFcRotVertical: '縦書き',
   dlgFcFont: 'フォント',
-  dlgFcFontsCommon: 'よく使うフォント',
-  dlgFcFontsSystem: 'システムフォント',
   dlgFcSize: 'サイズ',
   dlgFcBold: '太字',
   dlgFcItalic: '斜体',

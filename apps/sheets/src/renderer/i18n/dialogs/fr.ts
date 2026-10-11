@@ -255,8 +255,6 @@ export const fr = {
   dlgFcRotDown: 'Rotation vers le bas (−90°)',
   dlgFcRotVertical: 'Texte vertical',
   dlgFcFont: 'Police',
-  dlgFcFontsCommon: 'Polices courantes',
-  dlgFcFontsSystem: 'Polices système',
   dlgFcSize: 'Taille',
   dlgFcBold: 'Gras',
   dlgFcItalic: 'Italique',

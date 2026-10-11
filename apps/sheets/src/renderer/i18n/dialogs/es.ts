@@ -252,8 +252,6 @@ export const es = {
   dlgFcRotDown: 'Girar hacia abajo (−90°)',
   dlgFcRotVertical: 'Texto vertical',
   dlgFcFont: 'Fuente',
-  dlgFcFontsCommon: 'Fuentes comunes',
-  dlgFcFontsSystem: 'Fuentes del sistema',
   dlgFcSize: 'Tamaño',
   dlgFcBold: 'Negrita',
   dlgFcItalic: 'Cursiva',

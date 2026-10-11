@@ -25,7 +25,6 @@ beforeEach(() => {
   if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
   vi.spyOn(globalThis, 'fetch')
   vi.stubGlobal('desktop', undefined)
-  vi.stubGlobal('projectApi', undefined)
   vi.stubGlobal('__gladofficeAiSessionVault', null)
   vi.stubGlobal('CSS', { escape: (value: string) => value })
   vi.stubGlobal('matchMedia', (media: string) =>

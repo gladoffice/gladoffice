@@ -79,11 +79,6 @@ export function primeFontGlyphMap(
   getOrBuildCmap(font, { module, pagePtr: 0, docPtr: 0 });
 }
 
-/** Read a font's cached Unicode→glyphId cmap WITHOUT touching PDFium. */
-export function getCachedFontGlyphMap(font: number): Map<number, number> | null {
-  return cmapCache.get(font) ?? null;
-}
-
 // SHA-256 hex of the font's embedded program bytes, cached by {@link
 // primeFontGlyphMap} during the load phase. Safe to call any time.
 export function getCachedFontProgramSha256(font: number): string | null {

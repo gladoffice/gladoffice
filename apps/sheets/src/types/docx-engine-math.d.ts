@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 /**
  * Type shim: @gladoffice/docx-engine ships as TS source and fails under
- * sheets' stricter compiler options (same recipe as file-parse.d.ts).
+ * sheets' stricter compiler options.
  * tsconfig paths point type resolution here; runtime bundling still uses the
  * real source. Keep in sync with packages/docx-engine/src/math.ts.
  */

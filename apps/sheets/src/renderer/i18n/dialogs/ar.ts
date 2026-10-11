@@ -248,8 +248,6 @@ export const ar = {
   dlgFcRotDown: 'استدارة لأسفل (−90°)',
   dlgFcRotVertical: 'نص عمودي',
   dlgFcFont: 'الخط',
-  dlgFcFontsCommon: 'الخطوط الشائعة',
-  dlgFcFontsSystem: 'خطوط النظام',
   dlgFcSize: 'الحجم',
   dlgFcBold: 'غامق',
   dlgFcItalic: 'مائل',

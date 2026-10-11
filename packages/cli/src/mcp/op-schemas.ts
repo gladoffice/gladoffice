@@ -8,7 +8,7 @@ import {
   shortDescription,
 } from '../../../platform/src/op-catalog'
 import { loadCatalog } from '../commands/guide'
-import type { GuideDomain, JsonSchema, OpCatalog, OpEntry } from '../op-catalog'
+import type { JsonSchema, OpCatalog, OpEntry } from '../op-catalog'
 
 /**
  * Typed `ops` schemas for the MCP tools, built from the catalog `guide <domain> --json`
@@ -220,10 +220,6 @@ export function opsSchemaFromCatalog(catalog: OpCatalog): JsonSchema {
         : sheetsVariant
   const items = catalog.ops.filter((e) => e.available !== false).map(build)
   return { type: 'array', items: { anyOf: items } }
-}
-
-export async function opsSchemaFor(domain: GuideDomain): Promise<JsonSchema> {
-  return opsSchemaFromCatalog(await loadCatalog(domain))
 }
 
 const SCALAR: JsonSchema = {

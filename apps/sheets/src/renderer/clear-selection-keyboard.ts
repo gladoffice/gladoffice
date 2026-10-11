@@ -13,8 +13,6 @@
  * canvas rather than Univer chrome or app chrome.
  */
 
-export const CLEAR_SELECTION_CONTENT_COMMAND = 'sheet.command.clear-selection-content'
-
 const NATIVE_FIELD_SELECTOR = 'input, textarea, select'
 const CONTENT_EDITABLE_SELECTOR = '[contenteditable="true"]'
 const SHEET_CONTAINER_SELECTOR = '#univer-container'

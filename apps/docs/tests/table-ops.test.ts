@@ -7,7 +7,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { describeTable, parseTableLength } from '@gladoffice/docs-core/ai/table-ops'
 import { pmTableToModel } from '@gladoffice/docs-core/editor/convert'
-import { setModuleLang } from '../src/renderer/i18n/locale'
+import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 
 setModuleLang('en')
 

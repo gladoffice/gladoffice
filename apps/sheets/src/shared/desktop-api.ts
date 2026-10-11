@@ -2177,7 +2177,6 @@ export type WorkbookStructuralOp = z.infer<typeof workbookStructuralOpSchema>
 export type WorkbookHyperlinkEdit = z.infer<typeof workbookHyperlinkEditSchema>
 export type WorkbookCfState = z.infer<typeof workbookCfStateSchema>
 export type WorkbookDvState = z.infer<typeof workbookDvStateSchema>
-export type WorkbookPageSetupState = z.infer<typeof workbookPageSetupStateSchema>
 export type WorkbookNoteState = z.infer<typeof workbookNoteStateSchema>
 export type WorkbookSheetOp = z.infer<typeof workbookSheetOpSchema>
 export type WorkbookFilterState = z.infer<typeof workbookFilterStateSchema>
@@ -2208,141 +2207,6 @@ export type WorkbookVisualAdd = z.infer<typeof workbookVisualAddSchema>
 export type WorkbookTableAdd = z.infer<typeof workbookTableAddSchema>
 export type WorkbookPivotAdd = z.infer<typeof workbookPivotAddSchema>
 export type WorkbookCellStyle = z.infer<typeof cellStyleSchema>
-export type WorkbookConditionalRule = z.infer<typeof conditionalRuleSchema>
-
-// ---- AI settings + chat/stream: canonical types live in @gladoffice/ai-provider,
-// shared with apps/docs. Validated here like every other renderer→main request in
-// this file; the validated shape is cast to AiSettings at the main-process call
-// site, which has every known provider key once merged through
-// resolveAiSettings/defaultAiSettings. ----
-
-const aiProviderConfigSchema = z
-  .object({
-    apiKey: z.string(),
-    model: z.string(),
-    baseUrl: z.string().optional(),
-    cliPath: z.string().optional(),
-  })
-  .strict()
-
-const aiMediaProviderConfigSchema = z
-  .object({
-    apiKey: z.string(),
-    baseUrl: z.string().optional(),
-    imageModel: z.string(),
-    analysisModel: z.string(),
-  })
-  .strict()
-
-export const aiSettingsInputSchema = z
-  .object({
-    provider: z.string().min(1),
-    providers: z.record(z.string(), aiProviderConfigSchema),
-    media: z
-      .object({
-        imageProvider: z.string().min(1).optional(),
-        analysisProvider: z.string().min(1).optional(),
-        videoAnalysisProvider: z.string().min(1).optional(),
-        // pre-catalog single choice, still accepted on read
-        provider: z.string().min(1).optional(),
-        providers: z.record(z.string(), aiMediaProviderConfigSchema),
-      })
-      .strict()
-      .optional(),
-    search: z
-      .object({
-        provider: z.string().min(1),
-        providers: z.record(z.string(), z.object({ apiKey: z.string() }).strict()),
-      })
-      .strict()
-      .optional(),
-    // bounds are enforced by clampMaxOutputTokens on read; the schema only
-    // rejects nonsense (this object is .strict(), so an omitted key here would
-    // make the whole settings save fail)
-    maxOutputTokens: z.number().int().positive().optional(),
-  })
-  .strict()
-
-const agentToolResultSchema = z
-  .object({
-    id: z.string(),
-    name: z.string(),
-    output: z.string(),
-    isError: z.boolean().optional(),
-  })
-  .strict()
-
-const agentToolCallSchema = z
-  .object({
-    id: z.string(),
-    name: z.string(),
-    input: z.record(z.string(), z.unknown()),
-    signature: z.string().optional(),
-  })
-  .strict()
-
-/// Inline vision input on a user turn (image attachments, base64 without data: prefix).
-const agentImageSchema = z
-  .object({
-    base64: z.string().min(1),
-    mime: z.string().min(1).max(64),
-  })
-  .strict()
-
-const agentMessageSchema = z.union([
-  z
-    .object({
-      role: z.literal('user'),
-      text: z.string(),
-      images: z.array(agentImageSchema).max(20).optional(),
-    })
-    .strict(),
-  z
-    .object({
-      role: z.literal('assistant'),
-      text: z.string(),
-      toolCalls: z.array(agentToolCallSchema).optional(),
-      // captured model thinking, echoed back for interleaved-thinking models
-      reasoning: z.string().optional(),
-    })
-    .strict(),
-  z.object({ role: z.literal('tool'), results: z.array(agentToolResultSchema) }).strict(),
-])
-
-const agentToolDefSchema = z
-  .object({
-    name: z.string(),
-    description: z.string(),
-    inputSchema: z.record(z.string(), z.unknown()),
-  })
-  .strict()
-
-const MAX_AI_MESSAGES = 500
-const MAX_AI_TOOLS = 50
-
-export const aiChatRequestSchema = z
-  .object({
-    settings: aiSettingsInputSchema,
-    system: z.string(),
-    user: z.string(),
-  })
-  .strict()
-
-export const aiStreamRequestSchema = z
-  .object({
-    requestId: z.string().min(1),
-    sessionId: z.string().uuid().optional(),
-    settings: aiSettingsInputSchema,
-    system: z.string(),
-    messages: z.array(agentMessageSchema).max(MAX_AI_MESSAGES),
-    tools: z.array(agentToolDefSchema).max(MAX_AI_TOOLS).optional(),
-    maxTokens: z.number().int().positive().optional(),
-  })
-  .strict()
-
-export type AiSettingsInput = z.infer<typeof aiSettingsInputSchema>
-export type AiChatRequestInput = z.infer<typeof aiChatRequestSchema>
-export type AiStreamRequestInput = z.infer<typeof aiStreamRequestSchema>
 
 const pdfPageVariantSchema = z
   .object({
@@ -2489,10 +2353,6 @@ export type WorkbookCreateDocumentResult = z.infer<typeof workbookCreateDocument
 
 // ---- Chat attachments (local files fed to the agent via tools; same structure
 // as apps/docs) ----
-
-/** Image attachment extensions: no text extraction; read as base64 on send and
- * passed to the model as a multimodal image with the user message */
-export const ATTACHMENT_IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp'])
 
 export interface AttachmentMeta {
   /** Absolute local path; the file never leaves the machine */

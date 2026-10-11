@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
-import type { StringKey, TFunc } from './i18n/locale'
+import type { StringKey, TFunc } from '@gladoffice/docs-core/i18n/locale'
 import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
 
 export type StyleMap = ReadonlyMap<string, StyleInfo>

@@ -163,8 +163,3 @@ function buildPageMap(ctx: ResolverContext): Map<number, Map<number, number>> {
 export function resetContentStreamCache(): void {
   perPageCache.clear();
 }
-
-/** Test-only alias for {@link resetContentStreamCache}. */
-export function _clearContentStreamCacheForTests(): void {
-  resetContentStreamCache();
-}

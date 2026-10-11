@@ -6,12 +6,10 @@ declare module '*.md?raw' {
 }
 
 import type { DesktopApi } from '../shared/desktop-api'
-import type { ProjectApi } from '@gladoffice/project-store'
 
 declare global {
   interface Window {
     readonly desktopApi: DesktopApi
-    readonly projectApi: ProjectApi
   }
 }
 

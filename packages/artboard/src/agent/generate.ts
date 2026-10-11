@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { ArtboardDocument, CanvasElement, Fill, Page, TextElement } from '../types'
+import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { clearRunStyles } from '../text/runs'
 import { createImage, createLine, createPage, createShape, createText } from '../utils/factory'
 import {
@@ -21,18 +21,6 @@ import { checkDesign, type DesignVerdict } from './validate'
 const FACTORY = { text: createText, shape: createShape, image: createImage, line: createLine }
 const MAX_PAGES = 60
 const MAX_ELEMENTS = 400
-
-export interface GeneratedDesign {
-  name?: string
-  width?: number
-  height?: number
-  pages: {
-    background?: Fill
-    name?: string
-    notes?: string
-    elements?: Record<string, unknown>[]
-  }[]
-}
 
 /** A generated design's input schema, small enough for every provider. */
 export const GENERATED_DESIGN_SCHEMA = {

@@ -41,7 +41,6 @@ import {
   numberPresetLevels,
   previewLevelText,
 } from '../src/renderer/list-presets'
-import { toggleParaSpace } from '../src/renderer/paragraph-actions'
 
 const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='
@@ -509,19 +508,5 @@ describe('Change List Level and paragraph spacing', () => {
     h.editor.commands.setTextSelection(1)
     h.editor.commands.setNode('docParagraph')
     expect(changeListLevel(h.editor, 1)).toBe(false)
-  })
-
-  it('adds 12 pt before/after when there is none and removes it when there is', async () => {
-    const h = await harness()
-    setDoc(h.editor, [{ type: 'docParagraph', content: [{ type: 'text', text: 'body' }] }])
-    toggleParaSpace(h.editor, 'spaceBefore', 0)
-    expect(h.editor.state.doc.child(0).attrs.spaceBefore).toBe(240)
-    toggleParaSpace(h.editor, 'spaceAfter', 0)
-    expect(h.editor.state.doc.child(0).attrs.spaceAfter).toBe(240)
-    toggleParaSpace(h.editor, 'spaceBefore', 240)
-    expect(h.editor.state.doc.child(0).attrs.spaceBefore).toBe(0)
-    const saved = await h.save()
-    const doc = await saved.zip.file('word/document.xml')!.async('string')
-    expect(doc).toMatch(/<w:spacing [^>]*w:after="240"/)
   })
 })

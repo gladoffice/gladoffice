@@ -254,8 +254,6 @@ export const de = {
   dlgFcRotDown: 'Nach unten drehen (−90°)',
   dlgFcRotVertical: 'Vertikaler Text',
   dlgFcFont: 'Schriftart',
-  dlgFcFontsCommon: 'Gängige Schriftarten',
-  dlgFcFontsSystem: 'Systemschriftarten',
   dlgFcSize: 'Größe',
   dlgFcBold: 'Fett',
   dlgFcItalic: 'Kursiv',

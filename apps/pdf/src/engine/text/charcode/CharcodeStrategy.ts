@@ -38,15 +38,6 @@ export function getActiveCharcodeStrategy(): CharcodeStrategy {
   return DEFAULT_CHARCODE_STRATEGY;
 }
 
-export function setActiveCharcodeStrategy(s: CharcodeStrategy): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, s);
-  } catch {
-    /* best-effort */
-  }
-}
-
 function isStrategy(value: string): value is CharcodeStrategy {
   return (CHARCODE_STRATEGIES as readonly string[]).includes(value);
 }

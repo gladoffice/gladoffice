@@ -253,8 +253,6 @@ export const pl = {
   dlgFcRotDown: 'Obróć w dół (−90°)',
   dlgFcRotVertical: 'Tekst pionowy',
   dlgFcFont: 'Czcionka',
-  dlgFcFontsCommon: 'Popularne czcionki',
-  dlgFcFontsSystem: 'Czcionki systemowe',
   dlgFcSize: 'Rozmiar',
   dlgFcBold: 'Pogrubienie',
   dlgFcItalic: 'Kursywa',

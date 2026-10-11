@@ -57,17 +57,6 @@ export const PATTERNS = [
   'solidDmnd',
 ] as const
 
-/** every preset `a:pattFill` names (ST_PresetPatternVal) */
-export const PATTERN_PRESETS = new Set<string>([
-  ...PATTERNS,
-  'horz',
-  'vert',
-  'cross',
-  'dnDiag',
-  'upDiag',
-  'diagCross',
-])
-
 const NAMES: Record<string, string> = {
   ltDnDiag: 'Light downward diagonal',
   ltUpDiag: 'Light upward diagonal',

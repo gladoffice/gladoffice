@@ -42,11 +42,6 @@ function base14Name(root: Base14Root, bold: boolean, italic: boolean): string {
   return root;
 }
 
-/** The Helvetica variant for a bold/italic combo. */
-export function helveticaWith(bold: boolean, italic: boolean): string {
-  return base14Name('Helvetica', bold, italic);
-}
-
 // Map a base-14 family to its bold variant (or back), preserving the current
 // italic/oblique state.
 export function flipBold(currentFamily: string, on: boolean): string | null {

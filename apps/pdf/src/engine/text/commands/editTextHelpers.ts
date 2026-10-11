@@ -63,11 +63,6 @@ export function resetPerCharBranchPtrs(): void {
   notdefLetters.clear();
 }
 
-/** Test-only: clear the verified-ptr set between cases. */
-export function _clearVerifiedPerCharPtrsForTests(): void {
-  resetPerCharBranchPtrs();
-}
-
 // Characters that an edit could NOT represent and silently dropped: the source
 // font couldn't render them.
 const droppedBase14Chars = new Set<string>();
@@ -80,11 +75,6 @@ export function getDroppedBase14Chars(): string[] {
 /** Doc-scoped reset for the dropped-char record. */
 export function resetDroppedBase14Chars(): void {
   droppedBase14Chars.clear();
-}
-
-/** Test-only alias for {@link resetDroppedBase14Chars}. */
-export function _clearDroppedBase14CharsForTests(): void {
-  resetDroppedBase14Chars();
 }
 
 /** Record every VISIBLE char present in `original` but missing from `kept`. */
@@ -548,11 +538,6 @@ export function warmOnPageAdvances(
 /** Drop the per-page on-page-advance cache. */
 export function resetOnPageAdvCache(): void {
   onPageAdvCache.clear();
-}
-
-/** Test-only alias for {@link resetOnPageAdvCache}. */
-export function _clearOnPageAdvCacheForTests(): void {
-  resetOnPageAdvCache();
 }
 
 // Split a line into one chunk per word with the trailing whitespace stored as
