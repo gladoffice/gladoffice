@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 // Modified by GladOffice.
 import type { TextEffect, TextGlow } from '@gladoffice/docx-engine'
+import { hexColor } from './text-color'
 
 const TEXT_EFFECTS: ReadonlySet<string> = new Set(['outline', 'emboss', 'imprint', 'shadow'])
 
@@ -47,12 +48,11 @@ export function doubleStrikeDecl(): string {
 export function parseGlowAttr(raw: string): TextGlow | undefined {
   try {
     const g = JSON.parse(raw) as Partial<TextGlow>
-    if (typeof g.color !== 'string' || typeof g.radiusPt !== 'number') return undefined
-    return {
-      color: g.color,
-      radiusPt: g.radiusPt,
-      ...(g.alpha !== undefined ? { alpha: g.alpha } : {}),
-    }
+    // the values reach inline styles: hex colour, finite numbers only
+    const color = hexColor(g.color)
+    if (!color || typeof g.radiusPt !== 'number' || !Number.isFinite(g.radiusPt)) return undefined
+    const alpha = typeof g.alpha === 'number' && Number.isFinite(g.alpha) ? g.alpha : undefined
+    return { color, radiusPt: g.radiusPt, ...(alpha !== undefined ? { alpha } : {}) }
   } catch {
     return undefined
   }

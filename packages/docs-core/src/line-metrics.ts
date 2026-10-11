@@ -835,6 +835,15 @@ export function hgSubstituted(font: string): boolean {
 const MONTSERRAT_FAMILY_RE =
   /^montserrat(?: (?:thin|extralight|light|medium|semibold|extrabold|black))?$/
 
+/** A font name as the body of a quoted CSS string: quotes, backslashes, separators
+ *  and control characters (never part of a real family name) are dropped, so a
+ *  name from a document or clipboard payload cannot end the string or the
+ *  declaration. */
+export function cssFontName(name: string): string {
+  // eslint-disable-next-line no-control-regex
+  return name.replace(/['"\\;,{}\u0000-\u001f\u007f]/g, '')
+}
+
 /**
  * Metric alias (fonts.css) of an Office-private CJK face Chromium cannot see:
  * the stand-in's glyphs under the real face's Word line geometry. Leads the
@@ -851,7 +860,7 @@ export function wordMetricAliasFace(font: string): string | null {
 export function cssFontFamily(font: string, followAltName = true): string {
   const f = font.toLowerCase()
   const chain = (...families: string[]) =>
-    [...new Set(families)].map((x) => `'${x.replace(/'/g, '')}'`).join(',')
+    [...new Set(families)].map((x) => `'${cssFontName(x)}'`).join(',')
   // CJK fallback at chain end (GB2312 subset bundled in fonts.css): no tofu even without system Chinese fonts
   const CJK_SERIF = 'Noto Serif CJK SC'
   const CJK_SANS = 'Noto Sans CJK SC'
@@ -1248,7 +1257,7 @@ export function cssDualFontFamily(ascii: string, eastAsia: string): string {
   // and would swallow the eastAsia font, so keep only the literal family — plus
   // the Latin-range backstop so a missing KO face still keeps Latin off the EA slot
   if (KO_FONT_RE.test(ascii.normalize('NFKC'))) {
-    return `'${ascii.replace(/'/g, '')}',${latinBackstopFor(ascii)},${cssFontFamily(eastAsia)}`
+    return `'${cssFontName(ascii)}',${latinBackstopFor(ascii)},${cssFontFamily(eastAsia)}`
   }
   return `${latinChainHead(ascii).join(',')},${cssFontFamily(eastAsia)}`
 }

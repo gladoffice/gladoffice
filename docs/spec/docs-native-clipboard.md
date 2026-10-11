@@ -66,3 +66,19 @@ Acceptance:
 - `Docs paste never saves a content-control shell carried by pasted HTML`
 - `Docs paste never saves table cell or row properties carried by pasted HTML`
 - `Docs paste ignores Markdown metadata carried by pasted HTML`
+
+Pasted content never adds a third-party request or foreign CSS to the page. A pasted
+inline picture keeps only a `data:` image (or a picture of the open document) from
+its `src`; a remote address leaves no picture. Colours reach inline styles only as
+six hex digits (an OOXML highlight also by its name): run colour, highlight, shading,
+outline, glow and border; paragraph shading and border lines; table fill, cell fill,
+cell text colour, cell and table border lines; list marker colour. This holds for
+clipboard payloads (`data-para`, `data-doc-style`, which drop non-hex colours on
+parse) and for values from an opened document. Font names become the body of a quoted
+CSS string without quotes, backslashes, separators or control characters.
+
+Acceptance:
+
+- `Docs paste keeps a remote inline picture out of the page`
+- `Docs paste keeps colours from clipboard payloads as hex values`
+- `Docs renders colours from an opened document only as hex values`

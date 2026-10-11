@@ -7,6 +7,8 @@
  * and the thin/thick families at sz 4, 12, 24, 48). Rows advance by this total,
  * so every layout consumer must measure the compound thickness, not w:sz.
  */
+import { hexColor } from './text-color'
+
 export type BorderLine = { style: string; szEighths?: number } | undefined | null
 
 const THIN_PT = 0.75
@@ -84,7 +86,8 @@ export function cellDiagonalCss(
 ): string | null {
   if (!isDrawnBorder(b)) return null
   const half = borderDrawnPx(b) / 2
-  const color = b.color && b.color !== 'auto' ? `#${b.color}` : '#000'
+  const hex = hexColor(b.color)
+  const color = hex ? `#${hex}` : '#000'
   const dir = which === 'tl2br' ? 'to bottom right' : 'to top right'
   const stops = [
     `transparent calc(50% - ${half}px)`,

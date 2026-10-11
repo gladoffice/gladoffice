@@ -25,6 +25,7 @@ import { borderCssStyle, borderDrawnPx, isDrawnBorder } from './border-metrics'
 import { setDkBackground, setDkBorder, setDkColor } from './dark-page'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from './inline-rule'
 import { hfParasOf } from './hf-text'
+import { hexColor } from './text-color'
 
 /**
  * Plain-DOM header/footer rendering for the canvas page gaps (M4 always-on
@@ -36,7 +37,7 @@ import { hfParasOf } from './hf-text'
 /** w:pBdr line CSS: declared color/width when present, legacy 1px #444 otherwise (document content color) */
 export function paraBorderCss(line?: { color?: string; szPt?: number }): string {
   const widthPx = line?.szPt ? Math.max(1, Math.round((line.szPt * 96) / 72)) : 1
-  return `${widthPx}px solid #${line?.color ?? '444'}`
+  return `${widthPx}px solid #${hexColor(line?.color) ?? '444'}`
 }
 
 export type ParaBorderPadding = Partial<
@@ -84,7 +85,8 @@ export function borderLineCss(
 ): string | null {
   if (!b) return null
   if (!isDrawnBorder(b)) return 'none'
-  const color = b.color && b.color !== 'auto' ? `#${b.color}` : '#000'
+  const hex = hexColor(b.color)
+  const color = hex ? `#${hex}` : '#000'
   return `${borderDrawnPx(b)}px ${borderCssStyle(b.style)} ${color}`
 }
 
