@@ -77,33 +77,38 @@
       print: watch,
       printErr: watch,
       instantiateWasm(imports, receive) {
-        let loaded = 0
+        // progress as the bytes arrive, not per finished part: the parent gives up on a
+        // job that stays quiet, and a slow download that keeps moving is not stalled
+        let received = 0
+        let reported = 0
+        const report = () => {
+          if (Date.now() - reported < 250) return
+          reported = Date.now()
+          const fraction = parts.bytes ? received / parts.bytes : undefined
+          post({ type: 'progress', id, phase: 'download', fraction })
+        }
         post({ type: 'progress', id, phase: 'download', fraction: 0 })
         Promise.all(
-          parts.wasm.map((name) =>
-            fetch(name)
-              .then((r) => {
-                if (!r.ok) throw new Error(`${name}: ${r.status}`)
-                return r.arrayBuffer()
-              })
-              .then((buffer) => {
-                loaded++
-                post({
-                  type: 'progress',
-                  id,
-                  phase: 'download',
-                  fraction: loaded / parts.wasm.length,
-                })
-                return buffer
-              }),
-          ),
+          parts.wasm.map(async (name) => {
+            const response = await fetch(name)
+            if (!response.ok) throw new Error(`${name}: ${response.status}`)
+            const reader = response.body.getReader()
+            const chunks = []
+            for (;;) {
+              const { done, value } = await reader.read()
+              if (done) return chunks
+              chunks.push(value)
+              received += value.byteLength
+              report()
+            }
+          }),
         )
-          .then((buffers) => {
-            const whole = new Uint8Array(buffers.reduce((n, b) => n + b.byteLength, 0))
+          .then((files) => {
+            const whole = new Uint8Array(received)
             let at = 0
-            for (const b of buffers) {
-              whole.set(new Uint8Array(b), at)
-              at += b.byteLength
+            for (const chunk of files.flat()) {
+              whole.set(chunk, at)
+              at += chunk.byteLength
             }
             post({ type: 'progress', id, phase: 'start' })
             return WebAssembly.instantiate(whole, imports)
