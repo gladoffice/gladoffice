@@ -255,8 +255,6 @@ export function commonApi(
     },
     onAiPanelPrefsChanged: prefs.subscribe,
     onChromePressed: noEvent,
-    consumeHeadlessExport: async () => null,
-    headlessExportDone: () => unsupported('Command-line headless export'),
     aiGenerateImage: async () => ({
       error: 'Cloud image generation is unavailable. Insert an image file instead.',
     }),

@@ -377,9 +377,6 @@ export async function mountEditor(
       spellReplace: async () => unsupported('Native spelling replacement'),
       spellLanguages: async () => ({ active: [navigator.language], available: [] }),
       spellSetLanguages: async () => ({ active: [navigator.language], available: [] }),
-      onMcpCommand: noEvent,
-      reportMcpResult: () => unsupported('Desktop automation'),
-      signalMcpReady: () => {},
       getRecentFiles: async () => [], // The suite home owns browser recents.
       pickImage: common.pickImageData,
       fontMetrics: async () => null, // Canvas + bundled metric-compatible fonts remain available.

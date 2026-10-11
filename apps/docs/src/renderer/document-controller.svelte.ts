@@ -291,8 +291,6 @@ import {
 } from './file-actions'
 import { cancelPhasedContent, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
-import { runHeadlessDocumentExport } from './headless-export'
-import { installMcpBridge } from './mcp-bridge'
 import { clampDocsZoom, nextDocsZoom, stepDocsZoom, type ZoomFitMode } from './wheel-zoom'
 import {
   allocateListNumId as allocateListNumIdImpl,
@@ -3151,14 +3149,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   $effect(() => {
-    void [tornDown, editor]
-    return untrack(() => {
-      if (tornDown || !editor) return
-      return installMcpBridge({ getCtx: () => fileCtxRef.current, host })
-    })
-  })
-
-  $effect(() => {
     void [doc]
     return untrack(() => {
       setLiveDocCjk(null)
@@ -4081,32 +4071,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         __exportImages: exportImages,
         __openPagePreview: () => setShowPagePreview(true),
       })
-    })
-  })
-
-  const headlessExportStartedRef = { current: false }
-
-  $effect(() => {
-    void [exportPdf, exportHtml]
-    return untrack(() => {
-      if (headlessExportStartedRef.current) return
-      headlessExportStartedRef.current = true
-      void (async () => {
-        const target = await host.consumeHeadlessExport()
-        if (!target) return
-        const report = await runHeadlessDocumentExport(
-          target.outPath,
-          // A failed open falls back to an untitled blank document (filePath
-          // null); exporting that would hand the CLI a blank PDF and call it
-          // success, so only a document that came from disk counts as ready.
-          () => {
-            const doc = fileCtxRef.current.doc
-            return { opened: typeof doc?.filePath === 'string', failed: doc?.filePath === null }
-          },
-          target.format === 'html' ? exportHtml : exportPdf,
-        )
-        host.headlessExportDone(report)
-      })()
     })
   })
 
@@ -8021,9 +7985,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get documentCommands() {
       return documentCommands
-    },
-    get headlessExportStartedRef() {
-      return headlessExportStartedRef
     },
     get closePrintDialog() {
       return closePrintDialog
