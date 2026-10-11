@@ -12,8 +12,6 @@ export default defineConfig({
       '@gladoffice/docx-engine/lazy-media': local('../docx-engine/src/lazy-media.ts'),
       '@gladoffice/docx-engine': local('../docx-engine/src/index.ts'),
       '@gladoffice/font-metrics': local('../font-metrics/src/index.ts'),
-      '@gladoffice/ai-provider/browser': local('../ai-provider/src/browser.ts'),
-      '@gladoffice/ai-provider': local('../ai-provider/src/index.ts'),
       '@gladoffice/i18n': local('../i18n/src/index.ts'),
     },
   },

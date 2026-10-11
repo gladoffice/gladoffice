@@ -22,8 +22,6 @@
       "@gladoffice/pptx-ops/font-size": ["../pptx-ops/src/font-size.ts"],
       "@gladoffice/xlsx-gateway/*": ["../xlsx-gateway/src/*"],
       "@gladoffice/font-metrics": ["../font-metrics/src/index.ts"],
-      "@gladoffice/ai-provider": ["../ai-provider/src/index.ts"],
-      "@gladoffice/ai-provider/browser": ["../ai-provider/src/browser.ts"],
       "@gladoffice/i18n": ["../i18n/src/index.ts"],
       "@gladoffice/docs-core/*": ["../docs-core/src/*"],
       "@gladoffice/pptx-render/preset-geometry": ["../pptx-render/src/preset-geometry.ts"],

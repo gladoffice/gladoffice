@@ -87,7 +87,6 @@
       },
       "devDependencies": {
         "@gladoffice/agent-core": "*",
-        "@gladoffice/ai-provider": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ui": "*",
@@ -164,7 +163,6 @@
       "dependencies": {
         "@fluentui/react-icons": "^2.0.333",
         "@gladoffice/agent-core": "*",
-        "@gladoffice/ai-provider": "*",
         "@gladoffice/ai-web": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/i18n": "*",
@@ -236,17 +234,6 @@
     "packages/agent-core": {
       "name": "@gladoffice/agent-core",
       "version": "0.1.0",
-      "devDependencies": {
-        "typescript": "^5.9.3",
-        "vitest": "^4.1.11",
-      },
-    },
-    "packages/ai-provider": {
-      "name": "@gladoffice/ai-provider",
-      "version": "0.1.0",
-      "dependencies": {
-        "@gladoffice/agent-core": "*",
-      },
       "devDependencies": {
         "typescript": "^5.9.3",
         "vitest": "^4.1.11",
@@ -351,7 +338,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/agent-core": "*",
-        "@gladoffice/ai-provider": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/font-metrics": "*",
         "@gladoffice/i18n": "*",
@@ -989,8 +975,6 @@
     "@nodable/entities": ["@nodable/entities@3.0.0", "", {}, "sha512-8L9xFeTYKhm49xfIypoe2W5wV1m/3Z58kT+7kR9A8OyFxcPduI4VmxaUMQyKYrRjUoLLSXv6EKKID5Tvj9cUVw=="],
 
     "@gladoffice/agent-core": ["@gladoffice/agent-core@workspace:packages/agent-core"],
-
-    "@gladoffice/ai-provider": ["@gladoffice/ai-provider@workspace:packages/ai-provider"],
 
     "@gladoffice/ai-web": ["@gladoffice/ai-web@workspace:packages/ai-web"],
 

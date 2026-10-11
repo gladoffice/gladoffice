@@ -2,5 +2,4 @@
 export * from './types'
 export * from './client'
 export * from './settings'
-export * from './legacy'
 export * from './panel'

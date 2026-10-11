@@ -14,7 +14,7 @@ Markdown remote images display local placeholders while preserving their authore
 
 - Password-encrypted DOCX opening/saving, desktop Zotero, native spelling dictionary management, native command-line automation and OS-path operations are unavailable.
 - Print uses the browser dialog. Automatic PDF bytes, mixed-paper PDF merging, page-image export, native HTML-to-DOCX layout conversion and HTML altChunk conversion are unavailable. Source OOXML remains preserved; unsupported altChunk contents may not render completely.
-- Legacy filesystem AI attachments and cloud-account image/search tools are unavailable. BYOK streaming/chat uses `@gladoffice/ai-web`; the suite's AI settings own provider keys.
+- Legacy filesystem AI attachments and cloud-account image/search tools are unavailable. AI runs through the shell's agent dock; the suite's AI settings own provider keys.
 - OS-local font metrics fall back to the existing browser canvas measurements and bundled fonts. Optional browser Local Font Access remains user-initiated.
 - Browser files remain browser-local. They are not filesystem paths, even where a legacy display field is named `path`.
 

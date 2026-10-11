@@ -9,8 +9,6 @@
       // resolve sibling source packages by path (worktree-safe, see apps/docs/tsconfig.json)
       "@gladoffice/docx-engine": ["../docx-engine/src/index.ts"],
       "@gladoffice/font-metrics": ["../font-metrics/src/index.ts"],
-      "@gladoffice/ai-provider": ["../ai-provider/src/index.ts"],
-      "@gladoffice/ai-provider/browser": ["../ai-provider/src/browser.ts"],
       "@gladoffice/agent-core": ["../agent-core/src/index.ts"],
       "@gladoffice/i18n": ["../i18n/src/index.ts"],
       "@gladoffice/pptx-render/preset-geometry": ["../pptx-render/src/preset-geometry.ts"],

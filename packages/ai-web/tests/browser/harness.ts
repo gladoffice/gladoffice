@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /// <reference types="vite/client" />
 import { setConfiguration, getConfiguration, forgetConfiguration } from '../../src/settings'
-import { createLegacyAiBridge } from '../../src/legacy'
+import { complete } from '../../src/client'
 
-const bridge = createLegacyAiBridge()
 let storageAttempts = 0
 const harness = {
   set: setConfiguration,
@@ -21,8 +20,19 @@ const harness = {
     })
   },
   storageAttempts: () => storageAttempts,
-  chat: () =>
-    bridge.aiChat({ system: '', user: 'Synthetic acceptance request', settings: {} as never }),
+  async chat(): Promise<{ ok: boolean; content?: string }> {
+    const config = await getConfiguration()
+    if (!config) return { ok: false }
+    try {
+      const response = await complete(config, {
+        system: '',
+        messages: [{ role: 'user', text: 'Synthetic acceptance request' }],
+      })
+      return { ok: true, content: response.text }
+    } catch {
+      return { ok: false }
+    }
+  },
   addOpaquePreview() {
     const frame = document.createElement('iframe')
     frame.name = 'opaque-preview'

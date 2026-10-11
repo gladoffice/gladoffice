@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@gladoffice/agent-core": "*",
-    "@gladoffice/ai-provider": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/font-metrics": "*",
     "@gladoffice/i18n": "*",

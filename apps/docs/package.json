@@ -13,7 +13,6 @@
   "devDependencies": {
     "@gladoffice/agent-core": "*",
     "@gladoffice/i18n": "*",
-    "@gladoffice/ai-provider": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/ui": "*",
     "@tiptap/core": "3.31.0",
