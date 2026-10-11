@@ -111,19 +111,6 @@ export function csvSheetById(runtime: UniverRuntime | null, sheetId?: string): C
   return worksheet ? (worksheet as unknown as CsvWorksheet) : null
 }
 
-export function sheetHasFormulas(sheet: CsvWorksheet): boolean {
-  let found = false
-  sheet
-    .getSheet()
-    .getCellMatrix()
-    .forValue((_row, _column, cell) => {
-      if (!cell?.f) return undefined
-      found = true
-      return false
-    })
-  return found
-}
-
 export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)

@@ -28,7 +28,6 @@ export const vi = {
   aiToolReadCellsCount: 'Đọc {count} ô',
   aiToolPropose: 'Tạo kế hoạch thay đổi',
   aiToolCreateDocument: 'Tạo tệp mới',
-  aiToolCreatedDocument: 'Đã tạo {name}',
   aiToolFindCells: 'Tìm ô',
   aiToolFindCellsOf: 'Đã tìm thấy "{query}" ({count} kết quả khớp)',
   aiToolFindErrors: 'Đã quét tìm lỗi công thức (tìm thấy {count} lỗi)',

@@ -11,7 +11,6 @@ import type {
   AgentToolCapability,
   AgentToolDef,
   EditorContext,
-  OfficeFile,
   Reply,
   ToolExecution,
   UndoStatus,
@@ -198,7 +197,7 @@ export function createSheetsAgentSurface(
 
   function tools(): AgentToolCapability[] {
     return [
-      ...WORKBOOK_TOOLS.filter((tool) => tool.name !== 'create_document').map((tool) => ({
+      ...WORKBOOK_TOOLS.map((tool) => ({
         tool,
         effect: tool.name === 'propose_operations' ? ('edit' as const) : ('read' as const),
       })),

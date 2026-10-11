@@ -2,13 +2,7 @@
 // Modified by GladOffice.
 import { z } from 'zod'
 
-import {
-  HEADER_FOOTER_PICTURE_POSITION,
-  MAX_CREATE_DOCUMENT_CONTENT_CHARS,
-  MAX_CREATE_DOCUMENT_TITLE_CHARS,
-  MAX_CSV_EXPORT_CHARS,
-  MAX_SAVE_EDITS,
-} from './ipc-channels'
+import { HEADER_FOOTER_PICTURE_POSITION, MAX_SAVE_EDITS } from './ipc-channels'
 import { ADDABLE_SHAPE_TYPES } from '@gladoffice/xlsx-gateway/shared/shape-types'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
 import {
@@ -1891,99 +1885,9 @@ export interface WorkbookExportCsvRequest {
 
 type WorkbookExportCsvResult = { canceled: true } | { canceled: false; path: string }
 
-/// AI create_document: a new standalone file written into the default save
-/// folder (no dialog) under a unique sanitized name and opened in a new tab.
-/// xlsx/csv carry one worksheet's serialized CSV in content (the renderer
-/// reads the grid, mirroring the manual CSV export); docx/pdf/md carry
-/// AI-authored HTML/Markdown, routed by the shell into the docs-owned
-/// creation flow (#960).
-export const workbookCreateDocumentRequestSchema = z
-  .object({
-    type: z.enum(['xlsx', 'csv', 'docx', 'pdf', 'md', 'html']),
-    title: z.string().min(1).max(MAX_CREATE_DOCUMENT_TITLE_CHARS),
-    content: z.string().min(1).max(MAX_CSV_EXPORT_CHARS),
-    /// xlsx only: the worksheet name inside the created workbook (the source
-    /// sheet's name, so it already satisfies Excel's naming rules).
-    sheetName: z.string().min(1).max(31).optional(),
-  })
-  .strict()
-  .superRefine((request, ctx) => {
-    if (
-      request.type !== 'xlsx' &&
-      request.type !== 'csv' &&
-      request.content.length > MAX_CREATE_DOCUMENT_CONTENT_CHARS
-    ) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['content'],
-        message: `content must not exceed ${MAX_CREATE_DOCUMENT_CONTENT_CHARS} characters for docx/pdf/md`,
-      })
-    }
-  })
-
-/// Loose result shape (ok: boolean, not a literal union) so the shell can
-/// wire the docs-owned creator in directly — its CreateDocumentResult is
-/// structurally identical.
-export const workbookCreateDocumentResultSchema = z
-  .object({
-    ok: z.boolean(),
-    path: z.string().min(1).optional(),
-    error: z.string().optional(),
-  })
-  .strict()
-
-export type WorkbookCreateDocumentRequest = z.infer<typeof workbookCreateDocumentRequestSchema>
-export type WorkbookCreateDocumentResult = z.infer<typeof workbookCreateDocumentResultSchema>
-
-// ---- Chat attachments (local files fed to the agent via tools; same structure
-// as apps/docs) ----
-
-export interface AttachmentMeta {
-  /** Absolute local path; the file never leaves the machine */
-  path: string
-  name: string
-  /** Lowercase extension, no dot */
-  ext: string
-  sizeBytes: number
-}
-
-export interface AttachmentAddResult {
-  accepted: AttachmentMeta[]
-  /** Per-file rejection reason (too large/unsupported type/unreadable) */
-  rejected: string[]
-}
-
-export interface AttachmentReadResult {
-  ok: boolean
-  error?: string
-  name?: string
-  /** Total character count of the extracted text */
-  totalChars?: number
-  /** The requested chunk */
-  text?: string
-  offset?: number
-}
-
-/** Raw bytes of an image attachment (multimodal input) */
-export interface AttachmentImageResult {
-  ok: boolean
-  /** raw base64 (no data: prefix) */
-  base64?: string
-  mime?: string
-  error?: string
-}
-
 type UiTheme = 'light' | 'dark' | 'system'
 
-/**
- * Document page theme preference (#1811): what the editors' canvas/paper does
- * relative to the UI theme. 'follow' keeps the previous single-theme behavior.
- */
-type DocTheme = 'follow' | 'light' | 'dark'
-
 export interface DesktopApi {
-  /** current UI language (persisted by the shell in app-settings.json) */
-  getLanguage(): Promise<'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'de' | 'es' | 'th' | 'id' | 'ru' | 'ar'>
   /** language switched from the shell home page */
   onLanguageChanged(
     handler: (
@@ -1992,20 +1896,8 @@ export interface DesktopApi {
   ): () => void
   /** theme switched from the shell home page */
   onThemeChanged(handler: (theme: UiTheme) => void): () => void
-  /** current document page theme preference (#1811, persisted by the shell in app-settings.json) */
-  getDocumentTheme(): Promise<DocTheme>
-  /** document page theme switched from the shell home page */
-  onDocumentThemeChanged(handler: (theme: DocTheme) => void): () => void
   /** AI panel text size + chat-input spellcheck (Settings → General in the shell) */
   getAiPanelPrefs(): Promise<AiPanelPrefs>
-  setAiPanelPrefs(patch: Partial<AiPanelPrefs>): Promise<AiPanelPrefs>
-  onAiPanelPrefsChanged(handler: (prefs: AiPanelPrefs) => void): () => void
-  /**
-   * the user pressed the shell chrome (tab strip) or started dragging the
-   * window — no DOM event or blur reaches this view, so the shell relays the
-   * press for dismissing open popovers
-   */
-  onChromePressed(handler: () => void): () => void
   selectWorkbook(): Promise<WorkbookFile | null>
   /** multi-select xlsx picker; each file opens a secondary sidecar session for merge reads */
   selectWorkbooksForMerge(): Promise<WorkbookFile[] | null>
@@ -2031,86 +1923,18 @@ export interface DesktopApi {
   /// null when the source vanished between listing and capture.
   captureScreenSource(request: ScreenCaptureRequest): Promise<ScreenCaptureResult | null>
   saveWorkbookEdits(request: WorkbookSaveRequest): Promise<WorkbookSaveResult>
-  /// Rename a still-untitled workbook after AI-generated content (no-op unless
-  /// the file still carries the shell's auto-created untitled name).
-  autoRenameWorkbook(
-    sessionId: string,
-    baseName: string,
-  ): Promise<{ renamed: boolean; name?: string }>
   exportPdf(request: WorkbookExportPdfRequest): Promise<WorkbookExportPdfResult>
   printWorkbook(request: WorkbookExportPdfRequest): Promise<WorkbookPrintResult>
   exportCsv(request: WorkbookExportCsvRequest): Promise<WorkbookExportCsvResult>
-  /// AI create_document: write a new standalone file into the default save
-  /// folder (no dialog) and open it in a new tab.
-  createDocument(request: WorkbookCreateDocumentRequest): Promise<WorkbookCreateDocumentResult>
   closeWorkbook(sessionId: string): Promise<void>
   openExternal(url: string): Promise<void>
-  /// Application-menu File commands (Open/Save/Save As); returns unsubscribe.
-  onMenuAction(callback: (action: MenuAction) => void): () => void
-  /// The open workbook was renamed on disk (renamed in the shell Home list);
-  /// emits the new file name.
-  onWorkbookRenamed(callback: (newName: string) => void): () => void
   /// Mirrors the pending-edit badge to the main process for the close guard.
   notifyPendingEdits(count: number): void
   /// The shell asks for the workbook's bytes (a save, or with `background` its
   /// recovery copy); reply via reportCloseSaveResult.
   onCloseSaveRequest(callback: (request?: { background?: boolean }) => void): () => void
   reportCloseSaveResult(ok: boolean): void
-  /// Returns true once when this tab was opened via "New Spreadsheet" from the
-  /// shell home.
-  consumeNewBlankWorkbook(): Promise<boolean>
   /// Is a shell-queued workbook path still waiting to be opened? (The shell's
   /// 'open' nudge loop can time out on slow cold starts; the renderer pulls.)
   hasQueuedWorkbook(): Promise<boolean>
-  /// Web search (main-process Serper/DuckDuckGo, shared with docs/slides)
-  webSearch(query: string, maxResults?: number): Promise<WebSearchResult>
-  /// Image search (same shared main-process channel as docs/slides)
-  imageSearch(query: string, maxResults?: number): Promise<ImageSearchResponse>
-  /// AI image generation through the configured media provider
-  generateImage(op: { prompt: string; aspectRatio?: string }): Promise<GenerateImageResult>
-  /// Downloads an image URL in the main process (SSRF-guarded); null on failure
-  fetchImage(url: string): Promise<{ base64: string; mime: string } | null>
-  /// Chat attachments: multi-select file dialog (returns null on cancel)
-  pickAttachments(): Promise<AttachmentAddResult | null>
-  /// Validates dropped paths and returns attachment metadata
-  addAttachmentPaths(paths: string[]): Promise<AttachmentAddResult>
-  /// Persists a clipboard-pasted image (no local path) to a temp file and adds it
-  /// as an attachment
-  addPastedImage(data: ArrayBuffer, ext: string): Promise<AttachmentAddResult>
-  /// Reads one chunk of an attachment's extracted text
-  readAttachment(path: string, offset: number, maxChars: number): Promise<AttachmentReadResult>
-  /// Reads an image attachment as base64 for multimodal input (≤5MB)
-  readAttachmentImage(path: string): Promise<AttachmentImageResult>
-  /// Absolute path of a File dropped onto the window (Electron webUtils)
-  getPathForFile(file: File): string
-}
-
-export type MenuAction =
-  'open' | 'save' | 'save-as' | 'print' | 'export-pdf' | 'export-csv' | 'undo' | 'redo'
-
-export interface WebSearchResult {
-  results: Array<{ title: string; url: string; snippet: string }>
-  answer?: string
-  method: string
-  /** failure reason when method === 'error' */
-  error?: string
-}
-
-export interface ImageSearchResponse {
-  images: Array<{
-    title: string
-    imageUrl: string
-    sourceUrl: string
-    source: string
-    width?: number
-    height?: number
-  }>
-  method: string
-  /** failure reason when method === 'error' */
-  error?: string
-}
-
-export interface GenerateImageResult {
-  url?: string
-  error?: string
 }

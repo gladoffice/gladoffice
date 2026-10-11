@@ -27,7 +27,6 @@ export const th = {
   aiToolReadCellsCount: 'อ่านเซลล์ {count} เซลล์',
   aiToolPropose: 'สร้างตัวอย่างการเปลี่ยนแปลง',
   aiToolCreateDocument: 'สร้างไฟล์ใหม่',
-  aiToolCreatedDocument: 'สร้าง {name} แล้ว',
   aiToolFindCells: 'ค้นหาเซลล์',
   aiToolFindCellsOf: 'ค้นหา "{query}" ({count} รายการที่ตรงกัน)',
   aiToolFindErrors: 'สแกนข้อผิดพลาดของสูตร ({count} รายการ)',

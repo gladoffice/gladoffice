@@ -28,7 +28,6 @@ export const nl = {
   aiToolReadCellsCount: '{count} cellen lezen',
   aiToolPropose: 'Wijzigingsvoorbeeld maken',
   aiToolCreateDocument: 'Nieuw bestand maken',
-  aiToolCreatedDocument: '{name} aangemaakt',
   aiToolFindCells: 'Cellen zoeken',
   aiToolFindCellsOf: 'Gezocht naar "{query}" ({count} overeenkomsten)',
   aiToolFindErrors: 'Formulefouten gescand ({count})',

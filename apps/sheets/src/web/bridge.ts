@@ -185,7 +185,6 @@ export async function createSheetsBridge(context: EditorContext) {
       return null
     },
     hasQueuedWorkbook: async () => queued,
-    consumeNewBlankWorkbook: async () => false,
     selectWorkbooksForMerge: async () =>
       openSources(await context.platform.files.open({ accept: ['.xlsx'], multiple: true })),
     // Dock attachments arrive as bytes; csv/tsv/xls convert like a normal open.
@@ -253,16 +252,6 @@ export async function createSheetsBridge(context: EditorContext) {
       sessions.delete(id)
       await client.close(id)
     },
-    autoRenameWorkbook: async (_id: string, name: string) => {
-      // a macro-enabled workbook keeps its extension
-      const extension = /\.xlsm$/i.test(current.file.name) ? '.xlsm' : '.xlsx'
-      current.file = {
-        ...current.file,
-        name: /\.xls[xm]$/i.test(name) ? name : `${name}${extension}`,
-      }
-      context.onTitle(current.file.name)
-      return { renamed: true, name: current.file.name }
-    },
     notifyPendingEdits: (count: number) => {
       if (count > 0) context.onDirty(true)
     },
@@ -273,11 +262,11 @@ export async function createSheetsBridge(context: EditorContext) {
       } else
         saveReject?.(new Error('The spreadsheet could not be serialized. Your edits remain open.'))
     },
-    createDocument: services.unsupported(
-      'Creating another document inside this editor; use the suite Home action',
-    ),
-    readLocalImage: async ({ path }: { path: string }) => services.api.readAttachmentImage(path),
-    fetchImage: services.unsupported('Remote image downloads; open a local image instead'),
+    readLocalImage: async ({ path }: { path: string }) => {
+      const image = await services.readImage(path)
+      if (!image) throw new Error('Image attachment is unavailable.')
+      return image
+    },
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
       const bytes = await pagesToPdf(request)
@@ -301,12 +290,7 @@ export async function createSheetsBridge(context: EditorContext) {
         : { canceled: true as const }
     },
   }
-  for (const name of [
-    'onMenuAction',
-    'onWorkbookRenamed',
-    'onSidecarCrashed',
-    'onCloseSaveRequest',
-  ])
+  for (const name of ['onSidecarCrashed', 'onCloseSaveRequest'])
     Object.assign(api, {
       [name]: (handler: (value: unknown) => void) => services.subscribe(name, handler),
     })

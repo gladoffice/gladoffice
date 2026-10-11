@@ -26,7 +26,6 @@ export const zh = {
   aiToolReadCellsCount: '读取 {count} 个单元格',
   aiToolPropose: '生成变更预览',
   aiToolCreateDocument: '新建文件',
-  aiToolCreatedDocument: '已创建 {name}',
   aiToolFindCells: '查找单元格',
   aiToolFindCellsOf: '查找 "{query}"（{count} 个匹配）',
   aiToolFindErrors: '扫描公式错误（{count} 个）',

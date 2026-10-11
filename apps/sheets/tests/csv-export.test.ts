@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 
 import { parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
@@ -12,9 +10,6 @@ import {
   serializeActiveSheetCsv,
   withoutFormulaView,
 } from '../src/renderer/csv-export'
-
-const here = dirname(fileURLToPath(import.meta.url))
-const read = (rel: string) => readFileSync(join(here, '..', rel), 'utf8')
 
 describe('csvField', () => {
   it('passes plain text through unquoted', () => {
@@ -117,8 +112,13 @@ describe('withoutFormulaView', () => {
 })
 
 describe('Export CSV wiring', () => {
-  it('dispatches the menu action into handleExportCsv', () => {
-    const appSrc = read('src/renderer/App.tsx')
-    expect(appSrc).toMatch(/action === 'export-csv'[\s\S]{0,80}handleExportCsvImpl/)
+  it('the File menu command export-csv runs the CSV export', () => {
+    const handleExportCsv = vi.fn(async () => {})
+    const ctx = {
+      univerRef: { current: { univerAPI: { getActiveWorkbook: () => null } } },
+      handleExportCsv,
+    }
+    handleRibbonCommand(ctx as never, 'export-csv')
+    expect(handleExportCsv).toHaveBeenCalledOnce()
   })
 })

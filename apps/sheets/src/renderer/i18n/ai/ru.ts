@@ -28,7 +28,6 @@ export const ru = {
   aiToolReadCellsCount: 'Чтение {count} ячеек',
   aiToolPropose: 'Создание предварительного просмотра изменений',
   aiToolCreateDocument: 'Создание нового файла',
-  aiToolCreatedDocument: 'Создан {name}',
   aiToolFindCells: 'Поиск ячеек',
   aiToolFindCellsOf: 'Поиск «{query}» ({count} совпадений)',
   aiToolFindErrors: 'Поиск ошибок в формулах ({count})',

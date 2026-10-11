@@ -27,7 +27,6 @@ export const pl = {
   aiToolReadCellsCount: 'Odczyt {count} komórek',
   aiToolPropose: 'Tworzenie podglądu zmian',
   aiToolCreateDocument: 'Utwórz nowy plik',
-  aiToolCreatedDocument: 'Utworzono {name}',
   aiToolFindCells: 'Wyszukaj komórki',
   aiToolFindCellsOf: 'Wyszukano „{query}” ({count} dopasowań)',
   aiToolFindErrors: 'Skanowanie błędów formuł ({count})',

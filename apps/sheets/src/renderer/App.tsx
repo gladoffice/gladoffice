@@ -164,11 +164,10 @@ import {
   type DataExtent,
 } from './ai/selection-scope'
 import { isSelectionDrag, type Point, type SelectionAskAnchor } from './ai/selection-ask'
-import { createAiDocument } from './ai/create-document'
 import { createWorkbookSkill } from './ai/workbook-skill'
 import { findWorkbookCells, selectWorkbookRange } from './ai/workbook-search'
 import { traceWorkbookDependents, traceWorkbookPrecedents } from './ai/formula-audit'
-import type { MenuAction, WorkbookFile, WorkbookVisualObject } from '../shared/desktop-api'
+import type { WorkbookFile, WorkbookVisualObject } from '../shared/desktop-api'
 import type { StructuralJournalOp } from './edit-journal'
 import {
   AUTO_FILL_COMMAND,
@@ -622,7 +621,6 @@ export function App({
   const [timelines, setTimelines] = useState<readonly TimelineUiState[]>([])
   /// Non-null while the "Insert Timeline" field picker is open.
   const [timelinePicker, setTimelinePicker] = useState<TimelinePickerState | null>(null)
-  const menuActionRef = useRef<(action: MenuAction) => void>(() => {})
   const closeSaveRef = useRef<(background: boolean) => Promise<void>>(() => Promise.resolve())
   const commitActiveEditor = useCallback(async (): Promise<boolean> => {
     const editor = univerRef.current?.univerAPI.getActiveWorkbook() as
@@ -757,15 +755,6 @@ export function App({
   /** The shell can repeat its queued-open nudge while the renderer starts.
    * Only one picker/open request may own the workbook session at a time. */
   const workbookOpeningRef = useRef(false)
-  // File renamed externally (in the shell Home list) → sync the title-bar file
-  // name (the save path is synced by the main process)
-  useEffect(
-    () =>
-      window.desktopApi?.onWorkbookRenamed?.((newName) => {
-        setWorkbookFile((prev) => (prev ? { ...prev, name: newName } : prev))
-      }) ?? (() => undefined),
-    [],
-  )
 
   // The sidecar process died, so every session id this tab holds is unknown
   // to the replacement. Record the crash: the next range read re-opens the
@@ -854,7 +843,6 @@ export function App({
       traceDependents: (sheetId, address) =>
         traceWorkbookDependents(readContext(), sheetId, address),
       proposeOperations,
-      createDocument: (request) => createAiDocument({ univerRef, lazyWorkbookRef }, request),
     }
   }
 
@@ -996,7 +984,6 @@ export function App({
       crossHighlightRef.current?.refresh()
     }
     const offThemeChanged = window.desktopApi?.onThemeChanged?.(applyUniverDark)
-    const offDocThemeChanged = window.desktopApi?.onDocumentThemeChanged?.(applyUniverDark)
     prefersDark.addEventListener('change', applyUniverDark)
     // Undo/redo stack occupancy: the QAT buttons grey out when there is nothing to apply
     const undoRedoService = runtime.univer.__getInjector().get(IUndoRedoService)
@@ -1049,9 +1036,6 @@ export function App({
     // Hold the formula engine's per-chunk recalculation while file data streams
     // in; one merged cycle follows once the chunks stop.
     installFormulaStreamHold(runtime)
-    // The window always starts blank now; still consume the one-shot
-    // new-blank flag so it doesn't leak into the next workbook open.
-    void window.desktopApi?.consumeNewBlankWorkbook?.()
     // Pull any shell-queued workbook ourselves: the shell's 'open' nudge loop
     // gives up after 30s, and on slow dev cold starts Univer mounts later than
     // that — the tab would strand as a blank in-memory workbook (no save, no
@@ -2123,11 +2107,7 @@ export function App({
         }
       },
     )
-    // File-menu accelerators (⌘O/⌘S/⇧⌘S) arrive from the main process.
-    const unsubscribeMenu =
-      window.desktopApi?.onMenuAction((action) => menuActionRef.current(action)) ??
-      (() => undefined)
-    // Close guard chose Save: run the journal save and report the outcome.
+    // The shell asks for the bytes: run the journal save and report the outcome.
     const unsubscribeCloseSave =
       window.desktopApi?.onCloseSaveRequest?.(
         (request) => void closeSaveRef.current(request?.background === true),
@@ -2288,10 +2268,8 @@ export function App({
       },
     )
     return () => {
-      unsubscribeMenu()
       unsubscribeCloseSave()
       offThemeChanged?.()
-      offDocThemeChanged?.()
       undoRedoSub.unsubscribe()
       findRevealDispose()
       gridGrowthDispose()
@@ -3369,32 +3347,6 @@ export function App({
       label: t('appColumnLabel', { col: columnLabel(start + offset) }),
       colIndex: start + offset,
     }))
-  }
-
-  menuActionRef.current = (action) => {
-    if (action !== 'open' && (openingWorkbook || workbookOpeningRef.current)) return
-    if (action === 'open') {
-      void handleInspectWorkbook()
-    } else if (action === 'print') {
-      void handlePrintImpl(pageLayoutContext())
-    } else if (action === 'export-pdf') {
-      void handleExportPdfImpl(pageLayoutContext())
-    } else if (action === 'export-csv') {
-      void handleExportCsvImpl(csvExportContext())
-    } else if (action === 'undo' || action === 'redo') {
-      // The shell's own text fields (AI prompt, dialog inputs) keep native
-      // text undo; everywhere else ⌘Z means workbook history.
-      const active = document.activeElement
-      if (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement) {
-        document.execCommand(action)
-      } else if (action === 'undo') {
-        void univerRef.current?.univerAPI.undo()
-      } else {
-        void univerRef.current?.univerAPI.redo()
-      }
-    } else {
-      void handleSave(action)
-    }
   }
 
   /// Re-renders the floating visuals after a journal mutation (edits and

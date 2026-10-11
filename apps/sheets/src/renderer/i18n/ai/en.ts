@@ -28,7 +28,6 @@ export const en = {
   aiToolReadCellsCount: 'Read {count} cells',
   aiToolPropose: 'Build change plan',
   aiToolCreateDocument: 'Create new file',
-  aiToolCreatedDocument: 'Created {name}',
   aiToolFindCells: 'Find cells',
   aiToolFindCellsOf: 'Found "{query}" ({count} matches)',
   aiToolFindErrors: 'Scanned for formula errors ({count} found)',
