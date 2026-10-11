@@ -5,7 +5,8 @@ import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import Chrome from '../src/chrome/Chrome.svelte'
-import { FUNCTION_CATEGORIES } from '../src/chrome/commands'
+import { FUNCTION_CATEGORIES, RIBBON } from '../src/chrome/commands'
+import { SheetsChrome } from '../src/chrome/store.svelte'
 import { formatNumber, parseNumber } from '../src/renderer/i18n/numbers'
 import { strings } from '../src/renderer/i18n/strings'
 import { PAPER_SIZES, paperName } from '../src/renderer/paper-sizes'
@@ -50,6 +51,36 @@ describe('dictionary labels', () => {
 
   it('Formulas offers no Recently Used category that would list everything', () => {
     expect(FUNCTION_CATEGORIES.map(([label]) => label)).not.toContain('appFnCatRecentlyUsed')
+  })
+})
+
+describe('Formulas > Use in Formula', () => {
+  it("lists the workbook names and the active sheet's own, nothing scoped elsewhere", () => {
+    const chrome = new SheetsChrome('en')
+    chrome.actions = {
+      ...chrome.actions,
+      definedNames: () => ({
+        names: [
+          { name: 'Rate', ref: '=A1', scopeSheetId: null, scopeLabel: 'Workbook' },
+          { name: 'Local', ref: '=B1', scopeSheetId: 's1', scopeLabel: 'Sheet1' },
+          { name: 'Other', ref: '=C1', scopeSheetId: 's2', scopeLabel: 'Sheet2' },
+        ],
+        sheets: [],
+        activeSheetId: 's1',
+      }),
+    }
+    const formulas = RIBBON.find((tab) => tab.id === 'Formulas')!
+    const items = formulas
+      .groups(chrome.context)
+      .flatMap((group) => group.items)
+      .flatMap((item) => (item.kind === 'box' ? item.items : [item]))
+    const useInFormula = items.find(
+      (item) => item.kind === 'row-menu' && item.label === 'appUseInFormula',
+    )
+    expect(useInFormula?.kind === 'row-menu' && useInFormula.options(chrome.context)).toEqual([
+      { value: 'use-in-formula:Rate', label: 'Rate' },
+      { value: 'use-in-formula:Local', label: 'Local' },
+    ])
   })
 })
 

@@ -46,6 +46,7 @@ function context(selectedChart: SelectedChartRibbon | null): RibbonContext {
     s: { ...EMPTY_SNAPSHOT, openingWorkbook: false, selectedChart },
     t: translator('en'),
     colors: { font: '#c00000', fill: '#fff2cc', border: '#000000' },
+    formulaNames: () => ['Sales'],
   }
 }
 

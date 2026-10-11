@@ -30,11 +30,13 @@
   const heading = $derived(
     dialog.kind === 'chart-text'
       ? t(
-          dialog.target === 'title'
-            ? 'appChartTitleEl'
-            : dialog.target === 'axis-category'
-              ? 'appCategoryAxisTitle'
-              : 'appValueAxisTitle',
+          (
+            {
+              title: 'appChartTitleEl',
+              'axis-category': 'appCategoryAxisTitle',
+              'axis-value': 'appValueAxisTitle',
+            } as const
+          )[dialog.target],
         )
       : dialog.kind === 'axis-size'
         ? t(dialog.axis === 'row' ? 'appRowHeight' : 'appColWidth')

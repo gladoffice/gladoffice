@@ -23,15 +23,14 @@ export interface RibbonContext {
   readonly t: Translate
   /// The ribbon's current font, fill and border colours (chrome-local, like Excel).
   readonly colors: { readonly font: string; readonly fill: string; readonly border: string }
+  /// Defined names a formula on the active sheet can use, read when a menu opens.
+  readonly formulaNames: () => readonly string[]
 }
 
 /** A label key, or a function of the context for labels that echo state. */
 export type Label = ChromeKey | ((c: RibbonContext) => string)
 /** The command a control runs; null runs nothing (e.g. Normal view while already normal). */
 export type Command = string | ((c: RibbonContext, event?: MouseEvent) => string | null)
-
-/** A menu entry; the shared MenuSelect renders it. */
-export type { MenuOption }
 
 interface Common {
   /// Hidden from the registry's rendering when false (contextual controls).
@@ -182,7 +181,6 @@ export type RibbonItem =
 export interface RibbonGroup {
   readonly label: Label
   readonly items: readonly RibbonItem[]
-  readonly ai?: boolean
 }
 
 export type RibbonTabId =
@@ -248,7 +246,7 @@ const select = (
 ): SelectMenu => ({ kind: 'select', label, tip, options: menu, pick, ...extra })
 
 /** AutoSum's functions, shared by Home > Editing and Formulas. */
-export const autoSumOptions = (c: RibbonContext): MenuOption[] =>
+const autoSumOptions = (c: RibbonContext): MenuOption[] =>
   options(c, [
     ['SUM', 'appFnSum'],
     ['AVERAGE', 'appFnAverage'],
@@ -281,7 +279,6 @@ const HOME: RibbonTab = {
   groups: () => [
     {
       label: 'appGroupAiAssistant',
-      ai: true,
       items: [
         {
           kind: 'ai-button',
@@ -793,22 +790,15 @@ const PAGE_LAYOUT: RibbonTab = {
           '⿴',
           (c) =>
             c.t('appMarginsTitle', {
-              value: c.s.pageLayout.margins
-                ? c.t(
-                    c.s.pageLayout.margins === 'normal'
-                      ? 'appMarginNormal'
-                      : c.s.pageLayout.margins === 'wide'
-                        ? 'appMarginWide'
-                        : 'appMarginNarrow',
-                  )
-                : c.t('appAsSavedInFile'),
+              value: c.t(
+                c.s.pageLayout.margins ? MARGIN_LABELS[c.s.pageLayout.margins] : 'appAsSavedInFile',
+              ),
             }),
           (c) =>
-            options(c, [
-              ['page-layout:margins:normal', 'appMarginNormal'],
-              ['page-layout:margins:wide', 'appMarginWide'],
-              ['page-layout:margins:narrow', 'appMarginNarrow'],
-            ]),
+            Object.entries(MARGIN_LABELS).map(([margins, label]) => ({
+              value: `page-layout:margins:${margins}`,
+              label: c.t(label),
+            })),
         ),
         largeMenu(
           'appOrientationLabel',
@@ -917,10 +907,21 @@ const PAGE_LAYOUT: RibbonTab = {
   ],
 }
 
-// ---- Formulas -----------------------------------------------------------------
+const MARGIN_LABELS = {
+  normal: 'appMarginNormal',
+  wide: 'appMarginWide',
+  narrow: 'appMarginNarrow',
+} as const satisfies Record<string, ChromeKey>
 
-/** Formulas > Use in Formula: filled when the menu opens, from the live workbook. */
-export const USE_IN_FORMULA = 'use-in-formula'
+const LEGEND_LABELS = {
+  right: 'appChartElLegendRight',
+  top: 'appChartElLegendTop',
+  bottom: 'appChartElLegendBottom',
+  left: 'appChartElLegendLeft',
+  none: 'appChartElLegendNone',
+} as const satisfies Record<string, ChromeKey>
+
+// ---- Formulas -----------------------------------------------------------------
 
 const FORMULAS: RibbonTab = {
   id: 'Formulas',
@@ -950,9 +951,12 @@ const FORMULAS: RibbonTab = {
         large('appNameManager', 'appNameManagerDetail', '🏷', 'name-manager-open'),
         box('row-stack', [
           { ...row('appDefineName', '🏷', 'appDefineName', 'name-manager-open'), caret: true },
-          rowMenu('appUseInFormula', 'ƒ', 'appUseInFormulaTitle', () => [
-            { value: USE_IN_FORMULA, label: '' },
-          ]),
+          rowMenu('appUseInFormula', 'ƒ', 'appUseInFormulaTitle', (c) => {
+            const names = c.formulaNames()
+            return names.length > 0
+              ? names.map((name) => ({ value: `use-in-formula:${name}`, label: name }))
+              : [{ value: 'name-manager-open', label: c.t('appNoNamesYet') }]
+          }),
           rowMenu('appCreateFromSelection', '⊞', 'appCreateFromSelectionTitle', (c) =>
             options(c, [
               ['create-names:top', 'appCreateNamesTopRow'],
@@ -1428,20 +1432,9 @@ function chartElementOptions(c: RibbonContext): MenuOption[] {
           },
         ]
       : []),
-    ...(['right', 'top', 'bottom', 'left', 'none'] as const).map((place) => ({
+    ...Object.entries(LEGEND_LABELS).map(([place, label]) => ({
       value: `chart-legend:${place}`,
-      label:
-        c.t(
-          place === 'right'
-            ? 'appChartElLegendRight'
-            : place === 'top'
-              ? 'appChartElLegendTop'
-              : place === 'bottom'
-                ? 'appChartElLegendBottom'
-                : place === 'left'
-                  ? 'appChartElLegendLeft'
-                  : 'appChartElLegendNone',
-        ) + check(activeLegend === place),
+      label: c.t(label) + check(activeLegend === place),
     })),
   ]
 }
@@ -1477,7 +1470,7 @@ export function registryCommands(c: RibbonContext): string[] {
       case 'select':
         for (const option of item.options(c)) {
           const value = item.pick ? item.pick(option.value, c) : option.value
-          if (value && value !== USE_IN_FORMULA) out.push(value)
+          if (value) out.push(value)
         }
         break
       case 'checks':

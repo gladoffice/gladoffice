@@ -22,7 +22,19 @@ export class SheetsChrome {
   /** The ribbon's font, fill and border colours (Excel keeps them per session). */
   colors = $state({ font: '#C00000', fill: '#FFF2CC', border: '#000000' })
   readonly t: Translate = $derived(translator(this.lang))
-  readonly context: RibbonContext = $derived({ s: this.snapshot, t: this.t, colors: this.colors })
+  readonly context: RibbonContext = $derived({
+    s: this.snapshot,
+    t: this.t,
+    colors: this.colors,
+    formulaNames: () => {
+      // Names scoped to another sheet resolve to #NAME? there; only workbook-scoped
+      // and active-sheet names are usable in a formula.
+      const data = this.actions.definedNames()
+      return data.names
+        .filter((entry) => entry.scopeSheetId === null || entry.scopeSheetId === data.activeSheetId)
+        .map((entry) => entry.name)
+    },
+  })
   /** Set by the controller on every render, so each call reaches its latest closures. */
   actions: ChromeActions = IDLE_ACTIONS
 
