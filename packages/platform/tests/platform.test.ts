@@ -130,6 +130,59 @@ describe('browser platform', () => {
     },
   )
 
+  it.each([
+    ['a macro workbook', 'book.xlsm', 'book.xlsx'],
+    ['a deck', 'deck.pptx', 'deck.pdf'],
+    ['a PDF', 'paper.pdf', 'paper.docx'],
+  ])('rejects %s saved under another extension before opening a writer', async (_, from, to) => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle(to)
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    const input = { ...file(), name: from, mimeType: mimeTypeForName(from) }
+    await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+      code: 'unsupported',
+    })
+    expect(handle.createWritable).not.toHaveBeenCalled()
+    expect(writer.write).not.toHaveBeenCalled()
+  })
+
+  it('rejects a workbook saved under a .csv name before opening a writer', async () => {
+    const { storage } = fixture()
+    const { handle } = mockHandle('People.CSV')
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    // xlsx bytes start with a zip header, never plain text
+    const input = { ...file(), name: 'People.xlsx', bytes: new Uint8Array([80, 75, 3, 4, 0, 0]) }
+    await expect(platform.files.save(input, { saveAs: true })).rejects.toMatchObject({
+      code: 'unsupported',
+      message: expect.stringContaining('does not convert'),
+    })
+    expect(handle.createWritable).not.toHaveBeenCalled()
+  })
+
+  it('lets plain text take another extension', async () => {
+    const { storage } = fixture()
+    const { handle, writer } = mockHandle('script.py')
+    const platform = createPlatform({
+      storage,
+      pickers: () => ({ showSaveFilePicker: async () => handle }),
+    })
+    const input = {
+      ...file(),
+      name: 'Untitled.txt',
+      bytes: new TextEncoder().encode('print(1)\n'),
+      mimeType: 'text/plain',
+    }
+    const saved = await platform.files.save(input, { saveAs: true })
+    expect(saved.name).toBe('script.py')
+    expect(writer.write).toHaveBeenCalledWith(input.bytes)
+  })
+
   it('Save As with a chosen format restricts the picker and rejects another extension before writing', async () => {
     const { storage } = fixture()
     const wrong = mockHandle('notes.docx')

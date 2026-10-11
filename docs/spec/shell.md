@@ -84,6 +84,10 @@ In right-to-left languages the order mirrors.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.
+  - Renaming is not converting: a picked name must keep the file's extension, in every
+    editor, before anything is written. Plain text (Code & Text) may take any name,
+    except RTF, which stays a document. Tests: `rejects a workbook saved under a .csv
+    name before opening a writer` and `lets plain text take another extension`.
 - **Save as type.** An editor that writes more than one format lists them
   (`EditorHandle.saveFormats`, sent to the shell as `save-formats` after mounting).
   Save As then first shows a dialog with a "Save as type" list, preselected on the
