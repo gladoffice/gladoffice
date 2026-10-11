@@ -51,8 +51,8 @@ export interface PageLayoutContext {
   setPendingEdits: (count: number) => void
   /// Re-renders the Page Break Preview overlay when page geometry changed.
   refreshPageBreakPreview?: () => void
-  /// Re-queues the floating visuals' install so a print right after load
-  /// (headless export) finds their frames; optional for callers without visuals.
+  /// Re-queues the floating visuals' install so a print right after load finds
+  /// their frames; optional for callers without visuals.
   requestVisualInstall?: () => void
   /// Page-setup edits run as set_page_setup ops through the shared executor.
   runOps: (
@@ -433,7 +433,7 @@ export async function handlePrint(ctx: PageLayoutContext): Promise<boolean> {
 
 /// The floating visuals of the sheet with their float DOM laid out. Install
 /// runs on a timer after load and after viewport changes, so an export that
-/// follows the load closely (headless) asks for it and waits for the frames
+/// follows the load closely asks for it and waits for the frames
 /// of every visual that is not deleted; visuals without a frame never
 /// install, hence the timeout.
 async function settledVisualFrames(
