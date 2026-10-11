@@ -441,3 +441,11 @@ it('Docs scoped replacement generations preserve legacy AI invalidation', async 
   expect(currentDocGeneration(second.controller.editor)).toBe(secondGeneration)
   expect(currentDocGeneration()).toBeGreaterThan(legacyGeneration)
 })
+
+it('Docs external links open without an opener or referrer', async () => {
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  const { controller } = runtime()
+  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  controller.openLink('https://example.com/page')
+  expect(open).toHaveBeenCalledWith('https://example.com/page', '_blank', 'noopener,noreferrer')
+})

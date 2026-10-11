@@ -5947,7 +5947,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void [jumpToAnchor]
     return (href: string, tocTitle = '') => {
       const target = linkTarget(href)
-      if (target?.kind === 'external') window.open(target.url)
+      if (target?.kind === 'external') window.open(target.url, '_blank', 'noopener,noreferrer')
       else if (target?.kind === 'anchor' || tocTitle) {
         jumpToAnchor(target?.kind === 'anchor' ? target.name : '', tocTitle)
       }

@@ -103,3 +103,9 @@ AI preset, including retained callbacks invoked after read mode changes.
 
 - `Docs root shortcuts preserve composing text and alignment`
 - `Docs proofreading refuses read mode before confirmation or an AI preset`
+
+Following an external hyperlink (Ctrl/Cmd+click, or Open Hyperlink) opens it in a new
+browsing context without an opener or referrer, so the linked page cannot reach or
+navigate the editor.
+
+- `Docs external links open without an opener or referrer`
