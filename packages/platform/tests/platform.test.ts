@@ -319,6 +319,24 @@ describe('browser platform', () => {
     expect(await platform.files.recent()).toEqual([])
   })
 
+  it.each([
+    ['file input', false],
+    ['native picker', true],
+  ])('a file picked with record false never becomes a recent file (%s)', async (_, native) => {
+    const { storage } = fixture()
+    const { handle } = mockHandle('photo.png')
+    const platform = createPlatform({
+      storage,
+      pickers: () => (native ? { showOpenFilePicker: async () => [handle] } : {}),
+      inputFiles: async () => [browserFile('photo.png')],
+    })
+    const [picked] = await platform.files.open({ accept: ['.png'], record: false })
+    expect(picked).toMatchObject({ name: 'photo.png' })
+    expect(await platform.files.recent()).toEqual([])
+    expect(await platform.files.get(picked!.id)).toBeUndefined()
+    expect(storage.stores.get('handles')?.size ?? 0).toBe(0)
+  })
+
   it('deduplicates repeated native opens by handle identity', async () => {
     const { storage } = fixture()
     const { handle } = mockHandle()

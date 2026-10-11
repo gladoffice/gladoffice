@@ -311,8 +311,12 @@ export async function mountEditor(
         return context.exportFile(exported)
       },
       pickComparisonFile: async () =>
-        (await context.platform.files.open({ accept: ['.docx', '.docm', '.dotx', '.dotm'] }))[0] ??
-        null,
+        (
+          await context.platform.files.open({
+            accept: ['.docx', '.docm', '.dotx', '.dotm'],
+            record: false,
+          })
+        )[0] ?? null,
       pickImage: common.pickImageData,
       saveImageAs: common.saveImageAs,
       async copyImageToClipboard(src: string) {

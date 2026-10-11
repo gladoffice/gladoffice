@@ -133,6 +133,11 @@ export interface EditorHandle {
 export interface OpenOptions {
   accept?: string[]
   multiple?: boolean
+  /**
+   * False for a file an editor uses rather than opens (a picture, an attachment, a merge
+   * source): it is read but never stored, so it never becomes a recent file.
+   */
+  record?: boolean
 }
 export interface SaveOptions {
   saveAs?: boolean

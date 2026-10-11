@@ -131,8 +131,10 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
 
   async function openFiles(openOptions: OpenOptions = {}): Promise<OfficeFile[]> {
     const picker = pickers().showOpenFilePicker
+    const record = openOptions.record ?? true
     if (!picker) {
       const files = await (options.inputFiles ?? inputFiles)(openOptions)
+      if (!record) return Promise.all(files.map((source) => readInput(source)))
       // Persist the whole selection atomically; one unreadable file cannot partly replace recents.
       const imports = await Promise.all(
         files.map(async (source) => ({ source, file: await readInput(source) })),
@@ -159,6 +161,8 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
       if (isPlatformCancellation(error)) return []
       throw error
     }
+    if (!record)
+      return Promise.all(selected.map(async (handle) => readInput(await handle.getFile())))
     return importHandles(selected)
   }
 

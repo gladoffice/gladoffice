@@ -85,6 +85,11 @@ In right-to-left languages the order mirrors.
   except while the editor shows its own opening progress (`EditorContext.onOpeningProgress`,
   sent as `opening-progress`): a Docs file converting through the office converter
   shows its phase and Cancel, which must stay in front of the user.
+- **Picked sources are not recent files.** A file an editor picks to use, not to open
+  in a tab (a picture to insert, an AI attachment, a workbook to merge, a document to
+  compare, pages to insert into a PDF), is read with `files.open({ record: false })`:
+  it never appears in Recent files and leaves nothing in browser storage. Test:
+  `a file picked with record false never becomes a recent file`.
 - **Saving.** Save (Ctrl/⌘S) and Save As (Ctrl/⌘⇧S) go through `@gladoffice/platform`:
   - With the File System Access API, the file is written in place.
   - Without it, the file is downloaded, and the shell says so.

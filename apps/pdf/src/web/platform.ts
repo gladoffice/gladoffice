@@ -44,7 +44,11 @@ export function gladofficePlatform(
         filter.extensions.map((ext) => `.${ext}`),
       );
       try {
-        const files = await host.files.open({ accept, multiple: opts.multiple ?? false });
+        const files = await host.files.open({
+          accept,
+          multiple: opts.multiple ?? false,
+          record: false,
+        });
         return files.map((file) => ({ name: file.name, bytes: file.bytes }));
       } catch (error) {
         if (isPlatformCancellation(error)) return [];
