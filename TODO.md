@@ -26,19 +26,19 @@
 
 ## 阶段台账
 
-| 阶段 | 内容                                                                              | 状态                                                                                                    |
-| ---- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成                                                                                                  |
-| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成                                                                                                  |
-| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成                                                                                                  |
-| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成；PDF 28 项在生产构建验收通过，4 类 AI 工作流（模拟提供方）通过；保存后撤销待用户决定             |
-| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 已接入；File 菜单、导出和 AI 接口（AgentSurface）已完成                                                 |
-| 5    | Web & App 设计类别和 HTML 导出                                                    | 已完成（首页卡片、HTML 压缩包、AI 语义化代码）                                                          |
-| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a 已完成；6b 已完成（Docs 三引擎里程碑含 21 语言布局通过，旧 React AI 面板已删）                       |
-| 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）                                                                        |
-| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | P1 全部完成，P2 大部分完成；剩余见 `docs/spec/parity/slides-replacement.md`；由 Claude（ui-polish）负责 |
-| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 已接完：外壳 AI 停靠栏覆盖全部编辑器，附件、预设、撤销；需真实密钥实测            |
-| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（用户决定暂缓；deb 需在整合树上重打；CI 未跑）                                                   |
+| 阶段 | 内容                                                                              | 状态                                                                                         |
+| ---- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成                                                                                       |
+| 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成                                                                                       |
+| 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成                                                                                       |
+| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成；PDF 28 项在生产构建验收通过，4 类 AI 工作流（模拟提供方）通过；保存后撤销待用户决定  |
+| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 已接入；File 菜单、导出和 AI 接口（AgentSurface）已完成                                      |
+| 5    | Web & App 设计类别和 HTML 导出                                                    | 已完成（首页卡片、HTML 压缩包、AI 语义化代码）                                               |
+| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a 已完成；6b 已完成（Docs 三引擎里程碑含 21 语言布局通过，旧 React AI 面板已删）            |
+| 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）                                                             |
+| 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | 已完成；兼容模式（`apps/slides`）2026-10-11 删除；由 Claude 负责                             |
+| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 已接完：外壳 AI 停靠栏覆盖全部编辑器，附件、预设、撤销；需真实密钥实测 |
+| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（用户决定暂缓；deb 需在整合树上重打；CI 未跑）                                        |
 
 ## 功能标准（2026-10-10，用户决定）
 
@@ -55,7 +55,7 @@
   3. 浏览器内的 LibreOffice（WebAssembly，自托管、按需下载）负责 doc、ppt 和高保真的 odt/odp/ods（以及带样式的 xls/ods）。实测只做转换的完整版（npm `@matbee/libreoffice-converter`）：程序 140.6 MB/brotli 37.4 MB，数据 95.1 MB/brotli 17.4 MB，合计约 55 MB。单个格式拆不出来（格式过滤器依赖整个应用核心），但可以按应用编译（只含 Writer / Impress / Calc）并精简数据文件。**正在试编只含 Writer 的版本**：`~/build/lo-wasm/`（进度看 `progress.log`）。
   4. 导出：所有编辑器导出 PDF（文字保持为文字），Sheets 打印，Slides 导出图片。以后：bento（.bento.html）。
   - 原版 GenOffice 只有桌面版 Sheets 能打开 xls/csv/tsv，从不支持 doc、ppt、ODF、rtf。
-- **新 Slides 完全取代 GenOffice Slides**：待做清单见 `docs/spec/parity/slides-replacement.md`（139 项：34 完成、31 部分、74 待做，PowerPoint 都有，一项不砍）。先做 P1：以原文件为底的保存、可编辑表格、图表、视频音频；语料扫描不再需要兼容模式且用户同意后删除 `apps/slides`。
+- **新 Slides 完全取代 GenOffice Slides**（已完成）：清单见 `docs/spec/parity/slides-replacement.md`；2026-10-11 用户同意后删除了兼容模式（`apps/slides`）。
 
 ## 下一步（2026-10-10）
 
@@ -82,7 +82,7 @@
   - [x] 新 Slides P3：批注（90、145）：批注窗格（列表、⌘Enter 发布、删除、计数）、元素和幻灯片右键菜单“新建批注”、画布标记、PowerPoint 经典批注读写（2026-10-10）
   - [ ] 新 Slides 剩余（2026-10-10：139 行中 135 完成、2 项待做、2 项放弃）：48 嵌入字体、209 图片重新着色效果，交给 Dot；艺术字 Button、Button: Pour 变形已能绘制，语料里已没有需要兼容模式的文稿。见 `docs/spec/parity/slides-replacement.md`
   - [x] 用户已决定（2026-10-10）：首要目标是网页版（静态、无后端、无账号、免费）；桌面版近期不做，以后做时继续用同一份 WASM，只在本机装了 LibreOffice 时用它转换（见 `docs/HANDOVER.md` §4.12）
-  - [ ] 兼容模式退役：用户决定（2026-10-10）等新 Slides 覆盖语料里仍需兼容模式的文稿后再删 `apps/slides`；剩余各项做完后重扫语料，再请用户确认
+  - [x] 兼容模式退役（2026-10-11）：重扫本机语料（23 个文稿、776 张幻灯片）全部能导入、没有一个需要兼容模式，不改动保存时幻灯片、版式、母版、主题部件不变（顺带修了一个表格文字颜色导致整份文稿打不开的问题）；用户同意后删除 `apps/slides`。Slides 打开任何 .pptx；暂不能编辑的对象显示为图片或占位、原样保存，并在导入提示条的“详细信息”里列出
   - [ ] 新 Slides 剩余项并行（2026-10-10 起）：Opus 子代理 `slides-text`（文字和格式：200、201、192、189、190、188、187、210、92、185、104、70）和 `slides-show`（放映、动画、视图、右键菜单、插入：121、229、233、232、153、128、89、96、85、203、99、109）各用独立工作树；Claude 做画布交互（82、84、175、176、178、179、83、101–103）；pptx 读写的单元可测项（48、243、209、245）写成任务清单交给 Dot
   - [ ] 手机窄屏（用户要求 2026-10-10，后半段做）：所有界面在 390×844 下可用。现状：外壳首页有窄屏 E2E（`shell.spec.ts`、`layout.spec.ts`）；Design/新 Slides 有手机布局（底部标签加面板抽屉），但 2026-10 新加的表格、图表、媒体、版式、幻灯片浏览、打印等对话框和工具栏没有在窄屏下测过；Sheets、Code & Text 未系统检查；Docs 和 PDF 归 Codex（见下方 Codex ⑥）；兼容模式 Slides 要退役，不做窄屏。Claude 负责外壳、新 Slides、Design、Web & App、Sheets、Code & Text。做法：每个编辑器加一条 390×844 的 E2E（打开、主要工具栏可达、对话框不超出屏幕、无横向滚动），逐个修
     - 进展（2026-10-10，Claude）：`e2e/web/narrow.spec.ts` 在 390×844 下检查 Sheets、Slides、Design、Web & App、Code & Text（页面不横向滚动；按钮在屏内或在可滑动的条里；文件菜单不出屏；手机底部面板标签不被截断）。已修：Sheets 的 body 去掉桌面时代的 720px 最小宽度、功能区标签行可滑动、表格区与状态栏可收窄；新 Slides/Design 的手机底部面板标签可滑动、不再重叠。Docs 和 PDF 的问题（功能区溢出）已告知 gladoffice-e7。待做：各编辑器的对话框（插入表格、图表、自定义放映、打印、导出等）在手机上的检查
@@ -101,7 +101,7 @@
   - [x] Design 导出改走外壳的平台保存（`files.export`，桌面版用原生对话框，不进最近文件）（Claude）
   - 其他孤岛（Sheets/Slides/PDF）的导出若仍直接下载，桌面版同样需要改走 `context.exportFile`（阶段 10，Codex）
   - [x] Docs：比较文档；打印、导出 HTML、偏好设置、快捷键入口；缩放快捷键（Codex，已补入口与测试，仍需随 Svelte 迁移保留）
-  - Slides 兼容模式：12 个桥接方法停做，功能转由新 Slides 实现（Claude）。**注意**：主页“新建 Slides”和打开 .pptx 现在进入新 Slides；GenOffice Slides 只在兼容模式出现。E2E 里要测 GenOffice Slides，请用 `openInCompatibilityMode(page, path)`（`e2e/web/helpers.ts`），空白文稿用 `fixtures/blank/blank.pptx`
+  - Slides 兼容模式：12 个桥接方法停做，功能由新 Slides 实现（Claude）；兼容模式（GenOffice Slides）已于 2026-10-11 删除，`openInCompatibilityMode` 也随之删除
   - PDF：GenOffice 独有的 28 项（Codex）
   - [x] 离线：PWA 补 .gladoffice 关联、Design 离线预取、持久化存储申请（Claude，已修，带测试）
 - [ ] 可选测试改进（不阻塞功能收口）：「present」但 Test=`none` 的功能（Docs 74、Sheets 38、Slides 33、PDF 17、外壳与设计 24、Code 5）

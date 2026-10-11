@@ -8,21 +8,19 @@ describe('the strip above an opened .pptx', () => {
     expect(readableList('zh', ['1', '2', '3', '5'])).toBe('1、2、3和5')
   })
 
-  it('has no details when the new Slides shows the deck as it is', () => {
+  it('is not shown when Slides shows the deck as it is', () => {
     expect(importStrip(undefined)).toBeNull()
     expect(
       importStrip({
-        mode: 'new',
         compat: [],
         items: [{ code: 'placeholder.flattened', severity: 'info', slide: 0, count: 2 }],
       }),
-    ).toEqual({ kind: 'imported', features: [], details: [], fonts: [] })
+    ).toBeNull()
   })
 
   it('groups what looks different, with slide numbers from 1', () => {
     expect(
       importStrip({
-        mode: 'new',
         compat: [],
         items: [
           { code: 'text.vertical-align', severity: 'approx', slide: 2, count: 1 },
@@ -32,8 +30,6 @@ describe('the strip above an opened .pptx', () => {
         ],
       }),
     ).toEqual({
-      kind: 'imported',
-      features: [],
       details: [
         { key: 'importText', slides: [1, 3] },
         { key: 'importPictures', slides: [1] },
@@ -42,41 +38,22 @@ describe('the strip above an opened .pptx', () => {
     })
   })
 
-  it('names what needs compatibility mode, once each', () => {
+  it('lists what the editor cannot edit yet with the objects it cannot show', () => {
     expect(
       importStrip({
-        mode: 'compat',
         compat: [
-          { code: 'chart', slide: 0 },
-          { code: 'chart', slide: 4 },
-          { code: 'morph', slide: 1 },
+          { code: 'chart', slide: 3 },
+          { code: 'smartart', slide: 0 },
         ],
         items: [],
-      }),
-    ).toEqual({
-      kind: 'compat',
-      features: ['compat_chart', 'compat_morph'],
-      details: [],
-      fonts: [],
-    })
-    // chosen by the user: nothing to name
-    expect(importStrip({ mode: 'compat', compat: [], items: [] })).toEqual({
-      kind: 'compat',
-      features: [],
-      details: [],
-      fonts: [],
-    })
-  })
-
-  it('a deck opened in the new Slides anyway lists the objects it cannot show', () => {
-    expect(
-      importStrip({ mode: 'new', compat: [{ code: 'chart', slide: 3 }], items: [] })?.details,
-    ).toEqual([{ key: 'importObjects', slides: [4] }])
+      })?.details,
+    ).toEqual([{ key: 'importObjects', slides: [1, 4] }])
   })
 
   it('names the fonts shown in a similar font', () => {
-    expect(
-      importStrip({ mode: 'new', compat: [], items: [], fonts: ['Aptos', 'Segoe UI'] }),
-    ).toEqual({ kind: 'imported', features: [], details: [], fonts: ['Aptos', 'Segoe UI'] })
+    expect(importStrip({ compat: [], items: [], fonts: ['Aptos', 'Segoe UI'] })).toEqual({
+      details: [],
+      fonts: ['Aptos', 'Segoe UI'],
+    })
   })
 })

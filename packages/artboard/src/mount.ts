@@ -30,19 +30,11 @@ const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.
  * the file it came from (pptx-mapping.md, Saving onto the original). */
 export interface PptxImport {
   doc: ArtboardDocument
-  report: Omit<ImportSummary, 'mode'>
+  report: ImportSummary
   /** the deck as the editor loaded it: what later saves compare with */
   loaded(doc: ArtboardDocument): void
   /** the deck as .pptx bytes, written onto the last saved package */
   save(doc: ArtboardDocument): Promise<Uint8Array>
-}
-
-/** Thrown when a `.pptx` needs compatibility mode; the host mounts that editor instead. */
-export class NeedsCompatibility extends Error {
-  override name = 'NeedsCompatibility'
-  constructor(readonly compat: ImportSummary['compat']) {
-    super('This presentation needs compatibility mode.')
-  }
 }
 
 /** PowerPoint files the new Slides opens: a deck, a macro-enabled deck, a show */
@@ -111,9 +103,7 @@ async function openDocument(
     if (!context.fromPptx) throw new Error('PowerPoint import is not available here.')
     const name = context.file.name.replace(/\.(pptx|pptm|ppsx)$/i, '')
     const pptx = await context.fromPptx(context.file.bytes, name)
-    if (pptx.report.compat.length && context.slidesMode !== 'new')
-      throw new NeedsCompatibility(pptx.report.compat)
-    context.onImportReport?.({ mode: 'new', ...pptx.report })
+    context.onImportReport?.(pptx.report)
     return { doc: pptx.doc, pptx }
   }
   return { doc: await openDesign(context) }

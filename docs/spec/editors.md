@@ -526,8 +526,7 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   - **PPTX import:** `pptx-engine` maps slides, shapes, text runs, images, tables (as
     groups) and backgrounds into the artboard model (`importPptx` in
     `packages/pptx-artboard`). Anything it cannot represent is listed in an import
-    report. Opening a `.pptx` in the new Slides (routing and compatibility mode) is
-    step 5.
+    report. Opening a `.pptx` in Slides is step 5.
   - **PPTX export:** maps back through `pptx-engine` (`packages/pptx-artboard`, mapping
     in [pptx-mapping.md](pptx-mapping.md)); `.gladoffice` stays the lossless format. A deck's
     Export dialog starts on PowerPoint. Export writes the slide size and order,
@@ -550,60 +549,48 @@ workbooks`, `xlsm opens and keeps its macros on save`.
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens the new Slides on a blank 16:9 deck (1920 × 1080). A new
     deck saves as `.gladoffice`; Export writes PowerPoint.
-  - A `.pptx` opens in a Slides tab. Inside the editor frame the new Slides imports it
-    and runs `compatReasons` ([pptx-mapping.md](pptx-mapping.md), Compatibility mode).
-    With no hard reason the deck opens in the new Slides. Otherwise the same frame
-    mounts GenOffice Slides instead (**compatibility mode**) before anything is drawn,
-    so the user never sees one editor replaced by another and the shell page never
-    loads the PowerPoint engines. Layout and master placeholders are flattened on
-    import and do not trigger it.
-  - The shell draws a strip above the editor, so neither editor has to:
-    - compatibility mode: "This presentation uses features the new Slides cannot edit
-      yet: charts, SmartArt. It opened in compatibility mode." with **Open in the new
-      Slides anyway**;
-    - the new Slides with approximated or lost items: "Imported from PowerPoint: N
-      things look different." with **Details** (the report grouped by kind, with slide
-      numbers), **Open in compatibility mode** and a close button. Details also name the
-      fonts the deck uses that the app has no face for ("Fonts shown in a similar font":
-      PowerPoint's missing-font notice); Office fonts with a metric-compatible face
-      (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
-      not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
+  - A `.pptx` opens in a Slides tab, in the Slides editor. What the editor cannot edit
+    yet (`compatReasons`, [pptx-mapping.md](pptx-mapping.md), Not yet editable: charts
+    it cannot draw, SmartArt without a stored drawing, embedded objects, unknown
+    objects, clips the browser cannot play, bevelled or vertical table cells) shows as
+    its stored picture or a placeholder, and saving keeps it byte for byte while it is
+    left alone. Layout and master placeholders are flattened on import.
+  - The shell draws a strip above the editor when the import changed how something
+    looks: "Imported from PowerPoint. Some things look a little different." with
+    **Details** (the report grouped by kind, with slide numbers; what the editor cannot
+    edit yet is under "Charts (now pictures) and unsupported objects") and a close
+    button. A deck that imports as it is gets no strip. Details also name the fonts the
+    deck uses that the app has no face for ("Fonts shown in a similar font":
+    PowerPoint's missing-font notice); Office fonts with a metric-compatible face
+    (Calibri, Cambria, Arial, Times New Roman, Courier New) draw in that face and are
+    not listed. Acceptance: `Office fonts draw in metric-compatible faces; fonts the app
 lacks are named` (e2e/web/slides-import.spec.ts).
-    - Switching reopens the file from its bytes in the same place in the tab bar;
-      unsaved changes are confirmed first.
   - **Saving.** A `.pptx` edited in the new Slides saves as `.pptx` **onto the original
     file** (pptx-mapping.md, Saving onto the original): untouched slides and elements
     keep their XML byte for byte, so masters, layouts, theme, charts, SmartArt, media and
     embedded objects survive; only what the user changed is rewritten. The first save
     asks where, suggesting the original name, so the original file is never overwritten
     unless the user picks it; later saves write there (user decision, 2026-10-09).
-    Export still offers `.gladoffice`, the lossless format. Compatibility mode saves as it
-    always has: GenOffice keeps the parts it does not edit byte for byte.
+    Export still offers `.gladoffice`, the lossless format.
   - Acceptance: `saving a pptx keeps untouched slides byte-identical`,
     `an unchanged deck saves every part unchanged`, `deleting and moving slides edits the
 original deck`, `a changed element keeps its place in the stacking order`.
   - Page transitions are fade, push, zoom, wipe and split, PowerPoint's most used ones
     (split alone covered 304 of 776 slides in the local corpus); other kinds import as
     fade.
-  - **The goal is one Slides editor** (user decision, 2026-10-10): the new Slides
-    replaces GenOffice Slides entirely, and `apps/slides` is deleted once it does (the
-    pptx engines stay). That needs editable tables and charts, media, emphasis and exit
-    animations, masters and layouts, and saving onto the original file so the parts the
-    editor does not change (masters, layouts, theme, embedded objects) survive.
-  - Compatibility mode retires when the corpus sweep (`CORPUS_DIRS`) sends no deck to
-    it and the owner agrees. Until then it stays as it is and gets no new features; every
-    `parity/slides.md` row lands in the new Slides instead
-    (`parity/slides-replacement.md`; parity with PowerPoint, user decision,
-    2026-10-10).
-  - Protocol: `initialize` gains `compat?: boolean` (Slides only; `true` mounts GenOffice
-    without importing). Editors send `{ type: 'import-report', mode, compat, items }`
-    once after mounting a `.pptx`.
+  - **One Slides editor** (user decision, 2026-10-10): it replaced GenOffice Slides,
+    whose compatibility mode was deleted on 2026-10-11 with the owner's agreement once
+    the corpus sweep sent no deck to it (the pptx engines stay). Every
+    `parity/slides.md` row lands in this editor (`parity/slides-replacement.md`; parity
+    with PowerPoint).
+  - Protocol: editors send `{ type: 'import-report', compat, items }` once after
+    mounting a `.pptx`.
 - **Acceptance:**
   - `a template becomes a deck and exports a valid pptx`
   - `pptx corpus imports with a report and no crash`
-  - `complex pptx offers compatibility mode`
-  - `placeholder-only deck opens in the new Slides`
-  - `a complex pptx opens in compatibility mode with a way back`
+  - `complex pptx lists what the editor cannot edit yet`
+  - `placeholder-only deck opens in Slides`
+  - `a pptx with features the editor cannot edit yet opens in Slides and lists them`
   - `a pptx edited in the new Slides saves as pptx after asking where`
   - `New Slides opens a blank deck in the new Slides`
   - `per-run text styles survive save and export`
@@ -819,7 +806,7 @@ new Slides, and a real PowerPoint table on import and export.
   style applied), merges and vertical alignment. Export writes a real table with "No
   Style, No Grid" and the cells' own fills and borders. A table style is saved as the cells'
   fills and text colours; right to left as `rtl="1"`, both ways. Cell bevels and
-  vertical cell text still send a deck to compatibility mode.
+  vertical cell text are not editable yet (listed on import, kept on save).
 - **Acceptance:** `a table draws its cells with their text, fills and borders`,
   `table rows and columns insert, delete, merge and split`, `editing a cell keeps its
 runs`, `gladoffice keeps tables and drops malformed cells`, `pptx tables import and export as
@@ -861,8 +848,8 @@ round trip through PowerPoint. Shared by the new Slides, Design and Web & App.
   PowerPoint draws and restyles it; its Edit Data needs an embedded workbook, a later
   step). Import turns a chart into a chart element when the model covers it: one plot of
   a supported type, one value axis, single-level categories, no 3-D, no pie-of-pie, no
-  chartex (funnel, sunburst, waterfall …). Anything else stays a picture and keeps the
-  `chart` compatibility-mode reason. An imported chart left unchanged is saved as it
+  chartex (funnel, sunburst, waterfall …). Anything else stays a picture and is
+  listed as `chart` (not editable yet). An imported chart left unchanged is saved as it
   was, byte for byte; an edited one is rewritten from the model.
 - **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
   `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
@@ -897,7 +884,7 @@ A `media` element plays a video or an audio clip embedded in the document.
   `a:videoFile`/`a:audioFile` picture into a media element (bytes from the package,
   poster from the picture); Play, Pause and Stop animations are PowerPoint's media
   commands (`playFrom(0.0)`, `togglePause`, `stop`) both ways. A linked (external) media
-  file stays a picture and keeps the `media` compatibility-mode reason.
+  file stays a picture and is listed as `media` (not editable yet).
 - **Acceptance:** `media elements keep their bytes and options in gladoffice`,
   `pptx video and audio import and export as media`, `a video is inserted, played and
 saved as pptx`.
@@ -1434,7 +1421,7 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
   picture's alternative text, so it comes back as an equation; OMML is not written
   (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
-  still open in compatibility mode.
+  show as their stored picture and are listed as `text-layout` (not editable yet).
 - **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
   `the equation dialog inserts and updates a formula`.
 

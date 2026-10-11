@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// When a .pptx needs compatibility mode (docs/spec/pptx-mapping.md, Compatibility
-// mode): a pure function of the parsed deck, one predicate per reason.
+// What Slides cannot edit yet in a .pptx (docs/spec/pptx-mapping.md, Not yet editable):
+// a pure function of the parsed deck, one predicate per reason.
 import {
   animClassOf,
   getSlideAnimations,

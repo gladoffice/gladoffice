@@ -50,5 +50,4 @@ test('format background applies a picture to all slides', async ({ page }, testI
     'data-bg-image',
     'tile',
   )
-  await expect(page.locator('[data-import-strip="compat"]')).toHaveCount(0)
 })

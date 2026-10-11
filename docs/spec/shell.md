@@ -109,9 +109,7 @@ In right-to-left languages the order mirrors.
   - An export never becomes a recent file, never changes the tab's file or name and
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
-    file handle to watch the user's edits (Chromium only), and compatibility-mode
-    Slides has no browser Export PDF or Export Images (it says so; compatibility mode
-    gets no new features, editors.md).
+    file handle to watch the user's edits (Chromium only).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
   save step is slow but moving (a format conversion downloading, starting or running)
   reports `capture-progress` (`EditorSaveOptions.onProgress`), and each report restarts
@@ -123,10 +121,9 @@ timeout`, `a save that stops reporting progress still times out`.
   - Closing a tab with unsaved changes asks Save, Discard or Cancel.
 - Every editor shows the same **File** menu: Open, Save, Save As, then that editor's
   export items.
-- **PowerPoint files** open in a Slides tab with a strip above the editor that says
-  which Slides editor shows the file, what looks different, and switches between the
-  new Slides and compatibility mode in place (docs/spec/editors.md, Opening PowerPoint
-  files). A `.pptx` rebuilt by the new Slides asks where on its first save.
+- **PowerPoint files** open in a Slides tab, with a strip above the editor when the
+  import changed how something looks (docs/spec/editors.md, Opening PowerPoint files).
+  A `.pptx` rebuilt by Slides asks where on its first save.
 
 ## Notices
 

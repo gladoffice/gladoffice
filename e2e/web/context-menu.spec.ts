@@ -3,15 +3,7 @@
 // both appear at once. Editors without one keep the native menu.
 import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
-import {
-  editor,
-  fallbackFileApis,
-  openFile,
-  openInCompatibilityMode,
-  repoRoot,
-  type EditorRoot,
-  type Kind,
-} from './helpers'
+import { editor, fallbackFileApis, openFile, repoRoot, type EditorRoot, type Kind } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -69,17 +61,15 @@ const custom: {
   },
   {
     kind: 'slides',
-    // GenOffice Slides' context menu: compatibility mode
     open: () => (page) =>
-      openInCompatibilityMode(
+      openFile(
         page,
         resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
       ),
-    // An empty spot inside the centred slide; the Konva canvas itself extends
-    // under the ribbon, so aim within the visible stage.
-    target: '.stage-wrap',
-    at: (box) => ({ x: box.width * 0.72, y: box.height * 0.62 }),
-    item: 'New Slide',
+    // a thumbnail in the slide rail
+    target: '[data-slide-rail] [data-page-thumb]',
+    at: (box) => ({ x: box.width / 2, y: box.height / 2 }),
+    item: 'Delete slide',
   },
   {
     kind: 'sheets',

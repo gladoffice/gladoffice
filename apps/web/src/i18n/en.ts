@@ -168,10 +168,8 @@ export const en = {
   close: 'Close',
   importStripLabel: 'About this PowerPoint file',
   importImported: 'Imported from PowerPoint. Some things look a little different.',
-  importOpened: 'Opened from PowerPoint in the new Slides.',
   importDetails: 'Details',
   importHideDetails: 'Hide details',
-  importOpenCompat: 'Open in compatibility mode',
   editorChoiceLabel: 'Editor for this file',
   markdownAsSource: 'Editing the Markdown source.',
   markdownAsDocument: 'Editing Markdown as a document.',
@@ -181,11 +179,6 @@ export const en = {
   delimitedAsText: 'Editing the file as text.',
   delimitedEditTable: 'Edit as a spreadsheet',
   delimitedEditText: 'Edit as text',
-  importCompat:
-    'This presentation uses features the new Slides cannot edit yet: {features}. It opened in compatibility mode.',
-  importCompatChosen: 'This presentation is open in compatibility mode.',
-  importOpenNewAnyway: 'Open in the new Slides anyway',
-  importOpenNew: 'Open in the new Slides',
   importSlideList: 'Slides {list}',
   importText: 'Text layout and formatting',
   importShapes: 'Shapes, fills and effects',
@@ -197,15 +190,6 @@ export const en = {
   importAnimations: 'Animations',
   importSlides: 'Transitions and slide settings',
   importObjects: 'Charts (now pictures) and unsupported objects',
-  compat_chart: 'charts',
-  compat_smartart: 'SmartArt',
-  compat_ole: 'embedded objects',
-  compat_object: 'unknown objects',
-  compat_media: 'video and audio',
-  compat_table: 'right-to-left, bevelled or vertical tables',
-  compat_text: 'vertical text or text columns',
-  compat_animation: 'emphasis, exit and motion-path animations',
-  compat_morph: 'the Morph transition',
 }
 
 export type ShellKey = keyof typeof en

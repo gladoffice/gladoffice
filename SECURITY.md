@@ -127,15 +127,7 @@ mechanism, not encryption, path authorization or a general crash-durability
 proof. Installation, OS file associations, signing/notarization and supported-OS
 runtime acceptance are separate release gates.
 
-## Retained compatibility code and outside agents
-
-The temporary Slides compatibility editor retains a bounded layout-script AST
-interpreter (`apps/slides/src/renderer/ai/layout-script-interpreter.ts`). It parses
-with Acorn and evaluates supported nodes with explicit data/callables, property
-rules, operation buffering, step/depth limits and a bounded regex matcher instead
-of evaluating the supplied text as JavaScript. Escaping those supplied
-capabilities is a security concern. These controls do not describe the new
-artboard-based Slides editor or establish whole-application isolation.
+## Outside agents
 
 The Node CLI and MCP server (`packages/cli`) run outside the browser. They can
 read/write files with the invoking user's permissions; a browser sandbox does

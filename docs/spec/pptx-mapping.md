@@ -3,8 +3,8 @@
 # PPTX ↔ artboard mapping (new Slides, phase 8b)
 
 How the new Slides editor (`packages/artboard`, `kind: 'deck'`) imports and exports
-`.pptx` through the upstream engines, what the import report lists, and when a file goes
-to compatibility mode (GenOffice Slides, `apps/slides`). `.gladoffice` stays the lossless format;
+`.pptx` through the upstream engines, what the import report lists, and what the editor
+cannot edit yet. `.gladoffice` stays the lossless format;
 PPTX is an interchange format.
 
 Path shorthands: **E** = `packages/pptx-engine/src`, **R** = `packages/pptx-render/src`,
@@ -19,7 +19,7 @@ Classes used in the tables:
 - **(b)**: mappable after a small artboard model change. The field is named, and all of
   them are collected in [Model extensions](#model-extensions-class-b).
 - **(c)**: not representable. It goes in the import report. If it is a hard trigger, it
-  also sends the file to compatibility mode (see [Compatibility mode](#compatibility-mode)).
+  is listed as not yet editable (see [Not yet editable](#not-yet-editable)).
 
 ## Decisions
 
@@ -288,14 +288,14 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
 
 ### Charts, SmartArt, OLE, media, unknown objects
 
-| pptx                                    | Engine source                                                                                             | Class                                                                                                                                                                                                                                                                                         |
-| --------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chart                                   | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (b) a `chart` element when `chartRepresentable` (src/chart.ts): data, type, grouping, title, legend, labels, gridlines, axis titles and colours; `chart.redrawn` (approx). Otherwise (c) hard trigger, and opened anyway an SVG picture (`chart-svg.ts`, approx)                              |
-| Chartex chart without a renderer layout | the frame's `cx:chart` part (or the fallback shape PowerPoint stores beside it)                           | (a) waterfall, histogram, Pareto, box and whisker and treemap are read and drawn by `src/chartex.ts` as an SVG picture in the theme's accents (`object.chart`); the chart stays in the file while the picture is unchanged. Still compatibility mode, like every chart the model cannot edit. |
-| SmartArt                                | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (a) a group of the drawing's shapes (`object.smartart` in the report), like PowerPoint's Convert to Shapes; the diagram stays in the file while the group is unchanged. Without a drawing: (c) hard trigger.                                                                                  |
-| OLE object                              | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (a) an `ImageElement` of the preview picture (`object.ole` in the report); the object itself stays in the file while the picture is unchanged, and an edited one saves as a picture. Without a preview picture: (c) hard trigger.                                                             |
-| Other visible passthrough               | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                                                                                                                                                                                                                              |
-| Ink                                     | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                                                                                                                                                                                                                                        |
+| pptx                                    | Engine source                                                                                             | Class                                                                                                                                                                                                                                                                                 |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chart                                   | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (b) a `chart` element when `chartRepresentable` (src/chart.ts): data, type, grouping, title, legend, labels, gridlines, axis titles and colours; `chart.redrawn` (approx). Otherwise (c) hard trigger, and opened anyway an SVG picture (`chart-svg.ts`, approx)                      |
+| Chartex chart without a renderer layout | the frame's `cx:chart` part (or the fallback shape PowerPoint stores beside it)                           | (a) waterfall, histogram, Pareto, box and whisker and treemap are read and drawn by `src/chartex.ts` as an SVG picture in the theme's accents (`object.chart`); the chart stays in the file while the picture is unchanged. Not yet editable, like every chart the model cannot edit. |
+| SmartArt                                | passthrough with `kind:'smartart'`, with `previewShapes` (E/types.ts:618)                                 | (a) a group of the drawing's shapes (`object.smartart` in the report), like PowerPoint's Convert to Shapes; the diagram stays in the file while the group is unchanged. Without a drawing: (c) hard trigger.                                                                          |
+| OLE object                              | passthrough with `kind:'ole'`, with `previewPicture` (E/types.ts:620)                                     | (a) an `ImageElement` of the preview picture (`object.ole` in the report); the object itself stays in the file while the picture is unchanged, and an edited one saves as a picture. Without a preview picture: (c) hard trigger.                                                     |
+| Other visible passthrough               | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                                                                                                                                                                                                                      |
+| Ink                                     | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                                                                                                                                                                                                                                |
 
 ### Animations
 
@@ -550,12 +550,15 @@ These cases go in a short export notice, not in the import report.
 - **Empty-paragraph height:** `generateParagraphXml` writes no `endParaRPr`
   (E/generate.ts:795-856), so empty lines take the 18 pt default.
 
-## Compatibility mode
+## Not yet editable
 
 `compatReasons(opened): CompatReason[]` is a pure function of the parsed `SlideDeck`. It
-walks `slide.elements` and group children recursively, and `slide.decorations`. A
-non-empty result means **hard**: the file opens in GenOffice Slides, and a banner offers
-"Open in the new Slides anyway". Every rule is a predicate, so it can be tested.
+walks `slide.elements` and group children recursively, and `slide.decorations`. Each
+reason is something the editor cannot edit yet: the deck still opens in Slides, the
+element shows as its stored picture or a placeholder, saving keeps it byte for byte
+while it is left alone, and the import strip lists it (editors.md, Opening PowerPoint
+files). Until 2026-10-11 a reason sent the deck to GenOffice Slides (compatibility
+mode), which is deleted. Every rule is a predicate, so it can be tested.
 
 | Code             | Predicate                                                                                                                                                                                                              |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -572,12 +575,10 @@ non-empty result means **hard**: the file opens in GenOffice Slides, and a banne
 error. 13 needed compatibility mode: charts (5 decks), media (3), animations, and in 3
 decks only a 3D shape on one slide or merged table cells. Those two now import
 approximately (a 3D shape drawn flat, merged cells as positioned groups) instead of
-sending the whole deck away. Charts are the largest remaining gap.
+sending the whole deck away. Charts are the largest remaining gap. On 2026-10-11 the sweep sent no deck to compatibility mode, and it was
+deleted.
 
-**Soft items** never route on their own. They go in the import report as `info` or
-`approx`. If more than 25 % of the imported elements are affected by at least one
-`approx` item, the report shows an
-"Open in compatibility mode" button. Soft items are:
+**Soft items** go in the import report as `info` or `approx`. Soft items are:
 
 - placeholders, decorations and theme baking;
 - fonts not hosted, embedded fonts and second ea fonts;
@@ -592,7 +593,7 @@ The report has this shape:
 
 ```ts
 interface ImportReport {
-  compat: CompatReason[] // hard, from the table above
+  compat: CompatReason[] // not yet editable, from the table above
   items: Array<{
     code: string // e.g. 'text.vertical-align', 'picture.stretched-crop'
     severity: 'info' | 'approx' | 'lost'
@@ -667,13 +668,13 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
    - `placeholder deck imports with inherited styles`: fixture 01 gives 88 px titles and
      the `#888888` subtitle.
    - `exported deck re-imports to the same document`: geometry within 1 px, runs equal.
-5. **Compatibility and routing.**
-   - `complex pptx offers compatibility mode`: the fixtures are built in the test with
+5. **Not yet editable.**
+   - `complex pptx lists what the editor cannot edit yet`: the fixtures are built in the test with
      `addChart` (E/chart-insert.ts:344), a diagram `graphicFrame` through
      `appendRawElements` (`addSmartArt` writes a plain shape group, which imports as a
      group), `addMedia` (E/media-insert.ts:178), a right-to-left table, a
      `spin` animation and a `morph` transition.
-   - `placeholder-only deck opens in the new Slides`
+   - `placeholder-only deck opens in Slides`
    - `entrance animations import; the rest is a reason`: done with step 4, ahead of
      step 6. Tables as groups also landed with step 4.
 6. **Remaining (b) extensions:** paragraph fields, `ShapeElement.path`, run `baseline` and

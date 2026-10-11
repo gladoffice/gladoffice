@@ -35,9 +35,9 @@ describe('production chunk provenance', () => {
     expect(hasLazyProvenance([eager], 'sheets.js')).toBe(false)
   })
   it('handles Vite query suffixes without losing source identity', () => {
-    const editor = chunk('slides.js', {
-      facadeModuleId: '/repo/apps/slides/src/web/index.ts?commonjs-entry',
+    const editor = chunk('pdf.js', {
+      facadeModuleId: '/repo/apps/pdf/src/web/index.ts?commonjs-entry',
     })
-    expect(findSourceChunk([editor], '/apps/slides/src/web/index.ts')).toBe(editor)
+    expect(findSourceChunk([editor], '/apps/pdf/src/web/index.ts')).toBe(editor)
   })
 })

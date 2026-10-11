@@ -47,19 +47,6 @@ export async function openFile(page: Page, path: string): Promise<void> {
   await (await chooser).setFiles(path)
 }
 
-/**
- * Open a .pptx in compatibility mode (GenOffice Slides): it opens in the new Slides,
- * and the strip above the editor switches it (docs/spec/editors.md).
- */
-export async function openInCompatibilityMode(page: Page, path: string): Promise<void> {
-  await openFile(page, path)
-  await page
-    .locator('[data-import-strip="imported"]')
-    .getByRole('button', { name: 'Open in compatibility mode' })
-    .click()
-  await expect(page.locator('[data-import-strip="compat"]')).toBeVisible()
-}
-
 export type IslandKind = Exclude<Kind, 'code'>
 export async function editor(page: Page, kind: 'code'): Promise<Locator>
 export async function editor(page: Page, kind: IslandKind): Promise<FrameLocator>

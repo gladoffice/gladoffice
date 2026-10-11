@@ -220,9 +220,8 @@ They are recorded in full in `docs/spec/README.md` → "Decided by the user". In
 - **Editors.** The shell and every editor UI are Svelte 5 (runes). React remains only
   inside island editors until they are rewritten.
 - **PDF** is gladoffice-pdf. **Design** and **Web & App** are artboard. **Slides** is a
-  new editor on the artboard canvas; it replaces GenOffice Slides entirely (2026-10-10),
-  which stays only as a temporary "compatibility mode" and is deleted once the new
-  Slides covers it. **Code & Text** is CodeMirror 6. svg-editor is not merged.
+  new editor on the artboard canvas; it replaced GenOffice Slides entirely (2026-10-10),
+  whose temporary "compatibility mode" was deleted on 2026-10-11. **Code & Text** is CodeMirror 6. svg-editor is not merged.
 - **Feature parity with Microsoft Office** (2026-10-10): keep every feature, list what
   is not built yet as to-do, and drop only what is impossible or truly pointless, with
   the reason. What may be trimmed is verification overhead (no per-feature behaviour
@@ -433,8 +432,9 @@ fills, bulk ranges) are refused for mixed undo; it is not an engine rollback.
 - **To do:** the parity file (139 rows: 64 done, 21 partial, 54 todo; P1 0, P2 4, P3
   71; nothing dropped). P2 left: Slide Master view (150), master inheritance (243), the
   last context-menu items (229); Export as PDF stays pictures until a text-capable PDF
-  writer shared with Sheets lands (36, reason in the spec). Then P3. When the corpus
-  sweep sends no deck to compatibility mode and the owner agrees, delete `apps/slides`.
+  writer shared with Sheets lands (36, reason in the spec). Then P3. Compatibility mode
+  (`apps/slides`) was deleted on 2026-10-11 with the owner's agreement: the corpus sweep
+  (23 decks, 776 slides) sent no deck to it.
 
 ### 4.9b Shared AI: wired into every editor
 

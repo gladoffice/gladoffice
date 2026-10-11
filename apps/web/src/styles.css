@@ -806,9 +806,6 @@ h2 {
   font-size: 12px;
   line-height: 1.5;
 }
-.import-strip-compat {
-  background: var(--gladoffice-slides-soft);
-}
 .import-strip-row {
   display: flex;
   align-items: center;
@@ -823,9 +820,6 @@ h2 {
 .import-strip-icon {
   display: inline-flex;
   color: var(--accent);
-}
-.import-strip-compat .import-strip-icon {
-  color: var(--gladoffice-slides);
 }
 .import-strip-row > .quiet-button {
   flex: none;

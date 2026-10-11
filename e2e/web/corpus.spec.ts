@@ -12,7 +12,6 @@ import {
   editor,
   fallbackFileApis,
   openFile,
-  openInCompatibilityMode,
   repoRoot,
   saveDownload,
   type IslandKind,
@@ -52,7 +51,9 @@ async function expectRendered(frame: FrameLocator, kind: IslandKind): Promise<vo
   else if (kind === 'sheets')
     await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
   else if (kind === 'slides')
-    await expect.poll(() => frame.locator('.slide-list [role="option"]').count()).toBeGreaterThan(0)
+    await expect
+      .poll(() => frame.locator('[data-slide-rail] [data-page-thumb]').count())
+      .toBeGreaterThan(0)
 }
 
 for (const item of corpus) {
@@ -61,13 +62,13 @@ for (const item of corpus) {
   }, testInfo) => {
     const path = resolve(repoRoot, item.path)
     const original = await readFile(path)
-    // compatibility mode keeps a .pptx byte for byte; the new Slides rebuilds it
-    if (item.kind === 'slides') await openInCompatibilityMode(page, path)
-    else await openFile(page, path)
+    await openFile(page, path)
     await expectRendered(await editor(page, item.kind), item.kind)
     await expectNoError(page)
     const saved = await saveDownload(page, testInfo, basename(item.path))
-    expect(saved.bytes.equals(original)).toBe(true)
+    // Slides saves onto the original package: every part keeps its bytes
+    if (item.kind === 'slides') expect(await changedMembers(original, saved.bytes)).toEqual([])
+    else expect(saved.bytes.equals(original)).toBe(true)
   })
 }
 
@@ -130,14 +131,13 @@ test('sheets: a cell edit keeps every member outside the workbook, sheet and sty
 
 test('slides: adding a text box rewrites only that slide', async ({ page }, testInfo) => {
   const path = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
-  await openInCompatibilityMode(page, path)
+  await openFile(page, path)
   const frame = await editor(page, 'slides')
-  const canvas = frame.locator('.stage-wrap .konvajs-content').first()
-  await expect(canvas).toBeVisible()
-  await frame.getByRole('button', { name: 'Insert', exact: true }).click()
-  await frame.getByRole('button', { name: 'Text Box', exact: true }).click()
-  await canvas.click({ position: { x: 130, y: 130 } })
-  await frame.locator('.slide-text-editor[contenteditable="true"]').first().fill('GladOffice edit')
+  await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('t')
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('GladOffice edit')
   await page.keyboard.press('Escape')
   const saved = await saveDownload(page, testInfo, 'edited.pptx')
   expect(await changedMembers(await readFile(path), saved.bytes)).toEqual(['ppt/slides/slide1.xml'])

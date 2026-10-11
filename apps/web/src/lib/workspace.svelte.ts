@@ -14,7 +14,6 @@ import {
   type OfficeFile,
   type SaveFormat,
   type SaveOptions,
-  type SlidesMode,
 } from '@gladoffice/platform'
 
 export interface EditorModule {
@@ -122,8 +121,6 @@ export class Tab {
   openedAs?: { name: string; lastModified: number; size: number }
   /** the file as opened, before an editor converted it (a CSV Sheets keeps as a workbook) */
   source?: OfficeFile
-  /** Slides: how a .pptx opens (the new Slides or compatibility mode) */
-  slidesMode: SlidesMode = 'auto'
   /** Slides: what opening a .pptx found, shown above the editor */
   importSummary = $state<ImportSummary | undefined>()
   /** the next save asks where, even for an opened file (a rebuilt .pptx) */
@@ -405,7 +402,7 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     tab.saving = false
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
-    if (reopen) void reopenTab(tab, tab.kind, undefined, reopen)
+    if (reopen) void reopenTab(tab, tab.kind, reopen)
   }
 }
 
@@ -505,30 +502,17 @@ function commitAgentOutputs(targets: AgentOutputTarget[], onCommitted?: () => vo
   return true
 }
 
-/**
- * Open a Slides tab's file again in the other Slides editor, in the same place in the
- * tab bar. Closing asks about unsaved changes first.
- */
 /** Close a tab (asking about unsaved changes) and open its file again in its place. */
-async function reopenTab(
-  tab: Tab,
-  kind: EditorKind,
-  setup?: (next: Tab) => void,
-  from?: OfficeFile,
-): Promise<void> {
+async function reopenTab(tab: Tab, kind: EditorKind, from?: OfficeFile): Promise<void> {
   const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
   await closeTab(tab)
   if (findTab(tab.id)) return
   const next = createTab(kind, from ?? tab.file ?? file)
-  setup?.(next)
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
 }
-
-export const reopenSlides = (tab: Tab, mode: 'new' | 'compat') =>
-  reopenTab(tab, 'slides', (next) => (next.slidesMode = mode))
 
 /** Open a file in its format's other editor, and open that format there from now on. */
 export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
@@ -538,7 +522,7 @@ export async function reopenIn(tab: Tab, kind: EditorKind): Promise<void> {
   const choice = opened && editorChoiceFor(opened.name)
   const keptAs = tab.file && choice && !choice.test(tab.file.name)
   const file = keptAs ? opened : tab.file
-  await reopenTab(tab, kind, undefined, keptAs ? opened : undefined)
+  await reopenTab(tab, kind, keptAs ? opened : undefined)
   if (choice && workspace.tabs.some((other) => other.kind === kind && other.file?.id === file?.id))
     rememberEditor(choice, kind)
 }
@@ -668,8 +652,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.saveFormats = saveFormatList(data.formats)
   } else if (data.type === 'import-report') {
     tab.importSummary = data.summary
-    // the new Slides rebuilds the file: the first save never overwrites it unasked
-    if (data.summary.mode === 'new' && tab.file) tab.saveAsFirst = true
+    // Slides rebuilds the file: the first save never overwrites it unasked
+    if (tab.file) tab.saveAsFirst = true
   } else if (data.type === 'command') {
     if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as')
@@ -866,7 +850,6 @@ function connect(tab: Tab): void {
       lang: currentLang(),
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
-      ...(tab.kind === 'slides' ? { slidesMode: tab.slidesMode } : {}),
       ai: ai.available,
     } satisfies ShellToEditor,
     location.origin,

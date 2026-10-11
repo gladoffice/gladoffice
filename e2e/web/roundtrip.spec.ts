@@ -9,7 +9,6 @@ import {
   editor,
   fallbackFileApis,
   openFile,
-  openInCompatibilityMode,
   repoRoot,
   saveDownload,
   type IslandKind,
@@ -25,38 +24,14 @@ const fixtures: { kind: IslandKind; path: string }[] = [
   { kind: 'sheets', path: 'fixtures/blank/blank.xlsx' },
   { kind: 'slides', path: 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx' },
 ]
-async function renderedSlideLines(
-  frame: import('@playwright/test').FrameLocator,
-): Promise<string[]> {
-  return frame.locator('body').evaluate(async () => {
-    const api = (window as unknown as { slidesApi: { getRenderSlides(): Promise<unknown> } })
-      .slidesApi
-    const lines: string[] = []
-    const visit = (value: unknown): void => {
-      if (Array.isArray(value)) {
-        value.forEach(visit)
-      } else if (value && typeof value === 'object') {
-        const record = value as Record<string, unknown>
-        if (Array.isArray(record.runs)) {
-          // Layout splits words and spaces into individual glyph runs. Read
-          // the ordered rendered line, not an incidental JSON representation.
-          lines.push(
-            record.runs
-              .map((run: unknown) => {
-                if (!run || typeof run !== 'object') return ''
-                const text = (run as Record<string, unknown>).text
-                return typeof text === 'string' ? text : ''
-              })
-              .join(''),
-          )
-        } else {
-          Object.values(record).forEach(visit)
-        }
-      }
-    }
-    visit(await api.getRenderSlides())
-    return lines
-  })
+
+/** every member of a zip with its bytes, base64 (equal parts compare equal) */
+async function zipParts(bytes: Buffer): Promise<Record<string, string>> {
+  const zip = await JSZip.loadAsync(bytes)
+  const parts: Record<string, string> = {}
+  for (const [name, entry] of Object.entries(zip.files))
+    if (!entry.dir) parts[name] = await entry.async('base64')
+  return parts
 }
 
 async function assertFixtureRendered(
@@ -87,9 +62,8 @@ async function assertFixtureRendered(
       )
       .toBe('Browser workbook fixture')
   } else if (kind === 'slides') {
-    await expect(frame.locator('.stage-wrap .konvajs-content canvas').first()).toBeVisible()
-    await expect(frame.locator('.slide-list [role="option"]')).toHaveCount(5)
-    await expect.poll(() => renderedSlideLines(frame)).toContain('Q3 Business Review')
+    await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(5)
+    await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
   }
 }
 
@@ -117,19 +91,21 @@ for (const fixture of fixtures) {
       inputPath = testInfo.outputPath('populated-upstream-template.xlsx')
       await writeFile(inputPath, original)
     }
-    // compatibility mode keeps a .pptx byte for byte; the new Slides rebuilds it
-    if (fixture.kind === 'slides') await openInCompatibilityMode(page, inputPath)
-    else await openFile(page, inputPath)
+    // Slides saves onto the original package: every part keeps its bytes, in a new zip
+    const unchanged = async (bytes: Buffer) => {
+      if (fixture.kind === 'slides') expect(await zipParts(bytes)).toEqual(await zipParts(original))
+      else expect(bytes.equals(original)).toBe(true)
+    }
+    await openFile(page, inputPath)
     await assertFixtureRendered(await editor(page, fixture.kind), fixture.kind)
     const extension = fixture.path.split('.').pop()!
     const saved = await saveDownload(page, testInfo, `roundtrip.${extension}`)
-    expect(saved.bytes.equals(original)).toBe(true)
+    await unchanged(saved.bytes)
     await closeActive(page)
-    if (fixture.kind === 'slides') await openInCompatibilityMode(page, saved.path)
-    else await openFile(page, saved.path)
+    await openFile(page, saved.path)
     await assertFixtureRendered(await editor(page, fixture.kind), fixture.kind)
     const second = await saveDownload(page, testInfo, `reopened.${extension}`)
-    expect(second.bytes.equals(original)).toBe(true)
+    await unchanged(second.bytes)
   })
 }
 
@@ -180,24 +156,19 @@ test('sheets: edit A1, save and reopen workbook with the new value', async ({ pa
 })
 
 test('slides: insert text, save and reopen presentation content', async ({ page }, testInfo) => {
-  // GenOffice Slides, in compatibility mode, on a blank deck
-  await openInCompatibilityMode(page, resolve(repoRoot, 'fixtures/blank/blank.pptx'))
+  await openFile(page, resolve(repoRoot, 'fixtures/blank/blank.pptx'))
   const frame = await editor(page, 'slides')
-  const canvas = frame.locator('.stage-wrap .konvajs-content').first()
-  await expect(canvas).toBeVisible()
-  await frame.getByRole('button', { name: 'Insert', exact: true }).click()
-  await frame.getByRole('button', { name: 'Text Box', exact: true }).click()
-  await canvas.click({ position: { x: 130, y: 130 } })
-  const text = frame.locator('.slide-text-editor[contenteditable="true"]').first()
-  await expect(text).toBeVisible()
-  await text.fill('GladOffice slide roundtrip')
+  await expect(frame.locator('[data-slide-rail] [data-page-thumb]').first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('t')
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('GladOffice slide roundtrip')
   await page.keyboard.press('Escape')
   const saved = await saveDownload(page, testInfo, 'edited.pptx')
   await closeActive(page)
-  await openInCompatibilityMode(page, saved.path)
+  await openFile(page, saved.path)
   const reopened = await editor(page, 'slides')
-  await expect(reopened.locator('.konvajs-content canvas').first()).toBeVisible()
-  await expect.poll(() => renderedSlideLines(reopened)).toContain('GladOffice slide roundtrip')
+  await expect(reopened.getByText('GladOffice slide roundtrip').first()).toBeVisible()
 })
 
 async function samplePdf(testInfo: import('@playwright/test').TestInfo, name: string) {

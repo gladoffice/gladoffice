@@ -77,7 +77,7 @@ describe('pptx video and audio import and export as media', () => {
     expect(a!.animation).toMatchObject({ effect: 'play', trigger: 'auto' })
   })
 
-  it('a linked clip stays a picture in compatibility mode', async () => {
+  it('a linked clip stays a picture', async () => {
     const opened = await openPptx(await createBlankPptx())
     addMedia(opened, 0, {
       kind: 'video',

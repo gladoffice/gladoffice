@@ -5777,8 +5777,7 @@ textarea:focus {
 
 /* ── Shared dropdown (@gladoffice/ui gs-dd) app sizing ──────────────────────
    Ports the old native-select metrics per container so replacing <select>
-   with the themed Dropdown doesn't shift layout (reference: the matching
-   block in apps/slides styles.css). */
+   with the themed Dropdown doesn't shift layout. */
 
 /* dialog fields: fill the grid cell like the old `.dialog-grid select`
    (100% × 26px) / `.numfmt-field select` rules */

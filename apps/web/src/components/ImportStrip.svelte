@@ -4,7 +4,7 @@
   import { icon } from '../icons'
   import { importStrip, readableList } from '../import-report'
   import { currentLang, t } from '../i18n/runtime.svelte'
-  import { reopenSlides, type Tab } from '../lib/workspace.svelte'
+  import type { Tab } from '../lib/workspace.svelte'
 
   let { tab }: { tab: Tab } = $props()
   const strip = $derived(importStrip(tab.importSummary))
@@ -14,40 +14,13 @@
 </script>
 
 {#if strip && !closed}
-  <div
-    class="import-strip"
-    class:import-strip-compat={strip.kind === 'compat'}
-    role="region"
-    aria-label={t('importStripLabel')}
-    data-import-strip={strip.kind}
-  >
+  <div class="import-strip" role="region" aria-label={t('importStripLabel')} data-import-strip>
     <div class="import-strip-row">
       <span class="import-strip-icon" aria-hidden="true">{@html icon('info')}</span>
-      <p>
-        {#if strip.kind === 'compat'}
-          {strip.features.length
-            ? t('importCompat', {
-                features: list(strip.features.map((key) => t(key))),
-              })
-            : t('importCompatChosen')}
-        {:else}
-          {strip.details.length || strip.fonts.length ? t('importImported') : t('importOpened')}
-        {/if}
-      </p>
-      {#if strip.kind === 'imported'}
-        {#if strip.details.length || strip.fonts.length}
-          <button class="quiet-button" aria-expanded={open} onclick={() => (open = !open)}
-            >{open ? t('importHideDetails') : t('importDetails')}</button
-          >
-        {/if}
-        <button class="quiet-button" onclick={() => void reopenSlides(tab, 'compat')}
-          >{t('importOpenCompat')}</button
-        >
-      {:else}
-        <button class="quiet-button" onclick={() => void reopenSlides(tab, 'new')}
-          >{strip.features.length ? t('importOpenNewAnyway') : t('importOpenNew')}</button
-        >
-      {/if}
+      <p>{t('importImported')}</p>
+      <button class="quiet-button" aria-expanded={open} onclick={() => (open = !open)}
+        >{open ? t('importHideDetails') : t('importDetails')}</button
+      >
       <button class="icon-button" aria-label={t('dismiss')} onclick={() => (closed = true)}
         >{@html icon('close')}</button
       >

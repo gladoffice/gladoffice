@@ -120,7 +120,7 @@ export interface ImportReportItem {
 }
 
 export interface ImportReport {
-  /** hard reasons: the deck belongs in compatibility mode */
+  /** what the editor cannot edit yet: shown as a picture or placeholder, kept on save */
   compat: CompatReason[]
   items: ImportReportItem[]
 }
@@ -1184,7 +1184,7 @@ function nodeElementInner(node: RenderNode, ctx: SlideContext): CanvasElement | 
           ...(name ? { name } : {}),
         }
       }
-      // otherwise drawn as a picture; compatibility mode keeps the chart's data editable
+      // otherwise drawn as a picture; the chart part is saved as it was
       note(ctx, 'object.chart', 'approx', name)
       const { x, y, w, h } = node.box
       return createImage({
@@ -1319,7 +1319,7 @@ function animationEffect(a: SlideAnimation, ctx: SlideContext): AnimationEffect 
     case 'motionPath':
       return 'path'
     default:
-      // motion paths send the deck to compatibility mode
+      // any other effect is listed as lost
       note(ctx, 'animation.effect', 'lost')
       return null
   }

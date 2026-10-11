@@ -2,14 +2,7 @@
 // Without a configured provider no AI control or surface is visible in any
 // editor; configuring one shows them at once, in open editors too.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
-import { resolve } from 'node:path'
-import {
-  editor,
-  fallbackFileApis,
-  openInCompatibilityMode,
-  repoRoot,
-  type IslandKind,
-} from './helpers'
+import { editor, fallbackFileApis, type IslandKind } from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -50,14 +43,11 @@ async function configureFakeProvider(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Close AI settings' }).click()
 }
 
-const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown> }[] = [
+const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?: true }[] = [
   { kind: 'docs', open: (page) => newDocument(page, 'New Doc') },
   { kind: 'sheets', open: (page) => newDocument(page, 'New Sheet') },
-  // GenOffice Slides' AI panel; the new Slides gets its AI with phase 9b
-  {
-    kind: 'slides',
-    open: (page) => openInCompatibilityMode(page, resolve(repoRoot, 'fixtures/blank/blank.pptx')),
-  },
+  // Slides' AI is the shell's agent dock (agent-editors.spec.ts), not a control in its frame
+  { kind: 'slides', open: (page) => newDocument(page, 'New Slides'), dock: true },
 ]
 const newDocument = (page: Page, action: string) =>
   page.getByRole('button', { name: action, exact: true }).click()
@@ -68,10 +58,13 @@ for (const item of editors) {
     const frame = await editor(page, item.kind)
     await page.waitForTimeout(1000)
     expect(await visibleAiLabels(frame)).toEqual([])
+    await expect(page.locator('#agent-dock-button')).toBeHidden()
     await configureFakeProvider(page)
-    await expect
-      .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
-      .toBeGreaterThan(0)
+    if (item.dock) await expect(page.locator('#agent-dock-button')).toBeVisible()
+    else
+      await expect
+        .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
+        .toBeGreaterThan(0)
   })
 }
 

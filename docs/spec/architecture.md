@@ -9,7 +9,6 @@
 | `apps/web`                | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
 | `apps/docs`               | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
 | `apps/sheets`             | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
-| `apps/slides`             | GenOffice Slides, kept as the PPTX compatibility mode                                                                                                                              | Apache-2.0 + MIT |
 | `apps/pdf`                | gladoffice-pdf (React island)                                                                                                                                                          | Apache-2.0              |
 | `apps/code`               | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`      | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
@@ -56,7 +55,6 @@ interface EditorContext {
   openNew?(file: OfficeFile): void // a derived, unsaved document in a new tab, in its own editor
   exportFile?(file: OfficeFile): Promise<boolean> // save an export via the shell; false if closed
   blank?: DesignBlank // a new design's canvas (Home's Web & App card)
-  slidesMode?: 'auto' | 'new' | 'compat' // Slides: how a .pptx opens (editors.md)
   onImportReport?(summary: ImportSummary): void // what opening a .pptx found
 }
 interface EditorHandle {
@@ -88,16 +86,15 @@ Acceptance criteria:
 - **Svelte editors** (Code & Text, Design, Web & App, new Slides, and later Docs and
   Sheets chrome) mount directly into the shell page. They read `lang` and `theme` from
   shared stores, so a switch reaches them without any messaging.
-- **React islands** (GenOffice Docs, Sheets and Slides, and gladoffice-pdf) run in a
+- **React islands** (GenOffice Docs and Sheets, and gladoffice-pdf) run in a
   same-origin iframe (`editor.html`). The shell talks to the island over one
   `MessageChannel`, using `initialize`, `serialize`, `saved`, `theme`, `lang`, `ai`,
   `focus`, `exported` and `dispose` (and from the island `new-document`, `export` and
   `import-report`). The island runtime turns these into the `EditorHandle` calls
   above. This is how their global CSS and `window.*` desktop bridges are kept away from
   the shell.
-- A Slides tab mounts the new Slides (the design island on a deck) in its frame. When
-  importing a `.pptx` throws `NeedsCompatibility`, the same frame mounts GenOffice Slides
-  instead, before anything is drawn, and reports `import-report` with `mode: 'compat'`.
+- A Slides tab mounts Slides (the design island on a deck) in its frame. A `.pptx`
+  reports `import-report` with what it could not show as it is.
 - An island is deleted as soon as its Svelte replacement passes the same acceptance
   tests.
 

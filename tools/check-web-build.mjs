@@ -18,7 +18,7 @@ for (const [chunk, modules] of Object.entries(report.modules)) {
 for (const initial of report.initialJavaScript) {
   for (const id of report.modules[initial.file] ?? []) {
     if (
-      /apps\/(?:docs|sheets|slides|pdf|code)\/src\/|packages\/docs-core\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror)\//.test(
+      /apps\/(?:docs|sheets|pdf|code)\/src\/|packages\/docs-core\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror)\//.test(
         id,
       )
     )

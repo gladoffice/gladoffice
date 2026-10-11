@@ -44,8 +44,6 @@ export interface EditorContext {
   exportFile?(file: OfficeFile): Promise<boolean>
   /** Without a file or template: the canvas of a new design (Home's Web & App card). */
   blank?: DesignBlank
-  /** Slides opening a `.pptx`: `new` imports it even when it needs compatibility mode. */
-  slidesMode?: SlidesMode
   /** What a `.pptx` import found, for the shell's strip above the editor. */
   onImportReport?(summary: ImportSummary): void
   /**
@@ -55,19 +53,11 @@ export interface EditorContext {
   onOpeningProgress?(shown: boolean): void
 }
 
-/**
- * How a Slides tab opens a `.pptx` (docs/spec/editors.md, Opening PowerPoint files):
- * `auto` lets the import decide, `new` and `compat` are the user's choice.
- */
-export type SlidesMode = 'auto' | 'new' | 'compat'
-
 /** A `.pptx` import's findings (codes from docs/spec/pptx-mapping.md). */
 export interface ImportSummary {
-  /** the editor showing the file: the new Slides or compatibility mode */
-  mode: 'new' | 'compat'
-  /** why the deck needs compatibility mode */
+  /** what the editor cannot edit yet: shown as a picture or placeholder, kept on save */
   compat: Array<{ code: string; slide: number }>
-  /** what the new Slides shows differently */
+  /** what Slides shows differently */
   items: Array<{ code: string; severity: 'info' | 'approx' | 'lost'; slide: number; count: number }>
   /** fonts the app cannot draw, shown in a similar font */
   fonts?: string[]

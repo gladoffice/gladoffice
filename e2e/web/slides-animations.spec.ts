@@ -49,7 +49,6 @@ test('add animation lists several effects on one element', async ({ page }, test
   await closeActive(page)
   await openFile(page, saved.path)
   const reopened = await editor(page, 'slides')
-  await expect(page.locator('[data-import-strip="compat"]')).toHaveCount(0)
   await reopened.locator(`${canvas} [data-el-type="shape"]`).first().click()
   await reopened.getByRole('button', { name: 'Animate', exact: true }).first().click()
   const back = reopened.locator('[data-animate-selection] [data-effects] li')

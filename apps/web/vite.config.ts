@@ -31,7 +31,7 @@ const outDir = resolve(repoRoot, 'dist')
 const editorSources: Record<string, string> = {
   docs: '/apps/docs/src/web/index.ts',
   sheets: '/apps/sheets/src/web/index.ts',
-  slides: '/apps/slides/src/web/index.ts',
+  slides: '/packages/artboard/src/island.ts',
   pdf: '/apps/pdf/src/web/index.ts',
   design: '/packages/artboard/src/island.ts',
   code: '/apps/code/src/index.ts',
@@ -274,8 +274,7 @@ function staticOutput(): Plugin {
           for (const file of chunksFor(bundle, lazy))
             if (/\.(?:js|css)$/.test(file) && !editorAssets.design!.includes(file))
               editorAssets.design!.push(file)
-        // Slides opens in the new Slides (the design island); GenOffice Slides stays for
-        // compatibility mode, so a first offline open needs both.
+        // Slides is the design island on a deck: a first offline open needs the same files.
         for (const file of editorAssets.design!)
           if (!editorAssets.slides!.includes(file)) editorAssets.slides!.push(file)
         // Vite worker binaries are emitted assets and may not appear in the

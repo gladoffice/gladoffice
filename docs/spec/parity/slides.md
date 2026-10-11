@@ -2,7 +2,7 @@
 
 # Parity: Slides
 
-Original: legacy-web-v0 `apps/slides`. Compatibility mode: `apps/slides` today. New editor: `packages/artboard` (phase 8b target).
+Original: legacy-web-v0 `apps/slides`. Compatibility mode: `apps/slides`, deleted on 2026-10-11 (its files and tests are in the git history). New editor: `packages/artboard` (phase 8b target).
 
 How to read this matrix:
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// A chart from the pptx-render tree as a standalone SVG picture: what the new Slides
-// shows when a deck with charts is opened there anyway (docs/spec/pptx-mapping.md).
-// The chart's data is not editable there; compatibility mode keeps it.
+// A chart from the pptx-render tree as a standalone SVG picture: what Slides shows for a
+// chart its model cannot edit (docs/spec/pptx-mapping.md, Not yet editable). The chart
+// part is saved as it was while the picture is left alone.
 import type { ChartRenderNode, RenderFill } from '@gladoffice/pptx-render'
 
 const n = (v: number) => String(Math.round(v * 100) / 100)

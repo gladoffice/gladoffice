@@ -39,8 +39,9 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
    converter) are added to it.
 4. **Slides** is a new Svelte editor built on the artboard canvas, with rich text,
    PPTX import and export through `pptx-engine`, and artboard's presentation
-   templates. The GenOffice Slides editor stays as a _compatibility mode_ for complex
-   PPTX files until the new editor reaches parity.
+   templates. It replaced the GenOffice Slides editor, which stayed as a _compatibility
+   mode_ for complex PPTX files until the new editor reached parity and was deleted on
+   2026-10-11.
 5. **Design** (Canva-like) and **Web & App design** are artboard. Web & App design
    exports pixel-accurate HTML, and with a configured AI key it can also produce
    semantic, responsive code. The GenOffice HTML editor is dropped.
@@ -72,14 +73,14 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
   artboard used Vite 8 and TypeScript 6; it is moved down. A Vite 8 upgrade is a
   separate later step.
 - **Editor isolation.**
-  - React islands (GenOffice Docs, Sheets and Slides compatibility mode, and gladoffice-pdf)
+  - React islands (GenOffice Docs and Sheets, and gladoffice-pdf)
     run in same-origin iframes. This keeps their global CSS and `window.*` bridges
     contained.
   - Svelte editors mount directly in the shell page. Docs keeps its existing iframe
     during phase 6b while embedded fonts, metrics, note formatting and document CSS
     still have frame-scoped state. Its Svelte controller receives an injected host;
     moving that editor into the shell requires scoping those remaining shared states.
-- **Directory names.** `apps/web` is the shell. `apps/docs`, `apps/sheets`, `apps/slides`
+- **Directory names.** `apps/web` is the shell. `apps/docs`, `apps/sheets`
   and `apps/pdf` are the editors, and `apps/pdf` is gladoffice-pdf. `apps/code` is the new
   CodeMirror editor. artboard's editor becomes `packages/artboard` and its templates
   `packages/templates`.

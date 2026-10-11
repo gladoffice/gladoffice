@@ -4,7 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "PPTX import and export for the artboard editor (the new Slides), through pptx-engine and pptx-render",
+  "description": "PPTX import and export for the artboard editor (Slides), through pptx-engine and pptx-render",
   "exports": {
     ".": "./src/index.ts",
     "./chart": "./src/chart.ts"

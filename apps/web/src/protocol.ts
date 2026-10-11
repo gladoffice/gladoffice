@@ -8,7 +8,6 @@ import type {
   OfficeFile,
   SaveFormat,
   SaveResult,
-  SlidesMode,
 } from '@gladoffice/platform'
 import type { AgentHostRequest, AgentHostResponse, AgentHostLaunch } from './agent-host-rpc'
 import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
@@ -40,8 +39,6 @@ export type ShellToEditor =
       lang: Lang
       template?: string
       blank?: DesignBlank
-      /** Slides: how a .pptx opens (the new Slides or compatibility mode) */
-      slidesMode?: SlidesMode
       ai: boolean
       /** Shell-minted per mount; never supplied by a tool or document. */
       agentSessionId?: string

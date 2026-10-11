@@ -63,8 +63,8 @@ async function deck(build: (opened: OpenedPptx) => void) {
   return openPptx(await savePptx(opened))
 }
 
-describe('compatibility mode', () => {
-  it('complex pptx offers compatibility mode', async () => {
+describe('not yet editable', () => {
+  it('complex pptx lists what the editor cannot edit yet', async () => {
     const png = new Uint8Array(readFileSync(resolve(repo, 'apps/web/public/icon-192.png')))
     const cases: Array<[string, (opened: OpenedPptx) => void]> = [
       [
@@ -139,7 +139,7 @@ describe('compatibility mode', () => {
     }
   })
 
-  it('the E2E chart deck needs compatibility mode', async () => {
+  it('the E2E chart deck has a chart the editor cannot edit yet', async () => {
     // fixtures/generated/chart-deck.pptx: a title and a stacked line chart; UPDATE_FIXTURES=1 rebuilds it
     const path = resolve(repo, 'fixtures/generated/chart-deck.pptx')
     if (process.env.UPDATE_FIXTURES) {
@@ -165,7 +165,7 @@ describe('compatibility mode', () => {
     expect(reasons.map((r) => r.code)).toEqual(['chart'])
   })
 
-  it('placeholder-only deck opens in the new Slides', async () => {
+  it('placeholder-only deck opens in Slides', async () => {
     const bytes = readFileSync(
       resolve(repo, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx'),
     )
@@ -234,7 +234,7 @@ describe('compatibility mode', () => {
     })
   })
 
-  it('a chart opened in the new Slides anyway shows as a picture', async () => {
+  it('a chart the model cannot edit shows as a picture', async () => {
     const bytes = new Uint8Array(readFileSync(resolve(repo, 'fixtures/generated/chart-deck.pptx')))
     const { doc, report } = await importPptx(bytes)
     expect(report.compat.map((r) => r.code)).toEqual(['chart'])
@@ -283,7 +283,7 @@ describe('emphasis and exit effects', () => {
 })
 
 describe('OLE objects', () => {
-  it('an OLE object shows its preview picture in the new Slides', async () => {
+  it('an OLE object shows its preview picture', async () => {
     const png = `data:image/png;base64,${readFileSync(resolve(repo, 'apps/web/public/icon-192.png')).toString('base64')}`
     const doc = createDocument({ width: 1920, height: 1080, name: 'Objects' })
     doc.pages[0]!.elements.push(createImage({ src: png, x: 100, y: 100, width: 400, height: 400 }))

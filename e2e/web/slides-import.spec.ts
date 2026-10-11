@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Opening PowerPoint files (docs/spec/editors.md, 8b step 5): the new Slides imports
-// a .pptx, compatibility mode (GenOffice Slides) takes the ones it cannot edit yet,
-// and the shell's strip switches between them.
+// Opening PowerPoint files (docs/spec/editors.md, 8b step 5): Slides imports every
+// .pptx, and the shell's strip lists what it shows differently or cannot edit yet.
 import { expect, test, type Page } from '@playwright/test'
 import { readFile, writeFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { resolve } from 'node:path'
-import { fallbackFileApis, openFile, repoRoot } from './helpers'
+import { fallbackFileApis, openFile, repoRoot, saveDownload } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
 const simple = resolve(repoRoot, 'packages/pptx-engine/tests/fixtures/01_standard_business.pptx')
@@ -35,16 +34,14 @@ test('New Slides opens a blank deck in the new Slides', async ({ page }) => {
   await expect(page.locator('[data-import-strip]')).toHaveCount(0)
 })
 
-test('placeholder-only deck opens in the new Slides', async ({ page }) => {
+test('placeholder-only deck opens in Slides', async ({ page }) => {
   await openFile(page, simple)
   const frame = await slidesReady(page)
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(5)
   await expect(frame.getByText('Q3 Business Review').first()).toBeVisible()
   // its text boxes keep their margins and shrink autofit now: nothing is approximated, so
-  // the strip has no details to show
-  const strip = page.locator('[data-import-strip="imported"]')
-  await expect(strip).toBeVisible()
-  await expect(strip.getByRole('button', { name: 'Details' })).toHaveCount(0)
+  // there is no strip
+  await expect(page.locator('[data-import-strip]')).toHaveCount(0)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(
     '01_standard_business.pptx',
   )
@@ -102,38 +99,37 @@ test('Office fonts draw in metric-compatible faces; fonts the app lacks are name
   await writeFile(aptos, await zip.generateAsync({ type: 'uint8array' }))
   await openFile(page, aptos)
   await slidesReady(page)
-  const strip = page.locator('[data-import-strip="imported"]').last()
+  const strip = page.locator('[data-import-strip]').last()
   await strip.getByRole('button', { name: 'Details' }).click()
   await expect(strip.locator('[data-import-fonts]')).toContainText('Aptos')
 })
 
-test('a complex pptx opens in compatibility mode with a way back', async ({ page }) => {
+test('a pptx with features the editor cannot edit yet opens in Slides and lists them', async ({
+  page,
+}, testInfo) => {
   await openFile(page, chart)
-  const compat = await slidesReady(page)
-  await expect(compat.locator('.stage-wrap .konvajs-content canvas').first()).toBeVisible({
-    timeout: 30_000,
-  })
-  const strip = page.locator('[data-import-strip="compat"]')
-  await expect(strip).toContainText('charts')
-  await strip.getByRole('button', { name: 'Open in the new Slides anyway' }).click()
   const frame = await slidesReady(page)
   await expect(frame.locator('[data-slide-rail] [data-page-thumb]')).toHaveCount(1)
   await expect(frame.getByText('Quarterly numbers').first()).toBeVisible()
-  // the chart shows as a picture there (its data stays editable in compatibility mode)
+  // the chart the editor cannot draw shows as its picture
   await expect(
     frame.locator('[data-el-type="image"] img[src^="data:image/svg+xml"]').first(),
   ).toBeVisible()
-  // the strip says so; one tab, in the same place
-  const imported = page.locator('[data-import-strip="imported"]')
-  await imported.getByRole('button', { name: 'Details' }).click()
-  await expect(imported.getByText('Charts (now pictures) and unsupported objects')).toBeVisible()
+  // the strip lists it, and offers no other editor
+  const strip = page.locator('[data-import-strip]')
+  await strip.getByRole('button', { name: 'Details' }).click()
+  await expect(strip.getByText('Charts (now pictures) and unsupported objects')).toBeVisible()
+  await expect(strip.getByRole('button', { name: /compatibility|new Slides/i })).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)
-  // and back again
-  await imported.getByRole('button', { name: 'Open in compatibility mode' }).click()
-  await expect(page.locator('[data-import-strip="compat"]')).toContainText(
-    'open in compatibility mode',
-  )
-  await expect(page.locator('.tab')).toHaveCount(1)
+  // left alone, the chart is saved as it was
+  const saved = await saveDownload(page, testInfo, 'chart.pptx')
+  const { unzipSync } = await import('fflate')
+  const before = unzipSync(new Uint8Array(await readFile(chart)))
+  const after = unzipSync(new Uint8Array(saved.bytes))
+  const charts = Object.keys(before).filter((n) => /^ppt\/charts\/[^/]+\.xml$/.test(n))
+  expect(charts.length).toBeGreaterThan(0)
+  for (const name of charts)
+    expect(Buffer.from(after[name]!).equals(Buffer.from(before[name]!)), name).toBe(true)
 })
 
 test('a pptx edited in the new Slides saves as pptx after asking where', async ({
@@ -237,5 +233,5 @@ test('a deck’s embedded font draws its text', async ({ page }, testInfo) => {
     }, family),
   ).toBe(true)
   // and it is not reported as missing
-  await expect(page.locator('[data-import-strip]')).not.toContainText(family)
+  await expect(page.locator('[data-import-strip]').filter({ hasText: family })).toHaveCount(0)
 })

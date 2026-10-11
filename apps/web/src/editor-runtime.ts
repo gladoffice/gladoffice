@@ -5,7 +5,6 @@ import {
   type EditorContext,
   type EditorHandle,
   type EditorKind,
-  type ImportSummary,
 } from '@gladoffice/platform'
 import { messageForError } from './file-kind'
 import { shouldDeferBackgroundCapture } from './capture-state'
@@ -37,19 +36,19 @@ interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
 }
 // Each renderer has its own browser global types and is typechecked by its app.
-// This typed boundary avoids merging six iframe Window namespaces in shell tsc.
-// Vite expands these explicit globs into six independent dynamic imports.
+// This typed boundary avoids merging the iframe editors' Window namespaces in shell tsc.
+// Vite expands these explicit globs into independent dynamic imports.
 const entries = import.meta.glob<EditorModule>([
   '../../docs/src/web/index.ts',
   '../../sheets/src/web/index.ts',
-  '../../slides/src/web/index.ts',
   '../../pdf/src/web/index.ts',
   '../../../packages/artboard/src/island.ts',
 ])
 const sources: Partial<Record<EditorKind, string>> = {
   docs: '../../docs/src/web/index.ts',
   sheets: '../../sheets/src/web/index.ts',
-  slides: '../../slides/src/web/index.ts',
+  // Slides is the artboard editor on a deck (docs/spec/editors.md)
+  slides: '../../../packages/artboard/src/island.ts',
   pdf: '../../pdf/src/web/index.ts',
   design: '../../../packages/artboard/src/island.ts',
 }
@@ -254,15 +253,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     }
   }
   try {
-    // Slides is the new Slides (the artboard editor on a deck) unless a .pptx needs
-    // compatibility mode, which is GenOffice Slides (docs/spec/editors.md).
     const slides = message.kind === 'slides'
-    const slidesMode = message.slidesMode ?? 'auto'
-    const newSlides = slides && slidesMode !== 'compat'
     const root = document.querySelector<HTMLElement>('#editor-root')!
     const blank =
-      message.blank ?? (newSlides && !message.file && !message.template ? NEW_DECK : undefined)
-    const makeContext = (bridge: ReturnType<typeof createEditorFileBridge>): EditorContext => ({
+      message.blank ?? (slides && !message.file && !message.template ? NEW_DECK : undefined)
+    const context: EditorContext = {
       ...(message.agentSessionId ? { agentSessionId: message.agentSessionId } : {}),
       ...(agentHost ? { agentHost: agentHost.host } : {}),
       ...(agentWriter ? { agentWriter: agentWriter.port } : {}),
@@ -271,12 +266,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       lang,
       ...(message.template ? { template: message.template } : {}),
       ...(blank ? { blank } : {}),
-      ...(slides
-        ? {
-            slidesMode,
-            onImportReport: (summary) => send({ type: 'import-report', summary }),
-          }
-        : {}),
+      ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
       onDirty: (dirty: boolean) => {
         if (dirty) {
           outputDiscard.changed()
@@ -287,30 +277,12 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onTitle: (title: string) => send({ type: 'title', title }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
       request: (command) => send({ type: 'command', command }),
-      openNew: bridge.openNew,
-      exportFile: bridge.exportFile,
-    })
-    let context = makeContext(files)
-
-    try {
-      const { mountEditor } = await loaders[newSlides ? 'design' : message.kind]()
-      if (disposed) return
-      handle = await mountEditor(root, context)
-      if (slides && !newSlides && message.file)
-        send({ type: 'import-report', summary: { mode: 'compat', compat: [], items: [] } })
-    } catch (error) {
-      if (!newSlides || (error as Error | undefined)?.name !== 'NeedsCompatibility') throw error
-      files.dispose()
-      if (disposed) return
-      files = createEditorFileBridge({ kind: message.kind, send })
-      context = makeContext(files)
-      const compat = (error as Error & { compat: ImportSummary['compat'] }).compat
-      send({ type: 'import-report', summary: { mode: 'compat', compat, items: [] } })
-      root.replaceChildren()
-      const { mountEditor } = await loaders.slides()
-      if (disposed) return
-      handle = await mountEditor(root, context)
+      openNew: files.openNew,
+      exportFile: files.exportFile,
     }
+    const { mountEditor } = await loaders[message.kind]()
+    if (disposed) return
+    handle = await mountEditor(root, context)
     if (disposed) {
       disposeHandle()
       return
