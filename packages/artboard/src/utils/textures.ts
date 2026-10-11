@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { zlibSync } from 'fflate'
 import type { BackgroundImage } from '../types'
+import { toBase64 } from './base64'
 
 /**
  * Built-in textures for picture fills (docs/spec/editors.md, Picture and texture fill):
@@ -181,9 +182,7 @@ const cache = new Map<TextureId, string>()
 export function textureFill(id: TextureId, scale = 1): BackgroundImage {
   let src = cache.get(id)
   if (!src) {
-    let bin = ''
-    for (const b of texturePng(id)) bin += String.fromCharCode(b)
-    src = `data:image/png;base64,${btoa(bin)}`
+    src = `data:image/png;base64,${toBase64(texturePng(id))}`
     cache.set(id, src)
   }
   const edge = Math.round(SIZE * scale)

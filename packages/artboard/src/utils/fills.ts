@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { Fill, GradientFill } from '../types'
+import type { Fill, GradientFill, ShapeElement } from '../types'
 import { mixColors } from './color'
 
 export function isGradient(fill: Fill): fill is GradientFill {
   return typeof fill === 'object' && fill !== null && 'stops' in fill
+}
+
+/** A solid or gradient fill on a shape: it replaces a picture or pattern fill (one at a time). */
+export function setShapeFill(el: ShapeElement, fill: Fill) {
+  el.fill = fill
+  delete el.fillPattern
+  delete el.fillImage
 }
 
 /** CSS background value for a fill */

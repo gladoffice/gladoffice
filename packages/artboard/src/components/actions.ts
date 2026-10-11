@@ -6,6 +6,7 @@ import { shapeById } from '../data/shapes'
 import { t } from '../i18n'
 import { clamp, elementAabb, unionRects } from '../utils/geometry'
 import { toast } from './overlays.svelte'
+import { pickPicture } from './picture'
 import { pageHeight } from '../utils/pages'
 
 /**
@@ -118,22 +119,12 @@ export function clickFormatBackground() {
 
 /** Change Background Picture: a picture file, stretched over the current page */
 export function pickBackgroundPicture() {
-  const input = document.createElement('input')
-  input.type = 'file'
-  input.accept = 'image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml'
-  input.onchange = () => {
-    const file = input.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => {
-      const image = editor.page.backgroundImage
-      editor.setPageBackgroundImage({
-        src: reader.result as string,
-        mode: 'stretch',
-        ...(image?.transparency ? { transparency: image.transparency } : {}),
-      })
-    }
-    reader.readAsDataURL(file)
-  }
-  input.click()
+  pickPicture((src) => {
+    const image = editor.page.backgroundImage
+    editor.setPageBackgroundImage({
+      src,
+      mode: 'stretch',
+      ...(image?.transparency ? { transparency: image.transparency } : {}),
+    })
+  })
 }

@@ -15,7 +15,7 @@
     type AnimationKind,
   } from '../../animation/effects'
   import { oabPlayer } from '../../animation/player'
-  import { buildTimeline, type Timeline } from '../../animation/timeline'
+  import { buildTimeline, listedSteps, moveStep, type Timeline } from '../../animation/timeline'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
@@ -88,22 +88,29 @@
   }
   const durationOf = (effect: AnimationEffect) => DEFAULT_DURATION[effect] ?? 500
 
+  /** the preview playing on the canvas: a new preview, or closing the pane, ends it */
+  let stopPreview: (() => void) | null = null
+  $effect(() => () => stopPreview?.())
+
   /** play a timeline on the canvas (the editor's own page view), then settle */
   function previewOnCanvas(timeline: Timeline) {
+    stopPreview?.()
     const root = document.querySelector<HTMLElement>('.oab-viewport')
     if (!root) return
-    if (!document.getElementById('oab-anim-css')) {
-      const style = document.createElement('style')
-      style.id = 'oab-anim-css'
-      style.textContent = ANIMATION_CSS
-      document.head.appendChild(style)
-    }
     const player = oabPlayer(root, timeline)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const stop = () => {
+      if (stopPreview !== stop) return
+      stopPreview = null
+      clearTimeout(timer)
+      player.finish()
+    }
+    stopPreview = stop
     player.reset()
     void player.playAuto().then(() => {
       const step = () => {
-        if (player.next()) setTimeout(step, 900)
-        else setTimeout(() => player.finish(), 900)
+        if (stopPreview !== stop) return
+        timer = setTimeout(player.next() ? step : stop, 900)
       }
       step()
     })
@@ -121,7 +128,10 @@
   }
   /** an effect as the lists show it: its kind and its name */
   const effectName = (effect: AnimationEffect) =>
-    `${t(KIND_LABEL[animationKind(effect)])}: ${t(EFFECT_LABEL[effect])}`
+    t('{kind}: {effect}', {
+      kind: t(KIND_LABEL[animationKind(effect)]),
+      effect: t(EFFECT_LABEL[effect]),
+    })
 
   const ids = $derived(editor.selection)
   const page = $derived(editor.page)
@@ -226,32 +236,13 @@
   // ── page: its animation list and transition
   const timeline = $derived(buildTimeline(page))
   // a By Paragraph build is listed once, by its first paragraph
-  const steps = $derived(
-    [
-      ...timeline.auto.map((s) => ({ ...s, click: false })),
-      ...timeline.clicks.flat().map((s) => ({ ...s, click: true })),
-    ].filter((s) => !s.more),
-  )
+  const steps = $derived(listedSteps(page))
 
   const editPage = (fn: (p: Page) => void) =>
     editor.mapDocument((d) => fn(d.pages[editor.pageIndex]))
 
-  /** swap the play order of two steps (orders are renumbered so ties can't stick) */
-  const move = (i: number, dir: -1 | 1) => {
-    const ordered = steps.map((s) => ({ id: s.id, index: s.index ?? 0 }))
-    const j = i + dir
-    if (j < 0 || j >= ordered.length) return
-    ;[ordered[i], ordered[j]] = [ordered[j]!, ordered[i]!]
-    editPage((p) => {
-      ordered.forEach(({ id, index }, order) => {
-        const el = findElement(p, id)
-        if (!el) return
-        const effects = effectsOf(el).map((a) => ({ ...a }))
-        if (effects[index]) effects[index].order = order
-        setEffects(el, effects)
-      })
-    })
-  }
+  /** move a step, with the steps it plays with, one place in the play order */
+  const move = (i: number, dir: -1 | 1) => editPage((p) => moveStep(p, i, dir))
 
   const animateAll = (all: boolean) =>
     editor.mapDocument((d) => {
@@ -284,6 +275,11 @@
     })
 </script>
 
+<!-- the previews' keyframes, while the pane is open (the show brings its own) -->
+<svelte:head>
+  {@html `<style>${ANIMATION_CSS}</style>`}
+</svelte:head>
+
 {#if ids.length}
   <div class="space-y-4 px-3 pb-4 text-xs" data-animate-selection>
     {#if list.length}
@@ -311,7 +307,7 @@
               type="button"
               aria-label={t('Remove animation')}
               onclick={() => remove(i)}
-              class="rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-red-600"
+              class="rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-danger"
             >
               <Icon icon={Trash2} size={12} />
             </button>
@@ -443,7 +439,7 @@
       <button
         type="button"
         onclick={() => animateAll(false)}
-        class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 font-semibold text-white hover:bg-brand-600"
+        class="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-500 px-3 py-2 font-semibold text-on-brand hover:bg-brand-600"
       >
         <Icon icon={Sparkles} size={14} />
         {t('Auto-animate this page')}

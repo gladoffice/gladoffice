@@ -44,6 +44,15 @@ export function t(source: string, params?: Params): string {
   return format(tables[locale.current]?.[source as MessageKey] ?? source, params)
 }
 
+/**
+ * A stored name as the UI shows it: a name the app gave (a built-in layout, "Default
+ * Section", an ink stroke) is an English key and shows in the UI language; a name a
+ * person or a file gave stays as it is.
+ */
+export function shownName(name: string): string {
+  return Object.hasOwn(en, name) ? t(name) : name
+}
+
 /** Localized field accessor for template metadata (template content exists in en, fr and zh). */
 export function localized<
   T extends {

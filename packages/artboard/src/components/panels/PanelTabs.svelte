@@ -27,7 +27,7 @@
         {#if tab.id === 'comments' && editor.page?.comments?.length}
           <span
             data-comment-count
-            class="absolute -right-2.5 -top-1.5 rounded-full bg-brand-600 px-1 text-[9px] leading-tight text-white"
+            class="absolute -right-2.5 -top-1.5 rounded-full bg-brand-600 px-1 text-[9px] leading-tight text-on-brand"
             >{editor.page.comments.length}</span
           >
         {/if}

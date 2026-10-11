@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { LineCap, LineElement } from '../../types'
-  import { connectorSvg } from '../../utils/connectors'
+  import { connectorSvg, lineCapSvg } from '../../utils/connectors'
 
   let { el }: { el: LineElement } = $props()
 
@@ -21,43 +21,6 @@
   )
   const inset = (cap: LineCap) => (cap === 'none' ? 0 : capSize * 0.55)
 </script>
-
-{#snippet cap(kind: LineCap, atStart: boolean)}
-  {@const dir = atStart ? -1 : 1}
-  {@const cx = atStart ? capSize / 2 : w - capSize / 2}
-  {@const s = capSize}
-  {#if kind === 'arrow'}
-    <path
-      d="M{cx - dir * s * 0.5},{y - s * 0.5} L{cx + dir * s * 0.5},{y} L{cx - dir * s * 0.5},{y +
-        s * 0.5}"
-      fill="none"
-      stroke={el.stroke}
-      stroke-width={sw}
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-  {:else if kind === 'triangle'}
-    <path
-      d="M{cx - dir * s * 0.5},{y - s * 0.45} L{cx + dir * s * 0.5},{y} L{cx - dir * s * 0.5},{y +
-        s * 0.45}Z"
-      fill={el.stroke}
-    />
-  {:else if kind === 'circle'}
-    <circle {cx} cy={y} r={s * 0.4} fill={el.stroke} />
-  {:else if kind === 'square'}
-    <rect x={cx - s * 0.4} y={y - s * 0.4} width={s * 0.8} height={s * 0.8} fill={el.stroke} />
-  {:else if kind === 'bar'}
-    <line
-      x1={cx}
-      y1={y - s * 0.5}
-      x2={cx}
-      y2={y + s * 0.5}
-      stroke={el.stroke}
-      stroke-width={sw}
-      stroke-linecap="round"
-    />
-  {/if}
-{/snippet}
 
 {#if el.connector}
   <!-- a connector: page px, its ends at the box corners (the box can be 0 high) -->
@@ -89,7 +52,8 @@
       stroke-dasharray={dash}
       stroke-linecap={el.strokeStyle === 'dotted' ? 'round' : 'butt'}
     />
-    {@render cap(el.startCap, true)}
-    {@render cap(el.endCap, false)}
+    <!-- built from the cap kinds and numbers by lineCapSvg, which strips the colour -->
+    {@html lineCapSvg(el.startCap, 0, y, -1, capSize, sw, el.stroke) +
+      lineCapSvg(el.endCap, w, y, 1, capSize, sw, el.stroke)}
   </svg>
 {/if}

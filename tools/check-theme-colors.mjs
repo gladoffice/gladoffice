@@ -5,6 +5,9 @@
 // packages/ui/src/tokens.css (see AGENTS.md). Raw values are allowed only on
 // custom-property definition lines (token/accent definitions) and in comments.
 // Engine packages, fonts and the files in ALLOWED are not checked.
+// The artboard editor's markup is Tailwind: there, a class from Tailwind's default palette
+// (`bg-red-600`, `text-white`, `bg-black/50`) is a raw color too, since it does not follow
+// the theme. Its classes take the tokens in packages/artboard/src/theme.css.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -43,7 +46,18 @@ const ALLOWED = new Map([
   ],
 ])
 
+/** Artboard files whose Tailwind palette classes are intended (document content), with the reason. */
+const ALLOWED_PALETTE = new Map([])
+
 const RAW_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla)\(/
+const PALETTE =
+  '(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|' +
+  'fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\\d{2,3}|white|black'
+const PALETTE_CLASS = new RegExp(
+  '(?<![\\w-])(?:bg|text|border(?:-[trblxyse])?|ring|ring-offset|outline|fill|stroke|from|via|' +
+    `to|decoration|divide|shadow|accent|caret|placeholder)-(?:${PALETTE})(?:/\\d+)?(?![\\w-])`,
+)
+const ARTBOARD = /^packages\/artboard\/src\/.*\.(?:svelte|ts)$/
 const TOKEN_DEF = /^\s*--[\w-]+:/
 const COMMENT_LINE = /^\s*(\/\*|\*)/
 
@@ -54,11 +68,28 @@ function git(args) {
 }
 
 const repoRoot = git(['rev-parse', '--show-toplevel']).trim()
-const files = git(['ls-files', '-co', '--exclude-standard', '--', 'apps', 'packages'])
-  .split('\n')
-  .filter((file) => /\.(?:css|svelte)$/.test(file) && !SKIP.test(file) && !ALLOWED.has(file))
+const listed = git(['ls-files', '-co', '--exclude-standard', '--', 'apps', 'packages']).split('\n')
+const files = listed.filter(
+  (file) => /\.(?:css|svelte)$/.test(file) && !SKIP.test(file) && !ALLOWED.has(file),
+)
+const markup = listed.filter(
+  (file) => ARTBOARD.test(file) && !file.endsWith('.test.ts') && !ALLOWED_PALETTE.has(file),
+)
 
 const violations = []
+for (const file of markup) {
+  const path = join(repoRoot, file)
+  if (!existsSync(path)) continue
+  // <style> blocks are checked below, for raw values
+  let inStyle = false
+  readFileSync(path, 'utf8')
+    .split('\n')
+    .forEach((text, i) => {
+      if (/<style\b/.test(text)) inStyle = true
+      if (/<\/style>/.test(text)) inStyle = false
+      if (!inStyle && PALETTE_CLASS.test(text)) violations.push(`${file}:${i + 1}  ${text.trim()}`)
+    })
+}
 for (const file of files) {
   const path = join(repoRoot, file)
   if (!existsSync(path)) continue
@@ -79,13 +110,18 @@ for (const file of files) {
 }
 
 if (violations.length === 0) {
-  console.log(`No raw colors in UI chrome (${files.length} stylesheets and Svelte files).`)
+  console.log(
+    `No raw colors in UI chrome (${files.length} stylesheets and Svelte files, ` +
+      `${markup.length} artboard files for Tailwind palette classes).`,
+  )
   process.exit(0)
 }
 console.error(
   'Raw colors in UI chrome. Use the design tokens from packages/ui/src/tokens.css\n' +
-    '(raw values are only allowed when defining a custom property). Document content\n' +
-    'that must keep fixed colors goes in ALLOWED in tools/check-theme-colors.mjs.\n',
+    '(raw values are only allowed when defining a custom property), and in the artboard\n' +
+    'the token classes of packages/artboard/src/theme.css, not Tailwind palette classes.\n' +
+    'Document content that must keep fixed colors goes in ALLOWED (or ALLOWED_PALETTE)\n' +
+    'in tools/check-theme-colors.mjs.\n',
 )
 for (const violation of violations) console.error(`  ${violation}`)
 process.exit(1)

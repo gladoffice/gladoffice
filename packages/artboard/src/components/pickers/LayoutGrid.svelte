@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { SlideLayout } from '../../types'
-  import { t } from '../../i18n'
+  import { shownName } from '../../i18n'
 
   /**
    * The deck's layouts as small wireframes (docs/spec/editors.md, Layouts and
@@ -21,18 +21,8 @@
     onPick: (layout: SlideLayout) => void
   } = $props()
 
-  const BUILTIN_NAMES = new Set([
-    'Title Slide',
-    'Title and Content',
-    'Section Header',
-    'Two Content',
-    'Comparison',
-    'Title Only',
-    'Blank',
-  ])
   // built-in names are translated; a deck's own layouts keep their names
-  const nameOf = (l: SlideLayout) =>
-    BUILTIN_NAMES.has(l.name) ? t(l.name as Parameters<typeof t>[0]) : l.name
+  const nameOf = (l: SlideLayout) => shownName(l.name)
 </script>
 
 <div class="grid grid-cols-2 gap-2 p-2" data-layout-grid>

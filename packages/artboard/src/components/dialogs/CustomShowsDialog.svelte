@@ -161,7 +161,7 @@
         <button
           type="button"
           data-show-ok
-          class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700"
+          class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-700"
           onclick={commit}>{t('OK')}</button
         >
       </div>

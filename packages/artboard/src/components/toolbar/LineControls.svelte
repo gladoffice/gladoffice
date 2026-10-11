@@ -39,7 +39,6 @@
         {#each LINE_CAPS as cap (cap)}
           <button
             type="button"
-            title="{t('Cap')}: {t(cap)}"
             onclick={() => {
               onPick(cap)
               close()

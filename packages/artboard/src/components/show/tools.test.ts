@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Slide show tools (docs/spec/editors.md, Slide show tools).
 import { describe, expect, it } from 'vitest'
-import { ShowTools } from './tools.svelte'
+import { ShowTools, showMove } from './tools.svelte'
 
 const key = (key: string, mods: Partial<KeyboardEvent> = {}) =>
   ({
@@ -47,5 +47,20 @@ describe('slide show keys pick the pen, the laser and a blank screen', () => {
     tools.addStroke('s2', 'M0 0 L2 2')
     tools.key(key('e'), 's1')
     expect(tools.ink).toEqual({ s2: ['M0 0 L2 2'] })
+  })
+})
+
+describe('show navigation', () => {
+  it('the show and presenter view move with the same keys', () => {
+    for (const k of ['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'])
+      expect(showMove(k)).toBe('next')
+    for (const k of ['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'])
+      expect(showMove(k)).toBe('previous')
+    expect([showMove('Home'), showMove('End'), showMove('Escape')]).toEqual([
+      'first',
+      'last',
+      'end',
+    ])
+    expect(showMove('x')).toBeNull()
   })
 })

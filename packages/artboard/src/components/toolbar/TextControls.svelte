@@ -31,6 +31,7 @@
   import { editor } from '../../store/editorStore.svelte'
   import type { CanvasElement, TextAlign, TextElement } from '../../types'
   import { t } from '../../i18n'
+  import { ALIGN_LABEL, VALIGN_LABEL } from './shared'
   import ColorPickerPopover from '../pickers/ColorPickerPopover.svelte'
   import FontPickerPopover from '../pickers/FontPickerPopover.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -246,7 +247,7 @@
 {/if}
 
 <IconBtn
-  label="{t('Text align')}: {t(para.align)} {t('(click to cycle)')}"
+  label={t(ALIGN_LABEL[para.align])}
   onclick={() =>
     alignText(ids, ALIGN_ORDER[(ALIGN_ORDER.indexOf(para.align) + 1) % ALIGN_ORDER.length]!)}
 >
@@ -269,7 +270,7 @@
 
 {#if fixedHeight}
   <IconBtn
-    label="{t('Vertical align')}: {t(valign)} {t('(click to cycle)')}"
+    label={t(VALIGN_LABEL[valign])}
     onclick={() =>
       set({
         verticalAlign: VALIGN_ORDER[(VALIGN_ORDER.indexOf(valign) + 1) % VALIGN_ORDER.length],

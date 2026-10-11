@@ -7,8 +7,8 @@
   import TemplateCard from './TemplateCard.svelte'
 
   /**
-   * A titled row of template cards (the Home template strip). `pickShelf` chooses the
-   * items; `onSeeAll` adds a "See all" link, `onCategory` a category link under each card.
+   * A titled, scrolling row of equal-height template cards (the Home template strip).
+   * `onSeeAll` adds a "See all" link; `chips` are category links above the cards.
    */
   let {
     title,
@@ -18,9 +18,7 @@
     total,
     onSeeAll,
     onCategory,
-    columns = 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
     badges,
-    layout = 'grid',
     rowHeight = 168,
     chips = [],
   }: {
@@ -34,18 +32,10 @@
     onCategory?: (category: string) => void
     /** facet ids whose badges the cards show (default: see facets.ts) */
     badges?: string[]
-    /** `row`: one scrolling row of equal-height cards (Home); `grid`: wrapped columns */
-    layout?: 'grid' | 'row'
-    /** card height in the `row` layout */
+    /** the cards' height */
     rowHeight?: number
     /** category ids shown as chips above the cards; a chip calls `onCategory` */
     chips?: string[]
-    /** grid column classes: one of the presets in this file's examples */
-    columns?:
-      | 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
-      | 'grid-cols-2 lg:grid-cols-4'
-      | 'grid-cols-1 sm:grid-cols-3'
-      | 'grid-cols-2 sm:grid-cols-4'
   } = $props()
 
   const headingId = $props.id()
@@ -63,6 +53,8 @@
     canForward = start + row.clientWidth < row.scrollWidth - 1
   }
   $effect(() => {
+    // other cards change what there is to scroll to, in a row of the same size
+    void items
     if (!row || typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(measure)
     observer.observe(row)
@@ -130,41 +122,22 @@
           {/each}
         </div>
       {/if}
-      {#if layout === 'row'}
-        <div class="relative">
-          {#if canBack}{@render arrow(-1, t('Scroll back'))}{/if}
-          <div
-            data-strip-row
-            bind:this={row}
-            onscroll={measure}
-            class="oab-scroll flex snap-x gap-4 overflow-x-auto scroll-smooth pb-2"
-          >
-            {#each items as meta (meta.id)}
-              <div class="shrink-0 snap-start">
-                <TemplateCard {meta} {library} {onOpen} {badges} height={rowHeight} />
-              </div>
-            {/each}
-          </div>
-          {#if canForward}{@render arrow(1, t('Scroll forward'))}{/if}
-        </div>
-      {:else}
-        <div class="grid items-start gap-4 {columns}">
+      <div class="relative">
+        {#if canBack}{@render arrow(-1, t('Scroll back'))}{/if}
+        <div
+          data-strip-row
+          bind:this={row}
+          onscroll={measure}
+          class="oab-scroll flex snap-x gap-4 overflow-x-auto scroll-smooth pb-2"
+        >
           {#each items as meta (meta.id)}
-            <div>
-              <TemplateCard {meta} {library} {onOpen} {badges} />
-              {#if onCategory}
-                <button
-                  type="button"
-                  onclick={() => onCategory?.(meta.category)}
-                  class="mt-1 inline-block px-0.5 text-xs font-semibold text-brand-600 hover:underline"
-                >
-                  {t(library.categoryLabel?.(meta.category) ?? meta.category)} →
-                </button>
-              {/if}
+            <div class="shrink-0 snap-start">
+              <TemplateCard {meta} {library} {onOpen} {badges} height={rowHeight} />
             </div>
           {/each}
         </div>
-      {/if}
+        {#if canForward}{@render arrow(1, t('Scroll forward'))}{/if}
+      </div>
     </section>
   </div>
 {/if}

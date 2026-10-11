@@ -20,6 +20,7 @@
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import Switch from '../ui/Switch.svelte'
+  import { toast } from '../overlays.svelte'
   import { ui } from '../uiState.svelte'
   import PrintSheets from './PrintSheets.svelte'
   import { printSheets } from './run'
@@ -53,7 +54,7 @@
   })
 
   const pages = $derived(printedPages(editor.doc, o, editor.pageIndex))
-  const sheets = $derived(sheetsOf(pages, o))
+  const sheets = $derived(sheetsOf(editor.doc, pages, o))
   const badRange = $derived(
     o.range === 'custom' && parseRange(o.custom, editor.doc.pages.length) === null,
   )
@@ -79,6 +80,8 @@
       // the dialog closes first, so the editor behind it is what stays on screen
       close()
       await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets)
+    } catch {
+      toast(t('Could not print'))
     } finally {
       busy = false
     }
@@ -101,12 +104,17 @@
       >
         {#if sheets.length}
           <div
-            class="shadow"
+            class="overflow-hidden shadow"
             style:width="{size.width * 96 * k}px"
             style:height="{size.height * 96 * k}px"
           >
             <div style:transform="scale({k})" style:transform-origin="0 0">
-              <PrintSheets doc={editor.doc} options={o} sheets={[sheets[current]!]} />
+              <PrintSheets
+                doc={editor.doc}
+                options={o}
+                sheets={[sheets[current]!]}
+                first={current}
+              />
             </div>
           </div>
         {:else}
@@ -183,7 +191,7 @@
             data-print-range
             class="mt-2 h-8 w-full rounded-lg border bg-surface px-2 text-sm text-ink-900 outline-none focus:border-brand-400 {badRange &&
             o.custom
-              ? 'border-red-400'
+              ? 'border-danger'
               : 'border-ink-200'}"
           />
         {/if}
@@ -253,7 +261,7 @@
         data-print-go
         disabled={!sheets.length || busy}
         onclick={print}
-        class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:opacity-50"
+        class="mt-auto flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:opacity-50"
       >
         <Icon icon={Printer} size={16} />
         {t('Print')}

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement, ElementAnimation, GroupElement } from '../types'
 import { createPage, createShape, createText } from '../utils/factory'
-import { buildTimeline } from './timeline'
+import { buildTimeline, moveStep } from './timeline'
 
 const anim = (over: Partial<ElementAnimation> = {}): ElementAnimation => ({
   effect: 'fade',
@@ -125,5 +125,21 @@ describe('By Paragraph builds', () => {
     expect(buildTimeline(page([text])).auto).toEqual([
       { id: text.id, effect: 'fade', duration: 500, delay: 0 },
     ])
+  })
+})
+
+describe('reordering in the Animations pane', () => {
+  it('moving a step keeps the steps one click reveals together', () => {
+    const a = createText({ animation: anim({ trigger: 'click', order: 1 }) })
+    // b plays with a (the same click)
+    const b = createText({ animation: anim({ trigger: 'click', order: 1 }) })
+    const c = createText({ animation: anim({ trigger: 'click', order: 2 }) })
+    const p = page([a, b, c])
+    // c moves up, past the whole click of a and b
+    moveStep(p, 2, -1)
+    expect(buildTimeline(p).clicks.map((g) => g.map((s) => s.id))).toEqual([[c.id], [a.id, b.id]])
+    // and back down: a and b still share their click
+    moveStep(p, 0, 1)
+    expect(buildTimeline(p).clicks.map((g) => g.map((s) => s.id))).toEqual([[a.id, b.id], [c.id]])
   })
 })

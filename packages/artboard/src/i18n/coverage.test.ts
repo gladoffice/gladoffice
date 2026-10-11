@@ -75,6 +75,32 @@ describe('i18n coverage', () => {
     expect(enKeys.filter((k) => !keys.has(k) && !all.has(k))).toEqual([])
   })
 
+  it('no label is glued together from two translations', () => {
+    // `${t('Vertical align')}: ${t('top')}` cannot be reordered or punctuated by a
+    // translator: such a label is one key, or one key with {placeholders}
+    const glued = /\$\{t\([^`\n]*\$\{t\(|\{t\([^}\n]*\)\}[^"\n<>{}]{0,4}\{t\(/
+    const found = sources.flatMap(({ file, text }) =>
+      text
+        .split('\n')
+        .filter((line) => glued.test(line))
+        .map((line) => `${file.slice(SRC.length)}: ${line.trim()}`),
+    )
+    expect(found).toEqual([])
+  })
+
+  it('no title, label or placeholder in markup is hard-coded English', () => {
+    const literal = /\b(?:title|aria-label|aria-valuetext|placeholder|alt)="[A-Z][a-z][^"{]*"/
+    const found = sources
+      .filter(({ file }) => file.endsWith('.svelte'))
+      .flatMap(({ file, text }) =>
+        text
+          .split('\n')
+          .filter((line) => literal.test(line))
+          .map((line) => `${file.slice(SRC.length)}: ${line.trim()}`),
+      )
+    expect(found).toEqual([])
+  })
+
   it('the English dictionary maps every key to itself', () => {
     expect(Object.entries(en).filter(([k, v]) => k !== v)).toEqual([])
   })

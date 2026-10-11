@@ -2,7 +2,7 @@
 // Print (docs/spec/editors.md, Print): what goes on which sheet, and how big a sheet is.
 import { textParagraphs, paragraphsText } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
-import { pageHeight } from '../utils/pages'
+import { pageHeight, PX_PER_INCH } from '../utils/pages'
 
 export type PrintLayout = 'slides' | 'notes' | 'outline' | 'handouts'
 export type PerSheet = 1 | 2 | 3 | 4 | 6 | 9
@@ -39,8 +39,6 @@ export const PRINT_DEFAULTS: PrintOptions = {
 
 export const PER_SHEET: PerSheet[] = [1, 2, 3, 4, 6, 9]
 
-/** a slide's pixels in inches: 6350 EMU a px, 914400 EMU an inch */
-const PX_PER_INCH = 144
 const PAPER: Record<Paper, [number, number]> = { a4: [8.268, 11.693], letter: [8.5, 11] }
 /** regions that print on Letter */
 const LETTER = new Set([
@@ -102,8 +100,8 @@ export function printedPages(doc: ArtboardDocument, o: PrintOptions, current: nu
 }
 
 /** The pages on each sheet. */
-export function sheetsOf(pages: number[], o: PrintOptions): number[][] {
-  if (o.layout === 'outline') return pages.length ? [pages] : []
+export function sheetsOf(doc: ArtboardDocument, pages: number[], o: PrintOptions): number[][] {
+  if (o.layout === 'outline') return outlineSheets(doc, pages, o)
   const per = o.layout === 'handouts' ? o.perSheet : 1
   const out: number[][] = []
   for (let i = 0; i < pages.length; i += per) out.push(pages.slice(i, i + per))
@@ -162,4 +160,44 @@ export function outlineOf(page: Page): { title: string; lines: string[] } {
     .map((l) => l.trim())
     .filter(Boolean)
   return { title: title ? text(title).replace(/\n/g, ' ') : '', lines: rest }
+}
+
+/**
+ * The outline as PrintSheets sets it, in CSS px at 96 an inch: 12pt text at a 1.4 line
+ * height, half an inch above and below, an inch and a half less in width, lines under the
+ * title indented, a gap after each slide.
+ */
+const OUTLINE = { em: 16, line: 16 * 1.4, margin: 48, indent: 24, gap: 10 }
+/** characters that take a whole em: CJK, Hangul, full-width forms */
+const WIDE =
+  /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/g
+
+/** About how many lines a line of outline text wraps onto in `width` px. */
+function wrappedLines(text: string, width: number): number {
+  const wide = text.match(WIDE)?.length ?? 0
+  const px = ((text.length - wide) * 0.55 + wide) * OUTLINE.em
+  return Math.max(1, Math.ceil(px / width))
+}
+
+/** The outline's slides on each sheet: a new sheet when the next slide's text no longer fits. */
+function outlineSheets(doc: ArtboardDocument, pages: number[], o: PrintOptions): number[][] {
+  const sheet = sheetSize(doc, o)
+  const room = sheet.height * 96 - 2 * OUTLINE.margin
+  const width = sheet.width * 96 - 3 * OUTLINE.margin
+  const out: number[][] = []
+  let used = Infinity
+  for (const i of pages) {
+    const { title, lines } = outlineOf(doc.pages[i]!)
+    const rows =
+      wrappedLines(`${i + 1}. ${title}`, width) +
+      lines.reduce((n, line) => n + wrappedLines(line, width - OUTLINE.indent), 0)
+    const height = rows * OUTLINE.line + OUTLINE.gap
+    if (used + height > room) {
+      out.push([])
+      used = 0
+    }
+    out.at(-1)!.push(i)
+    used += height
+  }
+  return out
 }

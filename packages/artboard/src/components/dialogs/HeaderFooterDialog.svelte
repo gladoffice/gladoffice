@@ -108,7 +108,7 @@
       <button
         type="button"
         data-footer-apply-all
-        class="{BTN} bg-brand-600 text-white hover:bg-brand-700"
+        class="{BTN} bg-brand-600 text-on-brand hover:bg-brand-700"
         onclick={() => apply(true)}>{t('Apply to All')}</button
       >
     </div>

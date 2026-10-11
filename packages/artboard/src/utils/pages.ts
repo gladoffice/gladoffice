@@ -2,6 +2,9 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 
+/** page px an inch: a page px is 6350 EMU (PowerPoint's), an inch 914400 */
+export const PX_PER_INCH = 144
+
 /** a page's height: its own override, else the document's */
 export function pageHeight(doc: { height: number }, page: Page | undefined): number {
   return page?.height ?? doc.height

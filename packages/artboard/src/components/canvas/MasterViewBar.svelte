@@ -2,11 +2,11 @@
 <script lang="ts">
   import { X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { shownName, t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
 
   /** Slide Master view's own strip: what is being edited, and the way back. */
-  const name = $derived(editor.doc.pages[editor.pageIndex]?.name ?? '')
+  const name = $derived(shownName(editor.doc.pages[editor.pageIndex]?.name ?? ''))
 </script>
 
 <div
@@ -22,7 +22,7 @@
     type="button"
     data-close-master-view
     onclick={() => editor.closeMasterView()}
-    class="ms-auto flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1 font-semibold text-white hover:bg-brand-700"
+    class="ms-auto flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1 font-semibold text-on-brand hover:bg-brand-700"
   >
     <Icon icon={X} size={13} />
     {t('Close Master View')}

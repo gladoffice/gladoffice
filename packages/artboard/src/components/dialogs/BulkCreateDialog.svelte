@@ -70,7 +70,7 @@
       {t('Fields on this page:')}
       {#each fields as f (f)}<code
           class="mr-1 rounded px-1 py-0.5 text-[11px] {matched.includes(f)
-            ? 'bg-emerald-50 text-emerald-700'
+            ? 'bg-success-soft text-success'
             : 'bg-ink-100 text-ink-600'}">{`{{${f}}}`}</code
         >{/each}
     </p>
@@ -114,7 +114,7 @@
     </div>
 
     {#if raw.trim() && missing.length > 0}
-      <p class="mt-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+      <p class="mt-2 rounded-lg bg-warning-soft px-2.5 py-1.5 text-xs text-warning">
         {t('No column for:')}
         {missing.map((f) => `{{${f}}}`).join(', ')} —
         {t('those stay as they are.')}
@@ -130,7 +130,7 @@
       type="button"
       disabled={!rows.length || !matched.length}
       onclick={create}
-      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-50"
+      class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-50"
     >
       {rows.length && matched.length
         ? t('Create {count} pages', { count: rows.length })

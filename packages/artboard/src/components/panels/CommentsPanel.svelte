@@ -62,7 +62,7 @@
           <span class="text-ink-400">{when(c.at)}</span>
           <button
             type="button"
-            class="ms-auto rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-red-600"
+            class="ms-auto rounded p-1 text-ink-400 hover:bg-ink-100 hover:text-danger"
             aria-label={t('Delete comment')}
             title={t('Delete comment')}
             onclick={() => editor.deleteComment(c.id)}
@@ -104,7 +104,7 @@
       data-comment-post
       disabled={!text.trim() || !author.trim()}
       onclick={post}
-      class="self-end rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+      class="self-end rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-on-brand hover:bg-brand-700 disabled:opacity-50"
       >{t('Post')}</button
     >
   </div>

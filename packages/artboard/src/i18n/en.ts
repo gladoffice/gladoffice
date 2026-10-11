@@ -8,6 +8,7 @@
 export const en = {
   // ── animation
   none: 'none',
+  '{kind}: {effect}': '{kind}: {effect}',
   // ── canvas
   'Your page is empty': 'Your page is empty',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -445,6 +446,7 @@ export const en = {
   'Responsive HTML and CSS written by your AI provider, opened as code':
     'Responsive HTML and CSS written by your AI provider, opened as code',
   'Could not generate code: {error}': 'Could not generate code: {error}',
+  'The AI reply had no HTML file.': 'The AI reply had no HTML file.',
   'Export…': 'Export…',
   'Resize design…': 'Resize design…',
   'Bulk create from spreadsheet…': 'Bulk create from spreadsheet…',
@@ -552,6 +554,8 @@ export const en = {
   Purple: 'Purple',
   Pink: 'Pink',
   Black: 'Black',
+  Gray: 'Gray',
+  'Dark red': 'Dark red',
   White: 'White',
   // ── panels
   Text: 'Text',
@@ -583,6 +587,8 @@ export const en = {
   LaTeX: 'LaTeX',
   'Type LaTeX, e.g. a^2 + b^2 = c^2': 'Type LaTeX, e.g. a^2 + b^2 = c^2',
   'The formula shows here as you type.': 'The formula shows here as you type.',
+  'This formula cannot be read. Check the LaTeX.': 'This formula cannot be read. Check the LaTeX.',
+  'Could not draw the equation': 'Could not draw the equation',
   Update: 'Update',
   'Slide Zoom': 'Slide Zoom',
   'Section Zoom': 'Section Zoom',
@@ -843,6 +849,8 @@ export const en = {
   'Group elements': 'Group elements',
   'Paste style (Ctrl+Alt+V)': 'Paste style (Ctrl+Alt+V)',
   Opacity: 'Opacity',
+  Hue: 'Hue',
+  'Saturation {s}%, brightness {v}%': 'Saturation {s}%, brightness {v}%',
   'Position, alignment & layer order': 'Position, alignment & layer order',
   'Align to page': 'Align to page',
   Align: 'Align',
@@ -875,7 +883,6 @@ export const en = {
   Radius: 'Radius',
   'Circle crop': 'Circle crop',
   Replace: 'Replace',
-  Cap: 'Cap',
   'Start cap style': 'Start cap style',
   Start: 'Start',
   'End cap style': 'End cap style',
@@ -913,8 +920,6 @@ export const en = {
   Underline: 'Underline',
   Strikethrough: 'Strikethrough',
   'Clear formatting': 'Clear formatting',
-  'Text align': 'Text align',
-  '(click to cycle)': '(click to cycle)',
   'Line height & letter spacing': 'Line height & letter spacing',
   'Line height': 'Line height',
   'Letter spacing': 'Letter spacing',
@@ -964,8 +969,14 @@ export const en = {
   Royal: 'Royal',
   Earth: 'Earth',
   'Mono blue': 'Mono blue',
-  'Vertical align': 'Vertical align',
   top: 'top',
+  'Text align: left': 'Text align: left',
+  'Text align: center': 'Text align: center',
+  'Text align: right': 'Text align: right',
+  'Text align: justify': 'Text align: justify',
+  'Vertical align: top': 'Vertical align: top',
+  'Vertical align: middle': 'Vertical align: middle',
+  'Vertical align: bottom': 'Vertical align: bottom',
   middle: 'middle',
   bottom: 'bottom',
   'Clear cell fill': 'Clear cell fill',
@@ -1077,6 +1088,7 @@ export const en = {
   Print: 'Print',
   'Print…': 'Print…',
   'Nothing to print': 'Nothing to print',
+  'Could not print': 'Could not print',
   'Page {n} of {count}': 'Page {n} of {count}',
   'Full page': 'Full page',
   'Notes pages': 'Notes pages',
@@ -1142,6 +1154,9 @@ export const en = {
   'Press {key} to paste': 'Press {key} to paste',
   // ── slide master
   'Slide Master': 'Slide Master',
+  'Default Section': 'Default Section',
+  Ink: 'Ink',
+  'Screen Recording': 'Screen Recording',
   'Close Master View': 'Close Master View',
   'Changes reach the slides when you close the view.':
     'Changes reach the slides when you close the view.',

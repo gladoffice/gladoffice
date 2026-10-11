@@ -1,22 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
-<script module lang="ts">
-  import type { Template } from '../types'
-
-  /** loaded template content, shared by every card */
-  const cache = new Map<string, Template>()
-</script>
-
 <script lang="ts">
   import { untrack } from 'svelte'
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
-  import { nearView } from '../components/inView'
+  import { nearView } from '@gladoffice/ui/in-view'
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale, localized, t } from '../i18n'
-  import type { TemplateMeta } from '../types'
+  import type { Template, TemplateMeta } from '../types'
+  import { cachedTemplate, fetchTemplate } from './templateCache'
   import TemplatePreview from './TemplatePreview.svelte'
-  import { DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
+  import { BADGE_CLASS, DEFAULT_TEMPLATE_VIEW, cardBadges, type CardBadge } from './facets'
 
   /**
    * Lazy template card: a palette placeholder until it scrolls into view, then a live
@@ -51,7 +45,7 @@
 
   const loc = $derived(localized(meta, locale.current))
   const category = $derived(t(library.categoryLabel?.(meta.category) ?? meta.category))
-  let template = $state.raw<Template | null>(untrack(() => cache.get(meta.id) ?? null))
+  let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id)))
   let busy = $state(false)
   let previewing = $state(false)
   let width = $state(0)
@@ -59,8 +53,7 @@
   let near = $state(false)
 
   const ensureLoaded = async () => {
-    const loaded = cache.get(meta.id) ?? (await library.load(meta.id))
-    cache.set(meta.id, loaded)
+    const loaded = await fetchTemplate(meta.id, (id) => library.load(id))
     template ??= loaded
     return loaded
   }
@@ -88,9 +81,6 @@
     previewing = true
     void ensureLoaded().catch(() => undefined)
   }
-
-  const BADGE =
-    'rounded-full bg-scrim/65 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white backdrop-blur-sm'
 </script>
 
 <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
@@ -156,7 +146,7 @@
           >
             {#each shown.filter((badge) => badge.corner === corner) as badge (badge.text)}
               <span
-                class={BADGE}
+                class={BADGE_CLASS}
                 title={badge.title ? t(badge.title, badge.titleParams) : undefined}
                 >{badgeText(badge)}</span
               >
@@ -168,7 +158,7 @@
         class="pointer-events-none absolute inset-0 flex items-end justify-center bg-gradient-to-t from-scrim/50 via-transparent to-transparent opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100"
       >
         <span
-          class="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-white shadow"
+          class="mb-3 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-bold text-on-brand shadow"
         >
           {busy ? t('Opening…') : t('Click to edit')}
         </span>

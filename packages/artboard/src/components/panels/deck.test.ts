@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { parseGladOfficeFile } from '../../export/gladoffice-file'
 import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
+import { overlays } from '../overlays.svelte'
 
 beforeAll(() => {
   globalThis.IntersectionObserver = class {
@@ -79,6 +80,45 @@ describe('slides layout', () => {
     rail.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
     flushSync()
     expect(editor.pageIndex).toBe(1)
+  })
+
+  it('cutting every slide copies them and offers no Undo for an unrelated edit', async () => {
+    const { host } = await open(deck)
+    const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
+    rail.querySelector<HTMLButtonElement>('[data-add-slide]')!.click()
+    flushSync()
+    overlays.toast = null
+    editor.chooseAllPages()
+    rail.dispatchEvent(new KeyboardEvent('keydown', { key: 'x', ctrlKey: true, bubbles: true }))
+    flushSync()
+    // the last slide cannot go: nothing is deleted, so there is nothing to undo
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(overlays.toast).toBeNull()
+  })
+
+  it('the rail scrolls the current slide into view past a collapsed section', async () => {
+    const { host } = await open(deck)
+    const rail = host.querySelector<HTMLElement>('[data-slide-rail]')!
+    for (let i = 0; i < 3; i++) rail.querySelector<HTMLButtonElement>('[data-add-slide]')!.click()
+    // slides 2 and 3 in a section, folded away; slide 4 after it
+    editor.setPageIndex(1)
+    editor.addSection('Middle')
+    editor.setPageIndex(3)
+    editor.addSection('End')
+    editor.collapseSections(true, editor.doc.sections![1]!.id)
+    flushSync()
+    const scrolled: (string | null)[] = []
+    const spy = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(function (
+      this: Element,
+    ) {
+      scrolled.push(this.getAttribute('data-page-index'))
+    })
+    editor.setPageIndex(0)
+    flushSync()
+    editor.setPageIndex(3)
+    flushSync()
+    spy.mockRestore()
+    expect(scrolled.at(-1)).toBe('3')
   })
 
   it('speaker notes belong to their slide, undo, and survive save', async () => {

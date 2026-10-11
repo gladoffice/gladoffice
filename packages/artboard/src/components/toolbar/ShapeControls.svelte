@@ -16,7 +16,7 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import { STROKE_STYLES } from './shared'
   import { designScale } from '../actions'
-  import { fillToCss } from '../../utils/fills'
+  import { fillToCss, setShapeFill } from '../../utils/fills'
   import { themeOf } from '../../utils/theme'
   import {
     applyShapeLook,
@@ -92,11 +92,9 @@
 
 <Popover width={240}>
   {#snippet trigger(open)}
-    <span class="contents" data-toolbar-change-shape>
-      <IconBtn label={t('Change shape')} active={open}>
-        <Icon icon={Shapes} size={15} />
-      </IconBtn>
-    </span>
+    <IconBtn data-toolbar-change-shape label={t('Change shape')} active={open}>
+      <Icon icon={Shapes} size={15} />
+    </IconBtn>
   {/snippet}
   {#snippet children(close)}
     <div class="max-h-80 overflow-y-auto pb-3" data-change-shape>
@@ -126,9 +124,7 @@
     editor.updateElements(
       ids,
       (el) => {
-        if (el.type !== 'shape') return
-        el.fill = fill
-        delete el.fillPattern
+        if (el.type === 'shape') setShapeFill(el, fill)
       },
       { transient: true },
     )}

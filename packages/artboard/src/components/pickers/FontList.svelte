@@ -14,6 +14,7 @@
   import { CJK_STYLE_LABELS, type CjkStyle } from '../../fonts/cjkStyles'
   import { ensureFont, ensurePreviewFont, previewable } from '../../fonts/loader'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import Icon from '../ui/Icon.svelte'
 
   /**
@@ -78,7 +79,7 @@
 
   const chip = (active: boolean) =>
     `rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-      active ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-500 hover:bg-ink-200'
+      active ? 'bg-brand-600 text-on-brand' : 'bg-ink-100 text-ink-500 hover:bg-ink-200'
     }`
 </script>
 
@@ -92,7 +93,9 @@
         {@attach (node) => node.focus()}
         value={query}
         oninput={(e) => filter(() => (query = e.currentTarget.value))}
-        placeholder={t('Search {count} fonts…', { count: items.length.toLocaleString() })}
+        placeholder={t('Search {count} fonts…', {
+          count: items.length.toLocaleString(locale.current),
+        })}
         class="w-full bg-transparent py-1.5 text-sm outline-none placeholder:text-ink-400"
       />
     </div>

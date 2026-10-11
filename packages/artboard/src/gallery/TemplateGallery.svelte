@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
-  import { inView } from '../components/inView'
+  import { inView } from '@gladoffice/ui/in-view'
   import { locale, t } from '../i18n'
   import type { TemplateMeta } from '../types'
   import type { TemplateSearch } from '../search/templateSearch'
@@ -119,7 +119,7 @@
     onclick={() => (category = id)}
     aria-pressed={category === id}
     class="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold {category === id
-      ? 'bg-brand-600 text-white'
+      ? 'bg-brand-600 text-on-brand'
       : 'bg-ink-100 text-ink-600'}"
   >
     {label}

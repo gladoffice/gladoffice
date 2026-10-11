@@ -36,42 +36,50 @@ export function footerOf(page: Page): FooterOptions {
   }
 }
 
+/** A box in PowerPoint's footer row: on the left, in the middle or on the right. */
+function footerBox(doc: ArtboardDocument, place: TextElement['align'], text: string) {
+  const k = doc.width / 1920
+  const fontSize = Math.round(24 * k)
+  const width = Math.round(doc.width * 0.3)
+  const x =
+    place === 'left'
+      ? Math.round(80 * k)
+      : place === 'center'
+        ? Math.round((doc.width - width) / 2)
+        : Math.round(doc.width - width - 80 * k)
+  return createText({
+    text,
+    fontSize,
+    align: place,
+    x,
+    y: Math.round(doc.height - 70 * k),
+    width,
+    height: Math.round(fontSize * 1.4),
+    color: '#7f7f7f',
+    autoHeight: false,
+  })
+}
+
+/** The slide number at the footer row's right (Header and Footer, and Text › Slide number). */
+export function slideNumberBox(doc: ArtboardDocument): TextElement {
+  return { ...footerBox(doc, 'right', '#'), field: 'slide-number' }
+}
+
 /** Apply (to `pages`) the Header and Footer boxes (mutates the pages) */
 export function applyFooter(doc: ArtboardDocument, pages: Page[], o: FooterOptions): void {
-  const k = doc.width / 1920
-  const size = Math.round(24 * k)
-  const y = Math.round(doc.height - 70 * k)
-  const h = Math.round(size * 1.4)
-  const w = Math.round(doc.width * 0.3)
   for (const page of pages) {
     page.elements = page.elements.filter((e) => !(e.type === 'text' && e.footer))
     if (o.notOnTitle && isTitle(doc, page)) continue
-    const box = (
-      footer: TextElement['footer'],
-      x: number,
-      align: TextElement['align'],
-      text: string,
-    ) => ({
-      ...createText({ text, fontSize: size, align, x, y, width: w, height: h, color: '#7f7f7f' }),
-      footer,
-      autoHeight: false,
-    })
     if (o.date) {
-      const el: TextElement = box(
-        'date',
-        Math.round(80 * k),
-        'left',
-        o.date.auto ? '' : o.date.text,
-      )
+      const el: TextElement = {
+        ...footerBox(doc, 'left', o.date.auto ? '' : o.date.text),
+        footer: 'date',
+      }
       if (o.date.auto) el.field = 'date'
       page.elements.push(el)
     }
     if (o.footer !== false)
-      page.elements.push(box('text', Math.round((doc.width - w) / 2), 'center', o.footer))
-    if (o.number) {
-      const el: TextElement = box('number', Math.round(doc.width - w - 80 * k), 'right', '#')
-      el.field = 'slide-number'
-      page.elements.push(el)
-    }
+      page.elements.push({ ...footerBox(doc, 'center', o.footer), footer: 'text' })
+    if (o.number) page.elements.push({ ...slideNumberBox(doc), footer: 'number' })
   }
 }

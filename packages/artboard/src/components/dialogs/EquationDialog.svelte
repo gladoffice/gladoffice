@@ -5,6 +5,7 @@
   import { t } from '../../i18n'
   import { createImage } from '../../utils/factory'
   import { insertElements } from '../actions'
+  import { toast } from '../overlays.svelte'
   import Modal from '../ui/Modal.svelte'
   import { ui } from '../uiState.svelte'
   import {
@@ -72,6 +73,7 @@
       close()
     } catch {
       busy = false
+      toast(t('Could not draw the equation'))
     }
   }
 </script>
@@ -107,7 +109,9 @@
       {#if preview === null}
         <span class="text-xs text-ink-400">{t('The formula shows here as you type.')}</span>
       {:else if 'error' in preview}
-        <span class="text-xs text-red-600">{preview.error}</span>
+        <!-- the parser's own message is English: the UI says it in its language -->
+        <span class="text-xs text-danger">{t('This formula cannot be read. Check the LaTeX.')}</span
+        >
       {:else}
         <span
           bind:this={previewNode}
@@ -128,7 +132,7 @@
         type="button"
         data-equation-apply
         disabled={!preview || !('mathml' in preview) || busy}
-        class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-40"
+        class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-on-brand hover:bg-brand-700 disabled:opacity-40"
         onclick={() => void apply()}>{editing ? t('Update') : t('Insert')}</button
       >
     </div>

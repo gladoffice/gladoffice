@@ -2,8 +2,10 @@
 // "Generate semantic code" for Web & App designs: the design's structured
 // description (the HTML export's README) and a render of its first page go to the
 // user's own AI provider, which answers with one responsive, semantic HTML file.
-import type { ArtboardDocument, CanvasElement, DocKind } from '../types'
+import type { ArtboardDocument, DocKind } from '../types'
+import { documentFamilies } from '../fonts/loader'
 import { designPalette } from '../utils/recolor'
+import { t } from '../i18n'
 import { buildReadme } from './html/readme'
 
 export interface SemanticRequest {
@@ -22,18 +24,9 @@ export const SEMANTIC_SYSTEM = [
   'Reply with the HTML file only, in one ```html code block.',
 ].join(' ')
 
-function families(els: CanvasElement[], out: Set<string>): Set<string> {
-  for (const el of els) {
-    if (el.type === 'text' && el.fontFamily) out.add(el.fontFamily)
-    if (el.type === 'group') families(el.children, out)
-  }
-  return out
-}
-
 /** The design as text: pages, their texts and links, colours and fonts. */
 export function semanticPrompt(doc: ArtboardDocument, kind: DocKind): string {
-  const fonts = new Set<string>()
-  for (const page of doc.pages) families(page.elements, fonts)
+  const fonts = documentFamilies(doc)
   const readme = buildReadme({
     doc,
     kind,
@@ -67,6 +60,6 @@ export async function generateSemanticCode(
     image,
   })
   const html = extractHtml(reply)
-  if (!html) throw new Error('The AI reply had no HTML file.')
+  if (!html) throw new Error(t('The AI reply had no HTML file.'))
   return html
 }

@@ -2,7 +2,7 @@
 <script lang="ts">
   import { ChevronDown, ChevronRight, Copy, Eye, EyeOff, Plus, Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { shownName, t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import {
     clickFormatBackground,
@@ -182,8 +182,9 @@
     ])
   }
 
-  /** delete chosen slides, with Undo on the toast */
+  /** delete chosen slides, with Undo on the toast; the last slide always stays */
   function removePages(indexes: number[]) {
+    if (!indexes.length || indexes.length >= editor.doc.pages.length) return
     if (indexes.length === 1) return deletePageWithUndo(indexes[0]!)
     editor.deletePages(indexes)
     toast(t('Slides deleted'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
@@ -221,7 +222,7 @@
     ) {
       e.preventDefault()
       e.stopPropagation()
-      if (editor.chosenPages.length < editor.doc.pages.length) removePages(editor.chosenPages)
+      removePages(editor.chosenPages)
       return
     }
     // PowerPoint's rail keys: up and down, Page Up and Page Down, Home and End
@@ -243,8 +244,10 @@
   }
   $effect(() => {
     if (!vertical || !rail) return
-    const thumbs = rail.querySelectorAll('[data-page-thumb]')
-    thumbs[editor.pageIndex]?.scrollIntoView({ block: 'nearest' })
+    // by its index: slides in a collapsed section have no thumbnail
+    rail
+      .querySelector(`[data-page-index="${editor.pageIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
   })
 
   const endDrag = () => {
@@ -315,7 +318,7 @@
               sectionMenu(e.clientX, e.clientY, section.id)
             }}
             onclick={() => editor.collapseSections(!section.collapsed, section.id)}
-            >{section.name}
+            >{shownName(section.name)}
             <span class="font-normal text-ink-400">({sectionSize.get(section.id) ?? 0})</span
             ></button
           >
@@ -337,10 +340,11 @@
           role="button"
           tabindex="0"
           data-page-thumb
+          data-page-index={i}
           data-chosen={chosen || active || undefined}
           data-hidden-slide={page.hidden || undefined}
           title={editor.masterView
-            ? page.name
+            ? shownName(page.name ?? '')
             : page.hidden
               ? `${label('item', i + 1)} · ${t('Hidden slide')}`
               : label('item', i + 1)}
@@ -447,7 +451,7 @@
                   e.stopPropagation()
                   deletePageWithUndo(i)
                 }}
-                class="{PAGE_BTN} hover:text-red-600"
+                class="{PAGE_BTN} hover:text-danger"
               >
                 <Icon icon={Trash2} size={11} />
               </button>

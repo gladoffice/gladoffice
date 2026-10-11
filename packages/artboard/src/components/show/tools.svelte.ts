@@ -4,6 +4,13 @@
 
 export type ShowTool = 'arrow' | 'pen' | 'laser'
 
+/** PowerPoint's keys that move through a show, also in presenter view; null for others. */
+export function showMove(key: string): 'next' | 'previous' | 'first' | 'last' | 'end' | null {
+  if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].includes(key)) return 'next'
+  if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(key)) return 'previous'
+  return key === 'Home' ? 'first' : key === 'End' ? 'last' : key === 'Escape' ? 'end' : null
+}
+
 export class ShowTools {
   tool = $state<ShowTool>('arrow')
   /** a black or white screen hides the slide (PowerPoint's B and W) */

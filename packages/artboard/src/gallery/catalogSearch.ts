@@ -11,7 +11,8 @@ import {
 const engines = new WeakMap<TemplateLibrary, Promise<TemplateSearch>>()
 const basics = new WeakMap<TemplateLibrary, TemplateSearch>()
 
-function basicSearch(library: TemplateLibrary): TemplateSearch {
+/** The basic search engine of the eager index: answers at once, in the catalog's languages. */
+export function basicSearch(library: TemplateLibrary): TemplateSearch {
   let basic = basics.get(library)
   if (!basic) basics.set(library, (basic = buildTemplateSearch(library.index)))
   return basic

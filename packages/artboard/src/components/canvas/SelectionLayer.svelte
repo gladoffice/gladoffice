@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
+  import { t } from '../../i18n'
   import type { CanvasElement, TableElement } from '../../types'
   import { connectorBox, connectorEnds, nearestSite } from '../../utils/connectors'
   import { ADJUSTABLE, adjustmentsOf } from '../../data/adjust'
@@ -460,7 +461,7 @@
             class="oab-rotate-handle"
             style="right:{-ROTATE_OFFSET}px;top:50%;margin-top:-9px"
             onpointerdown={beginRotate}
-            title="Rotate"
+            title={t('Rotate')}
           ></div>
         {:else if !single.p.nested}
           <div
@@ -468,7 +469,7 @@
             class="oab-rotate-handle"
             style="left:50%;margin-left:-9px;bottom:{-ROTATE_OFFSET}px"
             onpointerdown={beginRotate}
-            title="Rotate"
+            title={t('Rotate')}
           ></div>
         {/if}
       {/if}

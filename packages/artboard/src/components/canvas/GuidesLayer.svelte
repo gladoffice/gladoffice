@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { editor } from '../../store/editorStore.svelte'
+  import { PX_PER_INCH } from '../../utils/pages'
   import { startDrag } from '../../utils/drag'
   import { t } from '../../i18n'
   import { ui } from '../uiState.svelte'
@@ -11,8 +12,6 @@
    */
   let { height }: { height: number } = $props()
 
-  /** page px an inch */
-  const INCH = 144
   const z = $derived(editor.zoom)
   const W = $derived(editor.doc.width)
   /** the guide being dragged and where it is */
@@ -44,7 +43,7 @@
 
   /** a guide's distance from the page centre, in inches (PowerPoint's readout) */
   const inches = (orient: 'v' | 'h', pos: number) =>
-    (Math.abs(pos - (orient === 'v' ? W : height) / 2) / INCH).toFixed(2)
+    (Math.abs(pos - (orient === 'v' ? W : height) / 2) / PX_PER_INCH).toFixed(2)
 </script>
 
 {#if ui.guides}

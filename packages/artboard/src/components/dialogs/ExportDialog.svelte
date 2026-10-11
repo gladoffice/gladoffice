@@ -17,10 +17,11 @@
   import { t } from '../../i18n'
   import { rasterizePage } from '../../export/rasterize'
   import { exportPdf } from '../../export/pdf'
-  import { downloadBlob, safeFileName, serializeDoc } from '../../export/gladoffice-file'
+  import { safeFileName, serializeDoc } from '../../export/gladoffice-file'
   import { resolveKind } from '../../export/html/kind'
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
+  import { toBase64 } from '../../utils/base64'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
@@ -95,10 +96,7 @@
         complete: config.askAi,
         renderFirstPage: async () => {
           const blob = await rasterize(doc.pages[0], false, 'png')
-          const bytes = new Uint8Array(await blob.arrayBuffer())
-          let binary = ''
-          for (const byte of bytes) binary += String.fromCharCode(byte)
-          return { base64: btoa(binary), mime: 'image/png' }
+          return { base64: toBase64(new Uint8Array(await blob.arrayBuffer())), mime: 'image/png' }
         },
       })
       config.onOpenCode(`${safeFileName(doc.name)}.html`, html)
@@ -130,11 +128,7 @@
   }
 
   /** hand an export to the host to save; false when the user closed the save dialog */
-  const save = async (blob: Blob, filename: string): Promise<boolean> => {
-    if (config.saveExport) return config.saveExport(blob, filename)
-    downloadBlob(blob, filename)
-    return true
-  }
+  const save = (blob: Blob, filename: string) => config.saveExport(blob, filename)
 
   const handleExport = async () => {
     if (exporting) return
@@ -317,7 +311,7 @@
       <span
         aria-hidden="true"
         class="flex h-[18px] w-[18px] items-center justify-center rounded-md border transition-colors {transparent
-          ? 'border-brand-600 bg-brand-600 text-white'
+          ? 'border-brand-600 bg-brand-600 text-on-brand'
           : 'border-ink-300 bg-surface text-transparent'}"
       >
         <Icon icon={Check} size={12} strokeWidth={3} />
@@ -343,7 +337,7 @@
     type="button"
     disabled={exporting}
     onclick={handleExport}
-    class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-60"
+    class="mt-4 w-full rounded-xl bg-brand-600 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-700 disabled:cursor-default disabled:opacity-60"
   >
     {exporting ? (progress ?? t('Exporting…')) : t('Export')}
   </button>

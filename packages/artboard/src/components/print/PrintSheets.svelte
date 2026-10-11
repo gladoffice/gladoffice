@@ -14,11 +14,14 @@
     doc,
     options: o,
     sheets,
+    first = 0,
   }: {
     doc: ArtboardDocument
     options: PrintOptions
     /** the pages on each sheet (`sheetsOf`) */
     sheets: number[][]
+    /** how many sheets come before these (the preview shows one at a time) */
+    first?: number
   } = $props()
 
   const DPI = 96
@@ -53,10 +56,11 @@
   {#each sheets as pages, s (s)}
     <section
       class="print-sheet"
-      data-print-sheet={s + 1}
+      data-print-sheet={first + s + 1}
       data-print-layout={o.layout}
       style:width="{W}px"
-      style:height="{H}px"
+      style:height={o.layout === 'outline' ? undefined : `${H}px`}
+      style:min-height="{H}px"
     >
       {#if o.layout === 'slides'}
         {@render slide(pages[0]!, W, H)}
@@ -104,7 +108,7 @@
         </ol>
       {/if}
       {#if o.layout !== 'slides'}
-        <span class="print-number">{s + 1}</span>
+        <span class="print-number">{first + s + 1}</span>
       {/if}
     </section>
   {/each}
@@ -127,6 +131,10 @@
     color: var(--print-ink);
     font-family: Calibri, Carlito, Arial, sans-serif;
     box-sizing: border-box;
+  }
+  /* a slide with more text than a sheet holds grows its sheet, never cut off */
+  .print-sheet[data-print-layout='outline'] {
+    overflow: visible;
   }
   .print-sheet[data-print-layout='slides'] {
     display: flex;

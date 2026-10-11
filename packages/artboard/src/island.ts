@@ -2,6 +2,7 @@
 // The shell runs the design editor as an island (one iframe per document): the
 // editor keeps its state in module-level stores, so each document needs its own
 // JavaScript realm. The template library loads with it, never with the shell.
+import type { agentPanelErrorKey } from '@gladoffice/ai-web/agent-panel'
 import type { EditorContext } from '@gladoffice/platform'
 import type { SemanticRequest } from './export/semantic'
 import type { ArtboardDocument } from './types'
@@ -99,28 +100,41 @@ async function rasterizeMetafile(bytes: Uint8Array, ext: string): Promise<string
 
 /** PowerPoint cannot embed SVG: draw it as a PNG at twice its size. */
 async function rasterizeSvg(src: string) {
-  const image = new Image()
-  image.src = src
-  await image.decode()
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, (image.naturalWidth || 512) * 2)
-  canvas.height = Math.max(1, (image.naturalHeight || 512) * 2)
-  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
+  const { canvasAtTwice } = await import('./utils/canvasAtTwice')
+  const canvas = await canvasAtTwice(src)
   const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   return png ? { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' } : null
 }
 
-/** One request to the user's own provider, loaded only when asked. */
-async function askAi(request: SemanticRequest): Promise<string> {
-  const { complete, getConfiguration } = await import('@gladoffice/ai-web')
+/**
+ * One request to the user's own provider, loaded only when asked. A failure is told in
+ * the UI language with the AI panel's own messages; the provider's text never shows.
+ */
+export async function askAi(request: SemanticRequest): Promise<string> {
+  const { complete, getConfiguration, ProviderError } = await import('@gladoffice/ai-web')
   const config = await getConfiguration()
-  if (!config) throw new Error('No AI provider is set up.')
-  const reply = await complete(config, {
-    system: request.system,
-    messages: [
-      { role: 'user', text: request.text, images: request.image ? [request.image] : undefined },
-    ],
-    maxTokens: 16_000,
-  })
-  return reply.text
+  if (!config) throw await aiFailure('providerUnavailable')
+  try {
+    const reply = await complete(config, {
+      system: request.system,
+      messages: [
+        { role: 'user', text: request.text, images: request.image ? [request.image] : undefined },
+      ],
+      maxTokens: 16_000,
+    })
+    return reply.text
+  } catch (error) {
+    const { agentPanelErrorKey } = await import('@gladoffice/ai-web/agent-panel')
+    throw await aiFailure(agentPanelErrorKey(error instanceof ProviderError ? error.kind : null))
+  }
+}
+
+async function aiFailure(key: 'providerUnavailable' | ReturnType<typeof agentPanelErrorKey>) {
+  const [{ createAgentPanelLocale }, { locale }] = await Promise.all([
+    import('@gladoffice/ai-web/agent-panel-locale'),
+    import('./i18n/locale.svelte'),
+  ])
+  const strings = createAgentPanelLocale()
+  await strings.changeLanguage(locale.current)
+  return new Error(strings.snapshot.strings[key])
 }

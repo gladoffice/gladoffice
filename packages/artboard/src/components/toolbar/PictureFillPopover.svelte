@@ -6,7 +6,7 @@
   import { t } from '../../i18n'
   import { TEXTURES, textureFill, type TextureId } from '../../utils/textures'
   import { designScale } from '../actions'
-  import { toast } from '../overlays.svelte'
+  import { naturalTile, PICTURE_TYPES, readPicture } from '../picture'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
@@ -41,36 +41,12 @@
       { transient },
     )
 
-  const read = (file: Blob) =>
-    new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result as string)
-      reader.onerror = () => reject(reader.error)
-      reader.readAsDataURL(file)
-    })
-  /** one tile at the picture's own size */
-  const naturalTile = (src: string) =>
-    new Promise<BackgroundImage['tile']>((resolve) => {
-      const img = new Image()
-      img.onload = () =>
-        resolve(
-          img.naturalWidth && img.naturalHeight
-            ? { width: img.naturalWidth, height: img.naturalHeight }
-            : undefined,
-        )
-      img.onerror = () => resolve(undefined)
-      img.src = src
-    })
-
   async function pick(file: File | undefined) {
-    if (!file) return
-    if (!/^image\/(png|jpeg|gif|webp|bmp|svg\+xml)$/.test(file.type)) {
-      toast(t('That file is not a picture'))
-      return
-    }
+    const src = await readPicture(file)
+    if (!src) return
     // a picture of one's own stretches over the shape, as in PowerPoint
     setImage({
-      src: await read(file),
+      src,
       mode: 'stretch',
       ...(image?.transparency ? { transparency: image.transparency } : {}),
     })
@@ -91,11 +67,13 @@
 
 <Popover width={248}>
   {#snippet trigger(open)}
-    <span class="contents" data-toolbar-picture-fill>
-      <IconBtn label={t('Picture or texture fill')} active={open || !!image}>
-        <Icon icon={ImagePlus} size={15} />
-      </IconBtn>
-    </span>
+    <IconBtn
+      data-toolbar-picture-fill
+      label={t('Picture or texture fill')}
+      active={open || !!image}
+    >
+      <Icon icon={ImagePlus} size={15} />
+    </IconBtn>
   {/snippet}
   {#snippet children()}
     <div class="flex flex-col gap-3 p-3 text-xs" data-picture-fill>
@@ -119,7 +97,7 @@
       <input
         bind:this={input}
         type="file"
-        accept="image/png,image/jpeg,image/gif,image/webp,image/bmp,image/svg+xml"
+        accept={PICTURE_TYPES}
         aria-label={t('Insert picture')}
         data-picture-fill-file
         class="hidden"

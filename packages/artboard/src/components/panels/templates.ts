@@ -6,32 +6,7 @@ import { t } from '../../i18n'
 import { choiceDialog, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { docKindFor } from '../../utils/pages'
-
-// ───────────────────────────── template content cache
-
-const templateCache = new Map<string, Template>()
-const pendingLoads = new Map<string, Promise<Template>>()
-
-export const cachedTemplate = (id: string) => templateCache.get(id) ?? null
-
-export function fetchTemplate(
-  id: string,
-  load: (id: string) => Promise<Template>,
-): Promise<Template> {
-  const cached = templateCache.get(id)
-  if (cached) return Promise.resolve(cached)
-  let pending = pendingLoads.get(id)
-  if (!pending) {
-    pending = load(id)
-      .then((tpl) => {
-        templateCache.set(id, tpl)
-        return tpl
-      })
-      .finally(() => pendingLoads.delete(id))
-    pendingLoads.set(id, pending)
-  }
-  return pending
-}
+import { resolveKind } from '../../export/html/kind'
 
 // ───────────────────────────── apply template
 
@@ -45,7 +20,10 @@ function applyTemplate(template: Template, mode: ApplyMode) {
       d.width = template.width
       d.height = template.height
       d.pages = copyPages(template)
-      d.kind = docKindFor(template.category)
+      // the kind decides the editor the file opens in: a deck stays in Slides, a design
+      // (or website, or app) in Design
+      const kind = docKindFor(template.category)
+      if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
     })
     editor.setPageIndex(0)
     editor.fit()

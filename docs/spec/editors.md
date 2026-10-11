@@ -706,8 +706,8 @@ capture leaves the design unsaved`.
     `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
     a deck opens in Slides, every other kind in Design (Web & App is Design on a website
     or app canvas).
-  - The format began as artboard's `.gladoffice`; it was renamed before any release, so
-    `.gladoffice` files are not read.
+  - The format began as artboard's `.oab`; it was renamed before any release, so
+    `.oab` files are not read.
   - A file is untrusted: what reaches markup is checked when it is read. Rotation,
     opacity and stroke widths are finite numbers (a bad one takes its default), and a
     picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
@@ -719,7 +719,10 @@ capture leaves the design unsaved`.
     - `a picture loads only from the file itself or our origin, never from another site`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
-  editor.
+  editor. Inside the editor, "Replace the whole design" never moves a document between
+  editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
+  Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
+it`.
   - Search works in every UI language whatever the UI language is set to: a query word
     maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
     The lexicon covers every tag at least two templates share, so a template's subject
@@ -731,10 +734,17 @@ capture leaves the design unsaved`.
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
   or `blank` (size, name, kind). One artboard editor is mounted at a time; mounting a
-  second one disposes the first. Its CSS is scoped under `.gladoffice-artboard`.
+  second one disposes the first. Disposing closes its dialogs, views (sorter, outline,
+  presenter view, the show) and modes (Find, pen, Format Painter, a shape to draw) and
+  stops a screen recording under way, dropping what it recorded, so nothing carries over
+  to the next document. Acceptance: `closing the editor leaves no view, mode or
+recording behind for the next document`. Its CSS is scoped under `.gladoffice-artboard`.
 - **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip`, `TemplateGallery`,
   `TemplateCard` and `DocThumb` take the template library and an `onOpen` callback; the
-  shell decides how a template opens.
+  shell decides how a template opens. `TemplateStrip` is one scrolling row of equal-height cards
+  whose scroll arrows show only when there is more to see that way, also after its
+  cards change. Acceptance: `the scroll arrows follow the cards, not only the row’s
+size`.
 - **Fonts:** the families templates use are self-hosted in `packages/artboard/fonts`
   (written by `packages/templates/tools/fonts/fetch.mjs`) and are the only ones the font
   picker offers. Static CJK families ship one whole file per weight, limited to their
@@ -746,7 +756,8 @@ capture leaves the design unsaved`.
   - "Restyle" and "Fill content" are agent operations on the open design.
 - **Acceptance:**
   - `a template opens as a design and saves as gladoffice`
-  - `design exports png and pdf`
+  - `a design exports as PNG and JPG at its size, and copies as an image` (E2E)
+  - `sizes every PDF page to that page's own height, at 144 px to the inch`
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
 
@@ -769,12 +780,13 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
     overrides merge, an override equal to the base is dropped, empty runs go (an empty
     paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
     override. Plain text is therefore stored exactly as before.
-- **Migration:** `parseGladOfficeFile` reads schema 1 and 2 and returns schema 2. Schema 1 needs no
-  change (it has no `paragraphs`). Malformed run overrides are dropped. If the runs do not
-  join to `text` (an outside tool rewrote `text`), the runs are discarded and `text` wins.
-  `serializeDoc` writes schema 2. Templates stay plain; `docFromTemplate` makes schema 2.
-  The template validator accepts both schemas and checks run fonts, colours, sizes and
-  script coverage, and that the runs join to `text`.
+- **Reading files:** runs arrived with schema 2; `.gladoffice` files are schema 3 only
+  (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
+  Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
+  rewrote `text`), the runs are discarded and `text` wins. Templates stay plain;
+  `docFromTemplate` makes a schema 3 document. The template validator accepts templates
+  at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
+  coverage, and that the runs join to `text`.
 - **Editing:**
   - Double-click edits in place, in a `contenteditable` box with one block per paragraph
     and one `span` per run. While editing, the DOM owns the text; every `input` is read
@@ -875,6 +887,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
 - **Drawing:** `@gladoffice/pptx-artboard/chart` maps the data to the engine's `ChartModel`,
   lays it out with `pptx-render`'s `buildChartNode` and writes SVG. The artboard loads it
   on demand (the first chart on a page, or an export) and draws a placeholder until then.
+  Every export (pictures, PDF, SVG, print) waits for it, so a chart never exports as its
+  placeholder; a load that failed is tried again next time.
 - **Editing:**
   - Insert › Chart picks a type and adds a chart with sample data.
   - The chart toolbar: Change chart type, Edit data, chart elements (title, axis titles,
@@ -886,6 +900,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
     both ways.
   - Edit data: a grid of categories by series; add and remove rows and columns, rename
     series and categories, type numbers (blank for none). Changes are one undo step.
+    "Color single values" opens on when the chart has a point colour and then stays as
+    the user sets it while the data is edited.
 - **PPTX:** export writes a real chart part (`addChart`: data in the chart caches, so
   PowerPoint draws and restyles it; its Edit Data needs an embedded workbook, a later
   step). Import turns a chart into a chart element when the model covers it: one plot of
@@ -896,7 +912,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
 - **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
   `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
-pptx`.
+pptx`, `"Color single values" stays on while the data is edited`, `a page exported before
+its chart renderer loaded still has its chart`.
 
 ### Video and audio (Slides P1, schema 3)
 
@@ -914,7 +931,9 @@ A `media` element plays a video or an audio clip embedded in the document.
   speaker icon when there is none), `loop`, `volume` (0 to 1). When it plays in a show
   is an animation: Play, Pause and Stop are effects of media elements in the Animate
   panel, with the page or on click (PowerPoint's media animations); the media toolbar's
-  "Start automatically in a show" sets a Play with the page.
+  "Start automatically in a show" sets a Play with the page. It is on when any of the
+  clip's effects is a Play with the page (not only the first), and turning it off
+  removes those, keeping the clip's other effects.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
   wav, ogg). The element shows its poster with a play button: clicking the button selects
   the clip and plays it in place with the browser's controls (it stops when another
@@ -932,7 +951,8 @@ A `media` element plays a video or an audio clip embedded in the document.
 - **Acceptance:** `media elements keep their bytes and options in gladoffice`,
   `pptx video and audio import and export as media`, `a video is inserted, played and
 saved as pptx`, `the play button plays a clip that is not selected`, `a thumbnail never
-plays the clip the canvas plays`.
+plays the clip the canvas plays`, `Start automatically sees a Play with the page whatever
+effect comes first`.
 
 ### Editing additions (Slides P2, 2026-10-10)
 
@@ -952,7 +972,15 @@ plays the clip the canvas plays`.
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
   element link.
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
-  with a text box selected replaces its text, as in PowerPoint.
+  with a text box selected replaces its text, as in PowerPoint. Tab and Shift+Tab step
+  through the slide's elements in z-order while the canvas has the keyboard focus; past
+  the last (or first) element, and anywhere else, they move the focus as usual, so the
+  keyboard never gets stuck on the canvas. Keys pressed inside a modal dialog
+  (`aria-modal`) never reach the editor's shortcuts, also for dialogs that keep their
+  own open state (Edit data, Insert table). Acceptance (`shortcuts.test.ts`): `keys
+pressed in a modal dialog leave the slide behind it alone`, `Tab on the page body moves
+the focus, not the selection`, `Tab steps through the elements on the canvas and leaves
+it past either end`.
 - **Change Shape:** the shape toolbar's gallery swaps a shape's outline and keeps its
   box, fill, line and text; the new shape's yellow handles start from their defaults.
 - **Shape gallery:** Insert › Shapes and Change Shape offer PowerPoint's gallery, in its
@@ -1044,7 +1072,9 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 - **Choosing several slides:** Shift-click (or Shift with the arrows, Home and End)
   extends the choice from the current slide, Ctrl/⌘-click adds or removes one, Ctrl/⌘+A
   chooses all; Copy, Cut, Delete (also the Delete key), Duplicate and Hide act on every
-  chosen slide, one undo step each. The deck always keeps one slide.
+  chosen slide, one undo step each. The deck always keeps one slide: cutting every slide
+  only copies them, with no Undo toast. The rail keeps the current slide in view, also
+  below a collapsed section.
 - **Sections:** `ArtboardDocument.sections` (`id`, `name`, `start` the first slide's page
   id, `collapsed`); a section runs to the next one's start, and once a deck has sections
   the first starts at slide 1. The rail shows each section's header (click to collapse or
@@ -1076,7 +1106,8 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
 the section and its other slides`, `moving a section's first slide out keeps the section
-on its other slides`.
+on its other slides`, `cutting every slide copies them and offers no Undo for an unrelated
+edit`, `the rail scrolls the current slide into view past a collapsed section`.
 
 ### Bullets and numbering (Slides P3)
 
@@ -1229,8 +1260,11 @@ off` (E2E).
 - **PowerPoint:** `<a:blipFill>` in `spPr` imports as `fillImage` (stretch, or tile with
   its scale; offsets and alignment are approx) and exports through
   `setElementImageFill`, with `alphaModFix` for transparency and the tile's scale.
+- A shape has one fill at a time: choosing a solid colour or a gradient removes a
+  picture or pattern fill.
 - **Acceptance:** `picture and texture fills round-trip through PowerPoint`, `textures are
-small local PNGs`, `a picture fill draws as a pattern in the SVG export`.
+small local PNGs`, `a picture fill draws as a pattern in the SVG export`, `a solid or
+gradient fill replaces a picture or pattern fill`.
 
 ### Pattern fill, group fill and bevel (Slides P3)
 
@@ -1452,12 +1486,15 @@ round-trip through PowerPoint`.
   subject in the background colour keeps its inside). Pixels just past the tolerance
   beside removed ones fade, so the cut is not jagged. Apply replaces the picture with a
   transparent PNG (one undo step); pictures from other sites that the browser will not
-  let us read say so.
+  let us read say so. The dialog works on, and Apply saves, the picture at most 2048 px
+  on its longer side (a larger one is scaled down, as PowerPoint compresses pictures),
+  so every change previews at once. Its pixels are kept only while the dialog is open;
+  a picture that arrives after it closed is dropped.
 - **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
   removal is not written).
 - **Acceptance:** `clears the background from the edges, keeping the subject and its
 inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
-transparent picture` (E2E).
+transparent picture` (E2E), `a picture that loads after the dialog closed is not read`.
 
 ### SmartArt (Slides P3)
 
@@ -1479,13 +1516,17 @@ SmartArt round-trips through PowerPoint as its shapes and text`.
 - **Insert › Equation** (the Elements panel): the Equation dialog with PowerPoint's
   common formulas, a LaTeX box and a live preview; Insert puts the formula on the slide.
   Edit Equation (the picture toolbar, or a double-click) opens it again; Update redraws
-  the picture where it is.
+  the picture where it is. LaTeX the parser rejects shows "This formula cannot be read.
+  Check the LaTeX." in the UI language (the parser's messages are English); a formula
+  the browser cannot draw says so in a toast and leaves the dialog open.
 - **PowerPoint:** an equation saves as its picture named Equation, its LaTeX the
   picture's alternative text, so it comes back as an equation; OMML is not written
   (PowerPoint shows the picture, not an editable equation). PowerPoint's own equations
   show as their stored picture and are listed as `text-layout` (not editable yet).
 - **Acceptance:** `equations round-trip through PowerPoint as pictures with their LaTeX`,
-  `the equation dialog inserts and updates a formula`.
+  `the equation dialog inserts and updates a formula`, `a formula the parser rejects says
+so in the UI language, not the parser’s`, `an equation that cannot be drawn says so and
+keeps the dialog open`.
 
 ### Zoom (Slides P3)
 
@@ -1520,7 +1561,7 @@ slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E
 - **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
   exports; it no longer sends a deck to compatibility mode.
 - **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
-tweens what the slides share and fades the rest of the old one`, `morph round-trips
+tweens what the slides share and fades in the rest of the new one`, `morph round-trips
 through PowerPoint`.
 
 ### Custom slide shows (Slides P3)
@@ -1558,7 +1599,8 @@ its order` (E2E).
   the ink, the laser and the blank screen. The timer pauses, resumes and restarts; the
   time of day shows next to it; a filmstrip of every slide jumps to one.
 - **Acceptance:** `slide show keys pick the pen, the laser and a blank screen`,
-  `the pen draws in the show and B blanks the screen` (E2E).
+  `the pen draws in the show and B blanks the screen` (E2E), `the show and presenter
+view move with the same keys`.
 
 ### Emphasis and exit animations (Slides P2)
 
@@ -1575,13 +1617,18 @@ its order` (E2E).
   leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
   keeps the grown size; approx).
 - **Animate panel:** the selected element's effects as a list (kind, effect, trigger,
-  duration, delay; remove); Add Animation appends an effect of any kind.
+  duration, delay; remove); Add Animation appends an effect of any kind. The page's
+  sequence moves a step up or down together with the steps that play with it (one click
+  reveals the steps sharing an order), past the neighbouring group. Picking an effect
+  previews it on the canvas; a new preview, or closing the pane, ends the one playing,
+  and the preview's keyframes go with the pane.
 - **PowerPoint:** emphasis and exit effects map to the engine presets (pulse 26, spin 8,
   grow 6, teeter 32; disappear 1, fade out 10, fly out 2, wipe out 22, shrink and turn
   30, zoom out 23) and come back as the same effects.
 - **Acceptance:** `an element's effects play in order: entrance, emphasis, exit`,
   `emphasis and exit effects round-trip through PowerPoint`, `add animation lists
-several effects on one element` (E2E).
+several effects on one element` (E2E), `moving a step keeps the steps one click reveals
+together`, `closing the pane stops its canvas preview and leaves no style behind`.
 
 ### Paragraph controls (Slides P2)
 
@@ -1637,7 +1684,12 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
 - **Options:** all slides, the current slide or a custom range (`1-3, 5`); print hidden
   slides (off by default); frame slides; colour, grayscale or pure black and white; for
   notes, outline and handouts the paper (A4 or Letter, the default from the language's
-  region) and the orientation. Handouts, notes and outline sheets carry a page number.
+  region) and the orientation. Handouts, notes and outline sheets carry a page number,
+  also in the preview.
+- **The outline** flows onto as many sheets as its text needs: a slide starts a new
+  sheet when its title and lines (long ones wrapped, CJK characters a whole em wide) no
+  longer fit; a slide with more text than one sheet holds grows its sheet rather than
+  being cut off.
 - **How:** Print renders the sheets into the editor's own document, sets `@page` to the
   sheet size and calls the browser's print. Slides, text and links stay vectors and text,
   so the browser's "Save as PDF" is the vector PDF export. The sheets are document
@@ -1650,8 +1702,9 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
   Links on elements stay clickable.
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
-  `print shows handouts, notes and ranges` (E2E: the sheets in the print root, with
-  `window.print` stubbed).
+  `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
+sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
+  the print root, with `window.print` stubbed). A print that fails says so in a toast.
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 
@@ -1720,9 +1773,13 @@ Two fields PowerPoint decks need most, both optional and absent by default
     colours, fonts) and a PNG of its first page to the user's provider through
     `@gladoffice/ai-web`. The reply's HTML file opens in a new Code & Text tab. The button
     carries `.gladoffice-ai`, so it is hidden until a provider is configured.
+    A failure is told in the UI language: provider failures with the AI panel's own
+    messages per failure kind (`agentPanelErrorKey`), never the provider's text.
 - **Acceptance:**
   - `web design exports a zip with index.html and assets`
   - `semantic export opens the generated code in Code & Text (mocked provider)`
+  - `AI failures in Generate semantic code are told in the UI language, never the
+provider’s text`
 
 ## Code & Text
 

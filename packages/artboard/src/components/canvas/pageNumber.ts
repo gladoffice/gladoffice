@@ -6,5 +6,3 @@ const KEY = Symbol('oab-page-number')
 
 export const providePageNumber = (get: () => number | undefined) => setContext(KEY, get)
 export const pageNumber = (): (() => number | undefined) | undefined => getContext(KEY)
-
-export { withPageNumber } from '../../text/field'

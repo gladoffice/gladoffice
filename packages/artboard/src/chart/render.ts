@@ -9,9 +9,19 @@ let loading: Promise<Render> | null = null
 
 /** Load the chart renderer (once). */
 export function loadChartRenderer(): Promise<Render> {
-  loading ??= import('@gladoffice/pptx-artboard/chart').then((m) => (render = m.chartToSvg))
+  loading ??= import('@gladoffice/pptx-artboard/chart').then(
+    (m) => (render = m.chartToSvg),
+    (error: unknown) => {
+      // a failed load (offline, a new deploy) is tried again next time
+      loading = null
+      throw error
+    },
+  )
   return loading
 }
+
+/** Is the chart renderer there, so a chart draws at once? */
+export const chartRendererLoaded = (): boolean => render !== null
 
 /** The chart as an SVG document, or null until the renderer has loaded. */
 export function chartSvgNow(el: ChartElement): string | null {

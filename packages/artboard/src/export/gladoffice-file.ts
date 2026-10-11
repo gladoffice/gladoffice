@@ -737,40 +737,6 @@ export function parseGladOfficeFile(text: string): ArtboardDocument {
   }
 }
 
-interface TauriGlobals {
-  dialog: { save(opts: { defaultPath?: string }): Promise<string | null> }
-  fs: { writeFile(path: string, data: Uint8Array): Promise<void> }
-}
-
-function tauri(): TauriGlobals | null {
-  return (window as { __TAURI__?: TauriGlobals }).__TAURI__ ?? null
-}
-
-/**
- * Save a blob: native save dialog inside the Tauri desktop app, plain anchor
- * download in browsers.
- */
-export function downloadBlob(blob: Blob, filename: string): void {
-  const t = tauri()
-  if (t) {
-    void (async () => {
-      const path = await t.dialog.save({ defaultPath: filename })
-      if (!path) return
-      const buf = new Uint8Array(await blob.arrayBuffer())
-      await t.fs.writeFile(path, buf)
-    })()
-    return
-  }
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 /** Strip filesystem-hostile characters; never returns an empty name. */
 export function safeFileName(name: string): string {
   const cleaned = name.replace(/[/\\?%*:|"<>]/g, '').trim()
