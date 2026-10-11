@@ -60,11 +60,27 @@ function decodeXml(text: string): string {
     .replace(/&amp;/g, '&')
 }
 
-/** Text of every w:t, in order; mc:Fallback duplicates are left out. */
+/**
+ * Text of every w:t, w:tab and break, in order; mc:Fallback duplicates are left out. Text
+ * boxes are compared apart, as a sorted list: a regenerated paragraph may write its
+ * floating drawings after its text.
+ */
 function partText(xml: string): string {
   const body = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, '')
+  const boxes: string[] = []
+  const outside = body.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, (box) => {
+    boxes.push(runText(box))
+    return ''
+  })
+  return [runText(outside), ...boxes.sort()].join('\u0000')
+}
+
+function runText(xml: string): string {
   let out = ''
-  for (const m of body.matchAll(/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g)) out += decodeXml(m[1]!)
+  for (const m of xml.matchAll(
+    /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\s*\/>|<w:(?:br|cr)\b[^>]*\/>/g,
+  ))
+    out += m[1] !== undefined ? decodeXml(m[1]) : m[0].startsWith('<w:tab') ? '\t' : '\n'
   return out
 }
 
