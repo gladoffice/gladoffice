@@ -216,34 +216,44 @@ export async function runBytesOp(
   }
 }
 
-export async function undoDocumentOp(): Promise<boolean> {
+/**
+ * Restore the newest undo (or redo) snapshot. Ignored while an operation or the busy
+ * overlay is running; history and dirty state change only once the bytes are installed.
+ */
+async function restoreSnapshot(direction: 'undo' | 'redo'): Promise<boolean> {
   const mutationLease = pdfMutationGate.enter();
   try {
-    const current = await currentDocumentBytes();
-    if (!current) return false;
-    const snap = useHistoryStore.getState().popUndo(current);
-    if (!snap) return false;
-    await useDocumentStore.getState().replaceBytes(snap.bytes);
-    useDocumentStore.getState().setDirty(true);
-    return true;
+    if (running || useUiStore.getState().busy) return false;
+    running = true;
+    try {
+      const current = await currentDocumentBytes();
+      if (!current) return false;
+      const history = useHistoryStore.getState();
+      const snap = (direction === 'undo' ? history.past : history.future).at(-1);
+      if (!snap) return false;
+      const installed = await useDocumentStore
+        .getState()
+        .replaceBytes(snap.bytes, undefined, undefined, () => {
+          const store = useHistoryStore.getState();
+          if (direction === 'undo') store.popUndo(current);
+          else store.popRedo(current);
+          useDocumentStore.getState().setDirty(true);
+        });
+      return installed !== null;
+    } finally {
+      running = false;
+    }
   } finally {
     mutationLease?.release();
   }
 }
 
-export async function redoDocumentOp(): Promise<boolean> {
-  const mutationLease = pdfMutationGate.enter();
-  try {
-    const current = await currentDocumentBytes();
-    if (!current) return false;
-    const snap = useHistoryStore.getState().popRedo(current);
-    if (!snap) return false;
-    await useDocumentStore.getState().replaceBytes(snap.bytes);
-    useDocumentStore.getState().setDirty(true);
-    return true;
-  } finally {
-    mutationLease?.release();
-  }
+export function undoDocumentOp(): Promise<boolean> {
+  return restoreSnapshot('undo');
+}
+
+export function redoDocumentOp(): Promise<boolean> {
+  return restoreSnapshot('redo');
 }
 
 /** Read-only computation over the current document (editor changes flushed first). */
