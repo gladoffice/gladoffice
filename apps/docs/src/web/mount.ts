@@ -35,6 +35,7 @@ import {
 import type { DocsSerialization, DocsWebHost } from './host'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
+import { installEditState } from './edit-state'
 import { createPdfExportHost } from './pdf-export/host'
 import {
   docsFormatForName,
@@ -138,6 +139,9 @@ export async function mountEditor(
       const progress = visible
         ? showConversionProgress(container, () => currentLanguage, stop)
         : undefined
+      // an opening file's progress and Cancel stay in front of the shell's loading screen
+      const opening = !!progress && request.direction === 'import'
+      if (opening) context.onOpeningProgress?.(true)
       try {
         return await convertLegacyDocs(
           {
@@ -168,6 +172,7 @@ export async function mountEditor(
       } finally {
         conversion.signal.removeEventListener('abort', stop)
         progress?.close()
+        if (opening) context.onOpeningProgress?.(false)
       }
     }
     let editingBytes = context.file?.bytes
@@ -474,6 +479,7 @@ export async function mountEditor(
     setLang(currentLanguage)
     applyAiPanelPrefs(await common.getAiPanelPrefs())
     cleanups.push(installScreenTips())
+    cleanups.push(installEditState())
     const props = createComponentProps<BrowserDocsProps>({
       host: desktop,
       webHost,
@@ -798,6 +804,8 @@ export async function mountEditor(
       await waitUntilReady()
       reportFormat(importedDiagnostics)
     }
+    // the shell reads Save as type once mounted: doc, odt and rtf need the probe's answer
+    await converter.ready
     return handle
   } catch (error) {
     try {

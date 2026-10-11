@@ -82,6 +82,25 @@ test('edits a header, inserts page fields and switches to the footer', async ({
   expect(xml).toMatch(/<w:instrText[^>]*>\s*NUMPAGES\s*<\/w:instrText>/)
 })
 
+test('keeps the header editor open while recovery waits for the edit to end', async ({
+  page,
+}, testInfo) => {
+  const { frame, header, tools } = await openDocument(page)
+  await header.dblclick()
+  const stripEditor = header.locator('.page-hf-editor')
+  await expect(stripEditor).toBeFocused()
+  await stripEditor.press('End')
+  await page.keyboard.type(' paused')
+  // The shell captures a recovery copy 1.2 s after the last change.
+  await page.waitForTimeout(2500)
+  await expect(stripEditor).toBeFocused()
+  await page.keyboard.type(' resumed')
+  await tools.getByRole('button', { name: 'Close Header and Footer', exact: true }).click()
+  await expect(frame.locator('.page-hf-editor')).toHaveCount(0)
+  const saved = await saveDownload(page, testInfo, 'header-recovery.docx')
+  expect((await parseDocx(saved.bytes)).headerText).toContain('Original header paused resumed')
+})
+
 test('retains header variants, distances and first-section link restrictions', async ({
   page,
 }, testInfo) => {
@@ -105,6 +124,34 @@ test('retains header variants, distances and first-section link restrictions', a
   expect(parsed.titlePg).toBe(true)
   expect(parsed.headerFirst?.text).toContain('First-page header')
   expect(parsed.headerText).toContain('Original header')
+})
+
+test('distance boxes hand focus on: Tab reaches the next box and a body click leaves the header', async ({
+  page,
+}, testInfo) => {
+  const { frame, header, tools, content } = await openDocument(page)
+  await header.dblclick()
+  await expect(header.locator('.page-hf-editor')).toBeFocused()
+  const top = tools.getByRole('textbox', { name: 'Header from Top', exact: true })
+  const bottom = tools.getByRole('textbox', { name: 'Footer from Bottom', exact: true })
+  await top.fill('0.75 in')
+  await top.press('Tab')
+  // a few frames later the footer box still has focus
+  await page.waitForTimeout(250)
+  await expect(bottom).toBeFocused()
+  await bottom.fill('0.25 in')
+  // the 0.75" header now covers the first body line: click the page below it
+  await frame
+    .locator('.page-wrap')
+    .first()
+    .click({ position: { x: 200, y: 400 } })
+  await page.waitForTimeout(250)
+  await expect(frame.locator('.page-hf-editor')).toHaveCount(0)
+  await expect(content).toBeFocused()
+  const saved = await saveDownload(page, testInfo, 'header-distances.docx')
+  const settings = readSectionSettings(await parseDocx(saved.bytes))
+  expect(settings.headerDist).toBe(1080)
+  expect(settings.footerDist).toBe(360)
 })
 
 test('edits and deletes footnotes through the Svelte note list', async ({ page }, testInfo) => {

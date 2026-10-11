@@ -35,7 +35,7 @@
       <p>{tab.failure}</p>
       <button class="primary-button" onclick={() => retryTab(tab)}>{t('tryAgain')}</button>
     </div>
-  {:else if !tab.mounted}
+  {:else if !tab.mounted && !tab.openingProgress}
     <div class="editor-loading" role="status">
       <span class="spinner" aria-hidden="true"></span><span>{t('openingWorkspace')}</span>
     </div>

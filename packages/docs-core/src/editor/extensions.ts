@@ -2,6 +2,7 @@
 // Modified by GladOffice: moved from apps/docs/src/renderer/editor/extensions.ts.
 // Modified by GladOffice: browser adaptation and branding.
 import { ScriptFonts } from './script-fonts'
+import { PressSelectionSync } from './press-selection'
 import { docsHost } from '../host'
 import { Editor, Extension, Node } from '@tiptap/core'
 import { StreamingTailGuardExtension } from './streaming-tail-guard'
@@ -6413,6 +6414,7 @@ export const textboxSubExtensions = [
   TextboxParagraph,
   TabStopExtension,
   InactiveSelectionExtension,
+  PressSelectionSync,
   // inline pictures inside textbox paragraphs (form checkboxes): without the
   // node the sub-editor drops them on load and the first commit loses them
   DocInlineImage,
@@ -6540,6 +6542,7 @@ export const editorExtensions = [
   RowFillsExtension,
   FloatVShiftsExtension,
   InactiveSelectionExtension,
+  PressSelectionSync,
   AiQueueAnchorsExtension,
   CheckboxToggleExtension,
   PageGapNavExtension,

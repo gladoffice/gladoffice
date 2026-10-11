@@ -1180,6 +1180,67 @@ it('Docs browser entry shows converter progress and cancels an opening conversio
   expect(target.querySelector('.tiptap')).toBeNull()
 })
 
+it('Docs browser entry lists its save formats only once the converter has answered', async () => {
+  let answer!: () => void
+  const converter = {
+    convert: vi.fn(),
+    canExport: vi.fn(() => false),
+    ready: new Promise<void>((resolve) => (answer = resolve)),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  let mounted = false
+  const mounting = mountEditor(target, context(await docx()), { converter }).then((handle) => {
+    mounted = true
+    return handle
+  })
+  // the editor is up, but the shell is not told it mounted while the probe is pending
+  await vi.waitFor(() => expect(target.querySelector('.tiptap')).not.toBeNull(), {
+    timeout: 10_000,
+  })
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  expect(mounted).toBe(false)
+  converter.canExport.mockReturnValue(true)
+  answer()
+  const handle = await mounting
+  expect(handle.saveFormats!().map((format) => format.id)).toContain('odt')
+  handle.dispose()
+})
+
+it('Docs browser entry tells the shell while an opening conversion shows its progress', async () => {
+  const file: OfficeFile = {
+    id: 'legacy-rtf',
+    name: 'source.rtf',
+    mimeType: 'application/rtf',
+    bytes: new TextEncoder().encode('{\\rtf1 Legacy}'),
+    lastModified: 1,
+  }
+  const converted = await docx()
+  let finish!: () => void
+  const converter = {
+    convert: vi.fn(
+      () =>
+        new Promise<{ bytes: Uint8Array; diagnostics: [] }>((resolve) => {
+          finish = () => resolve({ bytes: converted.bytes, diagnostics: [] })
+        }),
+    ),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  const ctx = context(file)
+  const shown: boolean[] = []
+  ctx.onOpeningProgress = (value) => {
+    shown.push(value)
+    // the progress is on the page whenever the shell is told it is shown
+    expect(!!target.querySelector('.docs-conversion[role="status"]')).toBe(value)
+  }
+  const mounting = mountEditor(target, ctx, { converter })
+  await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
+  expect(shown).toEqual([true])
+  finish()
+  const handle = await mounting
+  expect(shown).toEqual([true, false])
+  handle.dispose()
+})
+
 it.each(['odt', 'rtf', 'doc'])(
   'Docs browser entry reports an unavailable converter when opening %s',
   async (extension) => {

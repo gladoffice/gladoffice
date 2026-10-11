@@ -26,6 +26,7 @@
   import { createPageRibbonState, type RibbonTarget } from '../renderer/page-ribbon-state.svelte'
   import { createLengthMeasurement } from '../renderer/length-measurement.svelte'
   import { activeParaAttrs } from '../renderer/style-actions'
+  import { focusDocumentNow } from '../renderer/ribbon-focus'
   import { WRAP_OPTIONS } from '../renderer/wrap-options'
   import { marginsFitPage, type PageMargins } from '../renderer/page-setup'
   import Menu from './PageRibbonMenu.svelte'
@@ -261,7 +262,8 @@
     const target = fieldTarget
     fieldTarget = null
     fieldValues = null
-    if (!event.relatedTarget && target && !target.editor.isDestroyed) target.editor.commands.focus()
+    // Enter blurs the field to nowhere; refocus now, not a frame later over the next control.
+    if (!event.relatedTarget && target) focusDocumentNow(target.editor)
   }
   const indents = [
     ['indentLeft', 'ribbonIndentLeft'],

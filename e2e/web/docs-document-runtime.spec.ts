@@ -49,3 +49,46 @@ test('Docs native root preserves quick access history and saved document content
   ).toContain('saved addition')
   await expect(frame.locator('.qa-btn').first()).toBeDisabled()
 })
+
+test('Docs first press into an unfocused editor keeps the caret at the press', async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({
+    bodyXml:
+      '<w:p><w:r><w:t>First</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:t>Second</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:t>Third</w:t></w:r></w:p>',
+  })
+  await dropFile(
+    page,
+    'Press caret.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  const content = frame.locator('.editor-scroll .tiptap')
+  await expect(content).toHaveText('FirstSecondThird')
+  const caretParagraph = () =>
+    content.evaluate((element) => {
+      const node = element.ownerDocument.getSelection()?.anchorNode
+      return (node instanceof Element ? node : node?.parentElement)?.closest('p')?.textContent
+    })
+  const words = ['First', 'Second', 'Third']
+  // The first press lands while the opened editor is unfocused with its caret elsewhere;
+  // later presses follow the shell taking focus back.
+  for (const [index, paragraph] of [0, 2, 1, 0].entries()) {
+    const word = words[paragraph]!
+    if (index > 0) await page.getByRole('button', { name: 'Language' }).focus()
+    const box = (await content.getByText(word, { exact: true }).boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    // A person holds the button far longer than the editor's focus restore delay.
+    if (index % 2 === 1) await page.waitForTimeout(150)
+    await page.mouse.up()
+    await expect.poll(caretParagraph).toBe(word)
+    await page.keyboard.type('!')
+    await expect(content.locator('p').nth(paragraph)).toContainText('!')
+    await page.keyboard.press('Backspace')
+  }
+  await expect(content).toHaveText('FirstSecondThird')
+})

@@ -267,6 +267,9 @@ for (const viewport of viewports) {
     test.use({ viewport: { width: viewport.width, height: viewport.height }, actionTimeout })
     for (const lang of LANGS) {
       test(`Docs ribbon fits every tab and reaches folded groups in ${lang}`, async ({ page }) => {
+        // The phone walk opens every folded group of eight tabs and checks each command:
+        // 21-46 s per language with one worker, up to 66 s when workers share the machine.
+        test.slow(viewport.name === 'phone', 'phone ribbon walks every folded group')
         const { frame, ribbon } = await openDocs(page, lang)
         for (const tab of tabs) {
           await test.step(`${tab} layout and folded controls`, async () => {

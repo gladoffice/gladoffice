@@ -58,6 +58,25 @@ describe('PDF comment threads', () => {
     expect(new Set(threads.map((t) => t.id)).size).toBe(threads.length);
     expect(threads.filter((t) => !t.root.name)).toHaveLength(2);
   });
+  it('PDF comment margin leaves textless marks and stamps out but keeps notes and markup comments', () => {
+    const mark = (index: number, name: string, subtype: AnnotationInfo['subtype']) =>
+      note(index, name, { subtype, contents: '' });
+    const threads = buildCommentThreads(0, [
+      note(0, 'empty-note', { contents: '' }),
+      mark(1, 'check', ANNOT.STAMP),
+      mark(2, 'drawn', ANNOT.INK),
+      mark(3, 'bare-highlight', ANNOT.HIGHLIGHT),
+      note(4, 'commented-highlight', { subtype: ANNOT.HIGHLIGHT, contents: 'Why?' }),
+      mark(5, 'answered-stamp', ANNOT.STAMP),
+      note(6, 'answer', { inReplyTo: 'answered-stamp' }),
+    ]);
+    expect(threads.map((t) => t.root.name)).toEqual([
+      'empty-note',
+      'commented-highlight',
+      'answered-stamp',
+    ]);
+    expect(threads[2]!.replies.map((r) => r.name)).toEqual(['answer']);
+  });
   it('does not collide unnamed fallback keys with a real annotation name', () => {
     const threads = buildCommentThreads(0, [note(0, ''), note(1, '@0')]);
     expect(new Set(threads.map((thread) => thread.id)).size).toBe(2);

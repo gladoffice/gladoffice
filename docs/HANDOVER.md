@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# GladOffice re-shell: handover (2026-10-10)
+# GladOffice re-shell: handover (2026-10-11)
 
 Read this file, `AGENTS.md`, `docs/spec/README.md`, then the latest entries in
 `TODO.md`. Claude took over the remaining Codex/Dot work on 2026-10-10; its brief is
@@ -41,18 +41,46 @@ cumulative deltas preserve exact trees, but not all new cloud ancestry.
 
 ### Current implementation and acceptance
 
-| Phase  | Scope                                                | Current status                                                                                                                                  |
-| ------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0–2    | Electron/cloud retirement, Svelte shell, Code & Text | Implemented baseline; bounded dead-provider cleanup integrated                                                                                  |
-| 3      | gladoffice-pdf and PDF parity additions                  | Source integrated; bounded production evidence below; final-source milestone remains open                                                       |
-| 4–5    | Design and Web & App                                 | Existing integration retained; Claude-owned AI/parity hooks remain                                                                              |
-| 6a     | Framework-free Docs core                             | Integrated, including reusable long-form writer controller                                                                                      |
-| 6b     | Native Svelte Docs                                   | Integrated; final Chromium, native clipboard and full milestone acceptance remain open                                                          |
-| 7      | Sheets Svelte chrome                                 | Integrated; React islands remain; bounded source-only AI inverses reviewed; strong mixed undo missing                                           |
-| 8a/8b+ | Rich text and new Slides                             | Existing work retained; replacement parity and integration belong to Claude                                                                     |
-| 9a     | Node CLI and MCP                                     | Existing implementation retained; publication/templates remain owner decisions                                                                  |
-| 9b     | Shared BYOK runtime/panel/adapters                   | Incremental transport, local text reader and Docs/Sheets/PDF adapters integrated; production shell/Code/Design/new Slides wiring incomplete     |
-| 10     | Exports, Tauri, PWA, CI, cleanup                     | Export guards, native atomic save, Linux metadata/notices and CI checks integrated; faithful Docs PDF backend and release/platform gates remain |
+| Phase  | Scope                                                | Current status                                                                                                                                                         |
+| ------ | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–2    | Electron/cloud retirement, Svelte shell, Code & Text | Done                                                                                                                                                                   |
+| 3      | gladoffice-pdf and PDF parity additions                  | Done: all 28 parity items accepted in the browser on the production build; four AI workflows pass with a mocked provider; undo across saves is an owner decision (4.3) |
+| 4–5    | Design and Web & App                                 | Done, including the Design AgentSurface                                                                                                                                |
+| 6a     | Framework-free Docs core                             | Done                                                                                                                                                                   |
+| 6b     | Native Svelte Docs                                   | Done: three-engine Docs milestone green on the final tree (2026-10-11); the React AI panel is retired                                                                  |
+| 7      | Sheets Svelte chrome                                 | Done; some floating panels stay React; mixed source/output undo implemented (4.7)                                                                                      |
+| 8a/8b+ | Rich text and new Slides                             | P1 done, P2 mostly done; see `docs/spec/parity/slides-replacement.md`                                                                                                  |
+| 9a     | Node CLI and MCP                                     | Done; publication is an owner decision                                                                                                                                 |
+| 9b     | Shared BYOK runtime/panel/adapters                   | Wired: the shell AI dock serves every editor, with attachments (Office/PDF/OCR), presets and undo; real provider keys unrun                                            |
+| 10     | Exports, Tauri, PWA, CI, cleanup                     | Every editor exports through the shell; Docs paginated PDF and page images; LibreOffice converter wired. Desktop on hold (owner); deb not rebuilt; CI unrun            |
+
+### Final verification (2026-10-11)
+
+On `claude/dot-integration` `52d3d3805` (contains `next` `f3252001f`), merged into
+`next` afterwards:
+
+- `npm install`, `typecheck:all`, lint (0 errors, 10 existing React-hook warnings),
+  English-comment and theme checks pass.
+- Every package's unit tests pass with no failure: Docs 4,603, Sheets 3,300,
+  Slides 1,197, PDF 1,585, templates 6,836, docx-engine 1,662, pptx-engine 1,200,
+  artboard 457, web 89 + 532 + 5 + 256, and the rest.
+- `build:web` and `check-web-build`: 65.9 KiB Brotli initial JavaScript (budget
+  150 KiB), every editor lazy.
+- E2E on the production build at port 4174: Chromium full suite 575 passed,
+  10 skipped (including PWA offline, `offline.spec.ts`); Firefox Docs milestone (`docs-*`, i18n, layout, narrow) 292 passed,
+  9 skipped; WebKit Docs milestone 291 passed, 10 skipped. Skips are the converter
+  specs (the plain build has no converter) and, on WebKit, the native clipboard
+  test (WebKit on Linux cannot carry HTML on the clipboard). The converter specs
+  (`convert.spec.ts`, `docs-converter.spec.ts`) pass 10/10 in each of the three
+  engines on a build made with `GLADOFFICE_CONVERT_DIR`.
+- Desktop: node script tests 57/57 and cargo tests 19/19; the deb was not rebuilt.
+
+Owner-only items: real AI provider keys (CORS), signing, the GitHub repository and
+CI, publishing, converter hosting with COOP/COEP headers and the About-page wording
+of the LibreOffice source link, the PDF undo-across-save decision, manual Safari
+(macOS/iOS) checks and a deb install test. Known limits: Save As to another format
+drops undo history and the AI conversation; the PDF font picker takes about 1 s to
+open on first use; the shell home gallery scroll is a6's artboard work.
 
 ### Evidence that can actually be claimed
 
@@ -263,31 +291,28 @@ wasm-bindgen-cli 0.2.114.
 
 ### 4.0 Next integration gates
 
-1. The 11:56 coordinator-owned aggregate checks pass; terminal receipts are retained.
-   The final web build/check and manifest at `242cfb3d` already pass; do not
-   rebuild those frozen bytes without a new source/build-input change.
-2. The bounded 32-case phone matrix passes on that exact artifact. Broader
-   browser/platform and shared-AI product gates remain below; keep genuine
-   implementation gaps separate from environment-blocked verification.
-3. Complete the documented latest-source Chromium and three-engine milestone on
-   a supported machine. Do not call provisional cloud integration a green 6b
-   merge merely because earlier focused Firefox/WebKit results passed.
-4. The `242cfb3d` deb is built and inspected against frontend
-   `568a3af3742f7204`. Keep installation/GUI/OS and cross-platform acceptance
-   open; later native/frontend changes require a new applicable package gate.
-5. Keep real implementation and Claude/owner dependencies open through delivery.
-   A final archive must preserve committed trees and unfinished work, and be restored in
-   a fresh directory with tree/index/worktree verification before upload.
+Gates 1–3 of the former list (aggregate checks, phone matrix, latest-source
+Chromium and three-engine Docs milestone) are met by the final verification in
+section 1. Still open:
 
-### 4.3 PDF: integrated source, production acceptance still due
+1. Rebuild the deb on the integrated tree and test installation, GUI and file
+   associations (desktop is on hold by owner decision).
+2. macOS/Windows and Safari need CI or manual runs; nothing has been pushed.
+3. Before every merge into `next`, run the recipe in 5.0.
+
+### 4.3 PDF: accepted on the production build
 
 Reading/spreads/navigation, generated headings, note margins, image tools,
 visual signature completion, form navigation/required validation, XFA warnings,
-page tools and removable decoration groups have been integrated. Shared AI entry
-points, catalog operations and selective inverses are also integrated; the latest
-full PDF evidence is the 1,577-test result in section 1. Implementation detail and
-saved-byte evidence are retained in `docs/spec/pdf-*.md` and the PDF reports in
-`handoff/dot/`.
+page tools and removable decoration groups are integrated, and all 28 parity
+items were accepted in the browser on the production build (2026-10-11;
+`e2e/web/pdf-acceptance-*.spec.ts`, matrix in `docs/spec/pdf-parity-plan.md`
+"Acceptance (2026-10-11)"). The four AI workflows pass with a mocked provider
+(`pdf-acceptance-ai.spec.ts`). Implementation detail and saved-byte evidence are
+retained in `docs/spec/pdf-*.md` and the PDF reports in `handoff/dot/`.
+
+Owner decision: text/image edit undo history is lost after a save, because saving
+rebuilds the document. Whether undo should survive a save is recorded in `TODO.md`.
 
 - Preserve the two mutation authorities: document/byte operations for page,
   form, annotation and decoration changes; editor-session commands for selected
@@ -299,9 +324,8 @@ saved-byte evidence are retained in `docs/spec/pdf-*.md` and the PDF reports in
 - Mixed PDF source/output undo has source reservations and exact-replay tests,
   including actual native models and MessageChannel integration. That does not
   establish mounted production multi-frame behavior or other editors' atomicity.
-- Latest page-operation and cross-family workflow browser acceptance, save/reopen,
-  per-tool/whole-run undo and the complete P15–P18 user workflows remain
-  provisional. See [adapter status](../handoff/dot/pdf-ai-status.md),
+- Page operations, save/reopen and per-tool/whole-run undo are covered by the
+  acceptance specs above. Reports: [adapter status](../handoff/dot/pdf-ai-status.md),
   [independent review](../handoff/dot/pdf-inverse-review.md), and
   [output transaction status](../handoff/dot/output-transaction-status.md).
 - All 32 bounded English/German/Arabic phone and Properties touch cases pass on
@@ -345,7 +369,7 @@ saved-byte evidence are retained in `docs/spec/pdf-*.md` and the PDF reports in
 - Home card, website and app canvases, HTML zip export, "Generate semantic code" with a
   mocked provider in E2E. See `docs/spec/editors.md` → "Web & App design".
 
-### 4.6b Docs: native Svelte integrated, milestone pending
+### 4.6b Docs: native Svelte, milestone done
 
 The active route is `apps/docs/src/web/index.ts` → `mount.ts` →
 `BrowserDocs.svelte` → `Docs.svelte`, with the framework-free controller and
@@ -353,20 +377,14 @@ The active route is `apps/docs/src/web/index.ts` → `mount.ts` →
 lifecycle are integrated. Preserve normal-click/keyboard selection, focus guards,
 Ctrl/Cmd+K prevention, `openNew`, `saved(file)`, live locale/theme and cancellation.
 
-The transferred spelling repair `4789093a` avoids the desktop-only respell round
-trip that consumed browser input. Later production tests found and repaired
-header-distance focus (`e39633d`) and Crop-cancellation selection (`818df61`).
-Their source and exact affected production evidence are in
-[the Docs browser report](../handoff/dot/production-docs-browser-status.md).
-The remaining WebKit native clipboard capability failure and the original Styles
-update-notice interception must retain their actual outcomes; the latter passed
-alone and has not been rewritten into a clean original aggregate.
-
-The latest root still needs its production/Chromium/full milestone gate. The
-original 195-case scope and 87 layout cases do not verify newer mobile, export
-or agent source. Use the current test inventory rather than assuming a frozen
-historical count. Old unused React removal may follow the milestone, but remove
-per-editor AI UI only once its replacement is actually connected.
+The three-engine milestone is green on the final tree (section 1). Repairs found on
+the way: the first click in Firefox selects before focus is restored
+(`press-selection.ts`); font and size boxes return focus to the document at once
+(`focusDocumentNow` in `ribbon-focus.ts`, which fixed WebKit formatting); recovery
+saves keep edits; narrow widths no longer overflow. The React AI panel is retired
+for the shell dock (`docs/spec/docs-legacy-ai-boundary.md`). On WebKit for Linux
+the native clipboard test is skipped, since that clipboard cannot carry HTML.
+See also [the Docs browser report](../handoff/dot/production-docs-browser-status.md).
 
 Docs format entry points and export lifecycle repairs are already implemented,
 not a new task to recreate; remaining contracts are in sections 4.10 and 4.11.
@@ -418,31 +436,20 @@ fills, bulk ranges) are refused for mixed undo; it is not an engine rollback.
   writer shared with Sheets lands (36, reason in the spec). Then P3. When the corpus
   sweep sends no deck to compatibility mode and the owner agrees, delete `apps/slides`.
 
-### 4.9b Shared AI: implemented core, incomplete product wiring
+### 4.9b Shared AI: wired into every editor
 
 Implemented pieces include the canonical `AgentSurface`/RPC contracts in
 `packages/platform`, `AgentLoop`, BYOK vault/transport/session, the Svelte panel,
-selection queues/presets, browser-safe catalogs and real Docs/Sheets/PDF adapters.
-Tests use mocked providers with real editor operations, cancellation/access
-revocation, receipts and selective undo. See the linked `docs/spec/ai-*.md`
-contracts and `handoff/dot/ai-*-status.md` reports. The earlier small illustrative
-interface in `docs/spec/ai.md` is not the complete current TypeScript contract.
+selection queues/presets, browser-safe catalogs and adapters for Docs, Sheets, PDF,
+Code & Text, Design and the new Slides. The production shell dock is mounted with
+tab sessions, trusted attachments, the Docs writer/queue/track ports and one-click
+Docs/Sheets presets; the Docs and Sheets React panels are retired. Mixed
+source/output undo is in place (4.7). Browser coverage with a mocked provider:
+`e2e/web/agent-*.spec.ts`, `ai-visibility.spec.ts`, `pdf-acceptance-ai.spec.ts`.
 
-Open product gates:
-
-1. The production shell dock is mounted with tab sessions, trusted attachments,
-   the Docs writer/queue/track ports and Code/Design/new Slides adapters; Docs and
-   Sheets editor entry points launch into it and their React panels are retired
-   (`docs/spec/docs-legacy-ai-boundary.md`). The full-build browser matrix is
-   still due.
-2. Complete strong Sheets mixed source/output engineering described in 4.7.
-   Other editor output participants need their own real mutation authority;
-   generic host reservations alone cannot provide it.
-3. Run actual mounted multi-editor workflow/browser acceptance on the final build,
-   including cancel/Forget/dispose, uncertain acknowledgements and later manual
-   edits retained through undo. Unsupported capabilities must remain explicit.
-4. Real Anthropic/OpenAI/Gemini/custom-endpoint CORS requires owner-supplied paid
-   keys and is unrun. No real keys or provider calls were used for this task.
+Still open: real Anthropic/OpenAI/Gemini/custom-endpoint CORS needs owner-supplied
+keys and is unrun. Other editor output participants need their own mutation
+authority before they join mixed undo.
 
 The direct transport now supports incremental SSE for OpenAI/custom, Anthropic
 and Gemini. Tool calls are withheld until successful terminal validation; split
@@ -453,10 +460,10 @@ behavior remains unrun.
 The trusted local text reader uses a Send-time allowlist, UTF-8 or BOM-marked
 UTF-16, 2 MiB/file, 16 MiB/32 retained files and 24,000 characters/page. Stop ends
 authority immediately, while unresolved native reads remain charged until
-settlement. It does not implement Office/PDF extraction, OCR or arbitrary paths.
-The reusable Docs writer offers bounded progress, one empty retry, partial
-Keep/Discard and terminal cancellation; detached draft tests do not supply the
-missing production preview or credential-free writer injection.
+settlement. Office and PDF files are read in a worker, and images through opt-in OCR
+(`docs/spec/ai-local-attachments.md`); arbitrary paths are not read. The Docs
+writer offers bounded progress, one empty retry, partial Keep/Discard and terminal
+cancellation, and is injected into the production dock.
 
 Keys remain in memory unless explicitly remembered unencrypted in IndexedDB.
 AI does not initiate file saves. See [`SECURITY.md`](../SECURITY.md) for boundaries.

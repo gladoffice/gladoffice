@@ -294,3 +294,214 @@ for (const kind of ['slides', 'design'] as const)
     await frame.getByRole('menuitem', { name: /^Print/ }).click()
     await fits('Print')
   })
+
+/**
+ * A control inside an editor frame is not covered by anything of the shell page: the
+ * point the user taps lands on the editor's frame, inside the window.
+ */
+async function expectUncoveredByShell(page: Page, control: Locator) {
+  await expectReachable(control)
+  const box = (await control.boundingBox())!
+  const hit = await page.evaluate(
+    ({ x, y }) => {
+      const element = document.elementFromPoint(x, y)
+      if (!element) return 'nothing'
+      if (element.tagName === 'IFRAME') return 'editor'
+      return element.closest('#notices') ? 'a notice' : element.outerHTML.slice(0, 120)
+    },
+    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+  )
+  expect(hit, await control.evaluate((e) => e.getAttribute('aria-label') ?? e.textContent)).toBe(
+    'editor',
+  )
+}
+
+/**
+ * Opens the header Language menu and checks every language lies wholly inside the
+ * window and inside the menu's visible area, takes a tap at its centre, and that
+ * the page itself never scrolled to show it.
+ */
+async function expectLanguageMenuInside(page: Page): Promise<Locator> {
+  await page.locator('#language-button').click()
+  // the menu's name is translated; find it by its place in the header
+  const list = page.locator('.language-menu [role="menu"]')
+  const items = list.getByRole('menuitemradio')
+  await expect(items).toHaveCount(21)
+  const view = page.viewportSize()!
+  const inside = (box: { x: number; y: number; width: number; height: number }, label: string) => {
+    expect(box.x, label).toBeGreaterThanOrEqual(0)
+    expect(box.y, label).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width, label).toBeLessThanOrEqual(view.width)
+    expect(box.y + box.height, label).toBeLessThanOrEqual(view.height)
+  }
+  const menu = (await list.boundingBox())!
+  inside(menu, 'menu')
+  for (const item of await items.all()) {
+    await item.scrollIntoViewIfNeeded()
+    const label = (await item.textContent()) ?? ''
+    const box = (await item.boundingBox())!
+    inside(box, label)
+    expect(box.y, label).toBeGreaterThanOrEqual(menu.y)
+    expect(box.y + box.height, label).toBeLessThanOrEqual(menu.y + menu.height)
+    const hit = await item.evaluate((element) => {
+      const r = element.getBoundingClientRect()
+      return element.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
+    })
+    expect(hit, label).toBe(true)
+    // a trial click runs the same hit test as a click without switching the language
+    await item.click({ trial: true, timeout: 2000 })
+  }
+  expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0])
+  return list
+}
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 320, height: 640 },
+])
+  test.describe(`phone ${viewport.width} × ${viewport.height}`, () => {
+    test.use({ viewport })
+
+    test(`header menus open over the notice strip at ${viewport.width} × ${viewport.height}`, async ({
+      page,
+    }) => {
+      const notices = page.locator('#notices .notice')
+      await dropFile(
+        page,
+        'refused.bin',
+        Buffer.from([0, 1, 2, 0xff, 0]),
+        'application/octet-stream',
+      )
+      await expect(notices).toHaveCount(1)
+      await expectLanguageMenuInside(page)
+      await expect(notices).toHaveCount(1)
+    })
+
+    for (const lang of ['en', 'ar', 'he'] as const)
+      test(`the ${lang} language menu stays inside the window and scrolls when taller at ${viewport.width} × ${viewport.height}`, async ({
+        page,
+      }) => {
+        await page.addInitScript((code) => localStorage.setItem('gladoffice-lang', code), lang)
+        await page.reload()
+        await expect(page.locator('html')).toHaveAttribute('dir', lang === 'en' ? 'ltr' : 'rtl')
+        await expectLanguageMenuInside(page)
+        // a window shorter than the menu: the menu scrolls, the page does not
+        await page.keyboard.press('Escape')
+        await page.setViewportSize({ width: viewport.width, height: 360 })
+        const list = await expectLanguageMenuInside(page)
+        expect(await list.evaluate((e) => e.scrollHeight > e.clientHeight)).toBe(true)
+      })
+
+    test(`shell notices never cover an editor dialog at ${viewport.width} × ${viewport.height}`, async ({
+      page,
+    }) => {
+      // a stack of notices takes at most a quarter of the phone's height and scrolls
+      const notices = page.locator('#notices .notice')
+      const refuse = (name: string) =>
+        dropFile(page, name, Buffer.from([0, 1, 2, 0xff, 0]), 'application/octet-stream')
+      for (const name of ['first.bin', 'second.bin', 'third.bin']) await refuse(name)
+      await expect(notices).toHaveCount(3)
+      const strip = (await page.locator('#notices').boundingBox())!
+      expect(strip.height).toBeLessThanOrEqual(viewport.height / 4 + 1)
+      await expect(page.locator('#panels')).toBeInViewport({ ratio: 1 })
+      while ((await notices.count()) > 1) {
+        await clickReachable(notices.first().getByRole('button', { name: 'Dismiss notification' }))
+      }
+      // one notice that stays until dismissed: a refused file
+      await expect(notices).toHaveCount(1)
+      await expect(notices.first()).toHaveAttribute('role', 'alert')
+
+      // Docs: Format › Font (Ctrl+D), a tall dialog with its actions at the bottom
+      await page.locator('.create-card.docs').click()
+      const docs = await editor(page, 'docs')
+      await docs.locator('.tiptap').first().click()
+      await page.keyboard.press('ControlOrMeta+d')
+      const font = docs.getByRole('dialog')
+      await expect(font).toBeVisible()
+      await expect(notices).toHaveCount(1)
+      for (const button of await font.locator('button:enabled:visible').all())
+        await expectUncoveredByShell(page, button)
+      await font.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await expect(font).toHaveCount(0)
+
+      // Sheets: Format Cells (Ctrl+1)
+      await page.locator('.brand').click()
+      await page.locator('.create-card.sheets').click()
+      const sheets = await editor(page, 'sheets')
+      await expect(sheets.locator('#univer-container canvas').first()).toBeVisible()
+      await page.waitForTimeout(1500)
+      await sheets
+        .locator('canvas[id^="univer-sheet-main-canvas"]')
+        .click({ position: { x: 80, y: 40 } })
+      await page.keyboard.press('ControlOrMeta+1')
+      const cells = sheets.getByRole('dialog')
+      await expect(cells).toBeVisible()
+      await expect(notices).toHaveCount(1)
+      for (const button of await cells.locator('button:enabled:visible').all())
+        await expectUncoveredByShell(page, button)
+      await cells.getByRole('button', { name: 'Cancel', exact: true }).click()
+      await expect(cells).toHaveCount(0)
+
+      // the notice stays readable and dismissable
+      await expect(notices.first()).toBeInViewport({ ratio: 1 })
+      await clickReachable(notices.first().getByRole('button', { name: 'Dismiss notification' }))
+      await expect(notices).toHaveCount(0)
+    })
+  })
+
+test.describe('landscape phone 640 × 320', () => {
+  // the dialog opens upright and the phone then turns: at 320px the grid is too short
+  // to click a cell
+  test.use({ viewport: { width: 640, height: 844 } })
+
+  test('a Sheets dialog taller than the window scrolls and keeps its dropdowns whole', async ({
+    page,
+  }) => {
+    await page.locator('.create-card.sheets').click()
+    const sheets = await editor(page, 'sheets')
+    await expect(sheets.locator('#univer-container canvas').first()).toBeVisible()
+    await page.waitForTimeout(1500)
+    await sheets
+      .locator('canvas[id^="univer-sheet-main-canvas"]')
+      .click({ position: { x: 80, y: 40 } })
+    await page.keyboard.press('ControlOrMeta+1')
+    const cells = sheets.getByRole('dialog')
+    await expect(cells).toBeVisible()
+    await page.setViewportSize({ width: 640, height: 320 })
+    // the card stays inside the editor's window and scrolls instead
+    await expect
+      .poll(() =>
+        cells.evaluate((card) => {
+          const box = card.getBoundingClientRect()
+          return (
+            box.top >= 0 &&
+            box.bottom <= window.innerHeight &&
+            card.scrollHeight > card.clientHeight
+          )
+        }),
+      )
+      .toBe(true)
+    for (const name of ['OK', 'Cancel'])
+      await expectReachable(cells.getByRole('button', { name, exact: true }))
+    // a dropdown near the card's bottom opens whole, over the scrolled card
+    await cells.getByRole('button', { name: 'Alignment', exact: true }).click()
+    const trigger = cells.locator('.gs-dd-btn').last()
+    await trigger.scrollIntoViewIfNeeded()
+    await trigger.click()
+    const pop = sheets.locator('.gs-dd-pop')
+    await expect(pop).toBeVisible()
+    const whole = await pop.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const corners = [
+        [box.left + 4, box.top + 4],
+        [box.right - 4, box.bottom - 4],
+      ]
+      return (
+        box.top >= 0 &&
+        box.bottom <= window.innerHeight &&
+        corners.every(([x, y]) => element.contains(document.elementFromPoint(x!, y!)))
+      )
+    })
+    expect(whole).toBe(true)
+  })
+})

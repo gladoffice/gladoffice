@@ -2,7 +2,7 @@
 
 # GladOffice TODO（阶段台账）
 
-更新：2026-10-10。正在做"换壳保芯"重构，工作分支是 `next`。改造前的状态打了 tag `legacy-web-v0`（React 版 Web 外壳，三引擎 E2E 全绿）。
+更新：2026-10-11。正在做"换壳保芯"重构，工作分支是 `next`。改造前的状态打了 tag `legacy-web-v0`（React 版 Web 外壳，三引擎 E2E 全绿）。
 
 - 规格见 [`docs/spec/`](docs/spec/README.md)，所有 agent 都要遵守的规则见 [`AGENTS.md`](AGENTS.md)。
 - 本文件记录每个阶段的状态和下一步。接手的 agent 先读这里，再读 `docs/spec/README.md`。
@@ -17,9 +17,12 @@
   - 验证（合入 next 前）：`typecheck:all`、lint（0 错误/10 项已有警告）、英文与主题检查通过；`test:all` 除 3 个 artboard 测试在高负载下 5 s 超时外全部通过（单独重跑 432/432，`lazy.test.ts` 已改 30 s）；生产构建首屏 JS 64.9 KiB Brotli（多出约 5 KiB 是外壳侧 AI 通信模块，预算 150 KiB）；Chromium E2E 503 通过，3 个失败均已处理：页眉页脚单独重跑通过（负载），`docs-pdf-export` 关闭中导出被生产 service worker 预缓存绕过路由（测试修正后 4/4），`pdf-mobile` 手机可达性遍历 30–100 s（加 `test.slow()`，未改断言）。
 - [x] 第二轮（2026-10-11 合入 next）：AI 停靠栏与旧 React AI 面板功能对齐后删除旧面板（Docs/Sheets 一键预设、选区带指令发送、Svelte Ask AI 弹层、继续/复制/引用跳转、AI 修订开关、AI 合并附件工作簿），旧面板专用词条/样式清理；Docs/PDF 窄屏；长列表（Docs 字体列表、PDF 缩略图）；转换进度保活；移植原 Codex Sheets 对齐修复与测试。验证：`typecheck:all`、lint（0 错误）、英文/主题检查、各包单测全绿（负载下超时的 Docs 3 项、pptx-engine 2 项单独重跑通过；Docs 4,595、Sheets 3,300）、构建首屏 65.8 KiB Brotli、Chromium E2E 537 通过，唯一失败为 `convert.spec` 在无转换器构建上探测 manifest 时把 SPA 回落的 HTML 当 JSON（测试已修，按预期跳过）。
 - [x] 原 Codex 分支逐行核对（2026-10-10，用户要求「改动都 merge 进来不要丢」）：52 个 `codex/*` 分支按内容逐提交比对 Dot 最终树与整合分支——Docs/PDF 全部已整合（未命中的少量行是 Dot 后续改写或重排）；未整合的只有两组：① Sheets 对齐测试与 3 个修复（数据工具原子撤销、样式/合并历史、字体/边框历史保留公式）——正在移植（`claude/sheets-parity`）；② Slides 兼容模式浏览器桥接（打印、剪贴板、演示者、本地操作）——按此前「Slides 兼容桥停做」的决定不合入，原样保留在 `codex/slides-compat-bridge`、`codex/slides-compat-print`、`backup/codex-slides-compat-bridge-wip`。五个工作区里未提交/未跟踪的改动先存为 `backup/codex-*-wip` 分支（内容均已在整合分支，Sheets 图表对齐规格随 ① 移植），然后移除了全部 Codex worktree；分支都保留。
-- [ ] 长列表卡顿（用户反馈，经 a6 转达；分支 `claude/long-lists`）：已实测并修复——Docs 功能区字体菜单首开 4.8 s→≈0.1 s、Font 对话框字体列表首开 18 s→≈0.1 s（只给屏上的行预览字形，滚动停 150 ms 后才加载，离开的行回到界面字体）；PDF 320 页缩略图离开视口即释放画布（2x 下 75 屏后 186 个/61 MB→6 个/2 MB）。实测不慢、未改：Docs 样式库与样式窗格（300 个样式展开 35 ms）、Docs 无模板库、PDF 字体下拉（无字形预览，564 项开发版首开约 1 s）。Docs/PDF 没有逐个写 `@font-face` 的加载器，无需批量。已合入 next 并改用 `@gladoffice/ui/in-view`（给 `nearView` 加了可选 `root`，自己滚动的面板需要），本地副本已删除。剩余：外壳首页模板库（172 个活跃渲染、32k 节点、滚动 120–820 ms）由 a6 在 artboard 的修复解决，需随 next 合入后复测。守护测试 `e2e/web/long-lists.spec.ts`。
-- [ ] 窄屏（a6 在 390×844 探测）：Docs 编辑框横向溢出（scrollWidth 669），功能区标签与 Home 分组在屏幕外；PDF 功能区标签与工具在屏幕外。修好后把 docs/pdf 加进 `e2e/web/narrow.spec.ts` 的 EDITORS。
-- [ ] 最终集成树的 Docs 三引擎/21 语言里程碑、PDF 保存重开/AI 工作流、桌面 GUI/文件关联/PWA 与剩余清理；云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
+- [x] 长列表卡顿（用户反馈，经 a6 转达；分支 `claude/long-lists`）：已实测并修复——Docs 功能区字体菜单首开 4.8 s→≈0.1 s、Font 对话框字体列表首开 18 s→≈0.1 s（只给屏上的行预览字形，滚动停 150 ms 后才加载，离开的行回到界面字体）；PDF 320 页缩略图离开视口即释放画布（2x 下 75 屏后 186 个/61 MB→6 个/2 MB）。实测不慢、未改：Docs 样式库与样式窗格（300 个样式展开 35 ms）、Docs 无模板库、PDF 字体下拉（无字形预览，564 项开发版首开约 1 s）。Docs/PDF 没有逐个写 `@font-face` 的加载器，无需批量。已合入 next 并改用 `@gladoffice/ui/in-view`（给 `nearView` 加了可选 `root`，自己滚动的面板需要），本地副本已删除。外壳首页模板库（172 个活跃渲染、32k 节点、滚动 120–820 ms）不在本轮范围：归 a6 在 artboard 的修复，截至 2026-10-11 尚未进入 next，合入后复测。守护测试 `e2e/web/long-lists.spec.ts`。
+- [x] 窄屏（a6 在 390×844 探测）：Docs 编辑框横向溢出、功能区标签与 Home 分组在屏幕外；PDF 功能区标签与工具在屏幕外——均已修，docs/pdf 已加进 `e2e/web/narrow.spec.ts` 的 EDITORS（320×640、390×844 两档）。另修：手机上外壳通知改为页眉下的横条（`z-index: auto`），不再盖住编辑器对话框和页眉菜单；手机/RTL 下语言菜单不出窗口；Sheets 高对话框在矮窗口内滚动。
+- [x] 第三轮（2026-10-11 合入 next）：每个编辑器都经外壳导出（Code「导出为 Word」也走外壳）；PDF 28 项对齐在生产构建的浏览器里逐项验收（`e2e/web/pdf-acceptance-*.spec.ts`，矩阵见 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」），侧栏宽度重载后保留，新建 PDF 只走 `gladoffice-new-request` 一条路，无文字的标注不再出空白边注卡；4 类 PDF AI 工作流用模拟提供方跑通；Docs 接真实 LibreOffice 转换器三浏览器通过（doc/odt/rtf 另存与打开、打开进度在外壳加载层之上、可取消重试），转换器保留 Liberation Sans，连续导出 Word 不再变成符号；Firefox 首次点击选区（`press-selection.ts`）、恢复保存不丢编辑；WebKit：字体框立即还焦点（`focusDocumentNow`）、页眉菜单在手机通知条之上、首次安装 service worker 不再误报「有更新」；合入 next 的 `.gladoffice` 改名与 Dot 的 PPTX 工作。
+  - 最终验证（整合分支 `52d3d3805`，含 next `f3252001f`）：`npm install`、`typecheck:all`、lint（0 错误/10 项已有 React 警告）、英文与主题检查通过；各包单测全部通过（Docs 4,603、Sheets 3,300、Slides 1,197、PDF 1,585、templates 6,836、docx-engine 1,662、pptx-engine 1,200、artboard 457、外壳 89+532+5+256 等，无失败）；生产构建首屏 JS 65.9 KiB Brotli（预算 150 KiB）；E2E：Chromium 全量 575 通过/10 跳过，Firefox Docs 里程碑 292 通过/9 跳过，WebKit Docs 里程碑 291 通过/10 跳过——跳过的都是需转换器的用例（无转换器构建按预期跳过）和 WebKit Linux 剪贴板不能带 HTML 的 1 项；带转换器的构建（`GLADOFFICE_CONVERT_DIR`）上 `convert.spec` + `docs-converter.spec` 三引擎单独跑：Chromium、Firefox、WebKit 各 10/10 通过。PWA 离线（`offline.spec.ts`）在 Chromium 全量内通过。
+  - 桌面：node 脚本 57/57、cargo 19/19；deb 未在整合树上重打（用户决定桌面暂缓）。云端手机 32/32、Linux 实包 15/15 保留为有范围的历史证据。
+- [ ] 需要用户决定或用户环境的事项：PDF 文字/图片编辑的撤销历史在保存后丢失（保存即重建文档；是否跨保存保留撤销需用户定）；真实 AI 提供方密钥下的实测；签名、GitHub 仓库与 CI、发布；转换器托管与 COOP/COEP 响应头、关于页里 LibreOffice 源码链接措辞；Safari（macOS/iOS）手动检查；deb 安装实测；外壳首页模板库滚动（a6）。已知限制：跨格式另存丢失撤销历史和 AI 对话；WebKit Linux 剪贴板不能带 HTML（测试跳过）；PDF 字体下拉开发版首开约 1 s。
 
 ## 阶段台账
 
@@ -28,14 +31,14 @@
 | 0    | 规格、AGENTS.md、删除 Electron、Genspark 云服务和死代码；构建和 E2E 保持全绿      | 已完成                                                                                                  |
 | 1    | Svelte 5 外壳；Docs、Sheets、Slides 和旧 PDF 原样挂入；现有 E2E 移植后全绿        | 已完成                                                                                                  |
 | 2    | Code & Text（CodeMirror 6）取代 Markdown 和 HTML 编辑器                           | 已完成                                                                                                  |
-| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成；PDF 28 项缺口源码已接入，最终构建验收和 4 类 AI 工作流待做                                      |
-| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 已接入；File 菜单和导出已完成，AI 待做                                                                  |
+| 3    | gladoffice-pdf 取代 PDF 编辑器，加入 GenOffice 的浏览器内格式转换，界面补齐 21 种语言 | 已完成；PDF 28 项在生产构建验收通过，4 类 AI 工作流（模拟提供方）通过；保存后撤销待用户决定             |
+| 4    | Design（artboard）接入；首页模板库；自托管字体；AI 模板接口                   | 已接入；File 菜单、导出和 AI 接口（AgentSurface）已完成                                                 |
 | 5    | Web & App 设计类别和 HTML 导出                                                    | 已完成（首页卡片、HTML 压缩包、AI 语义化代码）                                                          |
-| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a 已完成；6b 原生 Svelte 已接入，收口验收中；旧 React 清理可后移                                       |
+| 6    | Docs 界面用 Svelte 重写；抽出 `packages/docs-core`                                | 6a 已完成；6b 已完成（Docs 三引擎里程碑含 21 语言布局通过，旧 React AI 面板已删）                       |
 | 7    | Sheets 外层界面改用 Svelte                                                        | 已完成（部分浮动面板仍为 React）                                                                        |
 | 8    | 新 Slides：画布、富文本、PPTX 导入导出、兼容模式                                  | P1 全部完成，P2 大部分完成；剩余见 `docs/spec/parity/slides-replacement.md`；由 Claude（ui-polish）负责 |
-| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 核心、组件和 Docs/Sheets/PDF 适配器已实现，正式入口及部分能力未接完               |
-| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（deb 需在整合树上重打；CI 未跑）                                                                 |
+| 9    | 应用内 agent 面板；CLI/MCP 去掉云服务和 Electron                                  | 9a CLI/MCP 已完成；9b 已接完：外壳 AI 停靠栏覆盖全部编辑器，附件、预设、撤销；需真实密钥实测            |
+| 10   | Tauri 打包（nsis、dmg、deb）；Linux/macOS/Windows CI                              | 进行中（用户决定暂缓；deb 需在整合树上重打；CI 未跑）                                                   |
 
 ## 功能标准（2026-10-10，用户决定）
 
@@ -69,6 +72,7 @@
   - [x] 整站 COOP/COEP（2026-10-10）：`_headers` 已加；编辑器改为接收外壳算好的实际主题（Firefox 隔离 frame 读不到系统深色模式）；`e2e/web/isolation.spec.ts`
   - [x] LibreOffice 转换器接入（2026-10-10）：`tools/lo-wasm/runtime`（隐藏 frame、wasm 分片拼回、每种格式一个转换脚本）、`package.mjs`（分片 < 24 MiB，目录带内容哈希，`convert/manifest.json`）、`patches/no-dynamic-execution.patch`（不用 eval，符合 CSP）、`@gladoffice/office-convert` 默认 frame 运行器；`GLADOFFICE_CONVERT_DIR` 时构建把它复制进 dist（不进离线预缓存）。三浏览器通过（`e2e/web/convert.spec.ts`）
   - [x] 转换器在 Firefox 里连续转换会内存不足（2026-10-10 修复）：原来每个文件开一个新的 LibreOffice（共享内存固定 1 GiB），Firefox 在框架移除后不释放，同一页面第 4 个文件就报 out of memory。现在每个模块每个页面只开一个 LibreOffice 反复使用（BroadcastChannel 传任务，文件按任务编号命名，存完关闭文档），出错、无响应、取消或空闲 10 分钟才换新的；同一 LibreOffice 第二个文件约 1 秒。三浏览器连续 10 次转换通过（`convert.spec.ts`）
+  - [x] 转换器字体缺口（2026-10-11 修复）：数据文件裁剪后只剩 OpenSymbol，它成了 LibreOffice 的默认字体，第二次另存为 .doc 时文字字体被标成符号字体，再打开全是 `w:sym`。现在 `trim-data.mjs` 保留 Liberation Sans Regular（0.4 MB），三个模块重新打包；`a doc file edited and saved reopens with its text` 去掉 `test.fail`
   - [ ] 转换器余项：~~Impress、Calc 的 ICU 裁剪~~（`tools/lo-wasm/trim-icu.sh`）；~~部署流程~~（不在 CI 里编译：在构建机上编译、裁剪、打包，`convert/` 作为发布附件保存，部署构建时设 `GLADOFFICE_CONVERT_DIR`，见 HANDOVER §4.13）；~~MPL-2.0 源码说明~~（每个模块文件夹带 `SOURCE.txt` 和 `patches/`）。剩：发布时由用户确认关于页里 LibreOffice 源码链接的措辞
   - [x] .pptx 保存移到 Worker（`pptx/pptxSaver.ts`，没有 Worker 或 Worker 出错时在页面里保存）；后台自动保存在拖动或编辑文字时推迟（`capture-state.ts`）
   - [x] 新 Slides 和 Design 的 AI 钩子（配合 Codex 9b）: agent surfaces for Code & Text, Design and the new Slides, see `docs/spec/agent-editors.md`
@@ -86,6 +90,7 @@
 - **原 Codex 任务（2026-10-10 起由 Claude 接管，见文件顶部「Dot 成果整合与接管」）：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项验收；③ 9b 应用内 AI 正式接入；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ Docs 的格式入口（docm/dotx/dotm、txt/md/html 已完成，转换器就绪后接 doc/odt/rtf，跨格式另存）；⑥ Docs 和 PDF 手机窄屏（云端 32 项有范围验收已过）。Slides 兼容模式的桥接停做。
 - **Codex 提给 Claude 的需求（2026-10-10）：** New PDF 入口（PDF-030）已完成；`@gladoffice/ui` 无 React 子路径已完成（`@gladoffice/ui/svelte/{Dropdown,MenuSelect,EditableMenuSelect,ColorPicker,ColorDropdown}.svelte`、`svelte/menu`、`popover-dismiss`、`wheel-zoom`、`symbol-fonts`、`color-palette`、`shape-library`；见 `docs/spec/architecture.md`。Docs 字体框用 `EditableMenuSelect commitOn="enter"`：失焦丢弃草稿但不关列表，Enter/Escape 不阻止冒泡，用 `onDone` 把焦点还给编辑器；颜色控件需传 `themeColors`/`standardColors`；`menu-select*`、`color-tool*` 的样式目前只在 Sheets，Docs 需自带）；Docs 打开和另存 `.md` 的路由与编辑器选择入口外壳侧已完成：Codex 合并 6b 时在 `apps/web/src/file-kind.ts` 的 `markdownEditors` 里加上 `'docs'`，`e2e/web/shell-markdown.spec.ts` 的切换测试就会启用（现在跳过）。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
+- **需要你决定（PDF，2026-10-11）：** 保存后，保存前做的文字和图片编辑不能再撤销（页面、表单、批注、装饰和 AI 编辑可以；保存前撤销正常）。原因是 gladoffice-pdf 保存后会重新载入文件、文字/图片编辑的历史随之清空。要保留，需要决定它与「已签名文件保存必须逐字节不变」怎么取舍（例如：只对未签名文件保留历史，或保存后重放编辑）。详见 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」。
 
 ## 功能对照（2026-10-09 审计）
 
@@ -213,7 +218,9 @@
 - `apps/desktop`：Tauri 2 外壳，加载同一份静态构建。本机能打出 Linux `deb`；Windows `nsis` 和 macOS `dmg` 由 CI 打包。
 - 原生文件读写：`packages/platform/src/tauri.ts` 把原生路径包装成和 File System Access 一样的文件句柄，所以桌面版也是原地保存，走的是同一套代码；路径存在 IndexedDB 里。
 - 系统打开的文件（桌面文件关联、PWA 的 `file_handlers`）都通过 `platform.files.openHandles` 在标签页中打开。
-- [ ] 剩余编辑器导出统一走 `context.exportFile` / `platform.files.export`：检查 Sheets、Slides 兼容模式、PDF 和 Docs 的直接下载路径，保证桌面原生保存、取消返回 false、导出不进最近文件。
+- [x] 编辑器导出统一走外壳（2026-10-11，`claude/exports`）：审计结果 Docs、Sheets、PDF、Design、新 Slides 已经走 `context.exportFile`；唯一违规的是 Code 的「导出为 Word」（编辑器里直接 `files.save`，进了最近文件），已改。Code 挂在外壳页面里，以前没有 `exportFile`，现在外壳给它同一个导出入口。`e2e/web/shell-exports.spec.ts` 每个编辑器一条：先在外壳的保存框取消（不写、不报错），再保存；编辑器框架自己不弹保存框、不下载，导出不进最近文件。规则写进 `docs/spec/shell.md`「Exports」。
+  - 不算导出、保持不变：PDF「用其他应用编辑图片」需要一直持有文件句柄（仅 Chromium）；兼容模式 Slides 在浏览器里没有导出 PDF/图片（提示不可用，兼容模式不加新功能）。
+- [x] 手机上外壳通知不再盖住编辑器对话框：≤650px 时通知是页头下方的一条（最多占四分之一高度，可滚动），编辑器框架让出位置。顺带修了 Sheets 对话框在手机上超出屏幕（420px 下限）。`narrow.spec.ts` 390 和 320 宽各一条。
 - PWA：新增 `manifest.webmanifest` 和图标。桌面版不注册 Service Worker。
 - CI：`.github/workflows/cross-platform.yml`，在 macOS 和 Windows 上跑单元测试和浏览器 E2E，在三个系统上打桌面包。仓库还没建，所以从没跑过。
 - [ ] 需要你手动验证：安装 deb，双击一个 .docx 打开，编辑后保存，确认是原地保存。我这边没有虚拟显示器，又不想在你的桌面上弹窗，所以没有做。

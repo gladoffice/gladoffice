@@ -53,7 +53,10 @@ less to download (brotli) per module, with the same conversions. Run it before p
 ## Trim the data file
 
 `soffice.data` holds the in-memory file system. Its fonts (we serve our own), icon
-theme, gallery and sample documents are not needed for conversion:
+theme, gallery and sample documents are not needed for conversion, except one text font
+(Liberation Sans Regular, 0.4 MB): without it OpenSymbol is LibreOffice's only font and so
+its default, and a Word 97 export marks the text's fonts as symbol fonts (a document saved
+as doc twice comes back as symbol characters):
 
 ```bash
 node trim-data.mjs ~/build/lo-wasm/core > trimmed.filelist

@@ -84,6 +84,8 @@
 />
 
 <Header onAiSettings={() => (ui.aiOpen = true)} />
+<!-- After the header: on phones the notices are a strip above the editor (styles.css) -->
+<Notices />
 <div class="workspace-body">
   <main id="panels">
     <Home />
@@ -93,7 +95,6 @@
   </main>
   {#if AgentDock}<AgentDock onAiSettings={() => (ui.aiOpen = true)} />{/if}
 </div>
-<Notices />
 <DropOverlay />
 <Dialogs />
 <AiDialog bind:open={ui.aiOpen} />

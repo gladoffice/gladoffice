@@ -8,13 +8,20 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/index'
 
 const save = vi.fn(async (file: OfficeFile) => file)
+const platformExport = vi.fn(async (_file: OfficeFile) => 'download' as const)
+const alert = vi.fn(async (_message: string) => {})
+let exportFile: ReturnType<typeof vi.fn<(file: OfficeFile) => Promise<boolean>>> | undefined
 const context = (file?: OfficeFile): EditorContext => ({
   file,
   lang: 'en',
-  platform: { files: { save } } as unknown as EditorContext['platform'],
+  platform: {
+    files: { save, export: platformExport },
+    dialogs: { alert },
+  } as unknown as EditorContext['platform'],
   onDirty: vi.fn(),
   onTitle: vi.fn(),
   request: vi.fn(),
+  ...(exportFile ? { exportFile } : {}),
 })
 const file = (name: string, bytes: Uint8Array | string): OfficeFile => ({
   id: 'f1',
@@ -134,28 +141,88 @@ describe('Code & Text chrome', () => {
     handle.dispose()
   })
 
-  it('File › Export as Word saves a .docx of a Markdown file through the platform', async () => {
-    save.mockClear()
-    const md = await open(file('report.md', '# Report\n\n- one\n'))
+  /** File › Export as Word… on a Markdown file */
+  async function exportWord(name = 'report.md') {
+    const md = await open(file(name, '# Report\n\n- one\n'))
     md.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
     const item = [...md.host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find((b) =>
       b.textContent?.startsWith('Export as Word…'),
     )!
     item.click()
-    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1), { timeout: 10_000 })
-    const [docx, options] = save.mock.calls[0]! as unknown as [OfficeFile, { saveAs?: boolean }]
+    return md
+  }
+
+  it('File › Export as Word hands a .docx of a Markdown file to the shell export', async () => {
+    save.mockClear()
+    platformExport.mockClear()
+    exportFile = vi.fn(async (_file: OfficeFile) => true)
+    const md = await exportWord()
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    const [docx] = exportFile.mock.calls[0]!
     expect(docx.name).toBe('report.docx')
+    expect(docx.mimeType).toBe(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
     expect([...docx.bytes.subarray(0, 2)]).toEqual([0x50, 0x4b])
-    expect(options).toEqual({ saveAs: true })
+    // an export is not a save: no picker of the editor's own, no recent file
+    expect(save).not.toHaveBeenCalled()
+    expect(platformExport).not.toHaveBeenCalled()
     md.handle.dispose()
+    exportFile = undefined
     // plain text has no Word export
     const txt = await open(file('a.txt', 'x'))
     txt.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()
     expect(txt.host.textContent).not.toContain('Export as Word')
     txt.handle.dispose()
-  })
+  }, 30_000)
+
+  it('File › Export as Word cancelled at the destination is not an error', async () => {
+    alert.mockClear()
+    exportFile = vi.fn(async (_file: OfficeFile) => false)
+    const md = await exportWord()
+    await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(alert).not.toHaveBeenCalled()
+    expect(save).not.toHaveBeenCalled()
+    md.handle.dispose()
+    exportFile = undefined
+  }, 30_000)
+
+  it('File › Export as Word reports a failed export', async () => {
+    alert.mockClear()
+    exportFile = vi.fn(async (_file: OfficeFile) => {
+      throw new Error('Disk full')
+    })
+    const md = await exportWord()
+    await vi.waitFor(() => expect(alert).toHaveBeenCalledWith('Disk full'), { timeout: 10_000 })
+    md.handle.dispose()
+    exportFile = undefined
+  }, 30_000)
+
+  it('File › Export as Word without a shell exports through the platform, never a save', async () => {
+    save.mockClear()
+    platformExport.mockClear()
+    alert.mockClear()
+    const md = await exportWord()
+    await vi.waitFor(() => expect(platformExport).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    expect(platformExport.mock.calls[0]![0].name).toBe('report.docx')
+    expect(save).not.toHaveBeenCalled()
+    // closing the platform's save dialog is not a failure either
+    platformExport.mockRejectedValueOnce(
+      new DOMException('The user aborted a request.', 'AbortError'),
+    )
+    md.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    ;[...md.host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+      .find((b) => b.textContent?.startsWith('Export as Word…'))!
+      .click()
+    await vi.waitFor(() => expect(platformExport).toHaveBeenCalledTimes(2), { timeout: 10_000 })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(alert).not.toHaveBeenCalled()
+    md.handle.dispose()
+  }, 30_000)
 
   it('saving under a new name switches the preview and syntax to match', async () => {
     const { host, handle } = await open()

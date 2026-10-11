@@ -15,6 +15,20 @@ Enabling spelling and requesting a recheck are separate transitions: both retain
 an existing range, leave ordinary typing keydown and keypress uncancelled, and observe
 the next pointer selection without waiting for a native spelling response.
 
+A mouse press that also focuses the editor (the first click after the shell or
+another frame had focus) places the caret where it was pressed, in every browser
+and however long the button is held. Firefox reports that selection only when the
+button is released, while the editor restores its previous selection shortly after
+gaining focus; the editor reads the pressed selection before that restore. A
+press inside the selected range, a modified press and a double click keep the
+browser's own handling.
+
+Recovery captures never close an in-place edit. While a header, footer or text box
+is being edited in a focused editor, the entry reports `gladofficeWeb.isEditing()` and
+the runtime defers the recovery capture; the end of that edit dispatches
+`gladoffice-edit-finished`, and the runtime asks the shell to capture again. Body text
+edits are captured without waiting.
+
 Child editor props follow the editor object identity. Document transactions still
 refresh live formatting and history state, but do not recreate child subscriptions
 or reset a captured paste, format-painter payload or picture dialog. The native
@@ -57,6 +71,13 @@ Acceptance criteria:
 
 - `Docs browser spelling preserves immediate selection and keyboard input after enabling`
 - `Docs browser spelling preserves immediate selection and keyboard input after rechecking`
+- `Docs first press into an unfocused editor keeps the caret at the press`
+- `Docs press after a pending focus restore moves the selection to the press`
+- `Docs press inside the selected range keeps the range for dragging`
+- `Docs press keeps modified, repeated and secondary presses with the browser`
+- `Docs press announces the selection the browser placed before a focus restore runs`
+- `Docs recovery waits while a header, footer or text box is edited in place`
+- `keeps the header editor open while recovery waits for the edit to end`
 - `Docs browser entry mounts the native Svelte root and preserves untouched bytes`
 - `Docs browser entry adopts saved identity without resetting undo or cleaning later edits`
 - `Docs browser entry handles iframe saved events and rejects foreign acknowledgements`

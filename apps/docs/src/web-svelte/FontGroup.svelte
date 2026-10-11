@@ -16,7 +16,7 @@
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { isSymbolFontFamily } from '../../../../packages/ui/src/symbol-fonts'
   import { homeCommandDefinitions } from '../renderer/home-commands'
-  import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
   import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
   import type { FontGroupProps } from './font-group-props'
@@ -155,7 +155,7 @@
     closeMenu()
   }
   function returnFocus() {
-    if (allowed()) target.chain().focus().run()
+    if (allowed()) focusDocumentNow(target)
   }
   function begin() {
     if (!allowed()) return null
@@ -202,7 +202,8 @@
       return
     }
     // Merge only changed attributes so mixed selections retain unrelated per-run formatting.
-    target.chain().focus().setMark('docTextStyle', patch).run()
+    focusDocumentNow(target)
+    target.chain().setMark('docTextStyle', patch).run()
     resetDrafts()
     hideInactive()
     closeMenu()

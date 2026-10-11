@@ -3305,6 +3305,11 @@ textarea:focus {
   width: min-content;
   min-width: 420px;
   max-width: min(92vw, 560px);
+  /* Modified by GladOffice: a card taller than its window (a landscape phone) scrolls
+     inside it. Its dropdowns and colour panels are fixed and anchored, so the
+     scrolling card does not clip them. */
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
   border: 1px solid var(--border-strong);
   border-radius: 16px;
   padding: 14px;
@@ -6051,8 +6056,18 @@ body > div:has([data-u-comp='find-replace-dialog']) {
   .name-manager-dialog,
   .recommended-charts-dialog,
   .modal {
-    /* width only: an overflow box would clip the dropdowns these dialogs open */
     min-width: 0;
     max-width: calc(100vw - 16px);
+  }
+  /* the tab row is the card's widest row (407px in English): its tabs wrap instead */
+  .dialog-tabs {
+    flex-wrap: wrap;
+  }
+}
+/* Modified by GladOffice: below the card's 420px floor it takes the phone's width (the
+   wrapped tabs alone would shrink it to the widest tab). */
+@media (max-width: 440px) {
+  .format-cells-dialog {
+    width: calc(100vw - 16px);
   }
 }

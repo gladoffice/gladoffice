@@ -209,6 +209,33 @@ it('keeps inactive selection visible only while a combobox owns focus', async ()
   await view.dispose()
   expect(view.props.editor.view.dom.querySelector('.doc-inactive-selection')).toBeNull()
 })
+it('returns focus to the document at once so a later frame never takes it from the next control', async () => {
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+  const view = ui()
+  const focus = vi.spyOn(view.props.editor.view.dom, 'focus')
+  const commit = async (input: HTMLInputElement, text: string, press: string) => {
+    focus.mockClear()
+    input.focus()
+    await type(input, text)
+    key(input, press)
+    // the document has focus before the key handler returns
+    expect(focus).toHaveBeenCalled()
+    // the user moves on before the next frame: no frame takes focus back
+    view.size().focus()
+    focus.mockClear()
+    for (const frame of frames.splice(0)) frame(performance.now())
+    expect(focus).not.toHaveBeenCalled()
+  }
+  await commit(view.font(), 'Georgia', 'Enter')
+  expect(attrs(view.props.editor).fontAscii).toBe('Georgia')
+  await commit(view.font(), 'Verdana', 'Escape')
+  await commit(view.size(), '13.5', 'Enter')
+  expect(attrs(view.props.editor).sizeHalfPoints).toBe(27)
+  await commit(view.size(), '20', 'Escape')
+  await commit(view.size(), 'invalid', 'Enter')
+  expect(attrs(view.props.editor)).toMatchObject({ fontAscii: 'Georgia', sizeHalfPoints: 27 })
+})
 it('keeps a menu press alive through blur and cancels abandoned drafts', async () => {
   const view = ui()
   view.font().focus()

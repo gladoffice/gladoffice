@@ -20,6 +20,9 @@
   }
   $effect(() => {
     const update = () => {
+      // A frame without layout width (mounted hidden) is not a viewport: clamping
+      // to it would overwrite the stored width.
+      if (window.innerWidth <= 0) return;
       viewport = window.innerWidth;
       resize(width);
     };

@@ -20,7 +20,9 @@ import { getCjkRegion, setCjkRegion } from '@/engine/text/config';
 // renderer is unrelated to the file lifecycle and requires browser workers.
 vi.mock('@/app/App', () => ({ App: () => null }));
 let handle: PdfEditorHandle | undefined;
+const cleanups: Array<() => void> = [];
 afterEach(() => {
+  for (const undo of cleanups.splice(0)) undo();
   cleanup();
   act(() => handle?.dispose());
   handle = undefined;
@@ -40,9 +42,14 @@ async function open() {
     onDirty: vi.fn(),
     onTitle: vi.fn(),
   };
+  const newRequests: unknown[] = [];
+  const onNewRequest = (event: Event) =>
+    newRequests.push((event as CustomEvent<{ kind?: string }>).detail?.kind);
+  window.addEventListener('gladoffice-new-request', onNewRequest);
+  cleanups.push(() => window.removeEventListener('gladoffice-new-request', onNewRequest));
   const container = document.body.appendChild(document.createElement('div'));
   handle = await act(() => mountEditor(container, context));
-  return { context, openNew, save, container };
+  return { context, openNew, save, container, newRequests };
 }
 
 it('PDF empty islands initialize editable blank documents', async () => {
@@ -57,8 +64,8 @@ it('PDF empty islands initialize editable blank documents', async () => {
   reopened.dispose();
 });
 
-it('PDF New opens saveable blank bytes without replacing the dirty source', async () => {
-  const { openNew, save } = await open();
+it('PDF New asks the shell for a new document without replacing the dirty source', async () => {
+  const { openNew, save, newRequests } = await open();
   expect(await runDocumentOp('rotate', (doc) => rotatePages(doc, [0], 1))).toBe(true);
   const source = useDocumentStore.getState();
   const history = useHistoryStore.getState().past;
@@ -66,14 +73,9 @@ it('PDF New opens saveable blank bytes without replacing the dirty source', asyn
   const menu = render(<FileMenu />);
   fireEvent.click(menu.getByRole('button', { name: 'File' }));
   fireEvent.click(await menu.findByRole('menuitem', { name: /New blank PDF/ }));
-  await waitFor(() => expect(openNew).toHaveBeenCalledTimes(1));
-  const file = openNew.mock.calls[0]![0];
-  expect(file).toMatchObject({ name: 'Untitled.pdf', mimeType: 'application/pdf' });
-  expect(file.id).not.toBe((await handle!.save()).id);
-  const blank = await PdfDocument.open(file.bytes);
-  expect(blank.pageCount).toBe(1);
-  expect(blank.pageInfo(0).rotation).toBe(0);
-  blank.dispose();
+  // The shell's own New route (as Home and Docs use): it names the tab and keeps it clean.
+  await waitFor(() => expect(newRequests).toEqual(['pdf']));
+  expect(openNew).not.toHaveBeenCalled();
   expect(useDocumentStore.getState().doc).toBe(source.doc);
   expect(useDocumentStore.getState().dirty).toBe(true);
   expect(useHistoryStore.getState().past).toBe(history);
@@ -81,34 +83,19 @@ it('PDF New opens saveable blank bytes without replacing the dirty source', asyn
   expect(save).not.toHaveBeenCalled();
 });
 
-it.each(['document', 'dispose'] as const)(
-  'PDF New refuses a changed document or disposed host after blank creation (%s)',
-  async (change) => {
-    const { openNew, save } = await open();
-    const bytes = await creator.createBlankDocument();
-    let resolve!: (value: Uint8Array) => void;
-    vi.spyOn(creator, 'createBlankDocument').mockImplementationOnce(
-      () =>
-        new Promise((done) => {
-          resolve = done;
-        }),
-    );
-    const pending = useFileActions().newBlank();
-    if (change === 'document') {
-      await useDocumentStore.getState().openBytes({ name: 'other.pdf', bytes });
-    } else {
-      act(() => handle!.dispose());
-      handle = undefined;
-    }
-    resolve(bytes);
-    expect(await pending).toBe(false);
-    expect(openNew).not.toHaveBeenCalled();
-    expect(save).not.toHaveBeenCalled();
-  },
-);
+it('PDF New refuses a disposed host', async () => {
+  const { openNew, newRequests } = await open();
+  const host = getPlatform();
+  act(() => handle!.dispose());
+  handle = undefined;
+  expect(host.newDocument?.()).toBe(false);
+  expect(await useFileActions().newBlank()).toBe(false);
+  expect(newRequests).toEqual([]);
+  expect(openNew).not.toHaveBeenCalled();
+});
 
 it('PDF delivered New shortcuts use the same document creation action', async () => {
-  const { openNew } = await open();
+  const { newRequests } = await open();
   const event = new KeyboardEvent('keydown', {
     key: 'n',
     ctrlKey: true,
@@ -117,12 +104,12 @@ it('PDF delivered New shortcuts use the same document creation action', async ()
   });
   window.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(true);
-  await waitFor(() => expect(openNew).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(newRequests).toEqual(['pdf']));
   act(() => handle!.dispose());
   handle = undefined;
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', ctrlKey: true, cancelable: true }));
   await Promise.resolve();
-  expect(openNew).toHaveBeenCalledTimes(1);
+  expect(newRequests).toEqual(['pdf']);
 });
 
 it('PDF generated-document capability refuses calls after its host is disposed', async () => {
@@ -133,25 +120,6 @@ it('PDF generated-document capability refuses calls after its host is disposed',
   handle = undefined;
   expect(host.openNew?.({ name: 'generated.pdf', bytes })).toBe(false);
   expect(openNew).not.toHaveBeenCalled();
-});
-
-it('PDF repeated New requests share one pending blank creation', async () => {
-  const { openNew } = await open();
-  const bytes = await creator.createBlankDocument();
-  let resolve!: (value: Uint8Array) => void;
-  const create = vi.spyOn(creator, 'createBlankDocument').mockImplementationOnce(
-    () =>
-      new Promise((done) => {
-        resolve = done;
-      }),
-  );
-  const first = useFileActions().newBlank();
-  const second = useFileActions().newBlank();
-  expect(first).toBe(second);
-  resolve(bytes);
-  expect(await first).toBe(true);
-  expect(create).toHaveBeenCalledTimes(1);
-  expect(openNew).toHaveBeenCalledTimes(1);
 });
 
 it('PDF island CJK choices preserve source bytes and history across live language changes', async () => {

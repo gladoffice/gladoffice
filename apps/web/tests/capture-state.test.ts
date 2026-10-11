@@ -39,6 +39,14 @@ describe('non-disruptive local recovery', () => {
       }),
     ).toBe(true)
   })
+  it('waits while a focused Docs header, footer or text box is edited in place', () => {
+    const state = { pointerActive: false, focused: true, editableActive: true }
+    expect(shouldDeferBackgroundCapture('docs', { ...state, editing: true })).toBe(true)
+    expect(shouldDeferBackgroundCapture('docs', { ...state, editing: false })).toBe(false)
+    expect(shouldDeferBackgroundCapture('docs', { ...state, focused: false, editing: true })).toBe(
+      false,
+    )
+  })
   it('does not prevent safe text-editor recovery while the editor has focus', () => {
     expect(
       shouldDeferBackgroundCapture('docs', {
