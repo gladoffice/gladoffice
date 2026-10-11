@@ -5,16 +5,13 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
-  rmSync,
   statSync,
   writeFileSync,
   type Stats,
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import JSZip from 'jszip'
 
 /**
  * Installing the bundled `gladoffice` skill into the coding agents found on this
@@ -273,26 +270,6 @@ export function installSkill(
     channel,
   }
   return path
-}
-
-/** Remove only what this app wrote; a folder holding other files keeps them. */
-export function uninstallSkill(skillsDir: string, ledger: SkillLedger): boolean {
-  const path = skillFilePath(skillsDir)
-  if (!ledger[path]) return false
-  rmSync(path, { force: true })
-  const dir = join(skillsDir, SKILL_NAME)
-  try {
-    if (readdirSync(dir).length === 0) rmSync(dir, { recursive: true })
-  } catch {}
-  delete ledger[path]
-  return true
-}
-
-/** `gladoffice/SKILL.md` inside a zip: the layout claude.ai and the desktop apps accept for an uploaded skill. */
-export async function buildSkillZip(bundled: BundledSkill): Promise<Buffer> {
-  const zip = new JSZip()
-  zip.file(`${SKILL_NAME}/SKILL.md`, bundled.bytes, { date: new Date(0) })
-  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })
 }
 
 function isDir(path: string): boolean {

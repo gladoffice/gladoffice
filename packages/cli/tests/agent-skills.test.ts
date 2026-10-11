@@ -1,20 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import {
   agentTarget,
-  buildSkillZip,
   bundledSkillFrom,
   compareVersions,
   detectAgents,
   installSkill,
   parseSkillFrontmatter,
   readInstallState,
-  uninstallSkill,
   type SkillLedger,
 } from '../src/agent-skills'
 
@@ -117,42 +114,5 @@ describe('readInstallState', () => {
     mkdirSync(join(dir, 'gladoffice', 'nested'))
     writeFileSync(path, 'not a skill at all')
     expect(readInstallState(dir, b, ledger).status).toBe('occupied')
-  })
-})
-
-describe('uninstallSkill', () => {
-  it('removes only what this app wrote and keeps a folder that holds other files', () => {
-    const dir = join(home(), 'skills')
-    const b = bundled()
-    const ledger: SkillLedger = {}
-    // foreign file: never touched
-    mkdirSync(join(dir, 'gladoffice'), { recursive: true })
-    writeFileSync(join(dir, 'gladoffice', 'SKILL.md'), skillText('1.0.0'))
-    expect(uninstallSkill(dir, ledger)).toBe(false)
-    expect(existsSync(join(dir, 'gladoffice', 'SKILL.md'))).toBe(true)
-
-    const path = installSkill(dir, b, ledger)
-    writeFileSync(join(dir, 'gladoffice', 'notes.txt'), 'mine')
-    expect(uninstallSkill(dir, ledger)).toBe(true)
-    expect(existsSync(path)).toBe(false)
-    expect(existsSync(join(dir, 'gladoffice', 'notes.txt'))).toBe(true)
-    expect(ledger[path]).toBeUndefined()
-
-    installSkill(dir, b, ledger)
-    // an empty folder goes with the file
-    const dir2 = join(home(), 'skills')
-    const p2 = installSkill(dir2, b, ledger)
-    expect(uninstallSkill(dir2, ledger)).toBe(true)
-    expect(existsSync(join(dir2, 'gladoffice'))).toBe(false)
-    expect(existsSync(p2)).toBe(false)
-  })
-})
-
-describe('buildSkillZip', () => {
-  it('holds gladoffice/SKILL.md with the exact bundled bytes', async () => {
-    const b = bundled('1.2.0')
-    const zip = await JSZip.loadAsync(await buildSkillZip(b))
-    expect(Object.keys(zip.files).filter((f) => !zip.files[f]!.dir)).toEqual(['gladoffice/SKILL.md'])
-    expect(await zip.file('gladoffice/SKILL.md')!.async('string')).toBe(b.text)
   })
 })
