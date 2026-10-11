@@ -312,13 +312,13 @@ function filterCss(el: ImageElement): string {
   const f = el.filters
   if (!f) return ''
   const parts: string[] = []
-  if (f.brightness !== 100) parts.push(`brightness(${f.brightness}%)`)
-  if (f.contrast !== 100) parts.push(`contrast(${f.contrast}%)`)
-  if (f.saturate !== 100) parts.push(`saturate(${f.saturate}%)`)
-  if (f.blur > 0) parts.push(`blur(${f.blur}px)`)
-  if (f.grayscale > 0) parts.push(`grayscale(${f.grayscale}%)`)
-  if (f.sepia > 0) parts.push(`sepia(${f.sepia}%)`)
-  if (f.hueRotate !== 0) parts.push(`hue-rotate(${f.hueRotate}deg)`)
+  if (f.brightness !== 100) parts.push(`brightness(${n(f.brightness)}%)`)
+  if (f.contrast !== 100) parts.push(`contrast(${n(f.contrast)}%)`)
+  if (f.saturate !== 100) parts.push(`saturate(${n(f.saturate)}%)`)
+  if (f.blur > 0) parts.push(`blur(${n(f.blur)}px)`)
+  if (f.grayscale > 0) parts.push(`grayscale(${n(f.grayscale)}%)`)
+  if (f.sepia > 0) parts.push(`sepia(${n(f.sepia)}%)`)
+  if (f.hueRotate !== 0) parts.push(`hue-rotate(${n(f.hueRotate)}deg)`)
   return parts.length ? ` style="filter:${parts.join(' ')}"` : ''
 }
 
@@ -477,7 +477,7 @@ function runAttrs(el: TextElement, style: TextRunStyle | undefined): string {
     style.fontFamily !== undefined && `font-family="'${esc(s.fontFamily)}', sans-serif"`,
     (style.fontSize !== undefined || script) &&
       `font-size="${n(script ? s.fontSize * SCRIPT_SIZE : s.fontSize)}"`,
-    style.fontWeight !== undefined && `font-weight="${s.fontWeight}"`,
+    style.fontWeight !== undefined && `font-weight="${n(s.fontWeight)}"`,
     style.italic !== undefined && `font-style="${s.italic ? 'italic' : 'normal'}"`,
     style.color !== undefined && `fill="${esc(s.color)}"`,
     spacing && `letter-spacing="${n(s.letterSpacing * s.fontSize)}"`,
@@ -506,7 +506,7 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${esc(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<text font-family="'${esc(el.fontFamily)}', sans-serif" font-size="${n(el.fontSize)}" font-weight="${el.fontWeight}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+  return `<text font-family="'${esc(el.fontFamily)}', sans-serif" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''} fill="${esc(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
 /** WordArt envelope warp: each glyph stretched between the preset's lines */
@@ -518,7 +518,7 @@ function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
   return `<g${shadowFilter(defs, el.shadow)}>${glyphs
     .map(
       (g) =>
-        `<text transform="matrix(${g.matrix.join(' ')})" font-family="'${esc(g.style.fontFamily)}', sans-serif" font-size="${n(g.style.fontSize)}" font-weight="${g.style.fontWeight}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
+        `<text transform="matrix(${g.matrix.join(' ')})" font-family="'${esc(g.style.fontFamily)}', sans-serif" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''} fill="${esc(g.style.color)}"${stroke}>${esc(g.char)}</text>`,
     )
     .join('')}</g>`
 }
@@ -544,7 +544,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
   const attrs = [
     `font-family="'${esc(el.fontFamily)}', sans-serif"`,
     `font-size="${n(el.fontSize)}"`,
-    `font-weight="${el.fontWeight}"`,
+    `font-weight="${n(el.fontWeight)}"`,
     el.italic ? 'font-style="italic"' : '',
     `fill="${esc(el.color)}"`,
     el.letterSpacing ? `letter-spacing="${n(el.letterSpacing * el.fontSize)}"` : '',

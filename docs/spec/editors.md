@@ -697,12 +697,20 @@ original deck`, `a changed element keeps its place in the stacking order`.
   document manager are folded into the GladOffice shell.
 - **Storage:** documents are files (`.gladoffice`), with recovery like every other editor.
   artboard's own IndexedDB "My designs" store is removed.
-  - A save marks the document saved only if it did not change while the file was being
-    written (a `.pptx` is written in a worker); an edit made meanwhile stays unsaved and
-    is reported to the shell again, so the tab stays unsaved. A recovery capture
-    (`save({ background: true })`) never marks it saved. Acceptance: `an edit made while
-a pptx save is written stays unsaved and reaches the host`, `a background (recovery)
-capture leaves the design unsaved`.
+  - A save marks the document saved when the shell confirms the write (`saved(file)`),
+    and only if it did not change since it was captured (a `.pptx` is written in a
+    worker); a cancelled or failed save leaves it unsaved. An edit made meanwhile stays
+    unsaved and is reported to the shell again, so the tab stays unsaved. Edits stamp
+    `updatedAt` (each its own stamp); display-only changes (a measured text height) do
+    not, and are not edits. A recovery capture (`save({ background: true })`) never
+    marks it saved. Saving does not stamp the document, so an unchanged document
+    serializes to the same bytes. A PowerPoint tab's title keeps its own file's
+    extension (`.pptx`, `.pptm`, `.ppsx`). Acceptance: `an edit made while a pptx save is
+written stays unsaved and reaches the host`, `a background (recovery) capture leaves
+the design unsaved`, `a save the host never confirms leaves the design unsaved`, `a
+display-only change during a save does not keep the design unsaved`, `an unchanged
+design serializes the same bytes every time`, `a PowerPoint tab title keeps the
+extension of its own file`.
   - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
     website or an app. It is a JSON snapshot of the document model
     (`packages/artboard/src/export/gladoffice-file.ts`), media type
@@ -714,12 +722,32 @@ capture leaves the design unsaved`.
   - A file is untrusted: what reaches markup is checked when it is read. Rotation,
     opacity and stroke widths are finite numbers (a bad one takes its default), and a
     picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
-    path or empty, never another site (anything else becomes an empty frame).
+    path or empty, never another site (anything else becomes an empty frame); a source
+    with a control character (a tab or newline the URL parser drops) is not a path. Font
+    weights are integers from 1 to 1000 (else 400), font families plain names (letters,
+    digits, spaces, dots and hyphens, else Inter), picture filters finite numbers (else
+    neutral). Every colour (page and master backgrounds, text, run colour and highlight,
+    fills, outlines and gradient stops, shadows, borders, table text) is a plain colour
+    (hex, `rgb()`/`rgba()` or a name) or a gradient of them; a required one takes its
+    default (white page, transparent fill, black text), an optional one goes, so a
+    `url(…)` never reaches a style. What the canvas writes into a style attribute is a
+    known word or a finite number: text and table alignment and text transform, font
+    size, line height and letter spacing, shadow offsets and blur, picture corners and
+    crop; Set as Default Shape and ruler guides likewise, or they go. The SVG export writes weights and filters as numbers and the HTML export's
+    `tokens.css` leaves out a family that is not a plain name, whatever the document holds.
   - Acceptance:
     - `an .gladoffice deck opens in Slides and every other kind in Design`
     - `an .gladoffice file reopens in the editor its kind names`
     - `a crafted stroke width in an .gladoffice file cannot inject markup into a connector`
     - `a picture loads only from the file itself or our origin, never from another site`
+    - `a picture path with a tab or a newline cannot load from another site`
+    - `a crafted font weight in an .gladoffice file cannot inject markup into the SVG export`
+    - `crafted picture filters in an .gladoffice file cannot inject markup into the SVG export`
+    - `a crafted font family in an .gladoffice file is not a family`
+    - `the SVG export writes font weights and picture filters as numbers`
+    - `a hostile font family cannot break out of tokens.css`
+    - `every colour from an .gladoffice file is a plain colour: a url() never reaches a style`
+    - `crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
@@ -742,12 +770,11 @@ it`.
   stops a screen recording under way, dropping what it recorded, so nothing carries over
   to the next document. Acceptance: `closing the editor leaves no view, mode or
 recording behind for the next document`. Its CSS is scoped under `.gladoffice-artboard`.
-- **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip`, `TemplateGallery`,
-  `TemplateCard` and `DocThumb` take the template library and an `onOpen` callback; the
-  shell decides how a template opens. `TemplateStrip` is one scrolling row of equal-height cards
-  whose scroll arrows show only when there is more to see that way, also after its
-  cards change. Acceptance: `the scroll arrows follow the cards, not only the row’s
-size`.
+- **Gallery** (`@gladoffice/artboard/gallery`): `TemplateStrip` and `TemplateGallery`
+  take the template library and an `onOpen` callback; the shell decides how a template
+  opens. `TemplateStrip` is one scrolling row of equal-height cards whose scroll arrows
+  show only when there is more to see that way, also after its cards change.
+  Acceptance: `the scroll arrows follow the cards, not only the row’s size`.
 - **Fonts:** the families templates use are self-hosted in `packages/artboard/fonts`
   (written by `packages/templates/tools/fonts/fetch.mjs`) and are the only ones the font
   picker offers. Static CJK families ship one whole file per weight, limited to their
@@ -825,6 +852,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
   - `fonts of every run are embedded`
   - `templates stay plain and validate`
   - `a text edit session with style commands is one undo step`
+  - `a link or highlight every run shares stays on the runs`
 
 ### Tables (Slides P1, schema 3)
 
@@ -869,7 +897,8 @@ Slides, and a real PowerPoint table on import and export.
 runs`, `gladoffice keeps tables and drops malformed cells`, `pptx tables import and export as
 tables`, `a table is inserted, edited, saved as pptx and reopened`, `table styles colour the header
 and bands under the cells own fills`, `a styled right-to-left table saves its look as cell
-fills`.
+fills`, `a cell set back to top vertical alignment loses its old one`, `a table inside a
+group scales its columns and rows with its box`.
 
 ### Charts (Slides P1, schema 3)
 
@@ -912,7 +941,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
   chartex (funnel, sunburst, waterfall …). Anything else stays a picture and is
   listed as `chart` (not editable yet). An imported chart left unchanged is saved as it
   was, byte for byte; an edited one is rewritten from the model.
-- **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
+- **Acceptance:** `a chart element draws through the PowerPoint chart layout`, `a chart
+renderer that failed to load is loaded again on the next use`,
   `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
 pptx`, `"Color single values" stays on while the data is edited`, `a page exported before
@@ -926,8 +956,9 @@ A `media` element plays a video or an audio clip embedded in the document.
   screen): the browser asks what to share (a screen, a window or a tab, with its sound);
   a bar shows the time and Stop recording. Stopping there, or with the browser's own Stop
   sharing, inserts the recording as a video (WebM; MP4 in Safari), saved into PowerPoint
-  as that clip. Acceptance: `records what is shared until it stops, as a webm file`,
-  `a screen recording saves as its webm clip and comes back`.
+  as that clip. A recorder that cannot start stops the shared screen. Acceptance:
+  `records what is shared until it stops, as a webm file`, `a screen recording saves as
+its webm clip and comes back`, `a recorder that cannot start stops the shared screen`.
 
 - **Model** (`MediaElement`): `kind` (video, audio), `src` (the media bytes as a data or
   blob URL), `mimeType`, `poster` (a picture shown while it is not playing; audio shows a
@@ -1036,7 +1067,9 @@ and its prompts show on the canvas only`.
 - **The view:** View › Slide Master (the status bar) shows the master and its layouts in
   the rail instead of the slides; the canvas edits the chosen one with every tool (text,
   move and resize, fill, outline, add, delete). Close Master View returns to the slides.
-  The whole visit is one undo step.
+  The whole visit is one undo step. The view's pages are matched to the master pages
+  by id, and adding, deleting, duplicating, pasting or moving pages (or sections) is
+  refused while it is open.
 - **What the slides get (flattened, then propagated):** slides keep their own copies of
   the master's and their layout's shapes (`master: true`, locked). Closing the view
   replaces those copies on every slide with the current shapes of the master and of the
@@ -1057,7 +1090,9 @@ and its prompts show on the canvas only`.
   its master part stays the blank one.
 - **Acceptance:** `closing master view moves placeholders and replaces background
 graphics on the slides`, `an edited layout saves into slideLayoutN.xml and untouched
-slides stay byte-identical`, `slide master view edits a layout and the slides follow`
+slides stay byte-identical`, `slide master view refuses to add, delete, duplicate or move
+pages`, `closing master view matches master pages by id, not by position`, `slide master
+view edits a layout and the slides follow`
   (E2E).
 
 ### Slides rail and views (Slides P2)
@@ -1110,7 +1145,8 @@ slides`, `Paste uses the destination theme; keep source formatting keeps the sli
 was`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
 the section and its other slides`, `moving a section's first slide out keeps the section
 on its other slides`, `cutting every slide copies them and offers no Undo for an unrelated
-edit`, `the rail scrolls the current slide into view past a collapsed section`.
+edit`, `the rail scrolls the current slide into view past a collapsed section`, `a command
+that changes nothing makes no undo step and leaves the deck saved`.
 
 ### Bullets and numbering (Slides P3)
 
@@ -1229,7 +1265,11 @@ replace across the slides` (E2E).
   (`ShapeElement.path`, absolute M, L, C, Q and Z in the 0 0 100 100 viewBox; arcs become
   curves) with a handle on every vertex. Dragging a vertex moves it with the curve
   handles that touch it (a closed outline's start and end move together); Esc, Enter or
-  a click elsewhere ends, one undo step. PowerPoint: the path saves as custom geometry.
+  a click elsewhere ends, one undo step; Undo ends it too, and every later edit is its
+  own undo step again (so is an edit after a drag the system cancelled). PowerPoint: the
+  path saves as custom geometry. Acceptance: `undo during Edit Points closes its gesture,
+so later edits are undo steps`, `a drag cancelled before it moved still ends, so its
+gesture closes`.
 - **Set as Default Shape:** `ArtboardDocument.defaultShape` keeps the shape's fill,
   outline and shadow; shapes inserted afterwards take them. PowerPoint: the theme's
   `objectDefaults/spDef` (solid fill, outline colour and width) imports and exports;
@@ -1301,7 +1341,9 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   `doc.theme` and, on every slide and master page: each colour equal to one of the old
   theme's slots becomes the new theme's colour for that slot; text in the old heading
   font, and title placeholders, take the new heading font; text in the old body font,
-  and the other placeholders, the new body font. Tables follow too. Other colours and
+  and the other placeholders, the new body font. Tables (text, borders, cell fills and
+  runs), charts (series, points, chart area), pattern fills, glows, bullet colours and
+  run highlights follow too, as they do in Recolor. Other colours and
   fonts stay.
 - **PowerPoint:** the slide master's theme part (`clrScheme` and `fontScheme`'s Latin
   fonts) imports as `doc.theme`; the colour scheme's name is read unescaped, as text.
@@ -1309,7 +1351,7 @@ colours`, `the fill popover sets a pattern fill` (E2E).
   saving onto the original rewrites the masters' theme parts only when the theme
   changed (`patchThemeXml`).
 - **Acceptance:** `a theme recolours theme colours and swaps theme fonts on every
-slide`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
+slide`, `a theme recolours tables, charts, pattern fills, bullets, glows and highlights`, `the deck theme round-trips through PowerPoint`, `saving keeps the theme part
 unless the theme changed`, `a colour scheme name with an ampersand keeps its spelling
 through saves`.
 
@@ -1618,7 +1660,8 @@ view move with the same keys`.
 - **Playing:** an element starts hidden when its first effect in play order is an
   entrance. An emphasis plays and returns to the element as it is; an exit plays and
   leaves the element hidden. Grow/Shrink returns to its size at the end (PowerPoint
-  keeps the grown size; approx).
+  keeps the grown size; approx). The player finds an element by comparing its id, so an
+  id from a file never becomes part of a selector.
 - **Animate panel:** the selected element's effects as a list (kind, effect, trigger,
   duration, delay; remove); Add Animation appends an effect of any kind. The page's
   sequence moves a step up or down together with the steps that play with it (one click
@@ -1629,9 +1672,10 @@ view move with the same keys`.
   grow 6, teeter 32; disappear 1, fade out 10, fly out 2, wipe out 22, shrink and turn
   30, zoom out 23) and come back as the same effects.
 - **Acceptance:** `an element's effects play in order: entrance, emphasis, exit`,
-  `emphasis and exit effects round-trip through PowerPoint`, `add animation lists
-several effects on one element` (E2E), `moving a step keeps the steps one click reveals
-together`, `closing the pane stops its canvas preview and leaves no style behind`.
+  `emphasis and exit effects round-trip through PowerPoint`, `an element id with quotes or
+brackets still animates`, `add animation lists several effects on one element` (E2E),
+  `moving a step keeps the steps one click reveals together`, `closing the pane stops its
+canvas preview and leaves no style behind`.
 
 ### Paragraph controls (Slides P2)
 

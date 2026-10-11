@@ -11,10 +11,12 @@ artboard (Apache-2.0, same author; see `NOTICE`). Svelte 5, mounted directly in 
   `docs/spec/architecture.md`. It opens `context.file` (`.gladoffice`), or a design made from
   `context.template` (a template id, with `context.templates`), or a blank design
   (`context.blank`). `save()` returns the `.gladoffice` bytes; one editor is mounted at a time.
-- `@gladoffice/artboard/gallery`: `TemplateGallery`, `TemplateStrip`, `TemplateCard`,
-  `DocThumb`, `pickShelf`, `getCatalogSearch`, `setLang`, `setTheme`. They take a
-  `TemplateLibrary` (`templateLibrary` from `@gladoffice/templates`) and an `onOpen` callback.
-- `@gladoffice/artboard`: all of the above plus the document model, renderers and search.
+- `@gladoffice/artboard/gallery`: `TemplateGallery`, `TemplateStrip`, `pickOnePerCategory`,
+  `setLang`, `setTheme`. They take a `TemplateLibrary` (`templateLibrary` from
+  `@gladoffice/templates`) and an `onOpen` callback.
+- `@gladoffice/artboard/model`: the document model without Svelte (PowerPoint import and
+  export, the CLI).
+- `@gladoffice/artboard`: the editor contract and the types the template library uses.
 
 ## Styles
 

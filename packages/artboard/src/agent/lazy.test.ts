@@ -31,4 +31,17 @@ describe('lazy artboard agent surface', () => {
     agent.dispose()
     expect(await agent.inspect({})).toMatchObject({ ok: false, code: 'disposed' })
   }, 30_000) // the first use imports the whole surface module cold
+
+  it('a surface that failed to load is loaded again on the next use', async () => {
+    vi.resetModules()
+    vi.doMock('./surface', () => {
+      throw new Error('offline')
+    })
+    const lazy = await import('./lazy')
+    const agent = lazy.createLazyArtboardAgentSurface()
+    await expect(agent.inspect({})).rejects.toThrow()
+    vi.doUnmock('./surface')
+    expect((await agent.inspect({})).ok).toBe(true)
+    agent.dispose()
+  }, 30_000)
 })

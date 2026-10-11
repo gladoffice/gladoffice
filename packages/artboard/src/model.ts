@@ -4,7 +4,7 @@
 // export and other tools can use it outside the editor.
 export * from './types'
 export { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
-export { baseStyle, normalizeText, resolveStyle, styleRange, textParagraphs } from './text/runs'
+export { normalizeText, resolveStyle, styleRange, textParagraphs } from './text/runs'
 export {
   createDocument,
   createPage,
@@ -17,26 +17,21 @@ export {
 export {
   CHART_PALETTES,
   comboLayout,
-  CHART_STYLES,
   applyChartStyle,
-  CHART_TYPES,
-  changeChartType,
   createChart,
-  isPie,
-  resizeChartData,
   sampleChart,
 } from './chart/data'
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
 export { connectionSites, connectorBox, connectorEnds } from './utils/connectors'
-export { ADJUSTABLE, adjustableFor } from './data/adjust'
-export { layoutOfPage, mastersOf, propagateMasters } from './masters/masters'
+export { ADJUSTABLE } from './data/adjust'
+export { propagateMasters } from './masters/masters'
 export { sectionRanges } from './sections/sections'
-export { BULLETS, NUMBER_STYLES, formatNumber, listMarker } from './text/list'
-export { animationKind, effectsOf, setEffects } from './animation/effects'
+export { NUMBER_STYLES } from './text/list'
+export { effectsOf } from './animation/effects'
 export { paragraphBuild } from './animation/timeline'
 export { smartArt, SMARTART_LAYOUTS } from './smartart/smartart'
-export { absoluteCommands, type PathCommand } from './utils/pathCommands'
+export { absoluteCommands } from './utils/pathCommands'
 export { cropGeometry } from './utils/crop'
 export { recolorFilter, validRecolor } from './utils/recolor-filter'
 export { safeLinkUrl } from './utils/links'
@@ -49,8 +44,7 @@ export {
   createTable,
   mergeCells,
   setCellText,
-  type CellBox,
 } from './utils/table'
-export { TEXTURES, textureFill, type TextureId } from './utils/textures'
+export { textureFill } from './utils/textures'
 export { warpDrawn, warpGlyphwise } from './text/warp'
-export { applyTheme, OFFICE_THEME, THEMES, themeOf } from './utils/theme'
+export { applyTheme, THEMES } from './utils/theme'

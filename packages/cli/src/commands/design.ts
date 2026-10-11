@@ -5,6 +5,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
   applyDesignOps,
+  newErrors,
   blankDesign,
   checkDesign,
   describeDesign,
@@ -169,6 +170,19 @@ function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
   if (flagBool(args, 'dry-run')) {
     return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
   }
+  // the ops must not make the design invalid; errors it already had may stay
+  const before = checkDesign(doc).flatMap((i) => (i.level === 'error' ? [i.message] : []))
+  const fresh = newErrors(
+    before,
+    errors.map((i) => i.message),
+  )
+  if (fresh.length)
+    throw new CliError(
+      EXIT.usage,
+      `the ops leave the design invalid: ${fresh[0]}`,
+      { ...detail, check: { ...check, new: fresh.slice(0, 10) } },
+      { reason: 'op_rejected', suggestion: 'fix the ops; `--dry-run` shows the verdict' },
+    )
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,

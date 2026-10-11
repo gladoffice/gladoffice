@@ -91,12 +91,19 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
   }
 
   function nodes(s: { id: string; paragraph?: number }): HTMLElement[] {
-    const sel = `[data-el-id="${s.id}"]`
-    return Array.prototype.slice.call(
-      root.querySelectorAll(
-        s.paragraph == null ? sel : `${sel} [data-para-index="${s.paragraph}"]`,
-      ),
+    // compared, not put in a selector: an id from a file may hold any character
+    const own: HTMLElement[] = Array.prototype.filter.call(
+      root.querySelectorAll('[data-el-id]'),
+      (n: HTMLElement) => n.getAttribute('data-el-id') === s.id,
     )
+    if (s.paragraph == null) return own
+    const at = String(s.paragraph)
+    const out: HTMLElement[] = []
+    for (const n of own)
+      Array.prototype.forEach.call(n.querySelectorAll('[data-para-index]'), (p: HTMLElement) => {
+        if (p.getAttribute('data-para-index') === at) out.push(p)
+      })
+    return out
   }
   function clearTimers() {
     for (const t of timers) clearTimeout(t)

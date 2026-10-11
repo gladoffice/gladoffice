@@ -421,7 +421,7 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Edit a .gladoffice design with a batch of ops: addElement, updateElement, removeElement, setText, setFill, move, resize, addPage, removePage, fillFields (guide design, or the gladoffice://guide/design resource). ' +
       READ_THEN_APPLY +
-      'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check. dry_run validates without writing.',
+      'Atomic: one rejected op leaves the file untouched and comes back with its index and reason. The result reports the template validator verdict under detail.check; ops that add validator errors are refused and nothing is written. dry_run validates without writing.',
     positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
     options: [
       {

@@ -5,6 +5,8 @@ import { createDocument, createImage, createPage, createShape, createText } from
 import { resizePageContent, resizedCopy, copyPages } from './resize'
 import { elementAabb } from './geometry'
 import { styleRange } from '../text/runs'
+import { createTable } from './table'
+import type { GroupElement, TableElement } from '../types'
 
 const square = { width: 1080, height: 1080 }
 const story = { width: 1080, height: 1920 }
@@ -57,6 +59,29 @@ describe('layout-aware resize', () => {
     expect(shape.x).toBe(10)
     expect(copy.width).toBe(1920)
     expect(copy.name).toBe('Wide')
+  })
+})
+
+describe('resize with tables', () => {
+  it('a table inside a group scales its columns and rows with its box', () => {
+    const t = createTable({ rows: 1, cols: 2, width: 400, height: 100 })
+    const group: GroupElement = {
+      id: 'g',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 100,
+      rotation: 0,
+      opacity: 1,
+      children: [{ ...t, x: 0, y: 0 }],
+    }
+    const page = { ...createPage(), elements: [group] }
+    resizePageContent(page, { width: 1000, height: 1000 }, { width: 500, height: 500 })
+    const inner = (page.elements[0] as GroupElement).children[0] as TableElement
+    expect(inner.width).toBe(200)
+    expect(inner.columns.reduce((a, b) => a + b, 0)).toBeCloseTo(200)
+    expect(inner.rows[0]!.height).toBeCloseTo(50)
   })
 })
 

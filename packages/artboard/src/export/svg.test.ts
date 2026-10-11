@@ -37,6 +37,20 @@ describe('pageToSvg', () => {
     )
   })
 
+  it('the SVG export writes font weights and picture filters as numbers', () => {
+    const d = doc()
+    const evil = '400"/><script>alert(1)</script><x a="' as unknown as number
+    const warped = createText({ text: 'warp', fontWeight: evil, warp: { preset: 'textArchUp' } })
+    const plain = createText({ text: 'ab', fontWeight: evil })
+    styleRange(plain, 0, 1, { fontWeight: evil })
+    const image = createImage({ src: 'data:image/png;base64,AAAA' })
+    image.filters = { ...image.filters, brightness: evil, hueRotate: evil }
+    d.pages[0].elements.push(warped, plain, image)
+    const svg = pageToSvg(d, 0)
+    expect(svg).not.toContain('<script')
+    parse(svg)
+  })
+
   it('a fixed-height text box aligns its text top, middle or bottom', () => {
     const baseline = (verticalAlign?: 'top' | 'middle' | 'bottom', autoHeight = false) => {
       const d = doc()

@@ -1,14 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type {
-  ArtboardDocument,
-  CanvasElement,
-  ChartElement,
-  MediaElement,
-  TableCell,
-  TableElement,
+import {
+  NEUTRAL_FILTERS,
+  type ArtboardDocument,
+  type CanvasElement,
+  type ChartElement,
+  type ImageElement,
+  type ImageFilters,
+  type MediaElement,
+  type TableCell,
+  type TableElement,
 } from '../types'
-import { cleanParagraphs, sanitizeParagraphs } from '../text/runs'
+import {
+  cleanParagraphs,
+  isFontFamilyName,
+  isFontWeight,
+  isPlainColor,
+  sanitizeParagraphs,
+} from '../text/runs'
 import { validStretch } from '../utils/crop'
 import { NUMBER_STYLES } from '../text/list'
 import { safeLinkUrl } from '../utils/links'
@@ -19,9 +28,10 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 
 /** .gladoffice project files — plain JSON snapshots of the document model, schema 3. */
 
-/** Serialize a document for saving (refreshes updatedAt). */
+/** Serialize a document for saving: an unchanged document gives the same text (edits stamp
+ * `updatedAt`, saving does not). */
 export function serializeDoc(doc: ArtboardDocument): string {
-  return JSON.stringify({ ...doc, schema: 3, updatedAt: Date.now() }, null, 0)
+  return JSON.stringify({ ...doc, schema: 3 }, null, 0)
 }
 
 const ELEMENT_TYPES = new Set([
@@ -109,7 +119,7 @@ const PALETTE_NAMES = new Set(Object.keys(CHART_PALETTES))
 function sanitizeChart(el: ChartElement) {
   const c = el.chart as unknown as Record<string, unknown>
   const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.slice(0, max) : '')
-  const color = (v: unknown) => (typeof v === 'string' && COLOR.test(v) ? v : undefined)
+  const color = (v: unknown) => (isPlainColor(v) ? v : undefined)
   const categories = (c.categories as unknown[]).slice(0, 1000).map((v) => str(v))
   const series = (c.series as unknown[]).slice(0, 255).flatMap((raw) => {
     if (!raw || typeof raw !== 'object') return []
@@ -151,7 +161,7 @@ function sanitizeChart(el: ChartElement) {
     ...(PALETTE_NAMES.has(c.palette as string)
       ? { palette: c.palette as ChartElement['chart']['palette'] }
       : {}),
-    ...(c.fontFamily ? { fontFamily: str(c.fontFamily, 100) } : {}),
+    ...(isFontFamilyName(c.fontFamily) ? { fontFamily: c.fontFamily } : {}),
     ...(color(c.background) ? { background: color(c.background) } : {}),
     ...(Number.isInteger(c.style) && (c.style as number) >= 1 && (c.style as number) <= 9
       ? { style: c.style as number }
@@ -222,8 +232,25 @@ const VERTICAL_ALIGN = new Set(['top', 'middle', 'bottom'])
 /** a shape path: SVG path commands and numbers only, and not too long */
 const PATH = /^[MmLlHhVvCcSsQqTtAaZz0-9eE.,+\-\s]{1,20000}$/
 
-/** a plain CSS colour from a file: hex, rgb()/rgba() or a name, nothing that could load */
-const COLOR = /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i
+/** a gradient of plain colours */
+function validGradient(v: unknown): boolean {
+  const g = v as Record<string, unknown> | null
+  return (
+    !!g &&
+    typeof g === 'object' &&
+    (g.type === 'linear' || g.type === 'radial') &&
+    isFiniteNumber(g.angle) &&
+    Array.isArray(g.stops) &&
+    g.stops.length >= 2 &&
+    (g.stops as Record<string, unknown>[]).every(
+      (st) => !!st && isPlainColor(st.color) && isFiniteNumber(st.offset),
+    )
+  )
+}
+
+/** a fill: a plain colour or a gradient of them */
+const validFill = (v: unknown) => isPlainColor(v) || validGradient(v)
+
 const BORDER_SIDES = ['top', 'right', 'bottom', 'left'] as const
 
 /** A table's cells, repaired rather than rejected: bad values go, a short row is filled. */
@@ -257,7 +284,7 @@ function validConnector(c: unknown): boolean {
 
 function sanitizeTable(t: TableElement) {
   if (!isFiniteNumber(t.padding) || t.padding < 0) t.padding = 10
-  if (typeof t.borderColor !== 'string' || !COLOR.test(t.borderColor)) t.borderColor = '#9aa1ad'
+  if (!isPlainColor(t.borderColor)) t.borderColor = '#9aa1ad'
   if (!isFiniteNumber(t.borderWidth) || t.borderWidth < 0) t.borderWidth = 1
   const look = t.look as Partial<TableElement['look'] & object> | undefined
   if (look !== undefined) {
@@ -278,7 +305,7 @@ function sanitizeTable(t: TableElement) {
         const paragraphs = cleanParagraphs(c.paragraphs, cell.text)
         if (paragraphs) cell.paragraphs = paragraphs
       }
-      if (typeof c.fill === 'string' && COLOR.test(c.fill)) cell.fill = c.fill
+      if (isPlainColor(c.fill)) cell.fill = c.fill
       if (VERTICAL_ALIGN.has(c.verticalAlign as string))
         cell.verticalAlign = c.verticalAlign as TableCell['verticalAlign']
       for (const k of ['colSpan', 'rowSpan'] as const)
@@ -291,7 +318,7 @@ function sanitizeTable(t: TableElement) {
           if (
             b &&
             typeof b.color === 'string' &&
-            COLOR.test(b.color) &&
+            isPlainColor(b.color) &&
             isFiniteNumber(b.width) &&
             b.width >= 0
           )
@@ -325,11 +352,30 @@ function validBackgroundImage(v: unknown): boolean {
 
 /** a picture from the document itself, a same-origin path, or an empty frame; never remote */
 const IMAGE_SRC = /^(data:image\/[a-z0-9.+-]+[;,]|blob:|\/(?![/\\])|$)/i
+const HERE = 'https://gladoffice.invalid'
+
+function safeImageSrc(src: unknown): boolean {
+  if (typeof src !== 'string' || !IMAGE_SRC.test(src)) return false
+  // the URL parser drops tabs and newlines, so `/\t/host` would name another host
+  if (/\p{Cc}/u.test(src)) return false
+  return !src.startsWith('/') || new URL(src, HERE).origin === HERE
+}
+
+const FILTER_KEYS = Object.keys(NEUTRAL_FILTERS) as (keyof ImageFilters)[]
+
+/** a picture's filters: each a finite number, else neutral */
+function sanitizeFilters(el: ImageElement) {
+  const raw = (el.filters ?? {}) as unknown as Record<string, unknown>
+  const clean = { ...NEUTRAL_FILTERS }
+  if (typeof raw === 'object')
+    for (const k of FILTER_KEYS) if (isFiniteNumber(raw[k])) clean[k] = raw[k]
+  el.filters = clean
+}
 
 /**
  * Numbers that renderers write into markup are finite numbers (a bad one takes its
- * default), and colours that reach markup are strings; a picture never loads from
- * another site.
+ * default), and colours are plain colours (a required one takes its default, an
+ * optional one goes); a picture never loads from another site.
  */
 function sanitizeBasics(el: CanvasElement) {
   const e = el as unknown as Record<string, unknown>
@@ -337,18 +383,87 @@ function sanitizeBasics(el: CanvasElement) {
   if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = 1
   if (el.type === 'line') {
     if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 3
-    if (typeof el.stroke !== 'string') el.stroke = '#1f232d'
+    if (!isPlainColor(el.stroke)) el.stroke = '#1f232d'
   } else if (el.type === 'shape') {
     if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 0
-    if (el.stroke !== undefined && typeof el.stroke !== 'string') delete el.stroke
+    if (el.stroke !== undefined && !isPlainColor(el.stroke)) delete el.stroke
+    if (!validFill(el.fill)) el.fill = 'transparent'
   } else if (e.strokeWidth !== undefined && !(isFiniteNumber(e.strokeWidth) && e.strokeWidth >= 0))
     delete e.strokeWidth
-  if (el.type === 'image' && !(typeof el.src === 'string' && IMAGE_SRC.test(el.src))) el.src = ''
+  if (el.type === 'image') {
+    if (!safeImageSrc(el.src)) el.src = ''
+    sanitizeFilters(el)
+    const g = el.generated as unknown as Record<string, unknown> | undefined
+    if (
+      g !== undefined &&
+      !(g && isPlainColor(g.color) && (g.kind !== 'qr' || isPlainColor(g.background)))
+    )
+      delete el.generated
+  }
+  // text that reaches markup: a weight is a number, a family a plain name
+  if (el.type === 'text' || el.type === 'table') {
+    if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
+    if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
+    if (!isPlainColor(el.color)) el.color = '#000000'
+  }
+  for (const k of ['backgroundColor', 'strokeColor', 'borderColor'])
+    if (e[k] !== undefined && !isPlainColor(e[k])) delete e[k]
+  if (e.shadow !== undefined && !validShadow(e.shadow)) delete e.shadow
+  // what the canvas writes into a style attribute: known words and finite numbers
+  if (el.type === 'text' || el.type === 'table') {
+    if (!ALIGNS.has(el.align)) el.align = 'left'
+    if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = 24
+    if (!isFiniteNumber(el.lineHeight)) el.lineHeight = 1.25
+    if (!isFiniteNumber(el.letterSpacing)) el.letterSpacing = 0
+  }
+  if (el.type === 'text' && el.textTransform !== undefined && !TRANSFORMS.has(el.textTransform))
+    delete el.textTransform
+  if (el.type === 'image') {
+    if (!(el.radius === 'circle' || (isFiniteNumber(el.radius) && el.radius >= 0))) el.radius = 0
+    if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
+    if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
+    if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
+  }
+}
+
+const ALIGNS = new Set<string>(['left', 'center', 'right', 'justify'])
+const TRANSFORMS = new Set<string>(['none', 'uppercase', 'lowercase', 'capitalize'])
+
+/** a shadow of finite numbers in a plain colour */
+function validShadow(v: unknown): boolean {
+  const s = v as Record<string, unknown> | null
+  return !!s && isPlainColor(s.color) && [s.x, s.y, s.blur].every(isFiniteNumber)
+}
+
+/** Set as Default Shape: what a new shape takes, each field well-formed, or none */
+function validDefaultShape(v: unknown): boolean {
+  const d = v as Record<string, unknown> | null
+  return (
+    !!d &&
+    typeof d === 'object' &&
+    (d.fill === undefined || validFill(d.fill)) &&
+    (d.stroke === undefined || isPlainColor(d.stroke)) &&
+    (d.strokeWidth === undefined || (isFiniteNumber(d.strokeWidth) && d.strokeWidth >= 0)) &&
+    (d.strokeStyle === undefined ||
+      ['solid', 'dashed', 'dotted', 'dash-dot'].includes(d.strokeStyle as string)) &&
+    (d.shadow === undefined || validShadow(d.shadow))
+  )
 }
 
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
+  if (raw.defaultShape !== undefined && !validDefaultShape(raw.defaultShape))
+    delete raw.defaultShape
+  if (raw.guides !== undefined) {
+    const guides = Array.isArray(raw.guides)
+      ? (raw.guides as Record<string, unknown>[]).filter(
+          (g) => !!g && (g.orient === 'v' || g.orient === 'h') && isFiniteNumber(g.pos),
+        )
+      : []
+    if (guides.length) raw.guides = guides
+    else delete raw.guides
+  }
   if (raw.layouts !== undefined) {
     const layouts = Array.isArray(raw.layouts) ? (raw.layouts as unknown[]) : []
     const clean = layouts.flatMap((l) => {
@@ -360,12 +475,14 @@ function sanitizeExtras(doc: ArtboardDocument) {
         !Array.isArray(r.placeholders)
       )
         return []
-      const placeholders = (r.placeholders as Record<string, unknown>[]).filter(
-        (ph) =>
-          ph &&
-          ROLES.has(ph.role as string) &&
-          ['x', 'y', 'width', 'height', 'fontSize'].every((k) => isFiniteNumber(ph[k])),
-      )
+      const placeholders = (r.placeholders as Record<string, unknown>[])
+        .filter(
+          (ph) =>
+            ph &&
+            ROLES.has(ph.role as string) &&
+            ['x', 'y', 'width', 'height', 'fontSize'].every((k) => isFiniteNumber(ph[k])),
+        )
+        .map(({ fontWeight, ...ph }) => (isFontWeight(fontWeight) ? { ...ph, fontWeight } : ph))
       return [{ ...r, placeholders }]
     })
     if (clean.length) raw.layouts = clean
@@ -395,11 +512,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
           !(typeof el.bulletChar === 'string' && [...el.bulletChar].length === 1)
         )
           delete el.bulletChar
-        if (
-          el.bulletColor !== undefined &&
-          !(typeof el.bulletColor === 'string' && COLOR.test(el.bulletColor))
-        )
-          delete el.bulletColor
+        if (el.bulletColor !== undefined && !isPlainColor(el.bulletColor)) delete el.bulletColor
         if (
           el.bulletSize !== undefined &&
           !(isFiniteNumber(el.bulletSize) && el.bulletSize >= 25 && el.bulletSize <= 400)
@@ -500,7 +613,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         !(
           g &&
           typeof g.color === 'string' &&
-          COLOR.test(g.color) &&
+          isPlainColor(g.color) &&
           isFiniteNumber(g.size) &&
           g.size > 0 &&
           g.size <= 500
@@ -541,9 +654,9 @@ function sanitizeExtras(doc: ArtboardDocument) {
             typeof pf.preset === 'string' &&
             /^[a-zA-Z0-9]{2,16}$/.test(pf.preset) &&
             typeof pf.fg === 'string' &&
-            COLOR.test(pf.fg) &&
+            isPlainColor(pf.fg) &&
             typeof pf.bg === 'string' &&
-            COLOR.test(pf.bg)
+            isPlainColor(pf.bg)
           )
         )
           delete el.fillPattern
@@ -564,20 +677,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
         )
           delete el.bevel
         // the outline's gradient, cap, join and compound type
-        const g = el.strokeGradient as unknown as Record<string, unknown> | undefined
-        if (
-          g !== undefined &&
-          !(
-            g &&
-            (g.type === 'linear' || g.type === 'radial') &&
-            isFiniteNumber(g.angle) &&
-            Array.isArray(g.stops) &&
-            g.stops.length >= 2 &&
-            (g.stops as Record<string, unknown>[]).every(
-              (st) => st && typeof st.color === 'string' && isFiniteNumber(st.offset),
-            )
-          )
-        )
+        if (el.strokeGradient !== undefined && !validGradient(el.strokeGradient))
           delete el.strokeGradient
         if (el.strokeCap !== undefined && !['flat', 'round', 'square'].includes(el.strokeCap))
           delete el.strokeCap
@@ -607,8 +707,8 @@ function sanitizeExtras(doc: ArtboardDocument) {
         (k) => typeof colors[k] === 'string' && /^#[0-9a-f]{6}$/i.test(colors[k] as string),
       ) &&
       !!fonts &&
-      typeof fonts.major === 'string' &&
-      typeof fonts.minor === 'string'
+      isFontFamilyName(fonts.major) &&
+      isFontFamilyName(fonts.minor)
     if (!ok) delete raw.theme
   }
   if (raw.sections !== undefined) {
@@ -651,6 +751,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
   for (const page of [...doc.pages, ...(doc.masters ?? []).map((m) => m.page)]) {
     const p = page as unknown as Record<string, unknown>
+    if (!validFill(p.background)) p.background = '#ffffff'
     if (
       p.height !== undefined &&
       !(isFiniteNumber(p.height) && p.height >= 50 && p.height <= 50000)

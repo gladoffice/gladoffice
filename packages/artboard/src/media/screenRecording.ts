@@ -21,6 +21,16 @@ export const canRecordScreen = () =>
  */
 export async function startScreenRecording(): Promise<ScreenRecording> {
   const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true })
+  try {
+    return record(stream)
+  } catch (err) {
+    // the browser's sharing indicator must not stay on for a recording that never began
+    for (const track of stream.getTracks()) track.stop()
+    throw err
+  }
+}
+
+function record(stream: MediaStream): ScreenRecording {
   const type = ['video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'].find((t) =>
     MediaRecorder.isTypeSupported(t),
   )

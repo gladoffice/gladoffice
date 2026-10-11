@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { ArtboardDocument, CanvasElement, Fill, GradientFill, Page } from '../types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  Fill,
+  GradientFill,
+  Page,
+  TextRunStyle,
+} from '../types'
 import { isGradient } from './fills'
 import {
   chroma,
@@ -12,7 +19,7 @@ import {
   parseColor,
 } from './color'
 import { refreshGenerated } from './generated'
-import { allRuns, mapRunColors } from '../text/runs'
+import { allRuns, mapRunColor, mapRunColors } from '../text/runs'
 
 /**
  * Whole-design color operations: list the palette a design uses, replace one
@@ -31,18 +38,49 @@ function mapFill(fill: Fill, fn: ColorFn): Fill {
 /** Visit every color slot of an element, in place. */
 function mapElementColors(el: CanvasElement, fn: ColorFn) {
   if ('shadow' in el && el.shadow) el.shadow = { ...el.shadow, color: fn(el.shadow.color) }
+  if ('glow' in el && el.glow) el.glow = { ...el.glow, color: fn(el.glow.color) }
   switch (el.type) {
     case 'text':
       el.color = fn(el.color)
       mapRunColors(el, fn)
       if (el.backgroundColor) el.backgroundColor = fn(el.backgroundColor)
       if (el.strokeColor) el.strokeColor = fn(el.strokeColor)
+      if (el.bulletColor) el.bulletColor = fn(el.bulletColor)
       break
     case 'shape':
       el.fill = mapFill(el.fill, fn)
       if (el.stroke) el.stroke = fn(el.stroke)
       if (el.strokeGradient) el.strokeGradient = mapFill(el.strokeGradient, fn) as GradientFill
+      if (el.fillPattern)
+        el.fillPattern = { ...el.fillPattern, fg: fn(el.fillPattern.fg), bg: fn(el.fillPattern.bg) }
       break
+    case 'table':
+      el.color = fn(el.color)
+      el.borderColor = fn(el.borderColor)
+      for (const row of el.rows)
+        for (const cell of row.cells) {
+          if (cell.fill) cell.fill = fn(cell.fill)
+          for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+            const b = cell.borders?.[side]
+            if (b) cell.borders![side] = { ...b, color: fn(b.color) }
+          }
+          if (cell.paragraphs)
+            cell.paragraphs = cell.paragraphs.map((p) => ({
+              ...p,
+              runs: p.runs.map((r) => mapRunColor(r, fn)),
+            }))
+        }
+      break
+    case 'chart': {
+      const c = el.chart
+      for (const s of c.series) {
+        if (s.color) s.color = fn(s.color)
+        if (s.pointColors) s.pointColors = s.pointColors.map((p) => (p ? fn(p) : p))
+      }
+      if (c.background) c.background = fn(c.background)
+      if (c.color) c.color = fn(c.color)
+      break
+    }
     case 'line':
       el.stroke = fn(el.stroke)
       break
@@ -91,19 +129,46 @@ function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
     if (isGradient(f)) for (const s of f.stops) cb(s.color)
     else cb(f)
   }
+  const runs = (rs: TextRunStyle[]) => {
+    for (const r of rs) {
+      if (r.color) cb(r.color)
+      if (r.highlight) cb(r.highlight)
+    }
+  }
   const visit = (el: CanvasElement) => {
     if ('shadow' in el && el.shadow) cb(el.shadow.color)
+    if ('glow' in el && el.glow) cb(el.glow.color)
     switch (el.type) {
       case 'text':
         cb(el.color)
-        for (const run of el.paragraphs ? allRuns(el) : []) if (run.color) cb(run.color)
+        runs(el.paragraphs ? allRuns(el) : [])
         if (el.backgroundColor) cb(el.backgroundColor)
         if (el.strokeColor) cb(el.strokeColor)
+        if (el.bulletColor) cb(el.bulletColor)
         break
       case 'shape':
         fill(el.fill)
         if (el.stroke) cb(el.stroke)
         if (el.strokeGradient) fill(el.strokeGradient)
+        if (el.fillPattern) [el.fillPattern.fg, el.fillPattern.bg].forEach(cb)
+        break
+      case 'table':
+        cb(el.color)
+        cb(el.borderColor)
+        for (const row of el.rows)
+          for (const cell of row.cells) {
+            if (cell.fill) cb(cell.fill)
+            for (const b of Object.values(cell.borders ?? {})) if (b) cb(b.color)
+            runs((cell.paragraphs ?? []).flatMap((p) => p.runs))
+          }
+        break
+      case 'chart':
+        for (const s of el.chart.series) {
+          if (s.color) cb(s.color)
+          for (const p of s.pointColors ?? []) if (p) cb(p)
+        }
+        if (el.chart.background) cb(el.chart.background)
+        if (el.chart.color) cb(el.chart.color)
         break
       case 'line':
         cb(el.stroke)

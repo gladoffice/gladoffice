@@ -76,6 +76,10 @@ describe('mountEditor', () => {
 
     const file = await handle.save()
     flushSync()
+    // saved once the host has written the file
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    handle.saved?.(file)
+    flushSync()
     expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
     expect(file.name).toBe('Flyer.gladoffice')
     expect(file.mimeType).toBe(GLADOFFICE_MIME)
@@ -355,6 +359,64 @@ describe('saving and the unsaved state', () => {
     expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
+  })
+
+  it('a save the host never confirms leaves the design unsaved', async () => {
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'hello', text: 'Hello' })])
+    flushSync()
+    // the host captures, then the write fails or the user cancels Save As
+    await handle.save()
+    flushSync()
+    expect(editor.dirty).toBe(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    handle.dispose()
+  })
+
+  it('a display-only change during a save does not keep the design unsaved', async () => {
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'hello', text: 'Hello' })])
+    flushSync()
+    const saving = handle.save()
+    // a measured text height, as the canvas writes it
+    editor.mapDocument((d) => void (d.pages[0]!.elements[0]!.height = 31), { noHistory: true })
+    handle.saved?.(await saving)
+    flushSync()
+    expect(editor.dirty).toBe(false)
+    handle.dispose()
+  })
+
+  it('an unchanged design serializes the same bytes every time', async () => {
+    const handle = await mountEditor(container(), context())
+    const first = await handle.save({ background: true })
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    const second = await handle.save({ background: true })
+    expect(new TextDecoder().decode(second.bytes)).toBe(new TextDecoder().decode(first.bytes))
+    handle.dispose()
+  })
+
+  it('a PowerPoint tab title keeps the extension of its own file', async () => {
+    const deck = (name: string) =>
+      context({
+        file: { id: 'd', name, bytes: new Uint8Array([80, 75]), mimeType: '', lastModified: 1 },
+        fromPptx: async () => ({
+          doc: {
+            ...createDocument({ width: 960, height: 540, name: 'Deck' }),
+            kind: 'deck' as const,
+          },
+          report: { compat: [], items: [] },
+          loaded() {},
+          save: async () => new Uint8Array([1]),
+        }),
+      })
+    for (const name of ['Deck.pptm', 'Deck.ppsx', 'Deck.pptx']) {
+      const ctx = deck(name)
+      const handle = await mountEditor(container(), ctx)
+      expect(ctx.onTitle).toHaveBeenLastCalledWith(name)
+      handle.dispose()
+    }
   })
 
   it('a background (recovery) capture leaves the design unsaved', async () => {

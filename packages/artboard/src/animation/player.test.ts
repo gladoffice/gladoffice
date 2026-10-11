@@ -42,6 +42,23 @@ function run(make: typeof oabPlayer) {
     vi.useRealTimers()
   })
 
+  it('an element id with quotes or brackets still animates', () => {
+    const root = document.createElement('div')
+    const id = 'a"] b\\[x'
+    const node = document.createElement('div')
+    node.setAttribute('data-el-id', id)
+    root.append(node)
+    const timeline: Timeline = {
+      auto: [],
+      clicks: [[{ id, effect: 'fade', duration: 400, delay: 0 }]],
+    }
+    const p = make(root, timeline)
+    p.reset()
+    expect(node.classList.contains('oab-anim-hidden')).toBe(true)
+    expect(p.next()).toBe(true)
+    expect(node.classList.contains('oab-anim-hidden')).toBe(false)
+  })
+
   it('next reveals click steps one at a time, then returns false', () => {
     const { root, timeline, el } = setup()
     const p = make(root, timeline)

@@ -63,6 +63,19 @@ describe('text runs', () => {
     ])
   })
 
+  it('a link or highlight every run shares stays on the runs', () => {
+    const el = text('')
+    setParagraphs(el, [
+      { runs: [{ text: 'ab', href: 'https://example.com/', highlight: '#ffff00' }] },
+    ])
+    expect(el).not.toHaveProperty('href')
+    expect(el).not.toHaveProperty('highlight')
+    expect(el.paragraphs![0]!.runs[0]).toMatchObject({
+      href: 'https://example.com/',
+      highlight: '#ffff00',
+    })
+  })
+
   it('styling a selection changes only its runs', () => {
     const el = text('Hello world')
     styleRange(el, 6, 11, { fontWeight: 700, color: '#ff0000' })

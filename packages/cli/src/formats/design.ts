@@ -15,6 +15,7 @@ import {
   DESIGN_GUIDE_INTRO,
   describeDesign,
   designOpCatalogBody,
+  newErrors,
   type DesignOpName,
   type DesignOpRecord,
   type DesignSummary,
@@ -39,7 +40,7 @@ import { didYouMean } from '../suggest'
  */
 
 export type { ArtboardDocument }
-export { applyDesignOps, describeDesign }
+export { applyDesignOps, describeDesign, newErrors }
 export type { DesignOpName, DesignOpRecord, DesignSummary, ElementSummary, PageSummary }
 
 // ── files ──────────────────────────────────────────────────────────────
@@ -60,8 +61,9 @@ export function parseDesign(text: string, file: string): ArtboardDocument {
   }
 }
 
+/** the design as a file, stamped as edited now (the editor stamps its own edits) */
 export function serializeDesign(doc: ArtboardDocument): string {
-  return serializeDoc(doc)
+  return serializeDoc({ ...doc, updatedAt: Date.now() })
 }
 
 // ── validation ─────────────────────────────────────────────────────────

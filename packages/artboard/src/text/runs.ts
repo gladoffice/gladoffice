@@ -146,9 +146,10 @@ export function normalizeText(el: TextElement): void {
         for (const k of RUN_STYLE_KEYS) if (r[k] === base[k]) delete (r as TextRunStyle)[k]
   }
   strip()
-  // an override every run shares belongs to the base
+  // an override every run shares belongs to the base (links and highlights belong to runs)
   const flat = runs.flat()
   for (const k of RUN_STYLE_KEYS) {
+    if (k === 'href' || k === 'highlight') continue
     const v = flat[0][k]
     if (v !== undefined && flat.every((r) => r[k] === v))
       (el as unknown as Record<string, unknown>)[k] = v
@@ -369,9 +370,17 @@ export function mapRunColors(el: TextElement, fn: (color: string) => string): vo
     el,
     el.paragraphs.map((p) => ({
       ...p,
-      runs: p.runs.map((r) => (r.color === undefined ? r : { ...r, color: fn(r.color) })),
+      runs: p.runs.map((r) => mapRunColor(r, fn)),
     })),
   )
+}
+
+/** a run with its colour and highlight mapped */
+export function mapRunColor<R extends TextRunStyle>(run: R, fn: (color: string) => string): R {
+  const out = { ...run }
+  if (run.color !== undefined) out.color = fn(run.color)
+  if (run.highlight !== undefined) out.highlight = fn(run.highlight)
+  return out
 }
 
 /**
@@ -432,19 +441,35 @@ export function replaceRange(el: TextElement, start: number, end: number, text: 
 
 // ───────────────────────── reading untrusted files
 
-/** a CSS-safe string value: no quotes, semicolons, braces or angle brackets */
-const SAFE_VALUE = /^[^;"'\\{}<>]+$/
+/** a plain CSS colour from a file: hex, rgb()/rgba() or a name, nothing that could load */
+export function isPlainColor(v: unknown): v is string {
+  return typeof v === 'string' && /^(#[0-9a-f]{3,8}|rgba?\([\d.,\s%]+\)|[a-z]+)$/i.test(v)
+}
+
+/**
+ * A font family name from a file: letters, digits, spaces, dots and hyphens in any
+ * script, nothing a stylesheet or markup could read as syntax.
+ */
+export function isFontFamilyName(v: unknown): v is string {
+  return typeof v === 'string' && /^[\p{L}\p{N}\p{M} _.-]{1,100}$/u.test(v)
+}
+
+/** a font weight from a file: an integer from 1 to 1000 */
+export function isFontWeight(v: unknown): v is number {
+  return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 1000
+}
 
 function cleanOverride(k: RunStyleKey, v: unknown): unknown {
   switch (k) {
     case 'fontFamily':
+      return isFontFamilyName(v) ? v : undefined
     case 'color':
     case 'highlight':
-      return typeof v === 'string' && SAFE_VALUE.test(v) ? v : undefined
+      return isPlainColor(v) ? v : undefined
     case 'fontSize':
       return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 4000 ? v : undefined
     case 'fontWeight':
-      return typeof v === 'number' && Number.isFinite(v) && v >= 1 && v <= 1000 ? v : undefined
+      return isFontWeight(v) ? v : undefined
     case 'letterSpacing':
       return typeof v === 'number' && Number.isFinite(v) ? v : undefined
     case 'baseline':

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
 import { loadTypedSchemas } from '../src/mcp/op-schemas'
+import { createText } from '../../artboard/src/utils/factory'
 import { run, tempDir } from './helpers'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
@@ -272,6 +273,21 @@ describe('gladoffice design', () => {
     expect(readFileSync(file, 'utf8')).toBe(before)
   })
 
+  it('design apply refuses to write a design its ops leave invalid', async () => {
+    const file = await blank(tempDir())
+    const before = readFileSync(file, 'utf8')
+    const bad = await apply(file, [{ op: 'setFill', page: 0, fill: 'reddish' }])
+    expect(bad.code).toBe(1)
+    expect(bad.json()).toMatchObject({ error: 'op_rejected' })
+    expect(bad.json().detail.check.new.join('\n')).toContain('invalid color')
+    expect(readFileSync(file, 'utf8')).toBe(before)
+    // a dry run reports the same verdict and writes nothing either
+    const dry = await apply(file, [{ op: 'setFill', page: 0, fill: 'reddish' }], ['--dry-run'])
+    expect(dry.code).toBe(0)
+    expect(dry.json().detail.check.errors).toBe(1)
+    expect(readFileSync(file, 'utf8')).toBe(before)
+  })
+
   it('checks a design with the template validator', async () => {
     const dir = tempDir()
     const file = await blank(dir)
@@ -279,19 +295,11 @@ describe('gladoffice design', () => {
     expect(clean.code).toBe(0)
     expect(clean.json().detail.counts).toEqual({ error: 0, warning: 0, info: 0 })
 
-    await apply(file, [
-      {
-        op: 'addElement',
-        page: 0,
-        element: {
-          type: 'text',
-          id: 'bad',
-          text: 'Hi',
-          fontFamily: 'Comic Nope',
-          color: 'reddish',
-        },
-      },
-    ])
+    const raw = JSON.parse(readFileSync(file, 'utf8'))
+    raw.pages[0].elements.push(
+      createText({ id: 'bad', text: 'Hi', fontFamily: 'Comic Nope', color: 'reddish' }),
+    )
+    writeFileSync(file, JSON.stringify(raw))
     const issues = (await run(['design', 'check', file, '--json'])).json().detail
     expect(issues.counts.error).toBeGreaterThanOrEqual(2)
     const messages = issues.issues.map((i: { message: string }) => i.message).join('\n')

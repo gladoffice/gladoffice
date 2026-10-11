@@ -3,10 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, ShapeElement, TextElement } from '../types'
-import { createDocument, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { checkDesign } from './validate'
 import { createArtboardAgentSurface } from './surface'
+import { applyDesignOps } from './design-ops'
 
 function design(kind?: ArtboardDocument['kind']): ArtboardDocument {
   const doc = createDocument({ name: 'Poster', width: 1080, height: 1080 })
@@ -175,6 +176,65 @@ describe('artboard agent surface', () => {
     expect(editor.doc).toBe(before)
   })
 
+  it('design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill', async () => {
+    const doc = design()
+    const img = createImage({ src: '' })
+    img.id = 'img'
+    doc.pages[0]!.elements.push(img)
+    // an error the design already had (on its second page) does not block other edits
+    const old = createText({ text: 'legacy', fontFamily: 'Comic Nope' })
+    old.id = 'old'
+    doc.pages.push({ ...createPage(), elements: [old] })
+    const { begin } = open(doc)
+    const run = await begin('evil')
+    const before = editor.doc
+    for (const op of [
+      { op: 'setFill', id: 'title', fill: 'red;background-image:url(https://attacker.example/x)' },
+      { op: 'setFill', page: 0, fill: 'url(https://attacker.example/bg.png)' },
+      { op: 'updateElement', id: 'img', set: { src: 'https://attacker.example/x.png' } },
+    ]) {
+      const result = await run.call('design_apply', { ops: [op] })
+      expect(result.ok && result.value.isError).toBe(true)
+      expect(editor.doc).toBe(before)
+    }
+    const fine = await run.call('design_apply', {
+      ops: [{ op: 'setFill', id: 'box', fill: '#00aa88' }],
+    })
+    expect(fine.ok && fine.value.mutated).toBe(true)
+    // removing the first page renumbers the old error's page: it is still not new
+    const removed = await run.call('design_apply', { ops: [{ op: 'removePage', page: 0 }] })
+    expect(removed.ok && removed.value.mutated).toBe(true)
+    await run.end()
+  })
+
+  it('design ops take plain colours only: a url() fill is rejected by the op schema', () => {
+    const doc = design()
+    const url = 'url(https://attacker.example/bg.png)'
+    for (const op of [
+      { op: 'setFill', page: 0, fill: url },
+      {
+        op: 'setFill',
+        id: 'box',
+        fill: {
+          type: 'linear',
+          angle: 0,
+          stops: [
+            { color: url, offset: 0 },
+            { color: '#000', offset: 1 },
+          ],
+        },
+      },
+      { op: 'addElement', page: 0, element: { type: 'text', text: 'x', color: url } },
+      { op: 'setRichText', id: 'title', paragraphs: [{ runs: [{ text: 'x', color: url }] }] },
+    ]) {
+      const out = applyDesignOps(doc, [op])
+      expect('failure' in out && out.failure.reason, JSON.stringify(op)).toBe('op_rejected')
+    }
+    expect(
+      'failure' in applyDesignOps(doc, [{ op: 'setFill', id: 'box', fill: 'rgba(0, 0, 0, 0.5)' }]),
+    ).toBe(false)
+  })
+
   it('design surface restyles and fills content', async () => {
     const { begin, undo } = open(design())
     const run = await begin('style')
@@ -211,6 +271,20 @@ describe('artboard agent surface', () => {
     editor.undo()
     expect(await undo('run')).toBe('undone')
     expect((byId('title') as TextElement).text).toBe('Hello {{Name}}')
+  })
+
+  it('a run whose history is gone is forgotten', async () => {
+    const { begin, undo } = open(design())
+    const run = await begin('old')
+    await run.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'AI text' }] })
+    await run.end()
+    // another document: the run's steps are no longer in any history
+    editor.loadDoc(design())
+    const next = await begin('new')
+    await next.call('design_apply', { ops: [{ op: 'setText', id: 'title', text: 'Later' }] })
+    await next.end()
+    expect(await undo('old')).toBe('gone')
+    expect(await undo('new')).toBe('undone')
   })
 
   it('run undo still undoes after a display-only change such as a measured text height', async () => {

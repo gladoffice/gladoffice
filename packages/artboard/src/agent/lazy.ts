@@ -14,11 +14,18 @@ export function createLazyArtboardAgentSurface(): AgentSurface & { dispose(): vo
   let loading: Promise<Surface> | undefined
   const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
   const load = () =>
-    (loading ??= import('./surface').then(({ createArtboardAgentSurface }) => {
-      const surface = createArtboardAgentSurface()
-      if (disposed) surface.dispose()
-      return surface
-    }))
+    (loading ??= import('./surface').then(
+      ({ createArtboardAgentSurface }) => {
+        const surface = createArtboardAgentSurface()
+        if (disposed) surface.dispose()
+        return surface
+      },
+      (err: unknown) => {
+        // a failed load (offline, a new deploy) is tried again on the next use
+        loading = undefined
+        throw err
+      },
+    ))
   const call =
     <M extends Method>(method: M) =>
     async (request: Parameters<NonNullable<AgentSurface[M]>>[0]): Promise<Reply<never>> => {

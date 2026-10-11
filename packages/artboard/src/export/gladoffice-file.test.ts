@@ -2,9 +2,11 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './gladoffice-file'
+import { pageToSvg } from './svg'
 import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
+import { createTable } from '../utils/table'
 import { styleRange } from '../text/runs'
-import type { ImageElement, LineElement, ShapeElement, TextElement } from '../types'
+import type { ImageElement, LineElement, ShapeElement, TableElement, TextElement } from '../types'
 
 describe('.gladoffice round trip', () => {
   it('serializes and parses back an equivalent document', () => {
@@ -226,5 +228,201 @@ describe('.gladoffice text runs', () => {
     const el = doc.pages[0].elements[0] as TextElement
     expect(el.text).toBe('edited by a tool')
     expect(el.paragraphs).toBeUndefined()
+  })
+})
+
+describe('untrusted .gladoffice values that reach markup', () => {
+  const evil = '400"/><script>alert(1)</script><x a="'
+  const fileWith = (elements: unknown[], extra: Record<string, unknown> = {}) =>
+    JSON.stringify({
+      schema: 3,
+      name: 'x',
+      width: 400,
+      height: 300,
+      pages: [{ id: 'p', background: '#fff', elements }],
+      ...extra,
+    })
+
+  it('a crafted font weight in an .gladoffice file cannot inject markup into the SVG export', () => {
+    const text = { ...createText({ id: 't', text: 'hi' }), fontWeight: evil }
+    const table = { ...createTable({ rows: 1, cols: 1 }), fontWeight: evil }
+    const layouts = [
+      {
+        id: 'l',
+        name: 'L',
+        placeholders: [
+          { role: 'title', x: 0, y: 0, width: 10, height: 10, fontSize: 20, fontWeight: evil },
+        ],
+      },
+    ]
+    const doc = parseGladOfficeFile(fileWith([text, table], { layouts }))
+    const [t, tb] = doc.pages[0].elements as [TextElement, TableElement]
+    expect(t.fontWeight).toBe(400)
+    expect(tb.fontWeight).toBe(400)
+    expect(doc.layouts?.[0]?.placeholders[0]?.fontWeight).toBeUndefined()
+    expect(pageToSvg(doc, 0)).not.toContain('<script')
+    // a fractional or out-of-range weight is not a weight either
+    for (const w of [0, 1001, 450.5, '700']) {
+      const back = parseGladOfficeFile(fileWith([{ ...text, fontWeight: w }]))
+      expect((back.pages[0].elements[0] as TextElement).fontWeight).toBe(400)
+    }
+  })
+
+  it('crafted picture filters in an .gladoffice file cannot inject markup into the SVG export', () => {
+    const image = createImage({ id: 'i', src: 'data:image/png;base64,AAAA' })
+    const filters = { ...image.filters, brightness: '1%" onload="alert(2)', blur: Infinity }
+    const doc = parseGladOfficeFile(fileWith([{ ...image, filters }]))
+    const el = doc.pages[0].elements[0] as ImageElement
+    expect(el.filters).toMatchObject({ brightness: 100, blur: 0 })
+    expect(pageToSvg(doc, 0)).not.toContain('onload')
+    const junk = parseGladOfficeFile(fileWith([{ ...image, filters: 'none' }]))
+    expect((junk.pages[0].elements[0] as ImageElement).filters).toEqual(image.filters)
+  })
+
+  it('a crafted font family in an .gladoffice file is not a family', () => {
+    const family =
+      "x', sans-serif; } body { background: url(https://evil.example/t.png) } :root { --z: 'y"
+    const runs = [{ text: 'a', fontFamily: 'url(https://evil.example/f)' }, { text: 'b' }]
+    const text = {
+      ...createText({ id: 't', text: 'ab' }),
+      fontFamily: family,
+      paragraphs: [{ runs }],
+    }
+    const table = { ...createTable({ rows: 1, cols: 1 }), fontFamily: family }
+    const kept = createText({ id: 'k', text: 'k', fontFamily: 'Noto Sans SC' })
+    const cjk = createText({ id: 'c', text: 'c', fontFamily: '微软雅黑' })
+    const doc = parseGladOfficeFile(fileWith([text, table, kept, cjk]))
+    const [t, tb, k, c] = doc.pages[0].elements as [
+      TextElement,
+      TableElement,
+      TextElement,
+      TextElement,
+    ]
+    expect(t.fontFamily).toBe('Inter')
+    expect(t.paragraphs).toBeUndefined()
+    expect(tb.fontFamily).toBe('Inter')
+    expect(k.fontFamily).toBe('Noto Sans SC')
+    expect(c.fontFamily).toBe('微软雅黑')
+  })
+
+  it('a picture path with a tab or a newline cannot load from another site', () => {
+    const srcs = [
+      '/\t/evil.example/pixel.png',
+      '/\n/evil.example/p.png',
+      '/\r\\evil.example/p.png',
+      'data:image/png;base64,A\tA',
+    ]
+    const doc = parseGladOfficeFile(fileWith(srcs.map((src) => createImage({ src }))))
+    expect((doc.pages[0].elements as ImageElement[]).map((el) => el.src)).toEqual(['', '', '', ''])
+  })
+
+  it('crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style', () => {
+    const css = 'left;background:url(https://evil.example/t.png)'
+    const text = {
+      ...createText({ id: 't', text: 'x' }),
+      align: css,
+      textTransform: css,
+      fontSize: css,
+      lineHeight: css,
+      letterSpacing: css,
+      shadow: { x: css, y: 1, blur: 2, color: '#000000' },
+    }
+    const table = { ...createTable({ rows: 1, cols: 1 }), align: css, fontSize: css }
+    const image = { ...createImage({ id: 'i' }), radius: css, cropX: css, cropScale: css }
+    const doc = parseGladOfficeFile(
+      fileWith([text, table, image], {
+        defaultShape: { fill: 'url(https://evil.example/f.png)', strokeWidth: css },
+        guides: [
+          { orient: 'v', pos: css },
+          { orient: 'h', pos: 10 },
+        ],
+      }),
+    )
+    expect(JSON.stringify(doc)).not.toContain('evil.example')
+    const [t, tb, i] = doc.pages[0].elements as [TextElement, TableElement, ImageElement]
+    expect(t).toMatchObject({ align: 'left', fontSize: 24, lineHeight: 1.25, letterSpacing: 0 })
+    expect([t.textTransform, t.shadow]).toEqual([undefined, undefined])
+    expect(tb).toMatchObject({ align: 'left', fontSize: 24 })
+    expect(i).toMatchObject({ radius: 0, cropX: 0.5, cropScale: 1 })
+    expect(doc.defaultShape).toBeUndefined()
+    expect(doc.guides).toEqual([{ orient: 'h', pos: 10 }])
+  })
+
+  it('every colour from an .gladoffice file is a plain colour: a url() never reaches a style', () => {
+    const url = 'url(https://evil.example/t.png)'
+    const gradient = (color: string) => ({
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { color: '#000000', offset: 0 },
+        { color, offset: 1 },
+      ],
+    })
+    const text = {
+      ...createText({ id: 't', text: 'ab' }),
+      color: url,
+      backgroundColor: url,
+      strokeColor: url,
+      shadow: { x: 1, y: 1, blur: 2, color: url },
+      paragraphs: [
+        {
+          runs: [
+            { text: 'a', highlight: url },
+            { text: 'b', color: url, italic: true },
+          ],
+        },
+      ],
+    }
+    const shape = createShape({ id: 's', fill: url, stroke: url })
+    const gradientShape = {
+      ...createShape({ id: 'g' }),
+      fill: gradient(url),
+      strokeGradient: gradient(url),
+    }
+    const line = { ...createLine({ id: 'l' }), stroke: url }
+    const image = { ...createImage({ id: 'i' }), borderColor: url }
+    const table = { ...createTable({ rows: 1, cols: 1 }), color: url }
+    table.rows[0].cells[0] = {
+      text: 'c',
+      paragraphs: [{ runs: [{ text: 'c', color: url, highlight: url }] }],
+    }
+    const masters = [
+      {
+        id: 'm',
+        name: 'Master',
+        kind: 'master',
+        page: { id: 'mp', background: gradient(url), elements: [] },
+      },
+    ]
+    const raw = JSON.parse(fileWith([text, shape, gradientShape, line, image, table], { masters }))
+    raw.pages.push({ id: 'p2', background: url, elements: [] })
+    const back = parseGladOfficeFile(JSON.stringify(raw))
+    expect(JSON.stringify(back)).not.toContain('evil.example')
+    const [t, s, g, l, i, tb] = back.pages[0].elements as [
+      TextElement,
+      ShapeElement,
+      ShapeElement,
+      LineElement,
+      ImageElement,
+      TableElement,
+    ]
+    // required colours take a default, optional ones go
+    expect(t).toMatchObject({ color: '#000000', text: 'ab' })
+    expect([t.backgroundColor, t.strokeColor, t.shadow]).toEqual([undefined, undefined, undefined])
+    expect(t.paragraphs?.[0]?.runs).toEqual([{ text: 'a' }, { text: 'b', italic: true }])
+    expect(s.fill).toBe('transparent')
+    expect(s.stroke).toBeUndefined()
+    expect(g.fill).toBe('transparent')
+    expect(g.strokeGradient).toBeUndefined()
+    expect(l.stroke).toBe('#1f232d')
+    expect(i.borderColor).toBeUndefined()
+    expect(tb.color).toBe('#000000')
+    expect(back.pages[1].background).toBe('#ffffff')
+    expect(back.masters?.[0]?.page.background).toBe('#ffffff')
+    // plain colours and gradients of plain colours stay
+    const good = createDocument({ name: 'ok', width: 100, height: 100 })
+    good.pages[0].background = gradient('rgba(0, 0, 0, 0.5)') as never
+    good.pages[0].elements.push(createShape({ fill: 'transparent', stroke: '#abc' }))
+    expect(parseGladOfficeFile(serializeDoc(good)).pages).toEqual(good.pages)
   })
 })

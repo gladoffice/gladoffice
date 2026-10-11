@@ -16,7 +16,6 @@
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme } from '../lib/theme.svelte'
   import { createTab } from '../lib/workspace.svelte'
-  import { templateView } from '../template-view'
 
   // One template from each of the most used categories, one scrolling row; the
   // same categories are chips that open the gallery there.
@@ -63,7 +62,6 @@
     onOpen={open}
     total={templateLibrary.index.length}
     onSeeAll={() => seeAll()}
-    badges={templateView.badges}
     chips={categories}
     onCategory={seeAll}
   />
@@ -84,12 +82,7 @@
   </div>
   {#if galleryOpen}
     <div class="gladoffice-artboard template-gallery-body">
-      <TemplateGallery
-        library={templateLibrary}
-        onOpen={open}
-        view={templateView}
-        bind:category={galleryCategory}
-      />
+      <TemplateGallery library={templateLibrary} onOpen={open} bind:category={galleryCategory} />
     </div>
   {/if}
 </dialog>

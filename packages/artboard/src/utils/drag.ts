@@ -51,8 +51,8 @@ export function startDrag(downEvent: { clientX: number; clientY: number }, h: Dr
   }
   const cancel = () => {
     detach()
-    if (last) h.onEnd?.(started, last)
-    else if (started) h.onEnd?.(started, new PointerEvent('pointercancel'))
+    // always: a caller may have opened a gesture at pointerdown
+    h.onEnd?.(started, last ?? new PointerEvent('pointercancel'))
   }
   activeDrags.add(cancel)
   window.addEventListener('pointermove', move)
