@@ -32,7 +32,7 @@ export async function printSheets(
 @media print {
   html, body { margin: 0 !important; padding: 0 !important; height: auto !important; overflow: visible !important }
   body > :not([data-print-root]) { display: none !important }
-  [data-print-root] .print-sheets { gap: 0 !important; filter: none }
+  [data-print-root] .print-sheets { gap: 0 !important }
   [data-print-root] .print-sheet { break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact }
   [data-print-root] .print-sheet:last-child { break-after: auto }
 }`

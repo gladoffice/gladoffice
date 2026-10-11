@@ -30,7 +30,7 @@ describe('a page range parses and clamps', () => {
     for (const bad of ['', 'a', '1-', '0', '10', '1,,2', '-2'])
       expect(parseRange(bad, 9)).toBeNull()
   })
-  it('skips hidden slides unless asked, except when the range names only them', () => {
+  it('skips hidden slides unless asked', () => {
     const doc = deck(4)
     doc.pages[1]!.hidden = true
     const o = { ...PRINT_DEFAULTS }
@@ -44,14 +44,16 @@ describe('a page range parses and clamps', () => {
 
 describe('handouts chunk slides by sheet', () => {
   it('six a sheet makes two sheets of seven slides; full pages are one each', () => {
+    const doc = deck(7)
     const pages = [0, 1, 2, 3, 4, 5, 6]
-    expect(sheetsOf(pages, { ...PRINT_DEFAULTS, layout: 'handouts', perSheet: 6 })).toEqual([
+    expect(sheetsOf(doc, pages, { ...PRINT_DEFAULTS, layout: 'handouts', perSheet: 6 })).toEqual([
       [0, 1, 2, 3, 4, 5],
       [6],
     ])
-    expect(sheetsOf(pages, PRINT_DEFAULTS)).toHaveLength(7)
-    expect(sheetsOf(pages, { ...PRINT_DEFAULTS, layout: 'notes' })).toHaveLength(7)
-    expect(sheetsOf(pages, { ...PRINT_DEFAULTS, layout: 'outline' })).toEqual([pages])
+    expect(sheetsOf(doc, pages, PRINT_DEFAULTS)).toHaveLength(7)
+    expect(sheetsOf(doc, pages, { ...PRINT_DEFAULTS, layout: 'notes' })).toHaveLength(7)
+    // a short outline fits on one sheet
+    expect(sheetsOf(doc, pages, { ...PRINT_DEFAULTS, layout: 'outline' })).toEqual([pages])
   })
   it('grids follow the orientation', () => {
     expect(handoutGrid(6, 'portrait')).toEqual({ cols: 2, rows: 3 })
@@ -89,5 +91,37 @@ describe('the outline', () => {
     title.placeholder = 'title'
     doc.pages[0]!.elements.push(body, title)
     expect(outlineOf(doc.pages[0]!)).toEqual({ title: 'Agenda', lines: ['Point one', 'Point two'] })
+  })
+})
+
+describe('the outline flows onto as many sheets as its text needs', () => {
+  const wordy = (n: number, lines: number, line = 'A point that fills about half a line') => {
+    const doc = deck(n)
+    for (const page of doc.pages)
+      page.elements.push(createText({ text: Array(lines).fill(line).join('\n') }))
+    return doc
+  }
+  const outline = { ...PRINT_DEFAULTS, layout: 'outline' as const }
+
+  it('starts a new sheet when the next slide no longer fits, keeping the order', () => {
+    const doc = wordy(30, 6)
+    const pages = doc.pages.map((_, i) => i)
+    const sheets = sheetsOf(doc, pages, outline)
+    // 30 slides of 7 lines, about 45 lines on a portrait A4 sheet: five sheets
+    expect(sheets).toHaveLength(5)
+    expect(sheets.flat()).toEqual(pages)
+    // landscape holds fewer lines a sheet
+    expect(sheetsOf(doc, pages, { ...outline, orientation: 'landscape' }).length).toBeGreaterThan(
+      sheets.length,
+    )
+  })
+
+  it('counts the lines long Latin and CJK text wraps onto', () => {
+    const latin = wordy(10, 4, 'word '.repeat(60))
+    const cjk = wordy(10, 4, '文字'.repeat(60))
+    const pages = latin.pages.map((_, i) => i)
+    const short = sheetsOf(wordy(10, 4), pages, outline).length
+    expect(sheetsOf(latin, pages, outline).length).toBeGreaterThan(short)
+    expect(sheetsOf(cjk, pages, outline).length).toBeGreaterThan(short)
   })
 })

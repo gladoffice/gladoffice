@@ -1077,6 +1077,7 @@ export const en = {
   Print: 'Print',
   'Print…': 'Print…',
   'Nothing to print': 'Nothing to print',
+  'Could not print': 'Could not print',
   'Page {n} of {count}': 'Page {n} of {count}',
   'Full page': 'Full page',
   'Notes pages': 'Notes pages',

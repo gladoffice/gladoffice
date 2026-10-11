@@ -1623,7 +1623,12 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
 - **Options:** all slides, the current slide or a custom range (`1-3, 5`); print hidden
   slides (off by default); frame slides; colour, grayscale or pure black and white; for
   notes, outline and handouts the paper (A4 or Letter, the default from the language's
-  region) and the orientation. Handouts, notes and outline sheets carry a page number.
+  region) and the orientation. Handouts, notes and outline sheets carry a page number,
+  also in the preview.
+- **The outline** flows onto as many sheets as its text needs: a slide starts a new
+  sheet when its title and lines (long ones wrapped, CJK characters a whole em wide) no
+  longer fit; a slide with more text than one sheet holds grows its sheet rather than
+  being cut off.
 - **How:** Print renders the sheets into the editor's own document, sets `@page` to the
   sheet size and calls the browser's print. Slides, text and links stay vectors and text,
   so the browser's "Save as PDF" is the vector PDF export. The sheets are document
@@ -1636,8 +1641,9 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
   Links on elements stay clickable.
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
-  `print shows handouts, notes and ranges` (E2E: the sheets in the print root, with
-  `window.print` stubbed).
+  `the outline flows onto as many sheets as its text needs`, `the print preview numbers a
+sheet by its place, not 1`, `print shows handouts, notes and ranges` (E2E: the sheets in
+  the print root, with `window.print` stubbed). A print that fails says so in a toast.
 
 ### Schema 3: vertical alignment and hidden slides (8b step 6)
 

@@ -20,6 +20,7 @@
   import Modal from '../ui/Modal.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import Switch from '../ui/Switch.svelte'
+  import { toast } from '../overlays.svelte'
   import { ui } from '../uiState.svelte'
   import PrintSheets from './PrintSheets.svelte'
   import { printSheets } from './run'
@@ -53,7 +54,7 @@
   })
 
   const pages = $derived(printedPages(editor.doc, o, editor.pageIndex))
-  const sheets = $derived(sheetsOf(pages, o))
+  const sheets = $derived(sheetsOf(editor.doc, pages, o))
   const badRange = $derived(
     o.range === 'custom' && parseRange(o.custom, editor.doc.pages.length) === null,
   )
@@ -79,6 +80,8 @@
       // the dialog closes first, so the editor behind it is what stays on screen
       close()
       await printSheets($state.snapshot(editor.doc), $state.snapshot(o), sheets)
+    } catch {
+      toast(t('Could not print'))
     } finally {
       busy = false
     }
@@ -101,12 +104,17 @@
       >
         {#if sheets.length}
           <div
-            class="shadow"
+            class="overflow-hidden shadow"
             style:width="{size.width * 96 * k}px"
             style:height="{size.height * 96 * k}px"
           >
             <div style:transform="scale({k})" style:transform-origin="0 0">
-              <PrintSheets doc={editor.doc} options={o} sheets={[sheets[current]!]} />
+              <PrintSheets
+                doc={editor.doc}
+                options={o}
+                sheets={[sheets[current]!]}
+                first={current}
+              />
             </div>
           </div>
         {:else}
