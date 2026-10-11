@@ -201,20 +201,6 @@ export function hfCommitTarget(
   return { key: editKey(sec.lastBlockIndex, kind, variant), owner }
 }
 
-/** the pending maps after writing `next` to the strip of section `si` */
-export function withHfEdit(
-  state: HfSectionState,
-  si: number,
-  kind: HfKind,
-  variant: HfView,
-  next: HeaderFooter,
-  ownerAtOpen?: number,
-): Pick<HfSectionState, 'edits' | 'links'> | null {
-  const target = hfCommitTarget(state, si, kind, variant, ownerAtOpen)
-  if (!target) return null
-  return { edits: { ...state.edits, [target.key]: next }, links: state.links }
-}
-
 /**
  * Link to Previous: on = delete the section's own part (its pending edit goes
  * with it; the part it now inherits is untouched); off = the inherited content

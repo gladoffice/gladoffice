@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
 // This pure dictionary avoids importing the shared React UI barrel.
-export { IMAGE_VIEWER_TITLES } from '../../../../packages/ui/src/strings-image-viewer'
+export { IMAGE_VIEWER_TITLES } from '@gladoffice/ui/strings-image-viewer'
 export interface ImageViewerLabels {
   zoomIn: string
   zoomOut: string

@@ -55,7 +55,7 @@ describe('equation insertion', () => {
   it('every builtin gallery equation converts without error', async () => {
     const { editor } = await openDoc()
     for (const eq of BUILTIN_EQUATIONS) {
-      expect(() => insertEquationFromLatex(editor, eq.latex), eq.name).not.toThrow()
+      expect(() => insertEquationFromLatex(editor, eq.latex), eq.nameKey).not.toThrow()
     }
     expect(editor.view.dom.querySelectorAll('.doc-formula-math').length).toBe(
       BUILTIN_EQUATIONS.length,

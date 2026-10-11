@@ -149,14 +149,9 @@ export function focusTextboxEditorAt(editor: Editor, pos: number): void {
   sub.focus()
 }
 
-/**
- * Shape gallery for the picker dropdown: the full cross-app shared groups
- * (slides parity). Line/connector kinds insert stroke-only wps shapes
- * (buildLineParagraphXml); filled presets insert prstGeom shapes.
- */
-export const DOC_SHAPE_GROUPS = SHAPE_GALLERY_GROUPS
-
-const DOC_SHAPES = DOC_SHAPE_GROUPS.flatMap((g) => g.shapes)
+// The shared shape gallery: line/connector kinds insert stroke-only wps shapes
+// (buildLineParagraphXml); filled presets insert prstGeom shapes.
+const DOC_SHAPES = SHAPE_GALLERY_GROUPS.flatMap((g) => g.shapes)
 
 /** Display label for a prst inserted from the gallery. */
 export function shapeLabel(prst: string): string {

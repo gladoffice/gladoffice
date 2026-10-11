@@ -7,7 +7,7 @@
   import { fontFamiliesFor, systemFamiliesBesidesCandidates } from '@gladoffice/docs-core/font-list'
   import { charScaleEm, cssFontFamily } from '@gladoffice/docs-core/line-metrics'
   import { closeHistory } from '@tiptap/pm/history'
-  import { isSymbolFontFamily } from '../../../../packages/ui/src/symbol-fonts'
+  import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
   import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
   import {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { clampZoom, notchStep, type ZoomWheelIntent } from '../../../../packages/ui/src/wheel-zoom'
+import { clampZoom, notchStep, type ZoomWheelIntent } from '@gladoffice/ui/wheel-zoom'
 
 export const DOCS_ZOOM_MIN = 10
 export const DOCS_ZOOM_MAX = 500

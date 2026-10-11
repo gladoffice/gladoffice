@@ -33,7 +33,7 @@ Concurrent lifecycle acceptance:
 
 - `Docs progressive opens finish independently in different editors`
 - `Docs progressive cancellation only stops the owning editor`
-- `Docs scoped replacement generations preserve legacy AI invalidation`
+- `Docs scoped replacement generations stay with their editor`
 
 The first production Svelte mount remains in its existing isolated frame. Embedded
 font adoption, font metrics, lazy-media lookup, sub-editor routing, note-number formats

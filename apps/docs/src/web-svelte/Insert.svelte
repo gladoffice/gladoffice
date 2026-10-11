@@ -22,8 +22,8 @@
   } from '@gladoffice/docs-core/editor/active-editor'
   import { runUiOps } from '@gladoffice/docs-core/ai/ops'
   import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
+  import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
   import {
-    DOC_SHAPE_GROUPS,
     supportsInsert,
     type InsertFeature,
     insertBlankPageAt,
@@ -506,7 +506,7 @@
             data-rb-panel=""
             class="shape-palette rb-shape-gallery"
           >
-            {#each DOC_SHAPE_GROUPS as group (group.groupKey)}<div>
+            {#each SHAPE_GALLERY_GROUPS as group (group.groupKey)}<div>
                 <div class="rb-drop-title">{t(group.groupKey as StringKey)}</div>
                 <div class="rb-shape-grid">
                   {#each group.shapes as shape (shape.prst)}<button

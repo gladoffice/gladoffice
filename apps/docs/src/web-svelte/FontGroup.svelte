@@ -14,7 +14,7 @@
   import { HIGHLIGHT_CSS } from '@gladoffice/docs-core/editor/extensions'
   import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { isSymbolFontFamily } from '../../../../packages/ui/src/symbol-fonts'
+  import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import { homeCommandDefinitions } from '../renderer/home-commands'
   import { focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'

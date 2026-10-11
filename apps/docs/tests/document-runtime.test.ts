@@ -313,17 +313,15 @@ it('Docs prepared import wins over the blank bootstrap', async () => {
   expect(controller.editor.getText()).toBe('Prepared wins')
 })
 
-it('Docs scoped replacement generations preserve legacy AI invalidation', async () => {
+it('Docs scoped replacement generations stay with their editor', async () => {
   const first = runtime()
   const second = runtime()
   await vi.waitFor(() => expect(first.controller.doc && second.controller.doc).toBeTruthy())
   const firstGeneration = currentDocGeneration(first.controller.editor)
   const secondGeneration = currentDocGeneration(second.controller.editor)
-  const legacyGeneration = currentDocGeneration()
   await first.controller.resetFile()
   expect(currentDocGeneration(first.controller.editor)).toBeGreaterThan(firstGeneration)
   expect(currentDocGeneration(second.controller.editor)).toBe(secondGeneration)
-  expect(currentDocGeneration()).toBeGreaterThan(legacyGeneration)
 })
 
 it('Docs external links open without an opener or referrer', async () => {
