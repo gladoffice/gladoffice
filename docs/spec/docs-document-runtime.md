@@ -133,3 +133,9 @@ arrive from a pasted clipboard payload and for a .docx whose own values carry qu
 - `Docs save keeps valid drop cap, frame and tab values`
 - `Docs save keeps a document whose own frame values carry quotes well-formed`
 - `Docs paste keeps typed clipboard payload values inside their XML attributes`
+
+A malformed stored attribute never blocks Save: JSON attributes (paragraph borders,
+tabs, drop cap, frame, content-control shell, a run's theme fonts) that do not parse
+are dropped, and the rest of the document saves.
+
+- `Docs save ignores malformed theme fonts on a run`

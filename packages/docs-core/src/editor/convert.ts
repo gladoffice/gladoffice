@@ -3333,7 +3333,12 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       if (mark.attrs?.styleId) run.styleId = String(mark.attrs.styleId)
       if (mark.attrs?.rawRPr) run.rawRPr = String(mark.attrs.rawRPr)
       if (mark.attrs?.themeRFonts) {
-        run.themeRFonts = JSON.parse(String(mark.attrs.themeRFonts)) as Run['themeRFonts']
+        try {
+          const parsed = JSON.parse(String(mark.attrs.themeRFonts))
+          if (parsed && typeof parsed === 'object') run.themeRFonts = parsed as Run['themeRFonts']
+        } catch {
+          /* ignore malformed */
+        }
       }
       if (mark.attrs?.themeColor) run.themeColor = String(mark.attrs.themeColor)
     } else if (mark.type === 'rprChange') {
