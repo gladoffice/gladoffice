@@ -345,10 +345,10 @@ Production panel is Svelte. Unit tests cover all Go To targets and relative move
 
 ### IMAGE: Image viewer (R)
 
-Production still uses the shared React ImageViewer. Its shared tests cover names, focus, dismissal and simple keyboard zoom; they do not assert fit geometry, source replacement, wheel batching, drag pan or Save. Local Svelte replacement is assigned.
+Docs uses its own Svelte image viewer; the shared React ImageViewer was deleted on 2026-10-11.
 
-- [image-viewer-a11y.test.ts](../../packages/ui/tests/image-viewer-a11y.test.ts): `keeps Tab inside the viewer`.
-- [image-viewer-a11y.test.ts](../../packages/ui/tests/image-viewer-a11y.test.ts): `still zooms from the keyboard`.
+- [svelte-image-viewer.test.ts](../../apps/docs/tests/svelte-image-viewer.test.ts): `zoom keys buttons and wheel compound immediately and clamp to five through sixteen hundred percent`.
+- [svelte-image-viewer.test.ts](../../apps/docs/tests/svelte-image-viewer.test.ts): `zoom and Escape keys stop before reaching the editor and ignore composition`.
 
 ### FORMAT: Font and Paragraph dialogs (S/C)
 

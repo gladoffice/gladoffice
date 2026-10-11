@@ -309,9 +309,7 @@ export async function mountEditor(
       },
       async exportFile(file) {
         const exported = { ...file, id: crypto.randomUUID(), lastModified: Date.now() }
-        if (context.exportFile) return context.exportFile(exported)
-        await context.platform.files.export(exported)
-        return true
+        return context.exportFile(exported)
       },
       pickComparisonFile: async () =>
         (await context.platform.files.open({ accept: ['.docx', '.docm', '.dotx', '.dotm'] }))[0] ??

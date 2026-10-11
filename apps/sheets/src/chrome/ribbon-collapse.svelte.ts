@@ -2,9 +2,8 @@
 import { isRibbonToggleShortcut, readRibbonCollapsed, RIBBON_TOGGLE_SHORTCUT } from '@gladoffice/ui'
 
 /**
- * Word for Mac "Collapse ribbon" for the Svelte ribbon, with the contract of
- * `useRibbonCollapse` (@gladoffice/ui): the selected tab doubles as the collapse
- * control, any tab expands a collapsed band, a double-click on a tab and
+ * Word for Mac "Collapse ribbon" for the Svelte ribbon: the selected tab doubles
+ * as the collapse control, any tab expands a collapsed band, a double-click on a tab and
  * Ctrl+F1 (⌥⌘R on macOS) toggle, and the state persists in localStorage.
  */
 export class RibbonCollapse {

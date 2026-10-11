@@ -4,7 +4,7 @@ import { webcrypto } from 'node:crypto'
 import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { undoDepth } from '@tiptap/pm/history'
-import { PlatformCancelledError, type EditorContext } from '@gladoffice/platform'
+import type { EditorContext } from '@gladoffice/platform'
 import { commonApi, fromBase64 } from '../src/web/shared'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
@@ -173,7 +173,7 @@ describe('Docs image exports', () => {
         path: `Image.${extension}`,
       })
       expect(ctx.exportFile).toHaveBeenCalledOnce()
-      expect(vi.mocked(ctx.exportFile!).mock.calls[0][0]).toEqual({
+      expect(vi.mocked(ctx.exportFile).mock.calls[0][0]).toEqual({
         id: expect.any(String),
         name: `Image.${extension}`,
         mimeType: mime,
@@ -189,51 +189,26 @@ describe('Docs image exports', () => {
       expect(fetch).not.toHaveBeenCalled()
     },
   )
-  it('exports through the platform when the shell export capability is absent', async () => {
-    const { api, ctx } = host()
-    delete ctx.exportFile
-    expect(await api.saveImageAs(dataUrl)).toEqual({ ok: true, path: 'Image.png' })
-    expect(ctx.platform.files.export).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ name: 'Image.png', mimeType: 'image/png', bytes }),
-    )
-    expect(ctx.platform.files.save).not.toHaveBeenCalled()
-  })
-  it.each(['false', 'shell abort', 'platform cancel', 'platform abort'] as const)(
+  it.each(['false', 'shell abort'] as const)(
     'Docs Save Image As preserves export cancellation without fallback: %s',
     async (outcome) => {
       const { api, ctx } = host()
-      if (outcome === 'false') vi.mocked(ctx.exportFile!).mockResolvedValue(false)
-      else if (outcome === 'shell abort')
-        vi.mocked(ctx.exportFile!).mockRejectedValue(new DOMException('Cancelled', 'AbortError'))
-      else {
-        delete ctx.exportFile
-        vi.mocked(ctx.platform.files.export).mockRejectedValue(
-          outcome === 'platform cancel'
-            ? new PlatformCancelledError('Export image')
-            : new DOMException('Cancelled', 'AbortError'),
-        )
-      }
+      if (outcome === 'false') vi.mocked(ctx.exportFile).mockResolvedValue(false)
+      else vi.mocked(ctx.exportFile).mockRejectedValue(new DOMException('Cancelled', 'AbortError'))
       expect(await api.saveImageAs(dataUrl)).toEqual({ ok: false })
       expect(ctx.platform.files.save).not.toHaveBeenCalled()
-      if (ctx.exportFile) expect(ctx.platform.files.export).not.toHaveBeenCalled()
+      expect(ctx.platform.files.export).not.toHaveBeenCalled()
       expect(ctx.onTitle).not.toHaveBeenCalled()
       expect(ctx.onDirty).not.toHaveBeenCalled()
     },
   )
-  it.each(['shell', 'platform'] as const)(
-    'Docs Save Image As propagates export failures: %s',
-    async (destination) => {
-      const { api, ctx } = host()
-      const failure = new Error('Disk unavailable')
-      if (destination === 'shell') vi.mocked(ctx.exportFile!).mockRejectedValue(failure)
-      else {
-        delete ctx.exportFile
-        vi.mocked(ctx.platform.files.export).mockRejectedValue(failure)
-      }
-      await expect(api.saveImageAs(dataUrl)).rejects.toBe(failure)
-      expect(ctx.platform.files.save).not.toHaveBeenCalled()
-    },
-  )
+  it('Docs Save Image As propagates export failures', async () => {
+    const { api, ctx } = host()
+    const failure = new Error('Disk unavailable')
+    vi.mocked(ctx.exportFile).mockRejectedValue(failure)
+    await expect(api.saveImageAs(dataUrl)).rejects.toBe(failure)
+    expect(ctx.platform.files.save).not.toHaveBeenCalled()
+  })
 })
 
 async function nativeEntry() {
@@ -347,7 +322,7 @@ it.each(['success', 'failure', 'read failure'])(
     const { api, ctx } = host()
     const result = deferred<boolean>()
     const response = deferred<Response>()
-    vi.mocked(ctx.exportFile!).mockImplementationOnce(() => result.promise)
+    vi.mocked(ctx.exportFile).mockImplementationOnce(() => result.promise)
     vi.mocked(fetch).mockImplementationOnce(() => response.promise)
     const pending = api.saveImageAs(outcome === 'read failure' ? '/delayed.png' : dataUrl)
     if (outcome !== 'read failure')
@@ -374,7 +349,7 @@ it('Docs Save Image As rejects a replaced source while decoding or exporting', a
   expect(await reading).toEqual({ ok: false })
   expect(ctx.exportFile).not.toHaveBeenCalled()
   const result = deferred<boolean>()
-  vi.mocked(ctx.exportFile!).mockImplementationOnce(() => result.promise)
+  vi.mocked(ctx.exportFile).mockImplementationOnce(() => result.promise)
   const exporting = api.saveImageAs(dataUrl)
   await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalledOnce())
   source = 'another replacement'

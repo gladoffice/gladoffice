@@ -942,13 +942,7 @@ it('Docs browser entry rejects retained HTML export callbacks after disposal', a
   expect(view.ctx.platform.files.export).not.toHaveBeenCalled()
 })
 
-it.each([
-  'shell picker',
-  'platform picker',
-  'platform download',
-  'shell cancel',
-  'platform cancel',
-])(
+it.each(['shell picker', 'shell download', 'shell cancel'])(
   'Docs derived exports use the real platform without save receipts or storage mutations: %s',
   async (route) => {
     // jsdom supplies Node's TextEncoder, whose arrays otherwise belong to a
@@ -995,12 +989,10 @@ it.each([
     const events: PlatformEvent[] = []
     cleanups.push(platform.subscribe((event) => events.push(event)))
     ctx.platform = platform
-    if (route.startsWith('shell'))
-      ctx.exportFile = vi.fn(async (file) => {
-        await platform.files.export(file)
-        return true
-      })
-    else delete ctx.exportFile
+    ctx.exportFile = vi.fn(async (file) => {
+      await platform.files.export(file)
+      return true
+    })
     const target = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(target, ctx)
     cleanups.push(() => handle.dispose())

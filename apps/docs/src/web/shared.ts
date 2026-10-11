@@ -242,9 +242,7 @@ export function commonApi(
           bytes,
           lastModified: Date.now(),
         }
-        if (context.exportFile) {
-          if (!(await context.exportFile(file))) return { ok: false }
-        } else await context.platform.files.export(file)
+        if (!(await context.exportFile(file))) return { ok: false }
         return isCurrent() ? { ok: true, path: file.name } : { ok: false }
       } catch (error) {
         if (!isCurrent() || isPlatformCancellation(error)) return { ok: false }

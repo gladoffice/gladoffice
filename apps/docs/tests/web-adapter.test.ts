@@ -27,6 +27,7 @@ function context(text?: string): EditorContext {
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
+    exportFile: vi.fn(async () => true),
     platform: {
       files: {
         open: vi.fn(async () => []),

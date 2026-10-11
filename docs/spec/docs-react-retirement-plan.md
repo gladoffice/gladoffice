@@ -38,10 +38,9 @@ Of 65 Docs-local TSX files at the audit baseline, these seven were retained unti
 - `renderer/i18n/locale.tsx` (including `ControlledLocaleProvider`)
 - `renderer/components/icons.tsx` and `web/GladOfficeMark.tsx`
 
-Also retain their AI assets and framework-free helpers. AiPanel imports shared
-React `AiComposer`, `Markdown`, `AiScopeQuote`, `AiTypingIndicator` and
-`AiPanelSideButton` from `@gladoffice/ui`; deleting Docs adapters does not retire that
-shared React surface. Keep `web/host.ts` types and the native host adapter; do not
+Also retain their AI assets and framework-free helpers. The shared React
+`AiComposer`, `AiScopeQuote`, `AiTypingIndicator` and `AiPanelSideButton` were deleted
+from `@gladoffice/ui` on 2026-10-11 with the React AI panel. Keep `web/host.ts` types and the native host adapter; do not
 remove a whole directory based on the old App's imports.
 
 ## Deletion batches after the browser gate

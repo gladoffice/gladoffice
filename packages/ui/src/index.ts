@@ -34,16 +34,9 @@ export { installPopoverDismiss, type PopoverDismissOptions } from './popover-dis
 export { useDismissablePopover } from './use-dismissable-popover'
 export { Dropdown, type DropdownOption } from './dropdown'
 export {
-  useRibbonCollapse,
-  isRibbonCompactShortcut,
   isRibbonToggleShortcut,
   readRibbonCollapsed,
-  readRibbonDensity,
-  RIBBON_COMPACT_SHORTCUT,
   RIBBON_TOGGLE_SHORTCUT,
-  type RibbonCollapse,
-  type RibbonCollapseLabels,
-  type RibbonDensity,
 } from './ribbon-collapse'
 export { Markdown, type MarkdownNav } from './Markdown'
 export { isSymbolFontFamily } from './symbol-fonts'
