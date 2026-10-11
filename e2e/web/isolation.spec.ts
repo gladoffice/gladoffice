@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The site is cross-origin isolated (docs/HANDOVER.md §4.13): the office-format
+// The site is cross-origin isolated (docs/HANDOVER.md §3.6): the office-format
 // converter's threaded LibreOffice build needs SharedArrayBuffer, in the shell and in
 // the editor frames alike.
 import { expect, test } from '@playwright/test'

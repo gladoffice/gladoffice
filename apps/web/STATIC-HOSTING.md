@@ -16,6 +16,6 @@ The default CSP allows HTTPS connections for user-selected direct AI providers a
 
 Fonts are loaded with the editor that needs them; CJK font CSS must retain `unicode-range` declarations. Speculative prefetch waits until after two animation frames and respects Save-Data / 2G. WASM precompilation uses a dedicated worker. The first paint path contains no editor, React, PDF.js or WASM initialization.
 
-Serve every response with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (in `_headers`): the page must be cross-origin isolated for the office-format converter, whose LibreOffice build uses threads (`docs/HANDOVER.md` §4.13). The app loads nothing from other origins, so nothing else changes.
+Serve every response with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` (in `_headers`): the page must be cross-origin isolated for the office-format converter, whose LibreOffice build uses threads (`docs/HANDOVER.md` §3.6). The app loads nothing from other origins, so nothing else changes.
 
 Production `vite preview` applies the shipped `_headers` rules, including CSP, so browser acceptance tests exercise the actual security policy. If deploying under a subdirectory, prefix the asset/cache header rules to match that mount point.

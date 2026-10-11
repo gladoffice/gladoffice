@@ -3,7 +3,7 @@
 # Phase 9b AI panel preparation
 
 Read-only source audit of commit `21627906`, following
-[HANDOVER 4.9b](../HANDOVER.md#49b-in-app-ai-agent-panels-not-started) and
+HANDOVER 4.9b (now `docs/HANDOVER.md` §3.2) and
 [the AI specification](ai.md). This plan does not authorize implementation before
 the phase 6b browser gates. No implementation, tests, browser runs, server runs, or
 builds were performed for this audit. Parent integration owns the TODO update when

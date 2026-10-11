@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Packages built LibreOffice modules for the web build (docs/HANDOVER.md §4.13): each
+// Packages built LibreOffice modules for the web build (docs/HANDOVER.md §3.6): each
 // module's wasm in parts under Cloudflare Pages' 25 MiB file limit (named by content, so
 // they cache forever), its trimmed data file, the converter page and its convert script,
 // LibreOffice's licence files with where its source is (MPL-2.0: the commit

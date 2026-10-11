@@ -639,7 +639,7 @@ Each step is spec-first and test-first. Test names are the acceptance names from
 `editors.md` where they exist. Schema tests import `validatePptx` and `xmllintAvailable`
 from `tools/ooxml-validate/validate-pptx.mjs` (:84, :39) and skip without xmllint, like
 E/../tests/ooxml-schema.test.ts:25-28. Locally, put
-`~/.local/share/gladoffice-sysdeps/root/usr/bin` on `PATH` (`HANDOVER.md`).
+`~/.local/share/gladoffice-sysdeps/root/usr/bin` on `PATH` (`AGENTS.md`).
 
 0. **Artboard `./model` entry.** Test: `model entry loads without svelte`.
 1. **Smallest useful export.** Slide size, page order, solid and gradient backgrounds,

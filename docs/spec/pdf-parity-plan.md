@@ -631,5 +631,5 @@ The following are concrete engineering prerequisites, not reasons to reduce scop
    implementation of advertised tools.
 
 Optional OCR in scanned PDF-to-Office conversion and duplicate Noto CJK assets
-remain separate HANDOVER 4.3 work. They are neither hidden prerequisites for these
+remain separate work in `TODO.md`. They are neither hidden prerequisites for these
 28 items nor completed by restoring the CJK preference.

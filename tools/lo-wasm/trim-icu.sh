@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Trims ICU's data in a LibreOffice WASM build, then relinks soffice (docs/HANDOVER.md §4.11):
+# Trims ICU's data in a LibreOffice WASM build, then relinks soffice (tools/lo-wasm/README.md, Measurements):
 # drops ICU's display names (zone, unit, language, currency, region), the collations other
 # than root, Chinese, Japanese, Korean, German and English, and its character-set tables
 # (LibreOffice converts encodings itself). About 8 MB less wasm (brotli), same conversions.

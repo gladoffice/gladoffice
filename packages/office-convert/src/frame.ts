@@ -3,7 +3,7 @@
  * The runner the app uses: one LibreOffice per module and page, in a hidden same-origin
  * frame (`convert/<module>/runner.html`, tools/lo-wasm/runtime), converting the files of
  * its family one at a time (docs/spec/architecture.md, The converter). The site is
- * cross-origin isolated (docs/HANDOVER.md §4.13), so the frame can run LibreOffice's
+ * cross-origin isolated (docs/HANDOVER.md §3.6), so the frame can run LibreOffice's
  * threads. An instance holds a fixed 1 GiB of shared memory that Firefox keeps after its
  * frame is removed, so the frame stays for later files; it is dropped after an error, a
  * job that stops reporting, a cancellation or ten idle minutes.
