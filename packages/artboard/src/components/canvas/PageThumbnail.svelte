@@ -2,6 +2,7 @@
 <script lang="ts">
   import type { Page } from '../../types'
   import PageRenderer from './PageRenderer.svelte'
+  import { provideStillMedia } from '../../media/playing.svelte'
 
   /** Scaled-down, read-only page preview (pages bar, gallery, export preview) */
   let {
@@ -21,6 +22,8 @@
   } = $props()
 
   const scale = $derived(targetWidth / width)
+  // a thumbnail shows a clip's poster, never a second player
+  provideStillMedia()
 </script>
 
 <!-- document content: laid out left-to-right whatever the UI direction -->

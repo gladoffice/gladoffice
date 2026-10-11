@@ -880,8 +880,10 @@ A `media` element plays a video or an audio clip embedded in the document.
   panel, with the page or on click (PowerPoint's media animations); the media toolbar's
   "Start automatically in a show" sets a Play with the page.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
-  wav, ogg). The element shows its poster with a play button: clicking the button plays it
-  in place with the browser's controls; clicking elsewhere selects it. The media
+  wav, ogg). The element shows its poster with a play button: clicking the button selects
+  the clip and plays it in place with the browser's controls (it stops when another
+  element is selected); clicking elsewhere selects it. Thumbnails (the rail, the sorter,
+  galleries) only show the poster, never a second player. The media
   toolbar: play, loop, start automatically, volume, and set the poster from the current
   frame (video).
 - **Show and present:** media plays in the show with the browser's controls and its Play,
@@ -893,7 +895,8 @@ A `media` element plays a video or an audio clip embedded in the document.
   file stays a picture and is listed as `media` (not editable yet).
 - **Acceptance:** `media elements keep their bytes and options in gladoffice`,
   `pptx video and audio import and export as media`, `a video is inserted, played and
-saved as pptx`.
+saved as pptx`, `the play button plays a clip that is not selected`, `a thumbnail never
+plays the clip the canvas plays`.
 
 ### Editing additions (Slides P2, 2026-10-10)
 
