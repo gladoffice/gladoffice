@@ -130,3 +130,21 @@ it("Docs office converter adapter reports an unavailable converter in the user's
   )
   expect(runner.run).not.toHaveBeenCalled()
 })
+
+it('Docs office converter adapter is ready once it knows which formats it writes', async () => {
+  let answer!: (yes: boolean) => void
+  const probe = new Promise<boolean>((resolve) => (answer = resolve))
+  const converter = createDocsConverter(fakeApi({ available: vi.fn(() => probe) }))
+  let ready = false
+  void converter.ready!.then(() => (ready = true))
+  await Promise.resolve()
+  expect(ready).toBe(false)
+  expect(converter.canExport!('doc')).toBe(false)
+  answer(true)
+  await converter.ready
+  expect(converter.canExport!('doc')).toBe(true)
+  // a failing probe means unavailable, and still ready
+  const failing = createDocsConverter(fakeApi({ available: vi.fn(async () => Promise.reject()) }))
+  await failing.ready
+  expect(failing.canExport!('odt')).toBe(false)
+})

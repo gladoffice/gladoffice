@@ -77,6 +77,8 @@ export type EditorToShell =
   | { type: 'agent-ready'; sessionId: string; available: boolean; queue?: boolean }
   | { type: 'ready' }
   | { type: 'mounted' }
+  /** the editor shows its own opening progress (`EditorContext.onOpeningProgress`) */
+  | { type: 'opening-progress'; shown: boolean }
   | { type: 'capture-deferred'; requestId: string }
   | { type: 'capture-progress'; requestId: string }
   | { type: 'capture-ready' }

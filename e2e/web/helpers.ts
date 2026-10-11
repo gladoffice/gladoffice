@@ -108,6 +108,29 @@ export async function saveDownload(
   return { path, bytes: await readFile(path), download }
 }
 
+/**
+ * The office converter's manifest when this build carries it (GLADOFFICE_CONVERT_DIR), else
+ * null. A static host answers a missing file with the app shell, so non-JSON is missing.
+ */
+export async function converterManifest(
+  page: Page,
+): Promise<{ modules: Record<string, string> } | null> {
+  return page.evaluate(async () => {
+    const response = await fetch('convert/manifest.json')
+    if (!response.ok) return null
+    try {
+      return (await response.json()) as { modules: Record<string, string> }
+    } catch {
+      return null
+    }
+  })
+}
+
+/** Whether Docs can convert here, as `available()` decides: deployed and isolated. */
+export async function converterAvailable(page: Page): Promise<boolean> {
+  return !!(await converterManifest(page)) && (await page.evaluate(() => crossOriginIsolated))
+}
+
 export async function closeActive(page: Page): Promise<void> {
   await page.locator('.tab[aria-selected="true"] .tab-close').click()
 }

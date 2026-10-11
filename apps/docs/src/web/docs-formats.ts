@@ -68,6 +68,8 @@ export interface DocsLegacyConverter {
   convert(request: Omit<DocsConversionRequest, 'isCurrent'>): Promise<DocsConversionResult>
   /** whether Save As can offer this format; omitted = yes */
   canExport?(format: DocsLegacyFormat): boolean
+  /** settles once `canExport` knows its answers; the editor mounts after it */
+  ready?: Promise<void>
 }
 /** This build has no converter for the format; the editor says so in the user's language. */
 export class DocsConverterUnavailableError extends Error {
