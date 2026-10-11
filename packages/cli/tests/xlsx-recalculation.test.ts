@@ -94,6 +94,36 @@ it('sheet apply clears stale caches for unsupported dependent formulas', async (
   })
 })
 
+it('sheet apply refreshes the caches of shared formula followers', async () => {
+  const file = await book(tempDir(), [
+    [1, '=A1*2'],
+    [2, '=A2*2'],
+    [3, '=A3*2'],
+  ])
+  const zip = await JSZip.loadAsync(readFileSync(file))
+  const name = 'xl/worksheets/sheet1.xml'
+  const bodies: Record<string, string> = {
+    B1: '<f t="shared" ref="B1:B3" si="0">A1*2</f><v>2</v>',
+    B2: '<f t="shared" si="0"/><v>4</v>',
+    B3: '<f t="shared" si="0"/><v>6</v>',
+  }
+  let xml = await zip.file(name)!.async('string')
+  for (const [cell, body] of Object.entries(bodies)) {
+    xml = xml.replace(
+      new RegExp(`(<c r="${cell}"[^>]*>)[\\s\\S]*?(</c>)`),
+      (_all, start, end) => `${start}${body}${end}`,
+    )
+  }
+  zip.file(name, xml)
+  writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+  const detail = await apply(file, [{ op: 'set_cell', sheet: 'table', address: 'A2', value: 10 }])
+  expect(detail.cached_values).toBe(true)
+  const grid = await cells(file, name)
+  expect(grid.get('B1')?.value).toBe(2)
+  expect(grid.get('B2')?.value).toBe(20)
+  expect(grid.get('B3')?.value).toBe(6)
+})
+
 it('sheet apply keeps caches of unsupported formulas that do not depend on the edits', async () => {
   // B1 is independent; D1 depends on the edit through C1
   const file = await book(tempDir(), [[2, '=GLADOFFICE_UNKNOWN(5)', '=A1*2', '=GLADOFFICE_UNKNOWN(C1)']])
