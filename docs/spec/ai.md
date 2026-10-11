@@ -93,7 +93,10 @@ begin a run, execute a tool, end the run, undo the run.
     placeholder fits inside a run; placeholders crossing runs use its plain-text
     fallback. Unknown fields remain unchanged.
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
-    `applyDiff` (unified diff). Line endings, BOM and final newline are kept.
+    `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
+    with mixed endings every line the ops leave alone keeps its own terminator, and new
+    or changed lines take the ending most lines use
+    (`keeps each line's own terminator in a file with mixed line endings`).
     Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
