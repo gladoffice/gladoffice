@@ -2,10 +2,12 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import type { GroupElement } from '../types'
+import type { GroupElement, LineElement } from '../types'
 import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
 import { pageToSvg, scalePath } from './svg'
 import { styleRange } from '../text/runs'
+import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
+import { connectorSvg } from '../utils/connectors'
 
 function parse(svg: string) {
   const dom = new DOMParser().parseFromString(svg, 'image/svg+xml')
@@ -402,5 +404,37 @@ describe('background pictures in SVG', () => {
       /<pattern id="p1-\d+" patternUnits="userSpaceOnUse" width="20" height="10">/,
     )
     expect(svg).toMatch(/fill="url\(#p1-\d+\)"/)
+  })
+})
+
+describe('untrusted numbers never reach markup', () => {
+  const payload = '2"/><image href="x" onerror="window.__pwned=1"/><path d="'
+
+  it('a crafted stroke width in an .gladoffice file cannot inject markup into a connector', () => {
+    const doc = createDocument({ width: 800, height: 600 })
+    const line = createLine({ id: 'l', connector: { kind: 'straight' } })
+    doc.pages[0].elements = [line]
+    const file = JSON.parse(serializeDoc(doc))
+    Object.assign(file.pages[0].elements[0], {
+      strokeWidth: payload,
+      rotation: payload,
+      opacity: payload,
+    })
+    const parsed = parseGladOfficeFile(JSON.stringify(file))
+    const el = parsed.pages[0]!.elements[0] as LineElement
+    // numbers are required: a bad one takes the default
+    expect([el.strokeWidth, el.rotation, el.opacity]).toEqual([3, 0, 1])
+    for (const markup of [connectorSvg(el), pageToSvg(parsed, 0)]) {
+      expect(markup).not.toContain('onerror')
+      expect(markup).not.toContain('<image')
+    }
+  })
+
+  it('connector markup writes its stroke width as a number', () => {
+    const el = createLine({ connector: { kind: 'straight' }, endCap: 'arrow' })
+    el.strokeWidth = payload as unknown as number
+    const markup = connectorSvg(el)
+    expect(markup).not.toContain('<image')
+    expect(markup).toContain('stroke-width="1"')
   })
 })

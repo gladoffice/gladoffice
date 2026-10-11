@@ -161,7 +161,8 @@ export function capAngles(el: LineElement): { start: number; end: number } {
 
 /** SVG markup for a connector, in its box's coordinates: the path and its end caps. */
 export function connectorSvg(el: LineElement, dash?: string): string {
-  const sw = el.strokeWidth
+  // a number, whatever the document says: this markup goes through {@html} and exports
+  const sw = Number.isFinite(Number(el.strokeWidth)) ? Number(el.strokeWidth) : 1
   const size = Math.max(sw * 3, 10)
   const { start, end } = connectorEnds(el)
   const angles = capAngles(el)

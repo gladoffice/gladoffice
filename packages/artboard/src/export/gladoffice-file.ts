@@ -330,6 +330,29 @@ function validBackgroundImage(v: unknown): boolean {
   )
 }
 
+/** a picture from the document itself, a same-origin path, or an empty frame; never remote */
+const IMAGE_SRC = /^(data:image\/[a-z0-9.+-]+[;,]|blob:|\/(?![/\\])|$)/i
+
+/**
+ * Numbers that renderers write into markup are finite numbers (a bad one takes its
+ * default), and colours that reach markup are strings; a picture never loads from
+ * another site.
+ */
+function sanitizeBasics(el: CanvasElement) {
+  const e = el as unknown as Record<string, unknown>
+  if (!isFiniteNumber(e.rotation)) e.rotation = 0
+  if (!(isFiniteNumber(e.opacity) && e.opacity >= 0 && e.opacity <= 1)) e.opacity = 1
+  if (el.type === 'line') {
+    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 3
+    if (typeof el.stroke !== 'string') el.stroke = '#1f232d'
+  } else if (el.type === 'shape') {
+    if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 0
+    if (el.stroke !== undefined && typeof el.stroke !== 'string') delete el.stroke
+  } else if (e.strokeWidth !== undefined && !(isFiniteNumber(e.strokeWidth) && e.strokeWidth >= 0))
+    delete e.strokeWidth
+  if (el.type === 'image' && !(typeof el.src === 'string' && IMAGE_SRC.test(el.src))) el.src = ''
+}
+
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
@@ -357,6 +380,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
   }
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
+      sanitizeBasics(el)
       const link = el.link as Record<string, unknown> | undefined
       if (link !== undefined) {
         const ok =

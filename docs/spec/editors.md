@@ -679,9 +679,15 @@ original deck`, `a changed element keeps its place in the stacking order`.
     or app canvas).
   - The format began as artboard's `.gladoffice`; it was renamed before any release, so
     `.gladoffice` files are not read.
+  - A file is untrusted: what reaches markup is checked when it is read. Rotation,
+    opacity and stroke widths are finite numbers (a bad one takes its default), and a
+    picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
+    path or empty, never another site (anything else becomes an empty frame).
   - Acceptance:
     - `an .gladoffice deck opens in Slides and every other kind in Design`
     - `an .gladoffice file reopens in the editor its kind names`
+    - `a crafted stroke width in an .gladoffice file cannot inject markup into a connector`
+    - `a picture loads only from the file itself or our origin, never from another site`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.
