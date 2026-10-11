@@ -770,7 +770,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
   shadow, lists, auto-height) apply to all runs; resizing and scaling a box scale run sizes
   too, and recolouring maps run colours.
 - **Acceptance:**
-  - `schema 1 documents load as schema 2 with the same text`
+  - `a text box without runs loads with the same text`
   - `per-run text styles survive save and export`
   - `runs normalise: equal neighbours merge, base-equal overrides drop, plain text has no paragraphs`
   - `runs that do not match the text are discarded`
