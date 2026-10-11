@@ -152,6 +152,32 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
   attachments).
 - **Later:** bento (`.bento.html`, github.com/nyblnet/bento, MIT): an HTML file with
   the deck as a JSON block; import and export through the Slides model.
+- **Corpus round trips** (opt-in, skipped unless `CORPUS_DIRS` lists directories,
+  separated by the platform's path delimiter). Each runs real files through the code
+  path the browser uses, once saved unedited and once after a small edit, and reports
+  counts and problem classes (never content) to `CORPUS_REPORT`; `CORPUS_LIMIT` caps the
+  files per format and `CORPUS_PROGRESS` names the file a hang stopped on. Shared
+  helpers: `tools/corpus/corpus.mjs`. Corpora stay outside git (the owner's documents,
+  LibreOffice's QA files).
+  - Word (`apps/docs/tests/corpus-roundtrip.test.ts`, `docx corpus round-trips`):
+    parse, Tiptap document, save plan, `saveDocx`; the edit types a marker at the start
+    of the first paragraph with text. Saved files must reopen and keep every used part,
+    the body text, paragraph, table and drawing counts and the header, footer, note and
+    comment text; changed parts must be well-formed with no dangling relationship.
+  - Workbooks (`apps/sheets/tests/corpus-roundtrip.test.ts`, acceptance
+    `workbook corpus round-trips`): xlsx, xlsm, xls, xlsb, ods, csv and tsv through the
+    real WebAssembly engine in a worker thread and the browser's save plan; the edit
+    changes one cell. Every other value, formula and sheet name must survive; an
+    unedited package keeps its bytes but for `fullCalcOnLoad`.
+  - Decks (`packages/pptx-artboard/tests/corpus.test.ts`, acceptance
+    `pptx corpus imports with a report and no crash` and
+    `pptx corpus stays schema-valid after every element moves by 1 px`): the import
+    report, byte-identical unedited saves, and after every element moves by 1 px no new
+    schema problem and the same elements and text per slide.
+  - PDF (`apps/pdf/tests/engine/corpus-roundtrip.test.ts`, acceptance
+    `pdf corpus round-trips`): `saveDocument` unedited and after a note is added; page
+    count, page text, annotations and intact signatures must survive.
+    Password-protected files are counted apart.
 
 ## Build and hosting
 
