@@ -2,7 +2,9 @@
 
 # PowerPoint media loop and autoplay timing
 
-Task 4 extends `packages/pptx-artboard`; the upstream engines stay unchanged.
+Task 4 extends `packages/pptx-artboard`. The engine changes only where a new
+`p:timing` goes (`timingInsertPos` in `packages/pptx-engine/src/animation.ts`), which
+both writers share.
 
 ## Model and XML mapping
 
@@ -33,6 +35,11 @@ Task 4 extends `packages/pptx-artboard`; the upstream engines stay unchanged.
   for surrounding whitespace on tokens and shape IDs.
   Finite repeat counts, repeat duration, volume, trimming, and bookmarks are not
   added to the model by this task. Untouched imported parts remain unchanged.
+- A slide without timing gets its new `p:timing` in schema order: after `</p:cSld>`,
+  `p:clrMapOvr` and the transition (bare or in its `mc:AlternateContent` wrapper),
+  before a slide-level `p:extLst`. `p:cSld` ends with its own `p:extLst` on most
+  PowerPoint slides (`p14:creationId`), and a bodySuffix starts inside `p:spTree`, so
+  neither the first nor the last `p:extLst` is an anchor.
 - Saving an unchanged page must bypass timing writes. Edited and newly inserted
   media use the same timing helpers as export.
 
@@ -58,6 +65,8 @@ and [CommonTimeNode.RepeatCount reference](https://learn.microsoft.com/en-us/dot
 - `loop timing survives an unrelated edit when the clip has no animation`
 - `loop timing patches preserve unrelated timing bytes and use unique IDs`
 - `media timing accepts schema-normalized token and integer attributes`
+- `a new timing lands after the transition and before the slide extLst, not in p:cSld`
+- `a looping video and a fade animation added to a PowerPoint slide save schema-valid`
 - `a timing rebuild keeps loops from a whitespace-normalized root`
 - `fallback timing rebuilds preserve complete media node settings`
 - `timing rebuilds do not restore removed or orphaned media targets`

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Clip timing is separate from the main animation sequence; patch it without
 // serializing that sequence (docs/spec/pptx-media-timing.md).
+import { timingInsertPos } from '@gladoffice/pptx-engine'
 
 export interface MediaTiming {
   spid: number
@@ -47,19 +48,11 @@ function span(xml: string, tag: string, from = 0): Span | null {
   return null
 }
 
-/** Locate slide-level children without mistaking transition extensions for siblings. */
-function slideChild(xml: string, tag: string): Span | null {
-  const stack: string[] = []
-  for (const m of xml.matchAll(/<!--[\s\S]*?-->|<(\/?)([\w:]+)\b[^>]*>/g)) {
-    if (m[0].startsWith('<!--')) continue
-    if (m[1]) stack.pop()
-    else {
-      if (m[2] === tag && (stack.length === 0 || (stack.length === 1 && stack[0] === 'p:sld')))
-        return span(xml, tag, m.index)
-      if (!m[0].endsWith('/>')) stack.push(m[2]!)
-    }
-  }
-  return null
+/** The slide's <p:timing>. A bodySuffix starts inside p:spTree, so look only after
+ * </p:cSld>: p:cSld's own extLst comes before it. */
+function slideTiming(xml: string): Span | null {
+  const cSldEnd = xml.indexOf('</p:cSld>')
+  return span(xml, 'p:timing', cSldEnd < 0 ? 0 : cSldEnd)
 }
 
 function append(xml: string, tag: string, at: Span, child: string): string {
@@ -105,7 +98,7 @@ export function readMediaTiming(
   bodySuffix: string,
   { preserveXml = false }: { preserveXml?: boolean } = {},
 ): MediaTiming[] {
-  const timing = slideChild(bodySuffix, 'p:timing')
+  const timing = slideTiming(bodySuffix)
   if (!timing) return []
   const out: MediaTiming[] = []
   for (const node of mediaNodes(bodySuffix.slice(timing.start, timing.end))) {
@@ -137,7 +130,7 @@ export function normalizedTimingXml(bodySuffix: string): string {
     'delay',
     'dur',
   ])
-  const timing = slideChild(bodySuffix, 'p:timing')
+  const timing = slideTiming(bodySuffix)
   if (!timing) return bodySuffix
   const xml = bodySuffix
     .slice(timing.start, timing.end)
@@ -185,7 +178,7 @@ function repeat(xml: string, loop: boolean): string {
 
 /** Give the engine an exact spelling for references it is about to remove. */
 export function canonicalMediaTargetXml(bodySuffix: string, spid: number): string {
-  const timing = slideChild(bodySuffix, 'p:timing')
+  const timing = slideTiming(bodySuffix)
   if (!timing) return bodySuffix
   const xml = bodySuffix.slice(timing.start, timing.end)
   const tags = /<!--[\s\S]*?-->|<p:(spTgt|extLst)\b[^>]*>/g
@@ -240,7 +233,7 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
   }
   const requested = new Map(media.map((m) => [m.spid, m]))
   const seen = new Set<number>()
-  const original = slideChild(bodySuffix, 'p:timing')
+  const original = slideTiming(bodySuffix)
   const existing = original ? bodySuffix.slice(original.start, original.end) : ''
   const chunks: string[] = []
   let offset = 0
@@ -275,12 +268,10 @@ export function patchMediaTimingXml(bodySuffix: string, media: readonly MediaTim
   const root = () =>
     `<p:par><p:cTn id="${nextId()}" dur="indefinite" restart="never" nodeType="tmRoot">` +
     `<p:childTnLst>${nodes}</p:childTnLst></p:cTn></p:par>`
-  const timing = slideChild(xml, 'p:timing')
+  const timing = slideTiming(xml)
   if (!timing) {
-    const ending = xml.lastIndexOf('</p:sld>')
-    if (ending < 0) return xml
-    const extension = slideChild(xml, 'p:extLst')
-    const at = extension?.start ?? ending
+    const at = timingInsertPos(xml)
+    if (at < 0) return xml
     return xml.slice(0, at) + `<p:timing><p:tnLst>${root()}</p:tnLst></p:timing>` + xml.slice(at)
   }
 

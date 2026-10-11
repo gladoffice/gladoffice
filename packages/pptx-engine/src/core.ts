@@ -108,6 +108,7 @@ export {
   getSlideAnimations,
   patchSlideTimingIncrementalXml,
   patchSlideTimingXml,
+  timingInsertPos,
   readSlideTimingXml,
   setSlideAnimations,
   pruneTimingForSpids,
