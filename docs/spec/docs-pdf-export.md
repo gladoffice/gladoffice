@@ -103,6 +103,7 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs PDF export writes rendered bytes through the shell export without save receipts`
 - `Docs PDF export returns cancellation without fallback`
 - `Docs PDF export drops renders whose document closed or changed`
+- `Docs PDF export ignores a document replaced while its content loads`
 - `Docs page-image export renders the PDF in memory and writes one PNG or one ZIP`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`

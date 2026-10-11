@@ -56,7 +56,7 @@
   let dialog = $state.raw<DialogState | null>(null)
   const buttons: Partial<Record<StringKey, HTMLButtonElement>> = {}
   const closeMenu = () => props.setDropdown(() => null)
-  const alert = (message: string) => (props.onAlert ?? window.alert)(message)
+  const alert = (message: string) => props.onAlert?.(message)
   $effect(() => {
     const editor = props.editor
     const refresh = () => revision++
@@ -327,7 +327,8 @@
             >
             <button
               disabled={!writable}
-              onclick={() => command(() => insertReferencesIndex(props.editor, t), true)}
+              onclick={() =>
+                command(() => insertReferencesIndex(props.editor, t, props.lang), true)}
               >{t('ribbonInsertIndex')}</button
             >
           </div>{/if}

@@ -387,6 +387,7 @@
               )}
               <div class="list-gallery-title">{t(gallery.title)}</div>
               {#if gallery.kind !== 'multi'}<button
+                  aria-pressed={!format.listBullet && !format.listOrdered}
                   type="button"
                   class={`list-gallery-card list-gallery-none${!format.listBullet && !format.listOrdered ? ' selected' : ''}`}
                   disabled={!bodyWritable}
@@ -413,6 +414,8 @@
               <div class="list-gallery-levels">
                 <span class="list-gallery-title">{t('ribbonChangeListLevel')}</span>
                 {#each Array.from({ length: 9 }, (_, index) => index) as level}<button
+                    aria-pressed={(format.listBullet || format.listOrdered) &&
+                      format.level === level}
                     type="button"
                     class={`list-gallery-level${format.listBullet || format.listOrdered ? '' : ' disabled'}${(format.listBullet || format.listOrdered) && format.level === level ? ' selected' : ''}`}
                     disabled={!bodyWritable || !(format.listBullet || format.listOrdered)}
@@ -538,6 +541,7 @@
               >
                 {#if menu.name === 'spacing'}
                   {#each LINE_SPACINGS as spacing}<button
+                      aria-pressed={format.lineSpacing === spacing}
                       type="button"
                       class:active={format.lineSpacing === spacing}
                       disabled={!writable}

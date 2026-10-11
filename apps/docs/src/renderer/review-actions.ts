@@ -8,7 +8,9 @@
  */
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { nextNoteId, parseDocx, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
+import { nextNoteId, type CommentInfo, type NoteInfo } from '@gladoffice/docx-engine'
+import { currentDocGeneration } from './file-actions'
+import { parseDocxOffThread } from './parse-off-thread'
 import type { ComparisonFile } from '../web/host'
 import type { DocState } from './doc-state'
 import {
@@ -355,10 +357,14 @@ export function clearInks(ctx: ReviewContext): void {
 /** Compare: pick a second .docx and diff it against the open document */
 export async function compareWithFile(ctx: ReviewContext): Promise<void> {
   if (!ctx.doc) return
+  // a result for a document replaced meanwhile is dropped
+  const generation = currentDocGeneration(ctx.editor)
+  const current = () => !ctx.editor?.isDestroyed && currentDocGeneration(ctx.editor) === generation
   try {
     const other = await ctx.pickComparisonFile()
-    if (!other) return
-    const otherParsed = await parseDocx(other.bytes)
+    if (!other || !current()) return
+    const otherParsed = await parseDocxOffThread(other.bytes)
+    if (!current()) return
     const entries = compareParagraphs(
       ctx.editor
         ? editorBlockTexts(ctx.editor.getJSON(), ctx.doc.parsed.blocks)
@@ -367,6 +373,6 @@ export async function compareWithFile(ctx: ReviewContext): Promise<void> {
     )
     ctx.setCompareResult({ otherName: other.name, entries })
   } catch (err) {
-    ctx.setStatus(t('appCompareFailed', { error: String(err) }))
+    if (current()) ctx.setStatus(t('appCompareFailed', { error: String(err) }))
   }
 }

@@ -359,6 +359,18 @@ it('Docs Svelte Insert Table clamps counts and inserts nested tables', async () 
   })
   expect(names).toContain('docNestedTable')
 })
+it('Docs Svelte Insert Bookmark accepts names in every script', async () => {
+  const view = dialog('bookmark')
+  const field = view.target.querySelector<HTMLInputElement>('input')!
+  const names = ['Привет', 'مرحبا', 'नमस्ते', 'สวัสดี', '한국어', 'Ελληνικά_2']
+  for (const name of names) {
+    input(field, name)
+    view.button('ribbonAdd').click()
+    await tick()
+    expect(view.target.querySelector('[role=alert]')).toBeNull()
+  }
+  expect(view.owner.state.doc.firstChild!.attrs.bookmarks).toEqual(names)
+})
 it('Docs Svelte Insert Bookmark validates names adds jumps deletes and inserts references', async () => {
   const view = dialog('bookmark')
   const field = view.target.querySelector<HTMLInputElement>('input')!
@@ -427,6 +439,19 @@ it('Docs Svelte Insert Chart handles all kinds categories series and numeric val
     expect(chart.series).toHaveLength(kind === 'pie' ? 2 : 3)
     expect(chart.series[0].values).toEqual([1234.5, null, null, null])
   }
+})
+it('Docs Svelte Insert Chart reads decimal commas in the UI language', async () => {
+  const view = dialog('chart')
+  flushSync(() => {
+    Object.assign(view.props, { lang: 'de' })
+  })
+  const numbers = view.target.querySelectorAll<HTMLInputElement>('td input')
+  input(numbers[0]!, '1.234,5')
+  input(numbers[1]!, '2,5')
+  view.button('ribbonInsert').click()
+  await tick()
+  const chart = view.owner.state.doc.child(1).attrs.genChart
+  expect(chart.series[0].values.slice(0, 2)).toEqual([1234.5, 2.5])
 })
 it('Docs Svelte Insert retains gallery counts draw mode word art and cover removal', async () => {
   const view = ui()

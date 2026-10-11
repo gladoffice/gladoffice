@@ -313,11 +313,14 @@ provider is configured.
   - `Docs Svelte Styles applies paragraph and character styles with Undo`
   - `Docs Svelte Styles keeps every style reachable when the gallery shrinks`
   - `Docs Svelte Styles pane searches recommended and all styles`
+  - `Docs Svelte Styles pane menu stays on screen, takes focus and gives it back on Escape`
   - `Docs Svelte Styles creates and modifies definitions without losing untouched fields`
   - `Docs Svelte Styles blocks stale edits and retains drafts across languages`
   - `Docs Styles searches all styles, applies to the selection, and saves character formatting`
   - `Docs Styles creates an inherited heading and preserves formatting when its name changes`
   - `Docs Svelte Draw retains independent pen settings and live language focus`
+  - `Docs Svelte Draw exposes ten ink colors and clears only a writable nonempty document`
+    (the swatches are named in words, not hex codes)
   - `Docs Svelte ink normalizes zoom and follows paragraph anchors`
   - `Docs Svelte ink erases vectors and imported images once per gesture`
   - `Docs Svelte ink cancels unfinished gestures and releases observers`

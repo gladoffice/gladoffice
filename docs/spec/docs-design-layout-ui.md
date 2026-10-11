@@ -27,7 +27,8 @@ exact twips and all measurement units; before/after spacing stays in points and
 commits on blur/Enter. Active textbox formatting targets its own schema and Undo
 history. Changing the live selection before blur does not retarget a pending
 field edit; changing its document or editing permission rejects the stale draft.
-Mixed table selections affect only their selected cells. Arrange retains inline
+Mixed table selections affect only their selected cells. A Layout indent or spacing
+field set to zero writes an explicit zero, which overrides the paragraph style. Arrange retains inline
 position, all nine floating image positions and all six wrap modes for supported
 images/textboxes, including original-document position restrictions.
 
@@ -50,6 +51,7 @@ Acceptance criteria (test names):
 - `Svelte Layout validates and persists custom margins and restores both launchers`
 - `Svelte Layout preserves all break commands and image arrangement options`
 - `Svelte Layout fields preserve captured selections, units and isolated Undo`
+- `Svelte Layout writes an explicit zero indent and spacing instead of inheriting`
 - `Svelte Layout keeps the captured value when the live caret has the typed indent`
 - `Svelte Layout formats active textbox and selected table cells without retargeting`
 - `Svelte page setup dialogs reject a draft after editing becomes read-only`

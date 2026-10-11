@@ -459,6 +459,7 @@
                     {t(section === 'b' ? 'ribbonFontsCommon' : 'ribbonFontsSystem')}
                   </div>
                   {#each items as item (item.key)}<button
+                      aria-pressed={item.name === props.fs.fontFamily}
                       type="button"
                       data-font-key={item.key}
                       {@attach previews.row(item.key)}
@@ -505,6 +506,8 @@
           {@const context = session}
           <div data-rb-panel="" class="spacing-menu rb-font-size-menu">
             {#each fontSizeOptions(props.lang) as option (option.name)}<button
+                aria-pressed={!props.fs.fontSizeMixed &&
+                  Math.round(option.pt * 2) === Math.round(props.fs.fontSizePt * 2)}
                 type="button"
                 class:active={!props.fs.fontSizeMixed &&
                   Math.round(option.pt * 2) === Math.round(props.fs.fontSizePt * 2)}
@@ -594,6 +597,7 @@
       <span class="rb-mini-sep"></span>
       <div class="rb-split-wrap">
         <button
+          aria-pressed={!!props.fs.highlight}
           type="button"
           class="rb-icon rb-color-btn"
           class:active={!!props.fs.highlight}
@@ -629,6 +633,7 @@
             </div>
             <div class="color-highlight-grid">
               {#each highlights as highlight}<button
+                  aria-pressed={props.fs.highlight === highlight}
                   type="button"
                   class="color-swatch color-highlight-swatch"
                   class:selected={props.fs.highlight === highlight}
@@ -639,6 +644,7 @@
                 ></button>{/each}
             </div>
             <button
+              aria-pressed={!props.fs.highlight}
               type="button"
               class="color-none color-highlight-none"
               class:selected={!props.fs.highlight}

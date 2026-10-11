@@ -4,6 +4,7 @@ import type { Node as PmNode } from '@tiptap/pm/model'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
 import type { StringKey, TFunc } from '@gladoffice/docs-core/i18n/locale'
 import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
+import { darkPageColor } from '@gladoffice/docs-core/editor/dark-page'
 
 export type StyleMap = ReadonlyMap<string, StyleInfo>
 
@@ -194,7 +195,11 @@ type PreviewCss = Partial<
     | 'textTransform'
     | 'color'
   >
-> & { fontWeight?: number }
+> & {
+  fontWeight?: number
+  /** the colour on a dark card, remapped like the dark page */
+  darkColor?: string
+}
 
 export function stylePreviewCss(info: StyleInfo, docDefaults?: DocDefaults): PreviewCss {
   const d = info.display ?? {}
@@ -212,6 +217,9 @@ export function stylePreviewCss(info: StyleInfo, docDefaults?: DocDefaults): Pre
   if (d.caps === 'small') css.fontVariant = 'small-caps'
   else if (d.caps === 'all') css.textTransform = 'uppercase'
   const color = d.color ?? docDefaults?.color
-  if (color && color !== 'auto') css.color = `#${color}`
+  if (color && color !== 'auto') {
+    css.color = `#${color}`
+    css.darkColor = darkPageColor(css.color)
+  }
   return css
 }

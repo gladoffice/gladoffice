@@ -118,7 +118,11 @@
     // Give the processing label one render before recomputing at original resolution.
     timer = window.setTimeout(async () => {
       timer = null
-      if (!session.valid() || !full) return
+      // the label returns to Apply whenever the dialog stays open
+      if (!session.valid() || !full) {
+        applying = false
+        return
+      }
       try {
         const result = removeBackground(full, tolerance, colors)
         const output = document.createElement('canvas')
@@ -130,6 +134,7 @@
         await session.apply(output.toDataURL('image/png'))
       } catch {
         error = 'ribbonImageProcessFail'
+      } finally {
         applying = false
       }
     }, 30)

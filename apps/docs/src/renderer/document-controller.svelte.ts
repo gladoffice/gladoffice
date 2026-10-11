@@ -16,7 +16,7 @@ import {
 export type { DocumentSaveReceipt } from './document-save-snapshot'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocsHost, DocsOpenFile } from '../web/host'
-import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
 import { createZoomWheelClassifier } from '../../../../packages/ui/src/wheel-zoom'
 import { createDocumentTheme } from './document-preferences.svelte'
 import { applyParagraphStyle } from './style-actions'
@@ -190,6 +190,7 @@ import {
   textHasCjk,
 } from '@gladoffice/docs-core/line-metrics'
 import { SPELLCHECK_KEY, spellcheckEnabled } from './spellcheck-pref'
+import { readLocalPref, writeLocalPref } from './local-pref'
 import { cachedByDoc } from './doc-cache'
 import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
 import type { ListDialogKind } from './list-dialog-model'
@@ -1093,7 +1094,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let showNav = $state.raw((() => localStorage.getItem('gladoffice-docs.showNav') === '1')())
+  let showNav = $state.raw(readLocalPref('gladoffice-docs.showNav') === '1')
   const setShowNav = (
     value: typeof showNav | ((previous: typeof showNav) => typeof showNav),
   ): void => {
@@ -2046,9 +2047,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let tableGridlines = $state.raw(
-    (() => localStorage.getItem('gladoffice-docs.tableGridlines') === '1')(),
-  )
+  let tableGridlines = $state.raw(readLocalPref('gladoffice-docs.tableGridlines') === '1')
   const setTableGridlines = (
     value: typeof tableGridlines | ((previous: typeof tableGridlines) => typeof tableGridlines),
   ): void => {
@@ -2062,7 +2061,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void []
     return () =>
       setTableGridlines((on) => {
-        localStorage.setItem('gladoffice-docs.tableGridlines', on ? '0' : '1')
+        writeLocalPref('gladoffice-docs.tableGridlines', on ? '0' : '1')
         return !on
       })
   })
@@ -2297,26 +2296,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
             reader.readAsDataURL(imageFile)
             return true
           }
-          // bitmap-less web image copy: fetch the referenced image(s) through the
-          // hardened main-process fetcher (SSRF-guarded, CDN headers) and insert
-          if (!imageFile && imageOnlyHtml) {
-            void (async () => {
-              for (const src of htmlImgSrcs.slice(0, 10)) {
-                const ed = editorRef.current
-                if (!ed) return
-                const fetched = await host.fetchImage?.(src)
-                if (disposed || ed.isDestroyed || ed !== editorRef.current) return
-                if (fetched) {
-                  await insertImageFromDataUrl(
-                    ed,
-                    `data:${fetched.mime};base64,${fetched.base64}`,
-                    'Image (pasted)',
-                  )
-                }
-              }
-            })()
-            return true
-          }
+          // a bitmap-less web image copy is never fetched (no third-party
+          // requests); the default paste drops remote images
+          if (!imageFile && imageOnlyHtml) return false
           // text/plain-only Markdown (code blocks, terminals, .md files, LLM
           // output): convert and insert as formatted content instead of literal
           // "## Heading" / "**bold**" characters
@@ -2590,14 +2572,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
   $effect(() => {
     void [showNav]
     return untrack(() => {
-      localStorage.setItem('gladoffice-docs.showNav', showNav ? '1' : '0')
+      writeLocalPref('gladoffice-docs.showNav', showNav ? '1' : '0')
     })
   })
 
   $effect(() => {
     void [editor, spellcheck, spellcheckActive]
     return untrack(() => {
-      localStorage.setItem(SPELLCHECK_KEY, spellcheck ? '1' : '0')
+      writeLocalPref(SPELLCHECK_KEY, spellcheck ? '1' : '0')
       // setOptions (not a direct DOM write): ProseMirror re-applies editorProps
       // attributes on every updateState, so only the props route sticks
       editor.setOptions({
@@ -2974,6 +2956,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       bootHandledRef.current = true
       protectionActions.invalidate()
       const outcome = await loadFileImpl(fileCtxRef.current, result)
+      if (outcome === 'ok') await adoptOpenedBaseline()
       // a failed open with no document yet (boot, or the open that superseded the
       // boot open) must land on blank instead of the "Opening…" screen
       if (outcome === 'failed' && !fileCtxRef.current.doc) await newFileImpl(fileCtxRef.current)
@@ -3280,6 +3263,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const fieldValue = $derived.by(() => {
     void [pageInfo, doc]
+    const locale = DATE_LOCALES[lang]
     return (instr: string): string => {
       const kw = instr.trim().split(/\s+/)[0]?.toUpperCase()
       const now = new Date()
@@ -3287,9 +3271,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         case 'DATE':
         case 'CREATEDATE':
         case 'SAVEDATE':
-          return now.toLocaleDateString('zh-CN')
+          return now.toLocaleDateString(locale)
         case 'TIME':
-          return now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+          return now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
         case 'NUMPAGES':
           return String(pageInfo.total)
         case 'PAGE':
@@ -3581,7 +3565,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         if (!claim()) return
         if (!options.root()?.querySelector('.pv-page')) {
           pending.resolve(false)
-          setStatus(t('appExportPdfFailed', { error: 'pagination preview produced no pages' }))
+          setStatus(t('appExportPdfFailed', { error: t('appExportNoPages') }))
           return
         }
         void exportPdf(pending.take).then(pending.resolve, () => pending.resolve(false))
@@ -4365,6 +4349,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const paginationContext = $derived.by<PaginationContext>(() => {
     void [
+      // page widgets carry UI text (the footnote tooltip)
+      lang,
       doc,
       section,
       sections,
@@ -4580,12 +4566,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         !options.aiAvailable?.()
       )
         return
-      if (
-        localStorage.getItem(AI_REWRITE_ACK_KEY) !== '1' &&
-        !window.confirm(t('ribbonAiRewriteConfirm'))
-      )
+      if (readLocalPref(AI_REWRITE_ACK_KEY) !== '1' && !window.confirm(t('ribbonAiRewriteConfirm')))
         return
-      localStorage.setItem(AI_REWRITE_ACK_KEY, '1')
+      writeLocalPref(AI_REWRITE_ACK_KEY, '1')
       launchAgent('send-preset', { presetId: 'docs.proofread' })
     }
   })
@@ -4627,6 +4610,19 @@ export function createDocumentController(options: DocumentControllerOptions) {
       ? !documentSaveSnapshotsEqual(acknowledgedSave, snapshotFor(context))
       : isDocDirty(context)
   })
+  /** The opened document is the clean baseline: undoing back to it is clean again. */
+  function adoptCleanBaseline() {
+    dirtyRef.current = false
+    pendingSerializations.splice(0, pendingSerializations.length)
+    acknowledgedSave = snapshotFor(fileCtxRef.current)
+    forceRender()
+    host.onDirty(false)
+  }
+  async function adoptOpenedBaseline() {
+    const opened = doc?.parsed
+    await waitForFullContent(editor.view)
+    if (!disposed && !editor.isDestroyed && opened && doc?.parsed === opened) adoptCleanBaseline()
+  }
   async function initializeDocument(input: {
     file: Pick<OfficeFile, 'id' | 'name'>
     docxBytes: Uint8Array
@@ -4670,11 +4666,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
           })
           .run()
       }
-      dirtyRef.current = false
-      pendingSerializations.splice(0, pendingSerializations.length)
-      acknowledgedSave = snapshotFor(fileCtxRef.current)
-      forceRender()
-      host.onDirty(false)
+      adoptCleanBaseline()
       return true
     } finally {
       if (generation === preparedGeneration) {
@@ -4694,8 +4686,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     const snapshot = snapshotFor(context)
     const bytes = await buildDocBytes({ ...context, settleFontSettings: undefined })
     if (disposed || editor.isDestroyed || doc?.parsed !== snapshot.owner)
-      throw new Error('The document changed while saving')
-    if (!bytes) throw new Error('The document is not ready to save')
+      throw new Error(t('appDocsChangedWhileSaving'))
+    if (!bytes) throw new Error(t('appDocsSaveNotReady'))
     const receipt = issueSaveReceipt(snapshot)
     pendingSerializations.push({ bytes, receipt })
     if (pendingSerializations.length > 4) pendingSerializations.shift()
@@ -4825,7 +4817,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
           e.preventDefault()
           void openFile()
         }
-        if ((e.metaKey || e.ctrlKey) && e.key === 'f') {
+        // Ctrl+Alt+F is Insert Footnote
+        if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key === 'f') {
           e.preventDefault()
           if (doc) {
             // bump even when the panel is already open: focus returns to the find box
@@ -5708,6 +5701,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     onInkHighlighter: setInkHighlighter,
     onInkClearAll: clearInks,
     onInsertNote: insertNote,
+    onAlert: (message: string) => setStatus(message),
     onAddSource: (source: SourceInfo) => {
       setSources((prev) => [...prev, source])
       setSourcesDirty(true)

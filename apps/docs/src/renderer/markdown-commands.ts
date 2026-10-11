@@ -473,16 +473,16 @@ export function createMarkdownCommands(
         if (active) {
           tr.removeStoredMark(code)
           tr.removeStoredMark(font)
-        } else
-          tr.setStoredMarks([
-            code.create(),
-            font.create({ font: 'Consolas', fontAscii: 'Consolas' }),
-          ])
+        } else {
+          // other marks (a link) stay; the code font replaces the text font
+          tr.addStoredMark(code.create())
+          tr.addStoredMark(font.create({ font: 'Consolas', fontAscii: 'Consolas' }))
+        }
       } else if (active) {
         tr.removeMark(from, to, code)
         cleanCodeFont(tr, from, to)
       } else {
-        tr.removeMark(from, to)
+        tr.removeMark(from, to, font)
         tr.addMark(from, to, code.create())
         tr.addMark(from, to, font.create({ font: 'Consolas', fontAscii: 'Consolas' }))
       }

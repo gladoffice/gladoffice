@@ -2305,9 +2305,20 @@ th.cell-rev-del {
   max-width: 100%;
   font-size: 15px;
   line-height: 1.15;
-  color: var(--text);
+  color: var(--style-ink, var(--text));
   white-space: nowrap;
   overflow: hidden;
+}
+
+/* a dark card shows the style's colour remapped like the dark page */
+[data-theme='dark'] .style-card-preview {
+  color: var(--style-ink-dark, var(--text));
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not([data-theme='dark']) .style-card-preview {
+    color: var(--style-ink-dark, var(--text));
+  }
 }
 
 /* Styles pane (Word for Mac): docked on the right like the comments pane */

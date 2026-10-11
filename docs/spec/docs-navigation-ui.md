@@ -44,11 +44,14 @@ returning to the document, so the browser retains the target. Repeated jumps
 replace the pending focus handler; editor destruction removes it.
 Shortcut nonces focus the appropriate field, including bookmark select.
 Live language changes retain focus and inputs. Editor replacement and unmount
-release listeners, observers, timers and pending scans.
+release listeners, observers, timers and pending scans. Closing a heading menu
+from inside it (Escape, an action that leaves focus there) returns focus to the
+heading row it was opened from.
 
 Acceptance criteria (test names):
 
 - `Docs Svelte navigation jumps, collapses and restores the editor session`
+- `Docs Svelte navigation opens heading menus from the keyboard and closes on Escape`
 - `Docs Svelte navigation menus change heading levels, insert, select and delete with undo`
 - `Docs Svelte navigation reorders complete subtrees and fences read-only edits`
 - `Docs Svelte navigation searches immediately, follows edits and restores its previous tab`

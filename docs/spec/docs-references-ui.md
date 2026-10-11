@@ -25,8 +25,8 @@ switches. Caption label selection uses a stable translation key so Figure, Table
 Equation remain selected and relabel correctly. Caption numbers count existing SEQ
 fields, including original XML blocks; matching treats labels literally. Index marking
 starts from the selected text and inserts a trimmed XE mark at its captured position,
-clamped to the current document. Index insertion keeps unique sorted terms and the
-existing generated field XML. These editor operations remain undoable and saveable.
+clamped to the current document. Index insertion keeps unique terms, sorted in the
+UI language's collation, and the existing generated field XML. These editor operations remain undoable and saveable.
 
 Every mutation rechecks document availability, explicit permission/read mode and the
 live editor's editable/destroyed state. Menus and dialogs opened before permission
@@ -35,6 +35,8 @@ on replacement. Captured dialog contexts retain the raw document key, so assigni
 the same caller-owned key again preserves the open dialog. Composition Enter never submits. Shared dialogs provide accessible
 names, focus trapping, Escape/backdrop cancellation and focus restoration. Switching
 among all 21 UI languages preserves focused controls, selected options and drafts.
+Ribbon messages (an empty index, missing headings or sources) go to the status line,
+never a native alert.
 Zotero guards all five commands, blocks note fields the existing bridge cannot see,
 prevents duplicate requests, reports existing translated host errors and ignores late
 feedback after disposal, document replacement, visibility or permission loss.
@@ -60,10 +62,12 @@ Acceptance criteria:
 - `Docs Svelte References inserts and updates TOC fields with matching page numbers`
 - `Docs Svelte References preserves an original TOC trailing page break on update`
 - `Docs Svelte References reports missing headings TOC sources and index terms`
+- `References messages go to the status line, not a native alert`
 - `Docs Svelte References inserts notes citations and ordered bibliographies`
 - `Docs Svelte References creates every source type with trimmed unique tags`
 - `Docs Svelte References numbers caption labels from existing sequence fields`
 - `Docs Svelte References marks selected text and inserts a unique sorted index`
+- `the index sorts its entries in the UI language`
 - `Docs Svelte References rechecks permissions in already open menus and dialogs`
 - `Docs Svelte References rejects main-body operations while a subeditor is active`
 - `Docs Svelte References closes stale dialogs after editor or document replacement`

@@ -5,7 +5,9 @@
 This work remains provisional while production 6b acceptance is environment-blocked.
 Filename extensions select docx/docm/dotx/dotm, txt, md/markdown or html/htm,
 case-insensitively. MIME metadata follows the extension. Conflicting OOXML main
-content types are rejected. Macros are opaque preserved parts, never executed.
+content types are rejected. Opening checks only `[Content_Types].xml`; the editor
+parses the body once, in its parse worker. Format, package and converter errors
+reach the shell in the UI language. Macros are opaque preserved parts, never executed.
 Templates retain their identity on open/save/recovery. Explicit copies get new IDs.
 Clean saves are exact; edited archives use the existing engine and retain macro
 payloads, relationships, main content types and unrelated parts.
@@ -20,6 +22,7 @@ extension. Choosing the current format is the same-format Save As above.
 - OOXML to OOXML rewrites the main content type. Macros are kept, as data, only by
   docm and dotm; saving a document with macros as docx or dotx removes the VBA parts
   and their relationships, and the chooser says so before saving (Word's warning).
+  A package without document relationships has no VBA project and converts as is.
 - txt, md and html are lossy: the chooser says so before saving, and the details
   (unsupported marks, nodes, merged cells, images) appear as format conversion notes
   after saving. Unlike a same-format text session, a cross-format conversion never
@@ -87,6 +90,8 @@ Acceptance criteria:
 - `Docs formats resolve source extensions and MIME types without guessing unknown files`
 - `Docs OOXML families preserve main content types and macro parts after editing`
 - `Docs formats reject mismatched OOXML main content types`
+- `Docs formats validate a Word family from its content types without parsing the body`
+- `Docs saves a package without document relationships as a template`
 - `Docs text sessions preserve literal text, encoding, empty lines and edited reopen`
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`
 - `Docs HTML sessions preserve clean bytes and report semantic conversion limits`

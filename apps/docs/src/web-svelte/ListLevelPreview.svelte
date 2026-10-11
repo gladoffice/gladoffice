@@ -4,6 +4,7 @@
   import { formatNumber, type CustomNumberingLevel } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
+  import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
   let {
     levels,
     picSrc,
@@ -24,7 +25,7 @@
       {#if picSrc}<img src={picSrc} alt="" class="list-dialog-preview-pic" />
       {:else}<span
           class="list-dialog-preview-marker"
-          style:font-family={first?.font}
+          style:font-family={first?.font ? cssFontFamily(first.font) : undefined}
           style:color={first?.color ? `#${first.color}` : undefined}
           style:font-weight={first?.bold ? 700 : undefined}
           style:font-style={first?.italic ? 'italic' : undefined}

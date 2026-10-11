@@ -21,6 +21,9 @@ focus target if resizing removes its launcher. Deferred focus never overrides a
 new focus choice or runs after disposal. These changes preserve the document's
 selection and do not write to the document.
 
+A card preview shows the style's own colour; on a dark card (the dark theme) that
+colour is remapped like the dark page, so black text stays readable.
+
 Acceptance criteria (test names):
 
 - `Style gallery hides clipped inline cards from keyboard and accessibility without removing layout`
@@ -28,6 +31,7 @@ Acceptance criteria (test names):
 - `Style gallery restores cards after width, language and density changes`
 - `Style gallery measures the complete first row in RTL`
 - `Style gallery moves clipped card and removed launcher focus to visible controls`
+- `style previews keep authored colours readable on a dark card`
 - `Style gallery preserves a newer focus choice and cancels deferred focus on disposal`
 - `Style gallery Escape restores visible focus after its overflow launcher disappears`
 

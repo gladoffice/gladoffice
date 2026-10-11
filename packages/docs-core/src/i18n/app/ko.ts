@@ -545,4 +545,12 @@ export const ko = {
   appDocsStillOpening: '문서를 아직 여는 중입니다. 로드가 완료된 후 다시 저장해 보세요.',
   appDocsClosed: '이 문서는 닫혀 있습니다.',
   appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
+  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
+  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
+  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
+  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appExportNoPages: 'The page preview has no pages to export.',
 } satisfies Record<keyof typeof zh, string>

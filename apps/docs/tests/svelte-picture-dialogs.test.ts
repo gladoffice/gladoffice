@@ -107,15 +107,20 @@ function key(target: EventTarget, value: string, extras = {}) {
     ),
   )
 }
-function drag(host: HTMLElement, handle: string, dx: number, dy: number) {
+function pointer(type: string, init: PointerEventInit) {
+  return typeof PointerEvent === 'function'
+    ? new PointerEvent(type, init)
+    : Object.assign(new MouseEvent(type, init), { pointerType: init.pointerType })
+}
+function drag(host: HTMLElement, handle: string, dx: number, dy: number, pointerType = 'mouse') {
   flushSync(() => {
     host
       .querySelector(`[data-crop-handle="${handle}"]`)!
       .dispatchEvent(
-        new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 0, clientY: 0 }),
+        pointer('pointerdown', { bubbles: true, button: 0, clientX: 0, clientY: 0, pointerType }),
       )
-    window.dispatchEvent(new MouseEvent('mousemove', { clientX: dx, clientY: dy }))
-    window.dispatchEvent(new MouseEvent('mouseup'))
+    window.dispatchEvent(pointer('pointermove', { clientX: dx, clientY: dy, pointerType }))
+    window.dispatchEvent(pointer('pointerup', { pointerType }))
   })
 }
 it('crop geometry preserves bounds for every handle and tiny images', () => {
@@ -153,6 +158,16 @@ it.each(['png', 'jpeg'])(
     expect(props.onApply).toHaveBeenCalledTimes(1)
   },
 )
+it('Svelte Crop drags its handles with touch and pen as well as a mouse', () => {
+  for (const pointerType of ['touch', 'pen']) {
+    const { host } = render(Crop)
+    loaded(1000, 800)
+    const box = host.querySelector<HTMLElement>('[data-crop-handle="move"]')!
+    const before = box.getAttribute('style')
+    drag(host, 'se', -50, -40, pointerType)
+    expect(box.getAttribute('style')).not.toBe(before)
+  }
+})
 it('Svelte Crop scopes Enter, traps focus and restores the opener on cancellation', async () => {
   const opener = document.body.appendChild(document.createElement('button'))
   opener.focus()
@@ -290,6 +305,19 @@ it.each(['cancel', 'escape', 'unmount', 'stale'] as const)(
     expect(put).toHaveBeenCalledTimes(paints)
   },
 )
+it('Svelte Cutout leaves Processing when its apply cannot run', async () => {
+  vi.useFakeTimers()
+  let allowed = true
+  const { host, props } = render(Cutout, { canApply: () => allowed })
+  loaded()
+  click(host)
+  expect(host.querySelector('.primary')!.textContent).toBe(translate('en', 'ribbonProcessing'))
+  allowed = false
+  await vi.advanceTimersByTimeAsync(30)
+  flushSync()
+  expect(props.onApply).not.toHaveBeenCalled()
+  expect(host.querySelector('.primary')!.textContent).toBe(translate('en', 'ribbonApply'))
+})
 it.each([Crop, Cutout])(
   'Svelte picture dialogs show load and processing errors without applying',
   async (component) => {

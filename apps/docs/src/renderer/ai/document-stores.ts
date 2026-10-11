@@ -106,15 +106,18 @@ export function storesChanged(patch: DocsStorePatch): boolean {
 
 const ID_ARRAYS = new Set<DocsStoreKey>(['comments', 'footnotes', 'endnotes'])
 const KEYED_RECORDS = new Set<DocsStoreKey>(['styleUpserts', 'sectionHfEdits', 'hfLinks'])
-function rebaseKeyedStore(
+/**
+ * Applies a patch on top of later manual store edits. A value or keyed entry the user
+ * changed since the patch was made keeps the user's version, so an undo never fails.
+ */
+function rebaseStore(
   key: DocsStoreKey,
   current: unknown,
   before: unknown,
   after: unknown,
-): { value: unknown } | null {
+): unknown {
   const arrays = ID_ARRAYS.has(key)
-  if (!arrays && !KEYED_RECORDS.has(key))
-    return equalStoreValue(current, before) ? { value: after } : null
+  if (!arrays && !KEYED_RECORDS.has(key)) return equalStoreValue(current, before) ? after : current
   const asMap = (value: unknown): Map<string, unknown> =>
     arrays
       ? new Map((value as Array<{ id: string }>).map((entry) => [entry.id, entry]))
@@ -124,24 +127,24 @@ function rebaseKeyedStore(
   const live = asMap(current)
   for (const id of new Set([...old.keys(), ...next.keys()])) {
     if (equalStoreValue(old.get(id), next.get(id)) && old.has(id) === next.has(id)) continue
-    if (live.has(id) !== old.has(id) || !equalStoreValue(live.get(id), old.get(id))) return null
+    if (live.has(id) !== old.has(id) || !equalStoreValue(live.get(id), old.get(id))) continue
     if (next.has(id)) live.set(id, structuredClone(next.get(id)))
     else live.delete(id)
   }
-  return { value: arrays ? [...live.values()] : Object.fromEntries(live) }
+  return arrays ? [...live.values()] : Object.fromEntries(live)
 }
 
 /** Only writes are compared, so untouched later manual stores survive selective undo. */
 export function applyDocsStorePatch(
   current: DocsStoreSnapshot,
   patch: DocsStorePatch,
-): DocsStoreSnapshot | null {
+): DocsStoreSnapshot {
   const next = structuredClone(current)
   for (const key of VALUE_KEYS) {
     if (equalStoreValue(patch.before[key], patch.after[key])) continue
-    const rebased = rebaseKeyedStore(key, current[key], patch.before[key], patch.after[key])
-    if (!rebased) return null
-    ;(next as Record<string, unknown>)[key] = structuredClone(rebased.value)
+    ;(next as Record<string, unknown>)[key] = structuredClone(
+      rebaseStore(key, current[key], patch.before[key], patch.after[key]),
+    )
   }
   for (const key of DIRTY_KEYS) {
     if (equalStoreValue(patch.before[key], patch.after[key])) continue
@@ -194,25 +197,13 @@ export function installDocsStoreHistory(editor: Editor, authority: DocsStoreAuth
   const key = new PluginKey('gladofficeDocsStores')
   const plugin = new Plugin({
     key,
-    filterTransaction(tr) {
-      let next = authority.capture()
-      for (const step of tr.steps)
-        if (step instanceof DocsStoreStep) {
-          const applied = applyDocsStorePatch(next, step.patch)
-          if (!applied) return false
-          next = applied
-        }
-      return true
-    },
     state: {
       init: () => null,
       apply(tr) {
         let next: DocsStoreSnapshot | null = null
         for (const step of tr.steps)
-          if (step instanceof DocsStoreStep) {
+          if (step instanceof DocsStoreStep)
             next = applyDocsStorePatch(next ?? authority.capture(), step.patch)
-            if (!next) throw new Error('Docs store transaction lost its preflight.')
-          }
         if (next) authority.install(next)
         return null
       },

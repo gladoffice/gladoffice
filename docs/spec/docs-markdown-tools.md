@@ -48,7 +48,8 @@ as the equivalent operation. Compound Markdown blocks retain their core-defined
 logical extent and do not split accidentally during reordering.
 
 Menus and gutters use fixed viewport coordinates, clamp to the viewport and
-reposition or close on scroll/resize. Toolbar controls wrap on narrow screens and
+reposition or close on scroll/resize; scrolling inside a menu (a long slash list)
+keeps it open. Toolbar controls wrap on narrow screens and
 use shared theme tokens. Language changes update labels in place across all 21
 languages without replacing controls, editing content, selection or focus. RTL
 languages use RTL control layout. Disposing the component removes its editor and
@@ -61,6 +62,7 @@ Acceptance criteria (test names):
 - `Markdown tools disable unsupported documents and active subeditors`
 - `Markdown tools reject permission document and editor changes before activation`
 - `Markdown slash commands filter and apply without leaving query text`
+- `Markdown slash menu stays open while its own list scrolls`
 - `Markdown slash keyboard navigation wraps and Escape preserves authored text`
 - `Markdown slash commands ignore composition and modified keys`
 - `Markdown slash commands refuse stale selection switches`

@@ -7,6 +7,7 @@
   import iconEditor from '../renderer/assets/icon-editor.png'
   import iconTranslate from '../renderer/assets/icon-translate.png'
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
+  import { readLocalPref, writeLocalPref } from '../renderer/local-pref'
   import Icon from './ReviewIcon.svelte'
   let props: ReviewProps = $props()
   const t: TFunc = (key, values) => translate(props.lang, key, values)
@@ -46,9 +47,9 @@
     if (!props.aiAvailable || !loaded || props.readOnly || props.isProtected) return
     if (!props.editor.state.selection.empty) props.onAiPreset(selection)
     else {
-      if (localStorage.getItem(AI_REWRITE_ACK_KEY) !== '1') {
+      if (readLocalPref(AI_REWRITE_ACK_KEY) !== '1') {
         if (!window.confirm(t('ribbonAiRewriteConfirm'))) return
-        localStorage.setItem(AI_REWRITE_ACK_KEY, '1')
+        writeLocalPref(AI_REWRITE_ACK_KEY, '1')
       }
       props.onAiPreset(whole)
     }

@@ -175,6 +175,14 @@ it('Markdown files retain frontmatter, encoding, BOM and line endings', async ()
   }
 })
 
+it('Markdown frontmatter round trips without adding a blank line', async () => {
+  for (const source of ['---\ntitle: x\n---\n# Title\n', '---\ntitle: x\n---\n\n# Title\n']) {
+    const view = await open(source)
+    view.editor.commands.insertContentAt(1, 'New ')
+    expect((await view.save()).markdown).toBe(source.replace('# Title', '# New Title'))
+  }
+})
+
 it('Markdown metadata survives edits, moves and undo', async () => {
   const view = await open('First\n\n```js\ncode();\n```\n')
   view.editor.commands.setTextSelection(view.editor.state.doc.firstChild!.nodeSize + 1)

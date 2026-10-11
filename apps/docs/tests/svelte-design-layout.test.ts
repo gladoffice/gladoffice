@@ -263,6 +263,18 @@ it('Svelte page palette preserves selected swatches, arrow focus and live labels
   expect(view.props.onPick).toHaveBeenCalledOnce()
 })
 
+it('Svelte ribbon menus expose the current choice with aria-pressed, not only colour', () => {
+  const view = layout()
+  flushSync(() => {
+    view.props.section = { ...view.props.section!, orientation: 'landscape' }
+  })
+  menu(view.target, 'orient')
+  expect(choices(view.target).map((button) => button.getAttribute('aria-pressed'))).toEqual([
+    'false',
+    'true',
+  ])
+})
+
 it('Svelte Layout retains all page setup presets, captions and section scopes', () => {
   setMeasurementUnit('cm')
   const view = layout()
@@ -464,6 +476,29 @@ it('Svelte Layout fields preserve captured selections, units and isolated Undo',
   blur(spacing)
   expect(editor.state.doc.child(1).attrs.spaceBefore).toBe(240)
   expect(editor.state.doc.child(0).attrs.spaceBefore).toBeNull()
+})
+
+it('Svelte Layout writes an explicit zero indent and spacing instead of inheriting', () => {
+  setMeasurementUnit('in')
+  const editor = makeEditor({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        attrs: { indentLeft: 720, spaceAfter: 240 },
+        content: [{ type: 'text', text: 'Styled' }],
+      },
+    ],
+  })
+  editor.commands.setTextSelection(2)
+  const view = layout(editor)
+  const indent = input(view.target, 'Indent Left')
+  type(indent, '0')
+  blur(indent)
+  const spacing = input(view.target, translate('en', 'ribbonSpaceAfter'))
+  type(spacing, '0')
+  blur(spacing)
+  expect(editor.state.doc.child(0).attrs).toMatchObject({ indentLeft: 0, spaceAfter: 0 })
 })
 
 it('Svelte Layout formats active textbox and selected table cells without retargeting', () => {

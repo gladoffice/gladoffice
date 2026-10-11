@@ -66,8 +66,11 @@ as one loading operation. Metadata installation is excluded from history and the
 initial dirty baseline is captured afterward. Markdown keeps its original source
 and saved file identity in its host session, independently of that DOCX backing
 archive. The controller rejects stale and disposed initialization results.
+A DOCX opened at boot takes the same clean baseline once its content is complete,
+so undoing back to the opened document reports it clean to the shell.
 
 - `Docs prepared import installs enriched content before its clean baseline`
+- `Docs browser entry reports clean after undoing back to the opened DOCX`
 - `Docs prepared import cannot replace a disposed controller`
 
 While mounted, the controller publishes `window.__gladofficeDocs` (the live editor, its
@@ -101,6 +104,13 @@ AI preset, including retained callbacks invoked after read mode changes.
 
 - `Docs root shortcuts preserve composing text and alignment`
 - `Docs proofreading refuses read mode before confirmation or an AI preset`
+
+Ctrl+Alt+F inserts a footnote and never also opens Find. DATE and TIME fields are
+formatted in the UI language. Errors the controller throws (a save that raced an
+edit, an unready document) carry UI-language messages.
+
+- `Ctrl+Alt+F inserts a footnote without opening Find`
+- `DATE and TIME fields use the UI language`
 
 Following an external hyperlink (Ctrl/Cmd+click, or Open Hyperlink) opens it in a new
 browsing context without an opener or referrer, so the linked page cannot reach or

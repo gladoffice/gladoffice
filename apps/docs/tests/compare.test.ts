@@ -10,8 +10,23 @@ import {
   summarize,
 } from '@gladoffice/docs-core/editor/compare'
 import { compareWithFile, type ReviewContext } from '../src/renderer/review-actions'
+import { noteDocumentSwapped } from '../src/renderer/file-actions'
 
-afterEach(() => vi.unstubAllGlobals())
+const offThread = vi.hoisted(() => ({ before: (): void => {} }))
+vi.mock('../src/renderer/parse-off-thread', async () => {
+  const engine = await import('@gladoffice/docx-engine')
+  return {
+    parseDocxOffThread: vi.fn(async (bytes: Uint8Array) => {
+      offThread.before()
+      return engine.parseDocx(bytes)
+    }),
+  }
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  offThread.before = () => {}
+})
 
 describe('editorBlockTexts', () => {
   it('includes an unsaved paragraph on the current-document side', () => {
@@ -124,6 +139,25 @@ describe('compareParagraphs', () => {
     expect(compareParagraphs([], ['x'])[0].kind).toBe('added')
     expect(compareParagraphs(['x'], [])[0].kind).toBe('removed')
   })
+})
+
+it('Docs Compare parses off the UI thread and drops a result for a replaced document', async () => {
+  const { parseDocxOffThread } = await import('../src/renderer/parse-off-thread')
+  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Saved</w:t></w:r></w:p>' })
+  const parsed = await parseDocx(bytes)
+  const editor = { getJSON: () => ({ type: 'doc', content: [] }), isDestroyed: false }
+  const ctx = {
+    pickComparisonFile: async () => ({ name: 'original.docx', bytes }),
+    doc: { parsed },
+    editor,
+    setCompareResult: vi.fn(),
+    setStatus: vi.fn(),
+  } as unknown as ReviewContext
+  offThread.before = () => noteDocumentSwapped(editor as never)
+  await compareWithFile(ctx)
+  expect(parseDocxOffThread).toHaveBeenCalled()
+  expect(ctx.setCompareResult).not.toHaveBeenCalled()
+  expect(ctx.setStatus).not.toHaveBeenCalled()
 })
 
 it('Docs Compare cancellation and picker failures preserve the document', async () => {

@@ -10,6 +10,7 @@
     HIGHLIGHTER_WIDTHS,
     type InkPenSettings,
   } from '../renderer/ink-controls'
+  import { COLOR_NAME_KEYS } from '../renderer/ribbon-color-model'
   import Icon from './DrawIcon.svelte'
   let {
     hasDoc,
@@ -100,8 +101,8 @@
           class={`ink-swatch ${active.color === hex ? 'active' : ''}`}
           aria-pressed={active.color === hex}
           style:background={`#${hex}`}
-          data-tip={`#${hex}`}
-          aria-label={`#${hex}`}
+          data-tip={t(COLOR_NAME_KEYS[hex])}
+          aria-label={t(COLOR_NAME_KEYS[hex])}
           disabled={!hasDoc}
           onclick={() => setActive({ ...active, color: hex })}
         ></button>

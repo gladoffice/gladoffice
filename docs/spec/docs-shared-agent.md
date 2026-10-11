@@ -12,8 +12,9 @@ API is exposed to document tools.
 
 Inspect captures the document context, the policy and the selection. A captured
 selection is never replaced when composer focus collapses the live one; it maps
-through the run's own edits and expires on source replacement, explicit release
-and disposal. Read operations use the live document.
+through every later change of the document (the run's own edits extend it over text
+inserted at its edges, the user's typing never does) and expires on source
+replacement, explicit release and disposal. Read operations use the live document.
 
 Writes prepare on an isolated real Docs editor using the canonical core executor,
 then install the resulting steps on the live editor in one transaction. Failed
@@ -57,7 +58,10 @@ body steps in the same normal transaction. The history plugin outlives the panel
 and provider so ordinary undo/redo remains available after adapter disposal.
 Snapshots cover comments, notes, all header/footer variants and section links,
 sections and dirty metadata, style definitions, complete watermark state, and the
-other FileActionContext content stores. Only changed values are installed.
+other FileActionContext content stores. Only changed values are installed. A store
+value or comment/note/style entry the user changed after the patch keeps the user's
+version when the patch is undone or redone; the undo itself never fails. Transactions
+without a store step never snapshot the stores.
 
 One run is one undo group. The first edit of a run starts a new ProseMirror
 history event; later edits of the same run join it, as long as the history and
@@ -92,6 +96,9 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 - `Undo run answers not-latest after a later manual edit`
 - `body tools preserve track changes and mapped edit queues`
 - `a manual edit while a tool prepares refuses the call`
+- `a captured selection follows manual edits made before and between tool calls`
+- `a manual comment edit after an AI run keeps it and still lets older edits undo`
+- `ordinary typing never snapshots the external stores`
 - `Stop settles an uncooperative writer and its late result cannot edit`
 - `picture tools resolve only explicit run attachments and never arbitrary URLs`
 - `external store tools commit real controller state and one normal undo group`

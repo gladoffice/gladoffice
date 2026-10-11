@@ -23,10 +23,10 @@
     onSaveAs: () => void
     onError: (error: unknown) => void
   } = $props()
-  let extraItems = $state<ReturnType<typeof documentFileItems>>([])
-  $effect(() => {
+  // the command labels come from the module translator, so it follows `lang` first
+  const extraItems = $derived.by(() => {
     setModuleLang(lang)
-    extraItems = (commands ? documentFileItems(commands) : []).map((item) => ({
+    return (commands ? documentFileItems(commands) : []).map((item) => ({
       ...item,
       disabled: item.disabled || (!canSave && item.document),
       onSelect: () =>

@@ -249,14 +249,15 @@
       ranges.map((range) => ({
         op: 'setParagraphAttrs',
         target: { range },
-        attrs: { [attr]: twips || null },
+        // an explicit zero overrides the style; only an emptied field inherits
+        attrs: { [attr]: twips },
       })),
       { focus: false },
     )
     target.editor.view.dispatch(closeHistory(target.editor.state.tr))
     // Arrow steps keep their captured ranges; only our own document change is accepted.
     fieldTarget = { ...target, state: target.editor.state }
-    fieldValues = { ...fieldValues, [attr]: twips || null }
+    fieldValues = { ...fieldValues, [attr]: twips }
   }
   function releaseField(event: FocusEvent) {
     const target = fieldTarget
@@ -306,6 +307,7 @@
         : undefined}
     >
       {#if validCustom}<button
+          aria-pressed={marginsActive(validCustom)}
           disabled={!menuEnabled}
           class:active={marginsActive(validCustom)}
           onclick={() => {
@@ -313,6 +315,7 @@
           }}><b>{t('ribbonMarginLastCustom')}</b><span>{marginCaption(validCustom)}</span></button
         >{/if}
       {#each MARGIN_PRESETS as margins}<button
+          aria-pressed={marginsActive(margins)}
           disabled={!menuEnabled ||
             !section ||
             !marginsFitPage(margins, section.pageWidth, section.pageHeight)}
@@ -335,6 +338,7 @@
       onClose={close}
     >
       {#each ['portrait', 'landscape'] as orientation}<button
+          aria-pressed={section?.orientation === orientation}
           disabled={!menuEnabled}
           class:active={section?.orientation === orientation}
           onclick={() => setOrientation(orientation as SectionSettings['orientation'])}
@@ -353,6 +357,7 @@
       scroll
     >
       {#each PAPER_SIZES as paper}<button
+          aria-pressed={activePaper === paper.key}
           disabled={!menuEnabled}
           class:active={activePaper === paper.key}
           onclick={() => setPaper(paper.w, paper.h)}
@@ -374,6 +379,7 @@
       onClose={close}
     >
       {#each [1, 2, 3] as count}<button
+          aria-pressed={section?.columns === count}
           disabled={!menuEnabled}
           class:active={section?.columns === count}
           onclick={() =>
@@ -465,12 +471,14 @@
       onClose={close}
     >
       <button
+        aria-pressed={!currentWrap}
         disabled={!objectEnabled || !canPosition}
         class:active={!currentWrap}
         onclick={() => applyWrap(null)}><b>{t('appWrapInline')}</b></button
       >
       <div class="pos-grid">
         {#each ['top', 'center', 'bottom'] as v}{#each ['left', 'center', 'right'] as h}<button
+              aria-pressed={protectedAttrs.imagePosH === h && protectedAttrs.imagePosV === v}
               disabled={!objectEnabled || !canPosition}
               class={`pos-cell ph-${h} pv-${v}${protectedAttrs.imagePosH === h && protectedAttrs.imagePosV === v ? ' active' : ''}`}
               data-tip={t('ribbonPosition')}
@@ -491,6 +499,7 @@
       onClose={close}
     >
       {#each WRAP_OPTIONS as option}<button
+          aria-pressed={currentWrap === option.value}
           disabled={!objectEnabled || !canWrap}
           class:active={currentWrap === option.value}
           onclick={() => applyWrap(option.value)}><b>{t(option.labelKey)}</b></button

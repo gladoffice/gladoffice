@@ -163,7 +163,7 @@
       lang,
       source,
     })
-    const closeButton = root.querySelector<HTMLButtonElement>('.pv-close')
+    const closeButton = root.querySelector<HTMLButtonElement>('.pv-dismiss')
     if (!suppressEscape) closeButton?.focus({ preventScroll: true })
     return () => {
       if (
@@ -259,7 +259,7 @@
       class="pv-close"
       data-tip={t('appPvExportTip')}
       onclick={onExportPdf}>{t('appExportPdf')}</button
-    ><button class="pv-close" onclick={onClose}>{t('appClose')}</button>
+    ><button class="pv-close pv-dismiss" onclick={onClose}>{t('appClose')}</button>
   </div>
   <svelte:element this={"style"}
     >{scopePreviewCss(pinnedCloneCss(slices.length), previewId)}</svelte:element

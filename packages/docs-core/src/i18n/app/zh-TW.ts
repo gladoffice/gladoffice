@@ -505,4 +505,12 @@ export const zhTW = {
   appDocsStillOpening: '文件仍在開啟中。請在載入完成後再次嘗試儲存。',
   appDocsClosed: '此文件已關閉。',
   appDocsSaveAsUnsupported: 'Docs 無法另存為 {format}。',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
+  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
+  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
+  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
+  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appExportNoPages: 'The page preview has no pages to export.',
 } satisfies Record<keyof typeof zh, string>

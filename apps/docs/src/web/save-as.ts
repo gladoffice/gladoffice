@@ -7,6 +7,7 @@ import type { SaveFormat } from '@gladoffice/platform'
 import { markdownToHtml } from '@gladoffice/markdown-docx'
 import { exportMarkdownFile, type MarkdownDiagnostic } from '../renderer/markdown-files'
 import {
+  DocsFormatError,
   docsMainContentType,
   docsMimeType,
   isDocsFamily,
@@ -134,7 +135,9 @@ async function lossyMarkdown(document: JSONContent): Promise<DocsEncoded> {
   )
   if (!exported.ok) {
     const details = exported.diagnostics.map((item) => item.code).join(', ')
-    throw new Error(`Markdown conversion failed: ${details}`)
+    throw new DocsFormatError(`Markdown conversion failed: ${details}`, 'appDocsConversionFailed', {
+      details,
+    })
   }
   return { bytes: exported.bytes, diagnostics: exported.diagnostics }
 }
@@ -181,11 +184,12 @@ async function repackage(bytes: Uint8Array, target: DocsFamily): Promise<DocsEnc
   const types = await xmlPart(zip, '[Content_Types].xml')
   const overrides = [...types.document.getElementsByTagNameNS('*', 'Override')]
   const main = overrides.find((node) => node.getAttribute('PartName') === '/word/document.xml')
-  if (!main) throw new Error('The document has no main part.')
+  if (!main) throw new DocsFormatError('The document has no main part.', 'appDocsInvalidPackage')
   let changed = main.getAttribute('ContentType') !== docsMainContentType(target)
   main.setAttribute('ContentType', docsMainContentType(target))
   const diagnostics: MarkdownDiagnostic[] = []
-  if (!macroFormats.has(target)) {
+  // a package without document relationships has no VBA project to drop
+  if (!macroFormats.has(target) && zip.file('word/_rels/document.xml.rels')) {
     const rels = await xmlPart(zip, 'word/_rels/document.xml.rels')
     const removed = new Set<string>()
     for (const relationship of [...rels.document.getElementsByTagNameNS('*', 'Relationship')]) {
@@ -225,7 +229,10 @@ async function xmlPart(zip: JSZip, path: string) {
   const text = (await zip.file(path)?.async('string')) ?? ''
   const document = new DOMParser().parseFromString(text, 'application/xml')
   if (document.getElementsByTagName('parsererror').length)
-    throw new Error(`The document part ${path} is not valid XML.`)
+    throw new DocsFormatError(
+      `The document part ${path} is not valid XML.`,
+      'appDocsInvalidPackage',
+    )
   const prolog = /^<\?xml[^>]*\?>\s*/.exec(text)?.[0] ?? ''
   return {
     document,

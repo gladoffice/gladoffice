@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { closeHistory } from '@tiptap/pm/history'
 import type { Reply } from '@gladoffice/platform'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { runtimeRoot } from './document-runtime-harness.svelte'
@@ -149,6 +150,40 @@ it('a later manual store change makes Undo run not-latest without changing anyth
   expect(await f.undo()).toBe('not-latest')
   expect(captureDocsStores(f.controller.fileCtxRef.current)).toEqual(before)
   expect(f.controller.editor.getJSON()).toEqual(body)
+})
+
+it('a manual comment edit after an AI run keeps it and still lets older edits undo', async () => {
+  const f = await fixture()
+  const editor = f.controller.editor
+  value(await f.adapter.surface.endRun({ runId: 'run' }))
+  editor.view.dispatch(closeHistory(editor.state.tr.insertText('Mine ', 1)))
+  value(await f.adapter.surface.beginRun({ runId: 'run2', attachmentIds: [] }))
+  const added = value(
+    await f.adapter.surface.execute({
+      runId: 'run2',
+      call: { id: 'c', name: 'add_comment', input: { blockIndex: 1, comment: 'AI note' } },
+    }),
+  )
+  expect(added.isError, added.output).not.toBe(true)
+  value(await f.adapter.surface.endRun({ runId: 'run2' }))
+  flushSync()
+  expect(f.controller.comments).toHaveLength(1)
+  const edited = { ...f.controller.comments[0], text: 'AI note, edited by me' }
+  f.controller.setComments([edited])
+  flushSync()
+  // undo the AI run, then the user's own earlier typing
+  expect(editor.commands.undo()).toBe(true)
+  expect(editor.commands.undo()).toBe(true)
+  flushSync()
+  expect(editor.state.doc.child(0).textContent).toBe('Alpha source.')
+  expect(f.controller.comments).toEqual([edited])
+})
+
+it('ordinary typing never snapshots the external stores', async () => {
+  const f = await fixture()
+  const capture = vi.spyOn(f.stores, 'capture')
+  for (const letter of 'abc') f.controller.editor.commands.insertContentAt(1, letter)
+  expect(capture).not.toHaveBeenCalled()
 })
 
 it('section break preparation never schedules the manual UI save route and serializes real section content', async () => {

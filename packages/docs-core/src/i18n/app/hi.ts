@@ -521,4 +521,12 @@ export const hi = {
   appDocsStillOpening: 'दस्तावेज़ अभी खुल रहा है। लोड होने के बाद फिर से सहेजने का प्रयास करें।',
   appDocsClosed: 'यह दस्तावेज़ बंद है।',
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',
+  // English placeholders pending translation
+  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
+  appDocsSaveNotReady: 'The document is not ready to save yet.',
+  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
+  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
+  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
+  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appExportNoPages: 'The page preview has no pages to export.',
 } satisfies Record<keyof typeof zh, string>

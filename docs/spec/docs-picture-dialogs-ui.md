@@ -9,7 +9,8 @@ all labels and update while a dialog is open. Shared Dialog provides focus trapp
 Escape, outside dismissal and return focus. Chrome colors use theme tokens; exported
 pixels never depend on the theme.
 
-Crop preserves eight drag handles and movement within the image. Its preview fits
+Crop preserves eight drag handles and movement within the image; a mouse, a finger
+or a pen drags them (pointer events). Its preview fits
 the viewport without enlarging the source; even images smaller than the minimum
 16-pixel crop handle spacing remain bounded. Enter applies only within this dialog,
 excluding composition and Cancel. Cropping uses source-resolution coordinates and
@@ -25,8 +26,9 @@ original-image patch identity, updates height to the new aspect ratio, and clear
 the old OOXML crop/fill window. Each replacement is one undoable operation.
 
 Cancel, Escape, unmount and stale data invalidate pending loads, preview frames and
-deferred processing. Cancellation remains available during processing. A callback
-cannot run twice. Cancelling a still-valid picture dialog restores focus through
+deferred processing. Cancellation remains available during processing, and a
+dialog that stays open after an apply that could not run shows Apply again, never
+a lasting Processing. A callback cannot run twice. Cancelling a still-valid picture dialog restores focus through
 the owning editor view before removing the modal, preserving its NodeSelection
 and Picture Format context in browsers whose native contenteditable focus would
 otherwise place a body caret. Passive disposal or an invalid target does not
@@ -43,6 +45,8 @@ Acceptance tests:
 - `Svelte picture dialogs reject stale sources, documents and permissions`
 - `Svelte Cutout previews and applies the same border colors at full resolution`
 - `Svelte Cutout cancels deferred processing and preview frames`
+- `Svelte Cutout leaves Processing when its apply cannot run`
+- `Svelte Crop drags its handles with touch and pen as well as a mouse`
 - `Svelte picture dialogs show load and processing errors without applying`
 - `picture replacement preserves image identity and is one undoable operation`
 - `picture replacement rejects stale targets before and after decode`

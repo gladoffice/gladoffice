@@ -59,7 +59,8 @@
     )
   }
   function close() {
-    if (finished || disposed) return
+    // an OK the host did not close (it refused or threw) still leaves Cancel and Escape
+    if (disposed) return
     finished = true
     onClose()
   }

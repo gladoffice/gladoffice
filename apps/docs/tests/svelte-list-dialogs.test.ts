@@ -353,6 +353,20 @@ it.each(['restart', 'continue', 'advance'] as const)(
   },
 )
 
+it('Svelte list dialogs still close after an OK the host did not close', () => {
+  const close = vi.fn()
+  const view = render(AdjustListIndentsDialog, {
+    level: base,
+    // the host keeps the dialog open (it refused the values)
+    onApply: vi.fn(),
+    onClose: close,
+    lang: 'en',
+  })
+  click(button(view.target, 'ribbonOk'))
+  click(button(view.target, 'ribbonCancel'))
+  expect(close).toHaveBeenCalledOnce()
+})
+
 it('Svelte list indents preserves positions, suffix and optional tab stops', () => {
   const apply = vi.fn()
   const view = render(AdjustListIndentsDialog, {
