@@ -135,6 +135,21 @@ describe('Code & Text chrome', () => {
     handle.dispose()
   })
 
+  it('closing one editor leaves the print frame of another in the same page', async () => {
+    const printed = await open(file('a.md', '# Printed'))
+    const other = await open(file('b.md', '# Other'))
+    printed.host.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    flushSync()
+    ;[...printed.host.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+      .find((b) => b.textContent?.startsWith('Print…'))!
+      .click()
+    await vi.waitFor(() => expect(document.querySelector('iframe.code-print')).not.toBeNull())
+    other.handle.dispose()
+    expect(document.querySelector('iframe.code-print')).not.toBeNull()
+    printed.handle.dispose()
+    expect(document.querySelector('iframe.code-print')).toBeNull()
+  })
+
   it('the preview frame never runs script', async () => {
     const { host, handle } = await open(file('a.md', '# A'))
     const sandbox = host.querySelector('.code-preview iframe')!.getAttribute('sandbox')!

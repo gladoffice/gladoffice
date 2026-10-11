@@ -197,7 +197,7 @@
     onView(view)
     return () => {
       view?.destroy()
-      document.querySelector('iframe.code-print')?.remove()
+      printFrame?.remove()
     }
   })
 
@@ -228,10 +228,12 @@
   // Prints from a hidden frame: same origin so the page can call print(), but
   // sandboxed without scripts, and the document's own CSP blocks every load
   // except our own fonts.
+  // this editor's own print frame; another editor in the page keeps its own
+  let printFrame: HTMLIFrameElement | undefined
   async function print(): Promise<void> {
     const [loaded] = await Promise.all([mathFor(current), drawDiagrams(current)])
-    document.querySelector('iframe.code-print')?.remove()
-    const frame = document.createElement('iframe')
+    printFrame?.remove()
+    const frame = (printFrame = document.createElement('iframe'))
     frame.className = 'code-print'
     frame.setAttribute('sandbox', 'allow-modals allow-same-origin')
     frame.setAttribute('aria-hidden', 'true')
