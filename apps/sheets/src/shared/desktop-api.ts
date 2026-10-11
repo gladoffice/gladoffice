@@ -1945,9 +1945,6 @@ export interface WorkbookExportPdfRequest {
   /// with no header or footer).
   firstPage?: PdfPageVariant | undefined
   evenPages?: PdfPageVariant | undefined
-  /// Headless export mode only (--headless-export): write here instead of
-  /// opening the save dialog. Ignored by a normal GUI session.
-  outPath?: string | undefined
 }
 
 type WorkbookExportPdfResult = { canceled: true } | { canceled: false; path: string }
@@ -2172,11 +2169,6 @@ export interface DesktopApi {
   /// Is a shell-queued workbook path still waiting to be opened? (The shell's
   /// 'open' nudge loop can time out on slow cold starts; the renderer pulls.)
   hasQueuedWorkbook(): Promise<boolean>
-  /// Headless export mode (--headless-export): the PDF path this hidden
-  /// renderer must export to; null in a normal session.
-  consumeHeadlessExport(): Promise<string | null>
-  /// Headless export mode: report the export outcome so the main process can quit.
-  headlessExportDone(result: { ok: boolean; error?: string }): void
   /// Web search (main-process Serper/DuckDuckGo, shared with docs/slides)
   webSearch(query: string, maxResults?: number): Promise<WebSearchResult>
   /// Image search (same shared main-process channel as docs/slides)

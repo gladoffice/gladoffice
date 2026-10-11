@@ -402,19 +402,15 @@ async function activeSheetPrintPayload(
 
 /// Lays the active sheet out as HTML with its Page Layout settings and asks
 /// the main process to render the PDF (hidden window + save dialog).
-/// `outPath` (headless export only) skips the dialog; resolves true when a
-/// PDF was written.
-export async function handleExportPdf(ctx: PageLayoutContext, outPath?: string): Promise<boolean> {
+/// Resolves true when a PDF was written.
+export async function handleExportPdf(ctx: PageLayoutContext): Promise<boolean> {
   try {
     const payload = await activeSheetPrintPayload(ctx, {
       notLoaded: t('appPdfNeedsFullLoad'),
       preparing: t('appPdfRendering'),
     })
     if (!payload) return false
-    const result = await window.desktopApi.exportPdf({
-      ...payload,
-      ...(outPath ? { outPath } : {}),
-    })
+    const result = await window.desktopApi.exportPdf(payload)
     ctx.setMessage(
       result.canceled ? t('appPdfCanceled') : t('appPdfExported', { path: result.path }),
     )

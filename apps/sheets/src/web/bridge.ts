@@ -200,8 +200,6 @@ export async function createSheetsBridge(context: EditorContext) {
     },
     hasQueuedWorkbook: async () => queued,
     consumeNewBlankWorkbook: async () => false,
-    consumeHeadlessExport: async () => null,
-    headlessExportDone: services.unsupported('Desktop headless export'),
     selectWorkbooksForMerge: async () =>
       Promise.all(
         (await context.platform.files.open({ accept: ['.xlsx'], multiple: true })).map(

@@ -36,7 +36,6 @@ import {
   noteSidecarCrash,
 } from './univer-sync'
 import { installGridGrowth } from './grid-growth'
-import { pollUntilReady, runHeadlessRendererExport } from '@gladoffice/ui/headless-export'
 import {
   commitActiveCellEditor,
   installJournalSuppressionUndoFilter,
@@ -818,47 +817,6 @@ export function App({
       runOps: runUiOps,
     }
   }
-
-  // Headless export mode (--headless-export): this renderer lives in a hidden
-  // window whose only job is to run the ribbon's own PDF export against a path
-  // the CLI chose, then report back so the main process can quit.
-  const headlessExportStartedRef = useRef(false)
-  useEffect(() => {
-    if (headlessExportStartedRef.current) return
-    headlessExportStartedRef.current = true
-    void (async () => {
-      const outPath = (await window.desktopApi?.consumeHeadlessExport?.()) ?? null
-      if (!outPath) return
-      const report = await runHeadlessRendererExport(
-        outPath,
-        async () => {
-          await pollUntilReady(() => lazyWorkbookRef.current !== null, 'no workbook opened', {
-            timeoutMs: 300_000,
-          })
-          // The PDF layout needs every cell in the grid. Workbooks small enough
-          // for formula mode preload themselves; a larger one waits for the
-          // user's "Full Load" click, which headless has to make itself.
-          await pollUntilReady(
-            () => {
-              const state = lazyWorkbookRef.current
-              if (!state) return false
-              if (state.flags.preloadComplete) return true
-              const runtime = univerRef.current
-              if (runtime && !state.flags.preloadRunning) {
-                void preloadEntireWorkbook(runtime, lazyWorkbookRef, setMessage)
-              }
-              return false
-            },
-            'workbook never finished loading',
-            { timeoutMs: 540_000, pollMs: 500 },
-          )
-        },
-        (target) => handleExportPdfImpl(pageLayoutContext(), target),
-      )
-      window.desktopApi?.headlessExportDone?.(report)
-    })()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per renderer; reads the latest state through refs
-  }, [])
 
   function csvExportContext(): CsvExportContext {
     return {
