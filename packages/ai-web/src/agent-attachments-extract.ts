@@ -69,9 +69,7 @@ function recognizeUntil(
   return new Promise((resolve, reject) => {
     const abort = () => reject(new Canceled())
     signal.addEventListener('abort', abort, { once: true })
-    void work
-      .finally(() => signal.removeEventListener('abort', abort))
-      .then(resolve, reject)
+    void work.finally(() => signal.removeEventListener('abort', abort)).then(resolve, reject)
   })
 }
 
