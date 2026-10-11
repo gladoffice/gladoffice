@@ -545,13 +545,12 @@ export const he = {
   appDocsConverterStart: 'מפעיל את ממיר המסמכים…',
   appDocsConverterConvert: 'ממיר את המסמך… {percent}',
   appDocsConverterCancelled: 'המרת המסמך בוטלה.',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs אינו יכול לפתוח סוג קובץ זה.',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    'יש לפענח קובצי DOCX המוגנים בסיסמה בעורך שולחני לפני פתיחתם ב-GladOffice.',
+  appDocsStillOpening: 'המסמך עדיין נפתח. נסו לשמור שוב לאחר שייטען.',
+  appDocsClosed: 'מסמך זה סגור.',
+  appDocsSaveAsUnsupported: 'Docs אינו יכול לשמור בפורמט {format}.',
+  appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
+  appExportImagesEnded: 'ייצוא תמונות העמודים הסתיים.',
 } satisfies Record<keyof typeof zh, string>

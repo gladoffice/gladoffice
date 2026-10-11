@@ -539,13 +539,12 @@ export const zhTW = {
   appDocsConverterStart: '正在啟動文件轉換器…',
   appDocsConverterConvert: '正在轉換文件… {percent}',
   appDocsConverterCancelled: '文件轉換已取消。',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs 無法開啟此類型的檔案。',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    '以密碼加密的 DOCX 檔案必須先在桌面編輯器中解密，才能在 GladOffice 中開啟。',
+  appDocsStillOpening: '文件仍在開啟中。請在載入完成後再次嘗試儲存。',
+  appDocsClosed: '此文件已關閉。',
+  appDocsSaveAsUnsupported: 'Docs 無法另存為 {format}。',
+  appExportNoPages: '頁面預覽中沒有可匯出的頁面。',
+  appExportImagesEnded: '頁面圖片匯出已結束。',
 } satisfies Record<keyof typeof zh, string>

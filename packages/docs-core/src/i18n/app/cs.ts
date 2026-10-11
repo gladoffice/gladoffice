@@ -558,13 +558,12 @@ export const cs = {
   appDocsConverterStart: 'Spouštění převodníku dokumentů…',
   appDocsConverterConvert: 'Převod dokumentu… {percent}',
   appDocsConverterCancelled: 'Převod dokumentu byl zrušen.',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs nedokáže otevřít tento typ souboru.',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    'Soubory DOCX zašifrované heslem je třeba před otevřením v GladOffice dešifrovat v desktopovém editoru.',
+  appDocsStillOpening: 'Dokument se ještě otevírá. Zkuste uložit znovu, až se načte.',
+  appDocsClosed: 'Tento dokument je zavřený.',
+  appDocsSaveAsUnsupported: 'Docs nedokáže uložit jako {format}.',
+  appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
+  appExportImagesEnded: 'Export obrázků stránek skončil.',
 } satisfies Record<keyof typeof zh, string>

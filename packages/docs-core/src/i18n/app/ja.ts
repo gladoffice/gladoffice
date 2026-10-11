@@ -582,13 +582,13 @@ export const ja = {
   appDocsConverterStart: 'ドキュメントコンバーターを起動しています…',
   appDocsConverterConvert: 'ドキュメントを変換しています… {percent}',
   appDocsConverterCancelled: 'ドキュメントの変換がキャンセルされました。',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs ではこのファイル形式を開けません。',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    'パスワードで暗号化された DOCX ファイルは、デスクトップエディターで復号してから GladOffice で開いてください。',
+  appDocsStillOpening:
+    'ドキュメントはまだ開いている途中です。読み込みが完了してから、もう一度保存してください。',
+  appDocsClosed: 'このドキュメントは閉じられています。',
+  appDocsSaveAsUnsupported: 'Docs では {format} として保存できません。',
+  appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
+  appExportImagesEnded: 'ページ画像のエクスポートが終了しました。',
 } satisfies Record<keyof typeof zh, string>

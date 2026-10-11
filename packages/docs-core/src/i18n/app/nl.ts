@@ -569,13 +569,13 @@ export const nl = {
   appDocsConverterStart: 'Documentconverter starten…',
   appDocsConverterConvert: 'Document converteren… {percent}',
   appDocsConverterCancelled: 'De documentconversie is geannuleerd.',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs kan dit bestandstype niet openen.',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    'Met een wachtwoord versleutelde DOCX-bestanden moeten in een desktopeditor worden ontsleuteld voordat ze in GladOffice kunnen worden geopend.',
+  appDocsStillOpening:
+    'Het document wordt nog geopend. Probeer opnieuw op te slaan zodra het is geladen.',
+  appDocsClosed: 'Dit document is gesloten.',
+  appDocsSaveAsUnsupported: 'Docs kan niet opslaan als {format}.',
+  appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
+  appExportImagesEnded: 'De export van de pagina-afbeeldingen is beëindigd.',
 } satisfies Record<keyof typeof zh, string>

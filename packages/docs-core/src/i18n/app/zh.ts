@@ -565,13 +565,12 @@ export const zh = {
   appDocsConverterStart: '正在启动文档转换器…',
   appDocsConverterConvert: '正在转换文档… {percent}',
   appDocsConverterCancelled: '文档转换已取消。',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs 无法打开此类文件。',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    '受密码加密的 DOCX 文件需先在桌面编辑器中解密，才能在 GladOffice 中打开。',
+  appDocsStillOpening: '文档仍在打开中。请在加载完成后再次尝试保存。',
+  appDocsClosed: '此文档已关闭。',
+  appDocsSaveAsUnsupported: 'Docs 无法另存为 {format}。',
+  appExportNoPages: '页面预览中没有可导出的页面。',
+  appExportImagesEnded: '页面图片导出已结束。',
 }

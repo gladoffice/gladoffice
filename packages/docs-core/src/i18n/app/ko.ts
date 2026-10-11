@@ -582,13 +582,12 @@ export const ko = {
   appDocsConverterStart: '문서 변환기를 시작하는 중…',
   appDocsConverterConvert: '문서를 변환하는 중… {percent}',
   appDocsConverterCancelled: '문서 변환이 취소되었습니다.',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs에서 이 파일 형식을 열 수 없습니다.',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    '암호로 암호화된 DOCX 파일은 데스크톱 편집기에서 암호를 해제한 후 GladOffice에서 열어야 합니다.',
+  appDocsStillOpening: '문서를 아직 여는 중입니다. 로드가 완료된 후 다시 저장해 보세요.',
+  appDocsClosed: '이 문서는 닫혀 있습니다.',
+  appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',
+  appExportNoPages: '페이지 미리 보기에 내보낼 페이지가 없습니다.',
+  appExportImagesEnded: '페이지 이미지 내보내기가 종료되었습니다.',
 } satisfies Record<keyof typeof zh, string>

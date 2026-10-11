@@ -554,13 +554,12 @@ export const vi = {
   appDocsConverterStart: 'Đang khởi động trình chuyển đổi tài liệu…',
   appDocsConverterConvert: 'Đang chuyển đổi tài liệu… {percent}',
   appDocsConverterCancelled: 'Đã hủy chuyển đổi tài liệu.',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs không thể mở loại tệp này.',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    'Tệp DOCX được mã hóa bằng mật khẩu phải được giải mã trong trình soạn thảo trên máy tính trước khi mở trong GladOffice.',
+  appDocsStillOpening: 'Tài liệu vẫn đang được mở. Hãy thử lưu lại sau khi tài liệu tải xong.',
+  appDocsClosed: 'Tài liệu này đã đóng.',
+  appDocsSaveAsUnsupported: 'Docs không thể lưu dưới dạng {format}.',
+  appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
+  appExportImagesEnded: 'Quá trình xuất ảnh trang đã kết thúc.',
 } satisfies Record<keyof typeof zh, string>

@@ -562,13 +562,12 @@ export const ms = {
   appDocsConverterStart: 'Memulakan penukar dokumen…',
   appDocsConverterConvert: 'Menukar dokumen… {percent}',
   appDocsConverterCancelled: 'Penukaran dokumen telah dibatalkan.',
-  // English placeholders pending translation
-  appDocsSourceUnsupported: 'Docs cannot open this file type.',
+  appDocsSourceUnsupported: 'Docs tidak dapat membuka jenis fail ini.',
   appDocsEncryptedUnsupported:
-    'Password-encrypted DOCX files must be decrypted in a desktop editor before opening in GladOffice.',
-  appDocsStillOpening: 'The document is still opening. Try saving again once it has loaded.',
-  appDocsClosed: 'This document is closed.',
-  appDocsSaveAsUnsupported: 'Docs cannot save as {format}.',
-  appExportNoPages: 'The page preview has no pages to export.',
-  appExportImagesEnded: 'The page-image export has ended.',
+    'Fail DOCX yang disulitkan dengan kata laluan mesti dinyahsulit dalam editor desktop sebelum dibuka dalam GladOffice.',
+  appDocsStillOpening: 'Dokumen masih dibuka. Cuba simpan semula selepas dokumen siap dimuatkan.',
+  appDocsClosed: 'Dokumen ini telah ditutup.',
+  appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
+  appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
+  appExportImagesEnded: 'Eksport imej halaman telah tamat.',
 } satisfies Record<keyof typeof zh, string>
