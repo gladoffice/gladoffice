@@ -33,10 +33,14 @@ export function pageAnnotations(
   const key = `${pageIndex}:${revision}`;
   let list = cache.get(key);
   if (!list) {
+    // Reading every page's comments must not keep every page loaded in PDFium.
+    const loaded = doc.hasLoadedPage(pageIndex);
     try {
       list = readAnnotations(doc, pageIndex);
     } catch {
       list = [];
+    } finally {
+      if (!loaded) doc.releasePage(pageIndex);
     }
     cache.set(key, list);
   }

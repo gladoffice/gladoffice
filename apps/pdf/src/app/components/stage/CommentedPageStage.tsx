@@ -61,109 +61,117 @@ export function CommentedPageStage() {
     [doc, pages, revisions],
   );
   const canEdit = canAnnotate(doc);
-  const pageMargins: Array<PageMarginGeometry | undefined> = threads.map((items, index) =>
-    items.length
-      ? {
-          side: facing && index % 2 === 0 ? 'left' : 'right',
-          width: NOTE_MARGIN_SLOT,
-          height: measurements.key === documentKey ? measurements.heights[index] : undefined,
-        }
-      : undefined,
-  );
-  const labels = {
-    marginLabel: t('comments.marginLabel'),
-    anonymous: t('comments.anonymous'),
-    noText: t('comments.noText'),
-    reply: t('comments.reply'),
-    replyPlaceholder: t('comments.replyPlaceholder'),
-    delete: t('comments.delete'),
-    edit: t('comments.edit'),
-    contents: t('comments.contents'),
-    apply: t('common.apply'),
-    cancel: t('common.cancel'),
-    saveFailed: t('comments.saveFailed'),
-    unnamedThread: t('comments.unnamedThread'),
-  };
-  const isCurrent = () =>
-    !!doc &&
-    !doc.isDisposed &&
-    useDocumentStore.getState().doc === doc &&
-    sourceKey() === documentKey;
-  const guard = {
-    assertCurrent() {
-      if (!isCurrent() || !canAnnotate(doc)) throw new DocumentOpCancelled();
-    },
-  };
-  const pageComments: Array<CommentMarginProps | undefined> = threads.map((items, pageIndex) => {
-    if (!doc || !items.length) return undefined;
-    const side = pageMargins[pageIndex]!.side;
-    const page = pages[pageIndex]!;
-    const width = Math.round(page.width * zoom);
-    return {
-      documentKey,
-      lang: i18n.language,
-      labels,
-      threads: items,
-      anchors: commentThreadAnchors(
-        items,
-        (annotation) => rectToDevice(doc, pageIndex, annotation.rect, width / page.width),
-        side,
+  const language = i18n.language;
+  // Stable props: a new margin array relays out every page row.
+  const pageMargins = useMemo<Array<PageMarginGeometry | undefined>>(
+    () =>
+      threads.map((items, index) =>
+        items.length
+          ? {
+              side: facing && index % 2 === 0 ? 'left' : 'right',
+              width: NOTE_MARGIN_SLOT,
+              height: measurements.key === documentKey ? measurements.heights[index] : undefined,
+            }
+          : undefined,
       ),
-      pageWidth: width,
-      side,
-      selectedName: selected?.pageIndex === pageIndex ? selected.name : null,
-      canEdit,
-      onSelect(target) {
-        if (!isCurrent()) return;
-        const found = resolveCommentTarget(
-          pageAnnotations(
-            doc,
-            target.pageIndex,
-            useDocumentStore.getState().pageRevisions[target.pageIndex] ?? 0,
-          ),
-          target,
-        );
-        if (found) useAnnotationStore.getState().select({ ...target, index: found.index });
-      },
-      async onMutate(request) {
-        try {
-          guard.assertCurrent();
-          return await applyCommentMutation(request, {
-            documentKey,
-            canEdit: true,
-            guard,
-            annotations: (index) =>
-              pageAnnotations(doc, index, useDocumentStore.getState().pageRevisions[index] ?? 0),
-            actions: annotationActions,
-          });
-        } catch {
-          return false;
-        }
-      },
-      async onPrepareTarget(request) {
-        try {
-          guard.assertCurrent();
-          if (request.documentKey !== documentKey) return null;
-          return await annotationActions.ensureName(request.pageIndex, request.index, guard);
-        } catch {
-          return null;
-        }
-      },
-      onHeightChange(height) {
-        if (sourceKey() !== documentKey) return;
-        setMeasurements((prior) =>
-          prior.key === documentKey && prior.heights[pageIndex] === height
-            ? prior
-            : {
-                key: documentKey,
-                heights: {
-                  ...(prior.key === documentKey ? prior.heights : {}),
-                  [pageIndex]: height,
-                },
-              },
-        );
+    [threads, facing, measurements, documentKey],
+  );
+  const pageComments = useMemo<Array<CommentMarginProps | undefined>>(() => {
+    const labels = {
+      marginLabel: t('comments.marginLabel'),
+      anonymous: t('comments.anonymous'),
+      noText: t('comments.noText'),
+      reply: t('comments.reply'),
+      replyPlaceholder: t('comments.replyPlaceholder'),
+      delete: t('comments.delete'),
+      edit: t('comments.edit'),
+      contents: t('comments.contents'),
+      apply: t('common.apply'),
+      cancel: t('common.cancel'),
+      saveFailed: t('comments.saveFailed'),
+      unnamedThread: t('comments.unnamedThread'),
+    };
+    const isCurrent = () =>
+      !!doc &&
+      !doc.isDisposed &&
+      useDocumentStore.getState().doc === doc &&
+      sourceKey() === documentKey;
+    const guard = {
+      assertCurrent() {
+        if (!isCurrent() || !canAnnotate(doc)) throw new DocumentOpCancelled();
       },
     };
-  });
+    return threads.map((items, pageIndex) => {
+      if (!doc || !items.length) return undefined;
+      const side = pageMargins[pageIndex]!.side;
+      const page = pages[pageIndex]!;
+      const width = Math.round(page.width * zoom);
+      return {
+        documentKey,
+        lang: language,
+        labels,
+        threads: items,
+        anchors: commentThreadAnchors(
+          items,
+          (annotation) => rectToDevice(doc, pageIndex, annotation.rect, width / page.width),
+          side,
+        ),
+        pageWidth: width,
+        side,
+        selectedName: selected?.pageIndex === pageIndex ? selected.name : null,
+        canEdit,
+        onSelect(target) {
+          if (!isCurrent()) return;
+          const found = resolveCommentTarget(
+            pageAnnotations(
+              doc,
+              target.pageIndex,
+              useDocumentStore.getState().pageRevisions[target.pageIndex] ?? 0,
+            ),
+            target,
+          );
+          if (found) useAnnotationStore.getState().select({ ...target, index: found.index });
+        },
+        async onMutate(request) {
+          try {
+            guard.assertCurrent();
+            return await applyCommentMutation(request, {
+              documentKey,
+              canEdit: true,
+              guard,
+              annotations: (index) =>
+                pageAnnotations(doc, index, useDocumentStore.getState().pageRevisions[index] ?? 0),
+              actions: annotationActions,
+            });
+          } catch {
+            return false;
+          }
+        },
+        async onPrepareTarget(request) {
+          try {
+            guard.assertCurrent();
+            if (request.documentKey !== documentKey) return null;
+            return await annotationActions.ensureName(request.pageIndex, request.index, guard);
+          } catch {
+            return null;
+          }
+        },
+        onHeightChange(height) {
+          if (sourceKey() !== documentKey) return;
+          setMeasurements((prior) =>
+            prior.key === documentKey && prior.heights[pageIndex] === height
+              ? prior
+              : {
+                  key: documentKey,
+                  heights: {
+                    ...(prior.key === documentKey ? prior.heights : {}),
+                    [pageIndex]: height,
+                  },
+                },
+          );
+        },
+      };
+    });
+  }, [threads, pageMargins, doc, pages, zoom, selected, canEdit, documentKey, t, language]);
   return <PageStage pageMargins={pageMargins} pageComments={pageComments} />;
 }

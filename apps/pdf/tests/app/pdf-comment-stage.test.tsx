@@ -15,7 +15,13 @@ import { makeFixture } from '../engine/helpers/fixtures';
 import { pageActions } from '@/app/document/pageActions';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import * as security from '@/engine/pdfium/security';
+import { insertBlankPage } from '@/engine/pdfium/pages';
+import * as spread from '@/app/view/spread';
 
+vi.mock('@/app/view/spread', async (original) => {
+  const actual = await original<typeof import('@/app/view/spread')>();
+  return { ...actual, layoutRows: vi.fn(actual.layoutRows) };
+});
 vi.mock('@/app/render/renderQueue', () => ({
   enqueueRender: () => Promise.resolve(null),
   cancelRender() {},
@@ -277,4 +283,32 @@ it('PDF mounted signature fields open QuickSign with the exact captured document
     field: { pageIndex: 0, index: 0, name: 'Approval' },
   });
   useUiStore.getState().closeDialog();
+});
+
+it('PDF comment margins read every page without keeping its pages loaded', async () => {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  for (let page = 1; page < 60; page++) insertBlankPage(doc, page, { width: 595, height: 842 });
+  createAnnotation(doc, 45, {
+    subtype: 1,
+    name: 'late-note',
+    contents: 'On page 46',
+    rect: { left: 200, bottom: 500, right: 220, top: 520 },
+  });
+  const bytes = doc.save();
+  doc.dispose();
+  await useDocumentStore.getState().openBytes({ name: 'long.pdf', bytes });
+  const opened = useDocumentStore.getState().doc!;
+  const view = render(<CommentedPageStage />);
+  expect(view.container.querySelector('[data-thread-id="45:late-note"]')).not.toBeNull();
+  expect(opened.loadedPageIndices().length).toBeLessThan(10);
+});
+
+it('PDF comment margins keep their layout when an unrelated selection changes', () => {
+  render(<CommentedPageStage />);
+  const layoutRows = vi.mocked(spread.layoutRows);
+  const calls = layoutRows.mock.calls.length;
+  act(() => {
+    useAnnotationStore.getState().select({ pageIndex: 1, index: 0, name: 'note-1' });
+  });
+  expect(layoutRows.mock.calls.length).toBe(calls);
 });
