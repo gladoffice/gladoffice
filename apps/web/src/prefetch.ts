@@ -17,11 +17,15 @@ function compileWasm(href: string): void {
       type: 'module',
       name: 'gladoffice-wasm-prefetch',
     })
-    worker.onmessage = () => {
-      if (--compiling > 0) return
+    const close = () => {
       worker.terminate()
-      compiler = undefined
+      if (compiler === worker) [compiler, compiling] = [undefined, 0]
     }
+    worker.onmessage = () => {
+      if (--compiling === 0) close()
+    }
+    // a worker that failed to start or crashed answers nothing more
+    worker.onerror = close
     compiler = worker
   }
   compiling++

@@ -68,11 +68,17 @@ describe('editor prefetch', () => {
       code: ['assets/a.wasm', 'assets/b.wasm'],
       sheets: ['assets/c.wasm'],
     })
-    const workers: { posted: string[]; terminate: ReturnType<typeof vi.fn>; reply(): void }[] = []
+    const workers: {
+      posted: string[]
+      terminate: ReturnType<typeof vi.fn>
+      reply(): void
+      onerror: (() => void) | null
+    }[] = []
     vi.stubGlobal(
       'Worker',
       class {
         onmessage: (() => void) | null = null
+        onerror: (() => void) | null = null
         posted: string[] = []
         terminate = vi.fn()
         constructor() {
@@ -98,5 +104,8 @@ describe('editor prefetch', () => {
     await prefetchEditor('sheets', true)
     expect(workers).toHaveLength(2)
     expect(workers[1]!.posted).toEqual([`${base}assets/c.wasm`])
+    // a worker that crashes before answering is closed too
+    workers[1]!.onerror?.()
+    expect(workers[1]!.terminate).toHaveBeenCalledOnce()
   })
 })
