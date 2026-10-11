@@ -100,13 +100,8 @@ async function rasterizeMetafile(bytes: Uint8Array, ext: string): Promise<string
 
 /** PowerPoint cannot embed SVG: draw it as a PNG at twice its size. */
 async function rasterizeSvg(src: string) {
-  const image = new Image()
-  image.src = src
-  await image.decode()
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.max(1, (image.naturalWidth || 512) * 2)
-  canvas.height = Math.max(1, (image.naturalHeight || 512) * 2)
-  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
+  const { canvasAtTwice } = await import('./utils/canvasAtTwice')
+  const canvas = await canvasAtTwice(src)
   const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   return png ? { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' } : null
 }

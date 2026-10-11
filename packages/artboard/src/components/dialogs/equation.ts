@@ -2,6 +2,7 @@
 // Insert › Equation (docs/spec/editors.md, Equations): LaTeX through the Docs pipeline
 // (LaTeX → OMML → MathML), drawn by the browser and kept as a transparent picture.
 import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine/math'
+import { canvasAtTwice } from '../../utils/canvasAtTwice'
 
 /** PowerPoint's common formulas */
 export const EQUATION_PRESETS = [
@@ -34,7 +35,11 @@ export function mathml(latex: string): { mathml: string } | { error: string } | 
  * MathML drawn into a PNG of `width` × `height` CSS px (at twice that), black on
  * transparent: equations are document content, the same in both themes.
  */
-export function rasterizeMathml(markup: string, width: number, height: number): Promise<string> {
+export async function rasterizeMathml(
+  markup: string,
+  width: number,
+  height: number,
+): Promise<string> {
   const namespaced = markup.replace(
     /<math(?=[\s>])/g,
     '<math xmlns="http://www.w3.org/1998/Math/MathML"',
@@ -47,18 +52,6 @@ export function rasterizeMathml(markup: string, width: number, height: number): 
     `viewBox="0 0 ${width} ${height}"><foreignObject width="${width}" height="${height}">` +
     `<div xmlns="http://www.w3.org/1999/xhtml" style="${style}">${namespaced}</div>` +
     '</foreignObject></svg>'
-  return new Promise((resolve, reject) => {
-    const image = new Image()
-    image.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = width * 2
-      canvas.height = height * 2
-      const context = canvas.getContext('2d')
-      if (!context) return reject(new Error('no 2d canvas'))
-      context.drawImage(image, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/png'))
-    }
-    image.onerror = () => reject(new Error('the equation could not be drawn'))
-    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-  })
+  const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+  return (await canvasAtTwice(src, { width, height })).toDataURL('image/png')
 }
