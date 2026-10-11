@@ -671,6 +671,12 @@ original deck`, `a changed element keeps its place in the stacking order`.
   document manager are folded into the GladOffice shell.
 - **Storage:** documents are files (`.gladoffice`), with recovery like every other editor.
   artboard's own IndexedDB "My designs" store is removed.
+  - A save marks the document saved only if it did not change while the file was being
+    written (a `.pptx` is written in a worker); an edit made meanwhile stays unsaved and
+    is reported to the shell again, so the tab stays unsaved. A recovery capture
+    (`save({ background: true })`) never marks it saved. Acceptance: `an edit made while
+a pptx save is written stays unsaved and reaches the host`, `a background (recovery)
+capture leaves the design unsaved`.
   - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
     website or an app. It is a JSON snapshot of the document model
     (`packages/artboard/src/export/gladoffice-file.ts`), media type

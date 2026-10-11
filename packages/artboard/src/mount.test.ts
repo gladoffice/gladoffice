@@ -8,7 +8,7 @@ import { mountEditor, GLADOFFICE_MIME, type ArtboardEditorContext } from './moun
 import { editor } from './store/editorStore.svelte'
 import { ui } from './components/uiState.svelte'
 import type { Template } from './types'
-import { createText } from './utils/factory'
+import { createDocument, createText } from './utils/factory'
 
 beforeAll(() => {
   // jsdom has no layout observers and no matchMedia
@@ -22,6 +22,8 @@ beforeAll(() => {
     unobserve() {}
     disconnect() {}
   } as never
+  // nor scrolling (a deck's slide rail scrolls to the current slide)
+  Element.prototype.scrollIntoView = () => {}
   window.matchMedia = ((query: string) => ({
     matches: false,
     media: query,
@@ -263,6 +265,66 @@ describe('mountEditor', () => {
     const handle = await mountEditor(b, context())
     expect(a.childElementCount).toBe(0)
     expect(b.childElementCount).toBeGreaterThan(0)
+    handle.dispose()
+  })
+})
+
+describe('saving and the unsaved state', () => {
+  it('an edit made while a pptx save is written stays unsaved and reaches the host', async () => {
+    let release!: () => void
+    const written: string[][] = []
+    const ctx = context({
+      file: {
+        id: 'deck',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: 'application/pptx',
+        lastModified: 1,
+      } as OfficeFile,
+      fromPptx: async () => ({
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+        report: { compat: false, items: [] },
+        loaded() {},
+        // the worker save: slow for a large deck
+        save: async (doc) => {
+          written.push(doc.pages[0]!.elements.map((e) => e.id))
+          await new Promise<void>((resolve) => (release = resolve))
+          return new Uint8Array([1])
+        },
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'One' })])
+    flushSync()
+    const saving = handle.save()
+    await Promise.resolve()
+    // the user keeps typing while the deck is written
+    editor.addElements([createText({ id: 'two', text: 'Two' })])
+    flushSync()
+    const reports = ctx.onDirty.mock.calls.length
+    release()
+    await saving
+    flushSync()
+    expect(written).toEqual([['one']])
+    expect(editor.dirty).toBe(true)
+    // the host hears of the edit before the save resolves, so it keeps the tab unsaved
+    expect(ctx.onDirty.mock.calls.length).toBeGreaterThan(reports)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    handle.dispose()
+  })
+
+  it('a background (recovery) capture leaves the design unsaved', async () => {
+    const ctx = context({ blank: { width: 800, height: 600, name: 'Flyer' } })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'hello', text: 'Hello' })])
+    flushSync()
+    const file = await handle.save({ background: true })
+    flushSync()
+    expect(parseGladOfficeFile(new TextDecoder().decode(file.bytes)).pages[0]!.elements).toHaveLength(
+      1,
+    )
+    expect(editor.dirty).toBe(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
     handle.dispose()
   })
 })

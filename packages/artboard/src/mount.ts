@@ -221,17 +221,28 @@ export async function mountEditor(
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = context.file?.id ?? crypto.randomUUID()
   let fileName = context.file?.name
+  /**
+   * After the document `captured` was written: a user save marks it saved unless it changed
+   * meanwhile; an edit made during the save is reported again, because the host counts
+   * reports and would otherwise take the tab for saved. A recovery capture saves nothing.
+   */
+  const settle = (captured: ArtboardDocument, background: boolean) => {
+    if (editor.doc !== captured) context.onDirty((lastDirty = true))
+    else if (!background) editor.markSaved()
+  }
   return {
-    async save(): Promise<OfficeFile> {
+    async save(options): Promise<OfficeFile> {
+      const captured = editor.doc
+      const background = !!options?.background
       if (source) {
         // with the slides, also while Slide Master view is open
         const bytes = await source.save(plain(editor.documentNow))
-        editor.markSaved()
+        settle(captured, background)
         const name = fileName!
         return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }
       const bytes = new TextEncoder().encode(serializeDoc(editor.documentNow))
-      editor.markSaved()
+      settle(captured, background)
       return {
         id: fileId,
         name: fileName ?? gladofficeFileName(editor.doc.name),
