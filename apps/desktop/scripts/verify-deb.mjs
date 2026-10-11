@@ -285,8 +285,6 @@ export function verifyDeb(
   return {
     artifact: path,
     ok: checks.every((entry) => entry.ok),
-    installed: false,
-    executed: false,
     payload,
     checks,
   }

@@ -32,16 +32,6 @@ test('desktop preflight detects missing native and shell routes', () => {
   )
 })
 
-test('desktop preflight rejects launcher and bundle drift', () => {
-  const checks = inspectSources({
-    ...sources,
-    desktop: sources.desktop.replace(' %F', ''),
-    config: { ...sources.config, bundle: { ...sources.config.bundle, targets: ['appimage'] } },
-  })
-  assert.ok(checks.some((check) => !check.ok && check.id === 'desktop-template'))
-  assert.ok(checks.some((check) => !check.ok && check.id === 'bundle-targets'))
-})
-
 test('desktop preflight reports missing native dependencies without running a build', () => {
   const calls = []
   const probe = (command, args) => {

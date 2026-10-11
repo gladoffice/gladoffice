@@ -15,9 +15,10 @@ A dependency-free native module permits real filesystem routing tests using
 tests are explicitly narrower than the complete Tauri app test/build and OS
 association acceptance. The full Cargo test remains an independent gate.
 
-The desktop preflight is read-only. It checks the configured bundle targets,
-launcher template, advertised format routing, required source/icons, Node/Rust
-versions, installed CLI and Linux native prerequisites. Missing build output and
+The desktop preflight is read-only. It checks advertised format routing, the Linux
+payload mappings, required source/icons, Node/Rust versions, installed CLI and
+Linux native prerequisites. It does not compare `tauri.conf.json` with copies of
+its own values; the deb inspector checks what a build actually produced. Missing build output and
 missing toolchain/system dependencies are reported separately. It never installs
 packages, downloads a toolchain, starts a server, runs a build or changes settings.
 Probes have bounded execution time and preserve command errors in the report.
@@ -53,20 +54,31 @@ required; inspecting the template alone cannot satisfy this gate. A successful
 inspection does not prove installation, double-click delivery, webview startup or
 save-in-place. Those remain explicit owner/platform checks.
 
-Acceptance criteria:
+Acceptance criteria (`<case>` names one test per listed case):
 
-- `native launch accepts every advertised spreadsheet extension and case variant`
-- `native launch ignores unsupported, missing, option and directory arguments`
-- `desktop preflight reports missing dependencies without claiming a build passed`
-- `desktop preflight detects association and launcher configuration drift`
-- `deb inspection checks the extracted launcher and executable without running them`
-- `deb inspection rejects missing file placeholders and mismatched package metadata`
+- `accepts every advertised spreadsheet extension and case variant` (Rust)
+- `ignores unsupported missing option and directory arguments` (Rust)
+- `desktop associations have native and shell routes in production sources`
+- `desktop preflight detects missing native and shell routes`
+- `desktop preflight reports missing native dependencies without running a build`
+- `desktop preflight detects unsupported Node and Rust versions`
 - `desktop preflight requires the custom MIME and existing license directory mappings`
+- `desktop preflight requires the Linux native notice hook and separate payload`
+- `deb inspection accepts a structurally valid extracted launcher and executable`
+- `deb inspection rejects an Exec line missing the file-list placeholder`
+- `deb inspection rejects an unresolved launcher template`
+- `deb inspection rejects a mismatched package <case>` (name, version, architecture)
+- `deb inspection rejects an executable script in place of the ELF binary`
+- `deb inspection rejects missing advertised MIME associations`
+- `deb inspection rejects a missing application launcher`
 - `custom MIME definition compiles to a case-insensitive gladoffice glob and JSON superclass`
 - `deb inspection preserves the complete build license inventory byte for byte`
-- `deb inspection rejects missing or changed custom MIME metadata`
-- `deb inspection rejects missing altered extra or symlinked license payloads`
-- `deb inspection fails closed when expected build license inputs are unavailable`
+- `deb inspection rejects <case> custom MIME metadata` (missing, wrong glob, wrong
+  MIME type, malformed XML)
+- `deb inspection rejects <case> payload` (missing NOTICE, altered nested license,
+  extra, empty, symlinked or executable license, symlinked license directory)
+- `deb inspection fails closed on expected build inputs: <case>` (missing directory,
+  missing root license, empty notices)
 
 Run one scheduled heavy build at a time. The reproducible Linux sequence is the
 supported toolchain setup, `bun install --frozen-lockfile`, generated WASM, full Tauri Cargo tests,
@@ -91,8 +103,8 @@ cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib
 node apps/desktop/scripts/verify-deb.mjs /absolute/path/to/gladoffice.deb
 ```
 
-The preflight's nonzero exit reports dependency/configuration gaps; `built: false`
-is deliberate even when all probes pass. Its native prerequisite gate currently
+The preflight's nonzero exit reports dependency/configuration gaps; passing it
+does not mean a build passed. Its native prerequisite gate currently
 covers Linux; macOS/Windows remain pending their platform checks. The `.deb`
 inspector exits nonzero on missing/wrong metadata, architecture, launcher or ELF.
 Run it from the exact source/build checkout used for the artifact; an unrelated

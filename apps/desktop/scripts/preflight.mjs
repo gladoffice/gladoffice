@@ -30,7 +30,6 @@ export function readSources(root = defaultRoot) {
     root,
     nativeRoot,
     config,
-    desktop: readFileSync(resolve(nativeRoot, 'gladoffice.desktop'), 'utf8'),
     native: readFileSync(resolve(nativeRoot, 'src/launch_files.rs'), 'utf8'),
     shell: readFileSync(resolve(root, 'apps/web/src/file-kind.ts'), 'utf8'),
     cargo: readFileSync(resolve(nativeRoot, 'Cargo.toml'), 'utf8'),
@@ -41,7 +40,7 @@ function check(id, ok, detail) {
   return { id, ok, detail }
 }
 
-export function inspectSources({ config, desktop, native, shell, nativeRoot }) {
+export function inspectSources({ config, native, shell, nativeRoot }) {
   const advertised = config.bundle.fileAssociations.flatMap((association) => association.ext)
   // Read only the declared arrays, not strings in comments, tests or fallback routes.
   const nativeList = native.match(/const OPENABLE:.*?=\s*&\[([\s\S]*?)\];/)?.[1] ?? ''
@@ -55,7 +54,6 @@ export function inspectSources({ config, desktop, native, shell, nativeRoot }) {
   )
   const missingNative = advertised.filter((extension) => !nativeExtensions.includes(extension))
   const missingShell = advertised.filter((extension) => !shellExtensions.includes(extension))
-  const targets = [...config.bundle.targets].sort()
   const icons = config.bundle.icon.filter((icon) => !existsSync(resolve(nativeRoot, icon)))
   return [
     check(
@@ -71,19 +69,6 @@ export function inspectSources({ config, desktop, native, shell, nativeRoot }) {
       missingShell.length
         ? `Missing: ${missingShell.join(', ')}`
         : 'Every advertised extension has an existing editor route',
-    ),
-    check(
-      'bundle-targets',
-      JSON.stringify(targets) === JSON.stringify(['deb', 'dmg', 'nsis']),
-      targets.join(', '),
-    ),
-    check(
-      'desktop-template',
-      /^Exec=\{\{exec\}\} %F$/m.test(desktop) &&
-        /^MimeType=\{\{mime_type\}\}$/m.test(desktop) &&
-        /^Type=Application$/m.test(desktop) &&
-        config.bundle.linux?.deb?.desktopTemplate === './gladoffice.desktop',
-      'Template must retain executable, file-list and MIME placeholders',
     ),
     check(
       'linux-payload-mapping',
@@ -104,13 +89,6 @@ export function inspectSources({ config, desktop, native, shell, nativeRoot }) {
       'linux-mime-source',
       existsSync(resolve(nativeRoot, 'resources/gladoffice.xml')),
       'The package-owned shared-MIME source exists; generated licenses follow the frontend build',
-    ),
-    check('binary-name', config.mainBinaryName === 'gladoffice', config.mainBinaryName),
-    check(
-      'frontend-build',
-      config.build.frontendDist === '../../../dist' &&
-        config.build.beforeBuildCommand === 'bun --cwd ../.. run build:web',
-      'Tauri builds the shared frontend itself',
     ),
     check(
       'icons',
@@ -199,15 +177,8 @@ export function preflight(root = defaultRoot) {
   const checks = [...inspectSources(sources), ...probeEnvironment({ root, minimumRust })]
   return {
     readyForBuild: checks.every((entry) => entry.ok),
-    built: false,
     frontendPresent: existsSync(resolve(root, 'dist/index.html')),
     checks,
-    remainingGates: [
-      'Full Cargo tests',
-      'Scheduled Tauri bundle build',
-      'Inspect the actual package',
-      'Installed OS open/save and association checks',
-    ],
   }
 }
 

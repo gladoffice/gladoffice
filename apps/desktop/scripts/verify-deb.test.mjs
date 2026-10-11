@@ -144,8 +144,6 @@ for (const [name, options, expected] of [
         nativeLicensesDirectory: artifact.nativeLicensesDirectory,
       })
       assert.equal(report.ok, expected, JSON.stringify(report.checks))
-      assert.equal(report.installed, false)
-      assert.equal(report.executed, false)
     } finally {
       artifact.close()
     }
