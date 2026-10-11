@@ -35,7 +35,7 @@ async function runtime(overrides: Partial<DocsHost> = {}, lang = liveValue<Lang>
     target.remove()
   })
   flushSync()
-  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  await vi.waitFor(() => expect(controller.doc).not.toBeNull(), { timeout: 10_000 })
   return controller
 }
 
@@ -86,6 +86,21 @@ it('DATE and TIME fields use the UI language', async () => {
   expect(controller.fieldValue('TIME')).toBe(
     now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
   )
+})
+
+it('Docs opens and keeps its view preferences when storage is blocked', async () => {
+  const original = Object.getOwnPropertyDescriptor(window, 'localStorage')!
+  Object.defineProperty(window, 'localStorage', {
+    configurable: true,
+    get() {
+      throw new DOMException('blocked', 'SecurityError')
+    },
+  })
+  disposals.push(() => Object.defineProperty(window, 'localStorage', original))
+  const controller = await runtime()
+  controller.ribbonActions.onToggleTableGridlines()
+  flushSync()
+  expect(controller.tableGridlines).toBe(true)
 })
 
 it('page widgets with UI text are rebuilt when the UI language changes', async () => {

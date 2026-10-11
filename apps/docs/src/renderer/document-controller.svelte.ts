@@ -190,6 +190,7 @@ import {
   textHasCjk,
 } from '@gladoffice/docs-core/line-metrics'
 import { SPELLCHECK_KEY, spellcheckEnabled } from './spellcheck-pref'
+import { readLocalPref, writeLocalPref } from './local-pref'
 import { cachedByDoc } from './doc-cache'
 import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
 import type { ListDialogKind } from './list-dialog-model'
@@ -1093,7 +1094,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let showNav = $state.raw((() => localStorage.getItem('gladoffice-docs.showNav') === '1')())
+  let showNav = $state.raw(readLocalPref('gladoffice-docs.showNav') === '1')
   const setShowNav = (
     value: typeof showNav | ((previous: typeof showNav) => typeof showNav),
   ): void => {
@@ -2046,9 +2047,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let tableGridlines = $state.raw(
-    (() => localStorage.getItem('gladoffice-docs.tableGridlines') === '1')(),
-  )
+  let tableGridlines = $state.raw(readLocalPref('gladoffice-docs.tableGridlines') === '1')
   const setTableGridlines = (
     value: typeof tableGridlines | ((previous: typeof tableGridlines) => typeof tableGridlines),
   ): void => {
@@ -2062,7 +2061,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void []
     return () =>
       setTableGridlines((on) => {
-        localStorage.setItem('gladoffice-docs.tableGridlines', on ? '0' : '1')
+        writeLocalPref('gladoffice-docs.tableGridlines', on ? '0' : '1')
         return !on
       })
   })
@@ -2573,14 +2572,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
   $effect(() => {
     void [showNav]
     return untrack(() => {
-      localStorage.setItem('gladoffice-docs.showNav', showNav ? '1' : '0')
+      writeLocalPref('gladoffice-docs.showNav', showNav ? '1' : '0')
     })
   })
 
   $effect(() => {
     void [editor, spellcheck, spellcheckActive]
     return untrack(() => {
-      localStorage.setItem(SPELLCHECK_KEY, spellcheck ? '1' : '0')
+      writeLocalPref(SPELLCHECK_KEY, spellcheck ? '1' : '0')
       // setOptions (not a direct DOM write): ProseMirror re-applies editorProps
       // attributes on every updateState, so only the props route sticks
       editor.setOptions({
@@ -4567,12 +4566,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         !options.aiAvailable?.()
       )
         return
-      if (
-        localStorage.getItem(AI_REWRITE_ACK_KEY) !== '1' &&
-        !window.confirm(t('ribbonAiRewriteConfirm'))
-      )
+      if (readLocalPref(AI_REWRITE_ACK_KEY) !== '1' && !window.confirm(t('ribbonAiRewriteConfirm')))
         return
-      localStorage.setItem(AI_REWRITE_ACK_KEY, '1')
+      writeLocalPref(AI_REWRITE_ACK_KEY, '1')
       launchAgent('send-preset', { presetId: 'docs.proofread' })
     }
   })
