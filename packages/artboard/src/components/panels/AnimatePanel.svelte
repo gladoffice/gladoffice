@@ -128,7 +128,10 @@
   }
   /** an effect as the lists show it: its kind and its name */
   const effectName = (effect: AnimationEffect) =>
-    `${t(KIND_LABEL[animationKind(effect)])}: ${t(EFFECT_LABEL[effect])}`
+    t('{kind}: {effect}', {
+      kind: t(KIND_LABEL[animationKind(effect)]),
+      effect: t(EFFECT_LABEL[effect]),
+    })
 
   const ids = $derived(editor.selection)
   const page = $derived(editor.page)

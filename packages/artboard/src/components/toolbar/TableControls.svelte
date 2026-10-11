@@ -17,6 +17,7 @@
   } from 'lucide'
   import type { TableCell, TableElement } from '../../types'
   import { t } from '../../i18n'
+  import { VALIGN_LABEL } from './shared'
   import {
     deleteColumn,
     deleteRow,
@@ -123,7 +124,7 @@
   }}
 />
 <IconBtn
-  label="{t('Vertical align')}: {t(valign)} {t('(click to cycle)')}"
+  label={t(VALIGN_LABEL[valign])}
   onclick={() =>
     changeCell((c) => {
       c.verticalAlign = VALIGN_ORDER[(VALIGN_ORDER.indexOf(valign) + 1) % VALIGN_ORDER.length]

@@ -14,6 +14,7 @@ import {
   splitCell,
 } from '../../utils/table'
 import type { MenuItem } from '../overlays.svelte'
+import { VALIGN_LABEL } from '../toolbar/shared'
 
 export type CellAt = { row: number; col: number }
 
@@ -82,9 +83,9 @@ export function tableMenuItems(table: TableElement): MenuItem[] {
       onClick: run((x) => splitCell(x, at.row, at.col)),
     },
     'divider',
-    { label: `${t('Vertical align')}: ${t('top')}`, onClick: align('top') },
-    { label: `${t('Vertical align')}: ${t('middle')}`, onClick: align('middle') },
-    { label: `${t('Vertical align')}: ${t('bottom')}`, onClick: align('bottom') },
+    { label: t(VALIGN_LABEL.top), onClick: align('top') },
+    { label: t(VALIGN_LABEL.middle), onClick: align('middle') },
+    { label: t(VALIGN_LABEL.bottom), onClick: align('bottom') },
     {
       label: t('Clear cell fill'),
       disabled: !cell?.fill,

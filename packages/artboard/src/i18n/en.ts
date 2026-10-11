@@ -8,6 +8,7 @@
 export const en = {
   // ── animation
   none: 'none',
+  '{kind}: {effect}': '{kind}: {effect}',
   // ── canvas
   'Your page is empty': 'Your page is empty',
   'Press T for text, R for a rectangle — or drop an image here':
@@ -877,7 +878,6 @@ export const en = {
   Radius: 'Radius',
   'Circle crop': 'Circle crop',
   Replace: 'Replace',
-  Cap: 'Cap',
   'Start cap style': 'Start cap style',
   Start: 'Start',
   'End cap style': 'End cap style',
@@ -915,8 +915,6 @@ export const en = {
   Underline: 'Underline',
   Strikethrough: 'Strikethrough',
   'Clear formatting': 'Clear formatting',
-  'Text align': 'Text align',
-  '(click to cycle)': '(click to cycle)',
   'Line height & letter spacing': 'Line height & letter spacing',
   'Line height': 'Line height',
   'Letter spacing': 'Letter spacing',
@@ -966,8 +964,14 @@ export const en = {
   Royal: 'Royal',
   Earth: 'Earth',
   'Mono blue': 'Mono blue',
-  'Vertical align': 'Vertical align',
   top: 'top',
+  'Text align: left': 'Text align: left',
+  'Text align: center': 'Text align: center',
+  'Text align: right': 'Text align: right',
+  'Text align: justify': 'Text align: justify',
+  'Vertical align: top': 'Vertical align: top',
+  'Vertical align: middle': 'Vertical align: middle',
+  'Vertical align: bottom': 'Vertical align: bottom',
   middle: 'middle',
   bottom: 'bottom',
   'Clear cell fill': 'Clear cell fill',
