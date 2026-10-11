@@ -45,7 +45,7 @@ const CORPUS_DIR = join(__dirname, 'pagination-corpus/docx')
 const BASELINE_FILE = join(__dirname, 'pagination-corpus/baseline-lo.json')
 const BASELINE_WORD_FILE = join(__dirname, 'pagination-corpus/baseline-word.json')
 const REPO_ROOT = join(__dirname, '../../..')
-const REPORT_FILE = join(REPO_ROOT, '.task/pagination-parity-report.md')
+const REPORT_FILE = join(REPO_ROOT, 'node_modules/.cache/gladoffice/pagination-parity-report.md')
 
 // ─── Constants ─────────────────────────────────────────────────────────────
 
