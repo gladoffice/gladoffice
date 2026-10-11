@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
+// @vitest-environment jsdom
+// Morph (docs/spec/editors.md, Morph).
+import { describe, expect, it, vi } from 'vitest'
 import { createPage, createShape, createText } from '../utils/factory'
-import { morphPairs } from './morph'
+import { morphPairs, playMorph } from './morph'
 
 describe('Morph', () => {
   it('matches elements by name, then by content, each once', () => {
@@ -21,5 +23,37 @@ describe('Morph', () => {
       [title.id, title2.id],
       [circle.id, circle2.id],
     ])
+  })
+
+  it('a morph slide tweens what the slides share and fades in the rest of the new one', () => {
+    const from = createPage()
+    const to = createPage()
+    const title = createText({ text: 'Results', x: 10, y: 20, color: '#000000' })
+    const title2 = createText({ text: 'Results', x: 400, y: 20, color: '#ff0000' })
+    const fresh = createText({ text: 'New', opacity: 0.8 })
+    from.elements = [title]
+    to.elements = [title2, fresh]
+    // the new slide as the show draws it
+    const root = document.createElement('div')
+    const calls = new Map<string, Keyframe[][]>()
+    for (const el of to.elements) {
+      const node = root.appendChild(document.createElement('div'))
+      node.dataset.elId = el.id
+      const text = node.appendChild(document.createElement('div'))
+      for (const [n, id] of [
+        [node, el.id],
+        [text, `${el.id} text`],
+      ] as const)
+        n.animate = vi.fn((frames: Keyframe[]) => {
+          calls.set(id, [...(calls.get(id) ?? []), frames])
+          return {} as Animation
+        }) as never
+    }
+    playMorph(root, morphPairs(from, to), to, 700)
+    // the shared title moves from where it was, and changes colour
+    expect(calls.get(title2.id)![0]!.map((f) => f.left)).toEqual(['10px', '400px'])
+    expect(calls.get(`${title2.id} text`)![0]!.map((f) => f.color)).toEqual(['#000000', '#ff0000'])
+    // what only the new slide has fades in to its own opacity
+    expect(calls.get(fresh.id)![0]!.map((f) => f.opacity)).toEqual(['0', '0.8'])
   })
 })

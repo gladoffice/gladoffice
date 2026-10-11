@@ -687,8 +687,8 @@ capture leaves the design unsaved`.
     `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
     a deck opens in Slides, every other kind in Design (Web & App is Design on a website
     or app canvas).
-  - The format began as artboard's `.gladoffice`; it was renamed before any release, so
-    `.gladoffice` files are not read.
+  - The format began as artboard's `.oab`; it was renamed before any release, so
+    `.oab` files are not read.
   - A file is untrusted: what reaches markup is checked when it is read. Rotation,
     opacity and stroke widths are finite numbers (a bad one takes its default), and a
     picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
@@ -730,7 +730,8 @@ size`.
   - "Restyle" and "Fill content" are agent operations on the open design.
 - **Acceptance:**
   - `a template opens as a design and saves as gladoffice`
-  - `design exports png and pdf`
+  - `a design exports as PNG and JPG at its size, and copies as an image` (E2E)
+  - `sizes every PDF page to that page's own height, at 144 px to the inch`
   - `fonts load only from our origin`
   - `AI design generation produces a schema-valid document (mocked provider)`
 
@@ -753,12 +754,13 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
     overrides merge, an override equal to the base is dropped, empty runs go (an empty
     paragraph keeps one empty run), and `paragraphs` is omitted when no run has an
     override. Plain text is therefore stored exactly as before.
-- **Migration:** `parseGladOfficeFile` reads schema 1 and 2 and returns schema 2. Schema 1 needs no
-  change (it has no `paragraphs`). Malformed run overrides are dropped. If the runs do not
-  join to `text` (an outside tool rewrote `text`), the runs are discarded and `text` wins.
-  `serializeDoc` writes schema 2. Templates stay plain; `docFromTemplate` makes schema 2.
-  The template validator accepts both schemas and checks run fonts, colours, sizes and
-  script coverage, and that the runs join to `text`.
+- **Reading files:** runs arrived with schema 2; `.gladoffice` files are schema 3 only
+  (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
+  Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
+  rewrote `text`), the runs are discarded and `text` wins. Templates stay plain;
+  `docFromTemplate` makes a schema 3 document. The template validator accepts templates
+  at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
+  coverage, and that the runs join to `text`.
 - **Editing:**
   - Double-click edits in place, in a `contenteditable` box with one block per paragraph
     and one `span` per run. While editing, the DOM owns the text; every `input` is read
@@ -1533,7 +1535,7 @@ slide zoom imports as a zoom`, `a slide zoom jumps and returns in the show` (E2E
 - **PowerPoint:** `p159:morph` in its AlternateContent, with its duration, imports and
   exports; it no longer sends a deck to compatibility mode.
 - **Acceptance:** `matches elements by name, then by content, each once`, `a morph slide
-tweens what the slides share and fades the rest of the old one`, `morph round-trips
+tweens what the slides share and fades in the rest of the new one`, `morph round-trips
 through PowerPoint`.
 
 ### Custom slide shows (Slides P3)
