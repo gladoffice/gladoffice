@@ -11,7 +11,6 @@ import type {
   AgentToolCapability,
   AgentToolDef,
   EditorContext,
-  OfficeFile,
   Reply,
   ToolExecution,
   UndoStatus,

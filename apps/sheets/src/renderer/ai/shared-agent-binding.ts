@@ -3,7 +3,6 @@ import type {
   AgentHostPort,
   AgentSurface,
   EditorContext,
-  OfficeFile,
   Reply,
 } from '@gladoffice/platform'
 import type { HostedAgentSurface } from '@gladoffice/platform/agent-surface'
