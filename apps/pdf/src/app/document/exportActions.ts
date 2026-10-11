@@ -10,22 +10,28 @@ import { encodeRgbaAsPng } from '@/engine/text/util/externalImageEdit';
 import { getPlatform, IMAGE_FILTER } from '@/platform';
 import { readDocument } from './runDocumentOp';
 
-function captureCopySource(expected: PdfDocument, revision?: number) {
+/**
+ * Bind derived output to its source (the open document unless given) and recheck
+ * live copy permission before delivery. `revision` pins the one a panel rendered.
+ */
+export function captureCopySource(expected?: PdfDocument, revision?: number) {
   const state = useDocumentStore.getState();
+  const doc = expected ?? state.doc;
+  if (!doc || (revision !== undefined && state.revision !== revision)) return null;
   const isCurrent = () => {
     const current = useDocumentStore.getState();
     return (
-      current.doc === expected &&
+      current.doc === doc &&
       current.sourceGeneration === state.sourceGeneration &&
       !current.loading &&
-      !expected.isDisposed &&
+      !doc.isDisposed &&
       current.revision === state.revision &&
       current.pageRevisions === state.pageRevisions &&
-      (revision === undefined || current.revision === revision) &&
-      (isOwnerUnlocked(expected) || readPermissions(expected).copy)
+      (isOwnerUnlocked(doc) || readPermissions(doc).copy)
     );
   };
-  return isCurrent() ? { isCurrent } : null;
+  const name = (state.file?.name ?? 'document').replace(/\.pdf$/i, '');
+  return isCurrent() ? { name, isCurrent } : null;
 }
 
 /** The panel supplies its rendered source/revision so an old row cannot address a new file. */

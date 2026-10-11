@@ -12,40 +12,15 @@ import {
 import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
 import { getPlatform, IMAGE_FILTER, type OpenedFile } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
+import { captureCopySource } from '@/app/document/exportActions';
 import { readDocument, runDocumentOp } from '@/app/document/runDocumentOp';
 import { errorMessage } from '@/app/error-message';
-import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { t } from 'i18next';
 import type { OfficeConversionOptions, OfficeTarget } from '@/engine/convert/office';
-import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 
 const ZIP_FILTER = { name: 'ZIP', extensions: ['zip'] };
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
-
-function baseName(): string {
-  return (useDocumentStore.getState().file?.name ?? 'document').replace(/\.pdf$/i, '');
-}
-
-/** Bind derived output to its source and recheck live copy permission before delivery. */
-function captureCopySource() {
-  const state = useDocumentStore.getState();
-  const doc = state.doc;
-  if (!doc || doc.isDisposed || state.loading) return null;
-  const isCurrent = () => {
-    const current = useDocumentStore.getState();
-    return (
-      current.doc === doc &&
-      current.sourceGeneration === state.sourceGeneration &&
-      !current.loading &&
-      !doc.isDisposed &&
-      current.revision === state.revision &&
-      current.pageRevisions === state.pageRevisions &&
-      (isOwnerUnlocked(doc) || readPermissions(doc).copy)
-    );
-  };
-  return isCurrent() ? { name: baseName(), isCurrent } : null;
-}
 
 function mimeFor(name: string): string {
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
@@ -202,7 +177,7 @@ export const convertActions = {
   async toText(pages?: number[]): Promise<boolean> {
     const source = captureCopySource();
     if (!source) return false;
-    const text = await convertActions.text(pages);
+    const text = await readDocument('text', (doc) => documentText(doc, pages));
     if (text === null || !source.isCurrent()) return false;
     return (
       await getPlatform().saveAs(`${source.name}.txt`, new TextEncoder().encode(text), [
