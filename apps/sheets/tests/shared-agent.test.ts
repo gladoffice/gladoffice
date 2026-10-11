@@ -33,6 +33,28 @@ describe('shared Sheets agent', () => {
       expect(f.state.editJournal.cells.get('data')?.get('0:0')?.value).toBe(2)
       expect(await f.undo()).toBe('gone')
     })
+  it('Sheets run undo reverts a value and a format written to the same cell in one plan', async () => {
+    const f = fixture()
+    await f.begin()
+    const result = value(
+      await f.execute({
+        summary: 'Write and format A1',
+        operations: [
+          { op: 'set_cell', sheetId: 'data', address: 'A1', value: 9 },
+          { op: 'format_range', sheetId: 'data', range: 'A1', format: { bold: true } },
+        ],
+      }),
+    )
+    expect(result.mutated).toBe(true)
+    const a1 = f.workbook.getSheetBySheetId('data')!.getRange('A1')
+    expect(a1.getValue()).toBe(9)
+    expect(a1.getCellStyleData()?.bl).toBe(1)
+    await f.end()
+    // The batch undoes newer commands first: the format, then the value.
+    expect(await f.undo()).toBe('undone')
+    expect(a1.getValue()).toBe(2)
+    expect(a1.getCellStyleData()?.bl).not.toBe(1)
+  })
   it('Sheets run undo answers not-latest after a manual edit', async () => {
     const f = fixture()
     await f.begin()

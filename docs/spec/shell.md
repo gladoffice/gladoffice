@@ -297,6 +297,7 @@ Unit tests (`apps/web/tests/agent-dock.test.ts`):
 - `dock creates one model per session and disposes it when the session ends`
 - `switching tabs deactivates the previous model and keeps each history`
 - `one launcher per tab session routes editor launches`
+- `a launch whose tab becomes inactive while it inspects is refused`
 - `launch failures leave the composer untouched and are reported once`
 - `send-preset resolves only trusted presets for the tab kind`
 - `attachments register only picked files with the tab session registry`

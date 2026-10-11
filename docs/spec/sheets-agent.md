@@ -16,7 +16,8 @@ Opening, inspection and launch requests never call a provider.
 - A run captures the selection and active sheet when the dock inspects.
 - Each editing tool call builds one change plan and applies it with
   `applyChangePlan`, which validates the whole plan before anything changes and
-  applies it inside one Univer undo batch. Invalid DSL leaves the workbook, the edit
+  applies it inside one Univer undo batch, whose undo runs newer commands first (as
+  for ribbon actions) so a value and a format written to the same cell both revert. Invalid DSL leaves the workbook, the edit
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
 - Stop is checked between operations of a plan; operations already applied stay.
@@ -59,6 +60,7 @@ editable and the shell host can read run attachments.
 
 - `shared Sheets Send applies real DSL cells and recalculates cross-sheet formulas`
 - `Sheets run undo reverts the run while it is the latest change`
+- `Sheets run undo reverts a value and a format written to the same cell in one plan`
 - `Sheets run undo answers not-latest after a manual edit`
 - `Sheets edits apply in a streaming workbook`
 - `Sheets invalid DSL leaves model, journal and history unchanged`

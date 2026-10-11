@@ -156,6 +156,27 @@ describe('agent dock controller', () => {
     expect((await controller.launch('missing', compose('s-x', 'r4'))).ok).toBe(false)
   })
 
+  it('a launch whose tab becomes inactive while it inspects is refused', async () => {
+    const { controller, open } = setup()
+    const a = fakeSession('s-a')
+    const b = fakeSession('s-b')
+    const sources = [source('a', a.session), source('b', b.session)]
+    controller.sync(sources, 'a')
+    const inspect = a.session.inspect.getMockImplementation()!
+    let release!: () => void
+    a.session.inspect.mockImplementationOnce(async (options) => {
+      await new Promise<void>((resolve) => (release = resolve))
+      return inspect(options)
+    })
+    const pending = controller.launch('a', compose('s-a', 'r1', 'sel'))
+    await vi.waitFor(() => expect(release).toBeDefined())
+    controller.sync(sources, 'b')
+    release()
+    expect(await pending).toMatchObject({ ok: false, code: 'stale' })
+    expect(controller.model('a')!.snapshot.queue).toEqual([])
+    expect(open).not.toHaveBeenCalled()
+  })
+
   it('send-preset resolves only trusted presets for the tab kind', async () => {
     const { controller } = setup()
     const a = fakeSession('s-a')
