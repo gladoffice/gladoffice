@@ -51,8 +51,7 @@ properties. There is no path, URL, file picker, save or download argument.
 Extraction and range splitting are intentionally absent: their current actions
 call `saveAs`. Combine/insert-from-file need an explicit attachment contract first.
 N-up and grid output must become new unsaved tabs and never replace the source or
-save. They must stay unadvertised unless the shared host can return a tab/output
-receipt. `openNew` currently returns only success, not such a receipt.
+save. They open through `openNew` (see Mounted output).
 
 ## Safety contract
 
@@ -102,17 +101,9 @@ saved/reopened output and exact history assertions. Verify Stop/Forget/dispose,
 two-tab isolation, pending text edits, per-tool undo, whole-run undo with later
 manual edits, and zero calls to save/Save As/download. No real key is needed.
 
-### Mounted output authority
+### Mounted output
 
-The PDF web mount forwards its host-supplied AgentHostPort to the session surface.
-Acceptance: a mounted PDF advertises new-document page tools only when the shell
-provides acknowledged output publication and undo capabilities. Legacy mounts
-without that port retain source-document tools only.
-
-### Mounted output reservations
-
-A live PDF mount exposes the real editor mutation reservation. It holds a lease
-through save serialization, marks its container inert while reserved, and owns
-only the exact reservation tokens it acquired. Stale mount disposal cannot
-release a newer editor reservation. Acquisition while a save/open/edit is active
-fails without changing the source. Releasing the token restores ordinary editing.
+N-up and grid outputs open with the mount's `EditorContext.openNew` as new unsaved
+tabs ([agent-rpc.md](agent-rpc.md)); they are advertised only when the mount has
+`openNew`. Each output tab is saved, undone or closed on its own; undoing the run
+does not close it. There is no output reservation.

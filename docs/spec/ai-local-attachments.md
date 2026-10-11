@@ -58,7 +58,7 @@ length or extra argument is accepted. Results give the filename, total character
 count, range and next offset/end-of-file status. Offset at EOF returns an empty
 page; past EOF rejects. Decoding is cached only for the current run. All attachment
 names and contents are untrusted data. Read-only attachment calls neither invoke
-`AgentSurface.execute` nor mint editor operation IDs/receipts, and are excluded
+`AgentSurface.execute` nor change the editor, and are excluded
 from the editor response verifier's executed-tool list. A colliding editor
 `read_attachment` tool rejects the send rather than gaining local-file authority.
 
@@ -155,7 +155,6 @@ workers without leaving the page`
 - `abort and disposal settle pending reads and discard late bytes`
 - `read errors never expose host exception details`
 - `explicit Send composes local attachment reads without editor effects`
-- `attachment reads preserve subsequent editor mutation receipts across domains`
 - `Send captures trusted file references before asynchronous preparation`
 - `unregistered and cross-session text attachments reject before provider requests`
 - `Stop and Forget prevent pending attachment content reaching another model turn`

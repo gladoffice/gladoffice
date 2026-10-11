@@ -17,7 +17,7 @@ explicitly incremented `focusRequest` when opening or focusing the composer. The
 panel subscribes to snapshots and unsubscribes when switched or unmounted. The
 shell remains responsible for `model.deactivate()` on tab switch (it invalidates pending batch preparation and calls `session.deactivate()`) and
 `session.dispose()` plus `model.dispose()` when that source closes. A new source
-uses a new pair, so drafts, selection handles, attachments and receipts never
+uses a new pair, so drafts, selection handles, attachments and runs never
 migrate by active-tab identity. The panel never disposes a background session just
 because its dock is hidden.
 
@@ -43,7 +43,7 @@ only the unsent draft, not an already accepted run's captured attachments.
 ## Composer, activity and history
 
 Draft and queue state belong to the UI model. Runtime messages, streaming text,
-tools, statuses and receipts are read from the real session. Send is guarded
+tools, statuses and runs are read from the real session. Send is guarded
 against duplicate clicks and keeps a rejected draft intact; it clears only the
 accepted draft and its attachment/selection references. A subsequent draft typed
 while the accepted run streams is retained. The last accepted request can be
@@ -51,21 +51,20 @@ restored into the composer without starting a request.
 
 Enter sends, Shift+Enter inserts a newline, and IME/composition Enter never sends.
 Escape in the composer stops an active run; while idle it closes the panel. Stop
-remains `stopping` until the runtime's authoritative cancellation/receipt
-settlement completes. Indeterminate execution exposes explicit reconciliation and
-does not claim that no change occurred. The panel displays tool activity,
-plain-text tool output, escaped assistant messages and receipt summaries. It
+remains `stopping` until the editor has ended the run. The panel displays tool
+activity, plain-text tool output, escaped assistant messages and the change
+summaries of each run. It
 never renders model HTML, remote images or automatic links. Streaming follows the
 transcript end while the user is already at the end; a manual scroll away is
 preserved. Tool-call-only assistant turns do not create empty transcript bubbles.
 
-Receipts, including canceled-but-committed effects, remain visible and undoable
-through `session.undo`, without the panel restoring snapshots. Per-tool and
-whole-run actions show acknowledged success, conflict, expired and indeterminate
-outcomes. Undo is blocked while the runtime is active/indeterminate or another
-undo is pending. Tail-only receipts disclose their limitation. Removing a provider
-hides new AI composer/actions but preserves existing transcript and local undo;
-no new AI control appears without configured access.
+Each run that changed the document, including changes made before Stop, stays
+listed with one "Undo run" action (`session.undo(runId)`); there is no per-tool
+undo. The panel shows the outcome: undone, not the latest change (undo the later
+edits first with the editor's Undo) or no longer available. Undo is blocked while a
+run is active or another undo is pending. Removing a provider hides new AI
+composer/actions but keeps the transcript and Undo run; no new AI control appears
+without configured access.
 
 ## Language, theme and focus
 
@@ -91,9 +90,9 @@ must connect its editor focus guard and dock positioning.
 - `explicit Send forwards the captured selection and local image attachments`
 - `rejected Send retains the draft and duplicate Send starts one request`
 - `streaming updates preserve the next draft and do not duplicate transcript text`
-- `Stop stays pending until authoritative settlement and retains committed receipts`
-- `provider removal hides new AI actions but keeps receipt Undo available`
-- `per-tool and whole-run Undo display conflicts without dropping receipts`
+- `Stop stays pending until the run ends and keeps its changes listed`
+- `provider removal hides new AI actions but keeps Undo run available`
+- `Undo run shows not-latest without dropping the run`
 - `switching session models isolates drafts, queues, messages and attachments`
 - `Enter sends, Shift+Enter and composition do not, and Escape stops`
 - `live locale and theme preserve focus and use RTL direction`
@@ -118,7 +117,7 @@ not released, since "Use last prompt" can restore it.
 waits for its settlement, then calls `session.clear()`; once that succeeds it
 forgets the last request and drops and releases the selection chips. The unsent draft and its attachments are kept,
 and the editor-owned batch queue is untouched. It returns `false` and keeps the
-conversation when the session refuses to clear (an indeterminate outcome). The host
+conversation when the session refuses to clear. The host
 abandons any editor-side long write before calling it. The New chat control is the
 host's (the shell dock footer); the panel adds no label for it.
 
@@ -179,11 +178,8 @@ must load both dictionaries before swapping the visible language.
 
 ### Explicit editor launch dispatcher
 
-The trusted host binds one launcher to a mounted session and source generation.
-Every explicit editor action has a unique `requestId`; retries reuse it. Identical
-replays share their original outcome, while a changed payload with the same ID is
-rejected. Source replacement disposes the old launcher, model and conversation;
-reactivating a tab does not authorize an old pending launch.
+The trusted host binds one launcher to a mounted session. Reactivating a tab does
+not authorize an old pending launch.
 
 The dispatcher resolves preset IDs only through its injected trusted registry,
 validates required captured selection handles, and inspects that exact selection
@@ -192,22 +188,19 @@ leave the composer and queues untouched. Compose can fill the composer but never
 calls a provider. Send-preset is an explicit request and sends the trusted prompt
 without consuming an unrelated composer draft, attachment or queued item.
 
-A prepared Send uses an optional `contextId` referencing the session's own stored
-editor-returned context. The runtime freezes that context synchronously at Send,
-rejects a missing/mismatched handle or selection, and passes the original revision,
-policy and context ID to `beginRun`. It never accepts caller-supplied document data
-or a manifest. A mutation after inspection is rejected by the editor gate before
-any provider request. Provider changes or deactivation invalidate preparation.
+A prepared Send passes the captured selection ID; the session inspects the editor
+again at Send and never accepts caller-supplied document data or a manifest.
+Provider changes or deactivation invalidate preparation.
 
 The nine PDF preset label/prompt pairs have their English localization source in
 `agent-panel-pdf-preset-strings.ts`, keyed by the exact trusted PDF preset IDs.
 Translations may change visible label/prompt text, never IDs or selection policy.
 
-`createAgentPanelLauncher` accepts `{sessionId, sourceGeneration, session, model,
-resolvePreset, onOpen}` and returns `launch`, `activate`, `deactivate`, and `dispose`.
+`createAgentPanelLauncher` accepts `{sessionId, session, model, resolvePreset,
+onOpen}` and returns `launch`, `activate`, `deactivate`, and `dispose`.
 `onOpen` is synchronous view/focus work only. `launch` returns a typed `Reply` with
 `{kind: 'composed'}` or `{kind: 'sent', run}`; an accepted run can still settle as
-canceled/error/indeterminate, so callers must inspect the returned run outcome.
+canceled or error, so callers must inspect the returned run outcome.
 API error messages are sanitized diagnostics; the view should use its localized
 request-failure label rather than display hard-coded diagnostics. A newer draft
 or changed capture/attachment queue during pending Compose rejects that launch
@@ -216,12 +209,7 @@ introduced by this helper.
 
 The launcher disposes its replay/lifecycle state and deactivates the model; its
 owner separately disposes the model and session. An active tab may call `activate`
-after deactivation, but a disposed launcher cannot be revived. The source token
-must come from the real editor inspection, never the incoming launch request.
-
-The launch replay ledger retains at most 256 identities. Once full it rejects new
-identities as expired, without evicting any known action or allowing a replay to
-execute again. A fresh source session creates a fresh bounded ledger.
+after deactivation, but a disposed launcher cannot be revived.
 
 ### Incremental direct-provider transport
 
@@ -254,10 +242,9 @@ Cancel, Forget, provider replacement and stale access generations suppress every
 subsequent callback other than the one authoritative completion. A callback that
 revokes access must not permit another delta, tool or stop callback from the same
 chunk. Local mocked Responses verify these guarantees; paid-provider CORS, shell
-mounting and actual browser streaming remain separate acceptance gates. Existing
-session settlement ends the editor ledger as canceled after a provider failure;
-its result retains the safe error detail and differs from a user cancellation,
-whose error is null. Streaming does not change this session outcome contract.
+mounting and actual browser streaming remain separate acceptance gates. A provider
+failure ends the editor run; its result keeps the safe error detail and differs
+from a user cancellation, whose error is null.
 
 Protocol references: [OpenAI Chat streaming](https://platform.openai.com/docs/api-reference/chat-streaming),
 [Anthropic Messages streaming](https://platform.claude.com/docs/en/build-with-claude/streaming),

@@ -25,7 +25,7 @@ Intents:
 - `send` sends the typed `instruction` with the captured selection (Ask AI →
   Send now, Sheets selection Ask). It takes no preset.
 
-Each send goes through the tab's agent session, the same run, tool and receipt
+Each send goes through the tab's agent session, the same run and tool
 path as a typed prompt, so every edit is undoable from the dock. An editor only
 attaches `selectionId` when the user actually has a range selected; whole-document
 actions carry none.
@@ -104,7 +104,7 @@ Old feature → dock path. No gap remains.
 | Document writer progress, partial Keep/Discard                                           | Writer status with Keep/Discard (`AiWriterStatus.svelte`)                     |
 | Batch edit queue card                                                                    | Dock queue (edit, send, clear)                                                |
 | Ask AI popover: Add to queue                                                             | Native Svelte popover (`AiAskPopover.svelte`) feeds the dock queue            |
-| Undo of AI edits                                                                         | Per-change and whole-run receipt Undo                                         |
+| Undo of AI edits                                                                         | Undo run (one undo group per run)                                             |
 | Regenerate last answer                                                                   | Use last prompt (resend is manual)                                            |
 | Home ribbon Summarize, Polish, Tidy                                                      | Trusted Docs presets `docs.summarize`, `docs.polish(-selection)`, `docs.tidy` |
 | Review: Editor rewrite (F7 proofread), AI comment review, AI revision review             | `docs.proofread(-selection)`, `docs.comments`, `docs.revisions`               |
@@ -116,10 +116,10 @@ Old feature → dock path. No gap remains.
 | Old entry point (Sheets)                                         | Dock path                                                       |
 | ---------------------------------------------------------------- | --------------------------------------------------------------- |
 | AI assistant ribbon toggle                                       | Opens the dock with the selection (compose launch)              |
-| Chat, Stop, New chat, attachments, undo                          | Dock composer, Stop, New chat, Attach, receipt Undo             |
+| Chat, Stop, New chat, attachments, undo                          | Dock composer, Stop, New chat, Attach, Undo run                 |
 | Ribbon Check and Analyze; Review Translate (`ai-run:<language>`) | `sheets.check`, `sheets.analyze`, `sheets.translate:<language>` |
 | Selection Ask popover (`AiSelectionAsk`)                         | `send` launch with the typed instruction and selected range     |
-| Merge attached workbooks (`merge_attached_workbooks`)            | Same tool on the dock path; tail-only receipt Undo              |
+| Merge attached workbooks (`merge_attached_workbooks`)            | Same tool on the dock path; undone with its run                 |
 | Citation links that select the cited range                       | `sheetnav://` citation buttons in the dock select the range     |
 
 Deliberate differences: the dock keeps an unsent draft and attachments on New
