@@ -428,3 +428,24 @@ it('Markdown typing refuses cross-block selections without deleting content', as
   expect(view.editor.getJSON()).toEqual(before)
   await view.same()
 })
+
+it('Markdown typing leaves arrows and Backspace to cross-block selections and read-only views', async () => {
+  const task = await pair('- [ ] Work\n\nAfter\n\nMore\n')
+  task.editor.commands.setTextSelection({
+    from: at(task.editor, 'Work', 2),
+    to: at(task.editor, 'After', 2),
+  })
+  expect(press(task.editor, 'ArrowDown', { shiftKey: true }).defaultPrevented).toBe(false)
+  task.editor.setEditable(false)
+  at(task.editor, 'Work', 2)
+  expect(press(task.editor, 'ArrowDown').defaultPrevented).toBe(false)
+  expect(press(task.editor, 'ArrowUp').defaultPrevented).toBe(false)
+
+  const code = await pair('```js\nCode\n```\n\nAfter\n')
+  code.editor.commands.setTextSelection({
+    from: at(code.editor, 'Code'),
+    to: at(code.editor, 'After', 3),
+  })
+  press(code.editor, 'Backspace')
+  expect(code.editor.state.doc.textContent).toBe('er')
+})

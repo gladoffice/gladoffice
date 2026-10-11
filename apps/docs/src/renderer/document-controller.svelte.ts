@@ -14,9 +14,9 @@ import {
   type DocumentDraftSnapshot,
 } from './document-save-snapshot'
 export type { DocumentSaveReceipt } from './document-save-snapshot'
-import { htmlLang, type Lang } from '@gladoffice/i18n'
+import type { Lang } from '@gladoffice/i18n'
 import type { DocsHost, DocsOpenFile } from '../web/host'
-import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
 import { createZoomWheelClassifier } from '../../../../packages/ui/src/wheel-zoom'
 import { createDocumentTheme } from './document-preferences.svelte'
 import { applyParagraphStyle } from './style-actions'
@@ -3264,7 +3264,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const fieldValue = $derived.by(() => {
     void [pageInfo, doc]
-    const locale = htmlLang(lang)
+    const locale = DATE_LOCALES[lang]
     return (instr: string): string => {
       const kw = instr.trim().split(/\s+/)[0]?.toUpperCase()
       const now = new Date()
@@ -4350,6 +4350,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   const paginationContext = $derived.by<PaginationContext>(() => {
     void [
+      // page widgets carry UI text (the footnote tooltip)
+      lang,
       doc,
       section,
       sections,

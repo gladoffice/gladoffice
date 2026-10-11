@@ -123,6 +123,21 @@ it('Markdown commands convert fenced code with its language and preserve inline 
   expect(await view.save()).toContain('`new`')
 })
 
+it('Markdown inline code keeps the link it is applied to', async () => {
+  const view = await open('See [the docs](https://example.com) now\n')
+  const from = view.at('the docs')
+  view.editor.commands.setTextSelection({ from, to: from + 'the docs'.length })
+  expect(view.commands.execute('inline-code')).toBe(true)
+  expect(await view.save()).toContain('[`the docs`](https://example.com)')
+  // code typed at a caret inside a link stays linked
+  const caret = await open('See [the docs](https://example.com) now\n')
+  caret.editor.commands.setTextSelection(caret.at('docs') + 2)
+  expect(caret.commands.execute('inline-code')).toBe(true)
+  const marks = caret.editor.state.storedMarks?.map((mark) => mark.type.name)
+  expect(marks).toContain('markdownCode')
+  expect(marks).toContain('link')
+})
+
 it('Markdown commands create and toggle tasks without orphaning list metadata', async () => {
   const view = await open('Work **now**\n\nLater\n')
   await applyAndUndo(view, 'task-list', '- [ ] Work **now**')

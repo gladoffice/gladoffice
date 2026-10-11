@@ -234,6 +234,15 @@ describe('Docs PDF export', () => {
     expect(settled.ctx.setStatus).toHaveBeenLastCalledWith(t('appExportingPdf'))
   })
 
+  it('Docs PDF export ignores a document replaced while its content loads', async () => {
+    const ui = setup('A.docx')
+    const pending = exportPdf(ui.ctx)
+    ui.close()
+    expect(await pending).toBe(false)
+    expect(rendering.render).not.toHaveBeenCalled()
+    expect(ui.ctx.setStatus).not.toHaveBeenCalled()
+  })
+
   it('Docs page-image export renders the PDF in memory and writes one PNG or one ZIP', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (callback) {
       callback(new Blob([new Uint8Array([0x89, 0x50, 0x4e, 0x47, pageDrawn])]))

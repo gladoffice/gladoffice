@@ -114,6 +114,7 @@ import {
   singleInlineEditIndex,
   type FastPassBlock,
 } from '@gladoffice/docs-core/editor/pagination-fast-path'
+import { getLang } from '@gladoffice/docs-core/i18n/locale'
 import { makeGapNotesEl } from './note-dom'
 
 /** min gap between whole-document pagination passes while a phased open streams its tail */
@@ -1025,7 +1026,7 @@ export function mountPagination(context: PaginationContext): () => void {
               footnoteLineHeightPx(prevSec.docGrid),
               (id) => editNote('footnote', id),
             )
-            notesKey = `${Math.round(fnH)}:${notesLeft.toFixed(1)}:${items.map((n) => `${n.no}${n.text}`).join('|')}`
+            notesKey = `${getLang()}:${Math.round(fnH)}:${notesLeft.toFixed(1)}:${items.map((n) => `${n.no}${n.text}`).join('|')}`
             notesMetrics = { ...metrics, marginBottom: metrics.marginBottom + fnH }
           }
           const markShown = () => items.forEach((n) => gapIds.add(n.id))

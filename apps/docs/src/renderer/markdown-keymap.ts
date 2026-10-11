@@ -252,13 +252,16 @@ export const MarkdownKeymap = Extension.create<MarkdownKeymapOptions>({
               !['Enter', 'Backspace', 'ArrowUp', 'ArrowDown'].includes(event.key)
             )
               return false
-            if (!allowed()) return true
+            // Arrows always navigate; only edits are refused without permission.
+            if (!allowed()) return event.key === 'Enter' || event.key === 'Backspace'
+            // A cross-block selection: Enter is refused, arrows and Backspace (like
+            // Delete) keep their native behaviour.
             if (
               !(selection instanceof TextSelection) ||
               selection.$from.depth !== 1 ||
               selection.$from.parent !== selection.$to.parent
             )
-              return true
+              return event.key === 'Enter'
             const pos = selection.$from.before()
             const modified = event.shiftKey || event.ctrlKey || event.metaKey
             if (code) {

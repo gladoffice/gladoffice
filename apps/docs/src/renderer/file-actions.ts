@@ -906,7 +906,9 @@ let printJobActive = false
 export async function exportPdf(ctx: FileActionContext, take?: PdfTake): Promise<boolean> {
   const { doc } = ctx
   if (!doc) return false
+  const owned = exportOwner(ctx.editor)
   await waitForFullContent(ctx.editor?.view)
+  if (!owned()) return false
   if (printJobActive) {
     ctx.setStatus(t('appExportingPdf'))
     return false

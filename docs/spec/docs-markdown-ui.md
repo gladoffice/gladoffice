@@ -23,7 +23,8 @@ relative image references remain inert and are never fetched. The editor shows
 their existing alt-text fallback; saving retains the authored reference. Embedded
 PNG/JPEG/GIF images use a data-only loader. New image bytes export as data URLs.
 
-YAML frontmatter stays outside the editing canvas and is retained verbatim.
+YAML frontmatter stays outside the editing canvas and is retained verbatim,
+with the blank lines that follow it (a save adds none).
 Edited files retain source text encoding, BOM and line-ending convention. Markdown
 syntax is canonicalized only on edited saves. The host returns the original file's
 exact bytes when untouched; calling the serializer is not an identity operation.
@@ -46,6 +47,7 @@ Acceptance criteria (test names):
 - `Markdown files preserve inert image references without network requests`
 - `Markdown files embed data images and export replacement image bytes`
 - `Markdown files retain frontmatter, encoding, BOM and line endings`
+- `Markdown frontmatter round trips without adding a blank line`
 - `Markdown metadata survives edits, moves and undo`
 - `Markdown files refuse unsupported content and missing metadata instead of dropping it`
 - `Markdown files report invalid text input without creating editing bytes`

@@ -26,10 +26,13 @@ The native root owns its control tree and receives live language props; the web
 mount adapter owns shell theme forwarding and the document root's `lang`/`dir`.
 Tests distinguish these boundaries from browser layout. The existing responsive
 browser matrix remains responsible for visual RTL order and usable geometry.
+Page widgets that carry UI text (the footnote area's tooltip) are rebuilt on a
+language change.
 
 Acceptance criteria:
 
 - `Docs native theme switching preserves authored content and serialized document parts`
+- `page widgets with UI text are rebuilt when the UI language changes`
 - `Docs native live languages preserve the focused link draft and document direction`
 
 ## Root keyboard routes

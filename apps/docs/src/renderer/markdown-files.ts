@@ -312,7 +312,8 @@ export async function importMarkdownFile(bytes: Uint8Array): Promise<MarkdownImp
   if (!decoded) return failed([diagnostic('invalid-encoding', '')])
   const diagnostics: MarkdownDiagnostic[] = []
   const frontmatter =
-    /^(---(?:\r\n|\n|\r)[\s\S]*?(?:\r\n|\n|\r)(?:---|\.\.\.)(?:(?:\r\n|\n|\r)|$))/.exec(
+    // the blank lines after it belong to it, so a save keeps them exactly
+    /^(---(?:\r\n|\n|\r)[\s\S]*?(?:\r\n|\n|\r)(?:---|\.\.\.)(?:(?:\r\n|\n|\r)+|$))/.exec(
       decoded.text,
     )?.[1] ?? ''
   const source: MarkdownSource = {
@@ -618,7 +619,7 @@ export async function exportMarkdownFile(
     const body = await serializeMarkdown(root)
     const markdown =
       source.frontmatter +
-      (source.frontmatter ? source.newline : '') +
+      (/[^\r\n]$/.test(source.frontmatter) ? source.newline : '') +
       (body.replace(/\r\n?/g, '\n').trimEnd() + '\n').replace(/\n/g, source.newline)
     return {
       ok: true,

@@ -4,7 +4,7 @@ import { flushSync } from 'svelte'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocsHost } from '../src/web/host'
 import { testHost } from './helpers/docs-host'
-import { runtimeRoot } from './document-runtime-harness.svelte'
+import { liveValue, runtimeRoot } from './document-runtime-harness.svelte'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }
@@ -18,13 +18,13 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-async function runtime(overrides: Partial<DocsHost> = {}, lang: Lang = 'en') {
+async function runtime(overrides: Partial<DocsHost> = {}, lang = liveValue<Lang>('en')) {
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
   const dispose = runtimeRoot(() => {
     controller = createDocumentController({
       host: testHost(overrides),
-      lang: () => lang,
+      lang: () => lang.value,
       root: () => target,
     })
     controller.editor.unmount()
@@ -80,10 +80,19 @@ it('Ctrl+Alt+F inserts a footnote without opening Find', async () => {
 })
 
 it('DATE and TIME fields use the UI language', async () => {
-  const controller = await runtime({}, 'de')
+  const controller = await runtime({}, liveValue<Lang>('de'))
   const now = new Date()
   expect(controller.fieldValue('DATE')).toBe(now.toLocaleDateString('de-DE'))
   expect(controller.fieldValue('TIME')).toBe(
     now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
   )
+})
+
+it('page widgets with UI text are rebuilt when the UI language changes', async () => {
+  const lang = liveValue<Lang>('en')
+  const controller = await runtime({}, lang)
+  const before = controller.paginationContext
+  lang.value = 'fr'
+  flushSync()
+  expect(controller.paginationContext).not.toBe(before)
 })

@@ -25,7 +25,8 @@ The selected text blocks can become text, headings, quotes, fenced code or list
 items. Existing surrounding Markdown containers remain associated with their
 content; changing a list kind updates its item metadata and checkbox glyphs.
 Code language is optional and remains attached to the code block. Inline code
-supports a selected text range or the caret's stored mark. A divider is inserted
+supports a selected text range or the caret's stored mark; it replaces only the
+text font, so a link (or emphasis) around the code stays. A divider is inserted
 beside the current logical block, with an editable paragraph afterward.
 
 Block add, duplicate, move and delete operate on logical top-level Markdown
@@ -47,6 +48,7 @@ Acceptance criteria (test names):
 - `Markdown commands convert text and all heading levels with one-step undo`
 - `Markdown commands wrap quotes and retain nested list content`
 - `Markdown commands convert fenced code with its language and preserve inline code`
+- `Markdown inline code keeps the link it is applied to`
 - `Markdown commands create and toggle tasks without orphaning list metadata`
 - `Markdown commands switch bullet and ordered lists and preserve surrounding quotes`
 - `Markdown commands insert dividers and editable blocks with atomic slash queries`
@@ -140,10 +142,13 @@ Typing acceptance criteria (test names):
 - `Markdown code newline retains the code font for continued typing`
 - `Markdown task soft breaks preserve a selected checkbox marker`
 - `Markdown typing refuses cross-block selections without deleting content`
+- `Markdown typing leaves arrows and Backspace to cross-block selections and read-only views`
 - `Markdown typing honors live permissions and main-editor ownership`
 - `Markdown typing preserves IME confirmation without preventing its default`
 - `Markdown typing leaves ordinary DOCX Enter behavior unchanged`
 
-Cross-block selections in a task/code paragraph are consumed without mutation;
-the keymap does not flatten unrelated containers. Standard typing, native list
+Enter on a cross-block selection in a task/code paragraph is consumed without
+mutation; the keymap does not flatten unrelated containers. Arrows and Backspace
+keep their native behaviour there, as Delete does, and arrows navigate even when
+the document cannot be edited. Standard typing, native list
 indentation and typing-based Markdown syntax recognition are outside this keymap.
