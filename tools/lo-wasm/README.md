@@ -70,25 +70,6 @@ python3 ~/build/lo-wasm/emsdk/upstream/emscripten/tools/file_packager.py \
 The UI descriptions in `share/config/soffice.cfg` must stay: a hidden document still
 builds a few widgets, and loading fails without them.
 
-## Measure in a browser
-
-```bash
-node harness/server.mjs ~/build/lo-wasm/core/instdir/program [trimmed]   # port 4177
-node harness/run.mjs out "sample.doc:MS Word 2007 XML:docx" "sample.docx:MS Word 97:doc"
-```
-
-- The server sends the cross-origin isolation headers the threaded build needs
-  (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy:
-require-corp`) and serves inputs from `harness/fixtures/`.
-- It prepends `Module.uno_scripts = ['./convert.js']` to `soffice.js`, so the
-  LibreOffice main thread (a worker, `PROXY_TO_PTHREAD`) runs the conversion once UNO is
-  up: `loadComponentFromURL('file:///tmp/input', …, Hidden)` then `storeToURL` with
-  the filter of the current job (`/job?filter=…&ext=…`).
-- The page writes the input into the file system in `preRun` and reads the output
-  back with `FS.readFile` (file system calls from the worker are proxied to the page).
-- `run.mjs` opens a fresh page per job and prints the total time and LibreOffice's
-  load and store times.
-
 ## Measurements (2026-10-10)
 
 Measured (npm `@matbee/libreoffice-converter` 2.7.2, all modules):
@@ -107,8 +88,8 @@ about **28 MB brotli**, downloaded once, only when such a file is opened. Removi
 UI descriptions (`soffice.cfg`) as well breaks loading. The build uses pthreads, so
 the page that runs it needs cross-origin isolation (COOP/COEP); in our app that means
 a dedicated converter page or worker origin with those headers.
-**Measured in Chromium** (`tools/lo-wasm/harness`, served locally, a fresh page per
-file): start plus conversion 1.3 s (trimmed data) to 2.5 s (full data); loading a
+**Measured in Chromium** (a measuring harness since removed, served locally, a fresh
+page per file): start plus conversion 1.3 s (trimmed data) to 2.5 s (full data); loading a
 document 0.25–1.7 s, saving 0.05–0.6 s. **Fidelity:** 33 files (the 26 Docs
 pagination fixtures and 7 real documents from the owner's disk, up to 830 paragraphs,
 17 tables and 31 drawings) went docx → doc → docx: every file converted, every

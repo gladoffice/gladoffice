@@ -123,8 +123,7 @@
     if (event.origin !== location.origin || event.source !== parent) return
     const data = event.data
     if (!data || data.type !== 'job') return
-    // the parent sends one job at a time
-    if (current) return fail(data.id, 'The converter is busy.')
+    // the parent (packages/office-convert) sends the next job only after this one ends
     current = { id: data.id, to: data.to, filter: data.filter, bytes: data.bytes }
     if (!started) {
       started = true
