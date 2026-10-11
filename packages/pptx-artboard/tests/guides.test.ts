@@ -59,4 +59,57 @@ describe('guides', () => {
     const { doc } = await importPptx(zipSync(zip))
     expect(doc.guides).toEqual([{ orient: 'h', pos: 250 }])
   })
+
+  /** The fixture with PowerPoint 2013's guides in presentation.xml and none in the view. */
+  const p15Deck = () => {
+    const zip = unzipSync(business())
+    zip['ppt/viewProps.xml'] = strToU8(
+      strFromU8(zip['ppt/viewProps.xml']!).replace(/<p:guideLst>[\s\S]*?<\/p:guideLst>/, ''),
+    )
+    zip['ppt/presentation.xml'] = strToU8(
+      strFromU8(zip['ppt/presentation.xml']!).replace(
+        '</p:presentation>',
+        '<p:extLst><p:ext uri="{EFAFB233-063F-42B5-8137-9DF3F51BA10A}">' +
+          '<p15:sldGuideLst xmlns:p15="http://schemas.microsoft.com/office/powerpoint/2012/main">' +
+          '<p15:guide id="1" orient="horz" pos="2160" userDrawn="1"><p15:clr><a:srgbClr val="A4A3A4"/></p15:clr></p15:guide>' +
+          '<p15:guide id="2" pos="2880" userDrawn="1"><p15:clr><a:srgbClr val="A4A3A4"/></p15:clr></p15:guide>' +
+          '</p15:sldGuideLst></p:ext></p:extLst></p:presentation>',
+      ),
+    )
+    return zipSync(zip)
+  }
+  const p15List = (bytes: Uint8Array) =>
+    /<p15:sldGuideLst\b[\s\S]*?<\/p15:sldGuideLst>/.exec(
+      strFromU8(unzipSync(bytes)['ppt/presentation.xml']!),
+    )?.[0]
+
+  it('moved guides are written to p15:sldGuideLst too', async () => {
+    const bytes = p15Deck()
+    const { doc, source } = await importPptx(bytes)
+    expect(doc.guides).toEqual([
+      { orient: 'h', pos: 540 },
+      { orient: 'v', pos: 720 },
+    ])
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    doc.guides = [{ orient: 'h', pos: 100 }]
+    const saved = (await savePptxOnto(doc, base)).bytes
+    expect(p15List(saved)).toContain(
+      '<p15:guide id="1" orient="horz" pos="400" userDrawn="1"><p15:clr><a:srgbClr val="A4A3A4"/></p15:clr></p15:guide>',
+    )
+    expect(p15List(saved)).not.toContain('pos="2880"')
+    expect((await importPptx(saved)).doc.guides).toEqual([{ orient: 'h', pos: 100 }])
+    if (xmllintAvailable()) expect(await validatePptx(saved)).toEqual([])
+  })
+
+  it('removing every guide removes p15:sldGuideLst too', async () => {
+    const bytes = p15Deck()
+    const { doc, source } = await importPptx(bytes)
+    const base: PptxBase = { bytes, source, snapshot: structuredClone(doc) }
+    delete doc.guides
+    const saved = (await savePptxOnto(doc, base)).bytes
+    expect(p15List(saved)).toBeUndefined()
+    expect(strFromU8(unzipSync(saved)['ppt/presentation.xml']!)).not.toContain('<p:extLst></p:extLst>')
+    expect((await importPptx(saved)).doc.guides).toBeUndefined()
+    if (xmllintAvailable()) expect(await validatePptx(saved)).toEqual([])
+  })
 })

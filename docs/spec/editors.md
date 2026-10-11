@@ -1023,7 +1023,8 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
   snap to shown guides. Guides never print or export. PowerPoint: `viewProps.xml`
   `p:guideLst` (`pos` in 1/8 pt: 4 per page px); a deck whose view has none takes
   presentation.xml's `p15:sldGuideLst`; saving writes viewProps only when the guides
-  changed.
+  changed, and then rewrites a `p15:sldGuideLst` the deck has (its `p:ext` goes when no
+  guide is left), so removed guides do not come back from it.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
 was`, `the thumbnail menu follows PowerPoint's`.
@@ -1156,7 +1157,9 @@ the slides` (E2E).
   `edit points moves a vertex with its curve handles`, `edit points saves as custom
 geometry`, `set as default shape styles the shapes inserted after it`, `the default
 shape round-trips through PowerPoint`, `the slide background menu follows PowerPoint's`,
-  `guides round-trip through PowerPoint`, `guides drag, snap and drag off` (E2E).
+  `guides round-trip through PowerPoint`, `moved guides are written to p15:sldGuideLst
+too`, `removing every guide removes p15:sldGuideLst too`, `guides drag, snap and drag
+off` (E2E).
 
 ### Picture and texture fill (Slides P3)
 

@@ -49,9 +49,40 @@ const guideList = (guides: Guide[]) =>
 const C_VIEW =
   '<p:cViewPr><p:scale><a:sx n="100" d="100"/><a:sy n="100" d="100"/></p:scale><p:origin x="0" y="0"/></p:cViewPr>'
 
-/** Write the guides into viewProps.xml (made when the deck has none). */
+/**
+ * Rewrite presentation.xml's `p15:sldGuideLst` when the deck has one (the reader falls
+ * back to it, so stale guides would come back); with no guides its `p:ext` goes.
+ */
+function writeP15Guides(opened: OpenedPptx, guides: Guide[]): void {
+  const path = 'ppt/presentation.xml'
+  const pres = opened.archive.readText(path)
+  const ext = pres && /<p:ext\b[^>]*>\s*<p15:sldGuideLst\b[\s\S]*?<\/p:ext>/.exec(pres)
+  if (!pres || !ext) return
+  let next: string
+  if (guides.length) {
+    const list = /<p15:sldGuideLst\b[^>]*>/.exec(ext[0])![0]
+    // PowerPoint's guide colour, as the deck had it
+    const clr = /<p15:clr>[\s\S]*?<\/p15:clr>/.exec(ext[0])?.[0] ?? ''
+    const items = guides
+      .map((g, i) => {
+        const attrs = `id="${i + 1}"${g.orient === 'h' ? ' orient="horz"' : ''} pos="${Math.round(g.pos * UNITS_PER_PX)}" userDrawn="1"`
+        return clr ? `<p15:guide ${attrs}>${clr}</p15:guide>` : `<p15:guide ${attrs}/>`
+      })
+      .join('')
+    const rewritten = ext[0].replace(
+      /<p15:sldGuideLst\b[^>]*\/>|<p15:sldGuideLst\b[\s\S]*?<\/p15:sldGuideLst>/,
+      () => `${list.replace(/\/>$/, '>')}${items}</p15:sldGuideLst>`,
+    )
+    next = pres.replace(ext[0], () => rewritten)
+  } else next = pres.replace(ext[0], '').replace(/<p:extLst>\s*<\/p:extLst>/, '')
+  opened.archive.entries.set(path, new TextEncoder().encode(next))
+}
+
+/** Write the guides into viewProps.xml (made when the deck has none) and, when the deck
+ * keeps them there too, presentation.xml's `p15:sldGuideLst`. */
 export function writeGuides(opened: OpenedPptx, guides: Guide[] | undefined): void {
   const { archive } = opened
+  writeP15Guides(opened, guides ?? [])
   const encode = (xml: string) => new TextEncoder().encode(xml)
   const list = guideList(guides ?? [])
   let path = viewPropsPath(opened)
