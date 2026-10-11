@@ -94,3 +94,29 @@ it('PDF facing display updates live without replacing the focused control', asyn
   expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(button).toHaveFocus();
 });
+
+it('PDF sidebar keeps the stored width while its frame has no layout width', async () => {
+  await initI18n();
+  // A hidden editor frame mounts before layout: its window reports no width.
+  vi.stubGlobal('innerWidth', 0);
+  useViewStore.setState({ sidebarWidth: 200 });
+  localStorage.setItem('gladoffice-pdf-view-preferences', JSON.stringify({ sidebarWidth: 200 }));
+  function Resize() {
+    const width = useViewStore((state) => state.sidebarWidth);
+    return (
+      <SvelteFeature
+        component={SidebarResize}
+        props={{ lang: 'en', width, onResize: useViewStore.getState().setSidebarWidth }}
+      />
+    );
+  }
+  const view = render(<Resize />);
+  expect(useViewStore.getState().sidebarWidth).toBe(200);
+  expect(loadViewPreferences().sidebarWidth).toBe(200);
+  // Once laid out, the stored width is still within bounds and is kept.
+  vi.stubGlobal('innerWidth', 1000);
+  act(() => window.dispatchEvent(new Event('resize')));
+  expect(useViewStore.getState().sidebarWidth).toBe(200);
+  expect(view.getByRole('separator')).toHaveAttribute('aria-valuenow', '200');
+  expect(loadViewPreferences().sidebarWidth).toBe(200);
+});

@@ -13,7 +13,10 @@ separator. Pointer drag and arrow keys resize it; Home and End choose its bounds
 Escape or pointer cancellation restores the drag's starting width. Bounds are
 120–320 CSS pixels, with a maximum of 40% of the viewport; on a very narrow
 viewport the maximum also lowers the minimum. Persisted values and storage errors
-are handled defensively. Closing the panel removes its pointer listeners.
+are handled defensively. A frame that has no layout width yet (an editor frame
+mounted while hidden or before layout) is not a viewport: it neither clamps nor
+overwrites the stored width, which is applied once the frame has a width. Closing
+the panel removes its pointer listeners.
 
 Below 640px, the Bookmarks toolbar wraps its existing six actions inside the
 resized sidebar instead of clipping the rightmost controls at 128px width.
@@ -43,6 +46,7 @@ unchanged.
 
 - `PDF sidebar resize is keyboard accessible, clamped and restored after reopen`
 - `PDF sidebar pointer cancellation restores width and releases its capture`
+- `PDF sidebar keeps the stored width while its frame has no layout width`
 - `PDF narrow bookmark toolbar retains every action without changing the outline`
 - `PDF night display leaves saved bytes and printed page pixels unchanged`
 - `PDF active-tab click collapses and restores the ribbon without losing its command state`
