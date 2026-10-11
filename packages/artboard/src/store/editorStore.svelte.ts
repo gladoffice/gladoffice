@@ -264,8 +264,9 @@ class EditorStore {
   #closedDoc(): ArtboardDocument {
     const view = this.masterView!
     const merged = produce(this.doc, (d) => {
-      d.masters = (d.masters ?? []).map((m, i) => {
-        const { name: _name, ...page } = d.pages[i] ?? m.page
+      // by id: the view's pages are the master pages, whatever their order
+      d.masters = (d.masters ?? []).map((m) => {
+        const { name: _name, ...page } = d.pages.find((p) => p.id === m.page.id) ?? m.page
         return { ...m, page }
       })
       d.pages = view.slides
@@ -441,7 +442,7 @@ class EditorStore {
 
   /** insert pages (already sized for the document) after `afterIndex` */
   insertPages(pages: Page[], afterIndex: number, opts: { replaceIndex?: number } = {}) {
-    if (!pages.length) return
+    if (!pages.length || this.masterView) return
     const at = afterIndex + 1
     this.#mutate((d) => {
       d.pages.splice(at, 0, ...pages)
@@ -702,6 +703,8 @@ class EditorStore {
 
   /** add a page after `afterIndex`; a deck's new slide takes a layout's placeholders */
   addPage(afterIndex = this.pageIndex, layout?: SlideLayout) {
+    // Slide Master view: the pages are the master and its layouts, which stay as they are
+    if (this.masterView) return
     const at = afterIndex + 1
     const { background, height } = this.page
     this.#mutate((d) => {
@@ -765,6 +768,7 @@ class EditorStore {
     })
   }
   removeSection(id: string, withSlides = false) {
+    if (this.masterView) return
     this.#mutate((d) => removeSectionFrom(d, id, withSlides))
     this.pageIndex = clamp(this.pageIndex, 0, this.doc.pages.length - 1)
     this.pageRange = []
@@ -775,6 +779,7 @@ class EditorStore {
     })
   }
   moveSection(id: string, by: -1 | 1) {
+    if (this.masterView) return
     const current = this.page?.id
     this.#mutate((d) => moveSectionIn(d, id, by))
     this.pageIndex = Math.max(
@@ -820,6 +825,7 @@ class EditorStore {
 
   /** delete the chosen slides (one undo step); the deck keeps at least one */
   deletePages(indexes = this.chosenPages) {
+    if (this.masterView) return
     const gone = new Set(indexes.flatMap((k) => this.doc.pages[k]?.id ?? []))
     if (gone.size >= this.doc.pages.length) return
     this.#mutate((d) => {
@@ -834,6 +840,7 @@ class EditorStore {
 
   /** Duplicate the chosen slides, each right after the last of them */
   duplicatePages(indexes = this.chosenPages) {
+    if (this.masterView) return
     const last = Math.max(...indexes)
     this.#mutate((d) => {
       const copies = indexes.map((k) => clonePageWithNewIds(d.pages[k]!))
@@ -864,7 +871,7 @@ class EditorStore {
    */
   pastePages(i = this.pageIndex, mode: 'theme' | 'source' = 'theme'): boolean {
     const slides = copiedSlides()
-    if (!slides?.pages.length) return false
+    if (!slides?.pages.length || this.masterView) return false
     const to = { width: this.doc.width, height: this.doc.height }
     this.#mutate((d) => {
       const here = d.pages[i] ?? d.pages[0]!
@@ -896,6 +903,7 @@ class EditorStore {
   }
 
   duplicatePage(i: number) {
+    if (this.masterView) return
     this.#mutate((d) => {
       d.pages.splice(i + 1, 0, clonePageWithNewIds(d.pages[i]!))
     })
@@ -904,7 +912,7 @@ class EditorStore {
   }
 
   deletePage(i: number) {
-    if (this.doc.pages.length <= 1) return
+    if (this.doc.pages.length <= 1 || this.masterView) return
     this.#mutate((d) => {
       const gone = new Set([d.pages[i]!.id])
       keepSections(d, gone)
@@ -917,7 +925,7 @@ class EditorStore {
 
   movePage(from: number, to: number) {
     const n = this.doc.pages.length
-    if (from === to || from < 0 || to < 0 || from >= n || to >= n) return
+    if (from === to || from < 0 || to < 0 || from >= n || to >= n || this.masterView) return
     this.#mutate((d) => {
       keepSections(d, new Set([d.pages[from]!.id]), true)
       const [pg] = d.pages.splice(from, 1)

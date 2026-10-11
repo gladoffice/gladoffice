@@ -995,7 +995,9 @@ and its prompts show on the canvas only`.
 - **The view:** View › Slide Master (the status bar) shows the master and its layouts in
   the rail instead of the slides; the canvas edits the chosen one with every tool (text,
   move and resize, fill, outline, add, delete). Close Master View returns to the slides.
-  The whole visit is one undo step.
+  The whole visit is one undo step. The view's pages are matched to the master pages
+  by id, and adding, deleting, duplicating, pasting or moving pages (or sections) is
+  refused while it is open.
 - **What the slides get (flattened, then propagated):** slides keep their own copies of
   the master's and their layout's shapes (`master: true`, locked). Closing the view
   replaces those copies on every slide with the current shapes of the master and of the
@@ -1016,7 +1018,9 @@ and its prompts show on the canvas only`.
   its master part stays the blank one.
 - **Acceptance:** `closing master view moves placeholders and replaces background
 graphics on the slides`, `an edited layout saves into slideLayoutN.xml and untouched
-slides stay byte-identical`, `slide master view edits a layout and the slides follow`
+slides stay byte-identical`, `slide master view refuses to add, delete, duplicate or move
+pages`, `closing master view matches master pages by id, not by position`, `slide master
+view edits a layout and the slides follow`
   (E2E).
 
 ### Slides rail and views (Slides P2)
