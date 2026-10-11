@@ -79,6 +79,23 @@ In right-to-left languages the order mirrors.
   than the tab's reopens the tab on the saved file in the same place
   (docs/spec/docs-format-entry.md). Save, background recovery and editors without a
   format list are unchanged. Docs is the only editor with a list today.
+- **Exports.** Every editor export (PDF, images, HTML, CSV, Word, PowerPoint, zips…)
+  goes through the shell: the editor calls `EditorContext.exportFile(file)`, which posts
+  `{ type: 'export' }` to the shell, and the shell writes it with
+  `platform.files.export` from its own page. No editor downloads, opens a save picker
+  of its own or calls `platform.files.save` for an export.
+  - The shell owns the destination: the File System Access picker, a download (the
+    shell says "Download started"), or the native save dialog on the desktop. When the
+    editor's work outlasted the click, the shell first asks for a fresh one.
+  - `exportFile` resolves `true` when the file was written and `false` when the user
+    closed the dialog. A cancel is not an error: the editor shows no failure, nothing is
+    written and the tab stays clean. A real failure rejects with the reason.
+  - An export never becomes a recent file, never changes the tab's file or name and
+    never clears its unsaved state.
+  - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
+    file handle to watch the user's edits (Chromium only), and compatibility-mode
+    Slides has no browser Export PDF or Export Images (it says so; compatibility mode
+    gets no new features, editors.md).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
   save step is slow but moving (a format conversion downloading, starting or running)
   reports `capture-progress` (`EditorSaveOptions.onProgress`), and each report restarts
@@ -204,6 +221,11 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - `an editor's own Ctrl+K wins over the command palette`
 - `an editor never pulls focus out of an open shell menu`
 - `the initial JavaScript stays under the budget`
+- `<Editor> <export> goes through the shell and stays out of recent files`, one per
+  editor (`e2e/web/shell-exports.spec.ts`): Docs Export HTML, Sheets Export CSV, PDF
+  export a page as an image, Code Export as Word, Design Export PNG, Slides Export
+  PowerPoint. Each cancels at the shell's picker first (nothing written, no error), then
+  saves; the editor frame never opens a picker or starts a download of its own.
 - `no agent dock or toggle exists until a provider is configured`
 - `the agent dock runs a mocked Docs edit and undoes the whole run`
 - `per-change Undo in the dock reverts that change`

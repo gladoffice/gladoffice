@@ -73,16 +73,17 @@ export async function mountEditor(
     async onExportWord(markdown: string) {
       try {
         const { markdownToDocx } = await import('@gladoffice/markdown-docx')
-        await context.platform.files.save(
-          {
-            id: crypto.randomUUID(),
-            name: `${name.replace(/\.(md|markdown)$/i, '')}.docx`,
-            bytes: await markdownToDocx(markdown, inlineImage),
-            mimeType: DOCX_MIME,
-            lastModified: Date.now(),
-          },
-          { saveAs: true },
-        )
+        const docx: OfficeFile = {
+          id: crypto.randomUUID(),
+          name: `${name.replace(/\.(md|markdown)$/i, '')}.docx`,
+          bytes: await markdownToDocx(markdown, inlineImage),
+          mimeType: DOCX_MIME,
+          lastModified: Date.now(),
+        }
+        // An export, not a save: the shell picks the destination (native dialog on the
+        // desktop) and keeps it out of recent files; `false` means the user cancelled.
+        if (context.exportFile) await context.exportFile(docx)
+        else await context.platform.files.export(docx)
       } catch (error) {
         // closing the save dialog is not a failure
         if (!isPlatformCancellation(error))
