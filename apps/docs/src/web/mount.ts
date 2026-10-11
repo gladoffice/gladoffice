@@ -3,6 +3,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import {
   isPlatformCancellation,
+  type EditorCapture,
   type EditorContext,
   type EditorHandle,
   type EditorSaveOptions,
@@ -656,12 +657,21 @@ export async function mountEditor(
       })
       if (disposed) throw closedError()
       reportFormat(encoded.diagnostics)
+      // the shell reopens the tab on the saved file: the notes travel with the capture
+      const notes = encoded.diagnostics.length
+        ? [
+            translate(currentLanguage, 'appDocsFormatWarning', {
+              details: diagnosticDetails(encoded.diagnostics),
+            }),
+          ]
+        : undefined
       return {
         id: session.id,
         name,
         bytes: encoded.bytes.slice(),
         mimeType: docsMimeType(target),
         lastModified: Date.now(),
+        ...(notes ? { notices: notes } : {}),
       }
     }
     async function captureCurrent(
@@ -669,7 +679,7 @@ export async function mountEditor(
       preserveName = false,
       format?: string,
       keepAlive?: () => void,
-    ): Promise<OfficeFile> {
+    ): Promise<EditorCapture> {
       if (disposed) throw closedError()
       const target = format === undefined ? sourceFormat : docsFormatForName(`.${format}`)
       if (!target)

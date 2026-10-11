@@ -83,6 +83,16 @@ export interface EditorSaveOptions {
   onProgress?(): void
 }
 
+/** What `EditorHandle.save` returns: the captured file, and what to tell the user about it. */
+export interface EditorCapture extends OfficeFile {
+  /**
+   * A Save As in another format: what that format changed (macros removed, lossy
+   * conversion, converter warnings), already in the user's language, for the shell to
+   * show once the file is written; the editor's own status may not outlive the save.
+   */
+  notices?: string[]
+}
+
 /** A file type an editor can write on Save As (docs/spec/shell.md, Save as type). */
 export interface SaveFormat {
   /** e.g. 'docx' or 'md'; the shell's label is `saveFormat_<id>` */
@@ -115,7 +125,7 @@ export interface EditorHandle {
   navigateAgentLink?(href: string): void
   /** Whether AI edits become tracked revisions (Docs). */
   readonly agentTrack?: AgentTrackPort
-  save(options?: EditorSaveOptions): Promise<OfficeFile>
+  save(options?: EditorSaveOptions): Promise<EditorCapture>
   /** The formats Save As offers, the current one included; omitted = only the current one. */
   saveFormats?(): SaveFormat[]
   /** The shell wrote the file, perhaps under a new name (Save As). */

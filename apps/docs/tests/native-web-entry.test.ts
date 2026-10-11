@@ -1134,6 +1134,41 @@ it('Docs browser entry saves in a chosen format and ignores a relabeled acknowle
   await expect(view.handle.save({ format: 'exe' })).rejects.toThrow('exe')
 })
 
+it('Docs Save As in another format returns its conversion notes with the capture', async () => {
+  const file = await docx()
+  const zip = await JSZip.loadAsync(file.bytes)
+  const types = await zip.file('[Content_Types].xml')!.async('string')
+  zip.file(
+    '[Content_Types].xml',
+    types.replace(
+      `${DOCX_MIME}.main+xml`,
+      'application/vnd.ms-word.document.macroEnabled.main+xml',
+    ),
+  )
+  zip.file('word/vbaProject.bin', new Uint8Array([9, 8, 7]))
+  const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+  zip.file(
+    'word/_rels/document.xml.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdVba" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>',
+    ),
+  )
+  const view = await open({
+    ...file,
+    name: 'Macros.docm',
+    bytes: await zip.generateAsync({ type: 'uint8array' }),
+  })
+  await editorReady()
+  expect((await view.handle.save()).notices).toBeUndefined()
+  expect((await view.handle.save({ background: true })).notices).toBeUndefined()
+  const converted = await view.handle.save({ format: 'docx' })
+  expect(converted.name).toBe('Macros.docx')
+  expect(converted.notices).toEqual([
+    translate('en', 'appDocsFormatWarning', { details: 'macros-removed (word/vbaProject.bin)' }),
+  ])
+})
+
 it('Docs browser entry shows converter progress and cancels an opening conversion', async () => {
   const file: OfficeFile = {
     id: 'legacy-odt',

@@ -38,6 +38,12 @@ format. Undo history and the tab's AI conversation do not survive this reopen (a
 same-format Save As keeps both). If the document changed while saving, the tab is
 not reopened and its next save asks where.
 
+Because the reopen replaces the editor, a cross-format Save As cannot report its
+format conversion notes (macros removed, lossy text formats, converter warnings) in
+its own status line. The capture carries them instead: `EditorCapture.notices` holds
+the notes, already in the user's language, for the shell to show as a notice once
+the file is written. Same-format captures and recovery captures carry none.
+
 Markdown reuses its existing native session and shared converter. Plain text uses
 the same guarded session with literal paragraphs, preserving UTF-8/UTF-16, BOM,
 line endings, empty lines and Markdown-looking punctuation. Unrepresentable edits
@@ -92,6 +98,7 @@ Acceptance criteria:
 - `Docs encodes OOXML targets by content type and drops macros only for docx and dotx`
 - `Docs encodes txt, md and html targets from a rich document without refusing`
 - `Docs browser entry saves in a chosen format and ignores a relabeled acknowledgement`
+- `Docs Save As in another format returns its conversion notes with the capture`
 - `Docs office converter adapter maps directions, warnings, progress and cancellation`
 - `Docs office converter adapter reports an unavailable converter in the user's language`
 - `Docs browser entry shows converter progress and cancels an opening conversion`
