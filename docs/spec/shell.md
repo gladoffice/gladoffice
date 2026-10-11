@@ -53,7 +53,11 @@ In right-to-left languages the order mirrors.
   PDF, Design, Web & App, Code & Text.
 - **Templates.** A strip of artboard templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, orientation
-  and colour filters.
+  and colour filters. The gallery adds cards in pages of 48 as it scrolls, and a card
+  holds a live render of its first page only while it is within 300 CSS pixels of the
+  screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
+  Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
+  `e2e/web/long-lists.spec.ts`).
 - **Recent files.** A list with search. Each entry shows its type, size and date.
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
 

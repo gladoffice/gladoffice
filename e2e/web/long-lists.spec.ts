@@ -196,3 +196,19 @@ test('Docs Font dialog font list previews only the rows near the viewport', asyn
   console.log('Docs Font dialog open', JSON.stringify(open))
   await expectPreviewsNearView(dialog.locator('.gs-dd-pop'), '.gs-dd-item', 'Docs Font dialog list')
 })
+
+test('the template gallery keeps live renders near the viewport', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/')
+  await page.getByRole('button', { name: /See all/ }).click()
+  const gallery = page.locator('#template-gallery')
+  await gallery.getByTestId('template-card').first().waitFor()
+  const result = await scrollAndTime(gallery.locator('.template-gallery-body'), 20)
+  const live = gallery.locator('[data-card-frame] [dir="ltr"]')
+  const cards = await gallery.getByTestId('template-card').count()
+  // the grid grew while scrolling, but only the cards near the screen render their page
+  expect(cards).toBeGreaterThan(150)
+  await expect.poll(() => live.count()).toBeLessThan(30)
+  expect(result.nodes).toBeLessThan(10_000)
+  expect(Math.max(...result.steps)).toBeLessThan(400)
+})
