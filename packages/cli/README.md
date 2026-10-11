@@ -173,6 +173,9 @@ tools over Streamable HTTP for clients on other machines: `PUT /files/<name>`
 uploads a file and returns a URL, every path parameter also takes an http(s)
 URL, and a tool that writes a file returns `output_url` plus the bytes when
 small. Behind a reverse proxy, set `GLADOFFICE_TRUST_PROXY_HEADERS=1`.
+Without `--token`, requests from a web page on another origin (any `Origin`
+header that is not a loopback host) are refused, so a website cannot reach
+the server through your browser.
 
 ## Agent skill
 
