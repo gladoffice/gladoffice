@@ -11,7 +11,7 @@
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
-  import { nearView } from '../components/inView'
+  import { nearView } from '@gladoffice/ui/in-view'
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale, localized, t } from '../i18n'
   import type { TemplateMeta } from '../types'

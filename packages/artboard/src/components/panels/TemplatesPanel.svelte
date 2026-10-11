@@ -11,7 +11,7 @@
   } from '../../search/templateSearch'
   import { catalogLanguages, languageName, rankByLanguage, sameAspect } from '../../utils/lang'
   import { getEditorConfig } from '../config'
-  import { inView } from '../inView'
+  import { inView } from '@gladoffice/ui/in-view'
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import TemplateTile from './TemplateTile.svelte'

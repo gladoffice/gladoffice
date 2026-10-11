@@ -6,7 +6,7 @@
   import { inlineTemplateImages } from '../../utils/inlineImages'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { getEditorConfig } from '../config'
-  import { nearView } from '../inView'
+  import { nearView } from '@gladoffice/ui/in-view'
   import { toast } from '../overlays.svelte'
   import { cachedTemplate, chooseAndApply, fetchTemplate } from './templates'
 

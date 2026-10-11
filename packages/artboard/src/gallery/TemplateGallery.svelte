@@ -2,7 +2,7 @@
 <script lang="ts">
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
-  import { inView } from '../components/inView'
+  import { inView } from '@gladoffice/ui/in-view'
   import { locale, t } from '../i18n'
   import type { TemplateMeta } from '../types'
   import type { TemplateSearch } from '../search/templateSearch'
