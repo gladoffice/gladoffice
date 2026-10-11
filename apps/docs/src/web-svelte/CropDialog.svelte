@@ -33,7 +33,8 @@
     view = fitCropPreview(image.naturalWidth, image.naturalHeight, maxWidth, maxHeight)
     drag = null
   }
-  function startDrag(event: MouseEvent, handle: CropHandle) {
+  /** Pointer events: a mouse, a finger or a pen drags the crop box and its handles. */
+  function startDrag(event: PointerEvent, handle: CropHandle) {
     if (event.button !== 0 || disabled) return
     event.preventDefault()
     event.stopPropagation()
@@ -42,7 +43,7 @@
       ?.focus({ preventScroll: true })
     drag = { handle, startX: event.clientX, startY: event.clientY, start: { ...crop } }
   }
-  function onMove(event: MouseEvent) {
+  function onMove(event: PointerEvent) {
     if (!drag || !view || disabled) return
     crop = moveCrop(
       drag.start,
@@ -79,8 +80,9 @@
     img.src = props.dataUrl
     document.body.classList.add('docs-crop-active')
     window.addEventListener('resize', updateView)
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', stopDrag)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', stopDrag)
+    window.addEventListener('pointercancel', stopDrag)
     return () => {
       disposed = true
       image = null
@@ -88,8 +90,9 @@
       img.onload = img.onerror = null
       document.body.classList.remove('docs-crop-active')
       window.removeEventListener('resize', updateView)
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', stopDrag)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', stopDrag)
+      window.removeEventListener('pointercancel', stopDrag)
     }
   })
   async function apply() {
@@ -187,14 +190,14 @@
             style:top={`${crop.t * 100}%`}
             style:width={`${(crop.r - crop.l) * 100}%`}
             style:height={`${(crop.b - crop.t) * 100}%`}
-            onmousedown={(event) => startDrag(event, 'move')}
+            onpointerdown={(event) => startDrag(event, 'move')}
           >
             {#each CROP_HANDLES as handle}
               <div
                 role="presentation"
                 data-crop-handle={handle}
                 class={`crop-handle ${handle}`}
-                onmousedown={(event) => startDrag(event, handle)}
+                onpointerdown={(event) => startDrag(event, handle)}
               ></div>
             {/each}
           </div>
@@ -215,6 +218,8 @@
   .crop-view {
     position: relative;
     user-select: none;
+    /* a touch drag moves the crop box instead of scrolling the page */
+    touch-action: none;
     flex-shrink: 0;
   }
   img {
