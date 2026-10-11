@@ -3,7 +3,7 @@
   import { mount, unmount, untrack } from 'svelte'
   import { ChevronLeft, ChevronRight, MonitorOff, Minus, PenLine, Plus, Pointer, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { locale, t } from '../../i18n'
   import { pageHeight, showOrder, stepShown } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
@@ -165,7 +165,10 @@
       class="rounded px-2 py-1 text-xs text-ink-300 hover:bg-ink-800">{t('Restart timer')}</button
     >
     <span class="tabular-nums text-ink-400" aria-label={t('Time')} data-clock
-      >{new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span
+      >{new Date(now).toLocaleTimeString(locale.current, {
+        hour: '2-digit',
+        minute: '2-digit',
+      })}</span
     >
     <div class="ms-auto flex items-center gap-1" role="toolbar" aria-label={t('Slide show tools')}>
       <button

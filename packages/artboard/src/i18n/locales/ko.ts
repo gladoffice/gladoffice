@@ -777,8 +777,6 @@ export default {
   'Frame slides': '슬라이드 테두리',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     '실제 텍스트가 포함된 PDF로 저장하려면 프린터로 “PDF로 저장”을 선택하세요.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    '페이지는 이미지입니다. 실제 텍스트가 포함된 PDF가 필요하면 파일 › 인쇄를 사용하세요.',
   // ── format background
   'Format background': '배경 서식',
   Picture: '이미지',

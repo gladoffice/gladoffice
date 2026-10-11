@@ -778,8 +778,6 @@ export default {
   'Frame slides': 'スライドを枠で囲む',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'テキスト付きの PDF として保存するには、プリンターとして「PDF に保存」を選択してください。',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'ページは画像です。テキスト付きの PDF にするには、ファイル › 印刷 を使用してください。',
   // ── format background
   'Format background': '背景の書式設定',
   Picture: '画像',

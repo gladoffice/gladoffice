@@ -81,6 +81,8 @@
     --color-ink-950: #1f232d;
     --color-surface: #ffffff;
     --color-scrim: #1f232d;
+    --color-on-scrim: #ffffff;
+    --color-danger: #d13438;
   }
 .gladoffice-artboard *, .gladoffice-artboard ::after, .gladoffice-artboard ::before, .gladoffice-artboard ::backdrop, .gladoffice-artboard ::file-selector-button {
     box-sizing: border-box;
@@ -1137,6 +1139,9 @@
 .gladoffice-artboard .bg-brand-600 {
     background-color: var(--color-brand-600);
   }
+.gladoffice-artboard .bg-danger {
+    background-color: var(--color-danger);
+  }
 .gladoffice-artboard .bg-emerald-50 {
     background-color: var(--color-emerald-50);
   }
@@ -1188,8 +1193,11 @@
       background-color: color-mix(in oklab, var(--color-ink-950) 95%, transparent);
     }
   }
-.gladoffice-artboard .bg-red-500 {
-    background-color: var(--color-red-500);
+.gladoffice-artboard .bg-on-scrim\/15 {
+    background-color: color-mix(in srgb, #ffffff 15%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background-color: color-mix(in oklab, var(--color-on-scrim) 15%, transparent);
+    }
   }
 .gladoffice-artboard .bg-red-600 {
     background-color: var(--color-red-600);
@@ -1589,6 +1597,9 @@
 .gladoffice-artboard .text-ink-950 {
     color: var(--color-ink-950);
   }
+.gladoffice-artboard .text-on-scrim {
+    color: var(--color-on-scrim);
+  }
 .gladoffice-artboard .text-red-600 {
     color: var(--color-red-600);
   }
@@ -1935,6 +1946,14 @@
     }
     .gladoffice-artboard .hover\:bg-ink-800:hover {
       background-color: var(--color-ink-800);
+    }
+    .gladoffice-artboard .hover\:bg-on-scrim\/25:hover {
+      background-color: color-mix(in srgb, #ffffff 25%, transparent);
+    }
+    @supports (color: color-mix(in lab, red, red)) {
+      .gladoffice-artboard .hover\:bg-on-scrim\/25:hover {
+        background-color: color-mix(in oklab, var(--color-on-scrim) 25%, transparent);
+      }
     }
     .gladoffice-artboard .hover\:bg-red-700:hover {
       background-color: var(--color-red-700);
@@ -2422,8 +2441,9 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-ink-900) 60%, transparent);
-  color: var(--ab-on-dark);
+  /* dark over any poster, in both themes */
+  background: color-mix(in srgb, var(--color-scrim) 60%, transparent);
+  color: var(--color-on-scrim);
   transform: translate(-50%, -50%);
   pointer-events: auto;
 }

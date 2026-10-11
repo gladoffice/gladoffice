@@ -675,6 +675,12 @@ original deck`, `a changed element keeps its place in the stacking order`.
   document manager are folded into the GladOffice shell.
 - **Storage:** documents are files (`.gladoffice`), with recovery like every other editor.
   artboard's own IndexedDB "My designs" store is removed.
+  - A save marks the document saved only if it did not change while the file was being
+    written (a `.pptx` is written in a worker); an edit made meanwhile stays unsaved and
+    is reported to the shell again, so the tab stays unsaved. A recovery capture
+    (`save({ background: true })`) never marks it saved. Acceptance: `an edit made while
+a pptx save is written stays unsaved and reaches the host`, `a background (recovery)
+capture leaves the design unsaved`.
   - `.gladoffice` is the one file format of every artboard document: a design, a deck, a
     website or an app. It is a JSON snapshot of the document model
     (`packages/artboard/src/export/gladoffice-file.ts`), media type
@@ -683,9 +689,15 @@ original deck`, `a changed element keeps its place in the stacking order`.
     or app canvas).
   - The format began as artboard's `.gladoffice`; it was renamed before any release, so
     `.gladoffice` files are not read.
+  - A file is untrusted: what reaches markup is checked when it is read. Rotation,
+    opacity and stroke widths are finite numbers (a bad one takes its default), and a
+    picture's `src` is the file's own data (`data:image/…`), a `blob:` URL, a same-origin
+    path or empty, never another site (anything else becomes an empty frame).
   - Acceptance:
     - `an .gladoffice deck opens in Slides and every other kind in Design`
     - `an .gladoffice file reopens in the editor its kind names`
+    - `a crafted stroke width in an .gladoffice file cannot inject markup into a connector`
+    - `a picture loads only from the file itself or our origin, never from another site`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
   editor.
@@ -878,8 +890,10 @@ A `media` element plays a video or an audio clip embedded in the document.
   panel, with the page or on click (PowerPoint's media animations); the media toolbar's
   "Start automatically in a show" sets a Play with the page.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
-  wav, ogg). The element shows its poster with a play button: clicking the button plays it
-  in place with the browser's controls; clicking elsewhere selects it. The media
+  wav, ogg). The element shows its poster with a play button: clicking the button selects
+  the clip and plays it in place with the browser's controls (it stops when another
+  element is selected); clicking elsewhere selects it. Thumbnails (the rail, the sorter,
+  galleries) only show the poster, never a second player. The media
   toolbar: play, loop, start automatically, volume, and set the poster from the current
   frame (video).
 - **Show and present:** media plays in the show with the browser's controls and its Play,
@@ -891,7 +905,8 @@ A `media` element plays a video or an audio clip embedded in the document.
   file stays a picture and is listed as `media` (not editable yet).
 - **Acceptance:** `media elements keep their bytes and options in gladoffice`,
   `pptx video and audio import and export as media`, `a video is inserted, played and
-saved as pptx`.
+saved as pptx`, `the play button plays a clip that is not selected`, `a thumbnail never
+plays the clip the canvas plays`.
 
 ### Editing additions (Slides P2, 2026-10-10)
 
@@ -1009,8 +1024,10 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
   the first starts at slide 1. The rail shows each section's header (click to collapse or
   expand, double-click to rename) and its menu: Add Section (before the current slide),
   Rename, Remove Section (its slides join the one before), Remove Section and Slides,
-  Remove All Sections, Move Section Up and Down, Collapse All and Expand All. PowerPoint's
-  `p14:sectionLst` imports and exports as these.
+  Remove All Sections, Move Section Up and Down, Collapse All and Expand All. Deleting a
+  section's first slide, or moving it elsewhere, starts the section at its next slide; a
+  section whose slides are all deleted goes. PowerPoint's `p14:sectionLst` imports and
+  exports as these.
 - **Slide Sorter:** the status bar switches the canvas to a grid of every slide; drag to
   reorder, double-click or Enter to edit one; hidden slides are dimmed and marked.
 - **Outline view:** the status bar lists every slide's title and text in place of the
@@ -1030,7 +1047,9 @@ slides stay byte-identical`, `slide master view edits a layout and the slides fo
   changed.
 - **Acceptance:** `cut, copy and paste slides`, `the slide sorter reorders and opens
 slides`, `Paste uses the destination theme; keep source formatting keeps the slide as it
-was`, `the thumbnail menu follows PowerPoint's`.
+was`, `the thumbnail menu follows PowerPoint's`, `deleting a section's first slide keeps
+the section and its other slides`, `moving a section's first slide out keeps the section
+on its other slides`.
 
 ### Bullets and numbering (Slides P3)
 
@@ -1107,10 +1126,11 @@ its box and default margins`, `text box margins pad the SVG text`.
   and `y` (page px, where its badge sits). Which comment of the file each one is
   (PowerPoint's author id and index) stays in the import's source map, not the document.
 - **Comments pane** (a panel tab, with the slide's count): the slide's comments, oldest
-  first, with author and time; a box to post a new one (Ctrl/⌘+Enter or Post), and
-  Delete on each. The author name is asked once and kept in this browser. New Comment in
-  the element and slide menus opens the pane with the box focused; a comment made with an
-  element selected sits at the element's corner.
+  first, with author and time (in the app's language, following a live switch); a box
+  to post a new one (Ctrl/⌘+Enter or Post), and Delete on each. The author name is asked
+  once and kept in this browser. New Comment in the element and slide menus opens the
+  pane with the box focused; a comment made with an element selected sits at the
+  element's corner. The presenter view's clock also uses the app's language.
 - **Canvas:** a small badge per comment at its place, on the canvas only (thumbnails,
   the show, print and exports leave them out); clicking it opens the pane.
 - **PowerPoint:** classic comments (`ppt/comments/commentN.xml` and
@@ -1118,7 +1138,7 @@ its box and default margins`, `text box margins pad the SVG text`.
   and deletes removed ones, and leaves the others as they are. A comment's position
   (`p:pos`, 1/576 inch) maps to page px both ways.
 - **Acceptance:** `comments round-trip through PowerPoint`, `a comment is posted and
-deleted in the pane` (E2E).
+deleted in the pane` (E2E), `a comment's time follows the app language, live`.
 
 ### Find and Replace (Slides P3)
 
@@ -1126,11 +1146,15 @@ deleted in the pane` (E2E).
   the canvas searches every text of the document, text boxes, grouped text and table
   cells, page by page. Enter and Shift+Enter (or the arrows) go to the next and previous
   match: its page opens and its element is selected. Match case and Whole words only.
-- **Replace** changes the match shown, keeping the style of the run it sits in, and
-  moves on; **Replace All** changes every match as one undo step and says how many.
+- **Replace** changes the match shown, which takes the style of the run it starts in
+  (a match across runs leaves the other runs' styles alone), and moves on to the first
+  match after the new text; **Replace All** changes every match the same way, as one
+  undo step, and says how many.
 - **Acceptance:** `finds in text boxes and table cells, with match case and whole words`,
-  `replaces one match keeping its run style, or all of them`, `find and replace across
-the slides` (E2E).
+  `replaces one match keeping its run style, or all of them`, `a match across runs keeps
+the style of every other run in the box`, `replace all across a run boundary keeps the
+styling`, `after Replace the next match shown is after the replacement`, `find and
+replace across the slides` (E2E).
 
 ### Context menus (Slides P2)
 
@@ -1351,10 +1375,13 @@ round-trips through PowerPoint`.
   or a key still moves on at once.
 - **Rehearse Timings:** the Animate panel starts a show with a timer in the corner; each
   slide's time is how long it stayed; at the end "Keep the new slide timings?" saves
-  them on every slide shown (one undo step).
+  them on every slide shown (one undo step). The show ends the same way, asking once,
+  whether it is left with the page's Esc, the end of the show or the browser's own Esc
+  out of full screen.
 - **PowerPoint:** `<p:transition advTm>` imports and exports as `advanceAfter`.
 - **Acceptance:** `slide timings round-trip through PowerPoint`, `a timed slide advances
-on its own`.
+on its own`, `leaving a rehearsal with the browser's Esc asks about the timings and ends
+it`, `leaving with Esc in the page asks about the timings once`.
 
 ### Motion paths (Slides P3)
 
@@ -1583,10 +1610,11 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   content: paper white and black text in both themes.
 - **The shell:** Ctrl/⌘+P anywhere in the app goes to the active editor. An editor that
   takes the key itself wins; otherwise the editor frame prints, never the shell.
-- **Export as PDF** in the Export dialog stays a picture of each page (exact, and fonts
-  never go missing) until a text-capable PDF writer shared with Sheets lands: the hosted
-  fonts are WOFF2 subsets that jsPDF cannot embed. The dialog points to Print for a PDF
-  with real text.
+- **Export as PDF** in the Export dialog writes each page as a picture of everything but
+  its text, with the text drawn over it as real PDF text in the faces it uses, subset
+  (`@gladoffice/pdf-text`, shared with Sheets): selectable, searchable and sharp. Text in a
+  face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
+  Links on elements stay clickable.
 - **Acceptance:** `a page range parses and clamps`, `handouts chunk slides by sheet`,
   `print shows handouts, notes and ranges` (E2E: the sheets in the print root, with
   `window.print` stubbed).

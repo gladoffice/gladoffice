@@ -774,8 +774,6 @@ export default {
   'Frame slides': 'إضافة إطار للشرائح',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'لحفظ ملف PDF بنص حقيقي، اختر “حفظ بتنسيق PDF” كطابعة.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'الصفحات عبارة عن صور. للحصول على PDF بنص حقيقي، استخدم ملف › طباعة.',
   // ── format background
   'Format background': 'تنسيق الخلفية',
   Picture: 'صورة',

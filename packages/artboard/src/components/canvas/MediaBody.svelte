@@ -5,17 +5,19 @@
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
-  import { mediaUi, players } from '../../media/playing.svelte'
+  import { mediaIsStill, mediaUi, players } from '../../media/playing.svelte'
   import { editor } from '../../store/editorStore.svelte'
 
   /**
    * A video or audio clip (docs/spec/editors.md, Video and audio): its poster with a play
-   * button while editing, the browser's player while it plays and in a show.
+   * button while editing, the browser's player while it plays and in a show. In a
+   * thumbnail it is only its poster.
    */
   let { el }: { el: MediaElement } = $props()
 
-  const playing = $derived(mediaUi.playing === el.id)
-  const live = $derived(playing || ui.presenting)
+  const still = mediaIsStill()
+  const playing = $derived(!still && mediaUi.playing === el.id)
+  const live = $derived(!still && (playing || ui.presenting))
   let player = $state<HTMLMediaElement>()
 
   $effect(() => {
@@ -98,6 +100,8 @@
       onpointerdown={keep}
       onclick={(e) => {
         keep(e)
+        // a clip plays while it is selected (see above): the button selects it
+        editor.select([el.id])
         mediaUi.playing = el.id
       }}
     >

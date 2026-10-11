@@ -2,7 +2,7 @@
 <script lang="ts">
   import { Trash2 } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
-  import { t } from '../../i18n'
+  import { locale, t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
 
@@ -45,7 +45,8 @@
   }
   const when = (iso: string) => {
     const d = new Date(iso)
-    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString()
+    // in the app's language (reactive: it follows a live switch)
+    return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(locale.current)
   }
 </script>
 

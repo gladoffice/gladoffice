@@ -779,8 +779,6 @@ export default {
   'Frame slides': 'स्लाइड पर फ़्रेम लगाएँ',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'असली टेक्स्ट वाला PDF सहेजने के लिए, प्रिंटर के रूप में “PDF के रूप में सहेजें” चुनें।',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'पेज चित्र होते हैं। असली टेक्स्ट वाले PDF के लिए फ़ाइल › प्रिंट करें का उपयोग करें।',
   // ── format background
   'Format background': 'बैकग्राउंड फ़ॉर्मेट करें',
   Picture: 'इमेज',

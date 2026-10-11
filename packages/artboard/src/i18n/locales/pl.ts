@@ -781,8 +781,6 @@ export default {
   'Frame slides': 'Obramuj slajdy',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Aby zapisać plik PDF z prawdziwym tekstem, wybierz „Zapisz jako PDF” jako drukarkę.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Strony są obrazami. Aby uzyskać plik PDF z prawdziwym tekstem, użyj Plik › Drukuj.',
   // ── format background
   'Format background': 'Formatuj tło',
   Picture: 'Obraz',

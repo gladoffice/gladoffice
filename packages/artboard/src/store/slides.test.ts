@@ -2,7 +2,9 @@
 // Copy and paste slides (docs/spec/editors.md, Slides rail).
 import { describe, expect, it } from 'vitest'
 import { editor } from './editorStore.svelte'
-import { createDocument, createShape } from '../utils/factory'
+import { createDocument, createLine, createPage, createShape } from '../utils/factory'
+import type { LineElement } from '../types'
+import { sectionRanges } from '../sections/sections'
 
 describe('cut, copy and paste slides', () => {
   it('a copied slide pastes into a deck of another size, scaled, with new ids', () => {
@@ -86,5 +88,81 @@ describe('choosing several slides', () => {
     editor.chooseAllPages()
     editor.deletePages()
     expect(editor.doc.pages).toHaveLength(4)
+  })
+})
+
+describe('connectors on copied slides', () => {
+  it('a duplicated or pasted slide keeps its connectors glued to the copied shapes', () => {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    const a = createShape({ id: 'a', x: 100, y: 100, width: 100, height: 100 })
+    const b = createShape({ id: 'b', x: 500, y: 100, width: 100, height: 100 })
+    const line = createLine({
+      id: 'c',
+      connector: { kind: 'straight', start: { id: 'a', site: 3 }, end: { id: 'b', site: 1 } },
+    })
+    doc.pages[0]!.elements = [a, b, line]
+    editor.loadDoc(doc)
+    const glued = (page: number) => {
+      const els = editor.doc.pages[page]!.elements
+      const c = els.find((e) => e.type === 'line') as LineElement
+      return [c.connector?.start?.id, c.connector?.end?.id]
+    }
+    const shapes = (page: number) =>
+      editor.doc.pages[page]!.elements.filter((e) => e.type === 'shape').map((e) => e.id)
+    editor.duplicatePages([0])
+    editor.duplicatePage(0)
+    editor.copyPage(0)
+    editor.pastePages(2, 'source')
+    for (const page of [1, 2, 3]) {
+      expect(shapes(page)).not.toEqual(['a', 'b'])
+      expect(glued(page)).toEqual(shapes(page))
+    }
+  })
+})
+
+describe('sections follow deleted and moved slides', () => {
+  function sectioned() {
+    const doc = createDocument({ width: 1920, height: 1080 })
+    doc.pages = [createPage(), createPage(), createPage(), createPage(), createPage()]
+    doc.sections = [
+      { id: 'a', name: 'Intro', start: doc.pages[0]!.id },
+      { id: 'b', name: 'Results', start: doc.pages[2]!.id },
+      { id: 'c', name: 'Close', start: doc.pages[4]!.id },
+    ]
+    editor.loadDoc(doc)
+    return doc.pages.map((p) => p.id)
+  }
+  const ranges = () =>
+    sectionRanges(editor.doc).map((r) => [
+      r.section.name,
+      r.pages.map((i) => editor.doc.pages[i]!.id),
+    ])
+
+  it("deleting a section's first slide keeps the section and its other slides", () => {
+    const ids = sectioned()
+    editor.deletePages([2])
+    expect(ranges()).toEqual([
+      ['Intro', [ids[0], ids[1]]],
+      ['Results', [ids[3]]],
+      ['Close', [ids[4]]],
+    ])
+    editor.deletePage(2)
+    // a section left without slides goes
+    expect(ranges()).toEqual([
+      ['Intro', [ids[0], ids[1]]],
+      ['Close', [ids[4]]],
+    ])
+    expect(editor.doc.sections!.map((s) => s.id)).toEqual(['a', 'c'])
+  })
+
+  it("moving a section's first slide out keeps the section on its other slides", () => {
+    const ids = sectioned()
+    // Results' first slide moves into Intro
+    editor.movePage(2, 1)
+    expect(ranges()).toEqual([
+      ['Intro', [ids[0], ids[2], ids[1]]],
+      ['Results', [ids[3]]],
+      ['Close', [ids[4]]],
+    ])
   })
 })

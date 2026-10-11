@@ -770,8 +770,6 @@ export default {
   'Frame slides': '投影片加框',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     '若要儲存含真實文字的 PDF，請選擇「儲存為 PDF」作為印表機。',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    '頁面是圖片。如需含真實文字的 PDF，請使用 檔案 › 列印。',
   // ── format background
   'Format background': '設定背景格式',
   Picture: '圖片',

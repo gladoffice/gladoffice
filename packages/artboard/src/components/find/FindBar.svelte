@@ -4,7 +4,13 @@
   import { ChevronDown, ChevronUp, X } from 'lucide'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { findMatches, replaceAll, replaceMatch, type Match } from '../../find/find'
+  import {
+    findMatches,
+    nextAfterReplace,
+    replaceAll,
+    replaceMatch,
+    type Match,
+  } from '../../find/find'
   import { parseCellId } from '../../utils/table'
   import { toast } from '../overlays.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -56,10 +62,16 @@
   function replaceOne() {
     const m = current
     if (!m) return step(1)
+    const before = matches
     editor.mapDocument((d) => void replaceMatch(d, m, query, replacement, opts))
-    // the next match now sits where this one was in the list
-    const left = findMatches(editor.doc, query, opts)
-    if (left.length) show(Math.min(at, left.length - 1))
+    // on to the first match after the new text (which may match again)
+    const next = nextAfterReplace(
+      before,
+      at,
+      findMatches(editor.doc, query, opts),
+      replacement.length,
+    )
+    if (next >= 0) show(next)
     else at = -1
   }
 

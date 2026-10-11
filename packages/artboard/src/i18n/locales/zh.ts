@@ -770,8 +770,6 @@ export default {
   'Frame slides': '幻灯片加框',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     '要保存带真实文本的 PDF，请选择“另存为 PDF”作为打印机。',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    '页面是图片。如需带真实文本的 PDF，请使用 文件 › 打印。',
   // ── format background
   'Format background': '设置背景格式',
   Picture: '图片',

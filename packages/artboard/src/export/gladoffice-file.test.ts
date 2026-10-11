@@ -2,9 +2,9 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { parseGladOfficeFile, safeFileName, serializeDoc } from './gladoffice-file'
-import { createDocument, createLine, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
 import { styleRange } from '../text/runs'
-import type { LineElement, ShapeElement, TextElement } from '../types'
+import type { ImageElement, LineElement, ShapeElement, TextElement } from '../types'
 
 describe('.gladoffice round trip', () => {
   it('serializes and parses back an equivalent document', () => {
@@ -109,6 +109,24 @@ describe('page comments in .gladoffice', () => {
     raw.pages[0].elements[0].connector = { kind: '<script>', start: { id: 1, site: 'x' } }
     const bad = parseGladOfficeFile(JSON.stringify(raw)).pages[0].elements[0] as LineElement
     expect(bad.connector).toBeUndefined()
+  })
+})
+
+describe('pictures in .gladoffice', () => {
+  it('a picture loads only from the file itself or our origin, never from another site', () => {
+    const kept = ['', 'data:image/png;base64,AAAA', 'blob:http://x/1', '/templates/a.webp']
+    const dropped = [
+      'https://tracker.example/pixel.png',
+      'http://x/y.png',
+      '//tracker.example/p.png',
+      'javascript:alert(1)',
+      'data:text/html,<script>1</script>',
+      42,
+    ]
+    const doc = createDocument({ name: 'p', width: 100, height: 100 })
+    doc.pages[0].elements = [...kept, ...dropped].map((src) => createImage({ src: src as string }))
+    const back = parseGladOfficeFile(serializeDoc(doc)).pages[0].elements as ImageElement[]
+    expect(back.map((el) => el.src)).toEqual([...kept, ...dropped.map(() => '')])
   })
 })
 

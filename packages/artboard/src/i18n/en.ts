@@ -1091,8 +1091,6 @@ export const en = {
   'Frame slides': 'Frame slides',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'To save a PDF with real text, choose “Save as PDF” as the printer.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Pages are pictures. For a PDF with real text, use File › Print.',
   // ── format background
   'Format background': 'Format background',
   Picture: 'Picture',

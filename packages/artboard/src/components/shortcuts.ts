@@ -50,8 +50,8 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
     if (!aimedAt(root, e)) return
     const mod = e.ctrlKey || e.metaKey
 
-    // the presenter and open dialogs own the keyboard
-    if (ui.presenting || ui.dialog) return
+    // the show, presenter view and open dialogs own the keyboard
+    if (ui.presenting || ui.presenter || ui.dialog) return
 
     if (e.key === 'Escape') {
       if (ui.painter) ui.painter = null

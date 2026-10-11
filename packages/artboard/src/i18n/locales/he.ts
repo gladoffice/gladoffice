@@ -773,8 +773,6 @@ export default {
   'Frame slides': 'מסגרת לשקופיות',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'כדי לשמור PDF עם טקסט אמיתי, בחרו “שמירה כ-PDF” כמדפסת.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'העמודים הם תמונות. כדי לקבל PDF עם טקסט אמיתי, השתמשו בקובץ › הדפסה.',
   // ── format background
   'Format background': 'עיצוב רקע',
   Picture: 'תמונה',

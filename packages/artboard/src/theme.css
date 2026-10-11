@@ -35,6 +35,10 @@
   --color-surface: #ffffff;
   /* dark veil behind dialogs and under badges and toasts, in both themes */
   --color-scrim: #1f232d;
+  /* text and icons on the scrim, in both themes */
+  --color-on-scrim: #ffffff;
+  /* recording and other alerts, in both themes */
+  --color-danger: #d13438;
 }
 
 .gladoffice-artboard {

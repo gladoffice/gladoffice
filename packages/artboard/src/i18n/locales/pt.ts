@@ -782,8 +782,6 @@ export default {
   'Frame slides': 'Emoldurar slides',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Para salvar um PDF com texto real, escolha “Salvar como PDF” como impressora.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'As páginas são imagens. Para um PDF com texto real, use Arquivo › Imprimir.',
   // ── format background
   'Format background': 'Formatar plano de fundo',
   Picture: 'Imagem',

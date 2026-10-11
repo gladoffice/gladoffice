@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Find and Replace (docs/spec/editors.md, Find and Replace): every text of the document,
 // text boxes, grouped text and table cells, in page order.
-import { replaceRange, replaceText } from '../text/runs'
+import { replaceRange } from '../text/runs'
 import type { ArtboardDocument, CanvasElement, TextElement } from '../types'
 import { cellBoxes, cellId, cellText, editCellText } from '../utils/table'
 
@@ -104,11 +104,37 @@ export function replaceAll(
   doc.pages.forEach((page) => {
     for (const { id } of texts(page.elements))
       editText(page.elements, id, (el) => {
-        const n = [...el.text.matchAll(pattern)].length
-        if (!n) return
-        count += n
-        replaceText(el, (s) => s.replace(pattern, () => replacement))
+        const found = [...el.text.matchAll(pattern)]
+        count += found.length
+        // last first, so the earlier offsets still hold; each keeps its run's style
+        for (const m of found.reverse())
+          replaceRange(el, m.index, m.index + m[0].length, replacement)
       })
   })
   return count
+}
+
+/**
+ * After Replace: the index in `after` (the matches now) of the first match past the
+ * replaced one, `before[at]`, whose new text is `length` long; wraps to the first, -1
+ * when none is left. The replacement itself can match again ("cat" to "cats").
+ */
+export function nextAfterReplace(
+  before: Match[],
+  at: number,
+  after: Match[],
+  length: number,
+): number {
+  const m = before[at]
+  if (!m || !after.length) return -1
+  // the matches before this one are unchanged, so the list is the same up to `at`
+  let i = at
+  while (
+    after[i] &&
+    after[i]!.page === m.page &&
+    after[i]!.id === m.id &&
+    after[i]!.start < m.start + length
+  )
+    i++
+  return i < after.length ? i : 0
 }

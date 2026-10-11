@@ -20,6 +20,22 @@ export function sectionRanges(doc: Pick<ArtboardDocument, 'pages' | 'sections'>)
   })
 }
 
+/**
+ * Before slides leave a section (deleted, or `moved` elsewhere; mutates `doc`): a section
+ * whose first slide leaves starts at its next slide that stays. A deleted section's last
+ * slide takes the section with it; a moved one carries it along.
+ */
+export function keepSections(doc: ArtboardDocument, leaving: Set<string>, moved = false): void {
+  if (!doc.sections) return
+  for (const { section, pages } of sectionRanges(doc)) {
+    if (!leaving.has(section.start)) continue
+    const next = pages.map((i) => doc.pages[i]!.id).find((id) => !leaving.has(id))
+    if (next) section.start = next
+    else if (!moved) doc.sections = doc.sections.filter((s) => s !== section)
+  }
+  if (!doc.sections.length) delete doc.sections
+}
+
 /** Add Section before slide `i` (mutates `doc`); the deck's first section if it has none */
 export function addSection(doc: ArtboardDocument, i: number, name: string): Section {
   const sections = doc.sections ?? []

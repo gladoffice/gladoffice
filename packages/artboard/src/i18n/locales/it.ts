@@ -780,8 +780,6 @@ export default {
   'Frame slides': 'Cornice alle diapositive',
   'To save a PDF with real text, choose “Save as PDF” as the printer.':
     'Per salvare un PDF con testo reale, scegli “Salva come PDF” come stampante.',
-  'Pages are pictures. For a PDF with real text, use File › Print.':
-    'Le pagine sono immagini. Per un PDF con testo reale, usa File › Stampa.',
   // ── format background
   'Format background': 'Formato sfondo',
   Picture: 'Immagine',

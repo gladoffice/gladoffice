@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Which clip plays in the editor, and its player (docs/spec/editors.md, Video and audio).
+import { getContext, setContext } from 'svelte'
+
 export const mediaUi = $state({ playing: null as string | null })
+
+const STILL = Symbol('oab-media-still')
+/** pages drawn below here are pictures (thumbnails): their clips never play */
+export const provideStillMedia = () => setContext(STILL, true)
+export const mediaIsStill = (): boolean => getContext(STILL) === true
 
 /** the players on the canvas, by element id */
 export const players = new Map<string, HTMLMediaElement>()
