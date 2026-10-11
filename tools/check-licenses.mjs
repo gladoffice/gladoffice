@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Dependency license gate: every production dependency must carry a license from
  * the permissive allowlist, so a copyleft dependency cannot slip into a release.
