@@ -386,9 +386,9 @@ export async function mountEditor(
         ?.focus({ preventScroll: true });
     },
     async setLang(next) {
-      if (disposed || !isLang(next) || next === lang) return;
-      await changeLanguage(next);
-      if (disposed) return;
+      // No early return for the current language: it must supersede a pending switch.
+      if (disposed || !isLang(next)) return;
+      if (!(await changeLanguage(next)) || disposed) return;
       lang = next;
       cjkPreferences.setLanguage(next);
       document.documentElement.lang = htmlLang(next);

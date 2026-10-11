@@ -615,7 +615,9 @@ original deck`, `a changed element keeps its place in the stacking order`.
   pages stay images (OCR first for editable text).
 - **OCR:** tesseract with English bundled. Other languages are fetched on demand from
   our origin (tessdata `fast`, the 21 UI languages).
-- **Languages:** the UI is translated from 4 languages to 21.
+- **Languages:** the UI is translated from 4 languages to 21. The last requested
+  language wins: a slower locale load that a later switch superseded (including a
+  switch back to the current language) is discarded.
 - **Browser parity:** editing an existing text object keeps its embedded font whenever
   that font contains the replacement glyphs. Redaction removes the underlying content;
   saving and reopening must confirm the removal through text extraction. Form creation,
@@ -664,6 +666,8 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf recent files reopen after reload without native file handles`
   - `pdf language switches live without losing an edit`
   - `PDF UI follows language and theme live`
+  - `the last requested language wins when an earlier locale loads more slowly`
+  - `switching back to the current language cancels a pending locale load`
 
 ## Design (`.gladoffice`)
 
