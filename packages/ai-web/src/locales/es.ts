@@ -18,14 +18,6 @@ export default {
   useSettings: 'Usar estos ajustes',
   forgetKey: 'Olvidar clave',
   askTitle: 'Preguntar a la IA',
-  askNote:
-    'Las respuestas son sugerencias. Revísalas antes de usarlas. Este panel no edita documentos automáticamente.',
-  conversation: 'Conversación con la IA',
-  yourMessage: 'Tu mensaje',
-  promptPlaceholder: 'Escribe una petición o pega el texto con el que quieres ayuda',
-  includeContext: 'Incluir el texto del documento actual en esta petición',
-  send: 'Enviar al proveedor',
-  stop: 'Detener',
   storageUnavailable:
     'El almacenamiento del navegador no está disponible. Las claves aún pueden usarse en memoria cuando esté permitido.',
   savedRemembered: 'Guardado en este navegador. No se hizo ninguna solicitud de red.',
@@ -38,13 +30,6 @@ export default {
     'La clave está desactivada en esta página, pero una clave guardada antes puede seguir en el almacenamiento del navegador. Borra los datos de este sitio en los ajustes del navegador para eliminarla.',
   forgetFailed:
     'No se pudo borrar el almacenamiento del navegador. Borra los datos de este sitio en los ajustes del navegador.',
-  chooseProviderFirst: 'Primero elige un proveedor y aplica arriba los ajustes de tu clave.',
-  waitingFor: 'Esperando a {provider}…',
-  you: 'Tú',
-  ai: 'IA',
-  noText: 'No se devolvió ningún texto.',
-  maxTokens: 'El proveedor se detuvo en el límite de tokens de salida.',
-  requestFailed: 'La solicitud a la IA falló.',
   help_anthropic:
     'Las solicitudes directas incluyen el encabezado direct-browser-access que exige Anthropic. Tu clave y el texto elegido solo se envían a api.anthropic.com.',
   help_openai:

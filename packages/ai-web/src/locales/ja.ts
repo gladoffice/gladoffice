@@ -18,14 +18,6 @@ export default {
   useSettings: 'この設定を使う',
   forgetKey: 'キーを消去',
   askTitle: 'AI に質問',
-  askNote:
-    '回答は提案です。使う前に確認してください。このパネルがドキュメントを自動で編集することはありません。',
-  conversation: 'AI との会話',
-  yourMessage: 'メッセージ',
-  promptPlaceholder: '依頼を書くか、手伝ってほしいテキストを貼り付けてください',
-  includeContext: 'このリクエストに現在のドキュメントのテキストを含める',
-  send: 'プロバイダーに送信',
-  stop: '停止',
   storageUnavailable:
     'ブラウザーのストレージを利用できません。許可されている場合、キーはメモリ内でのみ使用できます。',
   savedRemembered: 'このブラウザーに保存しました。ネットワーク通信は行っていません。',
@@ -38,13 +30,6 @@ export default {
     'このページではキーを無効にしましたが、以前に保存したキーがブラウザーのストレージに残っている可能性があります。削除するには、ブラウザーの設定でこのサイトのデータを消去してください。',
   forgetFailed:
     'ブラウザーのストレージを消去できませんでした。ブラウザーの設定でこのサイトのデータを消去してください。',
-  chooseProviderFirst: '先に上でプロバイダーを選び、キーの設定を適用してください。',
-  waitingFor: '{provider} を待っています…',
-  you: 'あなた',
-  ai: 'AI',
-  noText: 'テキストは返されませんでした。',
-  maxTokens: 'プロバイダーが出力トークンの上限で停止しました。',
-  requestFailed: 'AI リクエストに失敗しました。',
   help_anthropic:
     '直接リクエストには Anthropic が求める direct-browser-access ヘッダーが含まれます。キーと選択したテキストは api.anthropic.com にのみ送信されます。',
   help_openai:

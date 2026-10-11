@@ -18,13 +18,6 @@ export default {
   useSettings: '使用這些設定',
   forgetKey: '忘記金鑰',
   askTitle: '詢問 AI',
-  askNote: '回答僅供參考，使用前請先核對。此面板不會自動編輯文件。',
-  conversation: 'AI 對話',
-  yourMessage: '你的訊息',
-  promptPlaceholder: '寫下請求，或貼上需要協助的文字',
-  includeContext: '在此請求中包含目前文件的文字',
-  send: '傳送給服務商',
-  stop: '停止',
   storageUnavailable: '無法使用瀏覽器儲存空間。在允許的情況下，金鑰仍可只在記憶體中使用。',
   savedRemembered: '已儲存在這個瀏覽器中。沒有發出任何網路請求。',
   savedSession: '本次工作階段可用。沒有發出任何網路請求。',
@@ -35,13 +28,6 @@ export default {
   forgetPartial:
     '此頁面已停用該金鑰，但先前儲存的金鑰可能仍留在瀏覽器儲存空間中。若要移除，請在瀏覽器設定中清除此網站的資料。',
   forgetFailed: '無法清除瀏覽器儲存空間。請在瀏覽器設定中清除此網站的資料。',
-  chooseProviderFirst: '請先在上方選擇服務商並套用金鑰設定。',
-  waitingFor: '正在等待 {provider}…',
-  you: '你',
-  ai: 'AI',
-  noText: '沒有傳回任何文字。',
-  maxTokens: '服務商在達到輸出 token 上限時停止了。',
-  requestFailed: 'AI 請求失敗。',
   help_anthropic:
     '直連請求會帶上 Anthropic 要求的 direct-browser-access 標頭。你的金鑰和所選文字只會傳送到 api.anthropic.com。',
   help_openai:

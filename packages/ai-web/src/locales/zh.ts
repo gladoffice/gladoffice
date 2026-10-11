@@ -18,13 +18,6 @@ export default {
   useSettings: '使用这些设置',
   forgetKey: '忘记密钥',
   askTitle: '询问 AI',
-  askNote: '回答仅供参考，使用前请先核对。此面板不会自动编辑文档。',
-  conversation: 'AI 对话',
-  yourMessage: '你的消息',
-  promptPlaceholder: '写下请求，或粘贴需要帮助的文字',
-  includeContext: '在此请求中包含当前文档的文字',
-  send: '发送给服务商',
-  stop: '停止',
   storageUnavailable: '浏览器存储不可用。在允许的情况下，密钥仍可仅在内存中使用。',
   savedRemembered: '已保存在此浏览器中。没有发出任何网络请求。',
   savedSession: '本次会话可用。没有发出任何网络请求。',
@@ -35,13 +28,6 @@ export default {
   forgetPartial:
     '此页面已停用该密钥，但之前保存的密钥可能仍留在浏览器存储中。要删除它，请在浏览器设置中清除此网站的数据。',
   forgetFailed: '无法清除浏览器存储。请在浏览器设置中清除此网站的数据。',
-  chooseProviderFirst: '请先在上方选择服务商并应用密钥设置。',
-  waitingFor: '正在等待 {provider}…',
-  you: '你',
-  ai: 'AI',
-  noText: '没有返回任何文字。',
-  maxTokens: '服务商在达到输出 token 上限时停止了。',
-  requestFailed: 'AI 请求失败。',
   help_anthropic:
     '直连请求会带上 Anthropic 要求的 direct-browser-access 请求头。你的密钥和所选文字只会发送到 api.anthropic.com。',
   help_openai:

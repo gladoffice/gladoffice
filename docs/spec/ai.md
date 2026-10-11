@@ -31,6 +31,8 @@ outside agents. The in-app agent gets the same descriptions as tool definitions.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
     unencrypted in IndexedDB, and the UI says so.
   - Until a provider is configured, no AI control is visible anywhere.
+  - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
+    Forget. It has no chat and never sends a request; conversations run in the agent panel.
 - **Agent panel.** Each editor that exposes `EditorHandle.agent` gets a side panel. It
   runs `packages/agent-core` (a ReAct loop) with:
   - the editor's catalog as tools;
