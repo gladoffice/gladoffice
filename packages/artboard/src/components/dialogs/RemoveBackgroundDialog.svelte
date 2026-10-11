@@ -19,7 +19,7 @@
     return el?.type === 'image' && el.src ? el : null
   })
 
-  /** the picture's own pixels, at most 2048 px on its longer side */
+  /** the picture's own pixels, at most 2048 px on its longer side (kept while open only) */
   let original = $state.raw<Pixels | null>(null)
   let failed = $state(false)
   let color = $state<[number, number, number]>([255, 255, 255])
@@ -29,14 +29,17 @@
 
   $effect(() => {
     const src = target?.src
-    if (!src) return
     untrack(() => {
       original = null
       failed = false
     })
+    if (!src) return
+    // a picture that arrives after the dialog closed or moved on is dropped
+    let live = true
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => {
+      if (!live) return
       const k = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight, 1))
       const width = Math.max(1, Math.round(img.naturalWidth * k))
       const height = Math.max(1, Math.round(img.naturalHeight * k))
@@ -55,8 +58,13 @@
         failed = true
       }
     }
-    img.onerror = () => (failed = true)
+    img.onerror = () => {
+      if (live) failed = true
+    }
     img.src = src
+    return () => {
+      live = false
+    }
   })
 
   // the preview: the picture with what goes removed
@@ -81,10 +89,7 @@
     color = [original.data[i]!, original.data[i + 1]!, original.data[i + 2]!]
   }
 
-  const close = () => {
-    original = null
-    ui.dialog = null
-  }
+  const close = () => (ui.dialog = null)
   function apply() {
     if (!target || !canvas) return
     editor.updateElements([target.id], { src: canvas.toDataURL('image/png') })

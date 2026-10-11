@@ -1446,12 +1446,15 @@ round-trip through PowerPoint`.
   subject in the background colour keeps its inside). Pixels just past the tolerance
   beside removed ones fade, so the cut is not jagged. Apply replaces the picture with a
   transparent PNG (one undo step); pictures from other sites that the browser will not
-  let us read say so.
+  let us read say so. The dialog works on, and Apply saves, the picture at most 2048 px
+  on its longer side (a larger one is scaled down, as PowerPoint compresses pictures),
+  so every change previews at once. Its pixels are kept only while the dialog is open;
+  a picture that arrives after it closed is dropped.
 - **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
   removal is not written).
 - **Acceptance:** `clears the background from the edges, keeping the subject and its
 inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
-transparent picture` (E2E).
+transparent picture` (E2E), `a picture that loads after the dialog closed is not read`.
 
 ### SmartArt (Slides P3)
 
