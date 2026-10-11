@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { expect, it } from 'vitest'
-import { updateWaiting } from '../src/service-worker'
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest'
+import { registerServiceWorker, updateWaiting } from '../src/service-worker'
 
 const worker = (name: string) => ({ name }) as unknown as ServiceWorker
 
@@ -22,4 +23,41 @@ it('offers nothing when no worker waits or the page is not controlled', () => {
   const old = worker('old')
   expect(updateWaiting({ waiting: null, active: old }, old)).toBe(false)
   expect(updateWaiting({ waiting: worker('next'), active: old }, null)).toBe(false)
+})
+
+afterEach(() => {
+  vi.unstubAllEnvs()
+  delete (navigator as { serviceWorker?: unknown }).serviceWorker
+  delete (document as { readyState?: unknown }).readyState
+})
+
+/** A browser with service workers, where the page has `readyState`. */
+function stubBrowser(readyState: DocumentReadyState) {
+  vi.stubEnv('PROD', true)
+  const register = vi.fn(async () => ({
+    waiting: null,
+    active: null,
+    addEventListener: vi.fn(),
+  }))
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true,
+    value: { register, addEventListener: vi.fn(), controller: null },
+  })
+  Object.defineProperty(document, 'readyState', { configurable: true, value: readyState })
+  return register
+}
+
+it('registers the worker at once when the page finished loading before the call', () => {
+  // main.ts awaits the language before registering, so `load` may be long gone
+  const register = stubBrowser('complete')
+  registerServiceWorker(vi.fn(), vi.fn())
+  expect(register).toHaveBeenCalledOnce()
+})
+
+it('registers the worker after load while the page is still loading', () => {
+  const register = stubBrowser('interactive')
+  registerServiceWorker(vi.fn(), vi.fn())
+  expect(register).not.toHaveBeenCalled()
+  window.dispatchEvent(new Event('load'))
+  expect(register).toHaveBeenCalledOnce()
 })
