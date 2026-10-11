@@ -266,12 +266,13 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
 
     if (call.name === 'pdf_read_pages' || call.name === 'pdf_pages_list') {
       const prepared = preparePdfPageOperation('pdf_pages_list', call.input, pageCount);
+      // Text reads take at most 100 pages; page geometry follows the page catalog's limit.
       if (
         !prepared.ok ||
         prepared.operation.kind !== 'list' ||
-        prepared.operation.indices.length > 100
+        (call.name === 'pdf_read_pages' && prepared.operation.indices.length > 100)
       )
-        throw new PdfAgentFailure('invalid', 'Supply one to one hundred valid page numbers.');
+        throw new PdfAgentFailure('invalid', 'Supply valid page numbers.');
       const indices = prepared.operation.indices;
       if (call.name === 'pdf_pages_list')
         return {

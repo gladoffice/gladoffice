@@ -121,6 +121,7 @@ Tools (`apps/pdf/tests/app/pdf-agent-*.test.ts`):
 - `PDF selected-text replacement uses real editor commands and preserves text outside the scope`
 - `PDF selected-text redaction removes only captured content from saved PDF bytes`
 - `PDF agent redaction refuses a signed source with a message`
-- `PDF agent page edits keep a signed source's signature`
+- `PDF agent edits keep a signed source's signature`
 - `PDF agent fills real fields through manual validation and saves exact values`
 - `PDF agent does not expose or fill password fields`
+- `exact text redaction keeps an encrypted source encrypted` (`tests/engine/page-tools-redaction.test.ts`)

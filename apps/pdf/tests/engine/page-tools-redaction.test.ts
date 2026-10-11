@@ -8,6 +8,7 @@ import { searchPage } from '@/engine/pdfium/textsel';
 import { extractPageText } from '@/engine/pdfium/text';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { markAreaRedaction } from '@/engine/pdfium/redact';
+import { encryptDocument, isEncrypted } from '@/engine/pdfium/security';
 import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
 import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
 
@@ -33,6 +34,21 @@ it('exact text redaction removes only the phrase from saved bytes', async () => 
     expect(text).not.toContain('True');
     expect(text).toContain('Hello');
     expect(readAnnotations(doc, 0).map((note) => note.contents)).toContain('Keep this note');
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('exact text redaction keeps an encrypted source encrypted', async () => {
+  const source = await PdfDocument.open(await withNotes());
+  encryptDocument(source, { userPassword: 'user', ownerPassword: 'owner' });
+  const encrypted = source.save();
+  source.dispose();
+  const doc = await PdfDocument.open(await redactExactText(encrypted, 0, 'True', 'user'), 'user');
+  try {
+    expect(isEncrypted(doc)).toBe(true);
+    expect(extractPageText(doc, 0)).not.toContain('True');
+    expect(extractPageText(doc, 0)).toContain('Hello');
   } finally {
     doc.dispose();
   }

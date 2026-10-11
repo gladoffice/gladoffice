@@ -137,7 +137,7 @@ it('PDF agent redaction refuses a signed source with a message', async () => {
   expect(signatureIntact()).toBe(true);
 });
 
-it("PDF agent page edits keep a signed source's signature", async () => {
+it("PDF agent edits keep a signed source's signature", async () => {
   await setup({ bytes: await signedText() });
   expect(
     await execute('pdf_notes_add', {
@@ -146,5 +146,11 @@ it("PDF agent page edits keep a signed source's signature", async () => {
       contents: 'Checked',
     }),
   ).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(signatureIntact()).toBe(true);
+  expect(await execute('pdf_pages_rotate', { pages: [1], quarterTurns: 1 })).toMatchObject({
+    ok: true,
+    value: { mutated: true },
+  });
+  expect(useDocumentStore.getState().pages[0]!.rotation).toBe(1);
   expect(signatureIntact()).toBe(true);
 });
