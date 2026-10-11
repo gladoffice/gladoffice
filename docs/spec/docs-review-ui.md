@@ -15,7 +15,9 @@ a range selection uses the existing selection prompt. Read mode and protection
 block mutations, comments-only restrictions permit comment mutations, and forced
 tracking blocks toggling or accepting/rejecting revisions. Open menus recheck those
 conditions before dispatch. Display, navigation, comparison and protection remain
-available as appropriate for a loaded document.
+available as appropriate for a loaded document. Compare parses the chosen file in
+the parse worker (the UI thread stays responsive) and drops its result when the
+document was replaced meanwhile.
 
 Comments preserve drafts while switching any of the 21 UI languages. New comments,
 replies and edits trim submitted text and support Control/Command+Enter and Escape.
@@ -54,4 +56,5 @@ Acceptance criteria:
 - `Docs Svelte Comments isolates anchors between editors with overlapping comment IDs`
 - `Docs Svelte Comments follows root changes without losing drafts or using unrelated anchors`
 - `Docs Svelte Compare renders changes unchanged runs and identical results`
+- `Docs Compare parses off the UI thread and drops a result for a replaced document`
 - `Docs Review comments and tracked changes persist through save and reopen`
