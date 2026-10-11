@@ -926,7 +926,15 @@ plays the clip the canvas plays`.
   (a slide jump or an external address) both ways; a box linked as a whole keeps an
   element link.
 - **Keyboard:** Enter or F2 edits a selected text box (or the picked table cell); typing
-  with a text box selected replaces its text, as in PowerPoint.
+  with a text box selected replaces its text, as in PowerPoint. Tab and Shift+Tab step
+  through the slide's elements in z-order while the canvas has the keyboard focus; past
+  the last (or first) element, and anywhere else, they move the focus as usual, so the
+  keyboard never gets stuck on the canvas. Keys pressed inside a modal dialog
+  (`aria-modal`) never reach the editor's shortcuts, also for dialogs that keep their
+  own open state (Edit data, Insert table). Acceptance (`shortcuts.test.ts`): `keys
+pressed in a modal dialog leave the slide behind it alone`, `Tab on the page body moves
+the focus, not the selection`, `Tab steps through the elements on the canvas and leaves
+it past either end`.
 - **Change Shape:** the shape toolbar's gallery swaps a shape's outline and keeps its
   box, fill, line and text; the new shape's yellow handles start from their defaults.
 - **Shape gallery:** Insert › Shapes and Change Shape offer PowerPoint's gallery, in its

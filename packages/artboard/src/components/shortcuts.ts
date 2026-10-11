@@ -38,6 +38,8 @@ function aimedAt(root: HTMLElement, e: KeyboardEvent): boolean {
   // a host that hides the editor (another tab in front) keeps its keys
   if (typeof root.checkVisibility === 'function' && !root.checkVisibility()) return false
   const target = e.target
+  // a modal dialog that keeps its own open state (Edit data, Insert table) owns its keys
+  if (target instanceof Element && target.closest('[aria-modal="true"]')) return false
   return !(target instanceof Node) || target === document.body || root.contains(target)
 }
 
@@ -235,19 +237,17 @@ export function bindShortcuts(config: EditorConfig, root: HTMLElement): () => vo
       return
     }
 
-    // ── Tab and Shift+Tab step through the page's elements in z-order (PowerPoint)
-    // (only on the canvas: elsewhere Tab moves the keyboard focus as usual)
-    const onCanvas =
-      e.target === document.body || !!(e.target as HTMLElement).closest?.('.oab-viewport')
+    // ── Tab and Shift+Tab step through the page's elements in z-order (PowerPoint),
+    // only while the canvas has the focus; past either end, and anywhere else, Tab
+    // moves the keyboard focus as usual
+    const onCanvas = !!(e.target as HTMLElement).closest?.('.oab-viewport')
     if (e.key === 'Tab' && !mod && !e.altKey && onCanvas) {
       const els = editor.page.elements.filter((el) => !el.hidden)
-      if (!els.length) return
-      e.preventDefault()
       const at = els.findIndex((el) => el.id === editor.selection.at(-1))
-      const step = e.shiftKey ? -1 : 1
-      const next =
-        at < 0 ? (e.shiftKey ? els.length - 1 : 0) : (at + step + els.length) % els.length
-      editor.select([els[next]!.id])
+      const next = at < 0 ? (e.shiftKey ? els.length - 1 : 0) : at + (e.shiftKey ? -1 : 1)
+      if (!els[next]) return
+      e.preventDefault()
+      editor.select([els[next].id])
       return
     }
 
