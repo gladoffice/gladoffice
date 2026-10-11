@@ -42,6 +42,13 @@ export default {
   requestFailed: 'Não foi possível concluir a solicitação. Seu rascunho não enviado foi mantido.',
   attachmentFailed: 'Não foi possível preparar os anexos.',
   actionFailed: 'Não foi possível concluir a ação.',
+  providerUnauthorized:
+    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+  providerRateLimited:
+    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+  providerUnreachable:
+    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
+  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
   providerUnavailable: 'Configure um provedor nas configurações para enviar uma nova solicitação.',
   tools: 'Atividade das ferramentas',
   toolRunning: 'Executando {name}…',

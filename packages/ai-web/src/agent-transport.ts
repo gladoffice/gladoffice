@@ -1,7 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentTransport } from '@gladoffice/agent-core'
-import { streamCompletion } from './client'
+import { ProviderError, streamCompletion, type ProviderErrorKind } from './client'
 import { getAgentAccess, getConfiguration, onAgentAccessChange } from './settings'
+
+/** One fixed message per provider failure kind; provider text is never passed on. */
+export const PROVIDER_FAILURES: Readonly<Record<ProviderErrorKind, string>> = Object.freeze({
+  unauthorized: 'The provider rejected the API key. Check the key and its permissions.',
+  'rate-limit': 'The provider rate limit or quota was reached.',
+  network: 'The provider could not be reached (offline, CORS or a blocked request).',
+  endpoint: 'The provider returned an error. Check the model ID and endpoint.',
+})
+const GENERIC_FAILURE = 'The AI request failed. Check the provider settings and try again.'
+
+/** The kind of a transport error message, or null when it is not a provider failure. */
+export function providerFailureKind(message: string): ProviderErrorKind | null {
+  for (const [kind, text] of Object.entries(PROVIDER_FAILURES))
+    if (text === message) return kind as ProviderErrorKind
+  return null
+}
 
 export interface AgentTransportOptions {
   /** Captured by an explicit Send, never renewed by a background request. */
@@ -41,6 +57,7 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
       unsubscribe = onAgentAccessChange(() => {
         if (!current()) cancel()
       })
+      let consumerFailed = false
       void (async () => {
         try {
           // Defer even a rejected request: AgentLoop must receive its handle
@@ -65,9 +82,15 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
                 cancel()
                 return
               }
-              callbacks.onPhase?.({ kind: 'responding' })
-              if (finished || !current()) return
-              callbacks.onDelta(text)
+              try {
+                callbacks.onPhase?.({ kind: 'responding' })
+                if (finished || !current()) return
+                callbacks.onDelta(text)
+              } catch (error) {
+                // The stream reader reports this as an invalid stream; it was ours.
+                consumerFailed = true
+                throw error
+              }
             },
             signal: controller.signal,
             ...(options.fetch ? { fetch: options.fetch } : {}),
@@ -84,10 +107,16 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
           if (finished || !current()) return
           callbacks.onStopReason?.(completion.stopReason)
           finish()
-        } catch {
+        } catch (error) {
           if (finished) return
           if (controller.signal.aborted || !current()) cancel()
-          else fail('The AI request failed. Check the provider settings and try again.')
+          // Only the client's own failures carry a kind; callback exceptions stay generic.
+          else
+            fail(
+              error instanceof ProviderError && !consumerFailed
+                ? PROVIDER_FAILURES[error.kind]
+                : GENERIC_FAILURE,
+            )
         }
       })()
       return { cancel }

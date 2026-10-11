@@ -27,7 +27,8 @@ import {
   type AgentAttachmentCapture,
   type AgentAttachmentRegistry,
 } from './agent-attachments'
-import { createAgentTransport } from './agent-transport'
+import { createAgentTransport, providerFailureKind } from './agent-transport'
+import type { ProviderErrorKind } from './client'
 import {
   getAgentAccess,
   getConfiguration,
@@ -56,6 +57,8 @@ export interface AgentSessionRunResult {
   text: string
   receipts: readonly AgentReceipt[]
   error: string | null
+  /** Set when the provider request failed; the panel shows a localized message per kind. */
+  errorKind?: ProviderErrorKind | null
 }
 export interface AgentSessionSnapshot {
   status: 'idle' | 'preparing' | 'running' | 'stopping' | 'indeterminate' | 'disposed'
@@ -70,6 +73,8 @@ export interface AgentSessionSnapshot {
   /** Current turn text; history receives the assistant only when that turn finishes. */
   text: string
   error: string | null
+  /** Set when the provider request failed; null for every other error. */
+  errorKind?: ProviderErrorKind | null
   tools: readonly { call: AgentToolCall; execution?: ToolExecution }[]
   undoneReceiptIds: readonly string[]
   /** The last run ended at its turn limit or the provider's output limit; Continue may finish it. */
@@ -164,6 +169,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     runId: null,
     text: '',
     error: null,
+    errorKind: null,
     tools: [],
     undoneReceiptIds: [],
     incomplete: false,
@@ -241,6 +247,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     .catch(() => {
       if (!disposed) {
         state.error = 'AI settings could not be loaded.'
+        state.errorKind = null
         notify()
       }
     })
@@ -307,6 +314,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     run: ActiveRun,
     loopResult: AgentRunResult | null,
     error: string | null,
+    errorKind: ProviderErrorKind | null = null,
   ): Promise<AgentSessionRunResult> => {
     run.attachmentCapture?.dispose()
     let ledger: RunState | null = null
@@ -326,6 +334,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         uncertainRunId = run.id
         state.status = 'indeterminate'
         error = UNCERTAIN
+        errorKind = null
       }
     }
     if (run.loop) {
@@ -334,6 +343,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     }
     if (!uncertainRunId) state.status = disposed ? 'disposed' : 'idle'
     state.error = error
+    state.errorKind = errorKind
     state.incomplete =
       !error &&
       !uncertainRunId &&
@@ -345,16 +355,20 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     const result: AgentSessionRunResult = {
       runId: run.id,
       accepted: run.accepted,
+      // A failed run is an error even though its editor ledger records it as canceled.
       outcome: uncertainRunId
         ? 'indeterminate'
-        : run.canceled || loopResult?.cancelled || ledger?.status === 'canceled'
+        : run.canceled || loopResult?.cancelled
           ? 'canceled'
           : error
             ? 'error'
-            : 'finished',
+            : ledger?.status === 'canceled'
+              ? 'canceled'
+              : 'finished',
       text: loopResult?.text ?? '',
       receipts: clone(ledger?.receipts ?? []),
       error,
+      errorKind,
     }
     if (active === run) active = null
     notify()
@@ -437,6 +451,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       runId: run.id,
       text: '',
       error: null,
+      errorKind: null,
       tools: [],
       incomplete: false,
     }
@@ -444,6 +459,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     void (async () => {
       let result: AgentRunResult | null = null
       let error: string | null = null
+      let errorKind: ProviderErrorKind | null = null
       try {
         await ready
         state.access = getAgentAccess()
@@ -578,8 +594,12 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                         notify()
                       },
                       onDone: (value) => resolveLoop(value),
-                      onError: () => {
-                        error = 'The AI run failed. Its editor effects are being checked.'
+                      onError: (message) => {
+                        // Only the transport's fixed provider messages are shown as such.
+                        errorKind = providerFailureKind(message)
+                        error = errorKind
+                          ? message
+                          : 'The AI run failed. Its editor effects are being checked.'
                         resolveLoop(null)
                       },
                     },
@@ -608,9 +628,10 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         }
       } catch {
         error = SAFE_ERROR
+        errorKind = null
       }
       if (!current(run) && !error) run.canceled = true
-      await finishRun(run, result, error)
+      await finishRun(run, result, error, errorKind)
     })()
     return done
   }
@@ -639,6 +660,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
           uncertainUndo = null
           state.status = disposed ? 'disposed' : 'idle'
           state.error = null
+          state.errorKind = null
           notify()
         }
       } catch {
@@ -656,6 +678,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         uncertainRunId = null
         state.status = disposed ? 'disposed' : 'idle'
         state.error = null
+        state.errorKind = null
         notify()
       }
     } catch {
@@ -680,6 +703,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     })
     state.status = 'preparing'
     state.error = null
+    state.errorKind = null
     notify()
     let undoRequest: UndoRequest | null = null
     const markUncertain = () => {
@@ -687,6 +711,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       uncertainUndo = clone(undoRequest)
       state.status = 'indeterminate'
       state.error = UNCERTAIN
+      state.errorKind = null
     }
     try {
       const context = await readContext()
@@ -758,6 +783,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         runId: null,
         text: '',
         error: null,
+        errorKind: null,
         tools: [],
         incomplete: false,
       }

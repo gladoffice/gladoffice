@@ -42,6 +42,13 @@ export default {
   requestFailed: '無法完成請求。未傳送的草稿已保留。',
   attachmentFailed: '無法準備附件。',
   actionFailed: '無法完成操作。',
+  providerUnauthorized:
+    'The provider rejected the API key. Check the key and its permissions in AI settings.', // i18n: untranslated
+  providerRateLimited:
+    'The provider’s rate limit or quota was reached. Wait a moment or check your plan, then try again.', // i18n: untranslated
+  providerUnreachable:
+    'The provider could not be reached. Check your connection. A custom endpoint must allow requests from this app (CORS).', // i18n: untranslated
+  providerError: 'The provider returned an error. Check the model ID and endpoint in AI settings.', // i18n: untranslated
   providerUnavailable: '請在設定中配置服務商，以傳送新請求。',
   tools: '工具活動',
   toolRunning: '正在執行{name}…',

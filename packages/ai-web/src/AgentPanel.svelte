@@ -4,6 +4,7 @@
   import { format, htmlDir } from '@gladoffice/i18n'
   import {
     agentPanelBusy,
+    agentPanelErrorKey,
     agentReplySegments,
     type AgentPanelProps,
     type AgentPanelSnapshot,
@@ -365,7 +366,7 @@
           snapshot.attachmentError
         ]}
       {:else if snapshot.notice}{t(snapshot.notice)}
-      {:else if snapshot.session.error}{t('actionFailed')}{/if}
+      {:else if snapshot.session.error}{t(agentPanelErrorKey(snapshot.session.errorKind))}{/if}
     </div>
     {#if snapshot.session.status === 'indeterminate'}
       <button type="button" onclick={() => model.reconcile()}>{t('reconcile')}</button>

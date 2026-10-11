@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
 import { createAgentSession, type AgentSession } from '../src/agent-session'
+import { PROVIDER_FAILURES } from '../src/agent-transport'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import { config, editor, response } from './agent-session-fixtures'
 
@@ -117,16 +118,50 @@ it.each(['stopped', 'failed'] as const)(
     await vi.waitFor(() => expect(run.session.snapshot.text).toBe('Working'))
     if (outcome === 'stopped') await run.session.stop()
     else run.write(event({ error: { message: config.apiKey } }))
-    expect(await run.result).toMatchObject({
-      accepted: true,
-      outcome: 'canceled',
-      error:
-        outcome === 'stopped' ? null : 'The AI run failed. Its editor effects are being checked.',
-    })
+    // A failed stream is an endpoint failure and reports outcome error, not canceled.
+    expect(await run.result).toMatchObject(
+      outcome === 'stopped'
+        ? { accepted: true, outcome: 'canceled', error: null, errorKind: null }
+        : {
+            accepted: true,
+            outcome: 'error',
+            error: PROVIDER_FAILURES.endpoint,
+            errorKind: 'endpoint',
+          },
+    )
     expect(run.state.surface.execute).not.toHaveBeenCalled()
     expect(run.state.document()).toBe('base')
     expect(run.session.snapshot.receipts).toEqual([])
     expect(JSON.stringify(run.session.snapshot)).not.toContain(config.apiKey)
     expect(run.canceled).toHaveBeenCalledOnce()
+  },
+)
+
+it.each([
+  ['unauthorized', () => new Response('{"error":"PRIVATE_KEY_SENTINEL"}', { status: 401 })],
+  ['rate-limit', () => new Response('slow down', { status: 429 })],
+  ['network', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ['endpoint', () => new Response('missing model', { status: 404 })],
+] as const)(
+  'a failed run reports outcome error, not canceled, with the provider error kind: %s',
+  async (kind, reply) => {
+    await setConfiguration(config)
+    const state = editor()
+    const fetch = vi.fn().mockImplementation(reply)
+    const session = createAgentSession({ surface: state.surface, sessionId: 'session', fetch })
+    sessions.push(session)
+    const result = await session.send({ text: 'hello' })
+    expect(result).toMatchObject({
+      accepted: true,
+      outcome: 'error',
+      error: PROVIDER_FAILURES[kind],
+      errorKind: kind,
+    })
+    expect(session.snapshot).toMatchObject({ error: PROVIDER_FAILURES[kind], errorKind: kind })
+    expect(JSON.stringify(session.snapshot)).not.toMatch(/PRIVATE_KEY|missing model|slow down/)
+    // The next Send starts clean.
+    fetch.mockReset().mockResolvedValue(response('Fine'))
+    expect(await session.send({ text: 'again' })).toMatchObject({ outcome: 'finished' })
+    expect(session.snapshot).toMatchObject({ error: null, errorKind: null })
   },
 )
