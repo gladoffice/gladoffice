@@ -38,4 +38,21 @@ describe('screen recording', () => {
     expect(file.name).toBe('Screen Recording.webm')
     expect(stopped).toHaveBeenCalled()
   })
+
+  it('a recorder that cannot start stops the shared screen', async () => {
+    const stopped = vi.fn()
+    const track = { stop: stopped, addEventListener: vi.fn() }
+    const stream = { getTracks: () => [track], getVideoTracks: () => [track] }
+    vi.stubGlobal(
+      'MediaRecorder',
+      class extends FakeRecorder {
+        override start(): void {
+          throw new Error('NotSupportedError')
+        }
+      },
+    )
+    vi.stubGlobal('navigator', { mediaDevices: { getDisplayMedia: vi.fn(async () => stream) } })
+    await expect(startScreenRecording()).rejects.toThrow('NotSupportedError')
+    expect(stopped).toHaveBeenCalled()
+  })
 })
