@@ -11,10 +11,6 @@ export interface DocsOpenFile {
   hash: string
   bytes: Uint8Array
 }
-export interface DocsSerialization {
-  bytes: Uint8Array
-  name: string
-}
 /** A file an editor hands to the shell's export (never a save of the document). */
 export type ExportedFile = Pick<OfficeFile, 'name' | 'bytes' | 'mimeType'>
 
@@ -26,8 +22,8 @@ export type ExportedFile = Pick<OfficeFile, 'name' | 'bytes' | 'mimeType'>
 export interface DocsHost extends EditorCapabilities {
   /** The DOCX this tab opens; null starts a blank document. */
   readonly initialFile: DocsOpenFile | null
-  /** The shell captures the document through this serializer when it saves. */
-  register(serializer: () => Promise<DocsSerialization>): () => void
+  /** The document is loaded and can be captured; the returned function withdraws that. */
+  ready(): () => void
   onDirty(dirty: boolean): void
   onTitle(title: string): void
   /** Ask the shell to Save or Save As; the shell then captures the document itself. */

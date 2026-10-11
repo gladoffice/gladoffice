@@ -44,7 +44,8 @@ serialization and progressive content nevertheless keep their own editor identit
 so one controller cannot supersede another controller's content or save queue.
 
 After the shell confirms persistence, `adoptSavedFile` adopts the saved name, path
-and identity only for a serialization issued by the current document. The exact
+and identity only for a serialization issued by the current document; the caller
+always passes that serialization's receipt (there is no byte matching). The exact
 acknowledged document and metadata snapshot becomes the external dirty baseline;
 a later edit stays dirty. Original parsed parts and accumulated section, style,
 header/footer and other OOXML patches remain the serialization source. Clearing
@@ -75,7 +76,6 @@ status line and HTML export) for test automation; disposal removes only the hook
 still owned by that controller. Everything else goes through its returned API.
 
 - `Docs Svelte root quick access undo and redo reflect the live history`
-- `Docs Svelte root dispatches Save Save As and Open shortcuts to its own host`
 - `Docs Svelte root dispatches note comment date time and formatting mark shortcuts`
 - `Docs Svelte root releases its editor and ignores keyboard events after disposal`
 - `Docs Svelte root sends shortcuts only to the focused document host`

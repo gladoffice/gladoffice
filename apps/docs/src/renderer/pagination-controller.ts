@@ -115,6 +115,7 @@ import {
   type FastPassBlock,
 } from '@gladoffice/docs-core/editor/pagination-fast-path'
 import { makeGapNotesEl } from './note-dom'
+import { twipsToPx } from './units'
 
 /** min gap between whole-document pagination passes while a phased open streams its tail */
 const STREAMING_PASS_GAP_MS = 1500
@@ -129,8 +130,6 @@ const EDIT_PASS_DEBOUNCE_MAX_MS = 2000
 const FOLLOW_UP_PASS_DELAY_MS = 100
 /** consecutive follow-up passes a pass may schedule for itself */
 const MAX_FOLLOW_UP_PASSES = 6
-
-const twipsToPx = (twips: number) => (twips / 1440) * 96
 
 /** tiny stable string hash for decoration keys */
 function hashStr(str: string): number {

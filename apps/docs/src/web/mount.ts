@@ -29,7 +29,7 @@ import {
   readImageBytes,
   signal,
 } from './shared'
-import type { DocsHost, DocsSerialization } from './host'
+import type { DocsHost } from './host'
 import { createMarkdownSession, type MarkdownSaveReceipt } from './markdown-session'
 import { createTextFormatAdapter } from './text-format-adapter'
 import { installEditState } from './edit-state'
@@ -256,7 +256,7 @@ export async function mountEditor(
     const reportDirty = (dirty: boolean) => {
       if (!disposed && !loading) context.onDirty(markdown ? markdown.dirty : dirty)
     }
-    let serializer: (() => Promise<DocsSerialization>) | undefined
+    let readyToken: object | undefined
     const ready = signal()
     const teardown = signal()
     const askShellToSave = (saveAs: boolean) => {
@@ -274,13 +274,14 @@ export async function mountEditor(
               bytes: editingBytes!.slice(),
             }
           : null,
-      register(fn) {
-        serializer = fn
+      ready() {
+        const token = {}
+        readyToken = token
         if (!markdown) loading = false
         reportDirty(controller?.hasUnsavedChanges ?? false)
         ready.emit()
         return () => {
-          if (serializer === fn) serializer = undefined
+          if (readyToken === token) readyToken = undefined
         }
       },
       onDirty: reportDirty,
@@ -371,7 +372,7 @@ export async function mountEditor(
     const closedError = () => new Error(translate(currentLanguage, 'appDocsClosed'))
     const waitUntilReady = async () => {
       if (disposed) throw closedError()
-      if (serializer) return
+      if (readyToken) return
       await new Promise<void>((resolve, reject) => {
         const clear = () => {
           clearTimeout(timeout)

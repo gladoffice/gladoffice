@@ -46,8 +46,8 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { PreviewProps } from '../renderer/pagination-preview-props'
   import { emptyPreview, snapshotPreview } from '../renderer/pagination-preview-snapshot'
+  import { twipsToPx } from '../renderer/units'
   import {
-    twipsToPx,
     MARKUP_EXTRA_W,
     MARKUP_BAND_GUTTER,
     BUBBLE_ENTRY,

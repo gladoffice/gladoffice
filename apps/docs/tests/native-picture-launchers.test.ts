@@ -83,7 +83,9 @@ it.each(['shell', 'editor'] as const)(
     click(button(view.target, 'ribbonResetSize'))
     await vi.waitFor(() => expect(editor.getAttributes('docProtected').imageWidthPx).toBe(120))
     const saved = await view.controller.serializeDocument()
-    expect(view.controller.adoptSavedFile({ ...saved, id: 'picture.docx' })).toBe(true)
+    expect(
+      view.controller.adoptSavedFile({ ...saved, id: 'picture.docx' }, { receipt: saved.receipt }),
+    ).toBe(true)
     flushSync()
     expect(view.controller.hasUnsavedChanges).toBe(false)
     const savedDocument = editor.state.doc

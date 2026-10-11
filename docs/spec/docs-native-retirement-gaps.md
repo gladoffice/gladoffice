@@ -42,7 +42,7 @@ passes on Chromium/Linux; native macOS behavior remains the platform CI gate.
 ## Gaps closed since the original map
 
 - DOCS-027/034/078/289/303: the complete `Ribbon.svelte` and native `Docs.svelte`
-  have mounted tests. Representative exact cases are `preserves regular and contextual tab transitions and explicit tab requests`, `routes Home editing commands to the active editor`, `Docs Svelte root quick access undo and redo reflect the live history`, `Docs Svelte root dispatches Save Save As and Open shortcuts to its own host`, and `Docs Svelte root dispatches note comment date time and formatting mark shortcuts`.
+  have mounted tests. Representative exact cases are `preserves regular and contextual tab transitions and explicit tab requests`, `routes Home editing commands to the active editor`, `Docs Svelte root quick access undo and redo reflect the live history`, and `Docs Svelte root dispatches note comment date time and formatting mark shortcuts`.
 - DOCS-041–043/233/235/241: actual AI panel/popover tests now assert preset scope,
   send requests, model switching, rollback/undo, chips, drafts and queue actions.
   Examples: `Docs AI Polish freezes the selected passage for the requested edit`,

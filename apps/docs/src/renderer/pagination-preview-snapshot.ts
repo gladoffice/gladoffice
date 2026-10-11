@@ -34,8 +34,8 @@ import {
 import { hfHeaderGeom, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 
 import { hfReservedHeightPx } from '@gladoffice/docs-core/editor/hf-dom'
+import { twipsToPx } from './units'
 import {
-  twipsToPx,
   type CommentSpot,
   type RevSpot,
   measureCommentSpots,

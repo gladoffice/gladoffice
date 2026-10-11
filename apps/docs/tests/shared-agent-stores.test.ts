@@ -28,16 +28,11 @@ const value = <T>(reply: Reply<T>): T => {
 async function fixture() {
   // an AI run never saves or exports the document
   const save = vi.fn()
-  let serialize!: () => Promise<{ bytes: Uint8Array; name: string }>
   const api = testHost({
     requestSave: save,
     exportFile: async (file) => {
       save(file)
       return true
-    },
-    register(fn) {
-      serialize = fn
-      return () => {}
     },
   })
   const target = document.body.appendChild(document.createElement('div'))
@@ -91,6 +86,7 @@ async function fixture() {
     value(await adapter.surface.endRun({ runId: 'run' }))
     return value(await adapter.surface.undoRun({ runId: 'run' }))
   }
+  const serialize = () => controller.serializeDocument()
   return { controller, stores, adapter, save, call, undo, serialize }
 }
 

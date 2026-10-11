@@ -10,8 +10,40 @@
   import {
     createDocumentController,
     type DocumentController,
+    EMPTY_BLOCKS,
   } from '../renderer/document-controller.svelte'
+  import { twipsToPx } from '../renderer/units'
   import { previewStyle } from '../renderer/preview-style'
+  import { docBodyFont, docThemeCss } from '../renderer/doc-style-css'
+  import { hfLayoutResolved, hfWithPhantom } from '../renderer/hf-phantom'
+  import { resolveHf } from '../renderer/hf-sections'
+  import {
+    addPictureBullet,
+    currentListValue,
+    editListLevel,
+    hasPreviousList,
+    setNumberingValue,
+  } from '../renderer/numbering-actions'
+  import { setParaAttrs } from '../renderer/paragraph-actions'
+  import { commentThreadAtCaret } from '../renderer/review-actions'
+  import { wordRangeAtCaret } from '@gladoffice/docs-core/editor/comments'
+  import { setFieldInstr } from '@gladoffice/docs-core/editor/field-codes'
+  import { hfHasVisibleContent, hfStripGeom } from '@gladoffice/docs-core/editor/hf-dom'
+  import {
+    imageFilesFromDataTransfer,
+    insertImageFilesAtCoords,
+    isImageFileDrag,
+  } from '@gladoffice/docs-core/editor/image-drop'
+  import { syncLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
+  import { clearMarginAnnotations } from '@gladoffice/docs-core/editor/margin-annotations'
+  import {
+    clearFloatShifts,
+    setPageGaps,
+    syncCutOverlays,
+    syncPageBorders,
+    syncPageSheets,
+  } from '@gladoffice/docs-core/editor/pagination-gaps'
+  import { customLevelFromNumberingLevel } from '@gladoffice/docx-engine'
   import type { ZoomFitMode } from '../renderer/wheel-zoom'
   import EditorSurface from './EditorSurface.svelte'
   import Pagination from './Pagination.svelte'
@@ -191,16 +223,12 @@
     >{/if}{#if vm.doc && vm.charSpacePt != null}<svelte:element this={"style"}
       >{`.doc-page { --doc-char-space:${Math.round(vm.charSpacePt * 10000) / 10000}pt }`}</svelte:element
     >{/if}{#if vm.doc && vm.section}<svelte:element this={"style"}
-      >{`.doc-page { --doc-margin-left:${vm.twipsToPx(vm.section.marginLeft)}px; --doc-margin-right:${vm.twipsToPx(vm.section.marginRight)}px; --doc-margin-top:${vm.twipsToPx((vm.canvasSection ?? vm.section).marginTop)}px }`}</svelte:element
+      >{`.doc-page { --doc-margin-left:${twipsToPx(vm.section.marginLeft)}px; --doc-margin-right:${twipsToPx(vm.section.marginRight)}px; --doc-margin-top:${twipsToPx((vm.canvasSection ?? vm.section).marginTop)}px }`}</svelte:element
     >{/if}{#if vm.doc}<svelte:element this={"style"} data-doc-css=""
-      >{vm.docThemeCss(
-        vm.themeFonts,
-        vm.themeColors,
-        !!vm.docBodyFont(vm.doc.parsed),
-      )}</svelte:element
+      >{docThemeCss(vm.themeFonts, vm.themeColors, !!docBodyFont(vm.doc.parsed))}</svelte:element
     >{/if}{#if vm.colFlow && vm.viewMode === 'print'}<svelte:element this={"style"}
       >{`.editor-scroll .doc-page { column-count: ${vm.colFlow.cols}; column-gap: ${vm.colFlow.gapPx}px; column-fill: balance; }
-.editor-scroll .doc-page.measuring-columns { column-count: auto; width: ${vm.colFlow.colWidthPx + vm.twipsToPx(vm.canvasSection?.marginLeft ?? vm.section?.marginLeft ?? 0) + vm.twipsToPx(vm.canvasSection?.marginRight ?? vm.section?.marginRight ?? 0)}px; }`}</svelte:element
+.editor-scroll .doc-page.measuring-columns { column-count: auto; width: ${vm.colFlow.colWidthPx + twipsToPx(vm.canvasSection?.marginLeft ?? vm.section?.marginLeft ?? 0) + twipsToPx(vm.canvasSection?.marginRight ?? vm.section?.marginRight ?? 0)}px; }`}</svelte:element
     >{/if}<Ribbon
     onActionsChange={(actions) => {
       vm.ribbonActionsRef.current = actions ?? {}
@@ -219,7 +247,7 @@
       vm.setShowFind(true)
       vm.setFindFocusReplace((n) => n + 1)
     }}
-    blocks={vm.doc?.parsed.blocks ?? vm.EMPTY_BLOCKS}
+    blocks={vm.doc?.parsed.blocks ?? EMPTY_BLOCKS}
     styles={vm.ribbonStyles}
     docDefaults={vm.doc?.parsed.docDefaults}
     documentListPresets={vm.documentLists}
@@ -252,8 +280,8 @@
     commentCount={vm.comments.length}
     openCommentCount={vm.comments.filter((c) => !c.parentId && c.done !== true).length}
     resolvedCommentCount={vm.comments.filter((c) => !c.parentId && c.done === true).length}
-    commentAtCaret={vm.commentThreadAtCaretImpl(vm.reviewCtxRef.current) !== null}
-    canComment={!vm.editor.state.selection.empty || vm.wordRangeAtCaret(vm.editor) !== null}
+    commentAtCaret={commentThreadAtCaret(vm.reviewCtxRef.current) !== null}
+    canComment={!vm.editor.state.selection.empty || wordRangeAtCaret(vm.editor) !== null}
     trackChanges={vm.trackChanges}
     spellcheck={vm.spellcheckActive}
     revisionDisplay={vm.revisionDisplay}
@@ -339,7 +367,7 @@
               }
             }}
             ondragover={(e) => {
-              if (!vm.editor?.isEditable || !vm.isImageFileDrag(e.dataTransfer)) return
+              if (!vm.editor?.isEditable || !isImageFileDrag(e.dataTransfer)) return
               e.preventDefault()
               if (!vm.imageDragOver) vm.setImageDragOver(true)
             }}
@@ -349,7 +377,7 @@
             }}
             ondrop={(e) => {
               vm.setImageDragOver(false)
-              const files = vm.imageFilesFromDataTransfer(e.dataTransfer)
+              const files = imageFilesFromDataTransfer(e.dataTransfer)
               if (files.length === 0) return
               // a drop the editor's own handler did not take (read-only
               // islands, the page margin) still must not navigate the window
@@ -357,7 +385,7 @@
               e.preventDefault()
               if (handledByEditor || !vm.editor) return
               if (vm.editor.view.dom.contains(e.target as Node)) {
-                vm.insertImageFilesAtCoords(vm.editor, files, { left: e.clientX, top: e.clientY })
+                insertImageFilesAtCoords(vm.editor, files, { left: e.clientX, top: e.clientY })
               }
             }}
           >
@@ -377,11 +405,11 @@
                   onTabStopsChange={(stops, target) => {
                     const current = target ?? vm.editor
                     if (!current) return
-                    vm.setParaAttrs(current, { tabStops: stops ? JSON.stringify(stops) : null })
+                    setParaAttrs(current, { tabStops: stops ? JSON.stringify(stops) : null })
                   }}
                   onIndentsChange={(attrs, target) => {
                     const current = target ?? vm.editor
-                    if (current) vm.setParaAttrs(current, { ...attrs })
+                    if (current) setParaAttrs(current, { ...attrs })
                   }}
                   onMarginsChange={({ left, right }) => {
                     const sec = vm.sections[vm.activeSection]?.settings ?? vm.section
@@ -401,7 +429,7 @@
                     aria-hidden="true"
                   >
                     {vm.watermark}
-                  </div>{/if}{#if Boolean(vm.multiHf || vm.headerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'header' || vm.hfHasVisibleContent(vm.shownHeader, vm.hfImagesOf('header')))}<HeaderFooter
+                  </div>{/if}{#if Boolean(vm.multiHf || vm.headerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'header' || hfHasVisibleContent(vm.shownHeader, vm.hfImagesOf('header')))}<HeaderFooter
                     kind="header"
                     ownerKey={vm.headerOwnerKey}
                     value={vm.shownHeader ?? { text: '' }}
@@ -435,9 +463,9 @@
                     style={vm.edgeHeaderStyle}
                     boxGeom={vm.canvasSection && vm.canvasBox
                       ? {
-                          ...vm.hfStripGeom(vm.canvasSection),
+                          ...hfStripGeom(vm.canvasSection),
                           stripLeft: vm.edgeHeaderStyle
-                            ? vm.twipsToPx(vm.firstPageMargins!.left)
+                            ? twipsToPx(vm.firstPageMargins!.left)
                             : (vm.paperW - vm.canvasBox.contentWidth) / 2,
                         }
                       : undefined}
@@ -464,7 +492,7 @@
                   onDelete={(id) => vm.deleteNote('endnote', id)}
                   {lang}
                   kind="endnote"
-                />{#if Boolean(vm.multiHf || vm.footerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'footer' || vm.hfHasVisibleContent(vm.shownFooter, vm.hfImagesOf('footer')))}<HeaderFooter
+                />{#if Boolean(vm.multiHf || vm.footerAreaView !== 'default' || vm.hfAreaEditRequest?.kind === 'footer' || hfHasVisibleContent(vm.shownFooter, vm.hfImagesOf('footer')))}<HeaderFooter
                     kind="footer"
                     ownerKey={vm.footerOwnerKey}
                     value={vm.shownFooter ?? { text: '' }}
@@ -500,9 +528,9 @@
                     style={vm.edgeFooterStyle}
                     boxGeom={vm.lastSection && vm.lastBox
                       ? {
-                          ...vm.hfStripGeom(vm.lastSection),
+                          ...hfStripGeom(vm.lastSection),
                           stripLeft: vm.edgeFooterStyle
-                            ? vm.twipsToPx(vm.lastPageMargins!.left)
+                            ? twipsToPx(vm.lastPageMargins!.left)
                             : (vm.paperW - vm.lastBox.contentWidth) / 2,
                         }
                       : undefined}
@@ -620,7 +648,7 @@
       documentKey={vm.doc?.parsed}
       onClose={() => vm.setFieldEdit(null)}
       onSubmit={(instr) => {
-        if (vm.fieldEdit) vm.setFieldInstr(vm.editor, vm.fieldEdit, instr, vm.fieldValue(instr))
+        if (vm.fieldEdit) setFieldInstr(vm.editor, vm.fieldEdit, instr, vm.fieldValue(instr))
       }}
       {lang}
     />{/if}{#if vm.showTableModal}<InsertDialog
@@ -770,7 +798,7 @@
       ilvl={vm.listTarget?.ilvl ?? 0}
       onApply={(levels, picture) => {
         if (picture) {
-          const id = vm.addPictureBullet(vm.numberingCtxRef.current, picture)
+          const id = addPictureBullet(vm.numberingCtxRef.current, picture)
           const at = vm.listTarget?.ilvl ?? 0
           levels = levels.map((l, i) => (i === at ? { ...l, picBulletId: id } : l))
         }
@@ -797,10 +825,10 @@
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
       numFmt={vm.listTarget.level?.numFmt ?? 'decimal'}
       lvlText={vm.listTarget.level?.lvlText ?? '%1.'}
-      currentValue={vm.currentListValue(vm.editor, vm.listTarget.numId, vm.listTarget.ilvl)}
-      canContinue={vm.hasPreviousList(vm.editor, vm.listTarget.numId)}
+      currentValue={currentListValue(vm.editor, vm.listTarget.numId, vm.listTarget.ilvl)}
+      canContinue={hasPreviousList(vm.editor, vm.listTarget.numId)}
       onApply={(mode, value) => {
-        vm.setNumberingValueImpl(vm.numberingCtxRef.current, { mode, value })
+        setNumberingValue(vm.numberingCtxRef.current, { mode, value })
         vm.setListDialog(null)
         vm.editor?.commands.focus()
       }}
@@ -810,10 +838,10 @@
       editor={editorIdentity}
       canEdit={!vm.readMode && !vm.isProtected && vm.formatState.editable && !vm.formatState.sub}
       level={vm.listTarget.level
-        ? vm.customLevelFromNumberingLevel(vm.listTarget.level)
+        ? customLevelFromNumberingLevel(vm.listTarget.level)
         : { numFmt: 'decimal', lvlText: '%1.', indentLeft: 720, hanging: 360 }}
       onApply={(patch) => {
-        vm.editListLevelImpl(vm.numberingCtxRef.current, patch)
+        editListLevel(vm.numberingCtxRef.current, patch)
         vm.setListDialog(null)
         vm.editor?.commands.focus()
       }}
@@ -857,18 +885,18 @@
       colMode={vm.viewMode === 'print' ? vm.colMode : 'none'}
       hf={{
         header: vm.hfPhantom
-          ? vm.hfWithPhantom(vm.header, vm.hfPhantom, vm.doc.parsed.headerImages)
+          ? hfWithPhantom(vm.header, vm.hfPhantom, vm.doc.parsed.headerImages)
           : vm.header,
         footer: vm.footer,
         ...vm.hfVariants,
         ...(vm.hfPhantom
           ? {
-              headerFirst: vm.hfWithPhantom(
+              headerFirst: hfWithPhantom(
                 vm.hfVariants.headerFirst,
                 vm.hfPhantom,
                 vm.doc.parsed.headerFirst?.images,
               ),
-              headerEven: vm.hfWithPhantom(
+              headerEven: hfWithPhantom(
                 vm.hfVariants.headerEven,
                 vm.hfPhantom,
                 vm.doc.parsed.headerEven?.images,
@@ -894,9 +922,9 @@
       footnotesBeneathText={vm.doc.parsed.footnoteProps?.pos === 'beneathText'}
       endnoteItems={vm.endnoteItems}
       resolveHf={(secs, si, kind, variant) =>
-        vm.hfLayoutResolved(
+        hfLayoutResolved(
           kind,
-          vm.resolveHf({ ...vm.hfState, sections: secs }, si, kind, variant),
+          resolveHf({ ...vm.hfState, sections: secs }, si, kind, variant),
           vm.hfPhantom,
         )}
       comments={vm.comments}
@@ -909,15 +937,15 @@
         // (line boxes must keep column wrapping); transforms are neutralized by its
         // measuring-columns state. Row-fill heights stay too: a split declared-height
         // row keeps its stretched height as real layout for the preview measure.
-        if (vm.editor) vm.setPageGaps(vm.editor.view, [])
+        if (vm.editor) setPageGaps(vm.editor.view, [])
         const wrap = root?.querySelector('.editor-scroll .page-wrap')
         if (wrap) {
-          vm.syncCutOverlays(wrap as HTMLElement, [], 1)
-          vm.syncPageBorders(wrap as HTMLElement, null, 1)
-          vm.syncLineNumbers(wrap as HTMLElement, wrap as HTMLElement, [], [], 1)
-          vm.syncPageSheets(wrap as HTMLElement, 1, null)
-          vm.clearMarginAnnotations(wrap as HTMLElement)
-          vm.clearFloatShifts(wrap as HTMLElement)
+          syncCutOverlays(wrap as HTMLElement, [], 1)
+          syncPageBorders(wrap as HTMLElement, null, 1)
+          syncLineNumbers(wrap as HTMLElement, wrap as HTMLElement, [], [], 1)
+          syncPageSheets(wrap as HTMLElement, 1, null)
+          clearMarginAnnotations(wrap as HTMLElement)
+          clearFloatShifts(wrap as HTMLElement)
         }
       }}
       onExportPdf={() => void vm.exportPdf()}

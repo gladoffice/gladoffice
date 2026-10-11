@@ -68,10 +68,3 @@ export function documentSaveSnapshotsEqual(
       : !b.draft?.dirty)
   )
 }
-export function savedBytesEqual(first: Uint8Array, second: Uint8Array): boolean {
-  return (
-    first === second ||
-    (first.byteLength === second.byteLength &&
-      first.every((value, index) => value === second[index]))
-  )
-}
