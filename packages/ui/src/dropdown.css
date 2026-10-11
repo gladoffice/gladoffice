@@ -66,23 +66,31 @@
   /* flip-inline: a popover wider than its trigger near the window's right edge would
    * otherwise run offscreen and clip (fixed positioning clips at the viewport) —
    * flipping right-aligns it to the trigger so it grows leftwards instead */
+  /* Modified by GladOffice: on a window too short for the list on either side of the
+   * trigger (a landscape phone) it keeps to the window's top edge instead of running
+   * off the bottom; its height never exceeds the window, so that always fits. */
   position-try-fallbacks:
     flip-block,
     flip-inline,
-    flip-block flip-inline;
+    flip-block flip-inline,
+    --gs-dd-window;
   position-visibility: anchors-visible;
   z-index: 80;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-height: 320px;
+  max-height: min(320px, calc(100dvh - 16px));
   overflow-y: auto;
   padding: 4px;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 4px;
   box-shadow: var(--shadow-menu);
+}
+
+@position-try --gs-dd-window {
+  top: 8px;
 }
 
 .gs-dd-item {
