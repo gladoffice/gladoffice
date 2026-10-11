@@ -17,6 +17,10 @@ A path is granted when the user hands it to the app:
 - launch arguments of the first instance and of every later instance;
 - files the operating system opens in the running app (the macOS open event).
 
+Launch arguments and opened files are filtered the same way before they are granted:
+only existing files with an extension the suite opens count; directories,
+missing paths and other file types are dropped.
+
 `read_file` and `write_file` refuse every other path. A path matches when it
 equals a granted path or resolves to the same file (`..`, symbolic links); a
 symbolic link to another file does not match. Writing a granted path keeps it
@@ -45,6 +49,7 @@ reload never reopens earlier files and the queue never grows without bound.
 - `grants survive a restart through their saved list`
 - `grants keep only the most recent paths`
 - `relative launch arguments resolve against the sending instance's directory`
+- `files the system opens keep only existing supported files`
 - `launch files queue only until the page drains them`
 - `a page load queues again without replaying earlier files`
 - `desktop pickers ask the native commands, not the dialog plugin`

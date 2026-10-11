@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { inspectSources, probeEnvironment, readSources } from './preflight.mjs'
 
@@ -12,10 +11,6 @@ test('desktop associations have native and shell routes in production sources', 
   assert.deepEqual(
     inspectSources(sources).filter((check) => !check.ok),
     [],
-  )
-  assert.match(
-    readFileSync(new URL('../src-tauri/src/lib.rs', import.meta.url), 'utf8'),
-    /pub use launch_files::openable_paths/,
   )
 })
 

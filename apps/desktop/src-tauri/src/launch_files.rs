@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Extensions the suite opens; matches the file associations in tauri.conf.json.
 const OPENABLE: &[&str] = &[
@@ -11,10 +11,19 @@ const OPENABLE: &[&str] = &[
 /// Keep only arguments that name existing files the suite can open. Relative
 /// arguments resolve against `cwd`, the directory of the instance that got them.
 pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<String> {
-    args.into_iter()
-        .skip(1)
-        .filter(|arg| !arg.starts_with('-'))
-        .map(|arg| cwd.join(arg))
+    openable_files(
+        args.into_iter()
+            .skip(1)
+            .filter(|arg| !arg.starts_with('-'))
+            .map(|arg| cwd.join(arg)),
+    )
+}
+
+/// Keep only existing files the suite can open, such as those the system hands
+/// over (the macOS open event): no directories, no other file types.
+pub fn openable_files<I: IntoIterator<Item = PathBuf>>(paths: I) -> Vec<String> {
+    paths
+        .into_iter()
         .filter(|path| {
             let extension = path
                 .extension()
@@ -59,7 +68,6 @@ impl LaunchQueue {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
 
@@ -141,6 +149,22 @@ mod tests {
             docx.clone(),
         ];
         assert_eq!(openable_paths(args, Path::new("/")), vec![docx]);
+    }
+
+    #[test]
+    fn files_the_system_opens_keep_only_existing_supported_files() {
+        let scratch = Scratch::new();
+        let docx = scratch.file("report.docx");
+        let unsupported = scratch.file("program.exe");
+        let directory = scratch.0.join("folder.pdf");
+        std::fs::create_dir(&directory).unwrap();
+        let opened = vec![
+            PathBuf::from(&unsupported),
+            scratch.0.join("missing.pdf"),
+            directory,
+            PathBuf::from(&docx),
+        ];
+        assert_eq!(openable_files(opened), vec![docx]);
     }
 
     #[test]

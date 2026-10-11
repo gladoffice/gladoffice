@@ -15,7 +15,7 @@ mod atomic_save;
 pub use atomic_save::write_atomically;
 
 mod launch_files;
-pub use launch_files::{openable_paths, LaunchQueue};
+pub use launch_files::{openable_files, openable_paths, LaunchQueue};
 
 mod granted_paths;
 pub use granted_paths::GrantedPaths;
@@ -231,15 +231,12 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("GladOffice could not start")
         .run(|app, event| {
-            // macOS hands double-clicked files over through this event, not argv.
+            // macOS hands double-clicked files over through this event, not argv;
+            // they are filtered like launch arguments before being granted.
             #[cfg(target_os = "macos")]
             if let tauri::RunEvent::Opened { urls } = event {
-                let files = urls
-                    .into_iter()
-                    .filter_map(|url| url.to_file_path().ok())
-                    .map(|path| path.to_string_lossy().into_owned())
-                    .collect();
-                deliver(app, files);
+                let files = urls.into_iter().filter_map(|url| url.to_file_path().ok());
+                deliver(app, openable_files(files));
             }
             #[cfg(not(target_os = "macos"))]
             let _ = (app, event);
