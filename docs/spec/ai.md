@@ -77,7 +77,8 @@ interface AgentSurface {
   - `pdf read`, `guide`, `render` for PDF pages (PDFium);
   - `mcp` (stdio and HTTP), `mcp install|list|uninstall` and `skill install|list|path`.
     HTTP without `--token` refuses requests whose `Origin` is not a loopback host
-    (`refuses a browser page from another origin, so a website cannot fill the disk`).
+    (`refuses a browser page from another origin, so a website cannot fill the disk`,
+    `still serves the MCP SDK client without a token`).
 - **Added:**
   - `design read|apply|check|create` for `.gladoffice`. Ops: `addElement`, `updateElement`,
     `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,

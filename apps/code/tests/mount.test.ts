@@ -102,11 +102,11 @@ describe('Code & Text editor', () => {
   })
 
   it('a save that matches the text leaves the file unedited', async () => {
-    const original = file('notes.txt', new TextEncoder().encode('a'))
+    const original = file('notes.txt', new TextEncoder().encode('a\r\nb\r\n'))
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, context(original))
     const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
-    editor.dispatch({ changes: { from: 1, insert: 'b' } })
+    editor.dispatch({ changes: { from: 0, insert: 'z\r\n' } })
     flushSync()
     const written = { ...(await handle.save()), lastModified: 2 }
     handle.saved?.(written)

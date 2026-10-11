@@ -295,6 +295,18 @@ describe('mcp http loopback Host guard', () => {
     expect(health.status).toBe(200)
   })
 
+  it('still serves the MCP SDK client without a token', async () => {
+    const { Client } = await import('@modelcontextprotocol/sdk/client/index.js')
+    const { StreamableHTTPClientTransport } =
+      await import('@modelcontextprotocol/sdk/client/streamableHttp.js')
+    const client = new Client({ name: 'origin-test', version: '0' })
+    await client.connect(
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${handle.port}/mcp`)),
+    )
+    expect((await client.listTools()).tools.length).toBeGreaterThan(0)
+    await client.close()
+  })
+
   it('never reports a rejected Host as a server error', () => {
     expect(logs.some((line) => /invalid url|TypeError/i.test(line))).toBe(false)
   })
