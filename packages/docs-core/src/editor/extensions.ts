@@ -63,6 +63,7 @@ import {
   WORD_AUTO_SPACING_PT,
 } from '../line-metrics'
 import { textAlignDecl } from './text-effects'
+import { htmlInert, htmlSpanAttr, withHtmlInertAttributes } from './html-inert'
 import { noteMarkText } from '../note-format'
 import { t } from '../i18n/locale'
 import {
@@ -2688,8 +2689,8 @@ const tableCellAttrs = {
   clipHeightTwips: { default: null as number | null },
   /** display placeholder for the row's w:gridBefore/w:gridAfter columns (borderless, not saved as w:tc) */
   gridGap: { default: false },
-  colspan: { default: 1 },
-  rowspan: { default: 1 },
+  colspan: { default: 1, parseHTML: htmlSpanAttr('colspan') },
+  rowspan: { default: 1, parseHTML: htmlSpanAttr('rowspan') },
   colwidth: { default: null as number[] | null },
   fill: { default: null as string | null },
   color: { default: null as string | null },
@@ -3878,13 +3879,6 @@ export const ImageCopyExtension = Extension.create({
     ]
   },
 })
-
-/** Attributes that pasted HTML never sets: Tiptap would otherwise read each one from
- *  an HTML attribute of the same name. */
-function htmlInert<T extends Record<string, object>>(attrs: T): T {
-  for (const spec of Object.values(attrs)) Object.assign(spec, { parseHTML: () => null })
-  return attrs
-}
 
 export const DocProtected = Node.create({
   name: 'docProtected',
@@ -6419,7 +6413,7 @@ export const TextboxParagraph = Node.create({
 })
 
 /** shared with the main editor: same mark names, so ribbon commands route 1:1 */
-export const textboxSubExtensions = [
+export const textboxSubExtensions = withHtmlInertAttributes([
   Node.create({ name: 'doc', topNode: true, content: 'block+' }),
   DocText,
   DocHardBreak,
@@ -6446,7 +6440,7 @@ export const textboxSubExtensions = [
   FormatOffClearExtension,
   CommentMark,
   UndoRedo,
-]
+])
 
 // ---- find & replace highlighting ----
 
@@ -6503,7 +6497,8 @@ export const AutoLinkOnDelimiter = Extension.create({
   },
 })
 
-export const editorExtensions = [
+// pasted HTML fills no attribute unless its parseHTML validates it (html-inert.ts)
+export const editorExtensions = withHtmlInertAttributes([
   StreamingTailGuardExtension,
   ScriptFonts,
   DocDocument,
@@ -6582,4 +6577,4 @@ export const editorExtensions = [
   ParaMarkDelExtension,
   RevisionOriginalExtension,
   AutoDirectionExtension,
-]
+])

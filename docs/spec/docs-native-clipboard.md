@@ -41,3 +41,28 @@ Acceptance:
 - `Docs Markdown paste ignores inline equation markup carried by inline HTML`
 - `Docs inline equations render their MathML from the OMML, not a stored markup string`
 - `Docs paste never takes a protected block payload from pasted HTML`
+
+Pasted HTML fills no node or mark attribute by default. Tiptap would otherwise read
+every attribute without its own parser from the HTML attribute of the same name, so
+a pasted `rawrpr`, `sdtpr`, `beginxml`, `xml`, `sdtshell`, `rawtcpr` or `rawtrpr`
+would save verbatim into the document XML, and identifiers (comment, revision and
+relationship ids, style ids) or Markdown metadata would arrive unchecked. The editor
+extension lists (main, text box, header/footer) make every attribute HTML-inert
+centrally (`withHtmlInertAttributes`); a paste restores only what our own copy writes
+through typed payloads (`data-para`, `data-doc-style`, a picture's image and size) and
+the attributes listed in `HTML_PARSED_ATTRIBUTES`, whose parsers validate their input
+(table cell `colspan`/`rowspan`: whole numbers from 1 to 1000).
+
+Acceptance:
+
+- `Docs paste fills no attribute from a same-named HTML attribute`
+- `Docs paste reads table cell spans only as whole numbers`
+- `Docs paste ignores raw ruby XML carried by pasted HTML`
+- `Docs paste ignores inline picture XML and run properties carried by pasted HTML`
+- `Docs paste ignores raw run properties carried by pasted HTML`
+- `Docs paste ignores field instructions and content-control properties carried by pasted HTML`
+- `Docs paste ignores revision, comment and style identifiers carried by pasted HTML`
+- `Docs paste ignores paragraph frame, drop cap and tab attributes carried by pasted HTML`
+- `Docs paste never saves a content-control shell carried by pasted HTML`
+- `Docs paste never saves table cell or row properties carried by pasted HTML`
+- `Docs paste ignores Markdown metadata carried by pasted HTML`
