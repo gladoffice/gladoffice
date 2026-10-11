@@ -641,8 +641,6 @@ export const ms = {
   appRibbonExpand: 'Kembangkan Reben',
   appTabView: 'Pandangan',
   appTabChartDesign: 'Reka Bentuk Carta',
-  appAutoSave: 'AutoSimpan',
-  appAutoSaveTip: 'Autosimpan (setiap 30 saat dan apabila tetingkap hilang fokus)',
   appSaveTitle: 'Simpan (⌘S)',
   appUndo: 'Buat Asal',
   appRedo: 'Buat Semula',

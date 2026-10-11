@@ -49,7 +49,6 @@
    * the paper-like grid and never follow the theme */
   --sheets-paper: #ffffff;
   --sheets-on-accent: #ffffff;
-  --sheets-knob-dot: #ffffff;
   --sheets-chart-border: #c9cdd1;
   --sheets-chart-ink: #333;
   --sheets-chart-label: #555;
@@ -538,59 +537,6 @@ html.gladoffice-popover-open .ribbon-tabs {
      the shared quick-access gray of the docs and slides buttons */
   opacity: 1;
   cursor: default;
-}
-
-/* AutoSave toggle in the tab row — same knob as the docs/slides ribbons,
-   with the Excel-green accent. */
-.autosave-toggle {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  margin-left: 4px;
-  margin-right: 4px;
-  -webkit-app-region: no-drag;
-  user-select: none;
-}
-
-.autosave-toggle input {
-  display: none;
-}
-
-.autosave-knob {
-  width: 26px;
-  height: 14px;
-  border-radius: 7px;
-  background: var(--border-strong);
-  position: relative;
-  transition: background 0.15s;
-}
-
-.autosave-knob::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--sheets-knob-dot);
-  transition: left 0.15s;
-}
-
-.autosave-toggle.on .autosave-knob {
-  background: var(--accent);
-}
-
-.autosave-toggle.on .autosave-knob::after {
-  left: 14px;
-}
-
-.autosave-text {
-  font-size: 11px;
-  /* same ink as the docs/slides autosave label */
-  color: var(--text-dim);
-  white-space: nowrap;
 }
 
 /* Hovering a tab tints the label, it doesn't paint a box */

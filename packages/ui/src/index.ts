@@ -69,15 +69,6 @@ export {
   type RGB,
 } from './cutout'
 export {
-  encodeAutoSaveOverride,
-  isAutoSaveDefault,
-  NO_AUTO_SAVE_DEFAULT,
-  resolveAutoSave,
-  useAutoSavePref,
-  type AutoSaveDefault,
-  type AutoSaveDefaultApi,
-} from './auto-save-pref'
-export {
   NOTCH,
   clampZoom,
   createWheelPager,

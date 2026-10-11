@@ -2067,12 +2067,6 @@ type UiTheme = 'light' | 'dark' | 'system'
  */
 type DocTheme = 'follow' | 'light' | 'dark'
 
-/** shell-wide AutoSave default; updatedAt is 0 until the user has ever set it */
-interface AutoSaveDefault {
-  on: boolean
-  updatedAt: number
-}
-
 export interface DesktopApi {
   /** current UI language (persisted by the shell in app-settings.json) */
   getLanguage(): Promise<'zh' | 'en' | 'ja' | 'ko' | 'fr' | 'de' | 'es' | 'th' | 'id' | 'ru' | 'ar'>
@@ -2088,9 +2082,6 @@ export interface DesktopApi {
   getDocumentTheme(): Promise<DocTheme>
   /** document page theme switched from the shell home page */
   onDocumentThemeChanged(handler: (theme: DocTheme) => void): () => void
-  /** shell-wide AutoSave default (see useAutoSavePref) */
-  getAutoSaveDefault(): Promise<AutoSaveDefault>
-  onAutoSaveDefaultChanged(handler: (value: AutoSaveDefault) => void): () => void
   /** AI panel text size + chat-input spellcheck (Settings → General in the shell) */
   getAiPanelPrefs(): Promise<AiPanelPrefs>
   setAiPanelPrefs(patch: Partial<AiPanelPrefs>): Promise<AiPanelPrefs>
@@ -2134,9 +2125,6 @@ export interface DesktopApi {
   /// Frees an unconsumed transfer after a failed upload or save; silent no-op
   /// if the transfer was already consumed or expired.
   abortSaveEditsTransfer(request: WorkbookSaveEditsAbort): Promise<void>
-  /// Crash-recovery copy of the pending edits, written under userData.
-  /// Best-effort: never prompts, never touches the opened file.
-  writeWorkbookRecovery(request: WorkbookSaveRequest): Promise<{ ok: boolean }>
   /// Rename a still-untitled workbook after AI-generated content (no-op unless
   /// the file still carries the shell's auto-created untitled name).
   autoRenameWorkbook(

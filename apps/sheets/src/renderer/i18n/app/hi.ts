@@ -639,8 +639,6 @@ export const hi = {
   appRibbonExpand: 'रिबन विस्तृत करें',
   appTabView: 'दृश्य',
   appTabChartDesign: 'चार्ट डिज़ाइन',
-  appAutoSave: 'स्वतः सहेजें',
-  appAutoSaveTip: 'स्वतः सहेजना (हर 30 सेकंड में और विंडो का फ़ोकस हटने पर)',
   appSaveTitle: 'सहेजें (⌘S)',
   appUndo: 'पूर्ववत करें',
   appRedo: 'फिर से करें',

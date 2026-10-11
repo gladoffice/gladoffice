@@ -193,15 +193,6 @@
         disabled={!s.canRedo}
         onclick={() => chrome.actions.redo()}>{@html ICONS.redo}</button
       >
-      <label class="autosave-toggle" class:on={s.autoSave} data-tip={t('appAutoSaveTip')}>
-        <span class="autosave-knob"></span>
-        <span class="autosave-text">{t('appAutoSave')}</span>
-        <input
-          type="checkbox"
-          checked={s.autoSave}
-          onchange={(event) => chrome.actions.setAutoSave(event.currentTarget.checked)}
-        />
-      </label>
       <span class="qa-sep" aria-hidden="true"></span>
       {#each tabs as tab (tab.id)}
         <button

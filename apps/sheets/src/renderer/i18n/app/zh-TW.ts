@@ -560,8 +560,6 @@ export const zhTW = {
   appRibbonExpand: '展開功能區',
   appTabView: '檢視',
   appTabChartDesign: '圖表設計',
-  appAutoSave: '自動儲存',
-  appAutoSaveTip: '自動儲存(每 30 秒及視窗失去焦點時)',
   appSaveTitle: '儲存（⌘S）',
   appUndo: '復原',
   appRedo: '取消復原',

@@ -456,10 +456,13 @@ workbooks`, `xlsm opens and keeps its macros on save`.
 ### Sheets chrome (phase 7)
 
 - **Scope.** The island stays an iframe and Univer stays the grid. Svelte 5 (runes) owns
-  the editor frame: the header (shared `FileMenu.svelte`, quick-access Save, Undo, Redo
-  and AutoSave), the ribbon tabs including the contextual Chart Design tab, every ribbon
+  the editor frame: the header (shared `FileMenu.svelte`, quick-access Save, Undo and
+  Redo), the ribbon tabs including the contextual Chart Design tab, every ribbon
   menu, the status bar with its statistics menu and zoom, the Go To button in the
   formula bar, and the dialogs the ribbon and the keyboard open.
+- **Saving.** Every save goes through the shell (`EditorHandle.save`), which owns
+  Save, Save As and the recovery copy, as in Docs: there is no AutoSave pill and no
+  editor-side recovery timer.
 - **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
   buttons and menu options as data. Every entry runs a command string; the ribbon,
   its menus and the keyboard shortcuts all go through the same dispatcher. Strings that

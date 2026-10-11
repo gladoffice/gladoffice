@@ -643,8 +643,6 @@ export const cs = {
   appRibbonExpand: 'Rozbalit pás karet',
   appTabView: 'Zobrazení',
   appTabChartDesign: 'Návrh grafu',
-  appAutoSave: 'Automatické ukládání',
-  appAutoSaveTip: 'Automatické ukládání (každých 30 sekund a při ztrátě fokusu okna)',
   appSaveTitle: 'Uložit (⌘S)',
   appUndo: 'Zpět',
   appRedo: 'Znovu',

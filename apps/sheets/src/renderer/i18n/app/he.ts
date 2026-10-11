@@ -589,8 +589,6 @@ export const he = {
   appRibbonExpand: 'הרחב את רצועת הכלים',
   appTabView: 'תצוגה',
   appTabChartDesign: 'עיצוב תרשים',
-  appAutoSave: 'שמירה אוטומטית',
-  appAutoSaveTip: 'שמירה אוטומטית (כל 30 שניות וכאשר החלון מאבד מיקוד)',
   appSaveTitle: 'שמור (⌘S)',
   appUndo: 'בטל',
   appRedo: 'בצע שוב',

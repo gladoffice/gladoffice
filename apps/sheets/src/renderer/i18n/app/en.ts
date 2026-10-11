@@ -623,8 +623,6 @@ export const en = {
   appRibbonExpand: 'Expand the Ribbon',
   appTabView: 'View',
   appTabChartDesign: 'Chart Design',
-  appAutoSave: 'AutoSave',
-  appAutoSaveTip: 'AutoSave (every 30 seconds and when the window loses focus)',
   appSaveTitle: 'Save (⌘S)',
   appUndo: 'Undo',
   appRedo: 'Redo',

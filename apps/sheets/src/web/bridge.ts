@@ -161,17 +161,13 @@ export async function createSheetsBridge(context: EditorContext) {
     transfers.delete(parsed.editsTransferId)
     return { ...parsed, edits: [...staged.edits, ...parsed.edits] }
   }
-  const write = async (raw: WorkbookSaveRequest, recovery: boolean) => {
+  const write = async (raw: WorkbookSaveRequest) => {
     const request = expandRequest(raw)
     const sourceSession = sessionFor(request.sessionId)
     const source = await browserEntrySource(client, sourceSession.file.bytes)
     const plan = await planWorkbookChanges(source, sourceSession, request)
     const bytes = await applyBrowserPlan(client, sourceSession.file.bytes, plan)
     const nextFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
-    if (recovery) {
-      await context.platform.autosave.put(nextFile)
-      return { ok: true }
-    }
     const next = await open(nextFile)
     if (!exporting) {
       try {
@@ -268,8 +264,7 @@ export async function createSheetsBridge(context: EditorContext) {
         await source.readText(request.cachePath),
       )
     },
-    saveWorkbookEdits: (request: WorkbookSaveRequest) => write(request, false),
-    writeWorkbookRecovery: (request: WorkbookSaveRequest) => write(request, true),
+    saveWorkbookEdits: write,
     beginSaveEditsTransfer: async (request: {
       sessionId: string
       transferId: string

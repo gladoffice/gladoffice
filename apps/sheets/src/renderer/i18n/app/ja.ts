@@ -677,8 +677,6 @@ export const ja = {
   appTabView: '表示',
   appTabChartDesign: 'グラフのデザイン',
   // Title bar / status
-  appAutoSave: '自動保存',
-  appAutoSaveTip: '自動保存(30 秒ごと、およびウィンドウのフォーカスが外れたとき)',
   appSaveTitle: '保存（⌘S）',
   appUndo: '元に戻す',
   appRedo: 'やり直し',

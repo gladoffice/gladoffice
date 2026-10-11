@@ -575,8 +575,6 @@ export const zh = {
   appTabView: '视图',
   appTabChartDesign: '图表设计',
   // Title bar / status
-  appAutoSave: '自动保存',
-  appAutoSaveTip: '自动保存(每 30 秒及窗口失焦时)',
   appSaveTitle: '保存（⌘S）',
   appUndo: '撤销',
   appRedo: '重做',

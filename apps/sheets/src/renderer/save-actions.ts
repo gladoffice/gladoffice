@@ -79,16 +79,9 @@ export interface SaveOutcome {
 }
 
 /**
- * mode 'recovery': assemble the very same payload but hand it to the
- * crash-recovery writer instead of the save pipeline — no dialogs, no status
- * messages, no session swap, the opened file untouched.
 
  */
-export async function handleSave(
-  ctx: SaveContext,
-  mode: 'save' | 'save-as' | 'recovery',
-  quiet = false,
-): Promise<SaveOutcome> {
+export async function handleSave(ctx: SaveContext, mode: 'save' | 'save-as'): Promise<SaveOutcome> {
   const browserSnapshot =
     (window as Window & { gladofficeWeb?: { snapshots?: boolean } }).gladofficeWeb?.snapshots === true
   const state = ctx.lazyWorkbookRef.current
@@ -124,7 +117,7 @@ export async function handleSave(
     }
   })()
   if (!state) {
-    if (mode !== 'recovery') ctx.setMessage(t('appDemoNoSave'))
+    ctx.setMessage(t('appDemoNoSave'))
     return { ok: false }
   }
   const edits = toSaveEdits(state.editJournal)
@@ -144,7 +137,7 @@ export async function handleSave(
   } catch (error: unknown) {
     const failed = error instanceof Error ? error.message : t('appFilterSnapshotFailed')
     ctx.setMessage(failed)
-    if (mode !== 'recovery' && !quiet) showToast(failed, 'error')
+    showToast(failed, 'error')
     return { ok: false }
   }
   const cfStates = collectCfStates(ctx.univerRef.current, state)
@@ -228,10 +221,8 @@ export async function handleSave(
       ...heldTables.map((table) => table.sheetId),
     ].some((sheetId) => addedSheetIds.has(sheetId))
     if (strandedHeld) {
-      if (mode !== 'recovery') {
-        ctx.setMessage(t('appSaveHeldStranded'))
-        if (!quiet) showToast(t('appSaveHeldStranded'), 'error')
-      }
+      ctx.setMessage(t('appSaveHeldStranded'))
+      showToast(t('appSaveHeldStranded'), 'error')
       return { ok: false }
     }
   }
@@ -262,11 +253,10 @@ export async function handleSave(
   // bytes themselves, not the journal: a plain Save with nothing pending must
   // still write back to the original file (and clear the recovery copy).
   const restoreWriteBack = mode === 'save' && state.file.restoredFromRecovery === true
-  // An unsaved new workbook's Save is its first Save As, journal or not: a
-  // quiet AutoSave may already have moved the work into the backing file.
-  const firstSaveAs = mode === 'save' && state.file.unsavedNew === true && !quiet
+  // An unsaved new workbook's Save is its first Save As, journal or not.
+  const firstSaveAs = mode === 'save' && state.file.unsavedNew === true
   if (total === 0 && mode !== 'save-as' && !restoreWriteBack && !firstSaveAs) {
-    if (mode !== 'recovery') ctx.setMessage(t('appNoEditsToSave'))
+    ctx.setMessage(t('appNoEditsToSave'))
     return { ok: false }
   }
   // CSV session: Save keeps the CSV identity — Excel's "keep this format?"
@@ -287,7 +277,7 @@ export async function handleSave(
         return { ok: false }
       }
       if (choice === 'xlsx') {
-        return await handleSave(ctx, 'save-as', quiet)
+        return await handleSave(ctx, 'save-as')
       }
       if (state.flags.preloadComplete) confirmedCsvSaves.add(csvPath)
     }
@@ -317,10 +307,8 @@ export async function handleSave(
           ?.getSheets()
           .map((sheet) => sheet.getSheetId()) ?? [])
   if (sheetOps.length > 0 && sheetOrder.length === 0) {
-    if (mode !== 'recovery') {
-      ctx.setMessage(t('appSheetOrderReadFailed'))
-      if (!quiet) showToast(t('appSheetOrderReadFailed'), 'error')
-    }
+    ctx.setMessage(t('appSheetOrderReadFailed'))
+    showToast(t('appSheetOrderReadFailed'), 'error')
     return { ok: false }
   }
   // Edit sets above the inline IPC cap are uploaded to the main process in
@@ -329,55 +317,11 @@ export async function handleSave(
   try {
     staged = await stageEditsForSave(window.desktopApi, state.file.sessionId, edits)
   } catch (error: unknown) {
-    if (mode === 'recovery') return { ok: false }
     const message = stripIpcErrorWrapper(error instanceof Error ? error.message : '')
     const failed = message || t('appSaveFailed')
     ctx.setMessage(failed)
-    if (!quiet) showToast(failed, 'error')
+    showToast(failed, 'error')
     return { ok: false }
-  }
-  const payload = {
-    sessionId: state.file.sessionId,
-    mode: mode === 'recovery' ? ('save' as const) : mode,
-    edits: staged.edits,
-    bulkConstantFills,
-    ...(staged.editsTransferId === undefined ? {} : { editsTransferId: staged.editsTransferId }),
-    structuralOps,
-    chartEdits,
-    visualEdits,
-    visualAdditions,
-    tableAdditions,
-    pivotAdditions,
-    sheetOps,
-    sheetOrder,
-    filterStates,
-    hyperlinkEdits,
-    cfStates,
-    dvStates,
-    pageSetupStates,
-    noteStates,
-    pivotCacheRefreshPaths,
-    pivotRefreshUpdates,
-    sheetProtections,
-    sparklineAdditions,
-    formulaValues,
-    definedNamesState,
-    themeState,
-    workbookProtectionState,
-    protectedRangeStates,
-  }
-  if (mode === 'recovery') {
-    // Best-effort; a failure only means this tick's copy is skipped — but an
-    // unconsumed transfer must not sit in main-process memory until expiry.
-    const written = await window.desktopApi.writeWorkbookRecovery(payload).catch(async () => {
-      await abortStagedEditsTransfer(
-        window.desktopApi,
-        state.file.sessionId,
-        staged.editsTransferId,
-      )
-      return { ok: false }
-    })
-    return { ok: written.ok === true }
   }
   try {
     ctx.setMessage(t('appSavingEdits', { count: total }))
@@ -385,7 +329,6 @@ export async function handleSave(
       sessionId: state.file.sessionId,
       mode,
       ...(restoreWriteBack ? { restoreWriteBack: true } : {}),
-      ...(quiet ? { quiet: true } : {}),
       ...(csvContent === undefined ? {} : { csvContent }),
       edits: staged.edits,
       bulkConstantFills,
@@ -425,7 +368,7 @@ export async function handleSave(
             univerRef: ctx.univerRef,
             lazyWorkbookRef: ctx.lazyWorkbookRef,
             setMessage: ctx.setMessage,
-            requestSaveAs: () => void handleSave(ctx, 'save-as', quiet),
+            requestSaveAs: () => void handleSave(ctx, 'save-as'),
           },
           result.csvSaveAsPath,
         )
@@ -458,7 +401,7 @@ export async function handleSave(
       }
       const saved = t('appSaved')
       ctx.setMessage(saved)
-      if (!quiet) showToast(saved)
+      showToast(saved)
       return { ok: true, ...(result.file.path !== undefined ? { path: result.file.path } : {}) }
     }
     // Two-phase saves reopen twice with structural entanglement; v1 does not
@@ -468,9 +411,6 @@ export async function handleSave(
       const second = await window.desktopApi.saveWorkbookEdits({
         sessionId: result.file.sessionId,
         mode: 'save',
-        // an unsaved new workbook's quiet save writes its backing file in
-        // place; without the flag the second phase would open Save As
-        ...(quiet ? { quiet: true } : {}),
         edits: [],
         bulkConstantFills: [],
         structuralOps: [],
@@ -517,7 +457,7 @@ export async function handleSave(
       }
       const saved = t('appSavedTwoPhase')
       ctx.setMessage(saved)
-      if (!quiet) showToast(saved)
+      showToast(saved)
       return { ok: true, ...(second.file.path !== undefined ? { path: second.file.path } : {}) }
     } catch (error: unknown) {
       if (ctx.lazyWorkbookRef.current !== state) return { ok: false }
@@ -534,7 +474,7 @@ export async function handleSave(
         reason: error instanceof Error ? error.message : String(error),
       })
       ctx.setMessage(failed)
-      if (!quiet) showToast(failed, 'error')
+      showToast(failed, 'error')
       return { ok: false }
     }
   } catch (error: unknown) {
@@ -544,7 +484,7 @@ export async function handleSave(
     const message = stripIpcErrorWrapper(error instanceof Error ? error.message : '')
     const failed = localizeSaveError(message) ?? (message || t('appSaveFailed'))
     ctx.setMessage(failed)
-    if (!quiet) showToast(failed, 'error')
+    showToast(failed, 'error')
     return { ok: false, error: message || failed }
   }
 }

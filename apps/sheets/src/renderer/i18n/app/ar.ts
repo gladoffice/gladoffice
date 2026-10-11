@@ -611,8 +611,6 @@ export const ar = {
   appRibbonExpand: 'توسيع الشريط',
   appTabView: 'عرض',
   appTabChartDesign: 'تصميم المخطط',
-  appAutoSave: 'الحفظ التلقائي',
-  appAutoSaveTip: 'حفظ تلقائي (كل 30 ثانية وعند فقدان النافذة للتركيز)',
   appSaveTitle: 'حفظ (⌘S)',
   appUndo: 'تراجع',
   appRedo: 'إعادة',

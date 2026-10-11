@@ -678,8 +678,6 @@ export const es = {
   appRibbonExpand: 'Expandir la cinta de opciones',
   appTabView: 'Vista',
   appTabChartDesign: 'Diseño de gráfico',
-  appAutoSave: 'Autoguardado',
-  appAutoSaveTip: 'Autoguardado (cada 30 segundos y cuando la ventana pierde el foco)',
   appSaveTitle: 'Guardar (⌘S)',
   appUndo: 'Deshacer',
   appRedo: 'Rehacer',

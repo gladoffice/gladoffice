@@ -59,7 +59,6 @@ import {
 } from './plan-operations'
 import { isNumericIdentifierText } from './cell-warning'
 import { consumePendingUndoCarry } from './undo-carry'
-import { shouldRunSaveTick } from './save-scheduler'
 import {
   useCallback,
   useEffect,
@@ -68,7 +67,6 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { useAutoSavePref } from '@gladoffice/ui'
 import type { SheetsChrome } from '../chrome/store.svelte'
 import type { ChromeActions, ChromeSnapshot } from '../chrome/types'
 import { AiSelectionAsk } from './ai/AiSelectionAsk'
@@ -455,7 +453,7 @@ export function App({
   const [univerHist, setUniverHist] = useState({ canUndo: false, canRedo: false })
   /// Set once Univer boots; mounts the app's Excel-style Find & Replace panel.
   const [findReplaceService, setFindReplaceService] = useState<IFindReplaceService | null>(null)
-  /// True while Univer's in-cell editor is open (AutoSave must not save-reload then).
+  /// True while Univer's in-cell editor is open (the shell defers background captures then).
   const editingCellRef = useRef(false)
   useEffect(() => {
     const web = (window as Window & { gladofficeWeb?: { isEditing?: () => boolean } }).gladofficeWeb
@@ -535,92 +533,6 @@ export function App({
       pendingEditsForClose(pendingEdits, editingCellRef.current),
     )
   }, [pendingEdits])
-  const [autoSave, setAutoSave] = useAutoSavePref('ai-sheets-auto-save', window.desktopApi)
-  // Ref mirror for callbacks captured when an AI run starts
-  const autoSaveRef = useRef(autoSave)
-  autoSaveRef.current = autoSave
-  // One save at a time, shared by BOTH timers below: AutoSave ('save') and the
-  // crash-recovery copy ('recovery') used to carry independent in-flight flags,
-  // so with AutoSave on a dirty workbook could start both saves concurrently;
-  // the first finisher tears the workbook session down while the second is
-  // still reading, and the survivor reports "Unknown workbook session."
-  // (save failed) although the file was written.
-  const saveInFlightRef = useRef(false)
-  // AutoSave tick (docs/slides parity): every 30 s and on window blur, flush
-  // pending edits of the open workbook. The journal is read at tick time so
-  // the interval stays stable; demo mode has no backing file and is skipped.
-  useEffect(() => {
-    if (!autoSave) return
-    const tick = () => {
-      const state = lazyWorkbookRef.current
-      // Never while the in-cell editor is open (saving reloads the workbook
-      // and would wipe the edit), never for converted .xls imports whose
-      // first save opens a Save As dialog (a new unsaved workbook saves its
-      // backing file quietly instead), and never for CSV sessions —
-      // AutoSave would silently flatten the user's file.
-      if (
-        !state ||
-        !shouldRunSaveTick({
-          saveInFlight: saveInFlightRef.current,
-          hasWorkbook: true,
-          journalEmpty: journalSize(state.editJournal) === 0,
-          editingCell: editingCellRef.current,
-          needsSaveAsNotUnsavedNew: Boolean(state.file.needsSaveAs) && !state.file.unsavedNew,
-          isCsv: state.file.csvPath !== undefined,
-          kind: 'save',
-          restoredFromRecovery: false,
-          automaticRecoveryDisabled: false,
-        })
-      )
-        return
-      saveInFlightRef.current = true
-      void handleSaveRef.current('save', true).finally(() => {
-        saveInFlightRef.current = false
-      })
-    }
-    const id = window.setInterval(tick, 30_000)
-    window.addEventListener('blur', tick)
-    return () => {
-      window.clearInterval(id)
-      window.removeEventListener('blur', tick)
-    }
-  }, [autoSave])
-
-  // Crash-recovery copy: independent of the AutoSave pill — a dirty
-  // workbook gets a real .xlsx copy under userData every 30 s, so a force-quit or a
-  // renderer crash no longer costs everything since the last manual save. A normal
-  // save removes the copy; reopening a file whose copy is newer offers Restore.
-  useEffect(() => {
-    const tick = () => {
-      const state = lazyWorkbookRef.current
-      // The in-cell editor's pending text is not in the journal yet, a
-      // converted import has no original file to recover into, and a restored
-      // recovery session is backed by the recovery copy itself. Shares the
-      // in-flight gate with the AutoSave tick above so the two saves can
-      // never race (see save-scheduler.ts).
-      if (
-        !state ||
-        !shouldRunSaveTick({
-          saveInFlight: saveInFlightRef.current,
-          hasWorkbook: true,
-          journalEmpty: journalSize(state.editJournal) === 0,
-          editingCell: editingCellRef.current,
-          needsSaveAsNotUnsavedNew: Boolean(state.file.needsSaveAs) && !state.file.unsavedNew,
-          isCsv: state.file.csvPath !== undefined,
-          kind: 'recovery',
-          restoredFromRecovery: state.file.restoredFromRecovery === true,
-          automaticRecoveryDisabled: state.file.automaticRecoveryDisabled === true,
-        })
-      )
-        return
-      saveInFlightRef.current = true
-      void handleSaveRef.current('recovery').finally(() => {
-        saveInFlightRef.current = false
-      })
-    }
-    const id = window.setInterval(tick, 30_000)
-    return () => window.clearInterval(id)
-  }, [])
   /// Streaming-mode filter gate: the filter panel builds
   /// value counts from whatever happens to be loaded and the apply command is
   /// cancelled, so instead of a silent no-op the user gets an explicit offer
@@ -713,11 +625,6 @@ export function App({
     viewRow: number
     viewColumn: number
   } | null>(null)
-  /// Fresh handleSave for the AutoSave tick (assigned each render, like
-  /// menuActionRef, so the interval closure never goes stale).
-  const handleSaveRef = useRef<
-    (mode: 'save' | 'save-as' | 'recovery', quiet?: boolean) => Promise<SaveOutcome>
-  >(() => Promise.resolve({ ok: false }))
   const closeSaveRef = useRef<() => Promise<void>>(() => Promise.resolve())
   const commitActiveEditor = useCallback(async (): Promise<boolean> => {
     const editor = univerRef.current?.univerAPI.getActiveWorkbook() as
@@ -823,7 +730,7 @@ export function App({
       univerRef,
       lazyWorkbookRef,
       setMessage,
-      requestSaveAs: () => void handleSaveRef.current('save-as'),
+      requestSaveAs: () => void handleSave('save-as'),
     }
   }
 
@@ -978,7 +885,7 @@ export function App({
       planContext,
       readers: sheetsSkillDeps,
       selection: () => (aiScopeDismissedRef.current ? null : aiScopeRef.current),
-      canStart: () => !editingCellRef.current && !saveInFlightRef.current,
+      canStart: () => !editingCellRef.current,
       executorContext: () => {
         const runtime = univerRef.current
         const state = lazyWorkbookRef.current
@@ -1374,8 +1281,7 @@ export function App({
         setZoomPercent(Math.round(worksheet.getZoom() * 100))
       },
     )
-    // In-cell editor open/closed, read by the AutoSave tick: saving reloads
-    // the workbook and would wipe an in-progress edit.
+    // In-cell editor open/closed.
     // The main-process close guard only sees what the renderer reports, so an
     // open editor counts as one pending edit until it closes (its commit, if
     // any, then lands in the journal). Reported on open/close only — never per
@@ -3481,19 +3387,16 @@ export function App({
     }
   }
 
-  async function handleSave(
-    mode: 'save' | 'save-as' | 'recovery',
-    quiet = false,
-  ): Promise<SaveOutcome> {
+  async function handleSave(mode: 'save' | 'save-as'): Promise<SaveOutcome> {
     const web = (window as Window & { gladofficeWeb?: { serializing: boolean } }).gladofficeWeb
-    if (web && !web.serializing && mode !== 'recovery' && !quiet) {
+    if (web && !web.serializing) {
       window.dispatchEvent(
         new CustomEvent('gladoffice-save-request', { detail: { saveAs: mode === 'save-as' } }),
       )
       return { ok: true }
     }
     if (!(await commitActiveEditor())) return { ok: false }
-    const run = () => handleSaveImpl(saveContext(), mode, quiet)
+    const run = () => handleSaveImpl(saveContext(), mode)
     const browser = window as Window & {
       gladofficeWeb?: { runSave?: (run: () => Promise<SaveOutcome>) => Promise<SaveOutcome> }
     }
@@ -3560,7 +3463,6 @@ export function App({
       void handleSave(action)
     }
   }
-  handleSaveRef.current = handleSave
 
   /// Re-renders the floating visuals after a journal mutation (edits and
   /// their undo/redo closures share it).
@@ -3715,7 +3617,6 @@ export function App({
     canSaveAs: workbookFile !== null,
     canUndo: univerHist.canUndo || (!lazyWorkbookRef.current && adapterRef.current.canUndo),
     canRedo: univerHist.canRedo,
-    autoSave,
     selectedChart,
     sheetProtected: sheetProtectionEcho(),
     workbookProtected: workbookProtectionEcho(),
@@ -3733,7 +3634,6 @@ export function App({
     saveAs: () => void handleSave('save-as'),
     undo: () => handleUndo(),
     redo: handleRedo,
-    setAutoSave,
     toggleStatusBarFunc: toggleStatusBarStat,
     isCellEditing,
     openWorkbook: () => void handleInspectWorkbook(),

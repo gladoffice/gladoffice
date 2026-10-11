@@ -92,7 +92,6 @@ export interface ChromeSnapshot {
   readonly canSaveAs: boolean
   readonly canUndo: boolean
   readonly canRedo: boolean
-  readonly autoSave: boolean
   /// Non-null while a floating chart is selected in the grid.
   readonly selectedChart: SelectedChartRibbon | null
   /// Effective protection of the active sheet / workbook structure (null = unknown).
@@ -122,7 +121,6 @@ export const EMPTY_SNAPSHOT: ChromeSnapshot = {
   canSaveAs: false,
   canUndo: false,
   canRedo: false,
-  autoSave: false,
   selectedChart: null,
   sheetProtected: null,
   workbookProtected: null,
@@ -142,7 +140,6 @@ export interface ChromeActions {
   saveAs(): void
   undo(): void
   redo(): void
-  setAutoSave(on: boolean): void
   toggleStatusBarFunc(func: StatusBarFunc): void
   /// Univer's in-cell editor is open (Backspace edits text then).
   isCellEditing(): boolean

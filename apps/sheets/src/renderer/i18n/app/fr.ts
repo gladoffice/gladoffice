@@ -699,9 +699,6 @@ export const fr = {
   appRibbonExpand: 'Développer le ruban',
   appTabView: 'Affichage',
   appTabChartDesign: 'Création de graphique',
-  appAutoSave: 'Enregistrement automatique',
-  appAutoSaveTip:
-    'Enregistrement automatique (toutes les 30 secondes et lorsque la fenêtre perd le focus)',
   appSaveTitle: 'Enregistrer (⌘S)',
   appUndo: 'Annuler',
   appRedo: 'Rétablir',

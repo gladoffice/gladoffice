@@ -610,8 +610,6 @@ export const th = {
   appRibbonExpand: 'ขยาย Ribbon',
   appTabView: 'มุมมอง',
   appTabChartDesign: 'การออกแบบแผนภูมิ',
-  appAutoSave: 'บันทึกอัตโนมัติ',
-  appAutoSaveTip: 'บันทึกอัตโนมัติ (ทุก 30 วินาทีและเมื่อหน้าต่างไม่ได้โฟกัส)',
   appSaveTitle: 'บันทึก (⌘S)',
   appUndo: 'เลิกทำ',
   appRedo: 'ทำซ้ำ',

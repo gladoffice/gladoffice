@@ -678,8 +678,6 @@ export const pt = {
   appRibbonExpand: 'Expandir a Faixa de Opções',
   appTabView: 'Exibir',
   appTabChartDesign: 'Design do Gráfico',
-  appAutoSave: 'Salvamento Automático',
-  appAutoSaveTip: 'Salvamento automático (a cada 30 segundos e quando a janela perde o foco)',
   appSaveTitle: 'Salvar (⌘S)',
   appUndo: 'Desfazer',
   appRedo: 'Refazer',

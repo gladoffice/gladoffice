@@ -641,8 +641,6 @@ export const id = {
   appRibbonExpand: 'Perluas Pita',
   appTabView: 'Tampilan',
   appTabChartDesign: 'Desain Bagan',
-  appAutoSave: 'SimpanOtomatis',
-  appAutoSaveTip: 'Simpan otomatis (setiap 30 detik dan saat jendela kehilangan fokus)',
   appSaveTitle: 'Simpan (⌘S)',
   appUndo: 'Urungkan',
   appRedo: 'Ulangi',

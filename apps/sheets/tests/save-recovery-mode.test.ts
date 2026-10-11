@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * A dirty workbook gets a crash-recovery copy through the
- * same save pipeline, but recovery mode must never touch the opened file, prompt,
- * or clear the journal — the whole point is that unsaved work survives a crash.
+ * The save request handleSave builds: formula caches and restored sessions.
  */
 import JSZip from 'jszip'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
@@ -13,13 +11,11 @@ import { createEditJournal, recordSetRangeValues } from '../src/renderer/edit-jo
 import { buildEditFixture } from './fixture-builder'
 
 const saveWorkbookEdits = vi.fn()
-const writeWorkbookRecovery = vi.fn()
 
 beforeEach(() => {
   saveWorkbookEdits.mockReset().mockResolvedValue({ canceled: true })
-  writeWorkbookRecovery.mockReset().mockResolvedValue({ ok: true })
   ;(globalThis as unknown as { window: unknown }).window = {
-    desktopApi: { saveWorkbookEdits, writeWorkbookRecovery },
+    desktopApi: { saveWorkbookEdits },
   }
 })
 
@@ -62,46 +58,6 @@ function ctxWith(opts: { dirty: boolean; needsSaveAs?: boolean; restoredFromReco
     },
   }
 }
-
-describe('handleSave recovery mode', () => {
-  it('writes a recovery copy and never the opened file', async () => {
-    const { ctx, messages } = ctxWith({ dirty: true })
-    await handleSave(ctx, 'recovery')
-    expect(writeWorkbookRecovery).toHaveBeenCalledTimes(1)
-    expect(saveWorkbookEdits).not.toHaveBeenCalled()
-    // silent: no status messages for a background copy
-    expect(messages).toEqual([])
-  })
-
-  it('sends the same payload shape the save pipeline gets', async () => {
-    const { ctx } = ctxWith({ dirty: true })
-    await handleSave(ctx, 'recovery')
-    const payload = writeWorkbookRecovery.mock.calls[0]![0] as Record<string, unknown>
-    expect(payload.sessionId).toBe('11111111-1111-4111-8111-111111111111')
-    // 'recovery' is a renderer-side mode; the main process still sees a normal save request
-    expect(payload.mode).toBe('save')
-    expect(Array.isArray(payload.edits)).toBe(true)
-    expect((payload.edits as unknown[]).length).toBe(1)
-    expect(payload).toHaveProperty('structuralOps')
-    expect(payload).toHaveProperty('sparklineAdditions')
-  })
-
-  it('does nothing when there is nothing pending', async () => {
-    const { ctx, messages } = ctxWith({ dirty: false })
-    await handleSave(ctx, 'recovery')
-    expect(writeWorkbookRecovery).not.toHaveBeenCalled()
-    expect(messages).toEqual([])
-  })
-
-  it('a failed copy is swallowed (best-effort, never surfaces; resolves not-ok)', async () => {
-    writeWorkbookRecovery.mockRejectedValue(new Error('disk full'))
-    const { ctx, messages } = ctxWith({ dirty: true })
-    // handleSave now reports an outcome (the MCP bridge reads it); recovery
-    // mode still stays silent on failure
-    await expect(handleSave(ctx, 'recovery')).resolves.toEqual({ ok: false })
-    expect(messages).toEqual([])
-  })
-})
 
 describe('handleSave formula cache overlay', () => {
   it('never pairs an immediately saved replacement formula with the previous cached value', async () => {
@@ -223,13 +179,5 @@ describe('handleSave restored-recovery write-back', () => {
     await handleSave(ctx, 'save')
     expect(saveWorkbookEdits).not.toHaveBeenCalled()
     expect(messages.length).toBe(1)
-  })
-
-  it('never flags recovery-mode writes as a restore write-back', async () => {
-    const { ctx } = ctxWith({ dirty: true, restoredFromRecovery: true })
-    await handleSave(ctx, 'recovery')
-    expect(writeWorkbookRecovery).toHaveBeenCalledTimes(1)
-    const payload = writeWorkbookRecovery.mock.calls[0]![0] as Record<string, unknown>
-    expect(payload.restoreWriteBack).toBeUndefined()
   })
 })

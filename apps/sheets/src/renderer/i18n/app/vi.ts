@@ -631,8 +631,6 @@ export const vi = {
   appRibbonExpand: 'Mở rộng Ribbon',
   appTabView: 'Xem',
   appTabChartDesign: 'Thiết kế Biểu đồ',
-  appAutoSave: 'Tự động Lưu',
-  appAutoSaveTip: 'Tự động lưu (mỗi 30 giây và khi cửa sổ mất tiêu điểm)',
   appSaveTitle: 'Lưu (⌘S)',
   appUndo: 'Hoàn tác',
   appRedo: 'Làm lại',

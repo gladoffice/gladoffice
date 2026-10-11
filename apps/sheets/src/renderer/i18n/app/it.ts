@@ -677,8 +677,6 @@ export const it = {
   appRibbonExpand: 'Espandi la barra multifunzione',
   appTabView: 'Visualizza',
   appTabChartDesign: 'Struttura grafico',
-  appAutoSave: 'Salvataggio automatico',
-  appAutoSaveTip: 'Salvataggio automatico (ogni 30 secondi e quando la finestra perde il focus)',
   appSaveTitle: 'Salva (⌘S)',
   appUndo: 'Annulla',
   appRedo: 'Ripeti',

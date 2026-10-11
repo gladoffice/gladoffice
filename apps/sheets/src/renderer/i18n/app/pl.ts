@@ -666,8 +666,6 @@ export const pl = {
   appRibbonExpand: 'Rozwiń Wstążkę',
   appTabView: 'Widok',
   appTabChartDesign: 'Projekt wykresu',
-  appAutoSave: 'Autozapis',
-  appAutoSaveTip: 'Autozapis (co 30 sekund oraz gdy okno traci fokus)',
   appSaveTitle: 'Zapisz (⌘S)',
   appUndo: 'Cofnij',
   appRedo: 'Wykonaj ponownie',

@@ -675,8 +675,6 @@ export const nl = {
   appRibbonExpand: 'Het lint uitvouwen',
   appTabView: 'Beeld',
   appTabChartDesign: 'Grafiekontwerp',
-  appAutoSave: 'Automatisch opslaan',
-  appAutoSaveTip: 'Automatisch opslaan (elke 30 seconden en wanneer het venster de focus verliest)',
   appSaveTitle: 'Opslaan (⌘S)',
   appUndo: 'Ongedaan maken',
   appRedo: 'Opnieuw',

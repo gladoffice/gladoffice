@@ -651,8 +651,6 @@ export const ko = {
   appTabView: '보기',
   appTabChartDesign: '차트 디자인',
   // Title bar / status
-  appAutoSave: '자동 저장',
-  appAutoSaveTip: '자동 저장(30초마다, 창 포커스가 해제될 때)',
   appSaveTitle: '저장(⌘S)',
   appUndo: '실행 취소',
   appRedo: '다시 실행',

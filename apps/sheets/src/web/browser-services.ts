@@ -54,8 +54,6 @@ export function createBrowserServices(context: EditorContext) {
     },
     getDocumentTheme: () => context.platform.settings.get('documentTheme', 'follow'),
     onDocumentThemeChanged: (handler: (theme: any) => void) => subscribe('documentTheme', handler),
-    getAutoSaveDefault: async () => ({ on: false, updatedAt: 0 }),
-    onAutoSaveDefaultChanged: (handler: (value: any) => void) => subscribe('autosave', handler),
     getAiPanelPrefs: () => context.platform.settings.get('aiPanelPrefs', defaults),
     setAiPanelPrefs: async (patch: object) => {
       const value = { ...(await context.platform.settings.get('aiPanelPrefs', defaults)), ...patch }

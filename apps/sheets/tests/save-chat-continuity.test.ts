@@ -8,13 +8,11 @@ import { handleSave, type SaveContext } from '../src/renderer/save-actions'
 import { createEditJournal, recordSetRangeValues } from '../src/renderer/edit-journal'
 
 const saveWorkbookEdits = vi.fn()
-const writeWorkbookRecovery = vi.fn()
 
 beforeEach(() => {
   saveWorkbookEdits.mockReset()
-  writeWorkbookRecovery.mockReset().mockResolvedValue({ ok: true })
   ;(globalThis as unknown as { window: unknown }).window = {
-    desktopApi: { saveWorkbookEdits, writeWorkbookRecovery },
+    desktopApi: { saveWorkbookEdits },
   }
 })
 

@@ -659,8 +659,6 @@ export const ru = {
   appRibbonExpand: 'Развернуть ленту',
   appTabView: 'Вид',
   appTabChartDesign: 'Конструктор диаграмм',
-  appAutoSave: 'Автосохранение',
-  appAutoSaveTip: 'Автосохранение (каждые 30 секунд и при потере фокуса окном)',
   appSaveTitle: 'Сохранить (⌘S)',
   appUndo: 'Отменить',
   appRedo: 'Вернуть',

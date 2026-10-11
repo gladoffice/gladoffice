@@ -686,9 +686,6 @@ export const de = {
   appRibbonExpand: 'Menüband erweitern',
   appTabView: 'Ansicht',
   appTabChartDesign: 'Diagrammentwurf',
-  appAutoSave: 'AutoSpeichern',
-  appAutoSaveTip:
-    'Automatisches Speichern (alle 30 Sekunden und wenn das Fenster den Fokus verliert)',
   appSaveTitle: 'Speichern (⌘S)',
   appUndo: 'Rückgängig',
   appRedo: 'Wiederholen',
