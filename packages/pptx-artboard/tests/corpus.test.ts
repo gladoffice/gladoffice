@@ -148,6 +148,7 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
             for (const el of page.elements) {
               // a moved SVG picture is written as PNG, which the page draws; Node cannot
               if (el.type === 'image' && el.src.startsWith('data:image/svg')) continue
+              if (el.type === 'shape' && el.fillImage?.src.startsWith('data:image/svg')) continue
               el.x += 1
               el.y += 1
             }

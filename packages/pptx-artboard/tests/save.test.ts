@@ -100,6 +100,25 @@ describe('saving onto the original pptx', () => {
     expect(slide).toContain('<p:pic>')
   })
 
+  // A changed picture is removed and written again; when its picture did not load the
+  // writer adds nothing (the save's notice is not shown), so it vanished from its slide
+  it('a moved picture that cannot be loaded stays on its slide', async () => {
+    const { createImage } = await import('@gladoffice/artboard/model')
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    const made = createDocument({ width: 1920, height: 1080, name: 'Picture' })
+    made.pages[0]!.elements.push(createImage({ src: png, x: 100, y: 100, width: 200, height: 200 }))
+    const { doc, base } = await open((await exportPptx(made)).bytes)
+    const picture = doc.pages[0]!.elements.find((e) => e.type === 'image')!
+    if (picture.type === 'image') picture.src = 'blob:gladoffice/missing'
+    base.snapshot = structuredClone(doc)
+    picture.x += 40
+    const { bytes, notice } = await savePptxOnto(doc, base)
+    expect(notice.length).toBeGreaterThan(0)
+    const [slide] = await slideXml(bytes)
+    expect(slide).toContain('<p:pic>')
+  })
+
   it('a chart survives when another element on its slide changes', async () => {
     const original = read('fixtures/generated/chart-deck.pptx')
     const { doc, base } = await open(original)
