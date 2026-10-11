@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { ChartElement } from '../../types'
-  import { chartSvgNow, loadChartRenderer } from '../../chart/render'
+  import { chartRendererLoaded, chartSvgNow, loadChartRenderer } from '../../chart/render'
 
   /**
    * A chart (docs/spec/editors.md, Charts), drawn by the PowerPoint chart layout once it
@@ -9,9 +9,10 @@
    */
   let { el }: { el: ChartElement } = $props()
 
-  let ready = $state(false)
+  // exports load the renderer first (withRenderedPage): then the chart draws at once
+  let ready = $state(chartRendererLoaded())
   $effect(() => {
-    void loadChartRenderer().then(() => (ready = true))
+    if (!ready) void loadChartRenderer().then(() => (ready = true))
   })
   // the SVG is sized to the box; the store hands a new chart object on every edit
   const svg = $derived(ready ? chartSvgNow(el) : null)

@@ -4,6 +4,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
 import PageRenderer from '../components/canvas/PageRenderer.svelte'
+import { hasChart, loadChartRenderer } from '../chart/render'
 
 // modern-screenshot is only needed when the user actually exports —
 // loading it lazily keeps it out of the editor's initial bundle
@@ -45,6 +46,8 @@ export async function withRenderedPage<T>(
   capture: (node: HTMLElement) => Promise<T>,
   number?: number,
 ): Promise<T> {
+  // a chart draws once its renderer is there: load it before the page renders
+  if (hasChart(page.elements)) await loadChartRenderer()
   const container = document.createElement('div')
   // the editor's stylesheet applies inside its root class only
   container.className = 'gladoffice-artboard'

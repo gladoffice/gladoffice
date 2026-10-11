@@ -853,6 +853,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
 - **Drawing:** `@gladoffice/pptx-artboard/chart` maps the data to the engine's `ChartModel`,
   lays it out with `pptx-render`'s `buildChartNode` and writes SVG. The artboard loads it
   on demand (the first chart on a page, or an export) and draws a placeholder until then.
+  Every export (pictures, PDF, SVG, print) waits for it, so a chart never exports as its
+  placeholder; a load that failed is tried again next time.
 - **Editing:**
   - Insert › Chart picks a type and adds a chart with sample data.
   - The chart toolbar: Change chart type, Edit data, chart elements (title, axis titles,
@@ -876,7 +878,8 @@ round trip through PowerPoint. Shared by Slides, Design and Web & App.
 - **Acceptance:** `a chart element draws through the PowerPoint chart layout`,
   `chart data edits are one undo step`, `gladoffice keeps charts and drops malformed data`,
   `pptx charts import and export as charts`, `a chart is inserted, edited and saved as
-pptx`, `"Color single values" stays on while the data is edited`.
+pptx`, `"Color single values" stays on while the data is edited`, `a page exported before
+its chart renderer loaded still has its chart`.
 
 ### Video and audio (Slides P1, schema 3)
 
