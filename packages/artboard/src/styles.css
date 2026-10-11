@@ -70,6 +70,7 @@
     --color-on-scrim: #ffffff;
     --color-on-brand: #ffffff;
     --color-danger: #d13438;
+    --color-danger-strong: #d13438;
     --color-warning: #b45309;
     --color-warning-soft: #fffbeb;
     --color-success: #047857;
@@ -1122,6 +1123,9 @@
 .gladoffice-artboard .bg-danger {
     background-color: var(--color-danger);
   }
+.gladoffice-artboard .bg-danger-strong {
+    background-color: var(--color-danger-strong);
+  }
 .gladoffice-artboard .bg-ink-50 {
     background-color: var(--color-ink-50);
   }
@@ -1897,12 +1901,12 @@
     .gladoffice-artboard .hover\:bg-brand-700:hover {
       background-color: var(--color-brand-700);
     }
-    .gladoffice-artboard .hover\:bg-danger\/90:hover {
+    .gladoffice-artboard .hover\:bg-danger-strong\/90:hover {
       background-color: color-mix(in srgb, #d13438 90%, transparent);
     }
     @supports (color: color-mix(in lab, red, red)) {
-      .gladoffice-artboard .hover\:bg-danger\/90:hover {
-        background-color: color-mix(in oklab, var(--color-danger) 90%, transparent);
+      .gladoffice-artboard .hover\:bg-danger-strong\/90:hover {
+        background-color: color-mix(in oklab, var(--color-danger-strong) 90%, transparent);
       }
     }
     .gladoffice-artboard .hover\:bg-ink-50:hover {
@@ -2125,6 +2129,7 @@
   --color-surface: #202227;
   --color-scrim: #000000;
   --color-danger: #f0585d;
+  --color-danger-strong: #c42b30;
   --color-warning: #f3c14b;
   --color-warning-soft: #3a2f12;
   --color-success: #6fd59a;

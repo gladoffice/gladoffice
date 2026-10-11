@@ -111,7 +111,7 @@
               ? 'text-left'
               : ''} {c.primary
               ? c.danger
-                ? 'bg-danger text-on-brand hover:bg-danger/90'
+                ? 'bg-danger-strong text-on-brand hover:bg-danger-strong/90'
                 : 'bg-brand-600 text-on-brand hover:bg-brand-700'
               : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
           >

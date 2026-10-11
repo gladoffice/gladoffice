@@ -180,7 +180,7 @@
     <button
       type="button"
       onclick={end}
-      class="flex items-center gap-1.5 rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-on-brand hover:bg-danger/90"
+      class="flex items-center gap-1.5 rounded-lg bg-danger-strong px-3 py-1.5 text-xs font-semibold text-on-brand hover:bg-danger-strong/90"
     >
       <Icon icon={X} size={14} />
       {t('End show')}

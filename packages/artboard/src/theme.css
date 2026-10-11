@@ -39,8 +39,9 @@
   --color-on-scrim: #ffffff;
   /* text and icons on brand-600 buttons and on danger, in both themes */
   --color-on-brand: #ffffff;
-  /* errors, destructive actions and the recording dot */
+  /* errors and the recording dot; destructive buttons (white text) take the strong one */
   --color-danger: #d13438;
+  --color-danger-strong: #d13438;
   /* the status colors: unsaved, a deleted link target; saved, matched fields */
   --color-warning: #b45309;
   --color-warning-soft: #fffbeb;
@@ -104,7 +105,9 @@
 
   --color-surface: #202227;
   --color-scrim: #000000;
+  /* lighter to read on dark panels; buttons stay dark enough for white text */
   --color-danger: #f0585d;
+  --color-danger-strong: #c42b30;
   --color-warning: #f3c14b;
   --color-warning-soft: #3a2f12;
   --color-success: #6fd59a;

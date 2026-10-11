@@ -55,7 +55,8 @@
   list of intended exceptions in the script). In the artboard editor's markup, a class
   from Tailwind's default palette (`bg-red-600`, `text-white`, `bg-black/50`) counts as
   a raw colour: its classes take the tokens of `packages/artboard/src/theme.css`
-  (`on-brand`, `scrim`/`on-scrim`, `danger`, `warning`, `success`, `note`, `show`).
+  (`on-brand`, `scrim`/`on-scrim`, `danger`/`danger-strong`, `warning`, `success`, `note`,
+  `show`).
 - **English** in code and tracked docs (`check-english-comments`).
 - **Licence headers and inventory:** `bun run licenses` and
   `tools/gen-web-notices.mjs`.
