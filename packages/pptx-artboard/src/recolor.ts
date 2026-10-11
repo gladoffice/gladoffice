@@ -88,6 +88,3 @@ export function recolorXml(recolor: ImageRecolor | undefined): string {
       return `<a:clrChange useA="${recolor.useA ? 1 : 0}"><a:clrFrom>${colorXml(recolor.from)}</a:clrFrom><a:clrTo>${colorXml(recolor.to)}</a:clrTo></a:clrChange>`
   }
 }
-
-/** A complete SVG filter; the caller assigns its id (the renderer's own, re-exported). */
-export { recolorFilter } from '@gladoffice/artboard/model'

@@ -755,8 +755,8 @@ Slides' owner.
 
 - [Picture recoloring](pptx-picture-recolor.md): optional `ImageElement.recolor`
   represents grayscale, two-color duotone, bi-level threshold, or color change with
-  alpha semantics. The adapter imports and exports these effects and exports a pure
-  `recolorFilter` SVG helper. Renderer application remains pending (parity row 209).
+  alpha semantics. The adapter imports and exports these effects; the renderer draws
+  them with `recolorFilter` (`@gladoffice/artboard/model`).
 - [Embedded fonts](pptx-embedded-fonts.md) and [MTX](pptx-mtx.md): `importPptx`
   returns decoded `fonts` entries containing family, bold, italic and independent
   font bytes. EOT versions, XOR and bounded MTX v3 decompression are supported;
