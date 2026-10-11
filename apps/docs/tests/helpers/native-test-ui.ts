@@ -112,7 +112,12 @@ export async function nativeRoot() {
     onReady: (value: DocumentController) => {
       controller = value
     },
-    webHost: { register: () => () => {}, onDirty: vi.fn(), pickComparisonFile: async () => null },
+    webHost: {
+      register: () => () => {},
+      onDirty: vi.fn(),
+      pickComparisonFile: async () => null,
+      requestSave: vi.fn(),
+    },
   })
   await vi.waitFor(() => expect(controller.sections.length, controller.status).toBeGreaterThan(0))
   flushSync()
