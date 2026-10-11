@@ -29,7 +29,10 @@ first-line/hanging indents, six line-spacing modes and values, before/after
 spacing, contextual spacing and all five pagination checkboxes. Style-inherited
 flags stay inherited unless changed. Styled headings and lists keep their
 noneditable outline levels. One apply uses the existing core operations in one
-undo step, isolated from earlier typing.
+undo step, isolated from earlier typing. The dialog shows the active paragraph;
+OK writes only the fields the user changed, to every selected paragraph, so the
+other paragraphs keep their own values. A value set to zero is written as an
+explicit zero, and spacing keeps half points (7.5 pt).
 
 Each dialog captures the active editor and selection when opened. A changed
 selection, document, active editor, read-only state or destroyed editor fences
@@ -56,6 +59,8 @@ Acceptance criteria (test names):
 - `Svelte Font dialog preserves every effect and character-spacing option`
 - `Svelte Font dialog keeps local and document fonts and localized size choices`
 - `Svelte Paragraph dialog retains all spacing, indent and pagination controls`
+- `the Paragraph dialog writes only the fields the user changed to every selected paragraph`
+- `the Paragraph dialog keeps explicit zero and fractional point spacing`
 - `Svelte Paragraph dialog respects inherited flags, RTL and locked outline levels`
 - `Svelte font dialog protects the active textbox selection and keeps Undo isolated`
 - `Svelte paragraph dialog protects the active textbox selection and keeps Undo isolated`

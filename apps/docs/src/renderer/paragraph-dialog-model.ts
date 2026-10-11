@@ -71,8 +71,8 @@ export function paragraphDraft(editor: Editor, styles?: Map<string, StyleInfo>):
     indentLeft: Number(attrs.indentLeft) || 0,
     indentRight: Number(attrs.indentRight) || 0,
     special: specialFromFirstLine(attrs.indentFirstLine),
-    spaceBefore: Math.round((Number(attrs.spaceBefore) || 0) / 20),
-    spaceAfter: Math.round((Number(attrs.spaceAfter) || 0) / 20),
+    spaceBefore: (Number(attrs.spaceBefore) || 0) / 20,
+    spaceAfter: (Number(attrs.spaceAfter) || 0) / 20,
     flags: Object.fromEntries(
       FLAG_KEYS.map((key) => [key, resolvedFlag(attrs, key, style)]),
     ) as Record<FlagKey, boolean>,
@@ -84,14 +84,17 @@ export function applyParagraphDraft(
   initial: ParagraphDraft,
 ): boolean {
   if (editor.isDestroyed || !editor.isEditable) return false
-  const attrs: Record<string, unknown> = {
-    ...lineSpacingAttrs(draft.line),
-    indentLeft: draft.indentLeft || null,
-    indentRight: draft.indentRight || null,
-    indentFirstLine: firstLineFromSpecial(draft.special),
-    spaceBefore: draft.spaceBefore > 0 ? Math.round(draft.spaceBefore * 20) : null,
-    spaceAfter: draft.spaceAfter > 0 ? Math.round(draft.spaceAfter * 20) : null,
-  }
+  // The draft shows the active paragraph; only the fields the user changed apply to
+  // every selected paragraph. An explicit zero stays zero (it overrides the style).
+  const changed = (key: keyof ParagraphDraft) =>
+    JSON.stringify(draft[key]) !== JSON.stringify(initial[key])
+  const attrs: Record<string, unknown> = {}
+  if (changed('line')) Object.assign(attrs, lineSpacingAttrs(draft.line))
+  if (changed('indentLeft')) attrs.indentLeft = draft.indentLeft
+  if (changed('indentRight')) attrs.indentRight = draft.indentRight
+  if (changed('special')) attrs.indentFirstLine = firstLineFromSpecial(draft.special)
+  if (changed('spaceBefore')) attrs.spaceBefore = Math.round(draft.spaceBefore * 20)
+  if (changed('spaceAfter')) attrs.spaceAfter = Math.round(draft.spaceAfter * 20)
   for (const key of FLAG_KEYS)
     if (draft.flags[key] !== initial.flags[key]) attrs[key] = draft.flags[key]
   const targets = new Map<number, { pos: number; attrs: Record<string, unknown>; image: boolean }>()
@@ -109,20 +112,20 @@ export function applyParagraphDraft(
   const ops: Op[] = []
   for (const target of targets.values()) {
     const range = { from: target.pos + (target.image ? 0 : 1), to: target.pos + 1 }
-    ops.push({
-      op: 'setParagraphAttrs',
-      target: { range },
-      attrs: {
-        ...attrs,
-        align: alignAttrFor(draft.align, target.image ? false : effectiveBidi(target.attrs)),
-      },
-    })
+    const own = changed('align')
+      ? {
+          ...attrs,
+          align: alignAttrFor(draft.align, target.image ? false : effectiveBidi(target.attrs)),
+        }
+      : attrs
+    if (Object.keys(own).length)
+      ops.push({ op: 'setParagraphAttrs', target: { range }, attrs: own })
     if (!target.image && draft.outline !== initial.outline)
       ops.push({ op: 'setOutlineLevel', target: { range }, level: draft.outline })
   }
   if (!ops.length) return false
   editor.view.dispatch(closeHistory(editor.state.tr))
-  const changed = runUiOps(editor, ops, { focus: false })
+  const applied = runUiOps(editor, ops, { focus: false })
   editor.view.dispatch(closeHistory(editor.state.tr))
-  return changed
+  return applied
 }
