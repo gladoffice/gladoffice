@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: injected file hosts and editor-owned load generations, save queues and streaming.
-// Modified by GladOffice: browser PDF and page-image export through the host's preview renderer.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * Document lifecycle: open/new (full state reset from a parsed docx), the
  * save pipeline (PM doc → save plan → docx bytes → reparse), and PDF export.

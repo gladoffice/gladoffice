@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_MAX_TURNS } from '@gladoffice/agent-core'
 import { DOCS_CONTINUE_INSTRUCTION } from '@gladoffice/docs-core/ai/continuation'

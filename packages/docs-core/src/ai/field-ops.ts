@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/ai/field-ops.ts.
+// Modified by GladOffice.
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 import type { Transaction } from '@tiptap/pm/state'
 import type { Op, OpDef, OpResult, RunEnv, Target, TopBlock } from './ops'

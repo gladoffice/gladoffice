@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render paragraph-anchored ink in Svelte and cancel stale gestures. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import {

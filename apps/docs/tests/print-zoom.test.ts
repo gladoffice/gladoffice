@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: cover print scale isolation for multiple previews.
+// Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 import { clearPrintZoom, printZoom, setPrintZoom } from '../src/renderer/print-zoom'
 

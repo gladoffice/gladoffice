@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/note-format.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { NoteProps } from '@gladoffice/docx-engine'
 
 export type NoteKind = 'footnote' | 'endnote'

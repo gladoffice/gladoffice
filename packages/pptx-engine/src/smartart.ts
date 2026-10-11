@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 /**
  * SmartArt (simplified) — instead of writing real diagram parts (the
  * data/layout/colors/quickStyle quartet is too heavy), generate a <p:grpSp> shape

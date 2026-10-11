@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of NameManagerDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- The Name Manager, minimal: list, add, edit (name and refers-to) and delete.
      Scope is chosen at creation and cannot change afterwards. -->
 <script lang="ts">

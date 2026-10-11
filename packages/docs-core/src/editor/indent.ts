@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/indent.ts.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { runUiOps } from '../ai/ops'
 

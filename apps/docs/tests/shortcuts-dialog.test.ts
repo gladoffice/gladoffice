@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: test shortcuts directly in the Svelte dialog.
+// Modified by GladOffice.
 /**
  * The Keyboard Shortcuts sheet: renders the registry grouped,
  * filters as you type, and closes on Escape / backdrop like the other modals.

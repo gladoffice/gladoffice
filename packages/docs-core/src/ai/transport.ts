@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/ai/transport.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import { createIpcTransport, type AgentTransport } from '@gladoffice/agent-core'
 import type { AiSettings, DesktopApi } from '../shared/ipc'
 import { t } from '../i18n/locale'

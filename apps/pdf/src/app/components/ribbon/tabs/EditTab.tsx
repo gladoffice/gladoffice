@@ -1,4 +1,4 @@
-// Modified by GladOffice: expose guarded image pixel editing commands.
+// Modified by GladOffice.
 import { openImageTools } from '@/app/editor/open-image-tools';
 import { useTranslation } from 'react-i18next';
 import {

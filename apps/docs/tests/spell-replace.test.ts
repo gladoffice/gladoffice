@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Right-click spelling suggestions go through Blink's replaceMisspelling
  * first and fall back to a ProseMirror replacement: the misspelled word

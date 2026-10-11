@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share the navigation and Find search lifecycle without React.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { searchPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import {

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate the complete contextual header/footer ribbon to Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { HfAction, HeaderFooterToolsProps } from '../renderer/header-footer-ui'

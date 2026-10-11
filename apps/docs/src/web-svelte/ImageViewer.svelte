@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the image viewer in Svelte with guarded loads, gestures and modal focus. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
   import { trapTab } from '../renderer/modal-behavior'

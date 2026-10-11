@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: guarded annotation operations and undoable imported thread identity.
+// Modified by GladOffice.
 /** Annotation mutations through the document pipeline, plus a per-revision read cache. */
 import {
   addReply,

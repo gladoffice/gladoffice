@@ -1,4 +1,4 @@
-// Modified by GladOffice: connect captured PDF feature dialogs.
+// Modified by GladOffice.
 import { ImageToolsHost } from './ImageToolsHost';
 import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
 import { PageToolsHost } from './PageToolsHost';

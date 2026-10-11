@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate Find, Replace and Go To to Svelte; bound narrow-screen controls. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import type { Transaction } from '@tiptap/pm/state'

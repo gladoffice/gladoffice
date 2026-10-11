@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Effective print settings for the PDF export: the session's Page Layout
  * journal overlaid on the workbook's saved page setup (worksheet pageSetup /

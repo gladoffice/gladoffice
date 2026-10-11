@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the Custom Sort dialog (ExcelShell.tsx). -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { getChrome } from '../context'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'

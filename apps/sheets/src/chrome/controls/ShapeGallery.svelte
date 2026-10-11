@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the ribbon's ShapeGallerySelect (ExcelShell.tsx). -->
+<!-- Modified by GladOffice. -->
 <!-- Insert > Shapes: the cross-app outline-icon gallery, minus Lines (the grid
      draws shapes as filled paths and cannot show stroke-only connectors). The
      trigger is an invisible cover over its row. -->

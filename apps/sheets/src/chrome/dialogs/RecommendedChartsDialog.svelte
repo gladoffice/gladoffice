@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of RecommendedChartsDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Insert > Recommended Charts: ranked suggestions, each with a mini preview
      sketched from the selection; one click inserts. -->
 <script lang="ts">

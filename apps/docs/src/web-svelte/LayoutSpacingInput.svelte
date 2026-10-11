@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: preserve the Layout point draft until Enter/blur and commit exact twips. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     value,

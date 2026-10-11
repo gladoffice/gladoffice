@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free header/footer and note component contracts.
+// Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
 import type { HeaderFooter, HfImage, NoteInfo } from '@gladoffice/docx-engine'
 import type { HfEditorHandle } from '@gladoffice/docs-core/editor/hf-editor'

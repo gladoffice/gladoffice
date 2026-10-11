@@ -6,7 +6,7 @@ metadata:
   cli: '>=0.10.0'
 ---
 
-<!-- Modified by GladOffice: rebrand inherited upstream source; standalone npm CLI, no desktop app. -->
+<!-- Modified by GladOffice. -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
 # gladoffice — GladOffice documents from the terminal

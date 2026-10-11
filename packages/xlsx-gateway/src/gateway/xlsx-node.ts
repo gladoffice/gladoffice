@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 import { Buffer } from 'buffer'
 import { closeSync, fsyncSync, openSync, readFileSync, writeFileSync } from 'node:fs'
 import { rename, rm } from 'node:fs/promises'
@@ -53,4 +53,3 @@ export async function mutateXlsxFile(
   await writeXlsxAtomically(path, mutation.buffer)
   return mutation
 }
-

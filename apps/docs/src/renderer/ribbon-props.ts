@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free public contracts for the complete Svelte ribbon.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'

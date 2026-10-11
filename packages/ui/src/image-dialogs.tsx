@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Picture pixel-edit dialogs shared by the office apps: remove background (tolerance cutout)
  * and crop. Ported from apps/pdf ImageDialogs (itself a port of docs' PictureDialogs); apps

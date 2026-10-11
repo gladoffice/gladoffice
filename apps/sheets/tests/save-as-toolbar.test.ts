@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: Save As lives in the shared File menu; the chrome is Svelte now.
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'

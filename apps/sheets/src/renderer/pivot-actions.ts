@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Pivot-table and slicer actions (create/edit/refresh dialogs, slicer panels).
  * Extracted from App.tsx; the App component passes a PivotActionContext built

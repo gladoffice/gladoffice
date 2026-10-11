@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render comments in Svelte with live-language drafts and permission guards. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
   import type { Node as PmNode } from '@tiptap/pm/model'

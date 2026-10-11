@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 //! Zip and quick-xml helpers shared by every part reader: tolerant entry
 //! lookup, attribute access and text decoding.
 

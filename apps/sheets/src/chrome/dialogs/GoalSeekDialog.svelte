@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of GoalSeekDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Excel's Goal Seek: three fields, then an asynchronous solve whose guesses are
      journaled edits (undo restores everything). The dialog stays open to show
      the outcome; a run takes seconds, so it offers no cancel meanwhile. -->

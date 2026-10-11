@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render existing list-marker previews in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { formatNumber, type CustomNumberingLevel } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'

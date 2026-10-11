@@ -1,4 +1,4 @@
-// Modified by GladOffice: retain native form design alongside fill controls.
+// Modified by GladOffice.
 import { FormFillHost } from '../FormFillHost';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';

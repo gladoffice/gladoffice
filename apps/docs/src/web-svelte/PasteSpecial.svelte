@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: port Paste Special to Svelte with lifecycle and read-only guards. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import type { Editor } from '@tiptap/core'

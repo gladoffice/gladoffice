@@ -1,4 +1,4 @@
-// Modified by GladOffice: thumbnails far from the screen release their renders.
+// Modified by GladOffice.
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ContextMenu } from 'radix-ui';

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract Ribbon font-step coalescing; invalidate stale work and dispose timers.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { EditorState } from '@tiptap/pm/state'
 

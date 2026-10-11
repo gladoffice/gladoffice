@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Multi-line plain-text paste keeps the insertion paragraph's PARAGRAPH
  * formatting on every created paragraph (Word Keep Text Only formats like

@@ -1,4 +1,5 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
+
 # Shared bundled fonts
 
 Font files that more than one app ships. Each app used to carry its own copy;

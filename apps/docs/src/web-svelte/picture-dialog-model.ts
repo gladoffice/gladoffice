@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract crop geometry and share framework-free Svelte dialog props.
+// Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
 
 export const PREVIEW_MAX = 520

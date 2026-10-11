@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: localized document format conversion diagnostics.
-// Modified by GladOffice: localized Markdown controls and import/save diagnostics.
-// Modified by GladOffice: protection-setting and password-verification error labels.
-// Modified by GladOffice: moved from apps/docs/src/renderer/i18n/app/zh.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   appScTitle: '键盘快捷键',

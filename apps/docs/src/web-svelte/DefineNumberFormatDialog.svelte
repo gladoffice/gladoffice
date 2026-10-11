@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render number format definitions in Svelte and fit narrow fields using existing presets. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'

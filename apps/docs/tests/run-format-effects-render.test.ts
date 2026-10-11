@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** Rendering of legacy text effects, glow, w:w compression, distribute and the Hyperlink style. */
 import { Editor } from '@tiptap/core'
 import { DOMSerializer } from '@tiptap/pm/model'

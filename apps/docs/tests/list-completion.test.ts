@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * List completion: Set Numbering Value, Adjust List Indents (pending and parsed
  * definitions), picture bullets, CJK number formats, level-to-style links,

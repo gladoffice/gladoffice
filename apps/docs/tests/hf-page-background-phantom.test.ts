@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import type { HeaderFooter, HfPartInfo, SectionInfo, StyleInfo } from '@gladoffice/docx-engine'
 import { hfLayoutResolved, hfPhantomSpec, hfWithPhantom } from '../src/renderer/hf-phantom'

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Insert dialogs in Svelte with shared focus and guarded editor sessions. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { getMarkRange } from '@tiptap/core'

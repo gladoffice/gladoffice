@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Toggling bold/italic must retire the imported Word off-switch (task#426):
  * runs parsed from explicit w:b/w:i val=0 carry docTextStyle boldOff/italicOff

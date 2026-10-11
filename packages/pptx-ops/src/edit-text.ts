@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Pure mapping logic for slides:edit-text: paragraph/run structures sent by the editor -> model
  * paragraphs. Paragraphs/runs trace back to the original paragraph/run via the source indices the

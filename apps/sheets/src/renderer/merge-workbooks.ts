@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the dock merge opens run attachments through a caller-supplied opener.
+// Modified by GladOffice.
 /**
  * Merge workbooks: pick one or more spreadsheet files and append every sheet
  * to the current workbook.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/revision-view.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Block, TableModel } from '@gladoffice/docx-engine'
 import type { RevisionRange } from './revisions'
 

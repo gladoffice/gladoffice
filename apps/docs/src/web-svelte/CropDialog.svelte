@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render crop in Svelte, reuse modal behavior and guard picture lifecycle. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'

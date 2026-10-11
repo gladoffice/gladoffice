@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render restart, continue and advance controls in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { formatNumber } from '@gladoffice/docx-engine'

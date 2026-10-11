@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/ai/tools.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { hostCapability, DocsHostUnavailableError } from '../host'
 import type { Mark, Node as ProseMirrorNode } from '@tiptap/pm/model'

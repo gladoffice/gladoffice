@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of ColorDropdown.tsx for the chrome, moved from the
+<!-- Modified by GladOffice. Svelte port of ColorDropdown.tsx for the chrome, moved from the
      Sheets chrome (@gladoffice/ui/svelte/ColorDropdown.svelte); labels and palette come in
      as props. -->
 <!-- A colour tool and the Word-style palette anchored below it (.menu-select and the

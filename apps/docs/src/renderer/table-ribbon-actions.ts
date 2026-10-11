@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate ribbon table commands and preserve exact targets through Svelte interactions.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Command, EditorState } from '@tiptap/pm/state'
 import { closeHistory } from '@tiptap/pm/history'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: test comment keyboard activation directly in Svelte.
+// Modified by GladOffice.
 import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { CommentInfo } from '@gladoffice/docx-engine'

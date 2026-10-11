@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Allow-edit ranges are kept in current screen coordinates on
 /// LazyWorkbookState: mapped from file space once when a sheet finishes
 /// indexing, then incrementally through each recorded structural op — so the

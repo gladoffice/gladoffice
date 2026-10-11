@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Word's line strut follows run sizes: a paragraph whose runs all declare an
  * explicit size must carry that size (max of runs) on the block element, or the

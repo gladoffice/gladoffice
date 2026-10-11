@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Chromium treats U+2116 and other CJK-codepage symbols as ideographs when
  * distributing justification space; Word stretches only the spaces around them.

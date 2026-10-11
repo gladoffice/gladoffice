@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: ignore local browser-test output.
+# Modified by GladOffice.
 node_modules/
 out/
 .vite/

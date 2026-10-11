@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share framework-free modal focus helpers with Svelte.
+// Modified by GladOffice.
 export function focusOutsideModal(container: HTMLElement | null): boolean {
   const active = document.activeElement
   return !active || active === document.body || !container?.contains(active)

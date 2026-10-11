@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Copy materializes its selection first. On streamed workbooks the
  * clipboard serializes whatever the lazy loader has put in the cell matrix:

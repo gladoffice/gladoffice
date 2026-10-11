@@ -67,5 +67,5 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/pptx-render": "*"
   },
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation, branding, and direct Svelte Ribbon regression coverage.
+// Modified by GladOffice.
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'

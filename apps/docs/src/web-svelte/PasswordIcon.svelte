@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain GenOffice password and validation glyphs in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let { kind, size = 16 }: { kind: 'Eye' | 'EyeOff' | 'Alert'; size?: number } = $props()
 </script>

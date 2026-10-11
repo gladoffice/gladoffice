@@ -9,7 +9,7 @@
 // the language-switcher line that names those translations, the maintainer's
 // own progress ledger (TODO.md), the archived handoff notes (handoff/) and the
 // language table in docs/spec/i18n.md, which names each language in itself.
-// Modified by GladOffice: ledger, handoff and language-table exceptions.
+// Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'

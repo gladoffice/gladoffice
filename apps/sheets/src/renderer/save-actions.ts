@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser saves snapshot the live journal without replacing the editor.
+// Modified by GladOffice.
 /**
  * The ⌘S save flow: serializes the edit journal and Univer-owned states
  * (filters, CF, DV, notes, defined names) into one saveWorkbookEdits call,

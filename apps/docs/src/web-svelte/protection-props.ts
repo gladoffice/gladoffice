@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: framework-free protection dialog contracts shared by Svelte and mount adapters.
+// Modified by GladOffice.
 import type { DocProtection, WriteProtection } from '@gladoffice/docx-engine'
 
 /** Stable host failure reason; the UI translates it using its current language. */

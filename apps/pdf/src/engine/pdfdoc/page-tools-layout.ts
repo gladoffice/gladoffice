@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract GenOffice N-up geometry for PDFium output and Svelte previews.
+// Modified by GladOffice.
 // Adapted from legacy-web-v0:apps/pdf/src/main/save-pdf.ts.
 import { PdfError } from '../errors';
 import type { PaperSize } from './page-tools-size';

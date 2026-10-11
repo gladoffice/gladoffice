@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/pagination-hf.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 // Header/footer variant resolution and page-number sequences / formats.
 import type { HeaderFooter, HfImage, HfPartInfo, SectionInfo } from '@gladoffice/docx-engine'
 

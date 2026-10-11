@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 // The shared candidate list and how the pickers split it (#864, PR A).
 //
 // The case that matters most is the one the maintainers called out: Chromium reports

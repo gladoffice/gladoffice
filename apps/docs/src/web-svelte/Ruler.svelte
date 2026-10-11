@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render ruler controls in Svelte, isolate zoom-aware drags and fence stale writes. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import type { Editor } from '@tiptap/core'

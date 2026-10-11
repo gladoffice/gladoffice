@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share paragraph formatting commands without a React component dependency.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { runUiOps } from '@gladoffice/docs-core/ai/ops'
 export function toggleParaSpace(

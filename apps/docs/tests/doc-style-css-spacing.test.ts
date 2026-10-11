@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Style-CSS spacing semantics measured against Word (probe 2026-08-23):
  * - before/afterAutospacing = a fixed 14pt regardless of font size, at direct,

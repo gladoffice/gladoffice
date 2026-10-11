@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/i18n/ribbon/ar.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ar = {
-  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
+  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
   ribbonAiRewriteConfirm:
-    "Send this content to your selected AI provider? Provider charges may apply.",
+    'Send this content to your selected AI provider? Provider charges may apply.',
   ribbonTabFile: 'ملف',
   ribbonTabHome: 'الشريط الرئيسي',
   ribbonTabInsert: 'إدراج',
@@ -187,7 +187,7 @@ export const ar = {
   ribbonReplaceTip: 'البحث عن نص واستبداله',
   ribbonSelectAll: 'تحديد الكل',
   ribbonSelectAllTip: 'تحديد المستند بالكامل',
-  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
+  ribbonAiAssistant: 'Use your own AI provider and API key in Settings.',
   ribbonAiAssistantTip: 'فتح مساعد الذكاء الاصطناعي',
   ribbonRemoveTableStyleTip: 'إزالة نمط الجدول',
   ribbonNoStyle: 'بلا نمط',

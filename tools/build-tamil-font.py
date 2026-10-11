@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Build GladOffice Tamil from upstream Noto Sans Tamil, hmtx-normalized to Latha.
 
 Word substitutes missing Tamil families (Latha/Vijaya/Noto Sans Tamil...) with

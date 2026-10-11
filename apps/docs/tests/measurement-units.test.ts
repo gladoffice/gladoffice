@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: exercise native Svelte length fields and dialogs with explicit language and measurement preferences.
+// Modified by GladOffice.
 import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'

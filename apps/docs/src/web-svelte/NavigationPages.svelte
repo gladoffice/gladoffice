@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate the canvas page thumbnail list to Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import { TextSelection } from '@tiptap/pm/state'

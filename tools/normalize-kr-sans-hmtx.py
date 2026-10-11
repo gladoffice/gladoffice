@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Normalize GladOffice Sans KR Basic Latin advances to Malgun Gothic.
 
 Word substitutes missing Korean sans families with Malgun Gothic; the bundled

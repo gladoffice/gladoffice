@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
+// Modified by GladOffice.
 //! Streaming worksheet indexer: walks `sheetN.xml` once, emitting cell
 //! chunks, row properties, merges, validations, conditional formats, page
 //! setup and header/footer text into the session's `SheetIndex`.

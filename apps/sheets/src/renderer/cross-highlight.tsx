@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Cross-highlight ("reading mode"): a lightweight canvas extension paints
  * the active cell's visible row and column. Drawing inside the grid avoids

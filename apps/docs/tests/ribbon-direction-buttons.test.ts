@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation, branding, and direct Svelte Ribbon regression coverage.
+// Modified by GladOffice.
 // Word shows the LTR/RTL paragraph buttons only with an RTL editing language;
 // here that means an RTL UI language or an RTL paragraph under the selection.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

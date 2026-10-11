@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Build GladOffice PUA Blank: every BMP Private Use codepoint maps to one
 blank 1em glyph.
 

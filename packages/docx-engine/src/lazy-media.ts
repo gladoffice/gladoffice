@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Lazy media: a large document's browser-renderable pictures stay in the file
  * on disk instead of travelling into the renderer. The zip handed to the

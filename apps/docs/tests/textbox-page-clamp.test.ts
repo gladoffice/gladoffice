@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Word keeps floating drawing objects on the page: a column-relative posOffset
  * X hanging past a paper edge is pulled back on at display time (e.g.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Weight contract of the JP Mincho fallback alias (fonts.css): Word's
  * Japanese serif faces ship no bold and Word synthesizes uniform thick

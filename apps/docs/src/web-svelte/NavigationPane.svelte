@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the full navigation pane in Svelte. -->
-<!-- Modified by GladOffice: bound the displayed phone width without losing desktop preferences. -->
+<!-- Modified by GladOffice. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Editor } from '@tiptap/core'

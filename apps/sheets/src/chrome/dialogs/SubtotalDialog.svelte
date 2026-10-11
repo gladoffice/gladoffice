@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of SubtotalDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Excel's Data > Subtotal, minimal: one "at each change in" column, one
      aggregated column; SUBTOTAL rows go in per group plus a grand total. -->
 <script lang="ts">

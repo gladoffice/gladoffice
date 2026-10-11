@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Headless export mode: the renderer is hosted in a hidden window created by
  * `exportDocsHeadless` (main), with no user to open the document, watch

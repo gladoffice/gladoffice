@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Regression: A list created on a blank document must show its
  * indent immediately - the freshly allocated numbering definition has to be

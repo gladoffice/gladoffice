@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * In Electron main processes AI requests run on Node's fetch (undici), which
  * connects directly instead of going through Chromium's network stack. Under

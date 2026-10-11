@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain the password validation message in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
   import Icon from './PasswordIcon.svelte'

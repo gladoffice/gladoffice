@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract the existing References operations without React or global translations.
+// Modified by GladOffice.
 import type { Editor, JSONContent } from '@tiptap/core'
 import {
   bibliographyLine,

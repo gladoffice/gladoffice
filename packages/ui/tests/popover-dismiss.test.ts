@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** @vitest-environment jsdom */
 import { describe, expect, it } from 'vitest'
 import { installPopoverDismiss } from '../src/popover-dismiss'

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/shape-draw.ts.
-// Modified by GladOffice: browser adaptation and branding; cancel stale drawing and deferred placement.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * Word-parity shape draw mode: picking a shape in the ribbon gallery arms a
  * crosshair on the document instead of inserting immediately. A single click

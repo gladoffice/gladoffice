@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the palette constants moved to color-palette.ts (re-exported here).
+// Modified by GladOffice.
 import {
   useRef,
   useState,

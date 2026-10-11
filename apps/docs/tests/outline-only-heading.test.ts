@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * A direct w:outlineLvl on a non-heading style makes the paragraph an outline /
  * TOC entry but Word keeps its body formatting: no built-in heading size, font

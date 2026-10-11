@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Pivot layout growth: when a refresh sends an expanded output area (new row
 /// or column items entered the source data), the pivotTableDefinition's
 /// <location ref="…"> must be widened to match, and the new cells must be

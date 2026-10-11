@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * wp:docPr/@id of a newly embedded picture: a new picture must never be handed an
  * id the document already uses. A duplicate drawing-object id makes Word flag the

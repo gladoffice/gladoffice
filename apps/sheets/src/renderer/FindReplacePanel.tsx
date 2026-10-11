@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Observable } from 'rxjs'
 import type { Workbook } from '@univerjs/core'

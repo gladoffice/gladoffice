@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Plain-text reading of an OMML fragment for the equation run's fallback text
  * (what older readers, the GladOffice preview and `slides read` show):

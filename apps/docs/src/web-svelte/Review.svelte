@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the Review ribbon with Svelte and guard stale menu actions. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'

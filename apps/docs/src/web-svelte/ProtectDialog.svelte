@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render protection in Svelte and fence asynchronous results to their document. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

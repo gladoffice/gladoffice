@@ -1,5 +1,5 @@
-// Modified by GladOffice: mount persistent comment margins and save warning controls.
-// Modified by GladOffice: reserve narrow document width by stacking Properties below the stage row.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import { Tooltip } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Ribbon } from './components/ribbon/Ribbon';

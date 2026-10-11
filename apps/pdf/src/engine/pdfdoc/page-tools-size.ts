@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: port GenOffice page-size geometry to PDFium, preserving vector content.
+// Modified by GladOffice.
 // Geometry adapted from legacy-web-v0:apps/pdf/src/main/save-pdf.ts.
 import { PdfError } from '../errors';
 import type { PdfDocument } from '../pdfium/document';

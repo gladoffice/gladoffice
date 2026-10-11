@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/table-borders.ts.
+// Modified by GladOffice.
 import { CellSelection, isInTable, selectedRect, type TableRect } from '@tiptap/pm/tables'
 import type { Command } from '@tiptap/pm/state'
 

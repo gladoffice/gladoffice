@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/i18n/ribbon/ms.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ms = {
-  ribbonAiCreditNote: "AI requests may incur charges from your selected provider.",
+  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
   ribbonAiRewriteConfirm:
-    "Send this content to your selected AI provider? Provider charges may apply.",
+    'Send this content to your selected AI provider? Provider charges may apply.',
   ribbonTabFile: 'Fail',
   ribbonTabHome: 'Laman Utama',
   ribbonTabInsert: 'Sisip',
@@ -189,7 +189,7 @@ export const ms = {
   ribbonReplaceTip: 'Cari dan ganti teks',
   ribbonSelectAll: 'Pilih Semua',
   ribbonSelectAllTip: 'Pilih seluruh dokumen',
-  ribbonAiAssistant: "Use your own AI provider and API key in Settings.",
+  ribbonAiAssistant: 'Use your own AI provider and API key in Settings.',
   ribbonAiAssistantTip: 'Buka pembantu AI',
   ribbonRemoveTableStyleTip: 'Alih keluar gaya jadual',
   ribbonNoStyle: 'Tiada Gaya',

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/ai/chat-retention.ts.
+// Modified by GladOffice.
 /**
  * Retention policy for the AI panel's live chat transcript.
  *

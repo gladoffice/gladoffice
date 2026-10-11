@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate audited Table Layout controls to Svelte with captured cell targets. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import type { Command } from '@tiptap/pm/state'

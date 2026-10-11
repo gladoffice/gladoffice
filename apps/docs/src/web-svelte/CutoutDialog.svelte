@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render background removal in Svelte and cancel pending image processing safely. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'

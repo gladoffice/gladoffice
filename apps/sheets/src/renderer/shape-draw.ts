@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Excel-parity shape draw mode for the grid: picking a shape in the ribbon
  * gallery arms a crosshair over the sheet; a single click inserts the

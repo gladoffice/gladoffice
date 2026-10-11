@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Pictures with a pic a:xfrm rot: Word turns the bitmap about the centre of
  * its unrotated extent and lets the flow reserve the rotated bounding box, so

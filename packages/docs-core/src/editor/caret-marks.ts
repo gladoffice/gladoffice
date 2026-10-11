@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/caret-marks.ts.
+// Modified by GladOffice.
 /**
  * Word keeps an empty paragraph's pending format on its paragraph mark: type
  * in Calibri, press Enter, arrow up and back — typing still produces Calibri.

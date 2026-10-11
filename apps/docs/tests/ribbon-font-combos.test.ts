@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved core imports and direct Svelte Ribbon regression coverage.
+// Modified by GladOffice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { Editor } from '@tiptap/core'

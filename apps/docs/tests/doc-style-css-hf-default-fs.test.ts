@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Header/footer strip default font size: Word's Header/Footer styles are based
  * on Normal, so unstyled strip runs take the document default size, both below

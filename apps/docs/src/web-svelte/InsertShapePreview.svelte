@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the shared gallery's shape silhouettes without React. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { shapePreviewBox, shapePreviewPath } from '../renderer/insert-shape-gallery'
   let { prst, size = 18 }: { prst: string; size?: number } = $props()

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Screen ↔ file coordinate mapping for streamed sheets with journaled
 /// structural operations. "File" space is the original xlsx the sidecar
 /// reads; "screen" space is Univer's post-operation model. Viewport requests

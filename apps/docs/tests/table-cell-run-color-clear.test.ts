@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** A cell paints only what its table style hands to bare runs. Colour and bold
  * aggregated from the runs stay on the runs, so clearing them really clears. */
 import { Editor } from '@tiptap/core'

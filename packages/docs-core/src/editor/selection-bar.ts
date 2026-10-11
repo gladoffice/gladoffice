@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/selection-bar.ts.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PMNode, ResolvedPos } from '@tiptap/pm/model'
 import { AllSelection, TextSelection, type Selection } from '@tiptap/pm/state'

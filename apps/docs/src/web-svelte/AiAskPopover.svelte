@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: ported from renderer/components/AiAskPopover.tsx to Svelte; Send now launches the shell agent dock. -->
+<!-- Modified by GladOffice. -->
 <!--
   Floating "Ask AI" entry on a text selection, plus the anchored popover that
   captures one instruction: sent immediately (a selection-scoped run in the agent

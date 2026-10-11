@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * A context-menu submenu (Clear, Insert, ...) that the pointer leaves and
  * re-enters within Univer's 500 ms close delay never shows again: the

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: preserve live labels, visible-anchor cleanup and pointer-exit suppression.
+// Modified by GladOffice.
 /* Office-style ScreenTips for ribbon/toolbar buttons: one delegated listener
  * drives a single fixed-position tip element, replacing the native `title`
  * attribute (whose ~1s delay is not adjustable and whose styling cannot show

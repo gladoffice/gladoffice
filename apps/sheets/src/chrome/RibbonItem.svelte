@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: the ribbon controls of ExcelShell.tsx, rendered from the registry. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'

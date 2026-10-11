@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/shading-ink.ts.
+// Modified by GladOffice.
 /**
  * Word paints automatic-colour text white on dark shading. Probe (2026-09-05):
  * the cut is the classic integer luma (77R + 151G + 28B) / 256 < 60 — 3B3B3B,

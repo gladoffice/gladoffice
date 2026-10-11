@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: icon markup and rasterizing moved here from IconsDialog.tsx.
+// Modified by GladOffice.
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { FluentIcon } from '@fluentui/react-icons'

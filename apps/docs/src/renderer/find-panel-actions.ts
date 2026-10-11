@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free Find panel actions and public types.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'

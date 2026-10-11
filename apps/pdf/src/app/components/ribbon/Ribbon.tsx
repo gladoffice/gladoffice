@@ -1,7 +1,7 @@
-// Modified by GladOffice: provider-gated shared agent launch controls.
-// Modified by GladOffice: scroll narrow tab labels independently of File and exit controls.
-// Modified by GladOffice: the tab strip row itself carries the themed chrome background.
-// Modified by GladOffice: keyboard focus scrolls a partly visible tab or command into view.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { FocusEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';

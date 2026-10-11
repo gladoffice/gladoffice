@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 import { describe, expect, it, vi } from 'vitest'
 import type { AttachmentMeta, AttachmentReadResult } from '@gladoffice/docs-core/shared/ipc'
 import { createFilesSkill } from '@gladoffice/docs-core/ai/files-skill'

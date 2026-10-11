@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Local single-page generation: a structured JSON slide spec (written by an
  * LLM through the app's own AI transport) is built directly into a one-slide

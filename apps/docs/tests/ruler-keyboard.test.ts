@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: mount the native Svelte ruler while retaining all geometry and interaction assertions.
+// Modified by GladOffice.
 import { flushSync } from 'svelte'
 import { mountSvelte } from './helpers/mount-svelte'
 import Ruler from '../src/web-svelte/Ruler.svelte'

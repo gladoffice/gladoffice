@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the Sheets ribbon (formerly ExcelShell.tsx) as one command registry
+// Modified by GladOffice. The Sheets ribbon (formerly ExcelShell.tsx) as one command registry
 // that drives the Svelte toolbar, its menus and the keyboard shortcuts.
 import { SHEETS_TRANSLATE_LANGUAGES } from '@gladoffice/ai-web/agent-panel-sheets-presets'
 import { platformShortcuts } from '@gladoffice/i18n'

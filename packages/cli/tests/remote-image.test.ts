@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-// Modified by GladOffice: moved from electron-utils.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import { describe, expect, it, vi } from 'vitest'
 
 // Keep transport retry tests independent of external DNS; literal SSRF gates remain real.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Web-HTML paste font handling (r181): whole-paragraph web copies carry the
  * site's styles on BLOCK elements (the mark parser reads only spans), and

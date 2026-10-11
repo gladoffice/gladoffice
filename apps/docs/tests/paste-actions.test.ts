@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * UI-started pastes (ribbon split button, Paste Special, context menu) go
  * through the same editor paste pipeline as Ctrl+V and arm the same

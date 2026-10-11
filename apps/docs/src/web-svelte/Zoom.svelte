@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Zoom with Svelte and shared modal focus behavior. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

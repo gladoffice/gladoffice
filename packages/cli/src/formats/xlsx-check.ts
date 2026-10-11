@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { parseRange } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { splitSheetRef } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { parseRelationships, parseSheetElements } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'

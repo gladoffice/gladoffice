@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the headless markdown editor of the CLI (packages/cli/src/formats/
+// Modified by GladOffice. The headless markdown editor of the CLI (packages/cli/src/formats/
 // markdown.ts), shared with Code & Text; reading local files stays in the CLI.
-// Modified by GladOffice: expose syntax trees and serialize without mounting authored images.
+// Modified by GladOffice.
 import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core'
 import type { ImageLoader } from './docx'
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/find.ts.
+// Modified by GladOffice.
 /**
  * Find & Replace engine: query compilation (literal / Word wildcards / regex),
  * width and case folding, document scanning and replacement expansion. Pure

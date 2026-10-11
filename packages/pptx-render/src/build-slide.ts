@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Slide → RenderSlide builder — turns the pptx-engine Slide element tree into a
  * RenderTree with pixel geometry, resolved styles, and laid-out text (core of approach A).

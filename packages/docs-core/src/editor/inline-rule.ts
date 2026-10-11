@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/inline-rule.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Run } from '@gladoffice/docx-engine'
 
 export type InlineRule = NonNullable<NonNullable<Run['image']>['rule']>

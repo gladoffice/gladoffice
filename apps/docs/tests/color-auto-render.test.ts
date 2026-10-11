@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** Explicit w:color auto renders as the default ink, never as a `#auto` colour. */
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'

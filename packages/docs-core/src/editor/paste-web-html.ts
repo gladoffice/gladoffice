@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/paste-web-html.ts.
+// Modified by GladOffice.
 /**
  * Web-HTML paste font handling (r181): text copied from a website pasted into
  * a document landed in the theme font instead of the text around it.

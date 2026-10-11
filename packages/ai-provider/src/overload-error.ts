@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Classifies capacity/rate-limit failures (HTTP 429/503/529, gateway
  * "engine overloaded" notices, provider rate limits…) so the apps can show a

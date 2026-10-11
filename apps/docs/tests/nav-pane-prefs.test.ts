@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 // The navigation pane remembers which sub-view was last used and how deep the
 // outline was opened, so reopening the app lands where you left off
 // (gladoffice#1348). The collapsed set is deliberately NOT persisted — it is

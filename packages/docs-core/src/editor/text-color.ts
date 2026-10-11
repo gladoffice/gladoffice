@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/text-color.ts.
+// Modified by GladOffice.
 import { dkColor } from './dark-page'
 
 /** Word's automatic text colour resolves to the paper ink (the var already flips on the dark page) */

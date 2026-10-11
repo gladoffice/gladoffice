@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * A dirty workbook gets a crash-recovery copy through the
  * same save pipeline, but recovery mode must never touch the opened file, prompt,

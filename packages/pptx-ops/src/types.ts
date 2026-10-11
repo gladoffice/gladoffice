@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { NamedAction } from '@gladoffice/pptx-engine'
 
 // Edit payload types shared by the op layer and the slides app IPC surface.

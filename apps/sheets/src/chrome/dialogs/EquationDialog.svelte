@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of EquationDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Insert > Equation: LaTeX with a live MathML preview (the Docs LaTeX to OMML
      pipeline, rendered natively by the browser). Inserting rasterises the MathML
      to a transparent PNG for the picture pipeline. -->

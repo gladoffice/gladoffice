@@ -70,5 +70,5 @@
     "vitest": "^4.1.11"
   },
   "author": "GladOffice",
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

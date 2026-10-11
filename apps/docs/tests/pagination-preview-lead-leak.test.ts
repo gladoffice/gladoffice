@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { EDGE_LEAK_PX, leadLeakCss } from '../src/renderer/pagination-preview-model'
 import type { BlockBox, PageSlice } from '@gladoffice/docs-core/pagination'

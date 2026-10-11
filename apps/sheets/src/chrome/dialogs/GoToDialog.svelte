@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of GoToDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Excel's Go To (⌘G / Ctrl+G, F5): a reference plus the workbook's defined names.
      Go, Enter or a double-click on a name jumps; a failure shows inline. -->
 <script lang="ts">

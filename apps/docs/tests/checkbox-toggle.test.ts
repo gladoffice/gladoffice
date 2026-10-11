@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Clicking a checkbox glyph flips it (gladoffice#248): legacy FORMCHECKBOX
  * fields and w14:checkbox content controls toggle, plain box characters do not.

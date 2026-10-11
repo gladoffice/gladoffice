@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the chart text, row height / column width and
+<!-- Modified by GladOffice. Svelte port of the chart text, row height / column width and
      link dialogs (ExcelShell.tsx), which share one single-field layout. -->
 <script lang="ts">
   import { getChrome } from '../context'

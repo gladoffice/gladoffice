@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Enter at the end of a list item must continue the list (Word
  * behavior); Enter in an empty item leaves it. ProseMirror's default splitBlock

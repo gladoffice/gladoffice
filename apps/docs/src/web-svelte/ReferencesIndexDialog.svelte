@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the References index prompt with the shared Svelte dialog. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

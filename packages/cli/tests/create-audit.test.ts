@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** create --audit runs the local geometry audit on the bytes just written. */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'

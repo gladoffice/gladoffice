@@ -1,4 +1,4 @@
-// Modified by GladOffice: paragraph targets are written as <p:pRg> (ECMA-376's CT_IndexRange
+// Modified by GladOffice. Paragraph targets are written as <p:pRg> (ECMA-376's CT_IndexRange
 // element, as PowerPoint writes it); <p:pRg> and the former <p:pgRg> are both read.
 /**
  * Shape animation (<p:timing>) read/write — the engine layer behind PowerPoint's

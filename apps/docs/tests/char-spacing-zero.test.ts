@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * A run's explicit `w:spacing w:val="0"` must reach the DOM as letter-spacing:0
  * on every render path so it overrides the paragraph style's spacing (sas2 058:

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Paragraph dialog "Line and Page Breaks" tab: keepNext / keepLines /
  * widowControl / suppressLineNumbers round-trip as tri-state pPr flags and the

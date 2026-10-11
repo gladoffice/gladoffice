@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Word truth (probe 2026-09-01, MS Mincho 10.5pt, w:jc="both", both
  * characterSpacingControl values): compression exists only under

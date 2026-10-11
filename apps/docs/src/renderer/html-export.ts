@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** Standalone HTML export: live editor DOM re-emitted with computed styles inlined, no app CSS needed. */
 
 const SKIP_CLASSES = new Set([

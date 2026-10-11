@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Scale thresholds (cfvo) for colorScale / dataBar / iconSet conditional
  * formats, resolved against the sidecar's cached cell values, plus the

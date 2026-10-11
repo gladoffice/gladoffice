@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding; the chrome is Svelte now.
+// Modified by GladOffice.
 // @vitest-environment jsdom
 /**
  * Regression pin for the ribbon-header z-order lift (gladoffice#1767).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/autocorrect-pref.ts.
+// Modified by GladOffice.
 /** Persisted AutoCorrect switches (Tools → AutoCorrect Options…), read on every keystroke. */
 export const AUTOCORRECT_KEY = 'aidocs.autocorrect'
 

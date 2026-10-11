@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: move clipboard actions into the framework-free Docs core.
-// Modified by GladOffice: preserve synthetic clipboard data across browser constructors.
-// Modified by GladOffice: reject clipboard actions when editing has stopped.
-// Modified by GladOffice: retain an optional caller guard through reads and bitmap decoding.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * Clipboard pastes started from the UI (ribbon Paste, its split menu, Paste
  * Special, the context menu). Every entry runs the editor's full paste

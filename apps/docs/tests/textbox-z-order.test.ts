@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Floating shape stacking: the relativeHeight rank orders overlapping floats
  * within the same z bands the image renderer uses (behind < -1 < text < 1 <=

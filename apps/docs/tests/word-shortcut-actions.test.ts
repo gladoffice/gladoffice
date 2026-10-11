@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * The commands behind the newly bound Word chords —
  * Shift+F3 case ring, Ctrl+T hanging indent, Ctrl+Q paragraph reset,

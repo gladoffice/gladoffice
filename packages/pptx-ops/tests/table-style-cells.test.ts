@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * setTableStyle "cells" validation (packages/pptx-ops/src/ops/table-ops.ts
  * resolveStyleCells). The field used to pass straight through to the engine,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/components/toast-bus.ts.
+// Modified by GladOffice.
 /** Toast event bus, split from the ToastHost component so this module has no
  * component exports: React Fast Refresh replaces mixed-export modules wholesale,
  * which strands callers (file-actions) on a stale emitter during dev HMR. */

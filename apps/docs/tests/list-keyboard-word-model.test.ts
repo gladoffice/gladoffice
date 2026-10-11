@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Word's list keys: Backspace at the start of an item removes the marker, then
  * the indent, then joins; Tab changes the level only from the item start;

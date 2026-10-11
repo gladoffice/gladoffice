@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of SymbolDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Insert > Symbol, minimal: a tabbed grid of common special characters. A click
      appends the symbol to the active cell and keeps the dialog open, so several
      can go in a row; Close dismisses it. -->

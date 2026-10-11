@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: cover finite and nonnegative page-setup validation.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { marginsFitPage } from '../src/renderer/page-setup'
 

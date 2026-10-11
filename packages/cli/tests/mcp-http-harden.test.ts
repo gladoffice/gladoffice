@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { readdirSync, rmSync, type Dirent } from 'node:fs'
 import { createServer, type Server } from 'node:http'
 import { connect } from 'node:net'

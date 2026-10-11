@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: bounded pure extraction of packages/ui/src/shape-gallery.tsx.
+// Modified by GladOffice.
 // Replace with a shared pure export when the UI package owner exposes one.
 /**
  * Shared shape-gallery definitions for the office apps: one list of preset

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: extract existing Shape Format glyphs for Svelte; reuse picture alignment glyphs. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import PictureIcon from './PictureTabIcon.svelte'
   let {

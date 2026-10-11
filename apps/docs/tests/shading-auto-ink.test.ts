@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Word paints automatic-colour text white on dark shading (cell, paragraph, run
  * or table-style fill). The renderer marks such elements with data-ink="light";

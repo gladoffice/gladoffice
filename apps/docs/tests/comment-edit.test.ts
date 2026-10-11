@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: test production Svelte components directly without React adapters.
+// Modified by GladOffice.
 import { describe, expect, it, vi } from 'vitest'
 import { act, render } from './helpers/native-test-ui'
 import { Editor } from '@tiptap/core'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Advance-width contract of the bundled Tamil face (fonts/README.md): advances
  * rewritten to Word's Latha (tools/build-tamil-font.py). A regenerated woff2

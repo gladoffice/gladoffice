@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/convert.ts.
-// Modified by GladOffice: browser adaptation and branding.
-// Modified by GladOffice: persist explicit side-wrap choices on alignment-based shape anchors.
+// Modified by GladOffice.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import {
   mergePPrFormat,
   parseLazyMediaUrl,

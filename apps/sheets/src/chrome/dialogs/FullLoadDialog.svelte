@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: the streaming filter gate's prompt (formerly inline in App.tsx). -->
+<!-- Modified by GladOffice. -->
 <!-- While a workbook streams in, a filter would count only the loaded part, so the
      user gets an explicit offer to load the whole workbook first. -->
 <script lang="ts">

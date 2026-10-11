@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-// Modified by GladOffice: moved from electron-utils; dropped the generated-image store.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /// Downloader for explicitly requested images. Generic request headers and
 /// bounded retries are used without hosted-service attribution or tracking.
 

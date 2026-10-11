@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render caption insertion with stable label choices and the shared Svelte dialog. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import type { Block } from '@gladoffice/docx-engine'

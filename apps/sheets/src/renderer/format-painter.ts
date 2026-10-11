@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Excel-style Format Painter button semantics on top of Univer's painter
  * service: a single click paints the next selection once, a double-click

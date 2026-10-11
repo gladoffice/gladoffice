@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share page-setup validation and component contracts without React.
+// Modified by GladOffice.
 import type { SectionSettings } from '@gladoffice/docx-engine'
 export interface PageMargins {
   top: number

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
-// Modified by GladOffice: the pure rules split from validate-core.mjs for the browser.
+// Modified by GladOffice.
 /**
  * The template and design validation rules without Node APIs: the browser (the
  * artboard editor's agent) and validate-core.mjs (CLI, CI and tests) share them.

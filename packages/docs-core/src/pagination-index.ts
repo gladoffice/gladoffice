@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/pagination-index.ts.
+// Modified by GladOffice.
 import type { BlockBox } from './pagination-types'
 
 /**

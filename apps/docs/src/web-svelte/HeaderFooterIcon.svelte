@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: port header/footer glyphs from renderer/components/icons.tsx to Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     name,

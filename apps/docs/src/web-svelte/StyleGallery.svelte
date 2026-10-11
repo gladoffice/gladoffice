@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Svelte styles and keep measured overflow cards out of keyboard and accessibility navigation. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick } from 'svelte'
   import type { Editor } from '@tiptap/core'

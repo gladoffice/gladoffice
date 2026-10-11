@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share ribbon Format Painter gestures and cancel stale work.
+// Modified by GladOffice.
 import type { Editor, EditorEvents } from '@tiptap/core'
 import type { DocsCommand } from '@gladoffice/docs-core/commands'
 import {

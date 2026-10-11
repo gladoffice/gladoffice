@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the ribbon's MenuSelect (ExcelShell.tsx), moved
+<!-- Modified by GladOffice. Svelte port of the ribbon's MenuSelect (ExcelShell.tsx), moved
      from the Sheets chrome (@gladoffice/ui/svelte/MenuSelect.svelte). -->
 <!-- Ribbon dropdown: a panel anchored below its trigger (the native select's
      OS-drawn popup would cover ribbon content). In `cover` mode the trigger is an

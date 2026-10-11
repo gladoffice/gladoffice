@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Core image cutout (background removal) algorithm — pure functions, no DOM dependency, easy to unit test.
  * Shared by the html app through @gladoffice/ui; apps/docs and apps/pdf still carry

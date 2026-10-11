@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * CJK-Latin autospace pads: Chromium's text-autospace delivers 1/8em of Word's
  * ~1/4em autoSpaceDE/DN gap; the character after each boundary is wrapped in a

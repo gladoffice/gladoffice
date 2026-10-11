@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// gladoffice#196: a producer wrote every package entry with a leading '/'.
 /// Excel and Numbers open such files; the gateway must fold the quirk
 /// instead of rejecting the workbook as unsafe.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from electron-utils.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
 import { safeExternalUrl } from '../src/safe-external-url'

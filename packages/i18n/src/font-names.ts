@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * CJK font-family spellings per script — the locale dictionary behind the
  * suite-wide font pickers (@gladoffice/ui/src/font-list.ts consumes it).

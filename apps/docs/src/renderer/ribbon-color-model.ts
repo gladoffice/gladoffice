@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: keep Docs palette data framework-free until the shared picker exports pure data.
+// Modified by GladOffice.
 // Palette values and shade order come from packages/ui/src/color-picker.tsx.
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 

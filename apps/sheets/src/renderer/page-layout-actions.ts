@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Page Layout commands, header/footer, freeze journaling and PDF export.
  * Extracted from App.tsx; the App component passes a PageLayoutContext built

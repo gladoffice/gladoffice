@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import {
-  growPivotDefinition,
-  recomputePivotData,
-} from '@gladoffice/xlsx-gateway/domain/pivot-engine'
+import { growPivotDefinition, recomputePivotData } from '@gladoffice/xlsx-gateway/domain/pivot-engine'
 import {
   createBufferEntrySource,
   planCellEditsToXlsx,

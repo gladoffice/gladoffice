@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: the Sheets editor frame (formerly ExcelShell.tsx) in Svelte. -->
+<!-- Modified by GladOffice. -->
 <!-- Header (File menu, quick access, ribbon tabs), the ribbon band, the sheet body
      with Univer's container and the status bar, and the open dialog. Univer renders
      into #univer-container; the AI assistant is the shell's agent dock. -->

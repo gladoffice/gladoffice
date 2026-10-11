@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { PointerEvent as ReactPointerEvent } from 'react'
 
 import { useI18n } from './i18n/locale'

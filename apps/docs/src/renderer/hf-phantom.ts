@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Page color (w:background) makes Word lay out one extra empty paragraph in
  * the default paragraph style after the header content of section 1 (every

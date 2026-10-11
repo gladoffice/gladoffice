@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate immediate AutoCorrect and paste defaults to Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'

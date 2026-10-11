@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share the complete editor context-menu catalogue and core actions with Svelte.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { NodeSelection, TextSelection, type Command } from '@tiptap/pm/state'
 import {

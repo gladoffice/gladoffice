@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract pure equation insertion and gallery definitions from EquationModal.tsx.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'

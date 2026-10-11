@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Contract of the bundled PUA blanker (tools/build-pua-blank-font.py): every
  * BMP Private Use codepoint maps to a blank 1em glyph, so AI-residue PUA

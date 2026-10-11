@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Legacy CSE array masters on the streamed save path: editing a master whose
  * <f t="array" ref="…"> carries no spilling function must keep the array type

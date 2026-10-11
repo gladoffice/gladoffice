@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Static cost analysis for user/AI formulas before they reach Univer's
 /// formula engine, which runs on the renderer main thread. Criteria-family
 /// functions (COUNTIF/SUMIF/…) and lookups evaluate once per element when

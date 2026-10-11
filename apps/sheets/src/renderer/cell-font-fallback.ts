@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Cell-font fallback for the grid canvas (document data, theme-independent).
  * Univer draws/measures with a bare `italic bold 11pt "Family"` string, so an

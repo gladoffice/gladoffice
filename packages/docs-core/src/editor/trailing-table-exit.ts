@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/trailing-table-exit.ts.
+// Modified by GladOffice.
 import { Extension } from '@tiptap/core'
 import { GapCursor } from '@tiptap/pm/gapcursor'
 import { Plugin, PluginKey, TextSelection } from '@tiptap/pm/state'

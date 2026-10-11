@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: verify stable native controls, live callbacks and document-derived state without React hooks.
+// Modified by GladOffice.
 import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
 import { Editor } from '@tiptap/core'
 import type { Node as PmNode } from '@tiptap/pm/model'

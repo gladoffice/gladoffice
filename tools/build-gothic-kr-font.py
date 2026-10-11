@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Build GladOffice Gothic KR from upstream NanumGothic, with metrics untouched.
 
 Documents declaring NanumGothic hit Word's macOS *downloadable* source face

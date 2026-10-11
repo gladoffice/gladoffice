@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of IconsDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Insert > Icons: a categorised, searchable gallery. A pick goes in as a
      transparent PNG through the picture pipeline. -->
 <script lang="ts">

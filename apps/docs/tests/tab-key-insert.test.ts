@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Tab in a body paragraph inserts a tab character (Word tab-stop), instead of
  * leaving the editor to cycle ribbon buttons (issue 101). List indent and

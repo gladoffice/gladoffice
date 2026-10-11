@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the ribbon icon set (ribbon-icons.tsx) as static SVG markup for the
+// Modified by GladOffice. The ribbon icon set (ribbon-icons.tsx) as static SVG markup for the
 // Svelte chrome. Drawn to the shared icon standard: 24x24 canvas, 1.5-unit strokes, round
 // caps and joins; styles.css pins the painted stroke width per rendered size.
 import { CARET_SVG } from '@gladoffice/ui/svelte/menu'

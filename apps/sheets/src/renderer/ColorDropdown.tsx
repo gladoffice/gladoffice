@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Color tool trigger + the shared Word-style palette (@gladoffice/ui ColorPicker),
  * anchored below its trigger via the `.menu-select` / `.sheets-color-pop` CSS

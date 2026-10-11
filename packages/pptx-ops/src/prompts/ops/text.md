@@ -1,4 +1,5 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
+
 # Text ops
 
 > Replace or restyle the text of a text box, shape or table: whole-body rewrite (setText), run-level font patch (setFont), paragraph format patch (setParagraphFormat), typeset math (insertEquation).

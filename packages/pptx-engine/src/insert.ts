@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 import { Buffer } from 'buffer'
 /**
  * Element insertion — synthesizes a raw <p:sp> fragment and hangs it on

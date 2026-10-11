@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of AllowEditRangesDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Review > Allow Edit Ranges: the active sheet's protectedRanges (ranges that
      stay editable while it is protected). Edits a working copy; OK hands back the
      whole replacement set. -->

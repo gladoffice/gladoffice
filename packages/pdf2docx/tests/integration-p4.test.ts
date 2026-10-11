@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * P4 end-to-end coverage through the real PDFium wasm: style mapping,
  * list rebuild, vector-illustration rasterization and the per-page result API.

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: compose the migrated Docs Svelte interface around the native document controller. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { EDIT_QUEUE_MAX } from '@gladoffice/docs-core/ai/edit-queue'

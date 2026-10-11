@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { LazyWorkbookState, UniverWorksheet } from './univer-state'
 import { inferContinuousRegion, type TableRegion } from './table-actions'
 import { shiftCellArea, StructuralShiftError } from '@gladoffice/xlsx-gateway/gateway/xlsx-structure'

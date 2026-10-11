@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share Paste Special choices and read-only fencing across UIs.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import {
   pastePayload,

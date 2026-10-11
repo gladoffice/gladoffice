@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * OpenXML SDK-family producers prefix the spreadsheetml namespace
  * (<x:workbook><x:sheets><x:sheet .../>) and use non-numeric relationship

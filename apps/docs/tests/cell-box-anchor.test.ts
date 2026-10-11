@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Cell-anchored boxes: positionV relativeFrom="paragraph" resolves from the
  * anchor paragraph, so the display strut must sit before that paragraph, and

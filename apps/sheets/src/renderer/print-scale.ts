@@ -1,4 +1,4 @@
-// Modified by GladOffice: pageStarts gives the browser print pages the same breaks.
+// Modified by GladOffice.
 /// Excel's fit-to-page scale: the printout shrinks (never grows) until it
 /// fits in `fitToWidth` pages across and `fitToHeight` pages tall; 0 leaves
 /// that axis unconstrained, and both 0 means 100%. Rows never split across

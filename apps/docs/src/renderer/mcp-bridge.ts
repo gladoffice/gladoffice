@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: inject automation capabilities and discard queued work after disposal.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { BLANK_BULLET_NUM_ID, BLANK_ORDERED_NUM_ID } from '@gladoffice/docx-engine'
 import type { DesktopApi, McpCommandMessage, McpEditorCommand } from '@gladoffice/docs-core/shared/ipc'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { CSSProperties } from 'react'
 import { formatAutoNum } from '@gladoffice/pptx-render/auto-num'
 import type { WorkbookVisualObject } from '../shared/desktop-api'

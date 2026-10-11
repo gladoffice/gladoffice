@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { CellBounds } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 
 export interface FormulaCellLike {

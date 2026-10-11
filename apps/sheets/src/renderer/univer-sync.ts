@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { beginSheetsSourceActivity, sheetsSourceReserved } from './ai/shared-agent-source-activity'
 import { assertSheetsJournalWritable } from './ai/shared-agent-mutation-authority'
 import { keepActiveSheet } from './sheet-focus'

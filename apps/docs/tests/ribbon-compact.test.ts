@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 // Compact ribbon (#362): the middle density between "full" and "collapsed".
 // ⌥⌘K / Ctrl+Alt+K cycles full ↔ compact; the band stays visible and the active
 // tab stays highlighted, which is what separates compact from collapsed.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Arrowing away from a fresh empty paragraph and back must not drop the
  * pending format (Word keeps it on the paragraph mark): Calibri text +

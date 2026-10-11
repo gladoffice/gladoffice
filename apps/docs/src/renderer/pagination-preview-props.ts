@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free pagination preview behavior for Svelte.
+// Modified by GladOffice.
 import type {
   CommentInfo,
   HeaderFooter,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Read-only workbook views for the AI skill layer (read_cells, read_formats,
  * sheet feature reports, and the active-sheet context block). Extracted from

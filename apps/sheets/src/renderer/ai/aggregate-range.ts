@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * aggregate_range tool implementation: batched statistics that never load the
  * grid or touch the formula engine — the supported path for distinct counts

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Type shim: @gladoffice/file-parse ships as TS source, and its dependency
  * @gladoffice/docx-engine fails under sheets' stricter compiler options

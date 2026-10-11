@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render bullet definitions in Svelte, guard picture reads and fit narrow controls. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'

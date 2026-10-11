@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * PDF link annotations → docx hyperlinks (gladoffice#1096): URI actions become
  * external relationships, in-document GoTo destinations become anchors on a

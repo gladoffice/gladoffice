@@ -1,4 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 export * from './core'
 export { savePptxToFile } from './node'

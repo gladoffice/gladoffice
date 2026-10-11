@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/para-border-merge.ts.
+// Modified by GladOffice.
 /**
  * Word merges adjacent paragraphs whose border and shading settings are
  * identical into one border group (ECMA-376 §17.3.1.24): top/bottom lines draw

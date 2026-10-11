@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * High-fidelity pagination F2 — assertion runner (line-level page splitting + Word
  * pagination constraints + table row-level page breaking)

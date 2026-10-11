@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 /// CSV → minimal xlsx conversion for the open-file path. Values only: cells
 /// that look like plain numbers become numeric, everything else stays text
 /// (leading zeros survive). The converted file is a fresh workbook.

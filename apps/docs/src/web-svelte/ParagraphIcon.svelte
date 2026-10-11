@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the existing Paragraph ribbon glyphs from components/icons.tsx in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     kind,

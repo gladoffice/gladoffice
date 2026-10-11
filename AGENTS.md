@@ -15,7 +15,7 @@ progress in `TODO.md`, never only in a chat.
 pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-gate}`
   stay at these paths and as close to GenOffice as possible, so upstream fixes can be
   cherry-picked (`git cherry-pick` from the `upstream` remote). Put GladOffice additions
-  in other packages. Each unavoidable engine edit gets a `Modified by GladOffice:` header line.
+  in other packages. Each unavoidable engine edit gets a `Modified by GladOffice.` header line.
 - **Spec first, test first.** Change or add the spec, write the failing test, then
   the code. Acceptance criteria in the specs are phrased as test names.
 - **KISS, reuse, delete.** Prefer an existing module to a new one. Delete code,
@@ -24,8 +24,9 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   from our own origin. The only outgoing requests are the user's own AI provider,
   and only after they configure a key and press Send.
 - **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
-  first line. Files from GenOffice stay Apache-2.0 and say `Modified by GladOffice: …`
-  when changed. gladoffice-pdf and artboard code is Apache-2.0 (same author as GladOffice).
+  first line. Files from GenOffice stay Apache-2.0 and, once changed, say `Modified by
+GladOffice.` after their SPDX line (one short sentence, the same everywhere). A file
+  rewritten so that no GenOffice code is left becomes Apache-2.0. gladoffice-pdf and artboard code is Apache-2.0 (same author as GladOffice).
   Record copied assets in `ASSET-MODIFICATIONS.md`.
 - **English** in code, comments, commit messages and tracked `.md` files
   (`bun run check:english-comments`). Chat with the user in their language.

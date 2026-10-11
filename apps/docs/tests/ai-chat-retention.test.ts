@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 // Every completed AI turn pins a full-document JSON snapshot on its chat entry
 // and renders an inline roll-back action from it. Nothing released them, so a
 // 122-page document over 20 turns of conversation held hundreds of MB in React

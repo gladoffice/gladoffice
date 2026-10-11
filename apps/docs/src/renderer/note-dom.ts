@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extracted from App.tsx for shared React and Svelte pagination.
+// Modified by GladOffice.
 import { textColorValue } from '@gladoffice/docs-core/editor/text-color'
 import { textOutlineCssValue } from '@gladoffice/docs-core/editor/text-outline'
 import { noteMarkText, type NoteKind } from '@gladoffice/docs-core/note-format'

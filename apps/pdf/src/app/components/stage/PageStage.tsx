@@ -1,4 +1,4 @@
-// Modified by GladOffice: abandon canceled gestures and track current page papers independently of margins.
+// Modified by GladOffice.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useDocumentStore } from '@/app/stores/documentStore';

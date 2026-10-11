@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Excel's Ctrl+drag on the fill handle (Cmd on Mac): a lone number fills a
  * series (1008, 1009, …) instead of repeating, and a source that would fill

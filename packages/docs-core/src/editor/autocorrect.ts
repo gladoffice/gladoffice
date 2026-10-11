@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/autocorrect.ts.
+// Modified by GladOffice.
 /**
  * Word's AutoCorrect / AutoFormat-as-you-type: smart quotes, "--" to dashes,
  * automatic bulleted and numbered lists, (c) (r) (tm) ... fractions and

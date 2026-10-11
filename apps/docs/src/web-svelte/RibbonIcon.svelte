@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: extract the legacy Home Editing glyphs into the Svelte ribbon. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let { kind }: { kind: 'find' | 'replace' | 'select-all' | 'fold' } = $props()
 </script>

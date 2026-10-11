@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding; paperInches for the browser print pages.
+// Modified by GladOffice.
 /// Lays the active sheet out as print HTML from the live Univer model —
 /// display strings (number formats applied), cell styles, merges, and the
 /// sheet's effective page setup (print areas, repeated title rows, gridlines,

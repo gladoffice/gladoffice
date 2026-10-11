@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding; shapeClipCss moved to shape-clip.ts
+// Modified by GladOffice. Browser adaptation and branding; shapeClipCss moved to shape-clip.ts
 // so React-free code can import it without this JSX module; the gallery data and preview
 // paths moved to shape-library.ts (re-exported here).
 import { shapePreviewBox, shapePreviewPath } from './shape-library'

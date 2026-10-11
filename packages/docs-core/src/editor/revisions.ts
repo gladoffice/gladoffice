@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/revisions.ts.
+// Modified by GladOffice.
 /**
  * Word revisions (track changes) support for the TipTap editor.
  *

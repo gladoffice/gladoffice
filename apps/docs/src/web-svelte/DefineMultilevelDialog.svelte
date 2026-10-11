@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render all nine multilevel-list definitions and previews in Svelte. -->
-<!-- Modified by GladOffice: stack multilevel fields locally on narrow screens. -->
+<!-- Modified by GladOffice. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'

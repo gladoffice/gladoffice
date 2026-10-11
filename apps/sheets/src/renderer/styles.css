@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. */
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
 /* Per-app accent (excel-green family) + sheets-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */
@@ -696,9 +696,9 @@ html.gladoffice-popover-open .ribbon-tabs {
   display: none;
 }
 
-/* Modified by GladOffice: a group that does not fit folds into one button that
+/* A group that does not fit folds into one button that
    opens the whole group below it (Excel's narrow-window behaviour). */
-/* Modified by GladOffice: a narrow window first drops the labels under large buttons;
+/* A narrow window first drops the labels under large buttons;
    they stay the buttons' accessible names and appear in the tooltip. */
 .ribbon.compact .ribbon-tool.large > span:not(.tool-icon-row) {
   position: absolute;
@@ -3305,7 +3305,7 @@ textarea:focus {
   width: min-content;
   min-width: 420px;
   max-width: min(92vw, 560px);
-  /* Modified by GladOffice: a card taller than its window (a landscape phone) scrolls
+  /* A card taller than its window (a landscape phone) scrolls
      inside it. Its dropdowns and colour panels are fixed and anchored, so the
      scrolling card does not clip them. */
   max-height: calc(100dvh - 16px);
@@ -6041,7 +6041,7 @@ body > div:has([data-u-comp='find-replace-dialog']) {
   display: none !important;
 }
 
-/* Modified by GladOffice: a phone's window (TODO.md, narrow screens). Every dialog fits
+/* A phone's window (TODO.md, narrow screens). Every dialog fits
    inside it; its fields reflow within the card instead of running past the edge. */
 @media (max-width: 600px) {
   .format-cells-dialog,
@@ -6063,7 +6063,7 @@ body > div:has([data-u-comp='find-replace-dialog']) {
     flex-wrap: wrap;
   }
 }
-/* Modified by GladOffice: below the card's 420px floor it takes the phone's width (the
+/* Below the card's 420px floor it takes the phone's width (the
    wrapped tabs alone would shrink it to the widest tab). */
 @media (max-width: 440px) {
   .format-cells-dialog {

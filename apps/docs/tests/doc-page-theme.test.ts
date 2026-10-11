@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: exercise document theme precedence through the live native Docs root.
+// Modified by GladOffice.
 import { afterEach, beforeEach, describe, expect, it, vi, beforeAll } from 'vitest'
 import {
   nativeRoot,

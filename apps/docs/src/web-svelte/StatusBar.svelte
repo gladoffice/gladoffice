@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Docs status controls in Svelte and preserve reachable phone rows. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'

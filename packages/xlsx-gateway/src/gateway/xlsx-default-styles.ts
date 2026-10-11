@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Minimal workbook stylesheet for workbooks the gateway creates from scratch.
 ///
 /// A workbook without `xl/styles.xml` is tolerated by Excel, which falls back to

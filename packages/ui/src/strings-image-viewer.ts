@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
 
 // Accessible name for the full-window picture viewer, so the modal is announced

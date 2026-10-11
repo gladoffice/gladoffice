@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/ai/inherit-formatting.ts.
+// Modified by GladOffice.
 /**
  * Formatting inheritance for AI rewrites (replace_blocks).
  *

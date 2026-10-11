@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the gallery data and preview paths moved from shape-gallery.tsx so
+// Modified by GladOffice. The gallery data and preview paths moved from shape-gallery.tsx so
 // React-free code (Svelte galleries, packages/docs-core) can import them
 // (@gladoffice/ui/shape-library).
 /**

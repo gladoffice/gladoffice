@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * With a collapsed cursor (no selection), setting two character
  * formats in a row must keep both - font then size used to drop the font,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share successful local-font queries and allow gesture retries after failure.
+// Modified by GladOffice.
 let cached: readonly string[] | null = null
 let pending: Promise<readonly string[]> | null = null
 

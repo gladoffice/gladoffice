@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the React popover hook now comes from use-dismissable-popover.ts.
+// Modified by GladOffice.
 /**
  * Shared select replacement: a framed trigger (current option + caret) opening
  * a themed, anchored popover of options — native <select> popups are OS-drawn

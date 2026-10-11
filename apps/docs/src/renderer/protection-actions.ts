@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract protection actions and fence asynchronous work to its owning document and prompt.
+// Modified by GladOffice.
 import {
   verifyProtectionPassword,
   type DocProtection,

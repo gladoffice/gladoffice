@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Streaming range statistics for the aggregate_range AI tool: the answer to
 /// "how many distinct suppliers" on an 88k-row sheet must come from batched
 /// reads, never from read_range loops (token cost) or COUNTIF-style array

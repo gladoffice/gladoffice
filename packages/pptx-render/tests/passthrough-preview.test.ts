@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Passthrough preview rendering: SmartArt previewShapes → group node,
  * OLE previewPicture → picture node filling the frame, media images carry a media flag.

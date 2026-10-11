@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Word pair-kerns text only under w:kern (and only from its half-point size
  * threshold up); Chromium kerns every run by default. Document text therefore

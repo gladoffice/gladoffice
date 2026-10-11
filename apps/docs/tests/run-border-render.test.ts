@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** w:bdr character borders reach the docTextStyle span; identical adjacent runs share one box */
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'

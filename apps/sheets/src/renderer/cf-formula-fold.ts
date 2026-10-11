@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Expression ("use a formula to determine cells to format") conditional
  * formatting registers one dependency tree per covered cell in Univer's

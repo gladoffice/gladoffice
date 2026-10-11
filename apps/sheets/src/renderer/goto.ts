@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Reference resolution for the Name Box and the Go To dialog, kept pure so
 /// it unit-tests without Univer. Turns user input (an A1 address like `C5`,
 /// a range like `B2:D5`, or a defined name like `SalesData`) into an

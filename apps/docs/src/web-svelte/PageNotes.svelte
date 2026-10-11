@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: replace React note areas with keyed Svelte lists and live permission guards. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick } from 'svelte'
   import { noteMarkText } from '@gladoffice/docs-core/note-format'

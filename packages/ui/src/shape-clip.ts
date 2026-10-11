@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from packages/ui/src/shape-gallery.tsx so React-free code
+// Modified by GladOffice. Moved from packages/ui/src/shape-gallery.tsx so React-free code
 // (packages/docs-core) can import it without the JSX gallery module.
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
 

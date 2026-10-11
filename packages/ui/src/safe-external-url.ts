@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from electron-utils.
+// Modified by GladOffice.
 /// Single validation gate for every `shell.openExternal` call in the suite.
 /// URLs reaching the main process (renderer IPC, window-open handlers, links
 /// embedded in documents) are untrusted; anything that is not a well-formed

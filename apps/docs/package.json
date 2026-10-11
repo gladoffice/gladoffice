@@ -48,6 +48,5 @@
     "pdfjs-dist": "^6.2.108",
     "svelte": "^5.57.2"
   },
-  "x-gladoffice-modified": "Browser editor adapter and platform dependencies; upstream Apache-2.0 preserved.",
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

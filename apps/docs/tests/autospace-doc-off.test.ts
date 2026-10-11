@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Word turns autoSpaceDE/DN off document-wide when the declared default East
  * Asian face does not resolve to an installed font (Word probe 2026-09-01,

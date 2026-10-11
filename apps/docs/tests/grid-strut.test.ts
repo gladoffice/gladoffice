@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Typed-grid strut alignment (SAS prod_043): Chromium unions the strut's and
  * each inline box's half-leading geometry, so a Latin-primary strut under

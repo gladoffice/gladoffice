@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share style dialog values and patches without React.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { StyleInfo, StyleParaProps, StyleRunProps, StyleUpsert } from '@gladoffice/docx-engine'
 import type { RibbonFormatState } from './components/ribbon-format-state'

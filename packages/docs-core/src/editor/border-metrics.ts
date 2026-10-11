@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/border-metrics.ts.
+// Modified by GladOffice.
 /**
  * Word's drawn thickness of an OOXML border line. w:sz (eighths of a point)
  * is the width of ONE line; compound styles add fixed 0.75pt "thin" strokes

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: route browser saves through the suite persistence boundary.
+// Modified by GladOffice.
 import type { SheetsAgentBinding } from './ai/shared-agent-binding'
 import {
   afterSheetsSourceReservation,

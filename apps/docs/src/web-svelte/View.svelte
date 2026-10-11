@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render View commands in Svelte and guard asynchronous window menus. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

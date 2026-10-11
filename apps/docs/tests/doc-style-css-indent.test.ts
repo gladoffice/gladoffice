@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Style-level first-line indent must not reach list items: .doc-li expresses
  * hanging via the ::before marker box (--li-hang chain), so a style text-indent

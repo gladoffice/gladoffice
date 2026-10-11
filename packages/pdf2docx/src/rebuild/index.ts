@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Rebuild layer: IR pages → docx-engine SaveBlock[] → .docx bytes, following
  * the exportDocxBytes() pattern from apps/markdown (buildBlankDocx → parseDocx

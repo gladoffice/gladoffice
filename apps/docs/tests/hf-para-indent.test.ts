@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
 import { estimateHfHeight } from '@gladoffice/docs-core/line-metrics'

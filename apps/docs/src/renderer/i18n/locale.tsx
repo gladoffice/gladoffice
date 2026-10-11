@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding; the framework-free half
+// Modified by GladOffice. Browser adaptation and branding; the framework-free half
 // (string tables, module-level language, t) moved to @gladoffice/docs-core.
-// Modified by GladOffice: controlled locale for the temporary Svelte-hosted AI boundary.
+// Modified by GladOffice.
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n'

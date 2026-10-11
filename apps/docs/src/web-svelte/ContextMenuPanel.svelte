@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render captured-target context menus with accessible submenus and observed viewport clamping. -->
+<!-- Modified by GladOffice. -->
 <!-- Sparkle path ported from renderer/components/icons.tsx (Apache-2.0). -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'

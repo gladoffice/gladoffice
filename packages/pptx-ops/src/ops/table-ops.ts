@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Table and chart edit ops. Structure changes (merge/insert/delete) and style
  * edits reparse the slide, which regenerates element ids — those ops report

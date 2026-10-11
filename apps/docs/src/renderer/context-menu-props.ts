@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share captured context-menu contracts without React.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { FieldRange } from '@gladoffice/docs-core/editor/field-codes'
 import type { TableDialogKind } from './table-dialog-values'

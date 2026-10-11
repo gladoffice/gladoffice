@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: adapt GenOffice's drawing selection for side-aligned shape wrap saves.
+// Modified by GladOffice.
 // Drawing eligibility and identity follow docx-engine/src/generate.ts; the engine stays unchanged.
 import { applyShapeWrapAt, type ImageWrap, type ShapeDrawingLocation } from '@gladoffice/docx-engine'
 

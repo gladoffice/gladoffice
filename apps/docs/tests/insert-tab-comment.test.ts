@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved core imports and direct Svelte Ribbon regression coverage.
+// Modified by GladOffice.
 // Insert → Comment must start a new comment (not just toggle the pane), and it
 // follows the Review-tab gate: live under the comments-only restriction, dead
 // when a protection forbids commenting or there is nothing to anchor on.

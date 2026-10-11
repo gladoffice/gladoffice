@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/text-style-resolve.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
 

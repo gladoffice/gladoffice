@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser contract harness is checked separately.
+// Modified by GladOffice.
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {

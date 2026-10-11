@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { resolveStroke } from '../src/fill'
 import { makeViewport } from '../src/coords'

@@ -2,7 +2,7 @@
  * The Formulas tab's category buttons opened the same unfiltered
  * catalog. They now pass a catalog category, so the categories they advertise
  * have to exist in the catalog (and Financial has to carry real functions).
- * Modified by GladOffice: reads the chrome's registry and fallback catalog.
+ * Modified by GladOffice.
  */
 import { describe, expect, it } from 'vitest'
 

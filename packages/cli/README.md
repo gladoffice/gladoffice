@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: standalone npm package, no desktop app. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 
 # gladoffice
 

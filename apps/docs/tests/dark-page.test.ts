@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Word-style dark page: authored document colors get a remapped `--dk-*` twin
  * next to the untouched authored declaration, and the generated document

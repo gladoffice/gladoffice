@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free density preferences and shortcuts from the legacy ribbon hook.
+// Modified by GladOffice.
 export type RibbonDensity = 'full' | 'compact' | 'collapsed'
 const STORAGE_KEY = 'aidocs.ribbonCollapsed'
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Replacing whole paragraphs must keep their paragraph FORMATTING (r176
  * follow-up): a selection that consumes complete blocks makes ProseMirror

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { flagBool } from '../args'
 import type { CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Contract of the bundled Poppins subsets (fonts/README.md): Word downloads
  * the real M365 cloud face and lays out with a 1.5em line box and Poppins'

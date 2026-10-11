@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { BUILTIN_FONT_FAMILIES, partitionFontFamilies } from '@gladoffice/ui'
 
 /** Suite-wide font dropdown candidates, kept under the historical sheets-side name. */

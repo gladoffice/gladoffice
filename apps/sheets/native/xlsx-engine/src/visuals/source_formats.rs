@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
+// Modified by GladOffice.
 //! Number formats of the cells a chart's `c:f` ranges point at. Excel's
 //! `c:numFmt sourceLinked="1"` means "use the source cells' format"; the
 //! attribute's own formatCode is a stale copy some writers (Numbers) never

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 import { Buffer } from 'buffer'
 /**
  * Embedded font extraction — <p:embeddedFontLst> declares document-embedded faces whose

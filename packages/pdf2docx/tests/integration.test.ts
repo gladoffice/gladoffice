@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * End-to-end conversion through the real PDFium wasm: fixture PDF (generated
  * on the fly) → convertPdfToDocx → docx-engine parseDocx assertions.

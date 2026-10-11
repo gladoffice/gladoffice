@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: exercise the shared Svelte dialog and framework-free focus helpers.
+// Modified by GladOffice.
 import { createRawSnippet } from 'svelte'
 import { act, render } from './helpers/native-test-ui'
 import Dialog from '../src/web-svelte/Dialog.svelte'

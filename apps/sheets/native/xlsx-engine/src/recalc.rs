@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: byte-based IronCalc imports and worker-resident model caching.
+// Modified by GladOffice.
 //! IronCalc-backed formula recalculation with a session-resident model cache.
 //!
 //! The first request for a workbook loads it into IronCalc's model; later

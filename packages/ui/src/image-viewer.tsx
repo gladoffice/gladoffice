@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Full-window picture viewer shared by the editors: fit / actual size / wheel
  * zoom, drag to pan, optional Save. Apps pass their own strings through

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the Styles pane and definition dialogs in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'

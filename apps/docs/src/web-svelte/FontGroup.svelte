@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: extract the Home Font group into Svelte with scoped drafts and live permissions; preview faces only for rows on screen. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from 'svelte'
   import type { Editor } from '@tiptap/core'

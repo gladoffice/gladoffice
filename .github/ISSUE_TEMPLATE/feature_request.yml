@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 name: Feature request
 description: Suggest a new capability or an improvement
 labels: [enhancement]

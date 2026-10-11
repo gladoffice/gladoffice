@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Hyperlink viewing/editing: the caret on an existing
  * link must expose its range and address (the Ctrl+K dialog pre-fills and

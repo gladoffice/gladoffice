@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Tests for pivot layout growth: when source data gains new row/column items,
  * applyPivotLayoutExpansions() widens the pivotTableDefinition location ref

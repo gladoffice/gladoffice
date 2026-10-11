@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share Design presets and prop contracts without React.
+// Modified by GladOffice.
 import type { SectionSettings, ThemeColors, ThemeFonts } from '@gladoffice/docx-engine'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import type { PageRibbonProps } from './page-ribbon-props'

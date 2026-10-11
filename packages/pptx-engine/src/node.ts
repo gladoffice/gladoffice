@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 import { buildZip, invalidateSaveSnapshot, type OpenedPptx } from './core'
 export async function savePptxToFile(opened: OpenedPptx, filePath: string): Promise<void> {
   const { createWriteStream } = await import('node:fs')
@@ -17,4 +17,3 @@ export async function savePptxToFile(opened: OpenedPptx, filePath: string): Prom
     throw err
   }
 }
-

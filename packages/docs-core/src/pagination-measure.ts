@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/pagination-measure.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 // DOM measurement of the continuous-flow render: block boxes, floats, note
 // anchors, endnote / float-spill synthetic blocks and block metadata.
 import type {

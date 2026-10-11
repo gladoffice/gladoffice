@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Composite "has unsaved changes" check shared by the close guard, the autosave
  * tick and the crash-recovery push. Only persisted state counts — transient UI

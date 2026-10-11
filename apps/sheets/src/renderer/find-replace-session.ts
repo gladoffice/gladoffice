@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Excel-style Find & Replace: glue between the app's own dialog and Univer's
  * find-replace service.

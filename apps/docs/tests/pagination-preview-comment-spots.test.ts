@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import type { CommentInfo } from '@gladoffice/docx-engine'
 import { measureCommentSpots } from '../src/renderer/pagination-preview-model'

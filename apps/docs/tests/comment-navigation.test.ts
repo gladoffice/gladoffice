@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Review > Comments: Previous / Next walk the open threads in document order
  * and light the thread up in the pane; Delete ▾ removes the thread under the

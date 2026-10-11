@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
+// Modified by GladOffice.
 use crate::source_file::SourceFile as File;
 use std::collections::{HashMap, HashSet};
 use std::fs;

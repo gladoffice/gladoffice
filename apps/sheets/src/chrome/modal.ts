@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: Svelte action port of useModalDialog (modal-dialog.ts).
+// Modified by GladOffice.
 import { trapTab } from '../renderer/modal-dialog'
 
 const FOCUSABLE =

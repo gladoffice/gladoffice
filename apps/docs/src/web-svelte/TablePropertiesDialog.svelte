@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render all Table Properties tabs in Svelte with guarded editing sessions. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
   import type { Command } from '@tiptap/pm/state'

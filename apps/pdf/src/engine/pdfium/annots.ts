@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: persistent imported thread identity and native-link descendant deletion.
+// Modified by GladOffice.
 /** Annotations: read, create (with appearance streams), update, delete, reply. */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/equation.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import { latexToOmml, mathParagraphXml, mathTokensOf, ommlToMathML } from '@gladoffice/docx-engine'
 import { t } from '../i18n/locale'
 import type { PmNode } from './convert'

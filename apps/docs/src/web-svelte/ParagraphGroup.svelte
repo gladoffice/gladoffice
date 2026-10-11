@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate the Home Paragraph group from Ribbon.tsx with active-target guards and keyboard menus. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, tick, type ComponentProps } from 'svelte'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'

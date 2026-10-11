@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * The shortcut registry is what the Keyboard Shortcuts sheet
  * renders, so it has to stay honest: no chord listed twice on either platform,

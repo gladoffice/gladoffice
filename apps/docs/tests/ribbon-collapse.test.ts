@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 // Word for Mac model: the selected tab collapses, any tab expands (and stays
 // expanded), the collapsed tab row has no selected tab.
 import { beforeEach, describe, expect, it } from 'vitest'

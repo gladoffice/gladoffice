@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/i18n/locale.tsx.
-// Modified by GladOffice: browser adaptation and branding; the React provider and
+// Modified by GladOffice.
+// Modified by GladOffice. Browser adaptation and branding; the React provider and
 // useI18n hook stay in apps/docs/src/renderer/i18n/locale.tsx.
-// Modified by GladOffice: the AI language directive table moved to ai/lang-directive.ts.
+// Modified by GladOffice.
 import { createI18n, type Lang, type Params } from '@gladoffice/i18n'
 import { strings } from './strings'
 import { AI_LANG_DIRECTIVES } from '../ai/lang-directive'

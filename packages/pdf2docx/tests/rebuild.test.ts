@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** Rebuild layer round-trip: IR → docx bytes → docx-engine parseDocx (no wasm needed). */
 import { parseDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'

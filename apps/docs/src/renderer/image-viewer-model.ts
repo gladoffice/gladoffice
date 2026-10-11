@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract viewer sizing and props for the Docs Svelte viewer.
+// Modified by GladOffice.
 import type { Lang } from '@gladoffice/i18n'
 // This pure dictionary avoids importing the shared React UI barrel.
 export { IMAGE_VIEWER_TITLES } from '../../../../packages/ui/src/strings-image-viewer'

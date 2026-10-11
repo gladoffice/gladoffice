@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: exercise framework-free equation insertion and saved output directly.
+// Modified by GladOffice.
 import { Editor } from '@tiptap/core'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { describe, expect, it } from 'vitest'

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of InsertFunctionDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Excel's Insert Function: browse or search the engine's function catalog, read
      the syntax, finish the formula here and apply it to the active cell. -->
 <script lang="ts">

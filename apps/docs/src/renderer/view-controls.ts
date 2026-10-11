@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share View controls with Svelte and inject window operations.
+// Modified by GladOffice.
 import type { DocsTabInfo } from '@gladoffice/docs-core/shared/ipc'
 import type { ViewMode } from './doc-state'
 export interface WindowCommands {

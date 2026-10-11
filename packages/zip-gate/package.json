@@ -19,5 +19,5 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
   },
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

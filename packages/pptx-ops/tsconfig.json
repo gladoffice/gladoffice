@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: namespace and browser-build integration.
+// Modified by GladOffice.
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {

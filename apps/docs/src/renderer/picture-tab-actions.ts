@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract Picture Format commands and guard captured image updates and native size decoding.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { RibbonFormatState } from './components/ribbon-format-state'
 import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'

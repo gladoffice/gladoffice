@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation, branding and dependent formula cache refresh.
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import * as numfmt from 'numfmt'
 import {

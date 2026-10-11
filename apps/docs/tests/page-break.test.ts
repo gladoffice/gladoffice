@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Word Ctrl+Enter parity: a page break in front of text
  * moves that text to the next page with NO coupled blank line, and deleting

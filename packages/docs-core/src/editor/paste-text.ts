@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/paste-text.ts.
+// Modified by GladOffice.
 /**
  * Word pastes plain text with the formatting typing there would produce
  * ("Keep Text Only" takes the insertion point's format): pending stored marks

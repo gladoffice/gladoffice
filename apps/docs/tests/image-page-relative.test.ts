@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Anchored pictures whose wp:positionV is page/margin-relative: the posOffset
  * is a position on the landing page (Word), not a distance below the anchor

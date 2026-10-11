@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { numfmt } from '@univerjs/core'
 
 import { getSystemShortDate } from '@gladoffice/xlsx-gateway/shared/short-date'

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate lazy canvas page thumbnails to Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import { translate } from '@gladoffice/docs-core/i18n/locale'

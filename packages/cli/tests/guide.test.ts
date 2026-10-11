@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { OP_DOCS } from '@gladoffice/pptx-ops/op-docs'
 import { fingerprint, signatureFromSchema } from '../src/op-catalog'

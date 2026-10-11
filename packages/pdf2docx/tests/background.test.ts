@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * P9 B: a page-covering background stack (wallpaper image / gradient shading)
  * is rendered to a bitmap at extraction and rebuilt as a full-page behindDoc

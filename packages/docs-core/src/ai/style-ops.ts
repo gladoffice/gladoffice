@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/ai/style-ops.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Node as PmDocNode } from '@tiptap/pm/model'
 import type { StyleParaProps, StyleRunProps, StyleUpsert } from '@gladoffice/docx-engine'
 import type { AgentToolDef } from '../shared/ipc'

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/compare.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * Review → Compare: paragraph-level diff of two documents (pure, unit-testable).
  * Word builds a merged revision document; this lightweight version reports

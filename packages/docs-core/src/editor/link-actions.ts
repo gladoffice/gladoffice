@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/link-actions.ts.
+// Modified by GladOffice.
 /**
  * Word's hyperlink context menu: Edit / Open / Copy / Remove Hyperlink act on
  * the link run under the pointer, not on the selection.

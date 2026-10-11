@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/word-range.ts.
+// Modified by GladOffice.
 export interface Span {
   start: number
   end: number

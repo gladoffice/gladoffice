@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Shape Format in Svelte with captured palette and textbox targets. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

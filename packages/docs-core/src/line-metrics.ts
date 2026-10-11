@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/line-metrics.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * F1 line-box metrics engine
  *
@@ -959,12 +959,7 @@ export function cssFontFamily(font: string, followAltName = true): string {
   // 'GladOffice *' entries are CJK-only local() aliases (fonts.css): the underlying
   // system faces draw Cyrillic/Greek fullwidth, so those scripts must pass through
   const JA_SANS = ['Yu Gothic', 'GladOffice Hiragino Sans', 'Meiryo', 'Noto Sans JP']
-  const JA_SERIF = [
-    'Yu Mincho',
-    'GladOffice Hiragino Mincho',
-    'GladOffice MS Mincho',
-    'Noto Serif JP',
-  ]
+  const JA_SERIF = ['Yu Mincho', 'GladOffice Hiragino Mincho', 'GladOffice MS Mincho', 'Noto Serif JP']
   const KO_SANS = ['Malgun Gothic', 'GladOffice Sans KR', 'Apple SD Gothic Neo', 'Noto Sans KR']
   const KO_SERIF = ['GladOffice Batang', 'GladOffice Serif KR', 'GladOffice Myungjo', 'Noto Serif KR']
   const TC_SANS = ['Microsoft JhengHei', 'PingFang TC', 'GladOffice Heiti TC', 'Noto Sans TC']

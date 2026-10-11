@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the Recommended Charts mini previews (RecommendedChartsDialog.tsx) as
+// Modified by GladOffice. The Recommended Charts mini previews (RecommendedChartsDialog.tsx) as
 // SVG markup for the Svelte dialog.
 import type {
   ChartRecommendations,

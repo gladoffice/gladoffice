@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/goto.ts.
+// Modified by GladOffice.
 /**
  * Word's Edit ▸ Go To: resolve a target (page, section, line, bookmark, comment,
  * note, table, heading) to a document position. Document-structure targets are

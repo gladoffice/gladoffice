@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract table ribbon presets and labels without React.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 import type { TableLook } from '@gladoffice/docx-engine'

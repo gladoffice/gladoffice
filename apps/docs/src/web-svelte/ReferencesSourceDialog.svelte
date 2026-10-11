@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render source creation in Svelte with live translated fields and draft retention. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { SourceInfo } from '@gladoffice/docx-engine'
   import type { Lang } from '@gladoffice/i18n'

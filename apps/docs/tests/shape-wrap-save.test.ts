@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Shape Format wrap and stacking persist through save: a loaded shape has its
  * original drawing bytes patched in place (position preserved), an inserted

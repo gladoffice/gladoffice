@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: port the post-paste controls and clipboard glyph to Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import ClipboardIcon from './ClipboardIcon.svelte'
   import type { Editor } from '@tiptap/core'

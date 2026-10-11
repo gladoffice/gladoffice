@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 import { Buffer } from 'buffer'
 /**
  * Text-family ops (batch 2): setText / setFont / setParagraphFormat, extracted

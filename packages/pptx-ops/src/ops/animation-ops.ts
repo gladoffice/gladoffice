@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Per-item animation ops. The engine models a slide's timeline as an ordered
  * SlideAnimation[] (spid-addressed); these ops address elements by id and edit

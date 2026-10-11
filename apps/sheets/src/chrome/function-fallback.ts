@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the Insert Function fallback catalog and category labels, moved out of
+// Modified by GladOffice. The Insert Function fallback catalog and category labels, moved out of
 // InsertFunctionDialog.tsx for the Svelte dialog.
 import type { FunctionCategory } from '../renderer/function-catalog'
 import type { SheetsKey } from './i18n'

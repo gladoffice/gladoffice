@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/image-rotation.ts.
+// Modified by GladOffice.
 /**
  * DrawingML picture transform (pic a:xfrm rot / flipH / flipV) as CSS.
  * Flips mirror the source and rot turns the result; CSS applies functions

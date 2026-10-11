@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the shared Word-style palette (@gladoffice/ui color-picker.tsx),
+<!-- Modified by GladOffice. Svelte port of the shared Word-style palette (@gladoffice/ui color-picker.tsx),
      moved from the Sheets chrome (@gladoffice/ui/svelte/ColorPicker.svelte); labels and
      palette come in as props. -->
 <!-- Automatic/None, theme colours with their tint and shade grid, standard colours

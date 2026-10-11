@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Word AutoFormat parity: a URL followed by space or
  * Enter becomes a hyperlink; trailing punctuation stays outside; existing

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * App-scope constants shared by the App component: chart ribbon command
  * vocabularies, Univer mutation/command names the edit journal listens to,

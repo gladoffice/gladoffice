@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Paragraph formatting must survive the clipboard HTML round-trip:
  * copy/paste re-parses renderHTML output, and the paragraph CSS

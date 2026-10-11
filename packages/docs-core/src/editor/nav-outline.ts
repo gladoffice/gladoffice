@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/nav-outline.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * Word's Navigation pane model: the heading tree, the "heading and its content"
  * range (heading start to the next heading of the same or a higher level), search

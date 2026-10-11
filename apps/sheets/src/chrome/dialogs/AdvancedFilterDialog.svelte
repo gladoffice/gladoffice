@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of AdvancedFilterDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Excel's custom auto-filter (Data > Advanced), minimal: one column, up to two
      conditions joined by AND or OR, applied the same way as the AI's filter op. -->
 <script lang="ts">

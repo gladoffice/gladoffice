@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * r125: Enter with Ctrl+A's AllSelection was a silent no-op — every command in
  * the default split chain declines at doc depth 0. Word replaces the selection

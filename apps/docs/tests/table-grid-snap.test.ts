@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * settings.xml w:compat <w:adjustLineHeightInTable/> + typed w:docGrid
  * (Word probe 2026-09-02, prod-sas 086 package replicas):

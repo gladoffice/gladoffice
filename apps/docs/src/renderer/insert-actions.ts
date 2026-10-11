@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract insertion commands from ribbon-tabs.tsx without React.
+// Modified by GladOffice.
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import type { Editor, JSONContent } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'

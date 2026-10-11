@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: reuse framework-free zoom helpers without the React barrel.
+// Modified by GladOffice.
 import { clampZoom, notchStep, type ZoomWheelIntent } from '../../../../packages/ui/src/wheel-zoom'
 
 export const DOCS_ZOOM_MIN = 10

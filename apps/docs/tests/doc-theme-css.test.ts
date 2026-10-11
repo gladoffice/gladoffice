@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Applying a theme has to change the page, not only the saved file.
  * docThemeCss is generated from live theme state, so the render reflects a pick

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Formula auditing for the AI skill layer (trace_precedents /
  * trace_dependents). Precedents parse the target formula's references (same

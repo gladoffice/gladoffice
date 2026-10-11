@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share framework-free gallery ordering, labels and preview styles.
+// Modified by GladOffice.
 import type { Node as PmNode } from '@tiptap/pm/model'
 import type { DocDefaults, StyleInfo } from '@gladoffice/docx-engine'
 import type { StringKey, TFunc } from './i18n/locale'

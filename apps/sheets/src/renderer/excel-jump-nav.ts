@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Excel-semantics Ctrl/Cmd+Arrow (and +Shift) data-edge navigation.
  *

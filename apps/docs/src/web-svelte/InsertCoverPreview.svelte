@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render cover preset thumbnails without React. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { CoverPreset } from '@gladoffice/docs-core/editor/cover-pages'
   let { preset }: { preset: CoverPreset } = $props()

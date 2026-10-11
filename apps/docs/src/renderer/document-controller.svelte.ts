@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: port the complete Docs document lifecycle to native Svelte runes and injected hosts.
+// Modified by GladOffice.
 import { untrack } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { MarkdownMetadata } from './markdown-metadata'

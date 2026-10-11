@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract Home Paragraph state and list operations from Ribbon.tsx without React.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Block, CustomNumberingLevel } from '@gladoffice/docx-engine'
 import type { Lang } from '@gladoffice/i18n'

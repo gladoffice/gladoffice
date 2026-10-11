@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain GenOffice Review glyphs in Svelte; use a theme token for the paper fill. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     kind,

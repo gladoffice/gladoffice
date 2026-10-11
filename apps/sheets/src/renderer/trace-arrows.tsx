@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Formula auditing overlays: Trace Precedents / Dependents. References are
 /// parsed out of formula text (same tokenizer as the streaming closure) and
 /// drawn as arrows in float DOM layers anchored to cell ranges,

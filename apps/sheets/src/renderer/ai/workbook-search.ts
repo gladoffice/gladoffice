@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Workbook-wide search and view navigation for the AI skill layer
  * (find_cells / select_range). Demo workbooks scan the in-memory snapshot;

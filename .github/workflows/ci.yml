@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 name: CI
 
 # Test gate for every PR and push: changed-file formatting, lint, typecheck across

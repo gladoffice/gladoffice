@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Build GladOffice Che Latin KR: half-width Latin for -Che fixed-pitch faces.
 
 Word renders BatangChe/GulimChe/DotumChe/GungsuhChe declares with the real

@@ -1,4 +1,5 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
+
 # Deck spec for `gladoffice create --type pptx --spec`
 
 The designed-deck path (`gladoffice guide slides design`) keeps one page per file:

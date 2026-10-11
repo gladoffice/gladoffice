@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: exclude reproducible third-party WASM glue and generated
+// Modified by GladOffice. Exclude reproducible third-party WASM glue and generated
 // measurement/smoke output and nested worktrees, not authored source.
 // Repo-wide lint config (lint only — no formatter, so no whole-repo format diff).
 // Rules are tuned so the current codebase passes cleanly; tighten incrementally.

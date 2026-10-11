@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: document the current browser, Tauri and BYOK trust boundaries. -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 
 # Security policy and boundaries
 

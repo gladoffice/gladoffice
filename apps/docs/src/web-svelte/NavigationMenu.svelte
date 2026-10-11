@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate the heading context menu to Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

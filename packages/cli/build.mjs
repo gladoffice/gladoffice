@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: standalone npm package (no Electron); runtime assets copied into dist/.
+// Modified by GladOffice.
 // Bundles the CLI and every workspace engine it uses into one CommonJS file,
 // dist/gladoffice.cjs, and copies the runtime assets beside it: the PDFium and
 // spreadsheet WASM binaries, the agent skill, the design catalog and the

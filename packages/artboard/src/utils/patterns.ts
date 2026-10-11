@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copied from packages/pptx-render/src/pattern-fills.ts (GenOffice).
-// Modified by GladOffice: the pattern as SVG path data (patternPath).
+// Modified by GladOffice.
 /**
  * a:pattFill preset patterns: 8×8 GDI-style masks (bit 7 = leftmost pixel, fg where set).
  * Percent presets dither through an 8×8 Bayer matrix at their exact density, the

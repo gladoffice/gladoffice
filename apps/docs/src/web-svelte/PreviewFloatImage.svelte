@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: preserve anchored header/footer image rendering in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { HfImage } from '@gladoffice/docx-engine'
   import {

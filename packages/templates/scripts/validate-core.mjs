@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
-// Modified by GladOffice: the pure rules moved to validate-rules.mjs.
+// Modified by GladOffice.
 /**
  * Shared template-validation core. Used by both the CLI (scripts/validate.mjs)
  * and the per-template test suite (src/templates.test.ts) so the two can never

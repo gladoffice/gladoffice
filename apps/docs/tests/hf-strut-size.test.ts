@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Header/footer strips size their lines by their runs (Word), shrink-only:
  * an all-8pt header measured at the 10.5pt strip strut pushed the body top

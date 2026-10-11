@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Typed line grid and in-line objects: Word lays a picture or chart line over
  * whole grid cells with the object centred (a 279pt chart on an 18pt grid holds

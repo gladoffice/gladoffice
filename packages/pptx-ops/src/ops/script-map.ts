@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Edit-script → op mapping: the whole script arrives as one IPC and compiles
  * to one atomic transaction. This is surface translation (px→EMU, group-local

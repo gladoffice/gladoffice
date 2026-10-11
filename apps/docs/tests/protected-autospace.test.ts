@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Static protected DOM (read-only tables / textboxes) gets the same
  * .doc-autospace-pad spans the editor adds via decorations.

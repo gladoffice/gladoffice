@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: persistent Svelte comment margin and captured signature launch.
+// Modified by GladOffice.
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SvelteFeature } from '../SvelteFeature';

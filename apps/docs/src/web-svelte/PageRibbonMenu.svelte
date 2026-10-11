@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: consolidate page ribbon menu chrome in Svelte with keyboard focus. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick, type Snippet, type ComponentProps } from 'svelte'
   import Icon from './PageRibbonIcon.svelte'

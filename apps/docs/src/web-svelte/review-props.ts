@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: framework-free props for the Svelte Review ribbon.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'

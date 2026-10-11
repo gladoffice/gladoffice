@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Math in a slide: PowerPoint 2010+ stores an equation as a paragraph-level
  * <mc:AlternateContent> whose Choice (a14) carries OMML and whose Fallback is

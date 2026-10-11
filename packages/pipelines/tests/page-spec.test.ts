@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Local page generation: LLM spec JSON → parse/validate → build a one-slide
  * pptx directly with pptx-engine primitives. The build tests reopen the bytes

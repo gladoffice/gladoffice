@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the status bar and its statistics menu (ExcelShell.tsx). -->
+<!-- Modified by GladOffice. -->
 <!-- Spans the sheet column only; the AI dock keeps the full window height. -->
 <script lang="ts">
   import { STATUS_BAR_FUNCS, type StatusBarFunc } from '../renderer/status-bar-stats'

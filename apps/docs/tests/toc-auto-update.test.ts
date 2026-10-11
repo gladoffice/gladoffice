@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * TOC page-number persistence: an editor-generated TOC line whose fieldDisplay
  * page was auto-refreshed after repagination must save the refreshed number

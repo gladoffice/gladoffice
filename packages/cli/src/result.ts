@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** Process exit codes; the JSON error payload carries the same number. */
 export const EXIT = {
   ok: 0,

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Font and Advanced with captured-selection apply and narrow effect rows; resolve font previews only for rows on screen. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

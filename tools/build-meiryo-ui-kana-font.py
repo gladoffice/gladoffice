@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Build GladOffice UI Kana JP: Noto Sans JP kana/JP punctuation condensed to
 Meiryo UI advances, full glyph height preserved.
 

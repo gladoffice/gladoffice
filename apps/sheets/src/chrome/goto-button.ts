@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the formula bar's Go To arrow (from ExcelShell.tsx) as a plain function.
+// Modified by GladOffice.
 
 /**
  * Univer's Name Box (the defined-name selector) is the only cell-reference box;

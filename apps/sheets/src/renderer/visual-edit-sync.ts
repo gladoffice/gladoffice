@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Chart/shape edit handlers (the chartEditRef/chartVectorRef/shapeEditRef
  * implementations) and the live chart↔data sync. Extracted from App.tsx;

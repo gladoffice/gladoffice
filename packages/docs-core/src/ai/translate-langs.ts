@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/components/translate-langs.ts for the dock presets.
+// Modified by GladOffice.
 import type { StringKey } from '../i18n/locale'
 
 /**

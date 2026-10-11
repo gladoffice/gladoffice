@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: framework-free contracts for the Svelte References ribbon.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Block, SourceInfo } from '@gladoffice/docx-engine'
 import type { Lang } from '@gladoffice/i18n'

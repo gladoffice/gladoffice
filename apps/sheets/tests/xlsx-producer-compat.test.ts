@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /// Regression tests for gladoffice#10: workbook.xml serialization styles that
 /// differ from Excel's (attribute order, numeric character references,
 /// relationship namespace prefix) are valid OOXML and must not break saves.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 
-import {
-  applyCellEditsToXlsx,
-  readBasicWorkbook,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { applyCellEditsToXlsx, readBasicWorkbook } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import { parseSheetElements } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
 
 const CONTENT_TYPES =

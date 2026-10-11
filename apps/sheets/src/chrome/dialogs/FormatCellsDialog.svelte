@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of FormatCellsDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Excel's Format Cells (⌘1), scoped to what the save pipeline persists: number
      format, alignment, font, border, fill and protection. It opens with the
      selection's format and emits the ribbon's commands, only for what changed. -->

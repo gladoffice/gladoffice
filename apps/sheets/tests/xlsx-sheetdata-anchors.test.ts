@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * A save reported "Worksheet has no sheetData element." with no hint which
  * part or why. Two causes: the table header sync's patchCell only knew the

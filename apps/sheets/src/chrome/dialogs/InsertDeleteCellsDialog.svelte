@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of InsertDeleteCellsDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import {
     CELLS_CHOICES,

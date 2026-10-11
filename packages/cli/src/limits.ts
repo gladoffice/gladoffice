@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { DOCX_ZIP_LIMITS } from '@gladoffice/docx-engine'
 import { PPTX_ZIP_LIMITS } from '@gladoffice/pptx-engine'

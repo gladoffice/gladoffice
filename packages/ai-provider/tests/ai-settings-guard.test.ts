@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Regression: 'ai:set-settings' wrote the renderer's payload to disk verbatim,
  * so a compromised renderer could plant providers.codex.cliPath (later spawn()ed

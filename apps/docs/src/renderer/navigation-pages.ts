@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free canvas thumbnail snapshots.
+// Modified by GladOffice.
 /** page paper edges in unzoomed canvas px, measured from the live page gaps */
 export interface ThumbPage {
   top: number

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * List galleries and dialogs share these level presets: the bullet / numbering /
  * multilevel libraries, the number-style catalogue with samples, the recently

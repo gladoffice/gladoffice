@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/direction.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Lang } from '@gladoffice/i18n'
 import { Extension } from '@tiptap/core'

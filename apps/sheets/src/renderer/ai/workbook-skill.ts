@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { AgentSkill } from '@gladoffice/agent-core'
 import basePrompt from './prompts/base.md?raw'
 import { verifySheetsResponse } from './response-verify'

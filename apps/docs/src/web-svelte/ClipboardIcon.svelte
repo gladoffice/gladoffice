@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: share the unchanged clipboard ribbon glyphs between Svelte controls. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     kind,

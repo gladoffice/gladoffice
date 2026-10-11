@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of PivotDialog.tsx; inline colours now use the tokens. -->
+<!-- Modified by GladOffice. -->
 <!-- The native OOXML pivot table dialog: creates (or edits) a real PivotTable part
      through the same path the AI uses. Rows and columns are ordered field lists
      (outer first) with grouping and label filters; values carry an aggregate,

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: a headless Tiptap markdown editor of the CLI's own replaces the
+// Modified by GladOffice. A headless Tiptap markdown editor of the CLI's own replaces the
 // markdown app's editor (removed in phase 2); the editor now lives in @gladoffice/markdown-docx.
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, resolve } from 'node:path'

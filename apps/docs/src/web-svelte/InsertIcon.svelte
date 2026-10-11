@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain Insert glyphs from renderer/components/icons.tsx in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let { kind, size = 28 }: { kind: string; size?: number } = $props()
 </script>

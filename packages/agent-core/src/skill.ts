@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: allow cancellable asynchronous response verification.
+// Modified by GladOffice.
 import type { AgentToolCall, AgentToolDef, ToolExecution } from './types'
 
 /** One tool call actually executed during a run, as seen by verifyResponse. */

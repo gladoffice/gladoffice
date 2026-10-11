@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/page-break.ts.
+// Modified by GladOffice.
 import type { ChainedCommands, Editor } from '@tiptap/core'
 
 /**

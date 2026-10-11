@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the data the dialogs exchange with the workbook code, moved out of
+// Modified by GladOffice. The data the dialogs exchange with the workbook code, moved out of
 // the React dialog components when the chrome moved to Svelte.
 import { BooleanNumber } from '@univerjs/core'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'

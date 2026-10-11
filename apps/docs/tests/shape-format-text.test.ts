@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation, branding, and direct Svelte Ribbon regression coverage.
+// Modified by GladOffice.
 /**
  * The Shape Format tab's Text group.
  *

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: test the framework-free font dialog model without its React adapter.
+// Modified by GladOffice.
 /**
  * Font dialog Advanced tab and effects: the docTextStyle attrs it writes round-trip
  * to the run model (both directions) and untouched fields stay out of the patch.

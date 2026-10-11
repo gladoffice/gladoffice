@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/spell-replace.ts.
-// Modified by GladOffice: reject late spelling fallbacks after caller target or permission changes.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { Node as PMNode } from '@tiptap/pm/model'
 

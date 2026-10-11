@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Paste options for foreign HTML: the default-mode setting, the per-paste
  * handshake shared by the paste entry points, and the merge-formatting

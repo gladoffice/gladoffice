@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Advance-width contract of the bundled KR subsets (fonts/README.md):
  * hangul 1.0em; serif digits/space follow Batang; sans Basic Latin follows

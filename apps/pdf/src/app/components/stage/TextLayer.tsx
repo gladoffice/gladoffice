@@ -1,4 +1,4 @@
-// Modified by GladOffice: capture shared AI selection scope before composer focus.
+// Modified by GladOffice.
 import { useRef, useState } from 'react';
 import { charIndexAt, selectionRects, wordAt } from '@/engine/pdfium/textsel';
 import { deviceToPage, rectToDevice, type DeviceRect } from '@/engine/pdfium/coords';

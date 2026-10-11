@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import type { ICellData } from '@univerjs/core'
 import { describe, expect, it } from 'vitest'
 

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Modified by GladOffice: the dialogs are Svelte now (src/chrome/dialogs).
+// Modified by GladOffice.
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 

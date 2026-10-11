@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved core imports and direct Svelte Ribbon regression coverage.
+// Modified by GladOffice.
 // Review → Spelling toggles the native check-as-you-type spellchecker (r168):
 // the ribbon button flips the persisted pref, and the editorProps route (App's
 // setOptions call) must actually move the spellcheck attribute on the editable

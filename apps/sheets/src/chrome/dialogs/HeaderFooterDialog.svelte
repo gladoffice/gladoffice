@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of HeaderFooterDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Insert > Header & Footer as a dialog: three sections each for the printed
      header and footer. Field codes travel verbatim; the quick-insert row types
      them into the focused section. All-empty sections clear that half. -->

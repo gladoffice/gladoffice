@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-// Modified by GladOffice: no preview card; the shell agent dock applies with receipt undo.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * AI change-plan builders for the sheets renderer.
  *

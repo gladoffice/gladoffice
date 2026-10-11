@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/margin-annotations.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * Word-style margin annotations, drawn as an absolute overlay on the page wrap
  * (same pattern as .page-cut-overlays: zero layout height, rebuilt after each

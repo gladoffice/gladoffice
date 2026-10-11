@@ -72,5 +72,5 @@
     "vitest": "^4.1.11",
     "zod": "^4.3.6"
   },
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: standalone npm package for outside agents."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: isolate browser-safe OOXML processing from native I/O.
+// Modified by GladOffice.
 /**
  * Header/footer — "Apply to All" writes dt / ftr / sldNum placeholder
  * entities into each slide, one slide at a time.

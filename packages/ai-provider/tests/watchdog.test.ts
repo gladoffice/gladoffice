@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AgentToolCall } from '@gladoffice/agent-core'
 import { streamForProvider } from '../src/stream'

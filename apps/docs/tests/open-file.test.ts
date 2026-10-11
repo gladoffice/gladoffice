@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it, vi } from 'vitest'
 import { runGuardedCandidate, runGuardedDocumentAction } from '../src/renderer/doc-dirty'
 import { findDocxPath } from '../src/shared/open-file'

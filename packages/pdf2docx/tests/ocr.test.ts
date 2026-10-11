@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** Local OCR recovery for scanned pages: policy gates, char synthesis, and
  * the pipeline integration (src/ocr.ts). The engine itself is faked — the
  * real platform engines (Vision helper) are exercised by eval scripts. */

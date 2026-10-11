@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: allow print scale correction to target the owning preview.
+// Modified by GladOffice.
 /**
  * Chromium lays print jobs out at device scale 1, but pagination measured the
  * canvas at the screen's scale, and Blink rounds font ascent/descent to device

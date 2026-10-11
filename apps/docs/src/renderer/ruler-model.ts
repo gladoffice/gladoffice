@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract reusable ruler geometry and paragraph measurements from the React view.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { SectionSettings, TabStop } from '@gladoffice/docx-engine'
 import type { MeasurementUnit } from './units'

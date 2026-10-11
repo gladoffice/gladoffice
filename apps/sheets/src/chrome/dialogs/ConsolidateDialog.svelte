@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of ConsolidateDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <!-- Excel's Data > Consolidate: a function, a list of source references and an
      optional "labels in left column" mode. The output lands at the active cell as
      live formulas over the sources. -->

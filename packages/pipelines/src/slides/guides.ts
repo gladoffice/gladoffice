@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import designMd from './guides/design.md?raw'
 import specMd from './guides/spec.md?raw'
 

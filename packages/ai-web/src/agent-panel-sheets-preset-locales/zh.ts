@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: copied verbatim from apps/sheets/src/renderer/i18n/{ai,app}/zh.ts.
+// Modified by GladOffice.
 import type { AgentPanelSheetsPresetStrings } from '../agent-panel-sheets-preset-strings'
 
 export default {

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: enable browser random UUID generation.
+# Modified by GladOffice.
 [package]
 name = "xlsx-sidecar"
 version = "0.1.0"

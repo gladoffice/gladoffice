@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free navigation session preferences.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { MAX_HEADING_LEVEL } from '@gladoffice/docs-core/editor/nav-outline'
 export type NavTab = 'headings' | 'pages' | 'results'

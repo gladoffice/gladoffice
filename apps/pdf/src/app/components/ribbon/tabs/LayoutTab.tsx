@@ -1,4 +1,4 @@
-// Modified by GladOffice: connect captured PDF feature dialogs.
+// Modified by GladOffice.
 import { useTranslation } from 'react-i18next';
 import {
   Bookmark,

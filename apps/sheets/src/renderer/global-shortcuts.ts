@@ -1,4 +1,4 @@
-// Modified by GladOffice: Ctrl/⌘P prints the workbook (gate `any`).
+// Modified by GladOffice.
 /**
  * Window-level Excel key chords that map onto ribbon commands (Univer-native
  * ones live in excel-shortcuts.ts). Pure so the table can be unit-tested;

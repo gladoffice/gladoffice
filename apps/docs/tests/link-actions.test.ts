@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Word's hyperlink context menu acts on the link run under the pointer:
  * the run is found from either side of its boundary, Remove Hyperlink keeps

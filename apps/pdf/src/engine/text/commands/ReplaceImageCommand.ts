@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-// Modified by GladOffice: atomic affine and Form-preserving image replacement across undo.
+// Modified by GladOffice.
 import { NestedImageReplacement } from './NestedImageReplacement';
 import type { Command } from '@/engine/text/commands/Command';
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';

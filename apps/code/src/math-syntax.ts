@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/markdown (renderer/editor/mathSyntax.ts) for the
+// Modified by GladOffice. Moved from apps/markdown (renderer/editor/mathSyntax.ts) for the
 // Code & Text Markdown preview.
 /**
  * Stricter inline math than the upstream default (`$...$` with any content):

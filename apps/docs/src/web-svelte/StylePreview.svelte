@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: share style card previews across the Svelte gallery and pane. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { StyleInfo, DocDefaults } from '@gladoffice/docx-engine'
   import { stylePreviewCss } from '../renderer/style-gallery'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/field-codes.ts.
+// Modified by GladOffice.
 /**
  * Word's Toggle Field Codes: a field shows `{ INSTR }` instead of its cached
  * result. The result text stays in the document; the code view is a

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate print sheet to Svelte with scoped pages and disposable jobs. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

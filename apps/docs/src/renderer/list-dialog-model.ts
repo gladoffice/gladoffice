@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share list-dialog types, marker options and level helpers with Svelte.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { CustomNumberingLevel, StyleInfo } from '@gladoffice/docx-engine'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'

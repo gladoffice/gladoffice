@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the complete pagination preview in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { HeaderFooter, SectionSettings } from '@gladoffice/docx-engine'
 

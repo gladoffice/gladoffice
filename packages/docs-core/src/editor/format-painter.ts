@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract shared Format Painter operations from the React ribbon.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import type { Mark, ResolvedPos } from '@tiptap/pm/model'

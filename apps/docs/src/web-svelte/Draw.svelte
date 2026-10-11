@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render the complete Draw ribbon with Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import type { InkTool } from '@gladoffice/docs-core/editor/ink'

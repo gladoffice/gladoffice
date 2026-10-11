@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of ToastHost (toast.tsx). -->
+<!-- Modified by GladOffice. -->
 <!-- Transient feedback for user actions (save and the like): a fixed top-centre
      pill that fades out. The status bar stays the durable log. -->
 <script lang="ts">

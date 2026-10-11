@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share paragraph-dialog state and apply existing operations atomically.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import type { StyleInfo } from '@gladoffice/docx-engine'
 import { closeHistory } from '@tiptap/pm/history'

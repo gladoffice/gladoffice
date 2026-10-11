@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * '>' is legal inside XML attribute values, and real sheet names carry it
  * (only \ / ? * [ ] : are forbidden). The [^>]* element scans truncated at

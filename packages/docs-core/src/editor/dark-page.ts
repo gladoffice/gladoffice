@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/dark-page.ts.
+// Modified by GladOffice.
 /**
  * Word-style dark page: the paper renders dark and authored document colors
  * are remapped for contrast — on screen only. The file model is never touched.

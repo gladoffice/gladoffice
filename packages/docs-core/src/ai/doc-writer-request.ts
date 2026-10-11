@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from doc-writer.ts and protocol.ts (HTML_RULES) so the
+// Modified by GladOffice. Moved from doc-writer.ts and protocol.ts (HTML_RULES) so the
 // trusted shell can build writer requests without loading the editor schema.
 
 export const HTML_RULES = [

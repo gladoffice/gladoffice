@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-// Modified by GladOffice: share native XFA detection with the live PDF editor.
+// Modified by GladOffice.
 import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { getDroppedBase14Chars } from '@/engine/text/commands/editTextHelpers';
 import { detectXfaForm } from '@/engine/pdfium/xfa';

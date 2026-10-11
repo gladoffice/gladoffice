@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the Sheets AI ribbon prompts, copied verbatim from
+// Modified by GladOffice. The Sheets AI ribbon prompts, copied verbatim from
 // apps/sheets/src/renderer/i18n/{ai,app}/en.ts for the trusted dock registry.
 /** Exact English label/prompt source of the Sheets registry. IDs are not translated. */
 export const agentPanelSheetsPresetEnglish = {

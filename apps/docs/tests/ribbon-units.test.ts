@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: use the framework-free layout model rather than the React adapter.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
   MARGIN_PRESETS,

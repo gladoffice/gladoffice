@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: register formula-safe style replay before installing carried history.
+// Modified by GladOffice.
 /**
  * Cross-save undo: the ⌘S pipeline swaps the whole workbook session (new
  * sessionId, new `file-<sha>` Univer unit), which used to wipe the undo

@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: captured visual signature field launchers.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';

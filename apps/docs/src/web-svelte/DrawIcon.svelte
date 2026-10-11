@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain the GenOffice drawing glyphs in the Svelte ribbon. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { InkTool } from '@gladoffice/docs-core/editor/ink'
   let { kind, size = 28 }: { kind: InkTool; size?: number } = $props()

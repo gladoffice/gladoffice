@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/ai/after-text.ts.
+// Modified by GladOffice.
 import type { Mark, Node as PmNode } from '@tiptap/pm/model'
 
 const FIELD_MARKS = new Set(['instrField', 'refField'])

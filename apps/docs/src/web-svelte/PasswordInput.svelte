@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render password fields in Svelte and dispose caret restoration. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { flushSync, onDestroy, onMount } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

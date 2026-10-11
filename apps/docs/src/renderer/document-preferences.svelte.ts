@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: own document preferences with Svelte runes and injected subscriptions.
-// Modified by GladOffice: the AI panel preference left with the panel; the shell owns the AI dock.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { DesktopApi } from '@gladoffice/docs-core/shared/ipc'
 
 export function createDocumentTheme(host: DesktopApi) {

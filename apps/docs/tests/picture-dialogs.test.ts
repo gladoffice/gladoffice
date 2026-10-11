@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: exercise crop sizing through its framework-free model.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { fitCropPreview } from '../src/web-svelte/picture-dialog-model'
 

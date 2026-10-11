@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * List numbering actions: allocating numIds, new list definitions, restart /
  * continue numbering. Extracted from App.tsx; the App component passes a

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Footnote/endnote separator geometry (github run 20260825 samples 18/20/21/22):
  * Word draws a 2in rule on its own row above the note area; the row height is

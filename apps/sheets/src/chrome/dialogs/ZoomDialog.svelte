@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of ZoomDialog.tsx. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { clampZoomPercent, SHEET_ZOOM_MAX, SHEET_ZOOM_MIN } from '../../renderer/zoom-range'
   import { getChrome } from '../context'

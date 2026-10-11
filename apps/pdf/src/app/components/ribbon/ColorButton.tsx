@@ -1,4 +1,4 @@
-// Modified by GladOffice: the hidden colour input stays inside the scrolling ribbon band.
+// Modified by GladOffice.
 import { useId } from 'react';
 import clsx from 'clsx';
 

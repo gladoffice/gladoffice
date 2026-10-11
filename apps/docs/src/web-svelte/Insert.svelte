@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate the entire Insert ribbon to Svelte, preserving menus and guarding captured actions. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, tick } from 'svelte'
   import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'

@@ -1,4 +1,4 @@
-// Modified by GladOffice: retain the desktop inspector and provide a collapsible narrow bottom panel.
+// Modified by GladOffice.
 import { useId, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

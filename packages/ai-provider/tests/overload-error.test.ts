@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { isAiOverloadedError } from '../src/overload-error'
 
@@ -35,7 +35,9 @@ describe('isAiOverloadedError', () => {
   it('never claims credits-exhausted notices (a separate error class)', () => {
     expect(
       isAiOverloadedError(
-        new Error('Your LegacyCloud credits have been exhausted. Visit legacyCloud.ai/pricing to top up'),
+        new Error(
+          'Your LegacyCloud credits have been exhausted. Visit legacyCloud.ai/pricing to top up',
+        ),
       ),
     ).toBe(false)
   })

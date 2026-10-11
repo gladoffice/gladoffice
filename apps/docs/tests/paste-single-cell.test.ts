@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * A copy of one unformatted spreadsheet cell (Sheets/Excel put a 1x1 table on
  * the clipboard) pastes as text with the insertion point's formatting, like

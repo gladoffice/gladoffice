@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 
-import {
-  applyVisualEdits,
-  VisualEditError,
-} from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-edit'
+import { applyVisualEdits, VisualEditError } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-edit'
 import type { MutablePackage } from '@gladoffice/xlsx-gateway/gateway/xlsx-drawing-add'
 
 const ANCHOR = {

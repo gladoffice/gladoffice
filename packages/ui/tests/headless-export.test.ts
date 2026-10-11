@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-// Modified by GladOffice: moved from electron-utils; kept only the renderer half.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import { describe, expect, it, vi } from 'vitest'
 
 import { pollUntilReady, runHeadlessRendererExport } from '../src/headless-export'

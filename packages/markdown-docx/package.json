@@ -28,5 +28,5 @@
     "typescript": "^5.9.3",
     "vitest": "^4.1.11"
   },
-  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: moved from apps/markdown and packages/cli."
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0; Modified by GladOffice."
 }

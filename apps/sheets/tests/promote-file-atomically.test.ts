@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Saving promotes a same-directory temp file over the target with rename.
  * Windows AV/indexer/cloud-sync locks make that rename fail transiently with

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * `marked` is a Markdown-to-HTML converter, not a sanitiser: it copies link
  * targets and raw inline HTML straight through. A clipboard can therefore hand

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding; the React hook moved to
+// Modified by GladOffice. Browser adaptation and branding; the React hook moved to
 // use-dismissable-popover.ts so this file stays React-free (@gladoffice/ui/popover-dismiss);
 // dismissPopover (from the Sheets chrome) added for the shared Svelte controls.
 /**

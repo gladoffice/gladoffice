@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share the existing paste editor fixture with Svelte component tests.
+// Modified by GladOffice.
 import { Editor } from '@tiptap/core'
 import { DOMParser as PmDOMParser, Slice as PmSlice } from '@tiptap/pm/model'
 import { TextSelection } from '@tiptap/pm/state'

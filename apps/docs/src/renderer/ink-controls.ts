@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share existing document ink settings with the Svelte Draw tab.
+// Modified by GladOffice.
 /** per-pen settings the Draw tab remembers (Word keeps pen/highlighter separate) */
 export interface InkPenSettings {
   /** hex without '#' */

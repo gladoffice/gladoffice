@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from i18n/locale.ts so the trusted shell can capture the
+// Modified by GladOffice. Moved from i18n/locale.ts so the trusted shell can capture the
 // writer's language directive without loading the Docs string tables.
 import type { Lang } from '@gladoffice/i18n'
 

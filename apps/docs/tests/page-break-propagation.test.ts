@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * r157: Enter inside a pageBreakBefore paragraph must leave the break on
  * exactly one half — the one starting with the original content. Cloning it

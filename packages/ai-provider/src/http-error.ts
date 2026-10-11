@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Detail text for a non-OK HTTP response body. Real API errors (JSON/plain
  * text) are surfaced as-is, truncated. HTML bodies — an edge/WAF block page or

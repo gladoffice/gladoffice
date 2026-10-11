@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extract framework-free image insertion from the Docs ribbon.
-// Modified by GladOffice: fence insertion before and after asynchronous image decoding and caller session changes.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { Editor } from '@tiptap/core'
 import { t } from '../i18n/locale'
 

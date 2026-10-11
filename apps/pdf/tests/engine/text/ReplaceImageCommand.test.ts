@@ -1,6 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-// Modified by GladOffice: fail closed without safe Form APIs; real nested round trips are tested separately.
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest';
 import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
 import { Page } from '@/engine/text/model/Page';

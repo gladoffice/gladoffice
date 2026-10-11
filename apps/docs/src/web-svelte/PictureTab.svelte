@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render Picture Format in Svelte with guarded commands and captured field/menu targets. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Toggle Field Codes is a display-time view: the cached result stays in the
  * document while decorations hide it and show `{ INSTR }`; ⌥F9 flips every

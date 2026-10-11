@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation, branding and cancellable async verification.
+// Modified by GladOffice.
 import type { AgentSkill, ExecutedToolCall } from './skill'
 import type {
   AgentImage,

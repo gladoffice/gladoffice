@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation, branding, and one-step Goal Seek undo.
+// Modified by GladOffice.
 /**
  * What-If Analysis › Goal Seek: solve one input cell so a formula cell hits a
  * target, Excel-style (secant method, Excel's default limits: 100 iterations,

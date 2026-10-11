@@ -1,4 +1,4 @@
-// Modified by GladOffice: paragraph targets are <p:pRg> (ECMA-376), and the former <p:pRg> still reads.
+// Modified by GladOffice.
 /**
  * Per-paragraph animation (pRg + build="p"): write/read round-trip, mixing with whole-shape animations, incremental path.
  */

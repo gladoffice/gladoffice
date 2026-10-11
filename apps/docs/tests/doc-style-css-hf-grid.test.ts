@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Word's typed line grid (w:docGrid lines/linesAndChars) governs the body flow
  * only: header/footer strip lines keep their natural heights and the reserved

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Ctrl/Cmd+Arrow data-edge jumps must use Excel's emptiness rule: a cell
  * with a formula (even one whose computed value is an empty string, or one

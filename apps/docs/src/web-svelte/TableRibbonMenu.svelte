@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain contextual table menu chrome with local keyboard navigation. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
   import Icon from './TableRibbonIcon.svelte'

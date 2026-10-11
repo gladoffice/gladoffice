@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: the editor's keyboard shortcuts (from ExcelShell.tsx), routed through
+// Modified by GladOffice. The editor's keyboard shortcuts (from ExcelShell.tsx), routed through
 // the chrome's dispatcher.
 import {
   isFormulaBarKeyTarget,

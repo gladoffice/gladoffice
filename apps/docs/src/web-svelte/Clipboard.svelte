@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: port the Home Clipboard group to Svelte around shared editor commands. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import type { Editor } from '@tiptap/core'
   import type { Lang } from '@gladoffice/i18n'

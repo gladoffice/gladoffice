@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * A keystroke that landed on the streaming tail of a large document while it
  * was still loading used to vanish whole. The boundary guard refused the

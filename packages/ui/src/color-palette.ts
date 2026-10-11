@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from color-picker.tsx so React-free code (the Svelte
+// Modified by GladOffice. Moved from color-picker.tsx so React-free code (the Svelte
 // controls, packages/docs-core) can import the palette (@gladoffice/ui/color-palette).
 /** One named palette entry; `name` is the English color name (tooltip fallback). */
 export interface ColorSwatch {

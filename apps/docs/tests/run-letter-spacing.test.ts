@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * w:spacing / w:w on runs must reach the static render paths (textboxes,
  * header/footer DOM) as letter-spacing — PDF converters express word gaps as

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Executor rejection reasons: unknown op, target not found, out of range.
  * The executor validates the whole batch first (plan), then applies atomically

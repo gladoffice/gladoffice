@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/phased-content.ts.
-// Modified by GladOffice: scope progressive content and cancellation to the owning editor view.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { PmNode } from './editor/convert'
 
 /**

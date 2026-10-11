@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Error checking on streamed workbooks: the ribbon command pages the whole
  * underlying file (session journal edits included) instead of only the rows

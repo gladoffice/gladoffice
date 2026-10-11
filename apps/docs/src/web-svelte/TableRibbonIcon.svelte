@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain table glyph geometry from renderer/components/icons.tsx and table-icons.tsx in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     kind,

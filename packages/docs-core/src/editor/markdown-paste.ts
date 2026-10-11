@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/markdown-paste.ts.
+// Modified by GladOffice.
 /**
  * Plain-text Markdown paste. Clipboards that carry only text/plain (fenced
  * code blocks, terminals, .md files in a text editor, LLM output) lose all

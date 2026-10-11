@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * Multi-page spec → one pptx: every page is built with buildPagePptx and the
  * results are merged in order, exactly how the app lands generated pages.

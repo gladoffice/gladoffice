@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: replace the React strip with the shared rich DOM renderer and a Svelte-owned subeditor lifecycle. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts" module>
   import type { HfEditorHandle } from '@gladoffice/docs-core/editor/hf-editor'
   // Edge strips in the same editor close their predecessor before announcing

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: retain character-format helpers independently of the dialog framework.
+// Modified by GladOffice.
 import type { Selection, Transaction } from '@tiptap/pm/state'
 import { charScaleEm, wordKerns } from '@gladoffice/docs-core/line-metrics'
 export type SpacingMode = 'normal' | 'expanded' | 'condensed'

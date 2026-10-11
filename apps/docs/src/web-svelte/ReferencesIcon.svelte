@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render existing References glyphs in Svelte and reuse shared Review glyphs. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import ReviewIcon from './ReviewIcon.svelte'
   let {

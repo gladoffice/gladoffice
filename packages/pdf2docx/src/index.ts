@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * @gladoffice/pdf2docx — pure-local PDF → DOCX conversion (P1: single-column
  * text + images, en/zh/ja/ko; P2: lattice tables + RTL logical-order output

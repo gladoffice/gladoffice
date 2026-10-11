@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * The per-block --doc-line-factor must follow the live text, not the
  * text the block had when its DOM was first rendered (blockAttrs bakes it into

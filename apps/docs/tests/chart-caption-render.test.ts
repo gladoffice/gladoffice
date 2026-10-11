@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /** chart + caption in one paragraph: plot on top, caption text under it, caption not field-editable */
 import { Editor } from '@tiptap/core'
 import { parseDocx } from '@gladoffice/docx-engine'

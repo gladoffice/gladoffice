@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: test the framework-free preview model directly.
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import {
   prunedCloneHtml,

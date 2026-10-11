@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: extracted from App.tsx for shared React and Svelte pagination.
+// Modified by GladOffice.
 import { justifyShrinkPluginKey } from '@gladoffice/docs-core/editor/justify-shrink'
 import type { Editor } from '@tiptap/core'
 import { type Transaction } from '@tiptap/pm/state'

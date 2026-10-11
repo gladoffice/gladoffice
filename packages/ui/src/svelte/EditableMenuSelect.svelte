@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: Svelte port of the ribbon's EditableMenuSelect (ExcelShell.tsx),
+<!-- Modified by GladOffice. Svelte port of the ribbon's EditableMenuSelect (ExcelShell.tsx),
      moved from the Sheets chrome (@gladoffice/ui/svelte/EditableMenuSelect.svelte); adds the
      Enter-only commit mode, arrow keys, autocomplete and focus callbacks for Docs. -->
 <!-- The font name and size boxes: a free-text input whose caret opens the preset

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/prosemirror-perf.ts.
+// Modified by GladOffice.
 import { DecorationSet } from '@tiptap/pm/view'
 import type { Decoration } from '@tiptap/pm/view'
 import { Fragment } from '@tiptap/pm/model'

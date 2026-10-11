@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from apps/docs/src/renderer/editor/line-numbers.ts.
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
+// Modified by GladOffice.
 import type { LineNumbering, SectionInfo } from '@gladoffice/docx-engine'
 import { sectionBidi, sectionColGeom } from '../pagination-sections'
 import type { BlockBox, BlockMetaOf } from '../pagination-types'

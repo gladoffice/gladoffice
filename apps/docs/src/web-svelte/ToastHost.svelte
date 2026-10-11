@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: own transient action feedback and timer cleanup in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount } from 'svelte'
   import { setToastEmitter, type ToastData } from '@gladoffice/docs-core/components/toast-bus'

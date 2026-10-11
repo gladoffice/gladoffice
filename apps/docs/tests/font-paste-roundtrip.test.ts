@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * HTML clipboard round-trip for dual-slot fonts: renderHTML encodes the slots as a
  * font-family chain; parsing that chain back must restore the same font/fontAscii.

@@ -1,17 +1,18 @@
-<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. -->
+<!-- SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. -->
+
 # Designing a deck from a spec
 
 The same workflow the GladOffice app runs when it generates a presentation, written for an agent that does the thinking itself and lets the engine do the building. In the app every stage is a separate model call; here every stage is a separate file, and the CLI checks each file before the next stage may start. Work top-down; never start by placing elements.
 
 Files of one deck, in a folder of their own (`deck/`):
 
-| Stage         | File                                                         | Check                                                                                                                      |
-| ------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| 1 style sheet | `deck/style.md`                                              | read it back before every page                                                                                             |
+| Stage         | File                                                         | Check                                                                                                                    |
+| ------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| 1 style sheet | `deck/style.md`                                              | read it back before every page                                                                                           |
 | 2 outline     | `deck/outline.json`                                          | `gladoffice slides check deck/outline.json --json`                                                                          |
 | 3 pages       | `deck/pages/01.json`, `02.json`, … one file per outline page | `gladoffice slides check deck/pages/NN.json --json` after writing each (also against the outline entry and the style sheet) |
 | 4 build       | `deck/deck.pptx`                                             | `gladoffice create --type pptx --spec deck/pages --outline deck/outline.json --out deck/deck.pptx --json`                   |
-| 5 QC          | `deck/shots/*.png`                                           | `gladoffice slides render`, `gladoffice slides audit`, `gladoffice slides replace`                                            |
+| 5 QC          | `deck/shots/*.png`                                           | `gladoffice slides render`, `gladoffice slides audit`, `gladoffice slides replace`                                                |
 
 Never put more than one page in a file, and never write a page before its outline entry exists: the build refuses to run until every outline page has its file, and a page written in one focused step with the style sheet and its brief in front of you is what keeps a 20-page deck consistent. Keep the three files together: `slides check`, `create --spec` and `slides replace` look for `outline.json` and `style.md` beside the page files and one folder up, check every page against its outline entry (file `NN.json` is entry `pages[N-1]`) and against the style sheet's colors, and say so in `detail.notes` when either file is missing.
 

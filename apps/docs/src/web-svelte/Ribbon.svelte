@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: compose the complete Docs ribbon in Svelte with explicit host capabilities and scoped lifecycle. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy, onMount, untrack, type Snippet } from 'svelte'
   import { createCommandRegistry } from '@gladoffice/docs-core/commands'

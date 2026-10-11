@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser-memory I/O and dedicated-worker WebAssembly support.
+// Modified by GladOffice.
 //! Session-less archive commands backing the streaming save channel: the
 //! TypeScript gateway generates patched entry contents, this module reads
 //! individual entries and reassembles the package. Untouched entries are

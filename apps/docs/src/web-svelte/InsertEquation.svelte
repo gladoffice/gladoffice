@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: migrate Equation modal to Svelte with captured target and live permission guards. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'

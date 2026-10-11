@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: extract Font glyphs from the Docs React icons into Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     name,

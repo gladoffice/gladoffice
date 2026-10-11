@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
-// Modified by GladOffice: moved from electron-utils; kept only the renderer half.
+// Modified by GladOffice.
+// Modified by GladOffice.
 /**
  * Renderer-side helpers for a headless export: an editor waits for its
  * document, runs the same export the File menu runs, and reports the result.

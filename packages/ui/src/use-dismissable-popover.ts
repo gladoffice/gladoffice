@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: moved from popover-dismiss.ts, which stays React-free.
+// Modified by GladOffice.
 import { useEffect, useRef } from 'react'
 import { installPopoverDismiss, type PopoverDismissOptions } from './popover-dismiss'
 

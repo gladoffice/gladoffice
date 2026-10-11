@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * Issue #126: Word's Ctrl/Cmd+Enter inserts a page break. Bound in the editor
  * keymap only — a menu accelerator would steal the key from renderer inputs

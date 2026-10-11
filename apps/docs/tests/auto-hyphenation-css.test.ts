@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: browser adaptation and branding.
+// Modified by GladOffice.
 /**
  * w:autoHyphenation → CSS hyphens, gated by w:suppressAutoHyphens (github run
  * 20260825 samples 16/91: Word does not hyphenate when pPrDefault carries

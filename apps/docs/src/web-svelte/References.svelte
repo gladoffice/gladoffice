@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: render References in Svelte with live permissions and document-scoped dialogs. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy, untrack, type ComponentProps } from 'svelte'
   import type { Editor } from '@tiptap/core'

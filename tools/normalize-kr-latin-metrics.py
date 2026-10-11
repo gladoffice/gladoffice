@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Normalize GladOffice Serif KR Latin metrics to Batang.
 
 Word renders Batang-class names with the real Office face (probe 2026-08-24:

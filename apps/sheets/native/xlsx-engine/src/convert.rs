@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: share Calamine conversion between native files and browser bytes.
+// Modified by GladOffice.
 //! Legacy-format import: reads an .xls (or anything calamine understands)
 //! and writes a minimal .xlsx with values, formulas, and date number formats.
 //! Styles beyond date formats are not carried over — the converted file is a

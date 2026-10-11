@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: retain the original Picture Format ribbon glyphs in Svelte. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   let {
     kind,

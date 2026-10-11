@@ -1,5 +1,5 @@
-/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice: browser adaptation and branding. */
-/* Modified by GladOffice: keep side-wrapped shape hit targets above positioned body paragraphs. */
+/* SPDX-License-Identifier: Apache-2.0; Modified by GladOffice. */
+/* Modified by GladOffice. */
 /* Per-app accent (word-blue family) + docs-only tokens.
  * Chrome tokens (surface/text/border/…, AI panel --color-*) come from
  * @gladoffice/ui/tokens.css; nothing here may shadow those names. */

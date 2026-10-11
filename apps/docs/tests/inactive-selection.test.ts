@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice: imports the moved Docs core from @gladoffice/docs-core.
+// Modified by GladOffice.
 /**
  * r119: while a ribbon combobox holds focus, the document selection must stay
  * visibly highlighted — the decoration mirrors the state selection whenever a

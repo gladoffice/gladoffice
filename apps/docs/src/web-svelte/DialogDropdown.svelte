@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Modified by GladOffice: use the shared dropdown's token styles and keyboard behavior without React; preview option faces only for rows on screen. -->
+<!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onMount, tick } from 'svelte'
   import { restedPreviews } from './rested-previews.svelte'

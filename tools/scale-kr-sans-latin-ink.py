@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Modified by GladOffice: browser adaptation and branding.
+# Modified by GladOffice.
 """Scale GladOffice Sans KR Latin outlines to Malgun Gothic's ink boxes.
 
 normalize-kr-sans-hmtx.py rewrote the Basic Latin advances to Malgun's values
