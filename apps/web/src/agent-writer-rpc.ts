@@ -6,6 +6,7 @@ import type {
   AgentWriterSpec,
   AgentWriterUpdate,
 } from '@gladoffice/platform'
+import { record, id, keys, text } from './rpc-shapes'
 
 /** Same cap as the Docs writer's DOC_MAX_CHARS; the shell never sends more. */
 export const WRITER_MAX_HTML = 200_000
@@ -29,13 +30,6 @@ export type AgentWriterEvent =
   | (EventEnvelope & { kind: 'decided'; writeId: number; accepted: boolean })
   | (EventEnvelope & { kind: 'result'; result: AgentWriterResult })
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  !!value && typeof value === 'object' && !Array.isArray(value)
-const id = (value: unknown): value is string =>
-  typeof value === 'string' && value.length > 0 && value.length <= 256
-const keys = (value: Record<string, unknown>, allowed: readonly string[]) =>
-  Object.keys(value).every((key) => allowed.includes(key))
-const text = (value: unknown, max: number) => typeof value === 'string' && value.length <= max
 const count = (value: unknown, min: number) =>
   Number.isSafeInteger(value) && (value as number) >= min
 const ENVELOPE = ['type', 'sessionId', 'requestId']
