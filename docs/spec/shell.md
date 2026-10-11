@@ -223,9 +223,11 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
 - `the initial JavaScript stays under the budget`
 - `<Editor> <export> goes through the shell and stays out of recent files`, one per
   editor (`e2e/web/shell-exports.spec.ts`): Docs Export HTML, Sheets Export CSV, PDF
-  export a page as an image, Code Export as Word, Design Export PNG, Slides Export
-  PowerPoint. Each cancels at the shell's picker first (nothing written, no error), then
-  saves; the editor frame never opens a picker or starts a download of its own.
+  Convert to images, Code Export as Word, Design Export PNG, Slides Export PowerPoint.
+  Each cancels at the shell's picker first (nothing written, no error), then saves; the
+  editor frame never opens a picker or starts a download of its own. Unit:
+  `a page editor exports through the shell export, never a save`
+  (`apps/web/tests/workspace-page-export.test.ts`).
 - `no agent dock or toggle exists until a provider is configured`
 - `the agent dock runs a mocked Docs edit and undoes the whole run`
 - `per-change Undo in the dock reverts that change`
