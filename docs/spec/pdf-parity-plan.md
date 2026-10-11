@@ -548,10 +548,13 @@ adoption needs a decision on signed and byte-preserving saves; it is not done he
 Runs on 2026-10-11 (one worker, no retries):
 
 - Chromium, dev server, existing `pdf-*` + `shell-new-pdf` before the new specs:
-  60 passed, 1 failed (`pdf-form-scripts`, not one of the 28; it passes on Prod).
+  60 passed, 1 failed (`pdf-form-scripts`, not one of the 28) while other
+  workers' browser jobs loaded the machine; it passes when rerun alone on the dev
+  server and passes on Prod.
 - Chromium, Prod (`c23ffaa26`), all `pdf-*` (16 new, 59 existing) +
   `shell-new-pdf` (2): 76 passed, 1 failed, 12.1 min. The failure is the PDF-055
-  case above (expected 200, received 120).
+  case above (expected 200, received 120). `agent-dock` › "a PDF AI action opens
+  the dock and its trusted preset sends" (cited for PDF-152/154) also passes on Prod.
 - Chromium and Firefox, dev server, new specs: 32/32 (16 each), 4.6 min.
 - WebKit, dev server, new specs: 16/16, 2.8 min.
 
