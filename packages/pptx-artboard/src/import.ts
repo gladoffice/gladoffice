@@ -191,7 +191,9 @@ interface SlideContext {
   byId: Map<string, SlideElement>
   pageIds: string[]
   report: Map<string, ImportReportItem>
-  pictures: Array<{ el: ImageElement; mediaRef: string; slide: number }>
+  /** metafiles to rasterize once every page exists, shared by slides and master pages; a
+   * miss is noted in the report of the page's own context */
+  pictures: Array<{ el: ImageElement; mediaRef: string; ctx: SlideContext }>
   /** imported elements by their pptx shape id, for animations */
   bySpid: Map<number, CanvasElement>
   /** element links of the slide's top-level elements, by engine element id */
@@ -950,7 +952,7 @@ function pictureNode(node: PictureRenderNode, ctx: SlideContext): CanvasElement 
     ...(name ? { name } : {}),
   })
   if (!el.src && src?.mediaRef && RASTERIZE.has(extOf(src.mediaRef)))
-    ctx.pictures.push({ el, mediaRef: src.mediaRef, slide: ctx.index })
+    ctx.pictures.push({ el, mediaRef: src.mediaRef, ctx })
   // PowerPoint stretches the visible part over the box. When that part already has the
   // box's shape, the editable cover-fit crop draws the same; otherwise it is a stretch
   // crop (schema 3). Negative fractions (a letterbox) are stretch crops too.
@@ -1622,8 +1624,9 @@ export async function importPptx(
       index: 0,
       byId,
       pageIds,
+      // master pages report nothing: what they show is reported on the slides
       report: masterReport,
-      pictures: [],
+      pictures,
       media: archive.entries,
       tableStyles: tableStyleContext(archive, part.partPath),
       bySpid: new Map(),
@@ -1689,11 +1692,11 @@ export async function importPptx(
   const customShows = readCustomShows(opened, pageIds)
   if (customShows) doc.customShows = customShows
 
-  for (const { el, mediaRef, slide } of pictures) {
+  for (const { el, mediaRef, ctx } of pictures) {
     const data = archive.entries.get(mediaRef)
     const url = data && opts.rasterize ? await opts.rasterize(data, extOf(mediaRef)) : null
     if (url) el.src = url
-    else note({ index: slide, report } as SlideContext, 'picture.metafile', 'lost', el.name)
+    else note(ctx, 'picture.metafile', 'lost', el.name)
   }
   return {
     doc,

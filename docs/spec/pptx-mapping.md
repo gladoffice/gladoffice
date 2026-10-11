@@ -229,7 +229,9 @@ The source is a `PictureElement` (E/types.ts:560). The render node is a `Picture
 - **EMF and WMF:** browsers cannot draw them. Rasterise them with `metafileToDataUrl`
   (`@gladoffice/docx-engine/metafile`, packages/docx-engine/src/metafile.ts:92). Pass it in as
   an injected callback so Node tests do not load docx-engine. Without the callback: an
-  empty frame (`src: ''`), approx. TIFF works the same way.
+  empty frame (`src: ''`), approx. TIFF works the same way. Pictures on the slide master
+  and its layouts (Slide Master view) are rasterised the same way; a miss there is
+  reported only on the slides that show the picture.
 - **Crop:** the artboard model is cover-fit (A/utils/crop.ts:6-20). With
   `srcRect = {l, t, r, b}`, `visW = 1 - l - r`, `visH = 1 - t - b` and
   `a = naturalAspect * visW / visH`, the crop is exact only when `a` is within 1 % of
