@@ -8,7 +8,6 @@ import {
   MIN_MAX_OUTPUT_TOKENS,
   activeProvider,
   clampMaxOutputTokens,
-  cloudToolsEnabled,
   defaultAiSettings,
   maxOutputTokensOf,
   resolveAiSettings,
@@ -182,12 +181,12 @@ describe('resolveAiSettings', () => {
     }
   })
 
-  it('clears stored retired-provider credentials and models', () => {
+  it('drops stored credentials for providers it does not know', () => {
     const resolved = resolveAiSettings(
-      { providers: { legacyCloud: { apiKey: 'retired-key', model: 'retired-model' } } },
+      { providers: { retired: { apiKey: 'retired-key', model: 'retired-model' } } as never },
       defaultAiSettings(),
     )
-    expect(resolved.providers.legacyCloud).toEqual({ apiKey: '', model: '' })
+    expect(resolved.providers).not.toHaveProperty('retired')
   })
 
   it('leaves a still-supported model id alone', () => {
@@ -358,26 +357,5 @@ describe('activeProvider', () => {
     const settings = defaultAiSettings()
     settings.provider = 'nonsense' as AiProviderId
     expect(activeProvider(settings)).toBeNull()
-  })
-
-  it('disables retired hosted-provider selections', () => {
-    const settings = defaultAiSettings()
-    settings.provider = 'legacyCloud'
-    expect(activeProvider(settings)).toBeNull()
-  })
-})
-
-describe('gskToolsEnabled', () => {
-  it('stays off for fresh and historical settings', () => {
-    expect(cloudToolsEnabled(defaultAiSettings())).toBe(false)
-    // pre-toggle settings file (field absent) stays off
-    const legacy = resolveAiSettings({ providers: {} as never }, defaultAiSettings())
-    expect(cloudToolsEnabled(legacy)).toBe(false)
-    const off = resolveAiSettings(
-      { providers: {} as never, gskToolsEnabled: false },
-      defaultAiSettings(),
-    )
-    expect(off.gskToolsEnabled).toBe(false)
-    expect(cloudToolsEnabled(off)).toBe(false)
   })
 })

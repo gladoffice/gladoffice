@@ -25,7 +25,6 @@ export {
   MIN_MAX_OUTPUT_TOKENS,
   activeProvider,
   clampMaxOutputTokens,
-  cloudToolsEnabled,
   defaultAiSettings,
   maxOutputTokensOf,
   resolveAiSettings,
@@ -38,12 +37,9 @@ export {
   activeMediaProvider,
   defaultAiMediaSettings,
   getMediaProviderMeta,
-  imageGenerationAvailable,
-  mediaAnalysisAvailable,
   mediaConfigUsable,
   providerHasCapability,
   resolveAiMediaSettings,
-  videoAnalysisAvailable,
 } from './media'
 export type { MediaCapability } from './media'
 export {

@@ -222,7 +222,7 @@ describe('streamForProvider: temperature policy', () => {
     expect(bodies[1].temperature).toBe(0.3)
   })
 
-  // issue legacyCloud-ai/gladoffice#147: every model in the OpenAI BYOK dropdown is GPT-5.x,
+  // every model in the OpenAI BYOK dropdown is GPT-5.x,
   // and api.openai.com 400s `max_tokens` for that family
   it('caps OpenAI via max_completion_tokens and other vendors via max_tokens', async () => {
     const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(okTurn()))
@@ -1343,66 +1343,7 @@ describe('streamForProvider: openai-compatible', () => {
   })
 })
 
-describe('streamForProvider: legacyCloud', () => {
-  it('rejects the removed Anthropic-compatible hosted route before fetching', async () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
-    const { cb, deltas, toolCalls } = collector()
-    await expect(
-      streamForProvider(
-        'legacyCloud',
-        { apiKey: 'gsk-k', model: 'claude-opus-4-7' },
-        'sys',
-        [],
-        [],
-        100,
-        cb,
-      ),
-    ).rejects.toThrow('The hosted AI provider has been removed. Configure a direct BYOK provider.')
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect(deltas).toEqual([])
-    expect(toolCalls).toEqual([])
-  })
-
-  it('rejects the removed OpenAI-compatible hosted route before fetching', async () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
-    const { cb, deltas, toolCalls } = collector()
-    await expect(
-      streamForProvider(
-        'legacyCloud',
-        { apiKey: 'gsk-k', model: 'gpt-5.2' },
-        'sys',
-        [],
-        [],
-        100,
-        cb,
-      ),
-    ).rejects.toThrow('The hosted AI provider has been removed. Configure a direct BYOK provider.')
-    expect(fetchMock).not.toHaveBeenCalled()
-    expect(deltas).toEqual([])
-    expect(toolCalls).toEqual([])
-  })
-
-  it('a custom base URL cannot reactivate hosted routing or send billing attribution', async () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
-    for (const model of ['claude-opus-4-7', 'gpt-5.2']) {
-      await expect(
-        streamForProvider(
-          'legacyCloud',
-          { apiKey: 'gsk-k', model, baseUrl: 'https://api.example.test/v1' },
-          'sys',
-          [],
-          [],
-          100,
-          collector().cb,
-        ),
-      ).rejects.toThrow('The hosted AI provider has been removed.')
-    }
-    expect(fetchMock).not.toHaveBeenCalled()
-  })
-
+describe('streamForProvider: direct vendors', () => {
   it('never sends X-Agent-Type to direct vendor APIs', async () => {
     for (const [provider, model] of [
       ['anthropic', 'claude-opus-4-7'],

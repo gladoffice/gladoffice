@@ -232,8 +232,7 @@ export function resolveAiMediaSettings(
   if (!stored) return defaults
   const providers = { ...defaults.providers }
   for (const [id, config] of Object.entries(stored.providers ?? {})) {
-    // The retired hosted id is dropped so its stored credentials are not kept.
-    if (id === 'legacyCloud' || !config || typeof config !== 'object') continue
+    if (!config || typeof config !== 'object') continue
     // Hand-edited settings files can carry non-string values: trim only
     // strings (like the search-settings guard) instead of crashing.
     const str = (v: unknown, fallback: string): string =>
@@ -304,53 +303,4 @@ export function activeMediaConfig(
   const provider = activeMediaProvider(settings, capability)
   if (provider === null) return null
   return { provider, config: settings.media!.providers[provider] }
-}
-
-function byokModel(
-  settings: Pick<AiSettings, 'media'>,
-  capability: MediaCapability,
-): string | null {
-  const active = activeMediaConfig(settings, capability)
-  if (!active) return null
-  const meta = getMediaProviderMeta(active.provider)!
-  return capability === 'image'
-    ? active.config.imageModel || meta.defaultImageModel
-    : active.config.analysisModel || meta.defaultAnalysisModel
-}
-
-function capabilityAvailable(
-  settings: Pick<AiSettings, 'media' | 'gskToolsEnabled'> | null | undefined,
-  _gskLoggedIn: boolean,
-  capability: MediaCapability,
-): boolean {
-  if (!settings) return false
-  const model = byokModel(settings, capability)
-  if (model !== null) return model !== ''
-  return false
-}
-
-/** Live predicate for the generate_image tool: an explicitly configured BYOK image model. */
-export function imageGenerationAvailable(
-  settings: Pick<AiSettings, 'media' | 'gskToolsEnabled'> | null | undefined,
-  gskLoggedIn: boolean,
-): boolean {
-  return capabilityAvailable(settings, gskLoggedIn, 'image')
-}
-
-/** live predicate for the analyze_media tool: image analysis or video analysis reachable */
-export function mediaAnalysisAvailable(
-  settings: Pick<AiSettings, 'media' | 'gskToolsEnabled'> | null | undefined,
-  gskLoggedIn: boolean,
-): boolean {
-  return (
-    capabilityAvailable(settings, gskLoggedIn, 'analysis') ||
-    capabilityAvailable(settings, gskLoggedIn, 'video')
-  )
-}
-
-export function videoAnalysisAvailable(
-  settings: Pick<AiSettings, 'media' | 'gskToolsEnabled'> | null | undefined,
-  gskLoggedIn: boolean,
-): boolean {
-  return capabilityAvailable(settings, gskLoggedIn, 'video')
 }

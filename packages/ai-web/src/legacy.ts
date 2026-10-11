@@ -31,7 +31,7 @@ export function createLegacyAiBridge() {
           },
         ]),
       )
-      return { provider, providers, gskToolsEnabled: false, maxOutputTokens: 4096 } as AiSettings
+      return { provider, providers, maxOutputTokens: 4096 } as AiSettings
     },
     async aiChat(request: AiChatRequest): Promise<AiChatResponse> {
       try {

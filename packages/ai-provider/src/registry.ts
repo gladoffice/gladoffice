@@ -10,7 +10,7 @@ export type AiProtocol = 'anthropic' | 'gemini' | 'openai-compatible' | 'codex-a
 
 export interface ProviderCapabilities {
   /** Removed providers fail closed; supported providers use a user key or the local Codex login. */
-  auth: 'disabled' | 'api-key' | 'codex-chatgpt'
+  auth: 'api-key' | 'codex-chatgpt'
   /** chat models accept image input (declarative; for custom endpoints it is assumed, not known) */
   vision: boolean
 }
@@ -199,21 +199,6 @@ function fixedEndpoint(
 }
 
 export const AI_PROVIDER_ADAPTERS: Record<AiProviderId, ProviderAdapter> = {
-  legacyCloud: {
-    meta: {
-      id: 'legacyCloud',
-      label: 'Removed hosted provider',
-      models: [],
-      defaultModel: '',
-      keyPlaceholder: '',
-    },
-    capabilities: { auth: 'disabled', vision: false },
-    // Retain the identifier so old settings receive an explicit error instead of
-    // silently routing document contents or credentials to a removed service.
-    resolveEndpoint() {
-      throw new Error('The hosted AI provider has been removed. Configure a direct BYOK provider.')
-    },
-  },
   codex: {
     meta: metaOf('codex'),
     capabilities: { auth: 'codex-chatgpt', vision: true },

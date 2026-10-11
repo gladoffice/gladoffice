@@ -400,8 +400,7 @@ export const AI_PROVIDERS: AiProviderMeta[] = [
 export function defaultAiSettings(
   defaultApiKeys?: Partial<Record<AiProviderId, string>>,
 ): AiSettings {
-  // Compatibility tombstone for old editor settings contracts; never carries credentials.
-  const providers = { legacyCloud: { apiKey: '', model: '' } } as AiSettings['providers']
+  const providers = {} as AiSettings['providers']
   for (const meta of AI_PROVIDERS) {
     providers[meta.id] = {
       apiKey: defaultApiKeys?.[meta.id] ?? '',
@@ -413,20 +412,13 @@ export function defaultAiSettings(
   return {
     provider: 'openai',
     providers,
-    gskToolsEnabled: false,
     media: defaultAiMediaSettings(),
   }
 }
 
-/** Compatibility predicate for retiring editor contracts; hosted tools are unavailable. */
-export function cloudToolsEnabled(_settings: Pick<AiSettings, 'gskToolsEnabled'>): boolean {
-  return false
-}
-
 /** Honor only an explicitly selected usable provider; never substitute another destination. */
-export function activeProvider(settings: AiSettings): Exclude<AiProviderId, 'legacyCloud'> | null {
+export function activeProvider(settings: AiSettings): AiProviderId | null {
   const provider = settings.provider
-  if (provider === 'legacyCloud') return null
   const meta = AI_PROVIDERS.find((m) => m.id === provider)
   const config = settings.providers?.[provider]
   if (!meta || !config) return null
@@ -498,7 +490,7 @@ function mergeProviderConfigs(
 ): Record<string, unknown> {
   const merged: Record<string, unknown> = { ...defaults }
   for (const [id, config] of Object.entries(stored)) {
-    if (id !== 'legacyCloud' && isRecord(config)) merged[id] = config
+    if (id in defaults && isRecord(config)) merged[id] = config
   }
   return merged
 }
@@ -555,7 +547,6 @@ export function resolveAiSettings(stored: unknown, defaults: AiSettings): AiSett
     providers: migrateRetiredModels(
       trimConfigs(mergeProviderConfigs(defaults.providers, storedProviders)),
     ),
-    gskToolsEnabled: false,
     media: resolveAiMediaSettings(settings.media ?? defaults.media),
     // clamped on read: a hand-edited settings file with an absurd cap must not be
     // forwarded to the endpoint verbatim

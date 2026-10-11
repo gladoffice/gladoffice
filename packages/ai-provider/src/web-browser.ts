@@ -55,16 +55,6 @@ export function activeProvider(settings: Pick<AiSettings, 'provider'>): BrowserP
     ? (settings.provider as BrowserProvider)
     : 'openai'
 }
-/** Search/media transports are not implemented by the browser bridge. */
-export function cloudToolsEnabled(_settings?: unknown): boolean {
-  return false
-}
-export function imageGenerationAvailable(..._options: unknown[]): boolean {
-  return false
-}
-export function mediaAnalysisAvailable(..._options: unknown[]): boolean {
-  return false
-}
 export const AI_MEDIA_PROVIDERS: AiMediaProviderMeta[] = []
 export const DEFAULT_MAX_OUTPUT_TOKENS = 4096
 export const MIN_MAX_OUTPUT_TOKENS = 1
@@ -80,7 +70,6 @@ export function defaultAiSettings(): AiSettings {
     providers: Object.fromEntries(
       SUPPORTED.map((provider) => [provider, { apiKey: '', model: '' }]),
     ),
-    gskToolsEnabled: false,
     maxOutputTokens: DEFAULT_MAX_OUTPUT_TOKENS,
   } as AiSettings
 }

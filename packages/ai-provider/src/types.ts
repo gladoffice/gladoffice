@@ -3,7 +3,6 @@
 import type { AgentMessage, AgentToolCall, AgentToolDef } from '@gladoffice/agent-core'
 
 export type AiProviderId =
-  | 'legacyCloud'
   | 'codex'
   | 'anthropic'
   | 'gemini'
@@ -111,8 +110,6 @@ export interface AiSettings {
   providers: Record<AiProviderId, AiProviderConfig>
   /** Optional direct-provider image generation and media analysis settings. */
   media?: AiMediaSettings | undefined
-  /** Deprecated compatibility flag. Hosted cloud tools are always disabled. */
-  gskToolsEnabled?: boolean
   /**
    * Output-token cap for ONE model turn of agent runs (default
    * DEFAULT_MAX_OUTPUT_TOKENS). Reasoning models bill their thinking against

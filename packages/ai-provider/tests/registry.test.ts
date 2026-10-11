@@ -21,24 +21,7 @@ describe('provider registry', () => {
     for (const meta of AI_PROVIDERS) {
       expect(AI_PROVIDER_ADAPTERS[meta.id].meta).toBe(meta)
     }
-    expect(
-      Object.keys(AI_PROVIDER_ADAPTERS)
-        .filter((id) => id !== 'legacyCloud')
-        .sort(),
-    ).toEqual(AI_PROVIDERS.map((m) => m.id).sort())
-  })
-
-  it('keeps old hosted-provider settings recognizable but refuses every endpoint', () => {
-    const adapter = AI_PROVIDER_ADAPTERS.legacyCloud
-    expect(adapter.capabilities).toEqual({ auth: 'disabled', vision: false })
-    for (const model of ['claude-opus-4-7', 'gpt-5.2']) {
-      expect(() => adapter.resolveEndpoint(config(model))).toThrow(
-        'hosted AI provider has been removed',
-      )
-      expect(() => adapter.resolveEndpoint(config(model, 'https://api.example.test/v1'))).toThrow(
-        'hosted AI provider has been removed',
-      )
-    }
+    expect(Object.keys(AI_PROVIDER_ADAPTERS).sort()).toEqual(AI_PROVIDERS.map((m) => m.id).sort())
   })
 
   it('resolves direct providers to their official endpoints', () => {
@@ -338,9 +321,7 @@ describe('provider registry', () => {
 
   it('marks the removed hosted provider disabled and preserves supported authentication', () => {
     for (const [id, adapter] of Object.entries(AI_PROVIDER_ADAPTERS)) {
-      expect(adapter.capabilities.auth).toBe(
-        id === 'legacyCloud' ? 'disabled' : id === 'codex' ? 'codex-chatgpt' : 'api-key',
-      )
+      expect(adapter.capabilities.auth).toBe(id === 'codex' ? 'codex-chatgpt' : 'api-key')
     }
   })
 

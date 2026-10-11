@@ -5,11 +5,8 @@ import {
   AI_PROVIDERS,
   AI_MEDIA_PROVIDERS,
   activeProvider,
-  cloudToolsEnabled,
   defaultAiSettings,
   getProviderAdapter,
-  imageGenerationAvailable,
-  mediaAnalysisAvailable,
 } from '../../ai-provider/src/web-browser'
 
 describe('browser-only shared provider compatibility', () => {
@@ -21,9 +18,6 @@ describe('browser-only shared provider compatibility', () => {
     expect(activeProvider({ provider: 'unconfigured' as never })).toBe('openai')
   })
   it('does not enable unimplemented media, search, or cloud tools', () => {
-    expect(cloudToolsEnabled({})).toBe(false)
-    expect(imageGenerationAvailable({}, true)).toBe(false)
-    expect(mediaAnalysisAvailable({}, true)).toBe(false)
     expect(AI_MEDIA_PROVIDERS).toEqual([])
   })
   it('resolves built-in origins independently of arbitrary config URLs', () => {

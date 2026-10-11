@@ -100,7 +100,7 @@ describe('collectArrayFollowers', () => {
 
   it('adds no followers when the array extent was fully deleted', () => {
     const followers = new Set<string>()
-    // legacyCloud-ai/gladoffice#135 op stack: file rows 6-7 are both removed, but
+    // op stack: file rows 6-7 are both removed, but
     // box-envelope tracking reported screen row 8 (unrelated content) as a
     // survivor and blanked it.
     collectArrayFollowers(

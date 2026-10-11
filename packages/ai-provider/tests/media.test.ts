@@ -6,8 +6,6 @@ import {
   activeMediaConfig,
   activeMediaProvider,
   defaultAiMediaSettings,
-  imageGenerationAvailable,
-  mediaAnalysisAvailable,
   resolveAiMediaSettings,
 } from '../src/media'
 import { defaultAiSettings, resolveAiSettings } from '../src/providers'
@@ -48,7 +46,7 @@ describe('media settings', () => {
     const defaults = defaultAiSettings()
     expect(defaults.media?.imageProvider).toBe('openai')
     const resolved = resolveAiSettings(
-      { provider: 'legacyCloud', providers: defaults.providers },
+      { provider: 'openai', providers: defaults.providers },
       defaultAiSettings(),
     )
     expect(resolved.media).toEqual(defaultAiMediaSettings())
@@ -133,35 +131,5 @@ describe('media settings', () => {
     expect(
       activeMediaProvider({ media: { imageProvider: 'nope', providers: {} } as never }, 'image'),
     ).toBeNull()
-  })
-
-  it('gates tools on a configured BYOK model regardless of old cloud login', () => {
-    const legacyCloud = defaultAiSettings()
-    expect(imageGenerationAvailable(legacyCloud, true)).toBe(false)
-    expect(imageGenerationAvailable(legacyCloud, false)).toBe(false)
-    expect(imageGenerationAvailable({ ...legacyCloud, gskToolsEnabled: false }, true)).toBe(false)
-    expect(mediaAnalysisAvailable({ ...legacyCloud, gskToolsEnabled: false }, true)).toBe(false)
-
-    const byok = openaiSettings()
-    expect(imageGenerationAvailable(byok, false)).toBe(true)
-    expect(imageGenerationAvailable({ ...byok, gskToolsEnabled: false }, false)).toBe(true)
-    expect(mediaAnalysisAvailable(byok, false)).toBe(true)
-    // built-in vendors fall back to their default model; a custom endpoint
-    // without a model for one capability disables that tool alone
-    const noAnalysis = openaiSettings()
-    noAnalysis.media!.providers.openai.analysisModel = ''
-    expect(mediaAnalysisAvailable(noAnalysis, false)).toBe(true)
-    const custom = defaultAiMediaSettings()
-    custom.imageProvider = 'custom'
-    custom.analysisProvider = 'custom'
-    custom.providers.custom = {
-      apiKey: '',
-      baseUrl: 'http://localhost:1234/v1',
-      imageModel: 'flux',
-      analysisModel: '',
-    }
-    expect(mediaAnalysisAvailable(withMedia(custom), false)).toBe(false)
-    expect(imageGenerationAvailable(withMedia(custom), false)).toBe(true)
-    expect(imageGenerationAvailable(null, true)).toBe(false)
   })
 })

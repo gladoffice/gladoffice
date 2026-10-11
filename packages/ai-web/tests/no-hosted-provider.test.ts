@@ -21,9 +21,9 @@ describe('browser configuration excludes hosted accounts', () => {
   })
 
   it('rejects a retired hosted provider even when an old saved setting includes a key', () => {
-    const legacy = { ...config, provider: 'legacyCloud' } as unknown as AiConfiguration
+    const legacy = { ...config, provider: 'retired-hosted' } as unknown as AiConfiguration
     expect(() => validateConfiguration(legacy)).toThrow('Choose a supported AI provider')
-    expect(() => getProviderAdapter('legacyCloud' as never)).toThrow('unavailable')
+    expect(() => getProviderAdapter('retired-hosted' as never)).toThrow('unavailable')
   })
 
   it('requires the user’s own key for every supported browser provider', () => {
