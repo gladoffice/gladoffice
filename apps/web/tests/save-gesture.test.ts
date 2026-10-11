@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The "click to continue saving" dialog shows one request at a time; a newer
+// The "click to continue saving" and confirm dialogs show one request at a time; a newer
 // request settles the older one, so no tab waits for a dialog that is gone.
 import { beforeEach, expect, it, vi } from 'vitest'
 
@@ -42,4 +42,21 @@ it('a stale save gesture request never clears the dialog of a newer one', async 
   expect(dialogs.dialogs.saveReady?.name).toBe('b.docx')
   dialogs.dialogs.saveReady!.cancel()
   await expect(second).rejects.toMatchObject({ name: 'AbortError' })
+})
+
+it('answering a confirm question clears it from the dialog store', async () => {
+  const answer = dialogs.askConfirm({ title: 'T', message: 'M', confirm: 'OK' })
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(answer).resolves.toBe(true)
+  expect(dialogs.dialogs.confirm).toBeUndefined()
+})
+
+it('a newer confirm question answers the older one with no', async () => {
+  const first = dialogs.askConfirm({ title: 'A', message: 'M', confirm: 'OK' })
+  const second = dialogs.askConfirm({ title: 'B', message: 'M', confirm: 'OK' })
+  await expect(first).resolves.toBe(false)
+  expect(dialogs.dialogs.confirm?.title).toBe('B')
+  dialogs.dialogs.confirm!.answer(true)
+  await expect(second).resolves.toBe(true)
+  expect(dialogs.dialogs.confirm).toBeUndefined()
 })

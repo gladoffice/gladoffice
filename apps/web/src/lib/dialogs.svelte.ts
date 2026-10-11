@@ -28,14 +28,12 @@ export function askConfirm(text: {
 }): Promise<boolean> {
   dialogs.confirm?.answer(false)
   return new Promise((resolve) => {
-    const request = {
-      ...text,
-      answer(value: boolean) {
-        if (dialogs.confirm === request) dialogs.confirm = undefined
-        resolve(value)
-      },
+    // $state stores a proxy of the request, so it is recognized by its function
+    function answer(value: boolean): void {
+      if (dialogs.confirm?.answer === answer) dialogs.confirm = undefined
+      resolve(value)
     }
-    dialogs.confirm = request
+    dialogs.confirm = { ...text, answer }
   })
 }
 
