@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Modified by GladOffice. Moved from packages/ui/src/shape-gallery.tsx so React-free code
-// (packages/docs-core) can import it without the JSX gallery module.
+// Modified by GladOffice. Moved from the former packages/ui/src/shape-gallery.tsx so
+// React-free code (packages/docs-core) can import it.
 import { isPillPreset, presetPath, presetPolygon } from '@gladoffice/pptx-render/preset-geometry'
 
 const R = (v: number) => Math.round(v * 100) / 100
