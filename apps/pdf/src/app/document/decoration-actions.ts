@@ -15,8 +15,6 @@ export interface DecorationActionGuard extends DocumentOpGuard {
   document?: PdfDocument;
   signal?: AbortSignal;
   canApply?: () => boolean;
-  /** Capture inverse evidence from isolated native staging before live adoption. */
-  onPrepared?: (document: PdfDocument) => Promise<void>;
 }
 
 function captureDecorationAction(guard: DecorationActionGuard): () => void {
@@ -42,10 +40,6 @@ export const decorationActions = {
       async (doc) => {
         await addWatermark(doc, spec);
         assertCurrent();
-        if (guard.onPrepared) {
-          await guard.onPrepared(doc);
-          assertCurrent();
-        }
       },
       { ...guard, assertCurrent },
     );
@@ -57,10 +51,6 @@ export const decorationActions = {
       async (doc) => {
         await addHeaderFooter(doc, spec);
         assertCurrent();
-        if (guard.onPrepared) {
-          await guard.onPrepared(doc);
-          assertCurrent();
-        }
       },
       { ...guard, assertCurrent },
     );

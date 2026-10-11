@@ -6,7 +6,6 @@ import type { AgentHostPort, AgentLaunchRequest } from '@gladoffice/platform';
 import { TextLayer } from '@/app/components/stage/TextLayer';
 import { installPdfAgentEntry, getPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
-import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { useViewStore } from '@/app/stores/viewStore';
@@ -93,7 +92,7 @@ async function setup(tool: string, input: Record<string, unknown>) {
   const requestAgent = vi.fn((request: AgentLaunchRequest) => {
     launches.push(launcher!.launch(request));
   });
-  surface = createPdfAgentSurface({ sessionId: 'mounted-entry' });
+  surface = createPdfAgentSurface();
   entry = installPdfAgentEntry({
     surface,
     sessionId: 'mounted-entry',
@@ -101,7 +100,7 @@ async function setup(tool: string, input: Record<string, unknown>) {
   });
   session = createAgentSession({
     sessionId: 'mounted-entry',
-    surface: createPdfSharedSurface(surface, 'mounted-entry'),
+    surface: surface,
     fetch,
   });
   model = createAgentPanelModel(session);

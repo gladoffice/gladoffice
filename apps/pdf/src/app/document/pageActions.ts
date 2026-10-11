@@ -71,6 +71,7 @@ function sourceGuard(guard: SourcePageGuard): DocumentOpGuard {
       guard.assertCurrent?.();
     },
     onCommitted: guard.onCommitted,
+    run: guard.run,
   };
 }
 

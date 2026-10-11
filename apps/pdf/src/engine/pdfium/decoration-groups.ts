@@ -126,34 +126,3 @@ export function removeDecorationGroup(doc: PdfDocument, groupId: string): number
   }
   return removed;
 }
-
-/** Persistent sibling anchors used only by exact removed-decoration restoration. */
-const ANCHOR_PREFIX = 'GladOfficeDecorationAnchor-v1-';
-export function decorationObjectAnchors(doc: PdfDocument, object: number): string[] {
-  const { m } = doc;
-  const anchors: string[] = [];
-  for (let index = 0; index < m.FPDFPageObj_CountMarks(object); index++) {
-    const mark = m.FPDFPageObj_GetMark(object, index);
-    const name = withAlloc(m, 4, (length) =>
-      readUtf16(m, (buffer, size) =>
-        m.FPDFPageObjMark_GetName(mark, buffer, size, length) ? readU32(m, length) : 0,
-      ),
-    );
-    if (name.startsWith(ANCHOR_PREFIX)) {
-      const anchor = name.slice(ANCHOR_PREFIX.length);
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(anchor))
-        throw new PdfError('INVALID_ARGUMENT', 'Malformed decoration anchor');
-      anchors.push(anchor);
-    }
-  }
-  return anchors;
-}
-export function markDecorationAnchor(doc: PdfDocument, object: number): string {
-  const previous = decorationObjectAnchors(doc, object);
-  if (previous.length > 1) throw new PdfError('INVALID_ARGUMENT', 'Ambiguous decoration anchor');
-  if (previous.length) return previous[0]!;
-  const anchor = crypto.randomUUID();
-  if (!doc.m.FPDFPageObj_AddMark(object, `${ANCHOR_PREFIX}${anchor}`))
-    throw new PdfError('INTERNAL', 'Cannot mark decoration anchor');
-  return anchor;
-}

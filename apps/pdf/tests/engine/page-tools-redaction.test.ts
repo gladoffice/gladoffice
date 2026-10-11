@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: Apache-2.0
+import { expect, it } from 'vitest';
+import './helpers/pdfium';
+import { makeFixture } from './helpers/fixtures';
+import { buildClassicPdf, streamBody } from './text/pdfFixtures';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { searchPage } from '@/engine/pdfium/textsel';
+import { extractPageText } from '@/engine/pdfium/text';
+import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
+import { markAreaRedaction } from '@/engine/pdfium/redact';
+import { createSelfSignedId, signDocument, verifySignatures } from '@/engine/sign';
+import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
+
+async function withNotes(): Promise<Uint8Array> {
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  createAnnotation(doc, 0, {
+    subtype: ANNOT.TEXT,
+    rect: { left: 350, bottom: 30, right: 370, top: 50 },
+    contents: 'Keep this note',
+    name: 'untouched-note',
+  });
+  const bytes = doc.save();
+  doc.dispose();
+  return bytes;
+}
+
+it('exact text redaction removes only the phrase from saved bytes', async () => {
+  const bytes = await withNotes();
+  const output = await redactExactText(bytes, 0, 'True');
+  const doc = await PdfDocument.open(output);
+  try {
+    const text = extractPageText(doc, 0);
+    expect(text).not.toContain('True');
+    expect(text).toContain('Hello');
+    expect(readAnnotations(doc, 0).map((note) => note.contents)).toContain('Keep this note');
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('exact text redaction refuses missing text and pending manual marks', async () => {
+  const bytes = await withNotes();
+  await expect(redactExactText(bytes, 0, 'Absent')).rejects.toThrow(/missing or ambiguous/);
+  const doc = await PdfDocument.open(bytes);
+  markAreaRedaction(doc, 0, { left: 10, bottom: 10, right: 20, top: 20 });
+  const marked = doc.save();
+  doc.dispose();
+  await expect(redactExactText(marked, 0, 'True')).rejects.toThrow(/manual redaction marks/);
+});
+
+it('exact text redaction refuses a signed source and keeps its signature', async () => {
+  const { id } = await createSelfSignedId({ name: 'Redaction Test', password: 'test', days: 1 });
+  const signedBytes = await signDocument(await makeFixture('text'), { id, pageIndex: 0 });
+  const before = signedBytes.slice();
+  await expect(redactExactText(signedBytes, 0, 'True')).rejects.toThrow(/signed PDF/);
+  expect(signedBytes).toEqual(before);
+  const signed = await PdfDocument.open(signedBytes);
+  expect(verifySignatures(signed, signedBytes)[0]?.intact).toBe(true);
+  signed.dispose();
+});
+
+it.each(['f', 'fi'])(
+  'exact text redaction of ligature scope %s never changes unselected characters or their geometry',
+  async (text) => {
+    const cmap =
+      '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def /CMapName /Test def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange 1 beginbfchar <41> <00660069> endbfchar endcmap CMapName currentdict /CMap defineresource pop end end';
+    const bytes = buildClassicPdf(
+      [
+        { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+        { num: 2, body: '<< /Type /Pages /Kids [3 0 R] /Count 1 >>' },
+        {
+          num: 3,
+          body: '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+        },
+        {
+          num: 4,
+          body: '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding /ToUnicode 6 0 R >>',
+        },
+        { num: 5, body: streamBody('', 'BT /F1 24 Tf 72 700 Td (AB) Tj ET') },
+        { num: 6, body: streamBody('', cmap) },
+      ],
+      1,
+    );
+    const source = await PdfDocument.open(bytes);
+    const beforeGeometry = searchPage(source, 0, 'B')[0]!.rects;
+    source.dispose();
+    if (text === 'f') {
+      await expect(redactExactText(bytes, 0, text)).rejects.toThrow();
+      return;
+    }
+    const reopened = await PdfDocument.open(await redactExactText(bytes, 0, text));
+    expect(extractPageText(reopened, 0)).toBe('B');
+    expect(searchPage(reopened, 0, 'B')[0]!.rects).toEqual(beforeGeometry);
+    reopened.dispose();
+  },
+);

@@ -3,11 +3,10 @@ import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { runDocumentOp } from '@/app/document/runDocumentOp';
+import { runDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { ANNOT, createAnnotation, readAnnotations } from '@/engine/pdfium/annots';
 import { extractPageText } from '@/engine/pdfium/text';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
-import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { capturePdfTextSelection, resolvePdfAgentPreset } from '@/app/ai/presets';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import {
@@ -50,7 +49,7 @@ it.each([
     await useDocumentStore
       .getState()
       .openBytes({ name: 'scope.pdf', bytes: await makeFixture('text') });
-    surface = createPdfAgentSurface({ sessionId: 'selection-runtime' });
+    surface = createPdfAgentSurface();
     const selected = capturePdfTextSelection(surface, useDocumentStore.getState().doc!, {
       pageIndex: 0,
       start: 6,
@@ -84,7 +83,7 @@ it.each([
     });
     agent = createAgentSession({
       sessionId: 'selection-runtime',
-      surface: createPdfSharedSurface(surface, 'selection-runtime'),
+      surface: surface,
       fetch,
     });
     await setConfiguration({
@@ -133,12 +132,13 @@ it.each([
           name: 'later-note',
         });
       });
+      // Undo run waits until the later manual note is undone first.
+      expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'not-latest' });
+      expect(await undoDocumentOp()).toBe(true);
       expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' });
       const restored = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
       expect(extractPageText(restored, 0)).toBe('Hello GladOffice PDF');
-      expect(readAnnotations(restored, 0).map((item) => item.contents)).toEqual([
-        'Preserve later manual review',
-      ]);
+      expect(readAnnotations(restored, 0)).toEqual([]);
       restored.dispose();
       expect(fetch).toHaveBeenCalledTimes(2);
     }

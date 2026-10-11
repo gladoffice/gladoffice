@@ -26,7 +26,7 @@ beforeEach(async () => {
     .getState()
     .openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
   useViewStore.setState({ tool: 'select', tab: 'home', ribbonCollapsed: false });
-  surface = createPdfAgentSurface({ sessionId: 'entry' });
+  surface = createPdfAgentSurface();
   entry = installPdfAgentEntry({
     surface,
     sessionId: 'entry',
@@ -76,8 +76,6 @@ it('PDF native selection Ask AI preserves captured text after focus without send
     selectionId: expect.any(String),
   });
   const context = await surface.inspect({
-    sessionId: 'entry',
-    requestId: 'context',
     selectionId: request.selectionId,
   });
   expect(context.ok && context.value.document).toBe('One True');

@@ -3,7 +3,6 @@
  * the viewer's `PdfDocument` on demand, kept in sync with the document store
  * (page re-renders, dirty flag) and detached when the document goes away.
  */
-import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import { EditorStore } from '@/engine/text/store/EditorStore';
 import {
   attachEditor,
@@ -20,7 +19,7 @@ import { ensureFontsForText, fallbackFontFor, FallbackFontError } from '@/engine
 import { useUiStore } from '@/app/stores/uiStore';
 import i18next from 'i18next';
 
-export const editorStore = new EditorStore(pdfMutationGate);
+export const editorStore = new EditorStore();
 
 let attaching: Promise<void> | null = null;
 let attachingDocument: import('@/engine/pdfium/document').PdfDocument | null = null;
@@ -30,58 +29,50 @@ let pendingTextEdits: Promise<boolean> | null = null;
 
 /** Keep PDF mutations synchronous, but wait for a missing font before touching any objects. */
 export function withTextFonts(text: string, edit: () => void, supportedText = ''): void {
-  const mutationLease = pdfMutationGate.enter();
-  let pending = false;
-  try {
-    const doc = editorStore.document;
-    if (!doc) return;
-    const needsFont = [...text].some(
-      (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch),
-    );
-    if (
-      !pendingTextEdits &&
-      (!needsFont || [...text].every((ch) => /\s/u.test(ch) || fallbackFontFor(ch)))
-    ) {
-      edit();
-      return;
-    }
-    const ui = useUiStore.getState();
-    if (!pendingTextEdits) ui.setBusy('textFonts');
-    const work = (async () => {
-      if (pendingTextEdits) await pendingTextEdits;
-      if (editorStore.document !== doc) return false;
-      if (needsFont) await ensureFontsForText(text);
-      if (editorStore.document !== doc) return false;
-      edit();
-      return true;
-    })().catch((error: unknown) => {
-      if (editorStore.document === doc)
-        ui.showError(
-          i18next.t('dialogs.error.title'),
-          error instanceof FallbackFontError
-            ? i18next.t(
-                error.reason === 'download'
-                  ? 'dialogs.error.fontDownload'
-                  : 'dialogs.error.fontCoverage',
-              )
-            : error instanceof Error
-              ? error.message
-              : String(error),
-        );
-      return false;
-    });
-    pending = true;
-    const tracked = work.finally(() => {
-      mutationLease.release();
-      if (pendingTextEdits === tracked) {
-        pendingTextEdits = null;
-        if (useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
-      }
-    });
-    pendingTextEdits = tracked;
-  } finally {
-    if (!pending) mutationLease.release();
+  const doc = editorStore.document;
+  if (!doc) return;
+  const needsFont = [...text].some(
+    (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch),
+  );
+  if (
+    !pendingTextEdits &&
+    (!needsFont || [...text].every((ch) => /\s/u.test(ch) || fallbackFontFor(ch)))
+  ) {
+    edit();
+    return;
   }
+  const ui = useUiStore.getState();
+  if (!pendingTextEdits) ui.setBusy('textFonts');
+  const work = (async () => {
+    if (pendingTextEdits) await pendingTextEdits;
+    if (editorStore.document !== doc) return false;
+    if (needsFont) await ensureFontsForText(text);
+    if (editorStore.document !== doc) return false;
+    edit();
+    return true;
+  })().catch((error: unknown) => {
+    if (editorStore.document === doc)
+      ui.showError(
+        i18next.t('dialogs.error.title'),
+        error instanceof FallbackFontError
+          ? i18next.t(
+              error.reason === 'download'
+                ? 'dialogs.error.fontDownload'
+                : 'dialogs.error.fontCoverage',
+            )
+          : error instanceof Error
+            ? error.message
+            : String(error),
+      );
+    return false;
+  });
+  const tracked = work.finally(() => {
+    if (pendingTextEdits === tracked) {
+      pendingTextEdits = null;
+      if (useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
+    }
+  });
+  pendingTextEdits = tracked;
 }
 
 /** True when the editor is attached to the document currently open in the viewer. */
@@ -98,69 +89,59 @@ export function isEditing(): boolean {
 
 /** Attach the editor to the open document (running the load-time repairs first). */
 export async function attachToCurrentDocument(): Promise<void> {
-  const mutationLease = pdfMutationGate.enter();
-  try {
-    const st = useDocumentStore.getState();
-    if (!st.doc || !st.file) return;
-    if (attaching && attachingDocument === st.doc && attachingGeneration === st.sourceGeneration)
-      return await attaching;
-    let expected = st.doc;
-    const isCurrent = () => {
-      const now = useDocumentStore.getState();
-      return (
-        now.doc === expected &&
-        now.sourceGeneration === st.sourceGeneration &&
-        !now.loading &&
-        !expected.isDisposed
-      );
-    };
-    const work = (async () => {
-      if (isEditorAttached()) return;
-      // Repairs and native snapshot publication must never cross a source epoch.
-      const prepared = isSigned(st.doc!) ? st.file!.bytes : await prepareBytes(st.file!.bytes);
-      if (!isCurrent()) return;
-      if (prepared !== st.file!.bytes) {
-        const adopted = await st.replaceBytes(prepared, undefined, () => {
-          if (!isCurrent()) throw new EditorAttachmentSuperseded();
-        });
-        if (!adopted) return;
-        expected = adopted;
-      }
-      if (!isCurrent()) return;
-      lastPages = [];
-      try {
-        await attachEditor(expected, prepared, editorStore, useDocumentStore.getState().dirty);
-      } catch (error) {
-        if (error instanceof EditorAttachmentSuperseded || !isCurrent()) return;
-        throw error;
-      }
-      if (!isCurrent() || editorStore.document?.hostDocument !== expected) return;
-      lastPages = editorStore.getState().pages;
-    })().finally(() => {
-      // A superseded loader cannot erase the successor's in-flight identity.
-      if (attaching === work) {
-        attaching = null;
-        attachingDocument = null;
-        attachingGeneration = -1;
-      }
-    });
-    attaching = work;
-    attachingDocument = st.doc;
-    attachingGeneration = st.sourceGeneration;
-    return await work;
-  } finally {
-    mutationLease.release();
-  }
+  const st = useDocumentStore.getState();
+  if (!st.doc || !st.file) return;
+  if (attaching && attachingDocument === st.doc && attachingGeneration === st.sourceGeneration)
+    return await attaching;
+  let expected = st.doc;
+  const isCurrent = () => {
+    const now = useDocumentStore.getState();
+    return (
+      now.doc === expected &&
+      now.sourceGeneration === st.sourceGeneration &&
+      !now.loading &&
+      !expected.isDisposed
+    );
+  };
+  const work = (async () => {
+    if (isEditorAttached()) return;
+    // Repairs and native snapshot publication must never cross a source epoch.
+    const prepared = isSigned(st.doc!) ? st.file!.bytes : await prepareBytes(st.file!.bytes);
+    if (!isCurrent()) return;
+    if (prepared !== st.file!.bytes) {
+      const adopted = await st.replaceBytes(prepared, undefined, () => {
+        if (!isCurrent()) throw new EditorAttachmentSuperseded();
+      });
+      if (!adopted) return;
+      expected = adopted;
+    }
+    if (!isCurrent()) return;
+    lastPages = [];
+    try {
+      await attachEditor(expected, prepared, editorStore, useDocumentStore.getState().dirty);
+    } catch (error) {
+      if (error instanceof EditorAttachmentSuperseded || !isCurrent()) return;
+      throw error;
+    }
+    if (!isCurrent() || editorStore.document?.hostDocument !== expected) return;
+    lastPages = editorStore.getState().pages;
+  })().finally(() => {
+    // A superseded loader cannot erase the successor's in-flight identity.
+    if (attaching === work) {
+      attaching = null;
+      attachingDocument = null;
+      attachingGeneration = -1;
+    }
+  });
+  attaching = work;
+  attachingDocument = st.doc;
+  attachingGeneration = st.sourceGeneration;
+  return await work;
 }
 
 export function detachEditor(): void {
-  const mutationLease = pdfMutationGate.enter();
-  try {
-    if (editorStore.document) editorStore.clearDocument();
-    lastPages = [];
-  } finally {
-    mutationLease?.release();
-  }
+  if (editorStore.document) editorStore.clearDocument();
+  lastPages = [];
 }
 
 export async function enterEditMode(): Promise<void> {
@@ -179,43 +160,33 @@ export function exitEditMode(): void {
 
 /** Make sure a page's runs are read (called when a page scrolls into view while editing). */
 export function ensurePageRead(pageIndex: number): void {
-  const mutationLease = pdfMutationGate.enter();
+  if (!isEditorAttached()) return;
+  const doc = editorStore.document;
+  if (!doc) return;
+  if (doc.page(pageIndex).loaded) return;
   try {
-    if (!isEditorAttached()) return;
-    const doc = editorStore.document;
-    if (!doc) return;
-    if (doc.page(pageIndex).loaded) return;
-    try {
-      readPage(editorStore, pageIndex);
-    } catch (e) {
-      console.error('page read failed', e);
-    }
-  } finally {
-    mutationLease?.release();
+    readPage(editorStore, pageIndex);
+  } catch (e) {
+    console.error('page read failed', e);
   }
 }
 
 /** Serialise the current document through the editor when it is attached. */
 export async function currentDocumentBytes(): Promise<Uint8Array | null> {
-  const mutationLease = pdfMutationGate.enter();
-  try {
-    const expectedDocument = useDocumentStore.getState().doc;
-    for (let pending = pendingTextEdits; pending; pending = pendingTextEdits) {
-      if (!(await pending)) return null;
-    }
-    const st = useDocumentStore.getState();
-    if (st.doc !== expectedDocument) return null;
-    if (!st.doc || !st.file) return null;
-    if (isEditorAttached() && editorStore.document) {
-      return await serialize(editorStore.document);
-    }
-    // Every operation stores its own serialisation, so unchanged bytes are
-    // handed back as they are (a re-serialisation would break signatures).
-    if (st.synced) return st.file.bytes;
-    return saveDocument(st.doc);
-  } finally {
-    mutationLease?.release();
+  const expectedDocument = useDocumentStore.getState().doc;
+  for (let pending = pendingTextEdits; pending; pending = pendingTextEdits) {
+    if (!(await pending)) return null;
   }
+  const st = useDocumentStore.getState();
+  if (st.doc !== expectedDocument) return null;
+  if (!st.doc || !st.file) return null;
+  if (isEditorAttached() && editorStore.document) {
+    return await serialize(editorStore.document);
+  }
+  // Every operation stores its own serialisation, so unchanged bytes are
+  // handed back as they are (a re-serialisation would break signatures).
+  if (st.synced) return st.file.bytes;
+  return saveDocument(st.doc);
 }
 
 // --- synchronisation with the document store -------------------------------

@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import { create } from 'zustand';
-import { deferStagedPublications } from '@/app/document/commit-publication';
 import { PdfDocument, type PageInfo } from '@/engine/pdfium/document';
 import type { OpenedFile } from '@/platform/types';
 import { useHistoryStore } from './historyStore';
@@ -50,214 +48,165 @@ export interface DocumentState {
   setFormScripts(on: boolean): void;
 }
 
-export const useDocumentStore = create<DocumentState>((set, get, api) => {
-  deferStagedPublications(api);
-  return {
-    doc: null,
-    sourceGeneration: 0,
-    file: null,
-    pages: [],
-    revision: 0,
-    pageRevisions: [],
-    dirty: false,
-    password: undefined,
-    synced: true,
-    loading: false,
-    error: null,
-    formScripts: false,
-    formScriptsHinted: false,
+export const useDocumentStore = create<DocumentState>((set, get) => ({
+  doc: null,
+  sourceGeneration: 0,
+  file: null,
+  pages: [],
+  revision: 0,
+  pageRevisions: [],
+  dirty: false,
+  password: undefined,
+  synced: true,
+  loading: false,
+  error: null,
+  formScripts: false,
+  formScriptsHinted: false,
 
-    async openBytes(file, password) {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        const sourceGeneration = get().sourceGeneration + 1;
-        set({ sourceGeneration, loading: true, error: null });
-        try {
-          const doc = await PdfDocument.open(file.bytes, password);
-          if (get().sourceGeneration !== sourceGeneration) {
-            doc.dispose();
-            return;
-          }
-          let pages: PageInfo[];
-          try {
-            pages = doc.allPageInfos();
-          } catch (error) {
-            doc.dispose();
-            throw error;
-          }
-          get().doc?.dispose();
-          useHistoryStore.getState().clear();
-          const prevRevs = get().pageRevisions;
-          set({
-            doc,
-            file,
-            pages,
-            // Monotonic per page: a swapped document must repaint even when the
-            // page count and sizes are unchanged.
-            pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
-            revision: get().revision + 1,
-            dirty: false,
-            password,
-            synced: true,
-            loading: false,
-            error: null,
-            formScripts: false,
-            formScriptsHinted: false,
-          });
-        } catch (e) {
-          if (get().sourceGeneration !== sourceGeneration) return;
-          set({ loading: false });
-          throw e;
-        }
-      } finally {
-        mutationLease?.release();
+  async openBytes(file, password) {
+    const sourceGeneration = get().sourceGeneration + 1;
+    set({ sourceGeneration, loading: true, error: null });
+    try {
+      const doc = await PdfDocument.open(file.bytes, password);
+      if (get().sourceGeneration !== sourceGeneration) {
+        doc.dispose();
+        return;
       }
-    },
+      let pages: PageInfo[];
+      try {
+        pages = doc.allPageInfos();
+      } catch (error) {
+        doc.dispose();
+        throw error;
+      }
+      get().doc?.dispose();
+      useHistoryStore.getState().clear();
+      const prevRevs = get().pageRevisions;
+      set({
+        doc,
+        file,
+        pages,
+        // Monotonic per page: a swapped document must repaint even when the
+        // page count and sizes are unchanged.
+        pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
+        revision: get().revision + 1,
+        dirty: false,
+        password,
+        synced: true,
+        loading: false,
+        error: null,
+        formScripts: false,
+        formScriptsHinted: false,
+      });
+    } catch (e) {
+      if (get().sourceGeneration !== sourceGeneration) return;
+      set({ loading: false });
+      throw e;
+    }
+  },
 
-    async replaceBytes(bytes, password, assertCurrent, onCommitted) {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        const { file, doc: previous, sourceGeneration, loading } = get();
-        if (!file || !previous || loading) return null;
-        const pw =
-          password === undefined ? get().password : password === null ? undefined : password;
-        const doc = await PdfDocument.open(bytes, pw);
-        if (
-          get().sourceGeneration !== sourceGeneration ||
-          get().doc !== previous ||
-          !get().file ||
-          get().loading
-        ) {
-          doc.dispose();
-          return null;
-        }
-        let pages: PageInfo[];
-        try {
-          pages = doc.allPageInfos();
-          assertCurrent?.();
-        } catch (error) {
-          doc.dispose();
-          throw error;
-        }
-        previous.dispose();
-        const prevRevs = get().pageRevisions;
-        set({
-          doc,
-          file: { ...get().file!, bytes },
-          pages,
-          pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
-          revision: get().revision + 1,
-          password: pw,
-          synced: true,
-        });
-        onCommitted?.(doc);
-        return doc;
-      } finally {
-        mutationLease?.release();
-      }
-    },
+  async replaceBytes(bytes, password, assertCurrent, onCommitted) {
+    const { file, doc: previous, sourceGeneration, loading } = get();
+    if (!file || !previous || loading) return null;
+    const pw = password === undefined ? get().password : password === null ? undefined : password;
+    const doc = await PdfDocument.open(bytes, pw);
+    if (
+      get().sourceGeneration !== sourceGeneration ||
+      get().doc !== previous ||
+      !get().file ||
+      get().loading
+    ) {
+      doc.dispose();
+      return null;
+    }
+    let pages: PageInfo[];
+    try {
+      pages = doc.allPageInfos();
+      assertCurrent?.();
+    } catch (error) {
+      doc.dispose();
+      throw error;
+    }
+    previous.dispose();
+    const prevRevs = get().pageRevisions;
+    set({
+      doc,
+      file: { ...get().file!, bytes },
+      pages,
+      pageRevisions: pages.map((_, i) => (prevRevs[i] ?? 0) + 1),
+      revision: get().revision + 1,
+      password: pw,
+      synced: true,
+    });
+    onCommitted?.(doc);
+    return doc;
+  },
 
-    close() {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        get().doc?.dispose();
-        useHistoryStore.getState().clear();
-        set({
-          sourceGeneration: get().sourceGeneration + 1,
-          loading: false,
-          doc: null,
-          file: null,
-          pages: [],
-          pageRevisions: [],
-          dirty: false,
-          password: undefined,
-          synced: true,
-          error: null,
-          formScripts: false,
-          formScriptsHinted: false,
-        });
-      } finally {
-        mutationLease?.release();
-      }
-    },
+  close() {
+    get().doc?.dispose();
+    useHistoryStore.getState().clear();
+    set({
+      sourceGeneration: get().sourceGeneration + 1,
+      loading: false,
+      doc: null,
+      file: null,
+      pages: [],
+      pageRevisions: [],
+      dirty: false,
+      password: undefined,
+      synced: true,
+      error: null,
+      formScripts: false,
+      formScriptsHinted: false,
+    });
+  },
 
-    bump(pageIndex) {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        const { pageRevisions, revision, doc } = get();
-        if (pageIndex === undefined) {
-          doc?.invalidatePageInfo();
-          const pages = doc ? doc.allPageInfos() : [];
-          set({
-            revision: revision + 1,
-            pages,
-            pageRevisions: pages.map((_, i) => (pageRevisions[i] ?? 0) + 1),
-            dirty: true,
-            synced: false,
-          });
-          return;
-        }
-        const next = pageRevisions.slice();
-        next[pageIndex] = (next[pageIndex] ?? 0) + 1;
-        set({ pageRevisions: next, dirty: true, synced: false });
-      } finally {
-        mutationLease?.release();
-      }
-    },
+  bump(pageIndex) {
+    const { pageRevisions, revision, doc } = get();
+    if (pageIndex === undefined) {
+      doc?.invalidatePageInfo();
+      const pages = doc ? doc.allPageInfos() : [];
+      set({
+        revision: revision + 1,
+        pages,
+        pageRevisions: pages.map((_, i) => (pageRevisions[i] ?? 0) + 1),
+        dirty: true,
+        synced: false,
+      });
+      return;
+    }
+    const next = pageRevisions.slice();
+    next[pageIndex] = (next[pageIndex] ?? 0) + 1;
+    set({ pageRevisions: next, dirty: true, synced: false });
+  },
 
-    markPageChanged(pageIndex) {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        const next = get().pageRevisions.slice();
-        next[pageIndex] = (next[pageIndex] ?? 0) + 1;
-        set({ pageRevisions: next });
-      } finally {
-        mutationLease?.release();
-      }
-    },
+  markPageChanged(pageIndex) {
+    const next = get().pageRevisions.slice();
+    next[pageIndex] = (next[pageIndex] ?? 0) + 1;
+    set({ pageRevisions: next });
+  },
 
-    refreshPages() {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        const { doc, pageRevisions } = get();
-        if (!doc) return;
-        doc.invalidatePageInfo();
-        const pages = doc.allPageInfos();
-        set({
-          pages,
-          pageRevisions: pages.map((_, i) => pageRevisions[i] ?? 0),
-          revision: get().revision + 1,
-        });
-      } finally {
-        mutationLease?.release();
-      }
-    },
+  refreshPages() {
+    const { doc, pageRevisions } = get();
+    if (!doc) return;
+    doc.invalidatePageInfo();
+    const pages = doc.allPageInfos();
+    set({
+      pages,
+      pageRevisions: pages.map((_, i) => pageRevisions[i] ?? 0),
+      revision: get().revision + 1,
+    });
+  },
 
-    setDirty(dirty) {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        set({ dirty });
-      } finally {
-        mutationLease?.release();
-      }
-    },
+  setDirty(dirty) {
+    set({ dirty });
+  },
 
-    setFile(file) {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        set({ file });
-      } finally {
-        mutationLease?.release();
-      }
-    },
+  setFile(file) {
+    set({ file });
+  },
 
-    setFormScripts(formScripts) {
-      const mutationLease = pdfMutationGate.enter();
-      try {
-        set({ formScripts, formScriptsHinted: true });
-      } finally {
-        mutationLease?.release();
-      }
-    },
-  };
-});
+  setFormScripts(formScripts) {
+    set({ formScripts, formScriptsHinted: true });
+  },
+}));

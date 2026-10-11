@@ -2,17 +2,15 @@
 import type { AgentToolDef } from '@gladoffice/platform';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { captureImageToolsSession, type ImageToolEdit } from '@/app/editor/image-tools-session';
-import { runBytesOp } from '@/app/document/runDocumentOp';
+import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { openForEditing, readPage, serialize, type EditSession } from '@/engine/text/session';
 import { readImageObjectPixels, type ImagePixels } from '@/engine/text/util/imagePixels';
 import { NestedImageReplacement } from '@/engine/text/commands/NestedImageReplacement';
-import { ReplaceImageCommand } from '@/engine/text/commands/ReplaceImageCommand';
 import type { Affine } from '@/engine/text/types';
 import { readI32, withAlloc } from '@/engine/pdfium/memory';
 import { preparePdfPageOperation } from './page-operation-catalog';
-import { pageObjectNumbers, PdfAgentFailure, sameBytes } from './run-receipts';
-import type { PdfPageExecutorOptions } from './page-executor';
+import { PdfAgentFailure } from './page-executor';
 
 const MAX_IMAGE_PIXELS = 4 * 1024 * 1024;
 const page = { type: 'integer', minimum: 1 };
@@ -75,12 +73,6 @@ export type PdfImageOperation =
 interface ImageState {
   pixels: ImagePixels;
   matrix: Affine;
-}
-export interface PdfImageInverse {
-  kind: 'image';
-  pageObjectNumber: number;
-  before: ImageState;
-  after: ImageState;
 }
 
 export function preparePdfImageOperation(
@@ -152,7 +144,12 @@ function matrixMatches(a: Affine, b: Affine): boolean {
   return (Object.keys(a) as (keyof Affine)[]).every((key) => Math.abs(a[key] - b[key]) < 0.001);
 }
 function pixelsMatch(a: ImagePixels, b: ImagePixels): boolean {
-  return a.width === b.width && a.height === b.height && sameBytes(a.rgba, b.rgba);
+  return (
+    a.width === b.width &&
+    a.height === b.height &&
+    a.rgba.length === b.rgba.length &&
+    a.rgba.every((byte, index) => byte === b.rgba[index])
+  );
 }
 function readPixels(session: EditSession, index: number, pointer: number): ImagePixels {
   const size = pixelSize(session, pointer);
@@ -210,22 +207,18 @@ export async function readPdfImages(indices: number[], assertCurrent: () => void
   }
 }
 
-export async function executePdfImage(
+/** Edit one image in an isolated editing session; the saved output is checked before commit. */
+export function executePdfImage(
   operation: Extract<PdfImageOperation, { kind: 'edit' }>,
-  options: PdfPageExecutorOptions,
-): Promise<{ applied: boolean; output: string }> {
-  const { assertCurrent } = options;
-  assertCurrent();
+  guard: DocumentOpGuard & { assertCurrent(): void },
+): Promise<boolean> {
+  const { assertCurrent } = guard;
   const captured = useDocumentStore.getState();
-  let inverse: PdfImageInverse | undefined;
-  let preparationError: unknown;
-  const applied = await runBytesOp(
+  return runBytesOp(
     'editImage',
     async (bytes) => {
       let session: EditSession | undefined;
       try {
-        const numbers = await pageObjectNumbers(bytes, assertCurrent);
-        assertCurrent();
         session = await openForEditing(bytes, captured.password);
         assertCurrent();
         readPage(session.store, operation.index);
@@ -289,83 +282,14 @@ export async function executePdfImage(
             );
           if (matches.length !== 1)
             throw new PdfAgentFailure('unsupported', 'The saved image target is ambiguous');
-          inverse = { kind: 'image', pageObjectNumber: numbers[operation.index]!, before, after };
         } finally {
           dispose(reopened);
         }
         return output;
-      } catch (error) {
-        preparationError = error;
-        throw error;
       } finally {
         if (session) dispose(session);
       }
     },
-    {
-      assertCurrent,
-      onCommitted: (commit) => {
-        if (!inverse) throw new Error('The image inverse was not prepared');
-        const stamp = {
-          ...options.expected,
-          revision: JSON.stringify([
-            captured.revision + 1,
-            commit.document
-              .allPageInfos()
-              .map((_, index) => (captured.pageRevisions[index] ?? 0) + 1),
-          ]),
-        };
-        options.onCommitted(commit, inverse, stamp);
-      },
-    },
+    guard,
   );
-  if (preparationError) throw preparationError;
-  return {
-    applied,
-    output: applied ? 'Applied the PDF image operation.' : 'The PDF image was not changed.',
-  };
-}
-
-export async function undoPdfImage(
-  bytes: Uint8Array,
-  inverse: PdfImageInverse,
-  password: string | undefined,
-  assertCurrent: () => void,
-): Promise<Uint8Array> {
-  const numbers = await pageObjectNumbers(bytes, assertCurrent);
-  assertCurrent();
-  const index = numbers.indexOf(inverse.pageObjectNumber);
-  if (index < 0) throw new PdfAgentFailure('conflict', 'The image page was removed');
-  const session = await openForEditing(bytes, password);
-  try {
-    assertCurrent();
-    readPage(session.store, index);
-    const matches = session.doc
-      .page(index)
-      .images.filter(
-        (image) =>
-          !image.locked &&
-          matrixMatches(image.matrix, inverse.after.matrix) &&
-          pixelsMatch(readPixels(session, index, image.pdfiumObjPtr), inverse.after.pixels),
-      );
-    if (matches.length !== 1)
-      throw new PdfAgentFailure('conflict', 'The edited image was replaced, changed or duplicated');
-    try {
-      session.store.dispatch(
-        new ReplaceImageCommand({
-          pageIndex: index,
-          imageId: matches[0]!.id,
-          image: inverse.before.pixels,
-          matrix: inverse.before.matrix,
-          requireSuccess: true,
-        }),
-      );
-    } catch {
-      throw new PdfAgentFailure('conflict', 'The image structure cannot be safely restored');
-    }
-    const output = await serialize(session.doc);
-    assertCurrent();
-    return output;
-  } finally {
-    dispose(session);
-  }
 }

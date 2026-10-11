@@ -6,13 +6,11 @@ import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
 import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
-import { annotationActions } from '@/app/annotations/annotationActions';
-import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { createPdfAgentSurface, type PdfAgentSurface } from '@/app/ai/agent-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 
-let surface: ReturnType<typeof createPdfAgentSurface> | undefined;
+let surface: PdfAgentSurface | undefined;
 afterEach(() => {
   surface?.dispose();
   surface = undefined;
@@ -51,22 +49,11 @@ async function setup(nested = false, singular = false) {
   image.store.clearDocument();
   image.pdf.dispose();
   await useDocumentStore.getState().openBytes({ name: 'image.pdf', bytes });
-  surface = createPdfAgentSurface({ sessionId: 'images' });
-  await surface.setAccess({ generation: 1, available: true });
-  const context = await surface.inspect({ requestId: 'inspect', sessionId: 'images' });
-  if (!context.ok) throw new Error(context.message);
-  await surface.beginRun({
-    requestId: 'begin',
-    sessionId: 'images',
-    runId: 'run',
-    contextId: context.value.contextId,
-    expected: context.value.stamp,
-    policyRevision: context.value.manifest.policyRevision,
-    accessGeneration: 1,
-    attachmentIds: [],
-  });
-  return context.value;
+  surface = createPdfAgentSurface();
+  await surface.beginRun({ runId: 'run', attachmentIds: [] });
 }
+const execute = (name: string, input: Record<string, unknown>) =>
+  surface!.execute({ runId: 'run', call: { id: name, name, input } });
 async function savedImage() {
   const session = await openForEditing(useDocumentStore.getState().file!.bytes);
   try {
@@ -89,23 +76,14 @@ it.each(
 )(
   'PDF agent image $kind nested=$nested uses real commands and saves exact pixels',
   async ({ kind, nested }) => {
-    const context = await setup(nested);
+    await setup(nested);
     const input =
       kind === 'crop'
         ? { page: 1, imageIndex: 0, rect: { x: 1, y: 1, width: 2, height: 2 } }
         : { page: 1, imageIndex: 0, value: kind === 'opacity' ? 50 : 0 };
-    expect(
-      await surface!.execute({
-        requestId: 'edit',
-        sessionId: 'images',
-        runId: 'run',
-        operationId: 'edit',
-        expected: context.stamp,
-        call: { id: 'edit', name: `pdf_image_${kind}`, input },
-      }),
-    ).toMatchObject({
+    expect(await execute(`pdf_image_${kind}`, input)).toMatchObject({
       ok: true,
-      value: { receipts: [expect.objectContaining({ undo: 'selective' })] },
+      value: { mutated: true },
     });
     const after = await savedImage();
     if (kind === 'opacity')
@@ -121,72 +99,30 @@ it.each(
       expect(after.pixels.rgba[3]).toBe(0);
       expect(after.pixels.rgba[23]).toBe(255);
     }
-    await surface!.endRun({
-      requestId: 'end',
-      sessionId: 'images',
-      runId: 'run',
-      outcome: 'finished',
-    });
-    await annotationActions.create(
-      0,
-      {
-        subtype: ANNOT.TEXT,
-        contents: 'Manual note',
-        rect: { left: 300, bottom: 100, right: 320, top: 120 },
-      },
-      false,
-    );
-    const current = await surface!.inspect({ requestId: 'current', sessionId: 'images' });
-    if (!current.ok) throw new Error(current.message);
-    expect(
-      await surface!.undo({
-        requestId: 'undo',
-        sessionId: 'images',
-        target: { runId: 'run' },
-        expected: current.value.stamp,
-      }),
-    ).toMatchObject({ ok: true, value: { status: 'undone' } });
+    await surface!.endRun({ runId: 'run' });
+    expect(await surface!.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
     expect((await savedImage()).pixels.rgba).toEqual(pixels);
-    expect(
-      readAnnotations(useDocumentStore.getState().doc!, 0).some(
-        (note) => note.contents === 'Manual note',
-      ),
-    ).toBe(true);
   },
 );
 
 it('PDF agent nested form image tools validate native support before advertising an editable target', async () => {
-  const context = await setup(true);
+  await setup(true);
   const before = useDocumentStore.getState().file;
-  const listing = await surface!.execute({
-    requestId: 'list',
-    sessionId: 'images',
-    runId: 'run',
-    operationId: 'list',
-    expected: context.stamp,
-    call: { id: 'list', name: 'pdf_images_list', input: { pages: [1] } },
-  });
+  const listing = await execute('pdf_images_list', { pages: [1] });
   expect(listing).toMatchObject({ ok: true });
   if (listing.ok)
-    expect(JSON.parse(listing.value.execution.output).images).toEqual([
+    expect(JSON.parse(listing.value.output).images).toEqual([
       expect.objectContaining({ editable: true }),
     ]);
-  expect(
-    await surface!.execute({
-      requestId: 'edit',
-      sessionId: 'images',
-      runId: 'run',
-      operationId: 'edit',
-      expected: context.stamp,
-      call: { id: 'edit', name: 'pdf_image_opacity', input: { page: 1, imageIndex: 0, value: 50 } },
-    }),
-  ).toMatchObject({ ok: true });
+  expect(await execute('pdf_image_opacity', { page: 1, imageIndex: 0, value: 50 })).toMatchObject({
+    ok: true,
+  });
   expect(useDocumentStore.getState().file).not.toBe(before);
   expect(useHistoryStore.getState().past).toHaveLength(1);
 });
 
 it('PDF image staging cannot commit after the captured source changes', async () => {
-  const context = await setup();
+  await setup();
   const replacement = await makeFixture('text');
   const open = PdfDocument.open;
   let called = false;
@@ -198,35 +134,18 @@ it('PDF image staging cannot commit after the captured source changes', async ()
     }
     return doc;
   });
-  expect(
-    await surface!.execute({
-      requestId: 'edit',
-      sessionId: 'images',
-      runId: 'run',
-      operationId: 'edit',
-      expected: context.stamp,
-      call: { id: 'edit', name: 'pdf_image_opacity', input: { page: 1, imageIndex: 0, value: 50 } },
-    }),
-  ).toMatchObject({ ok: false, code: 'stale' });
+  expect(await execute('pdf_image_opacity', { page: 1, imageIndex: 0, value: 50 })).toMatchObject({
+    ok: false,
+    code: 'stale',
+  });
   expect(useDocumentStore.getState().file!.bytes).toEqual(replacement);
   expect(useHistoryStore.getState().past).toHaveLength(0);
 });
 
 it('PDF nested image singular transforms fail without a source or history change', async () => {
-  const context = await setup(true, true);
+  await setup(true, true);
   const before = useDocumentStore.getState().file;
-  const result = await surface!.execute({
-    requestId: 'singular',
-    sessionId: 'images',
-    runId: 'run',
-    operationId: 'singular',
-    expected: context.stamp,
-    call: {
-      id: 'singular',
-      name: 'pdf_image_opacity',
-      input: { page: 1, imageIndex: 0, value: 50 },
-    },
-  });
+  const result = await execute('pdf_image_opacity', { page: 1, imageIndex: 0, value: 50 });
   expect(result).toMatchObject({ ok: false, code: 'unsupported' });
   expect(useDocumentStore.getState().file).toBe(before);
   expect(useHistoryStore.getState().past).toHaveLength(0);

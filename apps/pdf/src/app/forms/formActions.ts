@@ -295,7 +295,7 @@ export const formActions = {
             if (!outcome.accepted) throw new DocumentOpCancelled();
           }
         },
-        { assertCurrent, onCommitted: guard.onCommitted },
+        { assertCurrent, onCommitted: guard.onCommitted, run: guard.run },
       );
       if (useDocumentStore.getState().sourceGeneration === captured.sourceGeneration) {
         report(outcome);

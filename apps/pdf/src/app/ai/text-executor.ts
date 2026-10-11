@@ -1,22 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
-import { PdfDocument } from '@/engine/pdfium/document';
-import { withAlloc, readF64 } from '@/engine/pdfium/memory';
-import { withTextPage } from '@/engine/pdfium/text';
-import { listRedactions } from '@/engine/pdfium/redact';
-import {
-  prepareRedactionInverse,
-  type RedactionInverseSnapshot,
-} from '@/engine/pdfdoc/page-tools-redaction-inverse';
+import { redactExactText } from '@/engine/pdfdoc/page-tools-redaction';
 import { PdfError } from '@/engine/errors';
-import { runBytesOp } from '@/app/document/runDocumentOp';
+import { runBytesOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { ensureFontsForText } from '@/engine/fonts/fallback';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
-import type { TextRunSnapshot } from '@/engine/text/types';
-import { pageObjectNumbers, PdfAgentFailure, type PdfInverse } from './run-receipts';
-import type { PdfPageExecutorOptions } from './page-executor';
+import { PdfAgentFailure } from './page-executor';
 
 export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
   {
@@ -47,22 +38,33 @@ export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
   },
 ];
 
+export const PDF_REDACTION_TOOLS: readonly AgentToolDef[] = [
+  {
+    name: 'pdf_redact_text',
+    description:
+      'Permanently remove one unique occurrence of exact text on a one-based page from the working PDF. Refuses other pending redactions and signed documents. Never saves or exports.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        page: { type: 'integer', minimum: 1 },
+        find: { type: 'string', minLength: 1, maxLength: 4096 },
+      },
+      required: ['page', 'find'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'pdf_redact_selection',
+    description:
+      'Permanently remove only the exact user-captured text from the working PDF. Refuses ambiguous scopes, other pending redactions and signed documents. Never saves or exports.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  },
+];
+
 export interface PdfTextOperation {
   index: number;
   find: string;
   replacement: string;
-}
-export interface PdfTextAnchor {
-  text: string;
-  fontSize: number;
-  fill: TextRunSnapshot['fill'];
-  matrix: TextRunSnapshot['matrix'];
-}
-export interface PdfTextInverse {
-  kind: 'text';
-  pageObjectNumber: number;
-  before: string;
-  after: PdfTextAnchor;
 }
 
 export function preparePdfTextOperation(
@@ -94,33 +96,23 @@ export function preparePdfTextOperation(
   return { index: (page as number) - 1, find, replacement: input.replacement };
 }
 
-function anchor(run: TextRunSnapshot): PdfTextAnchor {
-  return {
-    text: run.text,
-    fontSize: run.fontSize,
-    fill: { ...run.fill },
-    matrix: { ...run.matrix },
-  };
-}
-function anchorMatches(run: TextRunSnapshot, expected: PdfTextAnchor): boolean {
-  return (
-    run.text === expected.text &&
-    run.fontSize === expected.fontSize &&
-    JSON.stringify(run.fill) === JSON.stringify(expected.fill) &&
-    (Object.keys(expected.matrix) as (keyof typeof expected.matrix)[]).every(
-      (key) => Math.abs(run.matrix[key] - expected.matrix[key]) < 0.001,
-    )
-  );
+export function preparePdfRedaction(
+  input: Record<string, unknown>,
+  count: number,
+  selection?: { text: string; pages: number[] } | null,
+): PdfTextOperation {
+  if (Object.keys(input).sort().join(',') !== (selection ? '' : 'find,page'))
+    throw new PdfAgentFailure('invalid', 'Supply the exact redaction arguments');
+  return preparePdfTextOperation({ ...input, replacement: '' }, count, selection);
 }
 
-/** Apply existing text commands only to an isolated editing session until adoption. */
-async function stageText(
+/** Replace the text in an isolated editing session with the editor's own command. */
+async function replaceText(
   bytes: Uint8Array,
   operation: PdfTextOperation,
   password: string | undefined,
   assertCurrent: () => void,
-  expected?: PdfTextAnchor,
-): Promise<{ bytes: Uint8Array; before: string; after: string }> {
+): Promise<Uint8Array> {
   await ensureFontsForText(operation.replacement);
   assertCurrent();
   const session = await openForEditing(bytes, password);
@@ -132,288 +124,59 @@ async function stageText(
     if (
       matches.length !== 1 ||
       !run ||
-      run.text.indexOf(operation.find) !== run.text.lastIndexOf(operation.find) ||
-      (expected && !anchorMatches(run, expected))
+      run.text.indexOf(operation.find) !== run.text.lastIndexOf(operation.find)
     )
       throw new PdfAgentFailure(
-        expected ? 'conflict' : 'unsupported',
-        'The text target is missing, ambiguous, changed or spans multiple runs',
+        'unsupported',
+        'The text target is missing, ambiguous or spans multiple runs',
       );
     const nextText = run.text.replace(operation.find, operation.replacement);
-    if (nextText === run.text) return { bytes, before: run.text, after: nextText };
-    assertCurrent();
-    session.store.history.breakCoalescing();
+    if (nextText === run.text) return bytes;
     session.store.dispatch(
       new EditTextCommand({ pageIndex: operation.index, runId: run.id, nextText }),
     );
-    const updated = session.doc.page(operation.index).findRun(run.id);
-    if (updated?.text !== nextText)
+    if (session.doc.page(operation.index).findRun(run.id)?.text !== nextText)
       throw new PdfAgentFailure('unsupported', 'The text editor could not apply this replacement');
     const output = await serialize(session.doc);
     assertCurrent();
-    return { bytes: output, before: run.text, after: nextText };
+    return output;
   } finally {
     session.store.clearDocument();
     session.pdf.dispose();
   }
 }
 
-async function savedTextAnchor(
-  bytes: Uint8Array,
-  index: number,
-  text: string,
-  password: string | undefined,
-  assertCurrent: () => void,
-): Promise<PdfTextAnchor> {
-  const session = await openForEditing(bytes, password);
-  try {
-    assertCurrent();
-    const matches = readPage(session.store, index).runs.filter((run) => run.text === text);
-    if (matches.length !== 1)
-      throw new PdfAgentFailure(
-        'unsupported',
-        'The saved replacement has no unique editable identity',
-      );
-    return anchor(matches[0]!);
-  } finally {
-    session.store.clearDocument();
-    session.pdf.dispose();
-  }
-}
-
-export async function executePdfTextOperation(
+export function executePdfTextOperation(
   operation: PdfTextOperation,
-  options: PdfPageExecutorOptions,
-): Promise<{ applied: boolean; output: string }> {
-  const { assertCurrent } = options;
-  assertCurrent();
-  const captured = useDocumentStore.getState();
-  let inverse: PdfInverse | undefined;
-  let preparationError: unknown;
-  const applied = await runBytesOp(
+  guard: DocumentOpGuard & { assertCurrent(): void },
+): Promise<boolean> {
+  const { password } = useDocumentStore.getState();
+  return runBytesOp(
     'editText',
+    (bytes) => replaceText(bytes, operation, password, guard.assertCurrent),
+    guard,
+  );
+}
+
+export function executePdfRedaction(
+  operation: PdfTextOperation,
+  guard: DocumentOpGuard & { assertCurrent(): void },
+): Promise<boolean> {
+  const { password } = useDocumentStore.getState();
+  return runBytesOp(
+    'redactApply',
     async (bytes) => {
       try {
-        const numbers = await pageObjectNumbers(bytes, assertCurrent);
-        assertCurrent();
-        const staged = await stageText(bytes, operation, captured.password, assertCurrent);
-        assertCurrent();
-        if (staged.bytes === bytes) return bytes;
-        const after = await savedTextAnchor(
-          staged.bytes,
-          operation.index,
-          staged.after,
-          captured.password,
-          assertCurrent,
-        );
-        assertCurrent();
-        const savedNumbers = await pageObjectNumbers(staged.bytes, assertCurrent);
-        if (savedNumbers[operation.index] !== numbers[operation.index])
-          throw new PdfAgentFailure('unsupported', 'The text editor replaced the page identity');
-        inverse = {
-          kind: 'text',
-          pageObjectNumber: numbers[operation.index]!,
-          before: staged.before,
-          after,
-        };
-        return staged.bytes;
+        const output = await redactExactText(bytes, operation.index, operation.find, password);
+        guard.assertCurrent();
+        return output;
       } catch (error) {
-        preparationError = error;
+        // The engine's refusals are application-written messages.
+        if (error instanceof PdfError && error.code === 'UNSUPPORTED')
+          throw new PdfAgentFailure('unsupported', error.message);
         throw error;
       }
     },
-    {
-      assertCurrent,
-      onCommitted: (commit) => {
-        if (!inverse) throw new Error('The text inverse was not prepared');
-        const stamp = {
-          ...options.expected,
-          revision: JSON.stringify([
-            captured.revision + 1,
-            commit.document
-              .allPageInfos()
-              .map((_, index) => (captured.pageRevisions[index] ?? 0) + 1),
-          ]),
-        };
-        options.onCommitted(commit, inverse, stamp);
-      },
-    },
+    guard,
   );
-  if (preparationError) throw preparationError;
-  return {
-    applied,
-    output: applied ? 'Applied the scoped PDF text replacement.' : 'The PDF text was not changed.',
-  };
-}
-
-export async function undoPdfText(
-  bytes: Uint8Array,
-  inverse: PdfTextInverse,
-  password: string | undefined,
-  assertCurrent: () => void,
-): Promise<Uint8Array> {
-  const numbers = await pageObjectNumbers(bytes, assertCurrent);
-  assertCurrent();
-  const index = numbers.indexOf(inverse.pageObjectNumber);
-  if (index < 0) throw new PdfAgentFailure('conflict', 'The edited text page was removed');
-  const staged = await stageText(
-    bytes,
-    { index, find: inverse.after.text, replacement: inverse.before },
-    password,
-    assertCurrent,
-    inverse.after,
-  );
-  assertCurrent();
-  return staged.bytes;
-}
-
-export const PDF_REDACTION_TOOLS: readonly AgentToolDef[] = [
-  {
-    name: 'pdf_redact_text',
-    description:
-      'Permanently remove one unique occurrence of exact text on a one-based page from the working PDF. Refuses other pending redactions and unsupported protected documents. Selective undo preserves unrelated later edits. Never saves or exports.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        page: { type: 'integer', minimum: 1 },
-        find: { type: 'string', minLength: 1, maxLength: 4096 },
-      },
-      required: ['page', 'find'],
-      additionalProperties: false,
-    },
-  },
-  {
-    name: 'pdf_redact_selection',
-    description:
-      'Permanently remove only the exact user-captured text from the working PDF. Refuses ambiguous scopes, other pending redactions and unsupported protected documents. Selective undo preserves unrelated later edits. Never saves or exports.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-  },
-];
-
-export function preparePdfRedaction(
-  input: Record<string, unknown>,
-  count: number,
-  selection?: { text: string; pages: number[] } | null,
-): PdfTextOperation {
-  if (Object.keys(input).sort().join(',') !== (selection ? '' : 'find,page'))
-    throw new PdfAgentFailure('invalid', 'Supply the exact redaction arguments');
-  return preparePdfTextOperation({ ...input, replacement: '' }, count, selection);
-}
-
-export async function executePdfRedaction(
-  operation: PdfTextOperation,
-  options: PdfPageExecutorOptions,
-): Promise<{ applied: boolean; output: string }> {
-  const { assertCurrent } = options;
-  assertCurrent();
-  const captured = useDocumentStore.getState();
-  let preparationError: unknown;
-  let inverse: RedactionInverseSnapshot | undefined;
-  const applied = await runBytesOp(
-    'redactApply',
-    async (bytes) => {
-      const doc = await PdfDocument.open(bytes, captured.password);
-      try {
-        assertCurrent();
-        if (listRedactions(doc).length)
-          throw new PdfAgentFailure(
-            'conflict',
-            'Apply or remove the existing manual redaction marks first',
-          );
-        const quads = withTextPage(doc, operation.index, (textPage) => {
-          const characters: { index: number; start: number; text: string }[] = [];
-          let text = '';
-          for (let index = 0; index < doc.m.FPDFText_CountChars(textPage); index++) {
-            const unicode = doc.m.FPDFText_GetUnicode(textPage, index);
-            if (!unicode || unicode > 0x10ffff) continue;
-            const character = String.fromCodePoint(unicode);
-            characters.push({ index, start: text.length, text: character });
-            text += character;
-          }
-          const start = text.indexOf(operation.find);
-          if (start < 0 || start !== text.lastIndexOf(operation.find))
-            throw new PdfAgentFailure('conflict', 'The redaction text is missing or ambiguous');
-          const end = start + operation.find.length;
-          return withAlloc(doc.m, 32, (ptr) =>
-            characters
-              .filter((character) => character.start >= start && character.start < end)
-              .flatMap((character) => {
-                if (!character.text.trim()) return [];
-                if (
-                  !doc.m.FPDFText_GetCharBox(
-                    textPage,
-                    character.index,
-                    ptr,
-                    ptr + 8,
-                    ptr + 16,
-                    ptr + 24,
-                  )
-                )
-                  throw new PdfAgentFailure(
-                    'unsupported',
-                    'A selected character has no redaction geometry',
-                  );
-                const rect = {
-                  left: readF64(doc.m, ptr),
-                  right: readF64(doc.m, ptr + 8),
-                  bottom: readF64(doc.m, ptr + 16),
-                  top: readF64(doc.m, ptr + 24),
-                };
-                if (rect.left >= rect.right || rect.bottom >= rect.top)
-                  throw new PdfAgentFailure(
-                    'unsupported',
-                    'The selected character geometry is empty',
-                  );
-                return [rect];
-              }),
-          );
-        });
-        if (!quads.length)
-          throw new PdfAgentFailure('invalid', 'There is no visible selected text to redact');
-        assertCurrent();
-        doc.dispose();
-        const output = await prepareRedactionInverse(
-          bytes,
-          { pageIndex: operation.index, quads, text: operation.find },
-          captured.password,
-          assertCurrent,
-        );
-        assertCurrent();
-        inverse = output.snapshot;
-        return output.bytes;
-      } catch (error) {
-        preparationError =
-          error instanceof PdfError && error.code === 'UNSUPPORTED'
-            ? new PdfAgentFailure(
-                'unsupported',
-                'The selected redaction cannot be safely restored on this document',
-              )
-            : error;
-        throw preparationError;
-      } finally {
-        doc.dispose();
-      }
-    },
-    {
-      assertCurrent,
-      onCommitted: (commit) => {
-        if (!inverse) throw new Error('Committed redaction has no inverse snapshot');
-        const stamp = {
-          ...options.expected,
-          revision: JSON.stringify([
-            captured.revision + 1,
-            commit.document
-              .allPageInfos()
-              .map((_, index) => (captured.pageRevisions[index] ?? 0) + 1),
-          ]),
-        };
-        options.onCommitted(commit, { kind: 'redaction', snapshot: inverse }, stamp);
-      },
-    },
-  );
-  if (preparationError) throw preparationError;
-  return {
-    applied,
-    output: applied ? 'Redacted the captured PDF text.' : 'The PDF text was not changed.',
-  };
 }

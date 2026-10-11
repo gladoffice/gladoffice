@@ -1,11 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 // Modified by GladOffice.
-import {
-  MutationReservedError,
-  type MutationGate,
-  type MutationLease,
-} from '@/engine/mutation-reservation';
 import { EditorDocument } from '@/engine/text/model/EditorDocument';
 import { HistoryStack } from '@/engine/text/store/HistoryStack';
 import { Selection } from '@/engine/text/store/Selection';
@@ -123,17 +118,12 @@ export class EditorStore {
   /** File awaiting a password retry; held off the view state (not serialisable). */
   private _pendingPasswordFile: File | null = null;
 
-  constructor(private readonly mutationGate?: MutationGate) {
-    this.history = new HistoryStack(undefined, mutationGate);
+  constructor() {
+    this.history = new HistoryStack();
     this.selection = new Selection();
     this.doc = null;
     this.state = INITIAL;
     this.listeners = new Set();
-  }
-
-  /** Live-session readers can populate native objects; hold the same optional authority. */
-  enterMutation(): MutationLease | undefined {
-    return this.mutationGate?.enter();
   }
 
   get document(): EditorDocument | null {
@@ -214,49 +204,39 @@ export class EditorStore {
   // Switch how source text is clustered into runs (Auto = detect paragraphs,
   // Line = one run per source line).
   setGroupingMode(mode: GroupingMode): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      if (this.state.groupingMode === mode) return;
-      const doc = this.doc;
-      if (!doc) {
-        this.patch({ groupingMode: mode });
-        return;
-      }
-      // Re-reading rebuilds run IDs, so the undo history can't survive the switch
-      // and is cleared.
-      const wasDirty = this.isDirty();
-      // Flushes first: the rebuilt runs must reflect the user's current edits.
-      this.repopulateAllPages(doc, mode);
-      this.history.clear();
-      this.savedTop = null;
-      this.bakedDirty = wasDirty;
-      this.selection.clear();
-      const pages: PageSnapshot[] = this.state.pages.map((p) => {
-        const live = doc.page(p.pageIndex);
-        if (!live.loaded) return p;
-        return {
-          ...p,
-          revision: live.revision,
-          runs: live.runs.map((r) => r.snapshot()),
-          images: live.images.map((img) => img.snapshot()),
-          // Regrouping re-populates the page, which re-reads its annotations.
-          annotations: live.annotations,
-        };
-      });
-      this.patch({ groupingMode: mode, pages, dirty: this.isDirty() });
-    } finally {
-      mutationLease?.release();
+    if (this.state.groupingMode === mode) return;
+    const doc = this.doc;
+    if (!doc) {
+      this.patch({ groupingMode: mode });
+      return;
     }
+    // Re-reading rebuilds run IDs, so the undo history can't survive the switch
+    // and is cleared.
+    const wasDirty = this.isDirty();
+    // Flushes first: the rebuilt runs must reflect the user's current edits.
+    this.repopulateAllPages(doc, mode);
+    this.history.clear();
+    this.savedTop = null;
+    this.bakedDirty = wasDirty;
+    this.selection.clear();
+    const pages: PageSnapshot[] = this.state.pages.map((p) => {
+      const live = doc.page(p.pageIndex);
+      if (!live.loaded) return p;
+      return {
+        ...p,
+        revision: live.revision,
+        runs: live.runs.map((r) => r.snapshot()),
+        images: live.images.map((img) => img.snapshot()),
+        // Regrouping re-populates the page, which re-reads its annotations.
+        annotations: live.annotations,
+      };
+    });
+    this.patch({ groupingMode: mode, pages, dirty: this.isDirty() });
   }
 
   /** Begin a load and return a token. */
   beginLoad(): number {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      return ++this.loadToken;
-    } finally {
-      mutationLease?.release();
-    }
+    return ++this.loadToken;
   }
 
   isCurrentLoad(token: number): boolean {
@@ -264,45 +244,31 @@ export class EditorStore {
   }
 
   async setDocument(doc: EditorDocument, initialDirty = false): Promise<void> {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      this.disposeDocumentIfAny();
-      resetCharcodeCaches();
-      this.doc = doc;
-      this.history.clear();
-      this.savedTop = null;
-      this.bakedDirty = initialDirty;
-      this.selection.clear();
-      pageGuides.clear();
-      this._pendingPasswordFile = null;
-      this.patch({
-        hasDocument: true,
-        pageCount: doc.pageCount,
-        pages: [],
-        dirty: initialDirty,
-        loading: false,
-        firstPageRendered: false,
-        error: null,
-        passwordPrompt: null,
-      });
-    } finally {
-      mutationLease?.release();
-    }
+    this.disposeDocumentIfAny();
+    resetCharcodeCaches();
+    this.doc = doc;
+    this.history.clear();
+    this.savedTop = null;
+    this.bakedDirty = initialDirty;
+    this.selection.clear();
+    pageGuides.clear();
+    this._pendingPasswordFile = null;
+    this.patch({
+      hasDocument: true,
+      pageCount: doc.pageCount,
+      pages: [],
+      dirty: initialDirty,
+      loading: false,
+      firstPageRendered: false,
+      error: null,
+      passwordPrompt: null,
+    });
   }
 
-  /** Detach only an obsolete captured model after a private reserved byte adoption. */
-  detachReserved(expected: EditorDocument, token: MutationLease): void {
-    if (
-      !this.mutationGate?.ownsReservation(token) ||
-      this.doc !== expected ||
-      !expected.hostDocument
-    )
-      throw new MutationReservedError();
-    // Remove the live reference before any notification. Native disposal is a
-    // separately retryable task owned by the prepared transaction.
-    this.doc = null;
-    this.history.clearReserved(token);
+  clearDocument(): void {
+    this.disposeDocumentIfAny();
     resetCharcodeCaches();
+    this.history.clear();
     this.savedTop = null;
     this.bakedDirty = false;
     this.selection.clear();
@@ -311,62 +277,30 @@ export class EditorStore {
     this.notify();
   }
 
-  clearDocument(): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      this.disposeDocumentIfAny();
-      resetCharcodeCaches();
-      this.history.clear();
-      this.savedTop = null;
-      this.bakedDirty = false;
-      this.selection.clear();
-      this._pendingPasswordFile = null;
-      this.state = INITIAL;
-      this.notify();
-    } finally {
-      mutationLease?.release();
-    }
-  }
-
   /** Mark the current edit state as saved; clears the dirty indicator. */
   savedPosition(): Command | null {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      this.history.breakCoalescing();
-      return this.history.peekUndo();
-    } finally {
-      mutationLease?.release();
-    }
+    this.history.breakCoalescing();
+    return this.history.peekUndo();
   }
 
   markSaved(position?: Command | null): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      // Break the coalesce burst so a post-save keystroke is a new dirtying step.
-      this.history.breakCoalescing();
-      const saved = position === undefined ? this.history.peekUndo() : position;
-      this.savedTop = saved;
-      this.bakedDirty = false;
-      this.patch({ dirty: this.isDirty() });
-    } finally {
-      mutationLease?.release();
-    }
+    // Break the coalesce burst so a post-save keystroke is a new dirtying step.
+    this.history.breakCoalescing();
+    const saved = position === undefined ? this.history.peekUndo() : position;
+    this.savedTop = saved;
+    this.bakedDirty = false;
+    this.patch({ dirty: this.isDirty() });
   }
 
   /** Apply a command via the history stack, re-snapshot, and notify. */
   dispatch(cmd: Command): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      if (!this.doc) return;
-      const order = captureTextOrder(this.doc);
-      this.history.execute(cmd, this.doc);
-      restoreTextOrder(this.doc, order);
-      this.resnapshot();
-      this.patch({ dirty: this.isDirty() });
-      this.schedulePositionRefresh();
-    } finally {
-      mutationLease?.release();
-    }
+    if (!this.doc) return;
+    const order = captureTextOrder(this.doc);
+    this.history.execute(cmd, this.doc);
+    restoreTextOrder(this.doc, order);
+    this.resnapshot();
+    this.patch({ dirty: this.isDirty() });
+    this.schedulePositionRefresh();
   }
 
   private schedulePositionRefresh(): void {
@@ -385,29 +319,23 @@ export class EditorStore {
     const delay = Math.min(POSITION_REFRESH_MS, Math.max(0, POSITION_REFRESH_MAX_STALL_MS - since));
     this.positionRefreshTimer = window.setTimeout(() => {
       this.positionRefreshTimer = null;
-      if (this.mutationGate?.reserved) return;
-      const mutationLease = this.mutationGate?.enter();
-      try {
-        this.lastPositionRefreshAt = Date.now();
-        const doc = this.doc;
-        if (!doc) return;
-        const changedByPage = new Map<number, Set<TextRun>>();
-        for (const page of doc.loadedPages()) {
-          try {
-            // Positions only. `PdfiumModelSync.resyncPage` re-reads the whole
-            // page and would give identity-preserved RUNS too, but it re-runs
-            // grouping, font registration and the annotation walk on every tick
-            // for no gain while only positions may safely be adopted mid-edit.
-            const changed = PdfiumTextReader.recapturePositions(doc, page);
-            if (changed.size > 0) changedByPage.set(page.index, changed);
-          } catch {
-            continue;
-          }
+      this.lastPositionRefreshAt = Date.now();
+      const doc = this.doc;
+      if (!doc) return;
+      const changedByPage = new Map<number, Set<TextRun>>();
+      for (const page of doc.loadedPages()) {
+        try {
+          // Positions only. `PdfiumModelSync.resyncPage` re-reads the whole
+          // page and would give identity-preserved RUNS too, but it re-runs
+          // grouping, font registration and the annotation walk on every tick
+          // for no gain while only positions may safely be adopted mid-edit.
+          const changed = PdfiumTextReader.recapturePositions(doc, page);
+          if (changed.size > 0) changedByPage.set(page.index, changed);
+        } catch {
+          continue;
         }
-        if (changedByPage.size > 0) this.refreshRunSnapshots(changedByPage);
-      } finally {
-        mutationLease?.release();
       }
+      if (changedByPage.size > 0) this.refreshRunSnapshots(changedByPage);
     }, delay);
   }
 
@@ -415,17 +343,12 @@ export class EditorStore {
   // The debounced refresh above calls the same thing; this is the un-debounced
   // entry point for callers that need it now (and for measuring its cost).
   resyncPage(pageIndex: number): ModelSyncResult | null {
-    const mutationLease = this.mutationGate?.enter();
+    const doc = this.doc;
+    if (!doc) return null;
     try {
-      const doc = this.doc;
-      if (!doc) return null;
-      try {
-        return PdfiumModelSync.resyncPage(doc, doc.page(pageIndex), this.groupingMode);
-      } catch {
-        return null;
-      }
-    } finally {
-      mutationLease?.release();
+      return PdfiumModelSync.resyncPage(doc, doc.page(pageIndex), this.groupingMode);
+    } catch {
+      return null;
     }
   }
 
@@ -452,43 +375,33 @@ export class EditorStore {
   }
 
   undo(): void {
-    const mutationLease = this.mutationGate?.enter();
+    if (!this.doc) return;
     try {
-      if (!this.doc) return;
-      try {
-        const order = captureTextOrder(this.doc);
-        const undone = this.history.undo(this.doc);
-        // An exact revert already put every object back in its own list position;
-        // the order repair would treat the reinserted originals as new text and move them.
-        if (!undone?.revertedExactly?.()) restoreTextOrder(this.doc, order);
-      } catch {
-        this.recoverFromBrokenStep();
-        return;
-      }
-      this.resnapshot();
-      this.patch({ dirty: this.isDirty() });
-    } finally {
-      mutationLease?.release();
+      const order = captureTextOrder(this.doc);
+      const undone = this.history.undo(this.doc);
+      // An exact revert already put every object back in its own list position;
+      // the order repair would treat the reinserted originals as new text and move them.
+      if (!undone?.revertedExactly?.()) restoreTextOrder(this.doc, order);
+    } catch {
+      this.recoverFromBrokenStep();
+      return;
     }
+    this.resnapshot();
+    this.patch({ dirty: this.isDirty() });
   }
 
   redo(): void {
-    const mutationLease = this.mutationGate?.enter();
+    if (!this.doc) return;
     try {
-      if (!this.doc) return;
-      try {
-        const order = captureTextOrder(this.doc);
-        this.history.redo(this.doc);
-        restoreTextOrder(this.doc, order);
-      } catch {
-        this.recoverFromBrokenStep();
-        return;
-      }
-      this.resnapshot();
-      this.patch({ dirty: this.isDirty() });
-    } finally {
-      mutationLease?.release();
+      const order = captureTextOrder(this.doc);
+      this.history.redo(this.doc);
+      restoreTextOrder(this.doc, order);
+    } catch {
+      this.recoverFromBrokenStep();
+      return;
     }
+    this.resnapshot();
+    this.patch({ dirty: this.isDirty() });
   }
 
   // A half-applied command leaves the run model describing objects that no
@@ -520,52 +433,37 @@ export class EditorStore {
 
   /** Revert every edit in history; document returns to its load state. */
   resetAll(): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      if (!this.doc) return;
-      this.history.undoAll(this.doc);
-      this.resnapshot();
-      this.patch({ dirty: this.isDirty() });
-    } finally {
-      mutationLease?.release();
-    }
+    if (!this.doc) return;
+    this.history.undoAll(this.doc);
+    this.resnapshot();
+    this.patch({ dirty: this.isDirty() });
   }
 
   /** Re-read the model into a fresh page-snapshot array and publish it. */
   resnapshot(): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      if (!this.doc) return;
-      let changed = false;
-      const doc = this.doc;
-      const pages: PageSnapshot[] = this.state.pages.map((p) => {
-        const live = doc.page(p.pageIndex);
-        if (live.revision === p.revision) return p;
-        changed = true;
-        return {
-          ...p,
-          dirty: live.dirty,
-          revision: live.revision,
-          runs: live.runs.map((r) => r.snapshot()),
-          images: live.images.map((img) => img.snapshot()),
-        };
-      });
-      if (!changed) return;
-      this.patch({ pages });
-    } finally {
-      mutationLease?.release();
-    }
+    if (!this.doc) return;
+    let changed = false;
+    const doc = this.doc;
+    const pages: PageSnapshot[] = this.state.pages.map((p) => {
+      const live = doc.page(p.pageIndex);
+      if (live.revision === p.revision) return p;
+      changed = true;
+      return {
+        ...p,
+        dirty: live.dirty,
+        revision: live.revision,
+        runs: live.runs.map((r) => r.snapshot()),
+        images: live.images.map((img) => img.snapshot()),
+      };
+    });
+    if (!changed) return;
+    this.patch({ pages });
   }
 
   // Push a fresh page snapshot list into the store - called by the React loader
   // once `PdfiumTextReader` finishes for a page.
   publishPages(pages: PageSnapshot[]): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      this.patch({ pages });
-    } finally {
-      mutationLease?.release();
-    }
+    this.patch({ pages });
   }
 
   /** Document-level dirty bit. */
@@ -603,12 +501,7 @@ export class EditorStore {
   }
 
   dispose(): void {
-    const mutationLease = this.mutationGate?.enter();
-    try {
-      this.disposeDocumentIfAny();
-      this.listeners.clear();
-    } finally {
-      mutationLease?.release();
-    }
+    this.disposeDocumentIfAny();
+    this.listeners.clear();
   }
 }

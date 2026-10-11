@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The editor's file access, through the GladOffice shell's platform (pickers, downloads). */
-import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import {
   isPlatformCancellation,
   mimeTypeForName,
@@ -52,25 +51,20 @@ export function gladofficePlatform(
       }
     },
     async saveAs(name, bytes) {
-      const mutationLease = pdfMutationGate.enter();
+      if (options.isCurrent?.() === false) return { ok: false, cancelled: true };
+      const file = {
+        id: crypto.randomUUID(),
+        name,
+        bytes: bytes.slice(),
+        mimeType: mimeTypeForName(name),
+        lastModified: Date.now(),
+      };
       try {
-        if (options.isCurrent?.() === false) return { ok: false, cancelled: true };
-        const file = {
-          id: crypto.randomUUID(),
-          name,
-          bytes: bytes.slice(),
-          mimeType: mimeTypeForName(name),
-          lastModified: Date.now(),
-        };
-        try {
-          if (!(await options.exportFile(file))) return { ok: false, cancelled: true };
-          return { ok: true, name: file.name };
-        } catch (error) {
-          if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
-          throw error;
-        }
-      } finally {
-        mutationLease?.release();
+        if (!(await options.exportFile(file))) return { ok: false, cancelled: true };
+        return { ok: true, name: file.name };
+      } catch (error) {
+        if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
+        throw error;
       }
     },
     async openExternal(url) {

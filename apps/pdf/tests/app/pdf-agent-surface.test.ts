@@ -1,67 +1,77 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
+import type { OfficeFile } from '@gladoffice/platform';
 import { makeFixture } from '../engine/helpers/fixtures';
-import { addDisplayedText } from '../engine/helpers/page-tools';
-import { createPdfAgentSurface } from '@/app/ai/agent-surface';
+import { addDisplayedText, numberedPages } from '../engine/helpers/page-tools';
+import { createPdfAgentSurface, pdfSelection, type PdfAgentSurface } from '@/app/ai/agent-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { pageActions } from '@/app/document/pageActions';
+import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { attachToCurrentDocument, detachEditor, editorStore } from '@/app/editor/editorSession';
+import { readPage } from '@/engine/text/session';
+import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 
-const surfaces: ReturnType<typeof createPdfAgentSurface>[] = [];
+let surface: PdfAgentSurface | undefined;
 afterEach(() => {
-  surfaces.forEach((surface) => surface.dispose());
-  surfaces.length = 0;
+  surface?.dispose();
+  surface = undefined;
+  detachEditor();
   useDocumentStore.getState().close();
   vi.restoreAllMocks();
 });
 
-async function setup() {
-  const fixture = await PdfDocument.open(await makeFixture('two-pages'));
-  addDisplayedText(fixture, 0, 'Page one', 40, 100);
-  addDisplayedText(fixture, 1, 'Page two', 40, 100);
-  const bytes = fixture.save();
-  fixture.dispose();
+async function setup(
+  options: { bytes?: Uint8Array; openOutput?: (file: OfficeFile) => void } = {},
+) {
+  let bytes = options.bytes;
+  if (!bytes) {
+    const fixture = await PdfDocument.open(await makeFixture('two-pages'));
+    addDisplayedText(fixture, 0, 'Page one', 40, 100);
+    addDisplayedText(fixture, 1, 'Page two', 40, 100);
+    bytes = fixture.save();
+    fixture.dispose();
+  }
   await useDocumentStore.getState().openBytes({ name: 'source.pdf', bytes });
-  const surface = createPdfAgentSurface({ sessionId: 'pdf-session' });
-  surfaces.push(surface);
-  await surface.setAccess({ generation: 1, available: true });
-  const inspected = await surface.inspect({ requestId: 'inspect', sessionId: 'pdf-session' });
-  expect(inspected.ok).toBe(true);
-  if (!inspected.ok) throw new Error(inspected.message);
-  const context = inspected.value;
-  const begun = await surface.beginRun({
-    requestId: 'begin',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    contextId: context.contextId,
-    expected: context.stamp,
-    policyRevision: context.manifest.policyRevision,
-    accessGeneration: 1,
-    attachmentIds: [],
-  });
-  expect(begun.ok).toBe(true);
-  return { surface, context };
+  surface = createPdfAgentSurface(options.openOutput ? { openOutput: options.openOutput } : {});
+  return surface;
 }
+const call = (name: string, input: Record<string, unknown> = {}) => ({ id: name, name, input });
+/** One Send: begin, the tool calls in order, end. */
+async function run(
+  agent: PdfAgentSurface,
+  runId: string,
+  calls: ReturnType<typeof call>[],
+  selectionId?: string,
+) {
+  expect(
+    await agent.beginRun({ runId, attachmentIds: [], ...(selectionId ? { selectionId } : {}) }),
+  ).toEqual({ ok: true, value: null });
+  const replies = [];
+  for (const item of calls) replies.push(await agent.execute({ runId, call: item }));
+  await agent.endRun({ runId });
+  return replies;
+}
+const rotations = () => useDocumentStore.getState().pages.map((page) => page.rotation);
+const rotate = (page = 1, quarterTurns = 1) =>
+  call('pdf_pages_rotate', { pages: [page], quarterTurns });
 
-it('PDF agent reads and mutates real documents through guarded manual commands', async () => {
-  const { surface, context } = await setup();
-  const result = await surface.execute({
-    requestId: 'rotate',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    operationId: 'rotate-once',
-    expected: context.stamp,
-    call: { id: 'tool', name: 'pdf_pages_rotate', input: { pages: [1], quarterTurns: 1 } },
-  });
-  expect(result.ok).toBe(true);
-  if (!result.ok) return;
-  expect(result.value.execution.mutated).toBe(true);
-  expect(result.value.receipts).toHaveLength(1);
-  expect(result.value.receipts[0]?.undo).toBe('selective');
-  expect(useHistoryStore.getState().past).toHaveLength(1);
+it('PDF agent reads and mutates real documents through the manual operations', async () => {
+  const agent = await setup();
+  const context = await agent.inspect({});
+  expect(context.ok && context.value.document).toContain('Page one');
+  const [read, rotated] = await run(agent, 'run', [
+    call('pdf_read_pages', { pages: [2] }),
+    rotate(),
+  ]);
+  expect(read).toMatchObject({ ok: true });
+  expect(read!.ok && read!.value.output).toContain('Page two');
+  expect(rotated).toMatchObject({ ok: true, value: { mutated: true } });
+  expect(useHistoryStore.getState().past.map((entry) => entry.run)).toEqual(['run']);
+  expect(useDocumentStore.getState().dirty).toBe(true);
   const reopened = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
   try {
     expect(reopened.pageInfo(0).rotation).toBe(1);
@@ -71,418 +81,160 @@ it('PDF agent reads and mutates real documents through guarded manual commands',
   }
 });
 
-it('PDF agent rotation run undo preserves later unrelated manual work', async () => {
-  const { surface, context } = await setup();
-  const result = await surface.execute({
-    requestId: 'rotate',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    operationId: 'rotation',
-    expected: context.stamp,
-    call: { id: 'tool', name: 'pdf_pages_rotate', input: { pages: [1], quarterTurns: 1 } },
-  });
-  expect(result.ok).toBe(true);
-  await surface.endRun({
-    requestId: 'end',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    outcome: 'finished',
-  });
-  expect(await pageActions.rotate([1], 2)).toBe(true);
-  const current = await surface.inspect({ requestId: 'current', sessionId: 'pdf-session' });
-  if (!current.ok) throw new Error(current.message);
-  const resultUndo = await surface.undo({
-    requestId: 'undo',
-    sessionId: 'pdf-session',
-    target: { runId: 'run' },
-    expected: current.value.stamp,
-  });
-  expect(resultUndo.ok && resultUndo.value.status).toBe('undone');
-  expect(useDocumentStore.getState().pages.map((page) => page.rotation)).toEqual([0, 2]);
-});
-
-function rotateRequest(
-  expected: import('@/app/ai/run-contract').DocumentStamp,
-  operationId = 'rotation',
-  pages = [1],
-  quarterTurns = 1,
-) {
-  return {
-    requestId: operationId,
-    sessionId: 'pdf-session',
-    runId: 'run',
-    operationId,
-    expected,
-    call: { id: operationId, name: 'pdf_pages_rotate', input: { pages, quarterTurns } },
-  };
-}
-function deferred() {
-  let resolve!: () => void;
-  const promise = new Promise<void>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
-}
-
-it('PDF agent retries one operation ID without duplicate edits or receipts', async () => {
-  const { surface, context } = await setup();
-  const request = rotateRequest(context.stamp);
-  const [first, second] = await Promise.all([
-    surface.execute(request),
-    surface.execute({ ...request, requestId: 'retry' }),
-  ]);
-  expect(first).toEqual(second);
-  expect(useHistoryStore.getState().past).toHaveLength(1);
-  expect(useDocumentStore.getState().pages[0]!.rotation).toBe(1);
-  expect(
-    await surface.execute({
-      ...request,
-      call: { ...request.call, input: { pages: [2], quarterTurns: 1 } },
-    }),
-  ).toMatchObject({ ok: false, code: 'invalid' });
-  expect(
-    await surface.queryRun({ requestId: 'query', sessionId: 'pdf-session', runId: 'run' }),
-  ).toMatchObject({
-    ok: true,
-    value: { receipts: [expect.objectContaining({ operationId: 'rotation' })] },
-  });
-});
-
-it('PDF agent does not adopt a manual revision to continue an old run', async () => {
-  const { surface, context } = await setup();
-  await pageActions.rotate([1], 1);
-  const fresh = await surface.inspect({ requestId: 'fresh', sessionId: 'pdf-session' });
-  if (!fresh.ok) throw new Error(fresh.message);
-  expect(await surface.execute(rotateRequest(context.stamp))).toMatchObject({
-    ok: false,
-    code: 'stale',
-  });
-  expect(await surface.execute(rotateRequest(fresh.value.stamp, 'forged-fresh'))).toMatchObject({
-    ok: false,
-    code: 'stale',
-  });
-  expect(useDocumentStore.getState().pages.map((page) => page.rotation)).toEqual([0, 1]);
-});
-
-it('PDF agent rejects foreign sessions and unsupported persistence/output tools', async () => {
-  const { surface, context } = await setup();
-  const before = useDocumentStore.getState().file!.bytes;
-  expect(
-    await surface.execute({ ...rotateRequest(context.stamp), sessionId: 'other-tab' }),
-  ).toMatchObject({ ok: false, code: 'invalid' });
-  for (const name of [
-    'save',
-    'saveAs',
-    'export',
-    'download',
-    'pdf_pages_nup',
-    'pdf_pages_split_grid',
-    'pdf_redact',
-  ]) {
-    expect(context.manifest.tools.some((tool) => tool.tool.name === name)).toBe(false);
-    const input =
-      name === 'pdf_pages_nup'
-        ? { perSheet: 2, direction: 'horizontal', separator: false }
-        : name === 'pdf_pages_split_grid'
-          ? { count: 2 }
-          : {};
-    expect(
-      await surface.execute({
-        ...rotateRequest(context.stamp, name),
-        call: { id: name, name, input },
-      }),
-    ).toMatchObject({ ok: false, code: 'unsupported' });
-  }
-  expect(useDocumentStore.getState().file!.bytes).toBe(before);
-  expect(useHistoryStore.getState().past).toHaveLength(0);
-});
-
-it.each([
-  'cancel',
-  'revoke',
-  'replace-provider',
-  'dispose',
-  'page-revision',
-  'source',
-  'permission',
-] as const)(
-  'PDF agent rejects late document reopen without bytes or history changes (%s)',
-  async (reason) => {
-    const { surface, context } = await setup();
-    const ready = deferred();
-    const resume = deferred();
-    const original = PdfDocument.open;
-    let calls = 0;
-    vi.spyOn(PdfDocument, 'open').mockImplementation(async (...args) => {
-      const doc = await original(...args);
-      if (++calls === 2) {
-        ready.resolve();
-        await resume.promise;
-      }
-      return doc;
-    });
-    const operation = surface.execute(rotateRequest(context.stamp));
-    await ready.promise;
-    let settlement: Promise<unknown> | undefined;
-    if (reason === 'cancel')
-      settlement = surface.endRun({
-        requestId: 'stop',
-        sessionId: 'pdf-session',
-        runId: 'run',
-        outcome: 'canceled',
-      });
-    if (reason === 'revoke') settlement = surface.setAccess({ generation: 2, available: false });
-    if (reason === 'replace-provider')
-      settlement = surface.setAccess({ generation: 2, available: true });
-    if (reason === 'dispose') surface.dispose();
-    if (reason === 'page-revision') useDocumentStore.getState().markPageChanged(1);
-    if (reason === 'source')
-      await useDocumentStore
-        .getState()
-        .openBytes({ name: 'replacement.pdf', bytes: await makeFixture('text') });
-    if (reason === 'permission') {
-      const doc = useDocumentStore.getState().doc!;
-      vi.spyOn(doc.m, 'FPDF_GetDocPermissions').mockReturnValue(0);
-      vi.spyOn(doc.m, 'FPDF_GetDocUserPermissions').mockReturnValue(0);
-    }
-    const expected = useDocumentStore.getState();
-    resume.resolve();
-    expect(await operation).toMatchObject({ ok: false });
-    await settlement;
-    expect(useDocumentStore.getState().file).toBe(expected.file);
-    expect(useDocumentStore.getState().dirty).toBe(expected.dirty);
-    expect(useHistoryStore.getState().past).toHaveLength(0);
-  },
-);
-
-it('PDF agent cancellation after synchronous installation retains the committed receipt', async () => {
-  const { surface, context } = await setup();
-  let stopped: Promise<unknown> | undefined;
-  const unsubscribe = useHistoryStore.subscribe((state) => {
-    if (state.past.length === 1 && !stopped)
-      stopped = surface.endRun({
-        requestId: 'stop',
-        sessionId: 'pdf-session',
-        runId: 'run',
-        outcome: 'canceled',
-      });
-  });
-  const result = await surface.execute(rotateRequest(context.stamp));
-  unsubscribe();
-  await stopped;
-  expect(result).toMatchObject({
-    ok: true,
-    value: {
-      execution: { mutated: true },
-      receipts: [expect.objectContaining({ kind: 'source-edit' })],
-    },
-  });
-  expect(
-    await surface.queryRun({ requestId: 'query', sessionId: 'pdf-session', runId: 'run' }),
-  ).toMatchObject({
-    ok: true,
-    value: { status: 'canceled', receipts: [expect.objectContaining({ operationId: 'rotation' })] },
-  });
-});
-
-it('PDF agent whole-run undo preflights overlapping conflicts without changing any page', async () => {
-  const { surface, context } = await setup();
-  const first = await surface.execute(rotateRequest(context.stamp));
-  if (!first.ok) throw new Error(first.message);
-  const second = await surface.execute(rotateRequest(first.value.current, 'second', [2], 1));
-  expect(second.ok).toBe(true);
-  await surface.endRun({
-    requestId: 'end',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    outcome: 'finished',
-  });
-  await pageActions.rotate([0], 1);
-  const fresh = await surface.inspect({ requestId: 'current', sessionId: 'pdf-session' });
-  if (!fresh.ok) throw new Error(fresh.message);
-  const before = useDocumentStore.getState();
-  const history = useHistoryStore.getState().past;
-  const result = await surface.undo({
-    requestId: 'undo',
-    sessionId: 'pdf-session',
-    target: { runId: 'run' },
-    expected: fresh.value.stamp,
-  });
-  expect(result).toMatchObject({ ok: true, value: { status: 'conflict', undoneReceiptIds: [] } });
-  expect(useDocumentStore.getState().file).toBe(before.file);
-  expect(useDocumentStore.getState().dirty).toBe(before.dirty);
-  expect(useHistoryStore.getState().past).toBe(history);
-  expect(useDocumentStore.getState().pages.map((page) => page.rotation)).toEqual([2, 1]);
-});
-
-it('PDF agent two-tool whole-run undo retains later text and reordered page identity', async () => {
-  const { surface, context } = await setup();
-  const first = await surface.execute(rotateRequest(context.stamp));
-  if (!first.ok) throw new Error(first.message);
-  expect((await surface.execute(rotateRequest(first.value.current, 'second', [2], -1))).ok).toBe(
-    true,
-  );
-  await surface.endRun({
-    requestId: 'end',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    outcome: 'finished',
-  });
-  const { runDocumentOp } = await import('@/app/document/runDocumentOp');
-  await runDocumentOp('manual text', (doc) => {
-    addDisplayedText(doc, 1, 'Later manual text', 30, 200);
-  });
-  await pageActions.reverse();
-  const fresh = await surface.inspect({ requestId: 'current', sessionId: 'pdf-session' });
-  if (!fresh.ok) throw new Error(fresh.message);
-  expect(
-    await surface.undo({
-      requestId: 'undo',
-      sessionId: 'pdf-session',
-      target: { runId: 'run' },
-      expected: fresh.value.stamp,
-    }),
-  ).toMatchObject({
-    ok: true,
-    value: { status: 'undone', undoneReceiptIds: [expect.any(String), expect.any(String)] },
-  });
-  const reopened = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
-  try {
-    expect(reopened.allPageInfos().map((page) => page.rotation)).toEqual([0, 0]);
-    expect(extractPageText(reopened, 0)).toContain('Page two');
-    expect(extractPageText(reopened, 0)).toContain('Later manual text');
-    expect(extractPageText(reopened, 1)).toContain('Page one');
-  } finally {
-    reopened.dispose();
-  }
-});
-
-it('PDF agent selection reads preserve exact scope after focus and refuse page-wide edits', async () => {
-  const { surface } = await setup();
-  await surface.endRun({
-    requestId: 'end',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    outcome: 'finished',
-  });
-  const capture = surface.captureSelection({ text: 'Page one', pages: [1] });
-  if (!capture.ok) throw new Error(capture.message);
-  const selected = await surface.inspect({
-    requestId: 'selected',
-    sessionId: 'pdf-session',
-    selectionId: capture.value.selectionId,
-  });
-  if (!selected.ok) throw new Error(selected.message);
-  expect(selected.value.document).toBe('Page one');
-  expect(selected.value.manifest.tools.map((tool) => tool.tool.name)).toEqual([
+it('PDF agent selection runs offer only the captured selection tools', async () => {
+  const agent = await setup();
+  const selectionId = agent.captureSelection(pdfSelection('Page one', [1]))!;
+  const context = await agent.inspect({ selectionId });
+  expect(context.ok && context.value.document).toBe('Page one');
+  expect(context.ok && context.value.manifest.tools.map((tool) => tool.name)).toEqual([
     'pdf_read_selection',
     'pdf_replace_selection',
     'pdf_redact_selection',
   ]);
-  const textarea = document.createElement('textarea');
-  document.body.append(textarea);
-  textarea.focus();
-  expect(
-    await surface.beginRun({
-      requestId: 'begin-selection',
-      sessionId: 'pdf-session',
-      runId: 'selection-run',
-      contextId: selected.value.contextId,
-      expected: selected.value.stamp,
-      policyRevision: selected.value.manifest.policyRevision,
-      accessGeneration: 1,
-      attachmentIds: [],
-    }),
-  ).toMatchObject({ ok: true });
-  const request = { ...rotateRequest(selected.value.stamp), runId: 'selection-run' };
-  expect(
-    await surface.execute({
-      ...request,
-      operationId: 'read',
-      call: { id: 'read', name: 'pdf_read_selection', input: {} },
-    }),
-  ).toMatchObject({ ok: true, value: { execution: { output: 'Page one' } } });
-  expect(await surface.execute(request)).toMatchObject({ ok: false, code: 'forbidden' });
-  expect(
-    await surface.execute({
-      ...request,
-      operationId: 'read-page',
-      call: { id: 'read-page', name: 'pdf_read_pages', input: { pages: [1] } },
-    }),
-  ).toMatchObject({ ok: false, code: 'forbidden' });
-  textarea.remove();
+  const [read, pageWide, readPages] = await run(
+    agent,
+    'selection',
+    [call('pdf_read_selection'), rotate(), call('pdf_read_pages', { pages: [1] })],
+    selectionId,
+  );
+  expect(read).toMatchObject({ ok: true, value: { output: 'Page one' } });
+  expect(pageWide).toMatchObject({ ok: false, code: 'unsupported' });
+  expect(readPages).toMatchObject({ ok: false, code: 'unsupported' });
+  expect(useHistoryStore.getState().past).toHaveLength(0);
 });
 
-it('PDF agent provider removal leaves prior local undo available', async () => {
-  const { surface, context } = await setup();
-  const result = await surface.execute(rotateRequest(context.stamp));
-  if (!result.ok) throw new Error(result.message);
-  await surface.setAccess({ generation: 2, available: false });
-  expect(await surface.setAccess({ generation: 1, available: true })).toMatchObject({
-    ok: false,
-    code: 'invalid',
-  });
-  expect(await surface.setAccess({ generation: 2, available: true })).toMatchObject({
-    ok: false,
-    code: 'invalid',
-  });
-  expect(
-    await surface.undo({
-      requestId: 'undo',
-      sessionId: 'pdf-session',
-      target: { receiptId: result.value.receipts[0]!.id },
-      expected: result.value.current,
-    }),
-  ).toMatchObject({ ok: true, value: { status: 'undone' } });
-  expect(useDocumentStore.getState().pages[0]!.rotation).toBe(0);
+it('PDF agent refuses invalid input and tools outside the catalog without a change', async () => {
+  const agent = await setup();
+  const before = useDocumentStore.getState().file!.bytes;
+  const replies = await run(agent, 'run', [
+    rotate(9),
+    call('pdf_pages_rotate', { pages: [1], quarterTurns: 1, extra: true }),
+    call('pdf_pages_reorder', { order: [1] }),
+    call('pdf_pages_delete', { pages: [1, 2] }),
+    call('pdf_metadata_set', { values: { title: 7 } }),
+    call('pdf_save', {}),
+  ]);
+  expect(replies.slice(0, 5).map((reply) => !reply.ok && reply.code)).toEqual([
+    'invalid',
+    'invalid',
+    'invalid',
+    'invalid',
+    'invalid',
+  ]);
+  expect(replies[5]).toMatchObject({ ok: false, code: 'unsupported' });
+  expect(useDocumentStore.getState().file!.bytes).toBe(before);
+  expect(useHistoryStore.getState().past).toHaveLength(0);
 });
 
-it('PDF agent keeps a superseded synchronous commit indeterminate rather than reporting no effects', async () => {
-  const { surface, context } = await setup();
-  const original = useDocumentStore.getState().doc;
-  let closed = false;
-  const unsubscribe = useDocumentStore.subscribe((state) => {
-    if (!closed && state.doc && state.doc !== original) {
-      closed = true;
-      state.close();
-    }
-  });
-  try {
-    expect(await surface.execute(rotateRequest(context.stamp))).toMatchObject({
-      ok: false,
-      code: 'indeterminate',
-    });
-    expect(
-      await surface.queryRun({ requestId: 'query', sessionId: 'pdf-session', runId: 'run' }),
-    ).toMatchObject({ ok: false, code: 'indeterminate' });
-    expect(
-      await surface.endRun({
-        requestId: 'end',
-        sessionId: 'pdf-session',
-        runId: 'run',
-        outcome: 'canceled',
-      }),
-    ).toMatchObject({ ok: false, code: 'indeterminate' });
-    expect(useHistoryStore.getState().past).toHaveLength(0);
-    expect(useDocumentStore.getState().dirty).toBe(false);
-  } finally {
-    unsubscribe();
+it('PDF agent run undoes as one step while it is the latest change', async () => {
+  const agent = await setup();
+  await run(agent, 'run', [rotate(), call('pdf_pages_reverse')]);
+  expect(rotations()).toEqual([0, 1]);
+  expect(useHistoryStore.getState().past).toHaveLength(2);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
+  expect(rotations()).toEqual([0, 0]);
+  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Page one');
+  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'gone' });
+  // Redo brings the run back, one tool edit at a time.
+  expect(await redoDocumentOp()).toBe(true);
+  expect(await redoDocumentOp()).toBe(true);
+  expect(rotations()).toEqual([0, 1]);
+  expect(await agent.undoRun({ runId: 'unknown' })).toEqual({ ok: true, value: 'gone' });
+});
+
+it('PDF agent Undo run answers not-latest after a later manual edit and Undo works in order', async () => {
+  const agent = await setup();
+  await run(agent, 'run', [rotate()]);
+  expect(await pageActions.rotate([1], 2)).toBe(true);
+  expect(rotations()).toEqual([1, 2]);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'not-latest' });
+  expect(rotations()).toEqual([1, 2]);
+  expect(await undoDocumentOp()).toBe(true);
+  expect(rotations()).toEqual([1, 0]);
+  expect(await undoDocumentOp()).toBe(true);
+  expect(rotations()).toEqual([0, 0]);
+});
+
+it('PDF agent Undo run answers not-latest after text typed in edit mode', async () => {
+  const agent = await setup();
+  await run(agent, 'run', [rotate(2)]);
+  await attachToCurrentDocument();
+  const target = readPage(editorStore, 0).runs.find((item) => item.text.includes('Page one'))!;
+  editorStore.dispatch(
+    new EditTextCommand({ pageIndex: 0, runId: target.id, nextText: 'Page uno' }),
+  );
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'not-latest' });
+  expect(rotations()).toEqual([0, 1]);
+});
+
+it('PDF agent Undo run still works after the document is saved', async () => {
+  const agent = await setup();
+  await run(agent, 'run', [rotate()]);
+  // The mount adopts the saved bytes after a clean save (src/web/index.ts).
+  const state = useDocumentStore.getState();
+  expect(await state.replaceBytes(state.file!.bytes)).not.toBeNull();
+  useDocumentStore.getState().setDirty(false);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
+  expect(rotations()).toEqual([0, 0]);
+});
+
+it('PDF agent runs a hundred runs in one tab without reaching a limit', async () => {
+  const agent = await setup();
+  for (let index = 1; index <= 100; index++) {
+    const [reply] = await run(agent, `run-${index}`, [rotate()]);
+    expect(reply).toMatchObject({ ok: true, value: { mutated: true } });
   }
+  expect(rotations()).toEqual([0, 0]);
+  expect(await agent.undoRun({ runId: 'run-50' })).toEqual({ ok: true, value: 'not-latest' });
+  expect(await agent.undoRun({ runId: 'run-100' })).toEqual({ ok: true, value: 'undone' });
+  expect(await agent.undoRun({ runId: 'run-99' })).toEqual({ ok: true, value: 'undone' });
+  expect(rotations()).toEqual([2, 0]);
+  // Older records are forgotten instead of blocking new runs.
+  expect(await agent.undoRun({ runId: 'run-1' })).toEqual({ ok: true, value: 'gone' });
+  const [next] = await run(agent, 'run-101', [rotate()]);
+  expect(next).toMatchObject({ ok: true, value: { mutated: true } });
 });
 
-it('PDF agent releases a captured selection the shell no longer holds', async () => {
-  const { surface } = await setup();
-  await surface.endRun({
-    requestId: 'end',
-    sessionId: 'pdf-session',
-    runId: 'run',
-    outcome: 'finished',
+it('PDF agent output opens a background tab and leaves the source unchanged', async () => {
+  const openOutput = vi.fn<(file: OfficeFile) => void>();
+  const agent = await setup({ bytes: await numberedPages(4), openOutput });
+  const before = useDocumentStore.getState().file!.bytes;
+  const replies = await run(agent, 'run', [
+    call('pdf_pages_nup', { perSheet: 2, direction: 'horizontal', separator: false }),
+    call('pdf_pages_split_grid', { count: 2 }),
+  ]);
+  for (const reply of replies) expect(reply).toMatchObject({ ok: true });
+  expect(replies.some((reply) => reply.ok && reply.value.mutated)).toBe(false);
+  expect(openOutput).toHaveBeenCalledTimes(2);
+  for (const [file] of openOutput.mock.calls) {
+    expect(file.mimeType).toBe('application/pdf');
+    const derived = await PdfDocument.open(file.bytes);
+    expect(derived.pageCount).toBeGreaterThan(0);
+    derived.dispose();
+  }
+  expect(useDocumentStore.getState().file!.bytes).toBe(before);
+  expect(await agent.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'gone' });
+  // Without an output host the tools are not offered.
+  surface!.dispose();
+  surface = createPdfAgentSurface();
+  const context = await surface.inspect({});
+  expect(context.ok && context.value.manifest.tools.map((tool) => tool.name)).not.toContain(
+    'pdf_pages_nup',
+  );
+});
+
+it('PDF agent stops a run when the source is replaced', async () => {
+  const agent = await setup();
+  expect(await agent.beginRun({ runId: 'run', attachmentIds: [] })).toEqual({
+    ok: true,
+    value: null,
   });
-  const capture = surface.captureSelection({ text: 'Page one', pages: [1] });
-  if (!capture.ok) throw new Error(capture.message);
-  const request = { sessionId: 'pdf-session', selectionId: capture.value.selectionId };
-  expect(await surface.inspect({ ...request, requestId: 'held' })).toMatchObject({ ok: true });
-  surface.releaseSelection(capture.value.selectionId);
-  expect(await surface.inspect({ ...request, requestId: 'released' })).toMatchObject({ ok: false });
-  surface.releaseSelection('unknown');
+  await useDocumentStore.getState().openBytes({ name: 'other.pdf', bytes: await numberedPages(2) });
+  expect(await agent.execute({ runId: 'run', call: rotate() })).toMatchObject({
+    ok: false,
+    code: 'stale',
+  });
+  expect(useHistoryStore.getState().past).toHaveLength(0);
+  expect(useDocumentStore.getState().dirty).toBe(false);
 });

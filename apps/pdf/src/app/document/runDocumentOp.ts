@@ -4,11 +4,10 @@
  * undo, apply the operation, serialise, and swap the document in the viewer.
  * Works whether or not the editor is attached (its edits are flushed first).
  */
-import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import { t } from 'i18next';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
-import { useHistoryStore } from '@/app/stores/historyStore';
+import { useHistoryStore, type Snapshot } from '@/app/stores/historyStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { saveDocument } from './saveDocument';
@@ -20,6 +19,17 @@ export class DocumentOpCancelled extends Error {
   constructor() {
     super('cancelled');
     this.name = 'DocumentOpCancelled';
+  }
+}
+
+/**
+ * Thrown by an operation to refuse it with a message for its caller (an AI tool):
+ * nothing changes, no error dialog, and the error reaches the caller.
+ */
+export class DocumentOpRefused extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'DocumentOpRefused';
   }
 }
 
@@ -42,6 +52,8 @@ export interface DocumentOpGuard {
   assertCurrent?: () => void;
   /** Synchronous acknowledgement after the bytes, history and dirty state are installed. */
   onCommitted?: (commit: DocumentOpCommit) => void;
+  /** Tags the undo entry with the AI run that made this edit. */
+  run?: string;
 }
 
 export interface DocumentOpOptions extends DocumentOpGuard {
@@ -96,7 +108,7 @@ function acknowledgeCommit(
   };
   try {
     assertAdopted();
-    useHistoryStore.getState().push(label, before);
+    useHistoryStore.getState().push(label, before, options.run);
     assertAdopted();
     useDocumentStore.getState().setDirty(true);
     assertAdopted();
@@ -112,56 +124,51 @@ export async function runDocumentOp(
   op: (doc: PdfDocument) => void | Promise<void>,
   opts: DocumentOpOptions = {},
 ): Promise<boolean> {
-  const mutationLease = pdfMutationGate.enter();
+  if (running) return false;
+  running = true;
   try {
-    if (running) return false;
-    running = true;
-    try {
-      return await withBusy(label, async () => {
-        const st = useDocumentStore.getState();
-        if (!st.doc || !st.file) return false;
-        const assertCurrent = captureDocumentOp(opts);
+    return await withBusy(label, async () => {
+      const st = useDocumentStore.getState();
+      if (!st.doc || !st.file) return false;
+      const assertCurrent = captureDocumentOp(opts);
+      assertCurrent();
+      const before = await currentDocumentBytes();
+      if (!before) return false;
+      assertCurrent();
+      const doc = await PdfDocument.open(before, st.password);
+      let after: Uint8Array;
+      try {
         assertCurrent();
-        const before = await currentDocumentBytes();
-        if (!before) return false;
+        await op(doc);
         assertCurrent();
-        const doc = await PdfDocument.open(before, st.password);
-        let after: Uint8Array;
-        try {
-          assertCurrent();
-          await op(doc);
-          assertCurrent();
-          after = opts.save ? opts.save(doc) : saveDocument(doc);
-        } finally {
-          doc.dispose();
-        }
-        assertCurrent();
-        const committed = await useDocumentStore
-          .getState()
-          .replaceBytes(after, opts.password, assertCurrent, (document) => {
-            acknowledgeCommit(label, before, after, document, opts, st.sourceGeneration);
-          });
-        const current = useDocumentStore.getState();
-        if (
-          !committed ||
-          current.doc !== committed ||
-          current.sourceGeneration !== st.sourceGeneration
-        )
-          return false;
-        return true;
-      });
-    } catch (e) {
-      if (e instanceof DocumentOpCommittedError) throw e;
-      if (!(e instanceof DocumentOpCancelled))
-        useUiStore
-          .getState()
-          .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
-      return false;
-    } finally {
-      running = false;
-    }
+        after = opts.save ? opts.save(doc) : saveDocument(doc);
+      } finally {
+        doc.dispose();
+      }
+      assertCurrent();
+      const committed = await useDocumentStore
+        .getState()
+        .replaceBytes(after, opts.password, assertCurrent, (document) => {
+          acknowledgeCommit(label, before, after, document, opts, st.sourceGeneration);
+        });
+      const current = useDocumentStore.getState();
+      if (
+        !committed ||
+        current.doc !== committed ||
+        current.sourceGeneration !== st.sourceGeneration
+      )
+        return false;
+      return true;
+    });
+  } catch (e) {
+    if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
+    if (!(e instanceof DocumentOpCancelled))
+      useUiStore
+        .getState()
+        .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+    return false;
   } finally {
-    mutationLease?.release();
+    running = false;
   }
 }
 
@@ -171,85 +178,98 @@ export async function runBytesOp(
   op: (bytes: Uint8Array) => Promise<Uint8Array>,
   opts: DocumentOpGuard = {},
 ): Promise<boolean> {
-  const mutationLease = pdfMutationGate.enter();
+  if (running) return false;
+  running = true;
   try {
-    if (running) return false;
-    running = true;
-    try {
-      return await withBusy(label, async () => {
-        const st = useDocumentStore.getState();
-        if (!st.doc || !st.file) return false;
-        const assertCurrent = captureDocumentOp(opts);
-        assertCurrent();
-        const before = await currentDocumentBytes();
-        if (!before) return false;
-        assertCurrent();
-        const after = await op(before);
-        assertCurrent();
-        if (after === before) return true;
-        const committed = await useDocumentStore
-          .getState()
-          .replaceBytes(after, undefined, assertCurrent, (document) => {
-            acknowledgeCommit(label, before, after, document, opts, st.sourceGeneration);
-          });
-        const current = useDocumentStore.getState();
-        if (
-          !committed ||
-          current.doc !== committed ||
-          current.sourceGeneration !== st.sourceGeneration
-        )
-          return false;
-        return true;
-      });
-    } catch (e) {
-      if (e instanceof DocumentOpCommittedError) throw e;
-      if (!(e instanceof DocumentOpCancelled))
-        useUiStore
-          .getState()
-          .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
-      return false;
-    } finally {
-      running = false;
-    }
+    return await withBusy(label, async () => {
+      const st = useDocumentStore.getState();
+      if (!st.doc || !st.file) return false;
+      const assertCurrent = captureDocumentOp(opts);
+      assertCurrent();
+      const before = await currentDocumentBytes();
+      if (!before) return false;
+      assertCurrent();
+      const after = await op(before);
+      assertCurrent();
+      if (after === before) return true;
+      const committed = await useDocumentStore
+        .getState()
+        .replaceBytes(after, undefined, assertCurrent, (document) => {
+          acknowledgeCommit(label, before, after, document, opts, st.sourceGeneration);
+        });
+      const current = useDocumentStore.getState();
+      if (
+        !committed ||
+        current.doc !== committed ||
+        current.sourceGeneration !== st.sourceGeneration
+      )
+        return false;
+      return true;
+    });
+  } catch (e) {
+    if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
+    if (!(e instanceof DocumentOpCancelled))
+      useUiStore
+        .getState()
+        .showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+    return false;
   } finally {
-    mutationLease?.release();
+    running = false;
   }
 }
 
 /**
- * Restore the newest undo (or redo) snapshot. Ignored while an operation or the busy
+ * Restore the state before the newest `steps` undo (or redo) snapshots in one
+ * replacement, when `matches` accepts them. Ignored while an operation or the busy
  * overlay is running; history and dirty state change only once the bytes are installed.
  */
-async function restoreSnapshot(direction: 'undo' | 'redo'): Promise<boolean> {
-  const mutationLease = pdfMutationGate.enter();
+async function restoreSnapshot(
+  direction: 'undo' | 'redo',
+  steps = 1,
+  matches: (entries: readonly Snapshot[]) => boolean = () => true,
+): Promise<boolean> {
+  if (running || useUiStore.getState().busy) return false;
+  running = true;
   try {
-    if (running || useUiStore.getState().busy) return false;
-    running = true;
-    try {
-      const current = await currentDocumentBytes();
-      if (!current) return false;
+    const stack = () => {
       const history = useHistoryStore.getState();
-      const snap = (direction === 'undo' ? history.past : history.future).at(-1);
-      if (!snap) return false;
-      const installed = await useDocumentStore
-        .getState()
-        .replaceBytes(snap.bytes, undefined, undefined, () => {
+      return direction === 'undo' ? history.past : history.future;
+    };
+    const tail = stack().slice(-steps);
+    if (!steps || tail.length !== steps || !matches(tail)) return false;
+    const current = await currentDocumentBytes();
+    if (!current) return false;
+    const unchanged = () => {
+      const now = stack();
+      if (tail.some((entry, index) => now[now.length - steps + index] !== entry))
+        throw new DocumentOpCancelled();
+    };
+    const installed = await useDocumentStore
+      .getState()
+      .replaceBytes(tail[0]!.bytes, undefined, unchanged, () => {
+        let bytes = current;
+        for (let step = 0; step < steps; step++) {
           const store = useHistoryStore.getState();
-          if (direction === 'undo') store.popUndo(current);
-          else store.popRedo(current);
-          useDocumentStore.getState().setDirty(true);
-        });
-      return installed !== null;
-    } finally {
-      running = false;
-    }
+          bytes = (direction === 'undo' ? store.popUndo(bytes) : store.popRedo(bytes))!.bytes;
+        }
+        useDocumentStore.getState().setDirty(true);
+      });
+    return installed !== null;
+  } catch (error) {
+    if (error instanceof DocumentOpCancelled) return false;
+    throw error;
   } finally {
-    mutationLease?.release();
+    running = false;
   }
 }
 
 export function undoDocumentOp(): Promise<boolean> {
   return restoreSnapshot('undo');
+}
+
+/** Undo the newest `count` entries as one step, only when they are all `run`'s. */
+export function undoRunEntries(run: string, count: number): Promise<boolean> {
+  return restoreSnapshot('undo', count, (entries) => entries.every((entry) => entry.run === run));
 }
 
 export function redoDocumentOp(): Promise<boolean> {
