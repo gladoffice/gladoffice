@@ -269,7 +269,8 @@ async function persistRecovery(tab: Tab): Promise<void> {
     tab.lastAutosaveError = undefined
     scheduleSession()
   } catch (error) {
-    if (error instanceof BackgroundCaptureDeferred) return
+    // an editor that cannot capture now (busy, or edits still landing) is asked again later
+    if (error instanceof BackgroundCaptureDeferred || isPlatformCancellation(error)) return
     const message = messageForError(error)
     if (message !== tab.lastAutosaveError)
       notify(t('recoveryFailed', { name: tab.title, error: message }), true)
@@ -426,13 +427,12 @@ export async function closeTab(tab: Tab): Promise<void> {
       }
     }
   } else if (tab.file) {
-    // A clean document that was never saved (a new one, or a converted copy under a
-    // new id) has nothing to recover: its copy would only be offered on the next start.
+    // A clean tab has nothing to recover: a copy would only be offered on the next start,
+    // and for a saved file it could come back over a newer version.
     const { id } = tab.file
     tab.closing = true
     try {
-      if (!(await platform.files.get(id)))
-        await tab.recovery.discard(() => platform.autosave.remove(id))
+      await tab.recovery.discard(() => platform.autosave.remove(id))
     } catch (error) {
       notify(t('removeRecoveryFailed', { error: messageForError(error) }), true)
     }
@@ -484,7 +484,12 @@ async function reopenTab(tab: Tab, kind: EditorKind, from?: OfficeFile): Promise
   const index = workspace.tabs.indexOf(tab)
   await closeTab(tab)
   if (findTab(tab.id)) return
-  const next = createTab(kind, from ?? tab.file ?? file)
+  // after Discard the tab's file is its last recovery capture; the stored file wins
+  const current = tab.file ?? file
+  const next = createTab(
+    kind,
+    from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
+  )
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
 }
@@ -559,7 +564,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.openingProgress = data.shown
   } else if (data.type === 'mounted') {
     tab.mounted = true
-    tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
+    void armFirstRecovery(tab)
     if (workspace.active === tab.id) tab.send({ type: 'focus' })
   } else if (data.type === 'capture-progress') {
     if (requests.get(data.requestId)?.tabId === tab.id) armCaptureTimeout(data.requestId)
@@ -625,6 +630,19 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'palette') ui.paletteOpen = true
     else activate('home')
   }
+}
+
+/**
+ * A document that exists nowhere else (new, from a template, or already edited) gets a
+ * recovery copy soon after it mounts. A clean stored file does not: editors re-zip or
+ * stamp an untouched document, so its copy would come back as unsaved work.
+ */
+async function armFirstRecovery(tab: Tab): Promise<void> {
+  const stored =
+    !tab.dirty && !!tab.file && !!(await platform.files.get(tab.file.id).catch(() => undefined))
+  if (stored || tab.closed) return
+  clearTimeout(tab.autosaveTimer)
+  tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1800)
 }
 
 /** Drop an unrouted editor launch and release its captured selection in the editor. */
@@ -926,7 +944,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       const recovery = await platform.autosave.get(saved.fileId)
       const file = recovery ?? original
       if (!file) continue
-      const dirty = saved.dirty || hasRecoveryChanges(original, recovery)
+      // a document that was never saved is unsaved work only if the session says so
+      const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
       createTab(saved.kind, file, { ...saved, dirty }, false)
       if (dirty) recovered += 1
     }

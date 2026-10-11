@@ -129,16 +129,33 @@ file is written`. Save, background recovery and editors without a format list ar
   the 120 s. Tests: `a slow save that keeps reporting progress outlives the capture
 timeout`, `a save that stops reporting progress still times out`.
 - **Recovery.**
-  - A recovery copy is written within seconds of each edit.
-  - Open tabs come back after a reload.
+  - A recovery copy is written within seconds of each edit. A document that exists
+    nowhere else (a new document, one made from a template) also gets one shortly
+    after it opens. An opened or saved file the user has not edited gets none:
+    editors re-zip or stamp an untouched document, so its copy would come back as
+    unsaved work. Test: `an opened file viewed without edits gets no recovery copy
+and comes back clean`.
+  - Only a successful save clears a tab's unsaved state. An editor reporting a clean
+    state (after an undo, or while serializing) does not.
+  - Open tabs come back after a reload. A tab comes back unsaved only if it was
+    unsaved, or its recovery copy differs from its saved file.
+  - A background capture the editor declines or cancels (it is busy, or edits keep
+    landing) is retried later and never shown as an error. Test: `a background
+capture the editor cancels is not reported as a recovery failure`.
   - Closing a tab with unsaved changes asks Save, Discard or Cancel.
   - A successful save removes the tab's recovery copy, unless the user edited during
     the save (the next recovery copy then follows). A recovery copy written before the
     save is older than the saved file and is never restored over it. Test:
     `a successful save removes an older recovery copy so a reload opens the saved file`.
-  - Closing a clean tab that has no saved file (a new document, or a converted copy of
-    an opened CSV, XLS or ODS file) removes its recovery copy, so the next start does
-    not offer it. Test: `closing an untouched new document leaves no recovery copy`.
+  - Closing a clean tab removes its recovery copy, so the next start does not offer it
+    and an older copy never comes back over a newer file. This includes a tab with no
+    saved file (a new document, or a converted copy of an opened CSV, XLS or ODS
+    file). Tests: `closing an untouched new document leaves no recovery copy`,
+    `closing a clean tab removes its recovery copy, so an older copy is never offered
+as newer`.
+  - Discarding changes and reopening the file in its other editor (Markdown in Docs,
+    CSV as text) opens the saved file, not the discarded edit. Test: `reopening in
+the other editor after Discard opens the saved file, not the discarded edit`.
 - Every editor shows the same **File** menu: Open, Save, Save As, then that editor's
   export items.
 - **PowerPoint files** open in a Slides tab, with a strip above the editor when the
