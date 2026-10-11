@@ -94,7 +94,10 @@ async function mount(
 beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
-  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
   vi.stubGlobal('requestAnimationFrame', (run: () => void) => setTimeout(run, 0))
   storage = new MemoryStorage()
   disk = 'v0'

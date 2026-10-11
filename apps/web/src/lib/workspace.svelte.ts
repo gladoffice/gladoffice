@@ -80,6 +80,8 @@ interface SavedSession {
 
 export class Tab {
   title = $state('')
+  /** Raw: a proxy could not be posted to an editor frame. */
+  file = $state.raw<OfficeFile | undefined>()
   dirty = $state(false)
   mounted = $state(false)
   /** The editor shows its own opening progress, which the loading screen must not cover. */
@@ -132,10 +134,11 @@ export class Tab {
     readonly id: string,
     readonly kind: EditorKind,
     title: string,
-    public file: OfficeFile | undefined,
+    file: OfficeFile | undefined,
     dirty: boolean,
   ) {
     this.title = title
+    this.file = file
     this.dirty = dirty
   }
 

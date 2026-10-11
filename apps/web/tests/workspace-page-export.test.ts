@@ -67,7 +67,10 @@ beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
   contexts = []
-  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
   workspace = await import('../src/lib/workspace.svelte')
 })
 afterEach(async () => {

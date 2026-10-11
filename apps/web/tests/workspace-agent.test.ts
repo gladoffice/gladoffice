@@ -118,7 +118,10 @@ beforeEach(async () => {
   vi.resetModules()
   vi.clearAllMocks()
   handles.length = 0
-  vi.stubGlobal('$state', (value: unknown) => value)
+  vi.stubGlobal(
+    '$state',
+    Object.assign((value: unknown) => value, { raw: (value: unknown) => value }),
+  )
   vi.stubGlobal('fetch', vi.fn())
   for (const key of [
     '__gladofficeAiSessionVault',
