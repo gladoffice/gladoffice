@@ -608,8 +608,10 @@ original deck`, `a changed element keeps its place in the stacking order`.
     LibreOffice-only path.
   - One PDFium WASM file, shared with `pdf2docx`.
 - **One document per editor.** The shell owns tabs, recent files and New, Open and Save.
-  A PDF made from the open one (combined, from images, from HTML) is saved as a new
-  file; it never replaces the open document.
+  A PDF made from the open one (from images, from HTML) is saved as a new file; it
+  never replaces the open document. Combine appends other PDFs' pages to the open
+  document as one undoable edit, through the same pipeline as every other page
+  operation, so a password-protected document keeps its password.
 - **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
   converter skips line fitting and assumes the common Windows/macOS families. Scanned
   pages stay images (OCR first for editable text).
@@ -651,6 +653,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf password protection survives save and rejects a wrong password`
   - `pdf digital signatures survive save and validate against a trusted certificate`
   - `pdf page layout operations survive save and reopen`
+  - `PDF Combine appends other PDFs to a password-protected document and keeps its password`
   - `pdf CJK edits load self-hosted fonts and reuse their cache`
   - `pdf failed CJK font download keeps the original text`
   - `PDF font storage reuses validated programs across editor instances`

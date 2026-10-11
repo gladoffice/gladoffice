@@ -8,7 +8,6 @@ import {
   extractPages,
   importPages,
   insertBlankPage,
-  mergeDocuments,
   rotatePages,
 } from '@/engine/pdfium/pages';
 import { reorderPages } from '@/engine/pdfdoc/reorder';
@@ -227,6 +226,9 @@ export const pageActions = {
     const picked =
       files ?? (await getPlatform().openFiles({ filters: [PDF_FILTER], multiple: true }));
     if (!picked.length) return false;
-    return runBytesOp('combine', (bytes) => mergeDocuments([bytes, ...picked.map((f) => f.bytes)]));
+    // The open document, already unlocked with its password, takes the other files' pages.
+    return runDocumentOp('combine', async (doc) => {
+      for (const file of picked) await importPages(doc, file.bytes, doc.pageCount);
+    });
   },
 };

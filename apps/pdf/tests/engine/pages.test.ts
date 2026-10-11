@@ -7,7 +7,6 @@ import {
   getPageBoxes,
   importPages,
   insertBlankPage,
-  mergeDocuments,
   parsePageRanges,
   replacePages,
   rotatePages,
@@ -101,11 +100,12 @@ describe('page operations', () => {
     expect(chunkRanges(5, 2)).toEqual([[0, 1], [2, 3], [4]]);
   });
 
-  it('splits and merges', async () => {
+  it('splits by page ranges', async () => {
     const parts = await splitByRanges(await distinctPages(3), [[0, 1], [2]]);
     expect(parts).toHaveLength(2);
-    const merged = await PdfDocument.open(await mergeDocuments([parts[1]!, parts[0]!]));
-    expect(widths(merged)).toEqual([300, 100, 200]);
-    merged.dispose();
+    const [first, second] = await Promise.all(parts.map((part) => PdfDocument.open(part)));
+    expect([widths(first!), widths(second!)]).toEqual([[100, 200], [300]]);
+    first!.dispose();
+    second!.dispose();
   });
 });
