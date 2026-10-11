@@ -700,7 +700,10 @@ capture leaves the design unsaved`.
     - `a picture loads only from the file itself or our origin, never from another site`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
 - **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
-  editor.
+  editor. Inside the editor, "Replace the whole design" never moves a document between
+  editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
+  Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
+it`.
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)

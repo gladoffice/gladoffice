@@ -6,6 +6,7 @@ import { t } from '../../i18n'
 import { choiceDialog, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { docKindFor } from '../../utils/pages'
+import { resolveKind } from '../../export/html/kind'
 
 // ───────────────────────────── template content cache
 
@@ -45,7 +46,10 @@ function applyTemplate(template: Template, mode: ApplyMode) {
       d.width = template.width
       d.height = template.height
       d.pages = copyPages(template)
-      d.kind = docKindFor(template.category)
+      // the kind decides the editor the file opens in: a deck stays in Slides, a design
+      // (or website, or app) in Design
+      const kind = docKindFor(template.category)
+      if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
     })
     editor.setPageIndex(0)
     editor.fit()
