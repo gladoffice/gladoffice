@@ -11,7 +11,6 @@ export interface DocsShortcut {
 export interface DocsCommand {
   id: string
   labelKey: StringKey
-  group: string
   shortcuts?: readonly DocsShortcut[]
   /** Document commands also work while a dialog or search field has focus. */
   scope?: 'editor' | 'document'
@@ -52,7 +51,6 @@ export function createCommandRegistry(definitions: readonly DocsCommand[]) {
     return {
       id,
       label: t(command.labelKey),
-      group: command.group,
       enabled: command.enabled?.() ?? true,
       checked: command.checked?.(),
       shortcuts: command.shortcuts ?? [],

@@ -25,7 +25,6 @@ function formatting() {
   const bold: DocsCommand = {
     id: 'bold',
     labelKey: 'appFontBold',
-    group: 'text',
     shortcuts: [{ code: 'KeyB', modifier: 'mod' }],
     enabled: () => editor.isEditable,
     checked: () => editor.isActive('bold'),
@@ -77,7 +76,6 @@ it('Docs shortcuts claim handled keys synchronously and respect input compositio
     {
       id: 'link',
       labelKey: 'ribbonLink',
-      group: 'insert',
       run,
       shortcuts: [{ code: 'KeyK', modifier: 'mod' }],
     },
@@ -110,7 +108,6 @@ it('Docs document shortcuts remain available outside the editing surface', async
     {
       id: 'print',
       labelKey: 'appPrintTitle',
-      group: 'file',
       scope: 'document',
       shortcuts: [{ code: 'KeyP', modifier: 'mod' }],
       run,

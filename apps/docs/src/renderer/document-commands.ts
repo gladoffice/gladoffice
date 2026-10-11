@@ -22,7 +22,6 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
     {
       id: 'print',
       labelKey: 'appPrintTitle',
-      group: 'file',
       scope: 'document',
       shortcuts: [{ code: 'KeyP', modifier: 'mod' }],
       enabled: actions.hasDocument,
@@ -33,7 +32,6 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
           {
             id: 'export-pdf',
             labelKey: 'appExportPdf' as const,
-            group: 'file',
             scope: 'document' as const,
             enabled: actions.hasDocument,
             run: actions.exportPdf,
@@ -45,7 +43,6 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
           {
             id: 'export-images',
             labelKey: 'appExportImages' as const,
-            group: 'file',
             scope: 'document' as const,
             enabled: actions.hasDocument,
             run: actions.exportImages,
@@ -55,7 +52,6 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
     {
       id: 'export-html',
       labelKey: 'appExportHtml',
-      group: 'file',
       scope: 'document',
       enabled: actions.hasDocument,
       run: actions.exportHtml,
@@ -63,14 +59,12 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
     {
       id: 'preferences',
       labelKey: 'appPrefsTitle',
-      group: 'file',
       scope: 'document',
       run: actions.preferences,
     },
     {
       id: 'shortcuts',
       labelKey: 'appScTitle',
-      group: 'file',
       scope: 'document',
       shortcuts: [{ code: 'Slash', modifier: 'mod' }],
       run: actions.shortcuts,
@@ -84,7 +78,6 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
     ).map(([id, labelKey, code, direction]) => ({
       id,
       labelKey,
-      group: 'view',
       scope: 'document' as const,
       shortcuts: [{ code, modifier: 'mod' as const }],
       enabled: actions.hasDocument,
@@ -98,7 +91,6 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
     ).map(([id, labelKey, code, direction]) => ({
       id,
       labelKey,
-      group: 'para',
       shortcuts: [{ code, modifier: 'mod' as const, alt: true, shift: true }],
       enabled: actions.canIndent,
       run: () => actions.hangingIndent(direction),
