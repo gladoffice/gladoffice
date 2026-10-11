@@ -86,6 +86,7 @@
 - **原 Codex 任务（2026-10-10 起由 Claude 接管，见文件顶部「Dot 成果整合与接管」）：** ① 6b Docs 收口（Chromium 全绿；三引擎和 21 语言只跑一次）；② PDF 28 项验收；③ 9b 应用内 AI 正式接入；④ 阶段 10（导出统一走 `context.exportFile`、CI 配置）；⑤ Docs 的格式入口（docm/dotx/dotm、txt/md/html 已完成，转换器就绪后接 doc/odt/rtf，跨格式另存）；⑥ Docs 和 PDF 手机窄屏（云端 32 项有范围验收已过）。Slides 兼容模式的桥接停做。
 - **Codex 提给 Claude 的需求（2026-10-10）：** New PDF 入口（PDF-030）已完成；`@gladoffice/ui` 无 React 子路径已完成（`@gladoffice/ui/svelte/{Dropdown,MenuSelect,EditableMenuSelect,ColorPicker,ColorDropdown}.svelte`、`svelte/menu`、`popover-dismiss`、`wheel-zoom`、`symbol-fonts`、`color-palette`、`shape-library`；见 `docs/spec/architecture.md`。Docs 字体框用 `EditableMenuSelect commitOn="enter"`：失焦丢弃草稿但不关列表，Enter/Escape 不阻止冒泡，用 `onDone` 把焦点还给编辑器；颜色控件需传 `themeColors`/`standardColors`；`menu-select*`、`color-tool*` 的样式目前只在 Sheets，Docs 需自带）；Docs 打开和另存 `.md` 的路由与编辑器选择入口外壳侧已完成：Codex 合并 6b 时在 `apps/web/src/file-kind.ts` 的 `markdownEditors` 里加上 `'docs'`，`e2e/web/shell-markdown.spec.ts` 的切换测试就会启用（现在跳过）。
 - **用户：** 装 deb 手测原地保存；建 GitHub 仓库后跑 CI；审批前先看 `docs/spec/parity/slides-replacement.md`。
+- **需要你决定（PDF，2026-10-11）：** 保存后，保存前做的文字和图片编辑不能再撤销（页面、表单、批注、装饰和 AI 编辑可以；保存前撤销正常）。原因是 gladoffice-pdf 保存后会重新载入文件、文字/图片编辑的历史随之清空。要保留，需要决定它与「已签名文件保存必须逐字节不变」怎么取舍（例如：只对未签名文件保留历史，或保存后重放编辑）。详见 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」。
 
 ## 功能对照（2026-10-09 审计）
 
