@@ -477,6 +477,92 @@ no feature worker starts another build/server. Live 21-language coverage must re
 draft values, selection, focus and usable bounded controls. Browser acceptance
 starts with one engine and a short failure limit, then covers the other engines.
 
+## Acceptance (2026-10-11)
+
+Browser acceptance of the 28 items through the real shell: open a PDF, act, Save As,
+reopen the saved bytes and inspect them with PDFium, plus
+Undo and print where the item changes either. Fixtures are generated in the tests.
+AI items use a mocked Anthropic endpoint and a fake in-memory key; no request
+leaves the machine. New specs are `e2e/web/pdf-acceptance-{view,image,sign,ai,undo}.spec.ts`
+with shared readers in `e2e/web/pdf-acceptance-helpers.ts`.
+
+Columns: **Dev** = Chromium on a Vite dev server of this branch; **Prod** = Chromium
+on the coordinator's production preview (4174, service worker and hashed assets);
+**FF/WK** = Firefox and WebKit on the dev server, new specs only, one worker.
+"Proven" means every listed case passes on Prod. A fix made here is in Dev but not
+yet in the Prod build; it says so.
+
+| ID      | User-visible behaviour accepted                                                                                         | Browser evidence (`e2e/web/…` › test)                                                                                                                                                                  | Dev | Prod  | FF / WK | Status  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | ----- | ------- | ------- |
+| PDF-030 | File ▸ New blank PDF opens a new tab beside a dirty source tab; the page saves and reopens                              | `shell-new-pdf` › "New PDF opens a blank page that saves as a PDF"; `pdf-acceptance-view` › "PDF File New opens a blank tab beside a dirty PDF and its saved page reopens"                             | P   | P     | P / P   | proven  |
+| PDF-051 | An explicit SC/TC/JP choice wins over the UI language, embeds that regional font and survives reload                    | `pdf-acceptance-view` › "PDF explicit Japanese glyph forms win over a Chinese UI and survive a reload"; `pdf-mobile` (dialog reachability)                                                             | P   | P     | P / P   | proven  |
+| PDF-055 | Sidebar resizes by keyboard and pointer, clamps, never dirties the file and keeps its width after reload                | `pdf-acceptance-view` › "PDF sidebar resizes by keyboard and pointer, clamps and restores its width after reload"                                                                                      | P   | fail† | P / P   | fixed   |
+| PDF-057 | Generated nested heading outline navigates, ignores running headers, writes no bookmarks                                | `pdf-heading-outline` › "PDF generated heading navigation is nested, rejects running headers and leaves saved bookmarks and bytes intact"                                                              | P   | P     | n/r     | proven  |
+| PDF-060 | Facing rows from page one; navigation steps rows                                                                        | `pdf-reading` › "PDF facing rows, safe keyboard navigation and Save As reading restore preserve the source bytes"                                                                                      | P   | P     | n/r     | proven  |
+| PDF-061 | Night display inverts the screen only: unchanged saved bytes, white printed paper, persisted preference                 | `pdf-acceptance-view` › "PDF night display inverts only the screen: saved bytes and printed pixels stay unchanged"                                                                                     | P   | P     | P / P   | proven  |
+| PDF-062 | Reopen restores page fraction, zoom and facing mode without dirtying                                                    | `pdf-reading` (same case as PDF-060)                                                                                                                                                                   | P   | P     | n/r     | proven  |
+| PDF-063 | Arrow keys step pages/rows; editable controls keep their keys                                                           | `pdf-reading` (same case as PDF-060)                                                                                                                                                                   | P   | P     | n/r     | proven  |
+| PDF-064 | Active-tab click and toggle collapse the ribbon; tool state kept; another tab expands; persisted                        | `pdf-acceptance-view` › "PDF active-tab click collapses the ribbon, keeps tool state, and the choice survives reload"; `pdf-mobile`                                                                    | P   | P     | P / P   | proven  |
+| PDF-077 | Comment cards beside the page, shared thread with the sidebar, reply/delete Undo, drafts survive zoom/facing/language   | `pdf-comment-margin` › all three cases                                                                                                                                                                 | P   | P     | n/r     | proven  |
+| PDF-099 | Crop by handles (keyboard), Escape cancels, Apply keeps the region in place, Undo restores, saved and reopened          | `pdf-acceptance-image` › "PDF image crop by keyboard keeps the region in place, Escape cancels and Undo restores"                                                                                      | P   | P     | P / P   | proven‡ |
+| PDF-100 | Remove background clears only edge-connected paper; Undo; saved render shows transparency; reopens                      | `pdf-acceptance-image` › "PDF background cutout removes only the edge-connected paper and survives reopen and undo"                                                                                    | P   | P     | P / P   | proven‡ |
+| PDF-101 | Image opacity 50 % saves partial alpha, prints faded, Undo restores opaque, reopens                                     | `pdf-acceptance-image` › "PDF image opacity saves partial alpha, prints faded and undoes to opaque"                                                                                                    | P   | P     | P / P   | proven‡ |
+| PDF-105 | Black & white makes paper transparent and ink black; saved signature reuse; Undo after Save As; reopens                 | `pdf-acceptance-sign` › "PDF Black & white turns an image signature into transparent black ink that saves, undoes and reopens"                                                                         | P   | P     | P / P   | proven  |
+| PDF-106 | Clicking an empty /Sig field fits the signature in the 8 % inset, never sets /V, Undo, association survives reopen      | `pdf-acceptance-sign` › "PDF clicking an empty signature field fits a typed signature inside it without signing it"                                                                                    | P   | P     | P / P   | proven  |
+| PDF-113 | Previous/Next wrap through fields with progress, focusing virtualized targets                                           | `pdf-form-completion` › "PDF Previous and Next wrap through virtual fields and Finish saves the committed draft"                                                                                       | P   | P     | n/r     | proven  |
+| PDF-114 | Finish focuses the first missing required field, skips read-only, reports completion; values save                       | `pdf-form-completion` (same case as PDF-113)                                                                                                                                                           | P   | P     | n/r     | proven  |
+| PDF-116 | Check/cross marks place 24 pt stamps; Undo/Redo; saved; after reopen they move and delete                               | `pdf-form-completion` › "PDF check and cross place ordinary compact stamps that survive save"; `pdf-acceptance-undo` › "PDF check mark undoes, redoes, saves, and after reopening moves and deletes"   | P   | P     | P / P   | proven  |
+| PDF-117 | XFA notice on open; user-save warning, cancel keeps the draft, accepted Save As persists it                             | `pdf-xfa-warning` › both cases                                                                                                                                                                         | P   | P     | n/r     | proven  |
+| PDF-128 | Reverse saves the reversed document, reopens, Undo restores the order                                                   | `pdf-reverse-pages` › "PDF Reverse saves the reversed whole document and Undo restores its order"                                                                                                      | P   | P     | n/r     | proven  |
+| PDF-130 | Paper size scales vector pages, saves searchable, Undo after Save As restores A4                                        | `pdf-page-tools` › "PDF paper dialog saves searchable vector pages at the selected landscape size"; `pdf-acceptance-undo` › "PDF paper size undoes to the original page size after Save As"            | P   | P     | P / P   | proven  |
+| PDF-132 | N-up opens vector output in a new tab; the source tab stays clean and unchanged                                         | `pdf-page-tools` › "PDF nup opens vector output in a new tab and retains the source"                                                                                                                   | P   | P     | n/r     | proven  |
+| PDF-133 | Grid split opens vector output in a new tab; the source stays                                                           | `pdf-page-tools` › "PDF grid opens vector output in a new tab and retains the source"                                                                                                                  | P   | P     | n/r     | proven  |
+| PDF-137 | Applied watermark/header-footer groups select and remove after reopen; Undo restores the same group                     | `pdf-decoration-removal` › all three cases; `pdf-acceptance-undo` › "PDF decoration removal undoes back to the removed group and reopens"                                                              | P   | P     | P / P   | proven  |
+| PDF-152 | No PDF AI control without a provider; it appears live, and disappears live on Forget key                                | `pdf-acceptance-ai` › "PDF AI controls appear only with a provider, send presets only on click and hide again on Forget"; `agent-dock` › "a PDF AI action opens the dock and its trusted preset sends" | P   | P     | P / P   | proven  |
+| PDF-153 | Ask AI on a Select-tool selection; requests carry only the captured text and selection tools after composer focus       | `pdf-acceptance-ai` › "PDF Ask AI on a text selection keeps the captured selection as scope after the composer takes focus"                                                                            | P   | P     | P / P   | proven  |
+| PDF-154 | Summarize, Key points, Review summary, Process notes, Fill form send their trusted prompt only on click                 | `pdf-acceptance-ai` (same case as PDF-152); `agent-dock` (Summarize)                                                                                                                                   | P   | P     | P / P   | proven  |
+| PDF-155 | Mocked `pdf_notes_add` and `pdf_pages_reverse` edit the document, save, reopen, and Undo run reverts both after Save As | `pdf-acceptance-ai` › "PDF agent tools add a note and reverse pages as undoable edits that save and reopen"                                                                                            | P   | P     | P / P   | proven  |
+
+P = passes; n/r = not run on that engine (existing spec, outside this task's
+Firefox/WebKit scope). The production preview served build `c23ffaa26`, which
+predates the fix below.
+
+† **PDF-055 fixed in `5fa6f0dda`, pending a rebuild.** An editor frame that mounts
+before layout reports `innerWidth` 0; the separator clamped the stored width to
+that zero viewport and persisted 0, so a width of 200 px came back as the 120 px
+minimum after reload. A zero-width frame is now ignored
+(`PDF sidebar keeps the stored width while its frame has no layout width`).
+The production run reproduces the bug (expected 200, received 120); Dev,
+Firefox and WebKit pass with the fix.
+
+‡ **Known limitation, PDF-099/100/101 (and every text/image edit):** Save adopts
+the written bytes as a new document, which starts a new text/image editor history.
+Edit ▸ Undo is therefore unavailable for edits made before a Save, while page,
+form, annotation, decoration and agent operations keep their Undo across Save
+(PDF-105/106/116/130/137/155 prove that). The behaviour is inherited from
+gladoffice-pdf (`cb677b18:apps/pdf/src/app/hooks/useFileActions.ts` re-adopts the saved
+bytes too); `EditorStore.markSaved` exists but is unused. The image specs prove
+Undo before Save, then apply again and save. Carrying editor history across the
+adoption needs a decision on signed and byte-preserving saves; it is not done here.
+
+Runs on 2026-10-11 (one worker, no retries):
+
+- Chromium, dev server, existing `pdf-*` + `shell-new-pdf` before the new specs:
+  60 passed, 1 failed (`pdf-form-scripts`, not one of the 28) while other
+  workers' browser jobs loaded the machine; it passes when rerun alone on the dev
+  server and passes on Prod.
+- Chromium, Prod (`c23ffaa26`), all `pdf-*` (16 new, 59 existing) +
+  `shell-new-pdf` (2): 76 passed, 1 failed, 12.1 min. The failure is the PDF-055
+  case above (expected 200, received 120). `agent-dock` › "a PDF AI action opens
+  the dock and its trusted preset sends" (cited for PDF-152/154) also passes on Prod.
+- Chromium and Firefox, dev server, new specs: 32/32 (16 each), 4.6 min.
+- WebKit, dev server, new specs: 16/16, 2.8 min.
+
+Observations, not failures: File ▸ New blank PDF names its tab `Untitled.pdf` and
+marks it unsaved, while Home ▸ New PDF names it `Untitled PDF`. A check or cross
+mark is a Stamp annotation, so the comment margin also lists it as a `(no text)`
+card.
+
 ## The other 18 ledger entries are evidence work
 
 These are outside the 28-feature implementation count. Audit their actual assertions
