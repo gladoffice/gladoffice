@@ -189,15 +189,16 @@ export async function savePptxOnto(
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
       if (was && mapped && same(el, was)) kept.add(el.id)
+      // an object shown without a picture cannot be written again: its original stays
+      // (a move or resize is lost, never the object)
+      else if (was && Array.isArray(mapped) && el.type === 'image' && !el.src) kept.add(el.id)
     }
     const decorationsChanged = old.elements.some(
       (e) => from.elements[e.id] === 'decoration' && !kept.has(e.id),
     )
     // remove what changed or went: only shapes the import brought in, never ones it skipped
-    for (const el of old.elements) {
-      const mapped = from.elements[el.id]
-      if (kept.has(el.id) || !Array.isArray(mapped)) continue
-      for (const spid of mapped) {
+    const remove = (spids: number[]) => {
+      for (const spid of spids) {
         const live = findBySpid(opened, index, spid)
         if (live) {
           const slide = opened.deck.slides[index]!
@@ -206,6 +207,13 @@ export async function savePptxOnto(
           deleteElement(opened, slide, live.id)
         }
       }
+    }
+    const onPage = new Set(page.elements.map((e) => e.id))
+    for (const el of old.elements) {
+      const mapped = from.elements[el.id]
+      if (kept.has(el.id) || !Array.isArray(mapped)) continue
+      // a changed element's original goes once its new version is written (below)
+      if (!onPage.has(el.id)) remove(mapped)
     }
     if (decorationsChanged) {
       // the master's shapes no longer fit: hide them and write the slide's own copies
@@ -230,6 +238,7 @@ export async function savePptxOnto(
         map[el.id] = mapped!
         if (!decorationsChanged) continue
       }
+      const failures = notice.length
       const written = await writeElements(
         opened,
         index,
@@ -238,6 +247,14 @@ export async function savePptxOnto(
         notice,
         doc.pages.map((p) => p.id),
       )
+      // an element that could not be written (its picture did not load) keeps its
+      // original: the change is lost, never the element
+      if (!written.length && notice.length > failures && Array.isArray(mapped)) {
+        map[el.id] = mapped
+        below = mapped.at(-1) ?? below
+        continue
+      }
+      if (Array.isArray(mapped) && !kept.has(el.id)) remove(mapped)
       writeLinks(opened, index, doc, written)
       for (const w of written) {
         placeAbove(opened, index, w.spid, below)

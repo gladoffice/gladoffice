@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+// Minimal cases for what the workbook corpus sweep (corpus-roundtrip.test.ts) found. Both
+// are known failures, kept as expected failures until they are fixed. The ods case runs
+// the real WebAssembly engine the way the browser opens such a file (src/web/bridge.ts,
+// importable).
+import { Worker as NodeWorker } from 'node:worker_threads'
+import { afterAll, describe, expect, it } from 'vitest'
+import { strToU8, zipSync } from 'fflate'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { buildWorksheetXml, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+
+function nodeWorker(): Worker {
+  const thread = new NodeWorker(new URL('./helpers/xlsx-node-worker.mjs', import.meta.url))
+  const listeners: Array<(event: unknown) => void> = []
+  thread.on('message', (data) => listeners.forEach((fn) => fn({ data })))
+  return {
+    addEventListener: (type: string, fn: (event: unknown) => void) => {
+      if (type === 'message') listeners.push(fn)
+    },
+    postMessage: (message: unknown) => thread.postMessage(message),
+    terminate: () => void thread.terminate(),
+  } as unknown as Worker
+}
+
+const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
+afterAll(() => client.dispose())
+
+describe('workbook corpus findings', () => {
+  // The owner's 8.6–46 MB ip-to-country CSVs (well under Excel's row limit) do not open:
+  // the CSV import writes every text cell as an inline string, so the worksheet part
+  // grows past the engine's 64 MiB per-part limit ("An archive entry exceeds the
+  // browser's 64 MiB limit"). Shared strings, or no xml:space where none is needed,
+  // would keep such a sheet several times smaller (packages/xlsx-gateway csv-import.ts,
+  // buildWorksheetXml).
+  it.fails("a 9 MB CSV's worksheet fits the engine's 64 MiB part limit", () => {
+    const countries = ['AU,AUS,Australia', 'CN,CHN,China', 'FR,FRA,France', 'JP,JPN,Japan']
+    const lines: string[] = []
+    for (let i = 0; i < 230_000; i++)
+      lines.push(`${16777216 + i * 256},${16777471 + i * 256},${countries[i % 4]}`)
+    const csv = lines.join('\n')
+    expect(csv.length).toBeLessThan(10_000_000)
+    const xml = buildWorksheetXml(parseCsv(csv, ','))
+    expect(new TextEncoder().encode(xml).length).toBeLessThan(64 * 1024 * 1024)
+  })
+
+  // 54 of LibreOffice's 666 test .ods files do not open ("Unable to read workbook: Cannot
+  // detect file format"): their content.xml is indented, and calamine 0.36's ODS reader
+  // fails on the whitespace between table:table-row and table:table-cell ("Expecting
+  // 'table-cell', found Text"). The auto-detection then hides that error.
+  it.fails('an ods whose content.xml is indented opens in Sheets', async () => {
+    const ns =
+      'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ' +
+      'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" ' +
+      'xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"'
+    const content =
+      `<?xml version="1.0" encoding="UTF-8"?>\n<office:document-content ${ns} office:version="1.2">\n` +
+      ' <office:body>\n  <office:spreadsheet>\n   <table:table table:name="Sheet1">\n' +
+      '    <table:table-row>\n     <table:table-cell office:value-type="string">\n' +
+      '      <text:p>A1</text:p>\n     </table:table-cell>\n    </table:table-row>\n' +
+      '   </table:table>\n  </office:spreadsheet>\n </office:body>\n</office:document-content>\n'
+    const manifest =
+      '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0">' +
+      '<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/>' +
+      '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>'
+    const ods = zipSync({
+      mimetype: [strToU8('application/vnd.oasis.opendocument.spreadsheet'), { level: 0 }],
+      'content.xml': strToU8(content),
+      'META-INF/manifest.xml': strToU8(manifest),
+    })
+    const xlsx = await client.convertWorkbook(ods)
+    const meta = await client.open<{ sheets: Array<{ name: string }> }>(xlsx, 'book.xlsx')
+    expect(meta.sheets.map((s) => s.name)).toEqual(['Sheet1'])
+  })
+})

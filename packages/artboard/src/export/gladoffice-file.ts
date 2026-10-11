@@ -580,6 +580,11 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (el.wrap !== undefined && typeof el.wrap !== 'boolean') delete el.wrap
         if (el.field !== undefined && el.field !== 'slide-number' && el.field !== 'date')
           delete el.field
+        if (
+          el.fieldType !== undefined &&
+          !(typeof el.fieldType === 'string' && /^datetime(?:[1-9]|1[0-3])$/.test(el.fieldType))
+        )
+          delete el.fieldType
         if (el.footer !== undefined && !['date', 'text', 'number'].includes(el.footer))
           delete el.footer
         if (el.placeholder !== undefined && !ROLES.has(el.placeholder)) delete el.placeholder

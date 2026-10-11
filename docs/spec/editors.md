@@ -1472,9 +1472,12 @@ and distance and angle`, `a perspective shadow draws a transformed silhouette`.
   PowerPoint's bottom row (date left, footer centre, number right). An updating date is
   `field: 'date'` (schema 3), drawn as today's date wherever the slide shows.
 - **PowerPoint:** an updating date writes `<a:fld type="datetime1">`; datetime fields
-  import as `field: 'date'`.
+  import as `field: 'date'`. A box opened with another format (`datetime2` to
+  `datetime13`: a long date, a time) keeps it in `fieldType` and writes it back, so a
+  saved time field stays a time (found by the corpus sweep).
 - **Acceptance:** `header and footer boxes go on every slide but the title`, `a date field
-round-trips through PowerPoint`.
+round-trips through PowerPoint`, `a date field keeps its PowerPoint format when its box is
+saved`.
 
 ### Slide timings (Slides P3)
 

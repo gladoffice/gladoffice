@@ -168,6 +168,8 @@ const extOf = (path: string) => path.split('.').pop()!.toLowerCase()
 /** engine colours are `#RRGGBB(AA)`; artboard documents write lower case */
 const css = (color: string | undefined, fallback = '#000000') => (color ?? fallback).toLowerCase()
 const round = (n: number) => Math.round(n * 100) / 100
+/** PowerPoint's date and time field types (datetime1–datetime13) */
+const DATE_FIELD_TYPE = /^datetime(?:[1-9]|1[0-3])$/
 
 const ARROW_CAPS: Record<ArrowEndRender['type'], LineCap> = {
   arrow: 'arrow',
@@ -601,6 +603,9 @@ function textElement(
   if (link) el.link = link
   if (slideNumber) el.field = 'slide-number'
   if (date) el.field = 'date'
+  const dateType = date ? runs.find((r) => r.field)?.field : undefined
+  if (dateType && DATE_FIELD_TYPE.test(dateType) && dateType !== 'datetime1')
+    el.fieldType = dateType
   // each paragraph's own alignment, spacing and level (schema 3); a soft break keeps
   // the spacing on the outer ends of its pptx paragraph
   const spacing = (pts: number | undefined, pct: number | undefined, line: RunStyle[]) => {

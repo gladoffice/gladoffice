@@ -4,13 +4,15 @@
 // them must import without throwing; the summary (counts and report codes, never
 // content) goes to CORPUS_REPORT when set. A second case edits every deck (each element
 // moved by 1 px), saves onto the original and schema-checks the result against the
-// original's own problems; decks that do not import (the case above reports those) or
-// whose original the checker cannot read are skipped. Its summary goes to
-// CORPUS_EDIT_REPORT when set.
+// original's own problems; the saved deck must also reimport with the same slides, the
+// same elements per slide and the same text. Decks that do not import (the case above
+// reports those) or whose original the checker cannot read are skipped. Its summary
+// goes to CORPUS_EDIT_REPORT when set.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { delimiter, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
+import type { CanvasElement, Page } from '@gladoffice/artboard/model'
 import { importPptx, savePptxOnto } from '../src/index'
 import {
   newProblems,
@@ -34,6 +36,22 @@ function decks(dir: string): string[] {
     else if (/\.pptx$/i.test(name) && stat && stat.size > 0) out.push(path)
   }
   return out
+}
+
+/**
+ * What a slide holds, positions aside: its elements in order with their text. Groups are
+ * flattened (a shape with text saves as two shapes, decision 6, and a moved group as its
+ * members), and a field box counts as its field (a date box shows today's date).
+ */
+function digest(page: Page): string {
+  const walk = (el: CanvasElement): string[] => {
+    if (el.type === 'group') return el.children.flatMap(walk)
+    if (el.type === 'table')
+      return [`table[${el.rows.map((r) => r.cells.map((c) => c.text).join('|')).join('/')}]`]
+    if (el.type === 'text') return [el.field ? `field[${el.field}]` : `text[${el.text}]`]
+    return [el.type]
+  }
+  return page.elements.flatMap(walk).join(';')
 }
 
 describe.skipIf(!dirs.length)('pptx corpus', () => {
@@ -109,6 +127,7 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
       const failures: string[] = []
       const skipped: string[] = []
       const invalid: string[] = []
+      const changedContent: string[] = []
       const messages = new Map<string, number>()
       let problems = 0
       for (const file of files) {
@@ -127,10 +146,19 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
           const snapshot = structuredClone(doc)
           for (const page of doc.pages)
             for (const el of page.elements) {
+              // a moved SVG picture is written as PNG, which the page draws; Node cannot
+              if (el.type === 'image' && el.src.startsWith('data:image/svg')) continue
+              if (el.type === 'shape' && el.fillImage?.src.startsWith('data:image/svg')) continue
               el.x += 1
               el.y += 1
             }
           const saved = await savePptxOnto(doc, { bytes, source, snapshot })
+          const again = (await importPptx(saved.bytes)).doc
+          const lost = doc.pages.flatMap((page, i) =>
+            again.pages[i] && digest(again.pages[i]) === digest(page) ? [] : [i + 1],
+          )
+          if (lost.length || again.pages.length !== doc.pages.length)
+            changedContent.push(`${file}: slides ${lost.join(',')}`)
           const found = newProblems(before, await validatePptx(saved.bytes))
           if (!found.length) continue
           invalid.push(`${file}: ${found.length}`)
@@ -154,6 +182,7 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
               skipped,
               failures,
               invalid,
+              changedContent,
               messages: Object.fromEntries([...messages].sort((a, b) => b[1] - a[1])),
             },
             null,
@@ -162,6 +191,7 @@ describe.skipIf(!dirs.length)('pptx corpus', () => {
         )
       expect(failures).toEqual([])
       expect(invalid).toEqual([])
+      expect(changedContent).toEqual([])
     },
   )
 })

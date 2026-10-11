@@ -14,7 +14,8 @@
 - [x] 审查第二步（2026-10-11，大部分）：AI 通信改为一问一答，一次 AI 操作一步撤销（只有仍是最近修改时才能“撤销 AI”，否则先撤销之后的编辑），AI 输出在后台新标签里打开、各自撤销；删除 `ai-provider` 包、旧 AI 桥接、Sheets 跨标签撤销流程、Docs 的 Electron 宿主层和 React 残留、`packages/ui` 无人用的 React 组件、为未发布版本写的迁移、Sheets `desktop-api.ts` 的 Electron 定义；`EditorContext.exportFile` 改为必填；主题颜色检查覆盖全部样式和 Svelte 文件。合计约删 4.5 万行（源码约 2.2 万、测试约 2.3 万），首屏 JS 65 → 56.5 KiB。验证：类型检查、lint、全部单元测试、构建、Chromium E2E 全量（失败项均已修复后重跑通过）。Dot 重复的 74 种表格样式目录保留：引擎的样式模型缺少导入导出需要的 XML、四角区域和各边框。Docs 的 Zotero 引用保留，桌面版恢复时再看。
 - [ ] 审查第二步余项：PDF 的 AI 撤销改为只能按顺序撤销最近的 AI 操作（用户已同意，约 7,400 行机制）。
 - [ ] 审查第三步：逐目录全覆盖的细审（每个审查代理 3,000–5,000 行，报告覆盖率），以 KISS 为主要标准并给出删减方案；跨模块专项（保存竞态、已保存标记、粘贴/导入带入数据、主题色、翻译、资源释放）；测试是否名副其实；规格验收名与测试一致。Codex 与 Claude 的代码同一标准。
-- [ ] 审查第四步：用真实文件（Word、Excel、PowerPoint、PDF 语料）做打开、编辑、保存的往返测试。
+- [x] 审查第四步（2026-10-12）：用真实文件做打开、编辑、保存的往返测试。语料是你自己的文件（Dropbox、Desktop、desktop_old 等）和 LibreOffice 的 QA 文件；工具是四个按需运行的语料测试（设 `CORPUS_DIRS` 才跑，见 `docs/spec/architecture.md`「Corpus round trips」）。修掉 8 个问题：Word 段落 `w:line="0"` 或只有显示用格式时每次保存都被重写（会丢文字旁的线条形状）、编辑内容控件里的标题或列表项（如 Word 书目）存出坏文件、在含嵌套表格的单元格里打字不被保存、单元格有修订记录的属性时存出坏文件；PDF 一个坏批注条目让整页批注都不显示；幻灯片里移动后没有图片的对象（OLE 等）被删掉、日期/时间字段移动后格式变成短日期。
+- [ ] 往返测试发现、尚未修的问题（各有标为预期失败的测试）：Word 段落里同时有文字和无文字的形状（分隔线、方框）时，在该段打字会丢形状（上游引擎有意的取舍，`apps/docs/tests/corpus-findings.test.ts`）；约 9 MB 以上的 CSV 打不开（导入写成内联字符串，工作表超过引擎 64 MiB 上限）；缩进排版的 ods 打不开（calamine 0.36 的解析问题，LibreOffice QA 666 个 ods 里 54 个）（`apps/sheets/tests/corpus-findings.test.ts`）。另有：幻灯片里移动 SVG、OLE、图表图片等会改写成普通图片；逐段的全部大写在保存后变成真大写；Word 里带修订移动（moveFrom）的段落编辑后变成普通删除；少数表格在不编辑时也被重新生成。
 - [ ] 第一轮留下的小问题：Docs 内部复制粘贴会丢行内公式；`extensions.ts`、`equation.ts` 有重复的 `Modified by GladOffice.` 行；MTX 字体解码在主线程（大 CJK 字体约 6 秒）；超过约 400 MB 的媒体导入会因 base64 过长失败；TIFF 图片不能显示。
 
 ## 需要你决定

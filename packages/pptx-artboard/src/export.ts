@@ -693,7 +693,7 @@ function text(opened: OpenedPptx, index: number, el: TextElement, pages: string[
         runs: p.runs.map((r) => ({
           ...r,
           text: shown.text,
-          field: el.field === 'date' ? 'datetime1' : 'slidenum',
+          field: el.field === 'date' ? (el.fieldType ?? 'datetime1') : 'slidenum',
         })),
       }))
     : paragraphs(el, (href) => {
