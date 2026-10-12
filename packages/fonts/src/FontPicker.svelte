@@ -375,6 +375,10 @@
     font: inherit;
     font-size: var(--text-md);
   }
+  /* the box shows focus (focus-within); the field inside draws no ring of its own */
+  .search input:focus-visible {
+    outline: none;
+  }
   .search input::placeholder {
     color: var(--text-tertiary);
   }
