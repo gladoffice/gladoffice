@@ -29,7 +29,6 @@ const current = () => {
 const mutate = (request: CommentMutation) =>
   applyCommentMutation(request, {
     documentKey: 'fixture',
-    canEdit: true,
     annotations: current,
     actions: annotationActions,
   });
@@ -152,7 +151,7 @@ describe('PDF comment margin persistence through existing annotation actions', (
         expect(anchors[1]!.y).toBeGreaterThan(0);
       }
   });
-  it('rejects stale document, changed permission and missing annotation before dispatch', async () => {
+  it('rejects a stale document and a missing or locked annotation before dispatch', async () => {
     await openNotes();
     const actions = {
       update: vi.fn(async () => true),
@@ -168,7 +167,6 @@ describe('PDF comment margin persistence through existing annotation actions', (
     expect(
       await applyCommentMutation(request, {
         documentKey: 'other',
-        canEdit: true,
         annotations: current,
         actions,
       }),
@@ -176,15 +174,6 @@ describe('PDF comment margin persistence through existing annotation actions', (
     expect(
       await applyCommentMutation(request, {
         documentKey: 'fixture',
-        canEdit: false,
-        annotations: current,
-        actions,
-      }),
-    ).toBe(false);
-    expect(
-      await applyCommentMutation(request, {
-        documentKey: 'fixture',
-        canEdit: true,
         annotations: () => [],
         actions,
       }),
@@ -192,7 +181,6 @@ describe('PDF comment margin persistence through existing annotation actions', (
     expect(
       await applyCommentMutation(request, {
         documentKey: 'fixture',
-        canEdit: true,
         annotations: () => current().map((a) => ({ ...a, flags: a.flags | 128 })),
         actions,
       }),
@@ -274,7 +262,6 @@ describe('PDF margin mutation-time permissions', () => {
       expect(
         await applyCommentMutation(request, {
           documentKey: 'fixture',
-          canEdit: true,
           annotations: current,
           actions: annotationActions,
           guard,

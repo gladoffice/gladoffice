@@ -137,7 +137,6 @@ export function CommentedPageStage() {
             guard.assertCurrent();
             return await applyCommentMutation(request, {
               documentKey,
-              canEdit: true,
               guard,
               annotations: (index) =>
                 pageAnnotations(doc, index, useDocumentStore.getState().pageRevisions[index] ?? 0),

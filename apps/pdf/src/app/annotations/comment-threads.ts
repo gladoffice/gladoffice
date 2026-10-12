@@ -153,7 +153,6 @@ export async function applyCommentMutation(
   request: CommentMutation,
   context: {
     documentKey: string;
-    canEdit: boolean;
     guard?: DocumentOpGuard;
     annotations: (pageIndex: number) => readonly AnnotationInfo[];
     actions: {
@@ -173,7 +172,7 @@ export async function applyCommentMutation(
     };
   },
 ): Promise<boolean> {
-  if (request.documentKey !== context.documentKey || !context.canEdit) return false;
+  if (request.documentKey !== context.documentKey) return false;
   const target = resolveCommentTarget(
     context.annotations(request.target.pageIndex),
     request.target,
