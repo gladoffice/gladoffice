@@ -27,7 +27,6 @@ const locales = [
 const source: Record<string, string> = {
   appProtectFailed: 'Could not update protection settings: {error}',
   appPasswordFailed: 'Could not verify the password: {error}',
-  appProtectPasswordUnavailable: 'Password encryption is unavailable for this document.',
 }
 const dictionaries: Record<string, Record<string, string>> = Object.fromEntries(
   await Promise.all(

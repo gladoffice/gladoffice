@@ -59,6 +59,7 @@ import {
 } from '../line-metrics'
 import { firstStrongDir } from './direction'
 import { inlineMathML } from './equation'
+import { safeLinkHref } from './link-actions'
 import { isStraightLineKind } from './shape-svg'
 import { borderDrawnPx, borderTotalPt, collapsedEdgePx } from './border-metrics'
 import { parseRunBorderAttr } from './run-border'
