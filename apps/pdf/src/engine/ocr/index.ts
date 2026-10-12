@@ -106,7 +106,6 @@ export async function ocrPages(
     return true;
   });
   if (!todo.length) return result;
-  await ensureFallbackFontBytes();
   let current = todo[0]!;
   let done = 0;
   const report = (p: OcrProgress) =>

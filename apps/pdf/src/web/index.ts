@@ -22,17 +22,9 @@ import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/c
 import { currentDocumentBytes, editorStore } from '@/app/editor/editorSession';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
-import {
-  setFallbackFontSource,
-  setRareHanFontSource,
-  setRegionalFontSource,
-  type CjkRegion,
-} from '@/engine/text/config';
-import { REGIONAL_FONTS, loadRegionalFont } from '@/engine/fonts/fallback';
-import { registerBundledFont } from '@/engine/text/util/localFonts';
 import { getPlatform, setPlatform } from '@/platform';
 import { gladofficePlatform } from './platform';
-import { fontUrls } from './fonts';
+import { configureFonts } from './fonts';
 import { fontCache } from './font-cache';
 import '@gladoffice/ui/tokens.css';
 import '@/app/styles.css';
@@ -50,17 +42,7 @@ function configureEngine(): void {
   configurePdfium({ wasmUrl: new URL(pdfiumWasmUrl, document.baseURI).href });
   // Warm the engine while the UI boots.
   void getPdfium().catch(() => {});
-  setFallbackFontSource({ url: fontUrls.latin });
-  for (const region of Object.keys(REGIONAL_FONTS) as CjkRegion[]) {
-    const font = REGIONAL_FONTS[region];
-    setRegionalFontSource(region, { url: fontUrls[region], sha256: font.sha256, cache: fontCache });
-    registerBundledFont(font.family, async () => (await loadRegionalFont(region))?.bytes ?? null);
-  }
-  setRareHanFontSource({
-    url: fontUrls.rareHan,
-    cache: fontCache,
-    sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058',
-  });
+  configureFonts(fontCache);
 }
 
 function applyTheme(theme: Theme): void {

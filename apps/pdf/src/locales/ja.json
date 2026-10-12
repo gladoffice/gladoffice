@@ -494,10 +494,17 @@
       "italic": "斜体",
       "fill": "塗りつぶし",
       "outline": "輪郭",
-      "documentGroup": "ドキュメントのフォント",
-      "builtInGroup": "内蔵フォント",
-      "deviceGroup": "インストール済みのフォント",
-      "useDeviceFonts": "インストール済みのフォントを使用"
+      "picker": {
+        "device": "On this device",
+        "gladoffice": "GladOffice fonts",
+        "document": "In this document",
+        "listAll": "Show all fonts on this device",
+        "unavailable": "Not available on this device",
+        "search": "Search {{count}} fonts…",
+        "noMatch": "No fonts match"
+      },
+      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
+      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
     },
     "align": {
       "left": "左揃え",

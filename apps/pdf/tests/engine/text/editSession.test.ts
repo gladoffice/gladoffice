@@ -6,16 +6,15 @@ import { extractPageText, pageTextObjectFonts } from '@/engine/pdfium/text';
 import { openForEditing, readPage, serialize } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { setFallbackFontSource } from '@/engine/text/config';
-import { preloadFallbackFontBytes } from '@/engine/text/util/fallbackFont';
+import { ensureFontsForText } from '@/engine/fonts/fallback';
 import { toLatin1 } from '@/engine/text/pdfdoc/bytes';
 
 const ORIGINAL = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 
-beforeAll(async () => {
+beforeAll(() => {
   setFallbackFontSource({
     bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
   });
-  await preloadFallbackFontBytes();
 });
 
 describe('editing a subset-font document', () => {
@@ -69,14 +68,10 @@ describe('editing a subset-font document', () => {
     const page = readPage(store, 0);
     const fox = page.runs.find((r) => r.text.includes('quick brown fox'))!;
     // Cyrillic is outside the DejaVu subset and outside base-14 Latin-1, so the
-    // word must be re-emitted in the bundled Noto Sans; the rest stays DejaVu.
-    store.dispatch(
-      new EditTextCommand({
-        pageIndex: 0,
-        runId: fox.id,
-        nextText: fox.text.replace('dog', 'дог'),
-      }),
-    );
+    // word must be re-emitted in a subset of the bundled Noto Sans; the rest stays DejaVu.
+    const nextText = fox.text.replace('dog', 'дог');
+    await ensureFontsForText(nextText);
+    store.dispatch(new EditTextCommand({ pageIndex: 0, runId: fox.id, nextText }));
     const saved = await serialize(doc);
     pdf.dispose();
     const text = toLatin1(saved);

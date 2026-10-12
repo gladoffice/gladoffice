@@ -1,17 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Fallback font programs, served from our origin and fetched on first use. */
+/**
+ * The editor's fonts (docs/spec/fonts.md, PDF editor): the CJK fallback is the GladOffice
+ * Noto Sans SC, TC and JP, read through sfntBytes; the Latin and Rare Han fallback
+ * programs are served from our origin and fetched on first use. Only subsets are embedded.
+ */
 import latin from '../../assets/fonts/NotoSans-Regular.ttf?url';
-import SC from '../../assets/fonts/NotoSansSC-Regular.ttf?url';
-import TC from '../../assets/fonts/NotoSansTC-Regular.ttf?url';
-import JP from '../../assets/fonts/NotoSansJP-Regular.ttf?url';
 import rareHan from '../../assets/fonts/RareHan.ttf.gz?url';
+import {
+  setFallbackFontSource,
+  setRareHanFontSource,
+  setRegionalFontSource,
+  type CjkRegion,
+  type FontProgramCache,
+} from '@/engine/text/config';
+import { REGIONAL_FAMILIES } from '@/engine/fonts/fallback';
 
 const absolute = (url: string) => new URL(url, document.baseURI).href;
 
-export const fontUrls = {
-  latin: absolute(latin),
-  SC: absolute(SC),
-  TC: absolute(TC),
-  JP: absolute(JP),
-  rareHan: absolute(rareHan),
-};
+export function configureFonts(cache?: FontProgramCache): void {
+  setFallbackFontSource({ url: absolute(latin) });
+  for (const region of Object.keys(REGIONAL_FAMILIES) as CjkRegion[]) {
+    setRegionalFontSource(region, { family: REGIONAL_FAMILIES[region] });
+  }
+  setRareHanFontSource({
+    url: absolute(rareHan),
+    cache,
+    sha256: '7349b5c24e496755ed5be6148e7d1aa73e7eb21dd67866d4e2fbb5151bfcd058',
+  });
+}

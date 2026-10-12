@@ -5,28 +5,41 @@ import type { Page } from '@/engine/text/model/Page';
 import type { RGBA } from '@/engine/text/types';
 import { FontRef } from '@/engine/text/model/FontRef';
 import { writeUtf16 } from '@/engine/text/pdfiumShim';
-import { fallbackFontFor, preloadFallbackFontBytes } from '@/engine/fonts/fallback';
+import { fallbackFontFor, familyFontFor, type FallbackFont } from '@/engine/fonts/fallback';
+import { isBoldFamily, isItalicFamily } from '@/engine/text/util/fontFamily';
 import { setCharcodesOn } from '../charcode/charcodeRegistry';
-export { preloadFallbackFontBytes } from '@/engine/fonts/fallback';
 
+// Text in a subset the editor made (docs/spec/fonts.md, PDF editor): the chosen
+// family's face (an GladOffice or device font) or the Unicode fallback. Preparing a
+// subset is async (`ensureFamilyFont`, `ensureFontsForText`); emitting is not, so
+// it reads what was prepared and returns 0 when nothing draws the text.
+
+// Composite (CID) TrueType, so SetText can address code points beyond 255.
 const FPDF_FONT_TRUETYPE = 2;
 
 interface ExtendedPdfiumRuntime {
   HEAPU8: Uint8Array;
 }
 
-// Embed the Unicode fallback font into `doc` (once) and return its FPDF font
-// handle, or 0 when the bytes aren't ready or the load failed.
-export function loadFallbackFontInto(doc: EditorDocument, text = 'A'): number {
-  const font = fallbackFontFor(text);
-  if (!font) {
-    void preloadFallbackFontBytes();
-    return 0;
-  }
+/** Objects emitted in a chosen family's own face, per document. */
+let familyEmits = new WeakMap<EditorDocument, Map<string, number>>();
+
+/** How many objects this document has emitted in `family`'s own face. */
+export function familyEmitCount(doc: EditorDocument, family: string): number {
+  return familyEmits.get(doc)?.get(family) ?? 0;
+}
+
+/** Test hook: forget the per-document emit counts. */
+export function resetFamilyEmits(): void {
+  familyEmits = new WeakMap();
+}
+
+// Embed a prepared subset into `doc` once and return its FPDF font handle, or 0.
+// Freed with the document, along with its backing WASM buffer.
+export function loadFontInto(doc: EditorDocument, font: FallbackFont): number {
   const existing = doc.ownedFont(font.id);
   if (existing) return existing.pointer;
   const bytes = font.bytes;
-
   const m = doc.module;
   const len = bytes.length;
   const ptr = m.pdfium.wasmExports.malloc(len);
@@ -44,9 +57,9 @@ export function loadFallbackFontInto(doc: EditorDocument, text = 'A'): number {
         descriptor: {
           id: font.id,
           family: font.family,
-          style: 'normal',
-          weight: 'normal',
-          bundled: true,
+          style: isItalicFamily(font.family) ? 'italic' : 'normal',
+          weight: isBoldFamily(font.family) ? 'bold' : 'normal',
+          bundled: false,
         },
         pointer: fontPtr,
         owned: true,
@@ -97,28 +110,29 @@ interface CreateTextObjModule {
   FPDFPageObj_CreateTextObj?: (doc: number, font: number, size: number) => number;
 }
 
-// Emit ONE text object for `text` in the embedded Unicode fallback font, placed
-// at (x, y) with `fill`, inserted into the page.
-export function emitFallbackTextObject(
+// Emit ONE text object for `text` in `font`, placed at (x, y) with `fill` and
+// inserted into the page. 0 when it cannot be drawn or measured ~0 wide.
+function emitInFont(
   doc: EditorDocument,
   page: Page,
+  font: FallbackFont | null,
   text: string,
   size: number,
   fill: RGBA,
   x: number,
   y: number,
 ): number {
-  const fb = loadFallbackFontInto(doc, text);
-  if (!fb) return 0;
+  if (!font || text.length === 0) return 0;
+  const handle = loadFontInto(doc, font);
+  if (!handle) return 0;
   const m = doc.module;
   const create = (m as unknown as CreateTextObjModule).FPDFPageObj_CreateTextObj;
   if (typeof create !== 'function') return 0;
-  const fp = create(doc.docPtr, fb, size);
+  const fp = create(doc.docPtr, handle, size);
   if (!fp) return 0;
   const tp = writeUtf16(m, text);
   try {
-    const font = fallbackFontFor(text);
-    if (font && [...text].some((ch) => ch.codePointAt(0)! > 0xffff)) {
+    if ([...text].some((ch) => ch.codePointAt(0)! > 0xffff)) {
       // PDFium's SetText path can split surrogate pairs. Embedded TrueType
       // composite fonts use glyph IDs as CIDs, with a full UTF-16 ToUnicode map.
       if (
@@ -154,4 +168,38 @@ export function emitFallbackTextObject(
     return 0;
   }
   return fp;
+}
+
+// Emit ONE text object for `text` in the Unicode fallback subset that draws it.
+export function emitFallbackTextObject(
+  doc: EditorDocument,
+  page: Page,
+  text: string,
+  size: number,
+  fill: RGBA,
+  x: number,
+  y: number,
+): number {
+  return emitInFont(doc, page, fallbackFontFor(text), text, size, fill, x, y);
+}
+
+// Emit ONE text object for `text` in a prepared subset of `family`'s own face.
+// 0 when no subset draws the whole text: the caller substitutes.
+export function emitFamilyTextObject(
+  doc: EditorDocument,
+  page: Page,
+  family: string,
+  text: string,
+  size: number,
+  fill: RGBA,
+  x: number,
+  y: number,
+): number {
+  const ptr = emitInFont(doc, page, familyFontFor(family, text), text, size, fill, x, y);
+  if (ptr) {
+    let counts = familyEmits.get(doc);
+    if (!counts) familyEmits.set(doc, (counts = new Map()));
+    counts.set(family, (counts.get(family) ?? 0) + 1);
+  }
+  return ptr;
 }

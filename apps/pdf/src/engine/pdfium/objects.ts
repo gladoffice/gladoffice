@@ -1,17 +1,12 @@
 /**
  * Shared page-object helpers for decorations (header/footer, page numbers,
- * watermarks, backgrounds): text in a base-14 face or the bundled Unicode
+ * watermarks, backgrounds): text in a base-14 face or a subset of the Unicode
  * fallback, images, rectangles, opacity and rotation.
  */
 import { PdfError } from '../errors';
 import type { PdfDocument } from './document';
 import { free, readF32, withAlloc, withUtf16, writeBytes } from './memory';
-import {
-  fallbackFontFor,
-  fallbackSegments,
-  preloadFallbackFontBytes,
-  ensureFontsForText,
-} from '../fonts/fallback';
+import { fallbackFontFor, fallbackSegments, ensureFontsForText } from '../fonts/fallback';
 import {
   createBitmapImageObject,
   embedJpegImageOnPage,
@@ -44,13 +39,10 @@ export interface TextStyle {
 
 const FPDF_FONT_TRUETYPE = 2;
 
-/** Load only the font programs needed for the supplied text. */
-export async function ensureFallbackFontBytes(text?: string): Promise<Uint8Array | null> {
-  if (text !== undefined) {
-    await ensureFontsForText(text);
-    return fallbackFontFor(text)?.bytes ?? null;
-  }
-  return preloadFallbackFontBytes();
+/** Prepare subsets of the fallback programs for the supplied text. */
+export async function ensureFallbackFontBytes(text: string): Promise<Uint8Array | null> {
+  await ensureFontsForText(text);
+  return fallbackFontFor(text)?.bytes ?? null;
 }
 
 /** True when WinAnsi (base-14) can represent every character. */
@@ -213,11 +205,13 @@ export function createTextObjects(
       });
       if (!obj) throw new PdfError('INTERNAL', 'The text contains unsupported characters');
       objects.push(obj);
+      // A fallback subset is addressed by glyph id, base-14 by code point.
+      const program = isLatin1(part) ? null : fallbackFontFor(part);
       const advance = withAlloc(m, 4, (p) =>
         [...part].reduce((sum, ch) => {
-          if (
-            !m.FPDFFont_GetGlyphWidth(m.FPDFTextObj_GetFont(obj), ch.codePointAt(0)!, style.size, p)
-          )
+          const cp = ch.codePointAt(0)!;
+          const code = program ? (program.coverage.get(cp) ?? cp) : cp;
+          if (!m.FPDFFont_GetGlyphWidth(m.FPDFTextObj_GetFont(obj), code, style.size, p))
             return sum;
           return sum + readF32(m, p);
         }, 0),

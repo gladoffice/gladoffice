@@ -11,14 +11,15 @@ import { SetTextOutlineCommand } from '@/engine/text/commands/SetTextOutlineComm
 import { SetFontFamilyCommand } from '@/engine/text/commands/SetFontFamilyCommand';
 import { SetFontSizeCommand } from '@/engine/text/commands/SetFontSizeCommand';
 import { parseCssColor } from '@/engine/text/model/Color';
-import { ensureDeviceFontReady } from '@/engine/text/util/deviceFontEmbed';
 import type { EditorStore } from '@/engine/text/store/EditorStore';
-import { isItalicFamily } from '@/engine/text/util/fontFamily';
+import { isItalicFamily, nearestStandardFont } from '@/engine/text/util/fontFamily';
 import { italicCapability } from '@/engine/text/util/fontCapability';
-import { loadedLocalFonts } from '@/engine/text/util/localFonts';
+import { deviceFonts } from '@gladoffice/fonts/device';
+import { HOSTED } from '@gladoffice/fonts';
 import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
 import type { Command } from '@/engine/text/commands/Command';
-import { REGIONAL_FONTS } from '@/engine/fonts/fallback';
+import { ensureFamilyFont } from '@/engine/fonts/fallback';
+import { withTextFonts } from '@/app/editor/editorSession';
 import { useUiStore } from '@/app/stores/uiStore';
 import i18next from 'i18next';
 
@@ -27,6 +28,7 @@ interface SelectedRun {
   id: string;
   pageIndex: number;
   fontId: string;
+  text: string;
   fill: { r: number; g: number; b: number; a: number };
 }
 
@@ -114,45 +116,75 @@ export function useSelectionActions(store: EditorStore) {
     [dispatchPerRun],
   );
 
+  /** The text of the selected, unlocked runs. */
+  const selectedText = useCallback(() => {
+    let text = '';
+    forEachSelectedRun((run) => {
+      text += run.text;
+    });
+    return text;
+  }, [forEachSelectedRun]);
+
   const changeFontFamily = useCallback(
     async (family: string) => {
-      // Embedding is async and Command.apply is not, so warm the bytes first.
-      // A no-op for the built-in families.
+      // Embedding is async and Command.apply is not, so prepare the subsets
+      // first: the family's own face, then (withTextFonts) the fallbacks for
+      // the characters it lacks. A no-op for the standard PDF fonts.
       const doc = store.document;
       const selection = store.selection.value;
-      const bundled = Object.values(REGIONAL_FONTS).some((font) => font.family === family);
+      const text = selectedText();
       const ui = useUiStore.getState();
-      if (bundled) ui.setBusy('textFonts');
-      let ready = false;
+      const embeds = nearestStandardFont(family) !== family;
+      if (embeds) ui.setBusy('textFonts');
+      let refusal: Awaited<ReturnType<typeof ensureFamilyFont>> = null;
       try {
-        ready = await ensureDeviceFontReady(family);
+        refusal = await ensureFamilyFont(family, text);
       } finally {
-        if (bundled && useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
+        if (embeds && useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
       }
       if (store.document !== doc || store.selection.value !== selection) return;
-      if (bundled && !ready) {
+      if (refusal === 'unavailable' && HOSTED[family]) {
         ui.showError(i18next.t('dialogs.error.title'), i18next.t('dialogs.error.fontDownload'));
         return;
       }
-      dispatchPerRun(
-        (run) =>
-          new SetFontFamilyCommand({
-            pageIndex: run.pageIndex,
-            runId: run.id,
-            nextFamily: family,
-          }),
+      // Not embedded: the text takes the nearest standard face, and says so.
+      if (refusal) {
+        ui.toast(
+          'info',
+          i18next.t(
+            refusal === 'restricted-license'
+              ? 'edit.font.restrictedLicense'
+              : 'edit.font.notEmbedded',
+            { family },
+          ),
+        );
+      }
+      withTextFonts(
+        text,
+        () =>
+          dispatchPerRun(
+            (run) =>
+              new SetFontFamilyCommand({
+                pageIndex: run.pageIndex,
+                runId: run.id,
+                nextFamily: family,
+              }),
+          ),
+        '',
+        family,
       );
     },
-    [dispatchPerRun, store],
+    [dispatchPerRun, selectedText, store],
   );
 
   const toggleItalic = useCallback(async () => {
-    const fonts = loadedLocalFonts();
+    const fonts = deviceFonts();
     const targets: Array<{
       pageIndex: number;
       runId: string;
       family: string;
       device: boolean;
+      text: string;
     }> = [];
     forEachSelectedRun((run) => {
       const cap = italicCapability(run.fontId, !isItalicFamily(run.fontId), fonts);
@@ -164,11 +196,12 @@ export function useSelectionActions(store: EditorStore) {
         runId: run.id,
         family: cap.family,
         device: cap.source === 'device',
+        text: run.text,
       });
     });
-    // Embedding is async and Command.apply is not, so warm the bytes first.
+    // Embedding is async and Command.apply is not, so prepare the subsets first.
     for (const target of targets) {
-      if (target.device) await ensureDeviceFontReady(target.family);
+      if (target.device) await ensureFamilyFont(target.family, target.text);
     }
     const cmds = targets.map(
       (target) =>

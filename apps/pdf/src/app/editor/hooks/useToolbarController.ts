@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useSelectionActions } from '@/app/editor/hooks/useSelectionActions';
 import { deriveToolbarState } from '@/engine/text/util/toolbarState';
-import { warmDocumentDeviceFonts } from '@/engine/text/util/fontCapability';
-import { loadedLocalFonts, subscribeLocalFonts } from '@/engine/text/util/localFonts';
+import { deviceFonts, onDeviceFonts } from '@gladoffice/fonts/device';
+import { familyOf } from '@/engine/text/util/fontFamily';
 import { ChangeZOrderCommand, type ZOrderMode } from '@/engine/text/commands/ChangeZOrderCommand';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
@@ -378,19 +378,13 @@ export function useToolbarController(
 
   // Null until the user loads their device fonts, and it must re-render when
   // they do - the italic control's availability is derived from it.
-  const localFonts = useSyncExternalStore(subscribeLocalFonts, loadedLocalFonts, loadedLocalFonts);
+  const localFonts = useSyncExternalStore(onDeviceFonts, deviceFonts, deviceFonts);
 
-  const documentFontIds = useMemo(
-    () => [...new Set(state.pages.flatMap((p) => p.runs.map((r) => r.fontId)))],
+  // The families the open document names, for the font picker's "In this document".
+  const documentFamilies = useMemo(
+    () => [...new Set(state.pages.flatMap((p) => p.runs.map((r) => familyOf(r.fontId))))],
     [state.pages],
   );
-
-  // Match the document's own families against the installed ones, so an edit
-  // that outgrows an embedded subset completes from the real face.
-  useEffect(() => {
-    if (!localFonts) return;
-    void warmDocumentDeviceFonts(documentFontIds);
-  }, [localFonts, documentFontIds]);
 
   const toolbarState = useMemo(
     () => deriveToolbarState(state.pages, selection, localFonts),
@@ -462,6 +456,7 @@ export function useToolbarController(
 
   return {
     state: toolbarState,
+    documentFamilies,
     canUndo: store.history.canUndo || documentCanUndo,
     canRedo: store.history.canRedo || documentCanRedo,
     onUndo: () => void undoEditorOp(),
