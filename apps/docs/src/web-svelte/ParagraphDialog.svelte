@@ -14,6 +14,7 @@
     applyParagraphDraft,
     type AlignValue,
     type FlagKey,
+    type ParagraphField,
   } from '../renderer/paragraph-dialog-model'
   import { pickSpecial, type SpecialIndent } from '../renderer/components/paragraph-special-indent'
   import {
@@ -40,6 +41,7 @@
   const initial = untrack(() => paragraphDraft(session.target, styles))
   const outlineEditable = outlineLevelOf(session.target).editable
   let draft = $state(structuredClone(initial))
+  const touched = new Set<ParagraphField>()
   let tab = $state<'indents' | 'breaks'>('indents')
   const t: TFunc = (key, params) => translate(lang, key, params)
   const disabled = $derived(!session.writable)
@@ -79,7 +81,7 @@
   ] as const
   function apply() {
     if (!session.valid()) return
-    applyParagraphDraft(session.target, draft, initial)
+    applyParagraphDraft(session.target, draft, touched)
     onClose()
   }
   function number(raw: string, min: number, max: number, fallback: number) {
@@ -112,7 +114,12 @@
       <div class="para-checks">
         {#each flags as [key, label]}
           <label class="font-check"
-            ><input type="checkbox" {disabled} bind:checked={draft.flags[key]} />{t(label)}</label
+            ><input
+              type="checkbox"
+              {disabled}
+              bind:checked={draft.flags[key]}
+              onchange={() => touched.add(key)}
+            />{t(label)}</label
           >
         {/each}
       </div>
@@ -125,6 +132,7 @@
             {disabled}
             options={aligns.map(([value, key]) => ({ value, label: t(key) }))}
             onPick={(value) => {
+              touched.add('align')
               draft.align = value as AlignValue
             }}
           /></label
@@ -137,6 +145,7 @@
             options={lines.map(([value, key]) => ({ value, label: t(key) }))}
             onPick={(value) => {
               draft.line = pickLineSpacing(draft.line, value as LineSpacingChoice)
+              touched.add('line')
             }}
           /></label
         >
@@ -154,6 +163,7 @@
             ]}
             onPick={(value) => {
               draft.outline = Number(value)
+              touched.add('outline')
             }}
           /></label
         >
@@ -171,6 +181,7 @@
                 value={draft.line.pt}
                 oninput={(event) => {
                   draft.line.pt = number(event.currentTarget.value, 1, 1584, 12)
+                  touched.add('line')
                 }}
               />
               <span class="para-unit">pt</span>
@@ -185,6 +196,7 @@
                 oninput={(event) => {
                   draft.line.multiple =
                     Math.round(number(event.currentTarget.value, 0.06, 132, 1) * 100) / 100
+                  touched.add('line')
                 }}
               />
               <span class="para-unit">×</span>
@@ -195,7 +207,7 @@
       <div class="font-dialog-row">
         {#each indents as [key, label]}
           <label
-            >{t(label)}<span class="para-num"
+            >{t(label)}<span class="para-num" oninput={() => touched.add(key)}
               ><LengthInput
                 value={draft[key]}
                 min={-pageWidth}
@@ -206,6 +218,7 @@
                 live
                 onCommit={(value) => {
                   draft[key] = value ?? 0
+                  touched.add(key)
                 }}
                 onEnter={apply}
               /></span
@@ -222,11 +235,12 @@
             options={specials.map(([value, key]) => ({ value, label: t(key) }))}
             onPick={(value) => {
               draft.special = pickSpecial(draft.special, value as SpecialIndent)
+              touched.add('special')
             }}
           /></label
         >
         <label
-          >{t('appParaBy')}<span class="para-num"
+          >{t('appParaBy')}<span class="para-num" oninput={() => touched.add('special')}
             ><LengthInput
               value={draft.special.special === 'none' ? null : draft.special.by}
               min={0}
@@ -237,6 +251,7 @@
               live
               onCommit={(value) => {
                 draft.special.by = value ?? 0
+                touched.add('special')
               }}
               onEnter={apply}
             /></span
@@ -255,6 +270,7 @@
                 value={draft[key]}
                 oninput={(event) => {
                   draft[key] = number(event.currentTarget.value, 0, 400, 0)
+                  touched.add(key)
                 }}
               /><span class="para-unit">pt</span></span
             ></label
@@ -263,9 +279,12 @@
       </div>
       <div class="para-checks">
         <label class="font-check"
-          ><input type="checkbox" {disabled} bind:checked={draft.flags.contextualSpacing} />{t(
-            'appParaNoSpaceSameStyle',
-          )}</label
+          ><input
+            type="checkbox"
+            {disabled}
+            bind:checked={draft.flags.contextualSpacing}
+            onchange={() => touched.add('contextualSpacing')}
+          />{t('appParaNoSpaceSameStyle')}</label
         >
       </div>
     {/if}

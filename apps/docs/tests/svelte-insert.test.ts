@@ -453,6 +453,41 @@ it('Docs Svelte Insert Chart reads decimal commas in the UI language', async () 
   const chart = view.owner.state.doc.child(1).attrs.genChart
   expect(chart.series[0].values.slice(0, 2)).toEqual([1234.5, 2.5])
 })
+it('Docs Svelte Insert Chart preserves numeric drafts across language changes', async () => {
+  for (const [from, to, first, second] of [
+    ['en', 'de', '1.5', '2,5'],
+    ['de', 'en', '1,5', '2.5'],
+  ] as const) {
+    const view = dialog('chart')
+    Object.assign(view.props, { lang: from })
+    await tick()
+    const numbers = view.target.querySelectorAll<HTMLInputElement>('td input')
+    numbers[0]!.focus()
+    input(numbers[0]!, first)
+    Object.assign(view.props, { lang: to })
+    await tick()
+    expect(document.activeElement).toBe(numbers[0])
+    expect(numbers[0]!.value).toBe(first)
+    input(numbers[1]!, second)
+    view.button('ribbonInsert').click()
+    await tick()
+    const chart = view.owner.state.doc.child(1).attrs.genChart
+    expect(chart.series[0].values.slice(0, 2)).toEqual([1.5, 2.5])
+  }
+})
+it('Docs Svelte Insert Chart reads Arabic formatted numbers', async () => {
+  const view = dialog('chart')
+  Object.assign(view.props, { lang: 'ar' })
+  await tick()
+  const numbers = view.target.querySelectorAll<HTMLInputElement>('td input')
+  const values = [1234.5, -2.5, 0]
+  values.forEach((value, index) =>
+    input(numbers[index]!, new Intl.NumberFormat('ar-SA').format(value)),
+  )
+  view.button('ribbonInsert').click()
+  await tick()
+  expect(view.owner.state.doc.child(1).attrs.genChart.series[0].values).toEqual(values)
+})
 it('Docs Svelte Insert retains gallery counts draw mode word art and cover removal', async () => {
   const view = ui()
   await view.click('ribbonShapes')

@@ -162,6 +162,68 @@ it('the shared session keeps explicit image attachments and captured selection w
   expect(String(fetch.mock.calls[0][1]?.body)).toContain('Selected text (5 characters)')
 })
 
+it('tools act on the selection captured at context build, not on a mid-run click elsewhere', async () => {
+  await setConfiguration(config)
+  let complete!: (response: Response) => void
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve
+        }),
+    )
+    .mockResolvedValueOnce(response([], 'Updated the selection.'))
+  const f = fixture(fetch)
+  f.editor.commands.setTextSelection({ from: 1, to: 6 })
+  const pending = f.session.send({ text: 'Rewrite this word.' })
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+  expect(String(fetch.mock.calls[0][1]?.body)).toContain('Selected text (5 characters)')
+  const second = f.editor.state.doc.child(0).nodeSize + 1
+  f.editor.commands.setTextSelection({ from: second, to: second + 6 })
+  complete(response([{ name: 'replace_selection', input: { html: 'Selected' } }]))
+  const result = await pending
+  expect(result.outcome, result.error ?? '').toBe('finished')
+  expect(f.editor.state.doc.child(0).textContent).toBe('Selected original.')
+  expect(f.editor.state.doc.child(1).textContent).toBe('Second original.')
+  expect(await f.session.undo(result.runId)).toEqual({ ok: true, value: 'undone' })
+  expect(f.editor.state.doc.child(0).textContent).toBe('First original.')
+})
+
+it('the shared session maps its original selection through AI edits despite later clicks', async () => {
+  await setConfiguration(config)
+  let complete!: (response: Response) => void
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(
+      response([
+        {
+          name: 'insert_content',
+          input: { html: '<p>Lead-in</p>', afterBlockIndex: -1 },
+        },
+      ]),
+    )
+    .mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          complete = resolve
+        }),
+    )
+    .mockResolvedValueOnce(response([], 'Updated the selection.'))
+  const f = fixture(fetch)
+  f.editor.commands.setTextSelection({ from: 1, to: 6 })
+  const pending = f.session.send({ text: 'Add an introduction and rewrite this word.' })
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
+  const second = f.editor.state.doc.child(0).nodeSize + f.editor.state.doc.child(1).nodeSize + 1
+  f.editor.commands.setTextSelection({ from: second, to: second + 6 })
+  complete(response([{ name: 'replace_selection', input: { html: 'Selected' } }]))
+  const result = await pending
+  expect(result.outcome, result.error ?? '').toBe('finished')
+  expect(f.editor.state.doc.child(0).textContent).toBe('Lead-in')
+  expect(f.editor.state.doc.child(1).textContent).toBe('Selected original.')
+  expect(f.editor.state.doc.child(2).textContent).toBe('Second original.')
+})
+
 it('one shared batch run keeps ordered display text separate from canonical execution instructions', async () => {
   await setConfiguration(config)
   const { addQueueAnchor } = await import('@gladoffice/docs-core/editor/ai-queue-anchors')

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
+import { NodeSelection } from '@tiptap/pm/state'
 import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
@@ -143,6 +144,69 @@ describe('Docs shared agent surface', () => {
     value(await f.call('replace_selection', { html: 'Gamma' }))
     expect(f.text(0)).toBe('Typed Alpha original.')
     expect(f.text(1)).toBe('XXGamma original.')
+  })
+
+  it('a captured image remains the AI deletion target after another paragraph changes', async () => {
+    const f = fixture()
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: [
+        paragraph('Alpha original.'),
+        { type: 'docProtected', attrs: { blockType: 'image', label: 'Picture' } },
+        paragraph('Manual area.'),
+      ],
+    })
+    f.editor.commands.setNodeSelection(f.editor.state.doc.child(0).nodeSize)
+    expect(f.editor.state.selection).toBeInstanceOf(NodeSelection)
+    const selection = value(f.adapter.captureSelection())
+    f.editor.commands.insertContentAt(1, 'Typed ')
+    await f.begin(selection.id)
+    const result = value(
+      await f.call('apply_ops', {
+        ops: [{ op: 'deleteBlocks', target: { scope: 'selection' } }],
+      }),
+    )
+    expect(result.isError).toBeFalsy()
+    expect(f.editor.state.doc.childCount).toBe(2)
+    expect(f.text(0)).toBe('Typed Alpha original.')
+    expect(f.text(1)).toBe('Manual area.')
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.state.doc.child(1).attrs.blockType).toBe('image')
+    expect(f.text(0)).toBe('Typed Alpha original.')
+  })
+
+  it('an unreleased selection keeps mapping while temporary captures are released', async () => {
+    const f = fixture()
+    f.editor.commands.setTextSelection({ from: 18, to: 22 })
+    const selection = value(f.adapter.captureSelection())
+    for (let i = 0; i < 64; i++) {
+      const temporary = value(f.adapter.captureSelection())
+      f.adapter.releaseSelection(temporary.id)
+    }
+    f.editor.commands.insertContentAt(1, 'Typed ')
+    await f.begin(selection.id)
+    value(await f.call('replace_selection', { html: 'Gamma' }))
+    expect(f.text(0)).toBe('Typed Alpha original.')
+    expect(f.text(1)).toBe('Gamma original.')
+  })
+
+  it('an active selection keeps mapping after its capture is released or evicted', async () => {
+    const f = fixture()
+    f.editor.commands.setTextSelection({ from: 18, to: 22 })
+    const selection = value(f.adapter.captureSelection())
+    await f.begin(selection.id)
+    f.adapter.releaseSelection(selection.id)
+    for (let i = 0; i < 65; i++) value(f.adapter.captureSelection())
+    f.editor.commands.insertContentAt(1, 'Typed ')
+    value(await f.call('replace_selection', { html: 'Gamma' }))
+    expect(f.text(0)).toBe('Typed Alpha original.')
+    expect(f.text(1)).toBe('Gamma original.')
+    await f.end()
+    expect(await f.surface.inspect({ selectionId: selection.id })).toMatchObject({
+      ok: false,
+      code: 'stale',
+    })
   })
 
   it('a read-only document refuses edits', async () => {

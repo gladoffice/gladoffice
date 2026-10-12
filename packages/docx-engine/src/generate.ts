@@ -2625,6 +2625,29 @@ function runsXml(runs: Run[], allocate: ((href: string) => string) | null): stri
 
   const parts: string[] = []
 
+  // Move ranges surround their whole span, including later revisions that split
+  // the original move into several run groups.
+  const moveRanges = new Map<
+    string,
+    { first: number; last: number; start?: string; end?: string }
+  >()
+  runs.forEach((run, index) => {
+    for (const revision of [run.ins, run.del]) {
+      if (!revision?.move) continue
+      const move = revision.move
+      const key = JSON.stringify(move)
+      const range = moveRanges.get(key)
+      if (range) range.last = index
+      else
+        moveRanges.set(key, {
+          first: index,
+          last: index,
+          start: move.rangeStart,
+          end: move.rangeEnd,
+        })
+    }
+  })
+
   // serialize run indices [from, to) handling hyperlink grouping + comment markers
   const emitRange = (from: number, to: number) => {
     let i = from
@@ -2700,6 +2723,9 @@ function runsXml(runs: Run[], allocate: ((href: string) => string) | null): stri
     const key = revKey(runs[g])
     let end = g
     while (end < runs.length && revKey(runs[end]) === key) end++
+    for (const range of moveRanges.values()) {
+      if (range.first === g && range.start) parts.push(range.start)
+    }
     if (key === '') {
       emitRange(g, end)
     } else {
@@ -2707,15 +2733,14 @@ function runsXml(runs: Run[], allocate: ((href: string) => string) | null): stri
       const { ins, del } = runs[g]
       const insTag = ins?.move ? 'w:moveTo' : 'w:ins'
       const delTag = del?.move ? 'w:moveFrom' : 'w:del'
-      if (ins?.move?.rangeStart) parts.push(ins.move.rangeStart)
       if (ins) parts.push(`<${insTag}${revAttrs(ins)}>`)
-      if (del?.move?.rangeStart) parts.push(del.move.rangeStart)
       if (del) parts.push(`<${delTag}${revAttrs(del)}>`)
       emitRange(g, end)
       if (del) parts.push(`</${delTag}>`)
-      if (del?.move?.rangeEnd) parts.push(del.move.rangeEnd)
       if (ins) parts.push(`</${insTag}>`)
-      if (ins?.move?.rangeEnd) parts.push(ins.move.rangeEnd)
+    }
+    for (const range of [...moveRanges.values()].reverse()) {
+      if (range.last === end - 1 && range.end) parts.push(range.end)
     }
     g = end
   }

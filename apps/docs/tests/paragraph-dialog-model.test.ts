@@ -35,7 +35,9 @@ it('the Paragraph dialog writes only the fields the user changed to every select
     ),
   )
   const initial = paragraphDraft(editor)
-  expect(applyParagraphDraft(editor, { ...initial, align: 'center' }, initial)).toBe(true)
+  expect(applyParagraphDraft(editor, { ...initial, align: 'center' }, new Set(['align']))).toBe(
+    true,
+  )
   expect(attrsAt(editor, 0).align).toBe('center')
   expect(attrsAt(editor, 0).indentLeft ?? 0).toBe(0)
   expect(attrsAt(editor, 0).spaceAfter ?? 0).toBe(0)
@@ -47,7 +49,7 @@ it('the Paragraph dialog writes only the fields the user changed to every select
     lineSpacing: 2,
   })
   // an unchanged draft changes nothing
-  expect(applyParagraphDraft(editor, paragraphDraft(editor), paragraphDraft(editor))).toBe(false)
+  expect(applyParagraphDraft(editor, paragraphDraft(editor), new Set())).toBe(false)
 })
 
 it('the Paragraph dialog keeps explicit zero and fractional point spacing', () => {
@@ -55,12 +57,16 @@ it('the Paragraph dialog keeps explicit zero and fractional point spacing', () =
   editor.commands.setTextSelection(2)
   const initial = paragraphDraft(editor)
   expect(initial.spaceBefore).toBe(7.5)
-  applyParagraphDraft(editor, { ...initial, align: 'center' }, initial)
+  applyParagraphDraft(editor, { ...initial, align: 'center' }, new Set(['align']))
   expect(attrsAt(editor, 0)).toMatchObject({ spaceAfter: 0, spaceBefore: 150 })
   // a value the user sets to zero overrides the style instead of inheriting it
   const spaced = make([{ spaceAfter: 240, indentLeft: 720 }])
   spaced.commands.setTextSelection(2)
   const before = paragraphDraft(spaced)
-  applyParagraphDraft(spaced, { ...before, spaceAfter: 0, indentLeft: 0, spaceBefore: 7.5 }, before)
+  applyParagraphDraft(
+    spaced,
+    { ...before, spaceAfter: 0, indentLeft: 0, spaceBefore: 7.5 },
+    new Set(['spaceAfter', 'indentLeft', 'spaceBefore']),
+  )
   expect(attrsAt(spaced, 0)).toMatchObject({ spaceAfter: 0, indentLeft: 0, spaceBefore: 150 })
 })

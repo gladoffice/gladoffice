@@ -4484,7 +4484,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
   async function adoptOpenedBaseline() {
     const opened = doc?.parsed
     await waitForFullContent(editor.view)
-    if (!disposed && !editor.isDestroyed && opened && doc?.parsed === opened) adoptCleanBaseline()
+    if (
+      !disposed &&
+      !editor.isDestroyed &&
+      opened &&
+      doc?.parsed === opened &&
+      !isDocDirty(fileCtxRef.current)
+    )
+      adoptCleanBaseline()
   }
   async function initializeDocument(input: {
     file: Pick<OfficeFile, 'id' | 'name'>

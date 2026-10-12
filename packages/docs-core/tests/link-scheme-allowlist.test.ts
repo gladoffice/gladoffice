@@ -10,7 +10,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
 import { runSpanSpecs } from '../src/editor/protected-render'
-import { safeLinkHref } from '../src/editor/link-actions'
+import { linkRangeAt, removeLink, safeLinkHref } from '../src/editor/link-actions'
 import { parseHtmlFragment, parseInlineFragment } from '../src/ai/protocol'
 
 ;(globalThis as { ClipboardEvent?: unknown }).ClipboardEvent ??= class extends Event {}
@@ -160,6 +160,34 @@ it('a link the allowlist refuses keeps its target on save and is not clickable',
       .flatMap((b) => b.runs ?? [])
       .flatMap((r) => (r.link ? [r.link.href] : []))
     expect(hrefs).toContain(target)
+  }
+})
+
+it('removing a refused hyperlink stays removed after saving and reopening', async () => {
+  for (const target of [
+    'file:///report.pdf',
+    '../report.pdf',
+    'file://///server/report.pdf',
+    'www.example.com/page',
+  ]) {
+    const parsed = await parseDocx(await docxWithLink(target))
+    const e = editor()
+    e.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+    const range = linkRangeAt(e.state, 2)
+    expect(range?.href).toBe(target)
+    expect(removeLink(e, range!)).toBe(true)
+    expect(e.view.dom.querySelector('a.doc-link')).toBeNull()
+    const plan = pmDocToSavePlan(e.getJSON() as PmNode, parsed.blocks)
+    const saved = await saveDocx(parsed, plan.saveBlocks)
+    const reopened = await parseDocx(saved)
+    expect(reopened.blocks.flatMap((b) => b.runs ?? []).filter((r) => r.link)).toEqual([])
+    expect(strFromU8(unzipSync(saved)['word/document.xml']!)).not.toContain('<w:hyperlink')
+    expect(
+      reopened.blocks
+        .flatMap((b) => b.runs ?? [])
+        .map((r) => r.text)
+        .join(''),
+    ).toContain('Click me')
   }
 })
 

@@ -58,6 +58,20 @@ vi.mock('../src/renderer/document-controller.svelte', async (original) => {
 const host = () => hosts.last!
 // Holds the editor's parse of the initial file, as a slow worker would.
 const parseGate = vi.hoisted(() => ({ hold: undefined as Promise<void> | undefined }))
+// Keep the actual streaming implementation; only control when the next chunk arrives.
+const streaming = vi.hoisted(() => ({ callbacks: null as Array<() => void> | null }))
+vi.mock('@gladoffice/docs-core/phased-content', async (original) => {
+  const actual = await original<typeof import('@gladoffice/docs-core/phased-content')>()
+  return {
+    ...actual,
+    setContentPhased: (...args: Parameters<typeof actual.setContentPhased>) =>
+      actual.setContentPhased(
+        args[0],
+        args[1],
+        streaming.callbacks ? (callback) => streaming.callbacks!.push(callback) : args[2],
+      ),
+  }
+})
 vi.mock('../src/renderer/parse-off-thread', async (original) => {
   const actual = await original<typeof import('../src/renderer/parse-off-thread')>()
   return {
@@ -147,6 +161,7 @@ beforeEach(() => {
 afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup()
   flushSync()
+  streaming.callbacks = null
   const requestedUrls = vi
     .mocked(fetch)
     .mock.calls.map(([input]) =>
@@ -246,6 +261,42 @@ function acknowledge(handle: EditorHandle, file: OfficeFile) {
   )
   flushSync(() => handle.saved!(file))
 }
+
+it('Docs browser entry saves edits made while a DOCX is progressively opening', async () => {
+  const original = await docx()
+  const archive = await JSZip.loadAsync(original.bytes)
+  const main = await archive.file('word/document.xml')!.async('string')
+  archive.file(
+    'word/document.xml',
+    main.replace(
+      '<w:p><w:r><w:t>Original document.</w:t></w:r></w:p>',
+      Array.from(
+        { length: 300 },
+        (_, index) => `<w:p><w:r><w:t>Paragraph ${index}</w:t></w:r></w:p>`,
+      ).join(''),
+    ),
+  )
+  original.bytes = await archive.generateAsync({ type: 'uint8array' })
+  streaming.callbacks = []
+  const { handle, ctx } = await open(original)
+  const editor = await editorReady('Paragraph 0')
+  expect(streaming.callbacks).toHaveLength(1)
+  expect(editor.isEditable).toBe(true)
+  flushSync(() => editor.commands.insertContentAt(1, 'EDIT DURING OPEN '))
+  expect(editor.getText()).toContain('EDIT DURING OPEN')
+  while (streaming.callbacks.length) flushSync(() => streaming.callbacks!.shift()!())
+  await Promise.resolve()
+  await Promise.resolve()
+  flushSync()
+  const saved = await handle.save()
+  const savedXml = await xml(saved)
+  expect(savedXml).toContain('EDIT DURING OPEN')
+  expect(savedXml).toContain('Paragraph 299')
+  expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+  editor.commands.undo()
+  expect(editor.getText()).not.toContain('EDIT DURING OPEN')
+  expect(editor.getText()).toContain('Paragraph 299')
+})
 
 function liveListeners(
   added: Parameters<Window['addEventListener']>[],

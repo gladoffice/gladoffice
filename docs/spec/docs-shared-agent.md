@@ -15,6 +15,12 @@ selection is never replaced when composer focus collapses the live one; it maps
 through every later change of the document (the run's own edits extend it over text
 inserted at its edges, the user's typing never does) and expires on source
 replacement, explicit release and disposal. Read operations use the live document.
+Node selections keep their exact block boundaries while mapping, so editing another
+paragraph cannot turn a captured picture into a text cursor. The platform's retained
+captures and active run are the selection lifetime authority: releasing temporary
+captures or finishing other runs never stops mapping a still-valid selection.
+Ordinary Send passes the selection ID returned by inspection into the run, even when
+the caller supplied no explicit selection ID. Later clicks cannot retarget tools.
 
 Writes prepare on an isolated real Docs editor using the canonical core executor,
 then install the resulting steps on the live editor in one transaction. Failed
@@ -97,6 +103,11 @@ belongs to the shared panel. The factory supplies this behavior but is not mount
 - `body tools preserve track changes and mapped edit queues`
 - `a manual edit while a tool prepares refuses the call`
 - `a captured selection follows manual edits made before and between tool calls`
+- `a captured image remains the AI deletion target after another paragraph changes`
+- `an unreleased selection keeps mapping while temporary captures are released`
+- `an active selection keeps mapping after its capture is released or evicted`
+- `tools act on the selection captured at context build, not on a mid-run click elsewhere`
+- `the shared session maps its original selection through AI edits despite later clicks`
 - `a manual comment edit after an AI run keeps it and still lets older edits undo`
 - `ordinary typing never snapshots the external stores`
 - `Stop settles an uncooperative writer and its late result cannot edit`

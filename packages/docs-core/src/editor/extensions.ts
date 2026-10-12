@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { ScriptFonts } from './script-fonts'
+import { imageSizeFromBytes } from '@gladoffice/pptx-render'
 import { PressSelectionSync } from './press-selection'
 import { docsHost } from '../host'
 import { Editor, Extension, Node } from '@tiptap/core'
@@ -41,6 +42,7 @@ import {
   cjkScriptRanges,
   cssAutoLineMult,
   cssFontFamily,
+  cssFontName,
   cssRunFontFamily,
   hangulSpaceOffsets,
   cssGridSpacingPt,
@@ -1034,8 +1036,28 @@ export const DocInlineImage = Node.create({
         // image is kept, never a remote URL the page would fetch
         tag: 'img[data-inline-image]',
         getAttrs: (el) => {
-          const src = (el as HTMLElement).getAttribute('src') ?? ''
-          return persistableImage(src) ? { dataUrl: src } : false
+          const img = el as HTMLImageElement
+          const src = img.getAttribute('src') ?? ''
+          if (!persistableImage(src)) return false
+          let natural: { w: number; h: number } | undefined
+          if (src.startsWith('data:')) {
+            try {
+              const bytes = Uint8Array.from(atob(src.slice(src.indexOf(',') + 1)), (ch) =>
+                ch.charCodeAt(0),
+              )
+              natural = imageSizeFromBytes(bytes)
+              if (!natural && src.startsWith('data:image/gif;') && bytes.length >= 10) {
+                natural = { w: bytes[6] | (bytes[7] << 8), h: bytes[8] | (bytes[9] << 8) }
+              }
+            } catch {
+              return false
+            }
+          }
+          const px = (style: string) =>
+            /^\d+(?:\.\d+)?px$/.test(style) ? Number.parseFloat(style) : 0
+          const widthPx = img.width || px(img.style.width) || natural?.w || null
+          const heightPx = img.height || px(img.style.height) || natural?.h || null
+          return { dataUrl: src, widthPx, heightPx }
         },
       },
       { tag: 'span[data-inline-rule]', getAttrs: (el) => parseInlineRuleEl(el as HTMLElement) },
@@ -2551,7 +2573,7 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
           // a text-font glyph draws in its own face without letting that face's leading
           // stretch the line (an oversized w:sz below overrides the 0)
           if (marker.font) {
-            styles.push(`--li-marker-font:${cssString(marker.font)}`, '--li-marker-lh:0')
+            styles.push(`--li-marker-font:"${cssFontName(marker.font)}"`, '--li-marker-lh:0')
           }
           // a level or mark w:sz above the text size grows the first line by the marker's own
           // natural height (Word); equal sizes keep the inherited line untouched

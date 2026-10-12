@@ -48,7 +48,10 @@ and restores the complete insertion. The ribbon targets the main document while 
 text-box editor is active, and both helper and UI retain their read-only guards.
 
 Chart values are read with the UI language's group and decimal separators
-(`1.234,5` in German). Bookmark names follow Word: a letter of any script (or an
+(`1.234,5` in German), digits and sign marks, including Arabic formatted numbers.
+Each value keeps the locale in which it was entered, so a language change preserves
+the draft's text, focus and numeric meaning; subsequent input uses the new locale.
+Bookmark names follow Word: a letter of any script (or an
 underscore) first, then letters, marks, digits or underscores.
 
 Acceptance tests:
@@ -66,6 +69,8 @@ Acceptance tests:
 - `Docs Svelte Insert Bookmark validates names adds jumps deletes and inserts references`
 - `Docs Svelte Insert Bookmark accepts names in every script`
 - `Docs Svelte Insert Chart reads decimal commas in the UI language`
+- `Docs Svelte Insert Chart preserves numeric drafts across language changes`
+- `Docs Svelte Insert Chart reads Arabic formatted numbers`
 - `Docs Svelte Insert Chart handles all kinds categories series and numeric values`
 - `Docs Svelte Insert Equation previews inserts and re-edits inline and block equations`
 - `Docs Insert saves Drop Cap symbols bookmarks references and equations`

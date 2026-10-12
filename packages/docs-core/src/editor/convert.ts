@@ -59,7 +59,6 @@ import {
 } from '../line-metrics'
 import { firstStrongDir } from './direction'
 import { inlineMathML } from './equation'
-import { safeLinkHref } from './link-actions'
 import { isStraightLineKind } from './shape-svg'
 import { borderDrawnPx, borderTotalPt, collapsedEdgePx } from './border-metrics'
 import { parseRunBorderAttr } from './run-border'
@@ -1980,6 +1979,9 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
     } else if (sb.kind === 'generated') {
       open = !!sb.block.sdtShell?.openXml
       close = !!sb.block.sdtShell?.closeXml
+    } else if (sb.kind === 'table') {
+      open = !!sb.sdtShell?.openXml
+      close = !!sb.sdtShell?.closeXml
     } else if (sb.kind === 'xml') {
       open = !!shell.openXml && sb.xml.startsWith(shell.openXml)
       close = !!shell.closeXml && sb.xml.endsWith(shell.closeXml)
@@ -2011,6 +2013,25 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
           ? originalByIndex.get(idx)
           : undefined
       const model = pmTableToModel(node)
+      if (tableHasNewImages(model)) {
+        changedCount++
+        if (original) {
+          usedIndexes.add(idx!)
+          mapAnchor(idx!)
+        }
+        pushBlock({
+          kind: 'table',
+          table: model,
+          ...(original
+            ? {
+                docxIndex: idx!,
+                originalXml: original.originalXml ?? undefined,
+                sdtShell: original.sdtShell,
+              }
+            : {}),
+        })
+        continue
+      }
       if (original?.type === 'table') {
         usedIndexes.add(idx!)
         mapAnchor(idx!)
@@ -2434,6 +2455,11 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
       if (side === 'open') gShell.openXml = add + (gShell.openXml ?? '')
       else gShell.closeXml = (gShell.closeXml ?? '') + add
       sb.block.sdtShell = gShell
+    } else if (sb.kind === 'table') {
+      const tShell = sb.sdtShell ?? { ...shell, openXml: '', closeXml: '' }
+      if (side === 'open') tShell.openXml = add + tShell.openXml
+      else tShell.closeXml += add
+      sb.sdtShell = tShell
     } else if (sb.kind === 'xml') {
       sb.xml = side === 'open' ? add + sb.xml : sb.xml + add
     }
@@ -2466,6 +2492,11 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
       sb.block.sdtShell = shell
     } else if (sb.kind === 'xml') {
       sb.xml = before ? frag + sb.xml : sb.xml + frag
+    } else if (sb.kind === 'table') {
+      const shell = sb.sdtShell ?? { ...sdtGroupShells.get(group)!, openXml: '', closeXml: '' }
+      if (before) shell.openXml = frag + shell.openXml
+      else shell.closeXml += frag
+      sb.sdtShell = shell
     }
   }
   for (const [group, emits] of sdtGroupEmits) {
@@ -2503,6 +2534,16 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
     deletedCount,
     totalOriginal: originalByIndex.size,
   }
+}
+
+function tableHasNewImages(table: TableModel): boolean {
+  return table.rows.some((row) =>
+    row.some(
+      (cell) =>
+        cell.richParas?.some((paragraph) => paragraph.runs.some((run) => run.image?.newImage)) ||
+        cell.nestedTables?.some(tableHasNewImages),
+    ),
+  )
 }
 
 /** rebuild a pasted image copy from its preview bytes; null when not materializable */
@@ -3210,14 +3251,27 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       const dataUrl = String(node.attrs?.dataUrl ?? '')
       const xml = String(node.attrs?.xml ?? '')
       const rule = node.attrs?.rule as NonNullable<Run['image']>['rule'] | null | undefined
+      const lazy = xml ? null : parseLazyMediaUrl(dataUrl)
+      const data = xml || lazy ? null : /^data:(image\/(?:png|jpeg|gif));base64,(.+)$/.exec(dataUrl)
+      const widthPx = Number(node.attrs?.widthPx)
+      const heightPx = Number(node.attrs?.heightPx)
+      const newImage: NewImage | undefined =
+        !xml && widthPx > 0 && heightPx > 0
+          ? lazy
+            ? { sourcePart: lazy.partPath, base64: '', mime: 'image/png', widthPx, heightPx }
+            : data
+              ? { base64: data[2], mime: data[1] as NewImage['mime'], widthPx, heightPx }
+              : undefined
+          : undefined
       // without a picture or rule: a drawing the editor carries unseen (still saved)
-      if (xml) {
+      if (xml || newImage) {
         runs.push({
           text: '',
           ...(node.attrs?.rawRPr ? { rawRPr: String(node.attrs.rawRPr) } : {}),
           image: {
             dataUrl,
             xml,
+            ...(newImage ? { newImage } : {}),
             ...(rule ? { rule } : {}),
             ...(node.attrs?.widthPx ? { widthPx: Number(node.attrs.widthPx) } : {}),
             ...(node.attrs?.heightPx ? { heightPx: Number(node.attrs.heightPx) } : {}),
@@ -3462,15 +3516,22 @@ function revisionKey(run: Run): string | null {
 
 // ---- signatures: "did the user actually change this block?" ----
 
-/** a link the editor shows as plain text (unsafe target) is no link to the editor */
-const linkKey = (run: Run): string | null => (run.link ? safeLinkHref(run.link.href) : null)
+/** Navigation filtering does not change a saved hyperlink's identity. */
+const linkKey = (run: Run): string | null => run.link?.href ?? null
 
 function normalizedRuns(runs: Run[]): unknown[] {
   return mergeRuns(runs).map((r) =>
     // a picture/rule run's rPr-derived display fields do not survive the image
     // node round trip; its identity is the fragment plus the raw rPr it re-emits
     r.text === '' && r.image
-      ? ['image', r.rawRPr ?? null, r.image.xml, linkKey(r), revisionKey(r)]
+      ? [
+          'image',
+          r.rawRPr ?? null,
+          r.image.xml,
+          r.image.newImage ?? null,
+          linkKey(r),
+          revisionKey(r),
+        ]
       : [
           r.text,
           r.rawRPr ?? null,
@@ -3523,13 +3584,13 @@ function normalizedFormat(format: ParaFormat | undefined): unknown {
     format.lineSpacing ?? null,
     format.lineRule ?? null,
     format.lineRawTwips ?? null,
-    format.bidi ?? false,
+    format.bidi || null,
     format.indentLeft ?? null,
     format.indentRight ?? null,
     format.indentFirstLine ?? null,
     format.spaceBefore ?? null,
     format.spaceAfter ?? null,
-    format.pageBreakBefore ?? false,
+    format.pageBreakBefore || null,
     format.keepNext ?? null,
     format.keepLines ?? null,
     format.widowControl ?? null,
@@ -3547,7 +3608,7 @@ function normalizedFormat(format: ParaFormat | undefined): unknown {
   ]
   // a format with only display-only fields (borderReset...) saves as none: the editor
   // hands back no format for it, which must not read as an edit
-  return key.every((v) => v === null || v === false) ? null : key
+  return key.every((v) => v === null) ? null : key
 }
 
 export function signatureOfBlock(block: Block): string {

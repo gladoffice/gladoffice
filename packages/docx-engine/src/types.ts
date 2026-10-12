@@ -221,6 +221,8 @@ export interface Run {
     widthPx?: number
     heightPx?: number
     xml: string
+    /** Pasted picture whose drawing and media relationship are allocated on save. */
+    newImage?: NewImage
     wrap?: ImageWrap
     offsetXEmu?: number
     offsetYEmu?: number

@@ -93,3 +93,16 @@ Acceptance:
 - `Docs paste keeps a remote inline picture out of the page`
 - `Docs paste keeps colours from clipboard payloads as hex values`
 - `Docs renders colours from an opened document only as hex values`
+
+Numbering fonts from an opened DOCX use the same CSS font-name sanitization as
+text fonts. Character border spacing from clipboard payloads accepts finite
+numbers only. Pasted inline pictures embed their image bytes and dimensions into
+the DOCX, including pictures between text inside table cells; their original
+clipboard XML is never accepted.
+
+Acceptance:
+
+- `Docs numbering fonts from an opened DOCX cannot inject CSS declarations`
+- `Docs pasted character border spacing cannot inject CSS declarations`
+- `Docs pasted inline pictures survive saving and reopening between text`
+- `Docs pasted inline pictures survive saving and reopening inside a table cell`

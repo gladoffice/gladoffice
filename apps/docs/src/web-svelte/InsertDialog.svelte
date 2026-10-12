@@ -95,10 +95,12 @@
   let chartKind = $state<NewChart['kind']>('bar')
   let title = $state(untrack(() => t('ribbonChartTitlePh')))
   let categories = $state(untrack(() => [1, 2, 3].map((n) => t('ribbonCategoryN', { n }))))
+  const chartValues = (values: string[]) =>
+    values.map((text) => ({ text, locale: DATE_LOCALES[lang] }))
   let series = $state(
     untrack(() => [
-      { name: t('ribbonSeriesN', { n: 1 }), values: ['4', '6', '5'] },
-      { name: t('ribbonSeriesN', { n: 2 }), values: ['2', '5', '7'] },
+      { name: t('ribbonSeriesN', { n: 1 }), values: chartValues(['4', '6', '5']) },
+      { name: t('ribbonSeriesN', { n: 2 }), values: chartValues(['2', '5', '7']) },
     ]),
   )
   const dialogTitle = $derived(
@@ -255,7 +257,7 @@
         categories: [...categories],
         series: series.map((s) => ({
           name: s.name,
-          values: s.values.map((value) => parseLocaleNumber(value, DATE_LOCALES[lang])),
+          values: s.values.map((value) => parseLocaleNumber(value.text, value.locale)),
         })),
       }
       const display: ChartDisplay = {
@@ -392,11 +394,12 @@
         >{#each series as row, index (index)}<tr
             ><th
               ><input aria-label={t('ribbonSeriesN', { n: index + 1 })} bind:value={row.name} /></th
-            >{#each row.values as _value, column (column)}<td
+            >{#each row.values as value, column (column)}<td
                 ><input
                   aria-label={`${row.name}: ${categories[column]}`}
                   inputmode="decimal"
-                  bind:value={row.values[column]}
+                  bind:value={value.text}
+                  oninput={() => (value.locale = DATE_LOCALES[lang])}
                 /></td
               >{/each}</tr
           >{/each}</tbody
@@ -406,14 +409,14 @@
       <button
         onclick={() => {
           categories.push(t('ribbonCategoryN', { n: categories.length + 1 }))
-          for (const row of series) row.values.push('')
+          for (const row of series) row.values.push(...chartValues(['']))
         }}>{t('ribbonChartAddCategory')}</button
       ><button
         disabled={chartKind === 'pie'}
         onclick={() =>
           series.push({
             name: t('ribbonSeriesN', { n: series.length + 1 }),
-            values: categories.map(() => ''),
+            values: chartValues(categories.map(() => '')),
           })}>{t('ribbonChartAddSeries')}</button
       >
     </div>

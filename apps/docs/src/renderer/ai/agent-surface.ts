@@ -2,7 +2,6 @@
 import { Editor, type EditorEvents } from '@tiptap/core'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
-import { TextSelection } from '@tiptap/pm/state'
 import { Step, type Mappable } from '@tiptap/pm/transform'
 import type {
   AgentErrorCode,
@@ -208,7 +207,8 @@ function remap(
   }
   for (const range of holder.ranges ?? []) Object.assign(range, span(range.from, range.to))
   const { from, to } = span(holder.scope.from ?? 1, holder.scope.to ?? holder.scope.from ?? 1)
-  const selection = TextSelection.between(doc.resolve(from), doc.resolve(to))
+  // Preserve block-node boundaries instead of snapping them into adjacent text.
+  const selection = { from, to, empty: from === to }
   holder.scope = getSelectionScope({ state: { doc, selection } } as unknown as Editor)
 }
 
@@ -222,18 +222,15 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
   let releaseStores = options.stores ? installDocsStoreHistory(editor, options.stores) : () => {}
   let disposed = false
   let abortActive = (): void => {}
-  /** Captured selections and run scopes, mapped through every change of the live document. */
-  const tracked = new Set<Captured | RunEdits>()
+  /** Only the active run needs position mapping; ended runs retain their undo data. */
+  let activeEdits: RunEdits | undefined
   let ownEdit = false
-  const track = <T extends Captured | RunEdits>(holder: T): T => {
-    tracked.delete(holder)
-    tracked.add(holder)
-    if (tracked.size > 64) tracked.delete(tracked.values().next().value!)
-    return holder
-  }
   const follow = ({ transaction, appendedTransactions = [] }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions])
-      if (tr.docChanged) for (const holder of tracked) remap(holder, tr.mapping, tr.doc, ownEdit)
+      if (tr.docChanged) {
+        surface.forEachSelection((selection) => remap(selection, tr.mapping, tr.doc, ownEdit))
+        if (activeEdits) remap(activeEdits, tr.mapping, tr.doc, ownEdit)
+      }
   }
   editor.on('transaction', follow)
   /** The current source; a replaced editor or document expires captures and runs. */
@@ -247,7 +244,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       generation = nextGeneration
       source++
       runs.clear()
-      tracked.clear()
+      activeEdits = undefined
       // Tool calls in flight belong to the old document.
       abortActive()
       if (!disposed) editor.on('transaction', follow)
@@ -311,7 +308,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       }
       runs.set(run.id, edits)
     }
-    track(edits)
+    activeEdits = edits
     const gate = () => {
       if (current() !== edits.source)
         throw new AgentSurfaceError('stale', 'The document was replaced.')
@@ -493,9 +490,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     editable,
     selection: () => {
       const now = current()
-      return editor.state.selection.empty
-        ? null
-        : track({ source: now, scope: getSelectionScope(editor) })
+      return editor.state.selection.empty ? null : { source: now, scope: getSelectionScope(editor) }
     },
     summarize(captured) {
       const { scope, batch } = live(captured)
@@ -534,6 +529,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     },
     execute,
     endRun(runId) {
+      activeEdits = undefined
       // Close the run's undo group so the user's next typing starts a new one.
       const edits = runs.get(runId)
       if (edits && !editor.isDestroyed && latest(edits))
@@ -563,9 +559,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     },
     captureSelection(): Reply<{ id: string }> {
       try {
-        const id = surface.captureSelection(
-          track({ source: current(), scope: getSelectionScope(editor) }),
-        )
+        const id = surface.captureSelection({ source: current(), scope: getSelectionScope(editor) })
         return id ? ok({ id }) : fail('disposed', 'The document was closed.')
       } catch {
         return fail('disposed', 'The document was closed.')
@@ -608,24 +602,21 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         else ranges.push({ ...span })
       }
       const summary = buildQueueSummary(heading, queued)
-      const selectionId = surface.captureSelection(
-        track({
-          source: now,
-          scope: getSelectionScope(editor),
-          ranges,
-          batch: {
-            summary,
-            context:
-              'Captured queue targets (only these block ranges are editable):\n' +
-              queued
-                .map(
-                  ({ target }) =>
-                    `Blocks ${target.startIndex}-${target.endIndex}: ${target.excerpt}`,
-                )
-                .join('\n'),
-          },
-        }),
-      )
+      const selectionId = surface.captureSelection({
+        source: now,
+        scope: getSelectionScope(editor),
+        ranges,
+        batch: {
+          summary,
+          context:
+            'Captured queue targets (only these block ranges are editable):\n' +
+            queued
+              .map(
+                ({ target }) => `Blocks ${target.startIndex}-${target.endIndex}: ${target.excerpt}`,
+              )
+              .join('\n'),
+        },
+      })
       if (!selectionId) return fail('disposed', 'The document was closed.')
       return ok({
         selectionId,
@@ -655,7 +646,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       releaseStores()
       editor.off('transaction', follow)
       runs.clear()
-      tracked.clear()
+      activeEdits = undefined
     },
   }
 }

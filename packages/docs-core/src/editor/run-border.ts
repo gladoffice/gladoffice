@@ -27,7 +27,13 @@ const BORDER_STYLES: Record<string, string> = {
 export function parseRunBorderAttr(json: string): RunBorder | undefined {
   try {
     const v = JSON.parse(json) as RunBorder
-    return v && typeof v.val === 'string' && typeof v.sz === 'number' ? v : undefined
+    if (!v || typeof v.val !== 'string' || !Number.isFinite(v.sz)) return undefined
+    return {
+      val: v.val,
+      sz: v.sz,
+      ...(v.color === 'auto' || hexColor(v.color) ? { color: v.color } : {}),
+      ...(typeof v.space === 'number' && Number.isFinite(v.space) ? { space: v.space } : {}),
+    }
   } catch {
     return undefined
   }

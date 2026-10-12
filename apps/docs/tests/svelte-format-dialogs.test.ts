@@ -116,6 +116,90 @@ function paragraph(editor = makeEditor(), styles?: Map<string, StyleInfo>) {
   }
 }
 
+it('Svelte Paragraph dialog applies explicitly reselected alignment to mixed paragraphs', () => {
+  const editor = makeEditor({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        attrs: { align: 'left', spaceAfter: 240 },
+        content: [{ type: 'text', text: 'First' }],
+      },
+      {
+        type: 'docParagraph',
+        attrs: { align: 'right', spaceAfter: 0 },
+        content: [{ type: 'text', text: 'Second' }],
+      },
+    ],
+  })
+  const before = editor.state.doc
+  const { target } = paragraph(editor)
+  expect(target.querySelector('[aria-label="Alignment"]')!.getAttribute('data-value')).toBe('right')
+  pick(target, 'Alignment', 'right')
+  click(target.querySelector('.btn-primary')!)
+  expect(editor.state.doc.child(0).attrs).toMatchObject({ align: 'right', spaceAfter: 240 })
+  expect(editor.state.doc.child(1).attrs).toMatchObject({ align: 'right', spaceAfter: 0 })
+  editor.commands.undo()
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
+it('Svelte Paragraph dialog applies explicitly restored spacing and indents to mixed paragraphs', () => {
+  setMeasurementUnit('pt')
+  const editor = makeEditor({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        attrs: { indentLeft: 720, spaceAfter: 240, lineSpacing: 2 },
+        content: [{ type: 'text', text: 'First' }],
+      },
+      {
+        type: 'docParagraph',
+        attrs: { indentLeft: 0, spaceAfter: 0, lineSpacing: 1 },
+        content: [{ type: 'text', text: 'Second' }],
+      },
+    ],
+  })
+  const { target } = paragraph(editor)
+  pick(target, 'Line spacing', 'double')
+  pick(target, 'Line spacing', 'single')
+  type(input(target, 'Left indent'), '0')
+  type(input(target, 'Space afterpt'), '12')
+  type(input(target, 'Space afterpt'), '0')
+  click(target.querySelector('.btn-primary')!)
+  for (let index = 0; index < 2; index++)
+    expect(editor.state.doc.child(index).attrs).toMatchObject({
+      indentLeft: 0,
+      spaceAfter: 0,
+      lineSpacing: null,
+    })
+})
+
+it('Svelte Paragraph dialog applies explicitly restored pagination flags to mixed paragraphs', () => {
+  const editor = makeEditor({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        attrs: { keepNext: true, keepLines: true },
+        content: [{ type: 'text', text: 'First' }],
+      },
+      {
+        type: 'docParagraph',
+        attrs: { keepNext: false, keepLines: false },
+        content: [{ type: 'text', text: 'Second' }],
+      },
+    ],
+  })
+  const { target } = paragraph(editor)
+  tab(target, 1)
+  click(input(target, 'Keep with next'))
+  click(input(target, 'Keep with next'))
+  click(target.querySelector('.btn-primary')!)
+  expect(editor.state.doc.child(0).attrs).toMatchObject({ keepNext: false, keepLines: true })
+  expect(editor.state.doc.child(1).attrs).toMatchObject({ keepNext: false, keepLines: false })
+})
+
 it('Svelte Font dialog preserves mixed runs and applies both tabs in one undo step', () => {
   const editor = makeEditor({
     type: 'doc',

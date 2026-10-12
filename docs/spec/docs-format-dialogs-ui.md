@@ -33,6 +33,9 @@ undo step, isolated from earlier typing. The dialog shows the active paragraph;
 OK writes only the fields the user changed, to every selected paragraph, so the
 other paragraphs keep their own values. A value set to zero is written as an
 explicit zero, and spacing keeps half points (7.5 pt).
+Explicitly selecting or entering the displayed value applies it to every selected
+paragraph, even when it matches the active paragraph or the user changed it and
+then restored it. Untouched fields and individual pagination flags stay unchanged.
 
 Each dialog captures the active editor and selection when opened. A changed
 selection, document, active editor, read-only state or destroyed editor fences
@@ -61,6 +64,9 @@ Acceptance criteria (test names):
 - `Svelte Paragraph dialog retains all spacing, indent and pagination controls`
 - `the Paragraph dialog writes only the fields the user changed to every selected paragraph`
 - `the Paragraph dialog keeps explicit zero and fractional point spacing`
+- `Svelte Paragraph dialog applies explicitly reselected alignment to mixed paragraphs`
+- `Svelte Paragraph dialog applies explicitly restored spacing and indents to mixed paragraphs`
+- `Svelte Paragraph dialog applies explicitly restored pagination flags to mixed paragraphs`
 - `Svelte Paragraph dialog respects inherited flags, RTL and locked outline levels`
 - `Svelte font dialog protects the active textbox selection and keeps Undo isolated`
 - `Svelte paragraph dialog protects the active textbox selection and keeps Undo isolated`

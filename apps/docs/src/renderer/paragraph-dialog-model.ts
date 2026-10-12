@@ -58,6 +58,7 @@ export interface ParagraphDraft {
   spaceAfter: number
   flags: Record<FlagKey, boolean>
 }
+export type ParagraphField = Exclude<keyof ParagraphDraft, 'flags'> | FlagKey
 export function paragraphDraft(editor: Editor, styles?: Map<string, StyleInfo>): ParagraphDraft {
   const attrs = activeParaAttrs(editor)
   const style =
@@ -81,13 +82,12 @@ export function paragraphDraft(editor: Editor, styles?: Map<string, StyleInfo>):
 export function applyParagraphDraft(
   editor: Editor,
   draft: ParagraphDraft,
-  initial: ParagraphDraft,
+  touched: ReadonlySet<ParagraphField>,
 ): boolean {
   if (editor.isDestroyed || !editor.isEditable) return false
-  // The draft shows the active paragraph; only the fields the user changed apply to
+  // The draft shows the active paragraph; only the fields the user touched apply to
   // every selected paragraph. An explicit zero stays zero (it overrides the style).
-  const changed = (key: keyof ParagraphDraft) =>
-    JSON.stringify(draft[key]) !== JSON.stringify(initial[key])
+  const changed = (key: ParagraphField) => touched.has(key)
   const attrs: Record<string, unknown> = {}
   if (changed('line')) Object.assign(attrs, lineSpacingAttrs(draft.line))
   if (changed('indentLeft')) attrs.indentLeft = draft.indentLeft
@@ -95,8 +95,7 @@ export function applyParagraphDraft(
   if (changed('special')) attrs.indentFirstLine = firstLineFromSpecial(draft.special)
   if (changed('spaceBefore')) attrs.spaceBefore = Math.round(draft.spaceBefore * 20)
   if (changed('spaceAfter')) attrs.spaceAfter = Math.round(draft.spaceAfter * 20)
-  for (const key of FLAG_KEYS)
-    if (draft.flags[key] !== initial.flags[key]) attrs[key] = draft.flags[key]
+  for (const key of FLAG_KEYS) if (changed(key)) attrs[key] = draft.flags[key]
   const targets = new Map<number, { pos: number; attrs: Record<string, unknown>; image: boolean }>()
   for (const range of editor.state.selection.ranges) {
     editor.state.doc.nodesBetween(range.$from.pos, range.$to.pos, (node, pos) => {
@@ -120,7 +119,7 @@ export function applyParagraphDraft(
       : attrs
     if (Object.keys(own).length)
       ops.push({ op: 'setParagraphAttrs', target: { range }, attrs: own })
-    if (!target.image && draft.outline !== initial.outline)
+    if (!target.image && changed('outline'))
       ops.push({ op: 'setOutlineLevel', target: { range }, level: draft.outline })
   }
   if (!ops.length) return false

@@ -72,7 +72,12 @@ so undoing back to the opened document reports it clean to the shell.
 
 - `Docs prepared import installs enriched content before its clean baseline`
 - `Docs browser entry reports clean after undoing back to the opened DOCX`
+- `Docs browser entry saves edits made while a DOCX is progressively opening`
 - `Docs prepared import cannot replace a disposed controller`
+
+Finishing a progressive open may adopt the live document as its clean baseline only
+when no user changes were made during loading. Input into already loaded paragraphs
+stays dirty and is included in the saved DOCX after the remaining paragraphs arrive.
 
 While mounted, the controller publishes `window.__gladofficeDocs` (the live editor, its
 status line and HTML export) for test automation; disposal removes only the hook

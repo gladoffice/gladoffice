@@ -4,6 +4,7 @@ import JSZip from 'jszip'
 import {
   applyImageWrap,
   generateParagraphXml,
+  generateTableModelXml,
   inlineRunsXml,
   mergePPrFormat,
   splitXmlChildren,
@@ -70,9 +71,11 @@ import type {
   NewInkImage,
   NoteInfo,
   ParsedDoc,
+  Run,
   SdtShell,
   SectionSettings,
   SourceInfo,
+  TableModel,
   ThemeColors,
   ThemeFonts,
 } from './types'
@@ -341,6 +344,14 @@ export type ParsedDocFull = ParsedDoc & { extras: ParseExtras }
 export type SaveBlock = (
   | { kind: 'original'; docxIndex: number }
   | { kind: 'generated'; block: GeneratedBlock; docxIndex?: number }
+  /** An edited table with new inline pictures that need media allocation. */
+  | {
+      kind: 'table'
+      table: TableModel
+      originalXml?: string
+      docxIndex?: number
+      sdtShell?: SdtShell
+    }
   /** self-contained OOXML fragment created by the editor (e.g. a new table);
    *  docxIndex marks the source block (kept when a section-break paragraph is
    *  rewritten, used to inject per-section header references); replaceImage
@@ -864,6 +875,27 @@ export async function saveDocx(
       first.slice(0, first.lastIndexOf('</w:p>')) + paras.slice(1).map(runOf).join('') + '</w:p>'
     )
   }
+
+  const embedInlinePictures = (runs: Run[]): Run[] =>
+    runs.map((run) => {
+      if (!run.image?.newImage) return run
+      const paragraph = embedImage(run.image.newImage)
+      const xml = paragraph.slice(paragraph.indexOf('<w:drawing>'), paragraph.lastIndexOf('</w:r>'))
+      return { ...run, image: { ...run.image, xml, newImage: undefined } }
+    })
+  const embedTablePictures = (table: TableModel): TableModel => ({
+    ...table,
+    rows: table.rows.map((row) =>
+      row.map((cell) => ({
+        ...cell,
+        richParas: cell.richParas?.map((paragraph) => ({
+          ...paragraph,
+          runs: embedInlinePictures(paragraph.runs),
+        })),
+        nestedTables: cell.nestedTables?.map(embedTablePictures),
+      })),
+    ),
+  })
 
   // ---- new embedded charts: chart part + workbook + relationship + drawing paragraph ----
   const newChartParts: Array<{ path: string; xml: string }> = []
@@ -1397,7 +1429,7 @@ export async function saveDocx(
   for (const block of finalBlocks) {
     if (block.kind === 'original') retainedIndexes.add(block.docxIndex)
     else if (
-      (block.kind === 'xml' || block.kind === 'generated') &&
+      (block.kind === 'xml' || block.kind === 'generated' || block.kind === 'table') &&
       block.docxIndex !== undefined
     ) {
       retainedIndexes.add(block.docxIndex)
@@ -1477,11 +1509,15 @@ export async function saveDocx(
       fbDocxIndex = fb.docxIndex
     } else if (fb.kind === 'generated') {
       if (fb.docxIndex !== undefined) fbDocxIndex = fb.docxIndex
-      xml = generateParagraphXml(fb.block, genCtx)
+      xml = generateParagraphXml({ ...fb.block, runs: embedInlinePictures(fb.block.runs) }, genCtx)
       // If the original paragraph was inside a w:sdt shell, re-wrap it
       if (fb.block.sdtShell) {
         xml = fb.block.sdtShell.openXml + xml + fb.block.sdtShell.closeXml
       }
+    } else if (fb.kind === 'table') {
+      fbDocxIndex = fb.docxIndex
+      xml = generateTableModelXml(embedTablePictures(fb.table), fb.originalXml)
+      if (fb.sdtShell) xml = fb.sdtShell.openXml + xml + fb.sdtShell.closeXml
     } else if (fb.kind === 'xml') {
       xml = fb.xml
       fbDocxIndex = fb.docxIndex

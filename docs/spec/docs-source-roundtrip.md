@@ -50,3 +50,16 @@ rules those cases hold:
   parser does the same, so an edited paragraph saves the text Word showed. The sweep
   reads `w:t` by the same rule.
   - `an edited paragraph saves the text Word shows of a w:t without xml:space`
+
+Edits inside an existing tracked move keep one paired move range, with later
+insertions and deletions nested inside it. Removing a hyperlink removes its saved
+target even when the browser cannot navigate to that target. Explicit false
+paragraph flags override Word defaults and inherited formatting on save.
+
+Acceptance:
+
+- `tracking a deletion inside moved text saves one paired move range`
+- `tracking an insertion inside moved text saves one paired move range`
+- `removing a refused hyperlink stays removed after saving and reopening`
+- `turning off widow control survives saving and reopening`
+- `clearing an explicit false paragraph flag survives saving and reopening`

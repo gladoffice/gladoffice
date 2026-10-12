@@ -290,5 +290,13 @@ describe.skipIf(!corpusDirs.length)('docx corpus', () => {
         .map((o) => o.file),
     })
     expect(outcomes.length + crashes.length + hangs.length).toBe(files.length)
+    expect.soft(crashes, 'Files that could not complete the round trip').toEqual([])
+    expect.soft(hangs, 'Files that timed out').toEqual([])
+    expect
+      .soft(
+        outcomes.filter((o) => lossy(o).length),
+        'Files with unedited or edited round-trip differences',
+      )
+      .toEqual([])
   })
 })
