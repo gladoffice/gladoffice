@@ -128,6 +128,8 @@ async function openLongDocument(page: Page, context: BrowserContext) {
   )
   const docs = await editor(page, 'docs')
   const content = docs.locator('.editor-scroll .tiptap').first()
+  // the whole document is in: a dialog opened while it streams in is fenced off
+  await expect(content).toContainText('Paragraph 400:')
   await content.click()
   return { docs, content }
 }

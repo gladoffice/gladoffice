@@ -86,7 +86,8 @@ function sheetWith(fontFamily: string, text: string) {
 /** The family name inside a font file. */
 const familyOf = (bytes: Uint8Array) => fontkit.create(bytes).familyName
 
-describe('Docs PDF fonts from sfntBytes', () => {
+// WOFF2 decoding and subsetting take seconds when the whole suite loads the machine
+describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
   it('a PDF export writes GladOffice-font text as real text in that font', async () => {
     serveOwnOrigin()
     const { sheet, style } = sheetWith(`'Lato','Noto Sans CJK GO',sans-serif`, 'GladOffice Lato')

@@ -754,3 +754,15 @@ it('Svelte dropdown leaves callback-directed focus intact', () => {
   click(view.target.querySelector('.gs-dd-item')!)
   expect(document.activeElement).toBe(editor.view.dom)
 })
+
+it('a click in the open font picker does not reach the field through its label', async () => {
+  const view = font()
+  const latin = view.target.querySelector<HTMLButtonElement>(
+    `.gs-dd-btn[aria-label="${translate('en', 'ribbonFontLatin')}"]`,
+  )!
+  click(latin)
+  const row = await fontRow(view.target, 'Arial')
+  // a non-control inside the field's <label>: the label would click the field
+  click(row.parentElement!)
+  expect(latin.getAttribute('aria-expanded')).toBe('true')
+})
