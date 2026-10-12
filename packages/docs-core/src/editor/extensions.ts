@@ -1050,7 +1050,6 @@ export const DocInlineImage = Node.create({
       const ruleAttrs: Record<string, string> = {
         class: INLINE_RULE_CLASS,
         'data-inline-rule': JSON.stringify(rule),
-        'data-xml': String(node.attrs.xml ?? ''),
       }
       if (node.attrs.leadRule) ruleAttrs['data-lead-rule'] = '1'
       const decls = inlineRuleDecls(rule)
