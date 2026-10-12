@@ -19,6 +19,7 @@
 | `packages/i18n`           | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
 | `packages/office-convert` | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                | Apache-2.0              |
 | `packages/pdf-text`       | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                     | Apache-2.0              |
+| `packages/fonts`          | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                              | Apache-2.0              |
 | `packages/ai-web`         | BYOK provider settings and transport                                                                                                                                               | Apache-2.0              |
 | `packages/agent-core`     | ReAct agent loop                                                                                                                                                                   | Apache-2.0       |
 | `packages/cli`            | `gladoffice` npm package: Node CLI and MCP server for outside agents                                                                                                                  | Apache-2.0 + MIT |
@@ -244,8 +245,8 @@ when the page finished loading before the call`). The PWA manifest makes GladOff
 - The shell never imports an editor, engine or WASM module statically.
 - An engine package never imports UI code, the DOM or the shell.
 - `apps/*` never import each other. Shared code moves to a package.
-- React appears only inside island editors. Svelte appears in the shell, `packages/ui`
-  and Svelte editors.
+- React appears only inside island editors. Svelte appears in the shell, `packages/ui`,
+  `packages/fonts` (its picker) and Svelte editors.
 - `packages/docs-core` imports no UI framework, no app code and only the React-free
   subpaths of `@gladoffice/ui` (ESLint `no-restricted-imports` and
   `packages/docs-core/tests/boundary.test.ts`).

@@ -16,20 +16,32 @@ visible):
   - Without any permission, the picker probes a fixed list of about 40 common Office
     and system families (`packages/ui/src/font-list.ts`, ordered for the UI language)
     with `new FontFace(name, 'local("name")').load()`, and lists those that load. This
-    works in every browser.
+    works in every browser. `local()` matches a face's full or PostScript name, so every
+    known spelling of a family is tried. The document's own fonts are probed too, so an
+    installed one is listed here rather than as unavailable.
   - The picker also offers a "Show all fonts on this device" row where Local Font
     Access exists (Chromium). It calls `queryLocalFonts()` only from that click. A
     denial is not remembered: the row stays, and the next click asks again. Firefox and
     Safari hide the row.
   - Once access is granted, every installed family is listed, deduplicated with the
-    probed ones.
+    probed ones. Code that must never prompt (exports, `sfntBytes`) reads device fonts
+    only when access is already granted.
+  - A family that is also an GladOffice font is listed only under GladOffice fonts: that is
+    the face the editors draw.
 - **GladOffice fonts**: the self-hosted families in `packages/fonts` (fetched from Google
   Fonts at authoring time only, served from our origin). They are always available and
   look the same on every machine.
 
 Each row previews its own face, except families shipped as one large file per weight
 (`whole` in the manifest), which show their name in the UI font. A search box filters
-both groups. Design keeps its category, script and CJK-style filters in the same picker.
+both groups. Design keeps its category, script and CJK-style filters in the same picker;
+they apply to the GladOffice fonts, and the device group (which has no such data) is hidden
+while one is on.
+
+The picker is one listbox: the search box keeps focus, ArrowUp and ArrowDown move through
+the options (`aria-activedescendant`), Enter picks one. It carries no translations: its
+English strings (`FONT_PICKER_STRINGS`) go through the host editor's translate function,
+so each editor's dictionaries cover them.
 
 Acceptance:
 
@@ -47,16 +59,26 @@ Acceptance:
   `packages/artboard/fonts`; `packages/templates/tools/fonts/fetch.mjs` writes here);
 - the catalogue (families, categories, scripts, weights, `whole` flag);
 - the URL table and `ensureFont(family, weight?, text?)`, which loads only the faces and
-  unicode-range shards needed, through the FontFace API (never blob URLs: the desktop
-  CSP has no `blob:` in `font-src`);
+  unicode-range shards needed, through the CSS Font Loading API (never blob URLs: the
+  desktop CSP has no `blob:` in `font-src`). The faces are declared as `@font-face`
+  rules with our own URLs in one stylesheet and loaded with `document.fonts.load()`,
+  not as `FontFace` objects: the PNG export, the PDF page picture and the presenter's
+  audience window read `document.styleSheets` to carry fonts along, and `FontFace`
+  objects cannot be read back or cross into another document;
 - device fonts: the probe list, `queryLocalFonts` access and `FontData.blob()` bytes
   (moved from `apps/pdf/src/engine/text/util/localFonts.ts`), matching a face inside a
   collection (`.ttc`) by its PostScript name;
 - `sfntBytes(family, weight, text)`: the bytes PDF writers need. For an GladOffice font it
-  decodes WOFF2 to TrueType/OpenType, pins a variable font to the requested weight and
-  subsets it to `text` with the existing HarfBuzz subsetter. For a device font it reads
-  `FontData.blob()` and subsets. It refuses a face whose OS/2 `fsType` forbids
-  embedding (restricted license) and says why;
+  decodes WOFF2 to TrueType/OpenType (woff2-encoder, a WebAssembly build of Google's
+  woff2), pins a variable font to the requested weight (its other axes to their
+  defaults) and subsets it to `text` with the existing HarfBuzz subsetter. GladOffice fonts
+  are cut by unicode-range into several files and a font cannot be merged back from
+  them, so the result is one subset per file the text touches, each with the
+  characters it draws (as the browser chose the file: the last declared one covering
+  the character). For a device font it reads `FontData.blob()` and subsets. It refuses
+  a face whose OS/2 `fsType` forbids embedding (Restricted License, or Bitmap embedding
+  only) with the reason `restricted-license`, and gives `unavailable` when no bytes can
+  be read; the exports name the font in their notice;
 - the shared Svelte picker (`FontPicker`), used by every editor. PDF's React chrome
   mounts it through its existing Svelte bridge (`SvelteFeature`).
 
