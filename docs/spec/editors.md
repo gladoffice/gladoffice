@@ -410,6 +410,12 @@ parts along`, `parts above the engine's entry limit cannot be patched`.
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
     `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
 workbooks`, `xlsm opens and keeps its macros on save`.
+  - Files the corpus sweep found (architecture.md, Corpus round trips), unit tests in
+    `apps/sheets/tests/corpus-findings.test.ts`:
+    - The text import writes text cells to a shared strings table, not as inline
+      strings, so a CSV of a few hundred thousand rows (about 10 MB) stays under the
+      engine's 64 MiB part limit. Larger files still exceed it and say so. Acceptance:
+      `a 9 MB CSV opens in Sheets`.
   - Second step (done): output in the browser. The web build and the desktop app run the
     same code; every file goes out through the shell's `exportFile`, so the desktop app
     shows its save dialog and a cancel writes nothing.

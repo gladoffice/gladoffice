@@ -7,7 +7,7 @@ import { Worker as NodeWorker } from 'node:worker_threads'
 import { afterAll, describe, expect, it } from 'vitest'
 import { strToU8, zipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { buildWorksheetXml, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { csvToXlsxBufferForOpen } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 
 function nodeWorker(): Worker {
   const thread = new NodeWorker(new URL('./helpers/xlsx-node-worker.mjs', import.meta.url))
@@ -26,21 +26,38 @@ const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_0
 afterAll(() => client.dispose())
 
 describe('workbook corpus findings', () => {
-  // The owner's 8.6–46 MB ip-to-country CSVs (well under Excel's row limit) do not open:
-  // the CSV import writes every text cell as an inline string, so the worksheet part
-  // grows past the engine's 64 MiB per-part limit ("An archive entry exceeds the
-  // browser's 64 MiB limit"). Shared strings, or no xml:space where none is needed,
-  // would keep such a sheet several times smaller (packages/xlsx-gateway csv-import.ts,
-  // buildWorksheetXml).
-  it.fails("a 9 MB CSV's worksheet fits the engine's 64 MiB part limit", () => {
-    const countries = ['AU,AUS,Australia', 'CN,CHN,China', 'FR,FRA,France', 'JP,JPN,Japan']
+  // The owner's 9–14 MB ip-to-country CSVs (well under Excel's row limit) did not open:
+  // the CSV import wrote every text cell as an inline string, so the worksheet part grew
+  // past the engine's 64 MiB per-part limit ("An archive entry exceeds the browser's
+  // 64 MiB limit"). Text cells now go to a shared strings table.
+  it('a 9 MB CSV opens in Sheets', { timeout: 120_000 }, async () => {
+    // the shape of those files: quoted IP ranges and country codes and names
+    const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
     const lines: string[] = []
     for (let i = 0; i < 230_000; i++)
-      lines.push(`${16777216 + i * 256},${16777471 + i * 256},${countries[i % 4]}`)
-    const csv = lines.join('\n')
-    expect(csv.length).toBeLessThan(10_000_000)
-    const xml = buildWorksheetXml(parseCsv(csv, ','))
-    expect(new TextEncoder().encode(xml).length).toBeLessThan(64 * 1024 * 1024)
+      lines.push(`"${16777216 + i * 256}","${16777471 + i * 256}","${countries[i % 3]}"`)
+    const csv = lines.join('\r\n')
+    expect(csv.length).toBeGreaterThan(9_000_000)
+    const { buffer } = await csvToXlsxBufferForOpen(csv, 'ip-to-country')
+    const meta = await client.open<{
+      sessionId: string
+      sheets: Array<{ id: string; rowCount: number; columnCount: number }>
+    }>(new Uint8Array(buffer), 'book.xlsx')
+    const sheet = meta.sheets[0]!
+    expect([sheet.rowCount, sheet.columnCount]).toEqual([230_000, 5])
+    const last = await client.readRange<{ cells: Array<{ column: number; value: unknown }> }>({
+      sessionId: meta.sessionId,
+      sheetId: sheet.id,
+      range: { startRow: 229_999, endRow: 229_999, startColumn: 0, endColumn: 4 },
+    })
+    expect(last.cells.map((cell) => cell.value)).toEqual([
+      16777216 + 229_999 * 256,
+      16777471 + 229_999 * 256,
+      'CN',
+      'CHN',
+      'China',
+    ])
+    await client.close(meta.sessionId)
   })
 
   // 54 of LibreOffice's 666 test .ods files do not open ("Unable to read workbook: Cannot
