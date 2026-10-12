@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import '../engine/helpers/pdfium';
+import { readFile } from 'node:fs/promises';
+import { openGeneratedFile } from '@/app/hooks/useFileActions';
+import { useUiStore } from '@/app/stores/uiStore';
+import { imagesToPdf } from '@/engine/convert/imagesToPdf';
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { EditorContext, OfficeFile } from '@gladoffice/platform';
@@ -51,6 +55,7 @@ async function open(bytes?: Uint8Array) {
     file,
     platform: { files: { save: vi.fn(), export: vi.fn() } } as unknown as EditorContext['platform'],
     exportFile: vi.fn(async () => true),
+    openNew: vi.fn(),
     lang: 'en',
     onDirty: vi.fn(),
     onTitle: vi.fn(),
@@ -250,4 +255,30 @@ it('PDF save reports a failure, not a cancel, when edits keep landing during ser
   expect(error?.name).not.toBe('AbortError');
   expect(error?.message).toBe('The PDF could not be saved. Your edits are still open.');
   expect(useDocumentStore.getState().dirty).toBe(true);
+});
+
+it('PDF generated files after password cancellation open a new tab and preserve the encrypted original', async () => {
+  const encrypted = new Uint8Array(await readFile('tests/fixtures/encryption/AES-256.pdf'));
+  const context = await open(encrypted);
+  expect(useDocumentStore.getState().doc).toBeNull();
+  expect(useUiStore.getState().passwordPrompt).not.toBeNull();
+  useUiStore.getState().setPasswordPrompt(null);
+  const generated = await imagesToPdf([
+    { width: 1, height: 1, rgba: new Uint8Array([255, 0, 0, 255]) },
+  ]);
+  act(() => {
+    expect(openGeneratedFile({ name: 'image.pdf', bytes: generated })).toBe(true);
+  });
+  const sourceSave = await handle!.save();
+  expect(sourceSave.bytes).toEqual(encrypted);
+  expect(sourceSave.id).toBe(context.file!.id);
+  expect(context.openNew).toHaveBeenCalledOnce();
+  const newFile = vi.mocked(context.openNew!).mock.calls[0]![0];
+  expect(newFile.id).not.toBe(context.file!.id);
+  expect(newFile.name).toBe('image.pdf');
+  const output = await PdfDocument.open(newFile.bytes);
+  expect(output.pageCount).toBe(1);
+  output.dispose();
+  expect(useDocumentStore.getState().doc).toBeNull();
+  expect(context.onDirty).not.toHaveBeenCalled();
 });

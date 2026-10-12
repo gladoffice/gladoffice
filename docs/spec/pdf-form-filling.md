@@ -34,7 +34,10 @@ await; document switching, revocation or disposal cannot focus or mutate a new
 source. Mutation-time checks use the existing document operation authority.
 Field commits run one at a time: a commit made while another is saving (another
 field, or newer text in the same field) waits for it and then applies, instead of
-being refused by the busy document pipeline and its control text reset.
+being refused by the busy document pipeline and its control text reset. Field
+controls retain their DOM identity through same-source commits. Finishing an older
+commit preserves a newer focused draft, caret and focus; undo synchronizes a clean
+control with the restored field value, while a new source resets its draft.
 
 Check/cross marks are small transparent image stamps generated from deterministic
 line geometry, independent of installed fonts or canvas glyph support. The existing
@@ -63,6 +66,8 @@ Acceptance criteria:
 - `PDF field commits made while another is saving apply in order instead of being dropped`
 - `PDF a second edit of the same field during its save is committed, not wiped`
 - `PDF chosen mark labels follow a live language switch`
+- `PDF an older field commit preserves a newer focused draft until it is saved`
+- `PDF clean form controls follow undo and reset drafts when a new source opens`
 
 ## Source-session identity
 

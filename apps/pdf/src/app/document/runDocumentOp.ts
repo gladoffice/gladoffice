@@ -9,7 +9,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore, type Snapshot } from '@/app/stores/historyStore';
 import { useUiStore } from '@/app/stores/uiStore';
-import { currentDocumentBytes } from '@/app/editor/editorSession';
+import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
 import { saveDocument } from './saveDocument';
 import { errorMessage } from '@/app/error-message';
 
@@ -75,17 +75,19 @@ export interface DocumentOpOptions extends DocumentOpGuard {
 }
 
 function captureDocumentOp(guard: DocumentOpGuard): () => void {
-  const { doc, sourceGeneration } = useDocumentStore.getState();
+  const { doc, sourceGeneration, revision, pageRevisions } = useDocumentStore.getState();
   return () => {
+    guard.assertCurrent?.();
     const current = useDocumentStore.getState();
     if (
       !doc ||
       doc.isDisposed ||
       current.doc !== doc ||
-      current.sourceGeneration !== sourceGeneration
+      current.sourceGeneration !== sourceGeneration ||
+      current.revision !== revision ||
+      current.pageRevisions !== pageRevisions
     )
       throw new DocumentOpCancelled();
-    guard.assertCurrent?.();
   };
 }
 
@@ -266,6 +268,25 @@ export function undoRunEntries(run: string, count: number): Promise<boolean> {
 
 export function redoDocumentOp(): Promise<boolean> {
   return restoreSnapshot('redo');
+}
+
+/** Edit mode consumes its current command stack before the older document entries. */
+export async function undoEditorOp(): Promise<boolean> {
+  if (running || useUiStore.getState().busy) return false;
+  if (isEditorAttached() && editorStore.history.canUndo) {
+    editorStore.undo();
+    return true;
+  }
+  return undoDocumentOp();
+}
+
+export async function redoEditorOp(): Promise<boolean> {
+  if (running || useUiStore.getState().busy) return false;
+  if (isEditorAttached() && editorStore.history.canRedo) {
+    editorStore.redo();
+    return true;
+  }
+  return redoDocumentOp();
 }
 
 /** Read-only computation over the current document (editor changes flushed first). */

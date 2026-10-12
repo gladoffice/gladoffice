@@ -8,6 +8,7 @@ import { InsertTextCommand } from '@/engine/text/commands/InsertTextCommand';
 import { readAllPages } from '@/engine/text/session';
 import { useFileActions } from '@/app/hooks/useFileActions';
 import { useViewStore } from '@/app/stores/viewStore';
+import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 
 /** Keyboard shortcuts and clipboard behaviour that only apply while editing. */
 export function EditorHotkeys() {
@@ -49,8 +50,8 @@ export function EditorHotkeys() {
 
   useEditorKeyboardShortcuts({
     store: editorStore,
-    onUndo: useCallback(() => editorStore.undo(), []),
-    onRedo: useCallback(() => editorStore.redo(), []),
+    onUndo: useCallback(() => void undoEditorOp(), []),
+    onRedo: useCallback(() => void redoEditorOp(), []),
     onSave: useCallback(() => void files.save(), [files]),
     onDelete: sel.deleteSelection,
     onDuplicate: sel.duplicateFirstSelected,

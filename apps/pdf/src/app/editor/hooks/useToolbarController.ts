@@ -30,6 +30,8 @@ import {
   pickImageFile,
 } from '@/engine/text/util/imagePicking';
 import { readImageObjectPixels } from '@/engine/text/util/imagePixels';
+import { useHistoryStore } from '@/app/stores/historyStore';
+import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
 
 type AlignMode = 'left' | 'center-h' | 'right' | 'top' | 'middle-v' | 'bottom';
 
@@ -41,6 +43,8 @@ export function useToolbarController(
   selection: SelectionState,
 ) {
   const sel = useSelectionActions(store);
+  const documentCanUndo = useHistoryStore((history) => history.past.length > 0);
+  const documentCanRedo = useHistoryStore((history) => history.future.length > 0);
 
   const onToggleLock = useCallback(() => {
     const doc = store.document;
@@ -458,10 +462,10 @@ export function useToolbarController(
 
   return {
     state: toolbarState,
-    canUndo: store.history.canUndo,
-    canRedo: store.history.canRedo,
-    onUndo: () => store.undo(),
-    onRedo: () => store.redo(),
+    canUndo: store.history.canUndo || documentCanUndo,
+    canRedo: store.history.canRedo || documentCanRedo,
+    onUndo: () => void undoEditorOp(),
+    onRedo: () => void redoEditorOp(),
     onChangeFontSize: sel.changeFontSize,
     onChangeFill: sel.changeFill,
     onChangeOutline: sel.changeOutline,

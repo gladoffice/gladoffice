@@ -64,6 +64,7 @@ export interface PdfAgentSelection {
   pages: number[];
   sourceGeneration: number;
   revision: number;
+  pageRevisions: number[];
 }
 export type PdfAgentSurface = HostedAgentSurface<PdfAgentSelection>;
 export interface PdfAgentSurfaceOptions {
@@ -131,8 +132,14 @@ const SELECTION_EDITS = [
 
 /** Capture `text` on one-based `pages` against the current document state. */
 export function pdfSelection(text: string, pages: number[]): PdfAgentSelection {
-  const { sourceGeneration, revision } = useDocumentStore.getState();
-  return { text, pages: [...pages], sourceGeneration, revision };
+  const { sourceGeneration, revision, pageRevisions } = useDocumentStore.getState();
+  return {
+    text,
+    pages: [...pages],
+    sourceGeneration,
+    revision,
+    pageRevisions: pages.map((page) => pageRevisions[page - 1]!),
+  };
 }
 
 export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): PdfAgentSurface {
@@ -156,7 +163,11 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
   const stale = (selection: PdfAgentSelection) => {
     const state = useDocumentStore.getState();
     return (
-      selection.sourceGeneration !== state.sourceGeneration || selection.revision !== state.revision
+      selection.sourceGeneration !== state.sourceGeneration ||
+      selection.revision !== state.revision ||
+      selection.pages.some(
+        (page, index) => selection.pageRevisions[index] !== state.pageRevisions[page - 1],
+      )
     );
   };
   function catalog(selection: PdfAgentSelection | null): Entry[] {
@@ -213,6 +224,11 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
       const now = useDocumentStore.getState();
       if (now.doc !== doc || now.sourceGeneration !== sourceGeneration || doc.isDisposed)
         throw new PdfAgentFailure('stale', 'The PDF was replaced.');
+      if (now.revision !== state.revision || now.pageRevisions !== state.pageRevisions)
+        throw new PdfAgentFailure(
+          'stale',
+          'The PDF changed while the tool ran. Read it again and retry.',
+        );
       const allowed = pdfPermissions();
       if (!needs.every((need) => allowed[need]))
         throw new PdfAgentFailure('forbidden', 'The PDF does not allow this operation.');
@@ -242,7 +258,10 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     const selection = run.selection;
     if (selection) {
       if (stale(selection))
-        throw new PdfAgentFailure('stale', 'The PDF changed after the text was selected.');
+        throw new PdfAgentFailure(
+          'stale',
+          'The PDF changed after the text was selected. Select the text again.',
+        );
       if (call.name === 'pdf_read_selection') {
         if (Object.keys(call.input).length)
           throw new PdfAgentFailure('invalid', 'The selection reader takes no arguments.');
@@ -260,6 +279,9 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         // The run keeps working on its own result.
         selection.text = operation.replacement;
         selection.revision = useDocumentStore.getState().revision;
+        selection.pageRevisions = selection.pages.map(
+          (page) => useDocumentStore.getState().pageRevisions[page - 1]!,
+        );
       }
       return result;
     }
@@ -357,7 +379,10 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     async document(selection) {
       if (selection) {
         if (stale(selection))
-          throw new AgentSurfaceError('stale', 'The PDF changed after the text was selected.');
+          throw new AgentSurfaceError(
+            'stale',
+            'The PDF changed after the text was selected. Select the text again.',
+          );
         return selection.text;
       }
       const state = open();

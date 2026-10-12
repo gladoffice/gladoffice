@@ -17,6 +17,7 @@ export interface HistoryState {
   /** Pop the last snapshot, storing `current` for redo. Returns the bytes to restore. */
   popUndo(current: Uint8Array): Snapshot | null;
   popRedo(current: Uint8Array): Snapshot | null;
+  clearFuture(): void;
   clear(): void;
 }
 
@@ -49,6 +50,9 @@ export const useHistoryStore = create<HistoryState>((set, get) => ({
       past: [...past, entry(snap.label, current, snap.run)],
     });
     return snap;
+  },
+  clearFuture() {
+    if (get().future.length) set({ future: [] });
   },
   clear() {
     set({ past: [], future: [] });

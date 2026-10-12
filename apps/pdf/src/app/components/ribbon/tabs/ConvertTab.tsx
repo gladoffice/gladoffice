@@ -22,11 +22,11 @@ export function ConvertTab() {
   const { t } = useTranslation();
   const hasDoc = useDocumentStore((s) => s.doc !== null);
   const openDialog = useUiStore((s) => s.openDialog);
-  const { openFile } = useFileActions();
+  const { openGeneratedFile } = useFileActions();
   const d = !hasDoc;
   const openResult = async (p: Promise<{ name: string; bytes: Uint8Array } | null>) => {
     const file = await p;
-    if (file) await openFile(file);
+    if (file) openGeneratedFile(file);
   };
   return (
     <>

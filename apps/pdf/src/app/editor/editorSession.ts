@@ -17,6 +17,7 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { isSigned, saveDocument } from '@/app/document/saveDocument';
 import { ensureFontsForText, fallbackFontFor, FallbackFontError } from '@/engine/fonts/fallback';
 import { useUiStore } from '@/app/stores/uiStore';
+import { useHistoryStore } from '@/app/stores/historyStore';
 import i18next from 'i18next';
 
 export const editorStore = new EditorStore();
@@ -202,6 +203,7 @@ editorStore.subscribe((state) => {
     const before = prev.find((p) => p.pageIndex === page.pageIndex);
     if (before && before.revision !== page.revision) {
       docStore.markPageChanged(page.pageIndex);
+      if (!editorStore.history.canRedo) useHistoryStore.getState().clearFuture();
     }
   }
   if (docStore.dirty !== state.dirty) docStore.setDirty(state.dirty);

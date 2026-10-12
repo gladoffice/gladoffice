@@ -9,7 +9,12 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import { pageActions } from '@/app/document/pageActions';
 import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
-import { attachToCurrentDocument, detachEditor, editorStore } from '@/app/editor/editorSession';
+import {
+  attachToCurrentDocument,
+  currentDocumentBytes,
+  detachEditor,
+  editorStore,
+} from '@/app/editor/editorSession';
 import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -237,4 +242,105 @@ it('PDF agent stops a run when the source is replaced', async () => {
   });
   expect(useHistoryStore.getState().past).toHaveLength(0);
   expect(useDocumentStore.getState().dirty).toBe(false);
+});
+
+function editText(find: string, nextText: string) {
+  const target = readPage(editorStore, 0).runs.find((item) => item.text.includes(find))!;
+  editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: target.id, nextText }));
+}
+
+it('PDF agent preserves manual text entered during an asynchronous AI replacement', async () => {
+  const agent = await setup({ bytes: await makeFixture('text') });
+  await attachToCurrentDocument();
+  await agent.beginRun({ runId: 'run', attachmentIds: [] });
+  let reached!: () => void;
+  const opened = new Promise<void>((resolve) => {
+    reached = resolve;
+  });
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const nativeOpen = PdfDocument.open;
+  let gated = false;
+  // Keep the real PDF open/edit/save path, delaying only its asynchronous boundary.
+  vi.spyOn(PdfDocument, 'open').mockImplementation(async (...args) => {
+    const document = await nativeOpen(...args);
+    if (!gated) {
+      gated = true;
+      reached();
+      await waiting;
+    }
+    return document;
+  });
+  const pending = agent.execute({
+    runId: 'run',
+    call: call('pdf_text_replace', { page: 1, find: 'One True', replacement: 'AI EDIT' }),
+  });
+  await opened;
+  editText('Hello', 'LATER MANUAL EDIT GladOffice PDF');
+  release();
+  expect(await pending).toMatchObject({ ok: false, code: 'stale' });
+  expect(useHistoryStore.getState().past).toHaveLength(0);
+  const saved = await PdfDocument.open((await currentDocumentBytes())!);
+  try {
+    expect(extractPageText(saved, 0)).toContain('LATER MANUAL EDIT GladOffice PDF');
+  } finally {
+    saved.dispose();
+  }
+  editorStore.undo();
+  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Hello GladOffice PDF');
+});
+
+it('PDF captured selection refuses another matching run after manual edits', async () => {
+  const fixture = await PdfDocument.open(await makeFixture('text'));
+  addDisplayedText(fixture, 0, 'Another paragraph', 40, 300);
+  const bytes = fixture.save();
+  fixture.dispose();
+  const agent = await setup({ bytes });
+  await attachToCurrentDocument();
+  const selectionId = agent.captureSelection(pdfSelection('One True', [1]))!;
+  await agent.beginRun({ runId: 'run', selectionId, attachmentIds: [] });
+  editText('One True', 'Hello ORIGINAL EDIT PDF');
+  editText('Another paragraph', 'Another One True paragraph');
+  expect(await agent.inspect({ selectionId })).toMatchObject({ ok: false, code: 'stale' });
+  expect(await agent.execute({ runId: 'run', call: call('pdf_read_selection') })).toMatchObject({
+    ok: false,
+    code: 'stale',
+  });
+  expect(
+    await agent.execute({
+      runId: 'run',
+      call: call('pdf_replace_selection', { replacement: 'AI WRONG TARGET' }),
+    }),
+  ).toMatchObject({ ok: false, code: 'stale' });
+  const saved = await PdfDocument.open((await currentDocumentBytes())!);
+  try {
+    const text = extractPageText(saved, 0);
+    expect(text).toContain('Hello ORIGINAL EDIT PDF');
+    expect(text).toContain('Another One True paragraph');
+    expect(text).not.toContain('AI WRONG TARGET');
+  } finally {
+    saved.dispose();
+  }
+  expect(useHistoryStore.getState().past).toHaveLength(0);
+});
+
+it('PDF captured selection follows its own successful replacements', async () => {
+  const agent = await setup({ bytes: await makeFixture('text') });
+  const selectionId = agent.captureSelection(pdfSelection('One True', [1]))!;
+  const replies = await run(
+    agent,
+    'run',
+    [
+      call('pdf_replace_selection', { replacement: 'FIRST' }),
+      call('pdf_replace_selection', { replacement: 'SECOND' }),
+    ],
+    selectionId,
+  );
+  expect(replies).toMatchObject([
+    { ok: true, value: { mutated: true } },
+    { ok: true, value: { mutated: true } },
+  ]);
+  expect(extractPageText(useDocumentStore.getState().doc!, 0)).toContain('Hello SECOND PDF');
 });

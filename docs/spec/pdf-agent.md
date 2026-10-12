@@ -56,6 +56,13 @@ exact phrase as `sensitiveTerms` ([pdf-redaction-text-scope.md](pdf-redaction-te
 and reopens its output to check that every character outside the phrase is still
 where it was; otherwise nothing changes.
 
+A captured selection becomes stale after manual text or image edits, including
+edits within the same open document. Reading or replacing that selection then
+asks the user to select the text again. A run refreshes its selection only after
+its own successful edit. An asynchronous document operation also checks page
+revisions before committing: later manual edits are retained and the AI tool
+reports that the document changed and should be read again.
+
 ## Protected sources and bounds
 
 - Edits use the manual operations, so a signed source is saved incrementally and
@@ -87,6 +94,10 @@ where it was; otherwise nothing changes.
 - A run without edits, an unknown or forgotten run, or a run whose source was
   replaced answers `gone`. Saving does not count as a change.
 - Undo run during an active run or a running operation answers `busy`.
+- In edit mode, the keyboard and ribbon Undo/Redo use the current text/image
+  command history first, then the document history when the command stack is
+  empty. The ribbon stays enabled while either applicable history has an entry.
+  Typing a new edit after Undo clears the document redo branch.
 
 ## Mounted output
 
@@ -115,6 +126,12 @@ Surface (`apps/pdf/tests/app/pdf-agent-surface.test.ts`):
 - `PDF agent runs a hundred runs in one tab without reaching a limit`
 - `PDF agent output opens a background tab and leaves the source unchanged`
 - `PDF agent stops a run when the source is replaced`
+- `PDF agent preserves manual text entered during an asynchronous AI replacement`
+- `PDF captured selection refuses another matching run after manual edits`
+- `PDF captured selection follows its own successful replacements`
+- `PDF edit-mode shortcuts undo manual text then AI edits without leaving edit mode`
+- `PDF edit ribbon undoes and redoes AI text changes`
+- `PDF manual text after Undo discards the previous document redo branch`
 
 Tools (`apps/pdf/tests/app/pdf-agent-*.test.ts`):
 

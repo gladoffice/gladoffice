@@ -312,3 +312,31 @@ it('PDF comment margins keep their layout when an unrelated selection changes', 
   });
   expect(layoutRows.mock.calls.length).toBe(calls);
 });
+
+it('PDF comment anchors on every page release offscreen pages and preserve visible comments', async () => {
+  const doc = await PdfDocument.open(await makeFixture('blank'));
+  for (let page = 1; page < 60; page++) insertBlankPage(doc, page, { width: 595, height: 842 });
+  for (let page = 0; page < 60; page++)
+    createAnnotation(doc, page, {
+      subtype: 1,
+      name: `page-note-${page}`,
+      contents: `Comment on page ${page + 1}`,
+      rect: { left: 200, bottom: 500, right: 220, top: 520 },
+    });
+  const bytes = doc.save();
+  doc.dispose();
+  await useDocumentStore.getState().openBytes({ name: 'all-pages-commented.pdf', bytes });
+  const opened = useDocumentStore.getState().doc!;
+  opened.page(0);
+  const view = render(<CommentedPageStage />);
+  expect(view.container.querySelector('[data-thread-id="0:page-note-0"]')?.textContent).toContain(
+    'Comment on page 1',
+  );
+  expect(view.container.querySelector('[data-thread-id="59:page-note-59"]')?.textContent).toContain(
+    'Comment on page 60',
+  );
+  expect(opened.loadedPageIndices()).toContain(0);
+  expect(opened.loadedPageIndices().length).toBeLessThan(10);
+  act(() => useViewStore.setState({ zoom: 0.75 }));
+  expect(opened.loadedPageIndices().length).toBeLessThan(10);
+});

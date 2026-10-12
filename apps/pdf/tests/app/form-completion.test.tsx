@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { newQuickJSWASMModuleFromVariant } from 'quickjs-emscripten-core';
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync';
 import '../engine/helpers/pdfium';
@@ -266,4 +266,55 @@ it('PDF a second edit of the same field during its save is committed, not wiped'
     expect((await formActions.finishFilling()).status).toBe('missing');
   });
   expect(allFields(useDocumentStore.getState().doc!)[0]!.field.value).toBe('Ada Lovelace');
+});
+
+it('PDF an older field commit preserves a newer focused draft until it is saved', async () => {
+  await open();
+  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const input = view.getByTestId('fill-0-0') as HTMLInputElement;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const originalOpen = PdfDocument.open.bind(PdfDocument);
+  vi.spyOn(PdfDocument, 'open').mockImplementationOnce(async (bytes, password) => {
+    await gate;
+    return originalOpen(bytes, password);
+  });
+  act(() => input.focus());
+  fireEvent.input(input, { target: { value: 'Ad' } });
+  act(() => input.blur());
+  act(() => input.focus());
+  fireEvent.input(input, { target: { value: 'Ada Lovelace' } });
+  input.setSelectionRange(4, 8);
+  await act(async () => release());
+  await waitFor(() => expect(useHistoryStore.getState().past).toHaveLength(1));
+  const current = view.getByTestId('fill-0-0') as HTMLInputElement;
+  expect(current.value).toBe('Ada Lovelace');
+  expect(current).toBe(input);
+  expect(current).toHaveFocus();
+  expect([current.selectionStart, current.selectionEnd]).toEqual([4, 8]);
+  expect(allFields(useDocumentStore.getState().doc!)[0]!.field.value).toBe('Ad');
+  act(() => input.blur());
+  await waitFor(() => expect(useHistoryStore.getState().past).toHaveLength(2));
+  const saved = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
+  expect(allFields(saved)[0]!.field.value).toBe('Ada Lovelace');
+  saved.dispose();
+});
+
+it('PDF clean form controls follow undo and reset drafts when a new source opens', async () => {
+  await open();
+  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const input = view.getByTestId('fill-0-0') as HTMLInputElement;
+  act(() => input.focus());
+  fireEvent.input(input, { target: { value: 'Ada' } });
+  act(() => input.blur());
+  await waitFor(() => expect(useHistoryStore.getState().past).toHaveLength(1));
+  await act(async () => {
+    expect(await undoDocumentOp()).toBe(true);
+  });
+  expect((view.getByTestId('fill-0-0') as HTMLInputElement).value).toBe('');
+  fireEvent.input(view.getByTestId('fill-0-0'), { target: { value: 'Unsaved source draft' } });
+  await act(async () => open());
+  expect((view.getByTestId('fill-0-0') as HTMLInputElement).value).toBe('');
 });

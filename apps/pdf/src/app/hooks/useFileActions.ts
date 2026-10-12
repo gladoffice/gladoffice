@@ -20,17 +20,9 @@ export function requestOpen(): void {
   window.dispatchEvent(new CustomEvent('gladoffice-open-request'));
 }
 
-/**
- * Show `file` when nothing is open yet. A PDF made from an open document
- * (from images, rendered from HTML) opens in a new tab instead: the editor shows
- * one document, and the shell owns the tabs.
- */
+/** Load the host's source file, including a retry after its password prompt. */
 export async function openFile(file: OpenedFile, password?: string): Promise<void> {
   const ui = useUiStore.getState();
-  if (useDocumentStore.getState().doc && password === undefined) {
-    getPlatform().openNew?.(file);
-    return;
-  }
   if (password === undefined && file.bytes.length >= LARGE_FILE_BYTES) {
     ui.toast(
       'info',
@@ -65,6 +57,11 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
   }
 }
 
+/** Generated PDFs always belong to a new shell tab, even if the source could not open. */
+export function openGeneratedFile(file: OpenedFile): boolean {
+  return getPlatform().openNew?.(file) ?? false;
+}
+
 export function canCreateNewPdf(): boolean {
   try {
     return !!getPlatform().newDocument && !useDocumentStore.getState().loading;
@@ -80,6 +77,7 @@ export function newBlank(): Promise<boolean> {
 
 const actions = {
   openFile,
+  openGeneratedFile,
   open: requestOpen,
   newBlank,
   save: () => requestSave(false),

@@ -73,7 +73,7 @@ describe('one document per editor', () => {
     useDocumentStore.setState({ doc: {} as never });
     const { result } = renderHook(() => useFileActions());
     const file = { name: 'images.pdf', bytes: new Uint8Array([1]) };
-    await result.current.openFile(file);
+    result.current.openGeneratedFile(file);
     expect(openNew).toHaveBeenCalledWith(file);
     expect(openBytes).not.toHaveBeenCalled();
     expect(saveAs).not.toHaveBeenCalled();

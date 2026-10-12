@@ -106,16 +106,23 @@ export function CommentedPageStage() {
       const side = pageMargins[pageIndex]!.side;
       const page = pages[pageIndex]!;
       const width = Math.round(page.width * zoom);
+      const loaded = doc.hasLoadedPage(pageIndex);
+      let anchors: CommentMarginProps['anchors'];
+      try {
+        anchors = commentThreadAnchors(
+          items,
+          (annotation) => rectToDevice(doc, pageIndex, annotation.rect, width / page.width),
+          side,
+        );
+      } finally {
+        if (!loaded) doc.releasePage(pageIndex);
+      }
       return {
         documentKey,
         lang: language,
         labels,
         threads: items,
-        anchors: commentThreadAnchors(
-          items,
-          (annotation) => rectToDevice(doc, pageIndex, annotation.rect, width / page.width),
-          side,
-        ),
+        anchors,
         pageWidth: width,
         side,
         selectedName: selected?.pageIndex === pageIndex ? selected.name : null,

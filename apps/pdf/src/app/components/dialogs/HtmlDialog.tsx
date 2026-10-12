@@ -6,7 +6,7 @@ import { Button, Modal, ModalButtons } from './Modal';
 import { Field, NumberInput, Row, SelectInput } from './form';
 export function HtmlDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation(),
-    { openFile } = useFileActions();
+    { openGeneratedFile } = useFileActions();
   const [source, setSource] = useState(''),
     [name, setName] = useState('document.html'),
     [size, setSize] = useState<'a4' | 'letter'>('a4'),
@@ -53,10 +53,9 @@ export function HtmlDialog({ onClose }: { onClose: () => void }) {
         onProgress: (p, total) => setProgress(`${p} / ${total}`),
       });
       controller.signal.throwIfAborted();
-      // Close before opening a replacement document so an unsaved-changes prompt
-      // remains reachable above the conversion dialog.
+      // The generated PDF opens in its own shell tab.
       onClose();
-      await openFile({ name: name.replace(/\.html?$/i, '') + '.pdf', bytes });
+      openGeneratedFile({ name: name.replace(/\.html?$/i, '') + '.pdf', bytes });
     } catch (e) {
       if (alive.current && !controller.signal.aborted) setError(String(e));
     } finally {

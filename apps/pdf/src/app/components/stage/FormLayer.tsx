@@ -46,6 +46,7 @@ export function FormLayer({
   onSignField?: (target: VisualSignatureTarget) => void;
 }) {
   const doc = useDocumentStore((s) => s.doc);
+  const generation = useDocumentStore((s) => s.sourceGeneration);
   const tool = useViewStore((s) => s.tool);
   const selected = useFormStore((s) => s.selected);
   const filling = useFormStore((s) => s.filling);
@@ -288,7 +289,7 @@ export function FormLayer({
         }
         return (
           <FillControl
-            key={`${field.index}:${field.name}:${field.value}:${field.checked}`}
+            key={`${generation}:${pageIndex}:${field.index}:${field.name}:${field.type}`}
             field={field}
             pageIndex={pageIndex}
             style={style}
@@ -300,6 +301,22 @@ export function FormLayer({
       })}
     </div>
   );
+}
+
+type ValueControl = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+function controlValue(control: ValueControl): string {
+  return control instanceof HTMLSelectElement && control.multiple
+    ? Array.from(control.selectedOptions, (option) => option.value).join('\n')
+    : control.value;
+}
+
+function setControlValue(control: ValueControl, value: string): void {
+  if (control instanceof HTMLSelectElement && control.multiple) {
+    const selected = value.split('\n');
+    for (const option of Array.from(control.options))
+      option.selected = selected.includes(option.value);
+  } else if (control.value !== value) control.value = value;
 }
 
 function FillControl({
@@ -327,6 +344,17 @@ function FillControl({
   >(null);
   const pending = useRef<{ value: string | boolean; work: Promise<boolean> } | null>(null);
   const rejected = useRef(false);
+  const committedValue = useRef(field.value);
+  useEffect(() => {
+    const control = controlRef.current;
+    if (
+      control &&
+      !(control instanceof HTMLButtonElement) &&
+      controlValue(control) === committedValue.current
+    )
+      setControlValue(control, field.value);
+    committedValue.current = field.value;
+  }, [field.value]);
   // The page bitmap already draws each field's value from its PDF appearance (what
   // prints and what other viewers show). The HTML control only shows its own text
   // while it is being edited, over an opaque background; otherwise the two
@@ -349,13 +377,16 @@ function FillControl({
     const work = formActions
       .setValue(pageIndex, field.index, v)
       .then((ok) => {
-        rejected.current = !ok;
-        if (!ok && control?.isConnected) {
-          if (control instanceof HTMLSelectElement && control.multiple) {
-            const selected = field.value.split('\n');
-            for (const option of Array.from(control.options))
-              option.selected = selected.includes(option.value);
-          } else control.value = field.value;
+        // A completed commit may refresh a clean control, but never a newer draft.
+        if (!control || controlValue(control) === value) rejected.current = !ok;
+        if (control?.isConnected && controlValue(control) === value) {
+          const state = useDocumentStore.getState();
+          const saved =
+            state.doc &&
+            pageFields(state.doc, pageIndex, state.pageRevisions[pageIndex] ?? 0).find(
+              (item) => item.index === field.index && item.name === field.name,
+            );
+          if (saved) setControlValue(control, saved.value);
         }
         return ok;
       })
