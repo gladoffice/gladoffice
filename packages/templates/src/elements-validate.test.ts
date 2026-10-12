@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-// The validator knows every element type the editor makes, and lets an imported
-// deck keep fonts that are not self-hosted (docs/spec/agent-editors.md).
+// The validator knows every element type the editor makes, and lets a saved document
+// keep fonts that are not GladOffice fonts, which templates may not (docs/spec/agent-editors.md).
 import { describe, expect, it } from 'vitest'
-import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
+import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
 
 const cat = loadCatalog()
 
@@ -110,14 +110,57 @@ describe('validator: table, chart and media elements', () => {
   })
 })
 
-describe('validator: fonts that are not self-hosted', () => {
-  it("a deck's fonts that are not self-hosted are warnings, a design's are errors", () => {
-    const deck = doc([text('Calibri', '季度业绩'), table({ fontFamily: 'Calibri' })], 'deck')
-    expect(errorsOf(deck)).toEqual([])
-    expect(warningsOf(deck).join('\n')).toMatch(/Calibri/)
-    const design = doc([text('Calibri')], 'design')
-    expect(errorsOf(design).join()).toMatch(/unknown font "Calibri"/)
-    expect(errorsOf(doc([table({ fontFamily: 'Calibri' })])).join()).toMatch(/unknown font/)
+describe('validator: fonts that are not GladOffice fonts', () => {
+  it('a design may use a device font with a warning; a template may not', () => {
+    for (const kind of ['deck', 'design', 'site', 'app', undefined]) {
+      const saved = doc([text('Segoe UI', '季度业绩'), table({ fontFamily: 'Calibri' })], kind)
+      expect(errorsOf(saved), String(kind)).toEqual([])
+      const warnings = validateDocument(saved, cat).warnings
+      expect(warnings.map((w: { code: string }) => w.code)).toEqual(['font', 'font'])
+      expect(warnings.map((w: { message: string }) => w.message).join('\n')).toMatch(
+        /"Segoe UI" is not an GladOffice font[\s\S]*"Calibri" is not an GladOffice font/,
+      )
+    }
+    const template = {
+      id: 'poster-device-font',
+      name: 'Device font',
+      category: 'poster',
+      tags: ['a', 'b', 'c'],
+      width: 1920,
+      height: 1080,
+      palette: ['#000000', '#ffffff'],
+      i18n: {
+        zh: { name: '设备字体', tags: ['一', '二', '三'] },
+        fr: { name: 'Police', tags: ['a', 'b', 'c'] },
+      },
+      pages: [
+        {
+          id: 'p1',
+          background: '#ffffff',
+          elements: [text('Segoe UI'), { ...text('Inter'), id: 'txt2', y: 400 }],
+        },
+      ],
+    }
+    const errors = validateTemplate(template, 'poster-device-font.json', cat)
+    expect(errors.join('\n')).toMatch(/unknown font "Segoe UI"/)
+    expect(
+      validateTemplate(
+        {
+          ...template,
+          pages: [
+            {
+              ...template.pages[0],
+              elements: [
+                { ...text('Inter'), id: 'txt1' },
+                { ...text('Inter'), id: 'txt2', y: 400 },
+              ],
+            },
+          ],
+        },
+        'poster-device-font.json',
+        cat,
+      ),
+    ).toEqual([])
   })
 
   it('a self-hosted font in a deck still has to cover the text', () => {

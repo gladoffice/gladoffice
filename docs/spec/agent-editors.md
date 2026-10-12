@@ -24,21 +24,23 @@ editor yet" state disappears for these editors because the handle now has a surf
 - The template validator's pure rules live in
   `packages/templates/scripts/validate-rules.mjs`; `validate-core.mjs` adds the Node
   catalog loader and template-asset checks. The browser catalog takes the
-  self-hosted font manifest and the shape library; `asset:` images are not
+  GladOffice font manifest and the shape library; `asset:` images are not
   available in a document and are reported.
 - The rules know every element type the editor makes: text, shape, line, image,
   group, table, chart and media (tables, charts and media get shape checks only:
   grid sizes, chart type and series, media kind and an inline or blob source). A
-  deck (`kind: 'deck'`, which an imported .pptx is) may name fonts that are not
-  self-hosted: each is a warning (the text renders in a fallback) and its script
-  coverage is not checked. Templates and other documents still need self-hosted
-  fonts. Validation returns errors and warnings separately; element IDs and values
-  never determine severity. `design_check` and `gladoffice design check` use the same
-  verdict. Acceptance:
+  saved document of any kind (design, site, app, deck) may name fonts that are not
+  GladOffice fonts, such as a device font ([fonts.md](fonts.md)): each is a warning
+  (code `font`: the device face draws it where installed, others may see a
+  substitute) and its script coverage is not checked. Templates still need GladOffice
+  fonts: any other family is an error. Validation returns errors and warnings
+  separately; element IDs and values never determine severity. `design_check`,
+  `gladoffice design check` and `gladoffice design apply` use the same verdict (a font
+  warning never blocks an apply). Acceptance:
   `a deck with a table, a chart and a video passes design_check`,
-  `a deck's fonts that are not self-hosted are warnings, a design's are errors`
+  `a design may use a device font with a warning; a template may not`
   (`packages/artboard/src/agent/validate.test.ts`,
-  `packages/templates/src/elements-validate.test.ts`).
+  `packages/templates/src/elements-validate.test.ts`, `packages/cli/tests/design.test.ts`).
 - In-app tools that share an MCP name (`text_read`, `text_apply`, `design_read`,
   `design_apply`, `design_check`) expose the same `ops` schema the MCP server
   derives from the same catalog. The MCP tools take a `file` path; the in-app tools

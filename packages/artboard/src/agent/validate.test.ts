@@ -19,14 +19,14 @@ describe('design_check', () => {
     expect(checkDesign(doc)).toEqual({ errors: [], warnings: [] })
   })
 
-  it("a deck's fonts that are not self-hosted are warnings, a design's are errors", () => {
+  it('a design may use a device font with a warning; a template may not', () => {
     const doc = createDocument({ width: 1920, height: 1080 })
-    doc.pages[0]!.elements.push(createText({ text: 'Agenda', fontFamily: 'Calibri' }))
-    doc.kind = 'deck'
-    const deck = checkDesign(doc)
-    expect(deck.errors).toEqual([])
-    expect(deck.warnings.join()).toMatch(/"Calibri" is not self-hosted/)
-    doc.kind = 'design'
-    expect(checkDesign(doc).errors.join()).toMatch(/unknown font "Calibri"/)
+    doc.pages[0]!.elements.push(createText({ text: 'Agenda', fontFamily: 'Segoe UI' }))
+    for (const kind of ['deck', 'design', 'site', 'app'] as const) {
+      doc.kind = kind
+      const verdict = checkDesign(doc)
+      expect(verdict.errors, kind).toEqual([])
+      expect(verdict.warnings.join(), kind).toMatch(/"Segoe UI" is not an GladOffice font/)
+    }
   })
 })

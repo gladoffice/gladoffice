@@ -10,7 +10,7 @@ import {
 
 /**
  * The template validator CI runs (packages/templates/scripts/validate-rules.mjs) with
- * the catalog the editor itself has: its self-hosted fonts and its shape library.
+ * the catalog the editor itself has: the GladOffice fonts and its shape library.
  * Template assets do not exist in a document, so an `asset:` image is reported.
  */
 
@@ -38,7 +38,7 @@ export function fontFamilies(): string[] {
 export interface DesignVerdict {
   /** schema errors: the document is not valid */
   errors: string[]
-  /** layout estimates and a deck's fonts that are not self-hosted: worth a look, not invalid */
+  /** layout estimates and fonts that are not GladOffice fonts: worth a look, not invalid */
   warnings: string[]
 }
 

@@ -44,7 +44,7 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
     {
       tool: tool(
         'design_check',
-        'Validate the open design with the template validator: schema, colors and fills, self-hosted fonts and their script coverage, shape ids, links, animations; text overflow and off-page elements are warnings.',
+        'Validate the open design with the template validator: schema, colors and fills, fonts and their script coverage, shape ids, links, animations; fonts that are not GladOffice fonts (device fonts), text overflow and off-page elements are warnings.',
         { type: 'object', properties: {} },
       ),
       effect: 'read',

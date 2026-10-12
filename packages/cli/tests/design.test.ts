@@ -359,16 +359,34 @@ describe('gladoffice design', () => {
     )
     writeFileSync(file, JSON.stringify(raw))
     const issues = (await run(['design', 'check', file, '--json'])).json().detail
-    expect(issues.counts.error).toBeGreaterThanOrEqual(2)
+    expect(issues.counts.error).toBe(1)
     const messages = issues.issues.map((i: { message: string }) => i.message).join('\n')
-    expect(messages).toContain('unknown font "Comic Nope"')
     expect(messages).toContain('invalid color "reddish"')
+    // a font that is not an GladOffice font (a device font) is a warning
+    expect(issues.issues).toContainEqual(
+      expect.objectContaining({
+        code: 'font',
+        level: 'warning',
+        message: expect.stringContaining('"Comic Nope" is not an GladOffice font'),
+      }),
+    )
 
     const broken = join(dir, 'broken.gladoffice')
     writeFileSync(broken, '{"schema":2}')
     const parsed = (await run(['design', 'check', broken, '--json'])).json().detail
     expect(parsed.issues[0]).toMatchObject({ code: 'parse', level: 'error' })
     expect((await run(['design', 'read', broken, '--json'])).json().error).toBe('invalid_argument')
+  })
+
+  it('a design may use a device font with a warning; a template may not', async () => {
+    const file = await blank(tempDir())
+    const result = await apply(file, [
+      { op: 'addElement', page: 0, element: { type: 'text', text: 'Hi', fontFamily: 'Segoe UI' } },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(result.json().detail.check).toMatchObject({ errors: 0, warnings: 1 })
+    const check = (await run(['design', 'check', file, '--json'])).json()
+    expect(check.detail.counts).toMatchObject({ error: 0, warning: 1 })
   })
 
   it('creates a design from a library template with its images inlined', async () => {

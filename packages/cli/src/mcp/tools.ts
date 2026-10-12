@@ -442,7 +442,7 @@ export const TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Validate a .gladoffice design with the validator the template library uses in CI: schema, colors and fills, self-hosted fonts and their script coverage, shape ids, links, animations, and estimated text overflow or off-page elements (warnings).',
+      'Validate a .gladoffice design with the validator the template library uses in CI: schema, colors and fills, fonts and their script coverage, shape ids, links, animations; fonts that are not GladOffice fonts (device fonts), estimated text overflow and off-page elements are warnings.',
     positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
   },
   {

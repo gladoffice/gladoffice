@@ -62,9 +62,10 @@ export function checkColor(errors, c, where) {
 }
 
 /**
- * A family the catalog does not host is an error, except in a deck (`cat.fallbackFonts`):
- * an imported .pptx names the author's fonts, and a fallback renders them. Returns
- * whether the family is hosted.
+ * A family the catalog does not host is an error in a template. A saved document
+ * (`cat.fallbackFonts`) may name any family, such as a device font or an imported
+ * .pptx's fonts: a warning, since the device face draws it where installed and others
+ * may see a substitute (docs/spec/fonts.md). Returns whether the family is hosted.
  */
 function checkFont(errors, family, where, cat, what = 'font') {
   if (typeof family !== 'string' || !/^[\p{L}\p{N}\p{M} _.-]{1,100}$/u.test(family)) {
@@ -75,7 +76,7 @@ function checkFont(errors, family, where, cat, what = 'font') {
   if (cat.fallbackFonts && typeof family === 'string' && family)
     cat.warnings.push({
       code: 'font',
-      message: `${where}: ${what} "${family}" is not self-hosted; a fallback renders it`,
+      message: `${where}: ${what} "${family}" is not an GladOffice font; devices without it show a substitute`,
     })
   else errors.push(`${where}: unknown ${what} "${family}"`)
   return false
@@ -233,7 +234,7 @@ function checkElement(errors, el, W, H, path, cat) {
       checkColor(errors, el.color, where)
       // script/font coverage: a font that can't render the text's script = tofu
       const checkScripts = (family, text) => {
-        // a deck's fallback font is unknown here: nothing to check
+        // a font that is not an GladOffice font has no script data here: nothing to check
         if (cat.fallbackFonts && !cat.FONTS.has(family)) return
         const scripts = cat.FONT_SCRIPTS.get(family) ?? new Set()
         for (const c of SCRIPT_CHECKS) {
@@ -498,10 +499,8 @@ export function validateDocument(doc, cat) {
     errors.push('bad dimensions')
   if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
     errors.push(`unknown kind "${doc.kind}"`)
-  // an imported deck keeps its author's fonts (warnings, not errors)
-  const pages = validatePages(doc ?? {}, cat, {
-    minElements: 0,
-    fallbackFonts: doc?.kind === 'deck',
-  })
+  // a document may use device fonts and an imported deck its author's (warnings);
+  // only templates are held to the GladOffice fonts
+  const pages = validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: true })
   return { errors: [...errors, ...pages.errors], warnings: pages.warnings }
 }

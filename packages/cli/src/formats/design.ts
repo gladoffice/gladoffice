@@ -105,7 +105,7 @@ function designCatalog(): Catalog {
   return catalog
 }
 
-/** The template validator's verdict; layout estimates and a deck's unhosted fonts warn. */
+/** The template validator's verdict; layout estimates and fonts that are not GladOffice fonts warn. */
 export function checkDesign(doc: ArtboardDocument): IssueDraft[] {
   const { errors, warnings } = validateDocument(doc, designCatalog())
   return [
@@ -128,7 +128,7 @@ export function checkDesign(doc: ArtboardDocument): IssueDraft[] {
 
 export const DESIGN_CHECKS = [
   'document schema (fields, types, colors, fills)',
-  'fonts are self-hosted (in a deck, a warning) and cover the text scripts',
+  'fonts are GladOffice fonts (in a saved design, another family is a warning) and cover the text scripts',
   'shape ids, line caps, image sources, links and animations',
   'text overflow and off-page elements (estimates)',
 ]
@@ -280,6 +280,6 @@ export function designGuideText(group?: string): string {
     ...renderGroups(designOpCatalog(), group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
-    '`gladoffice design check` validates the result (fonts must be self-hosted families).',
+    '`gladoffice design check` validates the result (a font that is not an GladOffice font is a warning).',
   ].join('\n')
 }

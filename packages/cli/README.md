@@ -110,8 +110,8 @@ copy of the document (atomic):
 
 `page` is a 0-based index or a page id. `design check` runs
 `validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
-validator the template library runs in CI (fonts must be self-hosted families;
-text overflow and off-page elements are warnings). Template ids resolve inside
+validator the template library runs in CI (a font that is not an GladOffice font,
+such as a device font, text overflow and off-page elements are warnings). Template ids resolve inside
 a checkout of the GladOffice repository; the npm package does not carry the
 library (about 80 MB), so pass a template `.json` path elsewhere.
 
