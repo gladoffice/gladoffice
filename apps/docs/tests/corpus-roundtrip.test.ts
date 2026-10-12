@@ -67,20 +67,37 @@ function decodeXml(text: string): string {
  */
 function partText(xml: string): string {
   const body = xml.replace(/<mc:Fallback\b[\s\S]*?<\/mc:Fallback>/g, '')
+  // xml:space="preserve" on the part's root covers every w:t without its own
+  const preserve = /^(?:<\?[^>]*\?>\s*)?<[^>]*\bxml:space="preserve"/.test(body)
   const boxes: string[] = []
   const outside = body.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, (box) => {
-    boxes.push(runText(box))
+    boxes.push(runText(box, preserve))
     return ''
   })
-  return [runText(outside), ...boxes.sort()].join('\u0000')
+  return [runText(outside, preserve), ...boxes.sort()].join('\u0000')
 }
 
-function runText(xml: string): string {
+/**
+ * The text Word shows: a newline inside w:t is a space and, without xml:space="preserve"
+ * in scope, the leading and trailing white space of a w:t is dropped and a tab is a space
+ * (Word and LibreOffice; the parser's wtText does the same).
+ */
+function runText(xml: string, preserveAll: boolean): string {
   let out = ''
   for (const m of xml.matchAll(
-    /<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\s*\/>|<w:(?:br|cr)\b[^>]*\/>/g,
-  ))
-    out += m[1] !== undefined ? decodeXml(m[1]) : m[0].startsWith('<w:tab') ? '\t' : '\n'
+    /<w:t(\s[^>]*)?>([^<]*)<\/w:t>|<w:tab\s*\/>|<w:(?:br|cr)\b[^>]*\/>/g,
+  )) {
+    if (m[2] === undefined) {
+      out += m[0].startsWith('<w:tab') ? '\t' : '\n'
+      continue
+    }
+    const own = /\bxml:space="([^"]*)"/.exec(m[1] ?? '')?.[1]
+    const text = decodeXml(m[2]).replace(/\r\n?|\n/g, ' ')
+    out +=
+      (own ?? (preserveAll ? 'preserve' : '')) === 'preserve'
+        ? text
+        : text.replace(/^[ \t]+|[ \t]+$/g, '').replace(/\t/g, ' ')
+  }
   return out
 }
 
