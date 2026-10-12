@@ -47,6 +47,32 @@ test('pdf edits existing text in place and saves', async ({ page }, info) => {
   )
 })
 
+// docs/spec/fonts.md, PDF editor: the shared picker, and a subset of the GladOffice face.
+test('pdf font picker sets an GladOffice font and embeds a subset of it', async ({ page }, info) => {
+  const frame = await openPdf(page, subsetPdf)
+  await frame.getByTestId('home-edit').click()
+  const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
+  await expect(run).toContainText('quick brown fox')
+  await run.click()
+  if ((await frame.getByTestId('tab-edit').getAttribute('aria-selected')) !== 'true')
+    await frame.getByTestId('tab-edit').click()
+  await frame.getByTestId('font-family').click()
+  const picker = frame.getByTestId('font-picker')
+  await expect(picker.locator('[data-font-group="gladoffice"]')).toBeVisible()
+  await picker.getByRole('combobox', { name: 'Font family' }).fill('Inter')
+  await picker.locator('[data-font-family="Inter"]').click()
+  await expect(picker).toHaveCount(0)
+  await expect(frame.getByTestId('busy')).toHaveCount(0)
+  await expect(frame.getByTestId('font-family')).toContainText('Inter')
+  const saved = await saveAndReopenPdf(page, info, 'gladoffice-font.pdf')
+  await inspectPdf(saved.bytes, (doc) => {
+    expect(extractPageText(doc, 0)).toContain('quick brown fox')
+    const fonts = pageTextObjectFonts(doc, 0).filter((font) => /Inter/.test(font.baseFont))
+    expect(fonts.length).toBeGreaterThan(0)
+    for (const font of fonts) expect(font.embedded).toBe(true)
+  })
+})
+
 test('redaction removes content', async ({ page }, info) => {
   const frame = await openPdf(page)
   const at = await pageCoordinates(frame)

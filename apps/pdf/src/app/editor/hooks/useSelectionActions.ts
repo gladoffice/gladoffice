@@ -15,10 +15,9 @@ import type { EditorStore } from '@/engine/text/store/EditorStore';
 import { isItalicFamily, nearestStandardFont } from '@/engine/text/util/fontFamily';
 import { italicCapability } from '@/engine/text/util/fontCapability';
 import { deviceFonts } from '@gladoffice/fonts/device';
-import { HOSTED } from '@gladoffice/fonts';
 import { CompositeCommand } from '@/engine/text/commands/CompositeCommand';
 import type { Command } from '@/engine/text/commands/Command';
-import { ensureFamilyFont } from '@/engine/fonts/fallback';
+import { ensureFamilyFont, isGladOfficeFamily } from '@/engine/fonts/fallback';
 import { withTextFonts } from '@/app/editor/editorSession';
 import { useUiStore } from '@/app/stores/uiStore';
 import i18next from 'i18next';
@@ -143,7 +142,7 @@ export function useSelectionActions(store: EditorStore) {
         if (embeds && useUiStore.getState().busy === 'textFonts') ui.setBusy(null);
       }
       if (store.document !== doc || store.selection.value !== selection) return;
-      if (refusal === 'unavailable' && HOSTED[family]) {
+      if (refusal === 'unavailable' && isGladOfficeFamily(family)) {
         ui.showError(i18next.t('dialogs.error.title'), i18next.t('dialogs.error.fontDownload'));
         return;
       }

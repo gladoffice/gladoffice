@@ -13,10 +13,10 @@
  * asked of it; each growth is a new program with a new id, so text already on a page
  * keeps the program it was drawn with and only the grown file is embedded again.
  */
-import { HOSTED, facesForWeight, familyFaces, inRange, sfntBytes } from '@gladoffice/fonts';
-import type { SfntRefusal, SfntResult } from '@gladoffice/fonts';
+import type { HostedFamily, SfntRefusal, SfntResult } from '@gladoffice/fonts';
+import manifest from '@gladoffice/fonts/hosted/manifest.json';
 import { deviceFonts, pickLocalFontFace } from '@gladoffice/fonts/device';
-import { fetchSubsetWasm, subsetter, type Subsetter } from '@gladoffice/pdf-text/subset';
+import type { Subsetter } from '@gladoffice/pdf-text/subset';
 import {
   getCjkRegion,
   getRegionalFontSource,
@@ -75,16 +75,28 @@ let generation = 0;
 const familyShelves = new Map<string, Shelf>();
 const programShelves = new WeakMap<FallbackFontSource, Shelf>();
 
-let engineSubsetter: Subsetter | null = null;
-function subsetOf(bytes: Uint8Array, chars: string): Promise<Uint8Array> {
-  engineSubsetter ??= subsetter(() => (getSubsetWasmSource() ?? fetchSubsetWasm)());
-  return engineSubsetter.subset(bytes, chars);
+/** The GladOffice families (the catalogue's manifest; the loader and sfntBytes load on use). */
+const HOSTED = (manifest as { families: Record<string, HostedFamily> }).families;
+const gladofficeFonts = () => import('@gladoffice/fonts');
+
+/** Whether `family` is an GladOffice font (served from our origin). */
+export function isGladOfficeFamily(family: string): boolean {
+  return !!HOSTED[family];
+}
+
+let engineSubsetter: Promise<Subsetter> | null = null;
+async function subsetOf(bytes: Uint8Array, chars: string): Promise<Uint8Array> {
+  engineSubsetter ??= import('@gladoffice/pdf-text/subset').then(({ fetchSubsetWasm, subsetter }) =>
+    subsetter(() => (getSubsetWasmSource() ?? fetchSubsetWasm)()),
+  );
+  return (await engineSubsetter).subset(bytes, chars);
 }
 
 const oneFile: () => Promise<FileOf> = async () => () => '';
 
 /** An GladOffice family's files, chosen as `sfntBytes` and the browser choose them. */
 async function gladofficeFiles(family: string, weight: number): Promise<FileOf | null> {
+  const { facesForWeight, familyFaces, inRange } = await gladofficeFonts();
   const list = await familyFaces(family);
   if (!list) return null;
   const faces = facesForWeight(list.faces, weight);
@@ -118,7 +130,7 @@ function familyShelf(family: string): Shelf {
     shelf = newShelf(
       key,
       family,
-      (chars) => sfntBytes(family, weight, chars),
+      async (chars) => (await gladofficeFonts()).sfntBytes(family, weight, chars),
       HOSTED[family] ? () => gladofficeFiles(family, weight) : oneFile,
     );
     familyShelves.set(key, shelf);

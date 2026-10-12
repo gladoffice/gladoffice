@@ -23,7 +23,6 @@ import {
   familyNeeds,
   FallbackFontError,
 } from '@/engine/fonts/fallback';
-import { HOSTED } from '@gladoffice/fonts';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import i18next from 'i18next';
@@ -69,10 +68,8 @@ export function withTextFonts(
   const work = (async () => {
     if (pendingTextEdits) await pendingTextEdits;
     if (editorStore.document !== doc) return false;
-    // An GladOffice face that cannot be fetched is a failed download, as for the
-    // CJK fallback; a device face that cannot be read is substituted.
-    if (needsFamily && (await ensureFamilyFont(family, text)) === 'unavailable' && HOSTED[family])
-      throw new FallbackFontError('download');
+    // The run's own face when it can be had; else the fallbacks draw the rest.
+    if (needsFamily) await ensureFamilyFont(family, text);
     if (needsFallback())
       await ensureFontsForText([...text].filter((ch) => !familyDraws(ch)).join(''));
     if (editorStore.document !== doc) return false;
