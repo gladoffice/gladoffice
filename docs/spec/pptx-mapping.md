@@ -159,6 +159,15 @@ That drops overrides equal to the base and merges runs.
 | Field                        | `field` (slidenum, datetime)                                                       | baked `text`                           | (c) info (no longer updates).                                                                                                                            |
 | Math                         | `rawXml` (E/types.ts:171)                                                          | fallback `text`                        | (c) hard trigger.                                                                                                                                        |
 
+PowerPoint's time fields use their format for the displayed value and exported
+cached text. In particular, `datetime10` and `datetime11` use a 24-hour clock, while
+`datetime12` and `datetime13` include the day period; `datetime11` and `datetime13`
+include seconds. `datetime8` and `datetime9` include both the date and 12-hour time,
+with seconds in `datetime9`. The reader's locale supplies localized digits and date
+punctuation, following the existing date-field behavior. The field type remains in the
+saved file. Acceptance: `a moved time field shows and saves its time format`.
+The format meanings follow the [DrawingML field documentation](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.drawing.field).
+
 **Paragraphs** (`Paragraph`, E/types.ts:299). Schema 3 gives `TextParagraph` its own `align`, `spaceBefore`, `spaceAfter` and `level`, so these import and export per paragraph; the box takes the most common alignment. A soft break keeps the spacing on the outer ends of its pptx paragraph. Line spacing stays per box. First slice: element-level values come from
 paragraph 0, and the report lists boxes whose paragraphs differ. Later, the (b) fields on
 `TextParagraph` make it exact.
@@ -393,7 +402,11 @@ table gets a shape id no shape on the slide has, group children included`). Back
      original is removed only once its new version is written: an object shown without
      a picture (`src` empty), or one whose picture does not load, keeps its original
      (`a moved object without a picture stays on its slide`, `a moved picture that
-cannot be loaded stays on its slide`).
+cannot be loaded stays on its slide`). This applies to every child of a group:
+     a missing preview keeps the whole source group, and a partially written replacement
+     is removed before retaining the original group and its media. Acceptance:
+     `a moved group keeps unsupported pictures and their media`, `a moved group keeps
+all children when one picture cannot load`.
   4. Decorations are never written while unchanged (the master draws them). If one is
      changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations
      are written as ordinary shapes.

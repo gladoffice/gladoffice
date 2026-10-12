@@ -2,7 +2,8 @@
 // Superscript and subscript (docs/spec/editors.md, Rich text).
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { describe, expect, it, vi } from 'vitest'
 import {
   createDocument,
   createText,
@@ -172,6 +173,76 @@ describe('text direction and columns', () => {
 })
 
 describe('date fields', () => {
+  it('a moved time field shows and saves its time format', async () => {
+    const fixture = unzipSync(
+      new Uint8Array(
+        readFileSync(resolve(repo, 'packages/pptx-artboard/tests/fixtures/time-field.pptx')),
+      ),
+    )
+    const now = new Date(2026, 9, 12, 13, 45, 27)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(now)
+    try {
+      const formats: Array<[string, Intl.DateTimeFormatOptions]> = [
+        [
+          'datetime8',
+          {
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+          },
+        ],
+        [
+          'datetime9',
+          {
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true,
+          },
+        ],
+        ['datetime10', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }],
+        ['datetime11', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }],
+        ['datetime12', { hour: 'numeric', minute: '2-digit', hour12: true }],
+        ['datetime13', { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true }],
+      ]
+      for (const [fieldType, options] of formats) {
+        const bytes = zipSync({
+          ...fixture,
+          'ppt/slides/slide1.xml': strToU8(
+            strFromU8(fixture['ppt/slides/slide1.xml']!).replace(
+              'type="datetime10"',
+              `type="${fieldType}"`,
+            ),
+          ),
+        })
+        const opened = await importPptx(bytes)
+        const box = opened.doc.pages[0]!.elements[0] as TextElement
+        expect(box).toMatchObject({ field: 'date', fieldType, text: '13:45' })
+        const snapshot = structuredClone(opened.doc)
+        box.x += 10
+        const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
+        const expected = now.toLocaleString(undefined, options)
+        expect(withPageNumber(box, 1).text, fieldType).toBe(expected)
+        const reimported = (await importPptx(saved.bytes)).doc.pages[0]!.elements[0] as TextElement
+        expect(reimported, fieldType).toMatchObject({ fieldType, text: expected })
+        const shape = (await openPptx(saved.bytes)).deck.slides[0]!.elements[0] as PptxText
+        expect(shape.text!.paragraphs[0]!.runs[0], fieldType).toMatchObject({
+          field: fieldType,
+          text: expected,
+        })
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('a date field round-trips through PowerPoint', async () => {
     const { createDocument, createText } = await import('@gladoffice/artboard/model')
     const doc = createDocument({ width: 1920, height: 1080, name: 'Dates' })

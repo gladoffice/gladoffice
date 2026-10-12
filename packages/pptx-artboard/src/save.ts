@@ -75,6 +75,9 @@ function canonical(value: unknown): string {
 }
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
+const hasMissingPicture = (el: CanvasElement): boolean =>
+  el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
+
 const findBySpid = (opened: OpenedPptx, index: number, spid: number) =>
   opened.deck.slides[index]!.elements.find((e) => elementSpid(e) === spid)
 
@@ -191,7 +194,7 @@ export async function savePptxOnto(
       if (was && mapped && same(el, was)) kept.add(el.id)
       // an object shown without a picture cannot be written again: its original stays
       // (a move or resize is lost, never the object)
-      else if (was && Array.isArray(mapped) && el.type === 'image' && !el.src) kept.add(el.id)
+      else if (was && Array.isArray(mapped) && hasMissingPicture(el)) kept.add(el.id)
     }
     const decorationsChanged = old.elements.some(
       (e) => from.elements[e.id] === 'decoration' && !kept.has(e.id),
@@ -247,9 +250,10 @@ export async function savePptxOnto(
         notice,
         doc.pages.map((p) => p.id),
       )
-      // an element that could not be written (its picture did not load) keeps its
-      // original: the change is lost, never the element
-      if (!written.length && notice.length > failures && Array.isArray(mapped)) {
+      // An incomplete replacement keeps the original, including all group children.
+      // Remove any children already written before a picture failed to load.
+      if (notice.length > failures && Array.isArray(mapped)) {
+        remove(written.map((w) => w.spid))
         map[el.id] = mapped
         below = mapped.at(-1) ?? below
         continue

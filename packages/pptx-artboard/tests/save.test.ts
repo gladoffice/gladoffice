@@ -119,6 +119,52 @@ describe('saving onto the original pptx', () => {
     expect(slide).toContain('<p:pic>')
   })
 
+  it('a moved group keeps unsupported pictures and their media', async () => {
+    const original = read('packages/pptx-artboard/tests/fixtures/group-tiff.pptx')
+    const { doc, base } = await open(original)
+    const group = doc.pages[0]!.elements.find((el) => el.type === 'group')!
+    expect(group.children.find((el) => el.type === 'image')).toMatchObject({ src: '' })
+    group.x += 40
+    const saved = await savePptxOnto(doc, base)
+    const back = await openPptx(saved.bytes)
+    const elements = back.deck.slides[0]!.elements
+    expect(elements).toHaveLength(1)
+    expect(elements[0]).toMatchObject({ type: 'group' })
+    if (elements[0]!.type !== 'group') throw new Error('The source group was lost')
+    expect(elements[0]!.children.map((el) => el.type)).toEqual(['picture', 'shape'])
+    expect(parts(saved.bytes)['ppt/media/image1.tiff']).toEqual(
+      parts(original)['ppt/media/image1.tiff'],
+    )
+    expect(saved.source.pages[doc.pages[0]!.id]!.elements[group.id]).toEqual(
+      base.source.pages[doc.pages[0]!.id]!.elements[group.id],
+    )
+  })
+
+  it('a moved group keeps all children when one picture cannot load', async () => {
+    const original = read('packages/pptx-artboard/tests/fixtures/group-tiff.pptx')
+    const { doc, base } = await open(original)
+    const group = doc.pages[0]!.elements.find((el) => el.type === 'group')!
+    const picture = group.children.find((el) => el.type === 'image')!
+    // A picture replacement whose browser URL is no longer available at save time.
+    picture.src = 'blob:gladoffice/missing'
+    group.x += 40
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toContainEqual({
+      page: 0,
+      kind: 'image-source',
+      element: picture.name ?? picture.id,
+    })
+    const back = await openPptx(saved.bytes)
+    const elements = back.deck.slides[0]!.elements
+    expect(elements).toHaveLength(1)
+    expect(elements[0]).toMatchObject({ type: 'group' })
+    if (elements[0]!.type !== 'group') throw new Error('The source group was lost')
+    expect(elements[0]!.children.map((el) => el.type)).toEqual(['picture', 'shape'])
+    expect(parts(saved.bytes)['ppt/media/image1.tiff']).toEqual(
+      parts(original)['ppt/media/image1.tiff'],
+    )
+  })
+
   it('a chart survives when another element on its slide changes', async () => {
     const original = read('fixtures/generated/chart-deck.pptx')
     const { doc, base } = await open(original)
