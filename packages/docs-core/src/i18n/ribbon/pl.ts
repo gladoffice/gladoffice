@@ -843,8 +843,6 @@ export const pl = {
   ribbonNewTabTip: 'Nowa karta: otwórz bieżący dokument w nowej karcie',
   ribbonSplit: 'Podziel',
   ribbonSplitTip: 'Podziel edytor na dwa okienka przewijane niezależnie',
-  ribbonSwitchTabs: 'Przełącz karty',
-  ribbonSwitchTabsTip: 'Przełącz na inną kartę',
   ribbonGroupWindow: 'Okno',
   ribbonSelect: 'Zaznacz',
   ribbonSelectTip: 'Zaznacz: wyjdź z rysowania i wróć do edycji tekstu',

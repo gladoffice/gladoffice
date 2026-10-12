@@ -3,7 +3,6 @@
 import type { Editor } from '@tiptap/core'
 import type { Block, SourceInfo } from '@gladoffice/docx-engine'
 import type { Lang } from '@gladoffice/i18n'
-import type { DocsZoteroHost } from '../web/host'
 
 export interface ReferencesProps {
   editor: Editor
@@ -15,14 +14,11 @@ export interface ReferencesProps {
   setDropdown(updater: (previous: string | null) => string | null): void
   onInsertNote(kind: 'footnote' | 'endnote'): void
   sources: SourceInfo[]
-  zoteroNoteFields?: boolean
-  zoteroAvailable?: boolean
   onAddSource(source: SourceInfo): void
   headingPages?: () => number[] | null
   canEdit?: boolean
   readOnly?: boolean
   documentKey?: unknown
-  onZoteroCommand?: DocsZoteroHost['command']
   onAlert?: (message: string) => void
   lang: Lang
 }

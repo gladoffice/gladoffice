@@ -148,7 +148,6 @@ export const ko = {
   appProtectDesc: '열기/수정 암호, 편집 제한, 개인 정보 옵션을 설정합니다(저장 시 적용)',
   appOptional: '(선택)',
   appOptionalBlank: '(생략 가능)',
-  appProtectOpenPwd: '이 문서를 열 암호',
   appProtectModifyPwd: '이 문서를 수정할 암호',
   appProtectPwdKeepHint: '설정된 암호는 점으로 표시됩니다. 그대로 두면 유지되고, 지우면 제거됩니다',
   appProtectSectionTitle: '보호',
@@ -170,7 +169,6 @@ export const ko = {
   // Compare
   appProtectFailed: '보호 설정을 업데이트할 수 없습니다: {error}',
   appPasswordFailed: '암호를 확인할 수 없습니다: {error}',
-  appProtectPasswordUnavailable: '이 문서에서는 암호를 사용한 암호화를 사용할 수 없습니다.',
   appCompareFailed: '비교 실패: {error}',
   appCompareResult: '비교 결과',
   appCompareWithPrefix: '',

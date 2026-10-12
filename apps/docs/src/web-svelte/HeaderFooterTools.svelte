@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { HfAction, HeaderFooterToolsProps } from '../renderer/header-footer-ui'
   import Icon from './HeaderFooterIcon.svelte'
@@ -35,17 +36,15 @@
   function distance(kind: 'header' | 'footer', twips: number | null) {
     if (canEdit) onAction({ type: 'distance', kind, twips: twips ?? 0 })
   }
-  function keydown(event: KeyboardEvent) {
-    if (event.key === 'Escape' && !event.isComposing && dropdown?.startsWith('hf-')) {
-      event.preventDefault()
-      event.stopPropagation()
-      const trigger = (event.target as Element | null)
+  const keydown = (event: KeyboardEvent) =>
+    closeMenuOnEscape(
+      event,
+      !!dropdown?.startsWith('hf-'),
+      () => setDropdown(() => null),
+      (event.target as Element | null)
         ?.closest('.rb-split-wrap')
-        ?.querySelector<HTMLButtonElement>(':scope > button')
-      setDropdown(() => null)
-      trigger?.focus({ preventScroll: true })
-    }
-  }
+        ?.querySelector<HTMLButtonElement>(':scope > button'),
+    )
 </script>
 
 <div

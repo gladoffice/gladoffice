@@ -843,8 +843,6 @@ export const pt = {
   ribbonNewTabTip: 'Nova guia: abrir o documento atual em uma nova guia',
   ribbonSplit: 'Dividir',
   ribbonSplitTip: 'Dividir o editor em dois painéis que rolam de forma independente',
-  ribbonSwitchTabs: 'Alternar Guias',
-  ribbonSwitchTabsTip: 'Alternar para outra guia',
   ribbonGroupWindow: 'Janela',
   ribbonSelect: 'Selecionar',
   ribbonSelectTip: 'Selecionar: sair do desenho e voltar à edição de texto',

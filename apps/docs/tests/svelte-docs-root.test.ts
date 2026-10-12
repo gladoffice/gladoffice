@@ -90,9 +90,7 @@ async function ui(aiAvailable = false) {
     target,
     controller,
     key,
-    requestOpen: api.requestOpen,
     openCopy: api.openCopy,
-    requestSave: api.requestSave,
     dispose,
   }
 }
@@ -112,16 +110,6 @@ it('Docs Svelte root quick access undo and redo reflect the live history', async
   button('appRedo').click()
   flushSync()
   expect(controller.editor.getText()).toContain('Undoable root edit')
-})
-it('Docs Svelte root dispatches Save Save As and Open shortcuts to its own host', async () => {
-  const { controller, key, requestOpen, requestSave } = await ui()
-  controller.editor.commands.insertContent('Save shortcut')
-  expect(key('KeyS', 's', { ctrlKey: true }).defaultPrevented).toBe(true)
-  expect(requestSave).toHaveBeenLastCalledWith(false)
-  expect(key('KeyS', 's', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(true)
-  expect(requestSave).toHaveBeenLastCalledWith(true)
-  expect(key('KeyO', 'o', { ctrlKey: true }).defaultPrevented).toBe(true)
-  expect(requestOpen).toHaveBeenCalledTimes(1)
 })
 it('Docs Svelte root dispatches note comment date time and formatting mark shortcuts', async () => {
   const { controller, key } = await ui()
@@ -148,17 +136,18 @@ it('Docs Svelte root dispatches note comment date time and formatting mark short
   expect(controller.showMarks).toBe(true)
 })
 it('Docs Svelte root releases its editor and ignores keyboard events after disposal', async () => {
-  const { controller, key, requestOpen, dispose } = await ui()
+  const { controller, key, dispose } = await ui()
   const editor = controller.editor
   const destroyed = vi.fn()
   editor.on('destroy', destroyed)
-  key('KeyO', 'o', { ctrlKey: true })
-  expect(requestOpen).toHaveBeenCalledTimes(1)
+  key('KeyF', 'f', { ctrlKey: true })
+  expect(controller.showFind).toBe(true)
+  controller.setShowFind(false)
   await dispose()
   cleanups.pop()
   expect(destroyed).toHaveBeenCalledTimes(1)
-  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyO', key: 'o', ctrlKey: true }))
-  expect(requestOpen).toHaveBeenCalledTimes(1)
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', key: 'f', ctrlKey: true }))
+  expect(controller.showFind).toBe(false)
 })
 it('Docs Svelte root retains direct print preview and the complete migrated control surface', async () => {
   const { target, controller } = await ui()
@@ -181,12 +170,13 @@ it('Docs runtime import graph is free of React and releases its automation hook'
 it('Docs Svelte root sends shortcuts only to the focused document host', async () => {
   const first = await ui()
   const second = await ui()
-  first.key('KeyO', 'o', { ctrlKey: true })
-  expect(first.requestOpen).toHaveBeenCalledTimes(1)
-  expect(second.requestOpen).not.toHaveBeenCalled()
-  second.key('KeyO', 'o', { ctrlKey: true })
-  expect(second.requestOpen).toHaveBeenCalledTimes(1)
-  expect(first.requestOpen).toHaveBeenCalledTimes(1)
+  first.key('KeyF', 'f', { ctrlKey: true })
+  expect(first.controller.showFind).toBe(true)
+  expect(second.controller.showFind).toBe(false)
+  first.controller.setShowFind(false)
+  second.key('KeyF', 'f', { ctrlKey: true })
+  expect(second.controller.showFind).toBe(true)
+  expect(first.controller.showFind).toBe(false)
 })
 
 it('Docs Svelte root opens the same document again from View New Tab', async () => {
@@ -262,7 +252,7 @@ it('Docs Svelte root scopes zoom wheel events to the owning document', async () 
 it('Docs saved baseline includes an uncommitted subeditor draft and its undo', async () => {
   const { controller, target } = await ui()
   const saved = await controller.serializeDocument()
-  controller.adoptSavedFile({ ...saved, id: 'saved.docx' })
+  controller.adoptSavedFile({ ...saved, id: 'saved.docx' }, { receipt: saved.receipt })
   const sub = new Editor({
     element: target.querySelector('.app')!.appendChild(document.createElement('div')),
     extensions: editorExtensions,

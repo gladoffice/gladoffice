@@ -847,8 +847,6 @@ export const nl = {
   ribbonNewTabTip: 'Nieuw tabblad: het huidige document in een nieuw tabblad openen',
   ribbonSplit: 'Splitsen',
   ribbonSplitTip: 'De editor splitsen in twee deelvensters die onafhankelijk scrollen',
-  ribbonSwitchTabs: 'Tabbladen wisselen',
-  ribbonSwitchTabsTip: 'Naar een ander tabblad overschakelen',
   ribbonGroupWindow: 'Venster',
   ribbonSelect: 'Selecteren',
   ribbonSelectTip: 'Selecteren: tekenen verlaten en teruggaan naar tekstbewerking',

@@ -19,6 +19,7 @@
     sectionVertical,
     sectionPageBox,
     seamWindow,
+    type PageNoteItem,
     type PageSlice,
   } from '@gladoffice/docs-core/pagination'
   import { pageMargins } from '@gladoffice/docs-core/page-margins'
@@ -46,8 +47,8 @@
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { PreviewProps } from '../renderer/pagination-preview-props'
   import { emptyPreview, snapshotPreview } from '../renderer/pagination-preview-snapshot'
+  import { twipsToPx } from '../renderer/units'
   import {
-    twipsToPx,
     MARKUP_EXTRA_W,
     MARKUP_BAND_GUTTER,
     BUBBLE_ENTRY,
@@ -250,6 +251,50 @@
     if (e.ctrlKey || e.metaKey) onOpenLink?.(a.getAttribute('href') ?? '')
   }
 </script>
+
+{#snippet noteEntry(
+  n: PageNoteItem,
+  kind: 'footnote' | 'endnote',
+  minHeight: number,
+  separator: boolean,
+)}
+  <div
+    class="pv-footnote"
+    style={previewStyle({
+      minHeight,
+      ...(n.lineHeightPx ? { lineHeight: `${n.lineHeightPx}px` } : {}),
+      ...(n.fontSizePt ? { fontSize: `${n.fontSizePt}pt` } : {}),
+      ...(n.fontFamily ? { fontFamily: n.fontFamily } : {}),
+    })}
+  >
+    {#if separator}<div class="pv-endnote-separator"></div>{/if}{#if !n.noRefMark}<sup
+        >{noteMarkText(kind, n.no)}</sup
+      >{/if}{#if n.richParas}{#each n.richParas as para, pi}
+        <span
+          >{#if pi > 0}<br />{/if}{#each para as run}
+            <span
+              style={previewStyle({
+                fontWeight: run.bold ? 600 : undefined,
+                fontStyle: run.italic ? 'italic' : undefined,
+                textDecoration:
+                  [run.underline && 'underline', run.strike && 'line-through']
+                    .filter(Boolean)
+                    .join(' ') || undefined,
+                color: run.color ? textColorValue(run.color) : undefined,
+                fontSize: run.sizeHalfPoints ? `${run.sizeHalfPoints / 2}pt` : undefined,
+                fontFamily: run.fontAscii ? cssFontFamily(run.fontAscii) : undefined,
+                WebkitTextStroke: run.textOutline
+                  ? textOutlineCssValue(run.textOutline)
+                  : undefined,
+                textTransform: run.caps === 'all' ? 'uppercase' : undefined,
+                fontVariantCaps: run.caps === 'small' ? 'small-caps' : undefined,
+              })}>{run.text}</span
+            >
+          {/each}</span
+        >
+      {/each}{:else}{n.text}{/if}
+  </div>
+{/snippet}
 
 <div class="pagination-preview" id={previewId} bind:this={root}>
   <div class="pv-toolbar">
@@ -586,44 +631,7 @@
                   : { top: noteArea.top }),
               })}
             >
-              {#each notes as n}
-                <div
-                  class="pv-footnote"
-                  style={previewStyle({
-                    minHeight: n.height,
-                    ...(n.lineHeightPx ? { lineHeight: `${n.lineHeightPx}px` } : {}),
-                    ...(n.fontSizePt ? { fontSize: `${n.fontSizePt}pt` } : {}),
-                    ...(n.fontFamily ? { fontFamily: n.fontFamily } : {}),
-                  })}
-                >
-                  {#if !n.noRefMark}<sup>{noteMarkText('footnote', n.no)}</sup
-                    >{/if}{#if n.richParas}{#each n.richParas as para, pi}
-                      <span
-                        >{#if pi > 0}<br />{/if}{#each para as run}
-                          <span
-                            style={previewStyle({
-                              fontWeight: run.bold ? 600 : undefined,
-                              fontStyle: run.italic ? 'italic' : undefined,
-                              textDecoration:
-                                [run.underline && 'underline', run.strike && 'line-through']
-                                  .filter(Boolean)
-                                  .join(' ') || undefined,
-                              color: run.color ? textColorValue(run.color) : undefined,
-                              fontSize: run.sizeHalfPoints
-                                ? `${run.sizeHalfPoints / 2}pt`
-                                : undefined,
-                              fontFamily: run.fontAscii ? cssFontFamily(run.fontAscii) : undefined,
-                              WebkitTextStroke: run.textOutline
-                                ? textOutlineCssValue(run.textOutline)
-                                : undefined,
-                              textTransform: run.caps === 'all' ? 'uppercase' : undefined,
-                              fontVariantCaps: run.caps === 'small' ? 'small-caps' : undefined,
-                            })}>{run.text}</span
-                          >
-                        {/each}</span
-                      >
-                    {/each}{:else}{n.text}{/if}
-                </div>
+              {#each notes as n}{@render noteEntry(n, 'footnote', n.height, false)}
               {/each}
             </div>{/if}{#if endnotesTop !== null}
             {@const rows = endnoteRows.filter(
@@ -642,48 +650,12 @@
                     noteArea.endnoteShift,
                 })}
               >
-                {#each rows as { item: n, height, withSeparator }}
-                  <div
-                    class="pv-footnote"
-                    style={previewStyle({
-                      minHeight: height,
-                      ...(n.lineHeightPx ? { lineHeight: `${n.lineHeightPx}px` } : {}),
-                      ...(n.fontSizePt ? { fontSize: `${n.fontSizePt}pt` } : {}),
-                      ...(n.fontFamily ? { fontFamily: n.fontFamily } : {}),
-                    })}
-                  >
-                    {#if withSeparator}<div
-                        class="pv-endnote-separator"
-                      ></div>{/if}{#if !n.noRefMark}<sup>{noteMarkText('endnote', n.no)}</sup
-                      >{/if}{#if n.richParas}{#each n.richParas as para, pi}
-                        <span
-                          >{#if pi > 0}<br />{/if}{#each para as run}
-                            <span
-                              style={previewStyle({
-                                fontWeight: run.bold ? 600 : undefined,
-                                fontStyle: run.italic ? 'italic' : undefined,
-                                textDecoration:
-                                  [run.underline && 'underline', run.strike && 'line-through']
-                                    .filter(Boolean)
-                                    .join(' ') || undefined,
-                                color: run.color ? textColorValue(run.color) : undefined,
-                                fontSize: run.sizeHalfPoints
-                                  ? `${run.sizeHalfPoints / 2}pt`
-                                  : undefined,
-                                fontFamily: run.fontAscii
-                                  ? cssFontFamily(run.fontAscii)
-                                  : undefined,
-                                WebkitTextStroke: run.textOutline
-                                  ? textOutlineCssValue(run.textOutline)
-                                  : undefined,
-                                textTransform: run.caps === 'all' ? 'uppercase' : undefined,
-                                fontVariantCaps: run.caps === 'small' ? 'small-caps' : undefined,
-                              })}>{run.text}</span
-                            >
-                          {/each}</span
-                        >
-                      {/each}{:else}{n.text}{/if}
-                  </div>
+                {#each rows as { item: n, height, withSeparator }}{@render noteEntry(
+                    n,
+                    'endnote',
+                    height,
+                    withSeparator,
+                  )}
                 {/each}
               </div>{/if}
           {/if}{#if parts.footer || parts.footerImages?.some((img) => !img.floating)}<PreviewHeaderFooter

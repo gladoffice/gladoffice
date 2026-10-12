@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { DocsTabInfo } from '@gladoffice/docs-core/shared/ipc'
 import type { ViewMode } from './doc-state'
 export interface WindowCommands {
   openNew(): Promise<void>
-  list(): Promise<DocsTabInfo[]>
-  focus(id: string): Promise<void>
 }
 export interface ViewTabProps {
   hasDoc: boolean

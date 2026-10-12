@@ -14,9 +14,9 @@
   import { HIGHLIGHT_CSS } from '@gladoffice/docs-core/editor/extensions'
   import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { isSymbolFontFamily } from '../../../../packages/ui/src/symbol-fonts'
+  import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import { homeCommandDefinitions } from '../renderer/home-commands'
-  import { focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { closeMenuOnEscape, focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
   import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
   import type { FontGroupProps } from './font-group-props'
@@ -62,12 +62,9 @@
   let fontDraft = $state<string | null>(null)
   let fontHighlight = $state<string | null>(null)
   let sizeDraft = $state<string | null>(null)
-  let localDropdown = $state<string | null>(null)
-  const menu = $derived(props.dropdown === undefined ? localDropdown : props.dropdown)
-  let localColor = $state<string | null>('FF0000')
-  let localHighlight = $state('yellow')
-  const penColor = $derived(props.penColor === undefined ? localColor : props.penColor)
-  const penHighlight = $derived(props.penHighlight ?? localHighlight)
+  const menu = $derived(props.dropdown)
+  const penColor = $derived(props.penColor)
+  const penHighlight = $derived(props.penHighlight)
   let systemFonts = $state.raw<readonly string[]>(cachedSystemFontFamilies())
   const commonFonts = $derived(fontFamiliesFor(props.lang))
   const fontItems = $derived([
@@ -129,8 +126,7 @@
     ),
   )
   function setMenu(value: string | null) {
-    if (props.setDropdown) props.setDropdown(() => value)
-    else localDropdown = value
+    props.setDropdown(() => value)
   }
   function hideInactive() {
     setInactiveSelectionShown(inactiveTarget, false)
@@ -341,8 +337,7 @@
       cancel()
       return
     }
-    localColor = color
-    props.onPenColorChange?.(color)
+    props.onPenColorChange(color)
     textStyle({ color }, context)
   }
   function chooseHighlight(highlight: string, context: Context | null) {
@@ -350,8 +345,7 @@
       cancel()
       return
     }
-    localHighlight = highlight
-    props.onPenHighlightChange?.(highlight)
+    props.onPenHighlightChange(highlight)
     textStyle({ highlight }, context)
   }
   $effect(() => {
@@ -414,14 +408,11 @@
   class="ribbon-group"
   data-font-group=""
   onmousedown={(event) => keepDocumentFocus(target, event)}
-  onkeydown={(event) => {
-    if (!event.isComposing && event.key === 'Escape' && menu && menuNames.has(menu)) {
-      event.preventDefault()
-      event.stopPropagation()
+  onkeydown={(event) =>
+    closeMenuOnEscape(event, !!menu && menuNames.has(menu), () => {
       cancel()
       returnFocus()
-    }
-  }}
+    })}
 >
   <div class="ribbon-group-items rb-font-group">
     <div class="rb-row">

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { onMount, tick } from 'svelte'
   import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
   import type { Editor } from '@tiptap/core'
@@ -22,8 +23,8 @@
   } from '@gladoffice/docs-core/editor/active-editor'
   import { runUiOps } from '@gladoffice/docs-core/ai/ops'
   import { WORDART_PRESETS, wordArtStrokePx } from '@gladoffice/ui/wordart-presets'
+  import { SHAPE_GALLERY_GROUPS } from '@gladoffice/ui/shape-library'
   import {
-    DOC_SHAPE_GROUPS,
     supportsInsert,
     type InsertFeature,
     insertBlankPageAt,
@@ -310,13 +311,7 @@
   }
   function keyboard(event: KeyboardEvent) {
     if (!props.dropdown || event.isComposing) return
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      event.stopPropagation()
-      menus[props.dropdown]?.focus()
-      close()
-      return
-    }
+    if (closeMenuOnEscape(event, true, close, menus[props.dropdown])) return
     if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key))
       return
     const panel = root.querySelector('[data-rb-panel]')
@@ -506,7 +501,7 @@
             data-rb-panel=""
             class="shape-palette rb-shape-gallery"
           >
-            {#each DOC_SHAPE_GROUPS as group (group.groupKey)}<div>
+            {#each SHAPE_GALLERY_GROUPS as group (group.groupKey)}<div>
                 <div class="rb-drop-title">{t(group.groupKey as StringKey)}</div>
                 <div class="rb-shape-grid">
                   {#each group.shapes as shape (shape.prst)}<button

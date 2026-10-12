@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
-import { flushSync, mount, tick, unmount } from 'svelte'
+import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { ClipboardPayload } from '@gladoffice/docs-core/editor/paste-actions'
 import PasteSpecial from '../src/web-svelte/PasteSpecial.svelte'
-import { createPasteSpecialProps } from '../src/web-svelte/paste-special-props.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 import { mockClipboard } from './helpers/clipboard'
 
 vi.mock('react', () => {
@@ -45,7 +45,11 @@ function setup(read: () => Promise<ClipboardPayload> = async () => rich) {
   opener.focus()
   const target = document.body.appendChild(document.createElement('div'))
   const onClose = vi.fn()
-  const props = createPasteSpecialProps({ editor, lang: 'en', onClose })
+  const props = createComponentProps<ComponentProps<typeof PasteSpecial>>({
+    editor,
+    lang: 'en',
+    onClose,
+  })
   const component = mount(PasteSpecial, { target, props })
   let mounted = true
   const dispose = async () => {

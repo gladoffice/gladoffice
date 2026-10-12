@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest'
 import type { HeaderFooter, SectionInfo } from '@gladoffice/docx-engine'
 import { EMPTY_HF_VARIANTS } from '../src/renderer/doc-state'
-import { resolveHf, withHfEdit, type HfSectionState } from '../src/renderer/hf-sections'
+import { resolveHf, type HfSectionState } from '../src/renderer/hf-sections'
+import { withHfEdit } from './helpers/hf-edit'
 import { hfVariantOf, pageHfStrips, type HfSet } from '@gladoffice/docs-core/pagination-hf'
 
 const hf = (text: string): HeaderFooter => ({ text, paras: [{ runs: [{ text }] }] })

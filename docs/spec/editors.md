@@ -106,7 +106,7 @@ provider is configured.
   Mod+Alt+Shift+[ to decrease. Mod+T and Mod+Shift+T remain browser tab commands.
   Home Editing is available on Mac as well as other platforms. Compare chooses its
   input with `platform.files.open` and keeps the current document tab active.
-  Browser Zotero commands stay hidden until a host supports them. Preview Export PDF
+  There are no Zotero commands. Preview Export PDF
   opens Print, where the browser can save a PDF. File › Export PDF and Export Pages as
   Images write real, paginated PDF and PNG bytes from the preview's pages (mixed paper
   sizes kept, text real and selectable) and follow
@@ -244,8 +244,8 @@ provider is configured.
   Track Changes cannot be toggled while protected or forced by protection. Page and
   word counts keep their Go To and statistics launchers. The Word Count dialog
   retains all eight document statistics and follows live language changes without
-  replacing its focused Close button. Window commands are injected
-  by the host; closing or disposing their menu ignores a pending tab-list response.
+  replacing its focused Close button. New Tab is injected by the host; there is no
+  Switch Tabs menu, since the suite tab strip lists the tabs.
 - **Migration.** Work in independently checked commits, starting with host injection
   and extracting reusable logic from React components. Port the editing surface and
   ribbon before the remaining panels/dialogs. Retain existing behavior assertions
@@ -277,8 +277,6 @@ provider is configured.
   - `Docs Svelte command bar shares editing and shortcut dispatch`
   - `Docs Svelte command bar releases shortcuts on disposal`
   - `Docs Svelte entry mounts and disposes Tiptap without React`
-  - `Docs Svelte surface edits and undoes with the existing Tiptap schema`
-  - `Docs Svelte surface destroys its editor and releases the injected host`
   - `Docs pagination measures the owning editor and preserves page slices after edits`
   - `Docs pagination disposes listeners, timers and late font callbacks`
   - `Docs Svelte pagination shares canvas layout and releases it on disposal`
@@ -328,7 +326,6 @@ provider is configured.
   - `Docs Draw saves pen and highlighter strokes and restores editable ink`
   - `Docs Draw returns to text selection, erases and clears saved ink`
   - `Docs Svelte View preserves view, display and zoom commands across languages`
-  - `Docs Svelte View ignores stale window lists and dismisses its menu`
   - `Docs Svelte status bar preserves navigation, statistics and protected tracking`
   - `Docs Svelte Zoom preserves drafts, fit modes, limits and modal focus`
   - `Docs Svelte Word Count retains every statistic and modal focus across languages`

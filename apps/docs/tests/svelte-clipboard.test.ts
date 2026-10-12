@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
-import { flushSync, mount, tick, unmount } from 'svelte'
+import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { LANGS } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import {
@@ -9,7 +9,7 @@ import {
   takePastePayload,
 } from '@gladoffice/docs-core/editor/paste-options'
 import Clipboard from '../src/web-svelte/Clipboard.svelte'
-import { createClipboardProps } from '../src/web-svelte/clipboard-props.svelte'
+import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 import { makePasteEditor, caretIntoEmptyParagraph, runFonts } from './helpers/paste-editor'
 import { mockClipboard } from './helpers/clipboard'
 
@@ -44,7 +44,7 @@ function setup() {
   const defaults = vi.fn()
   const paint = vi.fn()
   const lock = vi.fn()
-  const props = createClipboardProps({
+  const props = createComponentProps<ComponentProps<typeof Clipboard>>({
     editor,
     lang: 'en',
     hasDoc: true,

@@ -20,8 +20,6 @@ import {
   type AnchorPoint,
 } from '@gladoffice/docs-core/editor/margin-annotations'
 
-export const twipsToPx = (twips: number) => (twips / 1440) * 96
-
 /**
  * Word's print-markup geometry (measured against Word for Mac PDF output):
  * the sheet is laid out on a virtual page widened by a markup strip, the whole

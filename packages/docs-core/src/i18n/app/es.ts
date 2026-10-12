@@ -143,7 +143,6 @@ export const es = {
     'Configure contraseñas de apertura y modificación, restricciones de edición y opciones de privacidad; se aplica al guardar',
   appOptional: '(opcional)',
   appOptionalBlank: '(opcional)',
-  appProtectOpenPwd: 'Contraseña para abrir este documento',
   appProtectModifyPwd: 'Contraseña para modificar este documento',
   appProtectPwdKeepHint:
     'Una contraseña existente se muestra como puntos: déjela sin cambios para conservarla o vacíe el campo para quitarla',
@@ -166,8 +165,6 @@ export const es = {
   appWrongPassword: 'Contraseña incorrecta',
   appProtectFailed: 'No se pudo actualizar la configuración de protección: {error}',
   appPasswordFailed: 'No se pudo verificar la contraseña: {error}',
-  appProtectPasswordUnavailable:
-    'El cifrado con contraseña no está disponible para este documento.',
   appCompareFailed: 'Error al comparar: {error}',
   appCompareResult: 'Resultados de la comparación',
   appCompareWithPrefix: 'Comparado con ',

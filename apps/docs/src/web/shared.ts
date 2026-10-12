@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Browser-only adapters shared by the document, Markdown and HTML renderers. */
 import { isPlatformCancellation, type EditorContext, type OfficeFile } from '@gladoffice/platform'
-import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 type BrowserTheme = 'light' | 'dark' | 'system'
 import { DEFAULT_AI_PANEL_PREFS, onShellLanguageChanged } from '@gladoffice/ui'
 
@@ -17,14 +16,7 @@ export function signal<T extends unknown[] = []>() {
     emit(...args: T) {
       for (const listener of listeners) listener(...args)
     },
-    clear() {
-      listeners.clear()
-    },
   }
-}
-
-export function unsupported(feature: string): never {
-  throw new Error(`${feature} is not available in the browser edition.`)
 }
 
 export function toBase64(bytes: Uint8Array): string {
@@ -168,15 +160,10 @@ export function commonApi(
   exportSource: () => unknown = () => context.file,
 ) {
   const lifetime = new AbortController()
-  const themeChanged = (event: Event) => {
-    const theme = (event as CustomEvent<{ theme?: unknown }>).detail?.theme
-    if (theme !== 'light' && theme !== 'dark' && theme !== 'system') return
-    if (theme === 'system') delete document.documentElement.dataset.theme
-    else document.documentElement.dataset.theme = theme
-  }
+  const themeChanged = (event: Event) =>
+    applyTheme((event as CustomEvent<{ theme?: unknown }>).detail?.theme)
   window.addEventListener('gladoffice-theme-changed', themeChanged)
   return {
-    getLanguage: async () => (isLang(context.lang) ? context.lang : 'en'),
     onLanguageChanged: onShellLanguageChanged,
     getTheme: async () => context.platform.settings.get<BrowserTheme>('theme', 'system'),
     getDocumentTheme: async () => context.platform.settings.get('documentTheme', 'follow' as const),
@@ -229,17 +216,16 @@ export function commonApi(
   }
 }
 
-export async function applyBrowserPreferences(api: ReturnType<typeof commonApi>) {
-  const [lang, theme, docTheme] = await Promise.all([
-    api.getLanguage(),
-    api.getTheme(),
-    api.getDocumentTheme(),
-  ])
-  document.documentElement.lang = htmlLang(lang)
-  document.documentElement.dir = htmlDir(lang)
+function applyTheme(theme: unknown) {
+  if (theme !== 'light' && theme !== 'dark' && theme !== 'system') return
   if (theme === 'system') delete document.documentElement.dataset.theme
   else document.documentElement.dataset.theme = theme
+}
+
+/** The UI and page themes; the shell's language reaches the editor through `onLanguageChanged`. */
+export async function applyBrowserPreferences(api: ReturnType<typeof commonApi>) {
+  const [theme, docTheme] = await Promise.all([api.getTheme(), api.getDocumentTheme()])
+  applyTheme(theme)
   if (docTheme === 'follow') delete document.documentElement.dataset.docTheme
   else document.documentElement.dataset.docTheme = docTheme
-  return lang
 }

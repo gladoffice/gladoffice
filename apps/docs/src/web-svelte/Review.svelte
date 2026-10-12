@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
   import { TRANSLATE_LANGS, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
@@ -34,14 +35,8 @@
     if (allowed) run()
     close()
   }
-  function escape(event: KeyboardEvent) {
-    if (event.key !== 'Escape' || !props.dropdown) return
-    const opener = menus[props.dropdown]
-    event.preventDefault()
-    event.stopPropagation()
-    opener?.focus()
-    close()
-  }
+  const escape = (event: KeyboardEvent) =>
+    closeMenuOnEscape(event, !!props.dropdown, close, props.dropdown ? menus[props.dropdown] : null)
   /** Trusted dock presets: the `-selection` variant when text is selected. */
   function rewrite(whole: string, selection: string) {
     if (!props.aiAvailable || !loaded || props.readOnly || props.isProtected) return

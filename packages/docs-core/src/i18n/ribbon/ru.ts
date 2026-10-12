@@ -842,8 +842,6 @@ export const ru = {
   ribbonSplit: 'Разделить',
   ribbonSplitTip:
     'Разделить: разбить область редактирования на две панели с независимой прокруткой',
-  ribbonSwitchTabs: 'Переключить вкладку',
-  ribbonSwitchTabsTip: 'Перейти на другую вкладку',
   ribbonGroupWindow: 'Окно',
   ribbonSelect: 'Выбрать',
   ribbonSelectTip: 'Выбрать: выйти из режима рисования и вернуться к редактированию текста',

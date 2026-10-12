@@ -12,7 +12,7 @@
   import { isRtlUiLang } from '@gladoffice/docs-core/editor/direction'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { homeCommandDefinitions } from '../renderer/home-commands'
-  import { keepDocumentFocus } from '../renderer/ribbon-focus'
+  import { closeMenuOnEscape, keepDocumentFocus } from '../renderer/ribbon-focus'
   import {
     BULLET_LIBRARY,
     NUMBER_LIBRARY,
@@ -178,30 +178,18 @@
     const unsubscribe = subscribeSubEditorState(() => {
       revision++
     })
-    const outside = (event: MouseEvent) => {
-      if (
-        isParagraphMenu(props.dropdown) &&
-        event.target instanceof Node &&
-        !root.contains(event.target)
-      )
-        close()
-    }
-    root.ownerDocument.addEventListener('mousedown', outside)
+    // The ribbon root closes menus on an outside press.
     return () => {
       disposed = true
       unsubscribe()
-      root.ownerDocument.removeEventListener('mousedown', outside)
     }
   })
   async function keys(event: KeyboardEvent, name: ParagraphMenu) {
-    if (event.isComposing) return
-    if (event.key === 'Escape' && props.dropdown === name) {
-      event.preventDefault()
-      event.stopPropagation()
-      close()
-      launcher(name)?.focus()
+    if (
+      event.isComposing ||
+      closeMenuOnEscape(event, props.dropdown === name, close, launcher(name))
+    )
       return
-    }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || !enabled(name)) return
     if ((event.target as HTMLElement).closest('input, [role="grid"]')) return
     event.preventDefault()

@@ -3,7 +3,6 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { LANGS } from '@gladoffice/i18n'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-import type { DocsTabInfo } from '@gladoffice/docs-core/shared/ipc'
 import type { ViewMode } from '../src/renderer/doc-state'
 import View from '../src/web-svelte/View.svelte'
 import StatusBar from '../src/web-svelte/StatusBar.svelte'
@@ -29,8 +28,6 @@ function setup(status = false) {
   const stats = vi.fn()
   const windows = {
     openNew: vi.fn(async () => {}),
-    list: vi.fn(async (): Promise<DocsTabInfo[]> => []),
-    focus: vi.fn(async (_id: string) => {}),
   }
   const props: ComponentProps<typeof View> & ComponentProps<typeof StatusBar> =
     createComponentProps({
@@ -174,65 +171,6 @@ it('Docs Svelte View preserves view, display and zoom commands across languages'
   await tick()
   for (const key of ['ribbonPrintLayout', 'ribbonZoomIn', 'ribbonRuler', 'ribbonSplit'] as const)
     expect(ui.button(key).disabled).toBe(true)
-})
-
-it('Docs Svelte View ignores stale window lists and dismisses its menu', async () => {
-  const ui = setup()
-  let resolve!: (tabs: DocsTabInfo[]) => void
-  ui.windows.list.mockImplementationOnce(
-    () =>
-      new Promise((done) => {
-        resolve = done
-      }),
-  )
-  const trigger = ui.button('ribbonSwitchTabs')
-  trigger.click()
-  await tick()
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }))
-  resolve([{ id: 'stale', title: 'Old window', focused: false }])
-  await tick()
-  await tick()
-  expect(ui.target.querySelector('.layout-menu')).toBeNull()
-  ui.windows.list.mockResolvedValue([
-    { id: 'a', title: 'Alpha', focused: true },
-    { id: 'b', title: 'Beta', focused: false },
-  ])
-  trigger.click()
-  await tick()
-  await tick()
-  const beta = [...ui.target.querySelectorAll<HTMLButtonElement>('.layout-menu button')].find(
-    (button) => button.textContent?.trim() === 'Beta',
-  )!
-  beta.click()
-  await tick()
-  expect(ui.windows.focus).toHaveBeenCalledWith('b')
-  expect(ui.target.querySelector('.layout-menu')).toBeNull()
-  trigger.click()
-  await tick()
-  await tick()
-  document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }))
-  await tick()
-  expect(ui.target.querySelector('.layout-menu')).toBeNull()
-  trigger.click()
-  await tick()
-  await tick()
-  window.dispatchEvent(new Event('blur'))
-  await tick()
-  expect(ui.target.querySelector('.layout-menu')).toBeNull()
-  ui.button('ribbonNewTab').click()
-  expect(ui.windows.openNew).toHaveBeenCalledOnce()
-  ui.windows.list.mockImplementationOnce(
-    () =>
-      new Promise((done) => {
-        resolve = done
-      }),
-  )
-  trigger.click()
-  await tick()
-  await ui.dispose()
-  resolve([{ id: 'late', title: 'Late window', focused: false }])
-  await tick()
-  expect(ui.target.children).toHaveLength(0)
 })
 
 it('Docs Svelte status bar preserves navigation, statistics and protected tracking', async () => {

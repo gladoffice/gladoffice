@@ -841,8 +841,6 @@ export const id = {
   ribbonSplit: 'Pisahkan',
   ribbonSplitTip:
     'Pisahkan: bagi area pengeditan menjadi dua panel atas-bawah yang dapat digulir secara terpisah',
-  ribbonSwitchTabs: 'Beralih Tab',
-  ribbonSwitchTabsTip: 'Beralih ke tab lain',
   ribbonGroupWindow: 'Jendela',
   ribbonSelect: 'Pilih',
   ribbonSelectTip: 'Pilih: keluar dari menggambar dan kembali ke pengeditan teks',

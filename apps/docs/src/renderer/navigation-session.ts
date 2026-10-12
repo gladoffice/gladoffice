@@ -20,7 +20,7 @@ const sessions = new WeakMap<Editor, NavSession>()
 export const sessionOf = (editor: Editor): NavSession => {
   let s = sessions.get(editor)
   if (!s) {
-    const prefs = readPrefs()
+    const prefs = readNavPrefs()
     s = { tab: prefs.tab, collapsed: new Set(), maxLevel: prefs.maxLevel, query: '' }
     sessions.set(editor, s)
   }
@@ -66,7 +66,8 @@ interface NavPrefs {
   maxLevel: number
 }
 
-const readPrefs = (): NavPrefs => {
+/** exported for tests: the parsing/validation is the part that must not throw */
+export const readNavPrefs = (): NavPrefs => {
   const fallback: NavPrefs = { tab: 'headings', maxLevel: MAX_HEADING_LEVEL }
   // one guard for both failure modes: storage unavailable (private mode) and a
   // value that is missing, hand-edited or truncated — none of which may break
@@ -87,9 +88,6 @@ const readPrefs = (): NavPrefs => {
     return fallback
   }
 }
-
-/** exported for tests: the parsing/validation is the part that must not throw */
-export const readNavPrefs = readPrefs
 
 const writePrefs = (prefs: NavPrefs): void => {
   try {

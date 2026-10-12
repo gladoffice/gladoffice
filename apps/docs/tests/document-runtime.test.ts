@@ -21,16 +21,7 @@ afterEach(() => {
 })
 
 function runtime(overrides: Partial<DocsHost> = {}) {
-  let serializer: (() => Promise<{ bytes: Uint8Array; name: string }>) | undefined
-  const api = testHost({
-    register(fn) {
-      serializer = fn
-      return () => {
-        serializer = undefined
-      }
-    },
-    ...overrides,
-  })
+  const api = testHost(overrides)
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
   const dispose = runtimeRoot(() => {
@@ -47,7 +38,7 @@ function runtime(overrides: Partial<DocsHost> = {}) {
     target.remove()
   })
   flushSync()
-  return { api, controller, target, serialize: () => serializer!(), dispose }
+  return { api, controller, target, serialize: () => controller.serializeDocument(), dispose }
 }
 
 it('Docs browser spelling preserves immediate selection and keyboard input after enabling', async () => {
@@ -144,7 +135,12 @@ it('Docs saved adoption preserves undo and accumulated OOXML patches across repe
   flushSync()
   const saved = await serialize()
   const before = controller.editor.state.doc
-  expect(controller.adoptSavedFile({ ...saved, id: 'saved-file', name: 'Renamed.docx' })).toBe(true)
+  expect(
+    controller.adoptSavedFile(
+      { ...saved, id: 'saved-file', name: 'Renamed.docx' },
+      { receipt: saved.receipt },
+    ),
+  ).toBe(true)
   flushSync()
   expect(controller.editor.state.doc).toBe(before)
   expect(controller.hasUnsavedChanges).toBe(false)
@@ -161,7 +157,12 @@ it('Docs saved adoption preserves undo and accumulated OOXML patches across repe
   expect(parsed.headerText).toBe('Saved header')
   expect(readSectionSettings(parsed).marginLeft).toBe(2200)
   expect(parsed.styles.has('RuntimeSavedStyle')).toBe(true)
-  expect(controller.adoptSavedFile({ ...again, id: 'saved-file', name: 'Renamed.docx' })).toBe(true)
+  expect(
+    controller.adoptSavedFile(
+      { ...again, id: 'saved-file', name: 'Renamed.docx' },
+      { receipt: again.receipt },
+    ),
+  ).toBe(true)
 })
 
 it('Docs saved adoption keeps edits made during persistence dirty', async () => {
@@ -173,7 +174,10 @@ it('Docs saved adoption keeps edits made during persistence dirty', async () => 
   controller.editor.commands.insertContent(' newer')
   flushSync()
   expect(
-    controller.adoptSavedFile({ ...saved, id: 'saved-file', name: 'Saved.docx' }, { clean: false }),
+    controller.adoptSavedFile(
+      { ...saved, id: 'saved-file', name: 'Saved.docx' },
+      { clean: false, receipt: saved.receipt },
+    ),
   ).toBe(true)
   expect(controller.doc?.fileName).toBe('Saved.docx')
   expect(controller.hasUnsavedChanges).toBe(true)
@@ -185,11 +189,21 @@ it('Docs saved adoption rejects another document and disposed responses', async 
   const saved = await serialize()
   await controller.resetFile()
   flushSync()
-  expect(controller.adoptSavedFile({ ...saved, id: 'wrong-file', name: 'Wrong.docx' })).toBe(false)
+  expect(
+    controller.adoptSavedFile(
+      { ...saved, id: 'wrong-file', name: 'Wrong.docx' },
+      { receipt: saved.receipt },
+    ),
+  ).toBe(false)
   expect(controller.doc?.fileName).not.toBe('Wrong.docx')
   const next = await serialize()
   dispose()
-  expect(controller.adoptSavedFile({ ...next, id: 'closed-file', name: 'Closed.docx' })).toBe(false)
+  expect(
+    controller.adoptSavedFile(
+      { ...next, id: 'closed-file', name: 'Closed.docx' },
+      { receipt: next.receipt },
+    ),
+  ).toBe(false)
 })
 
 it('Docs prepared import installs enriched content before its clean baseline', async () => {
@@ -299,17 +313,15 @@ it('Docs prepared import wins over the blank bootstrap', async () => {
   expect(controller.editor.getText()).toBe('Prepared wins')
 })
 
-it('Docs scoped replacement generations preserve legacy AI invalidation', async () => {
+it('Docs scoped replacement generations stay with their editor', async () => {
   const first = runtime()
   const second = runtime()
   await vi.waitFor(() => expect(first.controller.doc && second.controller.doc).toBeTruthy())
   const firstGeneration = currentDocGeneration(first.controller.editor)
   const secondGeneration = currentDocGeneration(second.controller.editor)
-  const legacyGeneration = currentDocGeneration()
   await first.controller.resetFile()
   expect(currentDocGeneration(first.controller.editor)).toBeGreaterThan(firstGeneration)
   expect(currentDocGeneration(second.controller.editor)).toBe(secondGeneration)
-  expect(currentDocGeneration()).toBeGreaterThan(legacyGeneration)
 })
 
 it('Docs external links open without an opener or referrer', async () => {

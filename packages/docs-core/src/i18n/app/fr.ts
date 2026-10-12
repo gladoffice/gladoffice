@@ -143,7 +143,6 @@ export const fr = {
     'Définissez les mots de passe d’ouverture et de modification, les restrictions de modification et les options de confidentialité ; appliqué à l’enregistrement',
   appOptional: '(facultatif)',
   appOptionalBlank: '(facultatif)',
-  appProtectOpenPwd: 'Mot de passe pour ouvrir ce document',
   appProtectModifyPwd: 'Mot de passe pour modifier ce document',
   appProtectPwdKeepHint:
     'Un mot de passe existant s’affiche sous forme de points : laissez-le inchangé pour le conserver, ou videz le champ pour le supprimer',
@@ -167,8 +166,6 @@ export const fr = {
   appWrongPassword: 'Mot de passe incorrect',
   appProtectFailed: 'Impossible de mettre à jour les paramètres de protection : {error}',
   appPasswordFailed: 'Impossible de vérifier le mot de passe : {error}',
-  appProtectPasswordUnavailable:
-    'Le chiffrement par mot de passe n’est pas disponible pour ce document.',
   appCompareFailed: 'Échec de la comparaison : {error}',
   appCompareResult: 'Résultats de la comparaison',
   appCompareWithPrefix: 'Comparé avec ',

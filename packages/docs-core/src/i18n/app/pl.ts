@@ -142,7 +142,6 @@ export const pl = {
     'Ustaw hasła otwierania i modyfikacji, ograniczenia edycji oraz opcje prywatności; zastosowane przy zapisie',
   appOptional: '(opcjonalne)',
   appOptionalBlank: '(opcjonalne)',
-  appProtectOpenPwd: 'Hasło do otwarcia tego dokumentu',
   appProtectModifyPwd: 'Hasło do modyfikacji tego dokumentu',
   appProtectPwdKeepHint:
     'Istniejące hasło jest wyświetlane jako kropki: pozostaw bez zmian, aby je zachować, lub wyczyść pole, aby je usunąć',
@@ -165,7 +164,6 @@ export const pl = {
   appWrongPassword: 'Nieprawidłowe hasło',
   appProtectFailed: 'Nie udało się zaktualizować ustawień ochrony: {error}',
   appPasswordFailed: 'Nie udało się zweryfikować hasła: {error}',
-  appProtectPasswordUnavailable: 'Szyfrowanie hasłem jest niedostępne dla tego dokumentu.',
   appCompareFailed: 'Porównanie nie powiodło się: {error}',
   appCompareResult: 'Wyniki porównania',
   appCompareWithPrefix: 'W porównaniu z ',

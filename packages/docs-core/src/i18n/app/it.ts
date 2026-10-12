@@ -141,7 +141,6 @@ export const it = {
     'Imposta le password di apertura e modifica, le limitazioni di modifica e le opzioni di privacy; applicato al salvataggio',
   appOptional: '(facoltativa)',
   appOptionalBlank: '(facoltativa)',
-  appProtectOpenPwd: 'Password per aprire questo documento',
   appProtectModifyPwd: 'Password per modificare questo documento',
   appProtectPwdKeepHint:
     'Una password esistente è mostrata come puntini: lasciala invariata per mantenerla o svuota il campo per rimuoverla',
@@ -165,8 +164,6 @@ export const it = {
   appWrongPassword: 'Password errata',
   appProtectFailed: 'Impossibile aggiornare le impostazioni di protezione: {error}',
   appPasswordFailed: 'Impossibile verificare la password: {error}',
-  appProtectPasswordUnavailable:
-    'La crittografia con password non è disponibile per questo documento.',
   appCompareFailed: 'Confronto non riuscito: {error}',
   appCompareResult: 'Risultati del confronto',
   appCompareWithPrefix: 'Rispetto a ',

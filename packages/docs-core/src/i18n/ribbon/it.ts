@@ -851,8 +851,6 @@ export const it = {
   ribbonNewTabTip: 'Nuova scheda: apri il documento corrente in una nuova scheda',
   ribbonSplit: 'Dividi',
   ribbonSplitTip: "Dividi l'editor in due riquadri che scorrono in modo indipendente",
-  ribbonSwitchTabs: 'Cambia scheda',
-  ribbonSwitchTabsTip: "Passa a un'altra scheda",
   ribbonGroupWindow: 'Finestra',
   ribbonSelect: 'Seleziona',
   ribbonSelectTip: 'Seleziona: esci dal disegno e torna alla modifica del testo',

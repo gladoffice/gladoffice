@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { shapePreviewBox, shapePreviewPath } from '../renderer/insert-shape-gallery'
+  import { shapePreviewBox, shapePreviewPath } from '@gladoffice/ui/shape-library'
   let { prst, size = 18 }: { prst: string; size?: number } = $props()
   const box = $derived(shapePreviewBox(prst, size))
   const d = $derived(shapePreviewPath(prst, box.w, box.h))

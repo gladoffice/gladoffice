@@ -144,7 +144,6 @@ export const nl = {
     'Stel wachtwoorden voor openen en wijzigen, bewerkingsbeperkingen en privacyopties in; toegepast bij opslaan',
   appOptional: '(optioneel)',
   appOptionalBlank: '(optioneel)',
-  appProtectOpenPwd: 'Wachtwoord om dit document te openen',
   appProtectModifyPwd: 'Wachtwoord om dit document te wijzigen',
   appProtectPwdKeepHint:
     'Een bestaand wachtwoord wordt als stippen weergegeven: laat het ongewijzigd om het te behouden, of maak het veld leeg om het te verwijderen',
@@ -168,8 +167,6 @@ export const nl = {
   appWrongPassword: 'Onjuist wachtwoord',
   appProtectFailed: 'Kan de beveiligingsinstellingen niet bijwerken: {error}',
   appPasswordFailed: 'Kan het wachtwoord niet controleren: {error}',
-  appProtectPasswordUnavailable:
-    'Versleuteling met een wachtwoord is niet beschikbaar voor dit document.',
   appCompareFailed: 'Vergelijken mislukt: {error}',
   appCompareResult: 'Vergelijkingsresultaten',
   appCompareWithPrefix: 'Vergeleken met ',

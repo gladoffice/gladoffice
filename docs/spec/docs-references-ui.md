@@ -7,9 +7,9 @@ render in Svelte. The existing `ReferencesTab` React export becomes a thin mount
 adapter. The UI imports framework-free editor/engine operations and the shared
 Svelte dialog; it does not import React, legacy ribbon UI or shared React pickers.
 The new surface preserves the current ribbon groups and existing translated labels.
-No AI control or external request is introduced. Zotero remains hidden in the browser
-through `zoteroAvailable=false`; an explicitly supplied host callback serves the
-existing desktop command path, and tests use a fake callback without network access.
+No AI control or external request is introduced. There is no Zotero group: GladOffice
+is a browser app and cannot reach Zotero's word-processor bridge (owner decision,
+2026-10-12). Zotero fields already in a DOCX still render and save unchanged.
 
 Table of Contents uses the existing heading collector and generated TOC fields.
 Page numbers are included only when their count matches the heading entries.
@@ -37,9 +37,6 @@ names, focus trapping, Escape/backdrop cancellation and focus restoration. Switc
 among all 21 UI languages preserves focused controls, selected options and drafts.
 Ribbon messages (an empty index, missing headings or sources) go to the status line,
 never a native alert.
-Zotero guards all five commands, blocks note fields the existing bridge cannot see,
-prevents duplicate requests, reports existing translated host errors and ignores late
-feedback after disposal, document replacement, visibility or permission loss.
 References operations target the main document's schema. An active textbox,
 header/footer or other subeditor disables these controls and pending submissions;
 the UI never silently writes the main body while a different editor has focus.
@@ -47,15 +44,13 @@ the UI never silently writes the main body while a different editor has focus.
 ## Integration
 
 `ReferencesTab` retains every existing prop and adds optional `canEdit`, `readOnly`,
-`documentKey`, `activeEditor`, `onZoteroCommand` and `onAlert` props. The parent supplies its current
+`documentKey`, `activeEditor` and `onAlert` props. The parent supplies its current
 document identity as `documentKey`, `readMode` as `readOnly`, and its body-editing
 permission as `canEdit`. The current `hasDoc={canEdit}` call remains compatible.
 Pass Ribbon's `ed` (`sub ?? editor`) as the optional `activeEditor`; omitting it means
 the main editor owns the current selection. `doc?.parsed` supplies a stable document
 key across save metadata changes.
-The React adapter supplies the existing desktop Zotero host when no override is
-provided. A directly mounted Svelte References requires an explicit Zotero callback
-before showing the group. The existing Ribbon dropdown owner remains authoritative.
+The existing Ribbon dropdown owner remains authoritative.
 
 Acceptance criteria:
 
@@ -74,7 +69,5 @@ Acceptance criteria:
 - `Docs Svelte References preserves each dialog across same-document prop updates`
 - `Docs Svelte References preserves dialog drafts focus and selections across all languages`
 - `Docs Svelte References traps focus cancels dialogs and ignores composition Enter`
-- `Docs Svelte References preserves Zotero visibility commands and note-field safeguards`
-- `Docs Svelte References fences late Zotero feedback and permits retry after failure`
 - `Docs References fields sources and notes persist through save and reopen`
 - `Docs References commands stay disabled in a protected document`

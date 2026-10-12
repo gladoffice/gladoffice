@@ -146,8 +146,6 @@ function ribbonView(editor: Editor, onFind = noop) {
     pickImage: async () => null,
     windowCommands: {
       openNew: async () => {},
-      list: async () => [],
-      focus: async () => {},
     },
   })
 }

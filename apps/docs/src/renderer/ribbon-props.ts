@@ -5,11 +5,7 @@ import type { Lang } from '@gladoffice/i18n'
 import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import type { InkTool } from '@gladoffice/docs-core/editor/ink'
 import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
-import type {
-  PickImageResult,
-  ZoteroCommand,
-  ZoteroCommandResult,
-} from '@gladoffice/docs-core/shared/ipc'
+import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
 import type {
   Block,
   CustomNumberingLevel,
@@ -50,7 +46,6 @@ export interface RibbonProps {
   onDropdownChange?: (value: string | null) => void
   pickImage: () => Promise<PickImageResult | null>
   windowCommands: WindowCommands
-  onZoteroCommand?: (command: ZoteroCommand) => Promise<ZoteroCommandResult>
   onError?: (error: unknown) => void
   /** Ribbon messages (an empty index, missing headings) for the status line */
   onAlert?: (message: string) => void
@@ -131,9 +126,6 @@ export interface RibbonProps {
   /** References → footnotes / endnotes / citations */
   onInsertNote: (kind: 'footnote' | 'endnote') => void
   sources: SourceInfo[]
-  /** footnotes/endnotes hold Zotero citation fields the bridge cannot see yet */
-  zoteroNoteFields?: boolean
-  zoteroAvailable?: boolean
   onAddSource: (source: SourceInfo) => void
   /** TOC page-number backfill: docHeadings in document order → real page numbers (null when not computable) */
   headingPages?: () => number[] | null

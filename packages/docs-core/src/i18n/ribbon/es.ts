@@ -849,8 +849,6 @@ export const es = {
   ribbonSplit: 'Dividir',
   ribbonSplitTip:
     'Dividir: separar el área de edición en dos paneles con desplazamiento independiente',
-  ribbonSwitchTabs: 'Cambiar de pestaña',
-  ribbonSwitchTabsTip: 'Cambiar a otra pestaña',
   ribbonGroupWindow: 'Ventana',
   ribbonSelect: 'Seleccionar',
   ribbonSelectTip: 'Seleccionar: salir del dibujo y volver a la edición de texto',

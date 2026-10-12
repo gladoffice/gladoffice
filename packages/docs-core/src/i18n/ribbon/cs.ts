@@ -835,8 +835,6 @@ export const cs = {
   ribbonNewTabTip: 'Nová karta: otevřít aktuální dokument na nové kartě',
   ribbonSplit: 'Rozdělit',
   ribbonSplitTip: 'Rozdělit editor na dvě nezávisle posouvatelná podokna',
-  ribbonSwitchTabs: 'Přepnout karty',
-  ribbonSwitchTabsTip: 'Přepnout na jinou kartu',
   ribbonGroupWindow: 'Okno',
   ribbonSelect: 'Vybrat',
   ribbonSelectTip: 'Vybrat: ukončit kreslení a vrátit se k úpravám textu',

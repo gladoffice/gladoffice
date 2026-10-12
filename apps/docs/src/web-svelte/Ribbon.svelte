@@ -693,7 +693,6 @@
           readOnly={props.readMode}
           {dropdown}
           {setDropdown}
-          zoteroAvailable={props.zoteroAvailable && !!props.onZoteroCommand}
         />
       {:else if tab === 'review'}
         <Review

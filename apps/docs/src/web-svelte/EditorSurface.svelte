@@ -1,43 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { Editor, type EditorOptions } from '@tiptap/core'
-  import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
-  import { bindDocsHost, type DocsHost } from '@gladoffice/docs-core/host'
+  import type { Editor } from '@tiptap/core'
 
-  let {
-    host,
-    options = {},
-    editor: suppliedEditor,
-    onReady,
-  }: {
-    host: DocsHost
-    options?: Partial<EditorOptions>
-    /** A borrowed editor is mounted here; its controller owns destruction. */
-    editor?: Editor
-    onReady: (editor: Editor) => void
-  } = $props()
+  /** Mounts the controller's editor here; the controller owns its host binding and destruction. */
+  let { editor }: { editor: Editor } = $props()
 
   let element: HTMLDivElement
   onMount(() => {
-    const editor =
-      suppliedEditor ??
-      new Editor({
-        ...options,
-        element,
-        extensions: options.extensions ?? editorExtensions,
-      })
-    if (suppliedEditor) {
-      suppliedEditor.unmount()
-      suppliedEditor.mount(element)
-    }
-    const releaseHost = bindDocsHost(editor, host)
-    onReady(editor)
-    return () => {
-      releaseHost()
-      if (suppliedEditor) editor.unmount()
-      else editor.destroy()
-    }
+    editor.unmount()
+    editor.mount(element)
+    return () => editor.unmount()
   })
 </script>
 

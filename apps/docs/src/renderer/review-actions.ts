@@ -356,10 +356,11 @@ export function clearInks(ctx: ReviewContext): void {
 
 /** Compare: pick a second .docx and diff it against the open document */
 export async function compareWithFile(ctx: ReviewContext): Promise<void> {
-  if (!ctx.doc) return
+  const editor = ctx.editor
+  if (!ctx.doc || !editor) return
   // a result for a document replaced meanwhile is dropped
-  const generation = currentDocGeneration(ctx.editor)
-  const current = () => !ctx.editor?.isDestroyed && currentDocGeneration(ctx.editor) === generation
+  const generation = currentDocGeneration(editor)
+  const current = () => !editor.isDestroyed && currentDocGeneration(editor) === generation
   try {
     const other = await ctx.pickComparisonFile()
     if (!other || !current()) return

@@ -835,8 +835,6 @@ export const vi = {
   ribbonNewTabTip: 'Tab mới: mở tài liệu hiện tại trong một tab mới',
   ribbonSplit: 'Tách',
   ribbonSplitTip: 'Chia trình soạn thảo thành hai ngăn cuộn độc lập',
-  ribbonSwitchTabs: 'Chuyển tab',
-  ribbonSwitchTabsTip: 'Chuyển sang tab khác',
   ribbonGroupWindow: 'Cửa sổ',
   ribbonSelect: 'Chọn',
   ribbonSelectTip: 'Chọn: thoát khỏi chế độ vẽ và quay lại chỉnh sửa văn bản',

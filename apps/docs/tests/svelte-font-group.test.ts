@@ -73,6 +73,14 @@ function ui(overrides: Partial<FontGroupProps> = {}) {
     setDropdown: (update: (old: string | null) => string | null) => {
       props.dropdown = update(props.dropdown ?? null)
     },
+    penColor: 'FF0000',
+    onPenColorChange: (color: string | null) => {
+      props.penColor = color
+    },
+    penHighlight: 'yellow',
+    onPenHighlightChange: (highlight: string) => {
+      props.penHighlight = highlight
+    },
     ...overrides,
   })
   const target = document.body.appendChild(document.createElement('div'))

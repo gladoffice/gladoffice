@@ -7,7 +7,6 @@
   import { hashProtectionPassword, verifyProtectionPassword } from '@gladoffice/docx-engine'
   import {
     KEEP_PASSWORD as KEEP,
-    PASSWORD_ENCRYPTION_UNAVAILABLE,
     MODE_LABEL_KEYS,
     PROTECTION_MODES,
     type ProtectionMode,
@@ -18,7 +17,6 @@
   import PasswordInput from './PasswordInput.svelte'
   import FieldError from './FieldError.svelte'
   let {
-    encrypted = false,
     writeProtection,
     protection,
     removePersonalInfo,
@@ -31,14 +29,12 @@
   }: ProtectDialogProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
   const initial = untrack(() => ({
-    encrypted,
     writeProtection,
     protection,
     removePersonalInfo,
     documentKey,
   }))
-  const securitySignature = () =>
-    JSON.stringify([encrypted, writeProtection, protection, removePersonalInfo])
+  const securitySignature = () => JSON.stringify([writeProtection, protection, removePersonalInfo])
   const initialSignature = untrack(securitySignature)
   const stale = $derived(
     documentKey !== initial.documentKey || securitySignature() !== initialSignature,
@@ -46,8 +42,6 @@
   const hadModifyPwd = !!initial.writeProtection?.hash
   const wasEnforced = !!initial.protection?.enforced
   const locked = wasEnforced && !!initial.protection?.hash
-  let openPwd = $state(initial.encrypted ? KEEP : '')
-  let openPwd2 = $state(initial.encrypted ? KEEP : '')
   let modifyPwd = $state(hadModifyPwd ? KEEP : '')
   let modifyPwd2 = $state(hadModifyPwd ? KEEP : '')
   let protectOn = $state(wasEnforced)
@@ -61,7 +55,6 @@
   let removePersonal = $state(initial.removePersonalInfo)
   let errorKey = $state<'' | 'appEncMismatch' | 'appWrongPassword'>('')
   let failure = $state('')
-  let encryptionUnavailable = $state(false)
   let busy = $state(false)
   let cancelled = $state(false)
   let disposed = false
@@ -74,7 +67,6 @@
   function clearError() {
     errorKey = ''
     failure = ''
-    encryptionUnavailable = false
   }
   function cancel() {
     if (cancelled) return
@@ -91,7 +83,7 @@
   })
   async function submit() {
     if (disabled || disposed) return
-    if (openPwd !== openPwd2 || modifyPwd !== modifyPwd2) {
+    if (modifyPwd !== modifyPwd2) {
       errorKey = 'appEncMismatch'
       return
     }
@@ -101,8 +93,6 @@
     busy = true
     try {
       const result: ProtectDialogResult = {}
-      if (openPwd !== (initial.encrypted ? KEEP : ''))
-        result.openPassword = openPwd === '' ? null : openPwd
       if (modifyPwd !== (hadModifyPwd ? KEEP : '')) {
         const recommended = initial.writeProtection?.recommended ? { recommended: true } : {}
         result.writeProtection =
@@ -142,14 +132,7 @@
       if (removePersonal !== initial.removePersonalInfo) result.removePersonalInfo = removePersonal
       if (current()) await onApply(result)
     } catch (error) {
-      if (current()) {
-        encryptionUnavailable =
-          typeof error === 'object' &&
-          error !== null &&
-          'code' in error &&
-          error.code === PASSWORD_ENCRYPTION_UNAVAILABLE
-        failure = error instanceof Error ? error.message : String(error)
-      }
+      if (current()) failure = error instanceof Error ? error.message : String(error)
     } finally {
       if (!disposed) busy = false
     }
@@ -165,43 +148,6 @@
 <Dialog label={t('appProtectTitle')} class="protect-dialog gs-form" onClose={cancel} {returnFocus}>
   <p class="modal-desc">{t('appProtectDesc')}</p>
   <h3 class="protect-section-title">{t('appProtectSecurity')}</h3>
-  <div class="fld-row">
-    <label class="fld"
-      >{t('appProtectOpenPwd')} <span class="fld-opt">{t('appOptional')}</span>
-      <PasswordInput
-        value={openPwd}
-        {lang}
-        {disabled}
-        maxLength={255}
-        hideReveal={openPwd === KEEP}
-        onChange={(value) => {
-          if (!disabled) {
-            openPwd = value
-            clearError()
-          }
-        }}
-        onKeyDown={enter}
-      />
-    </label>
-    <label class="fld"
-      >{t('appEncConfirmLabel')}
-      <PasswordInput
-        value={openPwd2}
-        {lang}
-        {disabled}
-        maxLength={255}
-        invalid={errorKey === 'appEncMismatch'}
-        hideReveal={openPwd2 === KEEP}
-        onChange={(value) => {
-          if (!disabled) {
-            openPwd2 = value
-            clearError()
-          }
-        }}
-        onKeyDown={enter}
-      />
-    </label>
-  </div>
   <div class="fld-row">
     <label class="fld"
       >{t('appProtectModifyPwd')} <span class="fld-opt">{t('appOptional')}</span>
@@ -239,7 +185,7 @@
       />
     </label>
   </div>
-  {#if initial.encrypted || hadModifyPwd}<p class="fld-hint">{t('appProtectPwdKeepHint')}</p>{/if}
+  {#if hadModifyPwd}<p class="fld-hint">{t('appProtectPwdKeepHint')}</p>{/if}
   <h3 class="protect-section-title">{t('appProtectSectionTitle')}</h3>
   <label class="protect-check"
     ><input
@@ -324,11 +270,7 @@
     /><span class="ctl" aria-hidden="true"></span>{t('appProtectRemovePersonal')}</label
   >
   {#if errorKey}<FieldError>{t(errorKey)}</FieldError>{/if}
-  {#if failure || encryptionUnavailable}<FieldError
-      >{t('appProtectFailed', {
-        error: encryptionUnavailable ? t('appProtectPasswordUnavailable') : failure,
-      })}</FieldError
-    >{/if}
+  {#if failure}<FieldError>{t('appProtectFailed', { error: failure })}</FieldError>{/if}
   <div class="modal-actions">
     <button onclick={cancel}>{t('appCancel')}</button><button
       class="btn-primary"

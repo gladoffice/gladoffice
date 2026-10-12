@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
+  import { closeMenuOnEscape } from '../renderer/ribbon-focus'
   import { tick, type Snippet, type ComponentProps } from 'svelte'
   import Icon from './PageRibbonIcon.svelte'
   let {
@@ -38,14 +39,7 @@
   } = $props()
   let panel = $state<HTMLDivElement>()
   async function keydown(event: KeyboardEvent) {
-    if (event.isComposing) return
-    if (event.key === 'Escape' && open) {
-      event.preventDefault()
-      event.stopPropagation()
-      onClose()
-      button?.focus()
-      return
-    }
+    if (event.isComposing || closeMenuOnEscape(event, open, onClose, button)) return
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key) || disabled) return
     if (
       event.target instanceof HTMLInputElement ||

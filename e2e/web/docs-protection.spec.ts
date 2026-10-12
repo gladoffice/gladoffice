@@ -7,42 +7,6 @@ import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from '.
 
 const MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-test('Docs protection host failure keeps the dialog open without partial settings', async ({
-  page,
-}, info) => {
-  await fallbackFileApis(page)
-  await page.goto('/')
-  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Atomic protection</w:t></w:r></w:p>' })
-  await dropFile(page, 'Atomic-protection.docx', Buffer.from(bytes), MIME)
-  const frame = await editor(page, 'docs')
-  // the browser cannot encrypt a DOCX: an open password always fails
-  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
-  await frame.getByRole('button', { name: 'Protect Document', exact: true }).click()
-  const dialog = frame.locator('.protect-dialog')
-  await dialog.locator('input[type="password"]').nth(0).fill('open-password')
-  await dialog.locator('input[type="password"]').nth(1).fill('open-password')
-  await dialog
-    .getByRole('checkbox', { name: 'Restrict editing', exact: true })
-    .locator('..')
-    .click()
-  await dialog.getByRole('radio', { name: 'Read only', exact: true }).locator('..').click()
-  await dialog
-    .getByRole('checkbox', {
-      name: 'Remove author and organization metadata from this file on save',
-      exact: true,
-    })
-    .locator('..')
-    .click()
-  await dialog.getByRole('button', { name: 'OK', exact: true }).click()
-  await expect(dialog.getByRole('alert')).toContainText('Password encryption is unavailable')
-  await expect(frame.locator('.editor-scroll .tiptap')).toHaveAttribute('contenteditable', 'true')
-  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
-  const saved = await saveDownload(page, info, 'atomic-protection.docx')
-  const parsed = await parseDocx(saved.bytes)
-  expect(parsed.protection).toBeNull()
-  expect(parsed.removePersonalInfo).not.toBe(true)
-})
-
 test('Docs protection restrictions and privacy persist through save and reopen', async ({
   page,
 }, info) => {

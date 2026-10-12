@@ -122,7 +122,9 @@ it('Markdown sessions serialize live metadata and reopen recovery as Markdown', 
   expect(view.session.dirty).toBe(true)
   const restored = harness()
   await restored.session.open(recovery.file)
-  expect(restored.session.snapshot()?.source.id).not.toBe(view.session.snapshot()?.source.id)
+  expect(restored.editor.getJSON().attrs?.markdownId).not.toBe(
+    view.editor.getJSON().attrs?.markdownId,
+  )
   expect((await captured(restored)).file.bytes).toEqual(recovery.file.bytes)
   expect(restored.editor.getText()).toContain('Edited Quote')
   expect(fetch).not.toHaveBeenCalled()
@@ -148,7 +150,6 @@ it('Markdown sessions adopt saved identity without cleaning later edits', async 
   const saved: OfficeFile = { ...first.file, id: 'saved-id', name: 'renamed.md', lastModified: 99 }
   view.editor.commands.insertContentAt(1, 'Later ')
   expect(view.session.adoptSaved(saved, first.receipt)).toBe(true)
-  expect(view.session.snapshot()?.file).toEqual(saved)
   expect(view.session.dirty).toBe(true)
   const later = await captured(view)
   expect(later.file.id).toBe('saved-id')
@@ -169,7 +170,7 @@ it('Markdown background captures preserve an earlier save receipt', async () => 
   for (let i = 0; i < 6; i++) await captured(view)
   expect(view.session.adoptSaved({ ...pending.file, name: 'new.md' }, pending.receipt)).toBe(true)
   expect(view.session.dirty).toBe(true)
-  expect(view.session.snapshot()?.file.name).toBe('new.md')
+  expect((await captured(view)).file.name).toBe('new.md')
 })
 
 it('Markdown sessions reject mismatched, foreign and out-of-order save receipts', async () => {
@@ -190,22 +191,6 @@ it('Markdown sessions reject mismatched, foreign and out-of-order save receipts'
   expect(view.session.adoptSaved(later.file, later.receipt)).toBe(false)
 })
 
-it('Markdown sessions expose copied source and enriched document snapshots', async () => {
-  const view = harness()
-  await view.session.open(file('```js\noriginal()\n```\n'))
-  const first = view.session.snapshot()!
-  expect(first.document.attrs?.markdownId).toBe(first.source.id)
-  expect(first.document.content?.[0].attrs?.markdown.attrs.language).toBe('js')
-  first.file.bytes.fill(0)
-  first.source.frontmatter = 'mutated'
-  first.document.content = []
-  const current = view.session.snapshot()!
-  expect(current.file.bytes.some((byte) => byte !== 0)).toBe(true)
-  expect(current.source.frontmatter).toBe('')
-  expect(current.document.content).toHaveLength(1)
-  expect(view.session.dirty).toBe(false)
-})
-
 it('Markdown sessions refuse unsupported saves and recovery without changing the baseline', async () => {
   const view = harness()
   const original = file()
@@ -216,10 +201,7 @@ it('Markdown sessions refuse unsupported saves and recovery without changing the
   expect(save).not.toHaveProperty('file')
   expect(save).not.toHaveProperty('receipt')
   expect(await view.session.serialize()).toEqual(save)
-  expect(view.session.snapshot()?.file).toEqual(original)
-  expect(
-    view.session.snapshot()?.document.content?.some((node) => node.type === 'docProtected'),
-  ).toBe(true)
+  expect(view.editor.getJSON().content?.some((node) => node.type === 'docProtected')).toBe(true)
   expect(view.session.dirty).toBe(true)
 })
 
@@ -287,7 +269,6 @@ it('Markdown sessions invalidate pending work on disposal', async () => {
   expect(await pending).toMatchObject({ ok: false, reason: 'disposed' })
   expect(view.session.adoptSaved(previous.file, previous.receipt)).toBe(false)
   expect(await view.session.open(file())).toMatchObject({ ok: false, reason: 'disposed' })
-  expect(view.session.snapshot()).toBeNull()
   expect(view.session.dirty).toBe(false)
   view.session.dispose()
 
@@ -327,7 +308,7 @@ it('Markdown sessions require metadata and a settled current editor before captu
   const invalid = harness()
   invalid.readDocument.mockReturnValue({ type: 'doc', content: [] })
   expect(await invalid.session.open(file())).toMatchObject({ ok: false, reason: 'diagnostics' })
-  expect(invalid.session.snapshot()).toBeNull()
+  expect(await invalid.session.serialize()).toMatchObject({ ok: false, reason: 'not-ready' })
 })
 
 it('Markdown sessions propagate current failures and suppress obsolete rejections', async () => {
@@ -337,7 +318,7 @@ it('Markdown sessions propagate current failures and suppress obsolete rejection
   await view.session.open(file())
   importFile.mockRejectedValueOnce(new Error('Current failure'))
   await expect(view.session.open(file())).rejects.toThrow('Current failure')
-  expect(view.session.snapshot()?.document.content).toHaveLength(1)
+  expect(view.readDocument()?.content).toHaveLength(1)
   expect((await captured(view)).file.name).toBe('notes.md')
   importFile.mockImplementationOnce(() => delayed.promise)
   const old = view.session.open(file())

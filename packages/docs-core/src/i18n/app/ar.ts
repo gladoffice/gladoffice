@@ -137,7 +137,6 @@ export const ar = {
     'عيّن كلمات مرور الفتح والتعديل وقيود التحرير وخيارات الخصوصية؛ يُطبَّق عند الحفظ',
   appOptional: '(اختيارية)',
   appOptionalBlank: '(اختيارية)',
-  appProtectOpenPwd: 'كلمة مرور لفتح هذا المستند',
   appProtectModifyPwd: 'كلمة مرور لتعديل هذا المستند',
   appProtectPwdKeepHint:
     'تظهر كلمة المرور الحالية كنقاط: اتركها دون تغيير للاحتفاظ بها، أو امسح الحقل لإزالتها',
@@ -158,7 +157,6 @@ export const ar = {
   appWrongPassword: 'كلمة المرور غير صحيحة',
   appProtectFailed: 'تعذّر تحديث إعدادات الحماية: {error}',
   appPasswordFailed: 'تعذّر التحقق من كلمة المرور: {error}',
-  appProtectPasswordUnavailable: 'التشفير بكلمة مرور غير متاح لهذا المستند.',
   appCompareFailed: 'فشلت المقارنة: {error}',
   appCompareResult: 'نتائج المقارنة',
   appCompareWithPrefix: 'مقارنةً بـ ',

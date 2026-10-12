@@ -139,7 +139,6 @@ export const hi = {
     'खोलने/संशोधित करने के पासवर्ड, संपादन प्रतिबंध और गोपनीयता विकल्प सेट करें; सहेजने पर लागू',
   appOptional: '(वैकल्पिक)',
   appOptionalBlank: '(वैकल्पिक)',
-  appProtectOpenPwd: 'इस दस्तावेज़ को खोलने का पासवर्ड',
   appProtectModifyPwd: 'इस दस्तावेज़ को संशोधित करने का पासवर्ड',
   appProtectPwdKeepHint:
     'मौजूदा पासवर्ड बिंदुओं के रूप में दिखता है: बनाए रखने के लिए उसे वैसा ही छोड़ें, या हटाने के लिए फ़ील्ड खाली करें',
@@ -161,7 +160,6 @@ export const hi = {
   appWrongPassword: 'गलत पासवर्ड',
   appProtectFailed: 'सुरक्षा सेटिंग्स अपडेट नहीं की जा सकीं: {error}',
   appPasswordFailed: 'पासवर्ड सत्यापित नहीं किया जा सका: {error}',
-  appProtectPasswordUnavailable: 'इस दस्तावेज़ के लिए पासवर्ड एन्क्रिप्शन उपलब्ध नहीं है।',
   appCompareFailed: 'तुलना विफल: {error}',
   appCompareResult: 'तुलना परिणाम',
   appCompareWithPrefix: 'इससे तुलना: ',

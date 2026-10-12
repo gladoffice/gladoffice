@@ -834,8 +834,6 @@ export const ar = {
   ribbonNewTabTip: 'علامة تبويب جديدة: فتح المستند الحالي في علامة تبويب جديدة',
   ribbonSplit: 'انقسام',
   ribbonSplitTip: 'انقسام: تقسيم منطقة التحرير إلى جزأين علوي وسفلي يمكن تمريرهما بشكل مستقل',
-  ribbonSwitchTabs: 'تبديل علامات التبويب',
-  ribbonSwitchTabsTip: 'التبديل إلى علامة تبويب أخرى',
   ribbonGroupWindow: 'نافذة',
   ribbonSelect: 'تحديد',
   ribbonSelectTip: 'تحديد: الخروج من الرسم والعودة إلى تحرير النص',

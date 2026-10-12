@@ -11,13 +11,15 @@ without losing drafts, focused inputs, selection or reveal state.
 
 Protect Document produces the existing sparse `ProtectDialogResult`: undefined
 means unchanged, null removes a setting and a value updates it. Keep the password
-to open and its confirmation, password to modify and its confirmation, all four
+to modify and its confirmation, all four
 editing restrictions (tracked changes, comments, read only and forms), optional
 restriction password and privacy flag. Existing unknown passwords remain masked
 sentinels until edited. Removing a modify password preserves read-only recommendation.
 Changing a password-protected restriction verifies the current password; changing
 only its mode retains the existing hash. Existing engine hashing and verification
 remain authoritative. The UI adds no encryption implementation or provider request.
+There is no password to open: the browser cannot write an encrypted DOCX, so the
+fields were removed (owner decision, 2026-10-12).
 
 Confirmation mismatches and incorrect unlock passwords block application and clear
 when the relevant fields change. Pending hashing locks the fields and prevents
@@ -44,11 +46,7 @@ parent lifetime, prompt identity and value. Error changes retain a prompt's
 request key; opening another prompt creates a new key. Cancellation and opening
 read-only invalidate requests synchronously, before a UI render. Document
 replacement and teardown invalidate every pending protection action.
-Protection changes commit together. The browser cannot write an encrypted DOCX, so
-any change to the password to open is refused whole: the dialog stays open with a
-translated error, without changing privacy, restrictions or dirty flags.
-Known unavailable-encryption failures retain a typed reason code, so both the
-error prefix and reason relabel when the UI language changes after a failed apply.
+Protection changes commit together.
 
 Acceptance criteria:
 
@@ -67,12 +65,9 @@ Acceptance criteria:
 - `Docs protection actions fence password verification after opening read-only`
 - `Docs protection actions ignore stale verification after document replacement or teardown`
 - `Docs protection actions commit all requested settings at once`
-- `Docs protection actions reject unsupported encryption without partial changes and permit retry`
 - `Docs protection actions allow removing configured editing restrictions`
 - `Docs Svelte protection awaits application and displays host failures without closing`
-- `Docs protection host failure keeps the dialog open without partial settings`
 - `Docs protection keeps the same document editable across adapter prop updates`
-- `Docs Svelte protection relabels unavailable encryption failures across all UI languages`
 
 The translated dialog error above is the only message, so the user never sees an
 untranslated alert first.
@@ -83,8 +78,7 @@ untranslated alert first.
 The getter reads current refs, including the file-action context's document/editor,
 read mode, security settings and the modify prompt. `lifetime` is a stable object
 for that parent. `ModifyPasswordPrompt` adds `requestKey: {}` when the prompt is
-opened; subsequent value/error updates spread the existing prompt and retain that key. `passwordFailureMessage` returns the existing translator's
-`appProtectPasswordUnavailable` label.
+opened; subsequent value/error updates spread the existing prompt and retain that key.
 
 Wire the modify-password prompt's `onSubmit` directly to `submitModifyPassword`,
 retaining its promise, and open-read-only to `cancelModifyPassword`. Wire Protect Document's `onApply`

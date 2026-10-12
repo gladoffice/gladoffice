@@ -829,8 +829,6 @@ export const th = {
   ribbonNewTabTip: 'แท็บใหม่: เปิดเอกสารปัจจุบันในแท็บใหม่',
   ribbonSplit: 'แยกหน้าต่าง',
   ribbonSplitTip: 'แยกหน้าต่าง: แบ่งพื้นที่แก้ไขเป็นสองบานบน-ล่างที่เลื่อนดูแยกกันได้',
-  ribbonSwitchTabs: 'สลับแท็บ',
-  ribbonSwitchTabsTip: 'สลับไปยังแท็บอื่น',
   ribbonGroupWindow: 'หน้าต่าง',
   ribbonSelect: 'เลือก',
   ribbonSelectTip: 'เลือก: ออกจากการวาดและกลับสู่การแก้ไขข้อความ',

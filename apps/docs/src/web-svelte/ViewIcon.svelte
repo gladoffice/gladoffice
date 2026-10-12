@@ -100,10 +100,5 @@
   {:else if kind === 'Split'}
     <rect x="3.02" y="3.02" width="9.96" height="9.96" rx="0.66" />
     <path d="M 3.02 8 h 9.96" stroke-width="1" />
-  {:else if kind === 'SwitchWindows'}
-    <rect x="3" y="6.08" width="6.93" height="6.16" rx="0.62" />
-    <path
-      d="M 5.69 6.08 v -1.54 a 0.77 0.77 0 0 1 0.77 -0.77 h 5.78 a 0.77 0.77 0 0 1 0.77 0.77 v 5.39 a 0.77 0.77 0 0 1 -0.77 0.77 h -2.31"
-    />
   {/if}
 </svg>

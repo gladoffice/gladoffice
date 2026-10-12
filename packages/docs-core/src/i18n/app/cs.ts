@@ -139,7 +139,6 @@ export const cs = {
     'Nastavte hesla pro otevření a úpravy, omezení úprav a možnosti ochrany osobních údajů; změny se použijí při uložení dokumentu',
   appOptional: '(nepovinné)',
   appOptionalBlank: '(nepovinné)',
-  appProtectOpenPwd: 'Heslo pro otevření tohoto dokumentu',
   appProtectModifyPwd: 'Heslo pro úpravy tohoto dokumentu',
   appProtectPwdKeepHint:
     'Existující heslo se zobrazuje jako tečky: ponechte je beze změny, chcete-li je zachovat, nebo pole vymažte, chcete-li je odebrat',
@@ -161,7 +160,6 @@ export const cs = {
   appWrongPassword: 'Nesprávné heslo',
   appProtectFailed: 'Nastavení zámku se nepodařilo aktualizovat: {error}',
   appPasswordFailed: 'Heslo se nepodařilo ověřit: {error}',
-  appProtectPasswordUnavailable: 'Šifrování heslem není pro tento dokument dostupné.',
   appCompareFailed: 'Porovnání se nezdařilo: {error}',
   appCompareResult: 'Výsledky porovnání',
   appCompareWithPrefix: 'Porovnáno s ',

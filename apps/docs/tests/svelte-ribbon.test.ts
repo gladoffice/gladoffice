@@ -88,8 +88,6 @@ function ui(overrides: Partial<RibbonProps> = {}) {
     pickImage: vi.fn().mockResolvedValue(null),
     windowCommands: {
       openNew: vi.fn().mockResolvedValue(undefined),
-      list: vi.fn().mockResolvedValue([]),
-      focus: vi.fn().mockResolvedValue(undefined),
     },
     onActionsChange: (value: RibbonActions | null) => {
       actions = value

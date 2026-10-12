@@ -43,7 +43,6 @@ export function captureDocumentSaveSnapshot(
       context.footnotes,
       context.endnotes,
       context.sources,
-      context.zoteroDocumentData,
       context.themeFonts,
       context.themeColors,
       context.protection,
@@ -67,12 +66,5 @@ export function documentSaveSnapshotsEqual(
     (a.draft && b.draft && a.draft.editor === b.draft.editor
       ? a.draft.body.eq(b.draft.body)
       : !b.draft?.dirty)
-  )
-}
-export function savedBytesEqual(first: Uint8Array, second: Uint8Array): boolean {
-  return (
-    first === second ||
-    (first.byteLength === second.byteLength &&
-      first.every((value, index) => value === second[index]))
   )
 }

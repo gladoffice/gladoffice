@@ -6,7 +6,7 @@ import type { DocsHost } from '../../src/web/host'
 export function testHost(overrides: Partial<DocsHost> = {}): DocsHost {
   return {
     initialFile: null,
-    register: () => () => {},
+    ready: () => () => {},
     onDirty: vi.fn(),
     onTitle: vi.fn(),
     requestSave: vi.fn(),

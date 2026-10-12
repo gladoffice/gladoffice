@@ -8,7 +8,6 @@ import type { OfficeFile } from '@gladoffice/platform'
 import {
   captureDocumentSaveSnapshot,
   documentSaveSnapshotsEqual,
-  savedBytesEqual,
   type DocumentSaveSnapshot,
   type DocumentSaveReceipt,
   type DocumentDraftSnapshot,
@@ -17,7 +16,7 @@ export type { DocumentSaveReceipt } from './document-save-snapshot'
 import type { Lang } from '@gladoffice/i18n'
 import type { DocsHost, DocsOpenFile } from '../web/host'
 import { DATE_LOCALES, translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-import { createZoomWheelClassifier } from '../../../../packages/ui/src/wheel-zoom'
+import { createZoomWheelClassifier } from '@gladoffice/ui/wheel-zoom'
 import { createDocumentTheme } from './document-preferences.svelte'
 import { applyParagraphStyle } from './style-actions'
 import { focusDocumentNow } from './ribbon-focus'
@@ -41,12 +40,7 @@ import {
   Slice as PmSlice,
 } from '@tiptap/pm/model'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
-import { wordRangeAtCaret } from '@gladoffice/docs-core/editor/comments'
-import {
-  setFieldInstr,
-  toggleAllFieldCodes,
-  type FieldRange,
-} from '@gladoffice/docs-core/editor/field-codes'
+import { toggleAllFieldCodes, type FieldRange } from '@gladoffice/docs-core/editor/field-codes'
 import { linkTarget } from '@gladoffice/docs-core/editor/link-actions'
 import { insertInlineField } from './inline-field-actions'
 import { markdownPasteHtml } from '@gladoffice/docs-core/editor/markdown-paste'
@@ -54,7 +48,6 @@ import { pasteTextSlice, singleCellPasteText } from '@gladoffice/docs-core/edito
 import {
   imageFilesFromDataTransfer,
   insertImageFilesAtCoords,
-  isImageFileDrag,
 } from '@gladoffice/docs-core/editor/image-drop'
 import {
   caretFontSlots,
@@ -76,7 +69,6 @@ import {
 import {
   DEFAULT_SECTION,
   applyPageNumType,
-  customLevelFromNumberingLevel,
   applySectionSettings,
   applySectionStartType,
   applyTitlePg,
@@ -103,7 +95,6 @@ import {
   type PictureWatermarkSpec,
   type WatermarkSpec,
 } from '@gladoffice/docx-engine'
-import { ZoteroDocumentController } from './zotero/controller'
 import { patchPendingSectPr, sectionIndexAtBlock } from '@gladoffice/docs-core/ai/pending-sections'
 import {
   insertHfField,
@@ -113,7 +104,7 @@ import {
 } from '@gladoffice/docs-core/editor/hf-editor'
 import type { HfAction, HfEditingInfo } from './header-footer-ui'
 import { hfCommitTarget, hfLinked, resolveHf, withHfLink, type HfSectionState } from './hf-sections'
-import { hfLayoutResolved, hfPhantomSpec, hfWithPhantom } from './hf-phantom'
+import { hfLayoutResolved, hfPhantomSpec } from './hf-phantom'
 import { EDIT_QUEUE_MAX, type DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
 import {
   addQueueAnchor,
@@ -159,26 +150,12 @@ import {
   type SectionHfHeights,
   type PageSlice,
 } from '@gladoffice/docs-core/pagination'
-import {
-  clearFloatShifts,
-  setPageGaps,
-  syncCutOverlays,
-  syncPageBorders,
-  syncPageSheets,
-} from '@gladoffice/docs-core/editor/pagination-gaps'
 import { pageMargins } from '@gladoffice/docs-core/page-margins'
-import { syncLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
-import {
-  MARKUP_AREA_W,
-  clearMarginAnnotations,
-  type MarginHandlers,
-} from '@gladoffice/docs-core/editor/margin-annotations'
+import { MARKUP_AREA_W, type MarginHandlers } from '@gladoffice/docs-core/editor/margin-annotations'
 import {
   hfHasPageField,
-  hfHasVisibleContent,
   hfReservedHeightPx,
   hfWithoutPageMarks,
-  hfStripGeom,
 } from '@gladoffice/docs-core/editor/hf-dom'
 import {
   cssFontFamily,
@@ -242,7 +219,7 @@ import {
   type TrackChangesStorage,
 } from '@gladoffice/docs-core/editor/revisions'
 import { initialMarkupMode, revisionHiddenIn } from '@gladoffice/docs-core/editor/revision-view'
-import { docBodyFont, docHasCjk, docLineFactor, docStyleCss, docThemeCss } from './doc-style-css'
+import { docHasCjk, docLineFactor, docStyleCss } from './doc-style-css'
 import { isDocDirty } from './doc-dirty'
 import {
   EMPTY_HF_VARIANTS,
@@ -272,14 +249,9 @@ import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
 import { clampDocsZoom, nextDocsZoom, stepDocsZoom, type ZoomFitMode } from './wheel-zoom'
 import {
   allocateListNumId as allocateListNumIdImpl,
-  addPictureBullet,
   changeListLevel as changeListLevelImpl,
   continueNumbering as continueNumberingImpl,
   currentListTarget as currentListTargetImpl,
-  currentListValue,
-  editListLevel as editListLevelImpl,
-  hasPreviousList,
-  setNumberingValue as setNumberingValueImpl,
   createCustomListDef as createCustomListDefImpl,
   restartNumbering as restartNumberingImpl,
   type NumberingContext,
@@ -288,7 +260,6 @@ import {
   addInk as addInkImpl,
   cancelNewComment as cancelNewCommentImpl,
   clearInks as clearInksImpl,
-  commentThreadAtCaret as commentThreadAtCaretImpl,
   compareWithFile as compareWithFileImpl,
   deleteAllComments as deleteAllCommentsImpl,
   deleteComment as deleteCommentImpl,
@@ -306,10 +277,10 @@ import {
   type NotePrompt,
   type ReviewContext,
 } from './review-actions'
+import { twipsToPx } from './units'
 const WORD_COUNT_THROTTLE_MS = 400
 const IS_MAC = navigator.platform.toLowerCase().includes('mac')
-const twipsToPx = (twips: number) => (twips / 1440) * 96
-const EMPTY_BLOCKS: Block[] = []
+export const EMPTY_BLOCKS: Block[] = []
 const wordCountOfDoc = cachedByDoc((d) => countWords(documentTextForWordCount(d)))
 const revisionCountOfDoc = cachedByDoc((d) => collectRevisions(d).length)
 function cleanPastedHtml(html: string): string {
@@ -429,7 +400,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         showProtectDialog,
         writeProtection,
         dirtyRef,
-        passwordFailureMessage: () => t('appProtectPasswordUnavailable'),
         t,
         setModifyPwdPrompt,
         setShowProtectDialog,
@@ -1540,44 +1510,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let zoteroDocumentData = $state.raw('')
-  const setZoteroDocumentDataState = (
-    value:
-      | typeof zoteroDocumentData
-      | ((previous: typeof zoteroDocumentData) => typeof zoteroDocumentData),
-  ): void => {
-    zoteroDocumentData =
-      typeof value === 'function'
-        ? (value as (previous: typeof zoteroDocumentData) => typeof zoteroDocumentData)(
-            zoteroDocumentData,
-          )
-        : value
-  }
-
-  let zoteroDocumentDataDirty = $state.raw(false)
-  const setZoteroDocumentDataDirty = (
-    value:
-      | typeof zoteroDocumentDataDirty
-      | ((previous: typeof zoteroDocumentDataDirty) => typeof zoteroDocumentDataDirty),
-  ): void => {
-    zoteroDocumentDataDirty =
-      typeof value === 'function'
-        ? (value as (previous: typeof zoteroDocumentDataDirty) => typeof zoteroDocumentDataDirty)(
-            zoteroDocumentDataDirty,
-          )
-        : value
-  }
-
-  const zoteroDocumentDataRef = { current: '' }
-
-  const setZoteroDocumentData = $derived.by(() => {
-    void []
-    return (value: string) => {
-      zoteroDocumentDataRef.current = value
-      setZoteroDocumentDataState(value)
-    }
-  })
-
   let themeFonts = $state.raw<ThemeFonts | null>(null)
   const setThemeFonts = (
     value: ThemeFonts | null | ((previous: ThemeFonts | null) => ThemeFonts | null),
@@ -2090,8 +2022,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const dirtyRef = { current: false }
 
   const editorRef: { current: Editor | null } = { current: null }
-
-  const zoteroControllerRef: { current: ZoteroDocumentController | null } = { current: null }
 
   const editor = new Editor({
     ...{
@@ -2913,10 +2843,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         sourcesDirty,
         setSources,
         setSourcesDirty,
-        zoteroDocumentData,
-        zoteroDocumentDataDirty,
-        setZoteroDocumentData,
-        setZoteroDocumentDataDirty,
         themeFonts,
         themeFontsDirty,
         themeColors,
@@ -3001,7 +2927,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   /** The shell opens files in their own tabs. */
   const openFile = () => host.requestOpen()
 
-  /** The shell saves by capturing the document through the registered serializer. */
+  /** The shell saves by capturing the document through `serializeDocument`. */
   const save = (saveAs: boolean) => host.requestSave(saveAs)
 
   const effectiveSectPrXml = (idx: number): string | null => {
@@ -3334,38 +3260,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     void [editor]
     return untrack(() => {
       editorRef.current = editor
-      zoteroControllerRef.current = null
-    })
-  })
-
-  $effect(() => {
-    void [setZoteroDocumentData]
-    return untrack(() => {
-      const zotero = host.zotero
-      return zotero?.onRequest(async (request) => {
-        try {
-          const activeEditor = editorRef.current
-          if (!activeEditor) throw new Error('No active GladOffice document')
-          const controller =
-            zoteroControllerRef.current ??
-            new ZoteroDocumentController(activeEditor, {
-              get: () => zoteroDocumentDataRef.current,
-              set: (value) => {
-                setZoteroDocumentData(value)
-                setZoteroDocumentDataDirty(true)
-              },
-            })
-          zoteroControllerRef.current = controller
-          const result = await controller.handle(request)
-          zotero.respond({ requestId: request.requestId, ok: true, result })
-        } catch (error) {
-          zotero.respond({
-            requestId: request.requestId,
-            ok: false,
-            error: error instanceof Error ? error.message : String(error),
-          })
-        }
-      })
     })
   })
 
@@ -3469,25 +3363,13 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
-  const exportPdf = $derived.by(() => {
-    void []
-    return (take?: PdfTake) => exportPdfImpl(fileCtxRef.current, take)
-  })
+  const exportPdf = (take?: PdfTake) => exportPdfImpl(fileCtxRef.current, take)
 
-  const exportHtml = $derived.by(() => {
-    void []
-    return () => exportHtmlImpl(fileCtxRef.current)
-  })
+  const exportHtml = () => exportHtmlImpl(fileCtxRef.current)
 
-  const exportImages = $derived.by(() => {
-    void []
-    return () => exportImagesImpl(fileCtxRef.current)
-  })
+  const exportImages = () => exportImagesImpl(fileCtxRef.current)
 
-  const printDoc = $derived.by(() => {
-    void []
-    return () => printDocImpl(fileCtxRef.current)
-  })
+  const printDoc = () => printDocImpl(fileCtxRef.current)
 
   const documentCommands = $derived.by(() => {
     void [exportHtml, printDoc, exportPdf, exportImages]
@@ -3642,16 +3524,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
-  const submitNote = $derived.by(() => {
-    void []
-    return (text: string) => submitNoteImpl(reviewCtxRef.current, text)
-  })
+  const submitNote = (text: string) => submitNoteImpl(reviewCtxRef.current, text)
 
-  const deleteNote = $derived.by(() => {
-    void []
-    return (kind: 'footnote' | 'endnote', id: string) =>
-      deleteNoteImpl(reviewCtxRef.current, kind, id)
-  })
+  const deleteNote = (kind: 'footnote' | 'endnote', id: string) =>
+    deleteNoteImpl(reviewCtxRef.current, kind, id)
 
   $effect(() => {
     void [editor, comments]
@@ -3662,67 +3538,32 @@ export function createDocumentController(options: DocumentControllerOptions) {
     })
   })
 
-  const cancelNewComment = $derived.by(() => {
-    void []
-    return () => cancelNewCommentImpl(reviewCtxRef.current)
-  })
+  const cancelNewComment = () => cancelNewCommentImpl(reviewCtxRef.current)
 
-  const startNewComment = $derived.by(() => {
-    void []
-    return () => startNewCommentImpl(reviewCtxRef.current)
-  })
+  const startNewComment = () => startNewCommentImpl(reviewCtxRef.current)
 
-  const submitNewComment = $derived.by(() => {
-    void []
-    return (text: string) => submitNewCommentImpl(reviewCtxRef.current, text)
-  })
+  const submitNewComment = (text: string) => submitNewCommentImpl(reviewCtxRef.current, text)
 
-  const replyToComment = $derived.by(() => {
-    void []
-    return (parentId: string, text: string) =>
-      replyToCommentImpl(reviewCtxRef.current, parentId, text)
-  })
+  const replyToComment = (parentId: string, text: string) =>
+    replyToCommentImpl(reviewCtxRef.current, parentId, text)
 
-  const editComment = $derived.by(() => {
-    void []
-    return (id: string, text: string) => editCommentImpl(reviewCtxRef.current, id, text)
-  })
+  const editComment = (id: string, text: string) => editCommentImpl(reviewCtxRef.current, id, text)
 
-  const resolveComment = $derived.by(() => {
-    void []
-    return (id: string, done: boolean) => resolveCommentImpl(reviewCtxRef.current, id, done)
-  })
+  const resolveComment = (id: string, done: boolean) =>
+    resolveCommentImpl(reviewCtxRef.current, id, done)
 
-  const deleteComment = $derived.by(() => {
-    void []
-    return (id: string) => deleteCommentImpl(reviewCtxRef.current, id)
-  })
+  const deleteComment = (id: string) => deleteCommentImpl(reviewCtxRef.current, id)
 
-  const handleRevision = $derived.by(() => {
-    void []
-    return (action: 'accept' | 'reject', all: boolean) =>
-      handleRevisionImpl(reviewCtxRef.current, action, all)
-  })
+  const handleRevision = (action: 'accept' | 'reject', all: boolean) =>
+    handleRevisionImpl(reviewCtxRef.current, action, all)
 
-  const addInk = $derived.by(() => {
-    void []
-    return (annotation: InkAnnotation) => addInkImpl(reviewCtxRef.current, annotation)
-  })
+  const addInk = (annotation: InkAnnotation) => addInkImpl(reviewCtxRef.current, annotation)
 
-  const removeInks = $derived.by(() => {
-    void []
-    return (ids: string[]) => removeInksImpl(reviewCtxRef.current, ids)
-  })
+  const removeInks = (ids: string[]) => removeInksImpl(reviewCtxRef.current, ids)
 
-  const clearInks = $derived.by(() => {
-    void []
-    return () => clearInksImpl(reviewCtxRef.current)
-  })
+  const clearInks = () => clearInksImpl(reviewCtxRef.current)
 
-  const compareWithFile = $derived.by(() => {
-    void []
-    return () => compareWithFileImpl(reviewCtxRef.current)
-  })
+  const compareWithFile = () => compareWithFileImpl(reviewCtxRef.current)
 
   const markupExtra = $derived.by(() => {
     void [comments, revisionDisplay]
@@ -4574,7 +4415,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   let acknowledgedSave = $state.raw<DocumentSaveSnapshot | null>(null)
-  const pendingSerializations: Array<{ bytes: Uint8Array; receipt: DocumentSaveReceipt }> = []
   const receipts = new WeakMap<
     DocumentSaveReceipt,
     { snapshot: DocumentSaveSnapshot; sequence: number }
@@ -4613,7 +4453,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
   /** The opened document is the clean baseline: undoing back to it is clean again. */
   function adoptCleanBaseline() {
     dirtyRef.current = false
-    pendingSerializations.splice(0, pendingSerializations.length)
     acknowledgedSave = snapshotFor(fileCtxRef.current)
     forceRender()
     host.onDirty(false)
@@ -4688,43 +4527,22 @@ export function createDocumentController(options: DocumentControllerOptions) {
     if (disposed || editor.isDestroyed || doc?.parsed !== snapshot.owner)
       throw new Error(t('appDocsChangedWhileSaving'))
     if (!bytes) throw new Error(t('appDocsSaveNotReady'))
-    const receipt = issueSaveReceipt(snapshot)
-    pendingSerializations.push({ bytes, receipt })
-    if (pendingSerializations.length > 4) pendingSerializations.shift()
-    return { bytes, name: context.doc.fileName, receipt }
+    return { bytes, name: context.doc.fileName, receipt: issueSaveReceipt(snapshot) }
   }
   function adoptSavedFile(
     file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
-    result: { clean?: boolean; receipt?: DocumentSaveReceipt } = {},
+    result: { clean?: boolean; receipt: DocumentSaveReceipt },
   ): boolean {
     if (disposed || editor.isDestroyed || !doc) return false
-    const pending = [...pendingSerializations]
-      .reverse()
-      .find((entry) => savedBytesEqual(entry.bytes, file.bytes))
-    let receipt = result.receipt ?? pending?.receipt
-    let record = receipt ? receipts.get(receipt) : undefined
-    if (
-      !record &&
-      !result.receipt &&
-      !hasUnsavedChanges &&
-      savedBytesEqual(doc.parsed.internal.originalBytes, file.bytes)
-    ) {
-      receipt = issueSaveReceipt(snapshotFor(fileCtxRef.current))
-      record = receipts.get(receipt)
-    }
+    const record = receipts.get(result.receipt)
     if (!record || record.snapshot.owner !== doc.parsed || record.sequence <= acknowledgedSequence)
       return false
     const { snapshot, sequence } = record
     acknowledgedSequence = sequence
-    if (receipt) receipts.delete(receipt)
+    receipts.delete(result.receipt)
     // Acknowledgment never replaces the editor content or its undo history.
     // Accumulated patches still apply to the original parsed archive on the next save.
     acknowledgedSave = snapshot
-    for (let index = pendingSerializations.length - 1; index >= 0; index--) {
-      const pendingRecord = receipts.get(pendingSerializations[index].receipt)
-      if (!pendingRecord || pendingRecord.sequence <= acknowledgedSequence)
-        pendingSerializations.splice(index, 1)
-    }
     setDoc({ ...doc, fileName: file.name, filePath: file.id, hash: file.id })
     if (
       result.clean !== false &&
@@ -4736,57 +4554,18 @@ export function createDocumentController(options: DocumentControllerOptions) {
     return true
   }
 
-  $effect(() => {
-    void [
-      hasUnsavedChanges,
-      section,
-      sections,
-      trailingStartType,
-      pageColor,
-      header,
-      footer,
-      hfVariants,
-      sectionHfEdits,
-      hfLinks,
-      titlePg,
-      evenOddHf,
-      mirrorMargins,
-      pgNumEdit,
-      pendingNumbering,
-      styleUpserts,
-      defaultFonts,
-      comments,
-      watermark,
-      watermarkStyle,
-      watermarkPicture,
-      inkAnnotations,
-      footnotes,
-      endnotes,
-      sources,
-      zoteroDocumentData,
-      themeFonts,
-      themeColors,
-      protection,
-      writeProtection,
-      removePersonalInfo,
-    ]
-    return untrack(() => {
-      host.onDirty(hasUnsavedChanges)
-    })
-  })
+  $effect(() => host.onDirty(hasUnsavedChanges))
 
   $effect(() => {
     void [editor, doc, docLoading]
     return untrack(() => {
       if (!editor || !doc || docLoading) return
-      return host.register(serializeDocument)
+      return host.ready()
     })
   })
 
   $effect(() => {
     void [
-      save,
-      openFile,
       editor,
       doc,
       updateFields,
@@ -4809,14 +4588,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
       const handler = (e: KeyboardEvent) => {
         if (!ownsKeyboardEvent(e)) return
         const canEdit = !!editor?.isEditable && focusInEditor()
-        if ((e.metaKey || e.ctrlKey) && e.key === 's') {
-          e.preventDefault()
-          void save(e.shiftKey)
-        }
-        if ((e.metaKey || e.ctrlKey) && e.key === 'o') {
-          e.preventDefault()
-          void openFile()
-        }
         // Ctrl+Alt+F is Insert Footnote
         if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key === 'f') {
           e.preventDefault()
@@ -5929,102 +5700,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get disposed() {
       return disposed
     },
-    get twipsToPx() {
-      return twipsToPx
-    },
-    get docThemeCss() {
-      return docThemeCss
-    },
-    get docBodyFont() {
-      return docBodyFont
-    },
-    get EMPTY_BLOCKS() {
-      return EMPTY_BLOCKS
-    },
-    get commentThreadAtCaretImpl() {
-      return commentThreadAtCaretImpl
-    },
-    get wordRangeAtCaret() {
-      return wordRangeAtCaret
-    },
-    get isImageFileDrag() {
-      return isImageFileDrag
-    },
-    get imageFilesFromDataTransfer() {
-      return imageFilesFromDataTransfer
-    },
-    get insertImageFilesAtCoords() {
-      return insertImageFilesAtCoords
-    },
-    get setParaAttrs() {
-      return setParaAttrs
-    },
-    get hfHasVisibleContent() {
-      return hfHasVisibleContent
-    },
-    get hfStripGeom() {
-      return hfStripGeom
-    },
-    get setFieldInstr() {
-      return setFieldInstr
-    },
 
     get lang() {
       return lang
     },
-    get addPictureBullet() {
-      return addPictureBullet
-    },
-    get currentListValue() {
-      return currentListValue
-    },
-    get hasPreviousList() {
-      return hasPreviousList
-    },
-    get setNumberingValueImpl() {
-      return setNumberingValueImpl
-    },
-    get customLevelFromNumberingLevel() {
-      return customLevelFromNumberingLevel
-    },
-    get editListLevelImpl() {
-      return editListLevelImpl
-    },
-    get hfWithPhantom() {
-      return hfWithPhantom
-    },
-    get hfLayoutResolved() {
-      return hfLayoutResolved
-    },
-    get resolveHf() {
-      return resolveHf
-    },
-    get setPageGaps() {
-      return setPageGaps
-    },
-    get syncCutOverlays() {
-      return syncCutOverlays
-    },
-    get syncPageBorders() {
-      return syncPageBorders
-    },
-    get syncLineNumbers() {
-      return syncLineNumbers
-    },
-    get syncPageSheets() {
-      return syncPageSheets
-    },
-    get clearMarginAnnotations() {
-      return clearMarginAnnotations
-    },
-    get clearFloatShifts() {
-      return clearFloatShifts
-    },
     get doc() {
       return doc
-    },
-    get setDoc() {
-      return setDoc
     },
     get protectionActions() {
       return protectionActions
@@ -6038,32 +5719,20 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get showProtectDialog() {
       return showProtectDialog
     },
-    get setShowProtectDialog() {
-      return setShowProtectDialog
-    },
     get modifyPwdPrompt() {
       return modifyPwdPrompt
     },
     get setModifyPwdPrompt() {
       return setModifyPwdPrompt
     },
-    get spellcheck() {
-      return spellcheck
-    },
     get setSpellcheck() {
       return setSpellcheck
-    },
-    get setLargeDocSpellOff() {
-      return setLargeDocSpellOff
     },
     get spellcheckActive() {
       return spellcheckActive
     },
     get aiPanelKey() {
       return aiPanelKey
-    },
-    get setAiPanelKey() {
-      return setAiPanelKey
     },
     get ribbonTabRequest() {
       return ribbonTabRequest
@@ -6098,131 +5767,35 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get section() {
       return section
     },
-    get setSection() {
-      return setSection
-    },
     get sections() {
       return sections
-    },
-    get setSections() {
-      return setSections
-    },
-    get sectionDirty() {
-      return sectionDirty
-    },
-    get setSectionDirty() {
-      return setSectionDirty
     },
     get activeSection() {
       return activeSection
     },
-    get sectionsDirty() {
-      return sectionsDirty
-    },
-    get setSectionsDirty() {
-      return setSectionsDirty
-    },
-    get trailingStartType() {
-      return trailingStartType
-    },
-    get setTrailingStartType() {
-      return setTrailingStartType
-    },
     get pageColor() {
       return pageColor
-    },
-    get setPageColor() {
-      return setPageColor
-    },
-    get pageColorDirty() {
-      return pageColorDirty
-    },
-    get setPageColorDirty() {
-      return setPageColorDirty
     },
     get header() {
       return header
     },
-    get setHeader() {
-      return setHeader
-    },
-    get headerDirty() {
-      return headerDirty
-    },
-    get setHeaderDirty() {
-      return setHeaderDirty
-    },
     get footer() {
       return footer
-    },
-    get setFooter() {
-      return setFooter
-    },
-    get footerDirty() {
-      return footerDirty
-    },
-    get setFooterDirty() {
-      return setFooterDirty
     },
     get hfVariants() {
       return hfVariants
     },
-    get setHfVariants() {
-      return setHfVariants
-    },
-    get hfVariantsDirty() {
-      return hfVariantsDirty
-    },
-    get setHfVariantsDirty() {
-      return setHfVariantsDirty
-    },
     get titlePg() {
       return titlePg
-    },
-    get setTitlePg() {
-      return setTitlePg
-    },
-    get titlePgDirty() {
-      return titlePgDirty
-    },
-    get setTitlePgDirty() {
-      return setTitlePgDirty
     },
     get evenOddHf() {
       return evenOddHf
     },
-    get setEvenOddHf() {
-      return setEvenOddHf
-    },
-    get evenOddHfDirty() {
-      return evenOddHfDirty
-    },
-    get setEvenOddHfDirty() {
-      return setEvenOddHfDirty
-    },
     get mirrorMargins() {
       return mirrorMargins
     },
-    get setMirrorMargins() {
-      return setMirrorMargins
-    },
-    get mirrorMarginsDirty() {
-      return mirrorMarginsDirty
-    },
-    get setMirrorMarginsDirty() {
-      return setMirrorMarginsDirty
-    },
     get pageInfo() {
       return pageInfo
-    },
-    get setPageInfo() {
-      return setPageInfo
-    },
-    get lastPageNo() {
-      return lastPageNo
-    },
-    get setLastPageNo() {
-      return setLastPageNo
     },
     get pgNumModal() {
       return pgNumModal
@@ -6230,38 +5803,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setPgNumModal() {
       return setPgNumModal
     },
-    get pgNumEdit() {
-      return pgNumEdit
-    },
-    get setPgNumEdit() {
-      return setPgNumEdit
-    },
-    get pgNumDirtySections() {
-      return pgNumDirtySections
-    },
-    get setPgNumDirtySections() {
-      return setPgNumDirtySections
-    },
-    get pendingNumbering() {
-      return pendingNumbering
-    },
-    get setPendingNumbering() {
-      return setPendingNumbering
-    },
-    get numberingDirty() {
-      return numberingDirty
-    },
     get sectionHfEdits() {
       return sectionHfEdits
-    },
-    get setSectionHfEdits() {
-      return setSectionHfEdits
-    },
-    get hfLinks() {
-      return hfLinks
-    },
-    get setHfLinks() {
-      return setHfLinks
     },
     get hfEditing() {
       return hfEditing
@@ -6395,9 +5938,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get showComments() {
       return showComments
     },
-    get setShowComments() {
-      return setShowComments
-    },
     get showStylesPane() {
       return showStylesPane
     },
@@ -6407,32 +5947,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get commentFocus() {
       return commentFocus
     },
-    get setCommentFocus() {
-      return setCommentFocus
-    },
-    get defaultFonts() {
-      return defaultFonts
-    },
-    get setDefaultFonts() {
-      return setDefaultFonts
-    },
     get styleUpserts() {
       return styleUpserts
-    },
-    get setStyleUpserts() {
-      return setStyleUpserts
     },
     get comments() {
       return comments
     },
     get setComments() {
       return setComments
-    },
-    get commentsDirty() {
-      return commentsDirty
-    },
-    get setCommentsDirty() {
-      return setCommentsDirty
     },
     get watermark() {
       return watermark
@@ -6443,41 +5965,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get watermarkDirty() {
       return watermarkDirty
     },
-    get setWatermarkDirty() {
-      return setWatermarkDirty
-    },
-    get watermarkStyle() {
-      return watermarkStyle
-    },
-    get setWatermarkStyle() {
-      return setWatermarkStyle
-    },
-    get watermarkPicture() {
-      return watermarkPicture
-    },
-    get setWatermarkPicture() {
-      return setWatermarkPicture
-    },
     get pendingWatermarkImage() {
       return pendingWatermarkImage
     },
     get inkAnnotations() {
       return inkAnnotations
     },
-    get setInkAnnotations() {
-      return setInkAnnotations
-    },
-    get inksDirty() {
-      return inksDirty
-    },
-    get setInksDirty() {
-      return setInksDirty
-    },
     get inkTool() {
       return inkTool
-    },
-    get setInkTool() {
-      return setInkTool
     },
     get inkPen() {
       return inkPen
@@ -6488,80 +5983,26 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get footnotes() {
       return footnotes
     },
-    get setFootnotes() {
-      return setFootnotes
-    },
     get gapNoteIds() {
       return gapNoteIds
     },
     get endnotes() {
       return endnotes
     },
-    get setEndnotes() {
-      return setEndnotes
-    },
     get endnotesAreaTop() {
       return endnotesAreaTop
-    },
-    get notesDirty() {
-      return notesDirty
-    },
-    get setNotesDirty() {
-      return setNotesDirty
     },
     get sources() {
       return sources
     },
-    get setSources() {
-      return setSources
-    },
-    get sourcesDirty() {
-      return sourcesDirty
-    },
-    get setSourcesDirty() {
-      return setSourcesDirty
-    },
-    get zoteroDocumentData() {
-      return zoteroDocumentData
-    },
-    get zoteroDocumentDataDirty() {
-      return zoteroDocumentDataDirty
-    },
-    get setZoteroDocumentDataDirty() {
-      return setZoteroDocumentDataDirty
-    },
-    get setZoteroDocumentData() {
-      return setZoteroDocumentData
-    },
     get themeFonts() {
       return themeFonts
-    },
-    get setThemeFonts() {
-      return setThemeFonts
-    },
-    get themeFontsDirty() {
-      return themeFontsDirty
-    },
-    get setThemeFontsDirty() {
-      return setThemeFontsDirty
     },
     get themeColors() {
       return themeColors
     },
-    get setThemeColors() {
-      return setThemeColors
-    },
-    get themeColorsDirty() {
-      return themeColorsDirty
-    },
-    get setThemeColorsDirty() {
-      return setThemeColorsDirty
-    },
     get commentComposing() {
       return commentComposing
-    },
-    get setCommentComposing() {
-      return setCommentComposing
     },
     get trackChanges() {
       return trackChanges
@@ -6581,41 +6022,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get setProtection() {
       return setProtection
     },
-    get protectionDirty() {
-      return protectionDirty
-    },
-    get setProtectionDirty() {
-      return setProtectionDirty
-    },
     get writeProtection() {
       return writeProtection
-    },
-    get setWriteProtection() {
-      return setWriteProtection
-    },
-    get writeProtectionDirty() {
-      return writeProtectionDirty
-    },
-    get setWriteProtectionDirty() {
-      return setWriteProtectionDirty
     },
     get removePersonalInfo() {
       return removePersonalInfo
     },
-    get setRemovePersonalInfo() {
-      return setRemovePersonalInfo
-    },
-    get removePersonalInfoDirty() {
-      return removePersonalInfoDirty
-    },
-    get setRemovePersonalInfoDirty() {
-      return setRemovePersonalInfoDirty
-    },
     get modifyUnlocked() {
       return modifyUnlocked
-    },
-    get setModifyUnlocked() {
-      return setModifyUnlocked
     },
     get compareResult() {
       return compareResult
@@ -6628,12 +6042,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get docCss() {
       return docCss
-    },
-    get setDocCss() {
-      return setDocCss
-    },
-    get setHfMeasureEpoch() {
-      return setHfMeasureEpoch
     },
     get liveLineFactor() {
       return liveLineFactor
@@ -6725,9 +6133,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get tableSectionWidthPx() {
       return tableSectionWidthPx
     },
-    get dirtyRef() {
-      return dirtyRef
-    },
     get editor() {
       void editorEpoch
       return editor
@@ -6774,17 +6179,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get trackChangesForced() {
       return trackChangesForced
     },
-    get pendingMixedExportRef() {
-      return pendingMixedExportRef
-    },
     get showPrintDialog() {
       return showPrintDialog
-    },
-    get setShowPrintDialog() {
-      return setShowPrintDialog
-    },
-    get printAutoOpenedPreviewRef() {
-      return printAutoOpenedPreviewRef
     },
     get fileCtxRef() {
       return fileCtxRef
@@ -6794,9 +6190,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get save() {
       return save
-    },
-    get numIdFloorRef() {
-      return numIdFloorRef
     },
     get numberingCtxRef() {
       return numberingCtxRef
@@ -6831,9 +6224,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get fieldValue() {
       return fieldValue
     },
-    get insertField() {
-      return insertField
-    },
     get updateFields() {
       return updateFields
     },
@@ -6849,12 +6239,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get exportPdf() {
       return exportPdf
-    },
-    get exportHtml() {
-      return exportHtml
-    },
-    get exportImages() {
-      return exportImages
     },
     get documentCommands() {
       return documentCommands
@@ -6953,12 +6337,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     get colFlow() {
       return colFlow
     },
-    get measureSingleFlow() {
-      return measureSingleFlow
-    },
-    get headingPages() {
-      return headingPages
-    },
     get wordCount() {
       return wordCount
     },
@@ -6991,9 +6369,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get lastPageIdx() {
       return lastPageIdx
-    },
-    get onHfAction() {
-      return onHfAction
     },
     get hfEditingInfo() {
       return hfEditingInfo

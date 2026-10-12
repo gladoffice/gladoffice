@@ -12,10 +12,10 @@ import {
   ownHf,
   parseEditKey,
   resolveHf,
-  withHfEdit,
   withHfLink,
   type HfSectionState,
 } from '../src/renderer/hf-sections'
+import { withHfEdit } from './helpers/hf-edit'
 
 const hf = (text: string): HeaderFooter => ({ text, paras: [{ runs: [{ text }] }] })
 const part = (text: string): HfPartInfo => ({

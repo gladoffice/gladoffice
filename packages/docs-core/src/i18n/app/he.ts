@@ -134,7 +134,6 @@ export const he = {
   appProtectDesc: 'הגדירו סיסמאות פתיחה ושינוי, הגבלות עריכה ואפשרויות פרטיות; חל בשמירה',
   appOptional: '(לא חובה)',
   appOptionalBlank: '(לא חובה)',
-  appProtectOpenPwd: 'סיסמה לפתיחת מסמך זה',
   appProtectModifyPwd: 'סיסמה לשינוי מסמך זה',
   appProtectPwdKeepHint:
     'סיסמה קיימת מוצגת כנקודות: השאירו אותה ללא שינוי כדי לשמור עליה, או נקו את השדה כדי להסירה',
@@ -155,7 +154,6 @@ export const he = {
   appWrongPassword: 'סיסמה שגויה',
   appProtectFailed: 'לא ניתן לעדכן את הגדרות ההגנה: {error}',
   appPasswordFailed: 'לא ניתן לאמת את הסיסמה: {error}',
-  appProtectPasswordUnavailable: 'הצפנה באמצעות סיסמה אינה זמינה למסמך זה.',
   appCompareFailed: 'ההשוואה נכשלה: {error}',
   appCompareResult: 'תוצאות השוואה',
   appCompareWithPrefix: 'בהשוואה ל-',

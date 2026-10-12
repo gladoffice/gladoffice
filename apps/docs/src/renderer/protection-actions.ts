@@ -6,10 +6,7 @@ import {
   type WriteProtection,
 } from '@gladoffice/docx-engine'
 import type { TFunc } from '@gladoffice/docs-core/i18n/locale'
-import {
-  PASSWORD_ENCRYPTION_UNAVAILABLE,
-  type ProtectDialogResult,
-} from '../web-svelte/protection-props'
+import { type ProtectDialogResult } from '../web-svelte/protection-props'
 import type { DocState } from './doc-state'
 
 export interface ModifyPasswordPrompt {
@@ -29,7 +26,6 @@ export interface ProtectionActionsContext {
   showProtectDialog: boolean
   writeProtection: WriteProtection | null
   dirtyRef: { current: boolean }
-  passwordFailureMessage(): string
   t: TFunc
   setModifyPwdPrompt(prompt: ModifyPasswordPrompt | null): void
   setShowProtectDialog(open: boolean): void
@@ -105,11 +101,6 @@ export function createProtectionActions(getCurrentContext: () => ProtectionActio
   async function apply(result: ProtectDialogResult) {
     const ctx = getCurrentContext()
     if (!live(ctx) || !ctx.doc || ctx.readMode || !ctx.showProtectDialog) return
-    // The browser cannot write an encrypted DOCX: an open password is refused whole.
-    if (result.openPassword !== undefined)
-      throw Object.assign(new Error(ctx.passwordFailureMessage()), {
-        code: PASSWORD_ENCRYPTION_UNAVAILABLE,
-      })
     let changed = false
     if (result.writeProtection !== undefined) {
       ctx.setWriteProtection(result.writeProtection)

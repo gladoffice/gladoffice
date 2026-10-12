@@ -38,12 +38,7 @@
     onIndentsChange,
     onMarginsChange,
     lang,
-    revision = 0,
-  }: RulerProps & {
-    lang: Lang
-    /** Temporary adapter revision while the React parent owns editor renders. */
-    revision?: number
-  } = $props()
+  }: RulerProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
   const measure = createLengthMeasurement(() => lang)
   const dims = $derived(rulerDims(section))
@@ -57,17 +52,14 @@
   let previous: { stops: TabStop[]; ids: string[] } = { stops: [], ids: [] }
   const target = $derived.by(() => {
     void serial
-    void revision
     return getActiveSubEditor() ?? editor
   })
   const writable = $derived.by(() => {
     void serial
-    void revision
     return canWrite(target)
   })
   const paragraph = $derived.by(() => {
     void serial
-    void revision
     let all: TabStop[] = []
     if (target && !target.isDestroyed) {
       try {
@@ -92,14 +84,12 @@
   })
   const indents = $derived.by(() => {
     void serial
-    void revision
     return target && !target.isDestroyed
       ? paragraphIndents(target)
       : { left: 0, right: 0, firstLine: 0 }
   })
   const body = $derived.by(() => {
     void serial
-    void revision
     return target && !target.isDestroyed
       ? bodyBounds(target, dims)
       : { left: dims.marginLeft, right: dims.pageWidth - dims.marginRight, inCell: false }
