@@ -717,6 +717,8 @@ export async function mountInPage(
 ): Promise<void> {
   if (tab.closed || tab.closing) return
   clearTimeout(tab.loadingTimer)
+  // a new mount of this tab replaces an earlier editor's open failure
+  if (typeof tab.failure === 'string') tab.failure = undefined
   let handle: EditorHandle | undefined
   let disposed = false
   const previousMount = tab.agentMount,

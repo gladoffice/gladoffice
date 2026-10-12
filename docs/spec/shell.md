@@ -97,15 +97,16 @@ In right-to-left languages the order mirrors.
   panel. A save asked of an island before its editor loaded fails with the shell's
   own "not ready" text, and so does a capture the editor declines because its document
   is still opening (`EditorNotReadyError`, sent as `failed` with `notReady`); a
-  recovery capture declined that way is retried later, never reported. An editor that
-  mounted while its file still loads and then cannot open it says so through
+  recovery capture declined that way is never reported and is taken again with the
+  next edit. An editor that mounted while its file still loads and then cannot open
+  it says so through
   `EditorContext.onOpenFailed(message)`, sent as `failed` without a request: the tab
   shows the failure panel with that message and Try again, and is no longer mounted
   (no save, capture or recovery copy; a late `mounted` does not clear the panel).
   Tests: `an editor that loads after the 15 s limit clears its failure panel`, `a
 capture before the editor has loaded fails as not ready, without English text`, `an
 editor whose file fails to open after mounting shows the failure panel and never
-saves`.
+saves`, `a late mounted report never clears an editor failure message`.
 - **Picked sources are not recent files.** A file an editor picks to use, not to open
   in a tab (a picture to insert, an AI attachment, a workbook to merge, a document to
   compare, pages to insert into a PDF), is read with `files.open({ record: false })`:
