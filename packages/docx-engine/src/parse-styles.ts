@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // styles.xml: paragraph / character / table style resolution into the
 // ParsedDoc style tables.
 import JSZip from 'jszip'
@@ -485,10 +487,11 @@ export function styleRunFormat(
 export function runBorderOf(bdrNode: XNode): Run['bdr'] {
   const bdr = attrsOf(bdrNode)
   if (!bdr['w:val'] || bdr['w:val'] === 'none' || bdr['w:val'] === 'nil') return undefined
+  const color = stripHash(bdr['w:color'])
   return {
     val: bdr['w:val'],
     sz: parseInt(bdr['w:sz'] ?? '', 10) || 4,
-    ...(bdr['w:color'] && bdr['w:color'] !== 'auto' ? { color: stripHash(bdr['w:color']) } : {}),
+    ...(color ? { color } : {}),
     ...(parseInt(bdr['w:space'] ?? '', 10) > 0 ? { space: parseInt(bdr['w:space'], 10) } : {}),
   }
 }
