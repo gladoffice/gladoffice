@@ -107,7 +107,6 @@ async function openMeta(client: XlsxWorkerClient, bytes: Uint8Array, name: strin
     sha256: '0'.repeat(64),
     fileBytes: bytes.byteLength,
     readOnly: false,
-    needsSaveAs: false,
     unsavedNew: false,
   })
 }

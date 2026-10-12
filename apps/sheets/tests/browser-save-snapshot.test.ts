@@ -29,7 +29,7 @@ function createContext() {
     editJournal: journal,
     recalc: { overlay: new Map() },
     flags: { preloadComplete: true },
-    file: { sessionId: ORIGINAL_SESSION, needsSaveAs: false },
+    file: { sessionId: ORIGINAL_SESSION },
   }
   const ctx: SaveContext = {
     univerRef: { current: null },

@@ -111,7 +111,6 @@ describe('workbook corpus findings', () => {
       sha256: '0'.repeat(64),
       fileBytes: xlsx.byteLength,
       readOnly: false,
-      needsSaveAs: false,
       unsavedNew: false,
     })
     expect(meta.sheets.map((s) => [s.name, s.chartSheet])).toEqual([

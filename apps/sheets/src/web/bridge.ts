@@ -64,6 +64,23 @@ async function importable(file: OfficeFile, client: XlsxWorkerClient): Promise<O
 }
 
 type Session = { file: OfficeFile; metadata: WorkbookFile; sheetNames: Map<string, string> }
+/** The engine's open result plus what the browser knows about the file, checked strictly. */
+export function workbookMetadata(
+  raw: Record<string, unknown>,
+  file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
+  isNew = false,
+): WorkbookFile {
+  return workbookFileSchema.parse({
+    ...raw,
+    name: file.name,
+    path: file.id,
+    sha256: sha256(Buffer.from(file.bytes)),
+    fileBytes: file.bytes.byteLength,
+    readOnly: false,
+    unsavedNew: isNew,
+  })
+}
+
 export async function createSheetsBridge(context: EditorContext) {
   const services = createBrowserServices(context)
   /** An export through the shell: its save dialog or a download; false when cancelled. */
@@ -97,16 +114,7 @@ export async function createSheetsBridge(context: EditorContext) {
   let saveProgress = () => {}
   const open = async (file: OfficeFile, isNew = false): Promise<Session> => {
     const raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
-    const metadata = workbookFileSchema.parse({
-      ...raw,
-      name: file.name,
-      path: file.id,
-      sha256: sha256(Buffer.from(file.bytes)),
-      fileBytes: file.bytes.byteLength,
-      readOnly: false,
-      needsSaveAs: false,
-      unsavedNew: isNew,
-    })
+    const metadata = workbookMetadata(raw, file, isNew)
     const session = {
       file,
       metadata,

@@ -432,6 +432,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
 the chart sheet on save`, `a chart sheet's cells cannot be edited`
       (`sheet-edit-guard.test.ts`); Rust:
       `chartsheet_keeps_its_tab_and_renders_its_chart`.
+    - The browser bridge builds a workbook's metadata from the engine's open result and
+      checks it against the strict schema, with a real engine in its test (the bridge
+      test mocks the schema). Acceptance: `a workbook opened through the browser bridge
+passes the strict metadata check`.
   - Second step (done): output in the browser. The web build and the desktop app run the
     same code; every file goes out through the shell's `exportFile`, so the desktop app
     shows its save dialog and a cancel writes nothing.
