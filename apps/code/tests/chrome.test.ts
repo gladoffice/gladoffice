@@ -261,3 +261,21 @@ describe('Code & Text chrome', () => {
     handle.dispose()
   })
 })
+
+it('a print request targets only its Code editor and excludes hidden document content', async () => {
+  const active = await open(file('active.txt', 'ACTIVE_DOCUMENT'))
+  const hidden = await open(file('hidden.txt', 'PRIVATE_BACKGROUND_DOCUMENT'))
+  hidden.host.hidden = true
+  try {
+    active.host.dispatchEvent(
+      new CustomEvent('gladoffice-print-request', { cancelable: true, bubbles: true }),
+    )
+    await vi.waitFor(() => expect(document.querySelectorAll('iframe.code-print')).toHaveLength(1))
+    const printed = document.querySelector<HTMLIFrameElement>('iframe.code-print')!
+    expect(printed.srcdoc).toContain('ACTIVE_DOCUMENT')
+    expect(printed.srcdoc).not.toContain('PRIVATE_BACKGROUND_DOCUMENT')
+  } finally {
+    active.handle.dispose()
+    hidden.handle.dispose()
+  }
+})

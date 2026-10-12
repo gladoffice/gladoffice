@@ -44,10 +44,16 @@ provider call. Canonical filenames come from registered Files, not caller labels
 Removing a draft reference or registering another file cannot change that run's
 captured files or index order. Removal excludes later sends and frees the file's
 budget once no capture or read holds it. The panel model calls its
-`releaseAttachment` port for an ID as soon as neither the composer nor "Use last
-prompt" offers it (a removed chip, a newer accepted Send, New chat); the host
+`releaseAttachment` port for an ID as soon as no pending Send holds it and neither
+the composer nor "Use last prompt" offers it (a removed chip, a newer accepted Send,
+New chat); the host
 maps that port to `registry.remove`, so a long tab session never fills the
-registry with files the user can no longer see. Captures release at settlement; session disposal closes the
+registry with files the user can no longer see. Attachments in a submitted prompt
+stay registered while the editor inspects the selection or prepares a queued
+batch, even if the user removes their composer chips. An accepted ordinary Send
+keeps those references available to "Use last prompt"; a settled queued Send or
+rejected preparation releases references that no remaining prompt offers.
+Captures release at settlement; session disposal closes the
 registry and releases its stored/captured File references. Outstanding native
 reads remain accounted until their underlying work settles. Stop, source deactivation, provider
 revocation/Forget and disposal reject late reads. File APIs cannot always abort an
@@ -202,6 +208,8 @@ Additional bounded-resource acceptance:
 - `removed but captured files still count toward registry retention limits`
 - `removing a chip frees its registry budget unless Use last prompt still offers it`
 - `a newer Send and New chat release the attachments nothing offers any more`
+- `removing an attachment during Send preparation keeps Use last prompt readable`
+- `removing an attachment during queued preparation keeps the submitted file readable`
 - `canceled unresolved byte reads retain their byte and file-count budget until settlement`
 - `a canceled File ID cannot start overlapping native reads through repeated captures`
 - `a canceled exact-bytes file read keeps its budget until the native read settles`

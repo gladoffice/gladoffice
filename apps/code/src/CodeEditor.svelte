@@ -32,6 +32,7 @@
   import type { Params } from '@gladoffice/i18n'
 
   let {
+    printTarget,
     text,
     name,
     encoding,
@@ -45,6 +46,7 @@
     onExportWord,
     onView,
   }: {
+    printTarget: HTMLElement
     text: string
     name: string
     encoding: TextEncodingName
@@ -207,8 +209,8 @@
       event.preventDefault()
       void print()
     }
-    window.addEventListener('gladoffice-print-request', request)
-    return () => window.removeEventListener('gladoffice-print-request', request)
+    printTarget.addEventListener('gladoffice-print-request', request)
+    return () => printTarget.removeEventListener('gladoffice-print-request', request)
   })
 
   // Each language pack loads on demand; a later choice wins over a slow load.

@@ -22,6 +22,8 @@ export interface TextFile {
   eol: '\n' | '\r\n'
   bom: boolean
   finalNewline: boolean
+  /** Each line's terminator when a disk file mixes LF and CRLF. */
+  ends?: ('\n' | '\r\n')[]
 }
 
 /** Op text as lines: \r\n and \n both split; a trailing newline does not add an empty line. */
@@ -163,8 +165,19 @@ export function parseUnifiedDiff(diff: string): Hunk[] {
   return hunks
 }
 
-function applyHunks(lines: string[], hunks: Hunk[]): string[] {
-  const out = [...lines]
+function spliceLines(
+  file: TextFile,
+  at: number,
+  count: number,
+  lines: string[],
+  ends = lines.map(() => file.eol),
+): void {
+  file.lines.splice(at, count, ...lines)
+  file.ends?.splice(at, count, ...ends)
+}
+
+function applyHunks(file: TextFile, hunks: Hunk[]): void {
+  const out = file.lines
   let shift = 0
   for (const [i, h] of hunks.entries()) {
     const old = h.lines.filter((l) => l.kind !== '+').map((l) => l.text)
@@ -189,10 +202,15 @@ function applyHunks(lines: string[], hunks: Hunk[]): string[] {
         'target_not_found',
       )
     }
-    out.splice(at, old.length, ...next)
+    let oldLine = at
+    const ends = h.lines.flatMap((line) => {
+      if (line.kind === '+') return [file.eol]
+      const end = file.ends?.[oldLine++] ?? file.eol
+      return line.kind === ' ' ? [end] : []
+    })
+    spliceLines(file, at, old.length, next, ends)
     shift = at - base + next.length - old.length
   }
-  return out
 }
 
 export interface TextOpRecord {
@@ -208,13 +226,13 @@ function applyOne(file: TextFile, op: Op): TextOpRecord {
       if (op.to < op.from) throw new OpError(`to (${op.to}) is before from (${op.from})`)
       checkLine(op.to, lines.length, 'line')
       const next = linesOf(op.text)
-      lines.splice(op.from - 1, op.to - op.from + 1, ...next)
+      spliceLines(file, op.from - 1, op.to - op.from + 1, next)
       return { op: op.op, lines: lines.length, changed: Math.max(next.length, op.to - op.from + 1) }
     }
     case 'insert': {
       checkLine(op.line, lines.length + 1, 'line')
       const next = linesOf(op.text)
-      lines.splice(op.line - 1, 0, ...next)
+      spliceLines(file, op.line - 1, 0, next)
       return { op: op.op, lines: lines.length, changed: next.length }
     }
     case 'replaceText': {
@@ -232,13 +250,42 @@ function applyOne(file: TextFile, op: Op): TextOpRecord {
           'op_rejected',
         )
       }
-      const replaced = text.split(find).join(op.replace.replace(/\r\n/g, '\n'))
-      file.lines = replaced === '' ? [] : replaced.split('\n')
+      const replacement = op.replace.replace(/\r\n/g, '\n')
+      const starts: number[] = []
+      let offset = 0
+      for (const line of lines) {
+        starts.push(offset)
+        offset += line.length + 1
+      }
+      const matches: { first: number; last: number; from: number; to: number }[] = []
+      let first = 0
+      for (let at = text.indexOf(find); at >= 0; at = text.indexOf(find, at + find.length)) {
+        while (first + 1 < starts.length && starts[first + 1]! <= at) first++
+        let last = first
+        while (last + 1 < starts.length && starts[last + 1]! <= at + find.length) last++
+        matches.push({
+          first,
+          last,
+          from: at - starts[first]!,
+          to: at + find.length - starts[last]!,
+        })
+      }
+      for (const match of matches.reverse()) {
+        const { first, last, from, to } = match
+        const joined = lines[first]!.slice(0, from) + replacement + lines[last]!.slice(to)
+        const next =
+          joined === '' && first === 0 && last === lines.length - 1 ? [] : joined.split('\n')
+        const ends = next.map(() => file.eol)
+        if (next[0] === lines[first]) ends[0] = file.ends?.[first] ?? file.eol
+        if (next.length && next.at(-1) === lines[last])
+          ends[ends.length - 1] = file.ends?.[last] ?? file.eol
+        spliceLines(file, first, last - first + 1, next, ends)
+      }
       return { op: op.op, lines: file.lines.length, changed: count }
     }
     case 'applyDiff': {
       const hunks = parseUnifiedDiff(op.diff)
-      file.lines = applyHunks(lines, hunks)
+      applyHunks(file, hunks)
       return { op: op.op, lines: file.lines.length, changed: hunks.length }
     }
   }
@@ -252,7 +299,11 @@ export function applyTextOps(
   file: TextFile,
   rawOps: unknown[],
 ): { file: TextFile; records: TextOpRecord[] } | { failure: OpFailure } {
-  const copy: TextFile = { ...file, lines: [...file.lines] }
+  const copy: TextFile = {
+    ...file,
+    lines: [...file.lines],
+    ...(file.ends ? { ends: file.lines.map((_, i) => file.ends![i] ?? file.eol) } : {}),
+  }
   const records: TextOpRecord[] = []
   for (let index = 0; index < rawOps.length; index++) {
     const name = String((rawOps[index] as { op?: unknown } | null)?.op ?? '?')

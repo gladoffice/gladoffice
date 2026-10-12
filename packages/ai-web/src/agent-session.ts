@@ -414,7 +414,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
             state.context = context
             const begin = await options.surface.beginRun({
               runId: run.id,
-              ...(frozen.selectionId ? { selectionId: frozen.selectionId } : {}),
+              ...(context.selection ? { selectionId: context.selection.id } : {}),
               attachmentIds: attachments.map((attachment) => attachment.id),
             })
             if (!begin.ok)

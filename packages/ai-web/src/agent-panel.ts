@@ -40,7 +40,7 @@ export interface AgentPanelModelOptions {
   prepareAttachments?: (files: readonly File[]) => Promise<readonly AgentSessionAttachment[]>
   /** Tell the editor to drop a captured selection the composer no longer holds. */
   releaseSelection?: (selectionId: string) => void
-  /** Drop a prepared attachment that neither the composer nor "Use last prompt" offers. */
+  /** Drop an attachment once no draft, pending Send or last prompt holds it. */
   releaseAttachment?: (id: string) => void
   /** The session's opt-in to on-device text recognition for attachments; off at first. */
   ocr?: { set(enabled: boolean): void }
@@ -161,6 +161,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
   let attachmentTask = 0
   let lastRequest: SendInput | null = null
   let lastSelection: AgentPanelQueueItem | null = null
+  let sendingAttachments: readonly AgentSessionAttachment[] = []
   let pending: {
     input: SendInput
     draftVersion: number
@@ -178,10 +179,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     releaseAttachments()
     for (const listener of listeners) listener(state)
   }
-  /** Release every attachment that left both the draft and the last request. */
+  /** A queued Send holds its files before prepareBatch has returned an input. */
   function releaseAttachments() {
     const held = new Set(
-      [...state.attachments, ...(lastRequest?.attachments ?? [])].map((item) => item.id),
+      [...state.attachments, ...sendingAttachments, ...(lastRequest?.attachments ?? [])].map(
+        (item) => item.id,
+      ),
     )
     for (const id of heldAttachments) {
       if (held.has(id)) continue
@@ -420,6 +423,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         beforeRunId: state.session.runId,
         accepted: false,
       }
+      sendingAttachments = input.attachments ?? []
       emit({ submitting: true, notice: null })
       try {
         const result = await session.send(input)
@@ -430,6 +434,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         emit({ notice: 'requestFailed' })
       } finally {
         pending = null
+        sendingAttachments = []
         emit({ submitting: false })
       }
     },
@@ -484,6 +489,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       const filesVersion = attachmentVersion
       const ownGeneration = actionGeneration
       const accessGeneration = state.session.access.generation
+      sendingAttachments = attachments
       emit({
         queuePending: true,
         queuePreparing: true,
@@ -537,6 +543,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
           }
         }
         pending = null
+        sendingAttachments = []
         emit({
           submitting: false,
           queuePending: false,
@@ -652,6 +659,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       unsubscribeTrack?.()
       attachmentTask++
       pending = null
+      sendingAttachments = []
       lastRequest = null
       lastSelection = null
       state = { ...state, disposed: true, draft: '', attachments: [], queue: [], activeId: null }

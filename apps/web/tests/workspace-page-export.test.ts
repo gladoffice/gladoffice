@@ -52,9 +52,9 @@ const docx: OfficeFile = {
   lastModified: 1,
 }
 
-async function mounted() {
+async function mounted(container = document.createElement('div')) {
   const tab = workspace.createTab('code')
-  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+  await workspace.mountInPage(tab, container, async () => ({
     mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
       contexts.push(context)
       return { save: vi.fn(), dispose: vi.fn() }
@@ -107,10 +107,11 @@ it('a failed page editor export rejects with the reason', async () => {
 })
 
 it('Ctrl+P from the shell reaches an in-page editor as one print request', async () => {
-  await mounted()
+  const container = document.createElement('div')
+  await mounted(container)
   const seen = vi.fn()
-  window.addEventListener('gladoffice-print-request', seen)
+  container.addEventListener('gladoffice-print-request', seen)
   workspace.workspace.tabs[0]!.send({ type: 'print' })
-  window.removeEventListener('gladoffice-print-request', seen)
+  container.removeEventListener('gladoffice-print-request', seen)
   expect(seen).toHaveBeenCalledTimes(1)
 })

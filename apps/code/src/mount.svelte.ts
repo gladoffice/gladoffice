@@ -57,6 +57,7 @@ export async function mountEditor(
   let edited = false
   let view: EditorView | undefined
   const props = $state({
+    printTarget: container,
     text,
     name,
     encoding: decoded.encoding,

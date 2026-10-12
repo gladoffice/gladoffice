@@ -67,6 +67,8 @@ export interface HostedAgentSurface<S> extends AgentSurface {
   captureSelection(selection?: S | null): string | null
   /** Drop one captured selection; unknown IDs are ignored. */
   releaseSelection(selectionId: string): void
+  /** Map each retained capture and the active run's selection through an editor change. */
+  forEachSelection(update: (selection: S) => void): void
   /** Abort the active run's tool calls (the document was replaced); it ends at endRun. */
   abortRun(): void
   dispose(): void
@@ -117,6 +119,11 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
     },
     releaseSelection(selectionId) {
       selections.delete(selectionId)
+    },
+    forEachSelection(update) {
+      const retained = new Set(selections.values())
+      if (active?.selection != null) retained.add(active.selection)
+      for (const selection of retained) update(selection)
     },
     abortRun() {
       active?.controller.abort()

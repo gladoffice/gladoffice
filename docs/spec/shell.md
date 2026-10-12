@@ -122,7 +122,9 @@ saves`, `a late mounted report never clears an editor failure message`.
     - `lets plain text take another extension`
 - **Printing.** Ctrl/⌘P asks the active editor to print (`{ type: 'print' }`); the
   editor prints with its own dialog or page, never the shell page. An editor mounted
-  in the shell page gets it as an `gladoffice-print-request` event. A key the editor
+  in the shell page gets it as an `gladoffice-print-request` event on its own container.
+  Hidden editors do not receive another tab's print command. Acceptance:
+  `a print request targets only its Code editor and excludes hidden document content`. A key the editor
   already handled (Code's own Ctrl/⌘P in its text) is not sent again. Test:
   `Ctrl+P from the shell reaches an in-page editor as one print request`.
 - **Save as type.** An editor that writes more than one format lists them
@@ -179,8 +181,10 @@ capture the editor cancels is not reported as a recovery failure`.
     the save (the next recovery copy then follows). A recovery copy written before the
     save is older than the saved file and is never restored over it. Test:
     `a successful save removes an older recovery copy so a reload opens the saved file`.
-  - Closing a clean tab removes its recovery copy, so the next start does not offer it
-    and an older copy never comes back over a newer file. This includes a tab with no
+  - Closing a clean tab removes only the last recovery copy written by that tab,
+    atomically checking its contents before removal. A copy written by another window
+    survives. Acceptance: `closing a clean window preserves another window recovery`
+    and `closing a clean tab preserves a newer recovery written by another window`. This includes a tab with no
     saved file (a new document, or a converted copy of an opened CSV, XLS or ODS
     file). Tests: `closing an untouched new document leaves no recovery copy`,
     `closing a clean tab removes its recovery copy, so an older copy is never offered

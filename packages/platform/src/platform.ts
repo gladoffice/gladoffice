@@ -392,9 +392,16 @@ export function createPlatform(options: PlatformOptions = {}): Platform {
             .sort((a, b) => b.lastModified - a.lastModified)
             .map(copyOfficeFile),
         ),
-      remove: (id) =>
+      remove: (id, ifFileEquals) =>
         visible('Remove recovery copy', () =>
-          storage.write([{ store: 'autosaves', key: id, delete: true }]),
+          storage.write([
+            {
+              store: 'autosaves',
+              key: id,
+              delete: true,
+              ...(ifFileEquals ? { ifFileEquals } : {}),
+            },
+          ]),
         ),
     },
     dialogs: {

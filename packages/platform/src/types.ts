@@ -181,7 +181,7 @@ export interface Platform {
     put(file: OfficeFile): Promise<void>
     get(id: string): Promise<OfficeFile | undefined>
     list(): Promise<OfficeFile[]>
-    remove(id: string): Promise<void>
+    remove(id: string, ifFileEquals?: OfficeFile): Promise<void>
   }
   dialogs: { confirm(message: string): Promise<boolean>; alert(message: string): Promise<void> }
 }

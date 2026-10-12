@@ -96,6 +96,7 @@ export class Tab {
   closed = false
   closing = false
   recovery = new RecoveryQueue()
+  recoveryFile?: OfficeFile
   frame?: HTMLIFrameElement
   channel?: MessagePort
   autosaveTimer?: number
@@ -260,6 +261,7 @@ async function persistRecovery(tab: Tab): Promise<void> {
     const file = await serialize(tab, true)
     if (tab.closed) return
     await platform.autosave.put(file)
+    tab.recoveryFile = file
     void keepStorage()
     tab.file = file
     tab.lastAutosaveError = undefined
@@ -423,12 +425,13 @@ export async function closeTab(tab: Tab): Promise<void> {
       }
     }
   } else if (tab.file) {
-    // A clean tab has nothing to recover: a copy would only be offered on the next start,
-    // and for a saved file it could come back over a newer version.
-    const { id } = tab.file
+    // Only this tab's last capture can be discarded; another window may have replaced it.
     tab.closing = true
     try {
-      await tab.recovery.discard(() => platform.autosave.remove(id))
+      await tab.recovery.discard(async () => {
+        const file = tab.recoveryFile
+        if (file) await platform.autosave.remove(file.id, file)
+      })
     } catch (error) {
       notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
     }
@@ -764,7 +767,7 @@ export async function mountInPage(
       else if (message.type === 'focus') handle?.focus?.()
       // the editor prints itself; printing this page would print the shell
       else if (message.type === 'print')
-        window.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))
+        container.dispatchEvent(new CustomEvent('gladoffice-print-request', { cancelable: true }))
       else if (message.type === 'dispose') {
         disposed = true
         endpoint.dispose()

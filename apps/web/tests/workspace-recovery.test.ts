@@ -290,3 +290,27 @@ it('a background capture the editor cancels is not reported as a recovery failur
   expect(f.notify).not.toHaveBeenCalled()
   expect(tab.dirty).toBe(true)
 })
+
+it('closing a clean window preserves another window recovery', async () => {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  await mount(tab, () => officeFile('report', 'Report.docx', 'v0'))
+  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const otherWindow = createPlatform({ storage, pickers: () => ({}) })
+  await otherWindow.autosave.put(officeFile('report', 'Report.docx', 'B unsaved changes'))
+  await workspace.closeTab(tab)
+  expect(text(await otherWindow.autosave.get('report'))).toBe('B unsaved changes')
+  await reload([{ id: 'other', kind: 'docs', fileId: 'report', dirty: true }])
+  expect(text(workspace.workspace.tabs[0]!.file)).toBe('B unsaved changes')
+  expect(workspace.workspace.tabs[0]!.dirty).toBe(true)
+})
+
+it('closing a clean tab preserves a newer recovery written by another window', async () => {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  await mount(tab, () => officeFile('report', 'Report.docx', 'v0 restamped'))
+  await workspace.autosave(tab)
+  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const otherWindow = createPlatform({ storage, pickers: () => ({}) })
+  await otherWindow.autosave.put(officeFile('report', 'Report.docx', 'B later changes'))
+  await workspace.closeTab(tab)
+  expect(text(await otherWindow.autosave.get('report'))).toBe('B later changes')
+})
