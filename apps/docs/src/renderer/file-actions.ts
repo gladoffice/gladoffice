@@ -89,6 +89,7 @@ import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
+import { loadGladOfficeFonts, gladofficeFamily } from './gladoffice-fonts'
 import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { buildStandaloneHtml } from './html-export'
@@ -513,7 +514,10 @@ export async function loadFile(
     ctx.onWriteProtectionLoaded(parsed.writeProtection)
     ctx.setCompareResult(null)
     ctx.dirtyRef.current = false
-    const missing = checkMissingFonts(collectDocFonts(parsed))
+    const fonts = collectDocFonts(parsed)
+    // GladOffice fonts are always available: never in the notice, and loaded now
+    const missing = checkMissingFonts(fonts).filter((m) => !gladofficeFamily(m.name))
+    loadGladOfficeFonts(fonts)
     // one status line per open: the Read Mode explanation outranks the rest
     if (tier === 'readOnly') {
       ctx.setStatus(t('appDocLargeReadOnly', { blocks: parsed.blocks.length }))

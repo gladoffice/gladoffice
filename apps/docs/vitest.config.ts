@@ -39,6 +39,7 @@ export default defineConfig({
         '@gladoffice/docx-engine': local('../../packages/docx-engine/src/index.ts'),
         '@gladoffice/font-metrics': local('../../packages/font-metrics/src/index.ts'),
         '@gladoffice/i18n': local('../../packages/i18n/src/index.ts'),
+        '@gladoffice/pdf-text/subset': local('../../packages/pdf-text/src/subset.ts'),
         '@gladoffice/pdf-text': local('../../packages/pdf-text/src/index.ts'),
         // the framework-free Docs core (packages/docs-core), by subpath
         '@gladoffice/docs-core': local('../../packages/docs-core/src'),

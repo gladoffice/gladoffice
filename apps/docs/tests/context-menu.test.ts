@@ -34,6 +34,22 @@ function select(editor: Editor, from: number, to: number) {
   )
 }
 
+/** Drive a font field: open the shared picker, search for the font, click it once listed. */
+async function pickFont(container: Element, dd: HTMLButtonElement, family: string) {
+  act(() => dd.click())
+  const search = container.querySelector<HTMLInputElement>('.font-field-pop input')!
+  act(() => {
+    search.value = family
+    search.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  const row = await vi.waitFor(() => {
+    const found = container.querySelector<HTMLElement>(`[data-font-family="${family}"]`)
+    expect(found).not.toBeNull()
+    return found!
+  })
+  act(() => row.click())
+}
+
 /** Drive a shared Dropdown (gs-dd): open the trigger, click the option by value. */
 function pickDropdown(container: Element, dd: HTMLButtonElement, value: string) {
   act(() => dd.click())
@@ -171,14 +187,27 @@ describe('EditorContextMenu', () => {
 })
 
 describe('FontDialog', () => {
-  it('applies font marks to the selection on OK', () => {
+  it('applies font marks to the selection on OK', async () => {
+    // Arial is installed: the picker's probe finds it
+    vi.stubGlobal(
+      'FontFace',
+      class {
+        constructor(
+          _family: string,
+          private src: string,
+        ) {}
+        load() {
+          return this.src === 'local("Arial")' ? Promise.resolve(this) : Promise.reject(new Error())
+        }
+      },
+    )
     const editor = createEditor()
     select(editor, 1, 10)
     const { container, unmount } = render(FontDialog, { editor, onClose: noop, lang: 'en' })
     const dds = container.querySelectorAll<HTMLButtonElement>('.gs-dd-btn')
     // Latin font, East Asian font, font style → bold, size → 12
-    pickDropdown(container, dds[0]!, 'Arial')
-    pickDropdown(container, dds[1]!, '\u5b8b\u4f53')
+    await pickFont(container, dds[0]!, 'Arial')
+    await pickFont(container, dds[1]!, 'Noto Sans SC')
     pickDropdown(container, dds[2]!, 'bold')
     pickDropdown(container, dds[3]!, '12')
     const ok = [...container.querySelectorAll('button')].find((b) => b.textContent === 'OK')!
@@ -190,10 +219,11 @@ describe('FontDialog', () => {
     expect(attrs.color).toBeNull()
     // each picker writes only its own rFonts slot
     expect(attrs.fontAscii).toBe('Arial')
-    expect(attrs.font).toBe('\u5b8b\u4f53')
-    expect(attrs.eastAsiaFont).toBe('\u5b8b\u4f53')
+    expect(attrs.font).toBe('Noto Sans SC')
+    expect(attrs.eastAsiaFont).toBe('Noto Sans SC')
     unmount()
     editor.destroy()
+    vi.unstubAllGlobals()
   })
 })
 

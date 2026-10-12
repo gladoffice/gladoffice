@@ -1,27 +1,27 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onDestroy, onMount, tick, untrack } from 'svelte'
+  import { flushSync, onDestroy, onMount, tick, untrack } from 'svelte'
   import type { Editor } from '@tiptap/core'
+  import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
   import { createCommandRegistry } from '@gladoffice/docs-core/commands'
-  import {
-    fontFamiliesFor,
-    isEastAsianFontName,
-    systemFamiliesBesidesCandidates,
-  } from '@gladoffice/docs-core/font-list'
-  import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
   import { applyCase, type CaseMode } from '@gladoffice/docs-core/editor/case-transform'
   import { HIGHLIGHT_CSS } from '@gladoffice/docs-core/editor/extensions'
   import { setInactiveSelectionShown } from '@gladoffice/docs-core/editor/inactive-selection'
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import { homeCommandDefinitions } from '../renderer/home-commands'
   import { closeMenuOnEscape, focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
-  import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
+  import {
+    documentFonts,
+    fontCandidates,
+    isEastAsianChoice,
+    loadGladOfficeFonts,
+    gladofficeFontLoads,
+    pickerTranslator,
+  } from '../renderer/gladoffice-fonts'
   import type { FontGroupProps } from './font-group-props'
   import Icon from './FontGroupIcon.svelte'
-  import { restedPreviews } from './rested-previews.svelte'
   import ReviewIcon from './ReviewIcon.svelte'
   import RibbonColorPalette from './RibbonColorPalette.svelte'
 
@@ -59,26 +59,21 @@
   const target = $derived(props.activeEditor ?? props.fs.sub ?? props.editor)
   let root: HTMLDivElement
   let fontInput: HTMLInputElement
+  let picker = $state<FontPicker>()
   let fontDraft = $state<string | null>(null)
+  /** the typed text the menu is filtered by */
+  let fontQuery = $state('')
+  /** the family highlighted in the menu */
   let fontHighlight = $state<string | null>(null)
   let sizeDraft = $state<string | null>(null)
   const menu = $derived(props.dropdown)
   const penColor = $derived(props.penColor)
   const penHighlight = $derived(props.penHighlight)
-  let systemFonts = $state.raw<readonly string[]>(cachedSystemFontFamilies())
-  const commonFonts = $derived(fontFamiliesFor(props.lang))
-  const fontItems = $derived([
-    ...commonFonts.map((name) => ({ key: `b:${name}`, name, section: 'b' })),
-    ...systemFamiliesBesidesCandidates(commonFonts, systemFonts).map((name) => ({
-      key: `s:${name}`,
-      name,
-      section: 's',
-    })),
-  ])
-  const previews = restedPreviews()
+  /** the document's fonts, read when the font menu opens */
+  let docFonts = $state.raw<string[]>([])
+  const pickerT = $derived(pickerTranslator(t))
   let revision = $state(0)
   let disposed = false
-  let fontRequest = 0
   let comboPress = false
   let comboTimer: ReturnType<typeof setTimeout> | undefined
   let inactiveTarget: Editor | null = null
@@ -134,6 +129,7 @@
   }
   function resetFont() {
     fontDraft = null
+    fontQuery = ''
     fontHighlight = null
   }
   function resetDrafts() {
@@ -143,7 +139,6 @@
   function closeMenu() {
     if (menu && menuNames.has(menu)) setMenu(null)
     session = null
-    fontRequest++
   }
   function cancel() {
     resetDrafts()
@@ -162,17 +157,11 @@
     session ??= capture()
     return session
   }
-  async function loadFonts() {
-    const context = capture()
-    const request = ++fontRequest
-    const families = await loadSystemFontFamilies()
-    if (request === fontRequest && valid(context) && menu === 'fontFamily') systemFonts = families
-  }
   function openFontMenu() {
     if (!begin()) return
     if (menu !== 'fontFamily') {
+      docFonts = documentFonts(props.editor)
       setMenu('fontFamily')
-      void loadFonts()
     }
   }
   function toggleMenu(name: string) {
@@ -180,22 +169,25 @@
     if (session && !valid(session)) cancel()
     if (menu === name) {
       setMenu(null)
-      fontRequest++
       return
     }
     if (name !== 'fontFamily') resetFont()
     if (name !== 'fontSize') sizeDraft = null
     session = capture()
+    if (name === 'fontFamily') {
+      // the caret shows the whole list
+      fontQuery = ''
+      docFonts = documentFonts(props.editor)
+    }
     setMenu(name)
-    if (name === 'fontFamily') void loadFonts()
   }
   function textStyle(
     patch: Record<string, unknown>,
     context: Context | null = session ?? capture(),
-  ) {
+  ): boolean {
     if (!valid(context)) {
       cancel()
-      return
+      return false
     }
     // Merge only changed attributes so mixed selections retain unrelated per-run formatting.
     focusDocumentNow(target)
@@ -203,49 +195,51 @@
     resetDrafts()
     hideInactive()
     closeMenu()
+    return true
   }
   function setFont(name: string, context: Context | null) {
-    textStyle(
-      isEastAsianFontName(name)
+    const applied = textStyle(
+      isEastAsianChoice(name)
         ? { font: name, fontAscii: name, eastAsiaFont: name, eaSlotEmpty: false }
         : { fontAscii: name },
       context,
     )
+    // after the mark: its chain is resolved before an GladOffice font's faces are declared
+    if (applied) loadGladOfficeFonts([name])
   }
   async function fontTyped(event: Event) {
     if (!begin()) return
     const input = event.currentTarget as HTMLInputElement
     const typed = input.value
     const prefix = typed.trim().toLowerCase()
+    openFontMenu()
     const match = prefix
-      ? fontItems.find((item) => item.name.toLowerCase().startsWith(prefix))
+      ? fontCandidates(props.lang, docFonts).find((name) => name.toLowerCase().startsWith(prefix))
       : undefined
     const native = event as InputEvent
     const complete =
       match &&
       native.inputType === 'insertText' &&
       !native.isComposing &&
-      match.name.length > typed.length &&
+      match.length > typed.length &&
       input.selectionStart === typed.length
-    fontDraft = complete ? match.name : typed
-    fontHighlight = match?.key ?? null
-    openFontMenu()
+    fontDraft = complete ? match : typed
+    fontQuery = native.isComposing ? fontQuery : typed.trim()
+    fontHighlight = match ?? null
     if (complete) {
       const context = session
-      input.value = match.name
-      input.setSelectionRange(typed.length, match.name.length)
+      input.value = match
+      input.setSelectionRange(typed.length, match.length)
       await tick()
-      if (valid(context) && fontDraft === match.name && document.activeElement === input)
-        input.setSelectionRange(typed.length, match.name.length)
+      if (valid(context) && fontDraft === match && document.activeElement === input)
+        input.setSelectionRange(typed.length, match.length)
     }
   }
   function fontKey(event: KeyboardEvent) {
     if (event.isComposing || !begin()) return
     if (event.key === 'Enter') {
       event.preventDefault()
-      const selected =
-        menu === 'fontFamily' ? fontItems.find((item) => item.key === fontHighlight) : undefined
-      const name = (selected?.name ?? fontInput.value).trim()
+      const name = fontInput.value.trim()
       const context = session
       resetFont()
       if (name && name !== props.fs.fontFamily) setFont(name, context)
@@ -262,16 +256,12 @@
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       openFontMenu()
-      let index = fontItems.findIndex((item) => item.key === fontHighlight)
-      if (index < 0) index = fontItems.findIndex((item) => item.name === props.fs.fontFamily)
-      index =
-        event.key === 'ArrowDown'
-          ? Math.min(index + 1, fontItems.length - 1)
-          : Math.max(index - 1, 0)
-      const item = fontItems[index]
-      if (item) {
-        fontHighlight = item.key
-        fontDraft = item.name
+      // the menu mounts now so the step reads its list; nothing highlighted starts at the top
+      flushSync()
+      const next = picker?.step(fontHighlight, event.key === 'ArrowDown' ? 1 : -1)
+      if (next) {
+        fontHighlight = next
+        fontDraft = next
       }
     }
   }
@@ -307,8 +297,12 @@
   }
   function comboBlur(kind: 'fontFamily' | 'fontSize') {
     hideInactive()
-    if (kind === 'fontFamily') resetFont()
-    else sizeDraft = null
+    if (kind === 'fontFamily') {
+      // a press on the menu keeps its list as it is under the pointer
+      const query = fontQuery
+      resetFont()
+      if (comboPress) fontQuery = query
+    } else sizeDraft = null
     if (!comboPress && menu === kind) closeMenu()
   }
   function markComboPress() {
@@ -372,15 +366,6 @@
         cancel()
     })
   })
-  $effect(() => {
-    const highlighted = fontHighlight
-    if (menu === 'fontFamily' && highlighted) {
-      const item = [...root.querySelectorAll<HTMLElement>('[data-font-key]')].find(
-        (element) => element.dataset.fontKey === highlighted,
-      )
-      item?.scrollIntoView?.({ block: 'nearest' })
-    }
-  })
   onMount(() => {
     const outside = (event: PointerEvent) => {
       if (event.target instanceof Node && !root.contains(event.target)) cancel()
@@ -396,7 +381,6 @@
   })
   onDestroy(() => {
     disposed = true
-    fontRequest++
     clearTimeout(comboTimer)
     hideInactive()
   })
@@ -442,27 +426,20 @@
         >
         {#if menu === 'fontFamily' && writable}
           {@const context = session}
-          <div data-rb-panel="" class="spacing-menu rb-font-family-menu" {@attach previews.list}>
-            {#each ['b', 's'] as section}
-              {@const items = fontItems.filter((item) => item.section === section)}
-              {#if items.length}<div>
-                  <div class="rb-menu-group-label">
-                    {t(section === 'b' ? 'ribbonFontsCommon' : 'ribbonFontsSystem')}
-                  </div>
-                  {#each items as item (item.key)}<button
-                      aria-pressed={item.name === props.fs.fontFamily}
-                      type="button"
-                      data-font-key={item.key}
-                      {@attach previews.row(item.key)}
-                      class:active={item.name === props.fs.fontFamily}
-                      class:kbd-focus={item.key === fontHighlight}
-                      style:font-family={previews.shows(item.key) && !isSymbolFontFamily(item.name)
-                        ? cssFontFamily(item.name)
-                        : undefined}
-                      onclick={() => setFont(item.name, context)}>{item.name}</button
-                    >{/each}
-                </div>{/if}
-            {/each}
+          <div data-rb-panel="" class="spacing-menu rb-font-family-menu">
+            <FontPicker
+              bind:this={picker}
+              value={props.fs.fontFamily}
+              searchBox={false}
+              query={fontQuery}
+              activeFamily={fontHighlight}
+              t={pickerT}
+              lang={props.lang}
+              documentFamilies={docFonts}
+              loads={gladofficeFontLoads}
+              height={300}
+              onPick={(family) => setFont(family, context)}
+            />
           </div>
         {/if}
       </div>
