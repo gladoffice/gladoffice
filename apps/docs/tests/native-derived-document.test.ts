@@ -12,6 +12,13 @@ import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 
+// The office converter is not deployed in these tests: its availability probe would
+// otherwise read convert/manifest.json, which is not the network use these tests guard.
+vi.mock('@gladoffice/office-convert', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/office-convert')>()),
+  available: async () => false,
+}))
+
 const cleanups: (() => void | Promise<void>)[] = []
 const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 const bridge = () => (window as unknown as { __gladofficeDocs?: { editor: Editor } }).__gladofficeDocs

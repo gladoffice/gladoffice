@@ -10,6 +10,13 @@ import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { nativeRootEnvironment } from './helpers/native-test-ui'
 
+// The office converter is not deployed in these tests: its availability probe would
+// otherwise read convert/manifest.json, which is not the network use these tests guard.
+vi.mock('@gladoffice/office-convert', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@gladoffice/office-convert')>()),
+  available: async () => false,
+}))
+
 // The host the entry hands its controller (the editor's image clipboard).
 const hosts = vi.hoisted(() => ({ last: undefined as DocsHost | undefined }))
 vi.mock('../src/renderer/document-controller.svelte', async (original) => {
