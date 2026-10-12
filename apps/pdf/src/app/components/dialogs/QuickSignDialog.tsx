@@ -211,7 +211,7 @@ export function QuickSignDialog({
       } else {
         useAnnotationStore
           .getState()
-          .setStamp({ kind: 'image', image, label: t('quickSign.title') });
+          .setStamp({ kind: 'image', image, labelKey: 'quickSign.title' });
         useViewStore.getState().setTool('stamp');
       }
       if (remember) {

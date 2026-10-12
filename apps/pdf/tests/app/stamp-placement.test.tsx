@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import '../engine/helpers/pdfium';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { ANNOT } from '@/engine/pdfium/annots';
@@ -10,6 +10,8 @@ import { annotationActions } from '@/app/annotations/annotationActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useAnnotationStore } from '@/app/stores/annotationStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
+import { ReviewTab } from '@/app/components/ribbon/tabs/ReviewTab';
+import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 
 async function open() {
   await useDocumentStore
@@ -32,7 +34,7 @@ function place(view: ReturnType<typeof render>) {
 
 it('flat marks use 24pt stamp placement with a captured current-permission guard', async () => {
   await open();
-  expect(await formActions.chooseStaticMark('check', 'Check mark')).toBe(true);
+  expect(await formActions.chooseStaticMark('check')).toBe(true);
   expect(useAnnotationStore.getState().stamp.width).toBe(24);
   const create = vi.spyOn(annotationActions, 'create').mockResolvedValue(true);
   const view = render(<DrawLayer pageIndex={0} zoom={1} />);
@@ -52,7 +54,7 @@ it('flat marks use 24pt stamp placement with a captured current-permission guard
 
 it('stamp placement refuses a revoked document and a captured guard cannot target another source', async () => {
   await open();
-  await formActions.chooseStaticMark('cross', 'Cross mark');
+  await formActions.chooseStaticMark('cross');
   const create = vi.spyOn(annotationActions, 'create').mockResolvedValue(true);
   const view = render(<DrawLayer pageIndex={0} zoom={1} />);
   place(view);
@@ -65,4 +67,21 @@ it('stamp placement refuses a revoked document and a captured guard cannot targe
   create.mockClear();
   place(view);
   expect(create).not.toHaveBeenCalled();
+});
+
+it('PDF chosen mark labels follow a live language switch', async () => {
+  await initI18n();
+  await open();
+  expect(await formActions.chooseStaticMark('check')).toBe(true);
+  const view = render(<ReviewTab />);
+  const stamp = view.getByTestId('tool-stamp');
+  expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
+  await act(async () => {
+    await changeLanguage('de');
+  });
+  expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
+  expect(i18next.t('forms.fill.check')).not.toBe('Check mark');
+  await act(async () => {
+    await changeLanguage('en');
+  });
 });

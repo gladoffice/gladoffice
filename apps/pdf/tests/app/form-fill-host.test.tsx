@@ -50,6 +50,6 @@ it('PDF Forms ribbon offers annotation-based check marks for flat documents', as
   expect(useAnnotationStore.getState().stamp).toMatchObject({
     kind: 'image',
     width: 24,
-    label: 'Check mark',
+    labelKey: 'forms.fill.check',
   });
 });

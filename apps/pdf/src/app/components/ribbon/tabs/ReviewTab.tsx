@@ -180,12 +180,18 @@ export function ReviewTab() {
       <RibbonGroup label={t('ribbon.groups.stamps')}>
         <RibbonMenuButton
           icon={Stamp}
-          label={tool === 'stamp' ? stamp.label : t('ribbon.review.stamp')}
+          label={
+            tool === 'stamp'
+              ? stamp.labelKey
+                ? t(stamp.labelKey)
+                : stamp.label!
+              : t('ribbon.review.stamp')
+          }
           disabled={d}
           testId="tool-stamp"
           entries={[
             ...BUILTIN_STAMPS.map((s) => ({
-              label: s.label,
+              label: s.label!,
               onSelect: () => {
                 setStamp(s);
                 setTool('stamp');

@@ -21,7 +21,9 @@ export interface StampChoice {
   text?: string;
   color?: string;
   image?: ImageSource;
-  label: string;
+  /** What the ribbon shows: a fixed name, or a translation key shown in the live language. */
+  label?: string;
+  labelKey?: string;
 }
 
 export interface SelectedAnnot {

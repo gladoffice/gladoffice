@@ -40,7 +40,9 @@ Check/cross marks are small transparent image stamps generated from deterministi
 line geometry, independent of installed fonts or canvas glyph support. The existing
 stamp tool places, selects, moves, resizes, deletes and undoes them. They do not
 create AcroForm fields or alter any digital signature field value. The existing
-annotation permission is required when choosing or placing a mark.
+annotation permission is required when choosing or placing a mark. The chosen
+mark (and a QuickSign signature) keeps a translation key, so the Stamp button names
+it in the live language.
 
 New controls are Svelte hosted by the PDF-local feature bridge. They accept live
 translated labels and preserve focus on label updates. The integrator owns Forms
@@ -56,6 +58,7 @@ Acceptance criteria:
 - `PDF form controls preserve focus and update labels without remounting`
 - `PDF field commits made while another is saving apply in order instead of being dropped`
 - `PDF a second edit of the same field during its save is committed, not wiped`
+- `PDF chosen mark labels follow a live language switch`
 
 ## Source-session identity
 

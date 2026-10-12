@@ -384,7 +384,7 @@ export const formActions = {
     if (missing[0]) formFieldFocus.request(missing[0].target);
     return { status: missing.length ? 'missing' : 'complete', missing };
   },
-  async chooseStaticMark(kind: StaticFormMark, label: string): Promise<boolean> {
+  async chooseStaticMark(kind: StaticFormMark): Promise<boolean> {
     const generation = useDocumentStore.getState().sourceGeneration;
     const request = ++fillingRequest;
     const pending = pendingFieldCommit;
@@ -405,9 +405,12 @@ export const formActions = {
       (!isOwnerUnlocked(doc) && !readPermissions(doc).annotate)
     )
       return false;
-    useAnnotationStore
-      .getState()
-      .setStamp({ kind: 'image', image: staticFormMark(kind), width: 24, label });
+    useAnnotationStore.getState().setStamp({
+      kind: 'image',
+      image: staticFormMark(kind),
+      width: 24,
+      labelKey: `forms.fill.${kind}`,
+    });
     useViewStore.getState().setTool('stamp');
     return true;
   },

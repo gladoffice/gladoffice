@@ -225,7 +225,7 @@ it('choosing a flat mark waits for an in-flight blur commit even after its contr
   });
   const commit = formActions.setValue(0, 0, 'Ada');
   let settled = false;
-  const mark = formActions.chooseStaticMark('check', 'Check mark').then((value) => {
+  const mark = formActions.chooseStaticMark('check').then((value) => {
     settled = true;
     return value;
   });
