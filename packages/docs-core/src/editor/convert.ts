@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 // Modified by GladOffice.
-// Modified by GladOffice.
 import {
   mergePPrFormat,
   parseLazyMediaUrl,
@@ -68,7 +67,6 @@ import { parseTextOutlineAttr } from './text-outline'
 import { charScaleXAttr, parseGlowAttr, parseTextEffectAttr } from './text-effects'
 import { shapeWrapOf } from './floating-z-order'
 import { applyShapeWrapForSaveAt } from './shape-wrap-save'
-import { safeLinkHref } from './link-actions'
 
 /** minimal ProseMirror JSON shapes */
 export interface PmMark {
@@ -1580,13 +1578,13 @@ function runMarks(run: Run): PmMark[] {
   if (run.italic) marks.push({ type: 'italic' })
   if (run.underline) marks.push({ type: 'underline' })
   if (run.strike) marks.push({ type: 'strike' })
-  // a hyperlink to an unsafe target (javascript:, file:, ...) opens as plain text
-  const href = run.link ? safeLinkHref(run.link.href) : null
-  if (run.link && href)
+  // the document's own target is kept for saving, whatever it is (relative path,
+  // file:, UNC share); LinkMark renders only an allowed one as a navigable href
+  if (run.link)
     marks.push({
       type: 'link',
       attrs: {
-        href,
+        href: run.link.href,
         rId: run.link.rId ?? null,
         tooltip: run.link.tooltip ?? null,
         plain: run.link.plain === true,

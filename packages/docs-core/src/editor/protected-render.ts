@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 import type { Node as PmNode } from '@tiptap/pm/model'
 import {} from '@tiptap/pm/state'
 import type { EditorView } from '@tiptap/pm/view'
@@ -38,6 +37,7 @@ import { pictureTransformFns, quarterTurnInsetPx, quarterTurnMarginCss } from '.
 import { DK_SIDE, dkBackground, dkBorder, dkColor, type DkBorderSide } from './dark-page'
 import { hfCellGeometry, hfCellParaStyle, hfRowStyle } from './hf-dom'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from './inline-rule'
+import { safeLinkHref } from './link-actions'
 import { fillInk } from './shading-ink'
 import { textColorDecls } from './text-color'
 import { textOutlineDecl } from './text-outline'
@@ -1894,14 +1894,16 @@ function textSpanSpec(
     .filter(Boolean)
     .join(';')
   const content = padSegments(run.text, autoSpace !== false, leadPad, neighbours)
-  // hyperlink runs keep the editable path's look (.doc-link) and real href;
-  // App-level click handling prevents in-place navigation (jump on mod+click)
+  // hyperlink runs keep the editable path's look (.doc-link) and, for an allowed
+  // target only, a real href; App-level click handling prevents in-place
+  // navigation (jump on mod+click). A refused target stays a link without href.
   const attrs: Record<string, string> = {}
   if (runStyle) attrs.style = runStyle
   if (run.styleId) attrs['data-style'] = run.styleId
   if (run.link?.href) {
     attrs.class = run.link.plain ? 'doc-link doc-link-plain' : 'doc-link'
-    attrs.href = run.link.href
+    const href = safeLinkHref(run.link.href)
+    if (href) attrs.href = href
     if (run.link.tooltip) attrs.title = run.link.tooltip
     return ['a', attrs, ...content]
   }
