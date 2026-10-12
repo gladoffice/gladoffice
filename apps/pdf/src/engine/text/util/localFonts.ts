@@ -1,90 +1,47 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-// Installed-font access through the Local Font Access API (Chromium-only and
-// permission-gated). Every entry point degrades to null instead of throwing.
+// Installed-font access lives in @gladoffice/fonts (device.ts) since the shared font system
+// (docs/spec/fonts.md); this module keeps the PDF editor's names, its once-per-session
+// query and its bundled fonts until the editor switches to the shared picker and
+// sfntBytes. Every entry point degrades to null instead of throwing.
+import {
+  canListAllDeviceFonts,
+  deviceFontFile,
+  listAllDeviceFonts,
+  normaliseName,
+  pickLocalFontFace,
+  resetDeviceFonts,
+  type DeviceFont,
+  type DeviceFontFamily,
+} from '@gladoffice/fonts/device';
 
-export interface LocalFont {
-  family: string;
-  fullName: string;
-  style: string;
-  postscriptName: string;
-}
+export {
+  faceStyleFlags,
+  groupByFamily,
+  pickLocalFontFace,
+  splitRequested,
+  type RequestedFace,
+} from '@gladoffice/fonts/device';
 
-export interface LocalFontFamily {
-  family: string;
-  styles: string[];
-}
-
-type QueryLocalFonts = () => Promise<unknown[]>;
-
-function localFontQuery(): QueryLocalFonts | null {
-  if (typeof window === 'undefined') return null;
-  const w = window as unknown as { queryLocalFonts?: QueryLocalFonts };
-  if (typeof w.queryLocalFonts !== 'function') return null;
-  // Bound: Chrome throws "Illegal invocation" when the method is detached.
-  return w.queryLocalFonts.bind(w);
-}
+export type LocalFont = DeviceFont;
+export type LocalFontFamily = DeviceFontFamily;
 
 /** Feature detection only - never prompts and has no side effects. */
-export function isLocalFontAccessSupported(): boolean {
-  return localFontQuery() !== null;
-}
+export const isLocalFontAccessSupported = canListAllDeviceFonts;
 
-function readString(value: unknown): string {
-  return typeof value === 'string' ? value.trim() : '';
-}
-
-function toLocalFont(face: unknown): LocalFont | null {
-  if (!face || typeof face !== 'object') return null;
-  const data = face as Record<string, unknown>;
-  const family = readString(data.family);
-  if (!family) return null;
-  return {
-    family,
-    fullName: readString(data.fullName) || family,
-    style: readString(data.style),
-    postscriptName: readString(data.postscriptName),
-  };
-}
-
-// The raw `FontData` each mapped face came from: only it exposes `.blob()`,
-// and `LocalFont` stays a plain data shape.
-interface FaceEntry {
-  font: LocalFont;
-  source: unknown;
-}
-
-let faceEntries: FaceEntry[] = [];
 let resolved: LocalFont[] | null = null;
+let pending: Promise<LocalFont[] | null> | null = null;
 const listeners = new Set<() => void>();
 
-async function queryOnce(): Promise<LocalFont[] | null> {
-  const query = localFontQuery();
-  if (!query) return null;
-  try {
-    const faces = await query();
-    if (!Array.isArray(faces)) return null;
-    const entries: FaceEntry[] = [];
-    for (const face of faces) {
-      const font = toLocalFont(face);
-      if (font) entries.push({ font, source: face });
-    }
-    faceEntries = entries;
-    resolved = entries.map((entry) => entry.font);
-    for (const listener of [...listeners]) listener();
-    return resolved;
-  } catch {
-    // SecurityError, NotAllowedError, a dismissed prompt and anything
-    // unexpected all mean the same thing to callers: no device fonts.
-    return null;
-  }
-}
-
-let pending: Promise<LocalFont[] | null> | null = null;
-
 /** The installed faces, or null. Memoised so the prompt fires at most once. */
-export async function listLocalFonts(): Promise<LocalFont[] | null> {
-  if (!pending) pending = queryOnce();
+export function listLocalFonts(): Promise<LocalFont[] | null> {
+  pending ??= listAllDeviceFonts().then((fonts) => {
+    if (fonts) {
+      resolved = fonts;
+      for (const listener of [...listeners]) listener();
+    }
+    return fonts;
+  });
   return pending;
 }
 
@@ -109,151 +66,10 @@ export function subscribeLocalFonts(listener: () => void): () => void {
 /** Drops the memoised result. Exists for tests. */
 export function resetLocalFontsCache(): void {
   pending = null;
-  faceEntries = [];
   resolved = null;
+  resetDeviceFonts();
   bytesByFamily.clear();
   bytesPending.clear();
-}
-
-function compareNames(a: string, b: string): number {
-  return a.localeCompare(b, undefined, { sensitivity: 'base' });
-}
-
-/** Collapse the face list into families with styles, sorted and de-duplicated. */
-export function groupByFamily(fonts: LocalFont[]): LocalFontFamily[] {
-  const byFamily = new Map<string, LocalFontFamily>();
-  for (const font of fonts) {
-    if (!font.family) continue;
-    const key = font.family.toLowerCase();
-    let entry = byFamily.get(key);
-    if (!entry) {
-      entry = { family: font.family, styles: [] };
-      byFamily.set(key, entry);
-    }
-    const style = font.style;
-    if (!style) continue;
-    const seen = entry.styles.some((s) => s.toLowerCase() === style.toLowerCase());
-    if (!seen) entry.styles.push(style);
-  }
-  const families = [...byFamily.values()];
-  for (const entry of families) entry.styles.sort(compareNames);
-  families.sort((a, b) => compareNames(a.family, b.family));
-  return families;
-}
-
-/** Case/separator-insensitive key, so "Segoe-UI" and "Segoe UI" are one name. */
-function normaliseName(name: string): string {
-  return name
-    .trim()
-    .toLowerCase()
-    .replace(/[\s_-]+/g, ' ');
-}
-
-export interface RequestedFace {
-  family: string;
-  bold: boolean;
-  italic: boolean;
-}
-
-// Split a picker value into family plus style axes, so "Segoe UI Bold" finds
-// "Segoe UI". A bare name yields the upright regular cut.
-export function splitRequested(requested: string): RequestedFace {
-  const spaced = requested.trim().replace(/[_-]+/g, ' ');
-  const bold = /\bbold\b/i.test(spaced);
-  const italic = /\b(italic|oblique)\b/i.test(spaced);
-  const family = spaced
-    .replace(/\b(bold|italic|oblique|regular|book|normal|roman)\b/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return { family: family || spaced, bold, italic };
-}
-
-// The style words of a face. The family is excluded on purpose so a face of
-// the family "Arial Black" is not read as a bold cut.
-function faceStyleText(font: LocalFont): string {
-  if (font.style) return font.style.toLowerCase();
-  const dash = font.postscriptName.indexOf('-');
-  return dash >= 0 ? font.postscriptName.slice(dash + 1).toLowerCase() : '';
-}
-
-/**
- * The style axes an installed face actually carries.
- *
- * Callers use it to tell "this family really has an italic cut" from
- * "pickLocalFontFace returned the upright cut because there was nothing else".
- */
-export function faceStyleFlags(font: LocalFont): {
-  bold: boolean;
-  italic: boolean;
-} {
-  const style = faceStyleText(font);
-  return {
-    bold: /bold|black|heavy|semib|demi/.test(style),
-    // A family NAMED "Foo Italic" carries the axis even if its style says
-    // "Regular", which is how several shipped fonts describe themselves.
-    italic: /italic|oblique/.test(`${style} ${font.family.toLowerCase()}`),
-  };
-}
-
-function scoreFace(font: LocalFont, wantBold: boolean, wantItalic: boolean): number {
-  const style = faceStyleText(font);
-  const bold = /bold|black|heavy|semib|demi/.test(style);
-  const italic = /italic|oblique/.test(style);
-  let score = 0;
-  if (bold === wantBold) score += 4;
-  if (italic === wantItalic) score += 4;
-  if (/^(regular|book|normal|roman)?$/.test(style)) score += 2;
-  // Tie-break towards the plainer cut: "Light Condensed" also matches an
-  // upright non-bold request, but "Regular" is what the user meant.
-  return score - Math.min(style.length, 32) / 100;
-}
-
-// The installed face best answering a family name, or null. An exact family
-// hit wins, so "Arial Black" is not read as a bold cut of "Arial".
-export function pickLocalFontFace(fonts: LocalFont[], requested: string): LocalFont | null {
-  const wanted = splitRequested(requested);
-  const exact = fonts.filter((font) => normaliseName(font.family) === normaliseName(requested));
-  const group =
-    exact.length > 0
-      ? exact
-      : fonts.filter((font) => normaliseName(font.family) === normaliseName(wanted.family));
-  if (group.length === 0) return null;
-  const wantBold = exact.length > 0 ? false : wanted.bold;
-  const wantItalic = exact.length > 0 ? false : wanted.italic;
-  let best: LocalFont | null = null;
-  let bestScore = Number.NEGATIVE_INFINITY;
-  for (const font of group) {
-    const score = scoreFace(font, wantBold, wantItalic);
-    if (score > bestScore) {
-      best = font;
-      bestScore = score;
-    }
-  }
-  return best;
-}
-
-interface BlobSource {
-  blob?: () => Promise<unknown>;
-}
-
-interface BlobBytes {
-  arrayBuffer?: () => Promise<ArrayBuffer>;
-}
-
-async function readFaceBytes(source: unknown): Promise<Uint8Array | null> {
-  if (!source || typeof source !== 'object') return null;
-  const read = (source as BlobSource).blob;
-  if (typeof read !== 'function') return null;
-  try {
-    const blob = await read.call(source);
-    if (!blob || typeof blob !== 'object') return null;
-    const toBuffer = (blob as BlobBytes).arrayBuffer;
-    if (typeof toBuffer !== 'function') return null;
-    const bytes = new Uint8Array(await toBuffer.call(blob));
-    return bytes.length > 0 ? bytes : null;
-  } catch {
-    return null;
-  }
 }
 
 const bytesByFamily = new Map<string, Uint8Array>();
@@ -283,9 +99,7 @@ export async function loadLocalFontBytes(family: string): Promise<Uint8Array | n
     const fonts = await listLocalFonts();
     if (!fonts) return null;
     const picked = pickLocalFontFace(fonts, family);
-    if (!picked) return null;
-    const entry = faceEntries.find((candidate) => candidate.font === picked);
-    const bytes = entry ? await readFaceBytes(entry.source) : null;
+    const bytes = picked ? await deviceFontFile(picked) : null;
     if (bytes) bytesByFamily.set(key, bytes);
     return bytes;
   })();

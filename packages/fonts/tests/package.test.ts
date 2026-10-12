@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/fonts.md, The package
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { loadFontkit } from '@gladoffice/pdf-text'
+import { resetDeviceFonts } from '../src/device'
+import { ensureFont } from '../src/loader'
+import { sfntBytes } from '../src/sfnt-bytes'
+import { forbidsEmbedding, postscriptName } from '../src/sfnt'
+import {
+  collection,
+  fontData,
+  localFontAccess,
+  repoFont,
+  serveOwnOrigin,
+  tables,
+  weightClass,
+  withFsType,
+} from './helpers'
+
+const carlito = repoFont('Carlito-Regular.ttf')
+const carlitoBold = repoFont('Carlito-Bold.ttf')
+
+let requested: string[]
+beforeEach(() => {
+  requested = serveOwnOrigin()
+  resetDeviceFonts()
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  Reflect.deleteProperty(window, 'queryLocalFonts')
+  Reflect.deleteProperty(navigator, 'permissions')
+  Reflect.deleteProperty(document, 'fonts')
+})
+
+const okFaces = async (result: ReturnType<typeof sfntBytes>) => {
+  const r = await result
+  if (!r.ok) throw new Error(`no bytes: ${r.reason}`)
+  return r.faces
+}
+
+describe('the package', () => {
+  it('GladOffice fonts load only the faces and shards the text needs, from our origin', async () => {
+    const load = vi.fn(async () => [])
+    Object.defineProperty(document, 'fonts', { value: { load }, configurable: true })
+    await ensureFont('Inter', 700, 'Привет')
+    // the browser fetches a file only when text in its unicode-range is drawn: the wait is
+    // for this text at this weight, and every file is declared with its range
+    expect(load).toHaveBeenCalledWith('700 16px "Inter"', 'Привет')
+    const css = document.querySelector('style[data-gladoffice-fonts]')!.textContent!
+    const rules = css.match(/@font-face\{[^}]*\}/g)!
+    expect(rules.length).toBe(5)
+    for (const rule of rules) {
+      expect(rule).toContain('font-family:"Inter"')
+      expect(rule).toMatch(/unicode-range:U\+/)
+      const src = /src:url\("([^"]+)"\)/.exec(rule)![1]
+      expect(new URL(src, location.href).origin).toBe(location.origin)
+      expect(src).not.toMatch(/^blob:/)
+    }
+    // only the face list was fetched: no font file before text needs it
+    expect(requested.every((url) => url.includes('/hosted/inter/faces.json'))).toBe(true)
+  })
+
+  it('a WOFF2 GladOffice font becomes subset TrueType bytes at the requested weight', async () => {
+    const fontkit = await loadFontkit()
+    const [bold] = await okFaces(sfntBytes('Inter', 700, 'Hello'))
+    const [regular] = await okFaces(sfntBytes('Inter', 400, 'Hello'))
+    for (const face of [bold, regular]) {
+      expect([...face.bytes.subarray(0, 4)]).toEqual([0, 1, 0, 0])
+      // a static instance: no variation tables left
+      expect(tables(face.bytes).has('fvar')).toBe(false)
+      expect(tables(face.bytes).has('gvar')).toBe(false)
+      expect(face.text).toBe('Helo')
+    }
+    expect(weightClass(bold.bytes)).toBe(700)
+    expect(weightClass(regular.bytes)).toBe(400)
+    const b = fontkit.create(bold.bytes)
+    const r = fontkit.create(regular.bytes)
+    expect(b.hasGlyphForCodePoint(72)).toBe(true) // H
+    expect(b.hasGlyphForCodePoint(90)).toBe(false) // Z: cut away
+    expect(b.numGlyphs).toBeLessThan(20)
+    expect(b.glyphForCodePoint(72).advanceWidth).toBeGreaterThan(
+      r.glyphForCodePoint(72).advanceWidth,
+    )
+    // text across unicode-range files gives one subset per file
+    const faces = await okFaces(sfntBytes('Inter', 400, 'Hi Привет'))
+    expect(faces.map((f) => f.text).sort()).toEqual(['Hi ', 'Привет'].sort())
+  })
+
+  it('a device font inside a collection is read by its own face', async () => {
+    const ttc = collection([carlito, carlitoBold])
+    localFontAccess([
+      fontData('Device Sans', 'Regular', 'CarlitoGO', ttc),
+      fontData('Device Sans', 'Bold', 'CarlitoGO-Bold', ttc),
+    ])
+    const [bold] = await okFaces(sfntBytes('Device Sans', 700, 'Hi'))
+    const [regular] = await okFaces(sfntBytes('Device Sans', 400, 'Hi'))
+    expect(postscriptName(bold.bytes)).toBe('CarlitoGO-Bold')
+    expect(weightClass(bold.bytes)).toBe(700)
+    expect(postscriptName(regular.bytes)).toBe('CarlitoGO')
+    expect(weightClass(regular.bytes)).toBe(400)
+    // a subset, never the whole collection
+    expect(bold.bytes.length).toBeLessThan(carlitoBold.length / 4)
+  })
+
+  it('a font whose license forbids embedding is not embedded and the reason is shown', async () => {
+    localFontAccess([
+      fontData('Restricted Sans', 'Regular', 'CarlitoGO', withFsType(carlito, 0x0002)),
+    ])
+    await expect(sfntBytes('Restricted Sans', 400, 'Hi')).resolves.toEqual({
+      ok: false,
+      reason: 'restricted-license',
+    })
+    // Restricted License, and Bitmap embedding only, forbid it; Preview & Print and
+    // Editable allow it, also when an old font sets them beside the Restricted bit
+    expect(forbidsEmbedding(withFsType(carlito, 0x0002))).toBe(true)
+    expect(forbidsEmbedding(withFsType(carlito, 0x0200))).toBe(true)
+    expect(forbidsEmbedding(withFsType(carlito, 0x0004))).toBe(false)
+    expect(forbidsEmbedding(withFsType(carlito, 0x0008))).toBe(false)
+    expect(forbidsEmbedding(withFsType(carlito, 0x0006))).toBe(false)
+    expect(forbidsEmbedding(withFsType(carlito, 0x0000))).toBe(false)
+  })
+
+  it('a device font is read only after the user granted access', async () => {
+    const query = localFontAccess(
+      [fontData('Device Sans', 'Regular', 'CarlitoGO', carlito)],
+      'prompt',
+    )
+    await expect(sfntBytes('Device Sans', 400, 'Hi')).resolves.toEqual({
+      ok: false,
+      reason: 'unavailable',
+    })
+    expect(query).not.toHaveBeenCalled()
+  })
+})

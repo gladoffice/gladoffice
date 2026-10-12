@@ -5,10 +5,10 @@ import { fileURLToPath } from 'node:url'
 
 const banned =
   /(?:^|[/\\])(?:ee|electron|electron-updater|electron-vite)(?:[/\\]|$)|[/\\]src[/\\](?:main|preload)[/\\]|__vite-browser-external|node:/
-// editor code: the apps, the Design and Slides editor with its pptx engines, and the
-// editors' large dependencies
+// editor code: the apps, the Design and Slides editor with its pptx engines, the font
+// catalogue, and the editors' large dependencies
 const editorCode =
-  /apps\/(?:docs|sheets|pdf|code)\/src\/|packages\/(?:docs-core|artboard|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs)\//
+  /apps\/(?:docs|sheets|pdf|code)\/src\/|packages\/(?:docs-core|artboard|fonts|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs)\//
 
 /** The module graph rules of quality.md (Budgets) for an gladoffice-build.json report. */
 export function checkModuleGraph(report) {

@@ -4,7 +4,7 @@
   import { ui } from '../uiState.svelte'
   import { t } from '../../i18n'
   import { createText } from '../../utils/factory'
-  import { ensurePreviewFont } from '../../fonts/loader'
+  import { ensurePreviewFont } from '@gladoffice/fonts'
   import { designScale, insertElements, visibleCenter } from '../actions'
   import { dragPayload } from './dragData'
   import { slideNumberBox } from '../../footer/footer'

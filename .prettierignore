@@ -32,7 +32,7 @@ packages/templates/src/search-data.json
 packages/templates/src/search-lexicon.json
 packages/templates/src/featured.json
 # Self-hosted fonts (tools/fonts/fetch.mjs) and the generated artboard stylesheet.
-packages/artboard/fonts/
+packages/fonts/hosted/
 packages/templates/tools/fonts/catalog.json
 packages/artboard/src/styles.css
 # DrawingML preset definitions generated from ECMA-376 (packages/artboard/tools/ooxml-presets.mjs).

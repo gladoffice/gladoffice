@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { tableTexts } from '../utils/table'
 import type { CanvasElement, Page } from '../types'
-import { HOSTED, type HostedFace } from './hosted'
-import { familyFaces, fontFaceRule } from './loader'
+import {
+  HOSTED,
+  facesForWeight,
+  familyFaces,
+  fontFaceRule,
+  inRange,
+  type HostedFace,
+} from '@gladoffice/fonts'
 import { allRuns, resolveStyle } from '../text/runs'
 import { toBase64 } from '../utils/base64'
 
@@ -64,24 +70,9 @@ export function usage(pages: Page[]): Map<string, { weights: Set<number>; chars:
 
 /** Does a unicode-range value cover any of these code points? */
 function rangeCovers(range: string, chars: Set<number>): boolean {
-  const spans = range.split(',').map((part) => {
-    const [a, b] = part.trim().replace(/^U\+/i, '').split('-')
-    if (a.includes('?'))
-      return [parseInt(a.replace(/\?/g, '0'), 16), parseInt(a.replace(/\?/g, 'F'), 16)]
-    return [parseInt(a, 16), parseInt(b ?? a, 16)]
-  })
-  for (const cp of chars) if (spans.some(([lo, hi]) => cp >= lo && cp <= hi)) return true
+  const has = inRange(range)
+  for (const cp of chars) if (has(cp)) return true
   return false
-}
-
-/** The face a weight renders with: the one covering it, else the nearest. */
-function faceFor(faces: HostedFace[], weight: number): HostedFace[] {
-  const covering = faces.filter((f) => f.weight[0] <= weight && weight <= f.weight[1])
-  if (covering.length) return covering
-  const dist = (f: HostedFace) =>
-    Math.min(Math.abs(f.weight[0] - weight), Math.abs(f.weight[1] - weight))
-  const best = Math.min(...faces.map(dist))
-  return faces.filter((f) => dist(f) === best)
 }
 
 /**
@@ -91,7 +82,7 @@ function faceFor(faces: HostedFace[], weight: number): HostedFace[] {
 export async function collectFonts(
   pages: Page[],
 ): Promise<{ fonts: EmbeddedFont[]; licenses: EmbeddedLicense[] }> {
-  const { fontFileUrl } = await import('./urls')
+  const { fontFileUrl } = await import('@gladoffice/fonts/urls')
   const fonts: EmbeddedFont[] = []
   const licenses: EmbeddedLicense[] = []
   // a font that cannot be read (offline, stale build) is left out; the export still works
@@ -109,7 +100,7 @@ export async function collectFonts(
     const list = await familyFaces(family)
     if (!list) continue
     const wanted = new Set<HostedFace>()
-    for (const w of u.weights) for (const f of faceFor(list.faces, w)) wanted.add(f)
+    for (const w of u.weights) for (const f of facesForWeight(list.faces, w)) wanted.add(f)
     const picked = [...wanted].filter(
       (f) => f.r === undefined || rangeCovers(list.ranges[f.r], u.chars),
     )

@@ -1,0 +1,167 @@
+// SPDX-License-Identifier: Apache-2.0
+// From artboard (same author as GladOffice); see NOTICE. Moved from the artboard.
+import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
+
+/**
+ * Lazy loading of the GladOffice fonts from our own origin. The first use of a family
+ * fetches its face list and declares one @font-face per file (split by unicode-range)
+ * in a single <style> element; the browser's font loading API (`document.fonts.load`)
+ * then fetches only the files the text needs. The rules live in a stylesheet, not in
+ * FontFace objects, because the exports read `document.styleSheets` to inline fonts (PNG,
+ * the PDF page picture, the presenter's audience window). The URLs are our own files,
+ * never blob URLs (the desktop CSP has no `blob:` in `font-src`).
+ */
+
+const urlTable = () => import('./urls')
+
+/** Face list of an GladOffice family. */
+export async function familyFaces(family: string): Promise<HostedFaces | null> {
+  const info = HOSTED[family]
+  if (!info) return null
+  const { fontFileUrl } = await urlTable()
+  const url = fontFileUrl(info.slug, 'faces.json')
+  if (!url) return null
+  try {
+    const res = await fetch(url)
+    return res.ok ? ((await res.json()) as HostedFaces) : null
+  } catch {
+    return null
+  }
+}
+
+/** One @font-face rule; `src` is the file's URL in the place the rule is used. */
+export function fontFaceRule(
+  family: string,
+  face: HostedFace,
+  ranges: string[],
+  src: string,
+): string {
+  const [lo, hi] = face.weight
+  const range = face.r === undefined ? '' : `unicode-range:${ranges[face.r]};`
+  return `@font-face{font-family:${JSON.stringify(family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url(${JSON.stringify(src)}) format("woff2");${range}}`
+}
+
+/**
+ * The faces a weight renders with, chosen as CSS font matching does: the faces covering
+ * it, else for 400–500 the next heavier weight up to 500, then lighter ones; below 400
+ * the lighter ones first, above 500 the heavier ones first.
+ */
+export function facesForWeight(faces: HostedFace[], weight: number): HostedFace[] {
+  const covering = faces.filter((f) => f.weight[0] <= weight && weight <= f.weight[1])
+  if (covering.length) return covering
+  const lighter = faces.map((f) => f.weight[1]).filter((w) => w < weight)
+  const heavier = faces.map((f) => f.weight[0]).filter((w) => w > weight)
+  const down = lighter.length ? Math.max(...lighter) : undefined
+  const up = heavier.length ? Math.min(...heavier) : undefined
+  const pick =
+    weight >= 400 && weight <= 500
+      ? up !== undefined && up <= 500
+        ? up
+        : (down ?? up)
+      : weight < 400
+        ? (down ?? up)
+        : (up ?? down)
+  return faces.filter((f) => f.weight[0] <= pick! && pick! <= f.weight[1])
+}
+
+/** A unicode-range value as a test: does it cover this code point? */
+export function inRange(range: string): (codePoint: number) => boolean {
+  const spans = range.split(',').map((part) => {
+    const [a, b] = part.trim().replace(/^U\+/i, '').split('-')
+    if (a.includes('?'))
+      return [parseInt(a.replace(/\?/g, '0'), 16), parseInt(a.replace(/\?/g, 'F'), 16)]
+    return [parseInt(a, 16), parseInt(b ?? a, 16)]
+  })
+  return (codePoint) => spans.some(([lo, hi]) => codePoint >= lo && codePoint <= hi)
+}
+
+let sheet: HTMLStyleElement | null = null
+
+/**
+ * Rules that arrive together go into the stylesheet in one change per frame: every change
+ * makes the page recompute its styles, and a scrolled font list loads many families.
+ */
+let pending: { rules: string[]; done: Promise<void> } | null = null
+
+/** Add @font-face rules to the fonts stylesheet (resolves once they are in it). */
+export function declareFontFaces(rules: string): Promise<void> {
+  if (typeof document === 'undefined' || !rules) return Promise.resolve()
+  if (pending) {
+    pending.rules.push(rules)
+    return pending.done
+  }
+  const batch: { rules: string[]; done: Promise<void> } = {
+    rules: [rules],
+    done: Promise.resolve(),
+  }
+  batch.done = new Promise((resolve) => {
+    const flush = () => {
+      pending = null
+      if (!sheet?.isConnected) {
+        sheet = document.createElement('style')
+        sheet.dataset.gladofficeFonts = ''
+        document.head.appendChild(sheet)
+      }
+      sheet.append(`${batch.rules.join('\n')}\n`)
+      resolve()
+    }
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush)
+    else queueMicrotask(flush)
+  })
+  pending = batch
+  return batch.done
+}
+
+async function declare(family: string): Promise<void> {
+  if (typeof document === 'undefined') return
+  const [faces, { fontFileUrl }] = await Promise.all([familyFaces(family), urlTable()])
+  if (!faces) throw new Error(`No faces for ${family}`)
+  const slug = HOSTED[family].slug
+  const rules = faces.faces
+    .map((face) => {
+      const url = fontFileUrl(slug, face.file)
+      return url ? fontFaceRule(family, face, faces.ranges, url) : ''
+    })
+    .join('\n')
+  await declareFontFaces(rules)
+}
+
+const declared = new Map<string, Promise<void>>()
+
+/**
+ * Make an GladOffice family ready to draw (other names are left alone). The first call
+ * declares its faces; the browser then downloads each file when text needs it. Given a
+ * weight or text, it also waits until the files that text needs at that weight have
+ * loaded (only those: a Cyrillic word never fetches the Greek file).
+ */
+export async function ensureFont(family: string, weight?: number, text?: string): Promise<void> {
+  if (!HOSTED[family]) return
+  let declaring = declared.get(family)
+  if (!declaring) {
+    declaring = declare(family).catch(() => {
+      // offline or a stale build: try again on the next use
+      declared.delete(family)
+    })
+    declared.set(family, declaring)
+  }
+  await declaring
+  if (weight === undefined && text === undefined) return
+  try {
+    await document.fonts?.load(`${weight ?? 400} 16px ${JSON.stringify(family)}`, text)
+  } catch {
+    // a file that fails to load draws in the fallback font, as CSS would
+  }
+}
+
+/** Can the picker preview this family in its own face? Not families shipped whole. */
+export function previewable(family: string): boolean {
+  return !!HOSTED[family] && !HOSTED[family].whole
+}
+
+/**
+ * Load a family to preview its name in a font picker. Families shipped as whole files
+ * (static CJK, megabytes each) are not previewed; their name shows in the UI font.
+ */
+export function ensurePreviewFont(family: string): void {
+  if (previewable(family)) void ensureFont(family)
+}

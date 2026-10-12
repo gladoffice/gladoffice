@@ -2,7 +2,7 @@
 /**
  * Self-host the fonts the templates use (run once, and again after templates add a family).
  *
- *   node tools/fonts/fetch.mjs            download into packages/artboard/fonts/
+ *   node tools/fonts/fetch.mjs            download into packages/fonts/hosted/
  *   node tools/fonts/fetch.mjs --plan     only fetch the CSS: list families, faces and files
  *
  * For every family used by a template (plus the editor's own defaults) it asks Google
@@ -15,10 +15,10 @@
  * CJK families alone would need more than 11,000 files, over the hosting budget.
  * It downloads each file once (content-addressed), fetches the family's license from the
  * google/fonts repository and writes
- *   fonts/manifest.json          family → slug, category, weights, license, file count
- *   fonts/<slug>/faces.json      the @font-face list: style, weight, unicode-range, file, sha256
- *   fonts/<slug>/<sha>.woff2     the files
- *   fonts/<slug>/<license file>
+ *   hosted/manifest.json          family → slug, category, weights, license, file count
+ *   hosted/<slug>/faces.json      the @font-face list: style, weight, unicode-range, file, sha256
+ *   hosted/<slug>/<sha>.woff2     the files
+ *   hosted/<slug>/<license file>
  * Variable families are requested as a weight range (one file per subset for every weight);
  * static families get the weights templates use, plus 400 and 700 when the family has them
  * (static CJK families: only the most used regular and bold weight, since each weight is
@@ -33,8 +33,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const TEMPLATES = join(here, '..', '..', 'templates')
-const ARTBOARD = join(here, '..', '..', '..', 'artboard')
-const OUT = join(ARTBOARD, 'fonts')
+const OUT = join(here, '..', '..', '..', 'fonts', 'hosted')
 const CACHE = join(here, '..', '..', '.cache', 'fonts')
 /** Google Fonts family metadata: category, weights, popularity, subsets (tool input only) */
 const CATALOG = JSON.parse(readFileSync(join(here, 'catalog.json'), 'utf8'))

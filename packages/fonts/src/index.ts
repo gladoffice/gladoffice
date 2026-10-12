@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * One font system for every editor (docs/spec/fonts.md): the GladOffice fonts (catalogue,
+ * loader), the fonts on the user's device, and the font bytes PDF writers embed.
+ */
+export {
+  FEATURED_FONTS,
+  FONT_CATALOG,
+  FONT_CATEGORIES,
+  SCRIPT_FILTERS,
+  fontInfo,
+  isCjkScript,
+  searchFonts,
+  supportsCjk,
+  type FontInfo,
+  type ScriptFilter,
+  type SearchFontsOptions,
+} from './catalog'
+export { CJK_STYLE_LABELS, cjkStyleOf, type CjkStyle } from './cjkStyles'
+export { HOSTED, type HostedFace, type HostedFaces, type HostedFamily } from './hosted'
+export {
+  declareFontFaces,
+  ensureFont,
+  ensurePreviewFont,
+  facesForWeight,
+  familyFaces,
+  fontFaceRule,
+  inRange,
+  previewable,
+} from './loader'
+export * from './device'
+export { sfntBytes, type SfntFace, type SfntRefusal, type SfntResult } from './sfnt-bytes'

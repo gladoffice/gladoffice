@@ -17,7 +17,7 @@ const TEMPLATES_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const args = process.argv.slice(2)
 const strict = args.includes('--strict')
 const { families } = JSON.parse(
-  readFileSync(join(TEMPLATES_ROOT, '..', 'artboard', 'fonts', 'manifest.json'), 'utf8'),
+  readFileSync(join(TEMPLATES_ROOT, '..', 'fonts', 'hosted', 'manifest.json'), 'utf8'),
 )
 // self-hosted families: their weights and scripts; no italics are hosted
 const fonts = new Map(

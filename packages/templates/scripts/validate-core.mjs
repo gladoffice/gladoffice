@@ -30,10 +30,10 @@ const editorSrc = join(here, '..', '..', 'artboard', 'src')
 export function loadCatalog() {
   const shapesSource = readFileSync(join(editorSrc, 'data', 'shapes.ts'), 'utf8')
   const SHAPE_IDS = new Set([...shapesSource.matchAll(/id: '([a-z0-9-]+)'/g)].map((m) => m[1]))
-  // only self-hosted families (packages/artboard/fonts); a new family needs
+  // only self-hosted families (packages/fonts/hosted); a new family needs
   // `bun run --filter @gladoffice/templates fonts:fetch` first
   const { families } = JSON.parse(
-    readFileSync(join(editorSrc, '..', 'fonts', 'manifest.json'), 'utf8'),
+    readFileSync(join(here, '..', '..', 'fonts', 'hosted', 'manifest.json'), 'utf8'),
   )
   const FONTS = new Set([...Object.keys(families), ...SYSTEM_FONTS])
   const FONT_SCRIPTS = new Map(Object.entries(families).map(([f, m]) => [f, new Set(m.subsets)]))

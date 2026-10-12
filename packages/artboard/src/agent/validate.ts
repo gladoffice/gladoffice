@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import manifest from '../../fonts/manifest.json'
+import manifest from '@gladoffice/fonts/hosted/manifest.json'
 import { SHAPES } from '../data/shapes'
 import type { ArtboardDocument } from '../types'
 import {

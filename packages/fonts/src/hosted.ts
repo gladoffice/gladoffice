@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-import manifest from '../../fonts/manifest.json'
+import manifest from '../hosted/manifest.json'
 
 /**
- * The self-hosted font families (packages/artboard/fonts, written by
- * packages/templates/tools/fonts/fetch.mjs). Only these can be picked or loaded.
+ * The GladOffice fonts: the self-hosted families in packages/fonts/hosted, written by
+ * packages/templates/tools/fonts/fetch.mjs (docs/spec/fonts.md, The package).
  */
 export interface HostedFamily {
-  /** directory under fonts/ */
+  /** directory under hosted/ */
   slug: string
   category: 'sans' | 'serif' | 'display' | 'handwriting' | 'mono'
   /** Google Fonts popularity rank (1 = most popular) */
@@ -25,7 +25,7 @@ export interface HostedFamily {
 
 export const HOSTED = (manifest as { families: Record<string, HostedFamily> }).families
 
-/** One @font-face of a family (`fonts/<slug>/faces.json`). */
+/** One @font-face of a family (`hosted/<slug>/faces.json`). */
 export interface HostedFace {
   /** weight range the file covers ([400, 400] for a static weight) */
   weight: [number, number]

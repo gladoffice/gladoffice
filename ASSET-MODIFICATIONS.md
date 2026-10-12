@@ -41,7 +41,7 @@ Only naming/CFF identity fields changed; original glyphs, copyright and license 
 
 ## Self-hosted design fonts
 
-`packages/artboard/fonts/` holds unmodified WOFF2 files of 356 Google Fonts families (SIL
+`packages/fonts/hosted/` holds unmodified WOFF2 files of 356 Google Fonts families (SIL
 Open Font License 1.1 or Apache-2.0), downloaded once by
 `packages/templates/tools/fonts/fetch.mjs`. Each family directory keeps the license file
 Google ships with it; `manifest.json` and `<family>/faces.json` record every file with its

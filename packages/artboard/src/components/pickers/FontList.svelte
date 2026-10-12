@@ -10,9 +10,12 @@
     searchFonts,
     supportsCjk,
     type FontInfo,
-  } from '../../fonts/catalog'
-  import { CJK_STYLE_LABELS, type CjkStyle } from '../../fonts/cjkStyles'
-  import { ensureFont, ensurePreviewFont, previewable } from '../../fonts/loader'
+    CJK_STYLE_LABELS,
+    type CjkStyle,
+    ensurePreviewFont,
+    previewable,
+  } from '@gladoffice/fonts'
+  import { ensureFont } from '../../fonts/loader'
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
   import Icon from '../ui/Icon.svelte'

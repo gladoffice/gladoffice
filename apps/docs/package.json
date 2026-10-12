@@ -31,6 +31,7 @@
   "dependencies": {
     "@gladoffice/ai-web": "*",
     "@gladoffice/docs-core": "*",
+    "@gladoffice/fonts": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/office-convert": "*",
     "@gladoffice/pdf-text": "*",

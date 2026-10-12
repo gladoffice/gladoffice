@@ -26,7 +26,7 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.
    Long web pages render at full height; also check the first 900 px alone (the gallery card).
 5. **Check** — `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
-   Fonts must be self-hosted: a family outside `packages/artboard/fonts/manifest.json` fails
+   Fonts must be self-hosted: a family outside `packages/fonts/hosted/manifest.json` fails
    validation. To add one, run `bun run --filter @gladoffice/templates fonts:fetch` once the template
    uses it (it downloads from Google Fonts at authoring time only; the app never does).
 6. **Language** — non-English on-canvas copy and the i18n.zh/fr blocks must be native-quality;

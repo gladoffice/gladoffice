@@ -11,7 +11,7 @@ Components: 811
 ==============================================================================
 Font: Abril Fatface (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/abrilfatface
+Source: packages/fonts/hosted/abrilfatface
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -113,7 +113,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Alegreya (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/alegreya
+Source: packages/fonts/hosted/alegreya
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -214,7 +214,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Aleo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/aleo
+Source: packages/fonts/hosted/aleo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -315,7 +315,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Alexandria (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/alexandria
+Source: packages/fonts/hosted/alexandria
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -416,7 +416,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Alfa Slab One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/alfaslabone
+Source: packages/fonts/hosted/alfaslabone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -517,7 +517,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Allura (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/allura
+Source: packages/fonts/hosted/allura
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -618,7 +618,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Almarai (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/almarai
+Source: packages/fonts/hosted/almarai
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -719,7 +719,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Alumni Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/alumnisans
+Source: packages/fonts/hosted/alumnisans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -820,7 +820,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Amiri (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/amiri
+Source: packages/fonts/hosted/amiri
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -921,7 +921,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Anek Devanagari (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/anekdevanagari
+Source: packages/fonts/hosted/anekdevanagari
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1022,7 +1022,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Anton (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/anton
+Source: packages/fonts/hosted/anton
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1123,7 +1123,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Architects Daughter (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/architectsdaughter
+Source: packages/fonts/hosted/architectsdaughter
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1224,7 +1224,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Archivo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/archivo
+Source: packages/fonts/hosted/archivo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1325,7 +1325,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Archivo Black (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/archivoblack
+Source: packages/fonts/hosted/archivoblack
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1426,7 +1426,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Aref Ruqaa (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/arefruqaa
+Source: packages/fonts/hosted/arefruqaa
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1527,7 +1527,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Arima (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/arima
+Source: packages/fonts/hosted/arima
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1628,7 +1628,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Arimo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/arimo
+Source: packages/fonts/hosted/arimo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1729,7 +1729,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Arvo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/arvo
+Source: packages/fonts/hosted/arvo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1830,7 +1830,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Assistant (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/assistant
+Source: packages/fonts/hosted/assistant
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -1933,7 +1933,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Atkinson Hyperlegible Next (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/atkinsonhyperlegiblenext
+Source: packages/fonts/hosted/atkinsonhyperlegiblenext
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2034,7 +2034,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Audiowide (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/audiowide
+Source: packages/fonts/hosted/audiowide
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2135,7 +2135,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bad Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/badscript
+Source: packages/fonts/hosted/badscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2236,7 +2236,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bagel Fat One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bagelfatone
+Source: packages/fonts/hosted/bagelfatone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2337,7 +2337,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bai Jamjuree (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/baijamjuree
+Source: packages/fonts/hosted/baijamjuree
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2438,7 +2438,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Baloo 2 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/baloo2
+Source: packages/fonts/hosted/baloo2
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2539,7 +2539,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Baloo Thambi 2 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/baloothambi2
+Source: packages/fonts/hosted/baloothambi2
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2640,7 +2640,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bangers (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bangers
+Source: packages/fonts/hosted/bangers
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2741,7 +2741,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Barlow (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/barlow
+Source: packages/fonts/hosted/barlow
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2842,7 +2842,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Barlow Condensed (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/barlowcondensed
+Source: packages/fonts/hosted/barlowcondensed
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -2943,7 +2943,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Barlow Semi Condensed (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/barlowsemicondensed
+Source: packages/fonts/hosted/barlowsemicondensed
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3044,7 +3044,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Baskervville (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/baskervville
+Source: packages/fonts/hosted/baskervville
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3145,7 +3145,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Be Vietnam Pro (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bevietnampro
+Source: packages/fonts/hosted/bevietnampro
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3246,7 +3246,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bebas Neue (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bebasneue
+Source: packages/fonts/hosted/bebasneue
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3347,7 +3347,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Berkshire Swash (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/berkshireswash
+Source: packages/fonts/hosted/berkshireswash
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3448,7 +3448,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Big Shoulders (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bigshoulders
+Source: packages/fonts/hosted/bigshoulders
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3549,7 +3549,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bitter (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bitter
+Source: packages/fonts/hosted/bitter
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3651,7 +3651,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: BIZ UDPGothic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bizudpgothic
+Source: packages/fonts/hosted/bizudpgothic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3752,7 +3752,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Black Han Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/blackhansans
+Source: packages/fonts/hosted/blackhansans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3853,7 +3853,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Black Ops One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/blackopsone
+Source: packages/fonts/hosted/blackopsone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -3954,7 +3954,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bodoni Moda (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bodonimoda
+Source: packages/fonts/hosted/bodonimoda
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4055,7 +4055,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bowlby One SC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bowlbyonesc
+Source: packages/fonts/hosted/bowlbyonesc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4157,7 +4157,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bree Serif (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/breeserif
+Source: packages/fonts/hosted/breeserif
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4259,7 +4259,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bricolage Grotesque (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bricolagegrotesque
+Source: packages/fonts/hosted/bricolagegrotesque
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4360,7 +4360,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Bungee (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/bungee
+Source: packages/fonts/hosted/bungee
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4461,7 +4461,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cabin (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cabin
+Source: packages/fonts/hosted/cabin
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4562,7 +4562,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cabin Sketch (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cabinsketch
+Source: packages/fonts/hosted/cabinsketch
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4663,7 +4663,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cactus Classical Serif (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cactusclassicalserif
+Source: packages/fonts/hosted/cactusclassicalserif
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -4764,7 +4764,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cairo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cairo
+Source: packages/fonts/hosted/cairo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -5729,7 +5729,7 @@ http://www.apache.org/licenses/LICENSE-2.0
 ==============================================================================
 Font: Calistoga (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/calistoga
+Source: packages/fonts/hosted/calistoga
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -5830,7 +5830,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Caprasimo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/caprasimo
+Source: packages/fonts/hosted/caprasimo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -6451,7 +6451,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Carter One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/carterone
+Source: packages/fonts/hosted/carterone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -6553,7 +6553,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Caveat (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/caveat
+Source: packages/fonts/hosted/caveat
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -6654,7 +6654,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Caveat Brush (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/caveatbrush
+Source: packages/fonts/hosted/caveatbrush
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -6755,7 +6755,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Chakra Petch (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/chakrapetch
+Source: packages/fonts/hosted/chakrapetch
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -6856,7 +6856,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Changa One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/changaone
+Source: packages/fonts/hosted/changaone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -6958,7 +6958,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Chango (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/chango
+Source: packages/fonts/hosted/chango
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7060,7 +7060,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Chewy (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/chewy
+Source: packages/fonts/hosted/chewy
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -7270,7 +7270,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Chiron GoRound TC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/chirongoroundtc
+Source: packages/fonts/hosted/chirongoroundtc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7371,7 +7371,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Chiron Hei HK (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/chironheihk
+Source: packages/fonts/hosted/chironheihk
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7472,7 +7472,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Chivo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/chivo
+Source: packages/fonts/hosted/chivo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7573,7 +7573,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Chocolate Classical Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/chocolateclassicalsans
+Source: packages/fonts/hosted/chocolateclassicalsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7674,7 +7674,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Chonburi (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/chonburi
+Source: packages/fonts/hosted/chonburi
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7775,7 +7775,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cinzel (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cinzel
+Source: packages/fonts/hosted/cinzel
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7876,7 +7876,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cinzel Decorative (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cinzeldecorative
+Source: packages/fonts/hosted/cinzeldecorative
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -7977,7 +7977,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Coda (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/coda
+Source: packages/fonts/hosted/coda
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8079,7 +8079,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Comfortaa (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/comfortaa
+Source: packages/fonts/hosted/comfortaa
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8180,7 +8180,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Commissioner (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/commissioner
+Source: packages/fonts/hosted/commissioner
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8281,7 +8281,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cookie (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cookie
+Source: packages/fonts/hosted/cookie
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8383,7 +8383,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cormorant (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cormorant
+Source: packages/fonts/hosted/cormorant
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8484,7 +8484,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cormorant Garamond (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cormorantgaramond
+Source: packages/fonts/hosted/cormorantgaramond
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8585,7 +8585,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Courgette (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/courgette
+Source: packages/fonts/hosted/courgette
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8687,7 +8687,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Courier Prime (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/courierprime
+Source: packages/fonts/hosted/courierprime
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8788,7 +8788,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Creepster (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/creepster
+Source: packages/fonts/hosted/creepster
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8890,7 +8890,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Crete Round (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/creteround
+Source: packages/fonts/hosted/creteround
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -8992,7 +8992,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Crimson Pro (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/crimsonpro
+Source: packages/fonts/hosted/crimsonpro
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9093,7 +9093,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Cuprum (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/cuprum
+Source: packages/fonts/hosted/cuprum
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9195,7 +9195,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Dancing Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/dancingscript
+Source: packages/fonts/hosted/dancingscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9296,7 +9296,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Darker Grotesque (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/darkergrotesque
+Source: packages/fonts/hosted/darkergrotesque
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9397,7 +9397,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Dela Gothic One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/delagothicone
+Source: packages/fonts/hosted/delagothicone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9496,7 +9496,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: DM Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/dmmono
+Source: packages/fonts/hosted/dmmono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9597,7 +9597,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: DM Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/dmsans
+Source: packages/fonts/hosted/dmsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9698,7 +9698,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: DM Serif Display (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/dmserifdisplay
+Source: packages/fonts/hosted/dmserifdisplay
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9799,7 +9799,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: DM Serif Text (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/dmseriftext
+Source: packages/fonts/hosted/dmseriftext
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -9900,7 +9900,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Do Hyeon (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/dohyeon
+Source: packages/fonts/hosted/dohyeon
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10001,7 +10001,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: DotGothic16 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/dotgothic16
+Source: packages/fonts/hosted/dotgothic16
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10102,7 +10102,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Eater (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/eater
+Source: packages/fonts/hosted/eater
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10204,7 +10204,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: EB Garamond (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ebgaramond
+Source: packages/fonts/hosted/ebgaramond
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10305,7 +10305,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Eczar (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/eczar
+Source: packages/fonts/hosted/eczar
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10406,7 +10406,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: El Messiri (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/elmessiri
+Source: packages/fonts/hosted/elmessiri
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10507,7 +10507,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Epilogue (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/epilogue
+Source: packages/fonts/hosted/epilogue
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10608,7 +10608,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Exo 2 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/exo2
+Source: packages/fonts/hosted/exo2
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10709,7 +10709,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Figtree (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/figtree
+Source: packages/fonts/hosted/figtree
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10810,7 +10810,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Fira Code (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/firacode
+Source: packages/fonts/hosted/firacode
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -10911,7 +10911,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Fira Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/firasans
+Source: packages/fonts/hosted/firasans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11012,7 +11012,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Fjalla One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/fjallaone
+Source: packages/fonts/hosted/fjallaone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11113,7 +11113,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Forum (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/forum
+Source: packages/fonts/hosted/forum
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11215,7 +11215,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Frank Ruhl Libre (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/frankruhllibre
+Source: packages/fonts/hosted/frankruhllibre
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11316,7 +11316,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Fraunces (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/fraunces
+Source: packages/fonts/hosted/fraunces
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11417,7 +11417,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Fredoka (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/fredoka
+Source: packages/fonts/hosted/fredoka
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11518,7 +11518,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Fugaz One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/fugazone
+Source: packages/fonts/hosted/fugazone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11620,7 +11620,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Funnel Display (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/funneldisplay
+Source: packages/fonts/hosted/funneldisplay
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11721,7 +11721,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gabarito (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gabarito
+Source: packages/fonts/hosted/gabarito
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11822,7 +11822,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gaegu (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gaegu
+Source: packages/fonts/hosted/gaegu
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -11923,7 +11923,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Geist (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/geist
+Source: packages/fonts/hosted/geist
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12024,7 +12024,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Geist Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/geistmono
+Source: packages/fonts/hosted/geistmono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12125,7 +12125,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gelasio (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gelasio
+Source: packages/fonts/hosted/gelasio
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12226,7 +12226,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: GFS Didot (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gfsdidot
+Source: packages/fonts/hosted/gfsdidot
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12328,7 +12328,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: GFS Neohellenic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gfsneohellenic
+Source: packages/fonts/hosted/gfsneohellenic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12430,7 +12430,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gilda Display (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gildadisplay
+Source: packages/fonts/hosted/gildadisplay
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12531,7 +12531,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gochi Hand (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gochihand
+Source: packages/fonts/hosted/gochihand
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12633,7 +12633,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gothic A1 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gothica1
+Source: packages/fonts/hosted/gothica1
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12734,7 +12734,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gowun Batang (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gowunbatang
+Source: packages/fonts/hosted/gowunbatang
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12835,7 +12835,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Gowun Dodum (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/gowundodum
+Source: packages/fonts/hosted/gowundodum
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -12936,7 +12936,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Grandstander (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/grandstander
+Source: packages/fonts/hosted/grandstander
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13037,7 +13037,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Great Vibes (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/greatvibes
+Source: packages/fonts/hosted/greatvibes
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13138,7 +13138,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Hachi Maru Pop (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/hachimarupop
+Source: packages/fonts/hosted/hachimarupop
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13239,7 +13239,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Hahmlet (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/hahmlet
+Source: packages/fonts/hosted/hahmlet
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13340,7 +13340,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Hanken Grotesk (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/hankengrotesk
+Source: packages/fonts/hosted/hankengrotesk
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13441,7 +13441,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Heebo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/heebo
+Source: packages/fonts/hosted/heebo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13542,7 +13542,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Herr Von Muellerhoff (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/herrvonmuellerhoff
+Source: packages/fonts/hosted/herrvonmuellerhoff
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13644,7 +13644,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Hind (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/hind
+Source: packages/fonts/hosted/hind
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13745,7 +13745,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Hind Madurai (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/hindmadurai
+Source: packages/fonts/hosted/hindmadurai
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13846,7 +13846,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Hind Siliguri (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/hindsiliguri
+Source: packages/fonts/hosted/hindsiliguri
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -13947,7 +13947,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Hind Vadodara (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/hindvadodara
+Source: packages/fonts/hosted/hindvadodara
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14048,7 +14048,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Homemade Apple (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/homemadeapple
+Source: packages/fonts/hosted/homemadeapple
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -14258,7 +14258,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Huninn (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/huninn
+Source: packages/fonts/hosted/huninn
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14359,7 +14359,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Iansui (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/iansui
+Source: packages/fonts/hosted/iansui
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14460,7 +14460,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: IBM Plex Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ibmplexmono
+Source: packages/fonts/hosted/ibmplexmono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14561,7 +14561,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: IBM Plex Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ibmplexsans
+Source: packages/fonts/hosted/ibmplexsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14662,7 +14662,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: IBM Plex Sans Arabic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ibmplexsansarabic
+Source: packages/fonts/hosted/ibmplexsansarabic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14763,7 +14763,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: IBM Plex Sans JP (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ibmplexsansjp
+Source: packages/fonts/hosted/ibmplexsansjp
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14864,7 +14864,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: IBM Plex Sans KR (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ibmplexsanskr
+Source: packages/fonts/hosted/ibmplexsanskr
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -14965,7 +14965,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: IBM Plex Sans Thai (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ibmplexsansthai
+Source: packages/fonts/hosted/ibmplexsansthai
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15066,7 +15066,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Instrument Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/instrumentsans
+Source: packages/fonts/hosted/instrumentsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15167,7 +15167,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Instrument Serif (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/instrumentserif
+Source: packages/fonts/hosted/instrumentserif
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15268,7 +15268,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Inter (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/inter
+Source: packages/fonts/hosted/inter
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15369,7 +15369,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Inter Tight (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/intertight
+Source: packages/fonts/hosted/intertight
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15470,7 +15470,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Italiana (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/italiana
+Source: packages/fonts/hosted/italiana
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15571,7 +15571,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Italianno (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/italianno
+Source: packages/fonts/hosted/italianno
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15672,7 +15672,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Jersey 25 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/jersey25
+Source: packages/fonts/hosted/jersey25
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15773,7 +15773,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: JetBrains Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/jetbrainsmono
+Source: packages/fonts/hosted/jetbrainsmono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15874,7 +15874,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Josefin Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/josefinsans
+Source: packages/fonts/hosted/josefinsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -15975,7 +15975,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Jost (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/jost
+Source: packages/fonts/hosted/jost
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -16076,7 +16076,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Jua (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/jua
+Source: packages/fonts/hosted/jua
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -16177,7 +16177,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Kaisei Decol (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/kaiseidecol
+Source: packages/fonts/hosted/kaiseidecol
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -16278,7 +16278,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Kalam (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/kalam
+Source: packages/fonts/hosted/kalam
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -16379,7 +16379,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Kanit (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/kanit
+Source: packages/fonts/hosted/kanit
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -16480,7 +16480,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Karla (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/karla
+Source: packages/fonts/hosted/karla
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -19321,7 +19321,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Kaushan Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/kaushanscript
+Source: packages/fonts/hosted/kaushanscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -19424,7 +19424,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Khand (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/khand
+Source: packages/fonts/hosted/khand
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -19525,7 +19525,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Klee One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/kleeone
+Source: packages/fonts/hosted/kleeone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -19626,7 +19626,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Kosugi Maru (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/kosugimaru
+Source: packages/fonts/hosted/kosugimaru
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -19836,7 +19836,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Krub (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/krub
+Source: packages/fonts/hosted/krub
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -19937,7 +19937,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lalezar (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lalezar
+Source: packages/fonts/hosted/lalezar
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -20038,7 +20038,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lateef (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lateef
+Source: packages/fonts/hosted/lateef
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -20142,7 +20142,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lato (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lato
+Source: packages/fonts/hosted/lato
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -20243,7 +20243,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lexend (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lexend
+Source: packages/fonts/hosted/lexend
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -21916,7 +21916,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Libre Barcode 39 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/librebarcode39
+Source: packages/fonts/hosted/librebarcode39
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22017,7 +22017,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Libre Baskerville (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/librebaskerville
+Source: packages/fonts/hosted/librebaskerville
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22118,7 +22118,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Libre Bodoni (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/librebodoni
+Source: packages/fonts/hosted/librebodoni
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22219,7 +22219,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Libre Caslon Display (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/librecaslondisplay
+Source: packages/fonts/hosted/librecaslondisplay
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22320,7 +22320,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Libre Franklin (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/librefranklin
+Source: packages/fonts/hosted/librefranklin
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22421,7 +22421,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lilita One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lilitaone
+Source: packages/fonts/hosted/lilitaone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22523,7 +22523,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Limelight (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/limelight
+Source: packages/fonts/hosted/limelight
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22625,7 +22625,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Literata (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/literata
+Source: packages/fonts/hosted/literata
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22726,7 +22726,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Liu Jian Mao Cao (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/liujianmaocao
+Source: packages/fonts/hosted/liujianmaocao
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22827,7 +22827,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lobster (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lobster
+Source: packages/fonts/hosted/lobster
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -22928,7 +22928,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lobster Two (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lobstertwo
+Source: packages/fonts/hosted/lobstertwo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23031,7 +23031,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Long Cang (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/longcang
+Source: packages/fonts/hosted/longcang
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23132,7 +23132,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Lora (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lora
+Source: packages/fonts/hosted/lora
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23233,7 +23233,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Luckiest Guy (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/luckiestguy
+Source: packages/fonts/hosted/luckiestguy
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -23443,7 +23443,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: LXGW Marker Gothic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lxgwmarkergothic
+Source: packages/fonts/hosted/lxgwmarkergothic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23544,7 +23544,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: LXGW WenKai TC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/lxgwwenkaitc
+Source: packages/fonts/hosted/lxgwwenkaitc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23645,7 +23645,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: M PLUS 1 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mplus1
+Source: packages/fonts/hosted/mplus1
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23746,7 +23746,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: M PLUS 1p (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mplus1p
+Source: packages/fonts/hosted/mplus1p
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23847,7 +23847,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: M PLUS Rounded 1c (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mplusrounded1c
+Source: packages/fonts/hosted/mplusrounded1c
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -23946,7 +23946,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Ma Shan Zheng (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mashanzheng
+Source: packages/fonts/hosted/mashanzheng
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24047,7 +24047,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Mada (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mada
+Source: packages/fonts/hosted/mada
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24148,7 +24148,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Maitree (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/maitree
+Source: packages/fonts/hosted/maitree
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24249,7 +24249,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Manrope (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/manrope
+Source: packages/fonts/hosted/manrope
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24350,7 +24350,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Marcellus (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/marcellus
+Source: packages/fonts/hosted/marcellus
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24451,7 +24451,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Marck Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/marckscript
+Source: packages/fonts/hosted/marckscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24553,7 +24553,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Markazi Text (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/markazitext
+Source: packages/fonts/hosted/markazitext
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24654,7 +24654,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Martel (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/martel
+Source: packages/fonts/hosted/martel
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24755,7 +24755,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Martian Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/martianmono
+Source: packages/fonts/hosted/martianmono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24856,7 +24856,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: MedievalSharp (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/medievalsharp
+Source: packages/fonts/hosted/medievalsharp
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -24958,7 +24958,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Merienda (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/merienda
+Source: packages/fonts/hosted/merienda
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25060,7 +25060,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Mitr (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mitr
+Source: packages/fonts/hosted/mitr
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25161,7 +25161,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Mochiy Pop One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mochiypopone
+Source: packages/fonts/hosted/mochiypopone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25262,7 +25262,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Monoton (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/monoton
+Source: packages/fonts/hosted/monoton
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25364,7 +25364,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Montserrat (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/montserrat
+Source: packages/fonts/hosted/montserrat
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25465,7 +25465,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Mountains of Christmas (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/mountainsofchristmas
+Source: packages/fonts/hosted/mountainsofchristmas
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -25675,7 +25675,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Mr Dafoe (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mrdafoe
+Source: packages/fonts/hosted/mrdafoe
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25777,7 +25777,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Ms Madi (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/msmadi
+Source: packages/fonts/hosted/msmadi
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25878,7 +25878,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Mukta (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mukta
+Source: packages/fonts/hosted/mukta
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -25979,7 +25979,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Mulish (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/mulish
+Source: packages/fonts/hosted/mulish
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26080,7 +26080,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Murecho (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/murecho
+Source: packages/fonts/hosted/murecho
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26181,7 +26181,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: MuseoModerno (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/museomoderno
+Source: packages/fonts/hosted/museomoderno
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26282,7 +26282,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nanum Brush Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nanumbrushscript
+Source: packages/fonts/hosted/nanumbrushscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26386,7 +26386,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nanum Gothic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nanumgothic
+Source: packages/fonts/hosted/nanumgothic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26490,7 +26490,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nanum Gothic Coding (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nanumgothiccoding
+Source: packages/fonts/hosted/nanumgothiccoding
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26594,7 +26594,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nanum Myeongjo (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nanummyeongjo
+Source: packages/fonts/hosted/nanummyeongjo
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26697,7 +26697,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nanum Pen Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nanumpenscript
+Source: packages/fonts/hosted/nanumpenscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26801,7 +26801,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Neucha (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/neucha
+Source: packages/fonts/hosted/neucha
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -26902,7 +26902,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Newsreader (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/newsreader
+Source: packages/fonts/hosted/newsreader
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27003,7 +27003,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nixie One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nixieone
+Source: packages/fonts/hosted/nixieone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27104,7 +27104,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noticia Text (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/noticiatext
+Source: packages/fonts/hosted/noticiatext
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27206,7 +27206,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Kufi Arabic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notokufiarabic
+Source: packages/fonts/hosted/notokufiarabic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27307,7 +27307,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Naskh Arabic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notonaskharabic
+Source: packages/fonts/hosted/notonaskharabic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27408,7 +27408,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Nastaliq Urdu (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notonastaliqurdu
+Source: packages/fonts/hosted/notonastaliqurdu
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27509,7 +27509,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosans
+Source: packages/fonts/hosted/notosans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27610,7 +27610,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans Arabic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosansarabic
+Source: packages/fonts/hosted/notosansarabic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27711,7 +27711,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans Armenian (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosansarmenian
+Source: packages/fonts/hosted/notosansarmenian
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27812,7 +27812,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans Bengali (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosansbengali
+Source: packages/fonts/hosted/notosansbengali
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -27913,7 +27913,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans Devanagari (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosansdevanagari
+Source: packages/fonts/hosted/notosansdevanagari
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28014,7 +28014,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans Georgian (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosansgeorgian
+Source: packages/fonts/hosted/notosansgeorgian
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28115,7 +28115,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans JP (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosansjp
+Source: packages/fonts/hosted/notosansjp
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28216,7 +28216,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans KR (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosanskr
+Source: packages/fonts/hosted/notosanskr
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28317,7 +28317,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans SC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosanssc
+Source: packages/fonts/hosted/notosanssc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28418,7 +28418,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans Tamil (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosanstamil
+Source: packages/fonts/hosted/notosanstamil
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28519,7 +28519,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans TC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosanstc
+Source: packages/fonts/hosted/notosanstc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28620,7 +28620,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Sans Thai (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notosansthai
+Source: packages/fonts/hosted/notosansthai
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28721,7 +28721,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserif
+Source: packages/fonts/hosted/notoserif
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28822,7 +28822,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Armenian (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifarmenian
+Source: packages/fonts/hosted/notoserifarmenian
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -28923,7 +28923,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Bengali (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifbengali
+Source: packages/fonts/hosted/notoserifbengali
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29024,7 +29024,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Devanagari (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifdevanagari
+Source: packages/fonts/hosted/notoserifdevanagari
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29125,7 +29125,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Ethiopic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifethiopic
+Source: packages/fonts/hosted/notoserifethiopic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29226,7 +29226,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Georgian (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifgeorgian
+Source: packages/fonts/hosted/notoserifgeorgian
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29327,7 +29327,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif JP (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifjp
+Source: packages/fonts/hosted/notoserifjp
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29428,7 +29428,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif KR (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifkr
+Source: packages/fonts/hosted/notoserifkr
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29529,7 +29529,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Malayalam (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifmalayalam
+Source: packages/fonts/hosted/notoserifmalayalam
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29630,7 +29630,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif SC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifsc
+Source: packages/fonts/hosted/notoserifsc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29731,7 +29731,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Tamil (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoseriftamil
+Source: packages/fonts/hosted/notoseriftamil
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29832,7 +29832,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif TC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoseriftc
+Source: packages/fonts/hosted/notoseriftc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -29933,7 +29933,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Noto Serif Thai (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/notoserifthai
+Source: packages/fonts/hosted/notoserifthai
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -31058,7 +31058,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nunito (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nunito
+Source: packages/fonts/hosted/nunito
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -31159,7 +31159,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Nunito Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/nunitosans
+Source: packages/fonts/hosted/nunitosans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -32633,7 +32633,7 @@ DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Old Standard TT (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/oldstandardtt
+Source: packages/fonts/hosted/oldstandardtt
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -32734,7 +32734,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Oleo Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/oleoscript
+Source: packages/fonts/hosted/oleoscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -32835,7 +32835,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Open Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/opensans
+Source: packages/fonts/hosted/opensans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -32936,7 +32936,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Orbitron (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/orbitron
+Source: packages/fonts/hosted/orbitron
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33037,7 +33037,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Oswald (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/oswald
+Source: packages/fonts/hosted/oswald
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33138,7 +33138,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Outfit (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/outfit
+Source: packages/fonts/hosted/outfit
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33239,7 +33239,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Oxanium (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/oxanium
+Source: packages/fonts/hosted/oxanium
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33340,7 +33340,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Pacifico (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/pacifico
+Source: packages/fonts/hosted/pacifico
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33441,7 +33441,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Parisienne (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/parisienne
+Source: packages/fonts/hosted/parisienne
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33543,7 +33543,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Patrick Hand (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/patrickhand
+Source: packages/fonts/hosted/patrickhand
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33644,7 +33644,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Pattaya (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/pattaya
+Source: packages/fonts/hosted/pattaya
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33745,7 +33745,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Patua One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/patuaone
+Source: packages/fonts/hosted/patuaone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -33847,7 +33847,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Permanent Marker (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/permanentmarker
+Source: packages/fonts/hosted/permanentmarker
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -34057,7 +34057,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Pinyon Script (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/pinyonscript
+Source: packages/fonts/hosted/pinyonscript
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34158,7 +34158,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Pirata One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/pirataone
+Source: packages/fonts/hosted/pirataone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34259,7 +34259,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Pixelify Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/pixelifysans
+Source: packages/fonts/hosted/pixelifysans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34360,7 +34360,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Play (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/play
+Source: packages/fonts/hosted/play
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34461,7 +34461,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Playfair (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/playfair
+Source: packages/fonts/hosted/playfair
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34562,7 +34562,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Playfair Display (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/playfairdisplay
+Source: packages/fonts/hosted/playfairdisplay
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34663,7 +34663,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Playfair Display SC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/playfairdisplaysc
+Source: packages/fonts/hosted/playfairdisplaysc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34764,7 +34764,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Playpen Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/playpensans
+Source: packages/fonts/hosted/playpensans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34865,7 +34865,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Plus Jakarta Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/plusjakartasans
+Source: packages/fonts/hosted/plusjakartasans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -34966,7 +34966,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Poiret One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/poiretone
+Source: packages/fonts/hosted/poiretone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35067,7 +35067,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Poppins (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/poppins
+Source: packages/fonts/hosted/poppins
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35168,7 +35168,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Prata (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/prata
+Source: packages/fonts/hosted/prata
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35267,7 +35267,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Press Start 2P (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/pressstart2p
+Source: packages/fonts/hosted/pressstart2p
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35368,7 +35368,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Pridi (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/pridi
+Source: packages/fonts/hosted/pridi
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35469,7 +35469,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Prompt (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/prompt
+Source: packages/fonts/hosted/prompt
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35570,7 +35570,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: PT Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ptmono
+Source: packages/fonts/hosted/ptmono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35672,7 +35672,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: PT Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ptsans
+Source: packages/fonts/hosted/ptsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35774,7 +35774,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: PT Sans Narrow (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ptsansnarrow
+Source: packages/fonts/hosted/ptsansnarrow
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35876,7 +35876,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: PT Serif (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/ptserif
+Source: packages/fonts/hosted/ptserif
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -35978,7 +35978,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Public Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/publicsans
+Source: packages/fonts/hosted/publicsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36079,7 +36079,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Quattrocento (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/quattrocento
+Source: packages/fonts/hosted/quattrocento
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36180,7 +36180,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Questrial (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/questrial
+Source: packages/fonts/hosted/questrial
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36281,7 +36281,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Quicksand (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/quicksand
+Source: packages/fonts/hosted/quicksand
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36382,7 +36382,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rajdhani (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rajdhani
+Source: packages/fonts/hosted/rajdhani
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36483,7 +36483,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Raleway (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/raleway
+Source: packages/fonts/hosted/raleway
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36584,7 +36584,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rammetto One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rammettoone
+Source: packages/fonts/hosted/rammettoone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36685,7 +36685,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rampart One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rampartone
+Source: packages/fonts/hosted/rampartone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36786,7 +36786,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rasa (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rasa
+Source: packages/fonts/hosted/rasa
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36887,7 +36887,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Readex Pro (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/readexpro
+Source: packages/fonts/hosted/readexpro
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -36988,7 +36988,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Reem Kufi (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/reemkufi
+Source: packages/fonts/hosted/reemkufi
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -37089,7 +37089,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Righteous (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/righteous
+Source: packages/fonts/hosted/righteous
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -37191,7 +37191,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Roboto (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/roboto
+Source: packages/fonts/hosted/roboto
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -37292,7 +37292,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Roboto Condensed (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/robotocondensed
+Source: packages/fonts/hosted/robotocondensed
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -37393,7 +37393,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Roboto Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/robotomono
+Source: packages/fonts/hosted/robotomono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -37494,7 +37494,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Roboto Slab (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/robotoslab
+Source: packages/fonts/hosted/robotoslab
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -37704,7 +37704,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Rokkitt (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rokkitt
+Source: packages/fonts/hosted/rokkitt
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -37805,7 +37805,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rowdies (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rowdies
+Source: packages/fonts/hosted/rowdies
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -37906,7 +37906,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rozha One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rozhaone
+Source: packages/fonts/hosted/rozhaone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38007,7 +38007,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rubik (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rubik
+Source: packages/fonts/hosted/rubik
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38108,7 +38108,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Russo One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/russoone
+Source: packages/fonts/hosted/russoone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38209,7 +38209,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Rye (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/rye
+Source: packages/fonts/hosted/rye
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38311,7 +38311,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Sacramento (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sacramento
+Source: packages/fonts/hosted/sacramento
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38412,7 +38412,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Saira (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/saira
+Source: packages/fonts/hosted/saira
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38513,7 +38513,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Saira Condensed (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sairacondensed
+Source: packages/fonts/hosted/sairacondensed
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38614,7 +38614,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Saira Semi Condensed (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sairasemicondensed
+Source: packages/fonts/hosted/sairasemicondensed
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38715,7 +38715,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Sarabun (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sarabun
+Source: packages/fonts/hosted/sarabun
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -38816,7 +38816,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Satisfy (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/satisfy
+Source: packages/fonts/hosted/satisfy
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -39026,7 +39026,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Sawarabi Gothic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sawarabigothic
+Source: packages/fonts/hosted/sawarabigothic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39127,7 +39127,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Sawarabi Mincho (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sawarabimincho
+Source: packages/fonts/hosted/sawarabimincho
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39228,7 +39228,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Scheherazade New (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/scheherazadenew
+Source: packages/fonts/hosted/scheherazadenew
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39330,7 +39330,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Schibsted Grotesk (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/schibstedgrotesk
+Source: packages/fonts/hosted/schibstedgrotesk
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39431,7 +39431,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Shadows Into Light (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/shadowsintolight
+Source: packages/fonts/hosted/shadowsintolight
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39532,7 +39532,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Share Tech (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sharetech
+Source: packages/fonts/hosted/sharetech
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39633,7 +39633,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Share Tech Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sharetechmono
+Source: packages/fonts/hosted/sharetechmono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39734,7 +39734,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Shippori Mincho (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/shipporimincho
+Source: packages/fonts/hosted/shipporimincho
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39835,7 +39835,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Shippori Mincho B1 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/shipporiminchob1
+Source: packages/fonts/hosted/shipporiminchob1
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -39936,7 +39936,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Shrikhand (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/shrikhand
+Source: packages/fonts/hosted/shrikhand
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40037,7 +40037,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Smooch Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/smoochsans
+Source: packages/fonts/hosted/smoochsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40138,7 +40138,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Sofia (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sofia
+Source: packages/fonts/hosted/sofia
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40240,7 +40240,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Sofia Sans Extra Condensed (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sofiasansextracondensed
+Source: packages/fonts/hosted/sofiasansextracondensed
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40341,7 +40341,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Song Myung (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/songmyung
+Source: packages/fonts/hosted/songmyung
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40442,7 +40442,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Sora (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sora
+Source: packages/fonts/hosted/sora
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40543,7 +40543,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Source Sans 3 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sourcesans3
+Source: packages/fonts/hosted/sourcesans3
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40644,7 +40644,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Source Serif 4 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/sourceserif4
+Source: packages/fonts/hosted/sourceserif4
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40743,7 +40743,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Space Grotesk (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/spacegrotesk
+Source: packages/fonts/hosted/spacegrotesk
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40844,7 +40844,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Space Mono (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/spacemono
+Source: packages/fonts/hosted/spacemono
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -40945,7 +40945,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Special Elite (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/specialelite
+Source: packages/fonts/hosted/specialelite
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -41155,7 +41155,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Spectral (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/spectral
+Source: packages/fonts/hosted/spectral
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41256,7 +41256,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Squada One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/squadaone
+Source: packages/fonts/hosted/squadaone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41358,7 +41358,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Staatliches (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/staatliches
+Source: packages/fonts/hosted/staatliches
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41459,7 +41459,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Stardos Stencil (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/stardosstencil
+Source: packages/fonts/hosted/stardosstencil
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41561,7 +41561,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Syne (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/syne
+Source: packages/fonts/hosted/syne
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41662,7 +41662,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Tajawal (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/tajawal
+Source: packages/fonts/hosted/tajawal
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41763,7 +41763,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Tangerine (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/tangerine
+Source: packages/fonts/hosted/tangerine
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41864,7 +41864,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Taviraj (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/taviraj
+Source: packages/fonts/hosted/taviraj
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -41965,7 +41965,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Teko (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/teko
+Source: packages/fonts/hosted/teko
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42066,7 +42066,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Tektur (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/tektur
+Source: packages/fonts/hosted/tektur
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42167,7 +42167,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Tenor Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/tenorsans
+Source: packages/fonts/hosted/tenorsans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42269,7 +42269,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Tilt Warp (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/tiltwarp
+Source: packages/fonts/hosted/tiltwarp
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42370,7 +42370,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Tiro Devanagari Hindi (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/tirodevanagarihindi
+Source: packages/fonts/hosted/tirodevanagarihindi
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42471,7 +42471,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Titan One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/titanone
+Source: packages/fonts/hosted/titanone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42573,7 +42573,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Trirong (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/trirong
+Source: packages/fonts/hosted/trirong
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42674,7 +42674,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: UnifrakturMaguntia (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/unifrakturmaguntia
+Source: packages/fonts/hosted/unifrakturmaguntia
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42776,7 +42776,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Varela Round (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/varelaround
+Source: packages/fonts/hosted/varelaround
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42877,7 +42877,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Vazirmatn (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/vazirmatn
+Source: packages/fonts/hosted/vazirmatn
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -42978,7 +42978,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Vesper Libre (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/vesperlibre
+Source: packages/fonts/hosted/vesperlibre
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43079,7 +43079,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Vina Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/vinasans
+Source: packages/fonts/hosted/vinasans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43180,7 +43180,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Vollkorn (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/vollkorn
+Source: packages/fonts/hosted/vollkorn
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43281,7 +43281,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: VT323 (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/vt323
+Source: packages/fonts/hosted/vt323
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43382,7 +43382,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: WDXL Lubrifont SC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/wdxllubrifontsc
+Source: packages/fonts/hosted/wdxllubrifontsc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43484,7 +43484,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: WDXL Lubrifont TC (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/wdxllubrifonttc
+Source: packages/fonts/hosted/wdxllubrifonttc
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43586,7 +43586,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Work Sans (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/worksans
+Source: packages/fonts/hosted/worksans
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43687,7 +43687,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Yatra One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/yatraone
+Source: packages/fonts/hosted/yatraone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -43788,7 +43788,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Yellowtail (design fonts)
 License: Apache-2.0
-Source: packages/artboard/fonts/yellowtail
+Source: packages/fonts/hosted/yellowtail
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- LICENSE.txt ---
@@ -43998,7 +43998,7 @@ Unmodified Google Fonts files, verified by the sha256 in faces.json.
 ==============================================================================
 Font: Yeseva One (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/yesevaone
+Source: packages/fonts/hosted/yesevaone
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44099,7 +44099,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Yuji Mai (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/yujimai
+Source: packages/fonts/hosted/yujimai
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44200,7 +44200,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Yuji Syuku (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/yujisyuku
+Source: packages/fonts/hosted/yujisyuku
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44301,7 +44301,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: ZCOOL KuaiLe (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zcoolkuaile
+Source: packages/fonts/hosted/zcoolkuaile
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44402,7 +44402,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: ZCOOL QingKe HuangYou (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zcoolqingkehuangyou
+Source: packages/fonts/hosted/zcoolqingkehuangyou
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44503,7 +44503,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: ZCOOL XiaoWei (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zcoolxiaowei
+Source: packages/fonts/hosted/zcoolxiaowei
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44604,7 +44604,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Zen Kaku Gothic Antique (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zenkakugothicantique
+Source: packages/fonts/hosted/zenkakugothicantique
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44705,7 +44705,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Zen Kaku Gothic New (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zenkakugothicnew
+Source: packages/fonts/hosted/zenkakugothicnew
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44806,7 +44806,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Zen Maru Gothic (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zenmarugothic
+Source: packages/fonts/hosted/zenmarugothic
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -44907,7 +44907,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Zen Old Mincho (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zenoldmincho
+Source: packages/fonts/hosted/zenoldmincho
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -45008,7 +45008,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Zhi Mang Xing (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zhimangxing
+Source: packages/fonts/hosted/zhimangxing
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---
@@ -45109,7 +45109,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 ==============================================================================
 Font: Zilla Slab (design fonts)
 License: OFL-1.1
-Source: packages/artboard/fonts/zillaslab
+Source: packages/fonts/hosted/zillaslab
 Unmodified Google Fonts files, verified by the sha256 in faces.json.
 
 --- OFL.txt ---

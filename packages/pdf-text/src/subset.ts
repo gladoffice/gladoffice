@@ -23,17 +23,31 @@ interface HbSubset {
   hb_subset_input_create_or_fail(): number
   hb_subset_input_destroy(input: number): void
   hb_subset_input_unicode_set(input: number): number
+  hb_subset_input_pin_all_axes_to_default(input: number, face: number): number
+  hb_subset_input_pin_axis_location(input: number, face: number, tag: number, value: number): number
   hb_subset_or_fail(face: number, input: number): number
 }
 
 const HB_MEMORY_MODE_WRITABLE = 2
+/** HB_TAG('w','g','h','t') */
+const WGHT = 0x77676874
 
 /** Loads the wasm bytes (a fetch in the browser, a file read in tests). */
 export type WasmSource = () => Promise<BufferSource>
 
+export interface SubsetOptions {
+  /**
+   * The weight to draw: a variable font becomes a static instance at this `wght` (its
+   * other axes at their defaults), so a PDF viewer draws what the page showed.
+   */
+  weight?: number
+  /** The face to cut out of a collection (`.ttc`); 0 for a single font */
+  faceIndex?: number
+}
+
 export interface Subsetter {
   /** `font` cut down to the code points of `text` (and what layout needs for them) */
-  subset(font: Uint8Array, text: string): Promise<Uint8Array>
+  subset(font: Uint8Array, text: string, options?: SubsetOptions): Promise<Uint8Array>
 }
 
 export function subsetter(wasm: WasmSource): Subsetter {
@@ -41,31 +55,36 @@ export function subsetter(wasm: WasmSource): Subsetter {
   // one linear memory: one subset at a time
   let chain: Promise<unknown> = Promise.resolve()
   return {
-    subset(font, text) {
+    subset(font, text, options = {}) {
       hb ??= wasm()
         .then((bytes) => WebAssembly.instantiate(bytes))
         .then(({ instance }) => instance.exports as unknown as HbSubset)
-      const run = chain.then(async () => cut(await hb!, font, text))
+      const run = chain.then(async () => cut(await hb!, font, text, options))
       chain = run.catch(() => undefined)
       return run
     },
   }
 }
 
-function cut(hb: HbSubset, font: Uint8Array, text: string): Uint8Array {
+function cut(hb: HbSubset, font: Uint8Array, text: string, options: SubsetOptions): Uint8Array {
   const input = hb.hb_subset_input_create_or_fail()
   if (!input) throw new Error('hb_subset_input_create_or_fail failed')
   const fontPtr = hb.malloc(font.byteLength)
   // views are taken after each allocation: malloc may grow (and detach) the memory
   new Uint8Array(hb.memory.buffer).set(font, fontPtr)
   const blob = hb.hb_blob_create(fontPtr, font.byteLength, HB_MEMORY_MODE_WRITABLE, 0, 0)
-  const face = hb.hb_face_create(blob, 0)
+  const face = hb.hb_face_create(blob, options.faceIndex ?? 0)
   hb.hb_blob_destroy(blob)
   let subset = 0
   let result = 0
   try {
     const unicodes = hb.hb_subset_input_unicode_set(input)
     for (const char of text) hb.hb_set_add(unicodes, char.codePointAt(0)!)
+    if (options.weight !== undefined) {
+      // a static font has no axes: both calls leave it as it is
+      hb.hb_subset_input_pin_all_axes_to_default(input, face)
+      hb.hb_subset_input_pin_axis_location(input, face, WGHT, options.weight)
+    }
     subset = hb.hb_subset_or_fail(face, input)
     if (!subset) throw new Error('hb_subset_or_fail failed')
     result = hb.hb_face_reference_blob(subset)

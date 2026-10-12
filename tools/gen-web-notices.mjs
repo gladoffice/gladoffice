@@ -45,11 +45,11 @@ function textsAt(directory, recursive = false) {
 
 /**
  * The design editor's self-hosted Google Fonts: every file is listed with its
- * sha256 in packages/artboard/fonts/<family>/faces.json and each family keeps
+ * sha256 in packages/fonts/hosted/<family>/faces.json and each family keeps
  * the license Google ships with it (Modified by GladOffice).
  */
 function designFontCatalog(root) {
-  const fonts = join(root, 'packages/artboard/fonts')
+  const fonts = join(root, 'packages/fonts/hosted')
   const byHash = new Map()
   if (!existsSync(join(fonts, 'manifest.json'))) return byHash
   const manifest = json(join(fonts, 'manifest.json'))
@@ -366,7 +366,7 @@ export function generateWebNotices({
       )
     }
     for (const family of [...designUsed.values()].sort((a, b) => a.name.localeCompare(b.name))) {
-      const directory = `packages/artboard/fonts/${family.slug}`
+      const directory = `packages/fonts/hosted/${family.slug}`
       add(
         `Font: ${family.name} (design fonts)`,
         family.license,

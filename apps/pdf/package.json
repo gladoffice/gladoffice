@@ -13,6 +13,7 @@
   "dependencies": {
     "@embedpdf/pdfium": "^2.15.1",
     "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/platform": "*",

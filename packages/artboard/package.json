@@ -10,8 +10,7 @@
     "./mount": "./src/mount.ts",
     "./model": "./src/model.ts",
     "./gallery": "./src/gallery/index.ts",
-    "./styles.css": "./src/styles.css",
-    "./fonts/manifest.json": "./fonts/manifest.json"
+    "./styles.css": "./src/styles.css"
   },
   "scripts": {
     "dev": "vite --config dev/vite.config.ts",
@@ -22,6 +21,7 @@
   "dependencies": {
     "@gladoffice/ai-web": "*",
     "@gladoffice/docx-engine": "*",
+    "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",

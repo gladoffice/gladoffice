@@ -115,7 +115,7 @@ const FAMILY_SPELLINGS: ReadonlyMap<string, readonly string[]> = (() => {
 })()
 
 /** Every spelling we know for a family, its own name first. */
-function familySpellings(family: string): readonly string[] {
+export function familySpellings(family: string): readonly string[] {
   return [family, ...(FAMILY_SPELLINGS.get(family) ?? [])]
 }
 

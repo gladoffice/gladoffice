@@ -5,13 +5,13 @@
  * into the build with hashed names, so the host page needs no extra configuration.
  * Loaded on first use (this table has a few thousand entries).
  */
-const urls = import.meta.glob<string>('../../fonts/*/*', {
+const urls = import.meta.glob<string>('../hosted/*/*', {
   query: '?url&no-inline',
   import: 'default',
   eager: true,
 })
 
-/** URL of `fonts/<slug>/<file>` on our own origin */
+/** URL of `hosted/<slug>/<file>` on our own origin */
 export function fontFileUrl(slug: string, file: string): string | undefined {
-  return urls[`../../fonts/${slug}/${file}`]
+  return urls[`../hosted/${slug}/${file}`]
 }

@@ -5,11 +5,11 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { FONT_CATALOG } from './catalog'
-import { HOSTED, type HostedFaces } from './hosted'
+import { FONT_CATALOG } from '../src/catalog'
+import { HOSTED, type HostedFaces } from '../src/hosted'
 
-const FONTS = fileURLToPath(new URL('../../fonts', import.meta.url))
-const SRC = fileURLToPath(new URL('..', import.meta.url))
+const FONTS = fileURLToPath(new URL('../hosted', import.meta.url))
+const PACKAGES = fileURLToPath(new URL('../..', import.meta.url))
 const MiB = 1024 * 1024
 
 const facesOf = (slug: string) =>
@@ -48,7 +48,7 @@ describe('self-hosted fonts', () => {
     expect(big).toEqual([])
   })
 
-  it('the font picker offers only self-hosted families', () => {
+  it('the catalogue lists every GladOffice family, and only those', () => {
     expect(FONT_CATALOG.length).toBe(Object.keys(HOSTED).length)
     expect(FONT_CATALOG.every((f) => HOSTED[f.f])).toBe(true)
   })
@@ -62,11 +62,13 @@ describe('self-hosted fonts', () => {
         else if (/\.(ts|svelte|css)$/.test(name) && !name.includes('.test.')) {
           const text = readFileSync(p, 'utf8')
           if (/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(text))
-            offenders.push(p.slice(SRC.length))
+            offenders.push(p.slice(PACKAGES.length))
         }
       }
     }
-    walk(SRC)
+    // the font code and the design editor, which loads and exports fonts
+    walk(join(PACKAGES, 'fonts', 'src'))
+    walk(join(PACKAGES, 'artboard', 'src'))
     expect(offenders).toEqual([])
   })
 })

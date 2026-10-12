@@ -74,6 +74,7 @@
       "dependencies": {
         "@gladoffice/ai-web": "*",
         "@gladoffice/docs-core": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/office-convert": "*",
         "@gladoffice/pdf-text": "*",
@@ -110,6 +111,7 @@
         "@embedpdf/pdfium": "^2.15.1",
         "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/platform": "*",
@@ -263,6 +265,7 @@
       "dependencies": {
         "@gladoffice/ai-web": "*",
         "@gladoffice/docx-engine": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
@@ -391,6 +394,26 @@
       "version": "0.1.0",
       "devDependencies": {
         "typescript": "^5.9.3",
+        "vitest": "^4.1.11",
+      },
+    },
+    "packages/fonts": {
+      "name": "@gladoffice/fonts",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/pdf-text": "*",
+        "@gladoffice/ui": "*",
+        "svelte": "^5.57.2",
+        "woff2-encoder": "2.0.0",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@testing-library/svelte": "^5.4.2",
+        "jsdom": "^28.1.0",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
         "vitest": "^4.1.11",
       },
     },
@@ -989,6 +1012,8 @@
     "@gladoffice/file-parse": ["@gladoffice/file-parse@workspace:packages/file-parse"],
 
     "@gladoffice/font-metrics": ["@gladoffice/font-metrics@workspace:packages/font-metrics"],
+
+    "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
 
     "@gladoffice/html2docx": ["@gladoffice/html2docx@workspace:packages/html2docx"],
 
@@ -2715,6 +2740,8 @@
     "which": ["which@2.0.2", "", { "dependencies": { "isexe": "^2.0.0" }, "bin": { "node-which": "bin/node-which" } }, "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA=="],
 
     "why-is-node-running": ["why-is-node-running@2.3.0", "", { "dependencies": { "siginfo": "^2.0.0", "stackback": "0.0.2" }, "bin": "cli.js" }, "sha512-hUrmaWBdVDcxvYqnyh09zunKzROWjbZTiNy8dBEjkS7ehEDQibXJ7XvlmtbwuTclUiIyN+CyXQD4Vmko8fNm8w=="],
+
+    "woff2-encoder": ["woff2-encoder@2.0.0", "", {}, "sha512-wH1rcskczCP5+BJABM88aM3hoEX1VUW6U+Ksx/7bmXvctWGqF+O/YQdC6vWQ7lJS7ny21a0MkAqcZyOP2O8CAg=="],
 
     "word-extractor": ["word-extractor@1.0.4", "", { "dependencies": { "saxes": "^5.0.1", "yauzl": "^2.10.0" } }, "sha512-PyAGZQ2gjnVA5kcZAOAxoYciCMaAvu0dbVlw/zxHphhy+3be8cDeYKHJPO8iedIM3Sx0arA/ugKTJyXhZNgo6g=="],
 
