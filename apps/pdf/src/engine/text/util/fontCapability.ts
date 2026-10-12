@@ -3,14 +3,13 @@
 import { familyOf, flipItalic, isItalicFamily } from '@/engine/text/util/fontFamily';
 import { helveticaVariantFor } from '@/engine/text/util/helveticaVariant';
 import {
+  deviceFonts,
   faceStyleFlags,
-  getLocalFontBytes,
-  loadLocalFontBytes,
-  loadedLocalFonts,
   pickLocalFontFace,
   splitRequested,
-  type LocalFont,
-} from '@/engine/text/util/localFonts';
+  type DeviceFont,
+} from '@gladoffice/fonts/device';
+import { familyFontReady } from '@/engine/fonts/fallback';
 
 // Whether a style change is actually possible for a run's face, and in which
 // family. The toolbar asks before offering the control: replacing a document's
@@ -27,16 +26,8 @@ export interface StyleCapability {
 
 const NONE: StyleCapability = { family: null, source: null };
 
-/** Families {@link warmDocumentDeviceFonts} has already looked up this session. */
-const attempted = new Set<string>();
-
-/** Test hook: forget which document families have been matched. */
-export function resetDocumentFontMatchCache(): void {
-  attempted.clear();
-}
-
 /** The installed face for `family` in the requested style, or null. */
-function deviceFaceFor(fonts: LocalFont[], family: string, italic: boolean): string | null {
+function deviceFaceFor(fonts: DeviceFont[], family: string, italic: boolean): string | null {
   const req = splitRequested(family);
   if (!req.family) return null;
   const wanted = [req.family, req.bold ? 'Bold' : '', italic ? 'Italic' : '']
@@ -61,7 +52,7 @@ function deviceFaceFor(fonts: LocalFont[], family: string, italic: boolean): str
 export function italicCapability(
   fontId: string,
   italic: boolean,
-  fonts: LocalFont[] | null = loadedLocalFonts(),
+  fonts: DeviceFont[] | null = deviceFonts(),
 ): StyleCapability {
   const family = familyOf(fontId);
   if (!family) return NONE;
@@ -75,7 +66,7 @@ export function italicCapability(
 /** Whether every one of these runs can be flipped to the other italic state. */
 export function canToggleItalic(
   fontIds: string[],
-  fonts: LocalFont[] | null = loadedLocalFonts(),
+  fonts: DeviceFont[] | null = deviceFonts(),
 ): boolean {
   if (fontIds.length === 0) return false;
   // Deduped: each miss costs a linear scan of every installed face, and a
@@ -93,14 +84,14 @@ export function canToggleItalic(
  * A subset-embedded face only carries the characters the original document
  * used, so typing a new letter drops out of the reuse path. Mapping the run
  * straight to Helvetica there costs the document its typeface for the sake of
- * one character; when the real family is installed and loaded, completing the
- * subset from the device font keeps it.
+ * one character; when the real family is an GladOffice font or an installed one the
+ * user granted, completing the subset from that face keeps it.
  */
 export function fallbackFamilyFor(fontId: string): string {
   const family = familyOf(fontId);
-  // Readiness IS the opt-in: bytes only exist for a family the user has loaded
-  // their device fonts for.
-  if (family && getLocalFontBytes(family)) return family;
+  // Readiness IS the opt-in: subsets only exist for a family the user chose, or
+  // one whose edits were prepared from its GladOffice or granted device face.
+  if (family && familyFontReady(family)) return family;
   return helveticaVariantFor(fontId);
 }
 
@@ -111,34 +102,5 @@ export function fallbackFamilyFor(fontId: string): string {
  * prefix is how {@link fallbackFamilyFor} recognises a face worth keeping.
  */
 export function fallbackFontIdFor(family: string): string {
-  return `${getLocalFontBytes(family) ? 'device' : 'base14'}:${family}`;
-}
-
-/**
- * Read the installed faces matching the DOCUMENT's own families, so a later
- * edit that outgrows a subset has real bytes to complete it from.
- *
- * Only exact family matches are loaded - "Calibri" never warms "Calibri Light"
- * - so recognition stays a match, not a guess. Returns the families matched.
- */
-export async function warmDocumentDeviceFonts(fontIds: Iterable<string>): Promise<string[]> {
-  const fonts = loadedLocalFonts();
-  if (!fonts || fonts.length === 0) return [];
-  const wanted = new Set<string>();
-  for (const id of fontIds) {
-    const family = familyOf(id);
-    // base-14 renders everywhere already; nothing to complete.
-    if (!family || flipItalic(family, false)) continue;
-    // Every edit re-runs this over the whole page model, and scanning a few
-    // thousand installed faces per keystroke is not free.
-    if (attempted.has(family)) continue;
-    attempted.add(family);
-    if (getLocalFontBytes(family)) continue;
-    if (pickLocalFontFace(fonts, family)) wanted.add(family);
-  }
-  const matched: string[] = [];
-  for (const family of wanted) {
-    if (await loadLocalFontBytes(family)) matched.push(family);
-  }
-  return matched;
+  return `${familyFontReady(family) ? 'device' : 'base14'}:${family}`;
 }

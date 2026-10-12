@@ -14,10 +14,10 @@ import {
   planLineOrigins,
   removeMemberPtrs,
 } from '@/engine/text/commands/editTextHelpers';
-import { deviceFontEmitCount } from '@/engine/text/util/deviceFontEmbed';
+import { familyEmitCount } from '@/engine/text/util/fallbackFont';
 
 // Re-emit a run's text in another family: PDFium has no SetFont accessor.
-// Device fonts embed when pre-warmed, else the nearest standard face.
+// GladOffice and device fonts embed a prepared subset, else the nearest standard face.
 export class SetFontFamilyCommand implements Command {
   readonly type = 'set-font-family';
   private readonly pageIndex: number;
@@ -76,9 +76,9 @@ export class SetFontFamilyCommand implements Command {
     const memberFs: number[] = [];
     const leaf: number[] = [];
     const created: number[] = [];
-    // Emits with the embedded device face are counted, so the font id below
-    // can say what actually rendered rather than what was requested.
-    const deviceEmitsBefore = deviceFontEmitCount(doc, this.nextFamily);
+    // Emits in the family's own face are counted, so the font id below can
+    // say what actually rendered rather than what was requested.
+    const familyEmitsBefore = familyEmitCount(doc, this.nextFamily);
     const emitted = emitRunLines({
       doc,
       page,
@@ -111,9 +111,9 @@ export class SetFontFamilyCommand implements Command {
 
     this.createdPtrs = created;
     run.pdfiumObjPtr = lineAnchors.find((p) => p) ?? leaf[0];
-    // `device:` marks glyphs from an embedded device font; a substituted run
-    // keeps `base14:`, so nothing keying off that prefix changes meaning.
-    const embedded = deviceFontEmitCount(doc, this.nextFamily) > deviceEmitsBefore;
+    // `device:` marks glyphs from an embedded subset of the family's own face
+    // (GladOffice or device); a substituted run keeps `base14:`.
+    const embedded = familyEmitCount(doc, this.nextFamily) > familyEmitsBefore;
     run.fontId = `${embedded ? 'device' : 'base14'}:${this.nextFamily}`;
     run.fontSubset = false;
     // Reset ALL model bookkeeping to the freshly-emitted objects so later

@@ -15,7 +15,16 @@ import type { PageSnapshot } from '@/engine/text/types';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { isSigned, saveDocument } from '@/app/document/saveDocument';
-import { ensureFontsForText, fallbackFontFor, FallbackFontError } from '@/engine/fonts/fallback';
+import {
+  ensureFamilyFont,
+  ensureFontsForText,
+  fallbackFontFor,
+  familyFontFor,
+  familyFontReady,
+  familyNeeds,
+  FallbackFontError,
+  warmFamilyFont,
+} from '@/engine/fonts/fallback';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
 import i18next from 'i18next';
@@ -28,16 +37,35 @@ let attachingGeneration = -1;
 let lastPages: PageSnapshot[] = [];
 let pendingTextEdits: Promise<boolean> | null = null;
 
-/** Keep PDF mutations synchronous, but wait for a missing font before touching any objects. */
-export function withTextFonts(text: string, edit: () => void, supportedText = ''): void {
+/**
+ * Keep PDF mutations synchronous, but wait for a missing font before touching any objects:
+ * subsets of `family` (the run's GladOffice or device face) and of the fallbacks for `text`.
+ * `supportedText` is what the run's own font already draws.
+ */
+export function withTextFonts(
+  text: string,
+  edit: () => void,
+  supportedText = '',
+  family = '',
+): void {
   const doc = editorStore.document;
   if (!doc) return;
-  const needsFont = [...text].some(
-    (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch),
-  );
+  const familyDraws = (ch: string) => !!family && !!familyFontFor(family, ch);
+  // Typing waits only for a family already drawn in its own face (the user chose it,
+  // or it was warmed); others are warmed in the background and substituted meanwhile.
+  const added = [...text].filter((ch) => !supportedText.includes(ch)).join('');
+  const needsFamily = familyFontReady(family) && familyNeeds(family, added);
+  if (!needsFamily) warmFamilyFont(family, text);
+  // Characters the run's own font may lack, and its family does not draw.
+  const needsFallback = () =>
+    [...text].some(
+      (ch) => ch.codePointAt(0)! >= 128 && !supportedText.includes(ch) && !familyDraws(ch),
+    );
   if (
     !pendingTextEdits &&
-    (!needsFont || [...text].every((ch) => /\s/u.test(ch) || fallbackFontFor(ch)))
+    !needsFamily &&
+    (!needsFallback() ||
+      [...text].every((ch) => /\s/u.test(ch) || familyDraws(ch) || fallbackFontFor(ch)))
   ) {
     edit();
     return;
@@ -47,7 +75,10 @@ export function withTextFonts(text: string, edit: () => void, supportedText = ''
   const work = (async () => {
     if (pendingTextEdits) await pendingTextEdits;
     if (editorStore.document !== doc) return false;
-    if (needsFont) await ensureFontsForText(text);
+    // The run's own face when it can be had; else the fallbacks draw the rest.
+    if (needsFamily) await ensureFamilyFont(family, text);
+    if (needsFallback())
+      await ensureFontsForText([...text].filter((ch) => !familyDraws(ch)).join(''));
     if (editorStore.document !== doc) return false;
     edit();
     return true;

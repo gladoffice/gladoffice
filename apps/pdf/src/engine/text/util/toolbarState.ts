@@ -2,7 +2,7 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 import { isBoldFamily, isItalicFamily } from '@/engine/text/util/fontFamily';
 import { canToggleItalic } from '@/engine/text/util/fontCapability';
-import type { LocalFont } from '@/engine/text/util/localFonts';
+import type { DeviceFont } from '@gladoffice/fonts/device';
 import type { PageSnapshot, RGBA, SelectionState, ToolbarState } from '@/engine/text/types';
 
 export const EMPTY_TOOLBAR: ToolbarState = {
@@ -29,7 +29,7 @@ export const EMPTY_TOOLBAR: ToolbarState = {
 export function deriveToolbarState(
   pages: PageSnapshot[],
   selection: SelectionState,
-  localFonts: LocalFont[] | null = null,
+  localFonts: DeviceFont[] | null = null,
 ): ToolbarState {
   if (selection.runIds.length === 0) return EMPTY_TOOLBAR;
   const selected = pages.flatMap((p) => p.runs).filter((r) => selection.runIds.includes(r.id));

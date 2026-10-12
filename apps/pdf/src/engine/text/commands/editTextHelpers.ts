@@ -13,10 +13,9 @@ import {
   tryResolveCharcodes,
 } from '@/engine/text/charcode/charcodeRegistry';
 import { getActiveCharcodeStrategy } from '@/engine/text/charcode/CharcodeStrategy';
-import { emitFallbackTextObject } from '@/engine/text/util/fallbackFont';
-import { emitDeviceFontTextObject } from '@/engine/text/util/deviceFontEmbed';
+import { emitFallbackTextObject, emitFamilyTextObject } from '@/engine/text/util/fallbackFont';
 import { nearestStandardFont } from '@/engine/text/util/fontFamily';
-import { fallbackSegments } from '@/engine/fonts/fallback';
+import { fallbackFontFor, fallbackSegments, familyFontFor } from '@/engine/fonts/fallback';
 
 // Remove a PAGE-level object and FREE its PDFium allocation.
 // `FPDFPage_RemoveObject` only detaches the object.
@@ -634,6 +633,8 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
   const m = opts.doc.module;
   const size = Math.max(4, opts.fontSize);
   const family = opts.fallbackFamily ?? 'Helvetica';
+  // The family's own subsets come first wherever it is not a standard PDF font.
+  const embedFamily = nearestStandardFont(family) !== family ? family : undefined;
   const m2 = m as unknown as CreateTextObjModule;
   const canReuse = opts.originalFontPtr !== 0 && !!m2.FPDFPageObj_CreateTextObj;
 
@@ -696,10 +697,11 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
       return ptr;
     };
     const emitSubstitute = (): number => {
-      // A pre-warmed device font emits with its REAL face. Standard names skip
-      // this and a cold cache returns 0, so existing emits are unchanged.
-      if (nearestStandardFont(family) !== family) {
-        const dp = emitDeviceFontTextObject(
+      // A prepared subset of the chosen family (an GladOffice or device font)
+      // emits in its REAL face. Standard names skip this, and text no subset
+      // draws returns 0, so the fallbacks below take over.
+      if (embedFamily) {
+        const dp = emitFamilyTextObject(
           opts.doc,
           opts.page,
           family,
@@ -1096,36 +1098,52 @@ export function emitTextLine(opts: CreatedTextOptions): number[] {
         canReuse &&
         charcodesResolveFully(m, opts.originalFontPtr, ch, opts.page.pagePtr, opts.doc.docPtr),
     );
+    const segments = fallbackSegments(opts.text, embedFamily);
     if (
       (covered.some(Boolean) && covered.some((yes) => !yes)) ||
-      (!covered.every(Boolean) && fallbackSegments(opts.text).length > 1)
+      (!covered.every(Boolean) && segments.length > 1)
     ) {
+      // Without the source face, the pieces are the runs one program draws (an
+      // GladOffice font is cut into files, one PDF font each); else characters.
+      const spaced = Math.abs(opts.charSpacingPt ?? 0) > 0.05;
+      const pieces = covered.some(Boolean) || spaced ? characters : segments;
       const ptrs: number[] = [];
       const texts: string[] = [];
       let cursor = opts.x;
-      for (const ch of characters) {
-        const ptr = emitWord(ch, cursor);
+      for (const piece of pieces) {
+        const ptr = emitWord(piece, cursor);
         if (!ptr) {
           for (const p of ptrs) removeAndDestroyObject(m, opts.page.pagePtr, p);
-          throw new Error(`Cannot render character ${ch}`);
+          throw new Error(`Cannot render character ${piece}`);
         }
         ptrs.push(ptr);
-        texts.push(ch);
+        texts.push(piece);
         const font = m.FPDFTextObj_GetFont(ptr);
+        // A subset the editor embedded is addressed by glyph id, not code point.
+        const program =
+          (embedFamily ? familyFontFor(embedFamily, piece) : null) ?? fallbackFontFor(piece);
+        const ours = !!program && opts.doc.ownedFont(program.id)?.pointer === font;
         const metric = m.pdfium.wasmExports.malloc(4);
         let advance = 0;
         try {
-          if (m.FPDFFont_GetGlyphWidth(font, ch.codePointAt(0)!, size, metric)) {
-            advance = m.pdfium.getValue(metric, 'float');
+          for (const ch of piece) {
+            const cp = ch.codePointAt(0)!;
+            const code = ours && program ? (program.coverage.get(cp) ?? cp) : cp;
+            if (!m.FPDFFont_GetGlyphWidth(font, code, size, metric)) {
+              advance = 0;
+              break;
+            }
+            advance += m.pdfium.getValue(metric, 'float');
           }
         } finally {
           m.pdfium.wasmExports.free(metric);
         }
         if (!(advance > 0)) {
-          const onPage = onPageAdvanceEm(m, opts.page.pagePtr, font, ch);
+          const onPage =
+            [...piece].length === 1 ? onPageAdvanceEm(m, opts.page.pagePtr, font, piece) : null;
           advance = onPage != null ? onPage * size : measureObjRightEdgePt(m, ptr) - cursor;
         }
-        cursor += Math.max(0, advance) + (opts.charSpacingPt ?? 0);
+        cursor += Math.max(0, advance) + (opts.charSpacingPt ?? 0) * [...piece].length;
         perCharBranchPtrs.add(ptr);
       }
       opts.outTexts?.push(...texts);

@@ -494,10 +494,17 @@
       "italic": "倾斜",
       "fill": "填充",
       "outline": "轮廓",
-      "documentGroup": "文档字体",
-      "builtInGroup": "内置字体",
-      "deviceGroup": "已安装字体",
-      "useDeviceFonts": "使用已安装的字体"
+      "picker": {
+        "device": "On this device",
+        "gladoffice": "GladOffice fonts",
+        "document": "In this document",
+        "listAll": "Show all fonts on this device",
+        "unavailable": "Not available on this device",
+        "search": "Search {{count}} fonts…",
+        "noMatch": "No fonts match"
+      },
+      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
+      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
     },
     "align": {
       "left": "左对齐",

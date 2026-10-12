@@ -89,6 +89,7 @@ export function EditTab() {
           <div className="flex items-center gap-1">
             <FontFamilySelect
               value={ts.fontFamily}
+              documentFamilies={c.documentFamilies}
               mixed={ts.mixed.fontFamily}
               disabled={noRuns}
               onChange={c.onChangeFontFamily}

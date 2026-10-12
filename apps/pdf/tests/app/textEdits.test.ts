@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import {
   currentDocumentBytes,
@@ -13,11 +13,14 @@ import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { setCjkFontSource, setFallbackFontSource } from '@/engine/text/config';
 import { PdfDocument } from '@/engine/pdfium/document';
+import { loadFontPackage, serveOwnOrigin } from '../engine/helpers/ownOrigin';
+import { ensureFamilyFont, familyFontFor, resetFallbackFonts } from '@/engine/fonts/fallback';
 import { extractPageText } from '@/engine/pdfium/text';
 
 const original = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
 
+beforeAll(loadFontPackage, 120_000);
 beforeEach(async () => {
   setFallbackFontSource({
     bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),
@@ -94,4 +97,25 @@ describe('edits waiting for a font', () => {
     expect(await saving).toBeNull();
     expect(edit).not.toHaveBeenCalled();
   });
+
+  it("typing in a document's own GladOffice family never waits; a chosen family does", async () => {
+    resetFallbackFonts();
+    serveOwnOrigin();
+    // a document run named after an GladOffice font: edited at once, its face warmed meanwhile
+    const edit = vi.fn();
+    withTextFonts('Grape', edit, 'Gap', 'Inter');
+    expect(edit).toHaveBeenCalledTimes(1);
+    expect(useUiStore.getState().busy).toBeNull();
+    await vi.waitFor(() => expect(familyFontFor('Inter', 'Grape')).not.toBeNull(), {
+      timeout: 20_000,
+    });
+    // a run drawn in its chosen face waits for the characters that face lacks
+    expect(await ensureFamilyFont('Roboto', 'Gap')).toBeNull();
+    const later = vi.fn();
+    withTextFonts('Grape', later, 'Gap', 'Roboto');
+    expect(later).not.toHaveBeenCalled();
+    expect(useUiStore.getState().busy).toBe('textFonts');
+    await vi.waitFor(() => expect(later).toHaveBeenCalledTimes(1), { timeout: 20_000 });
+    expect(familyFontFor('Roboto', 'Grape')).not.toBeNull();
+  }, 30_000);
 });

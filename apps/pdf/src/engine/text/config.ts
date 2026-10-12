@@ -1,6 +1,6 @@
 /**
  * Injection points for things the editor core must not know how to obtain
- * itself: the fallback font programs and the CJK region.
+ * itself: the fallback font programs, the font subsetter and the CJK region.
  */
 
 export interface FontProgramCache {
@@ -10,6 +10,8 @@ export interface FontProgramCache {
 }
 
 export interface FallbackFontSource {
+  /** An GladOffice family, read through `sfntBytes` (the regional CJK fallbacks). */
+  family?: string;
   bytes?: Uint8Array;
   url?: string;
   /** Persist downloaded font programs for subsequent offline sessions. */
@@ -54,4 +56,14 @@ export function setCjkRegion(region: CjkRegion): void {
 }
 export function getCjkRegion(): CjkRegion {
   return cjkRegion;
+}
+
+/** Loads harfbuzz-subset.wasm (a fetch from our origin by default; a file read in tests). */
+export type SubsetWasmSource = () => Promise<BufferSource>;
+let subsetWasm: SubsetWasmSource | null = null;
+export function setSubsetWasmSource(source: SubsetWasmSource): void {
+  subsetWasm = source;
+}
+export function getSubsetWasmSource(): SubsetWasmSource | null {
+  return subsetWasm;
 }

@@ -64,11 +64,6 @@ test('PDF File New opens a blank tab beside a dirty PDF and its saved page reope
 test('PDF explicit Japanese glyph forms win over a Chinese UI and survive a reload', async ({
   page,
 }, info) => {
-  const fonts: string[] = []
-  page.on('request', (request) => {
-    const match = /\/(NotoSans(?:SC|TC|JP))-Regular(?:-[^/]+)?\.ttf$/.exec(request.url())
-    if (match) fonts.push(match[1]!)
-  })
   let frame = await openPdf(page, subsetPdf)
   const dialog = await cjkDialog(frame)
   const select = dialog.getByRole('combobox', { name: 'CJK glyph forms', exact: true })
@@ -88,14 +83,14 @@ test('PDF explicit Japanese glyph forms win over a Chinese UI and survive a relo
   await page.keyboard.insertText(' 日本語')
   await expect(run).toContainText('日本語')
   await expect(frame.getByTestId('busy')).toHaveCount(0)
-  expect(fonts).toEqual(['NotoSansJP'])
   await chooseLanguage(page, 'English')
   const saved = await saveDownload(page, info, 'japanese-forms.pdf')
   await inspectPdf(saved.bytes, (doc) => {
     expect(extractPageText(doc, 0)).toContain('日本語')
-    expect(pageTextObjectFonts(doc, 0).map((font) => font.baseFont)).toContainEqual(
-      expect.stringMatching(/NotoSansJP/),
-    )
+    // subsets of the GladOffice Noto Sans JP only: the Chinese families are never used
+    const fonts = pageTextObjectFonts(doc, 0).map((font) => font.baseFont)
+    expect(fonts).toContainEqual(expect.stringMatching(/NotoSansJP/))
+    expect(fonts.filter((font) => /NotoSans(SC|TC)/.test(font))).toEqual([])
   })
 
   // The choice is a browser preference: it survives a reload and a new document.

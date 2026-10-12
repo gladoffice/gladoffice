@@ -1,20 +1,16 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, expect, it, beforeEach, vi } from 'vitest';
+import { describe, expect, it, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import '../../engine/helpers/pdfium';
+import { loadFontPackage, repoFont, serveOwnOrigin } from '../../engine/helpers/ownOrigin';
 import {
   canToggleItalic,
   fallbackFamilyFor,
   fallbackFontIdFor,
   italicCapability,
-  resetDocumentFontMatchCache,
-  warmDocumentDeviceFonts,
 } from '@/engine/text/util/fontCapability';
-import {
-  listLocalFonts,
-  loadLocalFontBytes,
-  resetLocalFontsCache,
-} from '@/engine/text/util/localFonts';
-import type { LocalFont } from '@/engine/text/util/localFonts';
+import { listAllDeviceFonts, resetDeviceFonts, type DeviceFont } from '@gladoffice/fonts/device';
+import { canEmbedFamily, ensureFamilyFont, resetFallbackFonts } from '@/engine/fonts/fallback';
 
 // The editor used to answer "make this italic" for ANY font by swapping the run
 // wholesale to Helvetica-Oblique. For a document set in Calibri that is not
@@ -25,7 +21,7 @@ import type { LocalFont } from '@/engine/text/util/localFonts';
 // helveticaVariantFor threw the family name away, so the device-font emit path
 // (which needs the real family) could never fire, even with the face installed.
 
-const CALIBRI: LocalFont[] = [
+const CALIBRI: DeviceFont[] = [
   {
     family: 'Calibri',
     fullName: 'Calibri',
@@ -41,7 +37,7 @@ const CALIBRI: LocalFont[] = [
 ];
 
 /** An installed family with no italic cut at all. */
-const STENCIL: LocalFont[] = [
+const STENCIL: DeviceFont[] = [
   {
     family: 'Stencil',
     fullName: 'Stencil',
@@ -50,27 +46,26 @@ const STENCIL: LocalFont[] = [
   },
 ];
 
-function stubQueryLocalFonts(fonts: LocalFont[] | null): void {
+const carlito = repoFont('Carlito-Regular.ttf');
+
+function stubQueryLocalFonts(fonts: DeviceFont[] | null): void {
   const w = window as unknown as { queryLocalFonts?: unknown };
   if (fonts === null) {
     delete w.queryLocalFonts;
     return;
   }
   w.queryLocalFonts = vi.fn(async () =>
-    fonts.map((font) => ({
-      ...font,
-      blob: async () => ({
-        arrayBuffer: async () => new Uint8Array([1]).buffer,
-      }),
-    })),
+    fonts.map((font) => ({ ...font, blob: async () => new Blob([carlito.slice()]) })),
   );
 }
 
+beforeAll(loadFontPackage, 120_000);
 beforeEach(() => {
-  resetLocalFontsCache();
-  resetDocumentFontMatchCache();
+  resetDeviceFonts();
+  resetFallbackFonts();
   stubQueryLocalFonts(null);
 });
+afterEach(() => vi.unstubAllGlobals());
 
 describe('italicCapability', () => {
   it('flips a base-14 family in place', () => {
@@ -118,27 +113,29 @@ describe('canToggleItalic', () => {
   });
 });
 
-describe('fallbackFamilyFor', () => {
+describe('fallbackFamilyFor', { timeout: 30_000 }, () => {
   it('falls back to Helvetica when the family is not installed', () => {
     expect(fallbackFamilyFor('pdf:4242:Calibri')).toBe('Helvetica');
     expect(fallbackFontIdFor('Helvetica')).toBe('base14:Helvetica');
   });
 
   it('keeps a subset family whose real face is loaded', async () => {
+    serveOwnOrigin();
     stubQueryLocalFonts(CALIBRI);
-    await listLocalFonts();
-    await warmDocumentDeviceFonts(['pdf:4242:Calibri']);
+    await listAllDeviceFonts();
+    expect(await ensureFamilyFont('Calibri', 'Hello')).toBeNull();
 
     // Completing the subset now costs the document nothing: the edit re-emits
-    // in Calibri's real bytes rather than Helvetica.
+    // in a subset of Calibri's real face rather than Helvetica.
     expect(fallbackFamilyFor('pdf:4242:Calibri')).toBe('Calibri');
     expect(fallbackFontIdFor('Calibri')).toBe('device:Calibri');
   });
 
   it('does not forget the face on the NEXT edit', async () => {
+    serveOwnOrigin();
     stubQueryLocalFonts(CALIBRI);
-    await listLocalFonts();
-    await warmDocumentDeviceFonts(['pdf:4242:Calibri']);
+    await listAllDeviceFonts();
+    await ensureFamilyFont('Calibri', 'Hello');
 
     // The id an edit leaves behind must still resolve to the same real family.
     const nextId = fallbackFontIdFor(fallbackFamilyFor('pdf:4242:Calibri'));
@@ -146,20 +143,14 @@ describe('fallbackFamilyFor', () => {
   });
 });
 
-describe('warmDocumentDeviceFonts', () => {
-  it("matches only the document's own families, exactly", async () => {
+describe('canEmbedFamily', () => {
+  it("completes the document's own families from an GladOffice or listed device face, exactly", async () => {
+    expect(canEmbedFamily('Calibri')).toBe(false);
     stubQueryLocalFonts(CALIBRI);
-    await listLocalFonts();
-    const matched = await warmDocumentDeviceFonts([
-      'base14:Helvetica',
-      'pdf:1:Calibri',
-      'pdf:2:SomeFontNobodyHas',
-    ]);
-    expect(matched).toEqual(['Calibri']);
-    expect(await loadLocalFontBytes('SomeFontNobodyHas')).toBeNull();
-  });
-
-  it('is a no-op before the user loads their device fonts', async () => {
-    expect(await warmDocumentDeviceFonts(['pdf:1:Calibri'])).toEqual([]);
+    await listAllDeviceFonts();
+    expect(canEmbedFamily('Calibri')).toBe(true);
+    expect(canEmbedFamily('Inter')).toBe(true);
+    expect(canEmbedFamily('Helvetica')).toBe(false);
+    expect(canEmbedFamily('SomeFontNobodyHas')).toBe(false);
   });
 });
