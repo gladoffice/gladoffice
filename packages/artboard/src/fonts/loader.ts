@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import { HOSTED, declareFontFaces, ensureFont as ensureGladOfficeFont } from '@gladoffice/fonts'
+import {
+  HOSTED,
+  declareFontFaces,
+  ensureFont as ensureGladOfficeFont,
+  grantedDeviceFonts,
+  probeDeviceFonts,
+} from '@gladoffice/fonts'
 import { isDeckFont } from './deck-fonts'
 import type { CanvasElement, Page } from '../types'
 import { textFamilies } from '../text/runs'
@@ -9,8 +15,9 @@ import { hasOfficeFace, officeFaceRules } from './office'
 
 /**
  * The fonts a design draws with: a deck's own faces (deck-fonts.ts) win, then the GladOffice
- * fonts (@gladoffice/fonts), then the metric-compatible faces of Office families (office.ts),
- * declared in the same stylesheet. Other names are left to the system.
+ * fonts (@gladoffice/fonts), then the device's own faces, then the metric-compatible faces
+ * of Office families that are not installed (office.ts), declared in the same
+ * stylesheet. Other names are left to the system.
  */
 
 const officeRequested = new Map<string, Promise<void>>()
@@ -22,8 +29,11 @@ export function ensureFont(family: string): Promise<void> {
   if (!hasOfficeFace(family)) return Promise.resolve()
   let pending = officeRequested.get(family)
   if (!pending) {
-    pending = officeFaceRules(family)
-      .then(declareFontFaces)
+    // an installed Office family draws in its own face (docs/spec/fonts.md)
+    pending = probeDeviceFonts([family])
+      .then(async ([installed]) => {
+        if (!installed) await declareFontFaces(await officeFaceRules(family))
+      })
       .catch(() => {
         // offline or a stale build: try again on the next use
         officeRequested.delete(family)
@@ -51,16 +61,21 @@ export function documentFamilies(doc: { pages: Page[] }): Set<string> {
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'])
 
 /**
- * The families the app draws with neither its own files nor a metric-compatible face:
- * the browser shows them in a similar font (the import report names them).
+ * The families nothing on this machine draws: not a deck's own font, an GladOffice font, a
+ * metric-compatible face, nor installed (probed without a prompt, or listed once Local
+ * Font Access is granted). The browser shows them in a similar font; the import report
+ * names them.
  */
-export function unavailableFamilies(doc: { pages: Page[] }): string[] {
-  return [...documentFamilies(doc)]
-    .filter(
-      (f) =>
-        f && !isDeckFont(f) && !HOSTED[f] && !hasOfficeFace(f) && !GENERIC.has(f.toLowerCase()),
-    )
-    .sort((a, b) => a.localeCompare(b))
+export async function unavailableFamilies(doc: { pages: Page[] }): Promise<string[]> {
+  const names = [...documentFamilies(doc)].filter(
+    (f) => f && !isDeckFont(f) && !HOSTED[f] && !hasOfficeFace(f) && !GENERIC.has(f.toLowerCase()),
+  )
+  if (!names.length) return []
+  const [probed, granted] = await Promise.all([probeDeviceFonts(names), grantedDeviceFonts()])
+  const installed = new Set(
+    [...probed, ...(granted ?? []).map((f) => f.family)].map((f) => f.toLowerCase()),
+  )
+  return names.filter((f) => !installed.has(f.toLowerCase())).sort((a, b) => a.localeCompare(b))
 }
 
 /** Walk pages and request every font they use. */

@@ -79,7 +79,7 @@ describe('deck fonts', () => {
         },
       ],
     }
-    expect(unavailableFamilies(doc)).toEqual(['TT Commons Pro'])
+    expect(await unavailableFamilies(doc)).toEqual(['TT Commons Pro'])
     // Calibri draws in Carlito, and its text becomes PDF text in that face
     expect(
       pdfFaces({ fontFamily: 'Calibri', fontWeight: '400', fontStyle: 'normal' } as never),
@@ -89,7 +89,7 @@ describe('deck fonts', () => {
       { add() {} },
       FakeFace as never,
     )
-    expect(unavailableFamilies(doc)).toEqual([])
+    expect(await unavailableFamilies(doc)).toEqual([])
     expect(isDeckFont('Calibri')).toBe(true)
     // the deck's own Calibri wins: its text stays in the page picture, in its own look
     expect(

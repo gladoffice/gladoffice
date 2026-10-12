@@ -82,7 +82,7 @@ async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
         slide,
         count,
       })),
-      fonts: unavailableFamilies(doc),
+      fonts: await unavailableFamilies(doc),
     },
   }
 }

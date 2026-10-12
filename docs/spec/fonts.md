@@ -116,6 +116,11 @@ script fallbacks).
     uses.
 - **Design, Web & App, Slides.**
   - The picker adds the device group. `.gladoffice` stores the name.
+  - An installed family draws in its device face, also an Office family the editor
+    would otherwise draw in its metric-compatible face (Calibri: Carlito). A deck's
+    import report names only the families that neither a deck's own fonts, the
+    GladOffice fonts, the metric-compatible faces nor the device (probed, or listed once
+    access is granted) can draw.
   - A saved design that uses a device font validates with a warning (others may see a
     substitute), as a deck already does. Templates stay GladOffice-fonts only: a template
     using any other family is still an error.
@@ -134,6 +139,7 @@ Acceptance:
 - `Sheets redraws cells in an GladOffice font once it has loaded`
 - `a workbook naming an GladOffice font prints in that font`
 - `a design may use a device font with a warning; a template may not`
+- `an installed family draws in its device face and is not reported missing`
 - `the PDF editor embeds a subset of an GladOffice or device font, never the whole file`
 - `the PDF editor's CJK fallback comes from the GladOffice Noto families`
 
