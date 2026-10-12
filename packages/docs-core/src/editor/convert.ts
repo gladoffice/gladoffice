@@ -1628,16 +1628,17 @@ function runMarks(run: Run): PmMark[] {
     marks.push({ type: 'ctrlCheckbox', attrs: { sdtPr: run.sdtCheckboxXml } })
   if (run.commentIds?.length)
     marks.push({ type: 'comment', attrs: { ids: run.commentIds.join(' ') } })
-  if (run.ins) {
+  for (const type of ['ins', 'del'] as const) {
+    const info = run[type]
+    if (!info) continue
     marks.push({
-      type: 'ins',
-      attrs: { author: run.ins.author, date: run.ins.date ?? null, id: run.ins.id ?? null },
-    })
-  }
-  if (run.del) {
-    marks.push({
-      type: 'del',
-      attrs: { author: run.del.author, date: run.del.date ?? null, id: run.del.id ?? null },
+      type,
+      attrs: {
+        author: info.author,
+        date: info.date ?? null,
+        id: info.id ?? null,
+        move: info.move ?? null,
+      },
     })
   }
   if (run.rPrChange) {
@@ -3172,18 +3173,10 @@ export function inlineToRuns(content: PmNode[]): Run[] {
           : node.attrs?.wrapBreak
             ? '\u001e'
             : '\n'
-      const prev = runs[runs.length - 1]
-      const prevAtomic =
-        prev &&
-        (prev.noteRef ||
-          prev.xeTerm !== undefined ||
-          prev.math ||
-          prev.sym ||
-          prev.ruby ||
-          prev.image)
-      if (node.marks?.length) runs.push(runFromMarks(ch, node.marks))
-      else if (prev && !prevAtomic) prev.text += ch
-      else runs.push({ text: ch })
+      // a break without marks came from a plain run (Word writes <w:r><w:br/></w:r>):
+      // it stays plain rather than joining a styled run before it; mergeRuns below
+      // joins it to plain neighbours
+      runs.push(node.marks?.length ? runFromMarks(ch, node.marks) : { text: ch })
       continue
     }
     if (node.type === 'docNoteRef') {
@@ -3219,7 +3212,8 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       const dataUrl = String(node.attrs?.dataUrl ?? '')
       const xml = String(node.attrs?.xml ?? '')
       const rule = node.attrs?.rule as NonNullable<Run['image']>['rule'] | null | undefined
-      if ((dataUrl || rule) && xml) {
+      // without a picture or rule: a drawing the editor carries unseen (still saved)
+      if (xml) {
         runs.push({
           text: '',
           ...(node.attrs?.rawRPr ? { rawRPr: String(node.attrs.rawRPr) } : {}),
@@ -3311,6 +3305,7 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       const info: NonNullable<Run['ins']> = { author: String(mark.attrs?.author ?? '') }
       if (mark.attrs?.date) info.date = String(mark.attrs.date)
       if (mark.attrs?.id) info.id = String(mark.attrs.id)
+      if (mark.attrs?.move) info.move = mark.attrs.move as NonNullable<Run['ins']>['move']
       if (mark.type === 'ins') run.ins = info
       else run.del = info
     } else if (mark.type === 'docTextStyle') {
@@ -3462,17 +3457,22 @@ function revisionKey(run: Run): string | null {
     run.del?.author ?? null,
     run.del?.date ?? null,
     run.del?.id ?? null,
+    run.ins?.move ?? null,
+    run.del?.move ?? null,
   ])
 }
 
 // ---- signatures: "did the user actually change this block?" ----
+
+/** a link the editor shows as plain text (unsafe target) is no link to the editor */
+const linkKey = (run: Run): string | null => (run.link ? safeLinkHref(run.link.href) : null)
 
 function normalizedRuns(runs: Run[]): unknown[] {
   return mergeRuns(runs).map((r) =>
     // a picture/rule run's rPr-derived display fields do not survive the image
     // node round trip; its identity is the fragment plus the raw rPr it re-emits
     r.text === '' && r.image
-      ? ['image', r.rawRPr ?? null, r.image.xml, r.link?.href ?? null, revisionKey(r)]
+      ? ['image', r.rawRPr ?? null, r.image.xml, linkKey(r), revisionKey(r)]
       : [
           r.text,
           r.rawRPr ?? null,
@@ -3489,7 +3489,7 @@ function normalizedRuns(runs: Run[]): unknown[] {
           r.highlight ?? null,
           ...charFormatKey(r),
           r.vertAlign ?? null,
-          r.link?.href ?? null,
+          linkKey(r),
           r.commentIds?.join(' ') ?? null,
           revisionKey(r),
           r.noteRef ? [r.noteRef.kind, r.noteRef.id] : null,

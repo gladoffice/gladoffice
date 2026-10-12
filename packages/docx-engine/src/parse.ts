@@ -1906,6 +1906,7 @@ function buildTextParagraph(
     rubyFragmentsOf(mathXml),
     withImages,
     zoteroField,
+    withImages,
   )
   const spaceOnly = runs.length > 0 && spaceOnlyRuns(runs) && !hasLayoutRunContent(pNode)
   // a paragraph holding only page/column breaks lays its break line like an
@@ -3755,6 +3756,7 @@ function extractRuns(
   rubyFragments: string[] = [],
   withImages = false,
   zoteroField?: ZoteroFieldParagraph,
+  keepDrawings = false,
 ): Run[] {
   const runs: Run[] = []
   let mathIndex = 0
@@ -4044,7 +4046,21 @@ function extractRuns(
         paraBdr,
         ctx.vmlShapeTypes,
       )
-      if (run) pushRun(run, rev)
+      // a drawing the run model does not show (a text-less shape, a chart, a
+      // floating VML shape) rides along unseen in an image run without a
+      // picture, so an edited paragraph saves it back at its position
+      const unseen = keepDrawings && !run?.image ? unseenDrawing(part) : null
+      if (unseen) {
+        const rPr = findChild(part, 'w:rPr')
+        const drawing: Run = {
+          text: '',
+          ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
+          image: { dataUrl: '', xml: unseen.xml },
+        }
+        if (run && !unseen.first) pushRun(run, rev)
+        pushRun(drawing, rev)
+        if (run && unseen.first) pushRun(run, rev)
+      } else if (run) pushRun(run, rev)
     }
   }
   // w:fldSimple carrying an instruction the complex-field path folds (XE,
@@ -4094,10 +4110,19 @@ function extractRuns(
       )
     }
   }
+  // move range markers in this paragraph: a start waits for the move it opens, an
+  // end goes to the last move of its kind before it
+  const moveRangeStart: { from?: string; to?: string } = {}
+  const lastMove: { from?: RevisionInfo; to?: RevisionInfo } = {}
   const walk = (nodes: XNode[], link?: Run['link'], rev?: RevCtx) => {
     for (const node of nodes) {
       const name = nameOf(node)
-      if (name === 'w:commentRangeStart' || name === 'w:commentRangeEnd') {
+      if (name === 'w:moveFromRangeStart' || name === 'w:moveToRangeStart') {
+        moveRangeStart[name === 'w:moveFromRangeStart' ? 'from' : 'to'] = serializeXNode(node)
+      } else if (name === 'w:moveFromRangeEnd' || name === 'w:moveToRangeEnd') {
+        const info = lastMove[name === 'w:moveFromRangeEnd' ? 'from' : 'to']
+        if (info?.move) info.move.rangeEnd = serializeXNode(node)
+      } else if (name === 'w:commentRangeStart' || name === 'w:commentRangeEnd') {
         const id = attrsOf(node)['w:id']
         if (id && complete.has(id)) {
           if (name === 'w:commentRangeStart') activeComments.add(id)
@@ -4117,6 +4142,12 @@ function extractRuns(
         const info: RevisionInfo = { author: attrs['w:author'] ?? '' }
         if (attrs['w:date']) info.date = attrs['w:date']
         if (attrs['w:id']) info.id = attrs['w:id']
+        // keep it a move, with the range start that opened it, so a regenerated
+        // paragraph writes w:moveFrom / w:moveTo again
+        const kind = name === 'w:moveFrom' ? 'from' : 'to'
+        info.move = moveRangeStart[kind] ? { rangeStart: moveRangeStart[kind] } : {}
+        moveRangeStart[kind] = undefined
+        lastMove[kind] = info
         const next: RevCtx = name === 'w:moveFrom' ? { ...rev, del: info } : { ...rev, ins: info }
         walk(childrenOf(node), link, next)
       } else if (name === 'w:r') {
@@ -4183,6 +4214,28 @@ function extractRuns(
     for (const cached of fieldCachedRuns) pushRun(cached)
   }
   return mergeRuns(runs)
+}
+
+/**
+ * The drawing child of a single-drawing run part (w:drawing, w:pict, w:object,
+ * or an mc:AlternateContent whose choice holds one) that has content, serialized
+ * whole; `first` when it precedes the run's text.
+ */
+function unseenDrawing(rNode: XNode): { xml: string; first: boolean } | null {
+  const kids = childrenOf(rNode).filter((c) => nameOf(c) !== 'w:rPr')
+  const at = kids.findIndex((c) => {
+    const name = nameOf(c) ?? ''
+    // an empty w:pict (Word leaves them beside symbols) holds nothing to keep
+    if (name !== 'mc:AlternateContent')
+      return IMAGE_RUN_CHILDREN.has(name) && childrenOf(c).length > 0
+    const choice = findChild(c, 'mc:Choice')
+    return (
+      !!choice &&
+      ['w:drawing', 'w:pict', 'w:object'].some((tag) => findChild(choice, tag) !== undefined)
+    )
+  })
+  if (at < 0) return null
+  return { xml: serializeXNode(kids[at]!), first: at === 0 && kids.length > 1 }
 }
 
 /** Word probe (2026-09-03): a literal newline inside w:t renders as one space

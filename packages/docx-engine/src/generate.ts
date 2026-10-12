@@ -2685,6 +2685,8 @@ function runsXml(runs: Run[], allocate: ((href: string) => string) | null): stri
           r.del?.author ?? null,
           r.del?.date ?? null,
           r.del?.id ?? null,
+          r.ins?.move ?? null,
+          r.del?.move ?? null,
         ])
       : ''
   let revSeq = 9001
@@ -2701,12 +2703,19 @@ function runsXml(runs: Run[], allocate: ((href: string) => string) | null): stri
     if (key === '') {
       emitRange(g, end)
     } else {
+      // a tracked move saves as w:moveTo / w:moveFrom inside its range markers
       const { ins, del } = runs[g]
-      if (ins) parts.push(`<w:ins${revAttrs(ins)}>`)
-      if (del) parts.push(`<w:del${revAttrs(del)}>`)
+      const insTag = ins?.move ? 'w:moveTo' : 'w:ins'
+      const delTag = del?.move ? 'w:moveFrom' : 'w:del'
+      if (ins?.move?.rangeStart) parts.push(ins.move.rangeStart)
+      if (ins) parts.push(`<${insTag}${revAttrs(ins)}>`)
+      if (del?.move?.rangeStart) parts.push(del.move.rangeStart)
+      if (del) parts.push(`<${delTag}${revAttrs(del)}>`)
       emitRange(g, end)
-      if (del) parts.push('</w:del>')
-      if (ins) parts.push('</w:ins>')
+      if (del) parts.push(`</${delTag}>`)
+      if (del?.move?.rangeEnd) parts.push(del.move.rangeEnd)
+      if (ins) parts.push(`</${insTag}>`)
+      if (ins?.move?.rangeEnd) parts.push(ins.move.rangeEnd)
     }
     g = end
   }
@@ -3727,8 +3736,9 @@ function generateRunXml(run: Run, insideLink: boolean): string {
   const rPr = runRPrXml(run, insideLink)
 
   // Translate embedded control characters back to OOXML elements.
-  // Deleted runs carry their text in w:delText instead of w:t.
-  const textTag = run.del ? 'w:delText' : 'w:t'
+  // Deleted runs carry their text in w:delText instead of w:t; moved-away text
+  // (w:moveFrom) keeps w:t, as Word writes it.
+  const textTag = run.del && !run.del.move ? 'w:delText' : 'w:t'
   const segments: string[] = []
   let buffer = ''
   const flush = () => {

@@ -1043,6 +1043,9 @@ export const DocInlineImage = Node.create({
   },
   renderHTML({ node }) {
     const rule = node.attrs.rule as InlineRule | null
+    // no picture and no rule: a drawing the editor carries unseen (a text-less shape,
+    // a chart) so that saving writes it back; it takes no room, as before
+    if (!rule && !node.attrs.dataUrl) return ['span', { 'data-unseen-drawing': '1' }]
     if (rule) {
       const ruleAttrs: Record<string, string> = {
         class: INLINE_RULE_CLASS,
