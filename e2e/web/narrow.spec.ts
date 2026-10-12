@@ -484,7 +484,7 @@ test.describe('landscape phone 640 × 320', () => {
     for (const name of ['OK', 'Cancel'])
       await expectReachable(cells.getByRole('button', { name, exact: true }))
     // a dropdown near the card's bottom opens whole, over the scrolled card
-    await cells.getByRole('button', { name: 'Alignment', exact: true }).click()
+    await cells.getByRole('tab', { name: 'Alignment', exact: true }).click()
     const trigger = cells.locator('.gs-dd-btn').last()
     await trigger.scrollIntoViewIfNeeded()
     await trigger.click()

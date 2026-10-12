@@ -74,7 +74,7 @@ test('Docs Styles creates an inherited heading and preserves formatting when its
   await pane.locator('[data-style-id="Derivedheading"]').click({ button: 'right' })
   await frame
     .locator('.styles-pane .ctx-menu')
-    .getByRole('button', { name: 'Modify…', exact: true })
+    .getByRole('menuitem', { name: 'Modify…', exact: true })
     .click()
   await expect(dialog.getByRole('spinbutton', { name: 'Size', exact: true })).toHaveValue('24')
   await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill('Renamed heading')
