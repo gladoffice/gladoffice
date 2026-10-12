@@ -32,12 +32,12 @@ acceptance.
 
 Acceptance test names:
 
-- PDF entry gates visibility through accepted surface access and preserves methods
+- PDF entry gates visibility through the shell AI availability
 - PDF entry rejects source, revision, permission and provider changes after capture
 - PDF native selection Ask AI preserves captured text after focus without sending
 - PDF preset opening prepares nothing remotely and an explicit preset sends once
 - PDF selection controls hide on clear, source replacement, revoke and disposal
-- PDF entry language switches retain stable preset IDs without launching
+- PDF ribbon has one-click document presets and follows live language and access
 
 A mounted entry acceptance fixture also connects the native TextLayer to the real
 shared launcher, composer model and AgentSession with a mocked provider. Ask AI
