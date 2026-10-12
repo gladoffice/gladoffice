@@ -82,3 +82,24 @@ it('a family the host keeps unloaded is listed and picked but never loaded', asy
   })
   expect(requested.some((url) => url.includes('/inter/'))).toBe(false)
 })
+
+it('a symbol font is listed with its name in the UI font', async () => {
+  class FakeFontFace {
+    constructor(
+      _family: string,
+      private src: string,
+    ) {}
+    load() {
+      return ['local("Wingdings")', 'local("Arial")'].includes(this.src)
+        ? Promise.resolve(this)
+        : Promise.reject(new Error('not installed'))
+    }
+  }
+  vi.stubGlobal('FontFace', FakeFontFace)
+  render(FontPicker, { value: 'Arial', onPick: () => {}, documentFamilies: ['Wingdings'] })
+  const name = (family: string) =>
+    document.querySelector<HTMLElement>(`[data-font-family="${family}"] .name`)
+  await vi.waitFor(() => expect(name('Wingdings')).not.toBeNull())
+  expect(name('Wingdings')!.style.fontFamily).toBe('')
+  expect(name('Arial')!.style.fontFamily).toContain('Arial')
+})

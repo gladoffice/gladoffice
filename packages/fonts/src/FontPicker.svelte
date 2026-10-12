@@ -10,6 +10,7 @@
   import { untrack } from 'svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
+  import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import {
     FEATURED_FONTS,
     FONT_CATEGORIES,
@@ -236,9 +237,15 @@
     return undefined
   }
 
-  /** The face a row previews: its own, except GladOffice families shipped whole and unavailable names. */
+  /**
+   * The face a row previews: its own, except GladOffice families shipped whole, symbol fonts
+   * (their names would draw as pictures) and unavailable names.
+   */
   function preview(row: PickerRow & { kind: 'font' }): string | undefined {
-    if (row.group === 'device') return `${JSON.stringify(row.family)}, var(--font-ui)`
+    if (row.group === 'device')
+      return isSymbolFontFamily(row.family)
+        ? undefined
+        : `${JSON.stringify(row.family)}, var(--font-ui)`
     if (row.group === 'gladoffice' && previewable(row.family) && loads(row.family))
       return `${JSON.stringify(row.family)}, var(--font-ui)`
     return undefined
