@@ -58,6 +58,13 @@
   prefetches them (`editors.sheets`, the same list as `editor-preload.json`). Checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`.
+- Template catalogue, measured as Brotli at quality 11 (what the browser downloads;
+  `packages/templates/src/templates.test.ts`): `index.json`, loaded with the gallery, at
+  most 700 KiB, and `search-data.json`, loaded on the first search, at most 1,800 KiB.
+  On 2026-10-13 they were about 100 and 250 bytes per template (345 and 855 KiB for
+  3,532 templates), so the budgets hold about 7,000 templates. Beyond that the catalogue
+  must be split and loaded by category instead of raising the budgets (owner decision,
+  2026-10-13).
 - Static output must fit Cloudflare Pages, per project: no more than 20,000 files and no
   file over 25 MiB, for the main site (`dist`) and the template site (`dist-tmpl`).
   Checked by `tools/check-web-build.mjs`. The default E2E run uses a build with bundled

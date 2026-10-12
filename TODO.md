@@ -17,6 +17,7 @@
 - [x] 审查第四步（2026-10-12）：用真实文件做打开、编辑、保存的往返测试。语料是你自己的文件（Dropbox、Desktop、desktop_old 等）和 LibreOffice 的 QA 文件；工具是四个按需运行的语料测试（设 `CORPUS_DIRS` 才跑，见 `docs/spec/architecture.md`「Corpus round trips」）。修掉 8 个问题：Word 段落 `w:line="0"` 或只有显示用格式时每次保存都被重写（会丢文字旁的线条形状）、编辑内容控件里的标题或列表项（如 Word 书目）存出坏文件、在含嵌套表格的单元格里打字不被保存、单元格有修订记录的属性时存出坏文件；PDF 一个坏批注条目让整页批注都不显示；幻灯片里移动后没有图片的对象（OLE 等）被删掉、日期/时间字段移动后格式变成短日期。
 - [x] 往返测试发现的 Sheets 打不开的文件（2026-10-12，`apps/sheets/tests/corpus-findings.test.ts`）：约 9–14 MB 的 CSV（导入改写共享字符串表；约 40 MB 以上的仍超过引擎 64 MiB 单个部件上限）；缩进排版的 ods（calamine 0.36.1 仍有此问题，转换前先去掉段落外的缩进空白；转换器按内容选格式，坏文件报真实错误而不是“无法识别格式”）；含图表工作表的 xlsx（图表工作表不能编辑单元格，保存时原样保留）。
 - [ ] 模板重做（2026-10-12 起）：全部 3,369 个旧模板重做，另新增幻灯片到 2,000、网站 1,000、手机 App 800，其余类别补到每类至少 100（合计约 7,750 个）。由 Dot 开 6 个 GPT-6 Astra xhigh worker 按模板工具包做，分批交回补丁包；试做的 10 个在分支 `templates/codex-trial`。新模板和旧模板并存，`packages/templates/remakes.json` 与 `remakes/` 记录新旧对应，你过目、备份后再删旧的。
+- [x] 合入本机 Codex 重做的 153 个模板（2026-10-13，分支 `templates/local-1000`，你决定全部合入，包括 Claude 评为「明显变差」的 10 个；对照页里的评审结论见 2026-10-12/13 的对话）。新旧模板并存，`packages/templates/remakes/local-codex-1000.json` 记录对应关系。模板目录的预算改为按 Brotli 压缩后大小计（你的决定，见 `docs/spec/quality.md`）。
 - [ ] 往返测试发现、尚未修的问题：幻灯片里移动 SVG、OLE、图表图片等会改写成普通图片；逐段的全部大写在保存后变成真大写；LibreOffice QA 里还有 23 个 Word 文件不编辑也重写段落、7 个编辑后正文有变化；Word 里位于修订、移动或链接中的无文字形状每次保存都会重写并丢掉外层；用户在加粗或链接文字里输入的换行会存成单独的无格式段；约 40 MB 以上的 CSV 仍打不开。
 - [x] 对抗性审查（2026-10-12）：Codex（GPT-6 Astra xhigh）审查第三步的全部改动，报告 46 项（高 17、中 27、低 2），并由它修复；Claude 核实：每项都有修复前失败的测试（4 项另行核实），全套检查和 Chromium 全量 E2E 通过。要点：保存或 AI 编辑时手工输入被覆盖或误标已保存、图表工作表存出坏文件、CLI 写入失败损坏原件、设计校验可被绕过并触发第三方请求、加密 PDF 生成文件覆盖原件。
 - [x] 统一字体系统（2026-10-12，`docs/spec/fonts.md`）：新包 `packages/fonts`（`@gladoffice/fonts`）统一字体目录、加载器、设备字体和共用的 `FontPicker`；Docs、Sheets、PDF、设计、网页与 App、幻灯片的字体选择都分「本设备上」「GladOffice 字体」「本文档中」三组。本设备字体免授权探测常见约 40 种，Chromium 另有「显示本设备上的全部字体」，只在点击时请求权限，拒绝不记住。GladOffice 字体只加载需要的字重和分片。Sheets 打开、选字体、粘贴、AI 编辑、格式刷、加粗、撤销重做都会先加载 GladOffice 字体再重画。所有 PDF 导出和 PDF 编辑器用 `sfntBytes` 嵌入 GladOffice 字体或已授权设备字体的子集（WOFF2 解码不用 eval，许可证禁止嵌入时说明原因），CJK 后备统一改用 GladOffice 的 Noto Sans SC/TC/JP/KR，删掉 PDF 自带的 23.8 MB Noto CJK TTF；HTML/SVG 导出嵌入已授权设备字体；设计文件用设备字体给警告，模板仍只能用 GladOffice 字体。导出提示只列出既没有字体数据、也没有同尺寸替身（Carlito、Caladea、Liberation）的字体。新文字由 Sonnet 子代理译成 20 种语言。同时合入 Sheets 首次打开变小（见下），并修好它带来的问题：首页预取后离线新建表格失败。验证：类型检查、lint、全部单元测试、构建（首屏 58.3 KiB Brotli）、Chromium E2E 全量 585 通过，3 个失败重跑后全部通过（1 个真问题已修，2 个偶发）。
@@ -46,6 +47,7 @@
 
 ## 待做
 
+- [ ] 模板超过约 7,000 个时，目录（`index.json`）和搜索数据要按类别拆分、按需加载，不再提高预算（`docs/spec/quality.md`）。
 - [ ] 功能对照表复核：`docs/spec/parity/` 是 2026-10-09 的一次性审计，标 `missing` 的行很多后来已经实现（例如 Docs 打开和保存 `.md`、PDF 28 项）。逐行对照现有代码更新状态，真正缺的转成这里的条目。`slides-replacement.md`（137 项完成、2 项放弃）和 PDF 28 项验收已是最新。
 - [ ] 手机窄屏：各编辑器的对话框（插入表格、图表、媒体、打印、导出、自定义放映等）在 390×844 下检查，不超出屏幕、能操作。外壳、Docs、PDF、Sheets、Slides、Design、Code & Text 的主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。
 - [ ] Sheets 里仍是 React 的部分：查找替换面板、监视窗口、切片器和日程表面板及其字段选择框、图表格式窗格和「选择数据」。

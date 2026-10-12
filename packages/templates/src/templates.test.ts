@@ -1,14 +1,19 @@
 // SPDX-License-Identifier: MIT
 // From artboard (MIT, same author as GladOffice); see NOTICE.
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
+import { brotliCompressSync, constants } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import MiniSearch from 'minisearch'
 // shared with the CLI validator (scripts/validate.mjs) so rules never drift
 import { loadCatalog, validateTemplate } from '../scripts/validate-core.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
+const brotliBytes = (file: string) =>
+  brotliCompressSync(readFileSync(join(here, file)), {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
+  }).length
 const templatesDir = join(here, '..', 'templates')
 
 const files = readdirSync(templatesDir)
@@ -141,15 +146,16 @@ describe('search behaviour (MiniSearch, mirrors TemplatesPage config)', () => {
 })
 
 describe('catalog payloads', () => {
+  // docs/spec/quality.md (Budgets): what the browser downloads, about 7,000 templates' worth
   it('keeps the eagerly-loaded index small', () => {
-    expect(statSync(join(here, 'index.json')).size).toBeLessThanOrEqual(1_800_000)
+    expect(brotliBytes('index.json')).toBeLessThanOrEqual(700 * 1024)
   })
   it('puts heavy search fields in search-data.json, one entry per template', () => {
     const data = JSON.parse(readFileSync(join(here, 'search-data.json'), 'utf8')) as Record<
       string,
       { x?: string }
     >
-    expect(statSync(join(here, 'search-data.json')).size).toBeLessThanOrEqual(3_500_000)
+    expect(brotliBytes('search-data.json')).toBeLessThanOrEqual(1_800 * 1024)
     expect(Object.keys(data).sort()).toEqual(index.map((m) => m.id).sort())
     for (const [id, e] of Object.entries(data))
       expect((e.x ?? '').length, id).toBeLessThanOrEqual(200)
