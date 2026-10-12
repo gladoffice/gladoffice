@@ -136,6 +136,30 @@ describe('Export PDF page DOM', () => {
     expect(words.every((word) => word.face === face)).toBe(true)
   })
 
+  it('a word no single face draws is split where its face changes', async () => {
+    layOut()
+    // a font cut into unicode-range files: one has "ab中", the other "文"
+    const first: FaceSource = { url: 'first', bold: false, italic: false }
+    const second: FaceSource = { url: 'second', bold: false, italic: false }
+    const faces = new Map<string, LoadedFace>([
+      ['first', { ...loaded, has: (cp) => 'ab中'.includes(String.fromCodePoint(cp)) }],
+      ['second', { ...loaded, has: (cp) => cp === '文'.codePointAt(0) }],
+    ])
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span data-rect="10,0,100,12" style="${text}">ab中文 ab</span></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [first, second],
+      async (source) => faces.get(source.url) ?? null,
+    )
+    expect(words.map((word) => [word.text, word.face.url, word.x, word.width])).toEqual([
+      ['ab中', 'first', 10, 30],
+      ['文', 'second', 40, 10],
+      ['ab', 'first', 60, 20],
+    ])
+  })
+
   it('draws the page picture in this document until two drawings match', async () => {
     layOut()
     // the page lives in another document, like Sheets' script-less print frame
