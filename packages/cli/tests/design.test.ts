@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { TOOLS } from '../src/mcp/tools'
 import { loadTypedSchemas } from '../src/mcp/op-schemas'
-import { createText } from '../../artboard/src/utils/factory'
+import { createShape, createText } from '../../artboard/src/utils/factory'
 import { run, tempDir } from './helpers'
 
 async function blank(dir: string, size = '1080x1080'): Promise<string> {
@@ -286,6 +286,64 @@ describe('gladoffice design', () => {
     expect(dry.code).toBe(0)
     expect(dry.json().detail.check.errors).toBe(1)
     expect(readFileSync(file, 'utf8')).toBe(before)
+  })
+
+  it('design apply rejects invalid warning-like IDs and rendering styles without changing the file', async () => {
+    const file = await blank(tempDir())
+    const added = await apply(file, [
+      { op: 'addElement', page: 0, element: { type: 'shape', id: 'off-page' } },
+    ])
+    expect(added.code, added.stdout).toBe(0)
+    const before = readFileSync(file, 'utf8')
+    for (const set of [
+      { x: 'invalid' },
+      { fill: 'likely overflows' },
+      { fillImage: { src: 'https://outside.example/track.svg', mode: 'stretch' } },
+      {
+        shadow: {
+          x: 0,
+          y: 0,
+          blur: 5,
+          color: 'red;background-image:url(https://outside.example/track.svg)',
+        },
+      },
+    ]) {
+      const rejected = await apply(file, [{ op: 'updateElement', id: 'off-page', set }])
+      expect(rejected.code, rejected.stdout).toBe(1)
+      expect(rejected.json().detail.check.errors).toBeGreaterThan(0)
+      expect(readFileSync(file, 'utf8')).toBe(before)
+    }
+    expect((await read(file)).pages[0].elements[0].x).toBeTypeOf('number')
+  })
+
+  it('design setFill writes the requested solid fill over saved picture and pattern fills', async () => {
+    const file = await blank(tempDir())
+    const raw = JSON.parse(readFileSync(file, 'utf8'))
+    raw.pages[0].elements = [
+      createShape({
+        id: 'picture',
+        fillImage: { src: 'data:image/png;base64,AA==', mode: 'stretch' },
+      }),
+      createShape({
+        id: 'pattern',
+        fillPattern: { preset: 'pct50', fg: '#000000', bg: '#ffffff' },
+      }),
+    ]
+    writeFileSync(file, JSON.stringify(raw))
+    const result = await apply(
+      file,
+      ['picture', 'pattern'].map((id) => ({ op: 'setFill', id, fill: '#ff2222' })),
+    )
+    expect(result.code, result.stdout).toBe(0)
+    const saved = JSON.parse(readFileSync(file, 'utf8'))
+    for (const shape of saved.pages[0].elements) {
+      expect(shape.fill).toBe('#ff2222')
+      expect(shape.fillImage).toBeUndefined()
+      expect(shape.fillPattern).toBeUndefined()
+    }
+    expect(
+      (await read(file)).pages[0].elements.map((shape: { fill: string }) => shape.fill),
+    ).toEqual(['#ff2222', '#ff2222'])
   })
 
   it('checks a design with the template validator', async () => {

@@ -23,7 +23,6 @@ import {
   type PageSummary,
 } from '../../../artboard/src/agent/design-ops'
 import { loadCatalog, validateDocument } from '../../../templates/scripts/validate-core.mjs'
-import { isDesignWarning } from '../../../templates/scripts/validate-rules.mjs'
 import type { IssueDraft } from '../check'
 import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
 import { templatesDir } from '../resources'
@@ -108,12 +107,19 @@ function designCatalog(): Catalog {
 
 /** The template validator's verdict; layout estimates and a deck's unhosted fonts warn. */
 export function checkDesign(doc: ArtboardDocument): IssueDraft[] {
-  return (validateDocument(doc, designCatalog()) as string[]).map((message) => {
+  const { errors, warnings } = validateDocument(doc, designCatalog())
+  return [
+    ...errors.map((message: string) => ({ message, code: 'schema', level: 'error' as const })),
+    ...warnings.map(({ message, code }: { message: string; code: string }) => ({
+      message,
+      code,
+      level: 'warning' as const,
+    })),
+  ].map(({ message, code, level }) => {
     const page = /^page(\d+)#/.exec(message)?.[1] ?? /^page (\d+)/.exec(message)?.[1]
-    const warning = isDesignWarning(message)
     return {
-      code: warning ? (/not self-hosted/.test(message) ? 'font' : 'layout') : 'schema',
-      level: warning ? 'warning' : 'error',
+      code,
+      level,
       path: page !== undefined ? `page ${page}` : 'document',
       message,
     }

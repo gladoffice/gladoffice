@@ -162,3 +162,46 @@ it('sheet apply reports cached values when only independent unsupported formulas
   expect(detail.cached_values).toBe(true)
   expect(detail.warnings ?? []).toEqual([])
 })
+
+for (const scenario of [
+  {
+    name: 'sheet apply clears coordinate-dependent unsupported caches after inserting rows',
+    rows: [[1, '=SUMPRODUCT(ROW(A1:A3))'], [2], [3]],
+    cell: 'B1',
+    moved: 'B2',
+    formula: 'SUMPRODUCT(ROW(A2:A4))',
+    op: { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
+  },
+  {
+    name: 'sheet apply clears coordinate-dependent unsupported caches after inserting columns',
+    rows: [[1, 2, 3], ['=SUMPRODUCT(COLUMN(A1:C1))']],
+    cell: 'A2',
+    moved: 'B2',
+    formula: 'SUMPRODUCT(COLUMN(B1:D1))',
+    op: { op: 'insert_cols', sheet: 'table', column: 'A', count: 1 },
+  },
+]) {
+  it(scenario.name, async () => {
+    const file = await book(tempDir(), scenario.rows)
+    const zip = await JSZip.loadAsync(readFileSync(file))
+    const part = 'xl/worksheets/sheet1.xml'
+    const xml = await zip.file(part)!.async('string')
+    zip.file(
+      part,
+      xml.replace(
+        new RegExp(`(<c r="${scenario.cell}"[^>]*>)([\\s\\S]*?)(</c>)`),
+        (_all, start, body, end) => `${start}${body.replace(/<v>[\s\S]*?<\/v>/, '')}<v>6</v>${end}`,
+      ),
+    )
+    writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+    expect((await cells(file, part)).get(scenario.cell)?.value).toBe(6)
+
+    const detail = await apply(file, [scenario.op])
+    expect((await cells(file, part)).get(scenario.moved)).toEqual({
+      formula: scenario.formula,
+      value: null,
+    })
+    expect(detail.cached_values).toBe(false)
+    expect(detail.warnings[0].message).toContain(`table!${scenario.moved}`)
+  })
+}

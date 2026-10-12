@@ -108,8 +108,8 @@ const RENAME_RETRIES = 4
 /**
  * Same-directory temp file + rename: an interrupted `apply` leaves the old
  * file or the new one, never a truncated one. The only writer of CLI outputs:
- * the target's mode is kept, a locked target is retried with backoff and,
- * failing that, overwritten in place so a finished edit is never dropped.
+ * the target's mode is kept and a locked target is retried with backoff.
+ * If replacement still fails, the original stays intact.
  */
 export function writeOutput(abs: string, bytes: Uint8Array | string): void {
   const tmp = join(dirname(abs), `.${basename(abs)}.${randomBytes(6).toString('hex')}.tmp`)
@@ -125,9 +125,11 @@ export function writeOutput(abs: string, bytes: Uint8Array | string): void {
         const code = (err as NodeJS.ErrnoException).code ?? ''
         if (!RETRYABLE_RENAME.has(code)) throw err
         if (attempt >= RENAME_RETRIES) {
-          writeFileSync(abs, bytes)
-          rmSync(tmp, { force: true })
-          return
+          throw new CliError(EXIT.file, `could not replace the locked output: ${abs}`, undefined, {
+            reason: 'output_exists',
+            suggestion:
+              'close the program locking the file and retry, or save to another --out path',
+          })
         }
         Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * 2 ** attempt)
       }

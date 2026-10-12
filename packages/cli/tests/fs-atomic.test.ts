@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: Apache-2.0
+import * as fs from 'node:fs'
+import { join } from 'node:path'
+import { expect, it, vi } from 'vitest'
+import { makeWorkbook, run, tempDir } from './helpers'
+
+vi.mock('node:fs', async (original) => {
+  const real = await original<typeof fs>()
+  return {
+    ...real,
+    renameSync: vi.fn(real.renameSync),
+    writeFileSync: vi.fn(real.writeFileSync),
+  }
+})
+
+it('a locked CLI output keeps the original intact and explains how to save', async () => {
+  const real = await vi.importActual<typeof fs>('node:fs')
+  const dir = tempDir()
+  const file = await makeWorkbook(dir)
+  const original = real.readFileSync(file)
+  const ops = join(dir, 'ops.json')
+  real.writeFileSync(
+    ops,
+    JSON.stringify([{ op: 'set_cell', sheet: 'Sales', address: 'B2', value: 9 }]),
+  )
+  const before = real.readdirSync(dir).sort()
+  vi.mocked(fs.renameSync).mockImplementation(() => {
+    throw Object.assign(new Error('locked rename'), { code: 'EPERM' })
+  })
+  vi.mocked(fs.writeFileSync).mockImplementation((path, data, options) => {
+    if (path === file) {
+      real.writeFileSync(file, 'partial')
+      throw Object.assign(new Error('disk write failed'), { code: 'EIO' })
+    }
+    return real.writeFileSync(path, data, options)
+  })
+  try {
+    const result = await run(['sheet', 'apply', file, '--ops', ops, '--json'])
+    expect(result.code).not.toBe(0)
+    expect(real.readFileSync(file).equals(original)).toBe(true)
+    expect(real.readdirSync(dir).sort()).toEqual(before)
+    expect(result.json().suggestion).toContain('--out')
+    expect(result.json().suggestion).toContain('close')
+  } finally {
+    vi.mocked(fs.renameSync).mockImplementation(real.renameSync)
+    vi.mocked(fs.writeFileSync).mockImplementation(real.writeFileSync)
+  }
+})

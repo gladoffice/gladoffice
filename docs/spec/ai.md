@@ -101,6 +101,9 @@ begin a run, execute a tool, end the run, undo the run.
     with mixed endings every line the ops leave alone keeps its own terminator, and new
     or changed lines take the ending most lines use
     (`keeps each line's own terminator in a file with mixed line endings`).
+    Operations carry those terminators with their lines, including long deletions,
+    repeated text and unchanged context in a unified diff; saving never guesses line
+    identity from a search window.
     Only UTF-8 is read, with the editor's strict decoder (`@gladoffice/platform`
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
@@ -124,7 +127,7 @@ begin a run, execute a tool, end the run, undo the run.
   references, directly or through other formulas, a cell the batch wrote. A formula
   whose references the CLI cannot follow (defined names, table or external references,
   `INDIRECT`, `OFFSET`) or that sits in a reference cycle counts as dirty, and so does
-  every such formula when the batch removes or moves rows or columns or removes a
+  every such formula when the batch inserts, removes or moves rows or columns or removes a
   sheet. Every other unsupported formula keeps its stored value untouched and is not
   reported. Dirty ones are reported in the existing warnings (`uncached`, `unparsed`),
   and `cached_values` is false when a dirty formula was left without a value (and, as
@@ -133,7 +136,9 @@ begin a run, execute a tool, end the run, undo the run.
   with a warning.
 - **Writes.** Workbooks are written with the CLI's atomic writer (`writeOutput`), like
   the other edited documents: a temp file in the same directory renamed over the target,
-  keeping an existing file's permissions.
+  keeping an existing file's permissions. If a locked target still refuses replacement
+  after retrying, the edit fails without truncating the original. The temporary file is
+  removed, and the error tells the user to close the locking program or choose `--out`.
 - **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
   including the images next to a template file given to `design create --template`
   (`a template file's images outside the allowed roots are refused`).
@@ -174,6 +179,12 @@ begin a run, execute a tool, end the run, undo the run.
 - `sheet apply keeps caches of unsupported formulas that do not depend on the edits`
 - `sheet apply keeps the workbook's file mode`
 - `sheet apply reports cached values when only independent unsupported formulas remain`
+- `sheet apply clears coordinate-dependent unsupported caches after inserting rows`
+- `sheet apply clears coordinate-dependent unsupported caches after inserting columns`
+- `a locked CLI output keeps the original intact and explains how to save`
+- `text apply keeps untouched terminators after a long deletion and another edit`
+- `text apply keeps the surviving repeated line's own terminator`
+- `text apply keeps unchanged diff context terminators after a long deletion`
 - `changed formulas follow references across sheets and treat unresolvable ones as changed`
 - `changed formulas follow a reference chain as long as the sheet`
 - `the MCP server lists the same tools as the in-app catalog`

@@ -84,6 +84,48 @@ describe('gladoffice text', () => {
     expect(readFileSync(path, 'utf8')).toBe('a\r\nB\r\nc\r\nd\nnew\r\ne\r\nf\r\n')
   })
 
+  it('text apply keeps untouched terminators after a long deletion and another edit', async () => {
+    const path = file(
+      `HEAD\n${Array.from({ length: 65 }, (_, i) => `delete ${i}\n`).join('')}KEEP\r\nLAST\n`,
+    )
+    const result = await apply(path, [
+      { op: 'replaceLines', from: 2, to: 66, text: '' },
+      { op: 'replaceText', find: 'LAST', replace: 'last' },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('HEAD\nKEEP\r\nlast\n')
+  })
+
+  it("text apply keeps the surviving repeated line's own terminator", async () => {
+    const path = file('HEAD\nrepeat\nrepeat\r\nLAST\n')
+    const result = await apply(path, [
+      { op: 'replaceLines', from: 2, to: 2, text: '' },
+      { op: 'replaceText', find: 'LAST', replace: 'last' },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('HEAD\nrepeat\r\nlast\n')
+  })
+
+  it('text apply keeps unchanged diff context terminators after a long deletion', async () => {
+    const removed = Array.from({ length: 65 }, (_, i) => `delete ${i}`)
+    const path = file(`HEAD\n${removed.join('\n')}\nKEEP\r\nLAST\n`)
+    const result = await apply(path, [
+      {
+        op: 'applyDiff',
+        diff: [
+          '@@ -1,68 +1,3 @@',
+          ' HEAD',
+          ...removed.map((line) => `-${line}`),
+          ' KEEP',
+          '-LAST',
+          '+last',
+        ].join('\n'),
+      },
+    ])
+    expect(result.code, result.stdout).toBe(0)
+    expect(readFileSync(path, 'utf8')).toBe('HEAD\nKEEP\r\nlast\n')
+  })
+
   it('applies a unified diff, also when the hunk moved', async () => {
     const path = file('x\ny\nalpha\nbeta\ngamma\n')
     const diff = [

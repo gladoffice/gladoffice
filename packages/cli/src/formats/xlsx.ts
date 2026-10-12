@@ -1277,7 +1277,7 @@ const list = (cells: readonly string[]) =>
   cells.slice(0, 3).join(', ') + (cells.length > 3 ? ', …' : '')
 
 /**
- * Removing or moving rows and columns, or removing a sheet, changes what
+ * Inserting, removing or moving rows and columns, or removing a sheet, changes what
  * references point at in ways the formula text does not show: every
  * unsupported formula is then treated as changed.
  */
@@ -1285,7 +1285,9 @@ function movesValues(structuralOps: readonly SheetStructuralOps[], plan?: SheetE
   return (
     (plan?.removals.length ?? 0) > 0 ||
     structuralOps.some((s) =>
-      s.ops.some((op) => ['remove-rows', 'remove-cols', 'move-rows'].includes(op.kind)),
+      s.ops.some((op) =>
+        ['insert-rows', 'insert-cols', 'remove-rows', 'remove-cols', 'move-rows'].includes(op.kind),
+      ),
     )
   )
 }

@@ -137,7 +137,7 @@ function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext):
     force: flagBool(args, 'force'),
     fresh: out !== undefined,
   })
-  writeOutput(output, encodeText(result.file, text))
+  writeOutput(output, encodeText(result.file))
   return {
     summary: `applied ${ops.length} op(s) to ${basename(output)} (${result.file.lines.length} lines)`,
     outputPath: output,
