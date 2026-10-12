@@ -1,15 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onDestroy } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type StringKey, type TFunc } from '@gladoffice/docs-core/i18n/locale'
-  import { fontFamiliesFor, systemFamiliesBesidesCandidates } from '@gladoffice/docs-core/font-list'
   import { charScaleEm, cssFontFamily } from '@gladoffice/docs-core/line-metrics'
   import { closeHistory } from '@tiptap/pm/history'
-  import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import { fontSizeLabel, fontSizeOptions, parseFontSize } from '../renderer/font-sizes'
-  import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
+  import { documentFonts, loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
   import {
     createFormatDialogSession,
     type FormatDialogProps,
@@ -26,6 +23,7 @@
   } from '../renderer/font-dialog-model'
   import Dialog from './Dialog.svelte'
   import Dropdown from './DialogDropdown.svelte'
+  import FontField from './FontField.svelte'
 
   let {
     editor,
@@ -68,13 +66,7 @@
     charSpacingFromAttrs(attrs, attrs.sizeHalfPoints ? Number(attrs.sizeHalfPoints) / 2 : 11),
   )
   let touched = $state<ReadonlySet<string>>(new Set())
-  let systemFonts = $state(cachedSystemFontFamilies())
   const disabled = $derived(!session.writable)
-  const candidates = $derived(fontFamiliesFor(lang))
-  const families = $derived([
-    ...candidates,
-    ...systemFamiliesBesidesCandidates(candidates, systemFonts),
-  ])
   const sizeLabel = $derived(fontSizeLabel(size, lang))
   const sizeChoices = $derived(fontSizeOptions(lang).map((option) => option.name))
   const faces: [string, StringKey][] = [
@@ -151,23 +143,7 @@
     const value = Number(raw)
     return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback
   }
-  function fontOptions(value: string) {
-    return [...families, ...(value && !families.includes(value) ? [value] : [])].map((font) => ({
-      value: font,
-      label: font,
-    }))
-  }
-  // Resolving a family probes the machine's fonts: done only for the rows on screen.
-  const fontPreview = (font: string) => (isSymbolFontFamily(font) ? undefined : cssFontFamily(font))
-  let mounted = true
-  onDestroy(() => {
-    mounted = false
-  })
-  function loadFonts() {
-    void loadSystemFontFamilies().then((fonts) => {
-      if (mounted) systemFonts = fonts
-    })
-  }
+  const docFonts = () => documentFonts(editor)
   function apply() {
     if (!session.valid()) return
     const effects: Record<string, unknown> = {}
@@ -207,6 +183,11 @@
         chain = strike ? chain.setMark('strike') : chain.unsetMark('strike')
       chain.run()
       target.view.dispatch(closeHistory(target.state.tr))
+      // after the marks: their chains are resolved before an GladOffice font's faces are declared
+      loadGladOfficeFonts([
+        ...(touched.has('fontLatin') ? [fontLatin] : []),
+        ...(touched.has('fontEastAsia') ? [fontEastAsia] : []),
+      ])
     }
     onClose()
   }
@@ -257,13 +238,12 @@
     {#if tab === 'font'}
       <div class="font-dialog-row">
         <label
-          >{t('ribbonFontLatin')}<Dropdown
+          >{t('ribbonFontLatin')}<FontField
             value={fontLatin}
-            options={fontOptions(fontLatin)}
-            previewFamily={fontPreview}
-            onOpen={loadFonts}
-            ariaLabel={t('ribbonFontLatin')}
+            label={t('ribbonFontLatin')}
+            {lang}
             {disabled}
+            documentFamilies={docFonts}
             onPick={(value) => {
               fontLatin = value
               touch('fontLatin')
@@ -271,13 +251,12 @@
           /></label
         >
         <label
-          >{t('ribbonFontEastAsia')}<Dropdown
+          >{t('ribbonFontEastAsia')}<FontField
             value={fontEastAsia}
-            options={fontOptions(fontEastAsia)}
-            previewFamily={fontPreview}
-            onOpen={loadFonts}
-            ariaLabel={t('ribbonFontEastAsia')}
+            label={t('ribbonFontEastAsia')}
+            {lang}
             {disabled}
+            documentFamilies={docFonts}
             onPick={(value) => {
               fontEastAsia = value
               touch('fontEastAsia')

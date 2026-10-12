@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { LANGS } from '@gladoffice/i18n'
+import { resetDeviceFonts } from '@gladoffice/fonts/device'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
@@ -15,21 +16,31 @@ import { stepFontSize } from '../src/renderer/font-sizes'
 vi.mock('react', () => {
   throw new Error('The Svelte Font group must not load React')
 })
-const fontCache = vi.hoisted(() => ({
-  load: vi.fn<() => Promise<readonly string[]>>().mockResolvedValue([]),
-}))
-vi.mock('../src/renderer/system-font-cache', () => ({
-  cachedSystemFontFamilies: () => [],
-  loadSystemFontFamilies: fontCache.load,
-}))
+/** The machine has these fonts: the shared picker's probe finds them without a prompt. */
+const INSTALLED = ['Arial', 'Georgia', 'Impact', 'Tahoma', 'Verdana']
+class FakeFontFace {
+  constructor(
+    _family: string,
+    private src: string,
+  ) {}
+  load() {
+    return INSTALLED.some((name) => this.src === `local(${JSON.stringify(name)})`)
+      ? Promise.resolve(this)
+      : Promise.reject(new Error('not installed'))
+  }
+}
 const disposers: (() => void | Promise<void>)[] = []
+beforeEach(() => {
+  resetDeviceFonts()
+  vi.stubGlobal('FontFace', FakeFontFace)
+})
 afterEach(async () => {
   for (const dispose of disposers.splice(0)) await dispose()
   document.body.replaceChildren()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
-  fontCache.load.mockReset().mockResolvedValue([])
+  Reflect.deleteProperty(window, 'queryLocalFonts')
 })
 function editorWith(
   attrs: Record<string, unknown>[] = [{ fontAscii: 'Calibri', sizeHalfPoints: 24 }],
@@ -128,16 +139,37 @@ function key(input: HTMLElement, key: string, options: KeyboardEventInit = {}) {
 function attrs(editor: Editor) {
   return editor.getAttributes('docTextStyle')
 }
+/** The shared picker's font rows in the open menu, in order. */
+function menuFamilies(target: HTMLElement) {
+  return [
+    ...target.querySelectorAll<HTMLElement>(
+      '.rb-font-family-menu [role="option"][data-font-family]',
+    ),
+  ].map((row) => row.dataset.fontFamily!)
+}
+const fontRow = (target: HTMLElement, family: string) =>
+  target.querySelector<HTMLElement>(`.rb-font-family-menu [data-font-family="${family}"]`)
+/** Waits until the picker's probe has listed the installed fonts. */
+const probed = (target: HTMLElement) =>
+  vi.waitFor(() => expect(target.querySelector('[data-group="device"]')).not.toBeNull())
 
-it('completes font prefixes and navigates the common font menu without applying drafts', async () => {
+it('completes font prefixes and navigates the shared font menu without applying drafts', async () => {
   const view = ui()
   view.font().focus()
   await type(view.font(), 'ge')
   expect(view.font().value).toBe('Georgia')
   expect([view.font().selectionStart, view.font().selectionEnd]).toEqual([2, 7])
-  expect(view.target.querySelector('.kbd-focus')?.textContent).toBe('Georgia')
+  await probed(view.target)
+  // the menu is filtered by the typed text, with the completed family highlighted
+  const families = menuFamilies(view.target)
+  expect(families[0]).toBe('Georgia')
+  expect(families.every((family) => family.toLowerCase().includes('ge'))).toBe(true)
+  expect(view.target.querySelector('.rb-font-family-menu .row.active')?.textContent).toContain(
+    'Georgia',
+  )
   key(view.font(), 'ArrowDown')
-  expect(view.font().value).toBe('Verdana')
+  expect(view.font().value).toBe(families[1])
+  expect(document.activeElement).toBe(view.font())
   key(view.font(), 'ArrowUp')
   expect(view.font().value).toBe('Georgia')
   key(view.font(), 'Escape')
@@ -247,10 +279,9 @@ it('returns focus to the document at once so a later frame never takes it from t
 it('keeps a menu press alive through blur and cancels abandoned drafts', async () => {
   const view = ui()
   view.font().focus()
-  await type(view.font(), 'ge')
-  const item = [...view.target.querySelectorAll<HTMLButtonElement>('[data-font-key]')].find(
-    (item) => item.textContent === 'Impact',
-  )!
+  await type(view.font(), 'im')
+  await probed(view.target)
+  const item = fontRow(view.target, 'Impact')!
   item.dispatchEvent(new Event('pointerdown', { bubbles: true }))
   view.font().blur()
   await tick()
@@ -347,7 +378,8 @@ for (const transition of ['readonly', 'permission', 'document', 'target', 'destr
     const view = ui()
     view.font().focus()
     await type(view.font(), 'ge')
-    const item = view.target.querySelector<HTMLButtonElement>('[data-font-key="b:Georgia"]')!
+    await probed(view.target)
+    const item = fontRow(view.target, 'Georgia')!
     const before = view.props.editor.state.doc
     if (transition === 'readonly') view.props.readOnly = true
     else if (transition === 'permission') view.props.editor.setEditable(false)
@@ -375,32 +407,29 @@ it('preserves drafts and focus across all 21 live languages and same-document re
     expect(view.font().getAttribute('aria-label')).toBe(translate(lang, 'ribbonFontFamilyTip'))
   }
 })
-it('loads system fonts only on gestures and ignores late results after cancellation', async () => {
-  let resolve!: (families: readonly string[]) => void
-  fontCache.load.mockImplementation(
-    () =>
-      new Promise((done) => {
-        resolve = done
-      }),
-  )
+it("lists every device font only after the picker's own click and asks again after a denial", async () => {
+  const query = vi
+    .fn()
+    .mockRejectedValueOnce(new DOMException('Denied', 'NotAllowedError'))
+    .mockResolvedValueOnce([{ family: 'My local font' }, { family: 'Wingdings' }])
+  Object.defineProperty(window, 'queryLocalFonts', { value: query, configurable: true })
   const view = ui()
-  expect(fontCache.load).not.toHaveBeenCalled()
+  view.font().focus()
+  await type(view.font(), 'x', { inputType: 'insertFromPaste' })
   await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  expect(fontCache.load).toHaveBeenCalledTimes(1)
-  view.props.documentKey = 'second'
-  await tick()
-  resolve(['My local font'])
-  await tick()
-  expect(view.target.querySelector('.rb-font-family-menu')).toBeNull()
-  fontCache.load.mockResolvedValue(['My local font', 'Wingdings'])
   await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  await tick()
-  const local = view.target.querySelector<HTMLButtonElement>('[data-font-key="s:My local font"]')!
-  expect(local).not.toBeNull()
-  expect(
-    view.target.querySelector<HTMLButtonElement>('[data-font-key="s:Wingdings"]')?.style.fontFamily,
-  ).toBe('')
-  local.click()
+  // opening the menu and typing never ask
+  expect(query).not.toHaveBeenCalled()
+  const listAll = () => view.target.querySelector<HTMLElement>('[data-font-list-all]')!
+  listAll().click()
+  expect(query).toHaveBeenCalledOnce()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  // a denial is not remembered: the row stays and asks again
+  expect(listAll()).not.toBeNull()
+  listAll().click()
+  expect(query).toHaveBeenCalledTimes(2)
+  await vi.waitFor(() => expect(fontRow(view.target, 'My local font')).not.toBeNull())
+  fontRow(view.target, 'My local font')!.click()
   expect(attrs(view.props.editor).fontAscii).toBe('My local font')
 })
 it('delegates size steps to the persistent controller and preserves explicit size commits', async () => {
@@ -429,84 +458,17 @@ it('delegates size steps to the persistent controller and preserves explicit siz
   vi.advanceTimersByTime(300)
   expect(attrs(editor).sizeHalfPoints).toBe(36)
 })
-it('scopes highlighted-font scrolling to the owning group', async () => {
-  const first = ui()
-  const second = ui()
-  await first.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  await second.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  const wrong = first.target.querySelector<HTMLElement>('[data-font-key="b:Georgia"]')!
-  const right = second.target.querySelector<HTMLElement>('[data-font-key="b:Georgia"]')!
-  wrong.scrollIntoView = vi.fn()
-  right.scrollIntoView = vi.fn()
-  await type(second.font(), 'ge')
-  expect(right.scrollIntoView).toHaveBeenCalled()
-  expect(wrong.scrollIntoView).not.toHaveBeenCalled()
-})
-
-/** IntersectionObserver stand-in: `report` plays the browser saying a row is on screen. */
-function fakeViewport() {
-  const observers: { node: Element; callback: IntersectionObserverCallback }[] = []
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      constructor(private callback: IntersectionObserverCallback) {}
-      observe(node: Element) {
-        observers.push({ node, callback: this.callback })
-      }
-      unobserve() {}
-      disconnect() {
-        const mine = observers.filter((o) => o.callback === this.callback)
-        for (const o of mine) observers.splice(observers.indexOf(o), 1)
-      }
-    },
-  )
-  return (node: Element, isIntersecting: boolean) => {
-    for (const o of observers.filter((o) => o.node === node))
-      o.callback([{ isIntersecting, target: node } as IntersectionObserverEntry], {} as never)
-    flushSync()
-  }
-}
-
-it('previews font faces only for rows on screen after the menu rests', async () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const report = fakeViewport()
+it('keeps the font box focused while the shared picker is open', async () => {
   const view = ui()
+  view.font().focus()
   await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  const row = (name: string) =>
-    view.target.querySelector<HTMLButtonElement>(`[data-font-key="b:${name}"]`)!
-  report(row('Arial'), true)
-  report(row('Georgia'), true)
-  vi.advanceTimersByTime(100)
-  flushSync()
-  // Still moving: no row has started its face yet.
-  expect(row('Arial').style.fontFamily).toBe('')
-  vi.advanceTimersByTime(50)
-  flushSync()
-  expect(row('Arial').style.fontFamily).toContain('Arial')
-  expect(row('Georgia').style.fontFamily).toContain('Georgia')
-  expect(row('Verdana').style.fontFamily).toBe('')
-  expect(row('Verdana').textContent).toBe('Verdana')
-})
-
-it('returns rows that scroll away to the interface font', async () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const report = fakeViewport()
-  const view = ui()
-  await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  const row = (name: string) =>
-    view.target.querySelector<HTMLButtonElement>(`[data-font-key="b:${name}"]`)!
-  report(row('Arial'), true)
-  vi.advanceTimersByTime(150)
-  flushSync()
-  expect(row('Arial').style.fontFamily).toContain('Arial')
-  report(row('Arial'), false)
-  report(row('Tahoma'), true)
-  vi.advanceTimersByTime(150)
-  flushSync()
-  expect(row('Arial').style.fontFamily).toBe('')
-  expect(row('Tahoma').style.fontFamily).toContain('Tahoma')
-  row('Arial').click()
-  expect(attrs(view.props.editor).fontAscii).toBe('Arial')
+  await probed(view.target)
+  expect(document.activeElement).toBe(view.font())
+  // the picker has no search box of its own: the font box drives it
+  expect(view.target.querySelector('.rb-font-family-menu input')).toBeNull()
+  key(view.font(), 'ArrowDown')
+  expect(document.activeElement).toBe(view.font())
+  expect(view.font().value).toBe(menuFamilies(view.target)[0])
 })
 
 it('refuses a pending Enter when the document changes before the cancellation effect', async () => {
@@ -587,18 +549,6 @@ it('commits theme and custom colors through the shared palette and reports remem
   await view.click('ribbonNoColor')
   expect(attrs(view.props.editor).highlight).toBeNull()
 })
-it('allows a denied font query to retry on the next picker gesture without stealing focus', async () => {
-  fontCache.load.mockResolvedValueOnce([]).mockResolvedValueOnce(['Retry font'])
-  const view = ui()
-  await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  expect(view.target.querySelector('[data-font-key="s:Retry font"]')).toBeNull()
-  await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  view.font().focus()
-  await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
-  expect(document.activeElement).toBe(view.font())
-  expect(view.target.querySelector('[data-font-key="s:Retry font"]')).not.toBeNull()
-  expect(fontCache.load).toHaveBeenCalledTimes(2)
-})
 it('does not autocomplete deletion, pasted text or a nonterminal insertion', async () => {
   const view = ui()
   view.font().focus()
@@ -672,18 +622,15 @@ it.each(['document', 'permission', 'readonly', 'snapshot'] as const)(
     expect(view.props.stepFontSize).not.toHaveBeenCalled()
   },
 )
-it('ignores local font completion after the group unmounts', async () => {
-  let resolve!: (families: readonly string[]) => void
-  fontCache.load.mockImplementation(
-    () =>
-      new Promise((done) => {
-        resolve = done
-      }),
-  )
+it('ignores a device font enumeration that finishes after the group unmounts', async () => {
+  let resolve!: (fonts: unknown[]) => void
+  const query = vi.fn(() => new Promise<unknown[]>((done) => (resolve = done)))
+  Object.defineProperty(window, 'queryLocalFonts', { value: query, configurable: true })
   const view = ui()
   await view.click('ribbonFontFamilyTip', '.rb-combo-caret')
+  view.target.querySelector<HTMLElement>('[data-font-list-all]')!.click()
   await view.dispose()
-  resolve(['Late font'])
+  resolve([{ family: 'Late font' }])
   await tick()
   expect(view.target.childElementCount).toBe(0)
   expect(attrs(view.props.editor).fontAscii).toBe('Calibri')

@@ -3,10 +3,14 @@
      FontList (artboard, Apache-2.0, same author as GladOffice). A search box over one virtualized
      listbox: "On this device", "GladOffice fonts", then the document's other fonts. The search
      box keeps focus; ArrowUp and ArrowDown move through the options, Enter picks one.
-     Styled with the @gladoffice/ui tokens, which the host page loads. -->
+     A host with its own combobox (Docs' ribbon font box) hides the search box, passes
+     the search text and the highlighted family, and steps through the fonts with
+     `step`. Styled with the @gladoffice/ui tokens, which the host page loads. -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { format, type Lang, type Params } from '@gladoffice/i18n'
   import { fontFamiliesFor } from '@gladoffice/ui/font-list'
+  import { isSymbolFontFamily } from '@gladoffice/ui/symbol-fonts'
   import {
     FEATURED_FONTS,
     FONT_CATEGORIES,
@@ -35,6 +39,10 @@
     documentFamilies = [],
     filters = false,
     height = 332,
+    searchBox = true,
+    query = $bindable(''),
+    activeFamily,
+    loads = () => true,
   }: {
     /** the current family */
     value: string
@@ -49,12 +57,22 @@
     filters?: boolean
     /** the list's height in px */
     height?: number
+    /** false: the host's own combobox drives the list (no search box, focus stays with the host) */
+    searchBox?: boolean
+    /** the search text */
+    query?: string
+    /** set by a host without the search box: the highlighted family */
+    activeFamily?: string | null
+    /**
+     * Asked before the picker loads an GladOffice family (to preview or pick it); false
+     * leaves it unloaded and its row in the UI font. Docs keeps its calibrated families.
+     */
+    loads?: (family: string) => boolean
   } = $props()
 
   const ROW_HEIGHT = 34
   const uid = `font-picker-${Math.random().toString(36).slice(2, 8)}`
 
-  let query = $state('')
   let category = $state('all')
   let script = $state('all')
   let cjkStyle = $state<CjkStyle | 'all'>('all')
@@ -107,6 +125,12 @@
   )
   const fontCount = $derived(rows.filter((r) => r.kind === 'font').length)
   const selectable = (row: PickerRow | undefined) => !!row && row.kind !== 'group'
+  const indexOf = (family: string | null | undefined) =>
+    family
+      ? rows.findIndex((r) => r.kind === 'font' && r.family.toLowerCase() === family.toLowerCase())
+      : -1
+  /** the highlighted row: the picker's own, or the host's family */
+  const current = $derived(activeFamily === undefined ? active : indexOf(activeFamily))
 
   const start = $derived(Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 4))
   const visible = $derived(
@@ -119,9 +143,12 @@
   // passed on the way (each is a download and a stylesheet change)
   $effect(() => {
     const families = visible.flatMap(({ row }) =>
-      row.kind === 'font' && row.group === 'gladoffice' ? [row.family] : [],
+      row.kind === 'font' && row.group === 'gladoffice' && previewable(row.family) ? [row.family] : [],
     )
-    const timer = setTimeout(() => families.forEach(ensurePreviewFont), 150)
+    const timer = setTimeout(
+      () => families.filter((family) => loads(family)).forEach(ensurePreviewFont),
+      150,
+    )
     return () => clearTimeout(timer)
   })
 
@@ -133,6 +160,41 @@
     if (list) list.scrollTop = 0
   }
 
+  // a host's search text starts the list over too
+  $effect(() => {
+    if (searchBox) return
+    void query
+    untrack(() => restart(() => {}))
+  })
+
+  /** Scroll the row at `index` into the list's view. */
+  function reveal(index: number): void {
+    const top = index * ROW_HEIGHT
+    if (top < scrollTop) scrollTop = top
+    else if (top + ROW_HEIGHT > scrollTop + height) scrollTop = top + ROW_HEIGHT - height
+    if (list) list.scrollTop = scrollTop
+  }
+
+  // the host's highlighted family stays in view
+  $effect(() => {
+    const index = current
+    if (activeFamily !== undefined && index >= 0) untrack(() => reveal(index))
+  })
+
+  /**
+   * For a host without the search box: the font after (1) or before (-1) `from`, or
+   * the first font when `from` is not listed; null past either end.
+   */
+  export function step(from: string | null | undefined, by: 1 | -1): string | null {
+    const start = indexOf(from)
+    let next = start
+    const direction = start < 0 ? 1 : by
+    do next += direction
+    while (next >= 0 && next < rows.length && rows[next]?.kind !== 'font')
+    const row = rows[next]
+    return row?.kind === 'font' ? row.family : null
+  }
+
   function listAll(): void {
     // called within the click or key press: the browser may show its permission prompt
     void loadDeviceFamilies().then((families) => (listed = families))
@@ -141,7 +203,7 @@
   function choose(row: PickerRow): void {
     if (row.kind === 'list-all') listAll()
     else if (row.kind === 'font') {
-      void ensureFont(row.family)
+      if (row.group === 'gladoffice' && loads(row.family)) void ensureFont(row.family)
       onPick(row.family)
     }
   }
@@ -152,11 +214,7 @@
     while (next >= 0 && next < rows.length && !selectable(rows[next]))
     if (next < 0 || next >= rows.length) return
     active = next
-    // keep the active option in view
-    const top = next * ROW_HEIGHT
-    if (top < scrollTop) scrollTop = top
-    else if (top + ROW_HEIGHT > scrollTop + height) scrollTop = top + ROW_HEIGHT - height
-    if (list) list.scrollTop = scrollTop
+    reveal(next)
   }
 
   function keydown(event: KeyboardEvent): void {
@@ -179,10 +237,16 @@
     return undefined
   }
 
-  /** The face a row previews: its own, except GladOffice families shipped whole and unavailable names. */
+  /**
+   * The face a row previews: its own, except GladOffice families shipped whole, symbol fonts
+   * (their names would draw as pictures) and unavailable names.
+   */
   function preview(row: PickerRow & { kind: 'font' }): string | undefined {
-    if (row.group === 'device') return `${JSON.stringify(row.family)}, var(--font-ui)`
-    if (row.group === 'gladoffice' && previewable(row.family))
+    if (row.group === 'device')
+      return isSymbolFontFamily(row.family)
+        ? undefined
+        : `${JSON.stringify(row.family)}, var(--font-ui)`
+    if (row.group === 'gladoffice' && previewable(row.family) && loads(row.family))
       return `${JSON.stringify(row.family)}, var(--font-ui)`
     return undefined
   }
@@ -191,28 +255,28 @@
 </script>
 
 <div class="font-picker">
-  <div class="head">
-    <div class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"
-        ><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg
-      >
-      <input
-        {@attach (node) => node.focus()}
-        value={query}
-        oninput={(e) => {
-          const next = e.currentTarget.value
-          restart(() => (query = next))
-        }}
-        onkeydown={keydown}
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="{uid}-list"
-        aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-        aria-autocomplete="list"
-        aria-label={t('Font family')}
-        placeholder={t('Search {count} fonts…', { count: fontCount.toLocaleString(lang) })}
-      />
-    </div>
+  <div class="head" class:bare={!searchBox && !filters}>
+    {#if searchBox}<div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg
+        >
+        <input
+          {@attach (node) => node.focus()}
+          value={query}
+          oninput={(e) => {
+            const next = e.currentTarget.value
+            restart(() => (query = next))
+          }}
+          onkeydown={keydown}
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="{uid}-list"
+          aria-activedescendant={current >= 0 ? optionId(current) : undefined}
+          aria-autocomplete="list"
+          aria-label={t('Font family')}
+          placeholder={t('Search {count} fonts…', { count: fontCount.toLocaleString(lang) })}
+        />
+      </div>{/if}
     {#if filters}
       <div class="chips">
         {#if cjkMode}
@@ -286,7 +350,7 @@
             tabindex="-1"
             aria-selected="false"
             class="row action"
-            class:active={index === active}
+            class:active={index === current}
             data-font-list-all
             style:top="{index * ROW_HEIGHT}px"
             onclick={() => choose(row)}
@@ -304,7 +368,7 @@
             aria-selected={row.family === value}
             title={row.group === 'document' ? t('Not available on this device') : undefined}
             class="row"
-            class:active={index === active}
+            class:active={index === current}
             class:unavailable={row.group === 'document'}
             data-font-family={row.family}
             data-group={row.group}
@@ -344,6 +408,9 @@
     gap: var(--space-3);
     padding: 10px 10px var(--space-3);
     border-bottom: 1px solid var(--border);
+  }
+  .head.bare {
+    display: none;
   }
   .search {
     display: flex;

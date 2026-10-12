@@ -103,6 +103,7 @@ export const de = {
   appExportedPdfMixed:
     'PDF exportiert: {path} (gemischte Papierformate, {n} Gruppen seitenweise zusammengeführt)',
   appExportPdfCanceled: 'PDF-Export abgebrochen',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: 'HTML-Export abgebrochen',
   appExportingImages: 'Bilder werden exportiert…',
   appExportImagesProgress: '{count} Bilder werden exportiert…',

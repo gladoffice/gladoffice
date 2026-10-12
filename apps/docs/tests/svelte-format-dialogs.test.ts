@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component, type ComponentProps } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { CellSelection } from '@tiptap/pm/tables'
 import { LANGS } from '@gladoffice/i18n'
+import { resetDeviceFonts } from '@gladoffice/fonts/device'
 import type { StyleInfo } from '@gladoffice/docx-engine'
 import { editorExtensions, textboxSubExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -18,17 +19,32 @@ import { createComponentProps } from '../src/web-svelte/component-props.svelte'
 vi.mock('react', () => {
   throw new Error('Svelte format dialogs must not load React')
 })
-vi.mock('../src/renderer/system-font-cache', () => ({
-  cachedSystemFontFamilies: () => ['Arial', 'Installed Font', 'Wingdings'],
-  loadSystemFontFamilies: () => Promise.resolve(['Arial', 'Installed Font', 'Wingdings']),
-}))
+/** The machine has these fonts: the shared picker's probe finds them without a prompt. */
+const INSTALLED = ['Arial', 'Wingdings']
+class FakeFontFace {
+  constructor(
+    _family: string,
+    private src: string,
+  ) {}
+  load() {
+    return INSTALLED.some((name) => this.src === `local(${JSON.stringify(name)})`)
+      ? Promise.resolve(this)
+      : Promise.reject(new Error('not installed'))
+  }
+}
 const disposers: (() => void | Promise<void>)[] = []
+beforeEach(() => {
+  resetDeviceFonts()
+  vi.stubGlobal('FontFace', FakeFontFace)
+})
 afterEach(async () => {
   setActiveSubEditor(null)
   for (const dispose of disposers.splice(0).reverse()) await dispose()
   setMeasurementUnit(null)
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   document.body.replaceChildren()
+  Reflect.deleteProperty(window, 'queryLocalFonts')
 })
 function render<P extends object>(component: Component<P>, initial: NoInfer<P>) {
   const target = document.body.appendChild(document.createElement('div'))
@@ -90,6 +106,19 @@ function key(target: EventTarget, value: string, shiftKey = false) {
 function pick(target: HTMLElement, label: string, value: string) {
   click(target.querySelector<HTMLElement>(`.gs-dd-btn[aria-label="${label}"]`)!)
   click(target.querySelector<HTMLElement>(`.gs-dd-item[data-value="${value}"]`)!)
+}
+/** A font row of the open shared picker, once listed. */
+function fontRow(target: HTMLElement, family: string) {
+  return vi.waitFor(() => {
+    const row = target.querySelector<HTMLElement>(`[role="option"][data-font-family="${family}"]`)
+    expect(row).not.toBeNull()
+    return row!
+  })
+}
+/** Picks a font in the font field labelled `label` through the shared picker. */
+async function pickFont(target: HTMLElement, label: string, family: string) {
+  click(target.querySelector<HTMLElement>(`.gs-dd-btn[aria-label="${label}"]`)!)
+  click(await fontRow(target, family))
 }
 function tab(target: HTMLElement, index: number) {
   click(target.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]!)
@@ -314,7 +343,7 @@ it('Svelte Font dialog preserves every effect and character-spacing option', () 
   expect(editor.isActive('strike')).toBe(true)
 })
 
-it('Svelte Font dialog keeps local and document fonts and localized size choices', () => {
+it('Svelte Font dialog keeps local and document fonts and localized size choices', async () => {
   const editor = makeEditor({
     type: 'doc',
     content: [
@@ -338,16 +367,22 @@ it('Svelte Font dialog keeps local and document fonts and localized size choices
   const view = font(editor)
   const fields = view.target.querySelectorAll<HTMLElement>('.gs-dd-btn')
   click(fields[0])
-  expect(view.target.querySelectorAll('[role="option"][data-value="Arial"]')).toHaveLength(1)
-  expect(view.target.querySelector('[role="option"][data-value="Installed Font"]')).not.toBeNull()
+  await fontRow(view.target, 'Arial')
+  expect(view.target.querySelectorAll('[role="option"][data-font-family="Arial"]')).toHaveLength(1)
+  // the document's own fonts, though not installed, at the end of the list
+  const search = view.target.querySelector<HTMLInputElement>('.font-field-pop input')!
+  flushSync(() => {
+    search.value = 'document'
+    search.dispatchEvent(new Event('input', { bubbles: true }))
+  })
   expect(
-    view.target.querySelector<HTMLElement>('[role="option"][data-value="Wingdings"]')!.style
-      .fontFamily,
-  ).toBe('')
-  expect(view.target.querySelector('[role="option"][data-value="Document Only"]')).not.toBeNull()
-  key(fields[0], 'Escape')
-  pick(view.target, translate('en', 'ribbonFontLatin'), 'Installed Font')
-  pick(view.target, translate('en', 'ribbonFontEastAsia'), 'Arial')
+    [...view.target.querySelectorAll('[data-group="document"]')].map((row) =>
+      row.getAttribute('data-font-family'),
+    ),
+  ).toEqual(['Document Only', 'EA Document'])
+  key(document.activeElement!, 'Escape')
+  await pickFont(view.target, translate('en', 'ribbonFontLatin'), 'Lato')
+  await pickFont(view.target, translate('en', 'ribbonFontEastAsia'), 'Arial')
   flushSync(() => {
     view.props.lang = 'zh'
   })
@@ -355,11 +390,68 @@ it('Svelte Font dialog keeps local and document fonts and localized size choices
   pick(view.target, translate('zh', 'appFontSizeLabel'), fontSizeLabel(16, 'zh'))
   click(view.target.querySelector('.btn-primary')!)
   expect(attrs(editor)).toMatchObject({
-    fontAscii: 'Installed Font',
+    fontAscii: 'Lato',
     font: 'Arial',
     eastAsiaFont: 'Arial',
     sizeHalfPoints: 32,
   })
+})
+
+it('Font dialog font fields pick through the shared picker and Escape closes only the picker', async () => {
+  const editor = makeEditor()
+  const onClose = vi.fn()
+  const view = render(FontDialog, { editor, onClose, lang: 'en' })
+  const latin = view.target.querySelector<HTMLButtonElement>(
+    `.gs-dd-btn[aria-label="${translate('en', 'ribbonFontLatin')}"]`,
+  )!
+  latin.focus()
+  key(latin, 'ArrowDown')
+  expect(latin.getAttribute('aria-expanded')).toBe('true')
+  // the picker's search box takes focus and filters
+  const search = view.target.querySelector<HTMLInputElement>('.font-field-pop input')!
+  expect(document.activeElement).toBe(search)
+  flushSync(() => {
+    search.value = 'lato'
+    search.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await fontRow(view.target, 'Lato')
+  key(search, 'ArrowDown')
+  key(search, 'Enter')
+  // a pick closes the picker and returns focus to the field
+  expect(latin.getAttribute('aria-expanded')).toBe('false')
+  expect(latin.getAttribute('data-value')).toBe('Lato')
+  expect(document.activeElement).toBe(latin)
+  // Escape closes the picker, not the dialog
+  key(latin, 'Enter')
+  key(document.activeElement!, 'Escape')
+  expect(latin.getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(latin)
+  expect(onClose).not.toHaveBeenCalled()
+  click(view.target.querySelector('.btn-primary')!)
+  expect(attrs(editor).fontAscii).toBe('Lato')
+})
+
+it("Font dialog lists every device font only from the picker's own click and asks again after a denial", async () => {
+  const query = vi
+    .fn()
+    .mockRejectedValueOnce(new DOMException('Gesture required', 'SecurityError'))
+    .mockResolvedValueOnce([{ family: 'Gesture Font' }])
+  Object.defineProperty(window, 'queryLocalFonts', { value: query, configurable: true })
+  const view = font()
+  click(view.target.querySelector<HTMLButtonElement>('.gs-dd-btn')!)
+  await fontRow(view.target, 'Arial')
+  // opening the field never asks
+  expect(query).not.toHaveBeenCalled()
+  const listAll = () => view.target.querySelector<HTMLElement>('[data-font-list-all]')!
+  click(listAll())
+  expect(query).toHaveBeenCalledOnce()
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  // the denial is not remembered
+  click(listAll())
+  expect(query).toHaveBeenCalledTimes(2)
+  click(await fontRow(view.target, 'Gesture Font'))
+  click(view.target.querySelector('.btn-primary')!)
+  expect(attrs(view.editor).fontAscii).toBe('Gesture Font')
 })
 
 it('Svelte Paragraph dialog retains all spacing, indent and pagination controls', () => {
@@ -573,59 +665,6 @@ it('Svelte format dropdowns retain keyboard navigation and local Escape dismissa
   expect(document.activeElement).toBe(launcher)
 })
 
-it('Svelte dropdown previews option faces only for rows on screen after the list rests', () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
-  const observers: { node: Element; callback: IntersectionObserverCallback }[] = []
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      constructor(private callback: IntersectionObserverCallback) {}
-      observe(node: Element) {
-        observers.push({ node, callback: this.callback })
-      }
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-  const report = (node: Element, isIntersecting: boolean) => {
-    for (const o of observers.filter((o) => o.node === node))
-      o.callback([{ isIntersecting, target: node } as IntersectionObserverEntry], {} as never)
-  }
-  const previewFamily = vi.fn((name: string) => `'${name}'`)
-  try {
-    const view = render(Dropdown, {
-      value: 'Arial',
-      options: ['Arial', 'Georgia', 'Verdana'].map((name) => ({ value: name, label: name })),
-      ariaLabel: 'Font',
-      onPick: vi.fn(),
-      previewFamily,
-    })
-    click(view.target.querySelector('button')!)
-    const row = (name: string) =>
-      view.target.querySelector<HTMLElement>(`.gs-dd-item[data-value="${name}"]`)!
-    report(row('Georgia'), true)
-    flushSync(() => vi.advanceTimersByTime(149))
-    expect(row('Georgia').style.fontFamily).toBe('')
-    flushSync(() => vi.advanceTimersByTime(1))
-    expect(row('Georgia').style.fontFamily).toContain('Georgia')
-    expect(row('Verdana').style.fontFamily).toBe('')
-    // only the selected value and the row on screen were resolved
-    expect(new Set(previewFamily.mock.calls.map(([name]) => name))).toEqual(
-      new Set(['Arial', 'Georgia']),
-    )
-    report(row('Georgia'), false)
-    flushSync(() => vi.advanceTimersByTime(150))
-    expect(row('Georgia').style.fontFamily).toBe('')
-    // the closed field still shows the chosen face
-    expect(view.target.querySelector<HTMLElement>('.gs-dd-value')!.style.fontFamily).toContain(
-      'Arial',
-    )
-  } finally {
-    vi.unstubAllGlobals()
-    vi.useRealTimers()
-  }
-})
-
 it('Svelte dropdown reconciles changed options and skips disabled choices', () => {
   const pick = vi.fn()
   const view = render(Dropdown, {
@@ -714,4 +753,16 @@ it('Svelte dropdown leaves callback-directed focus intact', () => {
   click(view.target.querySelector('button')!)
   click(view.target.querySelector('.gs-dd-item')!)
   expect(document.activeElement).toBe(editor.view.dom)
+})
+
+it('a click in the open font picker does not reach the field through its label', async () => {
+  const view = font()
+  const latin = view.target.querySelector<HTMLButtonElement>(
+    `.gs-dd-btn[aria-label="${translate('en', 'ribbonFontLatin')}"]`,
+  )!
+  click(latin)
+  const row = await fontRow(view.target, 'Arial')
+  // a non-control inside the field's <label>: the label would click the field
+  click(row.parentElement!)
+  expect(latin.getAttribute('aria-expanded')).toBe('true')
 })

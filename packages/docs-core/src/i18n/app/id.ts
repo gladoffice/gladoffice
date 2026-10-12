@@ -102,6 +102,7 @@ export const id = {
   appExportedPdfMixed:
     'PDF diekspor: {path} (ukuran kertas campuran, {n} grup digabungkan per halaman)',
   appExportPdfCanceled: 'Ekspor PDF dibatalkan',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: 'Ekspor HTML dibatalkan',
   appExportingImages: 'Mengekspor gambar…',
   appExportImagesProgress: 'Mengekspor {count} gambar…',

@@ -1,13 +1,11 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import { onMount } from 'svelte'
   import type { Lang } from '@gladoffice/i18n'
   import type { CustomNumberingLevel } from '@gladoffice/docx-engine'
   import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
-  import { fontFamiliesFor } from '@gladoffice/docs-core/font-list'
-  import { cachedSystemFontFamilies, loadSystemFontFamilies } from '../renderer/system-font-cache'
-  import Dropdown from './DialogDropdown.svelte'
+  import { loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
+  import FontField from './FontField.svelte'
   let {
     level,
     onChange,
@@ -19,38 +17,28 @@
     lang: Lang
     canEdit?: boolean
   } = $props()
-  let systemFamilies = $state(cachedSystemFontFamilies())
-  let disposed = false
-  onMount(() => () => {
-    disposed = true
-  })
   const t = (key: StringKey) => translate(lang, key)
-  const fontOptions = $derived.by(() => {
-    const names = new Set([...fontFamiliesFor(lang), ...systemFamilies])
-    if (level.font) names.add(level.font)
-    return [
-      { value: '', label: t('ribbonAuto') },
-      ...[...names].map((font) => ({ value: font, label: font })),
-    ]
-  })
-  function load() {
-    if (!canEdit || disposed) return
-    void loadSystemFontFamilies().then((fonts) => {
-      if (!disposed && canEdit) systemFamilies = fonts
-    })
-  }
 </script>
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="list-dialog-font" onmousedown={load} onkeydown={load}>
+<div class="list-dialog-font">
   <label class="fld"
     ><span>{t('ribbonBulletFont')}</span><span class="list-dialog-fontname"
-      ><Dropdown
+      ><FontField
         value={level.font ?? ''}
-        ariaLabel={t('ribbonBulletFont')}
-        options={fontOptions}
-        onPick={(font) => onChange({ font: font || undefined })}
-      /></span
+        label={t('ribbonBulletFont')}
+        placeholder={t('ribbonAuto')}
+        {lang}
+        disabled={!canEdit}
+        onPick={(font) => {
+          onChange({ font })
+          loadGladOfficeFonts([font])
+        }}
+      /><button
+        type="button"
+        class="list-dialog-link"
+        disabled={!canEdit || !level.font}
+        onclick={() => onChange({ font: undefined })}>{t('ribbonAuto')}</button
+      ></span
     ></label
   >
   <label class="fld list-dialog-num"

@@ -1408,55 +1408,11 @@ html.gladoffice-popover-open .ribbon-tabs {
   left: 10px;
 }
 
-/* Font family list: each entry renders in its own typeface (inline style);
-   long list scrolls like Word's */
+/* Font family menu: the shared font picker (docs/spec/fonts.md) */
 .rb-font-family-menu {
-  min-width: 200px;
-  max-height: calc(100vh - 130px);
-  overflow-y: auto;
-}
-
-.rb-font-family-menu button {
-  padding: 5px 16px 5px 28px;
-  font-size: 14px;
-  position: relative;
-  white-space: nowrap;
-}
-
-.rb-font-family-menu button.active {
-  background: none;
-  color: var(--text);
-}
-
-.rb-font-family-menu button.active:hover {
-  background: var(--hover);
-}
-
-.rb-font-family-menu button.active::before {
-  content: '✓';
-  position: absolute;
-  left: 10px;
-  font-family: system-ui;
-}
-
-/* type-ahead / arrow-key highlight, kept distinct from the check on the current font */
-.rb-font-family-menu button.kbd-focus {
-  background: var(--hover);
-}
-
-.rb-menu-group-label {
-  padding: 8px 16px 3px;
-  font-size: 11px;
-  color: var(--text-secondary);
-  border-top: 1px solid var(--border);
-  margin-top: 4px;
-  cursor: default;
-}
-
-.rb-font-family-menu > div:first-child > .rb-menu-group-label {
-  border-top: none;
-  margin-top: 0;
-  padding-top: 4px;
+  width: 280px;
+  padding: 0;
+  overflow: hidden;
 }
 
 /* ---- Insert: table size picker ---- */

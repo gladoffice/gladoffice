@@ -82,28 +82,34 @@ export async function readWords(
     const pieces = measureWords(node, origin).filter((word) => showsOnPage(word, clip, origin))
     if (!pieces.length) continue
     // a piece no face can draw leaves the whole node in the page picture
-    const faces = await facesFor(
+    const runs = await faceRuns(
       pieces.map((word) => word.text),
       choose(style),
       load,
     )
-    if (!faces) continue
+    if (!runs) continue
     const scale = element.offsetWidth
       ? element.getBoundingClientRect().width / element.offsetWidth
       : 1
     const size = parseFloat(style.fontSize) * (Number.isFinite(scale) && scale > 0 ? scale : 1)
     const bold = Number(style.fontWeight) >= 600
     for (const word of pieces) {
-      const face = faces.get(word.text)
-      if (!face) continue
-      words.push({
-        ...word,
-        size,
-        color,
-        face,
-        fakeBold: bold && !face.bold,
-        clip,
-      })
+      for (const run of runs.get(word.text) ?? []) {
+        const from = word.edges[run.from]!
+        const to = word.edges[run.from + run.length - 1]!
+        words.push({
+          text: run.text,
+          x: from[0],
+          top: word.top,
+          height: word.height,
+          width: to[1] - from[0],
+          size,
+          color,
+          face: run.face,
+          fakeBold: bold && !run.face.bold,
+          clip,
+        })
+      }
     }
     hide.push(node)
   }
@@ -148,38 +154,86 @@ function upright(element: Element, page: Element, view: Window): boolean {
   return true
 }
 
-/** For each piece of text, the face that draws all its characters; null when one has none. */
-async function facesFor(
+/** A run of a piece drawn in one face: `from` and `length` count code points. */
+interface FaceRun {
+  text: string
+  from: number
+  length: number
+  face: FaceSource
+}
+
+/**
+ * For each piece of text, the runs that draw it: the whole piece in the first face that
+ * has all its characters, else (a font cut into unicode-range files) each character in
+ * the first face that has it, split where the face changes. Null when a character has
+ * no face.
+ */
+async function faceRuns(
   pieces: string[],
   sources: FaceSource[],
   load: FaceLoader,
-): Promise<Map<string, FaceSource> | null> {
-  const out = new Map<string, FaceSource>()
+): Promise<Map<string, FaceRun[]> | null> {
+  const out = new Map<string, FaceRun[]>()
   for (const piece of pieces) {
     if (out.has(piece)) continue
-    let found: FaceSource | null = null
-    for (const source of sources) {
-      const face = await load(source)
-      if (face && Array.from(piece).every((c) => face.has(c.codePointAt(0)!))) {
-        found = source
-        break
-      }
+    const chars = Array.from(piece)
+    const whole = await firstFace(sources, load, (face) =>
+      chars.every((c) => face.has(c.codePointAt(0)!)),
+    )
+    if (whole) {
+      out.set(piece, [{ text: piece, from: 0, length: chars.length, face: whole }])
+      continue
     }
-    if (!found) return null
-    out.set(piece, found)
+    const runs: FaceRun[] = []
+    for (const [at, char] of chars.entries()) {
+      const face = await firstFace(sources, load, (f) => f.has(char.codePointAt(0)!))
+      if (!face) return null
+      const last = runs.at(-1)
+      if (last?.face === face) {
+        last.text += char
+        last.length += 1
+      } else runs.push({ text: char, from: at, length: 1, face })
+    }
+    out.set(piece, runs)
   }
   return out
 }
 
+async function firstFace(
+  sources: FaceSource[],
+  load: FaceLoader,
+  draws: (face: LoadedFace) => boolean,
+): Promise<FaceSource | null> {
+  for (const source of sources) {
+    const face = await load(source)
+    if (face && draws(face)) return source
+  }
+  return null
+}
+
+/** A word as laid out; `edges` holds each code point's left and right edge, in page px. */
+interface Piece {
+  text: string
+  x: number
+  top: number
+  height: number
+  width: number
+  edges: [number, number][]
+}
+
 /** The node's words as the browser laid them out, split where a line wraps. */
-function measureWords(
-  node: Text,
-  origin: DOMRect,
-): { text: string; x: number; top: number; height: number; width: number }[] {
+function measureWords(node: Text, origin: DOMRect): Piece[] {
   const range = node.ownerDocument.createRange()
-  const out: { text: string; x: number; top: number; height: number; width: number }[] = []
+  const out: Piece[] = []
   const text = node.data
-  let current: { text: string; x: number; top: number; height: number; right: number } | null = null
+  let current: {
+    text: string
+    x: number
+    top: number
+    height: number
+    right: number
+    edges: [number, number][]
+  } | null = null
   const flush = () => {
     if (current?.text)
       out.push({
@@ -188,6 +242,7 @@ function measureWords(
         top: current.top - origin.top,
         height: current.height,
         width: current.right - current.x,
+        edges: current.edges.map(([left, right]) => [left - origin.left, right - origin.left]),
       })
     current = null
   }
@@ -206,14 +261,19 @@ function measureWords(
     i += length
     if (!rect || rect.width === 0) {
       // a combining mark has no advance of its own: it draws over the letter before it
-      if (current && /\p{M}/u.test(char)) current.text += char
+      if (current && /\p{M}/u.test(char)) {
+        current.text += char
+        current.edges.push(current.edges.at(-1)!)
+      }
       continue
     }
     // a new line, or a gap the layout put in (justified text)
     if (current && (Math.abs(rect.top - current.top) > 1 || rect.left < current.right - 1)) flush()
-    if (!current) current = { text: '', x: rect.left, top: rect.top, height: rect.height, right: 0 }
+    if (!current)
+      current = { text: '', x: rect.left, top: rect.top, height: rect.height, right: 0, edges: [] }
     current.text += char
     current.right = rect.right
+    current.edges.push([rect.left, rect.right])
   }
   flush()
   return out

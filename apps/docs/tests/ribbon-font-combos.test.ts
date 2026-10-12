@@ -7,6 +7,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { mountNativeRibbon, type NativeRibbon } from './helpers/native-ribbon'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { resetDeviceFonts } from '@gladoffice/fonts/device'
 
 const setNative = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
 
@@ -64,8 +65,31 @@ describe('ribbon font and size combos', () => {
       box.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
     })
   const menu = () => host.querySelector('.rb-font-family-menu')
+  const families = () =>
+    [...menu()!.querySelectorAll<HTMLElement>('[role="option"][data-font-family]')].map(
+      (row) => row.dataset.fontFamily!,
+    )
+  /** waits until the picker's probe lists the installed fonts */
+  const probed = () =>
+    vi.waitFor(() => expect(menu()!.querySelector('[data-group="device"]')).not.toBeNull())
 
   beforeEach(() => {
+    resetDeviceFonts()
+    // the machine's fonts, found by the shared picker's probe
+    vi.stubGlobal(
+      'FontFace',
+      class {
+        constructor(
+          _family: string,
+          private src: string,
+        ) {}
+        load() {
+          return ['Georgia', 'Impact', 'Verdana'].some((n) => this.src === `local("${n}")`)
+            ? Promise.resolve(this)
+            : Promise.reject(new Error('not installed'))
+        }
+      },
+    )
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     vi.stubGlobal(
       'ResizeObserver',
@@ -118,18 +142,19 @@ describe('ribbon font and size combos', () => {
     expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(24)
   })
 
-  it('type-ahead opens the list, highlights the first match and Enter commits it', () => {
+  it('type-ahead opens the list, highlights the first match and Enter commits it', async () => {
     flushSync(() => fontBox().focus())
     type(fontBox(), 'ge')
     expect(menu()).not.toBeNull()
     expect(fontBox().value).toBe('Georgia')
     expect(fontBox().selectionStart).toBe(2)
     expect(fontBox().selectionEnd).toBe('Georgia'.length)
-    const lit = menu()!.querySelector<HTMLButtonElement>('button.kbd-focus')
-    expect(lit?.textContent).toBe('Georgia')
+    await probed()
+    expect(menu()!.querySelector('.row.active')?.getAttribute('data-font-family')).toBe('Georgia')
+    const next = families()[1]
     key(fontBox(), 'ArrowDown')
-    expect(menu()!.querySelector('button.kbd-focus')?.textContent).toBe('Verdana')
-    expect(fontBox().value).toBe('Verdana')
+    expect(menu()!.querySelector('.row.active')?.getAttribute('data-font-family')).toBe(next)
+    expect(fontBox().value).toBe(next)
     key(fontBox(), 'ArrowUp')
     expect(fontBox().value).toBe('Georgia')
     key(fontBox(), 'Escape')
@@ -143,13 +168,17 @@ describe('ribbon font and size combos', () => {
     expect(editor.getAttributes('docTextStyle').fontAscii).toBe('Tahoma')
   })
 
-  it('opens on the common fonts section and commits a list click', () => {
+  it('opens the shared picker on the device fonts and commits a list click', async () => {
     flushSync(() => host.querySelector<HTMLButtonElement>('.rb-combo-caret')!.click())
-    const labels = [...menu()!.querySelectorAll('.rb-menu-group-label')].map((el) => el.textContent)
-    expect(labels[0]).toBe('\u5e38\u7528\u5b57\u4f53')
-    const impact = [...menu()!.querySelectorAll<HTMLButtonElement>('button')].find(
-      (el) => el.textContent === 'Impact',
-    )!
+    await probed()
+    const labels = [...menu()!.querySelectorAll('[data-font-group]')].map((el) =>
+      el.textContent?.trim(),
+    )
+    expect(labels.slice(0, 2)).toEqual([
+      translate('zh', 'fontPickerOnDevice'),
+      translate('zh', 'fontPickerGladOffice'),
+    ])
+    const impact = menu()!.querySelector<HTMLElement>('[data-font-family="Impact"]')!
     flushSync(() => impact.click())
     expect(editor.getAttributes('docTextStyle').fontAscii).toBe('Impact')
     expect(menu()).toBeNull()

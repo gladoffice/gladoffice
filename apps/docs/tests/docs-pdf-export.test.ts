@@ -12,17 +12,27 @@ import {
   type PendingPdfExport,
 } from '../src/renderer/file-actions'
 import type { DocsHost, ExportedFile } from '../src/web/host'
-import { chooseFaces } from '../src/web/pdf-export/faces'
+import * as fontkitModule from '@pdf-lib/fontkit'
+import { exportFonts } from '../src/web/pdf-export/export-fonts'
+import { NO_EXPORT_FONTS, faceChooser, type ExportFace } from '../src/web/pdf-export/faces'
 import { sheetPoints } from '../src/web/pdf-export/sheets'
+import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
+
+const fontkit =
+  (fontkitModule as unknown as { default?: typeof fontkitModule }).default ?? fontkitModule
 
 afterEach(() => {
   document.body.replaceChildren()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 const style = (fontFamily: string, fontWeight = '400', fontStyle = 'normal') =>
   ({ fontFamily, fontWeight, fontStyle }) as CSSStyleDeclaration
 
+/** a CJK fallback stand-in for the metric-face tests */
+const CJK_FACE = { url: 'gladoffice-export-font:cjk', bold: false, italic: false }
+const chooseFaces = faceChooser({ ...NO_EXPORT_FONTS, cjk: [CJK_FACE] })
 const files = (family: string, weight?: string, fontStyle?: string) =>
   chooseFaces(style(family, weight, fontStyle)).map((face) => face.url.replace(/^.*\//, ''))
 
@@ -42,7 +52,7 @@ describe('Docs PDF faces', () => {
     expect(files(`'Courier New',monospace`)[0]).toMatch(/^LiberationMono-Regular\.ttf/)
     expect(files(`'Consolas','Consolas GO',monospace`)[0]).toMatch(/^LiberationMono-Regular\.ttf/)
     expect(files(`'Segoe UI','Segoe UI GO'`)[0]).toMatch(/^LiberationSans-Regular\.ttf/)
-    expect(files(`'DengXian','Noto Sans CJK SC'`)[0]).toMatch(/^NotoSansSC-Regular\.ttf/)
+    expect(files(`'DengXian','Noto Sans CJK SC'`)[0]).toBe('gladoffice-export-font:cjk')
     // a bold face exists: no synthetic bold
     const bold = chooseFaces(style('Calibri', '700'))[0]!
     expect(bold).toMatchObject({ bold: true, italic: false })
@@ -53,15 +63,90 @@ describe('Docs PDF faces', () => {
     expect(faces.map((name) => name.replace(/\.ttf.*$/, ''))).toEqual([
       'Carlito-Regular',
       'LiberationSans-Regular',
-      'NotoSansSC-Regular',
+      'gladoffice-export-font:cjk',
     ])
     // the CJK face has no bold or italic style: the PDF draws those synthetically
     const cjk = chooseFaces(style('SimSun', '700', 'italic'))
-    expect(cjk[0]!.url).toMatch(/NotoSansSC-Regular\.ttf/)
-    expect(cjk[0]).toMatchObject({ bold: false, italic: false })
+    expect(cjk[0]).toEqual(CJK_FACE)
     // each family appears once
     const serif = files(`'Times New Roman','Liberation Serif','Georgia',serif`)
     expect(new Set(serif).size).toBe(serif.length)
+  })
+})
+
+/** A sheet holding `text` drawn in the CSS `fontFamily`. */
+function sheetWith(fontFamily: string, text: string) {
+  const sheet = document.body.appendChild(document.createElement('div'))
+  const span = sheet.appendChild(document.createElement('span'))
+  span.style.fontFamily = fontFamily
+  span.textContent = text
+  return { sheet, style: getComputedStyle(span) }
+}
+
+/** The family name inside a font file. */
+const familyOf = (bytes: Uint8Array) => fontkit.create(bytes).familyName
+
+// WOFF2 decoding and subsetting take seconds when the whole suite loads the machine
+describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
+  it('a PDF export writes GladOffice-font text as real text in that font', async () => {
+    serveOwnOrigin()
+    const { sheet, style } = sheetWith(`'Lato','Noto Sans CJK GO',sans-serif`, 'GladOffice Lato')
+    const prepared = await exportFonts([sheet], ['Lato'])
+    const faces = faceChooser(prepared.fonts)(style) as ExportFace[]
+    // the document's own face comes first, as subsets of the GladOffice Lato
+    const own = faces.filter((face) => prepared.bytes.has(face.url) && face !== faces.at(-1))
+    expect(own.length).toBeGreaterThan(0)
+    expect(faces[0]).toBe(own[0])
+    for (const face of own) {
+      expect(familyOf(prepared.bytes.get(face.url)!)).toBe('Lato')
+      expect(face.substitutes).toBeUndefined()
+    }
+  })
+
+  it('the Docs PDF CJK fallback comes from the GladOffice Noto Sans SC subsets', async () => {
+    serveOwnOrigin()
+    const { sheet, style } = sheetWith(`'SimSun','Noto Serif CJK SC',serif`, '中文导出测试')
+    const prepared = await exportFonts([sheet], ['SimSun'])
+    expect(prepared.fonts.cjk.length).toBeGreaterThan(0)
+    for (const face of prepared.fonts.cjk) {
+      const bytes = prepared.bytes.get(face.url)!
+      expect(familyOf(bytes)).toMatch(/^Noto Sans SC/)
+      // pinned to the regular weight
+      expect(weightClass(bytes)).toBe(400)
+    }
+    // together the subsets draw every character
+    const drawn = prepared.fonts.cjk.flatMap((face) => {
+      const font = fontkit.create(prepared.bytes.get(face.url)!)
+      return [...'中文导出测试'].filter((c) => font.hasGlyphForCodePoint(c.codePointAt(0)!))
+    })
+    expect(new Set(drawn)).toEqual(new Set('中文导出测试'))
+    // the CJK face stands in for the document's SimSun, which has no bytes here
+    const cjk = faceChooser(prepared.fonts)(style).find(
+      (face) => face.url === prepared.fonts.cjk[0]!.url,
+    )
+    expect((cjk as ExportFace).substitutes).toBe('SimSun')
+  })
+
+  it("an export without a font's bytes names the font in its notice", async () => {
+    serveOwnOrigin()
+    // a device font without Local Font Access, and a calibrated GladOffice name
+    const garamond = sheetWith(`'Garamond','Noto Serif CJK GO',serif`, 'Device')
+    const montserrat = sheetWith(`'Montserrat','Montserrat GO',sans-serif`, 'Calibrated')
+    const prepared = await exportFonts(
+      [garamond.sheet, montserrat.sheet],
+      ['Garamond', 'Montserrat'],
+    )
+    expect(prepared.fonts.own.size).toBe(0)
+    const choose = faceChooser(prepared.fonts)
+    expect(choose(garamond.style)[0]).toMatchObject({ substitutes: 'Garamond' })
+    expect(choose(montserrat.style)[0]).toMatchObject({ substitutes: 'Montserrat' })
+    // the export's status notice names them
+    const ui = setup()
+    rendering.substituted = ['Garamond', 'Montserrat']
+    expect(await exportPdf(ui.ctx)).toBe(true)
+    expect(ui.ctx.setStatus).toHaveBeenLastCalledWith(
+      `${t('appExportedPdf', { path: 'Quarterly Report.pdf' })} ${t('appExportPdfFontsSubstituted', { fonts: 'Garamond, Montserrat' })}`,
+    )
   })
 })
 
@@ -84,10 +169,13 @@ describe('Docs PDF pages', () => {
 
 const rendering = vi.hoisted(() => ({
   render: vi.fn<(pages: HTMLElement[], isCurrent: () => boolean) => Promise<Uint8Array>>(),
+  substituted: [] as string[],
 }))
 vi.mock('../src/web/pdf-export/render', () => ({
-  renderSheets: (pages: HTMLElement[], isCurrent: () => boolean) =>
-    rendering.render(pages, isCurrent),
+  renderSheets: async (pages: HTMLElement[], isCurrent: () => boolean) => ({
+    bytes: await rendering.render(pages, isCurrent),
+    substituted: rendering.substituted,
+  }),
 }))
 const pdfjs = vi.hoisted(() => ({ pages: 3 }))
 vi.mock('pdfjs-dist/legacy/build/pdf.mjs', () => ({
@@ -126,6 +214,7 @@ function setup(fileName = 'Quarterly Report.docx') {
     return true
   })
   rendering.render.mockReset()
+  rendering.substituted = []
   rendering.render.mockImplementation(async (pages, isCurrent) => {
     expect(isCurrent()).toBe(true)
     const pdf = await PDFDocument.create()

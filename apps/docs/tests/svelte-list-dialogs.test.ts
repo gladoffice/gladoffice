@@ -6,7 +6,6 @@ import { LANGS } from '@gladoffice/i18n'
 import type { CustomNumberingLevel, StyleInfo } from '@gladoffice/docx-engine'
 import { createCustomListDef, type NumberingContext } from '../src/renderer/numbering-actions'
 import { EMPTY_PENDING_NUMBERING } from '../src/renderer/doc-state'
-import { loadSystemFontFamilies } from '../src/renderer/system-font-cache'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
@@ -27,10 +26,6 @@ import { setMeasurementUnit } from '../src/renderer/units'
 vi.mock('react', () => {
   throw new Error('Svelte list dialogs must not load React')
 })
-vi.mock('../src/renderer/system-font-cache', () => ({
-  cachedSystemFontFamilies: () => [],
-  loadSystemFontFamilies: vi.fn(async () => ['Local Marker Font']),
-}))
 const disposers: (() => void | Promise<void>)[] = []
 afterEach(async () => {
   for (const dispose of disposers.splice(0).reverse()) await dispose()
@@ -39,6 +34,7 @@ afterEach(async () => {
   localStorage.clear()
   vi.restoreAllMocks()
   document.body.replaceChildren()
+  Reflect.deleteProperty(window, 'queryLocalFonts')
 })
 const base: CustomNumberingLevel = {
   numFmt: 'decimal',
@@ -118,6 +114,20 @@ function pick(target: HTMLElement, key: StringKey, value: string) {
   if (!option) throw new Error(`Missing option ${key}: ${value}`)
   click(option)
 }
+/** Picks the marker font through the shared picker. */
+async function pickFont(target: HTMLElement, family: string) {
+  click(
+    target.querySelector<HTMLButtonElement>(
+      `[role="combobox"][aria-label="${translate('en', 'ribbonBulletFont')}"]`,
+    )!,
+  )
+  const row = await vi.waitFor(() => {
+    const found = target.querySelector<HTMLElement>(`[data-font-family="${family}"]`)
+    expect(found).not.toBeNull()
+    return found!
+  })
+  click(row)
+}
 async function settle() {
   await Promise.resolve()
   await Promise.resolve()
@@ -168,10 +178,7 @@ it('Svelte bullet dialog preserves symbols and marker formatting at the caret le
   click(field(view.target, 'ribbonMarkerBold'))
   click(field(view.target, 'ribbonMarkerItalic'))
   pick(view.target, 'ribbonListAlignment', 'right')
-  const font = view.target.querySelector<HTMLElement>('.list-dialog-font')!
-  flushSync(() => font.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })))
-  await settle()
-  pick(view.target, 'ribbonBulletFont', 'Local Marker Font')
+  await pickFont(view.target, 'Lato')
   expect(view.target.querySelector('.list-dialog-preview-marker')?.textContent).toBe('✦')
   click(button(view.target, 'ribbonOk'))
   const [levels, picture] = view.apply.mock.calls[0]
@@ -179,7 +186,7 @@ it('Svelte bullet dialog preserves symbols and marker formatting at the caret le
   expect(levels[2]).toMatchObject({
     numFmt: 'bullet',
     lvlText: '✦',
-    font: 'Local Marker Font',
+    font: 'Lato',
     szHalfPoints: 29,
     color: 'AABBCC',
     bold: true,
@@ -510,13 +517,18 @@ it('Svelte list dialogs dismiss without applying and release pending work', asyn
   const opener = document.body.appendChild(document.createElement('button'))
   opener.focus()
   const view = bullet()
-  const fonts = deferred<readonly string[]>()
-  vi.mocked(loadSystemFontFamilies).mockReturnValueOnce(fonts.promise)
-  flushSync(() =>
-    view.target
-      .querySelector('.list-dialog-font')!
-      .dispatchEvent(new MouseEvent('mousedown', { bubbles: true })),
-  )
+  // a device font enumeration still running when the dialog goes
+  const fonts = deferred<unknown[]>()
+  Object.defineProperty(window, 'queryLocalFonts', {
+    value: () => fonts.promise,
+    configurable: true,
+  })
+  const fontField = view.target.querySelector<HTMLButtonElement>(
+    `[role="combobox"][aria-label="${translate('en', 'ribbonBulletFont')}"]`,
+  )!
+  click(fontField)
+  click(view.target.querySelector<HTMLElement>('[data-font-list-all]')!)
+  click(fontField)
   const first = view.target.querySelector('button')!
   flushSync(() =>
     first.dispatchEvent(
@@ -533,7 +545,7 @@ it('Svelte list dialogs dismiss without applying and release pending work', asyn
   click(button(view.target, 'ribbonOk'))
   expect(view.apply).not.toHaveBeenCalled()
   await view.dispose()
-  fonts.resolve(['Late font'])
+  fonts.resolve([{ family: 'Late font' }])
   await settle()
   expect(document.activeElement).toBe(opener)
 })
@@ -665,14 +677,39 @@ it('Svelte number formats retain automatic marker settings and the full format c
     onClose: vi.fn(),
     lang: 'en',
   })
-  pick(view.target, 'ribbonBulletFont', '')
+  click(view.target.querySelector<HTMLButtonElement>('.list-dialog-fontname .list-dialog-link')!)
   type(field(view.target, 'ribbonMarkerSizePt'), '')
-  click(view.target.querySelector<HTMLButtonElement>('.list-dialog-link')!)
+  click(view.target.querySelector<HTMLButtonElement>('.list-dialog-color .list-dialog-link')!)
   click(field(view.target, 'ribbonMarkerBold'))
   click(field(view.target, 'ribbonMarkerItalic'))
   for (const numFmt of LIST_NUM_FMTS) pick(view.target, 'ribbonListNumStyle', numFmt)
   click(button(view.target, 'ribbonOk'))
   expect(apply.mock.calls[0][0][0]).toEqual({ ...base, numFmt: 'none', start: 1 })
+})
+
+it('the marker font field picks through the shared picker and Automatic clears it', async () => {
+  const apply = vi.fn()
+  const view = render(DefineNumberFormatDialog, {
+    initial: { ...base, font: 'Imported Font' },
+    onApply: apply,
+    onClose: vi.fn(),
+    lang: 'en',
+  })
+  const fontField = view.target.querySelector<HTMLButtonElement>(
+    `[role="combobox"][aria-label="${translate('en', 'ribbonBulletFont')}"]`,
+  )!
+  const automatic = view.target.querySelector<HTMLButtonElement>(
+    '.list-dialog-fontname .list-dialog-link',
+  )!
+  expect(fontField.textContent).toContain('Imported Font')
+  click(automatic)
+  expect(fontField.textContent).toContain(translate('en', 'ribbonAuto'))
+  expect(automatic.disabled).toBe(true)
+  await pickFont(view.target, 'Lato')
+  expect(fontField.getAttribute('data-value')).toBe('Lato')
+  expect(document.activeElement).toBe(fontField)
+  click(button(view.target, 'ribbonOk'))
+  expect(apply.mock.calls[0][0][0]).toMatchObject({ font: 'Lato' })
 })
 
 it('Svelte list indents clears a custom tab stop when the suffix changes', () => {

@@ -98,6 +98,7 @@ export const en = {
   appExportedHtml: 'HTML exported: {path}',
   appExportedPdfMixed: 'PDF exported: {path} (mixed paper sizes, {n} groups merged by page)',
   appExportPdfCanceled: 'PDF export canceled',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: 'HTML export canceled',
   appExportingImages: 'Exporting images…',
   appExportImagesProgress: 'Exporting {count} images…',

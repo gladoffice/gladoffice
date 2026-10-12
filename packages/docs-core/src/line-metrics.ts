@@ -856,6 +856,39 @@ export function wordMetricAliasFace(font: string): string | null {
   return null
 }
 
+/**
+ * Names cssFontFamily draws with a calibrated stand-in for Word layout parity whatever
+ * is installed: the size-adjusted `* GO` aliases, the bundled real-metric subsets
+ * (Poppins, Nanum Gothic, the Korean -Che Latin) and the scaled Arabic aliases. An
+ * GladOffice font of the same name must not replace them (docs/spec/fonts.md, Docs).
+ */
+const CALIBRATED_RE = new RegExp(
+  [
+    'calibri',
+    'aptos',
+    'berlin sans fb demi',
+    'consolas',
+    'century gothic',
+    'lucida handwriting',
+    'nunito',
+    'poppins',
+    MONTSERRAT_FAMILY_RE.source,
+    'meiryo|メイリオ',
+    '^ms (?:ui )?p?(?:gothic|ゴシック|mincho|明朝)$',
+    'dengxian|等线',
+    'p?mingliu|細明體',
+    'nanum ?gothic|나눔 ?고딕',
+    '(?:batang|gulim|dotum|gungsuh) ?che\\b|(?:바탕|굴림|돋움|궁서)체',
+    '^noto (?:naskh|sans) arabic$',
+    '\\b(?:traditional|simplified) arabic\\b',
+  ].join('|'),
+)
+
+export function hasCalibratedAlias(font: string): boolean {
+  const f = font.normalize('NFKC').trim().toLowerCase()
+  return SEGOE_UI_TEXT_RE.test(f) || CALIBRATED_RE.test(f)
+}
+
 export function cssFontFamily(font: string, followAltName = true): string {
   const f = font.toLowerCase()
   const chain = (...families: string[]) =>

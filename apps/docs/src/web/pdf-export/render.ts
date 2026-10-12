@@ -18,7 +18,8 @@ import {
   subsetter,
   type Word,
 } from '@gladoffice/pdf-text'
-import { CJK_FACE_URL, chooseFaces } from './faces'
+import { cjkSubsets, exportFonts } from './export-fonts'
+import { faceChooser, type ExportFace } from './faces'
 import { pictureFontCss } from './picture-fonts'
 import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
 
@@ -30,14 +31,23 @@ export class PdfExportCancelled extends Error {
   }
 }
 
+/** A rendered PDF and the document families drawn in another face for want of bytes. */
+export interface RenderedPdf {
+  bytes: Uint8Array
+  substituted: string[]
+}
+
 /**
  * Renders `sheets` (laid out in one pagination preview) into PDF bytes. `isCurrent` is
  * checked between pages; once it fails the export stops with `PdfExportCancelled`.
+ * `documentFamilies` are the font names the document uses: those the sheets draw get
+ * their own faces when their bytes are available, else they are reported.
  */
 export async function renderSheets(
   sheets: readonly HTMLElement[],
   isCurrent: () => boolean,
-): Promise<Uint8Array> {
+  documentFamilies: readonly string[] = [],
+): Promise<RenderedPdf> {
   const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
   if (!preview) throw new PdfExportCancelled()
   const check = () => {
@@ -45,10 +55,14 @@ export async function renderSheets(
   }
   const pdf = await PDFDocument.create()
   pdf.registerFontkit(await loadFontkit())
-  const load = faceLoader()
+  // the document's own faces and the CJK fallback, from sfntBytes
+  const prepared = await exportFonts(sheets, documentFamilies)
+  check()
+  const chooseFaces = faceChooser(prepared.fonts)
+  const load = faceLoader(async (url) => prepared.bytes.get(url) ?? (await fetchFace(url)))
   const subset = subsetter(fetchSubsetWasm)
   // one font stylesheet for every page picture, cut to the document's characters
-  const fontCss = await pictureFontCss(sheets, load, subset, CJK_FACE_URL)
+  const fontCss = await pictureFontCss(sheets, load, subset, cjkSubsets)
   check()
   const font = fontCss ? { cssText: fontCss } : (false as const)
   const drawn: { page: PDFPage; words: Word[]; pxToPt: number }[] = []
@@ -78,7 +92,18 @@ export async function renderSheets(
   const faces = await embedFaces(pdf, all, load, subset)
   for (const { page, words, pxToPt } of drawn) await drawWords(page, words, pxToPt, faces)
   check()
-  return pdf.save()
+  const substituted = new Set<string>()
+  for (const word of all) {
+    const name = (word.face as ExportFace).substitutes
+    if (name) substituted.add(name)
+  }
+  return { bytes: await pdf.save(), substituted: [...substituted] }
+}
+
+/** A face file of our own origin. */
+async function fetchFace(url: string): Promise<Uint8Array | null> {
+  const response = await fetch(new URL(url, document.baseURI))
+  return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }
 
 /** modern-screenshot fetches only our own origin (fonts, blob: and data: pictures). */

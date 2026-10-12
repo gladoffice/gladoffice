@@ -102,6 +102,7 @@ export const ru = {
   appExportedPdfMixed:
     'PDF экспортирован: {path} (смешанные форматы бумаги, {n} групп объединено по страницам)',
   appExportPdfCanceled: 'Экспорт PDF отменен',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: 'Экспорт HTML отменен',
   appExportingImages: 'Экспорт изображений…',
   appExportImagesProgress: 'Экспорт {count} изображений…',

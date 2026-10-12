@@ -8,8 +8,11 @@
  * each face cut by hb-subset to the characters the document holds. The text the PDF
  * draws is hidden in the picture, but it still lays out there, so its faces keep their
  * metrics; WOFF2 faces (which hb-subset cannot read) are left out unless they draw
- * non-Latin characters, and the large CJK ones are replaced by the Noto Sans SC subset.
+ * non-Latin characters, and the large CJK ones are replaced by subsets of the GladOffice
+ * Noto Sans SC, one rule per subset with the characters it draws as its unicode-range.
+ * A face whose unicode-range holds none of the document's characters is never read.
  */
+import { inRange, type SfntFace } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
 
 /** Characters every picture may draw beyond the sheets' text: list markers, numbers. */
@@ -26,12 +29,18 @@ const familyName = (value: string) =>
     .replace(/^["']|["']$/g, '')
     .toLowerCase()
 
+/** A face source of a picture rule; `range` gives it a rule of its own. */
+interface PictureSource {
+  src: string
+  range?: string
+}
+
 /** The @font-face CSS shared by every page picture of `sheets`. */
 export async function pictureFontCss(
   sheets: readonly HTMLElement[],
   load: FaceLoader,
   subset: Subsetter,
-  cjkUrl: string,
+  cjk: (text: string) => Promise<SfntFace[] | null>,
 ): Promise<string> {
   const doc = sheets[0]?.ownerDocument
   const view = doc?.defaultView
@@ -52,41 +61,64 @@ export async function pictureFontCss(
   const out: string[] = []
   for (const rule of fontFaceRules(doc)) {
     if (!families.has(familyName(rule.style.getPropertyValue('font-family')))) continue
-    const base = rule.parentStyleSheet?.href ?? doc.baseURI
-    const sources: string[] = []
-    for (const match of rule.style.getPropertyValue('src').matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
-      const source = await pictureFace(new URL(match[2]!, base).href, text, load, subset, cjkUrl)
-      if (source) sources.push(source)
+    const range = rule.style.getPropertyValue('unicode-range')
+    if (range) {
+      const covers = inRange(range)
+      if (!text.some((char) => covers(char.codePointAt(0)!))) continue
     }
-    if (sources.length === 0) continue
-    const descriptors = Array.from(rule.style, (name) =>
-      name === 'src' ? `src:${sources.join(',')}` : `${name}:${rule.style.getPropertyValue(name)}`,
-    )
-    out.push(`@font-face{${descriptors.join(';')}}`)
+    const base = rule.parentStyleSheet?.href ?? doc.baseURI
+    const sources: PictureSource[] = []
+    for (const match of rule.style.getPropertyValue('src').matchAll(/url\((['"]?)([^'")]+)\1\)/g))
+      sources.push(...(await pictureFace(new URL(match[2]!, base).href, text, load, subset, cjk)))
+    const rest = (src: string, range?: string) =>
+      Array.from(rule.style, (name) =>
+        name === 'src'
+          ? `src:${src}`
+          : name === 'unicode-range' && range
+            ? ''
+            : `${name}:${rule.style.getPropertyValue(name)}`,
+      )
+        .concat(range ? [`unicode-range:${range}`] : [])
+        .filter(Boolean)
+        .join(';')
+    const plain = sources.filter((source) => !source.range)
+    if (plain.length) out.push(`@font-face{${rest(plain.map((source) => source.src).join(','))}}`)
+    for (const source of sources)
+      if (source.range) out.push(`@font-face{${rest(source.src, source.range)}}`)
   }
   return out.join('\n')
 }
 
-/** One face as a CSS source (`url(data:…) format(…)`), or null when no character of the document needs it. */
+/**
+ * One face as CSS sources (`url(data:…) format(…)`): none when no character of the
+ * document needs it, the CJK fallback's subsets (each with its range) for a large face.
+ */
 async function pictureFace(
   url: string,
   text: string[],
   load: FaceLoader,
   subset: Subsetter,
-  cjkUrl: string,
-): Promise<string | null> {
+  cjk: (text: string) => Promise<SfntFace[] | null>,
+): Promise<PictureSource[]> {
   const face = await load({ url, bold: false, italic: false })
-  if (!face) return null
+  if (!face) return []
   const covered = text.filter((char) => face.has(char.codePointAt(0)!))
-  if (covered.length === 0) return null
-  if (isSfnt(face.bytes)) return truetype(await subset.subset(face.bytes, covered.join('')))
-  if (!covered.some((char) => char.codePointAt(0)! >= 0x250)) return null
+  if (covered.length === 0) return []
+  if (isSfnt(face.bytes))
+    return [{ src: truetype(await subset.subset(face.bytes, covered.join(''))) }]
+  if (!covered.some((char) => char.codePointAt(0)! >= 0x250)) return []
   if (face.bytes.length >= LARGE_FACE) {
-    const cjk = await load({ url: cjkUrl, bold: false, italic: false })
-    if (cjk && covered.every((char) => cjk.has(char.codePointAt(0)!)))
-      return truetype(await subset.subset(cjk.bytes, covered.join('')))
+    const faces = await cjk(covered.join(''))
+    const drawn = new Set(faces?.flatMap((f) => [...f.text]))
+    if (faces && covered.every((char) => drawn.has(char)))
+      return faces.map((f) => ({ src: truetype(f.bytes), range: unicodeRange(f.text) }))
   }
-  return `url(data:font/woff2;base64,${base64(face.bytes)}) format("woff2")`
+  return [{ src: `url(data:font/woff2;base64,${base64(face.bytes)}) format("woff2")` }]
+}
+
+/** The characters of `text` as a unicode-range value. */
+function unicodeRange(text: string): string {
+  return [...new Set(text)].map((char) => `U+${char.codePointAt(0)!.toString(16)}`).join(',')
 }
 
 function truetype(bytes: Uint8Array): string {
