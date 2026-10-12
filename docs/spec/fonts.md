@@ -126,7 +126,20 @@ script fallbacks).
   - Its CJK fallback uses the GladOffice Noto Sans SC, TC and JP families through
     `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted.
     `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay until an GladOffice family covers
-    them.
+    them; they too are embedded only as subsets (HarfBuzz, as `sfntBytes` does).
+  - PDFium embeds one font program per PDF font, and the files of an GladOffice family
+    cannot be merged, so each file the text touches is its own PDF font: text that
+    spans files is drawn as consecutive text objects, one per file. Each file's subset
+    grows with the characters asked of it; a grown subset is a new PDF font, so text
+    already on the page keeps the one it was drawn with and only the grown file is
+    embedded again.
+  - The subsets are prepared before an edit applies (picking a family, typing,
+    re-wrapping). An existing text object keeps its own embedded font for the glyphs
+    that font has; the rest come from the run's family when it is an GladOffice font or an
+    installed one the user has listed, else from the fallbacks.
+  - A device font that cannot be read (Local Font Access not granted) or whose license
+    forbids embedding is drawn in the nearest standard PDF font, and a notice names it.
+    Picking a font never asks for Local Font Access; only the picker's own row does.
 
 Acceptance:
 
