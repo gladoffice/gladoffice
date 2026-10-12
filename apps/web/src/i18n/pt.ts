@@ -193,4 +193,15 @@ export default {
   agentDockLoadFailed: 'Não foi possível carregar o assistente de IA: {error}',
   agentLaunchFailed: 'O assistente de IA não conseguiu iniciar esta ação. Tente novamente.',
   agentNewChat: 'Novo chat',
+  errorPermissionDenied:
+    'O navegador negou a permissão. Seu documento continua aberto; permita o acesso ou use Salvar como.',
+  errorStorageFull:
+    'O armazenamento do navegador está cheio. Baixe seu documento antes de limpar o armazenamento ou fechar esta guia.',
+  errorStorageUnavailable:
+    'Este navegador não consegue abrir o armazenamento local, então os documentos não poderão ser recuperados depois que a guia for fechada.',
+  errorStorageBlocked:
+    'Outra guia do GladOffice está bloqueando uma atualização do armazenamento. Feche essa guia e tente novamente.',
+  errorUnsupported: 'Este navegador não oferece suporte a esta ação.',
+  errorWrongExtension:
+    'Escolha um nome de arquivo terminado em .{extension}. Alterar a extensão não converte o arquivo.',
 } satisfies ShellStrings

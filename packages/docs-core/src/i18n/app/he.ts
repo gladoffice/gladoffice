@@ -509,11 +509,11 @@ export const he = {
   appDocsClosed: 'מסמך זה סגור.',
   appDocsSaveAsUnsupported: 'Docs אינו יכול לשמור בפורמט {format}.',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'המסמך השתנה במהלך השמירה. שמור שוב.',
+  appDocsSaveNotReady: 'המסמך עדיין לא מוכן לשמירה.',
+  appDocsFormatMismatch: 'שם הקובץ מציין {format}, אך התוכן שלו בתבנית Word אחרת.',
+  appDocsInvalidPackage: 'קובץ Word זה פגום או שאינו קובץ Word.',
+  appDocsConversionFailed: 'לא ניתן היה להמיר את המסמך. פרטים: {details}',
+  appDocsConverterBadOutput: 'ממיר המסמכים לא החזיר קובץ {format} שמיש.',
   appExportNoPages: 'בתצוגה המקדימה של העמודים אין עמודים לייצוא.',
 } satisfies Record<keyof typeof zh, string>

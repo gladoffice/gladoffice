@@ -191,4 +191,15 @@ export default {
   agentDockLoadFailed: 'Asisten AI tidak dapat dimuat: {error}',
   agentLaunchFailed: 'Asisten AI tidak dapat memulai tindakan ini. Coba lagi.',
   agentNewChat: 'Obrolan baru',
+  errorPermissionDenied:
+    'Browser menolak izin. Dokumen Anda masih terbuka; izinkan akses atau gunakan Simpan Sebagai.',
+  errorStorageFull:
+    'Penyimpanan browser penuh. Unduh dokumen Anda sebelum mengosongkan penyimpanan atau menutup tab ini.',
+  errorStorageUnavailable:
+    'Browser ini tidak dapat membuka penyimpanan lokal, sehingga dokumen tidak dapat dipulihkan setelah tab ditutup.',
+  errorStorageBlocked:
+    'Tab GladOffice lain sedang memblokir pembaruan penyimpanan. Tutup tab tersebut lalu coba lagi.',
+  errorUnsupported: 'Browser ini tidak mendukung tindakan ini.',
+  errorWrongExtension:
+    'Pilih nama file yang diakhiri dengan .{extension}. Mengubah ekstensi tidak mengonversi file.',
 } satisfies ShellStrings

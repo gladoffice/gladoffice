@@ -534,11 +534,14 @@ export const de = {
   appDocsClosed: 'Dieses Dokument ist geschlossen.',
   appDocsSaveAsUnsupported: 'Docs kann nicht als {format} speichern.',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving:
+    'Das Dokument wurde während des Speicherns geändert. Speichern Sie erneut.',
+  appDocsSaveNotReady: 'Das Dokument ist noch nicht bereit zum Speichern.',
+  appDocsFormatMismatch:
+    'Der Dateiname gibt {format} an, der Inhalt ist jedoch ein anderes Word-Format.',
+  appDocsInvalidPackage: 'Diese Word-Datei ist beschädigt oder keine Word-Datei.',
+  appDocsConversionFailed: 'Das Dokument konnte nicht konvertiert werden. Details: {details}',
+  appDocsConverterBadOutput:
+    'Der Dokumentkonverter hat keine verwendbare {format}-Datei zurückgegeben.',
   appExportNoPages: 'Die Seitenvorschau enthält keine Seiten zum Exportieren.',
 } satisfies Record<keyof typeof zh, string>

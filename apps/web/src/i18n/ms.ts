@@ -192,4 +192,15 @@ export default {
   agentDockLoadFailed: 'Pembantu AI tidak dapat dimuatkan: {error}',
   agentLaunchFailed: 'Pembantu AI tidak dapat memulakan tindakan ini. Cuba lagi.',
   agentNewChat: 'Sembang baharu',
+  errorPermissionDenied:
+    'Pelayar menolak kebenaran. Dokumen anda masih terbuka; benarkan akses atau gunakan Simpan Sebagai.',
+  errorStorageFull:
+    'Storan pelayar penuh. Muat turun dokumen anda sebelum mengosongkan storan atau menutup tab ini.',
+  errorStorageUnavailable:
+    'Pelayar ini tidak dapat membuka storan setempat, jadi dokumen tidak dapat dipulihkan selepas tab ditutup.',
+  errorStorageBlocked:
+    'Tab GladOffice yang lain menyekat kemas kini storan. Tutup tab itu dan cuba lagi.',
+  errorUnsupported: 'Pelayar ini tidak menyokong tindakan ini.',
+  errorWrongExtension:
+    'Pilih nama fail yang berakhir dengan .{extension}. Menukar sambungan tidak menukar format fail.',
 } satisfies ShellStrings

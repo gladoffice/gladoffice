@@ -524,11 +524,13 @@ export const ms = {
   appDocsClosed: 'Dokumen ini telah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'Dokumen berubah semasa disimpan. Simpan semula.',
+  appDocsSaveNotReady: 'Dokumen belum sedia untuk disimpan.',
+  appDocsFormatMismatch:
+    'Nama fail menyatakan {format}, tetapi kandungannya ialah format Word yang lain.',
+  appDocsInvalidPackage: 'Fail Word ini rosak atau bukan fail Word.',
+  appDocsConversionFailed: 'Dokumen tidak dapat ditukar. Butiran: {details}',
+  appDocsConverterBadOutput:
+    'Penukar dokumen tidak memulangkan fail {format} yang boleh digunakan.',
   appExportNoPages: 'Pratonton halaman tidak mempunyai halaman untuk dieksport.',
 } satisfies Record<keyof typeof zh, string>

@@ -521,11 +521,11 @@ export const cs = {
   appDocsClosed: 'Tento dokument je zavřený.',
   appDocsSaveAsUnsupported: 'Docs nedokáže uložit jako {format}.',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'Dokument se během ukládání změnil. Uložte jej znovu.',
+  appDocsSaveNotReady: 'Dokument ještě není připraven k uložení.',
+  appDocsFormatMismatch: 'Název souboru uvádí {format}, ale obsah je v jiném formátu Wordu.',
+  appDocsInvalidPackage: 'Tento soubor Wordu je poškozený nebo to není soubor Wordu.',
+  appDocsConversionFailed: 'Dokument se nepodařilo převést. Podrobnosti: {details}',
+  appDocsConverterBadOutput: 'Převodník dokumentů nevrátil použitelný soubor {format}.',
   appExportNoPages: 'Náhled stránek neobsahuje žádné stránky k exportu.',
 } satisfies Record<keyof typeof zh, string>

@@ -516,11 +516,11 @@ export const th = {
   appDocsClosed: 'เอกสารนี้ถูกปิดแล้ว',
   appDocsSaveAsUnsupported: 'Docs ไม่สามารถบันทึกเป็น {format} ได้',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'เอกสารมีการเปลี่ยนแปลงระหว่างบันทึก โปรดบันทึกอีกครั้ง',
+  appDocsSaveNotReady: 'เอกสารยังไม่พร้อมสำหรับการบันทึก',
+  appDocsFormatMismatch: 'ชื่อไฟล์ระบุเป็น {format} แต่เนื้อหาเป็นรูปแบบ Word อื่น',
+  appDocsInvalidPackage: 'ไฟล์ Word นี้เสียหายหรือไม่ใช่ไฟล์ Word',
+  appDocsConversionFailed: 'ไม่สามารถแปลงเอกสารได้ รายละเอียด: {details}',
+  appDocsConverterBadOutput: 'ตัวแปลงเอกสารไม่ได้ส่งคืนไฟล์ {format} ที่ใช้งานได้',
   appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
 } satisfies Record<keyof typeof zh, string>

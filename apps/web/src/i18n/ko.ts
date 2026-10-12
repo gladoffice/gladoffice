@@ -191,4 +191,15 @@ export default {
   agentDockLoadFailed: 'AI 어시스턴트를 불러올 수 없습니다: {error}',
   agentLaunchFailed: 'AI 어시스턴트가 이 작업을 시작할 수 없습니다. 다시 시도하세요.',
   agentNewChat: '새 채팅',
+  errorPermissionDenied:
+    '브라우저에서 권한을 거부했습니다. 문서는 계속 열려 있습니다. 액세스를 허용하거나 다른 이름으로 저장을 사용하세요.',
+  errorStorageFull:
+    '브라우저 저장소가 가득 찼습니다. 저장소를 비우거나 이 탭을 닫기 전에 문서를 다운로드하세요.',
+  errorStorageUnavailable:
+    '이 브라우저에서는 로컬 저장소를 열 수 없으므로 탭을 닫으면 문서를 복구할 수 없습니다.',
+  errorStorageBlocked:
+    '다른 GladOffice 탭이 저장소 업데이트를 차단하고 있습니다. 해당 탭을 닫고 다시 시도하세요.',
+  errorUnsupported: '이 브라우저는 이 작업을 지원하지 않습니다.',
+  errorWrongExtension:
+    '파일 이름을 .{extension}(으)로 끝나게 지정하세요. 확장명을 바꿔도 파일이 변환되지는 않습니다.',
 } satisfies ShellStrings

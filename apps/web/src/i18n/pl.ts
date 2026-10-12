@@ -191,4 +191,15 @@ export default {
   agentDockLoadFailed: 'Nie udało się wczytać asystenta AI: {error}',
   agentLaunchFailed: 'Asystent AI nie mógł rozpocząć tej czynności. Spróbuj ponownie.',
   agentNewChat: 'Nowy czat',
+  errorPermissionDenied:
+    'Przeglądarka odmówiła uprawnień. Dokument jest nadal otwarty; zezwól na dostęp lub użyj opcji Zapisz jako.',
+  errorStorageFull:
+    'Pamięć przeglądarki jest pełna. Pobierz dokument, zanim wyczyścisz pamięć lub zamkniesz tę kartę.',
+  errorStorageUnavailable:
+    'Ta przeglądarka nie może otworzyć pamięci lokalnej, więc po zamknięciu karty nie będzie można odzyskać dokumentów.',
+  errorStorageBlocked:
+    'Inna karta GladOffice blokuje aktualizację pamięci. Zamknij tę kartę i spróbuj ponownie.',
+  errorUnsupported: 'Ta przeglądarka nie obsługuje tej akcji.',
+  errorWrongExtension:
+    'Wybierz nazwę pliku kończącą się na .{extension}. Zmiana rozszerzenia nie konwertuje pliku.',
 } satisfies ShellStrings

@@ -180,4 +180,10 @@ export default {
   agentDockLoadFailed: '无法加载 AI 助手：{error}',
   agentLaunchFailed: 'AI 助手无法启动此操作。请重试。',
   agentNewChat: '新对话',
+  errorPermissionDenied: '浏览器拒绝了权限。文档仍处于打开状态，请允许访问或使用“另存为”。',
+  errorStorageFull: '浏览器存储空间已满。请先下载文档，再清除存储或关闭此标签页。',
+  errorStorageUnavailable: '此浏览器无法打开本地存储，因此标签页关闭后将无法恢复文档。',
+  errorStorageBlocked: '另一个 GladOffice 标签页正在阻止存储更新。请关闭该标签页后重试。',
+  errorUnsupported: '此浏览器不支持该操作。',
+  errorWrongExtension: '请选择以 .{extension} 结尾的文件名。更改扩展名不会转换文件。',
 } satisfies ShellStrings

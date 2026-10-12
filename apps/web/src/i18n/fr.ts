@@ -196,4 +196,15 @@ export default {
   agentDockLoadFailed: 'Impossible de charger l’assistant IA : {error}',
   agentLaunchFailed: 'L’assistant IA n’a pas pu lancer cette action. Réessayez.',
   agentNewChat: 'Nouvelle conversation',
+  errorPermissionDenied:
+    'Le navigateur a refusé l’autorisation. Votre document reste ouvert ; autorisez l’accès ou utilisez Enregistrer sous.',
+  errorStorageFull:
+    'Le stockage du navigateur est plein. Téléchargez votre document avant de vider le stockage ou de fermer cet onglet.',
+  errorStorageUnavailable:
+    'Ce navigateur ne peut pas ouvrir le stockage local : les documents ne pourront pas être récupérés après la fermeture de l’onglet.',
+  errorStorageBlocked:
+    'Un autre onglet GladOffice bloque une mise à jour du stockage. Fermez cet onglet et réessayez.',
+  errorUnsupported: 'Ce navigateur ne prend pas en charge cette action.',
+  errorWrongExtension:
+    'Choisissez un nom de fichier se terminant par .{extension}. Changer l’extension ne convertit pas le fichier.',
 } satisfies ShellStrings

@@ -192,4 +192,15 @@ export default {
   agentDockLoadFailed: 'AI アシスタントを読み込めませんでした: {error}',
   agentLaunchFailed: 'AI アシスタントがこの操作を開始できませんでした。もう一度お試しください。',
   agentNewChat: '新しいチャット',
+  errorPermissionDenied:
+    'ブラウザーがアクセス許可を拒否しました。ドキュメントは開いたままです。アクセスを許可するか、名前を付けて保存を使用してください。',
+  errorStorageFull:
+    'ブラウザーのストレージがいっぱいです。ストレージを消去するかこのタブを閉じる前に、ドキュメントをダウンロードしてください。',
+  errorStorageUnavailable:
+    'このブラウザーではローカルストレージを開けないため、タブを閉じるとドキュメントを復元できません。',
+  errorStorageBlocked:
+    '別の GladOffice タブがストレージの更新をブロックしています。そのタブを閉じてから、もう一度お試しください。',
+  errorUnsupported: 'このブラウザーはこの操作に対応していません。',
+  errorWrongExtension:
+    'ファイル名は .{extension} で終わるようにしてください。拡張子を変更してもファイルは変換されません。',
 } satisfies ShellStrings

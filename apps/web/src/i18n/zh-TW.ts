@@ -180,4 +180,10 @@ export default {
   agentDockLoadFailed: '無法載入 AI 助理：{error}',
   agentLaunchFailed: 'AI 助理無法啟動此操作。請再試一次。',
   agentNewChat: '新對話',
+  errorPermissionDenied: '瀏覽器拒絕了權限。文件仍保持開啟，請允許存取或使用「另存新檔」。',
+  errorStorageFull: '瀏覽器儲存空間已滿。請先下載文件，再清除儲存空間或關閉此分頁。',
+  errorStorageUnavailable: '此瀏覽器無法開啟本機儲存空間，因此分頁關閉後將無法復原文件。',
+  errorStorageBlocked: '另一個 GladOffice 分頁正在封鎖儲存空間更新。請關閉該分頁後再試一次。',
+  errorUnsupported: '此瀏覽器不支援此動作。',
+  errorWrongExtension: '請選擇以 .{extension} 結尾的檔案名稱。變更副檔名並不會轉換檔案。',
 } satisfies ShellStrings

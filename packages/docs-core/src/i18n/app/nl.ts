@@ -530,11 +530,13 @@ export const nl = {
   appDocsClosed: 'Dit document is gesloten.',
   appDocsSaveAsUnsupported: 'Docs kan niet opslaan als {format}.',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'Het document is gewijzigd tijdens het opslaan. Sla opnieuw op.',
+  appDocsSaveNotReady: 'Het document is nog niet klaar om te worden opgeslagen.',
+  appDocsFormatMismatch:
+    'De bestandsnaam geeft {format} aan, maar de inhoud heeft een andere Word-indeling.',
+  appDocsInvalidPackage: 'Dit Word-bestand is beschadigd of is geen Word-bestand.',
+  appDocsConversionFailed: 'Het document kon niet worden geconverteerd. Details: {details}',
+  appDocsConverterBadOutput:
+    'De documentconverter heeft geen bruikbaar {format}-bestand geretourneerd.',
   appExportNoPages: 'Het paginavoorbeeld bevat geen pagina’s om te exporteren.',
 } satisfies Record<keyof typeof zh, string>

@@ -529,11 +529,11 @@ export const zh = {
   appDocsClosed: '此文档已关闭。',
   appDocsSaveAsUnsupported: 'Docs 无法另存为 {format}。',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: '保存时文档已更改。请重新保存。',
+  appDocsSaveNotReady: '文档尚未准备好保存。',
+  appDocsFormatMismatch: '文件名显示为 {format}，但其内容是另一种 Word 格式。',
+  appDocsInvalidPackage: '此 Word 文件已损坏，或不是 Word 文件。',
+  appDocsConversionFailed: '无法转换文档。详细信息：{details}',
+  appDocsConverterBadOutput: '文档转换器没有返回可用的 {format} 文件。',
   appExportNoPages: '页面预览中没有可导出的页面。',
 }

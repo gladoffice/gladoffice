@@ -517,11 +517,12 @@ export const vi = {
   appDocsClosed: 'Tài liệu này đã đóng.',
   appDocsSaveAsUnsupported: 'Docs không thể lưu dưới dạng {format}.',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'Tài liệu đã thay đổi trong khi lưu. Hãy lưu lại.',
+  appDocsSaveNotReady: 'Tài liệu chưa sẵn sàng để lưu.',
+  appDocsFormatMismatch:
+    'Tên tệp cho biết định dạng {format}, nhưng nội dung lại là một định dạng Word khác.',
+  appDocsInvalidPackage: 'Tệp Word này bị hỏng hoặc không phải là tệp Word.',
+  appDocsConversionFailed: 'Không thể chuyển đổi tài liệu. Chi tiết: {details}',
+  appDocsConverterBadOutput: 'Trình chuyển đổi tài liệu không trả về tệp {format} dùng được.',
   appExportNoPages: 'Bản xem trước trang không có trang nào để xuất.',
 } satisfies Record<keyof typeof zh, string>

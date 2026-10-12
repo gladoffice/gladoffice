@@ -546,11 +546,12 @@ export const ja = {
   appDocsClosed: 'このドキュメントは閉じられています。',
   appDocsSaveAsUnsupported: 'Docs では {format} として保存できません。',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: '保存中にドキュメントが変更されました。もう一度保存してください。',
+  appDocsSaveNotReady: 'ドキュメントはまだ保存できる状態ではありません。',
+  appDocsFormatMismatch: 'ファイル名は {format} ですが、内容は別の Word 形式です。',
+  appDocsInvalidPackage: 'この Word ファイルは破損しているか、Word ファイルではありません。',
+  appDocsConversionFailed: 'ドキュメントを変換できませんでした。詳細：{details}',
+  appDocsConverterBadOutput:
+    'ドキュメント コンバーターが使用可能な {format} ファイルを返しませんでした。',
   appExportNoPages: 'ページプレビューにエクスポートできるページがありません。',
 } satisfies Record<keyof typeof zh, string>

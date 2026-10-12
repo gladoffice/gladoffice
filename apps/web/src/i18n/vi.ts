@@ -190,4 +190,15 @@ export default {
   agentDockLoadFailed: 'Không tải được trợ lý AI: {error}',
   agentLaunchFailed: 'Trợ lý AI không thể bắt đầu thao tác này. Hãy thử lại.',
   agentNewChat: 'Cuộc trò chuyện mới',
+  errorPermissionDenied:
+    'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu thành.',
+  errorStorageFull:
+    'Bộ nhớ của trình duyệt đã đầy. Hãy tải tài liệu xuống trước khi xóa bộ nhớ hoặc đóng thẻ này.',
+  errorStorageUnavailable:
+    'Trình duyệt này không thể mở bộ nhớ cục bộ nên không thể khôi phục tài liệu sau khi đóng thẻ.',
+  errorStorageBlocked:
+    'Một thẻ GladOffice khác đang chặn việc cập nhật bộ nhớ. Hãy đóng thẻ đó rồi thử lại.',
+  errorUnsupported: 'Trình duyệt này không hỗ trợ thao tác này.',
+  errorWrongExtension:
+    'Hãy chọn tên tệp kết thúc bằng .{extension}. Việc đổi phần mở rộng không chuyển đổi tệp.',
 } satisfies ShellStrings

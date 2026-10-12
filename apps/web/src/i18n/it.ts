@@ -192,4 +192,15 @@ export default {
   agentDockLoadFailed: 'Impossibile caricare l’assistente IA: {error}',
   agentLaunchFailed: 'L’assistente IA non è riuscito ad avviare questa azione. Riprova.',
   agentNewChat: 'Nuova chat',
+  errorPermissionDenied:
+    'Il browser ha negato l’autorizzazione. Il documento è ancora aperto: consenti l’accesso o usa Salva con nome.',
+  errorStorageFull:
+    'L’archiviazione del browser è piena. Scarica il documento prima di svuotare l’archiviazione o chiudere questa scheda.',
+  errorStorageUnavailable:
+    'Questo browser non può aprire l’archiviazione locale, quindi i documenti non potranno essere recuperati dopo la chiusura della scheda.',
+  errorStorageBlocked:
+    'Un’altra scheda di GladOffice sta bloccando un aggiornamento dell’archiviazione. Chiudi quella scheda e riprova.',
+  errorUnsupported: 'Questo browser non supporta questa azione.',
+  errorWrongExtension:
+    'Scegli un nome file che termini con .{extension}. Cambiare l’estensione non converte il file.',
 } satisfies ShellStrings

@@ -184,4 +184,12 @@ export default {
   agentDockLoadFailed: 'לא ניתן לטעון את עוזר ה-AI: {error}',
   agentLaunchFailed: 'עוזר ה-AI לא הצליח להתחיל את הפעולה. יש לנסות שוב.',
   agentNewChat: 'שיחה חדשה',
+  errorPermissionDenied:
+    'הדפדפן דחה את ההרשאה. המסמך שלך עדיין פתוח; אפשר גישה או השתמש ב״שמירה בשם״.',
+  errorStorageFull: 'אחסון הדפדפן מלא. הורד את המסמך לפני שתנקה את האחסון או תסגור את הלשונית הזו.',
+  errorStorageUnavailable:
+    'דפדפן זה אינו יכול לפתוח אחסון מקומי, ולכן לא ניתן יהיה לשחזר מסמכים לאחר סגירת הלשונית.',
+  errorStorageBlocked: 'לשונית GladOffice אחרת חוסמת עדכון של האחסון. סגור את הלשונית הזו ונסה שוב.',
+  errorUnsupported: 'דפדפן זה אינו תומך בפעולה זו.',
+  errorWrongExtension: 'בחר שם קובץ שמסתיים ב-.{extension}. שינוי הסיומת אינו ממיר את הקובץ.',
 } satisfies ShellStrings

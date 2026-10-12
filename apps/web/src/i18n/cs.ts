@@ -191,4 +191,15 @@ export default {
   agentDockLoadFailed: 'Asistenta AI se nepodařilo načíst: {error}',
   agentLaunchFailed: 'Asistent AI tuto akci nemohl spustit. Zkuste to znovu.',
   agentNewChat: 'Nový chat',
+  errorPermissionDenied:
+    'Prohlížeč odepřel oprávnění. Dokument zůstává otevřený; povolte přístup nebo použijte Uložit jako.',
+  errorStorageFull:
+    'Úložiště prohlížeče je plné. Než úložiště vymažete nebo tuto kartu zavřete, stáhněte si dokument.',
+  errorStorageUnavailable:
+    'Tento prohlížeč nemůže otevřít místní úložiště, takže dokumenty nelze po zavření karty obnovit.',
+  errorStorageBlocked:
+    'Jiná karta GladOffice blokuje aktualizaci úložiště. Zavřete tuto kartu a zkuste to znovu.',
+  errorUnsupported: 'Tento prohlížeč tuto akci nepodporuje.',
+  errorWrongExtension:
+    'Zvolte název souboru končící na .{extension}. Změna přípony soubor nepřevede.',
 } satisfies ShellStrings

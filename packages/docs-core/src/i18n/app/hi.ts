@@ -520,11 +520,12 @@ export const hi = {
   appDocsClosed: 'यह दस्तावेज़ बंद है।',
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'सहेजते समय दस्तावेज़ बदल गया। फिर से सहेजें।',
+  appDocsSaveNotReady: 'दस्तावेज़ अभी सहेजने के लिए तैयार नहीं है।',
+  appDocsFormatMismatch:
+    'फ़ाइल नाम में {format} लिखा है, लेकिन इसकी सामग्री किसी दूसरे Word फ़ॉर्मैट में है।',
+  appDocsInvalidPackage: 'यह Word फ़ाइल क्षतिग्रस्त है या Word फ़ाइल नहीं है।',
+  appDocsConversionFailed: 'दस्तावेज़ परिवर्तित नहीं किया जा सका। विवरण: {details}',
+  appDocsConverterBadOutput: 'दस्तावेज़ कन्वर्टर ने उपयोग के योग्य {format} फ़ाइल नहीं लौटाई।',
   appExportNoPages: 'पेज पूर्वावलोकन में निर्यात करने के लिए कोई पेज नहीं है।',
 } satisfies Record<keyof typeof zh, string>

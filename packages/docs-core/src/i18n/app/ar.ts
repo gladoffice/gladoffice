@@ -513,11 +513,11 @@ export const ar = {
   appDocsClosed: 'هذا المستند مغلق.',
   appDocsSaveAsUnsupported: 'لا يستطيع Docs الحفظ بصيغة {format}.',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: 'تغيّر المستند أثناء الحفظ. احفظه مرة أخرى.',
+  appDocsSaveNotReady: 'المستند ليس جاهزًا للحفظ بعد.',
+  appDocsFormatMismatch: 'يشير اسم الملف إلى {format}، لكن محتواه بتنسيق Word مختلف.',
+  appDocsInvalidPackage: 'ملف Word هذا تالف أو ليس ملف Word.',
+  appDocsConversionFailed: 'تعذّر تحويل المستند. التفاصيل: {details}',
+  appDocsConverterBadOutput: 'لم يُرجع محوّل المستندات ملف {format} قابلًا للاستخدام.',
   appExportNoPages: 'لا توجد صفحات في معاينة الصفحات لتصديرها.',
 } satisfies Record<keyof typeof zh, string>

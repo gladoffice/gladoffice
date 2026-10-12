@@ -193,4 +193,15 @@ export default {
   agentDockLoadFailed: 'De AI-assistent kon niet worden geladen: {error}',
   agentLaunchFailed: 'De AI-assistent kon deze actie niet starten. Probeer het opnieuw.',
   agentNewChat: 'Nieuwe chat',
+  errorPermissionDenied:
+    'De browser heeft de toestemming geweigerd. Je document is nog geopend; sta toegang toe of gebruik Opslaan als.',
+  errorStorageFull:
+    'De opslag van de browser is vol. Download je document voordat je de opslag wist of dit tabblad sluit.',
+  errorStorageUnavailable:
+    'Deze browser kan de lokale opslag niet openen, waardoor documenten niet kunnen worden hersteld nadat het tabblad is gesloten.',
+  errorStorageBlocked:
+    'Een ander GladOffice-tabblad blokkeert een opslagupdate. Sluit dat tabblad en probeer het opnieuw.',
+  errorUnsupported: 'Deze browser ondersteunt deze actie niet.',
+  errorWrongExtension:
+    'Kies een bestandsnaam die eindigt op .{extension}. Als je de extensie wijzigt, wordt het bestand niet geconverteerd.',
 } satisfies ShellStrings

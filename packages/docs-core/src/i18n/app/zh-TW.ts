@@ -504,11 +504,11 @@ export const zhTW = {
   appDocsClosed: '此文件已關閉。',
   appDocsSaveAsUnsupported: 'Docs 無法另存為 {format}。',
   // English placeholders pending translation
-  appDocsChangedWhileSaving: 'The document changed while saving. Save again.',
-  appDocsSaveNotReady: 'The document is not ready to save yet.',
-  appDocsFormatMismatch: 'The file name says {format}, but its content is a different Word format.',
-  appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
-  appDocsConversionFailed: 'The document could not be converted. Details: {details}',
-  appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
+  appDocsChangedWhileSaving: '儲存時文件已變更。請重新儲存。',
+  appDocsSaveNotReady: '文件尚未準備好儲存。',
+  appDocsFormatMismatch: '檔案名稱顯示為 {format}，但其內容是另一種 Word 格式。',
+  appDocsInvalidPackage: '此 Word 檔案已損毀，或不是 Word 檔案。',
+  appDocsConversionFailed: '無法轉換文件。詳細資料：{details}',
+  appDocsConverterBadOutput: '文件轉換器沒有傳回可用的 {format} 檔案。',
   appExportNoPages: '頁面預覽中沒有可匯出的頁面。',
 } satisfies Record<keyof typeof zh, string>

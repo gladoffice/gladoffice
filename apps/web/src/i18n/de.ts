@@ -197,4 +197,15 @@ export default {
   agentDockLoadFailed: 'Der KI-Assistent konnte nicht geladen werden: {error}',
   agentLaunchFailed: 'Der KI-Assistent konnte diese Aktion nicht starten. Versuchen Sie es erneut.',
   agentNewChat: 'Neuer Chat',
+  errorPermissionDenied:
+    'Der Browser hat die Berechtigung verweigert. Ihr Dokument ist weiterhin geöffnet; erlauben Sie den Zugriff oder verwenden Sie „Speichern unter“.',
+  errorStorageFull:
+    'Der Browser-Speicher ist voll. Laden Sie Ihr Dokument herunter, bevor Sie den Speicher leeren oder diesen Tab schließen.',
+  errorStorageUnavailable:
+    'Dieser Browser kann den lokalen Speicher nicht öffnen. Dokumente lassen sich daher nach dem Schließen des Tabs nicht wiederherstellen.',
+  errorStorageBlocked:
+    'Ein anderer GladOffice-Tab blockiert eine Speicheraktualisierung. Schließen Sie diesen Tab und versuchen Sie es erneut.',
+  errorUnsupported: 'Dieser Browser unterstützt diese Aktion nicht.',
+  errorWrongExtension:
+    'Wählen Sie einen Dateinamen, der auf .{extension} endet. Das Ändern der Erweiterung konvertiert die Datei nicht.',
 } satisfies ShellStrings
