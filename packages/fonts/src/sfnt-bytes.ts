@@ -4,6 +4,7 @@ import { deviceFontFile, grantedDeviceFonts, pickLocalFontFace } from './device'
 import { HOSTED, type HostedFace } from './hosted'
 import { facesForWeight, familyFaces, inRange } from './loader'
 import { faceIndexOf, forbidsEmbedding } from './sfnt'
+import { woff2ToSfnt } from './woff2'
 
 /**
  * The font bytes a PDF writer embeds (docs/spec/fonts.md, The package): TrueType or
@@ -22,11 +23,6 @@ export interface SfntFace {
 export type SfntResult = { ok: true; faces: SfntFace[] } | { ok: false; reason: SfntRefusal }
 
 const subset = subsetter(fetchSubsetWasm)
-
-async function woff2ToSfnt(bytes: Uint8Array): Promise<Uint8Array> {
-  const { default: decompress } = await import('woff2-encoder/decompress')
-  return decompress(bytes)
-}
 
 async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
   if (!url) return null

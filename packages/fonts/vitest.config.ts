@@ -7,5 +7,6 @@ export default defineConfig({
   plugins: [svelte(), svelteTesting()],
   // Svelte's browser runtime: component tests mount (jsdom), the server build cannot
   resolve: { conditions: ['browser'] },
-  test: { include: ['tests/**/*.test.ts'], environment: 'node' },
+  // WOFF2 decoding and the subsetter's wasm take seconds when the suites run in parallel
+  test: { include: ['tests/**/*.test.ts'], environment: 'node', testTimeout: 30_000 },
 })
