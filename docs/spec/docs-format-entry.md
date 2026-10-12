@@ -6,10 +6,15 @@ This work remains provisional while production 6b acceptance is environment-bloc
 Filename extensions select docx/docm/dotx/dotm, txt, md/markdown or html/htm,
 case-insensitively. MIME metadata follows the extension. Conflicting OOXML main
 content types are rejected. Opening checks only `[Content_Types].xml`; the editor
-parses the body once, in its parse worker. A body that cannot be read (or a
-document too large to open) is an open failure: the editor mounts only once the
-initial file has loaded, and otherwise rejects with the message (for an unreadable
-body, `appDocsInvalidPackage`) for the tab's failure panel. It never falls back to a
+parses the body once, in its parse worker. The editor mounts at once and is usable
+(menus, Preferences) while the body parses. Until the initial file has settled it
+offers nothing to save: a save or capture answers "not ready"
+(`EditorNotReadyError`, which the shell words in the user's language), and nothing
+marks the tab dirty. A body that cannot be read (or a document too large to open) is
+an open failure, with the message `appDocsInvalidPackage` (or `appDocTooLargeBlocks`).
+A failure before the mount returns rejects the mount; a later one releases the editor
+and reports the message through `EditorContext.onOpenFailed`. Either way the shell
+shows the tab's failure panel (shell.md, Opening). The editor never falls back to a
 blank document bound to the file, so nothing can save over the original. Format,
 package and converter errors reach the shell in the UI language. Macros are opaque preserved parts, never executed.
 Templates retain their identity on open/save/recovery. Explicit copies get new IDs.
@@ -96,6 +101,8 @@ Acceptance criteria:
 - `Docs formats reject mismatched OOXML main content types`
 - `Docs formats validate a Word family from its content types without parsing the body`
 - `a Word file whose body cannot be read shows the open failure and never saves over the original`
+- `late body failure becomes the shell failure panel and never saves`
+- `a Word file whose body fails while opening shows Try again and never saves` (E2E)
 - `Docs saves a package without document relationships as a template`
 - `Docs text sessions preserve literal text, encoding, empty lines and edited reopen`
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`

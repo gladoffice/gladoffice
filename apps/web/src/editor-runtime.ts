@@ -236,6 +236,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onDirty: (dirty: boolean) => send({ type: 'dirty', dirty }),
       onTitle: (title: string) => send({ type: 'title', title }),
       onOpeningProgress: (shown: boolean) => send({ type: 'opening-progress', shown }),
+      onOpenFailed: (message: string) => send({ type: 'failed', message }),
       request: (command) => send({ type: 'command', command }),
       openNew: files.openNew,
       exportFile: files.exportFile,

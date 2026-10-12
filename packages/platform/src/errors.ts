@@ -41,6 +41,22 @@ export class UnsupportedCapabilityError extends PlatformError {
   }
 }
 
+/**
+ * An editor declines a save or capture because its document is still opening: there is
+ * nothing to save yet. The shell answers with its own "not ready" text in the user's
+ * language, never this message (docs/spec/shell.md, Opening).
+ */
+export class EditorNotReadyError extends Error {
+  constructor(message = 'The editor is not ready.') {
+    super(message)
+    this.name = 'EditorNotReadyError'
+  }
+}
+
+export function isEditorNotReady(error: unknown): boolean {
+  return errorName(error) === 'EditorNotReadyError'
+}
+
 export function isPlatformCancellation(error: unknown): boolean {
   return error instanceof PlatformCancelledError || errorName(error) === 'AbortError'
 }

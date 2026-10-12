@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
+import JSZip from 'jszip'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
@@ -106,6 +107,52 @@ test.describe('during document hydration', () => {
       await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
       await frame.locator('.gladoffice-file-menu-trigger').click()
       await expect(frame.getByRole('menuitem', { name: /^Print/ })).toBeEnabled()
+    } finally {
+      release()
+    }
+  })
+
+  test('a Word file whose body fails while opening shows Try again and never saves', async ({
+    page,
+  }) => {
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    let blocked = false
+    await page.context().route('**/parse-worker-*.js', async (route) => {
+      blocked = true
+      await gate
+      await route.continue()
+    })
+    try {
+      await fallbackFileApis(page)
+      await page.goto('/')
+      // valid content types pass the up-front check; the body fails in the parse worker
+      const zip = await JSZip.loadAsync(
+        await buildDocx({ bodyXml: '<w:p><w:r><w:t>Unreadable</w:t></w:r></w:p>' }),
+      )
+      zip.file('word/document.xml', '<not-closed')
+      await dropFile(
+        page,
+        'Damaged.docx',
+        Buffer.from(await zip.generateAsync({ type: 'uint8array' })),
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      )
+      // the editor is shown while the body parses
+      const frame = await editor(page, 'docs')
+      await expect.poll(() => blocked, { timeout: 5000 }).toBe(true)
+      release()
+      const panel = page.locator('.editor-panel:not([hidden]) .editor-error')
+      await expect(panel).toContainText('This Word file is damaged or is not a Word file.')
+      await expect(panel.getByRole('button', { name: 'Try again', exact: true })).toBeVisible()
+      await expect(frame.locator('.tiptap')).toHaveCount(0)
+      // the shell offers nothing to save: no download, no dirty tab
+      let downloaded = false
+      page.on('download', () => (downloaded = true))
+      await page.keyboard.press('Control+s')
+      await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+      expect(downloaded).toBe(false)
     } finally {
       release()
     }

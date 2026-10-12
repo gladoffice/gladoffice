@@ -2,6 +2,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import {
+  EditorNotReadyError,
   isPlatformCancellation,
   type EditorCapture,
   type EditorContext,
@@ -271,13 +272,39 @@ export async function mountEditor(
       else requestShellSave(saveAs)
     }
     let lastTitle = session.name
-    // The editor parses the initial Word file in its worker; the mount waits for that open
-    // to settle, so a body that cannot be read fails the open (the shell's failure panel)
-    // instead of leaving a blank document bound to the file, which could save over it.
-    let settleOpen: (failure: string | null) => void = () => {}
-    const initialOpen = new Promise<string | null>((resolve) => {
-      settleOpen = resolve
-    })
+    // The editor parses the initial Word file in its worker while it is already shown
+    // (docs/spec/docs-format-entry.md). Until that open settles there is nothing to save;
+    // a body that cannot be read fails the open (the shell's failure panel) instead of
+    // leaving a blank document bound to the file, which could save over it.
+    let opening = !!context.file && !textFile
+    let openFailure: string | null = null
+    let returned = false
+    const settleOpen = (failure: string | null) => {
+      if (disposed || !opening) return
+      opening = false
+      if (failure === null) {
+        if (isDocsLegacy(sourceFormat) && importedDiagnostics.length)
+          void waitUntilReady().then(
+            () => reportFormat(importedDiagnostics),
+            () => {},
+          )
+        return
+      }
+      openFailure = failure
+      // before the mount returns, it rejects with the failure itself
+      if (!returned) return
+      try {
+        dispose()
+      } catch {
+        /* The failure is what the user needs to see. */
+      }
+      context.onOpenFailed?.(failure)
+    }
+    /** A save or capture the shell asked for before the file opened, or after it failed. */
+    const nothingToSave = () =>
+      openFailure !== null || (opening && !disposed)
+        ? new EditorNotReadyError(translate(currentLanguage, 'appDocsStillOpening'))
+        : undefined
     const host: DocsHost = {
       initialFile:
         context.file && !textFile
@@ -533,6 +560,8 @@ export async function mountEditor(
       format?: string,
       keepAlive?: () => void,
     ): Promise<EditorCapture> {
+      const notReady = nothingToSave()
+      if (notReady) throw notReady
       if (disposed) throw closedError()
       const target = format === undefined ? sourceFormat : docsFormatForName(`.${format}`)
       if (!target)
@@ -615,6 +644,9 @@ export async function mountEditor(
         return agent?.track
       },
       save(options?: EditorSaveOptions) {
+        // answered at once: a capture queued behind the open would only wait for it
+        const notReady = nothingToSave()
+        if (notReady) return Promise.reject(notReady)
         return enqueue(() =>
           captureCurrent(options?.background, false, options?.format, options?.onProgress),
         )
@@ -659,24 +691,12 @@ export async function mountEditor(
       reportDirty(false)
       reportFormat(opened.diagnostics)
     }
-    if (host.initialFile) {
-      if (disposed) throw closedError()
-      // no time limit: a large file may take long to parse, and closing the tab rejects
-      const failure = await new Promise<string | null>((resolve, reject) => {
-        const off = teardown.subscribe(() => reject(closedError()))
-        void initialOpen.then((value) => {
-          off()
-          resolve(value)
-        })
-      })
-      if (failure !== null) throw new Error(failure)
-    }
-    if (isDocsLegacy(sourceFormat) && importedDiagnostics.length) {
-      await waitUntilReady()
-      reportFormat(importedDiagnostics)
-    }
     // the shell reads Save as type once mounted: doc, odt and rtf need the probe's answer
     await converter.ready
+    // an open that already failed rejects the mount; a later failure is reported
+    if (openFailure !== null) throw new Error(openFailure)
+    if (disposed) throw closedError()
+    returned = true
     return handle
   } catch (error) {
     try {

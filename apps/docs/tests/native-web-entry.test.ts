@@ -56,6 +56,18 @@ vi.mock('../src/renderer/document-controller.svelte', async (original) => {
   }
 })
 const host = () => hosts.last!
+// Holds the editor's parse of the initial file, as a slow worker would.
+const parseGate = vi.hoisted(() => ({ hold: undefined as Promise<void> | undefined }))
+vi.mock('../src/renderer/parse-off-thread', async (original) => {
+  const actual = await original<typeof import('../src/renderer/parse-off-thread')>()
+  return {
+    ...actual,
+    parseDocxOffThread: async (...args: Parameters<typeof actual.parseDocxOffThread>) => {
+      if (parseGate.hold) await parseGate.hold
+      return actual.parseDocxOffThread(...args)
+    },
+  }
+})
 
 beforeEach(() => {
   if (!globalThis.crypto?.subtle) vi.stubGlobal('crypto', webcrypto)
@@ -1369,21 +1381,69 @@ it("Docs browser entry reports open and save failures in the user's language", a
   await expect(handle.save()).rejects.toThrow('FR fermé')
 })
 
-it('a Word file whose body cannot be read shows the open failure and never saves over the original', async () => {
-  frenchStrings({ appDocsInvalidPackage: 'FR fichier endommagé' })
-  // valid content types pass the up-front check; the body fails in the editor's parse
+/** Valid content types pass the up-front check; the body fails in the editor's parse. */
+async function corruptDocx(): Promise<OfficeFile> {
   const zip = await JSZip.loadAsync((await docx()).bytes)
   zip.file('word/document.xml', '<not-closed')
-  const corrupt = { ...(await docx()), bytes: await zip.generateAsync({ type: 'uint8array' }) }
+  return { ...(await docx()), bytes: await zip.generateAsync({ type: 'uint8array' }) }
+}
+const notReady = { name: 'EditorNotReadyError' }
+
+it('a Word file whose body cannot be read shows the open failure and never saves over the original', async () => {
+  frenchStrings({ appDocsInvalidPackage: 'FR fichier endommagé' })
+  const corrupt = await corruptDocx()
   await expect(validateDocsFamily(corrupt.bytes, 'docx')).resolves.toBeUndefined()
-  const ctx = { ...context(corrupt), lang: 'fr' }
+  const ctx = { ...context(corrupt), lang: 'fr', onOpenFailed: vi.fn() }
   const target = document.body.appendChild(document.createElement('div'))
   cleanups.push(() => target.remove())
-  // the shell's failure panel shows the rejection; no handle means nothing to save
-  await expect(mountEditor(target, ctx)).rejects.toThrow('FR fichier endommagé')
+  // The shell's failure panel shows the message: the mount rejects with it when the parse
+  // fails first, or the mounted editor reports it once the parse fails.
+  const mounted = await mountEditor(target, ctx).catch((error: unknown) => error as Error)
+  if (mounted instanceof Error) {
+    expect(mounted.message).toBe('FR fichier endommagé')
+    expect(ctx.onOpenFailed).not.toHaveBeenCalled()
+  } else {
+    cleanups.push(() => mounted.dispose())
+    await vi.waitFor(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith('FR fichier endommagé'))
+    await expect(mounted.save()).rejects.toMatchObject(notReady)
+  }
   flushSync()
   expect(target.querySelector('.tiptap')).toBeNull()
   expect(bridge()?.editor?.isDestroyed ?? true).toBe(true)
+  expect(ctx.onDirty).not.toHaveBeenCalled()
+  expect(ctx.platform.files.save).not.toHaveBeenCalled()
+})
+
+it('late body failure becomes the shell failure panel and never saves', async () => {
+  frenchStrings({ appDocsInvalidPackage: 'FR fichier endommagé' })
+  const corrupt = await corruptDocx()
+  let release!: () => void
+  parseGate.hold = new Promise<void>((resolve) => (release = resolve))
+  cleanups.push(() => {
+    release()
+    parseGate.hold = undefined
+  })
+  const ctx = { ...context(corrupt), lang: 'fr', onOpenFailed: vi.fn() }
+  const target = document.body.appendChild(document.createElement('div'))
+  cleanups.push(() => target.remove())
+  // the editor is shown at once while the body still parses
+  const handle = await mountEditor(target, ctx)
+  cleanups.push(() => handle.dispose())
+  flushSync()
+  expect(target.querySelector('.gladoffice-file-menu-trigger')).not.toBeNull()
+  // until the file settles there is nothing to save, in the foreground or as a recovery copy
+  await expect(handle.save()).rejects.toMatchObject(notReady)
+  await expect(handle.save({ background: true })).rejects.toMatchObject(notReady)
+  await expect(handle.save({ format: 'md' })).rejects.toMatchObject(notReady)
+  expect(ctx.onOpenFailed).not.toHaveBeenCalled()
+  release()
+  await vi.waitFor(() => expect(ctx.onOpenFailed).toHaveBeenCalledWith('FR fichier endommagé'))
+  expect(ctx.onOpenFailed).toHaveBeenCalledTimes(1)
+  // the editor released itself: nothing is left to use or to save over the original
+  flushSync()
+  expect(target.querySelector('.tiptap')).toBeNull()
+  expect(bridge()?.editor?.isDestroyed ?? true).toBe(true)
+  await expect(handle.save()).rejects.toMatchObject(notReady)
   expect(ctx.onDirty).not.toHaveBeenCalled()
   expect(ctx.platform.files.save).not.toHaveBeenCalled()
 })

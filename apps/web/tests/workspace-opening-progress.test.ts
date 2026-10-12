@@ -2,9 +2,15 @@
 // @vitest-environment jsdom
 // While a tab opens, the shell covers it with its loading screen, unless the editor shows
 // its own opening progress (docs/spec/shell.md, Opening): a Docs file converting through
-// the office converter shows its phase and Cancel.
+// the office converter shows its phase and Cancel. An editor that mounted while its file
+// still loads, and then cannot open it, gets the failure panel.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import {
+  EditorNotReadyError,
+  type EditorContext,
+  type EditorHandle,
+  type OfficeFile,
+} from '@gladoffice/platform'
 
 const f = vi.hoisted(() => ({
   settings: {
@@ -40,7 +46,11 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveFormat: f.askSaveFormat,
 }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui: {} }))
-vi.mock('../src/i18n/runtime.svelte', () => ({ t: (key: string) => key, currentLang: () => 'en' }))
+vi.mock('../src/i18n/runtime.svelte', () => ({
+  t: (key: string, params?: { error?: string }) =>
+    params?.error ? `${key}: ${params.error}` : key,
+  currentLang: () => 'en',
+}))
 vi.mock('../src/prefetch', () => ({ prefetchEditor: vi.fn() }))
 
 let workspace: typeof import('../src/lib/workspace.svelte')
@@ -101,4 +111,58 @@ it('an editor that loads after the 15 s limit clears its failure panel', async (
   }))
   expect(tab.mounted).toBe(true)
   expect(tab.failure).toBeUndefined()
+})
+
+it('an editor whose file fails to open after mounting shows the failure panel and never saves', async () => {
+  const tab = workspace.createTab('docs', file)
+  let context!: EditorContext
+  // the document is still opening: the editor declines every capture
+  const save = vi.fn(async () => {
+    throw new EditorNotReadyError('Docs is still opening')
+  })
+  const dispose = vi.fn()
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
+      context = ctx
+      return { save, dispose }
+    },
+  }))
+  expect(tab.mounted).toBe(true)
+  expect(tab.failure).toBeUndefined()
+  // a recovery capture while opening is retried later, never reported
+  await workspace.autosave(tab)
+  expect(f.notify).not.toHaveBeenCalled()
+  // a user save says "not ready" in the user's language, not the editor's text
+  expect(await workspace.saveTab(tab)).toBe(false)
+  expect(f.notify).toHaveBeenCalledTimes(1)
+  expect((f.notify.mock.calls[0] as unknown[])[0]).toBeTypeOf('function')
+  expect(((f.notify.mock.calls[0] as unknown[])[0] as () => string)()).toBe(
+    'saveFailed: editorNotReady',
+  )
+  expect(context.onOpenFailed).toBeTypeOf('function')
+  context.onOpenFailed!('FR fichier endommagé')
+  expect(tab.failure).toBe('FR fichier endommagé')
+  expect(tab.mounted).toBe(false)
+  // nothing marks a tab that failed to open dirty
+  context.onDirty(true)
+  expect(tab.dirty).toBe(false)
+  save.mockClear()
+  expect(await workspace.saveTab(tab)).toBe(false)
+  await workspace.autosave(tab)
+  expect(save).not.toHaveBeenCalled()
+  expect(f.files.save).not.toHaveBeenCalled()
+  expect(f.autosave.put).not.toHaveBeenCalled()
+})
+
+it('a late mounted report never clears an editor failure message', async () => {
+  const tab = workspace.createTab('docs', file)
+  await workspace.mountInPage(tab, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, ctx: EditorContext): Promise<EditorHandle> => {
+      // the file fails before the host reports the mount
+      ctx.onOpenFailed?.('FR fichier endommagé')
+      return { save: vi.fn(), dispose: vi.fn() }
+    },
+  }))
+  expect(tab.failure).toBe('FR fichier endommagé')
+  expect(tab.mounted).toBe(false)
 })

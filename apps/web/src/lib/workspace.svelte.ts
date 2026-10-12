@@ -164,6 +164,7 @@ const requests = new Map<
     resolve: (file: OfficeFile) => void
     reject: (reason: Error) => void
     timer: number
+    background: boolean
   }
 >()
 let navigationVersion = 0
@@ -241,7 +242,7 @@ function serialize(tab: Tab, background = false, format?: string): Promise<Offic
     return Promise.reject(new Error(t('editorNotReady')))
   const requestId = crypto.randomUUID()
   return new Promise<OfficeFile>((resolve, reject) => {
-    requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0 })
+    requests.set(requestId, { tabId: tab.id, resolve, reject, timer: 0, background })
     armCaptureTimeout(requestId)
     tab.send({ type: 'serialize', requestId, background, ...(format ? { format } : {}) })
   })
@@ -555,6 +556,8 @@ function receive(tab: Tab, data: EditorToShell): void {
   if (data.type === 'opening-progress') {
     tab.openingProgress = data.shown
   } else if (data.type === 'mounted') {
+    // an editor that already said its file cannot open keeps its failure panel
+    if (typeof tab.failure === 'string') return
     tab.mounted = true
     // a slow editor that loads after all leaves no failure panel behind
     tab.failure = undefined
@@ -575,6 +578,8 @@ function receive(tab: Tab, data: EditorToShell): void {
       tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 200)
     }
   } else if (data.type === 'dirty') {
+    // a tab whose file failed to open has nothing to save
+    if (typeof tab.failure === 'string') return
     // Serialization can cause legacy renderers to emit a clean notification.
     // Only an explicit successful shell save clears the shell's dirty state.
     if (data.dirty) {
@@ -592,10 +597,19 @@ function receive(tab: Tab, data: EditorToShell): void {
         clearTimeout(request.timer)
         requests.delete(data.requestId)
         if (data.type === 'serialized') request.resolve(data.file)
-        else if (data.notReady) request.reject(new Error(t('editorNotReady')))
+        // a recovery capture the editor declines while opening is retried later
+        else if (data.notReady)
+          request.reject(
+            request.background ? new BackgroundCaptureDeferred() : new Error(t('editorNotReady')),
+          )
         else request.reject(captureFailureError(data))
       }
-    } else if (data.type === 'failed') tab.failure = data.message
+    } else if (data.type === 'failed') {
+      // the editor cannot open its file, perhaps after it mounted: the tab saves nothing
+      tab.failure = data.message
+      tab.mounted = false
+      clearTimeout(tab.autosaveTimer)
+    }
   } else if (data.type === 'export') {
     void exportForTab(tab, data.requestId, data.file)
   } else if (data.type === 'dropped-files') {
@@ -771,6 +785,7 @@ export async function mountInPage(
       onDirty: (dirty) => receiveMounted({ type: 'dirty', dirty }),
       onTitle: (title) => receiveMounted({ type: 'title', title }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
+      onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
       request: (command) => receiveMounted({ type: 'command', command }),
       exportFile: (file) =>
         disposed || tab.agentSessionId !== sessionId

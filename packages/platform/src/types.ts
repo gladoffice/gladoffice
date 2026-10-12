@@ -53,6 +53,12 @@ export interface EditorContext {
    * true lifts the shell's loading screen so it does not cover it, false restores it.
    */
   onOpeningProgress?(shown: boolean): void
+  /**
+   * The editor mounted while its file was still loading, and the file then failed to
+   * open: the shell shows the tab's failure panel with this message, already in the
+   * user's language. The editor has released itself and saves nothing.
+   */
+  onOpenFailed?(message: string): void
 }
 
 /** A `.pptx` import's findings (codes from docs/spec/pptx-mapping.md). */

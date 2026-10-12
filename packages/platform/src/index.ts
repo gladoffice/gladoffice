@@ -18,6 +18,8 @@ export {
   PlatformError,
   PlatformCancelledError,
   UnsupportedCapabilityError,
+  EditorNotReadyError,
+  isEditorNotReady,
   isPlatformCancellation,
 } from './errors'
 export type { PlatformErrorCode } from './errors'

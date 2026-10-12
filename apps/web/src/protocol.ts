@@ -14,7 +14,7 @@ import type { AgentWriterEvent, AgentWriterRequest } from './agent-writer-rpc'
 import type { AgentQueueEvent, AgentQueueRequest, AgentSelectionRelease } from './agent-queue-rpc'
 import type { AgentNavigate, AgentTrackEvent, AgentTrackSet } from './agent-view-rpc'
 import type { Lang } from '@gladoffice/i18n'
-import { isPlatformCancellation } from '@gladoffice/platform'
+import { isEditorNotReady, isPlatformCancellation } from '@gladoffice/platform'
 
 export type ShellToEditor =
   | AgentRpcRequest
@@ -80,6 +80,10 @@ export type EditorToShell =
   | { type: 'dirty'; dirty: boolean }
   | { type: 'title'; title: string }
   | { type: 'serialized'; requestId: string; file: OfficeFile }
+  /**
+   * Without `requestId`: the tab's editor could not open its file, before or after
+   * `mounted` (`EditorContext.onOpenFailed`); the shell shows its failure panel.
+   */
   | {
       type: 'failed'
       message: string
@@ -109,12 +113,16 @@ export function setTheme(theme: string): void {
   else delete document.documentElement.dataset.theme
 }
 
-/** Retain cancellation across the iframe boundary without serializing Error objects. */
+/**
+ * Retain cancellation, and an editor still opening its document, across the iframe
+ * boundary without serializing Error objects; the shell words "not ready" itself.
+ */
 export function captureFailure(
   error: unknown,
   requestId: string,
   message: string,
 ): Extract<EditorToShell, { type: 'failed' }> {
+  if (isEditorNotReady(error)) return { type: 'failed', requestId, message: '', notReady: true }
   return {
     type: 'failed',
     requestId,

@@ -157,7 +157,8 @@ async function open(options: { file?: OfficeFile | null; canDerive?: boolean } =
   return { ctx, target, handle, api, blank, dispose }
 }
 async function ready(view: Awaited<ReturnType<typeof open>>) {
-  const file = await view.handle.save()
+  // a save answers "not ready" until the opened file has loaded
+  const file = await vi.waitFor(() => view.handle.save(), { timeout: 10_000 })
   await vi.waitFor(() => expect(bridge()?.editor.isDestroyed).toBe(false))
   return { editor: bridge()!.editor, file }
 }
