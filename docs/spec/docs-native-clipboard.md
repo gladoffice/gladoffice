@@ -42,6 +42,16 @@ Acceptance:
 - `Docs inline equations render their MathML from the OMML, not a stored markup string`
 - `Docs paste never takes a protected block payload from pasted HTML`
 
+A pasted horizontal rule (`span[data-inline-rule]`) keeps only its typed properties:
+colour as six hex digits, thickness, width and alignment as positive numbers. Its
+run XML is never read from the clipboard; the rule's VML `o:hr` rectangle is built
+from those properties, so a crafted clipboard cannot put relationships, remote image
+links or other run content into the saved `document.xml`. Our own copy of a rule
+from an opened document therefore pastes the same rule in canonical form, not the
+original bytes; the rule in the source document still saves byte for byte.
+
+Acceptance: `Docs paste never carries raw XML from a pasted horizontal rule into the saved file`.
+
 Pasted HTML fills no node or mark attribute by default. Tiptap would otherwise read
 every attribute without its own parser from the HTML attribute of the same name, so
 a pasted `rawrpr`, `sdtpr`, `beginxml`, `xml`, `sdtshell`, `rawtcpr` or `rawtrpr`

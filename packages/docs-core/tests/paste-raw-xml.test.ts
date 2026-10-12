@@ -62,8 +62,10 @@ async function savedAfterPaste(html: string) {
   e.commands.insertContent('seed')
   e.view.pasteHTML(html)
   const plan = pmDocToSavePlan(e.getJSON() as PmNode, parsed.blocks)
-  const files = unzipSync(await saveDocx(parsed, plan.saveBlocks, {}))
+  const bytes = await saveDocx(parsed, plan.saveBlocks, {})
+  const files = unzipSync(bytes)
   return {
+    bytes,
     doc: strFromU8(files['word/document.xml']!),
     rels: strFromU8(files['word/_rels/document.xml.rels']!),
   }
@@ -210,4 +212,30 @@ it('Docs paste keeps typed clipboard payload values inside their XML attributes'
     `<p>pre</p><p data-para="${para}"><span data-doc-style="${run}">styled</span></p><p>post</p>`,
   )
   expect(paragraphXml(e)).not.toContain('<w:t>INJECTED</w:t>')
+})
+
+it('Docs paste never carries raw XML from a pasted horizontal rule into the saved file', async () => {
+  const crafted =
+    '<w:pict><v:rect o:hr="t"/></w:pict></w:r><w:r><w:pict><v:shape><v:imagedata ' +
+    'r:id="rIdEvil" r:link="https://evil.example/x.png" o:href="https://evil.example/h.png"/>' +
+    '</v:shape></w:pict><w:t>INJECTED</w:t><w:fldSimple w:instr="INCLUDETEXT https://evil.example/t"/>'
+  const typed = { colorHex: '1F4E79', thicknessPx: 3, widthPx: 240, align: 'center' }
+  const rule = JSON.stringify({ ...typed, sizeHalfPoints: 20 })
+  const out = await savedAfterPaste(
+    `<p>x<span class="doc-inline-rule" data-inline-rule="${enc(rule)}" data-xml="${enc(crafted)}"></span>y</p>`,
+  )
+  expect(out.doc).not.toContain('INJECTED')
+  expect(out.doc).not.toContain('evil.example')
+  expect(out.doc).not.toContain('rIdEvil')
+  expect(out.rels).not.toContain('evil.example')
+  // the rule itself survives, rebuilt from its typed properties
+  expect(out.doc).toContain('o:hr="t"')
+  expect(out.doc).toContain('fillcolor="#1F4E79"')
+  const reopened = await parseDocx(out.bytes)
+  const ruleRuns = reopened.blocks.flatMap((b) =>
+    'runs' in b && Array.isArray(b.runs) ? b.runs.filter((r) => r.image?.rule) : [],
+  )
+  expect(ruleRuns.map((r) => r.image?.rule)).toEqual([typed])
+  // the rule line's height (the run's font size) saves as the run's w:sz
+  expect(ruleRuns.map((r) => r.sizeHalfPoints)).toEqual([20])
 })

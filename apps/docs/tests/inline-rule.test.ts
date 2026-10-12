@@ -8,7 +8,11 @@ import { inlineToRuns, runsToInline } from '@gladoffice/docs-core/editor/convert
 import { docStyleCss } from '../src/renderer/doc-style-css'
 import { runSpanSpecs } from '@gladoffice/docs-core/editor/protected-render'
 import { makeGapHfEl } from '@gladoffice/docs-core/editor/hf-dom'
-import { inlineRuleDecls, inlineRuleStyle } from '@gladoffice/docs-core/editor/inline-rule'
+import {
+  inlineRuleDecls,
+  inlineRuleStyle,
+  inlineRuleXml,
+} from '@gladoffice/docs-core/editor/inline-rule'
 import { parseDocx, saveDocx, type HeaderFooter } from '@gladoffice/docx-engine'
 import JSZip from 'jszip'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
@@ -209,7 +213,7 @@ describe('VML horizontal rule sharing a text paragraph', () => {
     expect(css).toMatch(/\.doc-lh-fixed > \.doc-inline-rule \{\s*line-height: inherit;\s*\}/)
   })
 
-  it('round-trips the rule node through HTML (copy/paste keeps the pict fragment)', () => {
+  it('round-trips the rule node through HTML (copy/paste rebuilds the pict from the rule)', async () => {
     const source = new Editor({
       element: document.createElement('div'),
       extensions: editorExtensions,
@@ -238,8 +242,17 @@ describe('VML horizontal rule sharing a text paragraph', () => {
     const nodes: PmNode[] = []
     para.forEach((n) => nodes.push(n))
     const node = nodes.find((n) => n.type.name === 'docInlineImage')
-    expect(node?.attrs).toMatchObject({ dataUrl: '', xml: HR_XML, rule: RULE })
+    expect(html).not.toContain('data-xml')
+    expect(node?.attrs).toMatchObject({ dataUrl: '', xml: inlineRuleXml(RULE), rule: RULE })
     pasted.destroy()
+    // the rebuilt pict reads back as the same rule, for every typed property
+    const full = { colorHex: '1F4E79', thicknessPx: 3, widthPx: 240, align: 'center' as const }
+    for (const rule of [RULE, full]) {
+      const docx = await buildDocx({ bodyXml: `<w:p><w:r>${inlineRuleXml(rule)}</w:r></w:p>` })
+      const reopened = await parseDocx(docx)
+      const runs = reopened.blocks[0] && 'runs' in reopened.blocks[0] ? reopened.blocks[0].runs : []
+      expect(runs?.[0]?.image?.rule).toEqual(rule)
+    }
   })
 
   it('renders the rule in textbox/table-cell run specs instead of a broken image', () => {

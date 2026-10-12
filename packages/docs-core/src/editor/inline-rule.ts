@@ -52,15 +52,47 @@ function pastedRule(value: unknown): InlineRule | null {
   return rule
 }
 
-/** rule attrs restored from a pasted rule span (renderHTML bakes them as data attributes) */
+/** points (two decimals) for a pixel size, kept within [min, max] */
+const ptOf = (px: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, Math.round(px * 75) / 100))
+
+/** The run content of a VML horizontal rule, built from its typed properties only: the
+ *  inverse of the engine's vmlHrRule (width:0 = full column width; Word's 1.5pt grey
+ *  rule when unset). The VML namespaces are declared on the element, so the fragment
+ *  is valid whatever the document root declares. */
+export function inlineRuleXml(rule: InlineRule): string {
+  const height = ptOf(rule.thicknessPx ?? 2, 0.75, 750)
+  const width = rule.widthPx ? `${ptOf(rule.widthPx, 0.75, 15000)}pt` : '0'
+  const align = rule.widthPx && rule.align ? ` o:hralign="${rule.align}"` : ''
+  const fill = hexColor(rule.colorHex) ?? 'A0A0A0'
+  return (
+    '<w:pict><v:rect xmlns:v="urn:schemas-microsoft-com:vml" ' +
+    'xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+    `style="width:${width};height:${height}pt"${align} o:hrstd="t" o:hr="t" ` +
+    `fillcolor="#${fill}" stroked="f"/></w:pict>`
+  )
+}
+
+/** Rule attrs restored from a pasted rule span. Only the typed properties are read;
+ *  the run XML is rebuilt from them and never taken from the clipboard (a crafted
+ *  data-xml would save verbatim into document.xml). */
 export function parseInlineRuleEl(el: HTMLElement): Record<string, unknown> | false {
   const raw = el.getAttribute('data-inline-rule')
-  const xml = el.getAttribute('data-xml')
-  if (!raw || !xml) return false
+  if (!raw) return false
   try {
     const rule = pastedRule(JSON.parse(raw))
     if (!rule) return false
-    return { dataUrl: '', xml, rule, leadRule: el.hasAttribute('data-lead-rule') }
+    const sz = rule.sizeHalfPoints
+      ? Math.min(3276, Math.max(2, Math.round(rule.sizeHalfPoints)))
+      : 0
+    return {
+      dataUrl: '',
+      xml: inlineRuleXml(rule),
+      rule,
+      leadRule: el.hasAttribute('data-lead-rule'),
+      // the run's size sets the rule line's height once saved and reopened
+      ...(sz ? { rawRPr: `<w:rPr><w:sz w:val="${sz}"/></w:rPr>` } : {}),
+    }
   } catch {
     return false
   }
