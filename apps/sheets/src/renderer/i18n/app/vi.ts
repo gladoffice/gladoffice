@@ -270,6 +270,7 @@ export const vi = {
     'Không thể lưu PivotTable/bảng cùng lúc với các trang tính mới và thay đổi hàng/cột — hãy lưu cấu trúc trước, sau đó thêm PivotTable/bảng.',
   appReadyInitial: 'Sẵn sàng cho lệnh AI cục bộ, xác định.',
   appPivotCellNoEdit: 'Ô này là một phần của PivotTable — chưa hỗ trợ chỉnh sửa.',
+  appChartSheetNoEdit: 'Đây là trang tính biểu đồ — không thể chỉnh sửa các ô của nó.',
   appAreaStreaming: 'Khu vực đó vẫn đang tải theo luồng — vui lòng thử chỉnh sửa lại sau giây lát.',
   appFormulaRecordedPartial:
     'Đã ghi lại công thức — công thức sẽ lưu vào tệp, nhưng kết quả trên màn hình có thể chưa đầy đủ vì sổ làm việc lớn này được tải từng phần theo luồng.',

@@ -337,6 +337,7 @@ import { handleExportCsv as handleExportCsvImpl, type CsvExportContext } from '.
 import { effectivePageBreaks, installPageBreakPreview } from './page-break-preview'
 import { mapProtectedRanges } from './protected-ranges'
 import { handleSave as handleSaveImpl, type SaveContext } from './save-actions'
+import { cellEditRefusal } from './sheet-edit-guard'
 import {
   applyChartEdit as applyChartEditImpl,
   applyShapeEdit as applyShapeEditImpl,
@@ -1301,19 +1302,11 @@ export function App({
         const sheetId = event.worksheet.getSheetId()
         const sheet = state.file.sheets.find((candidate) => candidate.id === sheetId)
         if (!sheet) return
-        // Pivot output is baked into the worksheet; editing it would corrupt
-        // the file's pivot semantics. Protected in every load mode.
-        if (
-          sheet.pivotRanges.some(
-            (range) =>
-              event.row >= range.startRow &&
-              event.row <= range.endRow &&
-              event.column >= range.startColumn &&
-              event.column <= range.endColumn,
-          )
-        ) {
+        // Chart sheets and pivot output: protected in every load mode.
+        const refusal = cellEditRefusal(sheet, event.row, event.column)
+        if (refusal) {
           event.cancel = true
-          setMessage(t('appPivotCellNoEdit'))
+          setMessage(t(refusal))
           return
         }
         // Fully-loaded workbooks have nothing left to stream in.
@@ -1916,6 +1909,11 @@ export function App({
             (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
             runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
           const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
+          if (sheet?.chartSheet) {
+            event.cancel = true
+            setMessage(t('appChartSheetNoEdit'))
+            return
+          }
           if (sheet && sheet.pivotRanges.length > 0) {
             event.cancel = true
             setMessage(t('appPivotSheetNoStructural'))

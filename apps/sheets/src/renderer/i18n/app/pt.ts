@@ -291,6 +291,7 @@ export const pt = {
   appReadyInitial: 'Pronto para um comando de IA local e determinístico.',
   appPivotCellNoEdit:
     'Esta célula faz parte de uma Tabela Dinâmica — a edição ainda não é suportada.',
+  appChartSheetNoEdit: 'Esta é uma folha de gráfico — as suas células não podem ser editadas.',
   appAreaStreaming:
     'Essa área ainda está sendo carregada por streaming — tente editar novamente em instantes.',
   appFormulaRecordedPartial:

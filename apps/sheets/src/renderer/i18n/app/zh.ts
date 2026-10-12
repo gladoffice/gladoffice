@@ -244,6 +244,7 @@ export const zh = {
   appReadyInitial: '就绪——可使用本地确定性 AI 命令。',
   // Streaming load / edit gating
   appPivotCellNoEdit: '该单元格属于数据透视表——暂不支持编辑。',
+  appChartSheetNoEdit: '这是图表工作表——其单元格无法编辑。',
   appAreaStreaming: '该区域还在流式加载——稍后再试。',
   appFormulaRecordedPartial:
     '公式已记录——会保存进文件，但这个大工作簿是部分流式加载的，屏幕上的结果可能不完整。',

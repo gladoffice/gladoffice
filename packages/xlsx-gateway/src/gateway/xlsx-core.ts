@@ -817,6 +817,10 @@ export async function planCellEditsToXlsx(
       additionPaths.get(sheetName) ?? (await resolveWorksheetPath(pkg, sheetName))
     worksheetPaths.set(sheetName, worksheetPath)
     const worksheetXml = await pkg.readText(worksheetPath)
+    // A chart sheet holds one chart and no cells; the renderer refuses edits there.
+    if (/<(?:\w+:)?chartsheet[\s>/]/.test(worksheetXml)) {
+      throw new SheetEditError(`"${sheetName}" is a chart sheet; its cells cannot be edited.`)
+    }
     // Every later anchor lookup would report a bare "no sheetData"; name the
     // part and what was read so an empty or truncated extraction is visible.
     if (!worksheetXml.includes('<sheetData')) {

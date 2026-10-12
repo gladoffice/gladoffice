@@ -22,6 +22,7 @@ describe('localizeSaveError', () => {
       'Only pie and doughnut charts support explosion.',
       'Converting a scatter is not supported.',
       'Replacing series on a pie is not supported.',
+      '"Chart1" is a chart sheet; its cells cannot be edited.',
     ]
     for (const message of localized) {
       const mapped = localizeSaveError(message)

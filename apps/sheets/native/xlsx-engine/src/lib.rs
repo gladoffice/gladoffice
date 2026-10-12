@@ -228,6 +228,7 @@ impl WorkbookSessions {
             sheets.push(SheetMetadata {
                 id: id.clone(),
                 name: declaration.name,
+                chart_sheet: worksheet_path.starts_with("xl/chartsheets/"),
                 row_count,
                 column_count,
                 source_xml_bytes,

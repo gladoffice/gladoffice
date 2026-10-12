@@ -44,6 +44,8 @@ const worksheetMetadataSchema = z
   .object({
     id: z.string().min(1),
     name: z.string().min(1),
+    /// A chart sheet: one chart and no cells, so the grid refuses cell edits.
+    chartSheet: z.boolean().default(false),
     rowCount: z.number().int().positive(),
     columnCount: z.number().int().positive(),
     /// Uncompressed worksheet XML size reported by the sidecar. Optional for

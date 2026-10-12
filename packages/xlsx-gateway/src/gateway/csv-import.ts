@@ -258,7 +258,15 @@ function columnLabel(column: number): string {
   return label
 }
 
-export function buildWorksheetXml(rows: readonly (readonly string[])[]): string {
+/**
+ * Text cells go to `sharedStrings` (each distinct text once, in order of first use) and
+ * the cell holds its index: inline strings would grow a sheet of a few hundred thousand
+ * rows past the engine's 64 MiB part limit.
+ */
+export function buildWorksheetXml(
+  rows: readonly (readonly string[])[],
+  sharedStrings: Map<string, number> = new Map(),
+): string {
   const lines: string[] = []
   let maxColumns = 1
   rows.forEach((row, rowIndex) => {
@@ -267,11 +275,16 @@ export function buildWorksheetXml(rows: readonly (readonly string[])[]): string 
       if (value === '') return
       maxColumns = Math.max(maxColumns, columnIndex + 1)
       const reference = `${columnLabel(columnIndex)}${rowIndex + 1}`
-      cells.push(
-        isNumericCell(value)
-          ? `<c r="${reference}"><v>${Number(value)}</v></c>`
-          : `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(value))}</t></is></c>`,
-      )
+      if (isNumericCell(value)) {
+        cells.push(`<c r="${reference}"><v>${Number(value)}</v></c>`)
+        return
+      }
+      let index = sharedStrings.get(value)
+      if (index === undefined) {
+        index = sharedStrings.size
+        sharedStrings.set(value, index)
+      }
+      cells.push(`<c r="${reference}" t="s"><v>${index}</v></c>`)
     })
     if (cells.length > 0) lines.push(`<row r="${rowIndex + 1}">${cells.join('')}</row>`)
   })
@@ -280,6 +293,18 @@ export function buildWorksheetXml(rows: readonly (readonly string[])[]): string 
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
     `<dimension ref="${dimension}"/><sheetData>${lines.join('')}</sheetData></worksheet>`
+  )
+}
+
+/** the shared strings part for the texts `buildWorksheetXml` collected, in index order */
+export function buildSharedStringsXml(sharedStrings: ReadonlyMap<string, number>): string {
+  const items: string[] = []
+  for (const text of sharedStrings.keys())
+    items.push(`<si><t xml:space="preserve">${escapeXml(encodeXlsxEscapes(text))}</t></si>`)
+  return (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    `count="${items.length}" uniqueCount="${items.length}">${items.join('')}</sst>`
   )
 }
 
@@ -371,6 +396,7 @@ async function xlsxBufferFromRows(
       '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
       '<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>' +
       '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '<Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>' +
       '</Types>',
   )
   zip.file(
@@ -393,10 +419,13 @@ async function xlsxBufferFromRows(
       '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
       '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>' +
       '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>' +
       '</Relationships>',
   )
   zip.file('xl/theme/theme1.xml', DEFAULT_THEME_XML)
   zip.file('xl/styles.xml', MINIMAL_STYLESHEET_XML)
-  zip.file('xl/worksheets/sheet1.xml', buildWorksheetXml(rows))
+  const sharedStrings = new Map<string, number>()
+  zip.file('xl/worksheets/sheet1.xml', buildWorksheetXml(rows, sharedStrings))
+  zip.file('xl/sharedStrings.xml', buildSharedStringsXml(sharedStrings))
   return Buffer.from(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }))
 }

@@ -289,6 +289,7 @@ export const es = {
     'Las tablas dinámicas/tablas no se pueden guardar junto con hojas nuevas más cambios de filas/columnas — guarde primero la estructura y luego agréguelas.',
   appReadyInitial: 'Listo para un comando de IA local y determinista.',
   appPivotCellNoEdit: 'Esta celda forma parte de una tabla dinámica — su edición aún no se admite.',
+  appChartSheetNoEdit: 'Esta es una hoja de gráfico — sus celdas no se pueden editar.',
   appAreaStreaming:
     'Esa área todavía se está cargando por streaming — inténtelo de nuevo en un momento.',
   appFormulaRecordedPartial:

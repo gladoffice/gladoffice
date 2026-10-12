@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   blankXlsxBuffer,
+  buildSharedStringsXml,
   buildWorksheetXml,
   csvToXlsxBuffer,
   csvToXlsxBufferForOpen,
@@ -16,6 +17,18 @@ import {
   sniffDelimiter,
   splitSepDeclaration,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+
+/** the worksheet with each shared-string cell's text inlined as `<c r="A1" t="s">text</c>` */
+async function sheetWithTexts(buffer: Buffer): Promise<string> {
+  const zip = await JSZip.loadAsync(buffer)
+  const sheet = (await zip.file('xl/worksheets/sheet1.xml')?.async('text')) ?? ''
+  const sst = (await zip.file('xl/sharedStrings.xml')?.async('text')) ?? ''
+  const texts = [...sst.matchAll(/<si><t xml:space="preserve">(.*?)<\/t><\/si>/g)].map((m) => m[1])
+  return sheet.replace(
+    /(t="s">)<v>(\d+)<\/v>/g,
+    (_, open: string, index: string) => open + texts[Number(index)],
+  )
+}
 
 describe('decodeCsvBuffer', () => {
   const rows = '城市,人口\n东京,37\n'
@@ -215,7 +228,9 @@ describe('isNumericCell', () => {
     expect(isNumericCell('123456789012345')).toBe(true)
     expect(isNumericCell('1234567890123456')).toBe(false)
     expect(isNumericCell('12345678901234567890')).toBe(false)
-    expect(buildWorksheetXml([['12345678901234567890']])).toContain('t="inlineStr"')
+    const strings = new Map<string, number>()
+    expect(buildWorksheetXml([['12345678901234567890']], strings)).toContain('t="s"')
+    expect([...strings.keys()]).toEqual(['12345678901234567890'])
     for (const value of [
       '0.3333333333333333',
       '1.4142135623730951',
@@ -231,19 +246,44 @@ describe('csvToXlsxBuffer', () => {
   it('produces a workbook whose sheet carries typed cells', async () => {
     const buffer = await csvToXlsxBuffer('Item,Qty\n"A, large",007\nB,42')
     const zip = await JSZip.loadAsync(buffer)
-    const sheet = await zip.file('xl/worksheets/sheet1.xml')?.async('text')
-    expect(sheet).toContain(
-      '<c r="A2" t="inlineStr"><is><t xml:space="preserve">A, large</t></is></c>',
-    )
-    expect(sheet).toContain('<c r="B2" t="inlineStr"><is><t xml:space="preserve">007</t></is></c>')
+    const sheet = await sheetWithTexts(buffer)
+    expect(sheet).toContain('<c r="A2" t="s">A, large</c>')
+    expect(sheet).toContain('<c r="B2" t="s">007</c>')
     expect(sheet).toContain('<c r="B3"><v>42</v></c>')
     expect(await zip.file('xl/workbook.xml')?.async('text')).toContain('<sheet name="Sheet1"')
+    expect(await zip.file('[Content_Types].xml')?.async('text')).toContain(
+      '<Override PartName="/xl/sharedStrings.xml"',
+    )
+    expect(await zip.file('xl/_rels/workbook.xml.rels')?.async('text')).toContain(
+      'Target="sharedStrings.xml"',
+    )
+  })
+
+  it('writes each text once to the shared strings, in order of first use', () => {
+    const strings = new Map<string, number>()
+    const sheet = buildWorksheetXml(
+      [
+        ['b', 'a'],
+        ['a', 'b'],
+      ],
+      strings,
+    )
+    expect(sheet).toContain(
+      '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c></row>' +
+        '<row r="2"><c r="A2" t="s"><v>1</v></c><c r="B2" t="s"><v>0</v></c></row>',
+    )
+    expect(buildSharedStringsXml(strings)).toContain(
+      'count="2" uniqueCount="2"><si><t xml:space="preserve">b</t></si>' +
+        '<si><t xml:space="preserve">a</t></si></sst>',
+    )
   })
 
   it('rejects an empty file and escapes XML metacharacters', async () => {
     await expect(csvToXlsxBuffer('')).rejects.toThrow('no data rows')
-    expect(buildWorksheetXml([['<b>&"']])).toContain('&lt;b&gt;&amp;&quot;')
-    expect(buildWorksheetXml([['a\rb_x000D_']])).toContain('>a_x000D_b_x005F_x000D_<')
+    expect(buildSharedStringsXml(new Map([['<b>&"', 0]]))).toContain('&lt;b&gt;&amp;&quot;')
+    expect(buildSharedStringsXml(new Map([['a\rb_x000D_', 0]]))).toContain(
+      '>a_x000D_b_x005F_x000D_<',
+    )
   })
 
   it('rejects worksheet names that Excel forbids', async () => {
@@ -266,11 +306,10 @@ describe('csvToXlsxBufferForOpen', () => {
 
   it('keeps normal CSV rows unchanged', async () => {
     const { buffer, empty } = await csvToXlsxBufferForOpen('name,amount\r\nalpha,10\r\n')
-    const zip = await JSZip.loadAsync(buffer)
-    const sheet = await zip.file('xl/worksheets/sheet1.xml')?.async('text')
+    const sheet = await sheetWithTexts(buffer)
 
     expect(empty).toBe(false)
-    expect(sheet).toContain('<t xml:space="preserve">alpha</t>')
+    expect(sheet).toContain('<c r="A2" t="s">alpha</c>')
     expect(sheet).toContain('<v>10</v>')
   })
 
@@ -297,15 +336,9 @@ describe('csvToXlsxBufferForOpen', () => {
     expect(pinned.empty).toBe(false)
     expect(await lastColumn(pinned.buffer)).toBe('C')
     expect(await lastColumn(sniffed.buffer)).toBe('I')
-    const sheet = await (
-      await JSZip.loadAsync(pinned.buffer)
-    )
-      .file('xl/worksheets/sheet1.xml')
-      ?.async('text')
-    expect(sheet).toContain(
-      '<t xml:space="preserve">BRCA1, RNF3, c.1125dupT, 1253del7TTGGTCTAA</t>',
-    )
-    expect(sheet).toContain('<t xml:space="preserve">P38398</t>')
+    const sheet = await sheetWithTexts(pinned.buffer)
+    expect(sheet).toContain('<c r="C2" t="s">BRCA1, RNF3, c.1125dupT, 1253del7TTGGTCTAA</c>')
+    expect(sheet).toContain('<c r="A2" t="s">P38398</c>')
     // a blank .tsv still opens as an empty workbook instead of throwing
     expect((await csvToXlsxBufferForOpen('\r\n\r\n', 'Sheet1', '\t')).empty).toBe(true)
   })
@@ -325,8 +358,8 @@ describe('sheetCsvToXlsxBuffer (AI create_document)', () => {
     // csvField quotes neither ; nor \t — sniffing would split these cells
     const buffer = await sheetCsvToXlsxBuffer('a;b;c,x\r\nd;e;f,y\r\n', 'de')
     const zip = await JSZip.loadAsync(buffer)
-    const sheet = await zip.file('xl/worksheets/sheet1.xml')?.async('text')
-    expect(sheet).toContain('<t xml:space="preserve">a;b;c</t>')
+    const sheet = await sheetWithTexts(buffer)
+    expect(sheet).toContain('<c r="A1" t="s">a;b;c</c>')
     expect(sheet).toContain('<c r="B1"')
     expect(sheet).not.toContain('<c r="C1"')
     expect(await zip.file('xl/workbook.xml')?.async('text')).toContain('<sheet name="de"')

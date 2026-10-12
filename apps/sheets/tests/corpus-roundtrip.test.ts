@@ -15,15 +15,12 @@ import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { csvToXlsxBufferForOpen, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { applyBrowserPlan, browserEntrySource } from '../src/web/archive-source'
-import { planWorkbookChanges } from '../src/web/save-plan'
 import {
   workbookFileSchema,
   workbookRangeResultSchema,
-  workbookSaveRequestSchema,
   type WorkbookFile,
-  type WorkbookSaveRequest,
 } from '../src/shared/desktop-api'
+import { save, saveRequest } from './helpers/browser-save'
 import {
   CorpusTimeout,
   corpusDirs,
@@ -113,46 +110,6 @@ async function openMeta(client: XlsxWorkerClient, bytes: Uint8Array, name: strin
     needsSaveAs: false,
     unsavedNew: false,
   })
-}
-
-/** a Save request as the renderer sends it, through the bridge's own schema */
-function saveRequest(sessionId: string, edits: unknown[]): WorkbookSaveRequest {
-  return workbookSaveRequestSchema.parse({
-    sessionId,
-    mode: 'save',
-    edits,
-    structuralOps: [],
-    chartEdits: [],
-    visualEdits: [],
-    visualAdditions: [],
-    tableAdditions: [],
-    pivotAdditions: [],
-    sheetOps: [],
-    sheetOrder: [],
-    filterStates: [],
-    hyperlinkEdits: [],
-    cfStates: [],
-    dvStates: [],
-    pageSetupStates: [],
-    noteStates: [],
-    pivotCacheRefreshPaths: [],
-    pivotRefreshUpdates: [],
-    sheetProtections: [],
-    definedNamesState: null,
-    formulaValues: [],
-  })
-}
-
-async function save(
-  client: XlsxWorkerClient,
-  bytes: Uint8Array,
-  meta: WorkbookFile,
-  request: WorkbookSaveRequest,
-) {
-  const session = { sheetNames: new Map(meta.sheets.map((s) => [s.id, s.name])) }
-  const source = await browserEntrySource(client, bytes)
-  const plan = await planWorkbookChanges(source, session, request)
-  return { saved: await applyBrowserPlan(client, bytes, plan), touched: plan.touchedEntries }
 }
 
 /** a package's parts by name; a producer's backslash separators read as the engine reads them */
@@ -274,8 +231,13 @@ async function roundTrip(client: XlsxWorkerClient, file: string): Promise<Outcom
   const empty = { ...saveRequest(meta.sessionId, [probe]), edits: [] }
   const clean = await save(client, bytes, meta, empty)
   unchanged.push(...cleanSaveProblems(bytes, clean.saved))
-  // the edit: the first constant cell of the first sheet, or A1 when it has none
-  const first = meta.sheets[0]!
+  // the edit: the first constant cell of the first worksheet, or A1 when it has none; a
+  // workbook of chart sheets alone has no cell to edit
+  const first = meta.sheets.find((sheet) => !sheet.chartSheet)
+  if (!first) {
+    await client.close(meta.sessionId)
+    return { file, kind, unchanged, edited: [], truncated: before.truncated }
+  }
   const cells = before.cells.get(first.name)!
   let key = '0:0'
   for (const [k, v] of cells)

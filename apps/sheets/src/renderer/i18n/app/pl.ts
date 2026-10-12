@@ -286,6 +286,7 @@ export const pl = {
   appReadyInitial: 'Gotowe na lokalne, deterministyczne polecenie AI.',
   appPivotCellNoEdit:
     'Ta komórka jest częścią tabeli przestawnej — edycja nie jest jeszcze obsługiwana.',
+  appChartSheetNoEdit: 'To jest arkusz wykresu — jego komórek nie można edytować.',
   appAreaStreaming:
     'Ten obszar jest wciąż ładowany strumieniowo — spróbuj edytować ponownie za chwilę.',
   appFormulaRecordedPartial:

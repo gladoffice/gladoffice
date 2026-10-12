@@ -274,6 +274,7 @@ export const ms = {
     'Jadual Pangsi/jadual tidak boleh disimpan bersama helaian baharu serta perubahan baris/lajur — simpan struktur dahulu, kemudian tambah Jadual Pangsi/jadual.',
   appReadyInitial: 'Sedia untuk perintah AI setempat yang berketentuan.',
   appPivotCellNoEdit: 'Sel ini sebahagian daripada Jadual Pangsi — pengeditannya belum disokong.',
+  appChartSheetNoEdit: 'Ini ialah helaian carta — selnya tidak boleh diedit.',
   appAreaStreaming: 'Kawasan itu masih dimuatkan secara penstriman — cuba edit lagi sebentar.',
   appFormulaRecordedPartial:
     'Formula direkodkan — ia disimpan ke fail, tetapi hasil pada skrin mungkin tidak lengkap kerana buku kerja besar ini distrim sebahagian.',

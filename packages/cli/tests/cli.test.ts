@@ -71,8 +71,8 @@ describe('gladoffice cli', () => {
     const out = first.json().output_path as string
     expect(out).toBe(join(dir, 'data.xlsx'))
     const zip = await JSZip.loadAsync(readFileSync(out))
-    const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
-    expect(sheet).toContain('Apple')
+    const strings = await zip.file('xl/sharedStrings.xml')!.async('string')
+    expect(strings).toContain('>Apple<')
 
     const again = await run(['convert', csv, '--to', 'xlsx', '--json'])
     expect(again.code).toBe(2)

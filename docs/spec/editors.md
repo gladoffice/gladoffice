@@ -407,6 +407,31 @@ parts along`, `parts above the engine's entry limit cannot be patched`.
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
     `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
 workbooks`, `xlsm opens and keeps its macros on save`.
+  - Files the corpus sweep found (architecture.md, Corpus round trips), unit tests in
+    `apps/sheets/tests/corpus-findings.test.ts`:
+    - The text import writes text cells to a shared strings table, not as inline
+      strings, so a CSV of a few hundred thousand rows (about 10 MB) stays under the
+      engine's 64 MiB part limit. Larger files still exceed it and say so. Acceptance:
+      `a 9 MB CSV opens in Sheets`.
+    - The converter opens a file with calamine's reader for the format its content
+      shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
+      `xl/workbook.xml` xlsx, with `content.xml` or an ODF spreadsheet `mimetype` ods),
+      so a damaged file reports its own error, not "Cannot detect file format".
+      Before an ods is read, whitespace-only text outside paragraphs in `content.xml`
+      (indentation) is dropped: calamine 0.36.1, the newest release, fails on it
+      between a row's cells and adds it to string cells. Acceptance:
+      `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
+      `indented_ods_reads_like_unindented_ods`,
+      `an_ods_without_content_xml_names_the_missing_part`.
+    - A chart sheet (`xl/chartsheets/`) opens as a tab showing its chart, marked
+      `chartSheet` in the sheet metadata. It has no cells: the grid refuses to edit
+      one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses
+      cell, format and structure edits addressed to one with the same reason, and
+      every save keeps the chart sheet's parts byte for byte, like any other part the
+      editor does not change. Acceptance: `an xlsx with a chart sheet opens and keeps
+the chart sheet on save`, `a chart sheet's cells cannot be edited`
+      (`sheet-edit-guard.test.ts`); Rust:
+      `chartsheet_keeps_its_tab_and_renders_its_chart`.
   - Second step (done): output in the browser. The web build and the desktop app run the
     same code; every file goes out through the shell's `exportFile`, so the desktop app
     shows its save dialog and a cancel writes nothing.

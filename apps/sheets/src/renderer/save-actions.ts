@@ -288,6 +288,7 @@ const SAVE_ERROR_PATTERNS = [
   ['The save target is locked by another program', 'appSaveErrTargetLocked'],
   ['style edits cannot be saved', 'appSaveErrStylesheetLimited'],
   ['Saving would change the workbook package structure', 'appSaveErrPackageGuard'],
+  ['is a chart sheet; its cells cannot be edited', 'appChartSheetNoEdit'],
   ['charts support', 'appSaveErrChartUnsupported'],
   ['Converting a', 'appSaveErrChartUnsupported'],
   ['Replacing series on a', 'appSaveErrChartUnsupported'],
