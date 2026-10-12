@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 import type { ParsedDoc } from '@gladoffice/docx-engine'
 import { BUNDLED_FONTS, cssFontFamily, isBundledFont } from './line-metrics'
 

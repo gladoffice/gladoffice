@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 import type { Run } from '@gladoffice/docx-engine'
 import { dkBorder } from './dark-page'
 import { hexColor } from './text-color'

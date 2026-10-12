@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 /** ribbon strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
   ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',

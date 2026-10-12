@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 // DOM measurement of the continuous-flow render: block boxes, floats, note
 // anchors, endnote / float-spill synthetic blocks and block metadata.
 import type {

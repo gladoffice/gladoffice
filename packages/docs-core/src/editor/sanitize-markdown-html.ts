@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 /**
  * Sanitiser for the HTML `marked` produced from a plain-text Markdown paste.
  *

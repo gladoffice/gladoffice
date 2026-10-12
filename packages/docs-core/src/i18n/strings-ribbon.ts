@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 import { defineStrings } from '@gladoffice/i18n'
 import { zh } from './ribbon/zh'
 import { en } from './ribbon/en'

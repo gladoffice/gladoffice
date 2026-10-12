@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 /**
  * Review → Compare: paragraph-level diff of two documents (pure, unit-testable).
  * Word builds a merged revision document; this lightweight version reports

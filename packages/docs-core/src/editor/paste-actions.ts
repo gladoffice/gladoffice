@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
-// Modified by GladOffice.
 /**
  * Clipboard pastes started from the UI (ribbon Paste, its split menu, Paste
  * Special, the context menu). Every entry runs the editor's full paste

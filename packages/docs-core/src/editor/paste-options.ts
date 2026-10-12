@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 /**
  * Paste options for foreign (non-ProseMirror) HTML payloads: web pages, Word,
  * mail clients. Plain Ctrl+V keeps the source formatting (Word's factory

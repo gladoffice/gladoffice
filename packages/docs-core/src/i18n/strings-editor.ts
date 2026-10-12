@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 import { defineStrings } from '@gladoffice/i18n'
 
 /** Strings for editor/, pagination, and line-metrics */

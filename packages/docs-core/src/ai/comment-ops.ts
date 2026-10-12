@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 /**
  * Anchor resolution for the add_comment tool: a block index plus an optional
  * exact text match inside that block, turned into a document range the

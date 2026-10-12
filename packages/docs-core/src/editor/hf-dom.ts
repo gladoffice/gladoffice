@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 import {
   PAGE_MARK,
   TOTAL_PAGES_MARK,
