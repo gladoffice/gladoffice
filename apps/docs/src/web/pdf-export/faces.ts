@@ -28,6 +28,7 @@ import caladea from '../../renderer/fonts/Caladea-Regular.ttf?url'
 import caladeaBold from '../../renderer/fonts/Caladea-Bold.ttf?url'
 import caladeaItalic from '../../renderer/fonts/Caladea-Italic.ttf?url'
 import caladeaBoldItalic from '../../renderer/fonts/Caladea-BoldItalic.ttf?url'
+import { metricCompatible } from '@gladoffice/fonts'
 import type { FaceChooser, FaceSource } from '@gladoffice/pdf-text'
 
 type Family = readonly [regular: string, bold: string, italic: string, boldItalic: string]
@@ -121,7 +122,9 @@ export function faceChooser(fonts: ExportFonts): FaceChooser {
         out.push(...own)
         continue
       }
-      if (fonts.documentFamilies.has(name.toLowerCase())) missing = name
+      // a metric-compatible face keeps the layout: nothing to report
+      if (fonts.documentFamilies.has(name.toLowerCase()))
+        missing = metricCompatible(name) ? undefined : name
       const family = FAMILIES.find(([pattern]) => pattern.test(name))?.[1]
       if (family) add(family)
     }

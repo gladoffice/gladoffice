@@ -148,6 +148,25 @@ describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
       `${t('appExportedPdf', { path: 'Quarterly Report.pdf' })} ${t('appExportPdfFontsSubstituted', { fonts: 'Garamond, Montserrat' })}`,
     )
   })
+
+  it('an export does not name a font drawn in its metric-compatible face', async () => {
+    serveOwnOrigin()
+    const calibri = sheetWith(`'Calibri','Carlito GO',sans-serif`, 'Same layout')
+    const times = sheetWith(`'Times New Roman',serif`, 'Same layout')
+    const verdana = sheetWith(`'Verdana',sans-serif`, 'Similar face')
+    const prepared = await exportFonts(
+      [calibri.sheet, times.sheet, verdana.sheet],
+      ['Calibri', 'Times New Roman', 'Verdana'],
+    )
+    const choose = faceChooser(prepared.fonts)
+    const first = (style: CSSStyleDeclaration) => choose(style)[0] as ExportFace
+    expect(first(calibri.style).url).toMatch(/Carlito/)
+    expect(first(calibri.style).substitutes).toBeUndefined()
+    expect(first(times.style).url).toMatch(/LiberationSerif/)
+    expect(first(times.style).substitutes).toBeUndefined()
+    // Liberation Sans is only similar to Verdana: the notice names it
+    expect(first(verdana.style).substitutes).toBe('Verdana')
+  })
 })
 
 describe('Docs PDF pages', () => {

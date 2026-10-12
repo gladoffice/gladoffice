@@ -31,6 +31,7 @@ export {
 } from './loader'
 export * from './device'
 export { sfntBytes, type SfntFace, type SfntRefusal, type SfntResult } from './sfnt-bytes'
+export { metricCompatible } from './metric-compatible'
 export {
   FONT_PICKER_STRINGS,
   GROUP_LABELS,

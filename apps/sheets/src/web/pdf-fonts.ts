@@ -29,7 +29,7 @@ import caladea from '@gladoffice/docs/src/renderer/fonts/Caladea-Regular.ttf?url
 import caladeaBold from '@gladoffice/docs/src/renderer/fonts/Caladea-Bold.ttf?url'
 import caladeaItalic from '@gladoffice/docs/src/renderer/fonts/Caladea-Italic.ttf?url'
 import caladeaBoldItalic from '@gladoffice/docs/src/renderer/fonts/Caladea-BoldItalic.ttf?url'
-import { sfntBytes, type SfntResult } from '@gladoffice/fonts'
+import { metricCompatible, sfntBytes, type SfntResult } from '@gladoffice/fonts'
 import { faceLoader, type FaceChooser, type FaceLoader, type FaceSource } from '@gladoffice/pdf-text'
 
 type Family = readonly [regular: string, bold: string, italic: string, boldItalic: string]
@@ -154,7 +154,7 @@ export async function pdfFaces(
       const result = await bytesOf(family, weight, [...chars].join(''))
       if (result.ok)
         chosen.set(`${weight} ${family}`, register(result, `${weight} ${family}`, weight >= 600))
-      else if (!substituted.includes(family)) substituted.push(family)
+      else if (!metricCompatible(family) && !substituted.includes(family)) substituted.push(family)
     }
   }
   const cjkFaces: FaceSource[] = []

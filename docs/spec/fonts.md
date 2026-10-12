@@ -193,6 +193,11 @@ Acceptance:
   bytes are available (no access, a forbidding license, an unsupported browser), each
   exporter keeps its current fallback (Docs and Sheets: the metric-compatible face;
   Design: the page picture) and the export notice names the font.
+- The notice leaves out a font drawn in its metric-compatible face, since the text
+  keeps its layout: Calibri (Carlito), Cambria (Caladea), Arial and Helvetica
+  (Liberation Sans), Times New Roman and Times (Liberation Serif), Courier New and
+  Courier (Liberation Mono). `metricCompatible` in `packages/fonts` holds the list. A
+  similar but not metric-compatible stand-in (Verdana, Georgia, Aptos) is named.
   - Design and Slides take the text per family and weight from the document before
     the pages render, and ask `sfntBytes` once for each. An Office family uses the
     device face when it gives bytes, else its metric-compatible face as before (no
@@ -206,6 +211,7 @@ Acceptance:
 
 - `a PDF export writes GladOffice-font text as real text in that font`
 - `an export without a font's bytes names the font in its notice`
+- `an export does not name a font drawn in its metric-compatible face`
 - `HTML and SVG exports embed a granted device font whose license allows it`
 
 ## Rules that change

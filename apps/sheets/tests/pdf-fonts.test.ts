@@ -90,6 +90,27 @@ describe('Export PDF faces', () => {
     expect(faces.substituted).toEqual(['Wingdings', 'Locked'])
   })
 
+  it('an export does not name a font drawn in its metric-compatible face', async () => {
+    const bytesOf = async (): Promise<SfntResult> => ({ ok: false, reason: 'unavailable' })
+    const faces = await pdfFaces(
+      [
+        page([
+          ['Calibri', '400', 'a'],
+          ['Cambria', '700', 'b'],
+          ['Arial', '400', 'c'],
+          ['"Times New Roman"', '400', 'd'],
+          ['"Courier New"', '400', 'e'],
+          ['Verdana', '400', 'f'],
+          ['Aptos', '400', 'g'],
+        ]),
+      ],
+      'en',
+      bytesOf,
+    )
+    // Carlito, Caladea and Liberation keep the layout; Verdana and Aptos only look alike
+    expect(faces.substituted).toEqual(['Verdana', 'Aptos'])
+  })
+
   it('CJK text falls back to the GladOffice Noto families, the UI language first', async () => {
     const asked: string[] = []
     const bytesOf = async (family: string, _weight: number, text: string): Promise<SfntResult> => {

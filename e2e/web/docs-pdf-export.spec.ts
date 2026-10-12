@@ -249,8 +249,10 @@ test.describe('with downloads', () => {
     expect(linkUris(pdf.getPage(0))).toEqual([LINK])
 
     await expect(frame.locator('.status-msg')).toContainText('Sections.pdf')
-    // the fonts drawn in a similar face for want of their bytes are named (no Local Font Access)
-    await expect(frame.locator('.status-msg')).toContainText('Calibri')
+    // the fonts drawn in a similar face for want of their bytes are named (no Local Font
+    // Access); Calibri, drawn in its metric-compatible Carlito, is not
+    await expect(frame.locator('.status-msg')).toContainText('SimSun')
+    await expect(frame.locator('.status-msg')).not.toContainText('Calibri')
     await expect(frame.locator('.status-msg')).not.toContainText('Lato')
     await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
   })
