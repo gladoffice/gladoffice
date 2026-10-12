@@ -103,7 +103,8 @@ export const nl = {
   appExportedPdfMixed:
     'PDF geëxporteerd: {path} (gemengde papierformaten, {n} groepen per pagina samengevoegd)',
   appExportPdfCanceled: 'PDF-export geannuleerd',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted:
+    'Niet ingesloten, getekend met een vergelijkbaar lettertype: {fonts}',
   appExportHtmlCanceled: 'HTML-export geannuleerd',
   appExportingImages: 'Afbeeldingen exporteren…',
   appExportImagesProgress: '{count} afbeeldingen exporteren…',

@@ -495,16 +495,16 @@
       "fill": "채우기",
       "outline": "윤곽선",
       "picker": {
-        "device": "On this device",
-        "gladoffice": "GladOffice fonts",
-        "document": "In this document",
-        "listAll": "Show all fonts on this device",
-        "unavailable": "Not available on this device",
-        "search": "Search {{count}} fonts…",
-        "noMatch": "No fonts match"
+        "device": "이 기기",
+        "gladoffice": "GladOffice 글꼴",
+        "document": "이 문서",
+        "listAll": "이 기기의 모든 글꼴 표시",
+        "unavailable": "이 기기에서 사용할 수 없음",
+        "search": "글꼴 {{count}}개 검색…",
+        "noMatch": "일치하는 글꼴이 없습니다"
       },
-      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
-      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
+      "notEmbedded": "이 기기에서 {{family}}을(를) 읽을 수 없어 대신 표준 글꼴을 사용합니다. 포함하려면 글꼴 목록에서 “이 기기의 모든 글꼴 표시”를 선택하고 접근을 허용하거나, GladOffice 글꼴을 선택하세요.",
+      "restrictedLicense": "{{family}}의 라이선스에서 PDF에 포함하는 것을 허용하지 않아 대신 표준 글꼴을 사용합니다."
     },
     "align": {
       "left": "왼쪽 맞춤",

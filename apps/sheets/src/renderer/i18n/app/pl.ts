@@ -527,8 +527,8 @@ export const pl = {
   appPdfRendering: 'Renderowanie pliku PDF…',
   appPdfCanceled: 'Anulowano eksport do PDF.',
   appPdfExported: 'Wyeksportowano {path}.',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted:
+    'Wyeksportowano {path}. Nie osadzono, narysowano podobną czcionką: {fonts}.',
   appPdfExportFailed: 'Nie można wyeksportować pliku PDF.',
   appPrintPreparing: 'Przygotowywanie wydruku…',
   appPrintSent: 'Wysłano do drukarki.',

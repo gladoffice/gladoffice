@@ -495,16 +495,16 @@
       "fill": "塗りつぶし",
       "outline": "輪郭",
       "picker": {
-        "device": "On this device",
-        "gladoffice": "GladOffice fonts",
-        "document": "In this document",
-        "listAll": "Show all fonts on this device",
-        "unavailable": "Not available on this device",
-        "search": "Search {{count}} fonts…",
-        "noMatch": "No fonts match"
+        "device": "このデバイス上",
+        "gladoffice": "GladOffice のフォント",
+        "document": "このドキュメント内",
+        "listAll": "このデバイスのフォントをすべて表示",
+        "unavailable": "このデバイスでは利用できません",
+        "search": "{{count}} 個のフォントを検索…",
+        "noMatch": "一致するフォントがありません"
       },
-      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
-      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
+      "notEmbedded": "{{family}} をこのデバイスから読み込めなかったため、代わりに標準フォントを使用します。埋め込むには、フォントの一覧で「このデバイスのフォントをすべて表示」を選んでアクセスを許可するか、GladOffice のフォントを選んでください。",
+      "restrictedLicense": "{{family}} のライセンスでは PDF への埋め込みが許可されていないため、代わりに標準フォントを使用します。"
     },
     "align": {
       "left": "左揃え",

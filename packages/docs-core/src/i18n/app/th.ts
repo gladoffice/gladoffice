@@ -99,7 +99,7 @@ export const th = {
   appExportedHtml: 'ส่งออก HTML แล้ว: {path}',
   appExportedPdfMixed: 'ส่งออก PDF แล้ว: {path} (ขนาดกระดาษผสม รวม {n} กลุ่มตามลำดับหน้า)',
   appExportPdfCanceled: 'ยกเลิกการส่งออก PDF แล้ว',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: 'ไม่ได้ฝังไว้ วาดด้วยฟอนต์ที่คล้ายกัน: {fonts}',
   appExportHtmlCanceled: 'ยกเลิกการส่งออก HTML แล้ว',
   appExportingImages: 'กำลังส่งออกรูปภาพ…',
   appExportImagesProgress: 'กำลังส่งออกรูปภาพ {count} รูป…',

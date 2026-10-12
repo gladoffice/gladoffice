@@ -495,16 +495,16 @@
       "fill": "भरण",
       "outline": "रूपरेखा",
       "picker": {
-        "device": "On this device",
-        "gladoffice": "GladOffice fonts",
-        "document": "In this document",
-        "listAll": "Show all fonts on this device",
-        "unavailable": "Not available on this device",
-        "search": "Search {{count}} fonts…",
-        "noMatch": "No fonts match"
+        "device": "इस डिवाइस पर",
+        "gladoffice": "GladOffice फ़ॉन्ट",
+        "document": "इस दस्तावेज़ में",
+        "listAll": "इस डिवाइस के सभी फ़ॉन्ट दिखाएँ",
+        "unavailable": "इस डिवाइस पर उपलब्ध नहीं",
+        "search": "{{count}} फ़ॉन्ट खोजें…",
+        "noMatch": "कोई फ़ॉन्ट मेल नहीं खाता"
       },
-      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
-      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
+      "notEmbedded": "{{family}} इस डिवाइस से पढ़ा नहीं जा सका, इसलिए उसकी जगह मानक फ़ॉन्ट का उपयोग किया गया है। इसे एम्बेड करने के लिए फ़ॉन्ट सूची में “इस डिवाइस के सभी फ़ॉन्ट दिखाएँ” चुनें और एक्सेस की अनुमति दें, या कोई GladOffice फ़ॉन्ट चुनें।",
+      "restrictedLicense": "{{family}} का लाइसेंस उसे PDF में एम्बेड करने की अनुमति नहीं देता, इसलिए उसकी जगह मानक फ़ॉन्ट का उपयोग किया गया है।"
     },
     "align": {
       "left": "बाएँ संरेखित करें",

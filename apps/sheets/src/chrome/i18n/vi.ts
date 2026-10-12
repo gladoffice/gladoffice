@@ -4,13 +4,13 @@ import type { ChromeStrings } from '../strings'
 export default {
   numberFormat: 'Định dạng số',
   colorOptions: 'Tùy chọn {label}',
-  // the shared font picker: English until translated
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Search {count} fonts…': 'Search {count} fonts…',
-  'No fonts match': 'No fonts match',
-  'Font family': 'Font family',
+  // the shared font picker
+  'On this device': 'Trên thiết bị này',
+  'GladOffice fonts': 'Phông chữ GladOffice',
+  'In this document': 'Trong tài liệu này',
+  'Show all fonts on this device': 'Hiển thị tất cả phông chữ trên thiết bị này',
+  'Not available on this device': 'Không có trên thiết bị này',
+  'Search {count} fonts…': 'Tìm trong {count} phông chữ…',
+  'No fonts match': 'Không có phông chữ phù hợp',
+  'Font family': 'Phông chữ',
 } satisfies ChromeStrings

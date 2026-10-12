@@ -1318,21 +1318,21 @@ export default {
   Ink: 'Rukopis',
   'Screen Recording': 'Záznam obrazovky',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'V tomto zařízení',
+  'GladOffice fonts': 'Písma GladOffice',
+  'In this document': 'V tomto dokumentu',
+  'Show all fonts on this device': 'Zobrazit všechna písma v tomto zařízení',
+  'Not available on this device': 'V tomto zařízení není k dispozici',
   'Song / Mincho': 'Song / Mincho',
   'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  'Kai / Regular script': 'Kai / Pravidelné písmo',
+  Rounded: 'Zaoblené',
+  Calligraphy: 'Kaligrafie',
+  Decorative: 'Dekorativní',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'Exportováno. Písmo není vloženo, jiná zařízení proto mohou zobrazit jiné písmo: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'Exportováno. Text v písmech {fonts} je součástí obrázku stránky, nelze jej vybrat',
 } satisfies Record<MessageKey, string>

@@ -107,7 +107,7 @@ export const ko = {
   appExportedPdfMixed:
     'PDF를 내보냈습니다: {path}(용지 크기 혼합, {n}개 그룹을 페이지 순서로 병합)',
   appExportPdfCanceled: 'PDF 내보내기를 취소했습니다',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: '포함되지 않아 비슷한 글꼴로 그렸습니다: {fonts}',
   appExportHtmlCanceled: 'HTML 내보내기를 취소했습니다',
   appExportingImages: '이미지 내보내는 중…',
   appExportImagesProgress: '이미지 {count}장 내보내는 중…',

@@ -1313,21 +1313,21 @@ export default {
   Ink: 'حبر',
   'Screen Recording': 'تسجيل الشاشة',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Song / Mincho': 'Song / Mincho',
-  'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'على هذا الجهاز',
+  'GladOffice fonts': 'خطوط GladOffice',
+  'In this document': 'في هذا المستند',
+  'Show all fonts on this device': 'عرض كل الخطوط على هذا الجهاز',
+  'Not available on this device': 'غير متوفر على هذا الجهاز',
+  'Song / Mincho': 'سونغ / مينتشو',
+  'Hei / Gothic': 'هي / غوثيك',
+  'Kai / Regular script': 'كاي / الخط القياسي',
+  Rounded: 'مستدير',
+  Calligraphy: 'كاليغرافيا',
+  Decorative: 'زخرفي',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'تم التصدير. الخط غير مضمَّن، لذا قد تعرض الأجهزة الأخرى خطًا مختلفًا: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'تم التصدير. النص بخط {fonts} جزء من صورة الصفحة وليس نصًا قابلًا للتحديد',
 } satisfies Record<MessageKey, string>

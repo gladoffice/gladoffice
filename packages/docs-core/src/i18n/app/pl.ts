@@ -101,7 +101,7 @@ export const pl = {
   appExportedPdfMixed:
     'Wyeksportowano PDF: {path} (mieszane rozmiary papieru, {n} grup scalono według stron)',
   appExportPdfCanceled: 'Anulowano eksport PDF',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: 'Nie osadzono, narysowano podobną czcionką: {fonts}',
   appExportHtmlCanceled: 'Anulowano eksport HTML',
   appExportingImages: 'Eksportowanie obrazów…',
   appExportImagesProgress: 'Eksportowanie {count} obrazów…',

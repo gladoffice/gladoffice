@@ -504,8 +504,8 @@ export const id = {
   appPdfRendering: 'Merender PDF…',
   appPdfCanceled: 'Ekspor PDF dibatalkan.',
   appPdfExported: '{path} diekspor.',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted:
+    '{path} diekspor. Tidak disematkan, digambar dengan font serupa: {fonts}.',
   appPdfExportFailed: 'Tidak dapat mengekspor PDF.',
   appPrintPreparing: 'Menyiapkan pencetakan…',
   appPrintSent: 'Dikirim ke printer.',

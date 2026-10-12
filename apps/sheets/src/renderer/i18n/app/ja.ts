@@ -536,8 +536,8 @@ export const ja = {
   appPdfRendering: 'PDF をレンダリング中…',
   appPdfCanceled: 'PDF エクスポートをキャンセルしました。',
   appPdfExported: '{path} をエクスポートしました。',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted:
+    '{path} をエクスポートしました。埋め込まれていないため、似たフォントで描画しています: {fonts}。',
   appPdfExportFailed: 'PDF をエクスポートできません。',
   appPrintPreparing: '印刷を準備しています…',
   appPrintSent: 'プリンターに送信しました。',

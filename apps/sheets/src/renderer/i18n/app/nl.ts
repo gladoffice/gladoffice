@@ -534,8 +534,8 @@ export const nl = {
   appPdfRendering: 'PDF wordt gerenderd…',
   appPdfCanceled: 'PDF-export geannuleerd.',
   appPdfExported: '{path} geëxporteerd.',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted:
+    '{path} geëxporteerd. Niet ingesloten, getekend met een vergelijkbaar lettertype: {fonts}.',
   appPdfExportFailed: 'Kan de PDF niet exporteren.',
   appPrintPreparing: 'Afdrukken voorbereiden…',
   appPrintSent: 'Naar de printer verzonden.',

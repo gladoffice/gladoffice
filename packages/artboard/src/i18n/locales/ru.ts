@@ -1322,21 +1322,21 @@ export default {
   Ink: 'Рукописный ввод',
   'Screen Recording': 'Запись экрана',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Song / Mincho': 'Song / Mincho',
-  'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'На этом устройстве',
+  'GladOffice fonts': 'Шрифты GladOffice',
+  'In this document': 'В этом документе',
+  'Show all fonts on this device': 'Показать все шрифты на этом устройстве',
+  'Not available on this device': 'Недоступно на этом устройстве',
+  'Song / Mincho': 'Сун / Минтё',
+  'Hei / Gothic': 'Хэй / Готика',
+  'Kai / Regular script': 'Кай / Уставное письмо',
+  Rounded: 'Скруглённый',
+  Calligraphy: 'Каллиграфический',
+  Decorative: 'Декоративный',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'Экспортировано. Не встроено, поэтому на других устройствах может отображаться другой шрифт: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'Экспортировано. Текст со шрифтами {fonts} является частью изображения страницы и не выделяется',
 } satisfies Record<MessageKey, string>

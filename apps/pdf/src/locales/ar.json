@@ -495,16 +495,16 @@
       "fill": "تعبئة",
       "outline": "المخطط التفصيلي",
       "picker": {
-        "device": "On this device",
-        "gladoffice": "GladOffice fonts",
-        "document": "In this document",
-        "listAll": "Show all fonts on this device",
-        "unavailable": "Not available on this device",
-        "search": "Search {{count}} fonts…",
-        "noMatch": "No fonts match"
+        "device": "على هذا الجهاز",
+        "gladoffice": "خطوط GladOffice",
+        "document": "في هذا المستند",
+        "listAll": "عرض كل الخطوط على هذا الجهاز",
+        "unavailable": "غير متوفر على هذا الجهاز",
+        "search": "ابحث في {{count}} خطًا…",
+        "noMatch": "لا توجد خطوط مطابقة"
       },
-      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
-      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
+      "notEmbedded": "تعذّرت قراءة {{family}} من هذا الجهاز، لذا يُستخدم خط قياسي بدلًا منه. لتضمينه، اختر “عرض كل الخطوط على هذا الجهاز” في قائمة الخطوط واسمح بالوصول، أو اختر خط GladOffice.",
+      "restrictedLicense": "لا يسمح ترخيص {{family}} بتضمينه في ملف PDF، لذا يُستخدم خط قياسي بدلًا منه."
     },
     "align": {
       "left": "محاذاة لليسار",

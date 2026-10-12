@@ -1321,21 +1321,21 @@ export default {
   Ink: 'Tinta',
   'Screen Recording': 'Rekaman Layar',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'Di perangkat ini',
+  'GladOffice fonts': 'Font GladOffice',
+  'In this document': 'Di dokumen ini',
+  'Show all fonts on this device': 'Tampilkan semua font di perangkat ini',
+  'Not available on this device': 'Tidak tersedia di perangkat ini',
   'Song / Mincho': 'Song / Mincho',
   'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  'Kai / Regular script': 'Kai / Tulisan reguler',
+  Rounded: 'Membulat',
+  Calligraphy: 'Kaligrafi',
+  Decorative: 'Dekoratif',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'Diekspor. Tidak disematkan, sehingga perangkat lain mungkin menampilkan font lain: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'Diekspor. Teks dalam {fonts} menjadi bagian dari gambar halaman, bukan teks yang dapat dipilih',
 } satisfies Record<MessageKey, string>

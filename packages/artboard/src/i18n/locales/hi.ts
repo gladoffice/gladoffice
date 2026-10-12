@@ -1319,21 +1319,21 @@ export default {
   Ink: 'इंक',
   'Screen Recording': 'स्क्रीन रिकॉर्डिंग',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Song / Mincho': 'Song / Mincho',
-  'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'इस डिवाइस पर',
+  'GladOffice fonts': 'GladOffice फ़ॉन्ट',
+  'In this document': 'इस दस्तावेज़ में',
+  'Show all fonts on this device': 'इस डिवाइस के सभी फ़ॉन्ट दिखाएँ',
+  'Not available on this device': 'इस डिवाइस पर उपलब्ध नहीं',
+  'Song / Mincho': 'सोंग / मिंचो',
+  'Hei / Gothic': 'हेई / गोथिक',
+  'Kai / Regular script': 'काई / नियमित लिपि',
+  Rounded: 'गोल',
+  Calligraphy: 'सुलेख',
+  Decorative: 'सजावटी',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'निर्यात हो गया। फ़ॉन्ट एम्बेड नहीं है, इसलिए अन्य डिवाइस पर कोई दूसरा फ़ॉन्ट दिख सकता है: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'निर्यात हो गया। {fonts} में लिखा टेक्स्ट पेज की छवि का हिस्सा है, चुनने योग्य टेक्स्ट नहीं',
 } satisfies Record<MessageKey, string>

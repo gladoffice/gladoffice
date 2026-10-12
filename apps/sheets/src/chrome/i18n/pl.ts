@@ -4,13 +4,13 @@ import type { ChromeStrings } from '../strings'
 export default {
   numberFormat: 'Format liczby',
   colorOptions: 'Opcje: {label}',
-  // the shared font picker: English until translated
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Search {count} fonts…': 'Search {count} fonts…',
-  'No fonts match': 'No fonts match',
-  'Font family': 'Font family',
+  // the shared font picker
+  'On this device': 'Na tym urządzeniu',
+  'GladOffice fonts': 'Czcionki GladOffice',
+  'In this document': 'W tym dokumencie',
+  'Show all fonts on this device': 'Pokaż wszystkie czcionki na tym urządzeniu',
+  'Not available on this device': 'Niedostępne na tym urządzeniu',
+  'Search {count} fonts…': 'Szukaj wśród {count} czcionek…',
+  'No fonts match': 'Brak pasujących czcionek',
+  'Font family': 'Rodzina czcionek',
 } satisfies ChromeStrings

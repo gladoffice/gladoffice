@@ -103,7 +103,7 @@ export const ms = {
   appExportedPdfMixed:
     'PDF dieksport: {path} (saiz kertas bercampur, {n} kumpulan digabungkan mengikut halaman)',
   appExportPdfCanceled: 'Eksport PDF dibatalkan',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: 'Tidak dibenamkan, dilukis dengan fon yang serupa: {fonts}',
   appExportHtmlCanceled: 'Eksport HTML dibatalkan',
   appExportingImages: 'Mengeksport imej…',
   appExportImagesProgress: 'Mengeksport {count} imej…',

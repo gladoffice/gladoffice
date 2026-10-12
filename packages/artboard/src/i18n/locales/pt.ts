@@ -1327,21 +1327,21 @@ export default {
   Ink: 'Tinta',
   'Screen Recording': 'Gravação de tela',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'Neste dispositivo',
+  'GladOffice fonts': 'Fontes do GladOffice',
+  'In this document': 'Neste documento',
+  'Show all fonts on this device': 'Mostrar todas as fontes deste dispositivo',
+  'Not available on this device': 'Indisponível neste dispositivo',
   'Song / Mincho': 'Song / Mincho',
   'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  'Kai / Regular script': 'Kai / Escrita regular',
+  Rounded: 'Arredondada',
+  Calligraphy: 'Caligráfica',
+  Decorative: 'Decorativa',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'Exportado. Não incorporada, por isso outros dispositivos podem mostrar outra fonte: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'Exportado. O texto em {fonts} faz parte da imagem da página e não pode ser selecionado',
 } satisfies Record<MessageKey, string>

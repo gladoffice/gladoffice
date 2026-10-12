@@ -495,16 +495,16 @@
       "fill": "Riempimento",
       "outline": "Contorno",
       "picker": {
-        "device": "On this device",
-        "gladoffice": "GladOffice fonts",
-        "document": "In this document",
-        "listAll": "Show all fonts on this device",
-        "unavailable": "Not available on this device",
-        "search": "Search {{count}} fonts…",
-        "noMatch": "No fonts match"
+        "device": "Su questo dispositivo",
+        "gladoffice": "Font GladOffice",
+        "document": "In questo documento",
+        "listAll": "Mostra tutti i font di questo dispositivo",
+        "unavailable": "Non disponibile su questo dispositivo",
+        "search": "Cerca tra {{count}} font…",
+        "noMatch": "Nessun font corrispondente"
       },
-      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
-      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
+      "notEmbedded": "Impossibile leggere {{family}} da questo dispositivo, quindi viene usato al suo posto un font standard. Per incorporarlo, scegli «Mostra tutti i font di questo dispositivo» nell’elenco dei font e consenti l’accesso, oppure scegli un font GladOffice.",
+      "restrictedLicense": "La licenza di {{family}} non consente di incorporarlo in un PDF, quindi viene usato al suo posto un font standard."
     },
     "align": {
       "left": "Allinea a sinistra",

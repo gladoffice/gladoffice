@@ -96,7 +96,7 @@ export const he = {
   appExportedHtml: 'HTML יוצא: {path}',
   appExportedPdfMixed: 'PDF יוצא: {path} (גודלי נייר מעורבים, {n} קבוצות אוחדו לפי עמודים)',
   appExportPdfCanceled: 'ייצוא ה-PDF בוטל',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: 'לא מוטמע, מצויר בגופן דומה: {fonts}',
   appExportHtmlCanceled: 'ייצוא ה-HTML בוטל',
   appExportingImages: 'מייצא תמונות…',
   appExportImagesProgress: 'מייצא {count} תמונות…',

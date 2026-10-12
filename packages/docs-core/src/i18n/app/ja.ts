@@ -107,7 +107,7 @@ export const ja = {
   appExportedPdfMixed:
     'PDF をエクスポートしました: {path}(用紙サイズ混在、{n} グループをページ順に結合)',
   appExportPdfCanceled: 'PDF のエクスポートをキャンセルしました',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: '埋め込まれていないため、似たフォントで描画しています: {fonts}',
   appExportHtmlCanceled: 'HTML のエクスポートをキャンセルしました',
   appExportingImages: '画像をエクスポート中…',
   appExportImagesProgress: '{count} 枚の画像をエクスポート中…',

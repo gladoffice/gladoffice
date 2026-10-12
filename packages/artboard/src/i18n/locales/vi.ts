@@ -1317,21 +1317,21 @@ export default {
   Ink: 'Mực',
   'Screen Recording': 'Quay màn hình',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Song / Mincho': 'Song / Mincho',
-  'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'Trên thiết bị này',
+  'GladOffice fonts': 'Phông chữ GladOffice',
+  'In this document': 'Trong tài liệu này',
+  'Show all fonts on this device': 'Hiển thị tất cả phông chữ trên thiết bị này',
+  'Not available on this device': 'Không có trên thiết bị này',
+  'Song / Mincho': 'Tống thể / Mincho',
+  'Hei / Gothic': 'Hắc thể / Gothic',
+  'Kai / Regular script': 'Khải thư / Chữ chân phương',
+  Rounded: 'Bo tròn',
+  Calligraphy: 'Thư pháp',
+  Decorative: 'Trang trí',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'Đã xuất. Chưa nhúng phông chữ, nên thiết bị khác có thể hiển thị phông chữ khác: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'Đã xuất. Văn bản dùng {fonts} là một phần của ảnh trang, không thể chọn được',
 } satisfies Record<MessageKey, string>

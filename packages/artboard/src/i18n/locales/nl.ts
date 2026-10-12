@@ -1322,21 +1322,21 @@ export default {
   Ink: 'Inkt',
   'Screen Recording': 'Schermopname',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'Op dit apparaat',
+  'GladOffice fonts': 'GladOffice-lettertypen',
+  'In this document': 'In dit document',
+  'Show all fonts on this device': 'Alle lettertypen op dit apparaat tonen',
+  'Not available on this device': 'Niet beschikbaar op dit apparaat',
   'Song / Mincho': 'Song / Mincho',
   'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  'Kai / Regular script': 'Kai / Standaardschrift',
+  Rounded: 'Afgerond',
+  Calligraphy: 'Kalligrafie',
+  Decorative: 'Decoratief',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'Geëxporteerd. Niet ingesloten, dus andere apparaten kunnen een ander lettertype tonen: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'Geëxporteerd. Tekst in {fonts} maakt deel uit van de paginaafbeelding en is niet selecteerbaar',
 } satisfies Record<MessageKey, string>

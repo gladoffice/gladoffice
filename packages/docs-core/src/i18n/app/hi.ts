@@ -100,7 +100,7 @@ export const hi = {
   appExportedPdfMixed:
     'PDF निर्यात किया गया: {path} (मिश्रित कागज़ आकार, {n} समूह पृष्ठ अनुसार मर्ज किए गए)',
   appExportPdfCanceled: 'PDF निर्यात रद्द किया गया',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: 'एम्बेड नहीं किया गया, मिलते-जुलते फ़ॉन्ट में बनाया गया: {fonts}',
   appExportHtmlCanceled: 'HTML निर्यात रद्द किया गया',
   appExportingImages: 'छवियाँ निर्यात की जा रही हैं…',
   appExportImagesProgress: '{count} छवियाँ निर्यात की जा रही हैं…',

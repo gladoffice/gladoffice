@@ -4,13 +4,13 @@ import type { ChromeStrings } from '../strings'
 export default {
   numberFormat: 'تنسيق الأرقام',
   colorOptions: 'خيارات {label}',
-  // the shared font picker: English until translated
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Search {count} fonts…': 'Search {count} fonts…',
-  'No fonts match': 'No fonts match',
-  'Font family': 'Font family',
+  // the shared font picker
+  'On this device': 'على هذا الجهاز',
+  'GladOffice fonts': 'خطوط GladOffice',
+  'In this document': 'في هذا المستند',
+  'Show all fonts on this device': 'عرض كل الخطوط على هذا الجهاز',
+  'Not available on this device': 'غير متوفر على هذا الجهاز',
+  'Search {count} fonts…': 'ابحث في {count} خطًا…',
+  'No fonts match': 'لا توجد خطوط مطابقة',
+  'Font family': 'عائلة الخط',
 } satisfies ChromeStrings

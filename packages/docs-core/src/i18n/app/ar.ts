@@ -98,7 +98,7 @@ export const ar = {
   appExportedPdfMixed:
     'تم تصدير PDF: {path} (أحجام ورق مختلطة، تم دمج {n} من المجموعات حسب الصفحات)',
   appExportPdfCanceled: 'تم إلغاء تصدير PDF',
-  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
+  appExportPdfFontsSubstituted: 'غير مضمَّنة، ورُسمت بخط مشابه: {fonts}',
   appExportHtmlCanceled: 'تم إلغاء تصدير HTML',
   appExportingImages: 'جارٍ تصدير الصور…',
   appExportImagesProgress: 'جارٍ تصدير {count} صورة…',

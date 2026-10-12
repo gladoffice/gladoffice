@@ -495,16 +495,16 @@
       "fill": "Tô màu",
       "outline": "Viền",
       "picker": {
-        "device": "On this device",
-        "gladoffice": "GladOffice fonts",
-        "document": "In this document",
-        "listAll": "Show all fonts on this device",
-        "unavailable": "Not available on this device",
-        "search": "Search {{count}} fonts…",
-        "noMatch": "No fonts match"
+        "device": "Trên thiết bị này",
+        "gladoffice": "Phông chữ GladOffice",
+        "document": "Trong tài liệu này",
+        "listAll": "Hiển thị tất cả phông chữ trên thiết bị này",
+        "unavailable": "Không có trên thiết bị này",
+        "search": "Tìm trong {{count}} phông chữ…",
+        "noMatch": "Không có phông chữ phù hợp"
       },
-      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
-      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
+      "notEmbedded": "Không đọc được {{family}} từ thiết bị này, nên phông chữ chuẩn được dùng thay thế. Để nhúng phông chữ, hãy chọn “Hiển thị tất cả phông chữ trên thiết bị này” trong danh sách phông chữ và cho phép truy cập, hoặc chọn một phông chữ GladOffice.",
+      "restrictedLicense": "Giấy phép của {{family}} không cho phép nhúng vào PDF, nên phông chữ chuẩn được dùng thay thế."
     },
     "align": {
       "left": "Căn trái",

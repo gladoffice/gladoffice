@@ -457,8 +457,7 @@ export const zh = {
   appPdfRendering: '正在渲染 PDF…',
   appPdfCanceled: 'PDF 导出已取消。',
   appPdfExported: '已导出 {path}。',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted: '已导出 {path}。未嵌入，已用相近字体绘制：{fonts}。',
   appPdfExportFailed: '无法导出 PDF。',
   appPrintPreparing: '正在准备打印…',
   appPrintSent: '已发送到打印机。',

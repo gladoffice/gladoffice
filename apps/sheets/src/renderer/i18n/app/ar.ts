@@ -483,8 +483,7 @@ export const ar = {
   appPdfRendering: 'جارٍ إخراج PDF…',
   appPdfCanceled: 'أُلغي تصدير PDF.',
   appPdfExported: 'تم التصدير: {path}.',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted: 'تم التصدير: {path}. غير مضمَّنة، ورُسمت بخط مشابه: {fonts}.',
   appPdfExportFailed: 'يتعذر تصدير PDF.',
   appPrintPreparing: 'جارٍ التحضير للطباعة…',
   appPrintSent: 'تم الإرسال إلى الطابعة.',

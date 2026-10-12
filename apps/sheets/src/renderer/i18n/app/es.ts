@@ -538,8 +538,8 @@ export const es = {
   appPdfRendering: 'Generando el PDF…',
   appPdfCanceled: 'Exportación a PDF cancelada.',
   appPdfExported: 'Se exportó {path}.',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted:
+    'Se exportó {path}. Sin incrustar, dibujado con una fuente similar: {fonts}.',
   appPdfExportFailed: 'No se puede exportar el PDF.',
   appPrintPreparing: 'Preparando la impresión…',
   appPrintSent: 'Enviado a la impresora.',

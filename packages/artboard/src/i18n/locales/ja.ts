@@ -1318,21 +1318,21 @@ export default {
   Ink: 'インク',
   'Screen Recording': '画面録画',
   '{kind}: {effect}': '{kind}：{effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Song / Mincho': 'Song / Mincho',
-  'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'このデバイス上',
+  'GladOffice fonts': 'GladOffice のフォント',
+  'In this document': 'このドキュメント内',
+  'Show all fonts on this device': 'このデバイスのフォントをすべて表示',
+  'Not available on this device': 'このデバイスでは利用できません',
+  'Song / Mincho': '明朝体',
+  'Hei / Gothic': 'ゴシック体',
+  'Kai / Regular script': '楷書体',
+  Rounded: '丸ゴシック',
+  Calligraphy: 'カリグラフィー',
+  Decorative: '装飾',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'エクスポートしました。埋め込まれていないため、他のデバイスでは別のフォントで表示される場合があります: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'エクスポートしました。{fonts} のテキストはページ画像の一部で、選択できません',
 } satisfies Record<MessageKey, string>

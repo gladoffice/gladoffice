@@ -496,8 +496,8 @@ export const vi = {
   appPdfRendering: 'Đang kết xuất PDF…',
   appPdfCanceled: 'Đã hủy xuất PDF.',
   appPdfExported: 'Đã xuất {path}.',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted:
+    'Đã xuất {path}. Chưa nhúng, được vẽ bằng phông chữ tương tự: {fonts}.',
   appPdfExportFailed: 'Không thể xuất PDF.',
   appPrintPreparing: 'Đang chuẩn bị in…',
   appPrintSent: 'Đã gửi tới máy in.',

@@ -1307,21 +1307,21 @@ export default {
   Ink: '筆跡',
   'Screen Recording': '螢幕錄製',
   '{kind}: {effect}': '{kind}：{effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Song / Mincho': 'Song / Mincho',
-  'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': '此裝置上',
+  'GladOffice fonts': 'GladOffice 字型',
+  'In this document': '此文件中',
+  'Show all fonts on this device': '顯示此裝置上的所有字型',
+  'Not available on this device': '此裝置上無法使用',
+  'Song / Mincho': '明體',
+  'Hei / Gothic': '黑體',
+  'Kai / Regular script': '楷體',
+  Rounded: '圓體',
+  Calligraphy: '書法',
+  Decorative: '裝飾',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    '已匯出。字型未內嵌，其他裝置可能顯示為其他字型：{fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    '已匯出。{fonts} 的文字為頁面圖像的一部分，無法選取',
 } satisfies Record<MessageKey, string>

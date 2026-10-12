@@ -1313,21 +1313,21 @@ export default {
   Ink: 'หมึก',
   'Screen Recording': 'การบันทึกหน้าจอ',
   '{kind}: {effect}': '{kind}: {effect}',
-  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
-  'On this device': 'On this device',
-  'GladOffice fonts': 'GladOffice fonts',
-  'In this document': 'In this document',
-  'Show all fonts on this device': 'Show all fonts on this device',
-  'Not available on this device': 'Not available on this device',
-  'Song / Mincho': 'Song / Mincho',
-  'Hei / Gothic': 'Hei / Gothic',
-  'Kai / Regular script': 'Kai / Regular script',
-  Rounded: 'Rounded',
-  Calligraphy: 'Calligraphy',
-  Decorative: 'Decorative',
-  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  // ── fonts (shared font picker, docs/spec/fonts.md)
+  'On this device': 'บนอุปกรณ์นี้',
+  'GladOffice fonts': 'ฟอนต์ GladOffice',
+  'In this document': 'ในเอกสารนี้',
+  'Show all fonts on this device': 'แสดงฟอนต์ทั้งหมดบนอุปกรณ์นี้',
+  'Not available on this device': 'ไม่มีบนอุปกรณ์นี้',
+  'Song / Mincho': 'ซ่ง / มินโช',
+  'Hei / Gothic': 'เฮย์ / กอธิก',
+  'Kai / Regular script': 'ข่าย / อักษรบรรจง',
+  Rounded: 'มน',
+  Calligraphy: 'อักษรศิลป์',
+  Decorative: 'ตกแต่ง',
+  // ── export notices (docs/spec/fonts.md, Exports)
   'Exported. Not embedded, so other devices may show another font: {fonts}':
-    'Exported. Not embedded, so other devices may show another font: {fonts}',
+    'ส่งออกแล้ว ฟอนต์ไม่ได้ฝังไว้ อุปกรณ์อื่นจึงอาจแสดงฟอนต์อื่น: {fonts}',
   'Exported. Text in {fonts} is part of the page picture, not selectable text':
-    'Exported. Text in {fonts} is part of the page picture, not selectable text',
+    'ส่งออกแล้ว ข้อความในฟอนต์ {fonts} เป็นส่วนหนึ่งของภาพหน้า ไม่ใช่ข้อความที่เลือกได้',
 } satisfies Record<MessageKey, string>

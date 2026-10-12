@@ -505,8 +505,8 @@ export const ms = {
   appPdfRendering: 'Memaparkan PDF…',
   appPdfCanceled: 'Eksport PDF dibatalkan.',
   appPdfExported: '{path} dieksport.',
-  // English until translated
-  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
+  appPdfExportedSubstituted:
+    '{path} dieksport. Tidak dibenamkan, dilukis dengan fon yang serupa: {fonts}.',
   appPdfExportFailed: 'Tidak dapat mengeksport PDF.',
   appPrintPreparing: 'Menyediakan cetakan…',
   appPrintSent: 'Dihantar ke pencetak.',

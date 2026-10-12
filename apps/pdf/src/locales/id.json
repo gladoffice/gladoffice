@@ -495,16 +495,16 @@
       "fill": "Isian",
       "outline": "Kontur",
       "picker": {
-        "device": "On this device",
-        "gladoffice": "GladOffice fonts",
-        "document": "In this document",
-        "listAll": "Show all fonts on this device",
-        "unavailable": "Not available on this device",
-        "search": "Search {{count}} fonts…",
-        "noMatch": "No fonts match"
+        "device": "Di perangkat ini",
+        "gladoffice": "Font GladOffice",
+        "document": "Di dokumen ini",
+        "listAll": "Tampilkan semua font di perangkat ini",
+        "unavailable": "Tidak tersedia di perangkat ini",
+        "search": "Cari {{count}} font…",
+        "noMatch": "Tidak ada font yang cocok"
       },
-      "notEmbedded": "{{family}} could not be read from this device, so a standard font is used instead. To embed it, choose “Show all fonts on this device” in the font list and allow access, or pick an GladOffice font.",
-      "restrictedLicense": "The license of {{family}} does not allow embedding it in a PDF, so a standard font is used instead."
+      "notEmbedded": "{{family}} tidak dapat dibaca dari perangkat ini, sehingga font standar digunakan sebagai gantinya. Untuk menyematkannya, pilih “Tampilkan semua font di perangkat ini” di daftar font dan izinkan akses, atau pilih font GladOffice.",
+      "restrictedLicense": "Lisensi {{family}} tidak mengizinkan penyematannya di PDF, sehingga font standar digunakan sebagai gantinya."
     },
     "align": {
       "left": "Rata kiri",
