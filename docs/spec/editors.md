@@ -466,9 +466,11 @@ passes the strict metadata check`.
       subsetting is not used, as it leaves some faces' glyphs empty. Each word
       sits where the browser laid it out (its width matched with the text's horizontal
       scale), clipped to its cell; text cut away by a clip or outside the page is not
-      read as text. The fonts come from the app's own `@font-face` TTF
-      files; a family without one uses the metric-compatible Liberation or Carlito face,
-      and characters a face lacks fall back to the next family, then to Noto Sans SC.
+      read as text. The fonts come from `sfntBytes` (GladOffice fonts, and granted
+      device fonts whose license allows embedding; [fonts.md](fonts.md)); a family
+      without bytes uses the metric-compatible Liberation or Carlito face and the status
+      message names it, and characters a face lacks fall back to the next family, then
+      to the GladOffice Noto Sans CJK families.
       Text no embedded face can draw, rotated or vertical text, and text in charts
       stays in the picture.
     - Limit kept from the desktop app: columns wider than the page are cut at the right

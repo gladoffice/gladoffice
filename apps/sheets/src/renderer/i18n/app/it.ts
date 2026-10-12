@@ -536,6 +536,8 @@ export const it = {
   appPdfRendering: 'Rendering del PDF in corso…',
   appPdfCanceled: 'Esportazione PDF annullata.',
   appPdfExported: '{path} esportato.',
+  // English until translated
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: 'Impossibile esportare il PDF.',
   appPrintPreparing: 'Preparazione della stampa…',
   appPrintSent: 'Inviato alla stampante.',

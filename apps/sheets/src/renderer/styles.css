@@ -1404,6 +1404,14 @@ html.gladoffice-popover-open .ribbon-tabs {
   box-shadow: var(--sheets-shadow-drop);
 }
 
+/* the shared font picker (@gladoffice/fonts) scrolls its own list */
+.menu-select-drop.font-picker-drop {
+  width: 300px;
+  max-height: none;
+  overflow: hidden;
+  padding: 0;
+}
+
 .menu-select-drop button {
   display: block;
   width: 100%;
@@ -3257,6 +3265,21 @@ textarea:focus {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.dialog-font-picker {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+/* the shared picker draws its own box: framed like the dialog's other fields */
+.dialog-font-picker > .font-picker {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-small);
+  font-size: 13px;
 }
 
 .dialog-grid label {

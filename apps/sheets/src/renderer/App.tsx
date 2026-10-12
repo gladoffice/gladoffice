@@ -36,6 +36,7 @@ import {
   noteSidecarCrash,
 } from './univer-sync'
 import { installGridGrowth } from './grid-growth'
+import { installFontLoadRedraw, redrawGrid } from './font-load-redraw'
 import {
   commitActiveCellEditor,
   installJournalSuppressionUndoFilter,
@@ -1001,6 +1002,8 @@ export function App({
     // the grid is sized to the data, so a blank sheet stops scrolling a few
     // columns past its last cell; this extends it ahead of the viewport
     const gridGrowthDispose = installGridGrowth(runtime)
+    // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)
+    const fontRedrawDispose = installFontLoadRedraw(() => redrawGrid(runtime))
     // Load-time wrap-row measures queue until Univer's auto-height
     // interceptor exists (lifecycle Rendered).
     const wrapMeasureDisposable = installWrapMeasureLifecycle(runtime)
@@ -2348,6 +2351,7 @@ export function App({
       undoRedoSub.unsubscribe()
       findRevealDispose()
       gridGrowthDispose()
+      fontRedrawDispose()
       wrapMeasureDisposable.dispose()
       prefersDark.removeEventListener('change', applyUniverDark)
       dateTextDisposable.dispose()
@@ -2959,6 +2963,28 @@ export function App({
       return typeof value === 'number' || typeof value === 'string' ? value : null
     } catch {
       return null
+    }
+  }
+
+  /// The text the selection shows, from its top-left 100 × 100 cells at most: the
+  /// characters a picked font must load before it applies (fonts.md, Sheets).
+  function selectionCellText(): string {
+    try {
+      const sheet = univerRef.current?.univerAPI.getActiveWorkbook()?.getActiveSheet()
+      const range = sheet?.getActiveRange()
+      if (!sheet || !range) return ''
+      return sheet
+        .getRange(
+          range.getRow(),
+          range.getColumn(),
+          Math.min(range.getHeight(), 100),
+          Math.min(range.getWidth(), 100),
+        )
+        .getDisplayValues()
+        .flat()
+        .join('')
+    } catch {
+      return ''
     }
   }
 
@@ -3612,6 +3638,7 @@ export function App({
     refreshPivot: () => handleRefreshPivotImpl(pivotContext()),
     activeCell: () => activeCellLabelImpl(dataToolsContext()),
     anchorValue: anchorCellValue,
+    selectionText: selectionCellText,
     goToReference: (ref) => goToReferenceImpl(dataToolsContext(), ref),
     listDefinedNames: () => listDefinedNamesImpl(dataToolsContext()),
     applyFormula: (formula) => handleApplyFormulaImpl(dataToolsContext(), formula),

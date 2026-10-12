@@ -24,3 +24,18 @@ describe('every chrome dictionary has every English key with the same placeholde
     })
   }
 })
+
+describe('the shared font picker', () => {
+  it('has a chrome key for every string it shows without filters', async () => {
+    const { CJK_STYLE_LABELS, FONT_CATEGORIES, FONT_PICKER_STRINGS, SCRIPT_FILTERS } =
+      await import('@gladoffice/fonts')
+    const filterOnly = new Set<string>([
+      'Filter by script',
+      ...FONT_CATEGORIES.map((c) => c.label),
+      ...SCRIPT_FILTERS.map((s) => s.label),
+      ...Object.values(CJK_STYLE_LABELS),
+    ])
+    const shown = FONT_PICKER_STRINGS.filter((source) => !filterOnly.has(source))
+    expect(shown.filter((source) => !(source in en))).toEqual([])
+  })
+})

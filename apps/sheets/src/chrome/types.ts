@@ -160,6 +160,8 @@ export interface ChromeActions {
   refreshPivot(): string | null
   activeCell(): string
   anchorValue(): number | string | null
+  /// The text the selection shows (its top-left 100 × 100 cells at most).
+  selectionText(): string
   goToReference(ref: string): string | null
   listDefinedNames(): readonly { name: string; ref: string }[]
   applyFormula(formula: string): string | null

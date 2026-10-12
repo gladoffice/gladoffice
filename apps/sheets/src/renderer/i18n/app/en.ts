@@ -490,6 +490,7 @@ export const en = {
   appPdfRendering: 'Rendering the PDF…',
   appPdfCanceled: 'PDF export canceled.',
   appPdfExported: 'Exported {path}.',
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: 'Unable to export the PDF.',
   appPrintPreparing: 'Preparing to print…',
   appPrintSent: 'Sent to the printer.',

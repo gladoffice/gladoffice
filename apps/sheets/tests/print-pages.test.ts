@@ -11,7 +11,7 @@ import {
 } from '../src/renderer/print-html'
 import { countPages, pageStarts } from '../src/renderer/print-scale'
 import type { EffectivePageSetup } from '../src/renderer/print-settings'
-import { buildPrintPages, type AreaMetrics } from '../src/web/print-pages'
+import { buildPrintPages, gladofficeFamilies, type AreaMetrics } from '../src/web/print-pages'
 
 const PT = 96 / 72
 
@@ -173,5 +173,15 @@ describe('buildPrintPages', () => {
       measure,
     )
     expect(html).toContain('size:8.27in 11.69in')
+  })
+})
+
+describe('GladOffice fonts in the print frame', () => {
+  it('finds the GladOffice families the layout names, each once', () => {
+    const html =
+      `<td style="font-family:'Pacifico',Calibri,'Helvetica Neue',Arial,sans-serif">a</td>` +
+      `<td style="font-family:'Calibri',Calibri,Arial,sans-serif">b</td>` +
+      `<td style="font-family:'Pacifico',Calibri,sans-serif">c</td>`
+    expect(gladofficeFamilies(html, { Pacifico: {}, Inter: {} })).toEqual(['Pacifico'])
   })
 })

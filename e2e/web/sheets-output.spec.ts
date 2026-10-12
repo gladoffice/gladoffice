@@ -85,8 +85,10 @@ test("Ctrl+P and File › Print print the sheet's pages, not the app", async ({ 
 test('File › Export PDF saves one PDF page per print page', async ({ page }, testInfo) => {
   const frame = await openSheet(page, 'ledger.csv', 120)
   await fileMenu(frame, /^Print/)
-  const pages = await frame.frameLocator('iframe.sheets-print').locator('.sheet-page').count()
-  expect(pages).toBeGreaterThan(1)
+  // the print frame is laid out asynchronously (its fonts load first)
+  const printed = frame.frameLocator('iframe.sheets-print').locator('.sheet-page')
+  await expect.poll(() => printed.count()).toBeGreaterThan(1)
+  const pages = await printed.count()
 
   const next = page.waitForEvent('download')
   await fileMenu(frame, /^Export PDF/)

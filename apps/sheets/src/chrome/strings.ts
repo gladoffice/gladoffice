@@ -9,6 +9,16 @@ import type { Lang } from '@gladoffice/i18n'
 export const en = {
   numberFormat: 'Number format',
   colorOptions: '{label} options',
+  // the shared font picker (@gladoffice/fonts FONT_PICKER_STRINGS), keyed by its English
+  // source; Design's filter labels are left out, as the Sheets picker has no filters
+  'On this device': 'On this device',
+  'GladOffice fonts': 'GladOffice fonts',
+  'In this document': 'In this document',
+  'Show all fonts on this device': 'Show all fonts on this device',
+  'Not available on this device': 'Not available on this device',
+  'Search {count} fonts…': 'Search {count} fonts…',
+  'No fonts match': 'No fonts match',
+  'Font family': 'Font family',
 }
 export type ChromeStringKey = keyof typeof en
 export type ChromeStrings = Record<ChromeStringKey, string>

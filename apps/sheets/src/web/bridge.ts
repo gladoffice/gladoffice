@@ -22,6 +22,20 @@ const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 // planning, PivotTable parsing and printing load on first use (editors.md, First open).
 const csvImport = () => import('@gladoffice/xlsx-gateway/gateway/csv-import')
 const printing = () => import('./print-pages')
+
+/**
+ * The GladOffice fonts a read range names, loaded before it paints (docs/spec/fonts.md,
+ * Sheets). A failed load (offline) draws in the fallback face, then redraws if the font
+ * arrives later.
+ */
+async function loadRangeFonts(result: any, styles: WorkbookFile['styles']): Promise<void> {
+  try {
+    const { loadCellFonts, rangeFontUses } = await import('../renderer/gladoffice-fonts')
+    await loadCellFonts(rangeFontUses(result, styles))
+  } catch {
+    // the fonts stay in their fallback faces
+  }
+}
 let printLoaded: typeof import('./print-pages') | undefined
 
 /** Hex SHA-256 of the file, the workbook's identity in the controller. */
@@ -235,9 +249,9 @@ export async function createSheetsBridge(context: EditorContext) {
       return reopened.metadata
     },
     readWorkbookRange: async (request: any) => {
-      sessionFor(request.sessionId)
+      const session = sessionFor(request.sessionId)
       const result = await client.readRange(request)
-      await loadValueFonts(result)
+      await Promise.all([loadValueFonts(result), loadRangeFonts(result, session.metadata.styles)])
       return result
     },
     readWorkbookFormulas: (request: any) => {
@@ -305,9 +319,13 @@ export async function createSheetsBridge(context: EditorContext) {
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
       printLoaded = await printing()
-      const bytes = await printLoaded.pagesToPdf(request)
+      const { bytes, substituted } = await printLoaded.pagesToPdf(request)
       return (await saveExport(request.fileName, bytes, 'application/pdf'))
-        ? { canceled: false as const, path: request.fileName }
+        ? {
+            canceled: false as const,
+            path: request.fileName,
+            ...(substituted.length ? { substitutedFonts: substituted } : {}),
+          }
         : { canceled: true as const }
     },
     printWorkbook: async (request: WorkbookExportPdfRequest) => {

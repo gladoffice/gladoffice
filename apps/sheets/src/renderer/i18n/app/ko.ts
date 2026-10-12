@@ -510,6 +510,8 @@ export const ko = {
   appPdfRendering: 'PDF를 렌더링하는 중…',
   appPdfCanceled: 'PDF 내보내기를 취소했습니다.',
   appPdfExported: '{path}을(를) 내보냈습니다.',
+  // English until translated
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: 'PDF를 내보낼 수 없습니다.',
   appPrintPreparing: '인쇄를 준비하는 중…',
   appPrintSent: '프린터로 전송했습니다.',

@@ -240,3 +240,21 @@ describe('User-action batches inside an open undo batch', () => {
     },
   )
 })
+
+describe('GladOffice fonts in xlsx (docs/spec/fonts.md, Sheets)', () => {
+  it('saves a picked GladOffice font by its name', async () => {
+    const b = boot({ 0: { 0: { v: 'Total' } } })
+    b.select('A1')
+    handleRibbonCommand(b.ribbon, 'font-family:Pacifico')
+    expect(b.sheet.getRange('A1').getCellStyleData()?.ff).toBe('Pacifico')
+    const saved = await b.save()
+    const sheetDoc = new DOMParser().parseFromString(saved.sheetXml, 'application/xml')
+    const styleDoc = new DOMParser().parseFromString(saved.stylesXml, 'application/xml')
+    const xf =
+      styleDoc.querySelector('cellXfs')!.children[
+        Number(sheetDoc.querySelector('c[r="A1"]')!.getAttribute('s'))
+      ]!
+    const font = styleDoc.querySelector('fonts')!.children[Number(xf.getAttribute('fontId'))]!
+    expect(font.querySelector('name')?.getAttribute('val')).toBe('Pacifico')
+  })
+})

@@ -6,14 +6,10 @@
   import EditableMenuSelect from '@gladoffice/ui/svelte/EditableMenuSelect.svelte'
   import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
   import { categoryOptionForPattern, numberFormatCategories } from '../renderer/number-format'
-  import {
-    cachedSystemFontFamilies,
-    fontFamilyGroups,
-    loadSystemFontFamilies,
-  } from '../renderer/system-fonts'
   import type { MenuOption } from '@gladoffice/ui/svelte/menu'
   import type { Command, Label, RibbonItem } from './commands'
   import { getChrome } from './context'
+  import FontFamilyBox from './controls/FontFamilyBox.svelte'
   import Glyph from './controls/Glyph.svelte'
   import ShapeGallery from './controls/ShapeGallery.svelte'
   import type { ChromeKey } from './i18n'
@@ -44,7 +40,6 @@
     options(c)
 
   // ---- widgets ----
-  let systemFonts: readonly string[] = $state.raw(cachedSystemFontFamilies())
   const FONT_SIZES = [9, 10, 11, 12, 14, 16, 18, 22, 26]
   const NUMBER_FORMAT_LABEL: Record<string, ChromeKey> = {
     General: 'dlgFcNumGeneral',
@@ -197,24 +192,7 @@
       <span><strong>{text(item.label)}</strong></span>
     </button>
   {:else if item.widget === 'font-family'}
-    {@const groups = fontFamilyGroups(systemFonts, echoFamily)}
-    <EditableMenuSelect
-      className="select-like font-name"
-      label={c.t('appFontFamilyTip')}
-      tip={c.t('appFontFamilyTip')}
-      value={echoFamily}
-      options={[
-        ...groups.common.map((family) => ({ value: family, label: family })),
-        ...groups.system.map((family, index) => ({
-          value: family,
-          label: family,
-          sep: index === 0,
-        })),
-      ]}
-      onOpen={() => void loadSystemFontFamilies().then((families) => (systemFonts = families))}
-      onPick={(value) => chrome.run(`font-family:${value}`)}
-      commit={(value) => chrome.run(`font-family:${value}`)}
-    />
+    <FontFamilyBox label={c.t('appFontFamilyTip')} value={echoFamily} />
   {:else if item.widget === 'font-size'}
     {@const sizes = FONT_SIZES.includes(echoSize)
       ? FONT_SIZES
