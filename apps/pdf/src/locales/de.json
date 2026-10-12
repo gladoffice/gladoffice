@@ -196,7 +196,8 @@
       "title": "Ein Fehler ist aufgetreten",
       "invalidFile": "„{{name}}“ ist keine gültige PDF-Datei.",
       "unsupportedSecurity": "„{{name}}“ verwendet einen nicht unterstützten Sicherheitshandler.",
-      "outOfMemory": "„{{name}}“ ist zu groß, um mit dem verfügbaren Speicher geöffnet zu werden. Schließen Sie andere Tabs und versuchen Sie es erneut."
+      "outOfMemory": "„{{name}}“ ist zu groß, um mit dem verfügbaren Speicher geöffnet zu werden. Schließen Sie andere Tabs und versuchen Sie es erneut.",
+      "unexpected": "Der Vorgang konnte nicht abgeschlossen werden. Versuchen Sie es erneut."
     },
     "scope": {
       "title": "Seiten",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Menüband reduzieren",
     "expandRibbon": "Menüband erweitern",
     "facingPages": "Gegenüberliegende Seiten",
-    "headingOutline": "Überschriften"
+    "headingOutline": "Überschriften",
+    "subheadings": "Unterüberschriften"
   }
 }

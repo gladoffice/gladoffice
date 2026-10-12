@@ -196,7 +196,8 @@
       "title": "問題が発生しました",
       "invalidFile": "「{{name}}」は有効な PDF ファイルではありません。",
       "unsupportedSecurity": "「{{name}}」はサポートされていないセキュリティ ハンドラーを使用しています。",
-      "outOfMemory": "「{{name}}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。"
+      "outOfMemory": "「{{name}}」は、使用可能なメモリでは開けないほど大きいファイルです。他のタブを閉じて、もう一度お試しください。",
+      "unexpected": "完了できませんでした。もう一度お試しください。"
     },
     "scope": {
       "title": "ページ",
@@ -872,6 +873,7 @@
     "collapseRibbon": "リボンを折りたたむ",
     "expandRibbon": "リボンを展開",
     "facingPages": "見開き",
-    "headingOutline": "見出し"
+    "headingOutline": "見出し",
+    "subheadings": "小見出し"
   }
 }

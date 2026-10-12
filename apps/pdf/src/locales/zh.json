@@ -196,7 +196,8 @@
       "title": "出了点问题",
       "invalidFile": "“{{name}}”不是有效的 PDF 文件。",
       "unsupportedSecurity": "“{{name}}”使用了不受支持的安全处理程序。",
-      "outOfMemory": "“{{name}}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。"
+      "outOfMemory": "“{{name}}”太大，可用内存不足，无法打开。请关闭其他标签页后重试。",
+      "unexpected": "无法完成此操作，请重试。"
     },
     "scope": {
       "title": "页面",
@@ -872,6 +873,7 @@
     "collapseRibbon": "折叠功能区",
     "expandRibbon": "展开功能区",
     "facingPages": "对页",
-    "headingOutline": "标题"
+    "headingOutline": "标题",
+    "subheadings": "子标题"
   }
 }

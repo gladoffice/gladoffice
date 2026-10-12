@@ -196,7 +196,8 @@
       "title": "Đã xảy ra lỗi",
       "invalidFile": "\"{{name}}\" không phải là tệp PDF hợp lệ.",
       "unsupportedSecurity": "\"{{name}}\" dùng trình xử lý bảo mật không được hỗ trợ.",
-      "outOfMemory": "\"{{name}}\" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các tab khác và thử lại."
+      "outOfMemory": "\"{{name}}\" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các tab khác và thử lại.",
+      "unexpected": "Không thể hoàn tất thao tác. Hãy thử lại."
     },
     "scope": {
       "title": "Trang",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Thu gọn dải băng",
     "expandRibbon": "Mở rộng dải băng",
     "facingPages": "Trang đối diện",
-    "headingOutline": "Tiêu đề"
+    "headingOutline": "Tiêu đề",
+    "subheadings": "Tiêu đề phụ"
   }
 }

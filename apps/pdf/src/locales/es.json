@@ -196,7 +196,8 @@
       "title": "Algo salió mal",
       "invalidFile": "\"{{name}}\" no es un archivo PDF válido.",
       "unsupportedSecurity": "\"{{name}}\" usa un controlador de seguridad que no es compatible.",
-      "outOfMemory": "\"{{name}}\" es demasiado grande para abrirse con la memoria disponible. Cierre otras pestañas e inténtelo de nuevo."
+      "outOfMemory": "\"{{name}}\" es demasiado grande para abrirse con la memoria disponible. Cierre otras pestañas e inténtelo de nuevo.",
+      "unexpected": "No se pudo completar la operación. Inténtelo de nuevo."
     },
     "scope": {
       "title": "Páginas",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Contraer la cinta",
     "expandRibbon": "Expandir la cinta",
     "facingPages": "Páginas enfrentadas",
-    "headingOutline": "Encabezados"
+    "headingOutline": "Encabezados",
+    "subheadings": "Subencabezados"
   }
 }

@@ -196,7 +196,8 @@
       "title": "Si è verificato un problema",
       "invalidFile": "\"{{name}}\" non è un file PDF valido.",
       "unsupportedSecurity": "\"{{name}}\" utilizza un gestore di sicurezza non supportato.",
-      "outOfMemory": "\"{{name}}\" è troppo grande per essere aperto con la memoria disponibile. Chiudi le altre schede e riprova."
+      "outOfMemory": "\"{{name}}\" è troppo grande per essere aperto con la memoria disponibile. Chiudi le altre schede e riprova.",
+      "unexpected": "Impossibile completare l'operazione. Riprova."
     },
     "scope": {
       "title": "Pagine",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Comprimi la barra multifunzione",
     "expandRibbon": "Espandi la barra multifunzione",
     "facingPages": "Pagine affiancate",
-    "headingOutline": "Titoli"
+    "headingOutline": "Titoli",
+    "subheadings": "Sottotitoli"
   }
 }

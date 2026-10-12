@@ -196,7 +196,8 @@
       "title": "משהו השתבש",
       "invalidFile": "“{{name}}” אינו קובץ PDF תקין.",
       "unsupportedSecurity": "“{{name}}” משתמש במטפל אבטחה שאינו נתמך.",
-      "outOfMemory": "“{{name}}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור לשוניות אחרות ונסה שוב."
+      "outOfMemory": "“{{name}}” גדול מדי לפתיחה עם הזיכרון הזמין. סגור לשוניות אחרות ונסה שוב.",
+      "unexpected": "לא ניתן היה להשלים את הפעולה. נסה שוב."
     },
     "scope": {
       "title": "עמודים",
@@ -872,6 +873,7 @@
     "collapseRibbon": "כיווץ רצועת הכלים",
     "expandRibbon": "הרחבת רצועת הכלים",
     "facingPages": "עמודים זה מול זה",
-    "headingOutline": "כותרות"
+    "headingOutline": "כותרות",
+    "subheadings": "כותרות משנה"
   }
 }

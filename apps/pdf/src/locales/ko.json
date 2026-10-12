@@ -196,7 +196,8 @@
       "title": "문제가 발생했습니다",
       "invalidFile": "\"{{name}}\"은(는) 올바른 PDF 파일이 아닙니다.",
       "unsupportedSecurity": "\"{{name}}\"은(는) 지원되지 않는 보안 처리기를 사용합니다.",
-      "outOfMemory": "\"{{name}}\" 파일이 너무 커서 사용 가능한 메모리로는 열 수 없습니다. 다른 탭을 닫고 다시 시도하세요."
+      "outOfMemory": "\"{{name}}\" 파일이 너무 커서 사용 가능한 메모리로는 열 수 없습니다. 다른 탭을 닫고 다시 시도하세요.",
+      "unexpected": "작업을 완료할 수 없습니다. 다시 시도하세요."
     },
     "scope": {
       "title": "페이지",
@@ -872,6 +873,7 @@
     "collapseRibbon": "리본 메뉴 접기",
     "expandRibbon": "리본 메뉴 펼치기",
     "facingPages": "마주 보는 페이지",
-    "headingOutline": "제목"
+    "headingOutline": "제목",
+    "subheadings": "하위 제목"
   }
 }

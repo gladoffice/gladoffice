@@ -196,7 +196,8 @@
       "title": "Coś poszło nie tak",
       "invalidFile": "Plik „{{name}}” nie jest prawidłowym plikiem PDF.",
       "unsupportedSecurity": "Plik „{{name}}” używa nieobsługiwanego modułu zabezpieczeń.",
-      "outOfMemory": "Plik „{{name}}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie."
+      "outOfMemory": "Plik „{{name}}” jest zbyt duży, aby go otworzyć przy dostępnej pamięci. Zamknij inne karty i spróbuj ponownie.",
+      "unexpected": "Nie udało się tego ukończyć. Spróbuj ponownie."
     },
     "scope": {
       "title": "Strony",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Zwiń wstążkę",
     "expandRibbon": "Rozwiń wstążkę",
     "facingPages": "Sąsiadujące strony",
-    "headingOutline": "Nagłówki"
+    "headingOutline": "Nagłówki",
+    "subheadings": "Podnagłówki"
   }
 }

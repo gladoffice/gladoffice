@@ -196,7 +196,8 @@
       "title": "Sesuatu telah berlaku",
       "invalidFile": "\"{{name}}\" bukan fail PDF yang sah.",
       "unsupportedSecurity": "\"{{name}}\" menggunakan pengendali keselamatan yang tidak disokong.",
-      "outOfMemory": "\"{{name}}\" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi."
+      "outOfMemory": "\"{{name}}\" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.",
+      "unexpected": "Ini tidak dapat diselesaikan. Cuba lagi."
     },
     "scope": {
       "title": "Halaman",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Runtuhkan reben",
     "expandRibbon": "Kembangkan reben",
     "facingPages": "Halaman berhadapan",
-    "headingOutline": "Tajuk"
+    "headingOutline": "Tajuk",
+    "subheadings": "Subtajuk"
   }
 }

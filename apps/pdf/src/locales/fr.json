@@ -196,7 +196,8 @@
       "title": "Une erreur s'est produite",
       "invalidFile": "« {{name}} » n'est pas un fichier PDF valide.",
       "unsupportedSecurity": "« {{name}} » utilise un gestionnaire de sécurité non pris en charge.",
-      "outOfMemory": "« {{name}} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez."
+      "outOfMemory": "« {{name}} » est trop volumineux pour la mémoire disponible. Fermez d'autres onglets et réessayez.",
+      "unexpected": "L'opération n'a pas pu être terminée. Réessayez."
     },
     "scope": {
       "title": "Pages",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Réduire le ruban",
     "expandRibbon": "Développer le ruban",
     "facingPages": "Pages en vis-à-vis",
-    "headingOutline": "Titres"
+    "headingOutline": "Titres",
+    "subheadings": "Sous-titres"
   }
 }

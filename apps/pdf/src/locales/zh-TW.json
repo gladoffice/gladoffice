@@ -196,7 +196,8 @@
       "title": "出了點問題",
       "invalidFile": "「{{name}}」不是有效的 PDF 檔案。",
       "unsupportedSecurity": "「{{name}}」使用了不受支援的安全處理程序。",
-      "outOfMemory": "「{{name}}」太大，可用記憶體不足，無法開啟。請關閉其他分頁後重試。"
+      "outOfMemory": "「{{name}}」太大，可用記憶體不足，無法開啟。請關閉其他分頁後重試。",
+      "unexpected": "無法完成此操作，請重試。"
     },
     "scope": {
       "title": "頁面",
@@ -872,6 +873,7 @@
     "collapseRibbon": "摺疊功能區",
     "expandRibbon": "展開功能區",
     "facingPages": "雙頁",
-    "headingOutline": "標題"
+    "headingOutline": "標題",
+    "subheadings": "子標題"
   }
 }

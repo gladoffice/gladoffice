@@ -196,7 +196,8 @@
       "title": "Terjadi kesalahan",
       "invalidFile": "\"{{name}}\" bukan file PDF yang valid.",
       "unsupportedSecurity": "\"{{name}}\" menggunakan penangan keamanan yang tidak didukung.",
-      "outOfMemory": "\"{{name}}\" terlalu besar untuk dibuka dengan memori yang tersedia. Tutup tab lain lalu coba lagi."
+      "outOfMemory": "\"{{name}}\" terlalu besar untuk dibuka dengan memori yang tersedia. Tutup tab lain lalu coba lagi.",
+      "unexpected": "Tindakan ini tidak dapat diselesaikan. Coba lagi."
     },
     "scope": {
       "title": "Halaman",
@@ -872,6 +873,7 @@
     "collapseRibbon": "Ciutkan pita",
     "expandRibbon": "Perluas pita",
     "facingPages": "Halaman berhadapan",
-    "headingOutline": "Judul"
+    "headingOutline": "Judul",
+    "subheadings": "Subjudul"
   }
 }
