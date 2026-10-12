@@ -189,10 +189,12 @@ describe('VML horizontal rule sharing a text paragraph', () => {
     expect(runs[1].image).toEqual({ dataUrl: '', xml: HR_XML, rule: RULE })
   })
 
-  it('still drops an image node without media or rule', () => {
+  // a drawing the editor carries unseen (docs-source-roundtrip.md): it still saves
+  it('keeps an image node without media or rule as an unseen drawing', () => {
     expect(inlineToRuns([{ type: 'docInlineImage', attrs: { dataUrl: '', xml: HR_XML } }])).toEqual(
-      [],
+      [{ text: '', image: { dataUrl: '', xml: HR_XML } }],
     )
+    expect(inlineToRuns([{ type: 'docInlineImage', attrs: { dataUrl: '', xml: '' } }])).toEqual([])
   })
 
   it('follows a fixed (exact/atLeast) paragraph line height for the rule line', () => {

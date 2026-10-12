@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /** Picture watermark found in a header part (VML picture frame behind the body). */
 export interface PictureWatermarkInfo {
   /** header-part relationship of the image */
@@ -14,6 +16,10 @@ export interface RevisionInfo {
   date?: string
   /** original w:id, kept so an edited paragraph re-emits stable ids */
   id?: string
+  /** one side of a tracked move (w:moveFrom on a deletion, w:moveTo on an insertion);
+   *  the move range markers found in the same paragraph are kept verbatim and written
+   *  back before (rangeStart) and after (rangeEnd) the change */
+  move?: { rangeStart?: string; rangeEnd?: string }
 }
 
 /** A styled text run inside a paragraph-like block. */

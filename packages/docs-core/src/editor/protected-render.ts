@@ -1839,7 +1839,8 @@ export function runSpanSpecs(
       'span',
       { class: INLINE_RULE_CLASS, ...(decls.length ? { style: decls.join(';') } : {}) },
     ])
-  } else if (run.image) {
+  } else if (run.image?.dataUrl) {
+    // (an image run without a picture is a drawing the model carries unseen)
     const attrs: Record<string, string> = { class: 'doc-inline-img', src: run.image.dataUrl }
     const { widthPx, heightPx, rotDeg, flipH, flipV } = run.image
     const styles: string[] = []

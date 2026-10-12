@@ -1280,9 +1280,12 @@ export function makeGapHfEl(opts: {
               host.append(rule)
               if (!run.text) continue
             } else if (run.image) {
-              const im = hfImgNode(run.image)
-              im.classList.add('page-hf-cell-img')
-              host.append(im)
+              // an image run without a picture is a drawing the model carries unseen
+              if (run.image.dataUrl) {
+                const im = hfImgNode(run.image)
+                im.classList.add('page-hf-cell-img')
+                host.append(im)
+              }
               if (!run.text) continue
             }
             const span = document.createElement('span')

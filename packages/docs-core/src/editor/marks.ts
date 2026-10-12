@@ -191,6 +191,8 @@ export const InsMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
+      /** one side of a tracked move: its range markers (RevisionInfo.move); not rendered */
+      move: { default: null as { rangeStart?: string; rangeEnd?: string } | null, rendered: false },
     }
   },
   parseHTML() {
@@ -218,6 +220,8 @@ export const DelMark = Mark.create({
       author: { default: '' },
       date: { default: null as string | null },
       id: { default: null as string | null },
+      /** one side of a tracked move: its range markers (RevisionInfo.move); not rendered */
+      move: { default: null as { rangeStart?: string; rangeEnd?: string } | null, rendered: false },
     }
   },
   parseHTML() {
