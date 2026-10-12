@@ -7,24 +7,18 @@ import { inspectSources, probeEnvironment, readSources } from './preflight.mjs'
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const sources = readSources(root)
 
-test('desktop associations have native and shell routes in production sources', () => {
+test('desktop associations have shell routes in production sources', () => {
   assert.deepEqual(
     inspectSources(sources).filter((check) => !check.ok),
     [],
   )
 })
 
-test('desktop preflight detects missing native and shell routes', () => {
+test('desktop preflight detects missing shell routes', () => {
   const checks = inspectSources({
     ...sources,
-    native: sources.native.replace('"xlsm",', ''),
     shell: sources.shell.replace("'tsv'", "'unsupported'"),
   })
-  assert.ok(
-    checks.some(
-      (check) => !check.ok && check.id === 'native-routes' && check.detail.includes('xlsm'),
-    ),
-  )
   assert.ok(
     checks.some(
       (check) => !check.ok && check.id === 'shell-routes' && check.detail.includes('tsv'),

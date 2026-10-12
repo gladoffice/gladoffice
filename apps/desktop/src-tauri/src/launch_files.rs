@@ -1,14 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use std::path::{Path, PathBuf};
 
-/// Extensions the suite opens; matches the file associations in tauri.conf.json.
-const OPENABLE: &[&str] = &[
-    "docx", "docm", "dotx", "dotm", "doc", "odt", "rtf", "xlsx", "xlsm", "xltx", "xltm", "xls",
-    "xlsb", "ods", "csv", "tsv", "pptx", "pptm", "ppsx", "potx", "pdf", "gladoffice", "md",
-    "markdown", "txt", "html", "htm", "svg", "json",
-];
-
-/// Keep only arguments that name existing files the suite can open. Relative
+/// Keep only arguments that name existing files. Relative
 /// arguments resolve against `cwd`, the directory of the instance that got them.
 pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Vec<String> {
     openable_files(
@@ -19,19 +12,12 @@ pub fn openable_paths<I: IntoIterator<Item = String>>(args: I, cwd: &Path) -> Ve
     )
 }
 
-/// Keep only existing files the suite can open, such as those the system hands
-/// over (the macOS open event): no directories, no other file types.
+/// Keep existing files the user hands over, including source code and extensionless
+/// text. The shell chooses an editor from the name and bytes or reports an error.
 pub fn openable_files<I: IntoIterator<Item = PathBuf>>(paths: I) -> Vec<String> {
     paths
         .into_iter()
-        .filter(|path| {
-            let extension = path
-                .extension()
-                .and_then(|e| e.to_str())
-                .map(|e| e.to_ascii_lowercase())
-                .unwrap_or_default();
-            OPENABLE.contains(&extension.as_str()) && path.is_file()
-        })
+        .filter(|path| path.is_file())
         .filter_map(|path| path.into_os_string().into_string().ok())
         .collect()
 }
@@ -97,13 +83,15 @@ mod tests {
     #[test]
     fn accepts_every_advertised_spreadsheet_extension_and_case_variant() {
         let scratch = Scratch::new();
-        let files: Vec<String> = ["xlsx", "xlsm", "xltx", "xltm", "xls", "xlsb", "ods", "csv", "tsv"]
-            .into_iter()
-            .flat_map(|extension| [extension.to_string(), extension.to_uppercase()])
-            .map(|extension| scratch.file(&format!("report.{extension}")))
-            .collect();
+        let files: Vec<String> = [
+            "xlsx", "xlsm", "xltx", "xltm", "xls", "xlsb", "ods", "csv", "tsv",
+        ]
+        .into_iter()
+        .flat_map(|extension| [extension.to_string(), extension.to_uppercase()])
+        .map(|extension| scratch.file(&format!("report.{extension}")))
+        .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args, Path::new("/")), files);
+        assert_eq!(openable_paths(args, &scratch.0), files);
     }
 
     #[test]
@@ -116,7 +104,7 @@ mod tests {
         .map(|extension| scratch.file(&format!("document.{extension}")))
         .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args, Path::new("/")), files);
+        assert_eq!(openable_paths(args, &scratch.0), files);
     }
 
     #[test]
@@ -130,11 +118,11 @@ mod tests {
         .map(|extension| scratch.file(&format!("document.{extension}")))
         .collect();
         let args = std::iter::once("gladoffice".to_string()).chain(files.iter().cloned());
-        assert_eq!(openable_paths(args, Path::new("/")), files);
+        assert_eq!(openable_paths(args, &scratch.0), files);
     }
 
     #[test]
-    fn ignores_unsupported_missing_option_and_directory_arguments() {
+    fn ignores_missing_option_and_directory_arguments() {
         let scratch = Scratch::new();
         let docx = scratch.file("space name.docx");
         let unsupported = scratch.file("program.exe");
@@ -143,16 +131,16 @@ mod tests {
         let args = vec![
             "gladoffice".to_string(),
             "--flag.pdf".to_string(),
-            unsupported,
+            unsupported.clone(),
             scratch.0.join("missing.pdf").to_string_lossy().into_owned(),
             directory.to_string_lossy().into_owned(),
             docx.clone(),
         ];
-        assert_eq!(openable_paths(args, Path::new("/")), vec![docx]);
+        assert_eq!(openable_paths(args, &scratch.0), vec![unsupported, docx]);
     }
 
     #[test]
-    fn files_the_system_opens_keep_only_existing_supported_files() {
+    fn files_the_system_opens_keep_only_existing_files() {
         let scratch = Scratch::new();
         let docx = scratch.file("report.docx");
         let unsupported = scratch.file("program.exe");
@@ -164,17 +152,36 @@ mod tests {
             directory,
             PathBuf::from(&docx),
         ];
-        assert_eq!(openable_files(opened), vec![docx]);
+        assert_eq!(openable_files(opened), vec![unsupported, docx]);
     }
 
     #[test]
     fn relative_launch_arguments_resolve_against_the_sending_instances_directory() {
         let scratch = Scratch::new();
         let absolute = scratch.file("report.docx");
-        let args = vec!["gladoffice".to_string(), "report.docx".to_string(), "missing.docx".to_string()];
+        let args = vec![
+            "gladoffice".to_string(),
+            "report.docx".to_string(),
+            "missing.docx".to_string(),
+        ];
         assert_eq!(openable_paths(args.clone(), &scratch.0), vec![absolute]);
         let elsewhere = Scratch::new();
         assert!(openable_paths(args, &elsewhere.0).is_empty());
+    }
+
+    #[test]
+    fn system_and_launch_files_deliver_code_and_extensionless_text() {
+        let scratch = Scratch::new();
+        let names = ["hello.py", "main.js", "style.css", "config.yaml", "README"];
+        let files: Vec<String> = names.iter().map(|name| scratch.file(name)).collect();
+        let opened = openable_files(files.iter().map(PathBuf::from));
+        let args =
+            std::iter::once("gladoffice".to_string()).chain(names.iter().map(|name| name.to_string()));
+        let launched = openable_paths(args, &scratch.0);
+        let mut queue = LaunchQueue::default();
+        assert_eq!(queue.deliver(opened), None);
+        assert_eq!(queue.drain(), files);
+        assert_eq!(queue.deliver(launched), Some(files));
     }
 
     #[test]

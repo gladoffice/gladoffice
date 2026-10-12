@@ -6,9 +6,10 @@ The native shell must accept every file extension it advertises through Tauri
 file associations, provided that extension already has a shell editor route.
 This includes the existing Sheets routes for xlsx, xlsm, xls, xlsb, ods, csv and
 tsv; this work does not modify their converters. Native launch routing preserves
-argument order, ignores command options/missing paths/directories, and matches
-extensions case-insensitively. The same pure production function is used for
-initial launch and single-instance file-open events.
+argument order and ignores command options/missing paths/directories. The shell
+matches extensions case-insensitively and recognizes extensionless text from its
+bytes. The same pure production function accepts existing files for initial
+launch, single-instance file-open events and operating-system open events.
 
 A dependency-free native module permits real filesystem routing tests using
 `rustc --test` when GTK/WebKit/Cargo dependency resolution is unavailable. These
@@ -57,9 +58,9 @@ save-in-place. Those remain explicit owner/platform checks.
 Acceptance criteria (`<case>` names one test per listed case):
 
 - `accepts every advertised spreadsheet extension and case variant` (Rust)
-- `ignores unsupported missing option and directory arguments` (Rust)
-- `desktop associations have native and shell routes in production sources`
-- `desktop preflight detects missing native and shell routes`
+- `ignores_missing_option_and_directory_arguments` (Rust)
+- `desktop associations have shell routes in production sources`
+- `desktop preflight detects missing shell routes`
 - `desktop preflight reports missing native dependencies without running a build`
 - `desktop preflight detects unsupported Node and Rust versions`
 - `desktop preflight requires the custom MIME and existing license directory mappings`

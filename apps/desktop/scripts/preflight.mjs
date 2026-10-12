@@ -30,7 +30,6 @@ export function readSources(root = defaultRoot) {
     root,
     nativeRoot,
     config,
-    native: readFileSync(resolve(nativeRoot, 'src/launch_files.rs'), 'utf8'),
     shell: readFileSync(resolve(root, 'apps/web/src/file-kind.ts'), 'utf8'),
     cargo: readFileSync(resolve(nativeRoot, 'Cargo.toml'), 'utf8'),
   }
@@ -40,11 +39,9 @@ function check(id, ok, detail) {
   return { id, ok, detail }
 }
 
-export function inspectSources({ config, native, shell, nativeRoot }) {
+export function inspectSources({ config, shell, nativeRoot }) {
   const advertised = config.bundle.fileAssociations.flatMap((association) => association.ext)
   // Read only the declared arrays, not strings in comments, tests or fallback routes.
-  const nativeList = native.match(/const OPENABLE:.*?=\s*&\[([\s\S]*?)\];/)?.[1] ?? ''
-  const nativeExtensions = [...nativeList.matchAll(/"([a-z0-9]+)"/g)].map((match) => match[1])
   const editorBlock = shell.slice(
     shell.indexOf('export const editors:'),
     shell.indexOf('// Formats that are binary'),
@@ -52,17 +49,9 @@ export function inspectSources({ config, native, shell, nativeRoot }) {
   const shellExtensions = [...editorBlock.matchAll(/extensions:\s*\[([^\]]*)\]/g)].flatMap(
     (match) => [...match[1].matchAll(/'([a-z0-9]+)'/g)].map((extension) => extension[1]),
   )
-  const missingNative = advertised.filter((extension) => !nativeExtensions.includes(extension))
   const missingShell = advertised.filter((extension) => !shellExtensions.includes(extension))
   const icons = config.bundle.icon.filter((icon) => !existsSync(resolve(nativeRoot, icon)))
   return [
-    check(
-      'native-routes',
-      missingNative.length === 0,
-      missingNative.length
-        ? `Missing: ${missingNative.join(', ')}`
-        : `${advertised.length} advertised extensions accepted`,
-    ),
     check(
       'shell-routes',
       missingShell.length === 0,
