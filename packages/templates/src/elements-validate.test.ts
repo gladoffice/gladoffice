@@ -3,7 +3,6 @@
 // deck keep fonts that are not self-hosted (docs/spec/agent-editors.md).
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
-import { isDesignWarning } from '../scripts/validate-rules.mjs'
 
 const cat = loadCatalog()
 
@@ -83,15 +82,20 @@ const doc = (elements: unknown[], kind?: string) => ({
   pages: [{ id: 'p1', background: '#ffffff', elements }],
 })
 
-const errorsOf = (d: unknown) =>
-  (validateDocument(d, cat) as string[]).filter((m) => !isDesignWarning(m))
+const errorsOf = (d: unknown) => validateDocument(d, cat).errors
 const warningsOf = (d: unknown) =>
-  (validateDocument(d, cat) as string[]).filter((m) => isDesignWarning(m))
+  validateDocument(d, cat).warnings.map(({ message }: { message: string }) => message)
 
 describe('validator: table, chart and media elements', () => {
   it('a deck with a table, a chart and a video passes design_check', () => {
-    expect(validateDocument(doc([table(), chart(), media()], 'deck'), cat)).toEqual([])
-    expect(validateDocument(doc([media({ kind: 'audio', src: 'blob:x' })]), cat)).toEqual([])
+    expect(validateDocument(doc([table(), chart(), media()], 'deck'), cat)).toEqual({
+      errors: [],
+      warnings: [],
+    })
+    expect(validateDocument(doc([media({ kind: 'audio', src: 'blob:x' })]), cat)).toEqual({
+      errors: [],
+      warnings: [],
+    })
   })
 
   it('reports a broken table, chart or media element', () => {

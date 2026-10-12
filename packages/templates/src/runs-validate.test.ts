@@ -40,14 +40,16 @@ const doc = (schema: number, el: Record<string, unknown>) => ({
 
 describe('validator: text runs (schema 2)', () => {
   it('accepts schema 1 plain text and schema 2 runs', () => {
-    expect(validateDocument(doc(1, text({})), cat)).toEqual([])
-    const runs = [{ runs: [{ text: 'Hello ' }, { text: 'world', fontWeight: 700, color: '#ff0000' }] }]
-    expect(validateDocument(doc(2, text({ paragraphs: runs })), cat)).toEqual([])
-    expect(validateDocument(doc(3, text({ verticalAlign: 'middle' })), cat)).toEqual([])
-    expect(validateDocument(doc(3, text({ verticalAlign: 'baseline' })), cat).join()).toMatch(
-      /verticalAlign/,
-    )
-    expect(validateDocument(doc(4, text({})), cat).join()).toMatch(/schema/)
+    expect(validateDocument(doc(1, text({})), cat).errors).toEqual([])
+    const runs = [
+      { runs: [{ text: 'Hello ' }, { text: 'world', fontWeight: 700, color: '#ff0000' }] },
+    ]
+    expect(validateDocument(doc(2, text({ paragraphs: runs })), cat).errors).toEqual([])
+    expect(validateDocument(doc(3, text({ verticalAlign: 'middle' })), cat).errors).toEqual([])
+    expect(
+      validateDocument(doc(3, text({ verticalAlign: 'baseline' })), cat).errors.join(),
+    ).toMatch(/verticalAlign/)
+    expect(validateDocument(doc(4, text({})), cat).errors.join()).toMatch(/schema/)
   })
 
   it('checks run fonts, colours, sizes and that the runs join to the text', () => {
@@ -59,7 +61,7 @@ describe('validator: text runs (schema 2)', () => {
         ],
       },
     ]
-    const errors = validateDocument(doc(2, text({ paragraphs: bad })), cat).join('\n')
+    const errors = validateDocument(doc(2, text({ paragraphs: bad })), cat).errors.join('\n')
     expect(errors).toContain('unknown run font "Comic Nope"')
     expect(errors).toContain('invalid color "reddish"')
     expect(errors).toContain('run fontSize out of range')
@@ -69,7 +71,10 @@ describe('validator: text runs (schema 2)', () => {
 
   it("checks a run font's script coverage", () => {
     const runs = [{ runs: [{ text: 'Hello ' }, { text: '你好', fontFamily: 'Inter' }] }]
-    const errors = validateDocument(doc(2, text({ text: 'Hello 你好', paragraphs: runs })), cat)
+    const errors = validateDocument(
+      doc(2, text({ text: 'Hello 你好', paragraphs: runs })),
+      cat,
+    ).errors
     expect(errors.join()).toMatch(/cannot render Han/)
   })
 })

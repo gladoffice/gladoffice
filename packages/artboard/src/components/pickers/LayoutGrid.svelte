@@ -12,17 +12,19 @@
     width,
     height,
     current,
+    builtIn = false,
     onPick,
   }: {
     layouts: SlideLayout[]
     width: number
     height: number
     current?: string
+    builtIn?: boolean
     onPick: (layout: SlideLayout) => void
   } = $props()
 
   // built-in names are translated; a deck's own layouts keep their names
-  const nameOf = (l: SlideLayout) => shownName(l.name)
+  const nameOf = (l: SlideLayout) => shownName(l.name, builtIn)
 </script>
 
 <div class="grid grid-cols-2 gap-2 p-2" data-layout-grid>

@@ -14,12 +14,14 @@ export interface ValidationCatalog {
 /** Families left to the system on purpose (valid without a self-hosted file). */
 export const SYSTEM_FONTS: string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
-/** A layout estimate or a deck's font that is not self-hosted: not invalid. */
-export function isDesignWarning(message: string): boolean
+export interface ValidationResult {
+  errors: string[]
+  warnings: { code: 'layout' | 'font'; message: string }[]
+}
 export function validatePages(
   doc: unknown,
   cat: ValidationCatalog,
   options: { minElements: number; usedAssets?: Set<string>; fallbackFonts?: boolean },
-): string[]
-/** Validate one saved design document (.gladoffice content). Returns error strings. */
-export function validateDocument(doc: unknown, cat: ValidationCatalog): string[]
+): ValidationResult
+/** Validate one saved design document (.gladoffice content), separating errors from warnings. */
+export function validateDocument(doc: unknown, cat: ValidationCatalog): ValidationResult

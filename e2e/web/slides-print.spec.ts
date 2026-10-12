@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Print in Slides (docs/spec/editors.md, Print).
 import { expect, test } from '@playwright/test'
-import { editor, fallbackFileApis } from './helpers'
+import { dropFile, editor, fallbackFileApis } from './helpers'
+import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 
 type Printed = Window & { printed?: number }
 
@@ -65,4 +66,42 @@ test('print shows handouts, notes and ranges', async ({ page }) => {
   await expect(root.locator('[data-print-sheet]')).toHaveCount(1)
   await expect(root.locator('[data-print-notes]')).toHaveText('Remember the demo')
   await expect.poll(() => frame.locator('body').evaluate(() => (window as Printed).printed)).toBe(2)
+})
+
+test('a long outline preview lets the user scroll to its final line', async ({ page }) => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [
+    createText({ text: 'Outline title', placeholder: 'title' }),
+    createText({ text: Array.from({ length: 100 }, (_, i) => `Outline line ${i + 1}`).join('\n') }),
+  ]
+  await dropFile(
+    page,
+    'Long outline.gladoffice',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await editor(page, 'slides')
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Print…/ }).click()
+  const dialog = frame.locator('[data-print-dialog]')
+  await dialog.getByRole('button', { name: 'Outline', exact: true }).click()
+  const scroll = dialog.locator('[data-print-preview] > div')
+  const last = scroll.getByText('Outline line 100', { exact: true })
+  await expect(last).toHaveCount(1)
+  expect(await scroll.evaluate((node) => node.scrollHeight > node.clientHeight)).toBe(true)
+  await scroll.hover()
+  await page.mouse.wheel(0, 3000)
+  await expect
+    .poll(async () => {
+      const viewport = await scroll.boundingBox()
+      const tail = await last.boundingBox()
+      return (
+        !!viewport &&
+        !!tail &&
+        tail.y >= viewport.y &&
+        tail.y + tail.height <= viewport.y + viewport.height + 1
+      )
+    })
+    .toBe(true)
+  await expect(dialog.locator('[data-print-count]')).toHaveText('Page 1 of 1')
 })

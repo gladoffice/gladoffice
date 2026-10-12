@@ -453,8 +453,15 @@ function validDefaultShape(v: unknown): boolean {
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
-  if (raw.defaultShape !== undefined && !validDefaultShape(raw.defaultShape))
-    delete raw.defaultShape
+  if (raw.defaultShape !== undefined) {
+    if (!validDefaultShape(raw.defaultShape)) delete raw.defaultShape
+    else
+      raw.defaultShape = Object.fromEntries(
+        Object.entries(raw.defaultShape as object).filter(([key]) =>
+          ['fill', 'stroke', 'strokeWidth', 'strokeStyle', 'shadow'].includes(key),
+        ),
+      )
+  }
   if (raw.guides !== undefined) {
     const guides = Array.isArray(raw.guides)
       ? (raw.guides as Record<string, unknown>[]).filter(

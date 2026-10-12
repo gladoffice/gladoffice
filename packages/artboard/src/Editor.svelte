@@ -89,6 +89,7 @@
     config.onTitle?.(editor.doc.name)
   })
   $effect(() => {
+    void editor.doc.updatedAt
     config.onDirty?.(editor.dirty)
   })
 </script>

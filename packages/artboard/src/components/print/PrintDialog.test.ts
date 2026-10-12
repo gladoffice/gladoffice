@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, expect, it } from 'vitest'
+import { editor } from '../../store/editorStore.svelte'
+import { createDocument, createText } from '../../utils/factory'
+import { ui } from '../uiState.svelte'
+import PrintDialog from './PrintDialog.svelte'
+
+afterEach(() => {
+  ui.dialog = null
+  document.body.replaceChildren()
+})
+
+it('a long outline preview lets the user scroll to its final line', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [
+    createText({ text: 'Outline title', placeholder: 'title' }),
+    createText({ text: Array.from({ length: 100 }, (_, i) => `Outline line ${i + 1}`).join('\n') }),
+  ]
+  editor.loadDoc(doc)
+  ui.dialog = 'print'
+  const pane = render(PrintDialog)
+  flushSync()
+  await fireEvent.click(pane.getByRole('button', { name: 'Outline' }))
+  const preview = pane.container.querySelector<HTMLElement>('[data-print-preview]')!
+  expect(preview.textContent).toContain('Outline line 100')
+  const scroll = preview.firstElementChild as HTMLElement
+  expect(getComputedStyle(scroll).overflowY).toBe('auto')
+  expect(scroll.getAttribute('tabindex')).toBe('0')
+  pane.unmount()
+})

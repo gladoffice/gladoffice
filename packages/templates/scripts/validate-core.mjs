@@ -76,7 +76,9 @@ export function validateTemplate(t, fname, cat) {
     }
   }
   const usedAssets = new Set()
-  errors.push(...validatePages(t, { checkAsset, ...cat }, { minElements: 2, usedAssets }))
+  const pages = validatePages(t, { checkAsset, ...cat }, { minElements: 2, usedAssets })
+  // Templates must also pass the layout and font-quality checks.
+  errors.push(...pages.errors, ...pages.warnings.map(({ message }) => message))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
@@ -85,7 +87,7 @@ export function validateTemplate(t, fname, cat) {
   return errors
 }
 
-/** Validate one saved design document (.gladoffice content). Returns error strings. */
+/** Validate one saved design document (.gladoffice content), separating errors from warnings. */
 export function validateDocument(doc, cat) {
   return validateDocumentRules(doc, { checkAsset, ...cat })
 }

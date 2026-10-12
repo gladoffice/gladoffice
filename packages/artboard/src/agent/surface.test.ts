@@ -8,6 +8,10 @@ import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { checkDesign } from './validate'
 import { createArtboardAgentSurface } from './surface'
 import { applyDesignOps } from './design-ops'
+import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
+import { pageToSvg } from '../export/svg'
+import { createChart } from '../chart/data'
+import { createTable } from '../utils/table'
 
 function design(kind?: ArtboardDocument['kind']): ArtboardDocument {
   const doc = createDocument({ name: 'Poster', width: 1080, height: 1080 })
@@ -233,6 +237,116 @@ describe('artboard agent surface', () => {
     expect(
       'failure' in applyDesignOps(doc, [{ op: 'setFill', id: 'box', fill: 'rgba(0, 0, 0, 0.5)' }]),
     ).toBe(false)
+  })
+
+  it('design validation rejects invalid edits even when IDs or values contain warning text', async () => {
+    for (const id of ['off-page', 'likely overflows', 'is not self-hosted']) {
+      const doc = design()
+      doc.pages[0]!.elements[0]!.id = id
+      const { begin } = open(doc)
+      const run = await begin(`invalid-${id}`)
+      const before = serializeDoc(editor.doc)
+      const result = await run.call('design_apply', {
+        ops: [{ op: 'updateElement', id, set: { x: 'invalid' } }],
+      })
+      expect(result.ok && result.value.isError, id).toBe(true)
+      expect(result.ok && result.value.output).toContain('x must be a number')
+      expect(serializeDoc(editor.doc)).toBe(before)
+      expect(parseGladOfficeFile(serializeDoc(editor.doc)).pages[0]!.elements[0]!.x).toBeTypeOf(
+        'number',
+      )
+      await run.end()
+    }
+    const { begin } = open(design())
+    const run = await begin('invalid-color')
+    const result = await run.call('design_apply', {
+      ops: [{ op: 'updateElement', id: 'box', set: { fill: 'off-page' } }],
+    })
+    expect(result.ok && result.value.isError).toBe(true)
+    expect((byId('box') as ShapeElement).fill).toBe('#ff0000')
+    await run.end()
+  })
+
+  it('design_apply rejects remote picture fills and unsafe optional rendering styles', async () => {
+    const doc = design()
+    doc.pages[0]!.elements.push(
+      { ...createChart(), id: 'chart' },
+      { ...createTable({ rows: 1, cols: 1, x: 0, y: 0, width: 200, height: 100 }), id: 'table' },
+    )
+    const { begin } = open(doc)
+    const run = await begin('unsafe-styles')
+    const before = serializeDoc(editor.doc)
+    const url = 'https://outside.example/track.svg'
+    const unsafeColor = `red;background-image:url(${url})`
+    const chart = doc.pages[0]!.elements.find((el) => el.type === 'chart')!
+    for (const [id, set] of [
+      ['box', { fillImage: { src: url, mode: 'stretch' } }],
+      ['title', { backgroundColor: unsafeColor }],
+      ['title', { strokeColor: unsafeColor }],
+      ['box', { fillPattern: { preset: 'pct50', fg: unsafeColor, bg: '#fff' } }],
+      ['box', { shadow: { x: 0, y: 0, blur: 5, color: unsafeColor } }],
+      ['chart', { chart: { ...chart.chart, background: unsafeColor } }],
+      [
+        'chart',
+        { chart: { ...chart.chart, series: [{ name: 'A', values: [1], color: unsafeColor }] } },
+      ],
+      [
+        'table',
+        {
+          rows: [
+            {
+              height: 100,
+              cells: [{ text: 'A', borders: { top: { width: 1, color: unsafeColor } } }],
+            },
+          ],
+        },
+      ],
+      [
+        'table',
+        {
+          rows: [
+            {
+              height: 100,
+              cells: [{ text: 'A', paragraphs: [{ runs: [{ text: 'A', color: unsafeColor }] }] }],
+            },
+          ],
+        },
+      ],
+    ] as const) {
+      const result = await run.call('design_apply', { ops: [{ op: 'updateElement', id, set }] })
+      expect(result.ok && result.value.isError, JSON.stringify(set)).toBe(true)
+      expect(serializeDoc(editor.doc)).toBe(before)
+    }
+    await run.end()
+  })
+
+  it('design setFill replaces picture and pattern fills in the rendered and saved shape', async () => {
+    const doc = design()
+    doc.pages[0]!.elements = [
+      createShape({
+        id: 'picture',
+        fillImage: { src: 'data:image/png;base64,AA==', mode: 'stretch' },
+      }),
+      createShape({
+        id: 'pattern',
+        fillPattern: { preset: 'pct50', fg: '#000000', bg: '#ffffff' },
+      }),
+    ]
+    const { begin, undo } = open(doc)
+    const run = await begin('fill')
+    const result = await run.call('design_apply', {
+      ops: ['picture', 'pattern'].map((id) => ({ op: 'setFill', id, fill: '#ff2222' })),
+    })
+    expect(result.ok && result.value.mutated).toBe(true)
+    const back = parseGladOfficeFile(serializeDoc(editor.doc))
+    const svg = pageToSvg(back, 0)
+    expect(svg).not.toContain('<image')
+    expect(svg).not.toContain('<pattern')
+    expect(svg.match(/fill="#ff2222"/g)).toHaveLength(2)
+    await run.end()
+    expect(await undo('fill')).toBe('undone')
+    expect((byId('picture') as ShapeElement).fillImage).toBeDefined()
+    expect((byId('pattern') as ShapeElement).fillPattern).toBeDefined()
   })
 
   it('design surface restyles and fills content', async () => {

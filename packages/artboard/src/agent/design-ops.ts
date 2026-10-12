@@ -13,6 +13,7 @@ import { replaceText, setParagraphs, setPlainText } from '../text/runs'
 import { createImage, createLine, createPage, createShape, createText } from '../utils/factory'
 import { fillFields, pageFields } from '../utils/bulk'
 import { clonePageWithNewIds } from '../utils/resize'
+import { setShapeFill } from '../utils/fills'
 
 /**
  * The design op catalog (docs/spec/ai.md, Operation catalogs): reading and editing an
@@ -508,7 +509,7 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       }
       const { el } = element(doc, op.id!)
       const solid = typeof op.fill === 'string' ? op.fill : null
-      if (el.type === 'shape') el.fill = op.fill
+      if (el.type === 'shape') setShapeFill(el, op.fill)
       else if (el.type === 'text' && solid) el.color = solid
       else if (el.type === 'line' && solid) el.stroke = solid
       else

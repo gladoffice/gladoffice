@@ -247,3 +247,21 @@ multi-select, missing-file and conflict dialogs, autosave to the original file, 
 updater, and the MCP server and integrations.
 
 Not worth it now: tab tear-off and the save-location setting.
+
+## Save, template, export and preview regressions
+
+- `an edit after serialization reaches the host before the write finishes`: every
+  content edit reports an unsaved state, including edits made while an earlier
+  snapshot is being written. Confirming that snapshot cannot clear newer changes.
+- `templates in master view preserve slide dimensions and the previous undo step`:
+  template controls are disabled in Slide Master view. Applying a template also
+  refuses that state after an asynchronous choice, without a success or Undo toast.
+- `HTML export keeps charts before their first render`: the downloaded HTML archive
+  contains the rendered chart even when its renderer has not loaded on the canvas.
+- `a long outline preview lets the user scroll to its final line`: an outline sheet
+  may grow, and its complete content stays reachable in the print preview.
+- `closing a motion path preview restores the canvas position`: closing the animation
+  panel cancels playback and restores the original canvas styles and position.
+- `renamed layers and imported section and layout names stay literal after a language switch`:
+  stored names are document content even when they match a UI key. Only an explicitly
+  identified built-in layout name is translated.

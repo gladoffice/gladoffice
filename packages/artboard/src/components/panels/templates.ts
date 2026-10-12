@@ -39,6 +39,7 @@ function applyTemplate(template: Template, mode: ApplyMode) {
 
 /** Ask how to use the template when the design already has content. */
 export async function chooseAndApply(template: Template) {
+  if (editor.masterView) return
   const { doc } = editor
   if (!doc.pages.some((p) => p.elements.length > 0)) {
     applyTemplate(template, 'design')
@@ -65,7 +66,7 @@ export async function chooseAndApply(template: Template) {
       },
     ],
   })
-  if (!mode) return
+  if (!mode || editor.masterView) return
   applyTemplate(template, mode)
   toast(t('Template applied'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
 }

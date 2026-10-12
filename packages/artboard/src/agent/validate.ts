@@ -3,7 +3,6 @@ import manifest from '../../fonts/manifest.json'
 import { SHAPES } from '../data/shapes'
 import type { ArtboardDocument } from '../types'
 import {
-  isDesignWarning,
   SYSTEM_FONTS,
   validateDocument,
   type ValidationCatalog,
@@ -45,8 +44,6 @@ export interface DesignVerdict {
 
 /** The validator's verdict, split as `gladoffice design check` splits it. */
 export function checkDesign(doc: ArtboardDocument): DesignVerdict {
-  const verdict: DesignVerdict = { errors: [], warnings: [] }
-  for (const message of validateDocument(doc, designCatalog()))
-    (isDesignWarning(message) ? verdict.warnings : verdict.errors).push(message)
-  return verdict
+  const { errors, warnings } = validateDocument(doc, designCatalog())
+  return { errors, warnings: warnings.map(({ message }) => message) }
 }

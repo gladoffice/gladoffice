@@ -2,6 +2,7 @@
 // From artboard (same author as GladOffice); see NOTICE.
 import { isFontFamilyName, isPlainColor } from '../../text/runs'
 import { tableTexts } from '../../utils/table'
+import { hasChart, loadChartRenderer } from '../../chart/render'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { buildTimeline } from '../../animation/timeline'
@@ -191,6 +192,7 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
 
 /** The HTML export as a zip file. */
 export async function exportHtml(doc: ArtboardDocument, kind = resolveKind(doc)): Promise<Blob> {
+  if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   const ready = await inlineBlobImages(doc)
   const files = buildHtmlFiles(ready, kind, await collectFonts(ready.pages))
   const entries: Record<string, Uint8Array> = {}

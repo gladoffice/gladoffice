@@ -62,22 +62,21 @@ export function checkColor(errors, c, where) {
 }
 
 /**
- * Messages that are worth a look but leave the document valid: the layout estimates
- * and, in a deck, fonts that are not self-hosted (`design_check`, `gladoffice design check`).
- */
-export function isDesignWarning(message) {
-  return /likely overflows|off-page|is not self-hosted/.test(message)
-}
-
-/**
  * A family the catalog does not host is an error, except in a deck (`cat.fallbackFonts`):
  * an imported .pptx names the author's fonts, and a fallback renders them. Returns
  * whether the family is hosted.
  */
 function checkFont(errors, family, where, cat, what = 'font') {
+  if (typeof family !== 'string' || !/^[\p{L}\p{N}\p{M} _.-]{1,100}$/u.test(family)) {
+    errors.push(`${where}: invalid ${what} name`)
+    return false
+  }
   if (cat.FONTS.has(family)) return true
   if (cat.fallbackFonts && typeof family === 'string' && family)
-    errors.push(`${where}: ${what} "${family}" is not self-hosted; a fallback renders it`)
+    cat.warnings.push({
+      code: 'font',
+      message: `${where}: ${what} "${family}" is not self-hosted; a fallback renders it`,
+    })
   else errors.push(`${where}: unknown ${what} "${family}"`)
   return false
 }
@@ -99,8 +98,83 @@ function checkFill(errors, fill, where) {
   errors.push(`invalid fill in ${where}`)
 }
 
+/** Optional style values use the same plain colours and embedded pictures as file input. */
+function checkStyle(errors, style, where) {
+  for (const key of ['backgroundColor', 'strokeColor', 'borderColor', 'bulletColor'])
+    if (style[key] !== undefined) checkColor(errors, style[key], `${where} ${key}`)
+  for (const key of [
+    'strokeWidth',
+    'borderWidth',
+    'fontScale',
+    'lnSpcReduction',
+    'bulletSize',
+    'columnGap',
+    'softEdge',
+    'fontSize',
+    'fontWeight',
+    'lineHeight',
+    'letterSpacing',
+  ])
+    if (style[key] !== undefined && !Number.isFinite(style[key]))
+      errors.push(`${where}: ${key} must be a finite number`)
+  if (
+    style.textTransform !== undefined &&
+    !['none', 'uppercase', 'lowercase', 'capitalize'].includes(style.textTransform)
+  )
+    errors.push(`${where}: bad textTransform`)
+  if (style.align !== undefined && !ALIGNS.has(style.align)) errors.push(`${where}: bad align`)
+  if (style.type === 'text' && style.columns !== undefined && !Number.isFinite(style.columns))
+    errors.push(`${where}: columns must be a finite number`)
+  for (const [key, numbers] of [
+    ['shadow', ['x', 'y', 'blur', 'sx', 'sy', 'kx', 'ky']],
+    ['glow', ['size']],
+    ['reflection', ['size', 'transparency', 'distance']],
+    ['insets', ['l', 't', 'r', 'b']],
+  ]) {
+    const value = style[key]
+    if (value === undefined) continue
+    if (!value || typeof value !== 'object') {
+      errors.push(`${where}: ${key} must be an object`)
+      continue
+    }
+    if (key === 'shadow' || key === 'glow') checkColor(errors, value.color, `${where} ${key}`)
+    for (const field of numbers)
+      if (value[field] !== undefined && !Number.isFinite(value[field]))
+        errors.push(`${where}: ${key}.${field} must be a finite number`)
+  }
+}
+
+function checkPictureFill(errors, picture, where) {
+  if (
+    !picture ||
+    typeof picture.src !== 'string' ||
+    !/^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i.test(picture.src) ||
+    !['stretch', 'tile'].includes(picture.mode)
+  ) {
+    errors.push(`${where}: picture fill needs an embedded image and stretch or tile mode`)
+    return
+  }
+  if (
+    picture.transparency !== undefined &&
+    !(
+      Number.isFinite(picture.transparency) &&
+      picture.transparency >= 0 &&
+      picture.transparency <= 1
+    )
+  )
+    errors.push(`${where}: picture transparency must be a number in [0,1]`)
+  if (
+    picture.tile !== undefined &&
+    ![picture.tile?.width, picture.tile?.height].every(
+      (n) => Number.isFinite(n) && n >= 1 && n <= 50000,
+    )
+  )
+    errors.push(`${where}: picture tile needs finite width and height in [1,50000]`)
+}
+
 function checkElement(errors, el, W, H, path, cat) {
   const where = `${path}#${el.id ?? '?'}`
+  checkStyle(errors, el, where)
   if (!el.id) errors.push(`element missing id at ${where}`)
   for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity']) {
     if (typeof el[k] !== 'number' || Number.isNaN(el[k]))
@@ -110,7 +184,10 @@ function checkElement(errors, el, W, H, path, cat) {
   if (el.width <= 0 || el.height <= 0) errors.push(`${where}: non-positive size`)
   // layout sanity: allow bleed of 60% page size for decorative shapes
   if (el.x + el.width < -0.6 * W || el.x > 1.6 * W || el.y + el.height < -0.6 * H || el.y > 1.6 * H)
-    errors.push(`${where}: completely off-page (x=${el.x}, y=${el.y})`)
+    cat.warnings.push({
+      code: 'layout',
+      message: `${where}: completely off-page (x=${el.x}, y=${el.y})`,
+    })
 
   if (el.link !== undefined) {
     const l = el.link
@@ -184,9 +261,10 @@ function checkElement(errors, el, W, H, path, cat) {
       }
       const estWidth = Math.max(...String(el.text).split('\n').map(lineWidth))
       if (estWidth > el.width * 1.45)
-        errors.push(
-          `${where}: text likely overflows its box (est ${Math.round(estWidth)}px vs ${el.width}px wide)`,
-        )
+        cat.warnings.push({
+          code: 'layout',
+          message: `${where}: text likely overflows its box (est ${Math.round(estWidth)}px vs ${el.width}px wide)`,
+        })
       break
     }
     case 'shape': {
@@ -194,6 +272,13 @@ function checkElement(errors, el, W, H, path, cat) {
       checkFill(errors, el.fill, where)
       if (typeof el.strokeWidth !== 'number') errors.push(`${where}: strokeWidth must be number`)
       if (el.strokeWidth > 0 && el.stroke) checkColor(errors, el.stroke, where)
+      if (el.fillImage !== undefined) checkPictureFill(errors, el.fillImage, where)
+      if (el.fillPattern !== undefined) {
+        checkColor(errors, el.fillPattern?.fg, `${where} pattern foreground`)
+        checkColor(errors, el.fillPattern?.bg, `${where} pattern background`)
+      }
+      if (el.strokeGradient !== undefined)
+        checkFill(errors, el.strokeGradient, `${where} stroke gradient`)
       break
     }
     case 'line': {
@@ -238,6 +323,13 @@ function checkElement(errors, el, W, H, path, cat) {
           for (const cell of row.cells) {
             if (typeof cell?.text !== 'string') errors.push(`${where}: every cell needs a text`)
             if (cell?.fill !== undefined) checkColor(errors, cell.fill, `${where} cell`)
+            if (cell?.paragraphs !== undefined) checkRuns(errors, cell, `${where} cell`, cat)
+            if (cell?.borders && typeof cell.borders === 'object')
+              for (const border of Object.values(cell.borders)) {
+                checkColor(errors, border?.color, `${where} cell border`)
+                if (!Number.isFinite(border?.width))
+                  errors.push(`${where}: cell border width must be a finite number`)
+              }
           }
         }
       checkFont(errors, el.fontFamily, where, cat)
@@ -256,6 +348,15 @@ function checkElement(errors, el, W, H, path, cat) {
       )
         errors.push(`${where}: a chart needs categories and series with values`)
       if (c?.fontFamily !== undefined) checkFont(errors, c.fontFamily, where, cat)
+      for (const key of ['background', 'color'])
+        if (c?.[key] !== undefined) checkColor(errors, c[key], `${where} chart ${key}`)
+      if (Array.isArray(c?.series))
+        for (const series of c.series) {
+          if (series?.color !== undefined) checkColor(errors, series.color, `${where} series`)
+          if (Array.isArray(series?.pointColors))
+            for (const color of series.pointColors)
+              if (color !== null) checkColor(errors, color, `${where} chart point`)
+        }
       break
     }
     case 'media': {
@@ -264,6 +365,11 @@ function checkElement(errors, el, W, H, path, cat) {
       if (typeof el.src !== 'string' || !/^(?:data|blob):/.test(el.src))
         errors.push(`${where}: media src must be a data or blob URL`)
       if (typeof el.mimeType !== 'string') errors.push(`${where}: mimeType must be a string`)
+      if (
+        el.poster !== undefined &&
+        !(typeof el.poster === 'string' && /^data:image\/(png|jpeg|webp|gif);/i.test(el.poster))
+      )
+        errors.push(`${where}: media poster must be an embedded picture`)
       break
     }
     case 'group': {
@@ -290,6 +396,10 @@ function checkRuns(errors, el, where, cat) {
       errors.push(`${where}: every paragraph needs a runs array`)
       return []
     }
+    if (p.align !== undefined && !ALIGNS.has(p.align)) errors.push(`${where}: bad paragraph align`)
+    for (const key of ['lineHeight', 'spaceBefore', 'spaceAfter', 'level'])
+      if (p[key] !== undefined && !Number.isFinite(p[key]))
+        errors.push(`${where}: paragraph ${key} must be a finite number`)
     for (const r of p.runs) {
       if (typeof r?.text !== 'string') {
         errors.push(`${where}: every run needs a text string`)
@@ -326,15 +436,17 @@ function checkRuns(errors, el, where, cat) {
  */
 export function validatePages(t, cat, { minElements, usedAssets = new Set(), fallbackFonts }) {
   const errors = []
+  const warnings = []
   if (!Array.isArray(t.pages) || !t.pages.length) {
     errors.push('pages required')
-    return errors
+    return { errors, warnings }
   }
   // per-document view of the catalog that records which assets the pages use
   const catWithUsage = {
     ...cat,
     usedAssets,
     fallbackFonts,
+    warnings,
     pageIds: new Set(t.pages.map((p) => p.id)),
   }
   for (let i = 0; i < t.pages.length; i++) {
@@ -354,6 +466,8 @@ export function validatePages(t, cat, { minElements, usedAssets = new Set(), fal
     )
       errors.push(`page ${i}: invalid transition ${JSON.stringify(p.transition)}`)
     checkFill(errors, p.background, `page ${i} background`)
+    if (p.backgroundImage !== undefined)
+      checkPictureFill(errors, p.backgroundImage, `page ${i} background`)
     if (!Array.isArray(p.elements) || p.elements.length < minElements)
       errors.push(
         minElements > 0
@@ -365,10 +479,10 @@ export function validatePages(t, cat, { minElements, usedAssets = new Set(), fal
         checkElement(errors, el, t.width, p.height ?? t.height, `page${i}`, catWithUsage),
       )
   }
-  return errors
+  return { errors, warnings }
 }
 
-/** Validate one saved design document (.gladoffice content). Returns error strings. */
+/** Validate one saved design document (.gladoffice content), separating errors from warnings. */
 export function validateDocument(doc, cat) {
   const errors = []
   // schema 2 added text runs, schema 3 vertical alignment and hidden slides; older
@@ -385,8 +499,9 @@ export function validateDocument(doc, cat) {
   if (doc?.kind !== undefined && !['deck', 'site', 'app', 'design'].includes(doc.kind))
     errors.push(`unknown kind "${doc.kind}"`)
   // an imported deck keeps its author's fonts (warnings, not errors)
-  errors.push(
-    ...validatePages(doc ?? {}, cat, { minElements: 0, fallbackFonts: doc?.kind === 'deck' }),
-  )
-  return errors
+  const pages = validatePages(doc ?? {}, cat, {
+    minElements: 0,
+    fallbackFonts: doc?.kind === 'deck',
+  })
+  return { errors: [...errors, ...pages.errors], warnings: pages.warnings }
 }

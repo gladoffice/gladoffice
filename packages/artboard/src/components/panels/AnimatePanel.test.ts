@@ -41,3 +41,26 @@ it('closing the pane stops its canvas preview and leaves no style behind', async
   expect(node.classList.contains('oab-anim-hidden')).toBe(false)
   expect(node.style.animation).toBe('')
 })
+
+it('closing a motion path preview restores the canvas position', async () => {
+  vi.useFakeTimers()
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
+  doc.pages[0]!.elements = [createText({ id: 'moving', x: 10, text: 'Motion' })]
+  editor.loadDoc(doc)
+  editor.select(['moving'])
+  const viewport = document.body.appendChild(document.createElement('div'))
+  viewport.className = 'oab-viewport'
+  const node = viewport.appendChild(document.createElement('div'))
+  node.dataset.elId = 'moving'
+  const pane = render(AnimatePanel)
+  flushSync()
+  await fireEvent.click(pane.getByRole('button', { name: 'Motion paths' }))
+  await fireEvent.click(pane.getByRole('button', { name: 'Line right' }))
+  pane.unmount()
+  expect(editor.page.elements[0]!.x).toBe(10)
+  expect(node.style.translate).toBe('')
+  expect(node.style.animation).toBe('')
+  expect(node.classList.contains('oab-anim-hidden')).toBe(false)
+  vi.advanceTimersByTime(10_000)
+  expect(node.style.translate).toBe('')
+})

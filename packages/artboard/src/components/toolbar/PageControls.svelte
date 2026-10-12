@@ -141,6 +141,7 @@
     {/snippet}
     {#snippet children(close)}
       <LayoutGrid
+        builtIn={!editor.doc.layouts?.length}
         layouts={layoutsOf(editor.doc)}
         width={editor.doc.width}
         height={editor.doc.height}

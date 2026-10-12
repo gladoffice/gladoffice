@@ -103,12 +103,18 @@
         data-print-preview
       >
         {#if sheets.length}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users scroll the preview.) -->
           <div
-            class="overflow-hidden shadow"
+            class="shadow"
+            style:overflow-y={o.layout === 'outline' ? 'auto' : 'hidden'}
+            style:overflow-x="hidden"
+            tabindex={o.layout === 'outline' ? 0 : undefined}
+            role="region"
+            aria-label={t('Print')}
             style:width="{size.width * 96 * k}px"
             style:height="{size.height * 96 * k}px"
           >
-            <div style:transform="scale({k})" style:transform-origin="0 0">
+            <div style:zoom={k}>
               <PrintSheets
                 doc={editor.doc}
                 options={o}

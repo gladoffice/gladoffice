@@ -316,6 +316,38 @@ describe('mountEditor', () => {
 })
 
 describe('saving and the unsaved state', () => {
+  it('an edit after serialization reaches the host before the write finishes', async () => {
+    const onDirty = vi.fn()
+    const ctx = context({ onDirty })
+    const handle = await mountEditor(container(), ctx)
+    editor.addElements([createText({ id: 'one', text: 'First edit' })])
+    flushSync()
+    const captured = await handle.save()
+    const before = onDirty.mock.calls.length
+    editor.addElements([createText({ id: 'two', text: 'Later edit' })])
+    flushSync()
+    // The host must hear before its asynchronous disk write has completed.
+    expect(onDirty.mock.calls.length).toBeGreaterThan(before)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    handle.saved?.(captured)
+    flushSync()
+    expect(editor.dirty).toBe(true)
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    expect(
+      parseGladOfficeFile(new TextDecoder().decode(captured.bytes)).pages[0]!.elements.map(
+        (e) => e.id,
+      ),
+    ).toEqual(['one'])
+    const next = await handle.save()
+    expect(
+      parseGladOfficeFile(new TextDecoder().decode(next.bytes)).pages[0]!.elements.map((e) => e.id),
+    ).toEqual(['one', 'two'])
+    handle.saved?.(next)
+    flushSync()
+    expect(ctx.onDirty).toHaveBeenLastCalledWith(false)
+    handle.dispose()
+  })
+
   it('an edit made while a pptx save is written stays unsaved and reaches the host', async () => {
     let release!: () => void
     const written: string[][] = []

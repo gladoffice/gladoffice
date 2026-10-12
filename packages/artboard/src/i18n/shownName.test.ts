@@ -7,6 +7,6 @@ afterEach(() => setLang('en'))
 
 it('names the app gave show in the UI language; names a person or a file gave stay', async () => {
   await setLang('de')
-  expect(shownName('Title Slide')).toBe('Titelfolie')
+  expect(shownName('Title Slide', true)).toBe('Titelfolie')
   expect(shownName('Quarterly results')).toBe('Quarterly results')
 })

@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { editor } from '../../store/editorStore.svelte'
   import type { Template, TemplateMeta } from '../../types'
   import { locale, localized, t } from '../../i18n'
   import { inlineTemplateImages } from '../../utils/inlineImages'
@@ -37,7 +38,7 @@
   }
 
   const use = async () => {
-    if (!loadTemplate) return
+    if (!loadTemplate || editor.masterView) return
     let full: Template
     try {
       full = template ?? (await fetchTemplate(meta.id, loadTemplate))
@@ -59,6 +60,7 @@
   )}
   type="button"
   title={loc.description ?? loc.name}
+  disabled={!!editor.masterView}
   onclick={() => void use()}
   class="group flex min-w-0 flex-col text-left"
 >

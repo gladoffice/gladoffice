@@ -149,6 +149,7 @@ export async function mountEditor(
   let fileName = context.file?.name
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
+  let lastEdit: number | null = null
   const config: EditorConfig = {
     templates: context.templates,
     request: context.request ? (command) => context.request?.(command) : undefined,
@@ -189,7 +190,9 @@ export async function mountEditor(
       if (title !== lastTitle) context.onTitle((lastTitle = title))
     },
     onDirty: (dirty) => {
-      if (dirty !== lastDirty) context.onDirty((lastDirty = dirty))
+      const stamp = editor.doc.updatedAt
+      if (dirty !== lastDirty || (dirty && stamp !== lastEdit)) context.onDirty((lastDirty = dirty))
+      lastEdit = stamp
     },
   }
   const app = mount(Editor, { target: container, props: { doc, config } })

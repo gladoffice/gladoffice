@@ -9,6 +9,8 @@ type Player = {
   playAuto(): Promise<void>
   /** play the next click step; false when there is none left */
   next(): boolean
+  /** stop an editor preview and restore the elements it changed */
+  cancel(): void
   /** jump to the end state: everything visible, no motion */
   finish(): void
 }
@@ -224,6 +226,29 @@ export function oabPlayer(root: HTMLElement, timeline: Timeline): Player {
       play(timeline.clicks[clickIndex])
       clickIndex += 1
       return true
+    },
+    cancel() {
+      clearTimers()
+      for (const [el, done] of ends) el.removeEventListener('animationend', done)
+      ends.clear()
+      moved.forEach((m, el) => {
+        for (const run of m.runs) run.cancel()
+        el.style.translate = ''
+      })
+      moved.clear()
+      for (const s of all) {
+        for (const el of nodes(s)) {
+          el.style.animation = ''
+          el.classList.remove('oab-anim-hidden')
+          if (kindOf(s.effect) === 'media') {
+            const media = el.querySelector('video, audio') as HTMLMediaElement | null
+            if (media) {
+              media.pause()
+              media.currentTime = 0
+            }
+          }
+        }
+      }
     },
     finish() {
       clearTimers()

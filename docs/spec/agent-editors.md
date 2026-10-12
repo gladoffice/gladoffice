@@ -32,8 +32,9 @@ editor yet" state disappears for these editors because the handle now has a surf
   deck (`kind: 'deck'`, which an imported .pptx is) may name fonts that are not
   self-hosted: each is a warning (the text renders in a fallback) and its script
   coverage is not checked. Templates and other documents still need self-hosted
-  fonts. `isDesignWarning` tells warnings from errors for `design_check` and
-  `gladoffice design check` alike. Acceptance:
+  fonts. Validation returns errors and warnings separately; element IDs and values
+  never determine severity. `design_check` and `gladoffice design check` use the same
+  verdict. Acceptance:
   `a deck with a table, a chart and a video passes design_check`,
   `a deck's fonts that are not self-hosted are warnings, a design's are errors`
   (`packages/artboard/src/agent/validate.test.ts`,
@@ -80,6 +81,11 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   is refused with them and changes nothing; errors the design already had stay
   allowed (page numbers aside). `gladoffice design apply` refuses to write the same way.
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
+  Optional rendering styles, picture fills and nested table/chart styles are checked
+  too, before any edit is installed. Shape `setFill` replaces picture and pattern
+  fills, matching the manual fill control. Imported default shapes keep only the
+  supported default style fields, so inserting a shape cannot inherit hidden resource
+  URLs from a file.
 - `write_design {document}` ("Describe a design"): pages of elements built with the
   editor factory (missing fields take the editor defaults, images become
   placeholders), checked with the shared validator. Schema errors reject the call
@@ -104,6 +110,12 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `text surface keeps UTF-16 encoding through an agent edit`
 - `design surface applies catalog ops and undoes the run as one step`
 - `design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill`
+- `design validation rejects invalid edits even when IDs or values contain warning text`
+- `opening default shapes cannot inject resource URLs into inserted shapes or exports`
+- `design_apply rejects remote picture fills and unsafe optional rendering styles`
+- `design setFill replaces picture and pattern fills in the rendered and saved shape`
+- `design apply rejects invalid warning-like IDs and rendering styles without changing the file`
+- `design setFill writes the requested solid fill over saved picture and pattern fills`
 - `design apply refuses to write a design its ops leave invalid`
 - `design ops take plain colours only: a url() fill is rejected by the op schema`
 - `AI design generation produces a schema-valid document`

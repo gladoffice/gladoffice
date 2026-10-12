@@ -103,7 +103,7 @@
       if (stopPreview !== stop) return
       stopPreview = null
       clearTimeout(timer)
-      player.finish()
+      player.cancel()
     }
     stopPreview = stop
     player.reset()
