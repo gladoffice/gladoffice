@@ -6,7 +6,7 @@ import { unzipSync, strFromU8 } from 'fflate'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
 import { readAnnotations } from '../../apps/pdf/src/engine/pdfium/annots'
 import { renderPage } from '../../apps/pdf/src/engine/pdfium/render'
-import { fallbackFileApis, saveDownload } from './helpers'
+import { editor, fallbackFileApis, saveDownload } from './helpers'
 import { inspectPdf, openPdf, samplePdf } from './pdf-helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -103,11 +103,8 @@ test('pdf HTML conversion paginates without executing scripts or requesting exte
     .fill(
       '<style>h1{color:rgb(200,0,0)} .next{break-before:page}</style><h1>FIRST PAGE</h1><p>Offline document</p><div class="next"><h1>SECOND PAGE</h1></div><script>parent.htmlExecutedForTest=true</script><img src="https://html-test.invalid/a.png"><p style="background-image:url(https://html-test.invalid/b.png)">END</p>',
     )
-  const next = page.waitForEvent('download')
   await frame.getByTestId('html-convert').click()
-  const download = await next
-  const path = info.outputPath('converted-html.pdf')
-  await download.saveAs(path)
+  await expect(page.locator('.tab')).toHaveCount(2)
   await expect(frame.getByTestId('html-dialog')).toHaveCount(0)
   expect(
     await frame
@@ -115,10 +112,12 @@ test('pdf HTML conversion paginates without executing scripts or requesting exte
       .evaluate(() => (window as unknown as Record<string, unknown>).htmlExecutedForTest),
   ).toBeUndefined()
   expect(external).toEqual([])
-  // Conversion saves a new file; the original tab remains unchanged.
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('sample.pdf')
-  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/dirty/)
-  await inspectPdf(readFileSync(path), (doc) => {
+  // Conversion opens a new tab; the original tab remains unchanged.
+  await expect(page.getByRole('tab', { name: /sample\.pdf/ })).not.toHaveClass(/dirty/)
+  const converted = await editor(page, 'pdf')
+  await expect(converted.getByTestId('page-count')).toHaveText(/2/)
+  const saved = await saveDownload(page, info, 'converted-html.pdf')
+  await inspectPdf(saved.bytes, (doc) => {
     expect(doc.pageCount).toBe(2)
     for (let i = 0; i < 2; i++) {
       const bitmap = renderPage(doc, i, { scale: 0.5 })
@@ -128,6 +127,4 @@ test('pdf HTML conversion paginates without executing scripts or requesting exte
       expect(red).toBeGreaterThan(40)
     }
   })
-  const converted = await openPdf(page, path)
-  await expect(converted.getByTestId('page-count')).toHaveText(/2/)
 })

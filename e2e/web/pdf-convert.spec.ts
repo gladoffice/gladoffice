@@ -12,7 +12,7 @@ import {
   generateContent,
   insertObject,
 } from '../../apps/pdf/src/engine/pdfium/objects'
-import { fallbackFileApis, saveDownload } from './helpers'
+import { editor, fallbackFileApis, saveDownload } from './helpers'
 import { inspectPdf, openPdf } from './pdf-helpers'
 
 function solidPng(w: number, h: number, rgb: [number, number, number]): Promise<Uint8Array> {
@@ -33,10 +33,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
-test('pdf images convert to a new file, export and print', async ({ page }, info) => {
+test('pdf images convert to a new file, export and print', async ({ page }) => {
   const original = await openPdf(page)
   await original.getByTestId('tab-convert').click()
-  const next = page.waitForEvent('download')
   const chooser = page.waitForEvent('filechooser')
   await original.getByTestId('convert-from-images').click()
   await (
@@ -53,12 +52,10 @@ test('pdf images convert to a new file, export and print', async ({ page }, info
       buffer: Buffer.from(await solidPng(100, 300, [0, 0, 255])),
     },
   ])
-  const download = await next
-  const path = info.outputPath('images.pdf')
-  await download.saveAs(path)
-  await expect(page.locator('.tab[aria-selected="true"]')).toContainText('sample.pdf')
-  await expect(page.locator('.tab[aria-selected="true"]')).not.toHaveClass(/dirty/)
-  const frame = await openPdf(page, path)
+  // The new PDF opens in its own tab; the original tab stays as it was.
+  await expect(page.locator('.tab')).toHaveCount(2)
+  await expect(page.getByRole('tab', { name: /sample\.pdf/ })).not.toHaveClass(/dirty/)
+  const frame = await editor(page, 'pdf')
   await expect(frame.getByTestId('page-count')).toContainText('2')
   await frame.getByTestId('tab-convert').click()
   const zipDownload = page.waitForEvent('download')
