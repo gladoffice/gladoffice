@@ -265,9 +265,11 @@ function staticOutput(): Plugin {
         firstOpenAssets = Object.fromEntries(
           Object.entries(editorAssets).map(([kind, files]) => [kind, [...files]]),
         )
-        // Sheets imports its dialogs, panels, other languages' dictionaries and the
-        // metafile converter on first use; a first offline use still needs them.
-        const sheetsLazy = /\/apps\/sheets\/src\/|\/packages\/docx-engine\/src\/metafile\.ts$/
+        // Sheets imports its dialogs, panels, other languages' dictionaries, the
+        // metafile converter and the gateway's CSV, blank-workbook and save code on
+        // first use; a first offline use (a new sheet too) still needs them.
+        const sheetsLazy =
+          /\/apps\/sheets\/src\/|\/packages\/xlsx-gateway\/src\/|\/packages\/docx-engine\/src\/metafile\.ts$/
         const pending = [...editorAssets.sheets!]
         while (pending.length) {
           const chunk = bundle[pending.pop()!]
