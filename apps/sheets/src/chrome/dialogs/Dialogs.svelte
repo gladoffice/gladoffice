@@ -1,28 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- The open dialog, if any: one at a time, like Excel's modal dialogs. -->
+<!-- The open dialog, if any: one at a time, like Excel's modal dialogs. Each body is
+     its own chunk, fetched when that dialog first opens (editors.md, First open). -->
 <script lang="ts">
   import { getChrome } from '../context'
-  import AdvancedFilterDialog from './AdvancedFilterDialog.svelte'
-  import AllowEditRangesDialog from './AllowEditRangesDialog.svelte'
-  import ConsolidateDialog from './ConsolidateDialog.svelte'
-  import EquationDialog from './EquationDialog.svelte'
-  import FormatCellsDialog from './FormatCellsDialog.svelte'
-  import FullLoadDialog from './FullLoadDialog.svelte'
-  import GoalSeekDialog from './GoalSeekDialog.svelte'
-  import GoToDialog from './GoToDialog.svelte'
-  import HeaderFooterDialog from './HeaderFooterDialog.svelte'
-  import IconsDialog from './IconsDialog.svelte'
-  import InsertDeleteCellsDialog from './InsertDeleteCellsDialog.svelte'
-  import InsertFunctionDialog from './InsertFunctionDialog.svelte'
-  import NameManagerDialog from './NameManagerDialog.svelte'
-  import PivotDialog from './PivotDialog.svelte'
-  import RecommendedChartsDialog from './RecommendedChartsDialog.svelte'
-  import RemoveDuplicatesDialog from './RemoveDuplicatesDialog.svelte'
-  import SortDialog from './SortDialog.svelte'
-  import SubtotalDialog from './SubtotalDialog.svelte'
-  import SymbolDialog from './SymbolDialog.svelte'
-  import TextPromptDialog from './TextPromptDialog.svelte'
-  import ZoomDialog from './ZoomDialog.svelte'
+  import LazyDialog from './LazyDialog.svelte'
 
   const chrome = getChrome()
   const dialog = $derived(chrome.dialog)
@@ -31,49 +12,64 @@
 {#if dialog}
   {#key dialog}
     {#if dialog.kind === 'format-cells'}
-      <FormatCellsDialog />
+      <LazyDialog load={() => import('./FormatCellsDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'axis-size' || dialog.kind === 'link' || dialog.kind === 'chart-text'}
-      <TextPromptDialog {dialog} />
+      <LazyDialog load={() => import('./TextPromptDialog.svelte')} props={{ dialog }} />
     {:else if dialog.kind === 'sort'}
-      <SortDialog />
+      <LazyDialog load={() => import('./SortDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'remove-duplicates'}
-      <RemoveDuplicatesDialog />
+      <LazyDialog load={() => import('./RemoveDuplicatesDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'name-manager'}
-      <NameManagerDialog />
+      <LazyDialog load={() => import('./NameManagerDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'pivot'}
-      <PivotDialog />
+      <LazyDialog load={() => import('./PivotDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'pivot-edit'}
-      <PivotDialog seed={dialog.seed} />
+      <LazyDialog load={() => import('./PivotDialog.svelte')} props={{ seed: dialog.seed }} />
     {:else if dialog.kind === 'insert-function'}
-      <InsertFunctionDialog initialCategory={dialog.category} />
+      <LazyDialog
+        load={() => import('./InsertFunctionDialog.svelte')}
+        props={{ initialCategory: dialog.category }}
+      />
     {:else if dialog.kind === 'goal-seek'}
-      <GoalSeekDialog />
+      <LazyDialog load={() => import('./GoalSeekDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'subtotal'}
-      <SubtotalDialog />
+      <LazyDialog load={() => import('./SubtotalDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'consolidate'}
-      <ConsolidateDialog />
+      <LazyDialog load={() => import('./ConsolidateDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'goto'}
-      <GoToDialog />
+      <LazyDialog load={() => import('./GoToDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'zoom'}
-      <ZoomDialog />
+      <LazyDialog load={() => import('./ZoomDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'header-footer'}
-      <HeaderFooterDialog />
+      <LazyDialog load={() => import('./HeaderFooterDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'allow-edit-ranges'}
-      <AllowEditRangesDialog />
+      <LazyDialog load={() => import('./AllowEditRangesDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'cells'}
-      <InsertDeleteCellsDialog mode={dialog.mode} />
+      <LazyDialog
+        load={() => import('./InsertDeleteCellsDialog.svelte')}
+        props={{ mode: dialog.mode }}
+      />
     {:else if dialog.kind === 'advanced-filter'}
-      <AdvancedFilterDialog columns={dialog.columns} />
+      <LazyDialog
+        load={() => import('./AdvancedFilterDialog.svelte')}
+        props={{ columns: dialog.columns }}
+      />
     {:else if dialog.kind === 'symbol'}
-      <SymbolDialog />
+      <LazyDialog load={() => import('./SymbolDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'icons'}
-      <IconsDialog />
+      <LazyDialog load={() => import('./IconsDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'equation'}
-      <EquationDialog />
+      <LazyDialog load={() => import('./EquationDialog.svelte')} props={{}} />
     {:else if dialog.kind === 'recommended-charts'}
-      <RecommendedChartsDialog recommendations={dialog.recommendations} />
+      <LazyDialog
+        load={() => import('./RecommendedChartsDialog.svelte')}
+        props={{ recommendations: dialog.recommendations }}
+      />
     {:else if dialog.kind === 'full-load'}
-      <FullLoadDialog tooLarge={dialog.tooLarge} />
+      <LazyDialog
+        load={() => import('./FullLoadDialog.svelte')}
+        props={{ tooLarge: dialog.tooLarge }}
+      />
     {/if}
   {/key}
 {/if}

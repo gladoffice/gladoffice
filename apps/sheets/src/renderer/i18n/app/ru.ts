@@ -518,6 +518,8 @@ export const ru = {
   appPdfRendering: 'Отрисовка PDF…',
   appPdfCanceled: 'Экспорт в PDF отменён.',
   appPdfExported: 'Экспортировано: {path}.',
+  // English until translated
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: 'Не удаётся экспортировать PDF.',
   appPrintPreparing: 'Подготовка к печати…',
   appPrintSent: 'Отправлено на принтер.',

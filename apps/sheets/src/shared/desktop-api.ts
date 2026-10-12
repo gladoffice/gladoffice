@@ -1870,7 +1870,10 @@ export interface WorkbookExportPdfRequest {
   evenPages?: PdfPageVariant | undefined
 }
 
-type WorkbookExportPdfResult = { canceled: true } | { canceled: false; path: string }
+/// `substitutedFonts`: the families written in a metric-compatible substitute, as
+/// their bytes could not be embedded (docs/spec/fonts.md, Exports).
+type WorkbookExportPdfResult =
+  { canceled: true } | { canceled: false; path: string; substitutedFonts?: string[] }
 
 /// Print of the same laid-out HTML through the system print dialog. `ok: false`
 /// without an error is the user closing the dialog.

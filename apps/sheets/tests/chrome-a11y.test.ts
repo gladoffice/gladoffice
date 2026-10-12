@@ -8,7 +8,7 @@ import Chrome from '../src/chrome/Chrome.svelte'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import StatusBar from '../src/chrome/StatusBar.svelte'
 import { EMPTY_SNAPSHOT } from '../src/chrome/types'
-import { click, mountChromePart, type Mounted } from './chrome-harness'
+import { click, dialogCard, mountChromePart, type Mounted } from './chrome-harness'
 
 let mounted: Mounted | undefined
 afterEach(() => {
@@ -93,15 +93,15 @@ describe('status bar zoom', () => {
 })
 
 describe('dialogs', () => {
-  function open(command: string, actions: Parameters<typeof mountChromePart>[2] = {}) {
+  async function open(command: string, actions: Parameters<typeof mountChromePart>[2] = {}) {
     mounted = mountChromePart(Dialogs, {}, actions)
     mounted.chrome.run(command)
     flushSync()
-    return mounted.target.querySelector<HTMLElement>('[role="dialog"]')!
+    return dialogCard(mounted.target)
   }
 
-  it('dialog tabs mark the selected one', () => {
-    const dialog = open('format-cells', {
+  it('dialog tabs mark the selected one', async () => {
+    const dialog = await open('format-cells', {
       actions: { activeCell: () => 'A1', anchorValue: () => null },
       snapshot: { selectionFormat: null },
     })
@@ -113,11 +113,11 @@ describe('dialogs', () => {
     expect(tabs[0]!.getAttribute('aria-selected')).toBe('false')
   })
 
-  it('Name Manager rows are selectable from the keyboard', () => {
+  it('Name Manager rows are selectable from the keyboard', async () => {
     const names = [
       { name: 'Sales', ref: '=Sheet1!$A$1', scopeSheetId: null, scopeLabel: 'Workbook' },
     ]
-    const dialog = open('name-manager-open', {
+    const dialog = await open('name-manager-open', {
       actions: {
         definedNames: () => ({ names, sheets: [], activeSheetId: null }),
         definedNameAction: () => null,
@@ -132,8 +132,8 @@ describe('dialogs', () => {
     expect(dialog.querySelector<HTMLInputElement>('input')!.value).toBe('Sales')
   })
 
-  it('Allow Edit Ranges suggests a free name after an add', () => {
-    const dialog = open('allow-edit-ranges-open', {
+  it('Allow Edit Ranges suggests a free name after an add', async () => {
+    const dialog = await open('allow-edit-ranges-open', {
       actions: {
         protectedRanges: () => ({
           ranges: [{ name: 'Range3', sqref: 'B1', hasPassword: false }],
@@ -154,7 +154,7 @@ describe('dialogs', () => {
 
   it('Goal Seek reads a decimal comma in French', async () => {
     const calls: number[] = []
-    const dialog = open('goal-seek-open', {
+    const dialog = await open('goal-seek-open', {
       actions: {
         activeCell: () => 'B5',
         goalSeek: async (_set: string, toValue: number) => {
@@ -175,13 +175,13 @@ describe('dialogs', () => {
     expect(calls).toEqual([1.5])
   })
 
-  it('the Insert Icons colours are named, not given as hex codes', () => {
+  it('the Insert Icons colours are named, not given as hex codes', async () => {
     mounted = mountChromePart(Dialogs, {}, { actions: { insertIcon: () => {} } })
     mounted.chrome.openDialog({ kind: 'icons' })
     flushSync()
-    const dialog = mounted.target.querySelector<HTMLElement>('[role="dialog"]')!
+    const dialog = await dialogCard(mounted.target)
     const swatches = [...dialog.querySelectorAll<HTMLButtonElement>('[role="radio"]')]
     expect(swatches.length).toBeGreaterThan(0)
     for (const swatch of swatches) expect(swatch.getAttribute('aria-label')).not.toMatch(/^#/)
-  })
+  }, 30_000)
 })

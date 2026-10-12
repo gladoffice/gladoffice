@@ -66,8 +66,8 @@ export function facesForWeight(faces: HostedFace[], weight: number): HostedFace[
 
 /** A unicode-range value as a test: does it cover this code point? */
 export function inRange(range: string): (codePoint: number) => boolean {
-  const spans = range.split(',').map((part) => {
-    const [a, b] = part.trim().replace(/^U\+/i, '').split('-')
+  const spans = range.split(',').map((part): [number, number] => {
+    const [a = '', b] = part.trim().replace(/^U\+/i, '').split('-')
     if (a.includes('?'))
       return [parseInt(a.replace(/\?/g, '0'), 16), parseInt(a.replace(/\?/g, 'F'), 16)]
     return [parseInt(a, 16), parseInt(b ?? a, 16)]
@@ -116,7 +116,7 @@ async function declare(family: string): Promise<void> {
   if (typeof document === 'undefined') return
   const [faces, { fontFileUrl }] = await Promise.all([familyFaces(family), urlTable()])
   if (!faces) throw new Error(`No faces for ${family}`)
-  const slug = HOSTED[family].slug
+  const slug = HOSTED[family]!.slug
   const rules = faces.faces
     .map((face) => {
       const url = fontFileUrl(slug, face.file)

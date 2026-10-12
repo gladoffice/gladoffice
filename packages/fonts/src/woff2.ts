@@ -165,9 +165,17 @@ function rebuildGlyf(data: Uint8Array): { glyf: Uint8Array; loca: Uint8Array } {
   const indexFormat = head.u16()
   const sizes = Array.from({ length: 7 }, () => head.u32())
   const streams = sizes.map((size) => new Reader(head.take(size)))
-  const [nContours, nPoints, flags, glyphs, composites, bboxes, instructions] = streams
+  const [nContours, nPoints, flags, glyphs, composites, bboxes, instructions] = streams as [
+    Reader,
+    Reader,
+    Reader,
+    Reader,
+    Reader,
+    Reader,
+    Reader,
+  ]
   const bitmap = bboxes.take(((numGlyphs + 31) >> 5) * 4)
-  const hasBox = (i: number) => (bitmap[i >> 3] & (0x80 >> (i & 7))) !== 0
+  const hasBox = (i: number) => (bitmap[i >> 3]! & (0x80 >> (i & 7))) !== 0
 
   const glyf = new Writer()
   const offsets: number[] = []
@@ -175,7 +183,9 @@ function rebuildGlyf(data: Uint8Array): { glyf: Uint8Array; loca: Uint8Array } {
     offsets.push(glyf.length)
     const contours = nContours.i16()
     if (contours === 0) continue
-    const box = hasBox(i) ? [bboxes.i16(), bboxes.i16(), bboxes.i16(), bboxes.i16()] : null
+    const box: [number, number, number, number] | null = hasBox(i)
+      ? [bboxes.i16(), bboxes.i16(), bboxes.i16(), bboxes.i16()]
+      : null
     if (contours > 0) {
       const ends: number[] = []
       let total = 0
@@ -206,8 +216,8 @@ function rebuildGlyf(data: Uint8Array): { glyf: Uint8Array; loca: Uint8Array } {
       glyf.bytes(code)
       // one flag per point, every coordinate a 16-bit delta: valid, if not the smallest
       glyf.bytes(Uint8Array.from(on, (o) => (o ? 1 : 0)))
-      for (let p = 0; p < total; p++) glyf.i16(xs[p] - (p ? xs[p - 1] : 0))
-      for (let p = 0; p < total; p++) glyf.i16(ys[p] - (p ? ys[p - 1] : 0))
+      for (let p = 0; p < total; p++) glyf.i16(xs[p]! - (p ? xs[p - 1]! : 0))
+      for (let p = 0; p < total; p++) glyf.i16(ys[p]! - (p ? ys[p - 1]! : 0))
     } else {
       if (!box) throw new Error('WOFF2: a composite glyph without a bounding box')
       // the component records are in TrueType's own layout

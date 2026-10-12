@@ -1,7 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { BooleanNumber } from '@univerjs/core'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { loadSheetsStrings } from '../src/renderer/i18n/strings'
 
 import { buildCustomFilters } from '../src/renderer/dialog-models'
+
+// The module translator defaults to zh, which loads on demand like every language.
+beforeAll(() => loadSheetsStrings('zh'))
 
 describe('buildCustomFilters', () => {
   it('maps two conditions with the and flag and operator values', () => {

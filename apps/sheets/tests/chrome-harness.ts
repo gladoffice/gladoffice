@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Mounts a piece of the Svelte chrome in jsdom with a stub controller.
 import { flushSync, mount, unmount, type Component } from 'svelte'
+import { vi } from 'vitest'
 import { chromeContext } from '../src/chrome/context'
 import { SheetsChrome } from '../src/chrome/store.svelte'
 import { EMPTY_SNAPSHOT, type ChromeActions, type ChromeSnapshot } from '../src/chrome/types'
@@ -58,3 +59,12 @@ export const click = (element: Element): void => {
   element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
   flushSync()
 }
+
+/** The open dialog's card, once its body (a chunk loaded on first open) has rendered. */
+export const dialogCard = (target: ParentNode = document): Promise<HTMLElement> =>
+  vi.waitFor(() => {
+    const card = target.querySelector<HTMLElement>('[role="dialog"]')
+    if (!card) throw new Error('The dialog card has not loaded yet.')
+    return card
+    // the first import of a body compiles it (the Icons catalogue takes seconds)
+  }, 15_000)

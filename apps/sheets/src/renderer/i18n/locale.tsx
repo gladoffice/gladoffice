@@ -2,12 +2,10 @@
 // Modified by GladOffice.
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createI18n, htmlDir, htmlLang, type Lang, type Params } from '@gladoffice/i18n'
-import { strings } from './strings'
+import { htmlDir, htmlLang, type Lang, type Params } from '@gladoffice/i18n'
+import { translateSheets as translate, type StringKey } from './strings'
 
-const translate = createI18n(strings)
-
-export type StringKey = keyof typeof strings.zh
+export type { StringKey }
 export type TFunc = (key: StringKey, params?: Params) => string
 
 // mirror for non-React modules (edit-journal, lazy-plan, AI tools …);

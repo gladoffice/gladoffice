@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: Apache-2.0
+// Fonts in Sheets (docs/spec/fonts.md, Sheets and Exports): GladOffice fonts load before
+// the cells that name them paint, the ribbon picks them through the shared picker, the
+// print frame carries them, and Export PDF embeds them or names the fonts it could not.
+import { expect, test, type Frame, type FrameLocator, type Page } from '@playwright/test'
+import { readFile, writeFile } from 'node:fs/promises'
+import JSZip from 'jszip'
+import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
+import { editor, fallbackFileApis, openFile } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
+
+/** A family no machine has, so no bytes exist for it. */
+const MISSING = 'GladOffice Missing Face'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.addInitScript(() => {
+    // headless browsers print silently
+    window.print = () => {}
+  })
+  await page.goto('/')
+})
+
+/** An xlsx whose A1 is in Pacifico and B1 in a font that exists nowhere. */
+async function fontWorkbook(): Promise<Buffer> {
+  const zip = new JSZip()
+  zip.file(
+    '[Content_Types].xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`,
+  )
+  zip.file(
+    '_rels/.rels',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`,
+  )
+  zip.file(
+    'xl/workbook.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<sheets><sheet name="Fonts" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`,
+  )
+  zip.file(
+    'xl/_rels/workbook.xml.rels',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`,
+  )
+  zip.file(
+    'xl/styles.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><sz val="14"/><name val="Pacifico"/></font><font><sz val="11"/><name val="${MISSING}"/></font></fonts>
+<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>
+<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
+</styleSheet>`,
+  )
+  zip.file(
+    'xl/worksheets/sheet1.xml',
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<sheetData><row r="1"><c r="A1" s="1" t="inlineStr"><is><t>GladOffice</t></is></c><c r="B1" s="2" t="inlineStr"><is><t>Elsewhere</t></is></c></row></sheetData>
+</worksheet>`,
+  )
+  return zip.generateAsync({ type: 'nodebuffer' })
+}
+
+async function openFontWorkbook(page: Page): Promise<{ frame: FrameLocator; sheets: Frame }> {
+  const path = test.info().outputPath('fonts.xlsx')
+  await writeFile(path, await fontWorkbook())
+  await openFile(page, path)
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  const handle = await page.locator('iframe[data-editor-kind="sheets"]').last().elementHandle()
+  return { frame, sheets: (await handle!.contentFrame())! }
+}
+
+async function fileMenu(frame: FrameLocator, item: RegExp): Promise<void> {
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: item }).click()
+}
+
+test('opening a workbook loads the GladOffice fonts its cells name', async ({ page }) => {
+  const { sheets } = await openFontWorkbook(page)
+  // loaded with the open (canvas text never fetches a font), from our own origin
+  await expect
+    .poll(() => sheets.evaluate(() => document.fonts.check('14pt Pacifico', 'GladOffice')))
+    .toBe(true)
+  const sources = await sheets.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .map((entry) => entry.name)
+      .filter((name) => name.endsWith('.woff2')),
+  )
+  expect(sources.length).toBeGreaterThan(0)
+  for (const source of sources) expect(new URL(source).origin).toBe(new URL(page.url()).origin)
+})
+
+test('the ribbon font box picks an GladOffice font through the shared picker', async ({ page }) => {
+  const { frame, sheets } = await openFontWorkbook(page)
+  await frame
+    .locator('canvas[id^="univer-sheet-main-canvas"]')
+    .click({ position: { x: 200, y: 120 } })
+  const box = frame.locator('button.select-like.font-name')
+  await box.click()
+  const search = frame.getByRole('combobox', { name: 'Font family' })
+  await search.fill('Lobster Two')
+  await frame.locator('[data-font-family="Lobster Two"]').click()
+  await expect(box).toContainText('Lobster Two')
+  // the font loaded before the format applied
+  expect(await sheets.evaluate(() => document.fonts.check('11pt "Lobster Two"', 'A'))).toBe(true)
+})
+
+test('a workbook naming an GladOffice font prints in that font', async ({ page }) => {
+  const { frame } = await openFontWorkbook(page)
+  await fileMenu(frame, /^Print/)
+  const handle = await frame.locator('iframe.sheets-print').elementHandle()
+  const printed = (await handle!.contentFrame())!
+  await expect.poll(() => printed.locator('.sheet-page').count()).toBeGreaterThan(0)
+  const cell = printed.locator('.sheet-page td', { hasText: 'GladOffice' }).first()
+  expect(await cell.evaluate((td) => getComputedStyle(td).fontFamily)).toMatch(/^"?Pacifico/)
+  expect(await printed.evaluate(() => document.fonts.check('16px Pacifico', 'GladOffice'))).toBe(true)
+  // the face that drew it is our own file, declared in the frame
+  expect(
+    await printed.evaluate(() =>
+      [...document.fonts].some((face) => face.family === 'Pacifico' && face.status === 'loaded'),
+    ),
+  ).toBe(true)
+})
+
+/** The base names of the fonts a PDF embeds. */
+async function pdfFontNames(bytes: Uint8Array): Promise<string[]> {
+  const pdf = await PDFDocument.load(bytes)
+  const names: string[] = []
+  for (const [, object] of pdf.context.enumerateIndirectObjects()) {
+    if (!(object instanceof PDFDict)) continue
+    if (object.get(PDFName.of('Type'))?.toString() !== '/Font') continue
+    const base = object.get(PDFName.of('BaseFont'))
+    if (base) names.push(base.toString())
+  }
+  return names
+}
+
+test('a PDF export writes GladOffice-font text as real text in that font', async ({
+  page,
+}, testInfo) => {
+  const { frame } = await openFontWorkbook(page)
+  const next = page.waitForEvent('download')
+  await fileMenu(frame, /^Export PDF/)
+  const path = testInfo.outputPath('fonts.pdf')
+  await (await next).saveAs(path)
+  const bytes = new Uint8Array(await readFile(path))
+  expect(await pdfFontNames(bytes)).toContainEqual(expect.stringMatching(/Pacifico/))
+  expect(await independentlyReadPdfText(bytes)).toContain('GladOffice')
+})
+
+test("an export without a font's bytes names the font in its notice", async ({ page }) => {
+  const { frame } = await openFontWorkbook(page)
+  const next = page.waitForEvent('download')
+  await fileMenu(frame, /^Export PDF/)
+  await next
+  const status = frame.locator('.status-msg')
+  await expect(status).toContainText('fonts.pdf')
+  await expect(status).toContainText(MISSING)
+  // an GladOffice font always has its bytes
+  await expect(status).not.toContainText('Pacifico')
+})

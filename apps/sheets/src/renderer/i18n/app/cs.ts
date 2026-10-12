@@ -508,6 +508,8 @@ export const cs = {
   appPdfRendering: 'Vykresluje se PDF…',
   appPdfCanceled: 'Export do PDF zrušen.',
   appPdfExported: 'Exportováno {path}.',
+  // English until translated
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: 'PDF nelze exportovat.',
   appPrintPreparing: 'Připravuje se tisk…',
   appPrintSent: 'Odesláno na tiskárnu.',

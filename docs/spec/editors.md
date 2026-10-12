@@ -466,9 +466,11 @@ passes the strict metadata check`.
       subsetting is not used, as it leaves some faces' glyphs empty. Each word
       sits where the browser laid it out (its width matched with the text's horizontal
       scale), clipped to its cell; text cut away by a clip or outside the page is not
-      read as text. The fonts come from the app's own `@font-face` TTF
-      files; a family without one uses the metric-compatible Liberation or Carlito face,
-      and characters a face lacks fall back to the next family, then to Noto Sans SC.
+      read as text. The fonts come from `sfntBytes` (GladOffice fonts, and granted
+      device fonts whose license allows embedding; [fonts.md](fonts.md)); a family
+      without bytes uses the metric-compatible Liberation or Carlito face and the status
+      message names it, and characters a face lacks fall back to the next family, then
+      to the GladOffice Noto Sans CJK families.
       Text no embedded face can draw, rotated or vertical text, and text in charts
       stays in the picture.
     - Limit kept from the desktop app: columns wider than the page are cut at the right
@@ -538,9 +540,40 @@ passes the strict metadata check`.
   watch window, the slicer and timeline panels with their field pickers, and the chart
   format panes (floating grid layers that edit workbook objects), and the grid overlays
   (charts, pictures, cross-highlight, trace arrows, validation lists).
+- **First open.** Opening a workbook downloads only what shows and edits cells: the
+  Svelte frame, the React controller, Univer with the plugins that draw workbook content
+  (conditional formatting, data validation, filters, tables, drawings, notes, sort, find),
+  the xlsx engine with its WASM, and the English dictionaries. Everything else is reached
+  through `import()` on first use:
+  - the dictionaries of the UI language and any language switched to later, loaded before
+    the frame mounts and before a switch takes effect, so no label shows a key or a
+    second language;
+  - every dialog body under `src/chrome/dialogs/` (Format Cells, PivotTable, Name Manager,
+    Insert Function, Goal Seek, Symbol, Icons with its icon catalogue, Equation with its
+    math converter, and the rest);
+  - the React panels: chart Format and Select Data, Find and Replace, slicers and
+    timelines with their field pickers, and the Watch Window;
+  - the EMF and WMF picture converter, when a workbook or page header holds such a
+    picture;
+  - the CSV pipeline with its zip writer (a CSV or TSV file, a new workbook, Data ›
+    From Text/CSV), save planning, PivotTable definitions, and printing and PDF export.
+
+  A ribbon command or shortcut that opens a lazy dialog shows the dialog's dimmed
+  backdrop at once, marked `aria-busy` with the progress cursor, until the card appears;
+  Escape closes it while it loads. The shell prefetches the lazy chunks with the editor
+  (`editor-preload.json`), so a prefetched Sheets still opens them offline. The build
+  computes Univer's three CJK character classes (`cjk-regex`) once instead of shipping
+  the Unicode tables they are derived from (`apps/web/config/cjk-regex.ts`). The size of
+  the first open is a budget (`quality.md`, Budgets). Acceptance:
+  `Sheets loads the dictionaries of the UI language on demand`,
+  `a lazy Sheets dialog shows a busy backdrop until its card loads`,
+  `precomputed CJK character classes match cjk-regex`,
+  `Sheets first open stays within its Brotli budget`.
+
 - **Strings.** The chrome reuses the Sheets dictionaries (`zh` defines the key set, 21
   languages). A string the dictionaries lack goes into `src/chrome/strings.ts` (English
-  source) with one shard per language under `src/chrome/i18n/`.
+  source) with one shard per language under `src/chrome/i18n/`. English is the only
+  dictionary in the first-open bundle; the others load per language (First open).
 - **Language and theme.** The chrome reads the language from its store; the island
   runtime's `gladoffice-lang-changed` event updates it in the same frame as the React
   dictionaries. Colours come from the tokens, so the theme switch needs no code.

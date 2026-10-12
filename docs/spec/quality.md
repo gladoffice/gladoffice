@@ -51,6 +51,13 @@
 - Initial shell JavaScript: at most 150 KB Brotli. Today it is about 20 KB. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
+- Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static
+  import closure of the Sheets island, `gladoffice-build.json` → `firstOpen.sheets`, without
+  the xlsx engine WASM) is at most 1,792 KiB Brotli; it was 1,702 KiB on 2026-10-12,
+  down from 2,311 KiB. Chunks reached through `import()` do not count; the shell still
+  prefetches them (`editors.sheets`, the same list as `editor-preload.json`). Checked by
+  `tools/check-web-build.mjs`; acceptance:
+  `Sheets first open stays within its Brotli budget`.
 - Static output must fit Cloudflare Pages: no more than 20,000 files and no file over
   25 MiB.
 - Lighthouse desktop on `/`: performance 95 or higher, and accessibility 100.

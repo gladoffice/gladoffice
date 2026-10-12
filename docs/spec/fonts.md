@@ -111,12 +111,25 @@ script fallbacks).
   - docx stores the name in `w:rFonts` (unchanged). Word without that font substitutes
     one; embedding fonts in docx is not part of this spec.
 - **Sheets.**
-  - Picking an GladOffice font awaits its load before the format applies, then clears
-    Univer's font measurement cache and redraws the grid. Opening a workbook that names
-    GladOffice fonts does the same before first paint.
+  - The ribbon's font box and Format Cells' Font tab are the shared picker, loaded when
+    one first opens (never in the first-open bundle). Opening Format Cells lists no
+    device fonts by itself.
+  - Picking an GladOffice font awaits its load (regular and bold, for the characters the
+    selection holds) before the format applies, then clears Univer's font measurement
+    cache and redraws the grid. Opening a workbook loads the GladOffice fonts its cells
+    name, for the characters they hold, before the range paints.
+  - Canvas text never starts a font download, and Univer measures each font string
+    once (`FontCache`) and keeps each cell's layout. So whenever a font the grid has
+    already measured finishes loading (`document.fonts` `loadingdone`), Sheets drops
+    Univer's measurements in that font, resets every sheet's cell layout and redraws.
   - xlsx stores the name (unchanged).
   - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
     uses.
+  - Export PDF takes each family's bytes from `sfntBytes` (an GladOffice font, or a
+    device font once access is granted and its license allows embedding). A family
+    without bytes keeps its metric-compatible face, and the status message names it.
+    Text no face covers falls back to GladOffice Noto Sans SC, TC, JP and KR, the UI
+    language's script first.
 - **Design, Web & App, Slides.**
   - The picker adds the device group. `.gladoffice` stores the name.
   - An installed family draws in its device face, also an Office family the editor

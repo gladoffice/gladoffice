@@ -8,7 +8,9 @@
  * each print area starts a new page (`pageStarts`, the rule the fit-to-page scale
  * counts with), and every page gets its header and footer with its number filled in.
  * Print hands the pages to `window.print()` from a hidden frame; Export PDF writes
- * them with pdf-lib, real text over a picture of the rest (`@gladoffice/pdf-text`).
+ * them with pdf-lib, real text over a picture of the rest (`@gladoffice/pdf-text`). The
+ * frame carries `@font-face` rules for the GladOffice fonts the layout names
+ * (docs/spec/fonts.md, Sheets).
  */
 import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
 import { paperInches } from '../renderer/print-html'
@@ -203,6 +205,43 @@ function round(value: number): number {
   return Math.round(value * 100) / 100
 }
 
+/** The GladOffice families a print layout names (each cell's family comes first and quoted). */
+export function gladofficeFamilies(html: string, hosted: Readonly<Record<string, unknown>>): string[] {
+  const named = new Set(Array.from(html.matchAll(/font-family:\s*'([^']+)'/g), (m) => m[1]!))
+  return [...named].filter((family) => hosted[family])
+}
+
+/** `@font-face` rules for `families`, with absolute URLs of our own files. */
+async function fontFaceRules(families: readonly string[]): Promise<string> {
+  if (!families.length) return ''
+  const [{ HOSTED, familyFaces, fontFaceRule }, { fontFileUrl }] = await Promise.all([
+    import('@gladoffice/fonts'),
+    import('@gladoffice/fonts/urls'),
+  ])
+  const rules: string[] = []
+  for (const family of families) {
+    const faces = await familyFaces(family)
+    for (const face of faces?.faces ?? []) {
+      const url = fontFileUrl(HOSTED[family]!.slug, face.file)
+      if (url)
+        rules.push(fontFaceRule(family, face, faces!.ranges, new URL(url, document.baseURI).href))
+    }
+  }
+  return rules.join('\n')
+}
+
+/** Waits for the GladOffice faces the frame's text needs, at regular and bold weight. */
+async function loadFrameFonts(doc: Document, families: readonly string[]): Promise<void> {
+  const text = doc.body?.textContent ?? ''
+  await Promise.all(
+    families.flatMap((family) =>
+      [400, 700].map((weight) =>
+        doc.fonts?.load(`${weight} 16px ${JSON.stringify(family)}`, text).catch(() => []),
+      ),
+    ),
+  )
+}
+
 async function load(frame: HTMLIFrameElement, html: string): Promise<Document> {
   const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }))
   frame.srcdoc = html
@@ -232,8 +271,17 @@ export async function preparePrintFrame(request: PrintRequest): Promise<HTMLIFra
     `position:fixed;left:0;top:0;width:${width}px;height:100px;border:0;` +
     'visibility:hidden;pointer-events:none'
   document.body.append(frame)
-  const source = await load(frame, request.html)
-  await load(frame, buildPrintPages(source, request))
+  const { HOSTED } = await import('@gladoffice/fonts')
+  const families = gladofficeFamilies(request.html, HOSTED)
+  const rules = await fontFaceRules(families)
+  // the rules travel to the pages document with the source's head
+  const html = rules
+    ? request.html.replace(/<\/head>/i, `<style data-gladoffice-fonts>${rules}</style></head>`)
+    : request.html
+  const source = await load(frame, html)
+  await loadFrameFonts(source, families)
+  const pages = await load(frame, buildPrintPages(source, request))
+  await loadFrameFonts(pages, families)
   return frame
 }
 
@@ -251,11 +299,13 @@ export async function printPages(request: PrintRequest): Promise<void> {
  * Export PDF: one PDF page per print page. Its text is drawn as real PDF text over a
  * picture of everything else (`@gladoffice/pdf-text`), captured at twice the CSS pixel density.
  */
-export async function pagesToPdf(request: PrintRequest): Promise<Uint8Array> {
+export async function pagesToPdf(
+  request: PrintRequest,
+): Promise<{ bytes: Uint8Array; substituted: string[] }> {
   const frame = await preparePrintFrame(request)
   try {
     // loaded only when someone exports
-    const [{ domToForeignObjectSvg }, { PDFDocument }, text, { chooseFaces }] = await Promise.all([
+    const [{ domToForeignObjectSvg }, { PDFDocument }, text, { pdfFaces }] = await Promise.all([
       import('modern-screenshot'),
       import('pdf-lib'),
       import('@gladoffice/pdf-text'),
@@ -265,13 +315,17 @@ export async function pagesToPdf(request: PrintRequest): Promise<Uint8Array> {
     const size: [number, number] = [paper.width * POINTS_PER_INCH, paper.height * POINTS_PER_INCH]
     const pdf = await PDFDocument.create()
     pdf.registerFontkit(await text.loadFontkit())
-    const load = text.faceLoader()
     const pages = Array.from(
       frame.contentDocument?.querySelectorAll<HTMLElement>('.sheet-page') ?? [],
     )
+    // the fonts' bytes first: a face must be known before the words are read
+    const { choose, load, substituted } = await pdfFaces(
+      pages,
+      frame.contentDocument?.documentElement.lang ?? '',
+    )
     const drawn = []
     for (const page of pages) {
-      const words = await text.readWords(page, chooseFaces, load)
+      const words = await text.readWords(page, choose, load)
       const jpeg = await pdf.embedJpg(
         await text.pagePicture(page, await domToForeignObjectSvg(page)),
       )
@@ -283,7 +337,7 @@ export async function pagesToPdf(request: PrintRequest): Promise<Uint8Array> {
     const all = drawn.flatMap((page) => page.words)
     const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
     for (const { out, words, pxToPt } of drawn) await text.drawWords(out, words, pxToPt, faces)
-    return await pdf.save()
+    return { bytes: await pdf.save(), substituted }
   } finally {
     frame.remove()
   }

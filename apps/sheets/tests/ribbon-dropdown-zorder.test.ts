@@ -33,7 +33,7 @@ import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import Chrome from '../src/chrome/Chrome.svelte'
-import { click, mountChromePart, type Mounted } from './chrome-harness'
+import { click, dialogCard, mountChromePart, type Mounted } from './chrome-harness'
 
 // jsdom rewrites import.meta.url to an http URL, so resolve from cwd instead.
 const stylesheet = (): string => {
@@ -110,14 +110,14 @@ describe('ribbon header z-order lift', () => {
     expect(isLifted(header())).toBe(true)
   })
 
-  it('does not lift the header for a popover hosted by a dialog', () => {
+  it('does not lift the header for a popover hosted by a dialog', async () => {
     // The Subtotal dialog renders .dialog-backdrop (z-index: 40) in the frame and
     // hosts the dialog Dropdown; opening it sets the very same
     // html.gladoffice-popover-open class the old lift keyed on.
     const { chrome } = frame()
     chrome.run('subtotal-open')
     flushSync()
-    const backdrop = document.querySelector('.dialog-backdrop')!
+    const backdrop = (await dialogCard()).closest('.dialog-backdrop')!
     click(backdrop.querySelector('button.gs-dd-btn')!)
 
     const pop = document.querySelector('.gs-dd-pop')!

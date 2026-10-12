@@ -14,7 +14,7 @@ import {
   registryCommands,
   type RibbonContext,
 } from '../src/chrome/commands'
-import { translator } from '../src/chrome/i18n'
+import { loadLanguage, translator } from '../src/chrome/i18n'
 import { installKeyboard } from '../src/chrome/keyboard'
 import { EMPTY_SNAPSHOT, type SelectedChartRibbon } from '../src/chrome/types'
 import { click, keydown, mountChromePart, type Mounted } from './chrome-harness'
@@ -143,7 +143,9 @@ describe('every registry command is handled by the chrome or the dispatcher', ()
 })
 
 describe('Sheets chrome follows language and theme live', () => {
-  it('relabels tabs, groups, the File menu and the status bar without remounting', () => {
+  it('relabels tabs, groups, the File menu and the status bar without remounting', async () => {
+    // web/index.ts switches only once the language's dictionaries have loaded
+    await loadLanguage('fr')
     mounted = mountChromePart(Chrome, {})
     click(tabButtons().find((button) => button.textContent === 'Data')!)
     const header = document.querySelector('.excel-header')

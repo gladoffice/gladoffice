@@ -25,12 +25,9 @@
     type NumfmtCategory,
     type NumfmtOptions,
   } from '../../renderer/numfmt-dialog'
-  import {
-    cachedSystemFontFamilies,
-    fontFamilyGroups,
-    loadSystemFontFamilies,
-  } from '../../renderer/system-fonts'
+  import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
   import { getChrome } from '../context'
+  import { loadPickedFont, pickerTranslate } from '../font-family'
   import ColorDropdown from '@gladoffice/ui/svelte/ColorDropdown.svelte'
   import Dropdown from '@gladoffice/ui/svelte/Dropdown.svelte'
   import type { SheetsKey } from '../i18n'
@@ -140,10 +137,6 @@
   const serial = todaySerial()
   const sample = $derived(sampleValue(numOptions.category, anchor, serial))
   const negativeSample = $derived(-Math.abs(typeof sample === 'number' ? sample : 1234.56))
-  let systemFonts: readonly string[] = $state.raw(cachedSystemFontFamilies())
-  // The dialog opens from a click, so user activation is still live here.
-  void loadSystemFontFamilies().then((families) => (systemFonts = families))
-  const fontGroups = $derived(fontFamilyGroups(systemFonts, draft.family))
   const sizeOptions = $derived(
     !draft.size || FONT_SIZES.includes(draft.size)
       ? FONT_SIZES
@@ -162,8 +155,14 @@
     draft.pattern = numfmtPattern(numOptions)
   }
 
-  function apply(): void {
-    for (const command of formatCellsCommands(initial, draft)) chrome.run(command)
+  let applying = $state(false)
+  /** A picked GladOffice font loads before the format applies (docs/spec/fonts.md, Sheets). */
+  async function apply(): Promise<void> {
+    const commands = formatCellsCommands(initial, draft)
+    applying = true
+    if (commands.some((command) => command.startsWith('font-family:')))
+      await loadPickedFont(chrome, draft.family)
+    for (const command of commands) chrome.run(command)
     chrome.closeDialog()
   }
 </script>
@@ -374,23 +373,18 @@
         </label>
       </div>
     {:else if tab === 'Font'}
+      <div class="dialog-font-picker" role="group" aria-label={t('dlgFcFont')}>
+        {t('dlgFcFont')}
+        <!-- the shared picker; device fonts are listed in full only from its own row -->
+        <FontPicker
+          value={draft.family}
+          t={pickerTranslate(chrome)}
+          lang={chrome.lang}
+          height={180}
+          onPick={(family) => (draft.family = family)}
+        />
+      </div>
       <div class="dialog-grid">
-        <label>
-          {t('dlgFcFont')}
-          <!-- common families, then the system ones (the echoed family may be in both) -->
-          <Dropdown
-            ariaLabel={t('dlgFcFont')}
-            value={draft.family}
-            options={[
-              unchanged,
-              ...[
-                ...fontGroups.common,
-                ...fontGroups.system.filter((family) => !fontGroups.common.includes(family)),
-              ].map((family) => ({ value: family, label: family })),
-            ]}
-            onPick={(value) => (draft.family = value)}
-          />
-        </label>
         <label>
           {t('dlgFcSize')}
           <Dropdown
@@ -503,6 +497,6 @@
   </section>
   <footer class="dialog-actions">
     <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" onclick={apply}>{t('dlgOk')}</button>
+    <button class="primary-action" disabled={applying} onclick={apply}>{t('dlgOk')}</button>
   </footer>
 </Dialog>

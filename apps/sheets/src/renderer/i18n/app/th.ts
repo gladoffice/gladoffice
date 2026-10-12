@@ -482,6 +482,8 @@ export const th = {
   appPdfRendering: 'กำลังเรนเดอร์ PDF…',
   appPdfCanceled: 'ยกเลิกการส่งออก PDF แล้ว',
   appPdfExported: 'ส่งออก {path} แล้ว',
+  // English until translated
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: 'ส่งออก PDF ไม่ได้',
   appPrintPreparing: 'กำลังเตรียมพิมพ์…',
   appPrintSent: 'ส่งไปยังเครื่องพิมพ์แล้ว',

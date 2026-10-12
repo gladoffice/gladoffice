@@ -464,6 +464,8 @@ export const he = {
   appPdfRendering: 'מעבד את ה-PDF…',
   appPdfCanceled: 'ייצוא ה-PDF בוטל.',
   appPdfExported: '{path} יוצא.',
+  // English until translated
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: 'לא ניתן לייצא את ה-PDF.',
   appPrintPreparing: 'מתכונן להדפסה…',
   appPrintSent: 'נשלח למדפסת.',

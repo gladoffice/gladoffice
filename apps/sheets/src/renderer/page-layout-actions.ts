@@ -7,8 +7,8 @@
  * per-sheet print settings; nothing renders in the grid (Univer has no
  * page-layout view), everything lands in the saved file.
  */
-import { isMetafileMime, metafileToDataUrl } from '@gladoffice/docx-engine/metafile'
-import type { WorkbookExportPdfRequest } from '../shared/desktop-api'
+import { mediaDataUrl } from './media-data-url'
+import type { DesktopApi, WorkbookExportPdfRequest } from '../shared/desktop-api'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { ApplyOutcome } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 
@@ -391,6 +391,15 @@ async function activeSheetPrintPayload(
   )
 }
 
+/// The status after Export PDF; it names the fonts drawn in a substitute (fonts.md).
+export function pdfExportMessage(result: Awaited<ReturnType<DesktopApi['exportPdf']>>): string {
+  if (result.canceled) return t('appPdfCanceled')
+  const fonts = result.substitutedFonts ?? []
+  return fonts.length
+    ? t('appPdfExportedSubstituted', { path: result.path, fonts: fonts.join(', ') })
+    : t('appPdfExported', { path: result.path })
+}
+
 /// Lays the active sheet out as HTML with its Page Layout settings and asks
 /// the main process to render the PDF (hidden window + save dialog).
 /// Resolves true when a PDF was written.
@@ -402,9 +411,7 @@ export async function handleExportPdf(ctx: PageLayoutContext): Promise<boolean> 
     })
     if (!payload) return false
     const result = await window.desktopApi.exportPdf(payload)
-    ctx.setMessage(
-      result.canceled ? t('appPdfCanceled') : t('appPdfExported', { path: result.path }),
-    )
+    ctx.setMessage(pdfExportMessage(result))
     return !result.canceled
   } catch (error: unknown) {
     ctx.setMessage(error instanceof Error ? error.message : t('appPdfExportFailed'))
@@ -473,9 +480,7 @@ async function loadHeaderFooterPictures(
     slots.map(async (slot) => {
       try {
         const media = await window.desktopApi.readWorkbookMedia({ sessionId, visualId: slot.id })
-        const dataUrl = isMetafileMime(media.mediaType)
-          ? await metafileToDataUrl(base64ToBytes(media.base64), media.mediaType)
-          : `data:${media.mediaType};base64,${media.base64}`
+        const dataUrl = await mediaDataUrl(media)
         if (dataUrl) {
           pictures.set(slot.position, { dataUrl, widthPt: slot.widthPt, heightPt: slot.heightPt })
         }
@@ -485,11 +490,4 @@ async function loadHeaderFooterPictures(
     }),
   )
   return pictures
-}
-
-function base64ToBytes(base64: string): Uint8Array {
-  const binary = atob(base64)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index)
-  return bytes
 }

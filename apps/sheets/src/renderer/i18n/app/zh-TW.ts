@@ -447,6 +447,8 @@ export const zhTW = {
   appPdfRendering: '正在轉譯 PDF…',
   appPdfCanceled: 'PDF 匯出已取消。',
   appPdfExported: '已匯出 {path}。',
+  // English until translated
+  appPdfExportedSubstituted: 'Exported {path}. Not embedded, drawn in a similar font: {fonts}.',
   appPdfExportFailed: '無法匯出 PDF。',
   appPrintPreparing: '正在準備列印…',
   appPrintSent: '已傳送至印表機。',
