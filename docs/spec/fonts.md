@@ -136,10 +136,12 @@ script fallbacks).
     grows with the characters asked of it; a grown subset is a new PDF font, so text
     already on the page keeps the one it was drawn with and only the grown file is
     embedded again.
-  - The subsets are prepared before an edit applies (picking a family, typing,
-    re-wrapping). An existing text object keeps its own embedded font for the glyphs
-    that font has; the rest come from the run's family when it is an GladOffice font or an
-    installed one the user has listed, else from the fallbacks.
+  - The subsets are prepared before an edit applies: picking a family waits for them,
+    and so does typing in a run already drawn in its family's own face. An existing
+    text object keeps its own embedded font for the glyphs that font has; the rest come
+    from the run's family when it is an GladOffice font or an installed one the user has
+    listed (prepared in the background once the run is selected, so typing never waits
+    for it), else from the fallbacks.
   - A device font that cannot be read (Local Font Access not granted) or whose license
     forbids embedding is drawn in the nearest standard PDF font, and a notice names it.
     Picking a font never asks for Local Font Access; only the picker's own row does.

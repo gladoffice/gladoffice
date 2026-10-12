@@ -384,6 +384,17 @@ export function familyNeeds(family: string, text: string): boolean {
   return [...text].some((ch) => !/\p{Cc}/u.test(ch) && !shelf?.asked.has(ch));
 }
 
+/** What a run's family is warmed with, besides its text: the characters people type. */
+const TYPED = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('');
+
+/**
+ * Prepare `family`'s own face for a run about to be edited, in the background (never
+ * blocking typing): the run's text and the printable ASCII characters. Never prompts.
+ */
+export function warmFamilyFont(family: string, text: string): void {
+  if (familyNeeds(family, text + TYPED)) void ensureFamilyFont(family, text + TYPED);
+}
+
 /** Forget every prepared subset (tests). */
 export function resetFallbackFonts(): void {
   familyShelves.clear();

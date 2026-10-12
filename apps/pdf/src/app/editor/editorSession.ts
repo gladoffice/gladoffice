@@ -20,8 +20,10 @@ import {
   ensureFontsForText,
   fallbackFontFor,
   familyFontFor,
+  familyFontReady,
   familyNeeds,
   FallbackFontError,
+  warmFamilyFont,
 } from '@/engine/fonts/fallback';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useHistoryStore } from '@/app/stores/historyStore';
@@ -38,6 +40,7 @@ let pendingTextEdits: Promise<boolean> | null = null;
 /**
  * Keep PDF mutations synchronous, but wait for a missing font before touching any objects:
  * subsets of `family` (the run's GladOffice or device face) and of the fallbacks for `text`.
+ * `supportedText` is what the run's own font already draws.
  */
 export function withTextFonts(
   text: string,
@@ -48,7 +51,11 @@ export function withTextFonts(
   const doc = editorStore.document;
   if (!doc) return;
   const familyDraws = (ch: string) => !!family && !!familyFontFor(family, ch);
-  const needsFamily = familyNeeds(family, text);
+  // Typing waits only for a family already drawn in its own face (the user chose it,
+  // or it was warmed); others are warmed in the background and substituted meanwhile.
+  const added = [...text].filter((ch) => !supportedText.includes(ch)).join('');
+  const needsFamily = familyFontReady(family) && familyNeeds(family, added);
+  if (!needsFamily) warmFamilyFont(family, text);
   // Characters the run's own font may lack, and its family does not draw.
   const needsFallback = () =>
     [...text].some(

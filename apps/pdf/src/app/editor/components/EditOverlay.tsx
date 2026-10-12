@@ -7,6 +7,7 @@ import { MoveTextRunCommand } from '@/engine/text/commands/MoveTextRunCommand';
 import { SetImageTransformCommand } from '@/engine/text/commands/SetImageTransformCommand';
 import { editorStore, ensurePageRead, withTextFonts } from '@/app/editor/editorSession';
 import { familyOf } from '@/engine/text/util/fontFamily';
+import { warmFamilyFont } from '@/engine/fonts/fallback';
 import {
   useEditorSelection,
   useEditorState,
@@ -105,6 +106,8 @@ export function EditOverlay({ pageIndex, cssScale, paintedRevision }: EditOverla
           selected={selection.runIds.includes(run.id)}
           highlighted={highlightedRunId === run.id}
           onSelect={(shiftKey) => {
+            // edits that outgrow the run's own subset complete from its real face
+            warmFamilyFont(familyOf(run.fontId), run.text);
             if (shiftKey) editorStore.selection.toggle(run.id);
             else editorStore.selection.selectOne(run.id);
           }}
