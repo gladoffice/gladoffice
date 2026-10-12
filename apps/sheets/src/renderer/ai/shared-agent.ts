@@ -197,7 +197,7 @@ export function createSheetsAgentSurface(
 
   function tools(): AgentToolCapability[] {
     return [
-      ...WORKBOOK_TOOLS.filter((tool) => tool.name !== 'create_document').map((tool) => ({
+      ...WORKBOOK_TOOLS.map((tool) => ({
         tool,
         effect: tool.name === 'propose_operations' ? ('edit' as const) : ('read' as const),
       })),
@@ -407,10 +407,20 @@ export function createSheetsAgentSurface(
     summarize: (selection) => `${selection.sheetId}!${selection.a1}`,
     document: (selection) => buildWorkbookContext(readers(selection)).slice(0, 64_000),
     execute,
+    // Runs that changed nothing, and runs on a workbook that was since replaced,
+    // can never be undone: the table keeps only runs Undo run can still revert.
+    endRun(runId) {
+      const state = options.executorContext()?.state
+      for (const [id, edits] of runs)
+        if (edits.state !== state || (id === runId && edits.items.length === 0)) runs.delete(id)
+    },
     async undoRun(runId): Promise<UndoStatus> {
       const edits = runs.get(runId)
       const ctx = options.executorContext()
-      if (!edits?.items.length || !ctx || ctx.state !== edits.state) return 'gone'
+      if (!edits?.items.length || !ctx || ctx.state !== edits.state) {
+        runs.delete(runId)
+        return 'gone'
+      }
       const stack = undoStack(ctx)
       const tail = stack.slice(stack.length - edits.items.length)
       if (

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ms = {
@@ -270,11 +272,6 @@ export const ms = {
     '{count} garis percikan diselitkan dalam lajur di sebelah kanan pilihan — ⌘S menyimpan ke fail.',
   appSaveHeldStranded:
     'Jadual Pangsi/jadual tidak boleh disimpan bersama helaian baharu serta perubahan baris/lajur — simpan struktur dahulu, kemudian tambah Jadual Pangsi/jadual.',
-  appSaveSecondCanceled:
-    'Fasa simpanan kedua dibatalkan — struktur telah disimpan; Jadual Pangsi/jadual/nama tertakrif belum ditulis.',
-  appSavedTwoPhase: 'Disimpan.',
-  appSaveSecondFailed:
-    'Struktur telah disimpan, tetapi fasa kedua (Jadual Pangsi/jadual/nama tertakrif) gagal: {reason}',
   appReadyInitial: 'Sedia untuk perintah AI setempat yang berketentuan.',
   appPivotCellNoEdit: 'Sel ini sebahagian daripada Jadual Pangsi — pengeditannya belum disokong.',
   appAreaStreaming: 'Kawasan itu masih dimuatkan secara penstriman — cuba edit lagi sebentar.',
@@ -520,14 +517,11 @@ export const ms = {
   appCsvExportedActiveOnly:
     'Fail CSV hanya mengandungi satu helaian — helaian aktif “{name}” dieksport ke {path}.',
   appCsvExportFailed: 'Tidak dapat mengeksport CSV.',
-  appDemoNoSave: 'Suntingan demo kekal dalam memori — buka fail XLSX untuk menyimpan ke cakera.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil syot kilat penapis.',
   appColorFiltersUnsaveable:
     'Penapis warna belum boleh disimpan sebagai XLSX — kosongkannya sebelum menyimpan.',
-  appNoEditsToSave: 'Belum ada suntingan untuk disimpan.',
   appSheetOrderReadFailed: 'Tidak dapat membaca susunan helaian — cuba lagi.',
   appSavingEdits: 'Menyimpan {count} suntingan…',
-  appSaveCanceled: 'Penyimpanan dibatalkan.',
   appSaved: 'Disimpan.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
@@ -641,12 +635,9 @@ export const ms = {
   appRibbonExpand: 'Kembangkan Reben',
   appTabView: 'Pandangan',
   appTabChartDesign: 'Reka Bentuk Carta',
-  appAutoSave: 'AutoSimpan',
-  appAutoSaveTip: 'Autosimpan (setiap 30 saat dan apabila tetingkap hilang fokus)',
   appSaveTitle: 'Simpan (⌘S)',
   appUndo: 'Buat Asal',
   appRedo: 'Buat Semula',
-  appOpenWorkbookTitle: 'Buka Buku Kerja (⌘O)',
   appCategoryAxisTitle: 'Tajuk Paksi Kategori',
   appValueAxisTitle: 'Tajuk Paksi Nilai',
   appTitleText: 'Teks tajuk',
@@ -923,7 +914,6 @@ export const ms = {
   appFnCountNumbers: 'Kira Nombor',
   appFnMax: 'Maks',
   appFnMin: 'Min',
-  appFnCatRecentlyUsed: 'Baru Digunakan',
   appFnCatFinancial: 'Kewangan',
   appFnCatLogical: 'Logik',
   appFnCatText: 'Teks',
@@ -1204,4 +1194,14 @@ export const ms = {
   appMenuPrint: 'Cetak…',
   appMenuExportPdf: 'Eksport PDF…',
   appMenuExportCsv: 'Eksport CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

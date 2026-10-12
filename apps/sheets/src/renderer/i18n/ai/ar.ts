@@ -27,7 +27,6 @@ export const ar = {
   aiToolReadCellsCount: 'قراءة {count} من الخلايا',
   aiToolPropose: 'إنشاء معاينة التغييرات',
   aiToolCreateDocument: 'إنشاء ملف جديد',
-  aiToolCreatedDocument: 'تم إنشاء {name}',
   aiToolFindCells: 'البحث عن خلايا',
   aiToolFindCellsOf: 'تم البحث عن "{query}" ({count} من التطابقات)',
   aiToolFindErrors: 'فحص أخطاء الصيغ ({count})',

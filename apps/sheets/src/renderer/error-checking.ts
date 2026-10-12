@@ -10,7 +10,8 @@
 import type { IRange } from '@univerjs/core'
 import { ERROR_VALUE_RE, FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './ai/workbook-search'
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
+import { formatNumber } from './i18n/numbers'
 import { netAxisDelta } from './view-transform'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from './univer-sync'
@@ -188,7 +189,7 @@ export async function runStreamedErrorCheck(deps: StreamedErrorCheckDeps): Promi
     if (scan.errors.length === 0) {
       deps.setMessage(
         scan.truncated
-          ? t('appFindScanTruncated', { cells: MAX_SCAN_CELLS.toLocaleString() })
+          ? t('appFindScanTruncated', { cells: formatNumber(MAX_SCAN_CELLS, getLang()) })
           : t('appNoErrorsFound'),
       )
       return

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const id = {
@@ -270,11 +272,6 @@ export const id = {
     '{count} grafik mini disisipkan di kolom sebelah kanan pilihan — ⌘S menyimpan ke file.',
   appSaveHeldStranded:
     'PivotTable/tabel tidak dapat disimpan bersama lembar baru plus perubahan baris/kolom — simpan strukturnya dahulu, lalu tambahkan PivotTable/tabel.',
-  appSaveSecondCanceled:
-    'Fase penyimpanan kedua dibatalkan — struktur sudah tersimpan; PivotTable/tabel/nama yang ditentukan belum ditulis.',
-  appSavedTwoPhase: 'Disimpan.',
-  appSaveSecondFailed:
-    'Struktur sudah tersimpan, tetapi fase kedua (PivotTable/tabel/nama yang ditentukan) gagal: {reason}',
   appReadyInitial: 'Siap untuk perintah AI lokal yang deterministik.',
   appPivotCellNoEdit: 'Sel ini bagian dari PivotTable — pengeditannya belum didukung.',
   appAreaStreaming: 'Area itu masih dimuat secara streaming — coba lagi sebentar lagi.',
@@ -519,14 +516,11 @@ export const id = {
   appCsvExportedActiveOnly:
     'File CSV hanya memuat satu lembar — lembar aktif “{name}” diekspor ke {path}.',
   appCsvExportFailed: 'Tidak dapat mengekspor CSV.',
-  appDemoNoSave: 'Pengeditan demo tetap di memori — buka file XLSX untuk menyimpan ke disk.',
   appFilterSnapshotFailed: 'Tidak dapat mengambil cuplikan status filter.',
   appColorFiltersUnsaveable:
     'Filter warna belum dapat disimpan sebagai XLSX — hapus dahulu sebelum menyimpan.',
-  appNoEditsToSave: 'Belum ada pengeditan untuk disimpan.',
   appSheetOrderReadFailed: 'Tidak dapat membaca urutan lembar — coba lagi.',
   appSavingEdits: 'Menyimpan {count} pengeditan…',
-  appSaveCanceled: 'Penyimpanan dibatalkan.',
   appSaved: 'Disimpan.',
   appSaveFailed: 'Tidak dapat menyimpan buku kerja.',
   appCfRuleUnsaveable:
@@ -641,12 +635,9 @@ export const id = {
   appRibbonExpand: 'Perluas Pita',
   appTabView: 'Tampilan',
   appTabChartDesign: 'Desain Bagan',
-  appAutoSave: 'SimpanOtomatis',
-  appAutoSaveTip: 'Simpan otomatis (setiap 30 detik dan saat jendela kehilangan fokus)',
   appSaveTitle: 'Simpan (⌘S)',
   appUndo: 'Urungkan',
   appRedo: 'Ulangi',
-  appOpenWorkbookTitle: 'Buka Buku Kerja (⌘O)',
   appCategoryAxisTitle: 'Judul Sumbu Kategori',
   appValueAxisTitle: 'Judul Sumbu Nilai',
   appTitleText: 'Teks judul',
@@ -923,7 +914,6 @@ export const id = {
   appFnCountNumbers: 'Hitung Angka',
   appFnMax: 'Maks',
   appFnMin: 'Min',
-  appFnCatRecentlyUsed: 'Baru Digunakan',
   appFnCatFinancial: 'Keuangan',
   appFnCatLogical: 'Logika',
   appFnCatText: 'Teks',
@@ -1203,4 +1193,14 @@ export const id = {
   appMenuPrint: 'Cetak…',
   appMenuExportPdf: 'Ekspor PDF…',
   appMenuExportCsv: 'Ekspor CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

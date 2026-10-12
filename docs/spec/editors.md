@@ -475,10 +475,25 @@ workbooks`, `xlsm opens and keeps its macros on save`.
 ### Sheets chrome (phase 7)
 
 - **Scope.** The island stays an iframe and Univer stays the grid. Svelte 5 (runes) owns
-  the editor frame: the header (shared `FileMenu.svelte`, quick-access Save, Undo, Redo
-  and AutoSave), the ribbon tabs including the contextual Chart Design tab, every ribbon
+  the editor frame: the header (shared `FileMenu.svelte`, quick-access Save, Undo and
+  Redo), the ribbon tabs including the contextual Chart Design tab, every ribbon
   menu, the status bar with its statistics menu and zoom, the Go To button in the
   formula bar, and the dialogs the ribbon and the keyboard open.
+- **Saving.** Every save goes through the shell (`EditorHandle.save`), which owns
+  Save, Save As and the recovery copy, as in Docs: there is no AutoSave pill and no
+  editor-side recovery timer. A capture applies the whole edit journal to the
+  original archive in the worker and leaves the live workbook as it is; only the
+  first phase of a two-phase save (structure, then held tables, PivotTables and
+  names) opens its output as a worker session. A user save shows "Saving N edit(s)…"
+  until the bytes are ready and "Saved." once the shell reports the file written; a
+  background capture shows nothing. Each finished step restarts the shell's capture
+  timeout. Save is enabled while the tab has unsaved changes: a committed edit marks
+  them (opening the cell editor does not), a clean save clears them. Acceptance:
+  `the Sheets header has no AutoSave pill`,
+  `a save opens no worker session unless it is the first phase of a split save`,
+  `a save clears its "Saving N edit(s)" status once the bytes are ready`,
+  `a background capture shows no status, even when it fails`,
+  `each finished save step restarts the shell capture timeout`.
 - **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
   buttons and menu options as data. Every entry runs a command string; the ribbon,
   its menus and the keyboard shortcuts all go through the same dispatcher. Strings that
@@ -489,8 +504,8 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
-- **Stays React, for now:** the AI panel and selection prompt (phase 9b), the
-  find-and-replace panel (it registers with Univer's layout and find services), the
+- **Stays React, for now:** the selection Ask prompt (the AI assistant is the shell's
+  agent dock), the find-and-replace panel (it registers with Univer's layout and find services), the
   watch window, the slicer and timeline panels with their field pickers, and the chart
   format panes (floating grid layers that edit workbook objects), and the grid overlays
   (charts, pictures, cross-highlight, trace arrows, validation lists).
@@ -507,7 +522,10 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   provider is configured.
 - **Narrow windows.** Groups that do not fit fold from the right into a "group ▾"
   button that opens the whole group below it, as in Excel; the band never scrolls a
-  command out of reach. A new workbook (and a new deck) starts clean.
+  command out of reach. The open group keeps 8px inside the window: it moves left
+  as far as the window's left edge, and a group wider than the window wraps onto more
+  rows. Acceptance: `a folded group wider than the window clamps to the left edge
+without an effect loop`. A new workbook (and a new deck) starts clean.
   On a phone a dialog card fits the window: below its 420px floor it takes the window's
   width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
   Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the
@@ -529,6 +547,17 @@ workbooks`, `xlsm opens and keeps its macros on save`.
   - `the ribbon renders every tab from the command registry`
   - `every registry command is handled by the chrome or the dispatcher`
   - `Sheets dialogs: aria-modal, Escape closes, Tab stays inside`
+  - Toggles and selections are not shown by colour alone: Bold, Italic, Underline,
+    Strikethrough and Wrap Text are named and carry aria-pressed, Sheet Options checks
+    are checkboxes, the current ribbon tab is `aria-current`, dialog tabs are a
+    tablist, Name Manager rows are buttons, and the zoom slider is named with its
+    value as a percentage. Numbers in the chrome and status messages follow the app
+    language (`Intl`), and Goal Seek reads its decimal separator. Acceptance:
+    `Bold, Italic, Underline and Strikethrough are named and expose their state`,
+    `the zoom slider is named and reads its value as a percentage in the app language`,
+    `Name Manager rows are selectable from the keyboard`,
+    `Goal Seek reads a decimal comma in French`,
+    `formats counts and percentages with the app language, not the browser locale`.
   - `ribbon header z-order lift` (a ribbon popover lifts the header; a dialog's does not)
   - `every chrome dictionary has every English key with the same placeholders`
   - The existing Sheets E2E: corpus round trips, cell edit keeps other ZIP members,

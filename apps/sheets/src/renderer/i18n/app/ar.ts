@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ar = {
@@ -262,11 +264,6 @@ export const ar = {
     'تم إدراج {count} من خطوط المؤشر (في العمود على يمين التحديد) — ⌘S للحفظ في الملف.',
   appSaveHeldStranded:
     'لا يمكن حفظ الجداول المحورية/الجداول مع أوراق جديدة وتغييرات صفوف/أعمدة معًا — احفظ البنية أولاً ثم أضفها.',
-  appSaveSecondCanceled:
-    'أُلغيت مرحلة الحفظ الثانية — حُفظت البنية؛ لم تُكتب الجداول المحورية/الجداول/الأسماء المعرفة بعد.',
-  appSavedTwoPhase: 'تم الحفظ.',
-  appSaveSecondFailed:
-    'حُفظت البنية لكن المرحلة الثانية (الجداول المحورية/الجداول/الأسماء المعرفة) فشلت: {reason}',
   appReadyInitial: 'جاهز لأوامر الذكاء الاصطناعي المحلية الحتمية.',
   appPivotCellNoEdit: 'هذه الخلية جزء من جدول محوري — تحريرها غير مدعوم بعد.',
   appAreaStreaming: 'ما زالت هذه الناحية قيد التحميل بالبث — أعد المحاولة لاحقًا.',
@@ -497,13 +494,10 @@ export const ar = {
   appCsvExportedActiveOnly:
     'ملفات CSV تحتوي على ورقة واحدة فقط — تم تصدير الورقة النشطة «{name}» إلى {path}.',
   appCsvExportFailed: 'يتعذر تصدير CSV.',
-  appDemoNoSave: 'تبقى تعديلات الوضع التجريبي في الذاكرة — افتح ملف XLSX للحفظ على القرص.',
   appFilterSnapshotFailed: 'يتعذر أخذ لقطة لحالة عوامل التصفية.',
   appColorFiltersUnsaveable: 'لا يمكن بعد حفظ عوامل التصفية حسب اللون في XLSX — امسحها قبل الحفظ.',
-  appNoEditsToSave: 'لا توجد تعديلات للحفظ بعد.',
   appSheetOrderReadFailed: 'يتعذر قراءة ترتيب الأوراق — أعد المحاولة.',
   appSavingEdits: 'جارٍ حفظ {count} من التعديلات…',
-  appSaveCanceled: 'أُلغي الحفظ.',
   appSaved: 'تم الحفظ.',
   appSaveFailed: 'يتعذر حفظ المصنف.',
   appCfRuleUnsaveable: 'لا يمكن حفظ قاعدة التنسيق الشرطي هذه في xlsx — استخدم نوع قاعدة آخر.',
@@ -611,12 +605,9 @@ export const ar = {
   appRibbonExpand: 'توسيع الشريط',
   appTabView: 'عرض',
   appTabChartDesign: 'تصميم المخطط',
-  appAutoSave: 'الحفظ التلقائي',
-  appAutoSaveTip: 'حفظ تلقائي (كل 30 ثانية وعند فقدان النافذة للتركيز)',
   appSaveTitle: 'حفظ (⌘S)',
   appUndo: 'تراجع',
   appRedo: 'إعادة',
-  appOpenWorkbookTitle: 'فتح مصنف (⌘O)',
   appCategoryAxisTitle: 'عنوان محور الفئات',
   appValueAxisTitle: 'عنوان محور القيم',
   appTitleText: 'نص العنوان',
@@ -892,7 +883,6 @@ export const ar = {
   appFnCountNumbers: 'عدّ الأرقام',
   appFnMax: 'الحد الأقصى',
   appFnMin: 'الحد الأدنى',
-  appFnCatRecentlyUsed: 'المستخدمة مؤخرًا',
   appFnCatFinancial: 'مالية',
   appFnCatLogical: 'منطقية',
   appFnCatText: 'نص',
@@ -1171,4 +1161,14 @@ export const ar = {
   appMenuPrint: 'طباعة…',
   appMenuExportPdf: 'تصدير PDF…',
   appMenuExportCsv: 'تصدير CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

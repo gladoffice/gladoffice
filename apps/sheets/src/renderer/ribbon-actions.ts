@@ -66,7 +66,8 @@ import {
   removeSparklineAdd,
 } from './edit-journal'
 import { applyShowFormulasView, formulaViewSheets } from './formula-view'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
+import { formatNumber } from './i18n/numbers'
 import { requestCellsAction } from './insert-delete-cells'
 import type { ChromeDialog } from '../chrome/types'
 import { mergeWorkbooksIntoCurrent } from './merge-workbooks'
@@ -939,8 +940,8 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       ctx.setMessage(
         t('appWorkbookStats', {
           sheets: sheetCount,
-          cells: cells.toLocaleString(),
-          formulas: formulas.toLocaleString(),
+          cells: formatNumber(cells, getLang()),
+          formulas: formatNumber(formulas, getLang()),
           note: loadedNote,
         }),
       )
@@ -1262,7 +1263,7 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
     // ⌘Z must also retract the column default, or a save after undo would
     // still write <col style> and new cells would inherit the undone format.
     // Attached to the font command's own undo entry: one press reverts the
-    // whole action, and no extra undo-carry truncation point appears
+    // whole action
     attachVisualUndoToLastStep(
       runtime,
       {

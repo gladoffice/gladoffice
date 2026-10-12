@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const vi = {
@@ -266,11 +268,6 @@ export const vi = {
     'Đã chèn {count} biểu đồ mini ở cột bên phải vùng chọn — ⌘S để lưu vào tệp.',
   appSaveHeldStranded:
     'Không thể lưu PivotTable/bảng cùng lúc với các trang tính mới và thay đổi hàng/cột — hãy lưu cấu trúc trước, sau đó thêm PivotTable/bảng.',
-  appSaveSecondCanceled:
-    'Giai đoạn lưu thứ hai đã bị hủy — cấu trúc đã được lưu; PivotTable/bảng/tên đã xác định vẫn chưa được ghi.',
-  appSavedTwoPhase: 'Đã lưu.',
-  appSaveSecondFailed:
-    'Cấu trúc đã được lưu, nhưng giai đoạn thứ hai (PivotTable/bảng/tên đã xác định) thất bại: {reason}',
   appReadyInitial: 'Sẵn sàng cho lệnh AI cục bộ, xác định.',
   appPivotCellNoEdit: 'Ô này là một phần của PivotTable — chưa hỗ trợ chỉnh sửa.',
   appAreaStreaming: 'Khu vực đó vẫn đang tải theo luồng — vui lòng thử chỉnh sửa lại sau giây lát.',
@@ -510,14 +507,11 @@ export const vi = {
   appCsvExportedActiveOnly:
     'CSV chỉ chứa một trang tính đơn — đã xuất trang tính hiện hoạt "{name}" ra {path}.',
   appCsvExportFailed: 'Không thể xuất CSV.',
-  appDemoNoSave: 'Chỉnh sửa bản xem thử chỉ lưu trong bộ nhớ — hãy mở tệp XLSX để lưu vào đĩa.',
   appFilterSnapshotFailed: 'Không thể chụp nhanh các bộ lọc.',
   appColorFiltersUnsaveable:
     'Chưa thể lưu bộ lọc màu dưới dạng XLSX — hãy xóa chúng trước khi lưu.',
-  appNoEditsToSave: 'Chưa có chỉnh sửa nào để lưu.',
   appSheetOrderReadFailed: 'Không thể đọc thứ tự trang tính — vui lòng thử lại.',
   appSavingEdits: 'Đang lưu {count} chỉnh sửa…',
-  appSaveCanceled: 'Đã hủy lưu.',
   appSaved: 'Đã lưu.',
   appSaveFailed: 'Không thể lưu sổ làm việc.',
   appCfRuleUnsaveable:
@@ -631,12 +625,9 @@ export const vi = {
   appRibbonExpand: 'Mở rộng Ribbon',
   appTabView: 'Xem',
   appTabChartDesign: 'Thiết kế Biểu đồ',
-  appAutoSave: 'Tự động Lưu',
-  appAutoSaveTip: 'Tự động lưu (mỗi 30 giây và khi cửa sổ mất tiêu điểm)',
   appSaveTitle: 'Lưu (⌘S)',
   appUndo: 'Hoàn tác',
   appRedo: 'Làm lại',
-  appOpenWorkbookTitle: 'Mở sổ làm việc (⌘O)',
   appCategoryAxisTitle: 'Tiêu đề trục danh mục',
   appValueAxisTitle: 'Tiêu đề trục giá trị',
   appTitleText: 'Văn bản tiêu đề',
@@ -912,7 +903,6 @@ export const vi = {
   appFnCountNumbers: 'Đếm số (Count Numbers)',
   appFnMax: 'Lớn nhất (Max)',
   appFnMin: 'Nhỏ nhất (Min)',
-  appFnCatRecentlyUsed: 'Dùng gần đây',
   appFnCatFinancial: 'Tài chính',
   appFnCatLogical: 'Logic',
   appFnCatText: 'Văn bản',
@@ -1192,4 +1182,14 @@ export const vi = {
   appMenuPrint: 'In…',
   appMenuExportPdf: 'Xuất PDF…',
   appMenuExportCsv: 'Xuất CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

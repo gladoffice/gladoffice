@@ -6,6 +6,11 @@ const fixtures: ReturnType<typeof workbookFixture>[] = []
 afterEach(() => fixtures.splice(0).forEach((fixture) => fixture.dispose()))
 describe('Sheets mount binding', () => {
   it('Sheets mount registers the canonical surface without changing manual save behavior', async () => {
+    // Every save path goes through these two: the controller's save request to
+    // the shell and the bridge's capture.
+    const saveWorkbookEdits = vi.fn()
+    const dispatchEvent = vi.fn(() => true)
+    vi.stubGlobal('window', { desktopApi: { saveWorkbookEdits }, dispatchEvent })
     const f = workbookFixture()
     fixtures.push(f)
     const binding = createSheetsAgentBinding('tab')
@@ -21,6 +26,9 @@ describe('Sheets mount binding', () => {
       ok: false,
       code: 'disposed',
     })
+    expect(saveWorkbookEdits).not.toHaveBeenCalled()
+    expect(dispatchEvent).not.toHaveBeenCalled()
+    vi.unstubAllGlobals()
   })
   it('launches a captured selection through the supplied host without a provider or save action', async () => {
     const f = workbookFixture()

@@ -28,7 +28,6 @@ export const hi = {
   aiToolReadCellsCount: '{count} सेल पढ़ें',
   aiToolPropose: 'बदलाव पूर्वावलोकन बनाएं',
   aiToolCreateDocument: 'नई फ़ाइल बनाएँ',
-  aiToolCreatedDocument: '{name} बनाई गई',
   aiToolFindCells: 'सेल खोजें',
   aiToolFindCellsOf: '"{query}" खोजा गया ({count} मिलान)',
   aiToolFindErrors: 'सूत्र त्रुटियों की जाँच ({count})',

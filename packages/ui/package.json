@@ -17,7 +17,6 @@
     "./dropdown.css": "./src/dropdown.css",
     "./font-list": "./src/font-list.ts",
     "./fonts/*": "./src/fonts/*",
-    "./headless-export": "./src/headless-export.ts",
     "./image-viewer.css": "./src/image-viewer.css",
     "./in-view": "./src/in-view.ts",
     "./markdown.css": "./src/markdown.css",

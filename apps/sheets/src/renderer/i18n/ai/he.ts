@@ -27,7 +27,6 @@ export const he = {
   aiToolReadCellsCount: 'קריאת {count} תאים',
   aiToolPropose: 'יצירת תצוגה מקדימה של שינויים',
   aiToolCreateDocument: 'יצירת קובץ חדש',
-  aiToolCreatedDocument: '{name} נוצר',
   aiToolFindCells: 'חיפוש תאים',
   aiToolFindCellsOf: 'בוצע חיפוש "{query}" ({count} התאמות)',
   aiToolFindErrors: 'סריקת שגיאות נוסחה ({count})',

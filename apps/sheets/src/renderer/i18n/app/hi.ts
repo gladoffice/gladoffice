@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const hi = {
@@ -269,11 +271,6 @@ export const hi = {
     'चयन के दाईं ओर के स्तंभ में {count} स्पार्कलाइन सम्मिलित की गईं — ⌘S फ़ाइल में सहेजता है।',
   appSaveHeldStranded:
     'पिवट टेबल/तालिकाएँ नई शीट और पंक्ति/स्तंभ परिवर्तनों के साथ एक बार में सहेजी नहीं जा सकतीं — पहले संरचना सहेजें, फिर पिवट टेबल/तालिकाएँ जोड़ें।',
-  appSaveSecondCanceled:
-    'दूसरा सहेजन चरण रद्द किया गया — संरचना सहेजी गई; पिवट टेबल/तालिकाएँ/परिभाषित नाम अभी नहीं लिखे गए।',
-  appSavedTwoPhase: 'सहेजा गया।',
-  appSaveSecondFailed:
-    'संरचना सहेजी गई, लेकिन दूसरा चरण (पिवट टेबल/तालिकाएँ/परिभाषित नाम) विफल रहा: {reason}',
   appReadyInitial: 'स्थानीय, नियतात्मक AI कमांड के लिए तैयार।',
   appPivotCellNoEdit: 'यह सेल पिवट टेबल का हिस्सा है — इसका संपादन अभी समर्थित नहीं है।',
   appAreaStreaming:
@@ -518,14 +515,11 @@ export const hi = {
   appCsvExportedActiveOnly:
     'CSV फ़ाइलों में केवल एक शीट होती है — सक्रिय शीट “{name}” को {path} पर निर्यात किया गया।',
   appCsvExportFailed: 'CSV निर्यात नहीं किया जा सका।',
-  appDemoNoSave: 'डेमो संपादन स्मृति में रहते हैं — डिस्क पर सहेजने के लिए XLSX फ़ाइल खोलें।',
   appFilterSnapshotFailed: 'फ़िल्टर की स्थिति का स्नैपशॉट नहीं लिया जा सका।',
   appColorFiltersUnsaveable:
     'रंग फ़िल्टर अभी XLSX के रूप में सहेजे नहीं जा सकते — सहेजने से पहले उन्हें साफ़ करें।',
-  appNoEditsToSave: 'सहेजने के लिए अभी कोई संपादन नहीं।',
   appSheetOrderReadFailed: 'शीट क्रम पढ़ा नहीं जा सका — फिर प्रयास करें।',
   appSavingEdits: '{count} संपादन सहेजे जा रहे हैं…',
-  appSaveCanceled: 'सहेजना रद्द किया गया।',
   appSaved: 'सहेजा गया।',
   appSaveFailed: 'कार्यपुस्तिका सहेजी नहीं जा सकी।',
   appCfRuleUnsaveable:
@@ -639,12 +633,9 @@ export const hi = {
   appRibbonExpand: 'रिबन विस्तृत करें',
   appTabView: 'दृश्य',
   appTabChartDesign: 'चार्ट डिज़ाइन',
-  appAutoSave: 'स्वतः सहेजें',
-  appAutoSaveTip: 'स्वतः सहेजना (हर 30 सेकंड में और विंडो का फ़ोकस हटने पर)',
   appSaveTitle: 'सहेजें (⌘S)',
   appUndo: 'पूर्ववत करें',
   appRedo: 'फिर से करें',
-  appOpenWorkbookTitle: 'कार्यपुस्तिका खोलें (⌘O)',
   appCategoryAxisTitle: 'श्रेणी अक्ष शीर्षक',
   appValueAxisTitle: 'मान अक्ष शीर्षक',
   appTitleText: 'शीर्षक पाठ',
@@ -920,7 +911,6 @@ export const hi = {
   appFnCountNumbers: 'संख्या गणना',
   appFnMax: 'अधिकतम',
   appFnMin: 'न्यूनतम',
-  appFnCatRecentlyUsed: 'हाल ही में उपयोग किए गए',
   appFnCatFinancial: 'वित्तीय',
   appFnCatLogical: 'तार्किक',
   appFnCatText: 'पाठ',
@@ -1200,4 +1190,14 @@ export const hi = {
   appMenuPrint: 'प्रिंट करें…',
   appMenuExportPdf: 'PDF निर्यात करें…',
   appMenuExportCsv: 'CSV निर्यात करें…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { CommandType, ICommandService, IUndoRedoService } from '@univerjs/core'
 
 import type { WorkbookBulkConstantFill } from '../shared/desktop-api'
@@ -20,8 +22,7 @@ const registeredRuntimes = new WeakSet<object>()
 
 /**
  * Adds a range-level constant fill to Univer's undo stack without storing a
- * closure in the mutation params. The params remain plain data, so undo-carry
- * can move the whole AI batch to the workbook session created after Save.
+ * closure in the mutation params: the params remain plain data.
  */
 export function pushBulkFillUndo(
   runtime: UniverRuntime,

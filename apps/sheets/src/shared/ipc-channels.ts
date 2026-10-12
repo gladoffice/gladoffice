@@ -1,40 +1,13 @@
-/// Hard cap on journaled cell edits (and recalculated formula cached
-/// values) carried inline in one save request. Bulk actions — pasting,
-/// sorting, or moving a large range — journal every affected cell, so this
-/// must accommodate whole-sheet-scale edit sets. Shared by the zod save
-/// schema and the preload's hand-rolled validator (which stays zod-free).
-export const MAX_SAVE_EDITS = 1_000_000
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+/// Cap on journaled cell edits (and recalculated formula cached values) in one
+/// save request. Bulk actions — pasting, sorting, or moving a large range —
+/// journal every affected cell, so this allows one bulk action over an entire
+/// very large sheet; past that the bottleneck is memory.
+export const MAX_SAVE_EDITS = 10_000_000
 
-/// Above this, the renderer stages edits through the chunked transfer
-/// instead of the inline request: live object graphs cross the context
-/// bridge property by property (~38s for a million edits measured on an M-
-/// series laptop), while the transfer's JSON-string chunks cross as flat
-/// strings in milliseconds.
-export const SAVE_EDITS_INLINE_MAX = 10_000
-
-/// Chunked save-edit transfer: the renderer uploads the edits as
-/// JSON-serialized slices of SAVE_EDITS_CHUNK_MAX edits (a flat string per
-/// IPC message instead of a structured-clone spike), then sends the save
-/// request with an editsTransferId instead of an inline edits array. The
-/// absolute ceiling is MAX_SAVE_EDITS_TOTAL — roughly "one bulk action over
-/// an entire very large sheet"; past that the bottleneck is main-process
-/// memory, not transport.
-export const SAVE_EDITS_CHUNK_MAX = 100_000
-export const MAX_SAVE_EDITS_TOTAL = 10_000_000
-/// Byte-scale sanity cap on one serialized chunk (typical 100k-edit chunks
-/// serialize to ~10–20MB; styles and rich runs can grow them further).
-export const SAVE_EDITS_CHUNK_JSON_MAX = 256_000_000
-
-/// Upper bound on one CSV export's serialized text (shared by the zod schema
-/// and the preload validator, like MAX_SAVE_EDITS above).
+/// Upper bound on one CSV export's serialized text.
 export const MAX_CSV_EXPORT_CHARS = 64_000_000
-
-/// AI create_document caps (shared by the zod schema and the preload
-/// validator). xlsx/csv content carries a worksheet's serialized CSV and is
-/// bounded by MAX_CSV_EXPORT_CHARS instead; docx/pdf/md content is
-/// AI-authored HTML/Markdown and mirrors the docs/pdf apps' 2M cap.
-export const MAX_CREATE_DOCUMENT_TITLE_CHARS = 200
-export const MAX_CREATE_DOCUMENT_CONTENT_CHARS = 2_000_000
 
 /// VML shape id of a header/footer picture slot: left/center/right ×
 /// header/footer, with an EVEN or FIRST suffix for the page variants.

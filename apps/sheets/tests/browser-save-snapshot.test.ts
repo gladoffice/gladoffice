@@ -9,6 +9,7 @@ import {
 } from '../src/renderer/edit-journal'
 
 import { selectWorkbookSnapshot } from '../src/web/snapshot-bytes'
+import { t } from '../src/renderer/i18n/locale'
 import { buildEditFixture } from './fixture-builder'
 import { applyCellEditsToXlsx } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 
@@ -18,13 +19,12 @@ const SNAPSHOT_SESSION = '22222222-2222-4222-8222-222222222222'
 beforeEach(() => {
   saveWorkbookEdits.mockReset()
   Object.assign(globalThis, {
-    window: { gladofficeWeb: { snapshots: true }, desktopApi: { saveWorkbookEdits } },
+    window: { desktopApi: { saveWorkbookEdits } },
   })
 })
 function createContext() {
   const journal = createEditJournal()
   recordSetRangeValues(journal, 'sheet-1', { 0: { 0: { v: 'first' } } })
-  const openLazyWorkbook = vi.fn()
   const state = {
     editJournal: journal,
     recalc: { overlay: new Map() },
@@ -34,16 +34,12 @@ function createContext() {
   const ctx: SaveContext = {
     univerRef: { current: null },
     lazyWorkbookRef: { current: state } as never,
-    openLazyWorkbook,
-    stashViewRestore: vi.fn(),
     setMessage: vi.fn(),
   }
-  return { ctx, state, journal, openLazyWorkbook }
+  return { ctx, state, journal }
 }
 const result = () => ({
-  canceled: false,
   file: { sessionId: SNAPSHOT_SESSION, path: 'file-id', sha256: 'f'.repeat(64) },
-  touchedEntries: ['xl/worksheets/sheet1.xml'],
 })
 
 describe('non-destructive browser spreadsheet save snapshots', () => {
@@ -55,8 +51,8 @@ describe('non-destructive browser spreadsheet save snapshots', () => {
           complete = resolve
         }),
     )
-    const { ctx, state, journal, openLazyWorkbook } = createContext()
-    const saving = handleSave(ctx, 'save')
+    const { ctx, state, journal } = createContext()
+    const saving = handleSave(ctx)
     await vi.waitFor(() => expect(saveWorkbookEdits).toHaveBeenCalledOnce())
     expect(saveWorkbookEdits.mock.calls[0]![0].edits[0].value).toBe('first')
     recordSetRangeValues(journal, 'sheet-1', {
@@ -64,8 +60,7 @@ describe('non-destructive browser spreadsheet save snapshots', () => {
       1: { 1: { v: 'late second cell' } },
     })
     complete(result())
-    expect((await saving).ok).toBe(true)
-    expect(openLazyWorkbook).not.toHaveBeenCalled()
+    expect(await saving).toBe('saved')
     expect(ctx.lazyWorkbookRef.current).toBe(state)
     expect(toSaveEdits(journal).map((edit) => edit.value)).toEqual([
       'late same-cell edit',
@@ -74,29 +69,27 @@ describe('non-destructive browser spreadsheet save snapshots', () => {
   })
   it('repeated saves retain the original base and include the entire current journal', async () => {
     saveWorkbookEdits.mockResolvedValue(result())
-    const { ctx, journal, openLazyWorkbook } = createContext()
-    expect((await handleSave(ctx, 'save')).ok).toBe(true)
+    const { ctx, journal } = createContext()
+    expect(await handleSave(ctx)).toBe('saved')
     recordSetRangeValues(journal, 'sheet-1', { 0: { 1: { v: 'second' } } })
-    expect((await handleSave(ctx, 'save')).ok).toBe(true)
+    expect(await handleSave(ctx)).toBe('saved')
     expect(saveWorkbookEdits.mock.calls[1]![0].sessionId).toBe(ORIGINAL_SESSION)
     expect(
       saveWorkbookEdits.mock.calls[1]![0].edits.map((edit: { value: unknown }) => edit.value),
     ).toEqual(['first', 'second'])
-    expect(openLazyWorkbook).not.toHaveBeenCalled()
   })
   it('leaves the live model and all edits intact on a failed save', async () => {
     saveWorkbookEdits.mockRejectedValue(new Error('Worker save failed'))
-    const { ctx, state, journal, openLazyWorkbook } = createContext()
-    expect((await handleSave(ctx, 'save')).ok).toBe(false)
+    const { ctx, state, journal } = createContext()
+    expect(await handleSave(ctx)).toBe('failed')
     expect(ctx.lazyWorkbookRef.current).toBe(state)
     expect(toSaveEdits(journal)[0]!.value).toBe('first')
-    expect(openLazyWorkbook).not.toHaveBeenCalled()
   })
   it('does not replace the editor when the second phase of a structural save fails', async () => {
     saveWorkbookEdits
       .mockResolvedValueOnce(result())
       .mockRejectedValueOnce(new Error('second phase failed'))
-    const { ctx, state, journal, openLazyWorkbook } = createContext()
+    const { ctx, state, journal } = createContext()
     journal.structuralOps.set('sheet-1', [{ kind: 'insert-rows', index: 0, count: 1 }])
     journal.tableAdds.push({
       sheetId: 'sheet-1',
@@ -105,16 +98,15 @@ describe('non-destructive browser spreadsheet save snapshots', () => {
       columnNames: ['ColumnA'],
       bandedRows: true,
     })
-    expect((await handleSave(ctx, 'save')).ok).toBe(false)
+    expect(await handleSave(ctx)).toBe('failed')
     expect(saveWorkbookEdits).toHaveBeenCalledTimes(2)
-    expect(openLazyWorkbook).not.toHaveBeenCalled()
     expect(ctx.lazyWorkbookRef.current).toBe(state)
     expect(journal.structuralOps.get('sheet-1')).toHaveLength(1)
     expect(journal.tableAdds).toHaveLength(1)
   })
   it('keeps the journal after a successful two-phase structural snapshot', async () => {
     saveWorkbookEdits.mockResolvedValue(result())
-    const { ctx, journal, openLazyWorkbook } = createContext()
+    const { ctx, journal } = createContext()
     journal.structuralOps.set('sheet-1', [{ kind: 'insert-rows', index: 0, count: 1 }])
     journal.tableAdds.push({
       sheetId: 'sheet-1',
@@ -123,9 +115,8 @@ describe('non-destructive browser spreadsheet save snapshots', () => {
       columnNames: ['ColumnA'],
       bandedRows: true,
     })
-    expect((await handleSave(ctx, 'save')).ok).toBe(true)
+    expect(await handleSave(ctx)).toBe('saved')
     expect(saveWorkbookEdits).toHaveBeenCalledTimes(2)
-    expect(openLazyWorkbook).not.toHaveBeenCalled()
     expect(journal.structuralOps.get('sheet-1')).toHaveLength(1)
   })
   it('exports original ZIP bytes after edit, save, and undo back to an empty journal', async () => {
@@ -150,5 +141,60 @@ describe('non-destructive browser spreadsheet save snapshots', () => {
     expect(undone.bytes).toEqual(new Uint8Array(original.bytes))
     expect(undone.lastModified).toBe(1)
     expect(undone.bytes).not.toBe(original.bytes)
+  })
+
+  it('an empty journal saves the original file', async () => {
+    const { ctx, journal } = createContext()
+    journal.cells.clear()
+    expect(await handleSave(ctx)).toBe('unchanged')
+    expect(saveWorkbookEdits).not.toHaveBeenCalled()
+  })
+})
+
+describe('the save request and its status', () => {
+  const split = (journal: ReturnType<typeof createEditJournal>) => {
+    journal.structuralOps.set('sheet-1', [{ kind: 'insert-rows', index: 0, count: 1 }])
+    journal.tableAdds.push({
+      sheetId: 'sheet-1',
+      area: { startRow: 0, endRow: 1, startColumn: 0, endColumn: 0 },
+      name: 'AddedTable',
+      columnNames: ['ColumnA'],
+      bandedRows: true,
+    })
+  }
+
+  it('only the first phase of a split save asks for its output as a session', async () => {
+    saveWorkbookEdits.mockResolvedValue({})
+    const { ctx } = createContext()
+    expect(await handleSave(ctx)).toBe('saved')
+    expect(saveWorkbookEdits.mock.calls[0]![0].reopen).toBeUndefined()
+
+    saveWorkbookEdits.mockReset().mockResolvedValue(result())
+    const second = createContext()
+    split(second.journal)
+    expect(await handleSave(second.ctx)).toBe('saved')
+    expect(saveWorkbookEdits.mock.calls.map(([request]) => request.reopen)).toEqual([
+      true,
+      undefined,
+    ])
+    expect(saveWorkbookEdits.mock.calls[1]![0].sessionId).toBe(SNAPSHOT_SESSION)
+  })
+
+  it('a save clears its "Saving N edit(s)" status once the bytes are ready', async () => {
+    saveWorkbookEdits.mockResolvedValue({})
+    const { ctx } = createContext()
+    await handleSave(ctx)
+    expect(vi.mocked(ctx.setMessage).mock.calls).toEqual([
+      [t('appSavingEdits', { count: 1 })],
+      [''],
+    ])
+  })
+
+  it('a background capture shows no status, even when it fails', async () => {
+    saveWorkbookEdits.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('worker died'))
+    const { ctx } = createContext()
+    expect(await handleSave(ctx, true)).toBe('saved')
+    expect(await handleSave(ctx, true)).toBe('failed')
+    expect(ctx.setMessage).not.toHaveBeenCalled()
   })
 })

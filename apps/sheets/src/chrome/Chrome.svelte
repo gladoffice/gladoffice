@@ -26,7 +26,7 @@
   const chrome = getChrome()
   const s = $derived(chrome.snapshot)
   const t = $derived(chrome.t)
-  const collapse = new RibbonCollapse('ai-sheets-ribbon-collapsed')
+  const collapse = new RibbonCollapse('gladoffice-sheets.ribbonCollapsed')
   let activeTab: RibbonTabId = $state('Home')
   let statsMenuAt: { x: number; y: number } | null = $state(null)
   const tabs = $derived(RIBBON.filter((tab) => tab.contextual?.(s) ?? true))
@@ -62,6 +62,10 @@
     if (run === fitting && openGroup !== null && openGroup < groups.length - folded)
       openGroup = null
   }
+  // A fit still awaiting a tick when the chrome goes away stops there.
+  $effect(() => () => {
+    fitting += 1
+  })
   // Refit when the band's content changes: the tab, its group count or the
   // language. Not on every snapshot (each one rebuilds `groups`), which would
   // refold under an open group.
@@ -77,10 +81,16 @@
   $effect(() => {
     const fonts = document.fonts
     if (!fonts) return
-    const refit = () => void fit()
+    let mounted = true
+    const refit = () => {
+      if (mounted) void fit()
+    }
     void fonts.ready.then(refit)
     fonts.addEventListener('loadingdone', refit)
-    return () => fonts.removeEventListener('loadingdone', refit)
+    return () => {
+      mounted = false
+      fonts.removeEventListener('loadingdone', refit)
+    }
   })
   $effect(() => {
     if (typeof ResizeObserver === 'undefined') return
@@ -96,12 +106,10 @@
       () => [groupPop, ribbon.children[opened]],
     )
   })
-  // keep the open group inside the window
-  $effect(() => {
-    if (!groupPop) return
-    const overflow = popAt.left + groupPop.offsetWidth - (window.innerWidth - 8)
-    if (overflow > 0) popAt = { ...popAt, left: Math.max(8, popAt.left - overflow) }
-  })
+  // the open group stays inside the window, 8px from its edges
+  let popWidth = $state(0)
+  let windowWidth = $state(window.innerWidth)
+  const popLeft = $derived(Math.max(8, Math.min(popAt.left, windowWidth - 8 - popWidth)))
 
   function toggleGroup(index: number, button: HTMLElement): void {
     if (openGroup === index) {
@@ -146,6 +154,7 @@
   })
 </script>
 
+<svelte:window bind:innerWidth={windowWidth} />
 <main class="app-shell" inert={s.openingWorkbook} aria-busy={s.openingWorkbook}>
   <header class="excel-header {collapse.rootClass}">
     <nav
@@ -194,19 +203,11 @@
         disabled={!s.canRedo}
         onclick={() => chrome.actions.redo()}>{@html ICONS.redo}</button
       >
-      <label class="autosave-toggle" class:on={s.autoSave} data-tip={t('appAutoSaveTip')}>
-        <span class="autosave-knob"></span>
-        <span class="autosave-text">{t('appAutoSave')}</span>
-        <input
-          type="checkbox"
-          checked={s.autoSave}
-          onchange={(event) => chrome.actions.setAutoSave(event.currentTarget.checked)}
-        />
-      </label>
       <span class="qa-sep" aria-hidden="true"></span>
       {#each tabs as tab (tab.id)}
         <button
           class:active={collapse.tabActive(tab.id === current.id)}
+          aria-current={collapse.tabActive(tab.id === current.id) ? 'true' : undefined}
           class:contextual={tab.contextual !== undefined}
           data-tip={collapse.tabTip(tab.id === current.id, {
             collapse: t('appRibbonCollapse'),
@@ -245,9 +246,10 @@
                 class="ribbon-group-pop"
                 role="group"
                 aria-label={label}
-                style:left="{popAt.left}px"
+                style:left="{popLeft}px"
                 style:top="{popAt.top}px"
                 bind:this={groupPop}
+                bind:offsetWidth={popWidth}
                 onclick={closeAfterCommand}
               >
                 <div class="ribbon-group-content">
@@ -273,20 +275,6 @@
     <div class="sheet-main">
       <section class="workbook-area">
         <div id="univer-container" class="spreadsheet"></div>
-        {#if s.emptyCsvNotice}
-          <div class="csv-empty-notice" role="status">
-            <span>{t('appCsvEmpty')}</span>
-            <button type="button" onclick={() => chrome.actions.openWorkbook()}
-              >{t('appOpenWorkbookTitle')}</button
-            >
-            <button
-              type="button"
-              class="csv-empty-notice-close"
-              aria-label={t('appClose')}
-              onclick={() => chrome.actions.dismissCsvNotice()}>×</button
-            >
-          </div>
-        {/if}
       </section>
       <StatusBar bind:statsMenuAt />
     </div>

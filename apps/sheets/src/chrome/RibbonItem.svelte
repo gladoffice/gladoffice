@@ -11,8 +11,8 @@
     fontFamilyGroups,
     loadSystemFontFamilies,
   } from '../renderer/system-fonts'
-  import type { Command, Label, MenuOption, RibbonItem } from './commands'
-  import { USE_IN_FORMULA } from './commands'
+  import type { MenuOption } from '@gladoffice/ui/svelte/menu'
+  import type { Command, Label, RibbonItem } from './commands'
   import { getChrome } from './context'
   import Glyph from './controls/Glyph.svelte'
   import ShapeGallery from './controls/ShapeGallery.svelte'
@@ -39,20 +39,9 @@
     (pick: ((value: string, c: typeof chrome.context) => string | null) | undefined) =>
     (value: string): void =>
       chrome.run(pick ? pick(value, c) : value)
-  /** Menus read their options when they open; Use in Formula lists the live names. */
-  const menu = (options: (context: typeof chrome.context) => MenuOption[]) => (): MenuOption[] => {
-    const list = options(c)
-    if (list[0]?.value !== USE_IN_FORMULA) return list
-    // Names scoped to another sheet resolve to #NAME? here; only workbook-scoped
-    // and active-sheet names are usable in a formula.
-    const data = chrome.actions.definedNames()
-    const names = data.names
-      .filter((entry) => entry.scopeSheetId === null || entry.scopeSheetId === data.activeSheetId)
-      .map((entry) => entry.name)
-    return names.length > 0
-      ? names.map((name) => ({ value: `use-in-formula:${name}`, label: name }))
-      : [{ value: 'name-manager-open', label: c.t('appNoNamesYet') }]
-  }
+  /** Menus read their options when they open. */
+  const menu = (options: (context: typeof chrome.context) => MenuOption[]) => (): MenuOption[] =>
+    options(c)
 
   // ---- widgets ----
   let systemFonts: readonly string[] = $state.raw(cachedSystemFontFamilies())
@@ -88,6 +77,7 @@
     <button
       class="ribbon-tool as-button large"
       class:active={item.active?.(c) === true}
+      aria-pressed={item.active ? item.active(c) : undefined}
       disabled={item.disabled?.(c) === true}
       data-tip={item.detail === undefined ? text(item.tip ?? item.label) : text(item.label)}
       data-tip-detail={item.detail === undefined ? undefined : text(item.detail)}
@@ -155,7 +145,7 @@
       data-tip={text(item.tip ?? item.label)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd) : undefined}
       aria-label={item.named ? text(item.label) : undefined}
-      aria-pressed={item.pressed ? item.active?.(c) === true : undefined}
+      aria-pressed={item.active ? item.active(c) : undefined}
       onclick={(event) => run(item.command, event)}
     >
       {#if item.markup}{@html item.markup}{:else if item.text}{item.text}{:else if item.glyph}<Glyph
@@ -181,6 +171,8 @@
       {#each item.items as check, index (index)}
         <button
           class="check-item"
+          role="checkbox"
+          aria-checked={check.checked(c)}
           data-tip={text(check.tip)}
           onclick={(event) => run(check.command, event)}
         >

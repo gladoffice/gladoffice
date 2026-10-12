@@ -170,13 +170,16 @@
 
 <Dialog label={t('dlgSymbolTitle')} onClose={chrome.closeDialog}>
   <header>{t('dlgSymbolTitle')}</header>
-  <nav class="dialog-tabs">
+  <div class="dialog-tabs" role="tablist">
     {#each SYMBOL_CATEGORIES as candidate, index (candidate.labelKey)}
-      <button class:active={index === categoryIndex} onclick={() => (categoryIndex = index)}
-        >{t(candidate.labelKey)}</button
+      <button
+        role="tab"
+        aria-selected={index === categoryIndex}
+        class:active={index === categoryIndex}
+        onclick={() => (categoryIndex = index)}>{t(candidate.labelKey)}</button
       >
     {/each}
-  </nav>
+  </div>
   <section class="dialog-body">
     <div class="symbol-grid">
       {#each active?.symbols ?? [] as symbol (symbol)}

@@ -9,38 +9,7 @@ import {
   type SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
-import type { StreamingSaveRequest } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
 
-type BrowserPlanRequest = Omit<StreamingSaveRequest, 'client' | 'sourcePath' | 'targetPath'>
-function planChanges(source: EntrySource, request: BrowserPlanRequest): Promise<MutationPlan> {
-  return planCellEditsToXlsx(
-    source,
-    request.edits,
-    request.structuralOps ?? [],
-    request.chartEdits ?? [],
-    request.sheetPlan,
-    request.filterStates ?? [],
-    request.hyperlinkEdits ?? [],
-    request.cfStates ?? [],
-    request.dvStates ?? [],
-    request.sheetProtections ?? [],
-    request.definedNamesState ?? null,
-    request.visualAdditions ?? [],
-    request.pageSetupStates ?? [],
-    request.noteStates ?? [],
-    request.tableAdditions ?? [],
-    request.pivotAdditions ?? [],
-    request.pivotCacheRefreshPaths ?? [],
-    request.pivotRefreshUpdates ?? [],
-    request.visualEdits ?? [],
-    request.sparklineAdditions ?? [],
-    request.formulaValues ?? [],
-    request.themeState ?? null,
-    request.workbookProtectionState ?? null,
-    request.protectedRangeStates ?? [],
-    request.bulkConstantFills ?? [],
-  )
-}
 export async function planWorkbookChanges(
   source: EntrySource,
   session: { sheetNames: Map<string, string> },
@@ -250,49 +219,49 @@ export async function planWorkbookChanges(
     sheetName,
     cells,
   }))
-  const mutation = await planChanges(source, {
-    // The snapshot, not the live path: the save base must be the bytes this
-    // session's pending edits were made against, regardless of what other
-    // programs did to the file since.
+  // Output-area expansion from layout growth: sheetId → sheet name; the part
+  // path is resolved by the gateway.
+  const pivotRefreshUpdates = request.pivotRefreshUpdates.map((update) => ({
+    cachePath: update.cachePath,
+    sheetName: resolveSheetName(update.sheetId),
+    newOutputRef: update.newOutputRef,
+    ...(update.relayout === undefined
+      ? {}
+      : {
+          relayout: (({ sheetId: _sheetId, sourceSheetId, ...rest }) => ({
+            ...rest,
+            sourceSheetName: resolveSheetName(sourceSheetId),
+          }))(update.relayout),
+        }),
+  }))
+  // The snapshot, not the live path: the save base is the bytes this session's
+  // pending edits were made against. Visual edits are located by
+  // package-absolute drawingPath, so they need no sheet-name mapping.
+  return planCellEditsToXlsx(
+    source,
     edits,
-    bulkConstantFills,
     structuralOps,
-    chartEdits: request.chartEdits,
-    // Located by package-absolute drawingPath, so no sheet-name mapping.
-    visualEdits: request.visualEdits,
+    request.chartEdits,
     sheetPlan,
     filterStates,
     hyperlinkEdits,
     cfStates,
     dvStates,
     sheetProtections,
-    definedNamesState: request.definedNamesState,
-    themeState: request.themeState,
-    workbookProtectionState: request.workbookProtectionState,
-    protectedRangeStates,
+    request.definedNamesState,
     visualAdditions,
     pageSetupStates,
     noteStates,
     tableAdditions,
     pivotAdditions,
+    request.pivotCacheRefreshPaths,
+    pivotRefreshUpdates,
+    request.visualEdits,
     sparklineAdditions,
     formulaValues,
-    pivotCacheRefreshPaths: request.pivotCacheRefreshPaths,
-    // Output-area expansion from layout growth: sheetId → sheet name; the part
-    // path is resolved by the gateway.
-    pivotRefreshUpdates: request.pivotRefreshUpdates.map((update) => ({
-      cachePath: update.cachePath,
-      sheetName: resolveSheetName(update.sheetId),
-      newOutputRef: update.newOutputRef,
-      ...(update.relayout === undefined
-        ? {}
-        : {
-            relayout: (({ sheetId: _sheetId, sourceSheetId, ...rest }) => ({
-              ...rest,
-              sourceSheetName: resolveSheetName(sourceSheetId),
-            }))(update.relayout),
-          }),
-    })),
-  })
-  return mutation
+    request.themeState,
+    request.workbookProtectionState,
+    protectedRangeStates,
+    bulkConstantFills,
+  )
 }

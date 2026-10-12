@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const en = {
@@ -262,11 +264,6 @@ export const en = {
     'Inserted {count} sparkline(s) in the column right of the selection — ⌘S saves to the file.',
   appSaveHeldStranded:
     'PivotTables/tables cannot be saved together with new sheets plus row/column changes — save the structure first, then add the PivotTables/tables.',
-  appSaveSecondCanceled:
-    'The second save phase was canceled — the structure is saved; PivotTables/tables/defined names are not written yet.',
-  appSavedTwoPhase: 'Saved.',
-  appSaveSecondFailed:
-    'The structure is saved, but the second phase (PivotTables/tables/defined names) failed: {reason}',
   appReadyInitial: 'Ready for a local, deterministic AI command.',
   appPivotCellNoEdit: 'This cell is part of a PivotTable — editing it is not supported yet.',
   appAreaStreaming: 'That area is still streaming in — try editing it again in a moment.',
@@ -505,14 +502,11 @@ export const en = {
   appCsvExportedActiveOnly:
     'CSV holds a single sheet — exported the active sheet "{name}" to {path}.',
   appCsvExportFailed: 'Unable to export the CSV.',
-  appDemoNoSave: 'Demo edits stay in memory — open an XLSX file to save to disk.',
   appFilterSnapshotFailed: 'Unable to snapshot the filters.',
   appColorFiltersUnsaveable:
     'Color filters cannot be saved as XLSX yet — clear them before saving.',
-  appNoEditsToSave: 'No edits to save yet.',
   appSheetOrderReadFailed: 'Unable to read the sheet order — try again.',
   appSavingEdits: 'Saving {count} edit(s)…',
-  appSaveCanceled: 'Save canceled.',
   appSaved: 'Saved.',
   appSaveFailed: 'Unable to save the workbook.',
   appCfRuleUnsaveable:
@@ -623,12 +617,9 @@ export const en = {
   appRibbonExpand: 'Expand the Ribbon',
   appTabView: 'View',
   appTabChartDesign: 'Chart Design',
-  appAutoSave: 'AutoSave',
-  appAutoSaveTip: 'AutoSave (every 30 seconds and when the window loses focus)',
   appSaveTitle: 'Save (⌘S)',
   appUndo: 'Undo',
   appRedo: 'Redo',
-  appOpenWorkbookTitle: 'Open Workbook (⌘O)',
   appCategoryAxisTitle: 'Category Axis Title',
   appValueAxisTitle: 'Value Axis Title',
   appTitleText: 'Title text',
@@ -904,7 +895,6 @@ export const en = {
   appFnCountNumbers: 'Count Numbers',
   appFnMax: 'Max',
   appFnMin: 'Min',
-  appFnCatRecentlyUsed: 'Recently Used',
   appFnCatFinancial: 'Financial',
   appFnCatLogical: 'Logical',
   appFnCatText: 'Text',
@@ -1184,4 +1174,14 @@ export const en = {
   appMenuPrint: 'Print…',
   appMenuExportPdf: 'Export PDF…',
   appMenuExportCsv: 'Export CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

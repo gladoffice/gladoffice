@@ -23,6 +23,7 @@ import {
 } from './edit-journal'
 import type { HeaderFooterResult } from './dialog-models'
 import { t } from './i18n/locale'
+import { paperName } from './paper-sizes'
 import { effectivePageBreaks } from './page-break-preview'
 import { COLOR_SCHEMES, FONT_SCHEMES, rethemeStyles, THEME_PRESETS } from './themes'
 import { loadVisibleRange } from './univer-sync'
@@ -40,16 +41,6 @@ import { settleVisualNodes, snapshotPrintVisuals } from './print-visuals'
 import { installedVisualFrames, type InstalledVisualFrame } from './WorkbookVisuals'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 
-const PAPER_NAMES: Record<string, string> = {
-  1: 'Letter',
-  3: 'Tabloid',
-  5: 'Legal',
-  7: 'Executive',
-  8: 'A3',
-  9: 'A4',
-  11: 'A5',
-}
-
 /** The App refs/state the page-layout actions need; built fresh per call. */
 export interface PageLayoutContext {
   univerRef: { readonly current: UniverRuntime | null }
@@ -60,8 +51,8 @@ export interface PageLayoutContext {
   setPendingEdits: (count: number) => void
   /// Re-renders the Page Break Preview overlay when page geometry changed.
   refreshPageBreakPreview?: () => void
-  /// Re-queues the floating visuals' install so a print right after load
-  /// (headless export) finds their frames; optional for callers without visuals.
+  /// Re-queues the floating visuals' install so a print right after load finds
+  /// their frames; optional for callers without visuals.
   requestVisualInstall?: () => void
   /// Page-setup edits run as set_page_setup ops through the shared executor.
   runOps: (
@@ -152,7 +143,7 @@ export function handlePageLayoutCommand(ctx: PageLayoutContext, rest: string): v
     case 'paper': {
       const code = Number(value)
       if (!Number.isInteger(code) || code < 1 || code > 118) return
-      record({ paperSize: code }, t('appPaperSizeNote', { name: PAPER_NAMES[value] ?? value }))
+      record({ paperSize: code }, t('appPaperSizeNote', { name: paperName(code, t) }))
       return
     }
     case 'scale': {
@@ -402,19 +393,15 @@ async function activeSheetPrintPayload(
 
 /// Lays the active sheet out as HTML with its Page Layout settings and asks
 /// the main process to render the PDF (hidden window + save dialog).
-/// `outPath` (headless export only) skips the dialog; resolves true when a
-/// PDF was written.
-export async function handleExportPdf(ctx: PageLayoutContext, outPath?: string): Promise<boolean> {
+/// Resolves true when a PDF was written.
+export async function handleExportPdf(ctx: PageLayoutContext): Promise<boolean> {
   try {
     const payload = await activeSheetPrintPayload(ctx, {
       notLoaded: t('appPdfNeedsFullLoad'),
       preparing: t('appPdfRendering'),
     })
     if (!payload) return false
-    const result = await window.desktopApi.exportPdf({
-      ...payload,
-      ...(outPath ? { outPath } : {}),
-    })
+    const result = await window.desktopApi.exportPdf(payload)
     ctx.setMessage(
       result.canceled ? t('appPdfCanceled') : t('appPdfExported', { path: result.path }),
     )
@@ -446,7 +433,7 @@ export async function handlePrint(ctx: PageLayoutContext): Promise<boolean> {
 
 /// The floating visuals of the sheet with their float DOM laid out. Install
 /// runs on a timer after load and after viewport changes, so an export that
-/// follows the load closely (headless) asks for it and waits for the frames
+/// follows the load closely asks for it and waits for the frames
 /// of every visual that is not deleted; visuals without a frame never
 /// install, hence the timeout.
 async function settledVisualFrames(

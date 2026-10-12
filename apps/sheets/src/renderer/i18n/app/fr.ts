@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const fr = {
@@ -296,11 +298,6 @@ export const fr = {
     '{count} graphique(s) sparkline inséré(s) dans la colonne à droite de la sélection — ⌘S enregistre dans le fichier.',
   appSaveHeldStranded:
     "Les tableaux croisés dynamiques/tableaux ne peuvent pas être enregistrés en même temps que de nouvelles feuilles plus des modifications de lignes/colonnes — enregistrez d'abord la structure, puis ajoutez-les.",
-  appSaveSecondCanceled:
-    "La deuxième phase d'enregistrement a été annulée — la structure est enregistrée ; les tableaux croisés dynamiques/tableaux/noms définis ne sont pas encore écrits.",
-  appSavedTwoPhase: 'Enregistré.',
-  appSaveSecondFailed:
-    'La structure est enregistrée, mais la deuxième phase (tableaux croisés dynamiques/tableaux/noms définis) a échoué : {reason}',
   appReadyInitial: 'Prêt pour une commande IA locale et déterministe.',
   appPivotCellNoEdit:
     "Cette cellule fait partie d'un tableau croisé dynamique — sa modification n'est pas encore prise en charge.",
@@ -572,15 +569,11 @@ export const fr = {
   appCsvExportedActiveOnly:
     "Les fichiers CSV ne contiennent qu'une seule feuille — la feuille active « {name} » a été exportée vers {path}.",
   appCsvExportFailed: "Impossible d'exporter le CSV.",
-  appDemoNoSave:
-    'Les modifications en mode démo restent en mémoire — ouvrez un fichier XLSX pour enregistrer sur le disque.',
   appFilterSnapshotFailed: 'Impossible de prendre un instantané des filtres.',
   appColorFiltersUnsaveable:
     "Les filtres par couleur ne peuvent pas encore être enregistrés en XLSX — effacez-les avant d'enregistrer.",
-  appNoEditsToSave: 'Aucune modification à enregistrer pour le moment.',
   appSheetOrderReadFailed: "Impossible de lire l'ordre des feuilles — réessayez.",
   appSavingEdits: 'Enregistrement de {count} modification(s)…',
-  appSaveCanceled: 'Enregistrement annulé.',
   appSaved: 'Enregistré.',
   appSaveFailed: "Impossible d'enregistrer le classeur.",
   appCfRuleUnsaveable:
@@ -699,13 +692,9 @@ export const fr = {
   appRibbonExpand: 'Développer le ruban',
   appTabView: 'Affichage',
   appTabChartDesign: 'Création de graphique',
-  appAutoSave: 'Enregistrement automatique',
-  appAutoSaveTip:
-    'Enregistrement automatique (toutes les 30 secondes et lorsque la fenêtre perd le focus)',
   appSaveTitle: 'Enregistrer (⌘S)',
   appUndo: 'Annuler',
   appRedo: 'Rétablir',
-  appOpenWorkbookTitle: 'Ouvrir un classeur (⌘O)',
   appCategoryAxisTitle: "Titre de l'axe des catégories",
   appValueAxisTitle: "Titre de l'axe des valeurs",
   appTitleText: 'Texte du titre',
@@ -982,7 +971,6 @@ export const fr = {
   appFnCountNumbers: 'NB (nombres)',
   appFnMax: 'Max',
   appFnMin: 'Min',
-  appFnCatRecentlyUsed: 'Récemment utilisées',
   appFnCatFinancial: 'Finances',
   appFnCatLogical: 'Logique',
   appFnCatText: 'Texte',
@@ -1264,4 +1252,14 @@ export const fr = {
   appMenuPrint: 'Imprimer…',
   appMenuExportPdf: 'Exporter en PDF…',
   appMenuExportCsv: 'Exporter en CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

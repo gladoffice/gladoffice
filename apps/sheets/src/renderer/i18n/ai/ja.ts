@@ -27,7 +27,6 @@ export const ja = {
   aiToolReadCellsCount: 'セル {count} 個を読み取り',
   aiToolPropose: '変更プレビューを生成',
   aiToolCreateDocument: '新規ファイルを作成',
-  aiToolCreatedDocument: '{name} を作成しました',
   aiToolFindCells: 'セルを検索',
   aiToolFindCellsOf: '「{query}」を検索（{count} 件一致）',
   aiToolFindErrors: '数式エラーをスキャン（{count} 件）',

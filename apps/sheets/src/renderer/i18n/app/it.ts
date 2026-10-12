@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const it = {
@@ -287,11 +289,6 @@ export const it = {
     '{count} grafico/i sparkline inserito/i nella colonna a destra della selezione — ⌘S salva nel file.',
   appSaveHeldStranded:
     'Le tabelle pivot/tabelle non possono essere salvate insieme a nuovi fogli e a modifiche di righe/colonne — salva prima la struttura, poi aggiungi le tabelle pivot/tabelle.',
-  appSaveSecondCanceled:
-    'La seconda fase di salvataggio è stata annullata — la struttura è salvata; tabelle pivot/tabelle/nomi definiti non sono ancora stati scritti.',
-  appSavedTwoPhase: 'Salvato.',
-  appSaveSecondFailed:
-    'La struttura è salvata, ma la seconda fase (tabelle pivot/tabelle/nomi definiti) non è riuscita: {reason}',
   appReadyInitial: 'Pronto per un comando IA locale e deterministico.',
   appPivotCellNoEdit:
     'Questa cella fa parte di una tabella pivot — la modifica non è ancora supportata.',
@@ -551,14 +548,11 @@ export const it = {
   appCsvExportedActiveOnly:
     'I file CSV contengono un solo foglio — il foglio attivo “{name}” è stato esportato in {path}.',
   appCsvExportFailed: 'Impossibile esportare il CSV.',
-  appDemoNoSave: 'Le modifiche demo restano in memoria — apri un file XLSX per salvare su disco.',
   appFilterSnapshotFailed: 'Impossibile acquisire lo stato dei filtri.',
   appColorFiltersUnsaveable:
     'I filtri per colore non possono ancora essere salvati come XLSX — cancellali prima di salvare.',
-  appNoEditsToSave: 'Nessuna modifica da salvare per ora.',
   appSheetOrderReadFailed: "Impossibile leggere l'ordine dei fogli — riprova.",
   appSavingEdits: 'Salvataggio di {count} modifica/e…',
-  appSaveCanceled: 'Salvataggio annullato.',
   appSaved: 'Salvato.',
   appSaveFailed: 'Impossibile salvare la cartella di lavoro.',
   appCfRuleUnsaveable:
@@ -677,12 +671,9 @@ export const it = {
   appRibbonExpand: 'Espandi la barra multifunzione',
   appTabView: 'Visualizza',
   appTabChartDesign: 'Struttura grafico',
-  appAutoSave: 'Salvataggio automatico',
-  appAutoSaveTip: 'Salvataggio automatico (ogni 30 secondi e quando la finestra perde il focus)',
   appSaveTitle: 'Salva (⌘S)',
   appUndo: 'Annulla',
   appRedo: 'Ripeti',
-  appOpenWorkbookTitle: 'Apri cartella di lavoro (⌘O)',
   appCategoryAxisTitle: 'Titolo asse delle categorie',
   appValueAxisTitle: 'Titolo asse dei valori',
   appTitleText: 'Testo del titolo',
@@ -960,7 +951,6 @@ export const it = {
   appFnCountNumbers: 'Conta numeri',
   appFnMax: 'Max',
   appFnMin: 'Min',
-  appFnCatRecentlyUsed: 'Usate di recente',
   appFnCatFinancial: 'Finanziarie',
   appFnCatLogical: 'Logiche',
   appFnCatText: 'Testo',
@@ -1242,4 +1232,14 @@ export const it = {
   appMenuPrint: 'Stampa…',
   appMenuExportPdf: 'Esporta PDF…',
   appMenuExportCsv: 'Esporta CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

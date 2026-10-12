@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// CSV export of the active sheet: display strings from the live Univer model
 /// (number formats applied, formula results, values only), Excel-style
 /// quoting, CRLF rows. The main process runs the loss warning + save dialog
@@ -17,9 +19,6 @@ export interface CsvExportContext {
   univerRef: { readonly current: UniverRuntime | null }
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   setMessage: (message: string) => void
-  /// Routes into the regular Save As flow when the user picks "Save as .xlsx"
-  /// in the formula-loss warning.
-  requestSaveAs: () => void
 }
 
 /// The slice of the Univer facade the export reads (structural, so the
@@ -114,20 +113,7 @@ export function csvSheetById(runtime: UniverRuntime | null, sheetId?: string): C
   return worksheet ? (worksheet as unknown as CsvWorksheet) : null
 }
 
-export function sheetHasFormulas(sheet: CsvWorksheet): boolean {
-  let found = false
-  sheet
-    .getSheet()
-    .getCellMatrix()
-    .forValue((_row, _column, cell) => {
-      if (!cell?.f) return undefined
-      found = true
-      return false
-    })
-  return found
-}
-
-export async function handleExportCsv(ctx: CsvExportContext, targetPath?: string): Promise<void> {
+export async function handleExportCsv(ctx: CsvExportContext): Promise<void> {
   const runtime = ctx.univerRef.current
   const active = activeCsvSheet(runtime)
   if (!runtime || !active) return
@@ -147,13 +133,10 @@ export async function handleExportCsv(ctx: CsvExportContext, targetPath?: string
     const result = await window.desktopApi.exportCsv({
       fileName: `${baseName}.csv`,
       content,
-      hasFormulas: sheetHasFormulas(sheet),
       ...(sheetCount > 1 ? { activeSheetName: sheet.getSheetName() } : {}),
-      ...(targetPath === undefined ? {} : { targetPath }),
     })
     if (result.canceled) {
-      if (result.saveAsXlsxInstead) ctx.requestSaveAs()
-      else ctx.setMessage(t('appCsvExportCanceled'))
+      ctx.setMessage(t('appCsvExportCanceled'))
       return
     }
     // Toast like the regular save paths: the status bar alone is easy to

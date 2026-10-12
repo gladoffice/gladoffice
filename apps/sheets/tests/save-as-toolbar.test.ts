@@ -55,3 +55,14 @@ describe('Save As command', () => {
     expect(appSrc).toContain("saveAs: () => void handleSave('save-as')")
   })
 })
+
+describe('Sheets header', () => {
+  // The shell owns saving and the recovery copy, as in Docs; a quiet editor-side
+  // save used to re-mark the tab unsaved every 30 seconds.
+  it('the Sheets header has no AutoSave pill', () => {
+    mounted = mountChromePart(Chrome, {})
+    const header = document.querySelector('.excel-header')!
+    expect(header.querySelector('.autosave-toggle, input[type="checkbox"]')).toBeNull()
+    expect(appSrc).not.toMatch(/setInterval\([^)]*30_000/)
+  })
+})

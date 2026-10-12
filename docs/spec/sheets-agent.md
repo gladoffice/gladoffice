@@ -28,7 +28,7 @@ Opening, inspection and launch requests never call a provider.
   Ctrl/Cmd+Z in order. Replacing the source (opening another file in the tab)
   makes earlier runs `gone`.
 - An edit is not a save: the adapter never calls save, Save As, download or export.
-  The user's own autosave and crash recovery keep their existing policy.
+  The shell's recovery capture keeps its existing policy.
 
 ## CSV output
 

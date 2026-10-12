@@ -27,7 +27,6 @@ export const id = {
   aiToolReadCellsCount: 'Baca {count} sel',
   aiToolPropose: 'Buat pratinjau perubahan',
   aiToolCreateDocument: 'Buat file baru',
-  aiToolCreatedDocument: '{name} dibuat',
   aiToolFindCells: 'Cari sel',
   aiToolFindCellsOf: 'Mencari "{query}" ({count} kecocokan)',
   aiToolFindErrors: 'Memindai kesalahan rumus ({count})',

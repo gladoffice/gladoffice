@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const zhTW = {
@@ -239,9 +241,6 @@ export const zhTW = {
   appSparklinesInserted: '已插入 {count} 個走勢圖（選取範圍右側欄），⌘S 儲存進檔案。',
   appSaveHeldStranded:
     '樞紐分析表/表格與新增工作表 + 列欄變更沒辦法一次儲存——先儲存一次結構，再新增樞紐分析表/表格。',
-  appSaveSecondCanceled: '第二段儲存被取消——結構已儲存，樞紐分析表/表格/已定義名稱尚未寫入。',
-  appSavedTwoPhase: '已儲存。',
-  appSaveSecondFailed: '結構已儲存，但第二段（樞紐分析表/表格/已定義名稱）失敗：{reason}',
   appReadyInitial: '就緒——可使用本機確定性 AI 命令。',
   appPivotCellNoEdit: '該儲存格屬於樞紐分析表——暫不支援編輯。',
   appAreaStreaming: '該範圍還在串流載入——請稍後再試。',
@@ -458,13 +457,10 @@ export const zhTW = {
   appCsvExported: '已匯出 {path}。',
   appCsvExportedActiveOnly: 'CSV 只包含一張工作表——已匯出目前工作表「{name}」到 {path}。',
   appCsvExportFailed: '無法匯出 CSV。',
-  appDemoNoSave: '示範模式的編輯只保存在記憶體——開啟 XLSX 檔案才能儲存到磁碟。',
   appFilterSnapshotFailed: '無法擷取篩選狀態快照。',
   appColorFiltersUnsaveable: '色彩篩選暫時無法儲存為 XLSX——請先清除再儲存。',
-  appNoEditsToSave: '還沒有可儲存的編輯。',
   appSheetOrderReadFailed: '無法讀取工作表順序——請重試。',
   appSavingEdits: '正在儲存 {count} 處編輯…',
-  appSaveCanceled: '儲存已取消。',
   appSaved: '已儲存。',
   appSaveFailed: '無法儲存活頁簿。',
   appCfRuleUnsaveable: '這種設定格式化的條件規則無法儲存到 xlsx——請改用其他規則類型。',
@@ -560,12 +556,9 @@ export const zhTW = {
   appRibbonExpand: '展開功能區',
   appTabView: '檢視',
   appTabChartDesign: '圖表設計',
-  appAutoSave: '自動儲存',
-  appAutoSaveTip: '自動儲存(每 30 秒及視窗失去焦點時)',
   appSaveTitle: '儲存（⌘S）',
   appUndo: '復原',
   appRedo: '取消復原',
-  appOpenWorkbookTitle: '開啟活頁簿（⌘O）',
   appCategoryAxisTitle: '類別軸標題',
   appValueAxisTitle: '數值軸標題',
   appTitleText: '標題文字',
@@ -841,7 +834,6 @@ export const zhTW = {
   appFnCountNumbers: '計數',
   appFnMax: '最大值',
   appFnMin: '最小值',
-  appFnCatRecentlyUsed: '最近使用過的函數',
   appFnCatFinancial: '財務',
   appFnCatLogical: '邏輯',
   appFnCatText: '文字',
@@ -1119,4 +1111,14 @@ export const zhTW = {
   appMenuPrint: '列印…',
   appMenuExportPdf: '匯出 PDF…',
   appMenuExportCsv: '匯出 CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

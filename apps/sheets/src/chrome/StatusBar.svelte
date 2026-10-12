@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <!-- Spans the sheet column only; the AI dock keeps the full window height. -->
 <script lang="ts">
+  import { formatNumber } from '../renderer/i18n/numbers'
   import { STATUS_BAR_FUNCS, type StatusBarFunc } from '../renderer/status-bar-stats'
   import { clampZoomPercent, SHEET_ZOOM_MAX, SHEET_ZOOM_MIN } from '../renderer/zoom-range'
   import { normalView, pageBreakView } from './commands'
@@ -27,6 +28,7 @@
     SUM: 'appStatSum',
   }
   let menu: HTMLDivElement | undefined = $state()
+  const zoomText = $derived(formatNumber(s.zoomPercent / 100, chrome.lang, { style: 'percent' }))
 
   $effect(() => {
     if (!statsMenuAt) return
@@ -89,6 +91,8 @@
       min={SHEET_ZOOM_MIN}
       max={SHEET_ZOOM_MAX}
       value={clampZoomPercent(s.zoomPercent)}
+      aria-label={t('appZoomLabel')}
+      aria-valuetext={zoomText}
       oninput={(event) => chrome.run(`zoom:${event.currentTarget.value}`)}
     />
     <button
@@ -101,7 +105,7 @@
       class="zoom-value"
       data-tip={t('appZoomLevel')}
       aria-label={t('appZoomLevel')}
-      onclick={() => chrome.run('zoom-open')}>{s.zoomPercent}%</button
+      onclick={() => chrome.run('zoom-open')}>{zoomText}</button
     >
   </div>
 </footer>

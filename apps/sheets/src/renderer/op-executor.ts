@@ -82,7 +82,6 @@ import {
   pushVisualUndo,
   queueSparklineInstall,
   readCopySourceDirect,
-  sniffImageMime,
   workbookStructureLocked,
 } from './univer-sync'
 import {
@@ -146,7 +145,7 @@ interface OpRun {
   /// Called only AFTER a mutation actually committed (end of each op, plus the
   /// intermediate commit points of multi-step handlers): a throw before any
   /// call really is "unchanged".
-  readonly markApplied: (change?: unknown) => void
+  readonly markApplied: () => void
   readonly userFacing: boolean
   readonly assertCurrent: () => void
 }
@@ -190,24 +189,11 @@ export async function prefetchOpImages(
   const imageData = new Map<string, LoadedImage>()
   for (const op of ops) {
     if (op.op !== 'add_image' || imageData.has(op.path)) continue
-    let dataUrl: string
-    let mediaType: string
-    // file:// = a BYOK-generated image in the local store (fetchImage resolves it)
-    if (/^(https?|file):\/\//i.test(op.path)) {
-      const fetched = await window.desktopApi.fetchImage(op.path)
-      if (!fetched) throw new Error(t('appCannotReadImage'))
-      // Trust the bytes, not the Content-Type header the handler echoed
-      const sniffed = sniffImageMime(fetched.base64)
-      if (!sniffed) {
-        throw new Error('The downloaded image is not PNG/JPEG/GIF — pick another image URL.')
-      }
-      dataUrl = `data:${sniffed};base64,${fetched.base64}`
-      mediaType = sniffed
-    } else {
-      const image = await window.desktopApi.readLocalImage({ path: op.path })
-      dataUrl = `data:${image.mediaType};base64,${image.base64}`
-      mediaType = image.mediaType
-    }
+    // Remote images are never fetched; a path names a run attachment.
+    if (/^(https?|file):\/\//i.test(op.path)) throw new Error(t('appCannotReadImage'))
+    const image = await window.desktopApi.readLocalImage({ path: op.path })
+    const dataUrl = `data:${image.mediaType};base64,${image.base64}`
+    const mediaType = image.mediaType
     const size = await measureImage(dataUrl)
     imageData.set(op.path, { dataUrl, mediaType, ...size })
   }
@@ -301,9 +287,11 @@ export function beginUndoBatch(
   try {
     undoBatching = batchUnitId ? service?.__tempBatchingUndoRedo(batchUnitId) : null
   } catch (error: unknown) {
-    // Univer allows one batch per unit. A user action that starts while an
-    // AI apply holds the batch runs its commands unbatched, as it did before
-    // user-action batches existed; the AI paths keep failing loudly.
+    // Univer allows one batch per unit, and every command pushed for the unit
+    // while it is open joins it. A user action that starts while an AI apply
+    // holds the batch therefore cannot open its own: its commands join the AI
+    // run's undo item, and one Undo reverts both. The AI paths keep failing
+    // loudly.
     if (!options.userAction) throw error
     return { settle() {} }
   }
@@ -533,7 +521,7 @@ async function applyChangePlanNow(
             : [{ v: change.after.value, f: null, si: null }],
         ])
       }
-      run.markApplied({ sheetId: change.sheetId, address: change.address })
+      run.markApplied()
     }
     // Same facade setters as the ribbon, so the edit journal records them
     // (indent included — it lands as a pd patch in set-range-values).
@@ -726,9 +714,7 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
     if (guard) throw new Error(guard)
     const original = state.sheetProtections.get(op.sheetId)?.protected ?? false
     recordSheetProtection(state.editJournal, op.sheetId, op.protected, original)
-    run.markApplied({
-      property: { sheetId: op.sheetId, kind: 'sheet-protection', value: op.protected },
-    })
+    run.markApplied()
     return
   } else if (op.op === 'set_filter') {
     const target = sheetById(op.sheetId)
@@ -1013,9 +999,8 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
           },
         )
       } else {
-        // Existing columns need their prior values to undo. Keep the
-        // in-session closure path; undo-carry intentionally truncates it
-        // at Save rather than pretending the old values are recoverable.
+        // Existing columns need their prior values to undo: an in-session
+        // closure.
         pushVisualUndo(runtime, {
           undo: () => {
             removeBulkConstantFill(lazyState.editJournal, fill)

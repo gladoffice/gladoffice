@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ja = {
@@ -281,11 +283,6 @@ export const ja = {
     'スパークラインを {count} 個挿入しました（選択範囲の右隣の列）。⌘S でファイルに保存します。',
   appSaveHeldStranded:
     'ピボットテーブル/テーブルは、新規シートと行列の変更と同時には保存できません。先に構造を一度保存してから、ピボットテーブル/テーブルを追加してください。',
-  appSaveSecondCanceled:
-    '2 段階目の保存がキャンセルされました。構造は保存済みですが、ピボットテーブル/テーブル/名前付き範囲はまだ書き込まれていません。',
-  appSavedTwoPhase: '保存しました。',
-  appSaveSecondFailed:
-    '構造は保存されましたが、2 段階目（ピボットテーブル/テーブル/名前付き範囲）に失敗しました：{reason}',
   // AI session / status bar
   appReadyInitial: '準備完了 — ローカルの決定論的 AI コマンドを使用できます。',
   // Streaming load / edit gating
@@ -551,15 +548,11 @@ export const ja = {
   appCsvExportedActiveOnly:
     'CSV ファイルには 1 枚のシートしか含められません — アクティブなシート「{name}」を {path} にエクスポートしました。',
   appCsvExportFailed: 'CSV をエクスポートできません。',
-  appDemoNoSave:
-    'デモモードの編集はメモリ内にのみ保存されます — ディスクに保存するには XLSX ファイルを開いてください。',
   appFilterSnapshotFailed: 'フィルターの状態をスナップショットできません。',
   appColorFiltersUnsaveable:
     '色フィルターは現時点では XLSX として保存できません — 先に解除してから保存してください。',
-  appNoEditsToSave: '保存できる編集はまだありません。',
   appSheetOrderReadFailed: 'シートの順序を読み取れません — もう一度お試しください。',
   appSavingEdits: '{count} 件の編集を保存中…',
-  appSaveCanceled: '保存をキャンセルしました。',
   appSaved: '保存しました。',
   appSaveFailed: 'ブックを保存できません。',
   appCfRuleUnsaveable:
@@ -677,12 +670,9 @@ export const ja = {
   appTabView: '表示',
   appTabChartDesign: 'グラフのデザイン',
   // Title bar / status
-  appAutoSave: '自動保存',
-  appAutoSaveTip: '自動保存(30 秒ごと、およびウィンドウのフォーカスが外れたとき)',
   appSaveTitle: '保存（⌘S）',
   appUndo: '元に戻す',
   appRedo: 'やり直し',
-  appOpenWorkbookTitle: 'ブックを開く（⌘O）',
   // Chart text dialog
   appCategoryAxisTitle: '項目軸のタイトル',
   appValueAxisTitle: '数値軸のタイトル',
@@ -967,7 +957,6 @@ export const ja = {
   appFnCountNumbers: '数値の個数',
   appFnMax: '最大値',
   appFnMin: '最小値',
-  appFnCatRecentlyUsed: '最近使用した関数',
   appFnCatFinancial: '財務',
   appFnCatLogical: '論理',
   appFnCatText: '文字列操作',
@@ -1251,4 +1240,14 @@ export const ja = {
   appMenuPrint: '印刷…',
   appMenuExportPdf: 'PDF をエクスポート…',
   appMenuExportCsv: 'CSV をエクスポート…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

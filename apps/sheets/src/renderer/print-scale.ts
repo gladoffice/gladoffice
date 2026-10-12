@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /// Excel's fit-to-page scale: the printout shrinks (never grows) until it
 /// fits in `fitToWidth` pages across and `fitToHeight` pages tall; 0 leaves

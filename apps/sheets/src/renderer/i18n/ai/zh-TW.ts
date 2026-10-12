@@ -27,7 +27,6 @@ export const zhTW = {
   aiToolReadCellsCount: '讀取 {count} 個儲存格',
   aiToolPropose: '產生變更預覽',
   aiToolCreateDocument: '建立新檔案',
-  aiToolCreatedDocument: '已建立 {name}',
   aiToolFindCells: '尋找儲存格',
   aiToolFindCellsOf: '尋找 "{query}"（{count} 筆相符）',
   aiToolFindErrors: '掃描公式錯誤（{count} 筆）',

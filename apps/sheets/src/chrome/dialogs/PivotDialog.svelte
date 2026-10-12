@@ -51,11 +51,12 @@
     col: [...(initial?.colFieldIndices ?? [])],
   })
   // Grouping modes and label filters are kept by field index (independent of axis
-  // and level, so moving levels keeps them); value filters by value ordinal.
+  // and level, so moving levels keeps them); a value filter rides on its value, so
+  // removing an earlier value keeps it on the same one.
   let groupings: Record<number, PivotGroupingOption> = $state({})
   let labelFilters: Record<number, PivotLabelFilterOption> = $state({})
-  let valueFilters: Record<number, PivotValueFilterOption> = $state({})
-  let values: PivotValueSpec[] = $state(
+  type ValueRow = PivotValueSpec & { filter?: PivotValueFilterOption | undefined }
+  let values: ValueRow[] = $state(
     initial?.values !== undefined
       ? [...initial.values]
       : [{ fieldIndex: fields.length > 1 ? 1 : 0, agg: 'sum' }],
@@ -64,7 +65,7 @@
   let error: string | null = $state(null)
   const fieldOptions = fields.map((field, index) => ({ value: String(index), label: field.label }))
 
-  const updateValue = (index: number, patch: Partial<PivotValueSpec>): void => {
+  const updateValue = (index: number, patch: Partial<ValueRow>): void => {
     values = values.map((value, at) => (at === index ? { ...value, ...patch } : value))
   }
   function moveAxisField(axis: 'row' | 'col', index: number, delta: -1 | 1): void {
@@ -98,13 +99,17 @@
     labelFilters = next
   }
   function setValueFilter(index: number, op: PivotValueFilterOption['op'] | ''): void {
-    const previous = valueFilters[index]
-    const next = { ...valueFilters }
-    if (op === '') delete next[index]
-    else if (op === 'top') next[index] = { op, count: previous?.count ?? 10 }
-    else if (op === 'greaterThan') next[index] = { op, from: previous?.from ?? 0 }
-    else next[index] = { op, from: previous?.from ?? 0, to: previous?.to ?? 100 }
-    valueFilters = next
+    const previous = values[index]?.filter
+    updateValue(index, {
+      filter:
+        op === ''
+          ? undefined
+          : op === 'top'
+            ? { op, count: previous?.count ?? 10 }
+            : op === 'greaterThan'
+              ? { op, from: previous?.from ?? 0 }
+              : { op, from: previous?.from ?? 0, to: previous?.to ?? 100 },
+    })
   }
 
   function submit(): void {
@@ -143,9 +148,9 @@
       .filter(({ fieldIndex }) => onAxis.has(fieldIndex))
     if (labelEntries.some(({ rule }) => rule.value.trim() === ''))
       return void (error = t('dlgPivotErrLabelFilterText'))
-    const valueEntries = Object.entries(valueFilters)
-      .map(([index, rule]) => ({ valueIndex: Number(index), rule }))
-      .filter(({ valueIndex }) => valueIndex < values.length)
+    const valueEntries = values.flatMap(({ filter }, valueIndex) =>
+      filter ? [{ valueIndex, rule: filter }] : [],
+    )
     // One value filter at most; it applies to the level-1 row field and excludes
     // that field's label filter.
     if (valueEntries.length > 1) return void (error = t('dlgPivotErrOneValueFilter'))
@@ -158,7 +163,7 @@
       groupings: groupingEntries,
       labelFilters: labelEntries,
       valueFilters: valueEntries,
-      values,
+      values: values.map(({ filter: _filter, ...spec }) => spec),
       targetCell: targetCell.trim() || 'A1',
     })
     error = editing ? chrome.actions.editPivot(config) : chrome.actions.createPivot(config)
@@ -337,7 +342,7 @@
             <Dropdown
               tip={t('dlgPivotValueFilter')}
               ariaLabel={t('dlgPivotValueFilter')}
-              value={valueFilters[i]?.op ?? ''}
+              value={spec.filter?.op ?? ''}
               options={[
                 { value: '', label: t('dlgPivotFilterNone') },
                 { value: 'top', label: t('dlgPivotFilterTopN') },
@@ -346,47 +351,44 @@
               ]}
               onPick={(value) => setValueFilter(i, value)}
             />
-            {#if valueFilters[i]?.op === 'top'}
+            {#if spec.filter?.op === 'top'}
               <input
                 type="number"
                 data-tip={t('dlgPivotTopNCount')}
                 class="cell-input"
                 style:width="52px"
                 min="1"
-                value={valueFilters[i].count ?? 10}
+                value={spec.filter.count ?? 10}
                 oninput={(event) =>
-                  (valueFilters = {
-                    ...valueFilters,
-                    [i]: { op: 'top', count: Number(event.currentTarget.value) },
+                  updateValue(i, {
+                    filter: { op: 'top', count: Number(event.currentTarget.value) },
                   })}
               />
-            {:else if valueFilters[i]?.op === 'greaterThan'}
+            {:else if spec.filter?.op === 'greaterThan'}
               <input
                 type="number"
                 data-tip={t('dlgPivotGreaterThanValue')}
                 class="cell-input"
                 style:width="64px"
-                value={valueFilters[i].from ?? 0}
+                value={spec.filter.from ?? 0}
                 oninput={(event) =>
-                  (valueFilters = {
-                    ...valueFilters,
-                    [i]: { op: 'greaterThan', from: Number(event.currentTarget.value) },
+                  updateValue(i, {
+                    filter: { op: 'greaterThan', from: Number(event.currentTarget.value) },
                   })}
               />
-            {:else if valueFilters[i]?.op === 'between'}
+            {:else if spec.filter?.op === 'between'}
               <input
                 type="number"
                 data-tip={t('dlgPivotBetweenFrom')}
                 class="cell-input"
                 style:width="56px"
-                value={valueFilters[i].from ?? 0}
+                value={spec.filter.from ?? 0}
                 oninput={(event) =>
-                  (valueFilters = {
-                    ...valueFilters,
-                    [i]: {
+                  updateValue(i, {
+                    filter: {
                       op: 'between',
                       from: Number(event.currentTarget.value),
-                      to: valueFilters[i]?.to ?? 100,
+                      to: spec.filter?.to ?? 100,
                     },
                   })}
               />
@@ -395,13 +397,12 @@
                 data-tip={t('dlgPivotBetweenTo')}
                 class="cell-input"
                 style:width="56px"
-                value={valueFilters[i].to ?? 100}
+                value={spec.filter.to ?? 100}
                 oninput={(event) =>
-                  (valueFilters = {
-                    ...valueFilters,
-                    [i]: {
+                  updateValue(i, {
+                    filter: {
                       op: 'between',
-                      from: valueFilters[i]?.from ?? 0,
+                      from: spec.filter?.from ?? 0,
                       to: Number(event.currentTarget.value),
                     },
                   })}

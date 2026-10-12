@@ -27,7 +27,6 @@ export const ko = {
   aiToolReadCellsCount: '셀 {count}개 읽기',
   aiToolPropose: '변경 미리 보기 생성',
   aiToolCreateDocument: '새 파일 만들기',
-  aiToolCreatedDocument: '{name} 생성됨',
   aiToolFindCells: '셀 찾기',
   aiToolFindCellsOf: '"{query}" 검색({count}개 일치)',
   aiToolFindErrors: '수식 오류 검사({count}개)',

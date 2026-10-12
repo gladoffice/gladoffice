@@ -67,7 +67,6 @@ import { normalizeStyleColor, resolveStyleColor } from '@gladoffice/xlsx-gateway
 import { WORST_FIRST_ICON_SETS } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import type {
   CellFormatState,
-  CellScalar,
   CellState,
   WorkbookSnapshot,
 } from '@gladoffice/xlsx-gateway/domain/workbook.types'
@@ -129,7 +128,8 @@ import {
   formatForMeasure,
   SHRINK_TO_FIT_KEY,
 } from './numfmt-fix'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
+import { formatNumber } from './i18n/numbers'
 import { mapProtectedRanges } from './protected-ranges'
 import { INDENT_STEP_PX } from './selection-format'
 import {
@@ -157,7 +157,6 @@ import {
   type ShapeEditChanges,
   type SparklineGroupState,
 } from './WorkbookVisuals'
-import { VISUAL_UNDO_COMMAND_ID } from './undo-carry'
 import {
   BORDER_COMMAND_TYPES,
   CLOSURE_MAX_CELLS,
@@ -1500,7 +1499,7 @@ export async function activateFormulaClosure(
     state.closure.pinned.set(sheetId, pinned)
   }
   state.closure.status = 'active'
-  setMessage(t('appClosureActive', { count: closure.formulaCount.toLocaleString() }))
+  setMessage(t('appClosureActive', { count: formatNumber(closure.formulaCount, getLang()) }))
 }
 
 /// On-demand precedent pinning for formulas written onto a streamed
@@ -1575,7 +1574,7 @@ export async function readCopySourceDirect(
       setMessage(
         t('appStreamingRows', {
           name: state.file.name,
-          rows: `${(startRow - bounds.startRow).toLocaleString()} / ${rows.toLocaleString()}`,
+          rows: `${formatNumber(startRow - bounds.startRow, getLang())} / ${formatNumber(rows, getLang())}`,
         }),
       )
     }
@@ -1966,9 +1965,9 @@ interface VisualUndoStep {
   redo(): void
 }
 
-// The command id lives in undo-carry.ts: cross-save carrying must truncate
-// at these steps (their params are registry tokens resolving to closures
-// over the pre-save session state).
+/// Mutation id of a visual edit step; its params are registry tokens resolving
+/// to closures.
+export const VISUAL_UNDO_COMMAND_ID = 'sheets.mutation.visual-edit-step'
 const visualUndoRegistry = new Map<number, VisualUndoStep>()
 let visualUndoSequence = 0
 const visualUndoRuntimes = new WeakSet<object>()
@@ -2000,8 +1999,7 @@ function registerVisualUndoStep(step: VisualUndoStep): number {
 
 /// Appends a registry step to the undo entry a Univer command just pushed, so
 /// ONE ⌘Z reverts the whole user action (cells + shadow journal op) instead of
-/// needing a second, visually-inert undo press — and no extra undo-carry
-/// truncation point is created. Falls back to a
+/// needing a second, visually-inert undo press. Falls back to a
 /// standalone entry when the stack is empty.
 /// The current top undo element (opaque identity token): callers snapshot it
 /// BEFORE running a Univer command, so attachVisualUndoToLastStep can tell a
@@ -2911,33 +2909,6 @@ async function loadRange(
   lastIndexedRow: number | null = null,
   bulk = false,
 ): Promise<void> {
-  if (!lazyWorkbookRef.current) return
-  await loadRangeUnreserved(
-    runtime,
-    lazyWorkbookRef,
-    worksheet,
-    range,
-    setMessage,
-    isRetry,
-    waitForRequestedRange,
-    waitStalls,
-    lastIndexedRow,
-    bulk,
-  )
-}
-
-async function loadRangeUnreserved(
-  runtime: UniverRuntime,
-  lazyWorkbookRef: { current: LazyWorkbookState | null },
-  worksheet: UniverWorksheet,
-  range: IRange,
-  setMessage: (message: string) => void,
-  isRetry = false,
-  waitForRequestedRange = false,
-  waitStalls = 0,
-  lastIndexedRow: number | null = null,
-  bulk = false,
-): Promise<void> {
   const state = lazyWorkbookRef.current
   if (!state) return
   const sheetId = worksheet.getSheetId()
@@ -3187,7 +3158,10 @@ async function loadRangeUnreserved(
         (result.indexedThroughRow === null || result.indexedThroughRow < mapped.fileEndRow)
       ) {
         setMessage(
-          t('appIndexing', { name: sheet?.name ?? sheetId, rows: indexedRows.toLocaleString() }),
+          t('appIndexing', {
+            name: sheet?.name ?? sheetId,
+            rows: formatNumber(indexedRows, getLang()),
+          }),
         )
       }
       const nextStalls =
@@ -3225,7 +3199,7 @@ async function loadRangeUnreserved(
       setMessage(
         t('appStreamingRows', {
           name: state.file.name,
-          rows: sheet?.rowCount.toLocaleString() ?? '?',
+          rows: sheet ? formatNumber(sheet.rowCount, getLang()) : '?',
         }),
       )
     }
@@ -3346,7 +3320,7 @@ export async function applyRangeInLoadedChunks(
         setMessage(
           t('appStreamingRows', {
             name: state.file.name,
-            rows: `${(startRow - bounds.startRow).toLocaleString()} / ${totalRows.toLocaleString()}`,
+            rows: `${formatNumber(startRow - bounds.startRow, getLang())} / ${formatNumber(totalRows, getLang())}`,
           }),
         )
       }
@@ -7279,27 +7253,6 @@ export function columnLetter(index: number): string {
   return label
 }
 
-/// Magic-byte check for downloaded images: the ai:fetch-image handler labels
-/// bytes from the Content-Type header (JPEG fallback), so a WebP or other
-/// unsupported payload could otherwise land in the xlsx as a mislabeled media
-/// part that Excel cannot display.
-export function sniffImageMime(base64: string): 'image/png' | 'image/jpeg' | 'image/gif' | null {
-  let bytes: Uint8Array
-  try {
-    bytes = Uint8Array.from(atob(base64.slice(0, 16)), (char) => char.charCodeAt(0))
-  } catch {
-    return null
-  }
-  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
-    return 'image/png'
-  }
-  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return 'image/jpeg'
-  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) {
-    return 'image/gif'
-  }
-  return null
-}
-
 /// Natural dimensions of an image data URL (fallback matches the picker).
 export function measureImage(dataUrl: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve) => {
@@ -7511,43 +7464,6 @@ export function clearLazyState(state: LazyWorkbookState | null): void {
   state.retryTimers.clear()
   state.loadingKeys.clear()
   state.loadedRanges.clear()
-}
-
-/**
- * A cell's stored value, as opposed to the text its number format renders.
- *
- * `lazyCellReader` reports both: `value` is the view model's display text and
- * `rawValue` the model value behind it. Display text is right for the AI's
- * reading tools (a date shows as a date) but wrong for anything that reports or
- * re-saves the data: General re-renders a number to fit the column width
- * (numfmt-fix.ts formatGeneral), so `=1/3` in a narrow column reads back as
- * "0.333333", and a consumer that treats that text as the value turns a
- * computed number into a string. Prefer the model value wherever the engine
- * has one.
- *
- * The exception is the cached-value fallback (formula-cached-fallback.ts):
- * when the engine's result is an error but the file carries a usable cached
- * value, the display deliberately shows the cache, and that visible value is
- * the better answer than the error literal behind it.
- */
-export function modelCellValue(cell: {
-  readonly value: CellScalar
-  readonly rawValue?: CellScalar | undefined
-}): CellScalar {
-  const raw = cell.rawValue
-  if (raw === undefined || raw === null) return cell.value
-  if (typeof raw === 'string' && EXCEL_ERROR_LITERALS.has(raw)) {
-    const display = cell.value
-    // `null` is the engine not having written a result yet, not a fallback.
-    if (
-      display !== null &&
-      display !== undefined &&
-      !(typeof display === 'string' && EXCEL_ERROR_LITERALS.has(display))
-    ) {
-      return display
-    }
-  }
-  return raw
 }
 
 /// Reads a cell's current content for AI previews and drift checks.

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The Formulas tab's category buttons opened the same unfiltered
  * catalog. They now pass a catalog category, so the categories they advertise
@@ -15,7 +17,7 @@ const requestedCategories = FUNCTION_CATEGORIES.map(([, , category]) => category
 
 describe('Formulas category buttons', () => {
   it('every ribbon category button asks for a real catalog category (or All)', () => {
-    expect(requestedCategories.length).toBe(8)
+    expect(requestedCategories.length).toBe(7)
     for (const cat of requestedCategories) {
       expect(cat === 'All' || catalogCategories.has(cat)).toBe(true)
     }

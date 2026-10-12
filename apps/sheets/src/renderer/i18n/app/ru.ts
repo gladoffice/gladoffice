@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const ru = {
@@ -274,11 +276,6 @@ export const ru = {
     'Вставлено спарклайнов: {count} (в столбце справа от выделения) — ⌘S сохраняет в файл.',
   appSaveHeldStranded:
     'Сводные таблицы/таблицы нельзя сохранить вместе с новыми листами плюс изменениями строк/столбцов — сначала сохраните структуру, затем добавьте их.',
-  appSaveSecondCanceled:
-    'Вторая фаза сохранения отменена — структура сохранена; сводные таблицы/таблицы/определённые имена ещё не записаны.',
-  appSavedTwoPhase: 'Сохранено.',
-  appSaveSecondFailed:
-    'Структура сохранена, но вторая фаза (сводные таблицы/таблицы/определённые имена) не удалась: {reason}',
   appReadyInitial: 'Готов к локальной детерминированной команде ИИ.',
   appPivotCellNoEdit:
     'Эта ячейка входит в сводную таблицу — её редактирование пока не поддерживается.',
@@ -533,15 +530,11 @@ export const ru = {
   appCsvExportedActiveOnly:
     'Файлы CSV содержат только один лист — активный лист «{name}» экспортирован в {path}.',
   appCsvExportFailed: 'Не удаётся экспортировать CSV.',
-  appDemoNoSave:
-    'Изменения в демо-режиме остаются в памяти — откройте файл XLSX, чтобы сохранить на диск.',
   appFilterSnapshotFailed: 'Не удаётся сделать снимок состояния фильтров.',
   appColorFiltersUnsaveable:
     'Фильтры по цвету пока нельзя сохранить в XLSX — очистите их перед сохранением.',
-  appNoEditsToSave: 'Пока нет изменений для сохранения.',
   appSheetOrderReadFailed: 'Не удаётся прочитать порядок листов — повторите попытку.',
   appSavingEdits: 'Сохранение изменений: {count}…',
-  appSaveCanceled: 'Сохранение отменено.',
   appSaved: 'Сохранено.',
   appSaveFailed: 'Не удаётся сохранить книгу.',
   appCfRuleUnsaveable:
@@ -659,12 +652,9 @@ export const ru = {
   appRibbonExpand: 'Развернуть ленту',
   appTabView: 'Вид',
   appTabChartDesign: 'Конструктор диаграмм',
-  appAutoSave: 'Автосохранение',
-  appAutoSaveTip: 'Автосохранение (каждые 30 секунд и при потере фокуса окном)',
   appSaveTitle: 'Сохранить (⌘S)',
   appUndo: 'Отменить',
   appRedo: 'Вернуть',
-  appOpenWorkbookTitle: 'Открыть книгу (⌘O)',
   appCategoryAxisTitle: 'Название оси категорий',
   appValueAxisTitle: 'Название оси значений',
   appTitleText: 'Текст названия',
@@ -941,7 +931,6 @@ export const ru = {
   appFnCountNumbers: 'Число',
   appFnMax: 'Максимум',
   appFnMin: 'Минимум',
-  appFnCatRecentlyUsed: 'Последние использованные',
   appFnCatFinancial: 'Финансовые',
   appFnCatLogical: 'Логические',
   appFnCatText: 'Текстовые',
@@ -1221,4 +1210,14 @@ export const ru = {
   appMenuPrint: 'Печать…',
   appMenuExportPdf: 'Экспорт в PDF…',
   appMenuExportCsv: 'Экспорт в CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

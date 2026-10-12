@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const de = {
@@ -285,11 +287,6 @@ export const de = {
     '{count} Sparkline(s) in der Spalte rechts neben der Auswahl eingefügt — ⌘S speichert in die Datei.',
   appSaveHeldStranded:
     'PivotTables/Tabellen können nicht zusammen mit neuen Blättern plus Zeilen-/Spaltenänderungen gespeichert werden — speichern Sie zuerst die Struktur und fügen Sie sie dann hinzu.',
-  appSaveSecondCanceled:
-    'Die zweite Speicherphase wurde abgebrochen — die Struktur ist gespeichert; PivotTables/Tabellen/definierte Namen sind noch nicht geschrieben.',
-  appSavedTwoPhase: 'Gespeichert.',
-  appSaveSecondFailed:
-    'Die Struktur ist gespeichert, aber die zweite Phase (PivotTables/Tabellen/definierte Namen) ist fehlgeschlagen: {reason}',
   appReadyInitial: 'Bereit für einen lokalen, deterministischen KI-Befehl.',
   appPivotCellNoEdit:
     'Diese Zelle gehört zu einer PivotTable — ihre Bearbeitung wird noch nicht unterstützt.',
@@ -558,16 +555,12 @@ export const de = {
   appCsvExportedActiveOnly:
     'CSV-Dateien enthalten nur ein Blatt — das aktive Blatt „{name}“ wurde nach {path} exportiert.',
   appCsvExportFailed: 'CSV kann nicht exportiert werden.',
-  appDemoNoSave:
-    'Demo-Bearbeitungen bleiben im Speicher — öffnen Sie eine XLSX-Datei, um auf die Festplatte zu speichern.',
   appFilterSnapshotFailed: 'Momentaufnahme der Filter nicht möglich.',
   appColorFiltersUnsaveable:
     'Farbfilter können noch nicht als XLSX gespeichert werden — löschen Sie sie vor dem Speichern.',
-  appNoEditsToSave: 'Noch keine Bearbeitungen zu speichern.',
   appSheetOrderReadFailed:
     'Die Blattreihenfolge kann nicht gelesen werden — versuchen Sie es erneut.',
   appSavingEdits: '{count} Bearbeitung(en) werden gespeichert…',
-  appSaveCanceled: 'Speichern abgebrochen.',
   appSaved: 'Gespeichert.',
   appSaveFailed: 'Die Arbeitsmappe kann nicht gespeichert werden.',
   appCfRuleUnsaveable:
@@ -686,13 +679,9 @@ export const de = {
   appRibbonExpand: 'Menüband erweitern',
   appTabView: 'Ansicht',
   appTabChartDesign: 'Diagrammentwurf',
-  appAutoSave: 'AutoSpeichern',
-  appAutoSaveTip:
-    'Automatisches Speichern (alle 30 Sekunden und wenn das Fenster den Fokus verliert)',
   appSaveTitle: 'Speichern (⌘S)',
   appUndo: 'Rückgängig',
   appRedo: 'Wiederholen',
-  appOpenWorkbookTitle: 'Arbeitsmappe öffnen (⌘O)',
   appCategoryAxisTitle: 'Titel der Kategorieachse',
   appValueAxisTitle: 'Titel der Wertachse',
   appTitleText: 'Titeltext',
@@ -969,7 +958,6 @@ export const de = {
   appFnCountNumbers: 'Anzahl Zahlen',
   appFnMax: 'Max.',
   appFnMin: 'Min.',
-  appFnCatRecentlyUsed: 'Zuletzt verwendet',
   appFnCatFinancial: 'Finanzmathematik',
   appFnCatLogical: 'Logik',
   appFnCatText: 'Text',
@@ -1250,4 +1238,14 @@ export const de = {
   appMenuPrint: 'Drucken…',
   appMenuExportPdf: 'PDF exportieren…',
   appMenuExportCsv: 'CSV exportieren…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

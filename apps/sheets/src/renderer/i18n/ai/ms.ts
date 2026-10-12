@@ -28,7 +28,6 @@ export const ms = {
   aiToolReadCellsCount: 'Baca {count} sel',
   aiToolPropose: 'Jana pratonton perubahan',
   aiToolCreateDocument: 'Cipta fail baharu',
-  aiToolCreatedDocument: '{name} dicipta',
   aiToolFindCells: 'Cari sel',
   aiToolFindCellsOf: 'Mencari "{query}" ({count} padanan)',
   aiToolFindErrors: 'Mengimbas ralat formula ({count})',

@@ -28,7 +28,6 @@ export const pt = {
   aiToolReadCellsCount: 'Ler {count} células',
   aiToolPropose: 'Gerar visualização das alterações',
   aiToolCreateDocument: 'Criar novo arquivo',
-  aiToolCreatedDocument: '{name} criado',
   aiToolFindCells: 'Procurar células',
   aiToolFindCellsOf: 'Pesquisou "{query}" ({count} correspondências)',
   aiToolFindErrors: 'Verificação de erros de fórmula ({count})',

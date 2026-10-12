@@ -27,7 +27,6 @@ export const cs = {
   aiToolReadCellsCount: 'Načteno buněk: {count}',
   aiToolPropose: 'Sestavení plánu změn',
   aiToolCreateDocument: 'Vytvoření nového souboru',
-  aiToolCreatedDocument: 'Vytvořeno: {name}',
   aiToolFindCells: 'Hledání buněk',
   aiToolFindCellsOf: 'Nalezeno „{query}“ (shod: {count})',
   aiToolFindErrors: 'Prohledány chyby vzorců (nalezeno: {count})',

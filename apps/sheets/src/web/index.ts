@@ -5,7 +5,7 @@ import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
 import { App } from '../renderer/App'
-import { LocaleProvider, setModuleLang } from '../renderer/i18n/locale'
+import { LocaleProvider, setModuleLang, t } from '../renderer/i18n/locale'
 import { installCanvasFontFallback, registerCellFontAliases } from '../renderer/cell-font-fallback'
 import { mountChrome } from '../chrome/mount'
 import { installDocumentFontTail } from './lazy-fonts'
@@ -30,9 +30,9 @@ export async function mountEditor(
   context: EditorContext,
 ): Promise<EditorHandle> {
   container.id = 'root'
-  container.textContent = 'Opening spreadsheet engine…'
   const lang = isLang(context.lang) ? context.lang : 'en'
   setModuleLang(lang)
+  container.textContent = t('appOpeningWorkbook')
   document.documentElement.lang = htmlLang(lang)
   document.documentElement.dir = htmlDir(lang)
   installScreenTips()

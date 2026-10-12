@@ -38,7 +38,7 @@
     }
     working = [...working, { name: trimmedName, sqref: trimmedRef.replaceAll('$', '') }]
     error = null
-    name = `Range${working.length + 1}`
+    name = firstFreeName(working)
     reference = ''
   }
 

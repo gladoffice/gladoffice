@@ -49,7 +49,6 @@
    * the paper-like grid and never follow the theme */
   --sheets-paper: #ffffff;
   --sheets-on-accent: #ffffff;
-  --sheets-knob-dot: #ffffff;
   --sheets-chart-border: #c9cdd1;
   --sheets-chart-ink: #333;
   --sheets-chart-label: #555;
@@ -540,59 +539,6 @@ html.gladoffice-popover-open .ribbon-tabs {
   cursor: default;
 }
 
-/* AutoSave toggle in the tab row — same knob as the docs/slides ribbons,
-   with the Excel-green accent. */
-.autosave-toggle {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  margin-left: 4px;
-  margin-right: 4px;
-  -webkit-app-region: no-drag;
-  user-select: none;
-}
-
-.autosave-toggle input {
-  display: none;
-}
-
-.autosave-knob {
-  width: 26px;
-  height: 14px;
-  border-radius: 7px;
-  background: var(--border-strong);
-  position: relative;
-  transition: background 0.15s;
-}
-
-.autosave-knob::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--sheets-knob-dot);
-  transition: left 0.15s;
-}
-
-.autosave-toggle.on .autosave-knob {
-  background: var(--accent);
-}
-
-.autosave-toggle.on .autosave-knob::after {
-  left: 14px;
-}
-
-.autosave-text {
-  font-size: 11px;
-  /* same ink as the docs/slides autosave label */
-  color: var(--text-dim);
-  white-space: nowrap;
-}
-
 /* Hovering a tab tints the label, it doesn't paint a box */
 .ribbon-tabs > button:not(.qa-btn):hover {
   color: var(--accent-dark);
@@ -733,12 +679,18 @@ html.gladoffice-popover-open .ribbon-tabs {
   position: fixed;
   z-index: 20;
   display: flex;
-  height: 72px;
+  /* a group wider than a phone window wraps onto more rows instead of leaving it */
+  max-width: calc(100vw - 16px);
+  min-height: 72px;
   padding: 4px 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   box-shadow: var(--shadow-menu);
+}
+
+.ribbon-group-pop > .ribbon-group-content {
+  flex-wrap: wrap;
 }
 
 .ribbon-group-content {
@@ -1636,42 +1588,6 @@ button.check-item:hover {
   background: var(--surface);
   color: var(--text-primary);
   font-size: 14px;
-}
-
-.csv-empty-notice {
-  position: absolute;
-  z-index: 20;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border: 1px solid var(--sheets-notice-border);
-  border-radius: 6px;
-  background: var(--accent-soft);
-  color: var(--accent-dark);
-  font-size: 12px;
-}
-
-.csv-empty-notice span {
-  flex: 1;
-}
-
-.csv-empty-notice button {
-  border: 1px solid var(--sheets-notice-border);
-  border-radius: 4px;
-  padding: 4px 8px;
-  background: var(--surface);
-  color: var(--accent-dark);
-  cursor: pointer;
-}
-
-.csv-empty-notice button.csv-empty-notice-close {
-  border: 0;
-  background: transparent;
-  font-size: 16px;
 }
 
 /* ================= status bar (unified with docs/slides) ================= */
@@ -4135,6 +4051,16 @@ textarea:focus {
 }
 .name-manager-table tbody tr.selected {
   background: var(--accent-soft);
+}
+/* the name is the row's keyboard control and reads as plain cell text */
+.name-manager-pick {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 .name-manager-empty {
   color: var(--text-muted);

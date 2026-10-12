@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import type { zh } from './zh'
 
 export const pl = {
@@ -281,11 +283,6 @@ export const pl = {
     'Wstawiono {count} wykres(y) przebiegu w czasie w kolumnie na prawo od zaznaczenia — ⌘S zapisuje do pliku.',
   appSaveHeldStranded:
     'Tabel przestawnych/tabel nie można zapisać razem z nowymi arkuszami i zmianami wierszy/kolumn — najpierw zapisz strukturę, a potem dodaj tabele przestawne/tabele.',
-  appSaveSecondCanceled:
-    'Druga faza zapisu została anulowana — struktura jest zapisana; tabele przestawne/tabele/zdefiniowane nazwy nie zostały jeszcze zapisane.',
-  appSavedTwoPhase: 'Zapisano.',
-  appSaveSecondFailed:
-    'Struktura została zapisana, ale druga faza (tabele przestawne/tabele/zdefiniowane nazwy) nie powiodła się: {reason}',
   appReadyInitial: 'Gotowe na lokalne, deterministyczne polecenie AI.',
   appPivotCellNoEdit:
     'Ta komórka jest częścią tabeli przestawnej — edycja nie jest jeszcze obsługiwana.',
@@ -542,15 +539,11 @@ export const pl = {
   appCsvExportedActiveOnly:
     'Pliki CSV zawierają tylko jeden arkusz — aktywny arkusz „{name}” wyeksportowano do {path}.',
   appCsvExportFailed: 'Nie można wyeksportować pliku CSV.',
-  appDemoNoSave:
-    'Zmiany w trybie demo pozostają w pamięci — otwórz plik XLSX, aby zapisać na dysku.',
   appFilterSnapshotFailed: 'Nie można wykonać migawki stanu filtrów.',
   appColorFiltersUnsaveable:
     'Filtrów kolorów nie można jeszcze zapisać jako XLSX — wyczyść je przed zapisaniem.',
-  appNoEditsToSave: 'Nie ma jeszcze zmian do zapisania.',
   appSheetOrderReadFailed: 'Nie można odczytać kolejności arkuszy — spróbuj ponownie.',
   appSavingEdits: 'Zapisywanie {count} zmian(y)…',
-  appSaveCanceled: 'Anulowano zapisywanie.',
   appSaved: 'Zapisano.',
   appSaveFailed: 'Nie można zapisać skoroszytu.',
   appCfRuleUnsaveable:
@@ -666,12 +659,9 @@ export const pl = {
   appRibbonExpand: 'Rozwiń Wstążkę',
   appTabView: 'Widok',
   appTabChartDesign: 'Projekt wykresu',
-  appAutoSave: 'Autozapis',
-  appAutoSaveTip: 'Autozapis (co 30 sekund oraz gdy okno traci fokus)',
   appSaveTitle: 'Zapisz (⌘S)',
   appUndo: 'Cofnij',
   appRedo: 'Wykonaj ponownie',
-  appOpenWorkbookTitle: 'Otwórz skoroszyt (⌘O)',
   appCategoryAxisTitle: 'Tytuł osi kategorii',
   appValueAxisTitle: 'Tytuł osi wartości',
   appTitleText: 'Tekst tytułu',
@@ -949,7 +939,6 @@ export const pl = {
   appFnCountNumbers: 'Zlicz liczby',
   appFnMax: 'Maksimum',
   appFnMin: 'Minimum',
-  appFnCatRecentlyUsed: 'Ostatnio używane',
   appFnCatFinancial: 'Finansowe',
   appFnCatLogical: 'Logiczne',
   appFnCatText: 'Tekstowe',
@@ -1230,4 +1219,14 @@ export const pl = {
   appMenuPrint: 'Drukuj…',
   appMenuExportPdf: 'Eksportuj PDF…',
   appMenuExportCsv: 'Eksportuj CSV…',
+  appPaperLetter: 'Letter',
+  appPaperLegal: 'Legal',
+  appPaperTabloid: 'Tabloid',
+  appPaperExecutive: 'Executive',
+  appIconColorGray: 'Gray',
+  appIconColorBlue: 'Blue',
+  appIconColorOrange: 'Orange',
+  appIconColorGreen: 'Green',
+  appIconColorGold: 'Gold',
+  appIconColorDarkRed: 'Dark Red',
 } satisfies Record<keyof typeof zh, string>

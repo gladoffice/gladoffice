@@ -27,10 +27,6 @@ export interface ActiveCellEditor {
   endEditingAsync(save?: boolean): Promise<boolean>
 }
 
-export function pendingEditsForClose(journalSize: number, editorDirty: boolean): number {
-  return journalSize + (editorDirty ? 1 : 0)
-}
-
 export async function commitActiveCellEditor(
   editor: ActiveCellEditor | null | undefined,
 ): Promise<boolean> {
