@@ -24,6 +24,12 @@ export interface DocsHost extends EditorCapabilities {
   readonly initialFile: DocsOpenFile | null
   /** The document is loaded and can be captured; the returned function withdraws that. */
   ready(): () => void
+  /**
+   * The initial file settled: null once it loaded, else the message why it cannot open.
+   * With this callback a failed open stays a failure (the shell's failure panel); without
+   * it the editor falls back to a blank document.
+   */
+  initialOpened?(failure: string | null): void
   onDirty(dirty: boolean): void
   onTitle(title: string): void
   /** Ask the shell to Save or Save As; the shell then captures the document itself. */

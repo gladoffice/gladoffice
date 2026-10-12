@@ -6,8 +6,12 @@ This work remains provisional while production 6b acceptance is environment-bloc
 Filename extensions select docx/docm/dotx/dotm, txt, md/markdown or html/htm,
 case-insensitively. MIME metadata follows the extension. Conflicting OOXML main
 content types are rejected. Opening checks only `[Content_Types].xml`; the editor
-parses the body once, in its parse worker. Format, package and converter errors
-reach the shell in the UI language. Macros are opaque preserved parts, never executed.
+parses the body once, in its parse worker. A body that cannot be read (or a
+document too large to open) is an open failure: the editor mounts only once the
+initial file has loaded, and otherwise rejects with the message (for an unreadable
+body, `appDocsInvalidPackage`) for the tab's failure panel. It never falls back to a
+blank document bound to the file, so nothing can save over the original. Format,
+package and converter errors reach the shell in the UI language. Macros are opaque preserved parts, never executed.
 Templates retain their identity on open/save/recovery. Explicit copies get new IDs.
 Clean saves are exact; edited archives use the existing engine and retain macro
 payloads, relationships, main content types and unrelated parts.
@@ -91,6 +95,7 @@ Acceptance criteria:
 - `Docs OOXML families preserve main content types and macro parts after editing`
 - `Docs formats reject mismatched OOXML main content types`
 - `Docs formats validate a Word family from its content types without parsing the body`
+- `a Word file whose body cannot be read shows the open failure and never saves over the original`
 - `Docs saves a package without document relationships as a template`
 - `Docs text sessions preserve literal text, encoding, empty lines and edited reopen`
 - `Docs text sessions refuse unrepresentable edits without replacement bytes`
