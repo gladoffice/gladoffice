@@ -1,5 +1,4 @@
 // Modified by GladOffice.
-// Modified by GladOffice.
 import { Tooltip } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 import { Ribbon } from './components/ribbon/Ribbon';
