@@ -535,5 +535,5 @@ export const fr = {
   appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
   appDocsConversionFailed: 'The document could not be converted. Details: {details}',
   appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
-  appExportNoPages: 'The page preview has no pages to export.',
+  appExportNoPages: 'L’aperçu des pages ne contient aucune page à exporter.',
 } satisfies Record<keyof typeof zh, string>

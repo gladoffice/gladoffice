@@ -522,5 +522,5 @@ export const th = {
   appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
   appDocsConversionFailed: 'The document could not be converted. Details: {details}',
   appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
-  appExportNoPages: 'The page preview has no pages to export.',
+  appExportNoPages: 'ตัวอย่างหน้าไม่มีหน้าให้ส่งออก',
 } satisfies Record<keyof typeof zh, string>

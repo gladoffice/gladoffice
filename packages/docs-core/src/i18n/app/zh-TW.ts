@@ -510,5 +510,5 @@ export const zhTW = {
   appDocsInvalidPackage: 'This Word file is damaged or is not a Word file.',
   appDocsConversionFailed: 'The document could not be converted. Details: {details}',
   appDocsConverterBadOutput: 'The document converter did not return a usable {format} file.',
-  appExportNoPages: 'The page preview has no pages to export.',
+  appExportNoPages: '頁面預覽中沒有可匯出的頁面。',
 } satisfies Record<keyof typeof zh, string>
