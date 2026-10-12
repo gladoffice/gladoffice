@@ -7,6 +7,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import FontPicker from '../src/FontPicker.svelte'
 import { resetDeviceFonts } from '../src/device'
+import { serveOwnOrigin } from './helpers'
 
 beforeEach(() => resetDeviceFonts())
 afterEach(() => {
@@ -60,4 +61,24 @@ it('a host combobox drives the picker without its search box or focus', async ()
   expect(document.querySelector('.row.active')?.getAttribute('data-font-family')).toBe(
     families[1],
   )
+})
+
+it('a family the host keeps unloaded is listed and picked but never loaded', async () => {
+  const requested = serveOwnOrigin()
+  const picked = vi.fn()
+  render(FontPicker, { value: 'Lato', onPick: picked, loads: (family) => family !== 'Inter' })
+  const inter = await vi.waitFor(() => {
+    const row = document.querySelector<HTMLElement>('[data-font-family="Inter"]')
+    expect(row).not.toBeNull()
+    return row!
+  })
+  // its row shows its name in the UI font
+  expect(inter.querySelector<HTMLElement>('.name')!.style.fontFamily).toBe('')
+  inter.click()
+  expect(picked).toHaveBeenCalledWith('Inter')
+  // the rows around it load their previews; Inter does not
+  await vi.waitFor(() => expect(requested.some((url) => url.includes('/roboto/'))).toBe(true), {
+    timeout: 5000,
+  })
+  expect(requested.some((url) => url.includes('/inter/'))).toBe(false)
 })

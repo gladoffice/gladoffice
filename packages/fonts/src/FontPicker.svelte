@@ -41,6 +41,7 @@
     searchBox = true,
     query = $bindable(''),
     activeFamily,
+    loads = () => true,
   }: {
     /** the current family */
     value: string
@@ -61,6 +62,11 @@
     query?: string
     /** set by a host without the search box: the highlighted family */
     activeFamily?: string | null
+    /**
+     * Asked before the picker loads an GladOffice family (to preview or pick it); false
+     * leaves it unloaded and its row in the UI font. Docs keeps its calibrated families.
+     */
+    loads?: (family: string) => boolean
   } = $props()
 
   const ROW_HEIGHT = 34
@@ -136,9 +142,12 @@
   // passed on the way (each is a download and a stylesheet change)
   $effect(() => {
     const families = visible.flatMap(({ row }) =>
-      row.kind === 'font' && row.group === 'gladoffice' ? [row.family] : [],
+      row.kind === 'font' && row.group === 'gladoffice' && previewable(row.family) ? [row.family] : [],
     )
-    const timer = setTimeout(() => families.forEach(ensurePreviewFont), 150)
+    const timer = setTimeout(
+      () => families.filter((family) => loads(family)).forEach(ensurePreviewFont),
+      150,
+    )
     return () => clearTimeout(timer)
   })
 
@@ -193,7 +202,7 @@
   function choose(row: PickerRow): void {
     if (row.kind === 'list-all') listAll()
     else if (row.kind === 'font') {
-      void ensureFont(row.family)
+      if (row.group === 'gladoffice' && loads(row.family)) void ensureFont(row.family)
       onPick(row.family)
     }
   }
@@ -230,7 +239,7 @@
   /** The face a row previews: its own, except GladOffice families shipped whole and unavailable names. */
   function preview(row: PickerRow & { kind: 'font' }): string | undefined {
     if (row.group === 'device') return `${JSON.stringify(row.family)}, var(--font-ui)`
-    if (row.group === 'gladoffice' && previewable(row.family))
+    if (row.group === 'gladoffice' && previewable(row.family) && loads(row.family))
       return `${JSON.stringify(row.family)}, var(--font-ui)`
     return undefined
   }
