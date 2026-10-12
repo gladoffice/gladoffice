@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../engine/helpers/pdfium';
 import {
   currentDocumentBytes,
@@ -13,13 +13,14 @@ import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { setCjkFontSource, setFallbackFontSource } from '@/engine/text/config';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { serveOwnOrigin } from '../engine/helpers/ownOrigin';
+import { loadFontPackage, serveOwnOrigin } from '../engine/helpers/ownOrigin';
 import { ensureFamilyFont, familyFontFor, resetFallbackFonts } from '@/engine/fonts/fallback';
 import { extractPageText } from '@/engine/pdfium/text';
 
 const original = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
 
+beforeAll(loadFontPackage, 120_000);
 beforeEach(async () => {
   setFallbackFontSource({
     bytes: new Uint8Array(readFileSync('assets/fonts/NotoSans-Regular.ttf')),

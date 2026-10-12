@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../../engine/helpers/pdfium';
-import { repoFont, serveOwnOrigin } from '../../engine/helpers/ownOrigin';
+import { loadFontPackage, repoFont, serveOwnOrigin } from '../../engine/helpers/ownOrigin';
 import { makeFixture } from '../../engine/helpers/fixtures';
 import { resetDeviceFonts } from '@gladoffice/fonts/device';
 import { PdfDocument } from '@/engine/pdfium/document';
@@ -73,6 +73,7 @@ function grantDeviceFonts(faces: unknown[]): void {
   });
 }
 
+beforeAll(loadFontPackage, 120_000);
 beforeEach(() => {
   resetDeviceFonts();
   resetFallbackFonts();

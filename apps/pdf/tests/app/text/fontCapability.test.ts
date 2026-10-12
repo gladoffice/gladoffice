@@ -1,8 +1,8 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
-import { describe, expect, it, beforeEach, afterEach, vi } from 'vitest';
+import { describe, expect, it, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import '../../engine/helpers/pdfium';
-import { repoFont, serveOwnOrigin } from '../../engine/helpers/ownOrigin';
+import { loadFontPackage, repoFont, serveOwnOrigin } from '../../engine/helpers/ownOrigin';
 import {
   canToggleItalic,
   fallbackFamilyFor,
@@ -59,6 +59,7 @@ function stubQueryLocalFonts(fonts: DeviceFont[] | null): void {
   );
 }
 
+beforeAll(loadFontPackage, 120_000);
 beforeEach(() => {
   resetDeviceFonts();
   resetFallbackFonts();

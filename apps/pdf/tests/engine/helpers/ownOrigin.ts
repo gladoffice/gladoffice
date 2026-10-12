@@ -44,3 +44,12 @@ export function serveOwnOrigin(): string[] {
   });
   return requested;
 }
+
+/**
+ * Load the font package and its URL table (thousands of files Vitest transforms one by
+ * one) before the tests, so their own time is the subsetting.
+ */
+export async function loadFontPackage(): Promise<void> {
+  await import('@gladoffice/fonts');
+  await import('@gladoffice/fonts/urls');
+}
