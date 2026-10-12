@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import type {
-  AgentHostPort,
-  AgentSurface,
-  EditorContext,
-  OfficeFile,
-  Reply,
-} from '@gladoffice/platform'
+import type { AgentHostPort, AgentSurface, EditorContext, Reply } from '@gladoffice/platform'
 import type { HostedAgentSurface } from '@gladoffice/platform/agent-surface'
 import type { FrozenSelection } from './tools'
 
