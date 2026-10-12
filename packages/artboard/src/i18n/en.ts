@@ -496,6 +496,10 @@ export const en = {
   'Copy a style first': 'Copy a style first',
   'Page deleted': 'Page deleted',
   // ── export
+  'Exported. Not embedded, so other devices may show another font: {fonts}':
+    'Exported. Not embedded, so other devices may show another font: {fonts}',
+  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+    'Exported. Text in {fonts} is part of the page picture, not selectable text',
   pages: 'pages',
   template: 'template',
   // ── fonts

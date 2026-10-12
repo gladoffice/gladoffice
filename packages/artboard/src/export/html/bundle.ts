@@ -6,12 +6,7 @@ import { hasChart, loadChartRenderer } from '../../chart/render'
 import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { buildTimeline } from '../../animation/timeline'
-import {
-  collectFonts,
-  embeddedFontCss,
-  type EmbeddedFont,
-  type EmbeddedLicense,
-} from '../../fonts/embed'
+import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import { fillToCss } from '../../utils/fills'
 import { pageHeight } from '../../utils/pages'
@@ -68,7 +63,7 @@ function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: str
 export function buildHtmlFiles(
   source: ArtboardDocument,
   kind = resolveKind(source),
-  embedded: { fonts: EmbeddedFont[]; licenses: EmbeddedLicense[] } = { fonts: [], licenses: [] },
+  embedded: ExportFonts = { fonts: [], licenses: [], missing: [] },
 ): Map<string, string | Uint8Array> {
   const { doc, files: assets } = extractAssets(source)
   const files = new Map<string, string | Uint8Array>()
@@ -150,17 +145,22 @@ export function buildHtmlFiles(
   }
 
   if (withFonts) {
-    files.set(
-      'fonts/fonts.css',
-      `${embeddedFontCss(embedded.fonts, (f) => `${f.slug}/${f.file}`)}\n`,
-    )
-    for (const f of embedded.fonts) files.set(`fonts/${f.slug}/${f.file}`, f.bytes)
-    for (const l of embedded.licenses) files.set(`fonts/${l.slug}/${l.file}`, l.bytes)
+    files.set('fonts/fonts.css', `${embeddedFontCss(embedded.fonts, (f) => f.path)}\n`)
+    for (const f of embedded.fonts) files.set(`fonts/${f.path}`, f.bytes)
+    for (const l of embedded.licenses) files.set(`fonts/${l.path}`, l.bytes)
   }
   files.set('tokens.css', tokensCss(doc, colors, fonts))
   files.set(
     'README.md',
-    buildReadme({ doc, kind, pageFiles, colors, fonts, assets: [...assets.keys()] }),
+    buildReadme({
+      doc,
+      kind,
+      pageFiles,
+      colors,
+      fonts,
+      missingFonts: embedded.missing,
+      assets: [...assets.keys()],
+    }),
   )
   for (const [path, bytes] of assets) files.set(path, bytes)
   return files
@@ -190,11 +190,20 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
   return out
 }
 
-/** The HTML export as a zip file. */
-export async function exportHtml(doc: ArtboardDocument, kind = resolveKind(doc)): Promise<Blob> {
+/**
+ * The HTML export as a zip file. `onMissingFonts` hears the families it does not carry
+ * (docs/spec/fonts.md, Exports), for the export notice.
+ */
+export async function exportHtml(
+  doc: ArtboardDocument,
+  kind = resolveKind(doc),
+  { onMissingFonts }: { onMissingFonts?: (families: string[]) => void } = {},
+): Promise<Blob> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
   const ready = await inlineBlobImages(doc)
-  const files = buildHtmlFiles(ready, kind, await collectFonts(ready.pages))
+  const embedded = await collectFonts(ready.pages)
+  onMissingFonts?.(embedded.missing)
+  const files = buildHtmlFiles(ready, kind, embedded)
   const entries: Record<string, Uint8Array> = {}
   for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })

@@ -5,51 +5,88 @@ import {
   HOSTED,
   facesForWeight,
   familyFaces,
-  fontFaceRule,
   inRange,
+  sfntBytes,
   type HostedFace,
 } from '@gladoffice/fonts'
 import { allRuns, resolveStyle } from '../text/runs'
 import { toBase64 } from '../utils/base64'
+import { isDeckFont } from './deck-fonts'
+import { isGenericFamily } from './loader'
 
-/** A font file an export carries, with the rule that declares it. */
+/**
+ * The fonts an HTML or SVG export carries (docs/spec/fonts.md, Exports): the GladOffice
+ * fonts' WOFF2 files the text needs, and subsets of granted device fonts whose license
+ * allows embedding. The families it cannot carry are named in the export notice.
+ */
+
+export type FontMime = 'font/woff2' | 'font/ttf' | 'font/otf'
+
+/** A font file an export carries, with what its @font-face rule declares. */
 export interface EmbeddedFont {
   family: string
-  slug: string
-  file: string
-  face: HostedFace
+  /** where the file goes under `fonts/` in an HTML export */
+  path: string
+  /** the weights the file draws */
+  weight: [number, number]
   /** the face's unicode-range (absent for a whole face) */
   range?: string
+  mime: FontMime
   bytes: Uint8Array
 }
 
 /** A license file to ship next to the fonts of a family. */
 export interface EmbeddedLicense {
-  slug: string
-  file: string
+  /** where the file goes under `fonts/` */
+  path: string
   bytes: Uint8Array
 }
 
-/** Text and weights per family on the given pages (each run counts in its own font). */
-export function usage(pages: Page[]): Map<string, { weights: Set<number>; chars: Set<number> }> {
-  const out = new Map<string, { weights: Set<number>; chars: Set<number> }>()
-  const add = (family: string, weight: number, text: string) => {
-    if (!HOSTED[family]) return
+export interface ExportFonts {
+  fonts: EmbeddedFont[]
+  licenses: EmbeddedLicense[]
+  /** the families the export uses but does not carry, for its notice */
+  missing: string[]
+}
+
+/** The system emoji font draws emoji on purpose; it is never named as missing. */
+const SYSTEM_FONTS = new Set(['noto color emoji'])
+
+/** Whether a family is one the export should carry (not a generic or the system emoji font). */
+export const namedFamily = (family: string): boolean =>
+  !!family && !isGenericFamily(family) && !SYSTEM_FONTS.has(family.toLowerCase())
+
+/** The text a family draws at each weight. */
+export interface FamilyUsage {
+  weights: Set<number>
+  chars: Set<number>
+}
+
+/**
+ * Text and weights per family on the given pages (each run counts in its own font). A
+ * text box that changes case counts both cases, as the page may draw either.
+ */
+export function usage(pages: Page[]): Map<string, FamilyUsage> {
+  const out = new Map<string, FamilyUsage>()
+  const add = (family: string, weight: number, text: string, cased = false) => {
+    if (!namedFamily(family)) return
     let u = out.get(family)
     if (!u) out.set(family, (u = { weights: new Set(), chars: new Set() }))
     u.weights.add(weight)
-    for (const ch of text) u.chars.add(ch.codePointAt(0)!)
+    const all = cased ? `${text}${text.toUpperCase()}${text.toLowerCase()}` : text
+    for (const ch of all) u.chars.add(ch.codePointAt(0)!)
   }
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'text') {
+        const cased = !!el.textTransform && el.textTransform !== 'none'
         // plain text and list markers render in the base font
-        if (!el.paragraphs) add(el.fontFamily, el.fontWeight, el.text)
+        if (!el.paragraphs) add(el.fontFamily, el.fontWeight, el.text, cased)
         else if (el.listStyle && el.listStyle !== 'none')
           add(el.fontFamily, el.fontWeight, '•0123456789.')
         for (const run of el.paragraphs ? allRuns(el) : []) {
           const s = resolveStyle(el, run)
-          add(s.fontFamily, s.fontWeight, run.text)
+          add(s.fontFamily, s.fontWeight, run.text, cased)
         }
       }
       if (el.type === 'group') visit(el.children)
@@ -75,53 +112,105 @@ function rangeCovers(range: string, chars: Set<number>): boolean {
   return false
 }
 
-/**
- * The font files a set of pages needs: for every self-hosted family, the faces of the
- * weights used whose unicode-range covers the text. Files come from our own origin.
- */
-export async function collectFonts(
-  pages: Page[],
-): Promise<{ fonts: EmbeddedFont[]; licenses: EmbeddedLicense[] }> {
+/** The format a font file declares in its @font-face rule. */
+const FORMAT: Record<FontMime, string> = {
+  'font/woff2': 'woff2',
+  'font/ttf': 'truetype',
+  'font/otf': 'opentype',
+}
+
+/** A TrueType or OpenType (CFF) file, by its first four bytes. */
+const sfntMime = (bytes: Uint8Array): FontMime =>
+  String.fromCharCode(...bytes.subarray(0, 4)) === 'OTTO' ? 'font/otf' : 'font/ttf'
+
+async function fetchBytes(url: string | undefined): Promise<Uint8Array | null> {
+  if (!url) return null
+  try {
+    const res = await fetch(url)
+    return res.ok ? new Uint8Array(await res.arrayBuffer()) : null
+  } catch {
+    return null
+  }
+}
+
+/** An GladOffice family: the faces of the weights used whose unicode-range covers the text. */
+async function gladofficeFiles(family: string, u: FamilyUsage, out: ExportFonts): Promise<boolean> {
   const { fontFileUrl } = await import('@gladoffice/fonts/urls')
-  const fonts: EmbeddedFont[] = []
-  const licenses: EmbeddedLicense[] = []
-  // a font that cannot be read (offline, stale build) is left out; the export still works
-  const fetchBytes = async (url: string | undefined) => {
-    if (!url) return null
-    try {
-      const res = await fetch(url)
-      return res.ok ? new Uint8Array(await res.arrayBuffer()) : null
-    } catch {
-      return null
+  const info = HOSTED[family]
+  const list = await familyFaces(family)
+  if (!list) return false
+  const wanted = new Set<HostedFace>()
+  for (const w of u.weights) for (const f of facesForWeight(list.faces, w)) wanted.add(f)
+  const picked = [...wanted].filter(
+    (f) => f.r === undefined || rangeCovers(list.ranges[f.r], u.chars),
+  )
+  const got = await Promise.all(picked.map((f) => fetchBytes(fontFileUrl(info.slug, f.file))))
+  picked.forEach((face, i) => {
+    const bytes = got[i]
+    if (bytes)
+      out.fonts.push({
+        family,
+        path: `${info.slug}/${face.file}`,
+        weight: face.weight,
+        range: face.r === undefined ? undefined : list.ranges[face.r],
+        mime: 'font/woff2',
+        bytes,
+      })
+  })
+  const license = await fetchBytes(fontFileUrl(info.slug, info.licenseFile))
+  if (license && picked.length)
+    out.licenses.push({ path: `${info.slug}/${info.licenseFile}`, bytes: license })
+  return got.every(Boolean)
+}
+
+/**
+ * A device font: per weight, a subset of the installed face for the text (`sfntBytes`:
+ * only with access already granted, never past a license that forbids embedding).
+ */
+async function deviceFiles(family: string, u: FamilyUsage, out: ExportFonts): Promise<boolean> {
+  const text = String.fromCodePoint(...u.chars)
+  // an ASCII file name; a name in another script by its code points
+  const ascii = family
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  const slug = ascii || [...family].map((c) => c.codePointAt(0)!.toString(16)).join('-')
+  const files: EmbeddedFont[] = []
+  for (const weight of [...u.weights].sort((a, b) => a - b)) {
+    const result = await sfntBytes(family, weight, text)
+    if (!result.ok) return false
+    for (const [i, face] of result.faces.entries()) {
+      const mime = sfntMime(face.bytes)
+      const ext = mime === 'font/otf' ? 'otf' : 'ttf'
+      files.push({
+        family,
+        path: `device/${slug}-${weight}${i ? `-${i + 1}` : ''}.${ext}`,
+        weight: [weight, weight],
+        mime,
+        bytes: face.bytes,
+      })
     }
   }
+  out.fonts.push(...files)
+  return true
+}
+
+/**
+ * The font files a set of pages needs: the GladOffice fonts' files (from our own origin)
+ * and granted device fonts. A family it cannot carry (no access, a license that forbids
+ * embedding, a deck's own font, a file that cannot be read) is listed in `missing`; the
+ * export still works and keeps the name.
+ */
+export async function collectFonts(pages: Page[]): Promise<ExportFonts> {
+  const out: ExportFonts = { fonts: [], licenses: [], missing: [] }
   for (const [family, u] of usage(pages)) {
-    const info = HOSTED[family]
-    const list = await familyFaces(family)
-    if (!list) continue
-    const wanted = new Set<HostedFace>()
-    for (const w of u.weights) for (const f of facesForWeight(list.faces, w)) wanted.add(f)
-    const picked = [...wanted].filter(
-      (f) => f.r === undefined || rangeCovers(list.ranges[f.r], u.chars),
-    )
-    const got = await Promise.all(picked.map((f) => fetchBytes(fontFileUrl(info.slug, f.file))))
-    picked.forEach((face, i) => {
-      const bytes = got[i]
-      if (bytes)
-        fonts.push({
-          family,
-          slug: info.slug,
-          file: face.file,
-          face,
-          range: face.r === undefined ? undefined : list.ranges[face.r],
-          bytes,
-        })
-    })
-    const license = await fetchBytes(fontFileUrl(info.slug, info.licenseFile))
-    if (license && picked.length)
-      licenses.push({ slug: info.slug, file: info.licenseFile, bytes: license })
+    const carried = HOSTED[family]
+      ? await gladofficeFiles(family, u, out)
+      : !isDeckFont(family) && (await deviceFiles(family, u, out))
+    if (!carried) out.missing.push(family)
   }
-  return { fonts, licenses }
+  out.missing.sort((a, b) => a.localeCompare(b))
+  return out
 }
 
 /** @font-face rules for embedded fonts; `src` maps each font to its URL in the export. */
@@ -131,13 +220,14 @@ export function embeddedFontCss(
 ): string {
   return fonts
     .map((f) => {
-      const face = { ...f.face, r: f.range === undefined ? undefined : 0 }
-      return fontFaceRule(f.family, face, f.range === undefined ? [] : [f.range], src(f))
+      const [lo, hi] = f.weight
+      const range = f.range === undefined ? '' : `unicode-range:${f.range};`
+      return `@font-face{font-family:${JSON.stringify(f.family)};font-style:normal;font-weight:${lo === hi ? lo : `${lo} ${hi}`};font-display:swap;src:url(${JSON.stringify(src(f))}) format("${FORMAT[f.mime]}");${range}}`
     })
     .join('\n')
 }
 
-/** base64 data URL of a font file (stand-alone SVG export) */
-export function fontDataUrl(bytes: Uint8Array): string {
-  return `data:font/woff2;base64,${toBase64(bytes)}`
+/** A font file as a data URL with its own MIME type (stand-alone SVG export). */
+export function fontDataUrl(font: EmbeddedFont): string {
+  return `data:${font.mime};base64,${toBase64(font.bytes)}`
 }

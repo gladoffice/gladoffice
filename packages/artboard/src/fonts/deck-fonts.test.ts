@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { createText } from '../utils/factory'
 import { isDeckFont, registerDeckFonts, resetDeckFonts } from './deck-fonts'
 import { unavailableFamilies } from './loader'
-import { pdfFaces } from './pdf-faces'
+import { pdfFonts } from './pdf-faces'
 
 afterEach(() => resetDeckFonts())
 
@@ -79,11 +79,10 @@ describe('deck fonts', () => {
         },
       ],
     }
+    const calibri = { fontFamily: 'Calibri', fontWeight: '400', fontStyle: 'normal' } as never
     expect(await unavailableFamilies(doc)).toEqual(['TT Commons Pro'])
     // Calibri draws in Carlito, and its text becomes PDF text in that face
-    expect(
-      pdfFaces({ fontFamily: 'Calibri', fontWeight: '400', fontStyle: 'normal' } as never),
-    ).not.toEqual([])
+    expect((await pdfFonts(doc.pages)).choose(calibri)).not.toEqual([])
     await registerDeckFonts(
       [face('TT Commons Pro'), face('Calibri')],
       { add() {} },
@@ -92,8 +91,8 @@ describe('deck fonts', () => {
     expect(await unavailableFamilies(doc)).toEqual([])
     expect(isDeckFont('Calibri')).toBe(true)
     // the deck's own Calibri wins: its text stays in the page picture, in its own look
-    expect(
-      pdfFaces({ fontFamily: 'Calibri', fontWeight: '400', fontStyle: 'normal' } as never),
-    ).toEqual([])
+    const fonts = await pdfFonts(doc.pages)
+    expect(fonts.choose(calibri)).toEqual([])
+    expect(fonts.missing).toEqual(['Calibri', 'TT Commons Pro'])
   })
 })

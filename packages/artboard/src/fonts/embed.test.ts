@@ -1,10 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
-import { describe, expect, it } from 'vitest'
-import { createPage, createText } from '../utils/factory'
+// @vitest-environment jsdom
+// Fonts in the HTML and SVG exports (docs/spec/fonts.md, Exports).
+import { resetDeviceFonts } from '@gladoffice/fonts'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  fontData,
+  localFontAccess,
+  repoFont,
+  serveOwnOrigin,
+  withFsType,
+} from '../../../fonts/tests/helpers'
+import { buildHtmlFiles } from '../export/html/bundle'
+import { pageToSvg } from '../export/svg'
+import { createDocument, createPage, createText } from '../utils/factory'
 import { styleRange } from '../text/runs'
-import { usage } from './embed'
+import { collectFonts, usage } from './embed'
 
-describe('font embedding', () => {
+const carlito = repoFont('Carlito-Regular.ttf')
+
+beforeEach(() => {
+  serveOwnOrigin()
+  resetDeviceFonts()
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  Reflect.deleteProperty(window, 'queryLocalFonts')
+  Reflect.deleteProperty(navigator, 'permissions')
+})
+
+function design(...texts: [string, string][]) {
+  const doc = createDocument({ width: 800, height: 600 })
+  doc.pages[0]!.elements = texts.map(([fontFamily, text], i) =>
+    createText({ text, fontFamily, y: i * 100 }),
+  )
+  return doc
+}
+
+// WOFF2 decoding and the subsetter's wasm take seconds when the suite runs in parallel
+describe('font embedding', { timeout: 30_000 }, () => {
   it('fonts of every run are embedded', () => {
     const page = createPage()
     const el = createText({ text: 'Hello world', fontFamily: 'Inter', fontWeight: 400 })
@@ -16,5 +49,48 @@ describe('font embedding', () => {
     expect(String.fromCodePoint(...used.get('Lora')!.chars)).toBe('world')
     expect([...used.get('Inter')!.weights]).toEqual([400])
     expect(String.fromCodePoint(...used.get('Inter')!.chars)).toBe('Helo ')
+  })
+
+  it('HTML and SVG exports embed a granted device font whose license allows it', async () => {
+    localFontAccess([
+      fontData('Device Sans', 'Regular', 'CarlitoGO', carlito),
+      fontData('Locked Sans', 'Regular', 'CarlitoGO', withFsType(carlito, 0x0002)),
+    ])
+    const doc = design(['Device Sans', 'Hello'], ['Locked Sans', 'Hi'], ['sans-serif', 'x'])
+    const embedded = await collectFonts(doc.pages)
+    // the restricted face stays out and is named; a generic family never is
+    expect(embedded.missing).toEqual(['Locked Sans'])
+    expect(embedded.fonts.map((f) => [f.family, f.path, f.mime])).toEqual([
+      ['Device Sans', 'device/device-sans-400.ttf', 'font/ttf'],
+    ])
+    // a subset of the face for the text drawn, never the whole file
+    const [font] = embedded.fonts
+    expect([...font!.bytes.subarray(0, 4)]).toEqual([0, 1, 0, 0])
+    expect(font!.bytes.length).toBeLessThan(carlito.length / 4)
+
+    const files = buildHtmlFiles(doc, 'design', embedded)
+    const css = files.get('fonts/fonts.css') as string
+    expect(css).toContain('font-family:"Device Sans"')
+    expect(css).toContain('src:url("device/device-sans-400.ttf") format("truetype")')
+    expect(css).not.toContain('Locked Sans')
+    expect(files.get('fonts/device/device-sans-400.ttf')).toEqual(font!.bytes)
+    expect(files.get('README.md')).toMatch(/Locked Sans.*not in this export/)
+
+    const svg = pageToSvg(doc, 0, { fonts: embedded.fonts })
+    expect(svg).toContain('src:url("data:font/ttf;base64,')
+    expect(svg).toContain('format("truetype")')
+  })
+
+  it("an export without a font's bytes names the font in its notice", async () => {
+    // installed, but the user has not granted Local Font Access: no bytes, no prompt
+    const query = localFontAccess(
+      [fontData('Device Sans', 'Regular', 'CarlitoGO', carlito)],
+      'prompt',
+    )
+    const embedded = await collectFonts(design(['Device Sans', 'Hello'], ['Inter', 'Hi']).pages)
+    expect(embedded.missing).toEqual(['Device Sans'])
+    expect(embedded.fonts.every((f) => f.family === 'Inter' && f.mime === 'font/woff2')).toBe(true)
+    expect(embedded.fonts.length).toBeGreaterThan(0)
+    expect(query).not.toHaveBeenCalled()
   })
 })

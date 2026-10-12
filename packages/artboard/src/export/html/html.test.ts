@@ -161,14 +161,18 @@ describe('buildHtmlFiles', () => {
   it('deck: one index.html with every slide, the player and keyboard paging', () => {
     const font = {
       family: 'Inter',
-      slug: 'inter',
-      file: 'a.woff2',
-      face: { weight: [100, 900] as [number, number], file: 'a.woff2', sha256: '' },
+      path: 'inter/a.woff2',
+      weight: [100, 900] as [number, number],
       range: 'U+0000-00FF',
+      mime: 'font/woff2' as const,
       bytes: new Uint8Array([1]),
     }
-    const license = { slug: 'inter', file: 'OFL.txt', bytes: new Uint8Array([2]) }
-    const files = buildHtmlFiles(deck(), undefined, { fonts: [font], licenses: [license] })
+    const license = { path: 'inter/OFL.txt', bytes: new Uint8Array([2]) }
+    const files = buildHtmlFiles(deck(), undefined, {
+      fonts: [font],
+      licenses: [license],
+      missing: [],
+    })
     expect([...files.keys()].sort()).toEqual([
       'README.md',
       'fonts/fonts.css',

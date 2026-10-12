@@ -3,14 +3,18 @@
 // design starts from Home, and both save as .gladoffice files.
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
+import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
 import {
   closeActive,
+  dropFile,
   editor,
   fallbackFileApis,
   keepColorScheme,
   openFile,
   saveDownload,
 } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
 
 async function designReady(page: Page) {
   await expect(page.locator('iframe[data-editor-kind="design"]').last()).toBeVisible()
@@ -191,6 +195,82 @@ test('a design exports as PNG and JPG at its size, and copies as an image', asyn
     .locator('body')
     .evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => [...item.types]))
   expect(types).toContain('image/png')
+})
+
+/** Opens a design whose text uses these families (docs/spec/fonts.md, Exports). */
+async function fontDesign(page: Page, texts: [string, string][]) {
+  const doc = createDocument({ width: 1080, height: 1080 })
+  doc.pages[0]!.elements = texts.map(([fontFamily, text], i) =>
+    createText({ text, fontFamily, fontSize: 64, x: 80, y: 120 + i * 200, width: 900 }),
+  )
+  await dropFile(
+    page,
+    'Fonts.gladoffice',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await designReady(page)
+  await expect(frame.getByText(texts[0]![1]).first()).toBeVisible()
+  return frame
+}
+
+async function exportDesign(
+  page: Page,
+  frame: Awaited<ReturnType<typeof designReady>>,
+  format: 'PDF' | 'HTML' | 'SVG',
+  testInfo: import('@playwright/test').TestInfo,
+) {
+  await frame.locator('.gladoffice-file-menu-trigger').click()
+  await frame.getByRole('menuitem', { name: /^Export design/ }).click()
+  const dialog = frame.getByRole('dialog', { name: 'Export' })
+  await dialog.getByTitle(`Export as ${format}`).click()
+  const next = page.waitForEvent('download')
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+  const download = await next
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  await expect(dialog).toBeHidden()
+  return new Uint8Array(await readFile(path))
+}
+
+test('a PDF export writes GladOffice-font text as real text in that font', async ({
+  page,
+}, testInfo) => {
+  const frame = await fontDesign(page, [['Lora', 'Quarterly results']])
+  const bytes = await exportDesign(page, frame, 'PDF', testInfo)
+  expect(await independentlyReadPdfText(bytes)).toContain('Quarterly results')
+  const pdf = await PDFDocument.load(bytes)
+  const fonts = pdf.context
+    .enumerateIndirectObjects()
+    .flatMap(([, object]) =>
+      object instanceof PDFDict && object.get(PDFName.of('Type')) === PDFName.of('Font')
+        ? [String(object.get(PDFName.of('BaseFont')))]
+        : [],
+    )
+  expect(fonts.join(' ')).toMatch(/Lora/)
+  await expect(frame.getByText('Exported', { exact: true })).toBeVisible()
+})
+
+test("an export without a font's bytes names the font in its notice", async ({
+  page,
+}, testInfo) => {
+  // a family no machine has: no bytes to embed, no permission prompt
+  const frame = await fontDesign(page, [
+    ['GladOffice Missing Sans', 'Made elsewhere'],
+    ['Lora', 'Quarterly results'],
+  ])
+  await exportDesign(page, frame, 'PDF', testInfo)
+  await expect(
+    frame.getByText(
+      'Exported. Text in GladOffice Missing Sans is part of the page picture, not selectable text',
+    ),
+  ).toBeVisible()
+  await exportDesign(page, frame, 'HTML', testInfo)
+  await expect(
+    frame.getByText(
+      'Exported. Not embedded, so other devices may show another font: GladOffice Missing Sans',
+    ),
+  ).toBeVisible()
 })
 
 test('home lists the seven categories in order', async ({ page }) => {

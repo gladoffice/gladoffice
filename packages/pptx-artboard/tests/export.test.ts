@@ -97,6 +97,14 @@ describe('PPTX export', () => {
     expect(runs[3]!.letterSpacing).toBeCloseTo(3, 1)
   })
 
+  it('a device font is written by its name (docs/spec/fonts.md)', async () => {
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Device font' })
+    doc.pages[0]!.elements.push(createText({ text: 'Agenda', fontFamily: 'Segoe UI' }))
+    const opened = await openPptx((await exportPptx(doc)).bytes)
+    const text = opened.deck.slides[0]!.elements[0] as PptxText
+    expect(text.text!.paragraphs[0]!.runs[0]).toMatchObject({ fontFamily: 'Segoe UI' })
+  })
+
   it('backgrounds, pictures with their crop, and speaker notes', async () => {
     const doc = createDocument({ width: 1920, height: 1080, name: 'Mixed' })
     doc.pages[0]!.background = {

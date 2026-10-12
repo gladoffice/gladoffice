@@ -135,6 +135,10 @@
     exporting = true
     progress = null
     let saved = true
+    // the fonts the file does not carry (docs/spec/fonts.md, Exports), named in the notice
+    let missingFonts: string[] = []
+    let notice = ''
+    const onMissingFonts = (families: string[]) => (missingFonts = families)
     try {
       const name = safeFileName(doc.name)
       const pageIndex = editor.pageIndex
@@ -152,7 +156,8 @@
       } else if (format === 'html') {
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
-        saved = await save(await exportHtml(doc, kind), `${name}-html.zip`)
+        saved = await save(await exportHtml(doc, kind, { onMissingFonts }), `${name}-html.zip`)
+        notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'svg') {
         const [{ exportSvg }, { measureTextLines }] = await Promise.all([
           import('../../export/svg'),
@@ -160,8 +165,9 @@
         ])
         await fontsSettled()
         const pages = range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [pageIndex]
-        const blob = await exportSvg(doc, pages, { measure: measureTextLines })
+        const blob = await exportSvg(doc, pages, { measure: measureTextLines, onMissingFonts })
         saved = await save(blob, pages.length > 1 ? `${name}-svg.zip` : `${name}.svg`)
+        notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'gladoffice') {
         saved = await save(
           new Blob([serializeDoc(doc)], { type: 'application/vnd.gladoffice+json' }),
@@ -173,8 +179,10 @@
           scale: parseInt(scale, 10),
           onProgress: (done, total) =>
             (progress = t('Exporting page {n}/{total}…', { n: done, total })),
+          onMissingFonts,
         })
         saved = await save(blob, `${name}.pdf`)
+        notice = 'Exported. Text in {fonts} is part of the page picture, not selectable text'
       } else {
         const ext = format === 'jpeg' ? '.jpg' : '.png'
         const clear = transparent && format === 'png'
@@ -195,7 +203,10 @@
       }
       // a closed save dialog exports nothing: the dialog stays for another try
       if (!saved) return
-      toast(t('Exported'))
+      // one toast at a time: the notice is the "Exported" message itself
+      if (missingFonts.length && notice)
+        toast(t(notice, { fonts: missingFonts.join(', ') }), { duration: 8000 })
+      else toast(t('Exported'))
       close()
     } catch (err) {
       console.error(err)

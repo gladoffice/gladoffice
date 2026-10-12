@@ -60,6 +60,9 @@ export function documentFamilies(doc: { pages: Page[] }): Set<string> {
 
 const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui'])
 
+/** A CSS generic family: the browser's choice, never a font a document names. */
+export const isGenericFamily = (family: string): boolean => GENERIC.has(family.toLowerCase())
+
 /**
  * The families nothing on this machine draws: not a deck's own font, an GladOffice font, a
  * metric-compatible face, nor installed (probed without a prompt, or listed once Local
@@ -68,7 +71,7 @@ const GENERIC = new Set(['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy
  */
 export async function unavailableFamilies(doc: { pages: Page[] }): Promise<string[]> {
   const names = [...documentFamilies(doc)].filter(
-    (f) => f && !isDeckFont(f) && !HOSTED[f] && !hasOfficeFace(f) && !GENERIC.has(f.toLowerCase()),
+    (f) => f && !isDeckFont(f) && !HOSTED[f] && !hasOfficeFace(f) && !isGenericFamily(f),
   )
   if (!names.length) return []
   const [probed, granted] = await Promise.all([probeDeviceFonts(names), grantedDeviceFonts()])

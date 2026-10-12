@@ -652,7 +652,7 @@ export function pageToSvg(doc: ArtboardDocument, pageIndex: number, opts: SvgOpt
   const numbered = { ...opts, pageNumber: pageIndex + 1 }
   const body = page.elements.map((el) => elementSvg(el, defs, numbered)).join('\n')
   const style = opts.fonts?.length
-    ? `<style>\n${embeddedFontCss(opts.fonts, (f) => fontDataUrl(f.bytes))}\n</style>\n`
+    ? `<style>\n${embeddedFontCss(opts.fonts, fontDataUrl)}\n</style>\n`
     : ''
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${n(w)}" height="${n(h)}" viewBox="0 0 ${n(w)} ${n(h)}">
 <defs>
@@ -664,22 +664,34 @@ ${body}
 `
 }
 
-/** SVG of the chosen pages: one file, or a zip when there are several */
+/**
+ * SVG of the chosen pages: one file, or a zip when there are several. `onMissingFonts`
+ * hears the families it does not carry (docs/spec/fonts.md, Exports).
+ */
 export async function exportSvg(
   doc: ArtboardDocument,
   pageIndexes: number[],
-  opts: SvgOptions = {},
+  { onMissingFonts, ...opts }: SvgOptions & { onMissingFonts?: (families: string[]) => void } = {},
 ): Promise<Blob> {
   const ready = await inlineBlobImages(doc)
   if (pageIndexes.some((i) => hasChart(ready.pages[i]?.elements ?? []))) await loadChartRenderer()
+  const missing = new Set<string>()
   // each SVG stands alone: it carries the font files its own text needs
-  const page = async (i: number) =>
-    pageToSvg(ready, i, { ...opts, fonts: (await collectFonts([ready.pages[i]])).fonts })
-  if (pageIndexes.length === 1)
-    return new Blob([await page(pageIndexes[0])], { type: 'image/svg+xml' })
-  const slugs = pageSlugs(ready, { firstIsIndex: false })
-  const files: Record<string, Uint8Array> = {}
-  for (const i of pageIndexes)
-    files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(await page(i))
-  return new Blob([zipSync(files) as BlobPart], { type: 'application/zip' })
+  const page = async (i: number) => {
+    const embedded = await collectFonts([ready.pages[i]])
+    for (const family of embedded.missing) missing.add(family)
+    return pageToSvg(ready, i, { ...opts, fonts: embedded.fonts })
+  }
+  let blob: Blob
+  if (pageIndexes.length === 1) {
+    blob = new Blob([await page(pageIndexes[0])], { type: 'image/svg+xml' })
+  } else {
+    const slugs = pageSlugs(ready, { firstIsIndex: false })
+    const files: Record<string, Uint8Array> = {}
+    for (const i of pageIndexes)
+      files[`${String(i + 1).padStart(2, '0')}-${slugs[i]}.svg`] = strToU8(await page(i))
+    blob = new Blob([zipSync(files) as BlobPart], { type: 'application/zip' })
+  }
+  onMissingFonts?.([...missing].sort((a, b) => a.localeCompare(b)))
+  return blob
 }

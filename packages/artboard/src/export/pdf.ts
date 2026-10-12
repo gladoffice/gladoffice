@@ -3,7 +3,7 @@
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { withRenderedPage } from './rasterize'
 import { pageHeight } from '../utils/pages'
-import { pdfFaces } from '../fonts/pdf-faces'
+import { pdfFonts } from '../fonts/pdf-faces'
 
 /** PDF points per page px: 144 px to the inch, as PowerPoint's slides (pptx-artboard). */
 const PX_TO_PT = 0.5
@@ -12,8 +12,10 @@ const PX_TO_PT = 0.5
  * Export document pages as a multi-page PDF (docs/spec/parity/slides-replacement.md, row
  * 36). Each page is a picture of everything but its text, with the text drawn over it as
  * real PDF text in the faces it uses, subset (`@gladoffice/pdf-text`): selectable, searchable,
- * sharp. Text in a face the PDF cannot embed (the web fonts the app serves as WOFF2) stays
- * in the picture. Links on elements stay clickable.
+ * sharp. The faces are the GladOffice fonts and granted device fonts (`sfntBytes`), the
+ * metric-compatible faces of Office families and the Noto CJK fallback (fonts/pdf-faces.ts).
+ * Text in a font with no bytes stays in the picture; `onMissingFonts` hears those families
+ * (docs/spec/fonts.md, Exports). Links on elements stay clickable.
  */
 export async function exportPdf(
   doc: ArtboardDocument,
@@ -23,6 +25,8 @@ export async function exportPdf(
     /** picture scale, default 2 */
     scale?: number
     onProgress?: (done: number, total: number) => void
+    /** the families whose text stays in the page picture, for the export notice */
+    onMissingFonts?: (families: string[]) => void
   } = {},
 ): Promise<Blob> {
   // loaded only when someone exports
@@ -36,7 +40,9 @@ export async function exportPdf(
   )
   const pdf = await PDFDocument.create()
   pdf.registerFontkit(await text.loadFontkit())
-  const load = text.faceLoader()
+  const fonts = await pdfFonts(indexes.map((i) => doc.pages[i]!))
+  opts.onMissingFonts?.(fonts.missing)
+  const load = text.faceLoader(async (url) => fonts.bytes.get(url) ?? (await fetchFace(url)))
   const drawn = []
   let done = 0
   for (const i of indexes) {
@@ -48,7 +54,7 @@ export async function exportPdf(
       h,
       async (node) => {
         const links = linkBoxes(page, node)
-        const words = await text.readWords(node, pdfFaces, load)
+        const words = await text.readWords(node, fonts.choose, load)
         const svg = await domToForeignObjectSvg(node)
         return { words, jpeg: await text.pagePicture(node, svg, opts.scale ?? 2), links }
       },
@@ -88,6 +94,12 @@ export async function exportPdf(
   for (const { out, words } of drawn) await text.drawWords(out, words, PX_TO_PT, faces)
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
+}
+
+/** A face file of our own origin (the metric-compatible Office faces). */
+async function fetchFace(url: string): Promise<Uint8Array | null> {
+  const response = await fetch(new URL(url, document.baseURI))
+  return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }
 
 /** Elements that link to a web address, with their boxes on the rendered page (page px). */

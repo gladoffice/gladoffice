@@ -147,15 +147,27 @@ Acceptance:
 
 - **PNG/JPG** (Design, Slides): GladOffice fonts are inlined as now; device fonts draw
   from the machine, no bytes needed.
-- **HTML and SVG** (Design, Slides): GladOffice fonts are embedded as now. A device font
-  is embedded from `FontData.blob()` when access is granted and its license allows
-  embedding; otherwise the export keeps the name and a notice says the font was not
-  embedded.
+- **HTML and SVG** (Design, Slides): GladOffice fonts are embedded as now (the WOFF2 files
+  the text needs). A device font is embedded when access is granted and its license
+  allows embedding: `sfntBytes` reads `FontData.blob()` and cuts the face (also one
+  inside a collection, which `@font-face` cannot load) to the characters the export
+  draws, per weight used. The file is TrueType or OpenType, declared with its own
+  format and MIME type (`font/ttf`, `font/otf`; HTML: `fonts/device/`). Otherwise the
+  export keeps the name, and the export notice names the font. The fonts a deck
+  carries are not embedded either and are named too; the system emoji font and CSS
+  generic families never are. The HTML export's README marks the families it does not
+  carry.
 - **PDF** (Docs, Sheets, Design, Slides export, and the PDF editor): text in an GladOffice
   or embeddable device font is real, selectable text in a subset of that face. When no
   bytes are available (no access, a forbidding license, an unsupported browser), each
   exporter keeps its current fallback (Docs and Sheets: the metric-compatible face;
   Design: the page picture) and the export notice names the font.
+  - Design and Slides take the text per family and weight from the document before
+    the pages render, and ask `sfntBytes` once for each. An Office family uses the
+    device face when it gives bytes, else its metric-compatible face as before (no
+    notice). Upright faces only: italic text in an GladOffice or device font stays in the
+    page picture, as does text in a deck's own fonts (named in the notice).
+  - The notice is part of the "Exported" message, so it stays readable.
 - The CJK fallback in every PDF export uses the GladOffice Noto CJK families through
   `sfntBytes`, not a bundled TrueType file.
 

@@ -854,7 +854,9 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
   Templates use only GladOffice fonts, self-hosted in `packages/fonts` (written by
   `packages/templates/tools/fonts/fetch.mjs`). Static CJK families ship one whole file per weight, limited to their
   most used regular and bold weight; other weights render with the nearest one. Emoji
-  use the system font. HTML exports carry their font files; SVG exports embed them.
+  use the system font. HTML exports carry their font files; SVG exports embed them;
+  both carry a granted device font whose license allows it, and the export notice
+  names the fonts they cannot carry ([fonts.md](fonts.md), Exports).
 - **AI (with a key):**
   - "Describe a design" creates a document that follows the template JSON schema, and
     it is validated before it opens.

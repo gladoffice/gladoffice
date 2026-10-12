@@ -208,10 +208,10 @@ describe('pageToSvg', () => {
     d.pages[0].elements = [createText({ text: 'Hi', fontFamily: 'Inter' })]
     const font = {
       family: 'Inter',
-      slug: 'inter',
-      file: 'a.woff2',
-      face: { weight: [100, 900] as [number, number], file: 'a.woff2', sha256: '' },
+      path: 'inter/a.woff2',
+      weight: [100, 900] as [number, number],
       range: 'U+0000-00FF',
+      mime: 'font/woff2' as const,
       bytes: new Uint8Array([1, 2, 3]),
     }
     const svg = pageToSvg(d, 0, { fonts: [font] })

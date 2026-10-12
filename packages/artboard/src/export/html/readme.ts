@@ -19,6 +19,8 @@ export interface ReadmeInput {
   pageFiles: string[]
   colors: string[]
   fonts: { family: string; weights: number[] }[]
+  /** the families the export does not carry */
+  missingFonts?: string[]
   assets: string[]
 }
 
@@ -39,7 +41,15 @@ function walk(els: CanvasElement[], fn: (el: CanvasElement) => void) {
 }
 
 /** README.md: what the export is, its files, pages, links, design tokens and notes for whoever rebuilds it */
-export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: ReadmeInput): string {
+export function buildReadme({
+  doc,
+  kind,
+  pageFiles,
+  colors,
+  fonts,
+  missingFonts = [],
+  assets,
+}: ReadmeInput): string {
   const fileOf = new Map(doc.pages.map((p, i) => [p.id, pageFiles[i]]))
   const lines: string[] = []
   lines.push(`# ${doc.name}`, '')
@@ -100,9 +110,12 @@ export function buildReadme({ doc, kind, pageFiles, colors, fonts, assets }: Rea
 
   lines.push('## Colors', '')
   for (const [i, c] of colors.entries()) lines.push(`- \`${c}\` — \`var(--color-${i + 1})\``)
-  lines.push('', '## Fonts (Google Fonts)', '')
+  lines.push('', '## Fonts', '')
+  const missing = new Set(missingFonts)
   for (const [i, f] of fonts.entries())
-    lines.push(`- ${f.family} — weights ${f.weights.join(', ')} — \`var(--font-${i + 1})\``)
+    lines.push(
+      `- ${f.family} — weights ${f.weights.join(', ')} — \`var(--font-${i + 1})\`${missing.has(f.family) ? ' — not in this export: install it, or another font shows' : ''}`,
+    )
   lines.push('')
 
   lines.push('## Notes for developers and AI agents', '')

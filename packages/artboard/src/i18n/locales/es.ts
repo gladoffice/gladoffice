@@ -1337,4 +1337,9 @@ export default {
   Rounded: 'Rounded',
   Calligraphy: 'Calligraphy',
   Decorative: 'Decorative',
+  // ── export notices: English until translated (docs/spec/fonts.md, Exports)
+  'Exported. Not embedded, so other devices may show another font: {fonts}':
+    'Exported. Not embedded, so other devices may show another font: {fonts}',
+  'Exported. Text in {fonts} is part of the page picture, not selectable text':
+    'Exported. Text in {fonts} is part of the page picture, not selectable text',
 } satisfies Record<MessageKey, string>
