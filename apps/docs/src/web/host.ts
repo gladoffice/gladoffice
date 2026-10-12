@@ -39,6 +39,12 @@ export interface DocsZoteroHost {
 export interface DocsHost extends EditorCapabilities {
   /** The DOCX this tab opens; null starts a blank document. */
   readonly initialFile: DocsOpenFile | null
+  /**
+   * The initial file settled: null once it loaded, else the message why it cannot open.
+   * With this callback a failed open stays a failure (the shell's failure panel); without
+   * it the editor falls back to a blank document.
+   */
+  initialOpened?(failure: string | null): void
   /** The shell captures the document through this serializer when it saves. */
   register(serializer: () => Promise<DocsSerialization>): () => void
   onDirty(dirty: boolean): void

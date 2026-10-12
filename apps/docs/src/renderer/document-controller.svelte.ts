@@ -2955,11 +2955,34 @@ export function createDocumentController(options: DocumentControllerOptions) {
     return async (result: DocsOpenFile) => {
       bootHandledRef.current = true
       protectionActions.invalidate()
-      const outcome = await loadFileImpl(fileCtxRef.current, result)
+      // A host that takes the open's outcome shows a failure as a failed open: a blank
+      // document in its place would be bound to the file and could save over it.
+      const report = host.initialOpened?.bind(host)
+      let failure: string | null = null
+      let outcome: Awaited<ReturnType<typeof loadFileImpl>> = 'failed'
+      try {
+        outcome = await loadFileImpl(
+          fileCtxRef.current,
+          result,
+          report
+            ? {
+                onFailed: (message) => {
+                  failure = message
+                },
+              }
+            : undefined,
+        )
+      } finally {
+        if (report) {
+          const failed = outcome === 'failed' || outcome === 'canceled'
+          report(failed ? (failure ?? t('appDocsInvalidPackage')) : null)
+        }
+      }
       if (outcome === 'ok') await adoptOpenedBaseline()
-      // a failed open with no document yet (boot, or the open that superseded the
-      // boot open) must land on blank instead of the "Opening…" screen
-      if (outcome === 'failed' && !fileCtxRef.current.doc) await newFileImpl(fileCtxRef.current)
+      // without such a host, a failed open with no document yet (boot, or the open that
+      // superseded the boot open) must land on blank instead of the "Opening…" screen
+      if (!report && outcome === 'failed' && !fileCtxRef.current.doc)
+        await newFileImpl(fileCtxRef.current)
       return outcome
     }
   })
@@ -2983,11 +3006,12 @@ export function createDocumentController(options: DocumentControllerOptions) {
         .then(async (initial) => {
           if (disposed || editor.isDestroyed || bootHandledRef.current) return
           bootHandledRef.current = true
-          // A failed open (corrupt file etc.) falls back to a blank document —
-          // otherwise the tab shows "Opening…" forever with only a status-bar
-          // line explaining why (a GenOffice issue).
+          // A failed open (corrupt file etc.) is reported to the host, which fails the
+          // tab's open; a host that does not take it gets a blank document — otherwise
+          // the tab shows "Opening…" forever with only a status-bar line explaining why
+          // (a GenOffice issue).
           const outcome = initial ? await loadFile(initial) : 'canceled'
-          if (outcome === 'canceled') await resetFile()
+          if (outcome === 'canceled' && !(initial && host.initialOpened)) await resetFile()
         })
         // Open failures also land on a blank document, or the tab stays at "Opening…" forever
         .catch(() => {

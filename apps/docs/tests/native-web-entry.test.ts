@@ -1375,3 +1375,22 @@ it("Docs browser entry reports open and save failures in the user's language", a
   handle.dispose()
   await expect(handle.save()).rejects.toThrow('FR fermé')
 })
+
+it('a Word file whose body cannot be read shows the open failure and never saves over the original', async () => {
+  frenchStrings({ appDocsInvalidPackage: 'FR fichier endommagé' })
+  // valid content types pass the up-front check; the body fails in the editor's parse
+  const zip = await JSZip.loadAsync((await docx()).bytes)
+  zip.file('word/document.xml', '<not-closed')
+  const corrupt = { ...(await docx()), bytes: await zip.generateAsync({ type: 'uint8array' }) }
+  await expect(validateDocsFamily(corrupt.bytes, 'docx')).resolves.toBeUndefined()
+  const ctx = { ...context(corrupt), lang: 'fr' }
+  const target = document.body.appendChild(document.createElement('div'))
+  cleanups.push(() => target.remove())
+  // the shell's failure panel shows the rejection; no handle means nothing to save
+  await expect(mountEditor(target, ctx)).rejects.toThrow('FR fichier endommagé')
+  flushSync()
+  expect(target.querySelector('.tiptap')).toBeNull()
+  expect(bridge()?.editor?.isDestroyed ?? true).toBe(true)
+  expect(ctx.onDirty).not.toHaveBeenCalled()
+  expect(ctx.platform.files.save).not.toHaveBeenCalled()
+})

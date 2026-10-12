@@ -272,6 +272,13 @@ export async function mountEditor(
       else requestShellSave(saveAs)
     }
     let lastTitle = session.name
+    // The editor parses the initial Word file in its worker; the mount waits for that open
+    // to settle, so a body that cannot be read fails the open (the shell's failure panel)
+    // instead of leaving a blank document bound to the file, which could save over it.
+    let settleOpen: (failure: string | null) => void = () => {}
+    const initialOpen = new Promise<string | null>((resolve) => {
+      settleOpen = resolve
+    })
     const host: DocsHost = {
       initialFile:
         context.file && !textFile
@@ -282,6 +289,7 @@ export async function mountEditor(
               bytes: editingBytes!.slice(),
             }
           : null,
+      initialOpened: (failure) => settleOpen(failure),
       register(fn) {
         serializer = fn
         if (!markdown) loading = false
@@ -651,6 +659,18 @@ export async function mountEditor(
       flushSync()
       reportDirty(false)
       reportFormat(opened.diagnostics)
+    }
+    if (host.initialFile) {
+      if (disposed) throw closedError()
+      // no time limit: a large file may take long to parse, and closing the tab rejects
+      const failure = await new Promise<string | null>((resolve, reject) => {
+        const off = teardown.subscribe(() => reject(closedError()))
+        void initialOpen.then((value) => {
+          off()
+          resolve(value)
+        })
+      })
+      if (failure !== null) throw new Error(failure)
     }
     if (isDocsLegacy(sourceFormat) && importedDiagnostics.length) {
       await waitUntilReady()

@@ -308,8 +308,9 @@ function applyDocLayoutSettings(editor: Editor, parsed: ParsedDocFull): void {
 /**
  * 'ok' loaded; 'canceled' dialog dismissed / no editor; 'password' the password
  * prompt took over (App resumes via loadFile once decrypted); 'failed' parse or
- * load error — the boot path falls back to a blank document instead of leaving
- * the tab on "Opening…" forever.
+ * load error — the boot path reports it to the host as a failed open (or, with no
+ * host to take it, falls back to a blank document) instead of leaving the tab on
+ * "Opening…" forever.
  */
 export type LoadFileOutcome = 'ok' | 'canceled' | 'failed' | 'superseded'
 
@@ -383,13 +384,23 @@ function fileLifecycle(owner: object | null | undefined): FileLifecycle {
 export async function loadFile(
   ctx: FileActionContext,
   result: DocsOpenFile,
-  prepared?: { parsed: ParsedDocFull; isCurrent?: () => boolean },
+  prepared?: {
+    parsed?: ParsedDocFull
+    isCurrent?: () => boolean
+    /** Takes the failure message instead of the status line and toast (a failed tab open). */
+    onFailed?: (message: string) => void
+  },
 ): Promise<LoadFileOutcome> {
   if (!ctx.editor) return 'canceled'
   const isCurrent = () => prepared?.isCurrent?.() !== false
   if (!isCurrent()) return 'superseded'
   const lifecycle = fileLifecycle(ctx.editor)
   const generation = ++lifecycle.openGeneration
+  const fail = (message: string) => {
+    if (prepared?.onFailed) return prepared.onFailed(message)
+    ctx.setStatus(message)
+    showToast(message, 'error')
+  }
   try {
     const bytes = result.bytes
     // a 0-byte .docx (touch, failed download) is not a corrupt archive but an
@@ -408,9 +419,8 @@ export async function loadFile(
         blocks: parsed.blocks.length,
         chars: docTextLength(parsed.blocks),
       })
-      ctx.setStatus(msg)
-      showToast(msg, 'error')
-      // like a parse failure: a tab with no document falls back to a blank one
+      // like a parse failure: the open fails
+      fail(msg)
       return 'failed'
     }
     setLazyMediaHashes(parsed.extras.lazyMediaHashes)
@@ -531,9 +541,11 @@ export async function loadFile(
   } catch (err) {
     if (!isCurrent() || ctx.editor.isDestroyed || generation !== lifecycle.openGeneration)
       return 'superseded'
-    // visible failure: the status-bar line alone is easy to miss under the start screen
-    ctx.setStatus(t('appOpenFailed', { error: String(err) }))
-    showToast(t('appOpenFailed', { error: String(err) }), 'error')
+    // visible failure: the status-bar line alone is easy to miss under the start screen;
+    // a failed tab open shows the shell's failure panel, worded for the user
+    fail(
+      prepared?.onFailed ? t('appDocsInvalidPackage') : t('appOpenFailed', { error: String(err) }),
+    )
     return 'failed'
   }
 }
