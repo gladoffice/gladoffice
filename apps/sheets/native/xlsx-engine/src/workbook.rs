@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! Workbook-level parts: sheet declarations and relationships,
 //! `<dimension>` / sheet-view scans, the shared-string table and workbook
 //! defined names.
@@ -80,7 +82,7 @@ pub(crate) fn read_sheet_declarations(
 
 pub(crate) fn read_workbook_relationships(
     archive: &mut ZipArchive<File>,
-) -> Result<HashMap<String, String>, SidecarError> {
+) -> Result<HashMap<String, (String, bool)>, SidecarError> {
     let xml = read_zip_string(archive, "xl/_rels/workbook.xml.rels")?;
     let mut reader = Reader::from_str(&xml);
     let mut relationships = HashMap::new();
@@ -93,7 +95,9 @@ pub(crate) fn read_workbook_relationships(
                     attribute_value(&reader, &element, b"Id")?,
                     attribute_value(&reader, &element, b"Target")?,
                 ) {
-                    relationships.insert(id, target);
+                    let chart_sheet = attribute_value(&reader, &element, b"Type")?
+                        .is_some_and(|kind| kind.ends_with("/chartsheet"));
+                    relationships.insert(id, (target, chart_sheet));
                 }
             }
             Event::Eof => break,

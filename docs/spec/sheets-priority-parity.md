@@ -79,3 +79,26 @@ does not hold a batch at all: it collapses the history items its own writes
 pushed into one step after the run, and only when they are still the
 uninterrupted top of the stack (`leaves the undo batch free while it awaits
 recalculation`). An AI apply can therefore start in the dock during Goal Seek.
+
+## Chart sheets, draft input and localized numbers
+
+Imported chart sheets remain view-only: the worksheet operation gate rejects
+duplication and cell edits before the model or save journal changes. Workbook
+metadata actions (rename, move, hide and delete) remain available. A refusal must
+leave edits to ordinary worksheets savable and preserve the original chart parts.
+The native command gate applies the same restriction to paste, formatting and
+structural mutations. The shell protects actual text changes in an open cell or
+formula editor immediately; merely opening an editor remains clean.
+
+Goal Seek accepts the digits, decimal separator and sign emitted by the selected
+language's number formatter, including Arabic digits and direction marks.
+
+Acceptance criteria:
+
+- `refuses AI chart-sheet duplication and preserves chart parts when saving worksheet edits`
+- `refuses unsupported chart-sheet copies before emitting an XLSX`
+- `refuses AI chart-sheet cell writes without blocking save or undo of worksheet edits`
+- `refuses native chart-sheet writes and duplication before the model changes`
+- `an uncommitted Sheets cell draft marks the tab unsaved and protects reload`
+- `Goal Seek accepts a formatted Arabic target and saves the solved cells`
+- `reads back Arabic formatted numbers including negative values and grouping`

@@ -287,6 +287,8 @@ export const pl = {
   appPivotCellNoEdit:
     'Ta komórka jest częścią tabeli przestawnej — edycja nie jest jeszcze obsługiwana.',
   appChartSheetNoEdit: 'To jest arkusz wykresu — jego komórek nie można edytować.',
+  appChartSheetNoDuplicate:
+    'Nie można duplikować arkuszy wykresów. Zamiast tego zduplikuj arkusz źródłowy.',
   appAreaStreaming:
     'Ten obszar jest wciąż ładowany strumieniowo — spróbuj edytować ponownie za chwilę.',
   appFormulaRecordedPartial:

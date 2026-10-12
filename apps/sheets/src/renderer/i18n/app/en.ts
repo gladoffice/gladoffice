@@ -267,6 +267,8 @@ export const en = {
   appReadyInitial: 'Ready for a local, deterministic AI command.',
   appPivotCellNoEdit: 'This cell is part of a PivotTable — editing it is not supported yet.',
   appChartSheetNoEdit: 'This is a chart sheet — its cells cannot be edited.',
+  appChartSheetNoDuplicate:
+    'Chart sheets cannot be duplicated. Duplicate the source worksheet instead.',
   appAreaStreaming: 'That area is still streaming in — try editing it again in a moment.',
   appFormulaRecordedPartial:
     'Formula recorded — it saves to the file, but the on-screen result may be incomplete because this large workbook streams partially.',

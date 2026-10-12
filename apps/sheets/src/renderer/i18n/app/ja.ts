@@ -288,6 +288,8 @@ export const ja = {
   // Streaming load / edit gating
   appPivotCellNoEdit: 'このセルはピボットテーブルの一部です — 編集には未対応です。',
   appChartSheetNoEdit: 'これはグラフ シートです — セルは編集できません。',
+  appChartSheetNoDuplicate:
+    'グラフ シートは複製できません。代わりに元のワークシートを複製してください。',
   appAreaStreaming: 'この範囲はまだストリーミング読み込み中です — しばらくしてからお試しください。',
   appFormulaRecordedPartial:
     '数式を記録しました — ファイルには保存されますが、この大きなブックは部分的なストリーミング読み込みのため、画面上の結果は不完全な場合があります。',

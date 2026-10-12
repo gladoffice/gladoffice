@@ -290,6 +290,8 @@ export const es = {
   appReadyInitial: 'Listo para un comando de IA local y determinista.',
   appPivotCellNoEdit: 'Esta celda forma parte de una tabla dinámica — su edición aún no se admite.',
   appChartSheetNoEdit: 'Esta es una hoja de gráfico — sus celdas no se pueden editar.',
+  appChartSheetNoDuplicate:
+    'No se pueden duplicar las hojas de gráfico. Duplique la hoja de cálculo de origen en su lugar.',
   appAreaStreaming:
     'Esa área todavía se está cargando por streaming — inténtelo de nuevo en un momento.',
   appFormulaRecordedPartial:

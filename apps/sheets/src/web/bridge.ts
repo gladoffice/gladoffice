@@ -240,9 +240,29 @@ export async function createSheetsBridge(context: EditorContext) {
       sessionFor(request.sessionId)
       return client.readFormulaCells(request)
     },
-    recalcWorkbook: (request: any) => {
-      sessionFor(request.sessionId)
-      return client.recalcCells(request)
+    recalcWorkbook: async (request: Parameters<DesktopApi['recalcWorkbook']>[0]) => {
+      const session = sessionFor(request.sessionId)
+      type Cell = Awaited<ReturnType<DesktopApi['recalcWorkbook']>>['cells'][number]
+      const result = await client.recalcCells<{
+        cells: (Omit<Cell, 'sheetId'> & { sheet: string })[]
+      }>({
+        sessionId: request.sessionId,
+        edits: request.edits.map(({ sheetId, ...edit }) => ({
+          ...edit,
+          sheet: session.sheetNames.get(sheetId)!,
+        })),
+        reads: request.reads.map(({ sheetId, ...read }) => ({
+          ...read,
+          sheet: session.sheetNames.get(sheetId)!,
+        })),
+      })
+      const sheetIds = new Map([...session.sheetNames].map(([id, name]) => [name, id]))
+      return {
+        cells: result.cells.map(({ sheet, ...cell }) => ({
+          ...cell,
+          sheetId: sheetIds.get(sheet)!,
+        })),
+      }
     },
     readWorkbookMedia: (request: any) => {
       sessionFor(request.sessionId)

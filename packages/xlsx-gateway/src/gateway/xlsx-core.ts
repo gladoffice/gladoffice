@@ -783,7 +783,13 @@ export async function planCellEditsToXlsx(
       )
     }
     assertNoSheetScopedDefinedNames(await pkg.readText('xl/workbook.xml'), sourceSheetName)
-    let cloneXml = sanitizeClonedWorksheetXml(await pkg.readText(sourcePath))
+    const sourceXml = await pkg.readText(sourcePath)
+    if (/<(?:\w+:)?chartsheet[\s>/]/.test(sourceXml)) {
+      throw new SheetEditError(
+        `"${sourceSheetName}" is a chart sheet; duplicating chart sheets is not supported.`,
+      )
+    }
+    let cloneXml = sanitizeClonedWorksheetXml(sourceXml)
     const sourceRelsPath = sourcePath.replace(/^(xl\/worksheets\/)([^/]+)$/, '$1_rels/$2.rels')
     if (await pkg.has(sourceRelsPath)) {
       const rels = prepareClonedSheetRels(await pkg.readText(sourceRelsPath), sourceSheetName)

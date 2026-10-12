@@ -287,6 +287,8 @@ export const nl = {
   appPivotCellNoEdit:
     'Deze cel maakt deel uit van een draaitabel — bewerken wordt nog niet ondersteund.',
   appChartSheetNoEdit: 'Dit is een grafiekblad — de cellen ervan kunnen niet worden bewerkt.',
+  appChartSheetNoDuplicate:
+    'Grafiekbladen kunnen niet worden gedupliceerd. Dupliceer in plaats daarvan het bronwerkblad.',
   appAreaStreaming: 'Dat gebied wordt nog streamend geladen — probeer het zo opnieuw te bewerken.',
   appFormulaRecordedPartial:
     'Formule vastgelegd — wordt in het bestand opgeslagen, maar het resultaat op het scherm kan onvolledig zijn omdat deze grote werkmap gedeeltelijk streamend wordt geladen.',

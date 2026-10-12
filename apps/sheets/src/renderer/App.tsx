@@ -72,6 +72,8 @@ import { AiSelectionAsk } from './ai/AiSelectionAsk'
 
 import {
   CellValueType,
+  DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY,
+  DOCS_NORMAL_EDITOR_UNIT_ID_KEY,
   getNumfmtParseValueFilter,
   BooleanNumber,
   InterceptorEffectEnum,
@@ -1252,8 +1254,8 @@ export function App({
         setZoomPercent(Math.round(worksheet.getZoom() * 100))
       },
     )
-    // In-cell editor open/closed. Opening the editor is not an edit: only a
-    // committed change reaches the journal and marks the tab unsaved.
+    // Opening the editor is not an edit. Its text mutations below protect
+    // drafts before they reach the worksheet journal on commit.
     const editStartDisposable = runtime.univerAPI.addEvent(
       runtime.univerAPI.Event.SheetEditStarted,
       () => {
@@ -1355,6 +1357,18 @@ export function App({
         // options; they are derived state, never user edits.
         const options = event.options as { fromFormula?: boolean } | undefined
         if (options?.fromFormula) return
+        if (event.id === 'doc.mutation.rich-text-editing' && editingCellRef.current) {
+          const params = event.params as { unitId?: string; isSync?: boolean } | undefined
+          if (
+            !params?.isSync &&
+            (params?.unitId === DOCS_NORMAL_EDITOR_UNIT_ID_KEY ||
+              params?.unitId === DOCS_FORMULA_BAR_EDITOR_UNIT_ID_KEY)
+          ) {
+            setNeedsSave(true)
+            window.desktopApi?.notifyPendingEdits?.(1)
+          }
+          return
+        }
         // The copy finished (or failed); a stale source must not claim a
         // later, unrelated insert-sheet.
         if (event.id === COPY_SHEET_COMMAND) {
@@ -1841,6 +1855,45 @@ export function App({
       (event) => {
         const state = lazyWorkbookRef.current
         if (journalSuppression.active || !state) return
+        const options = event.options as { fromFormula?: boolean } | undefined
+        // Clipboard, formatting and autofill can dispatch mutations directly.
+        // Refuse chart-sheet writes before any model or journal change.
+        if (
+          !options?.fromFormula &&
+          (event.id === COPY_SHEET_COMMAND ||
+            event.id === SET_RANGE_VALUES_COMMAND ||
+            STRUCTURAL_EDIT_COMMAND_PATTERN.test(event.id) ||
+            (event.id.startsWith('sheet.mutation.') &&
+              !SHEET_LIFECYCLE_MUTATIONS.has(event.id) &&
+              event.id !== 'sheet.mutation.set-worksheet-row-auto-height') ||
+            DV_MUTATIONS.has(event.id))
+        ) {
+          const params = event.params as
+            | {
+                subUnitId?: string
+                from?: { subUnitId?: string }
+                to?: { subUnitId?: string }
+              }
+            | undefined
+          const sheetIds =
+            event.id === MOVE_RANGE_MUTATION
+              ? [params?.from?.subUnitId, params?.to?.subUnitId]
+              : [
+                  params?.subUnitId ??
+                    runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId(),
+                ]
+          if (state.file.sheets.some((sheet) => sheet.chartSheet && sheetIds.includes(sheet.id))) {
+            event.cancel = true
+            setMessage(
+              t(
+                event.id === COPY_SHEET_COMMAND
+                  ? 'appChartSheetNoDuplicate'
+                  : 'appChartSheetNoEdit',
+              ),
+            )
+            return
+          }
+        }
         if (event.id === SET_RANGE_VALUES_COMMAND || event.id === SET_RANGE_VALUES_MUTATION) {
           // Quadratic array-criteria formulas (distinct-count COUNTIF idioms
           // over 80k+ rows) freeze the main-thread formula engine for
@@ -1849,7 +1902,6 @@ export function App({
           // mutation id covers paste/autofill, which apply mutations directly.
           // Engine-derived mutations (result apply, reference rewrites) carry
           // fromFormula and only restate formulas that already passed.
-          const options = event.options as { fromFormula?: boolean } | undefined
           if (options?.fromFormula) return
           const params = event.params as
             { subUnitId?: string; value?: unknown; cellValue?: unknown } | undefined
@@ -1909,11 +1961,6 @@ export function App({
             (event.params as { subUnitId?: string } | undefined)?.subUnitId ??
             runtime.univerAPI.getActiveWorkbook()?.getActiveSheet()?.getSheetId()
           const sheet = state.file.sheets.find((candidate) => candidate.id === subUnitId)
-          if (sheet?.chartSheet) {
-            event.cancel = true
-            setMessage(t('appChartSheetNoEdit'))
-            return
-          }
           if (sheet && sheet.pivotRanges.length > 0) {
             event.cancel = true
             setMessage(t('appPivotSheetNoStructural'))

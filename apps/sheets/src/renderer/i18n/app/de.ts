@@ -291,6 +291,8 @@ export const de = {
   appPivotCellNoEdit:
     'Diese Zelle gehört zu einer PivotTable — ihre Bearbeitung wird noch nicht unterstützt.',
   appChartSheetNoEdit: 'Dies ist ein Diagrammblatt — seine Zellen können nicht bearbeitet werden.',
+  appChartSheetNoDuplicate:
+    'Diagrammblätter können nicht dupliziert werden. Duplizieren Sie stattdessen das Quellarbeitsblatt.',
   appAreaStreaming:
     'Dieser Bereich wird noch per Streaming geladen — versuchen Sie es gleich noch einmal.',
   appFormulaRecordedPartial:

@@ -313,5 +313,13 @@ describe.skipIf(!corpusDirs.length)('xlsx corpus', () => {
         .map((o) => ({ file: o.file, unchanged: o.unchanged, edited: o.edited })),
     })
     expect(outcomes.length + crashes.length + hangs.length).toBe(files.length)
+    expect.soft(crashes, 'Files that could not complete the round trip').toEqual([])
+    expect.soft(hangs, 'Files that timed out').toEqual([])
+    expect
+      .soft(
+        outcomes.filter((o) => o.unchanged.length || o.edited.length),
+        'Files with unedited or edited round-trip differences',
+      )
+      .toEqual([])
   })
 })

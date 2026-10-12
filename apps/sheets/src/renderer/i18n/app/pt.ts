@@ -292,6 +292,8 @@ export const pt = {
   appPivotCellNoEdit:
     'Esta célula faz parte de uma Tabela Dinâmica — a edição ainda não é suportada.',
   appChartSheetNoEdit: 'Esta é uma folha de gráfico — as suas células não podem ser editadas.',
+  appChartSheetNoDuplicate:
+    'Não é possível duplicar folhas de gráfico. Duplique a planilha de origem em vez disso.',
   appAreaStreaming:
     'Essa área ainda está sendo carregada por streaming — tente editar novamente em instantes.',
   appFormulaRecordedPartial:

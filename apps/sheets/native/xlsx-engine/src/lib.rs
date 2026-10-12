@@ -143,7 +143,7 @@ impl WorkbookSessions {
         let mut sheet_names = Vec::with_capacity(declarations.len());
 
         for declaration in declarations {
-            let target = relationships
+            let (target, chart_sheet) = relationships
                 .get(&declaration.relationship_id)
                 .ok_or_else(|| {
                     SidecarError::Workbook(format!(
@@ -228,7 +228,7 @@ impl WorkbookSessions {
             sheets.push(SheetMetadata {
                 id: id.clone(),
                 name: declaration.name,
-                chart_sheet: worksheet_path.starts_with("xl/chartsheets/"),
+                chart_sheet: *chart_sheet,
                 row_count,
                 column_count,
                 source_xml_bytes,

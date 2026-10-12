@@ -276,6 +276,7 @@ export const cs = {
   appPivotCellNoEdit:
     'Tato buňka je součástí kontingenční tabulky — její úprava zatím není podporována.',
   appChartSheetNoEdit: 'Toto je list grafu — jeho buňky nelze upravovat.',
+  appChartSheetNoDuplicate: 'Listy grafů nelze duplikovat. Místo toho duplikujte zdrojový list.',
   appAreaStreaming: 'Tato oblast se stále načítá — zkuste ji upravit za chvíli znovu.',
   appFormulaRecordedPartial:
     'Vzorec zaznamenán — uloží se do souboru, ale výsledek na obrazovce může být neúplný, protože se tento velký sešit načítá po částech.',

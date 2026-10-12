@@ -921,6 +921,16 @@ export function lazyGateFailure(
     !SHEET_PART_EXEMPT_OPS.has(operation.op)
   ) {
     const sheetMeta = state.file.sheets.find((sheet) => sheet.id === writeSheetId)
+    if (sheetMeta?.chartSheet) {
+      return {
+        reason:
+          operation.op === 'duplicate_sheet'
+            ? `Sheet "${sheetMeta.name}" is a chart sheet and cannot be duplicated. Duplicate its source worksheet instead.`
+            : `Sheet "${sheetMeta.name}" is a chart sheet and has no editable cells. Write to a worksheet instead.`,
+        messageKey:
+          operation.op === 'duplicate_sheet' ? 'appChartSheetNoDuplicate' : 'appChartSheetNoEdit',
+      }
+    }
     if (sheetMeta !== undefined && (sheetMeta.sourceXmlBytes ?? 0) > MAX_PATCH_ENTRY_BYTES) {
       return {
         reason:

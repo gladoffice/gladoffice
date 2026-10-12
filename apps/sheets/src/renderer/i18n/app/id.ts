@@ -275,6 +275,8 @@ export const id = {
   appReadyInitial: 'Siap untuk perintah AI lokal yang deterministik.',
   appPivotCellNoEdit: 'Sel ini bagian dari PivotTable — pengeditannya belum didukung.',
   appChartSheetNoEdit: 'Ini adalah lembar bagan — selnya tidak dapat diedit.',
+  appChartSheetNoDuplicate:
+    'Lembar bagan tidak dapat diduplikasi. Duplikasi lembar kerja sumber sebagai gantinya.',
   appAreaStreaming: 'Area itu masih dimuat secara streaming — coba lagi sebentar lagi.',
   appFormulaRecordedPartial:
     'Rumus direkam — akan disimpan ke file, tetapi hasil di layar mungkin tidak lengkap karena buku kerja besar ini dimuat sebagian secara streaming.',

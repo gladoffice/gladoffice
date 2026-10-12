@@ -303,6 +303,8 @@ export const fr = {
     "Cette cellule fait partie d'un tableau croisé dynamique — sa modification n'est pas encore prise en charge.",
   appChartSheetNoEdit:
     'Ceci est une feuille de graphique — ses cellules ne peuvent pas être modifiées.',
+  appChartSheetNoDuplicate:
+    'Les feuilles de graphique ne peuvent pas être dupliquées. Dupliquez plutôt la feuille de calcul source.',
   appAreaStreaming:
     'Cette zone est encore en cours de chargement en flux — réessayez dans un instant.',
   appFormulaRecordedPartial:

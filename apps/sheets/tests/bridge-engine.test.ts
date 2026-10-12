@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { Worker as NodeWorker } from 'node:worker_threads'
+import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { unzipSync } from 'fflate'
+import { createPlatform } from '@gladoffice/platform'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
+import { cellEditRefusal } from '../src/renderer/sheet-edit-guard'
+import { save, saveRequest } from './helpers/browser-save'
+
+const testDirectory = dirname(fileURLToPath(import.meta.url))
+
+/** Only the browser worker transport changes; every request runs the real WASM. */
+class BrowserWorker {
+  private readonly thread = new NodeWorker(join(testDirectory, 'helpers/xlsx-node-worker.mjs'))
+
+  addEventListener(type: string, listener: (event: unknown) => void) {
+    if (type === 'message') this.thread.on('message', (data) => listener({ data }))
+    else if (type === 'error') this.thread.on('error', (error) => listener(error))
+  }
+
+  postMessage(message: unknown) {
+    this.thread.postMessage(message)
+  }
+
+  terminate() {
+    void this.thread.terminate()
+  }
+}
+
+const client = new XlsxWorkerClient({
+  workerFactory: () => new BrowserWorker() as unknown as Worker,
+})
+const bridges: Awaited<ReturnType<typeof createSheetsBridge>>[] = []
+beforeAll(() => vi.stubGlobal('Worker', BrowserWorker))
+afterEach(() => {
+  bridges.splice(0).forEach((bridge) => bridge.dispose())
+})
+afterAll(() => {
+  client.dispose()
+  vi.unstubAllGlobals()
+})
+
+async function fixture(name: string) {
+  return new Uint8Array(await readFile(join(testDirectory, 'fixtures', name)))
+}
+
+async function open(bytes: Uint8Array, name: string) {
+  const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
+  return workbookMetadata(raw, { id: name, name, bytes })
+}
+
+it('a chart sheet at a custom package path refuses cell edits and survives saving', async () => {
+  const bytes = await fixture('custom-chart.xlsx')
+  const metadata = await open(bytes, 'custom-chart.xlsx')
+  const [chart, data] = metadata.sheets
+  expect(cellEditRefusal(chart!, 0, 0)).toBe('appChartSheetNoEdit')
+  expect(cellEditRefusal(data!, 0, 0)).toBeNull()
+  expect(metadata.visuals.find((visual) => visual.sheetId === chart!.id)?.kind).toBe('chart')
+
+  const { saved } = await save(
+    client,
+    bytes,
+    metadata,
+    saveRequest(metadata.sessionId, [
+      { sheetId: data!.id, row: 0, column: 0, writeValue: true, value: 12 },
+    ]),
+  )
+  const before = unzipSync(bytes)
+  const after = unzipSync(saved)
+  for (const part of [
+    'xl/charts/sheet1.xml',
+    'xl/charts/_rels/sheet1.xml.rels',
+    'xl/drawings/drawing1.xml',
+    'xl/charts/chart1.xml',
+  ])
+    expect(after[part], part).toEqual(before[part])
+  const reopened = await open(saved, 'edited.xlsx')
+  const result = await client.readRange<{ cells: { value: unknown }[] }>({
+    sessionId: reopened.sessionId,
+    sheetId: data!.id,
+    range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+  })
+  expect(result.cells.map((cell) => cell.value)).toEqual([12])
+  expect(reopened.sheets[0]!.chartSheet).toBe(true)
+  await client.close(metadata.sessionId)
+  await client.close(reopened.sessionId)
+})
+
+it('editing a large workbook returns recalculated values to the requested sheet', async () => {
+  const bytes = await fixture('fallback-60001-rows.xlsx')
+  const bridge = await createSheetsBridge({
+    file: { id: 'large', name: 'large.xlsx', bytes, mimeType: '', lastModified: 0 },
+    platform: createPlatform(),
+    lang: 'en',
+    onDirty: () => {},
+    onTitle: () => {},
+    exportFile: async () => false,
+  })
+  bridges.push(bridge)
+  const api = window.desktopApi
+  const metadata = (await api.selectWorkbook())!
+  const sheet = metadata.sheets[0]!
+  expect([sheet.rowCount, sheet.columnCount]).toEqual([60_001, 2])
+  const result = await api.recalcWorkbook({
+    sessionId: metadata.sessionId,
+    edits: [{ sheetId: sheet.id, row: 0, column: 0, input: '5' }],
+    reads: [{ sheetId: sheet.id, range: { startRow: 0, endRow: 0, startColumn: 1, endColumn: 1 } }],
+  })
+  expect(result.cells).toEqual([
+    expect.objectContaining({
+      sheetId: sheet.id,
+      row: 0,
+      column: 1,
+      formatted: '5',
+      number: 5,
+      isFormula: true,
+    }),
+  ])
+})
+
+it('an imported ods recalculates formulas after editing a precedent and saves the result', async () => {
+  const bytes = await client.convertWorkbook(await fixture('converted.ods'))
+  const metadata = await open(bytes, 'converted.xlsx')
+  const sheet = metadata.sheets[0]!
+  const reads = [
+    { sheet: sheet.name, range: { startRow: 0, endRow: 0, startColumn: 1, endColumn: 1 } },
+  ]
+  const formula = { sheet: sheet.name, row: 0, column: 1, input: '=A1*3' }
+  const initial = await client.recalcCells<{ cells: { number: number }[] }>({
+    sessionId: metadata.sessionId,
+    edits: [formula],
+    reads,
+  })
+  expect(initial.cells[0]!.number).toBe(6)
+  const result = await client.recalcCells<{ cells: { number: number }[] }>({
+    sessionId: metadata.sessionId,
+    edits: [formula, { sheet: sheet.name, row: 0, column: 0, input: '5' }],
+    reads,
+  })
+  expect(result.cells[0]!.number).toBe(15)
+  const request = saveRequest(metadata.sessionId, [
+    { sheetId: sheet.id, row: 0, column: 0, writeValue: true, value: 5 },
+    { sheetId: sheet.id, row: 0, column: 1, writeValue: true, value: null, formula: 'A1*3' },
+  ])
+  request.formulaValues = [{ sheetId: sheet.id, row: 0, column: 1, value: result.cells[0]!.number }]
+  const { saved } = await save(client, bytes, metadata, request)
+  const reopened = await open(saved, 'saved.xlsx')
+  const savedValues = await client.readRange<{ cells: { value: unknown; formula?: string }[] }>({
+    sessionId: reopened.sessionId,
+    sheetId: sheet.id,
+    range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 1 },
+  })
+  expect(savedValues.cells.map((cell) => [cell.value, cell.formula])).toEqual([
+    [5, undefined],
+    [15, '=A1*3'],
+  ])
+  await client.close(metadata.sessionId)
+  await client.close(reopened.sessionId)
+})
