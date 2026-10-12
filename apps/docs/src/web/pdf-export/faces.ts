@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The faces Docs' Export PDF embeds (docs/spec/docs-pdf-export.md, Faces): the app's
- * own TTF files, fetched from our origin only when a page needs them. The URLs are the
- * files Docs' @font-face rules, Sheets and the PDF editor already serve, so the build
- * ships one copy. A document family the app does not ship maps to its metric-compatible
- * face; the Docs aliases (`Carlito GO`, `Aptos GO`, `Segoe UI GO`, …) map with it.
+ * The faces Docs' Export PDF embeds (docs/spec/docs-pdf-export.md, Faces). The
+ * document's own families draw in their own subsets when the export has their bytes
+ * (GladOffice fonts, granted device fonts: export-fonts.ts). Every other family maps to a
+ * metric-compatible face: the app's own TTF files, fetched from our origin only when a
+ * page needs them (the files Docs' @font-face rules, Sheets and the PDF editor already
+ * serve, so the build ships one copy); the Docs aliases (`Carlito GO`, `Aptos GO`,
+ * `Segoe UI GO`, …) map with it. CJK text falls back to the GladOffice Noto Sans SC.
  */
 import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url'
@@ -26,8 +28,6 @@ import caladea from '../../renderer/fonts/Caladea-Regular.ttf?url'
 import caladeaBold from '../../renderer/fonts/Caladea-Bold.ttf?url'
 import caladeaItalic from '../../renderer/fonts/Caladea-Italic.ttf?url'
 import caladeaBoldItalic from '../../renderer/fonts/Caladea-BoldItalic.ttf?url'
-// Docs' own CJK faces are WOFF2 subsets, which hb-subset cannot read
-import notoSC from '@gladoffice/pdf/assets/fonts/NotoSansSC-Regular.ttf?url'
 import type { FaceChooser, FaceSource } from '@gladoffice/pdf-text'
 
 type Family = readonly [regular: string, bold: string, italic: string, boldItalic: string]
@@ -37,13 +37,11 @@ const SANS: Family = [sans, sansBold, sansItalic, sansBoldItalic]
 const SERIF: Family = [serif, serifBold, serifItalic, serifBoldItalic]
 const MONO: Family = [mono, monoBold, monoItalic, monoBoldItalic]
 const CALADEA: Family = [caladea, caladeaBold, caladeaItalic, caladeaBoldItalic]
-const CJK: Family = [notoSC, notoSC, notoSC, notoSC]
-
-/** The CJK face (Noto Sans SC), also standing in for Docs' WOFF2 CJK faces in page pictures. */
-export const CJK_FACE_URL = notoSC
+/** stands for the CJK fallback: the GladOffice Noto Sans SC subsets of the export */
+const CJK = 'cjk'
 
 /** A CSS family name → the face family that draws it (first match wins). */
-const FAMILIES: readonly [RegExp, Family][] = [
+const FAMILIES: readonly [RegExp, Family | typeof CJK][] = [
   [/^(calibri|carlito|aptos)/i, CARLITO],
   [/^(cambria|caladea)/i, CALADEA],
   [
@@ -58,23 +56,76 @@ const FAMILIES: readonly [RegExp, Family][] = [
   [/times|liberation serif|tinos|georgia|garamond|palatino|book antiqua|serif/i, SERIF],
 ]
 
+/** A face of the export; `substitutes` names the document family it draws in that family's place. */
+export interface ExportFace extends FaceSource {
+  substitutes?: string
+}
+
+/** What one export draws with besides the metric-compatible faces (export-fonts.ts). */
+export interface ExportFonts {
+  /** the document's own families' subsets, by `ownKey` */
+  own: ReadonlyMap<string, readonly FaceSource[]>
+  /** the CJK fallback: subsets of the GladOffice Noto Sans SC */
+  cjk: readonly FaceSource[]
+  /** the families the document names, lowercased */
+  documentFamilies: ReadonlySet<string>
+}
+
+export const NO_EXPORT_FONTS: ExportFonts = { own: new Map(), cjk: [], documentFamilies: new Set() }
+
+/** A CSS family name without its quotes. */
+export const cleanFamily = (name: string) => name.trim().replace(/^["']|["']$/g, '')
+
+/** The style a computed style draws: bold from 600, italic or oblique. */
+export function drawnStyle(style: CSSStyleDeclaration): { bold: boolean; italic: boolean } {
+  return {
+    bold: Number(style.fontWeight) >= 600 || style.fontWeight === 'bold',
+    italic: style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique'),
+  }
+}
+
+/** The key of a document family's own subsets at a style. */
+export const ownKey = (family: string, bold: boolean, italic: boolean) =>
+  `${family.toLowerCase()}|${bold ? 'b' : ''}${italic ? 'i' : ''}`
+
 const pick = (family: Family, bold: boolean, italic: boolean): FaceSource => ({
   url: family[(bold ? 1 : 0) + (italic ? 2 : 0)]!,
-  bold: bold && family !== CJK,
-  italic: italic && family !== CJK,
+  bold,
+  italic,
 })
 
-/** The faces to try for a computed style: its families in order, then Carlito, Liberation Sans and Noto Sans SC. */
-export const chooseFaces: FaceChooser = (style) => {
-  const bold = Number(style.fontWeight) >= 600 || style.fontWeight === 'bold'
-  const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
-  const families: Family[] = []
-  for (const name of style.fontFamily.split(',')) {
-    const clean = name.trim().replace(/^["']|["']$/g, '')
-    const family = FAMILIES.find(([pattern]) => pattern.test(clean))?.[1]
-    if (family && !families.includes(family)) families.push(family)
+/**
+ * The faces to try for a computed style (docs/spec/docs-pdf-export.md, Faces): each
+ * family in order, as its own subsets when the export has them, else its
+ * metric-compatible face; then Carlito, Liberation Sans and the CJK fallback. A face
+ * standing in for a document family that has no bytes says so (`substitutes`).
+ */
+export function faceChooser(fonts: ExportFonts): FaceChooser {
+  return (style) => {
+    const { bold, italic } = drawnStyle(style)
+    const out: ExportFace[] = []
+    const used = new Set<Family | typeof CJK>()
+    let missing: string | undefined
+    const add = (family: Family | typeof CJK) => {
+      if (used.has(family)) return
+      used.add(family)
+      const faces = family === CJK ? fonts.cjk : [pick(family, bold, italic)]
+      for (const face of faces) out.push(missing ? { ...face, substitutes: missing } : face)
+    }
+    for (const raw of style.fontFamily.split(',')) {
+      const name = cleanFamily(raw)
+      const own = fonts.own.get(ownKey(name, bold, italic))
+      if (own) {
+        // the browser drew this family itself: later faces stand in for nothing
+        missing = undefined
+        out.push(...own)
+        continue
+      }
+      if (fonts.documentFamilies.has(name.toLowerCase())) missing = name
+      const family = FAMILIES.find(([pattern]) => pattern.test(name))?.[1]
+      if (family) add(family)
+    }
+    for (const fallback of [CARLITO, SANS, CJK] as const) add(fallback)
+    return out
   }
-  for (const fallback of [CARLITO, SANS, CJK])
-    if (!families.includes(fallback)) families.push(fallback)
-  return families.map((family) => pick(family, bold, italic))
 }

@@ -96,6 +96,7 @@ export const zhTW = {
   appExportedHtml: '已匯出 HTML: {path}',
   appExportedPdfMixed: '已匯出 PDF: {path}(混合紙張,{n} 組已按頁合併)',
   appExportPdfCanceled: '已取消匯出 PDF',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: '已取消匯出 HTML',
   appExportingImages: '正在匯出圖片…',
   appExportImagesProgress: '正在匯出 {count} 張圖片…',

@@ -29,6 +29,7 @@ const fontkit =
 
 const FIRST = 'Alpha opens the landscape section'
 const CJK = '中文导出测试'
+const GLADOFFICE = 'Lato draws this line'
 const LAST = 'Omega closes the portrait section'
 const LINK = 'https://example.com/gladoffice'
 
@@ -61,6 +62,8 @@ const run = (text: string, fonts = '') =>
   `<w:r><w:rPr>${fonts}</w:rPr><w:t xml:space="preserve">${text}</w:t></w:r>`
 const calibri = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="SimSun"/>'
 const times = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'
+// an GladOffice font (docs/spec/fonts.md): embedded as itself
+const lato = '<w:rFonts w:ascii="Lato" w:hAnsi="Lato"/>'
 // a 2 × 1 inch red picture
 const picture =
   '<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">' +
@@ -79,6 +82,7 @@ async function openSections(page: Page): Promise<FrameLocator> {
       `<w:p>${run(FIRST, calibri)}</w:p>` +
       `<w:p><w:hyperlink r:id="rIdLink">${run('Visit the example site', calibri)}</w:hyperlink></w:p>` +
       `<w:p>${run(CJK, calibri)}</w:p>` +
+      `<w:p>${run(GLADOFFICE, lato)}</w:p>` +
       picture +
       '<w:p><w:pPr><w:sectPr><w:pgSz w:w="15840" w:h="12240" w:orient="landscape"/>' +
       '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>' +
@@ -220,13 +224,18 @@ test.describe('with downloads', () => {
     const text = await independentlyReadPdfText(bytes)
     expect(text).toContain(FIRST)
     expect(text).toContain(CJK)
+    expect(text).toContain(GLADOFFICE)
     expect(text).toContain(LAST)
     expect(text.indexOf(FIRST)).toBeLessThan(text.indexOf(LAST))
 
     // fonts embedded (subset), every drawn character with an outline
     const fonts = embeddedFonts(pdf)
     expect(fonts.length).toBeGreaterThanOrEqual(2)
-    expectOutlines(fonts, FIRST + CJK + LAST)
+    expectOutlines(fonts, FIRST + CJK + GLADOFFICE + LAST)
+    // the GladOffice font is embedded as itself, the CJK text in the GladOffice Noto Sans SC
+    const names = fonts.map((font) => fontkit.create(font).familyName)
+    expect(names).toContain('Lato')
+    expect(names.some((name) => name.startsWith('Noto Sans SC'))).toBe(true)
     // a subset of the 10 MB CJK face, not all of it
     expect(bytes.length).toBeLessThan(3_000_000)
 
@@ -240,6 +249,9 @@ test.describe('with downloads', () => {
     expect(linkUris(pdf.getPage(0))).toEqual([LINK])
 
     await expect(frame.locator('.status-msg')).toContainText('Sections.pdf')
+    // the fonts drawn in a similar face for want of their bytes are named (no Local Font Access)
+    await expect(frame.locator('.status-msg')).toContainText('Calibri')
+    await expect(frame.locator('.status-msg')).not.toContainText('Lato')
     await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
   })
 

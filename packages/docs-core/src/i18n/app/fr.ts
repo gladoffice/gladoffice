@@ -103,6 +103,7 @@ export const fr = {
   appExportedPdfMixed:
     'PDF exporté : {path} (formats de papier mixtes, {n} groupes fusionnés par page)',
   appExportPdfCanceled: 'Exportation PDF annulée',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: 'Exportation HTML annulée',
   appExportingImages: 'Exportation des images…',
   appExportImagesProgress: 'Exportation de {count} images…',

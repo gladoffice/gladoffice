@@ -100,6 +100,7 @@ export const cs = {
   appExportedPdfMixed:
     'PDF exportováno: {path} (různé velikosti papíru, {n} skupin sloučeno podle stránek)',
   appExportPdfCanceled: 'Export PDF zrušen',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: 'Export HTML zrušen',
   appExportingImages: 'Exportují se obrázky…',
   appExportImagesProgress: 'Exportuje se {count} obrázků…',

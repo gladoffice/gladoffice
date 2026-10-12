@@ -15,12 +15,17 @@ import type { Lang } from '@gladoffice/i18n'
 
 const BY_NAME = new Map(Object.keys(HOSTED).map((family) => [family.toLowerCase(), family]))
 
+/** The GladOffice family of this name (CSS matches names in any case), or null. */
+export function hostedFamily(name: string): string | null {
+  return BY_NAME.get(name.trim().toLowerCase()) ?? null
+}
+
 /**
- * The GladOffice family Docs draws for a font name (CSS matches names in any case), or
- * null: not an GladOffice font, or a family Docs draws with a calibrated stand-in.
+ * The GladOffice family Docs draws for a font name, or null: not an GladOffice font, or a
+ * family Docs draws with a calibrated stand-in.
  */
 export function gladofficeFamily(name: string): string | null {
-  const family = BY_NAME.get(name.trim().toLowerCase())
+  const family = hostedFamily(name)
   return family && !hasCalibratedAlias(family) ? family : null
 }
 

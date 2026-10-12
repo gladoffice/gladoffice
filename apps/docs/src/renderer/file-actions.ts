@@ -89,7 +89,7 @@ import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
 import { adoptEmbeddedFonts } from './embedded-fonts'
-import { loadGladOfficeFonts, gladofficeFamily } from './gladoffice-fonts'
+import { documentFonts, loadGladOfficeFonts, gladofficeFamily } from './gladoffice-fonts'
 import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
 import { buildStandaloneHtml } from './html-export'
@@ -808,7 +808,12 @@ async function exportPreviewPdf(
   const name = `${fileStem(fileName)}.pdf`
   try {
     const { renderSheets } = await import('../web/pdf-export/render')
-    const bytes = await renderSheets(sheets, isCurrent)
+    const fonts = ctx.editor ? documentFonts(ctx.editor) : []
+    const { bytes, substituted } = await renderSheets(sheets, isCurrent, fonts)
+    // the fonts drawn in a similar face for want of their bytes (docs/spec/fonts.md, Exports)
+    const notice = substituted.length
+      ? ` ${t('appExportPdfFontsSubstituted', { fonts: substituted.join(', ') })}`
+      : ''
     // closed or replaced while rendering: nothing to report to another document
     if (!owned()) return false
     if (!isCurrent()) {
@@ -823,9 +828,9 @@ async function exportPreviewPdf(
     if (!owned()) return false
     ctx.setStatus(
       ok
-        ? groups > 1
-          ? t('appExportedPdfMixed', { path: name, n: groups })
-          : t('appExportedPdf', { path: name })
+        ? (groups > 1
+            ? t('appExportedPdfMixed', { path: name, n: groups })
+            : t('appExportedPdf', { path: name })) + notice
         : t('appExportPdfCanceled'),
     )
     return ok

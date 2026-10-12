@@ -98,6 +98,7 @@ export const vi = {
   appExportedHtml: 'Đã xuất HTML: {path}',
   appExportedPdfMixed: 'Đã xuất PDF: {path} (nhiều khổ giấy, đã gộp {n} nhóm theo trang)',
   appExportPdfCanceled: 'Đã hủy xuất PDF',
+  appExportPdfFontsSubstituted: 'Not embedded, drawn in a similar font: {fonts}',
   appExportHtmlCanceled: 'Đã hủy xuất HTML',
   appExportingImages: 'Đang xuất hình ảnh…',
   appExportImagesProgress: 'Đang xuất {count} hình ảnh…',
