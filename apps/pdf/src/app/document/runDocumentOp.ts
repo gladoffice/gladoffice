@@ -129,11 +129,19 @@ function acknowledgeCommit(
   }
 }
 
-/** Apply `op` to the open document and commit the result. */
-export async function runDocumentOp(
+/**
+ * The shared pipeline: flush pending edits, make new bytes from the current ones and
+ * install them with one history entry. Unchanged bytes commit nothing.
+ */
+async function commitOp(
   label: string,
-  op: (doc: PdfDocument) => void | Promise<void>,
-  opts: DocumentOpOptions = {},
+  guard: DocumentOpGuard,
+  produce: (
+    before: Uint8Array,
+    assertCurrent: () => void,
+    password: string | undefined,
+  ) => Promise<Uint8Array>,
+  password?: string | null,
 ): Promise<boolean> {
   if (blocked()) return false;
   running = true;
@@ -141,35 +149,23 @@ export async function runDocumentOp(
     return await withBusy(label, async () => {
       const st = useDocumentStore.getState();
       if (!st.doc || !st.file) return false;
-      const assertCurrent = captureDocumentOp(opts);
+      const assertCurrent = captureDocumentOp(guard);
       assertCurrent();
       const before = await currentDocumentBytes();
       if (!before) return false;
       assertCurrent();
-      const doc = await PdfDocument.open(before, st.password);
-      let after: Uint8Array;
-      try {
-        assertCurrent();
-        await op(doc);
-        assertCurrent();
-        after = opts.save ? opts.save(doc) : saveDocument(doc);
-      } finally {
-        doc.dispose();
-      }
+      const after = await produce(before, assertCurrent, st.password);
       assertCurrent();
+      if (after === before) return true;
       const committed = await useDocumentStore
         .getState()
-        .replaceBytes(after, opts.password, assertCurrent, (document) => {
-          acknowledgeCommit(label, before, after, document, opts, st.sourceGeneration);
+        .replaceBytes(after, password, assertCurrent, (document) => {
+          acknowledgeCommit(label, before, after, document, guard, st.sourceGeneration);
         });
       const current = useDocumentStore.getState();
-      if (
-        !committed ||
-        current.doc !== committed ||
-        current.sourceGeneration !== st.sourceGeneration
-      )
-        return false;
-      return true;
+      return (
+        !!committed && current.doc === committed && current.sourceGeneration === st.sourceGeneration
+      );
     });
   } catch (e) {
     if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
@@ -181,48 +177,37 @@ export async function runDocumentOp(
   }
 }
 
+/** Apply `op` to the open document and commit the result. */
+export function runDocumentOp(
+  label: string,
+  op: (doc: PdfDocument) => void | Promise<void>,
+  opts: DocumentOpOptions = {},
+): Promise<boolean> {
+  return commitOp(
+    label,
+    opts,
+    async (before, assertCurrent, password) => {
+      const doc = await PdfDocument.open(before, password);
+      try {
+        assertCurrent();
+        await op(doc);
+        assertCurrent();
+        return opts.save ? opts.save(doc) : saveDocument(doc);
+      } finally {
+        doc.dispose();
+      }
+    },
+    opts.password,
+  );
+}
+
 /** Apply a bytes → bytes transformation (e.g. page reorder) and commit. */
-export async function runBytesOp(
+export function runBytesOp(
   label: string,
   op: (bytes: Uint8Array) => Promise<Uint8Array>,
   opts: DocumentOpGuard = {},
 ): Promise<boolean> {
-  if (blocked()) return false;
-  running = true;
-  try {
-    return await withBusy(label, async () => {
-      const st = useDocumentStore.getState();
-      if (!st.doc || !st.file) return false;
-      const assertCurrent = captureDocumentOp(opts);
-      assertCurrent();
-      const before = await currentDocumentBytes();
-      if (!before) return false;
-      assertCurrent();
-      const after = await op(before);
-      assertCurrent();
-      if (after === before) return true;
-      const committed = await useDocumentStore
-        .getState()
-        .replaceBytes(after, undefined, assertCurrent, (document) => {
-          acknowledgeCommit(label, before, after, document, opts, st.sourceGeneration);
-        });
-      const current = useDocumentStore.getState();
-      if (
-        !committed ||
-        current.doc !== committed ||
-        current.sourceGeneration !== st.sourceGeneration
-      )
-        return false;
-      return true;
-    });
-  } catch (e) {
-    if (e instanceof DocumentOpCommittedError || e instanceof DocumentOpRefused) throw e;
-    if (!(e instanceof DocumentOpCancelled))
-      useUiStore.getState().showError(t('dialogs.error.title'), errorMessage(e));
-    return false;
-  } finally {
-    running = false;
-  }
+  return commitOp(label, opts, (before) => op(before));
 }
 
 /**
