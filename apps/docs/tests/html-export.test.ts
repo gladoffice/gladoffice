@@ -45,6 +45,15 @@ describe('buildStandaloneHtml', () => {
     expect(out).toMatch(/^<!DOCTYPE html>/)
   })
 
+  it('Docs HTML export writes a link the allowlist refuses without an href', () => {
+    // the editor renders a refused target (relative path, file:, UNC) as a link without href
+    const root = mount('<p><a class="doc-link" title="../report.pdf">report</a> end</p>')
+    const out = buildStandaloneHtml(root, { title: 'T' })
+    expect(out).toMatch(/<a[^>]*>report<\/a>/)
+    expect(out).not.toContain('href=')
+    expect(out).not.toContain('../report.pdf')
+  })
+
   it('exports tab leaders as a border, not the on-screen glyph run', () => {
     const root = mount(
       '<p class="doc-p has-tab-stops">Intro<span class="doc-tab doc-tab-leader-dot" ' +

@@ -9,6 +9,7 @@ import { buildBlankDocx, parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { editorExtensions } from '../src/editor/extensions'
 import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '../src/editor/convert'
+import { runSpanSpecs } from '../src/editor/protected-render'
 import { safeLinkHref } from '../src/editor/link-actions'
 import { parseHtmlFragment, parseInlineFragment } from '../src/ai/protocol'
 
@@ -97,19 +98,69 @@ async function docxWithLink(target: string): Promise<Uint8Array> {
   return zipSync(files)
 }
 
-it('Docs import turns hyperlinks with unsafe targets into plain text', async () => {
+it('Docs import keeps hyperlinks with refused targets without a navigable href', async () => {
   const e = editor()
   const parsed = await parseDocx(await docxWithLink('javascript:parent.document.title=1'))
   e.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
   expect(e.state.doc.textContent).toContain('Click me')
-  expect(linkHrefs(e)).toEqual([])
-  expect(e.getHTML()).not.toContain('javascript:')
+  // the model keeps the target for saving; no rendering makes it navigable
+  expect(linkHrefs(e)).toEqual(['javascript:parent.document.title=1'])
+  expect(e.getHTML()).not.toContain('href=')
+  expect(e.view.dom.querySelector('a[href]')).toBeNull()
+  expect(e.view.dom.querySelector('a.doc-link')?.textContent).toBe('Click me')
+  const run = parsed.blocks.flatMap((b) => b.runs ?? []).find((r) => r.link)!
+  const spec = JSON.stringify(runSpanSpecs(run))
+  expect(spec).toContain('doc-link')
+  expect(spec).not.toContain('javascript:')
 
   const safe = editor()
   safe.commands.setContent(
     blocksToPmDoc((await parseDocx(await docxWithLink('https://example.com/'))).blocks) as never,
   )
   expect(linkHrefs(safe)).toEqual(['https://example.com/'])
+})
+
+it('a link the allowlist refuses keeps its target on save and is not clickable', async () => {
+  const targets = [
+    '../relative/report.pdf',
+    'file:///C:/Users/me/plan.docx',
+    'file://///server/share/notes.docx',
+    'www.example.com/page',
+  ]
+  for (const target of targets) {
+    const parsed = await parseDocx(await docxWithLink(target))
+    const e = editor()
+    e.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+    expect(e.view.dom.querySelector('a[href]')).toBeNull()
+    const link = e.view.dom.querySelector('a.doc-link')
+    expect(link?.textContent).toBe('Click me')
+    // a click on it neither navigates nor reaches a handler that follows a[href]
+    expect(link?.closest('a[href]')).toBeNull()
+    expect(e.getHTML()).not.toContain('href=')
+
+    // edit the linked paragraph, then save: the hyperlink and its target survive
+    let linkEnd = -1
+    e.state.doc.descendants((n, pos) => {
+      if (n.isText && n.marks.some((m) => m.type.name === 'link')) linkEnd = pos + n.nodeSize
+    })
+    e.chain().setTextSelection(linkEnd).insertContent(' edited').run()
+    expect(e.state.doc.textContent).toContain('Click me edited')
+    const plan = pmDocToSavePlan(e.getJSON() as PmNode, parsed.blocks)
+    const saved = await saveDocx(parsed, plan.saveBlocks, {})
+    const files = unzipSync(saved)
+    const rels = strFromU8(files['word/_rels/document.xml.rels']!)
+    const escaped = target.replace(/&/g, '&amp;')
+    expect(rels).toContain(`Target="${escaped}"`)
+    const rel = rels.split('<Relationship ').find((r) => r.includes(`Target="${escaped}"`))
+    const relId = /Id="([^"]+)"/.exec(rel ?? '')?.[1]
+    expect(relId).toBeDefined()
+    expect(strFromU8(files['word/document.xml']!)).toContain(`<w:hyperlink r:id="${relId}"`)
+    const reparsed = await parseDocx(saved)
+    const hrefs = reparsed.blocks
+      .flatMap((b) => b.runs ?? [])
+      .flatMap((r) => (r.link ? [r.link.href] : []))
+    expect(hrefs).toContain(target)
+  }
 })
 
 it('Docs rendered HTML carries only safe link targets', () => {

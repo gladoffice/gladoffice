@@ -3541,7 +3541,8 @@ function extractParaFormat(
   const shd = findChild(pPr, 'w:shd')
   if (shd) {
     const fill = attrsOf(shd)['w:fill']
-    if (fill && fill !== 'auto') format.shadingFill = stripHash(fill)
+    const fillHex = stripHash(fill)
+    if (fillHex) format.shadingFill = fillHex
     // pattern shading (pctNN/stripes): white 20pt text on w:shd pct70 was
     // invisible with the fill-only read (real_run2/61 Font Cascade)
     const display = shdDisplayFill(shd, theme)
@@ -4436,7 +4437,8 @@ function buildRun(
     if (highlight && highlight !== 'none') run.highlight = highlight
     const shdNode = findChild(rPr, 'w:shd')
     const shdFill = attrsOf(shdNode ?? {})['w:fill']
-    if (shdFill && shdFill !== 'auto') run.shading = stripHash(shdFill)
+    const shdHex = stripHash(shdFill)
+    if (shdHex) run.shading = shdHex
     const shdDisplay = shdDisplayFill(shdNode, theme)
     if (shdDisplay && shdDisplay !== run.shading) run.shadingDisplay = shdDisplay
     const outline = w14TextOutlineOf(rPr, theme)
@@ -7744,10 +7746,13 @@ async function extractDiagramDrawing(
       const solid = findChild(spPr, 'a:solidFill')
       const srgb = solid ? attrsOf(findChild(solid, 'a:srgbClr') ?? {})['val'] : undefined
       const scheme = solid ? attrsOf(findChild(solid, 'a:schemeClr') ?? {})['val'] : undefined
-      if (srgb) shape.fillHex = srgb
-      else if (scheme) {
+      if (srgb) {
+        const hex = stripHash(srgb)
+        if (hex) shape.fillHex = hex
+      } else if (scheme) {
         const theme = ctx.themeColors as Record<string, string> | null | undefined
-        shape.fillHex = (theme && theme[scheme]) || '9AB5E4'
+        const slot = theme && Object.hasOwn(theme, scheme) ? stripHash(theme[scheme]) : undefined
+        shape.fillHex = slot || '9AB5E4'
       }
     }
     const body = findChild(sp, 'dsp:txBody')
@@ -7765,7 +7770,9 @@ async function extractDiagramDrawing(
             const sz = parseInt(attrsOf(rPr)['sz'] ?? '', 10)
             if (Number.isFinite(sz) && sz > 0) sizePt = Math.round(sz / 100)
             const fill = findChild(rPr, 'a:solidFill')
-            const c = fill ? attrsOf(findChild(fill, 'a:srgbClr') ?? {})['val'] : undefined
+            const c = fill
+              ? stripHash(attrsOf(findChild(fill, 'a:srgbClr') ?? {})['val'])
+              : undefined
             if (c) color = c
           }
         }

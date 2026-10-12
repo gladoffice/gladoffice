@@ -1,7 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // DrawingML geometry and color helpers: line presets, scheme/preset colors,
 // anchor metadata and page-position resolution, group transforms.
 import { attrsOf, childrenOf, findChild, nameOf, type XNode } from './xml-utils'
-import { EMU_PER_PX } from './parse-xml-text'
+import { EMU_PER_PX, stripHash } from './parse-xml-text'
 import { DEFAULT_THEME_COLORS } from './theme'
 import type { SectionSettings, TextGlow, TextOutline, TextboxDisplay, ThemeColors } from './types'
 
@@ -37,7 +39,7 @@ export function lineBoxOf(shape: XNode, theme?: ThemeColors | null): TextboxDisp
   const ln = findChild(spPr, 'a:ln')
   const border =
     (ln
-      ? attrsOf(findChild(findChild(ln, 'a:solidFill') ?? {}, 'a:srgbClr') ?? {})['val']
+      ? stripHash(attrsOf(findChild(findChild(ln, 'a:solidFill') ?? {}, 'a:srgbClr') ?? {})['val'])
       : undefined) ??
     // theme-styled connectors (Word gallery): stroke from wps:style a:lnRef
     colorNodeHex(findChild(findChild(shape, 'wps:style') ?? {}, 'a:lnRef'), theme)

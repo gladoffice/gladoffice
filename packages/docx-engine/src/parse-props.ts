@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Pure XML -> value readers for paragraph, run and table-cell properties
 // (no document context, no recursion into block builders).
 import {
@@ -1039,10 +1041,11 @@ function borderLinesOf(node: XNode | undefined, withInside: boolean): TableBorde
     if (!child || borders[side]) continue
     const a = attrsOf(child)
     if (!a['w:val']) continue
+    const color = a['w:color'] === 'auto' ? 'auto' : stripHash(a['w:color'])
     borders[side] = {
       style: a['w:val'],
       ...(a['w:sz'] ? { szEighths: Number(a['w:sz']) || undefined } : {}),
-      ...(a['w:color'] ? { color: stripHash(a['w:color']) } : {}),
+      ...(color ? { color } : {}),
     }
   }
   return Object.keys(borders).length > 0 ? borders : undefined
@@ -1081,8 +1084,8 @@ export function paraBorderSidesOf(
       theme && a['w:themeColor']
         ? resolveThemeColor(a['w:themeColor'], theme, a['w:themeTint'], a['w:themeShade'])
         : undefined
-    if (themed) line.color = themed
-    else if (a['w:color'] && a['w:color'] !== 'auto') line.color = stripHash(a['w:color'])
+    const color = themed ?? stripHash(a['w:color'])
+    if (color) line.color = color
     const sz = parseInt(a['w:sz'] ?? '', 10)
     if (Number.isFinite(sz) && sz > 0) line.szPt = sz / 8
     const space = parseInt(a['w:space'] ?? '', 10)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-// Modified by GladOffice.
 import type { Run } from '@gladoffice/docx-engine'
+import { hexColor } from './text-color'
 
 export type InlineRule = NonNullable<NonNullable<Run['image']>['rule']>
 
@@ -35,13 +35,31 @@ export function inlineRuleStyle(rule: InlineRule): Record<string, string> {
   return out
 }
 
+/** A pasted rule's properties, typed: the colour only as six hex digits, sizes only as
+ *  positive finite numbers (they reach inline styles), null when the payload is no object. */
+function pastedRule(value: unknown): InlineRule | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+  const v = value as Record<string, unknown>
+  const size = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null)
+  const rule: InlineRule = {}
+  const colorHex = hexColor(v.colorHex)
+  if (colorHex) rule.colorHex = colorHex
+  for (const key of ['thicknessPx', 'sizeHalfPoints', 'widthPx'] as const) {
+    const n = size(v[key])
+    if (n !== null) rule[key] = n
+  }
+  if (v.align === 'center' || v.align === 'right') rule.align = v.align
+  return rule
+}
+
 /** rule attrs restored from a pasted rule span (renderHTML bakes them as data attributes) */
 export function parseInlineRuleEl(el: HTMLElement): Record<string, unknown> | false {
   const raw = el.getAttribute('data-inline-rule')
   const xml = el.getAttribute('data-xml')
   if (!raw || !xml) return false
   try {
-    const rule = JSON.parse(raw) as InlineRule
+    const rule = pastedRule(JSON.parse(raw))
+    if (!rule) return false
     return { dataUrl: '', xml, rule, leadRule: el.hasAttribute('data-lead-rule') }
   } catch {
     return false

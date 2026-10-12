@@ -118,18 +118,26 @@ navigate the editor.
 
 - `Docs external links open without an opener or referrer`
 
-A link target enters a document only through one allowlist (`safeLinkHref`): an
-internal bookmark (`#name`) or an `http:`, `https:` or `mailto:` address, the same
-rule the Markdown paste lane applies. Pasted HTML, AI output (inline HTML and
-formatting operations) and an opened .docx keep a link with any other target
-(`javascript:`, `file:`, `data:`, relative paths) as plain text, and rendered
-editor HTML (split view, HTML export) writes only an allowed `href`. A pasted
-relationship id is never reused; saving allocates its own.
+A link becomes navigable only through one allowlist (`safeLinkHref`): an internal
+bookmark (`#name`) or an `http:`, `https:` or `mailto:` address, the same rule the
+Markdown paste lane applies. Pasted HTML and AI output (inline HTML and formatting
+operations) keep a link with any other target (`javascript:`, `file:`, `data:`,
+relative paths) as plain text. An opened .docx keeps such a hyperlink and its
+original target in the document model, so saving writes it back unchanged (relative
+paths, `file:` addresses, UNC shares and bare `www.` addresses are ordinary in Word
+documents; dropping them on save would lose data). Every rendering of the document
+(editor, split view, Print Preview, HTML export, protected blocks) writes only an
+allowed `href`: a refused link keeps the link look but has no `href`, so a click
+does nothing. Open Hyperlink on such a link still follows only the targets it
+accepts itself (http, https, bare `www.` as https, bookmarks). A pasted relationship
+id is never reused; saving allocates its own.
 
 - `Docs link allowlist accepts http, https, mailto and bookmarks only`
 - `Docs paste turns links with unsafe targets into plain text`
 - `Docs AI output turns links with unsafe targets into plain text`
-- `Docs import turns hyperlinks with unsafe targets into plain text`
+- `Docs import keeps hyperlinks with refused targets without a navigable href`
+- `a link the allowlist refuses keeps its target on save and is not clickable`
+- `Docs HTML export writes a link the allowlist refuses without an href`
 - `Docs rendered HTML carries only safe link targets`
 - `Docs paste never saves an unsafe hyperlink target or a pasted relationship id`
 
@@ -157,3 +165,22 @@ tabs, drop cap, frame, content-control shell, a run's theme fonts) that do not p
 are dropped, and the rest of the document saves.
 
 - `Docs save ignores malformed theme fonts on a run`
+
+Colour values from an opened document reach inline styles and SVG markup only as six
+hex digits. The engine checks each colour attribute where it parses it (`w:color`,
+`w:fill`, border colours, DrawingML `a:srgbClr`, VML `fillcolor` and `strokecolor`):
+six hex digits (a leading `#` tolerated) or, where OOXML allows it, `auto`; any
+other value counts as absent. The renderers that build CSS or SVG from these values
+(protected blocks such as text boxes, line shapes and charts; diagram shapes; page
+borders; the original view of a tracked paragraph format change; horizontal rules;
+the WordArt watermark) therefore see hex only. A horizontal rule restored from
+pasted HTML (`data-inline-rule`), which does not pass through that parser, keeps its
+colour only as six hex digits and its sizes only as finite numbers.
+
+- `a document's colour values reach styles and SVG only as hex`
+- `Docs engine reads colour attributes only as six hex digits or auto`
+- `Docs text boxes, line shapes and charts draw document colours only as hex`
+- `Docs diagram shapes draw document colours only as hex`
+- `Docs page borders draw document colours only as hex`
+- `Docs tracked paragraph format shows its original shading only as hex`
+- `Docs horizontal rules draw document and pasted colours only as hex`

@@ -4926,6 +4926,12 @@ th.cell-rev-del {
   cursor: pointer;
 }
 
+/* a target the link allowlist refuses renders without href: it looks like a link
+   but a click does nothing, so it does not promise one */
+.doc-link:not([href]) {
+  cursor: text;
+}
+
 /* unstyled bookmark-link runs (TOC entries) keep the paragraph's ink, as in Word */
 .doc-link.doc-link-plain {
   color: inherit;

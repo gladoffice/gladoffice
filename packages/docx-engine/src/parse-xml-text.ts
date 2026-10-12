@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Text and unit primitives shared by every parse-* module: entity decoding,
 // plain-text extraction, on/off and measurement attribute readers.
 import { attrsOf, findChild, type XNode } from './xml-utils'
@@ -10,9 +12,11 @@ export interface RelInfo {
   targetMode?: string
 }
 
-/** hex color value tolerance: Word/LO accept a leading '#' (tdf#57589) */
-export function stripHash(v: string): string {
-  return v.startsWith('#') ? v.slice(1) : v
+/** hex color value tolerance: Word/LO accept a leading '#' (tdf#57589). Anything but
+ *  six hex digits is absent: the model feeds inline CSS and SVG markup. */
+export function stripHash(v: string | undefined): string | undefined {
+  const hex = v?.startsWith('#') ? v.slice(1) : v
+  return hex && /^[0-9A-Fa-f]{6}$/.test(hex) ? hex : undefined
 }
 
 /** Word reads a fractional w:line (Google Docs exports) and truncates it; garbage stays NaN */
