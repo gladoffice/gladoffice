@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Minimal cases for what the workbook corpus sweep (corpus-roundtrip.test.ts) found. Both
-// are known failures, kept as expected failures until they are fixed. The ods case runs
-// the real WebAssembly engine the way the browser opens such a file (src/web/bridge.ts,
-// importable).
+// Minimal cases for what the workbook corpus sweep (corpus-roundtrip.test.ts) found, each
+// through the real WebAssembly engine the way the browser opens such a file
+// (src/web/bridge.ts, importable).
 import { Worker as NodeWorker } from 'node:worker_threads'
 import { afterAll, describe, expect, it } from 'vitest'
 import { strToU8, zipSync } from 'fflate'
@@ -60,11 +59,11 @@ describe('workbook corpus findings', () => {
     await client.close(meta.sessionId)
   })
 
-  // 54 of LibreOffice's 666 test .ods files do not open ("Unable to read workbook: Cannot
+  // 54 of LibreOffice's 666 test .ods files did not open ("Unable to read workbook: Cannot
   // detect file format"): their content.xml is indented, and calamine 0.36's ODS reader
   // fails on the whitespace between table:table-row and table:table-cell ("Expecting
-  // 'table-cell', found Text"). The auto-detection then hides that error.
-  it.fails('an ods whose content.xml is indented opens in Sheets', async () => {
+  // 'table-cell', found Text"). The converter now drops that whitespace first.
+  it('an ods whose content.xml is indented opens in Sheets', async () => {
     const ns =
       'xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" ' +
       'xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" ' +
@@ -85,7 +84,17 @@ describe('workbook corpus findings', () => {
       'META-INF/manifest.xml': strToU8(manifest),
     })
     const xlsx = await client.convertWorkbook(ods)
-    const meta = await client.open<{ sheets: Array<{ name: string }> }>(xlsx, 'book.xlsx')
+    const meta = await client.open<{
+      sessionId: string
+      sheets: Array<{ id: string; name: string }>
+    }>(xlsx, 'book.xlsx')
     expect(meta.sheets.map((s) => s.name)).toEqual(['Sheet1'])
+    const a1 = await client.readRange<{ cells: Array<{ value: unknown }> }>({
+      sessionId: meta.sessionId,
+      sheetId: meta.sheets[0]!.id,
+      range: { startRow: 0, endRow: 0, startColumn: 0, endColumn: 0 },
+    })
+    expect(a1.cells.map((cell) => cell.value)).toEqual(['A1'])
+    await client.close(meta.sessionId)
   })
 })

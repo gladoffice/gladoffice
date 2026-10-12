@@ -416,6 +416,16 @@ workbooks`, `xlsm opens and keeps its macros on save`.
       strings, so a CSV of a few hundred thousand rows (about 10 MB) stays under the
       engine's 64 MiB part limit. Larger files still exceed it and say so. Acceptance:
       `a 9 MB CSV opens in Sheets`.
+    - The converter opens a file with calamine's reader for the format its content
+      shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
+      `xl/workbook.xml` xlsx, with `content.xml` or an ODF spreadsheet `mimetype` ods),
+      so a damaged file reports its own error, not "Cannot detect file format".
+      Before an ods is read, whitespace-only text outside paragraphs in `content.xml`
+      (indentation) is dropped: calamine 0.36.1, the newest release, fails on it
+      between a row's cells and adds it to string cells. Acceptance:
+      `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
+      `indented_ods_reads_like_unindented_ods`,
+      `an_ods_without_content_xml_names_the_missing_part`.
   - Second step (done): output in the browser. The web build and the desktop app run the
     same code; every file goes out through the shell's `exportFile`, so the desktop app
     shows its save dialog and a cancel writes nothing.

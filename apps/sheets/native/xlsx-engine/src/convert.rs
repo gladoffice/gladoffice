@@ -5,12 +5,15 @@
 //! Styles beyond date formats are not carried over — the converted file is a
 //! fresh workbook, not a byte-preserving edit.
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::io::{Cursor, Read, Seek, Write};
 
-use calamine::{Data, Reader, Sheets, open_workbook_auto_from_rs};
+use calamine::{Data, Ods, Reader, Sheets, Xls, Xlsb, Xlsx, open_workbook_auto_from_rs};
+use quick_xml::events::Event;
+use quick_xml::name::QName;
 use zip::write::SimpleFileOptions;
-use zip::{CompressionMethod, ZipWriter};
+use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 use crate::SidecarError;
 
@@ -20,9 +23,98 @@ pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
             "Legacy workbook exceeds the browser input limit".into(),
         ));
     }
-    let mut workbook = open_workbook_auto_from_rs(Cursor::new(source))
+    let mut workbook = open_by_content(source)
         .map_err(|error| SidecarError::Workbook(format!("Unable to read workbook: {error}")))?;
     Ok(convert_workbook(&mut workbook, Cursor::new(Vec::new()))?.into_inner())
+}
+
+type Source<'a> = Cursor<Cow<'a, [u8]>>;
+
+/// Opens `source` with the reader for the format its content shows, so a damaged file
+/// reports that reader's error; calamine's auto-detection tries each reader in turn and
+/// reports only "Cannot detect file format".
+fn open_by_content(source: &[u8]) -> Result<Sheets<Source<'_>>, calamine::Error> {
+    const OLE2: [u8; 8] = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
+    let borrowed = || Cursor::new(Cow::Borrowed(source));
+    if source.starts_with(&OLE2) {
+        return Ok(Sheets::Xls(Xls::new(borrowed())?));
+    }
+    if let Ok(mut zip) = ZipArchive::new(Cursor::new(source)) {
+        if zip.index_for_name("xl/workbook.bin").is_some() {
+            return Ok(Sheets::Xlsb(Xlsb::new(borrowed())?));
+        }
+        if zip.index_for_name("xl/workbook.xml").is_some() {
+            return Ok(Sheets::Xlsx(Xlsx::new(borrowed())?));
+        }
+        let mut mimetype = Vec::new();
+        if let Ok(entry) = zip.by_name("mimetype") {
+            let _ = entry.take(64).read_to_end(&mut mimetype);
+        }
+        if zip.index_for_name("content.xml").is_some()
+            || mimetype.starts_with(b"application/vnd.oasis.opendocument.spreadsheet")
+        {
+            let normalized = without_layout_whitespace(&mut zip).map(Cow::Owned);
+            let bytes = normalized.unwrap_or(Cow::Borrowed(source));
+            return Ok(Sheets::Ods(Ods::new(Cursor::new(bytes))?));
+        }
+    }
+    open_workbook_auto_from_rs(borrowed())
+}
+
+/// The ods package again with whitespace-only text outside paragraphs dropped from
+/// `content.xml`. calamine 0.36.1 fails on such text between a row's cells
+/// ("Expecting 'table-cell', found Text") and adds it to a string cell's value, and
+/// LibreOffice writes indented content.xml. Inside `text:p` and `text:h` whitespace is
+/// text and stays. `None` leaves the package as it is (no or oversized content.xml,
+/// XML calamine then reports on).
+fn without_layout_whitespace(zip: &mut ZipArchive<Cursor<&[u8]>>) -> Option<Vec<u8>> {
+    let content = {
+        let mut entry = zip.by_name("content.xml").ok()?;
+        let declared = entry.size();
+        if declared > crate::browser::MAX_ENTRY_BYTES {
+            return None;
+        }
+        let mut bytes = Vec::with_capacity(declared as usize);
+        crate::xml_util::copy_entry_bounded(&mut entry, declared, declared, &mut bytes).ok()?;
+        bytes
+    };
+    let mut reader = quick_xml::Reader::from_reader(content.as_slice());
+    let config = reader.config_mut();
+    config.trim_text(false);
+    config.check_end_names = false;
+    let mut writer = quick_xml::Writer::new(Vec::with_capacity(content.len()));
+    let is_paragraph = |name: QName<'_>| name.as_ref() == b"text:p" || name.as_ref() == b"text:h";
+    let mut paragraphs = 0_usize;
+    loop {
+        let event = reader.read_event().ok()?;
+        match &event {
+            Event::Eof => break,
+            Event::Start(start) if is_paragraph(start.name()) => paragraphs += 1,
+            Event::End(end) if is_paragraph(end.name()) => {
+                paragraphs = paragraphs.saturating_sub(1)
+            }
+            Event::Text(text) if paragraphs == 0 && text.iter().all(u8::is_ascii_whitespace) => {
+                continue;
+            }
+            _ => {}
+        }
+        writer.write_event(event).ok()?;
+    }
+    let content = writer.into_inner();
+
+    let mut out = ZipWriter::new(Cursor::new(Vec::new()));
+    for index in 0..zip.len() {
+        let entry = zip.by_index_raw(index).ok()?;
+        if entry.name() == "content.xml" {
+            drop(entry);
+            out.start_file("content.xml", SimpleFileOptions::default())
+                .ok()?;
+            out.write_all(&content).ok()?;
+        } else {
+            out.raw_copy_file(entry).ok()?;
+        }
+    }
+    Some(out.finish().ok()?.into_inner())
 }
 
 fn convert_workbook<R: Read + Seek, W: Write + Seek>(
@@ -269,6 +361,72 @@ mod tests {
         assert!(sheet.contains(r#"<c r="B2"><f>B1*2</f>"#));
         let workbook = read_entry(&target, "xl/workbook.xml");
         assert!(workbook.contains(r#"<sheet name="Data" sheetId="1" r:id="rId1"/>"#));
+    }
+
+    const ODS_NS: &str = r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0""#;
+
+    fn ods(entries: &[(&str, &str)]) -> Vec<u8> {
+        let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+        let options = SimpleFileOptions::default();
+        writer.start_file("mimetype", options).unwrap();
+        writer
+            .write_all(b"application/vnd.oasis.opendocument.spreadsheet")
+            .unwrap();
+        writer.start_file("META-INF/manifest.xml", options).unwrap();
+        writer
+            .write_all(br#"<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"><manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/></manifest:manifest>"#)
+            .unwrap();
+        for (name, content) in entries {
+            writer.start_file(*name, options).unwrap();
+            writer.write_all(content.as_bytes()).unwrap();
+        }
+        writer.finish().unwrap().into_inner()
+    }
+
+    /// LibreOffice's QA files are often indented. calamine 0.36.1 fails on the
+    /// whitespace between a row's cells and adds the whitespace around a cell's
+    /// paragraph to its text; inside a paragraph, spaces are text and stay.
+    #[test]
+    fn indented_ods_reads_like_unindented_ods() {
+        let content = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<office:document-content {ODS_NS} office:version="1.2">
+ <office:body>
+  <office:spreadsheet>
+   <table:table table:name="Sheet1">
+    <table:table-row>
+     <table:table-cell office:value-type="string">
+      <text:p>A1</text:p>
+     </table:table-cell>
+     <table:table-cell office:value-type="float" office:value="2">
+      <text:p>2</text:p>
+     </table:table-cell>
+     <table:table-cell office:value-type="string">
+      <text:p><text:span>a</text:span> <text:span>b</text:span></text:p>
+     </table:table-cell>
+    </table:table-row>
+   </table:table>
+   <table:named-expressions>
+    <table:named-range table:name="First" table:base-cell-address="$Sheet1.$A$1" table:cell-range-address="$Sheet1.$A$1"/>
+   </table:named-expressions>
+  </office:spreadsheet>
+ </office:body>
+</office:document-content>
+"#
+        );
+        let target = convert_to_xlsx_bytes(&ods(&[("content.xml", &content)])).unwrap();
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(
+            sheet.contains(r#"<row r="1"><c r="A1" t="inlineStr"><is><t xml:space="preserve">A1</t></is></c><c r="B1"><v>2</v></c><c r="C1" t="inlineStr"><is><t xml:space="preserve">a b</t></is></c></row>"#),
+            "{sheet}"
+        );
+    }
+
+    #[test]
+    fn an_ods_without_content_xml_names_the_missing_part() {
+        let error = convert_to_xlsx_bytes(&ods(&[])).unwrap_err().to_string();
+        assert!(error.contains("content.xml"), "{error}");
+        assert!(!error.contains("Cannot detect"), "{error}");
     }
 
     fn convert_fixture() -> Vec<u8> {
