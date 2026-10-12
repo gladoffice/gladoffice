@@ -151,12 +151,26 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
   deployed modules (`convert/manifest.json`) is read once per page; a missing list
   means not deployed, but a request that failed (offline, a network error) is asked
   again on the next check: `a module list that failed to load is read again`.
+  HTTP 404 means the list is absent and can be cached; other unsuccessful HTTP
+  responses are retried on the next conversion attempt. Acceptance
+  (`packages/office-convert/tests/convert.test.ts`):
+  `a transient HTTP failure does not prevent retrying office conversion`.
 - **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
   and also reads ods and xlsb, so Sheets wires it first; the converter later keeps
   styles. GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
   attachments).
+- **Workbook import and recalculation:** chart sheets are identified by their
+  workbook relationship type regardless of the package path. They refuse cell edits
+  while ordinary worksheets remain editable and the chart parts survive saving.
+  The browser bridge maps sheet IDs to the engine's sheet names for recalculation,
+  then maps evaluated cells back to the IDs the renderer uses. Converted workbooks
+  include the default cell style needed by the same formula engine, so their formulas
+  can recalculate after an edit. Acceptance (`apps/sheets/tests/bridge-engine.test.ts`):
+  `a chart sheet at a custom package path refuses cell edits and survives saving`,
+  `editing a large workbook returns recalculated values to the requested sheet`,
+  `an imported ods recalculates formulas after editing a precedent and saves the result`.
 - **Later:** bento (`.bento.html`, github.com/nyblnet/bento, MIT): an HTML file with
   the deck as a JSON block; import and export through the Slides model.
 - **Corpus round trips** (opt-in, skipped unless `CORPUS_DIRS` lists directories,
