@@ -102,9 +102,11 @@ export function setRunner(runner: Runner | undefined): void {
 
 /** The deployed modules, read once per page; a request that failed is made again next time. */
 async function deployed(base: string): Promise<Manifest | null> {
-  const pending = (manifest ??= fetch(new URL(MANIFEST_URL, base)).then((response) =>
-    response.ok ? (response.json() as Promise<Manifest>) : null,
-  ))
+  const pending = (manifest ??= fetch(new URL(MANIFEST_URL, base)).then((response) => {
+    if (response.status === 404) return null
+    if (!response.ok) throw new Error(`Converter manifest request failed: ${response.status}`)
+    return response.json() as Promise<Manifest>
+  }))
   try {
     return await pending
   } catch {

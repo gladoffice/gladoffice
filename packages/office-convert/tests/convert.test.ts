@@ -116,3 +116,25 @@ describe('office format conversion', () => {
     expect(await available('docx', 'xls', env)).toBe(false)
   })
 })
+
+it('a transient HTTP failure does not prevent retrying office conversion', async () => {
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(new Response('', { status: 503 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ modules: { writer: 'convert/writer/' } })))
+  vi.stubGlobal('fetch', fetch)
+  const run = vi.fn<Runner['run']>(async (_base, job) => ({ bytes: job.bytes, format: job.to }))
+  const env = { base: 'https://gladoffice.org/', isolated: true, runner: { run } }
+  const input = new Uint8Array([1, 2, 3])
+  await expect(convert(input, 'doc', 'docx', {}, env)).rejects.toBeInstanceOf(
+    ConverterUnavailableError,
+  )
+  expect((await convert(input, 'doc', 'docx', {}, env)).format).toBe('docx')
+  expect(await available('docx', 'odt', env)).toBe(true)
+  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(run).toHaveBeenCalledExactlyOnceWith(
+    'https://gladoffice.org/convert/writer/',
+    expect.objectContaining({ bytes: input }),
+    {},
+  )
+})
