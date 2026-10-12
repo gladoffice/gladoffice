@@ -47,17 +47,17 @@ async function gladofficeFaces(family: string, weight: number, text: string): Pr
   const list = await familyFaces(family)
   if (!list) return { ok: false, reason: 'unavailable' }
   const faces = facesForWeight(list.faces, weight)
-  const covers = faces.map((f) => (f.r === undefined ? () => true : inRange(list.ranges[f.r])))
+  const covers = faces.map((f) => (f.r === undefined ? () => true : inRange(list.ranges[f.r]!)))
   const textOf = new Map<HostedFace, string>()
   for (const char of text) {
     let at = covers.length - 1
-    while (at >= 0 && !covers[at](char.codePointAt(0)!)) at--
-    if (at >= 0) textOf.set(faces[at], (textOf.get(faces[at]) ?? '') + char)
+    while (at >= 0 && !covers[at]!(char.codePointAt(0)!)) at--
+    if (at >= 0) textOf.set(faces[at]!, (textOf.get(faces[at]!) ?? '') + char)
   }
   const { fontFileUrl } = await import('./urls')
   const out: SfntFace[] = []
   for (const [face, chars] of textOf) {
-    const woff2 = await fetchBytes(fontFileUrl(HOSTED[family].slug, face.file))
+    const woff2 = await fetchBytes(fontFileUrl(HOSTED[family]!.slug, face.file))
     if (!woff2) return { ok: false, reason: 'unavailable' }
     const sfnt = await woff2ToSfnt(woff2)
     if (forbidsEmbedding(sfnt)) return { ok: false, reason: 'restricted-license' }
