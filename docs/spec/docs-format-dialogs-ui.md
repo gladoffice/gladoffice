@@ -12,10 +12,14 @@ local-system and document-only fonts, named CJK sizes, four face styles, color,
 underline, strike/double strike, mutually exclusive super/subscript and caps,
 hidden text, character scale, expanded/condensed spacing, raised/lowered position,
 and kerning thresholds. The live sample previews every supported field, and
-untouched attributes of mixed runs stay unchanged. Local font enumeration is
-cached after successful enumeration and never makes a network request. Uncached
-fonts load from the font dropdown opening gesture. A denied query leaves the
-cache retryable by a later gesture rather than permanently caching an empty list.
+untouched attributes of mixed runs stay unchanged. The Latin and East Asian font
+fields open the shared font picker (docs/spec/fonts.md) in a popup under the field:
+its search box takes focus, Enter or a click picks a font and returns focus to the
+field, and Escape closes the popup (not the dialog) and returns focus to the field.
+Device fonts follow fonts.md: every installed font is listed only after the picker's
+"Show all fonts on this device" row is clicked, never from opening the field; a
+denial is not remembered. The document's own fonts are listed under "In this
+document".
 
 Below 640px, Font's color/effects and kerning rows wrap within the dialog content
 width. Checkbox labels may wrap, while their native inputs remain intact and
@@ -45,15 +49,11 @@ traps focus and returns to an explicit launcher, otherwise to the captured edito
 A dropdown handles Escape before the dialog and preserves trigger focus. Its
 selection callback may explicitly return focus to the editor. Drafts,
 selected tabs and active control focus survive every live language switch.
-The Font dialog's font lists preview a family in its own face only for the
-rows on screen, once the list has rested for 150 ms; the dropdown asks the
-dialog for a family's preview chain only for those rows and for the chosen
-value (see docs-font-group-ui.md).
 
 Acceptance criteria (test names):
 
-- `local font cache retries a rejected query and shares only successful results`
-- `Font dialog waits for a font-picker gesture before querying local fonts`
+- `Font dialog lists every device font only from the picker's own click and asks again after a denial`
+- `Font dialog font fields pick through the shared picker and Escape closes only the picker`
 
 - `Font dialog rejects a changed selection instead of formatting another paragraph`
 - `Paragraph dialog rejects a changed selection instead of formatting another paragraph`
@@ -75,7 +75,6 @@ Acceptance criteria (test names):
 - `Svelte format dialogs preserve drafts and focus in all 21 languages`
 - `Svelte format dropdowns retain keyboard navigation and local Escape dismissal`
 - `Svelte dropdown leaves callback-directed focus intact`
-- `Svelte dropdown previews option faces only for rows on screen after the list rests`
 - `Docs Font dialog applies both tabs and saves character formatting`
 - `Docs phone list and formatting dialogs keep every field and action reachable`
 - `Docs Paragraph dialog applies both tabs and restores them with one undo`

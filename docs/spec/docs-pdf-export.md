@@ -42,26 +42,44 @@ export waits or renders cancels it.
 
 ## Faces
 
-The faces are the app's own TTF files, fetched from our origin only when a page needs
-them; the build ships one copy of each, shared with Sheets and the PDF editor. Each
-family in an element's computed `font-family` maps to a face family, in order:
+Before the pages are read, the export asks `sfntBytes` (`@gladoffice/fonts`,
+docs/spec/fonts.md) for the document's own families that the sheets draw: an GladOffice
+font (one Docs draws in its own face, not a calibrated stand-in) or a device font the
+user has already granted Local Font Access to (never a prompt), at the weight drawn
+(regular or bold; a device font's italic cut for italic text), cut to the characters
+drawn in it. Each subset the answer gives is a face of its own. Text in such a family
+is real text in that face. GladOffice fonts have no italic cut: the browser slants the
+upright face, and the PDF draws that text upright in it.
 
-| Document family                                                   | Embedded face    |
-| ----------------------------------------------------------------- | ---------------- |
-| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito          |
-| Cambria, Caladea                                                  | Caladea          |
-| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono  |
-| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans  |
-| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif |
-| CJK families (Noto Sans/Serif CJK, DengXian, YaHei, SimSun, …)    | Noto Sans SC     |
+Every other family keeps the metric-compatible faces: the app's own TTF files, fetched
+from our origin only when a page needs them; the build ships one copy of each, shared
+with Sheets and the PDF editor. Each family in an element's computed `font-family`
+maps to a face family, in order:
 
-Bold and italic pick the matching style; a face without one is drawn with synthetic
-bold. After the document's own families come Carlito, Liberation Sans, then Noto Sans
-SC (which also draws kana and traditional characters); each word uses the first face
-that has all its characters. A word is the run of letters the browser laid out on one
-line in reading order: a word wrapped in the middle is two words, and right-to-left
-text is placed letter by letter. Hangul and other scripts without a shipped TTF stay in the
-picture.
+| Document family                                                   | Embedded face          |
+| ----------------------------------------------------------------- | ---------------------- |
+| An GladOffice or granted, embeddable device font                     | that font (subsets)    |
+| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito                |
+| Cambria, Caladea                                                  | Caladea                |
+| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono        |
+| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans        |
+| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif       |
+| CJK families (Noto Sans/Serif CJK, DengXian, YaHei, SimSun, …)    | GladOffice Noto Sans SC   |
+
+The CJK face is the GladOffice Noto Sans SC through `sfntBytes`, cut to the document's
+characters from U+2E80 up (one subset per file of the family the text touches), not a
+bundled TrueType file. Bold and italic pick the matching style; a face without one is
+drawn with synthetic bold. After the document's own families come Carlito, Liberation
+Sans, then Noto Sans SC (which also draws kana and traditional characters); each word
+uses the first face that has all its characters. A word no single face draws (CJK text
+across Noto Sans SC's files) is split where the face changes (`@gladoffice/pdf-text`). A
+word is the run of letters the browser laid out on one line in reading order: a word
+wrapped in the middle is two words, and right-to-left text is placed letter by letter.
+Hangul and other scripts without a face stay in the picture.
+
+A document family whose text is drawn in another face because no bytes were available
+(no Local Font Access, a license that forbids embedding, a calibrated stand-in, an
+unsupported browser) is named in the export's status notice.
 
 ## Destinations and lifecycle
 
@@ -82,7 +100,7 @@ destination: the PNG itself for a one-page document, otherwise `<stem>-pages.zip
 with every page in order.
 
 Everything loads only when the user exports: `pdf-lib`, fontkit, `modern-screenshot`,
-the hb-subset wasm, the faces, PDF.js and the ZIP writer. Nothing is added to the
+the hb-subset wasm, the WOFF2 decoder, the faces, PDF.js and the ZIP writer. Nothing is added to the
 initial bundle and there are no third-party requests.
 
 ## Code path
@@ -99,6 +117,9 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 
 - `Docs PDF faces map Office families to metric-compatible self-hosted faces`
 - `Docs PDF faces fall back through Carlito, Liberation Sans and Noto CJK`
+- `a PDF export writes GladOffice-font text as real text in that font`
+- `an export without a font's bytes names the font in its notice`
+- `the Docs PDF CJK fallback comes from the GladOffice Noto Sans SC subsets`
 - `Docs PDF pages keep each sheet's paper size and orientation`
 - `Docs PDF export writes rendered bytes through the shell export without save receipts`
 - `Docs PDF export returns cancellation without fallback`
@@ -114,6 +135,7 @@ Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 - `a word the browser wraps in the middle is read as two pieces`
 - `right-to-left text is read letter by letter, each with its face`
 - `draws the page picture in this document until two drawings match`
+- `a word no single face draws is split where its face changes`
 
 Browser (`e2e/web/docs-pdf-export.spec.ts`, Chromium):
 
