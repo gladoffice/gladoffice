@@ -163,6 +163,7 @@
         "@gladoffice/agent-core": "*",
         "@gladoffice/ai-web": "*",
         "@gladoffice/docx-engine": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",

@@ -157,10 +157,6 @@ async function pdfFontNames(bytes: Uint8Array): Promise<string[]> {
 test('a PDF export writes GladOffice-font text as real text in that font', async ({
   page,
 }, testInfo) => {
-  // sfntBytes cannot decode WOFF2 under the app's CSP: woff2-encoder's embind runtime
-  // needs 'unsafe-eval'. The Sheets side is covered by the unit test of the
-  // same name (tests/pdf-fonts.test.ts).
-  test.fixme(true, 'the WOFF2 decoder cannot start under the CSP')
   const { frame } = await openFontWorkbook(page)
   const next = page.waitForEvent('download')
   await fileMenu(frame, /^Export PDF/)
@@ -179,4 +175,6 @@ test("an export without a font's bytes names the font in its notice", async ({ p
   const status = frame.locator('.status-msg')
   await expect(status).toContainText('fonts.pdf')
   await expect(status).toContainText(MISSING)
+  // an GladOffice font always has its bytes
+  await expect(status).not.toContainText('Pacifico')
 })
