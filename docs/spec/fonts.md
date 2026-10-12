@@ -1,0 +1,146 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Fonts
+
+One font system for every editor (Docs, Sheets, Design, Web & App, Slides, PDF): one
+catalogue, one loader, one picker. A user sees the same fonts, in the same groups,
+wherever they choose a font.
+
+## Two groups
+
+Every font picker lists two groups, then the fonts the open document names that are in
+neither (under "In this document", shown as unavailable, so the current font is always
+visible):
+
+- **On this device**: fonts installed on the user's machine.
+  - Without any permission, the picker probes a fixed list of about 40 common Office
+    and system families (`packages/ui/src/font-list.ts`, ordered for the UI language)
+    with `new FontFace(name, 'local("name")').load()`, and lists those that load. This
+    works in every browser.
+  - The picker also offers a "Show all fonts on this device" row where Local Font
+    Access exists (Chromium). It calls `queryLocalFonts()` only from that click. A
+    denial is not remembered: the row stays, and the next click asks again. Firefox and
+    Safari hide the row.
+  - Once access is granted, every installed family is listed, deduplicated with the
+    probed ones.
+- **GladOffice fonts**: the self-hosted families in `packages/fonts` (fetched from Google
+  Fonts at authoring time only, served from our origin). They are always available and
+  look the same on every machine.
+
+Each row previews its own face, except families shipped as one large file per weight
+(`whole` in the manifest), which show their name in the UI font. A search box filters
+both groups. Design keeps its category, script and CJK-style filters in the same picker.
+
+Acceptance:
+
+- `every editor's font picker lists device fonts and GladOffice fonts in the same groups`
+- `common device fonts are found without a permission prompt`
+- `device font enumeration asks only from its own click and asks again after a denial`
+- `a browser without Local Font Access hides the enumeration row and keeps the probed fonts`
+- `the font the document uses is listed even when neither group has it`
+
+## The package
+
+`packages/fonts` (`@gladoffice/fonts`, Apache-2.0) owns everything shared:
+
+- the hosted font files, `manifest.json` and per-family `faces.json` (moved from
+  `packages/artboard/fonts`; `packages/templates/tools/fonts/fetch.mjs` writes here);
+- the catalogue (families, categories, scripts, weights, `whole` flag);
+- the URL table and `ensureFont(family, weight?, text?)`, which loads only the faces and
+  unicode-range shards needed, through the FontFace API (never blob URLs: the desktop
+  CSP has no `blob:` in `font-src`);
+- device fonts: the probe list, `queryLocalFonts` access and `FontData.blob()` bytes
+  (moved from `apps/pdf/src/engine/text/util/localFonts.ts`), matching a face inside a
+  collection (`.ttc`) by its PostScript name;
+- `sfntBytes(family, weight, text)`: the bytes PDF writers need. For an GladOffice font it
+  decodes WOFF2 to TrueType/OpenType, pins a variable font to the requested weight and
+  subsets it to `text` with the existing HarfBuzz subsetter. For a device font it reads
+  `FontData.blob()` and subsets. It refuses a face whose OS/2 `fsType` forbids
+  embedding (restricted license) and says why;
+- the shared Svelte picker (`FontPicker`), used by every editor. PDF's React chrome
+  mounts it through its existing Svelte bridge (`SvelteFeature`).
+
+Heavy parts (the WOFF2 decoder, HarfBuzz, large catalogues) load on first use, never
+in the shell's initial JavaScript.
+
+Acceptance:
+
+- `GladOffice fonts load only the faces and shards the text needs, from our origin`
+- `a WOFF2 GladOffice font becomes subset TrueType bytes at the requested weight`
+- `a device font inside a collection is read by its own face`
+- `a font whose license forbids embedding is not embedded and the reason is shown`
+
+## Rendering and saving, per editor
+
+A document always stores the family **name** the user chose. Editors render it with the
+GladOffice face when the name is an GladOffice family, with the device face when installed,
+and otherwise with the existing fallback rules (metric-compatible Office faces, then
+script fallbacks).
+
+- **Docs.**
+  - Picking an GladOffice font loads it and redraws the affected text. A document that
+    names one loads it on open.
+  - Families that Docs already maps to calibrated, size-adjusted faces for Word layout
+    parity (the `* GO` aliases, `lineHeightFactor` in `packages/docs-core/src/line-metrics.ts`)
+    keep that mapping, so existing documents paginate as before.
+  - docx stores the name in `w:rFonts` (unchanged). Word without that font substitutes
+    one; embedding fonts in docx is not part of this spec.
+- **Sheets.**
+  - Picking an GladOffice font awaits its load before the format applies, then clears
+    Univer's font measurement cache and redraws the grid. Opening a workbook that names
+    GladOffice fonts does the same before first paint.
+  - xlsx stores the name (unchanged).
+  - The print frame carries `@font-face` rules for the GladOffice fonts the printed range
+    uses.
+- **Design, Web & App, Slides.**
+  - The picker adds the device group. `.gladoffice` stores the name.
+  - A saved design that uses a device font validates with a warning (others may see a
+    substitute), as a deck already does. Templates stay GladOffice-fonts only: a template
+    using any other family is still an error.
+  - pptx stores the name (unchanged).
+- **PDF editor.**
+  - Inserted and edited text embeds a subset of the chosen face (GladOffice or device) via
+    `sfntBytes`. It never embeds a whole font file.
+  - Its CJK fallback uses the GladOffice Noto Sans SC, TC and JP families through
+    `sfntBytes`; the bundled `NotoSansSC/TC/JP-Regular.ttf` files are deleted.
+    `RareHan.ttf.gz` and `NotoSans-Regular.ttf` stay until an GladOffice family covers
+    them.
+
+Acceptance:
+
+- `picking an GladOffice font in Docs renders it and keeps calibrated families' layout`
+- `Sheets redraws cells in an GladOffice font once it has loaded`
+- `a workbook naming an GladOffice font prints in that font`
+- `a design may use a device font with a warning; a template may not`
+- `the PDF editor embeds a subset of an GladOffice or device font, never the whole file`
+- `the PDF editor's CJK fallback comes from the GladOffice Noto families`
+
+## Exports
+
+- **PNG/JPG** (Design, Slides): GladOffice fonts are inlined as now; device fonts draw
+  from the machine, no bytes needed.
+- **HTML and SVG** (Design, Slides): GladOffice fonts are embedded as now. A device font
+  is embedded from `FontData.blob()` when access is granted and its license allows
+  embedding; otherwise the export keeps the name and a notice says the font was not
+  embedded.
+- **PDF** (Docs, Sheets, Design, Slides export, and the PDF editor): text in an GladOffice
+  or embeddable device font is real, selectable text in a subset of that face. When no
+  bytes are available (no access, a forbidding license, an unsupported browser), each
+  exporter keeps its current fallback (Docs and Sheets: the metric-compatible face;
+  Design: the page picture) and the export notice names the font.
+- The CJK fallback in every PDF export uses the GladOffice Noto CJK families through
+  `sfntBytes`, not a bundled TrueType file.
+
+Acceptance:
+
+- `a PDF export writes GladOffice-font text as real text in that font`
+- `an export without a font's bytes names the font in its notice`
+- `HTML and SVG exports embed a granted device font whose license allows it`
+
+## Rules that change
+
+- `editors.md` (Design, Fonts) and `architecture.md` (font catalog) said the picker offers
+  only self-hosted families. It now offers both groups; templates alone stay
+  self-hosted-only.
+- No third-party requests (AGENTS.md) is unchanged: device fonts make no request, and
+  GladOffice fonts come from our origin.

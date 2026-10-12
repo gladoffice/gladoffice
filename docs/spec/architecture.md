@@ -224,9 +224,9 @@ when the page finished loading before the call`). The PWA manifest makes GladOff
 
   The build fails if either limit is exceeded (`check-web-build`).
 
-- **Fonts.** Template fonts and gladoffice-pdf's regional fonts are served from our origin.
-  The font catalog lists only self-hosted families. A family is loaded when it is first
-  used.
+- **Fonts.** GladOffice fonts are self-hosted and served from our origin; device fonts make
+  no request. One catalogue, loader and picker serve every editor
+  ([fonts.md](fonts.md)). A family is loaded when it is first used.
 - **Large data.** Templates are stored one JSON file each, with a compact search index.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 

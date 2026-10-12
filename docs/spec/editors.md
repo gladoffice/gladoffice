@@ -850,9 +850,9 @@ recording behind for the next document`. Its CSS is scoped under `.gladoffice-ar
   opens. `TemplateStrip` is one scrolling row of equal-height cards whose scroll arrows
   show only when there is more to see that way, also after its cards change.
   Acceptance: `the scroll arrows follow the cards, not only the row’s size`.
-- **Fonts:** the families templates use are self-hosted in `packages/artboard/fonts`
-  (written by `packages/templates/tools/fonts/fetch.mjs`) and are the only ones the font
-  picker offers. Static CJK families ship one whole file per weight, limited to their
+- **Fonts:** the picker lists device fonts and GladOffice fonts ([fonts.md](fonts.md)).
+  Templates use only GladOffice fonts, self-hosted in `packages/fonts` (written by
+  `packages/templates/tools/fonts/fetch.mjs`). Static CJK families ship one whole file per weight, limited to their
   most used regular and bold weight; other weights render with the nearest one. Emoji
   use the system font. HTML exports carry their font files; SVG exports embed them.
 - **AI (with a key):**
