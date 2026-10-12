@@ -8,7 +8,7 @@ import Chrome from '../src/chrome/Chrome.svelte'
 import { FUNCTION_CATEGORIES, RIBBON } from '../src/chrome/commands'
 import { SheetsChrome } from '../src/chrome/store.svelte'
 import { formatNumber, parseNumber } from '../src/renderer/i18n/numbers'
-import { strings } from '../src/renderer/i18n/strings'
+import { englishStrings } from '../src/renderer/i18n/strings'
 import { PAPER_SIZES, paperName } from '../src/renderer/paper-sizes'
 import { click, keydown, mountChromePart, type Mounted } from './chrome-harness'
 
@@ -25,7 +25,7 @@ describe('dictionary labels', () => {
     const keys = SHAPE_GALLERY_GROUPS.filter(
       (group) => group.groupKey !== 'ribbonShapeGroupLines',
     ).flatMap((group) => [group.groupKey, ...group.shapes.map((shape) => shape.labelKey)])
-    expect(keys.filter((key) => !(key in strings.zh))).toEqual([])
+    expect(keys.filter((key) => !(key in englishStrings))).toEqual([])
   })
 
   it('paper sizes are named through the dictionaries, ISO sizes as they are', () => {
@@ -45,7 +45,7 @@ describe('dictionary labels', () => {
       'A4',
       'A5',
     ])
-    for (const key of asked) expect(key in strings.zh).toBe(true)
+    for (const key of asked) expect(key in englishStrings).toBe(true)
     expect(paperName(70, () => '')).toBe('70')
   })
 

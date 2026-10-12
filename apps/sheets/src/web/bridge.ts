@@ -1,20 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext, EditorSaveOptions, OfficeFile } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import {
-  blankXlsxBuffer,
-  csvToXlsxBufferForOpen,
-  decodeCsvBuffer,
-} from '@gladoffice/xlsx-gateway/gateway/csv-import'
-import { sha256 } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
-import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import { Buffer } from 'buffer'
 import { loadValueFonts } from './lazy-fonts'
 import { createBrowserServices } from './browser-services'
 import { applyBrowserPlan, browserEntrySource } from './archive-source'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
-import { planWorkbookChanges } from './save-plan'
-import { pagesToPdf, printPages, removePrintFrame } from './print-pages'
 import { captureDisplayFrame } from './screen-capture'
 import {
   workbookFileSchema,
@@ -27,6 +17,18 @@ import {
 } from '../shared/desktop-api'
 
 const MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+// Opening an xlsx needs only the engine. The CSV pipeline (with its zip writer), save
+// planning, PivotTable parsing and printing load on first use (editors.md, First open).
+const csvImport = () => import('@gladoffice/xlsx-gateway/gateway/csv-import')
+const printing = () => import('./print-pages')
+let printLoaded: typeof import('./print-pages') | undefined
+
+/** Hex SHA-256 of the file, the workbook's identity in the controller. */
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes.slice()))
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
 
 /**
  * A file the engine cannot open as it is, as a new xlsx (docs/spec/architecture.md, File
@@ -46,6 +48,7 @@ async function importable(file: OfficeFile, client: XlsxWorkerClient): Promise<O
         .replace(/[\\/?*[\]:]/g, ' ')
         .slice(0, 31)
         .trim() || 'Sheet1'
+    const { csvToXlsxBufferForOpen, decodeCsvBuffer } = await csvImport()
     const { buffer } = await csvToXlsxBufferForOpen(
       decodeCsvBuffer(file.bytes),
       sheet,
@@ -65,16 +68,16 @@ async function importable(file: OfficeFile, client: XlsxWorkerClient): Promise<O
 
 type Session = { file: OfficeFile; metadata: WorkbookFile; sheetNames: Map<string, string> }
 /** The engine's open result plus what the browser knows about the file, checked strictly. */
-export function workbookMetadata(
+export async function workbookMetadata(
   raw: Record<string, unknown>,
   file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
   isNew = false,
-): WorkbookFile {
+): Promise<WorkbookFile> {
   return workbookFileSchema.parse({
     ...raw,
     name: file.name,
     path: file.id,
-    sha256: sha256(Buffer.from(file.bytes)),
+    sha256: await sha256Hex(file.bytes),
     fileBytes: file.bytes.byteLength,
     readOnly: false,
     unsavedNew: isNew,
@@ -114,7 +117,7 @@ export async function createSheetsBridge(context: EditorContext) {
   let saveProgress = () => {}
   const open = async (file: OfficeFile, isNew = false): Promise<Session> => {
     const raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
-    const metadata = workbookMetadata(raw, file, isNew)
+    const metadata = await workbookMetadata(raw, file, isNew)
     const session = {
       file,
       metadata,
@@ -127,11 +130,11 @@ export async function createSheetsBridge(context: EditorContext) {
   try {
     current = await open(
       (context.file && context.file.bytes.byteLength === 0
-        ? { ...context.file, bytes: new Uint8Array(await blankXlsxBuffer()) }
+        ? { ...context.file, bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()) }
         : context.file && (await importable(context.file, client))) ?? {
         id: crypto.randomUUID(),
         name: 'Untitled spreadsheet.xlsx',
-        bytes: new Uint8Array(await blankXlsxBuffer()),
+        bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
         mimeType: MIME,
         lastModified: Date.now(),
       },
@@ -158,6 +161,7 @@ export async function createSheetsBridge(context: EditorContext) {
     const sourceSession = sessionFor(request.sessionId)
     const source = await browserEntrySource(client, sourceSession.file.bytes)
     saveProgress()
+    const { planWorkbookChanges } = await import('./save-plan')
     const plan = await planWorkbookChanges(source, sourceSession, request)
     saveProgress()
     const bytes = await applyBrowserPlan(client, sourceSession.file.bytes, plan)
@@ -271,6 +275,7 @@ export async function createSheetsBridge(context: EditorContext) {
     readPivotDefinition: async (request: any) => {
       const s = sessionFor(request.sessionId)
       const source = await browserEntrySource(client, s.file.bytes)
+      const { parsePivotDefinition } = await import('@gladoffice/xlsx-gateway/gateway/xlsx-pivot')
       return parsePivotDefinition(
         await source.readText(request.path),
         await source.readText(request.cachePath),
@@ -299,14 +304,16 @@ export async function createSheetsBridge(context: EditorContext) {
     },
     captureScreenSource: captureDisplayFrame,
     exportPdf: async (request: WorkbookExportPdfRequest) => {
-      const bytes = await pagesToPdf(request)
+      printLoaded = await printing()
+      const bytes = await printLoaded.pagesToPdf(request)
       return (await saveExport(request.fileName, bytes, 'application/pdf'))
         ? { canceled: false as const, path: request.fileName }
         : { canceled: true as const }
     },
     printWorkbook: async (request: WorkbookExportPdfRequest) => {
       // The browser does not say whether the dialog printed or was closed.
-      await printPages(request)
+      printLoaded = await printing()
+      await printLoaded.printPages(request)
       return { ok: true as const }
     },
     exportCsv: async (request: WorkbookExportCsvRequest) => {
@@ -402,7 +409,7 @@ export async function createSheetsBridge(context: EditorContext) {
       services.dispose()
       sessions.clear()
       snapshotSessions.clear()
-      removePrintFrame()
+      printLoaded?.removePrintFrame()
       window.removeEventListener('gladoffice-save-complete', saved)
     },
   }

@@ -2,6 +2,7 @@
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 
+import { loadLanguage } from '../src/chrome/i18n'
 import { chromeStrings, en } from '../src/chrome/strings'
 
 const placeholders = (text: string): string[] =>
@@ -9,7 +10,8 @@ const placeholders = (text: string): string[] =>
 
 describe('every chrome dictionary has every English key with the same placeholders', () => {
   for (const lang of LANGS.filter((code) => code !== 'en')) {
-    it(lang, () => {
+    it(lang, async () => {
+      await loadLanguage(lang)
       const strings = chromeStrings(lang)
       // A missing shard falls back to English; every language must have its own.
       expect(strings).not.toBe(en)

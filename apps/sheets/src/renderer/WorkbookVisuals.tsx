@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { BooleanNumber, numfmt } from '@univerjs/core'
-import { isMetafileMime, metafileToDataUrl } from '@gladoffice/docx-engine/metafile'
+import { mediaDataUrl } from './media-data-url'
 import { Dropdown, shapePreviewPath, useDismissablePopover } from '@gladoffice/ui'
 
 import type { createUniver } from './create-univer'
@@ -1585,13 +1585,6 @@ function ShapeVisual({
   )
 }
 
-function base64ToBytes(base64: string): Uint8Array {
-  const binary = atob(base64)
-  const bytes = new Uint8Array(binary.length)
-  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i)
-  return bytes
-}
-
 /// Lazily fetches a visual's media bytes as a data URL (metafiles rasterize
 /// to PNG first). Pass an undefined sessionId to skip fetching.
 function useWorkbookMediaUrl(
@@ -1607,9 +1600,7 @@ function useWorkbookMediaUrl(
     void window.desktopApi
       .readWorkbookMedia({ sessionId, visualId })
       .then(async (media) => {
-        const next = isMetafileMime(media.mediaType)
-          ? await metafileToDataUrl(base64ToBytes(media.base64), media.mediaType)
-          : `data:${media.mediaType};base64,${media.base64}`
+        const next = await mediaDataUrl(media)
         if (!isCurrent) return
         if (next) setUrl(next)
         else setUnavailable(true)

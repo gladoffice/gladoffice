@@ -17,6 +17,7 @@ import { brotliCompressSync, gzipSync, constants } from 'node:zlib'
 import { defineConfig, type Plugin, type Alias } from 'vite'
 import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
+import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
 // The PDF editor brings its own React Compiler, Tailwind and engine resolution.
 import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
@@ -214,6 +215,7 @@ function staticOutput(): Plugin {
   let runtimeAssets: string[] = []
   let moduleGraph: Record<string, string[]> = {}
   let editorAssets: Record<string, string[]> = {}
+  let firstOpenAssets: Record<string, string[]> = {}
   let bundleWritten = false
   return {
     name: 'gladoffice-static-output',
@@ -258,6 +260,32 @@ function staticOutput(): Plugin {
             ]
           }),
         )
+        // What opening an editor downloads before its own import() calls: the budget
+        // in quality.md is measured on this list, the prefetch list grows below.
+        firstOpenAssets = Object.fromEntries(
+          Object.entries(editorAssets).map(([kind, files]) => [kind, [...files]]),
+        )
+        // Sheets imports its dialogs, panels, other languages' dictionaries and the
+        // metafile converter on first use; a first offline use still needs them.
+        const sheetsLazy = /\/apps\/sheets\/src\/|\/packages\/docx-engine\/src\/metafile\.ts$/
+        const pending = [...editorAssets.sheets!]
+        while (pending.length) {
+          const chunk = bundle[pending.pop()!]
+          if (chunk?.type !== 'chunk') continue
+          for (const lazy of chunk.dynamicImports) {
+            const target = bundle[lazy]
+            if (target?.type !== 'chunk') continue
+            if (
+              !Object.keys(target.modules).some((id) => sheetsLazy.test(id.replaceAll('\\', '/')))
+            )
+              continue
+            for (const file of chunksFor(bundle, lazy))
+              if (/\.(?:js|css)$/.test(file) && !editorAssets.sheets!.includes(file)) {
+                editorAssets.sheets!.push(file)
+                pending.push(file)
+              }
+          }
+        }
         // The design island reaches its editor and template index through import(),
         // so the shell never parses them; a first offline open still needs both.
         const island = findSourceChunk(chunks, editorSources.design!)
@@ -272,7 +300,10 @@ function staticOutput(): Plugin {
         // parent chunk's importedAssets metadata. Include the known engine binary
         // explicitly so precompile remains after-paint and off the main thread.
         for (const file of Object.keys(bundle)) {
-          if (/gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(file)) editorAssets.sheets.push(file)
+          if (/gladoffice_xlsx_wasm_bg[^/]*\.wasm$/.test(file)) {
+            editorAssets.sheets!.push(file)
+            firstOpenAssets.sheets!.push(file)
+          }
         }
         // Worker scripts are emitted assets too, reached only through
         // new URL('<name>.js', import.meta.url) in chunk code. Without them a
@@ -280,7 +311,7 @@ function staticOutput(): Plugin {
         const workerScripts = Object.values(bundle)
           .filter((entry) => entry.type === 'asset' && /\.m?js$/.test(entry.fileName))
           .map((entry) => entry.fileName)
-        for (const files of Object.values(editorAssets)) {
+        for (const files of [...Object.values(editorAssets), ...Object.values(firstOpenAssets)]) {
           for (const file of [...files]) {
             const entry = bundle[file]
             if (entry?.type !== 'chunk') continue
@@ -432,6 +463,7 @@ function staticOutput(): Plugin {
           0,
         ),
         editors: editorAssets,
+        firstOpen: firstOpenAssets,
         sizes,
         modules: moduleGraph,
       }
@@ -541,6 +573,7 @@ export default defineConfig({
     svelte(),
     ...gladofficePdf(),
     webBoundary(),
+    precomputedCjkRegex(),
     staticOutput(),
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),

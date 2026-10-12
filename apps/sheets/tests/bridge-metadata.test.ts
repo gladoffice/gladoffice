@@ -26,7 +26,7 @@ it('a workbook opened through the browser bridge passes the strict metadata chec
   const { buffer } = await csvToXlsxBufferForOpen('a,b\n1,2\n', 'book')
   const bytes = new Uint8Array(buffer)
   const raw = await client.open<Record<string, unknown>>(bytes, 'book.xlsx', 'en')
-  const meta = workbookMetadata(raw, { id: 'file-1', name: 'book.xlsx', bytes })
+  const meta = await workbookMetadata(raw, { id: 'file-1', name: 'book.xlsx', bytes })
   expect(meta.name).toBe('book.xlsx')
   expect(meta.sheets.length).toBeGreaterThan(0)
   await client.close(meta.sessionId)

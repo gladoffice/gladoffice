@@ -2,7 +2,7 @@
 // The module graph rules tools/check-web-build.mjs applies to every web build.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkModuleGraph } from '../check-web-build.mjs'
+import { checkModuleGraph, SHEETS_FIRST_OPEN_BROTLI } from '../check-web-build.mjs'
 
 const report = (initialModules, bytes = 20 * 1024) => ({
   initialJavaScriptBrotli: bytes,
@@ -29,4 +29,22 @@ test('editor code in the initial shell fails the build check', () => {
   ])
     assert.match(checkModuleGraph(report([id])).join(), /entered the initial shell/, id)
   assert.deepEqual(checkModuleGraph(report(['/repo/packages/ui/src/tokens.css'])), [])
+})
+
+test('Sheets first open stays within its Brotli budget', () => {
+  const sheets = (brotli) => ({
+    ...report([]),
+    firstOpen: { sheets: ['assets/sheets.js', 'assets/sheets.css', 'assets/engine.wasm'] },
+    sizes: [
+      { file: 'assets/sheets.js', brotli },
+      { file: 'assets/sheets.css', brotli: 1024 },
+      // the engine WASM is budgeted apart
+      { file: 'assets/engine.wasm', brotli: 4096 * 1024 },
+    ],
+  })
+  assert.deepEqual(checkModuleGraph(sheets(SHEETS_FIRST_OPEN_BROTLI - 1024)), [])
+  assert.match(
+    checkModuleGraph(sheets(SHEETS_FIRST_OPEN_BROTLI)).join(),
+    /Sheets first open is \d+ bytes Brotli/,
+  )
 })

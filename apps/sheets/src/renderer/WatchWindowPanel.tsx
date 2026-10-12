@@ -4,23 +4,7 @@ import { useEffect, useState } from 'react'
 
 import { formatAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { useI18n } from './i18n/locale'
-
-/// One watched cell, addressed by stable ids so sheet renames survive.
-export interface WatchCell {
-  readonly sheetId: string
-  readonly row: number
-  readonly column: number
-}
-
-export interface WatchRowValue {
-  readonly sheetName: string
-  readonly value: string
-  readonly formula: string
-}
-
-export function watchKey(cell: WatchCell): string {
-  return `${cell.sheetId}:${cell.row}:${cell.column}`
-}
+import { watchKey, type WatchCell, type WatchRowValue } from './watch-cells'
 
 /// Excel's Watch Window: a floating, non-modal panel pinning cells whose
 /// value/formula update live. Values are polled while open — recalc has no

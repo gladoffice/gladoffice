@@ -22,6 +22,7 @@
 - [ ] 统一字体系统（`docs/spec/fonts.md`）。第一阶段（2026-10-12，分支 `feat/fonts-core`）已完成：新包 `packages/fonts`（`@gladoffice/fonts`）收纳自托管字体文件（`packages/fonts/hosted`）、字体目录、加载器、设备字体（免授权探测 + 点击才调用 `queryLocalFonts`，拒绝不记住）、给 PDF 用的 `sfntBytes`（WOFF2 解码用 woff2-encoder，可变字体按字重固定，HarfBuzz 子集化，`fsType` 禁止嵌入时拒绝），以及共用的 `FontPicker`（设计编辑器已换用）。待办：
   - 11 条新界面文字目前在 20 种语言里暂为英文，需交 Sonnet 子代理翻译（`packages/artboard/src/i18n/locales/*.ts` 里标着 “English until translated” 的一段）：`On this device`、`GladOffice fonts`、`In this document`、`Show all fonts on this device`、`Not available on this device`，以及原先就没翻译的 CJK 风格名 `Song / Mincho`、`Hei / Gothic`、`Kai / Regular script`、`Rounded`、`Calligraphy`、`Decorative`。
   - 第二阶段：Docs、Sheets、PDF 换用 `FontPicker` 并渲染 GladOffice 字体；各 PDF 导出与 PDF 编辑器改用 `sfntBytes`（删掉 PDF 自带的 Noto SC/TC/JP TTF）；HTML/SVG 导出嵌入已授权的设备字体；设计文件用设备字体时校验给警告。`apps/pdf/src/engine/text/util/localFonts.ts`、`apps/docs/src/renderer/system-font-cache.ts` 现为转发层，`apps/sheets/src/renderer/system-fonts.ts` 尚未改。
+- [x] Sheets 首次打开变小（2026-10-12，`perf/sheets-split`）：首次打开的 JS+CSS 从 2,311 KiB 降到 1,702 KiB Brotli（-26%），连同 1,076 KiB 的 xlsx WASM 合计 3,387 → 2,777 KiB（-18%）。只打包英文词典，其他语言按需加载；对话框正文、React 面板（图表格式、选择数据、查找替换、切片器、日程表、监视窗口、AI 选区提问）、EMF/WMF 转换、CSV 管线和 zip 写入、保存计划、数据透视表定义、打印和 PDF 导出都在首次使用时加载；构建时预先算好 Univer 的三个 CJK 字符类，不再打包整套 Unicode 表（`unicode-regex`）。预算 1,792 KiB 写在 `quality.md`，由 `tools/check-web-build.mjs` 检查；`gladoffice-build.json` 新增 `firstOpen`。原定 -40%（含 WASM）达不到：WASM 和渲染工作簿必需的 Univer 部分合计已约 2.4 MB。
 - [ ] 对抗性审查的后续：PDF 文档操作在执行期间文档有任何改动就取消（R03），确认没有操作会因自身改动而取消；PowerPoint 里无法完整重写的组合被移动后不写入文件，应提示用户（R10）。
 - [ ] 审查第三步留下的小问题：PDF 内置图章文字和信任库的错误信息仍是英文；PDF 打印和导出的忙碌遮罩没有检查是否已有操作在跑；PDF 若干低优先级项（释放分离的图片对象、侧栏宽度 effect、与 Docs 重复的组件属性）；首屏 JS 实测 57.9 KiB，`docs/spec/quality.md` 仍写约 20 KB，需更新基线。
 - [ ] 第一轮留下的小问题：Docs 内部复制粘贴会丢行内公式；MTX 字体解码在主线程（大 CJK 字体约 6 秒）；超过约 400 MB 的媒体导入会因 base64 过长失败；TIFF 图片不能显示。
@@ -49,6 +50,7 @@
 - [ ] 手机窄屏：各编辑器的对话框（插入表格、图表、媒体、打印、导出、自定义放映等）在 390×844 下检查，不超出屏幕、能操作。外壳、Docs、PDF、Sheets、Slides、Design、Code & Text 的主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。
 - [ ] Sheets 里仍是 React 的部分：查找替换面板、监视窗口、切片器和日程表面板及其字段选择框、图表格式窗格和「选择数据」。
 - [ ] Sheets 修改工作簿的行为测试：Goal Seek、Subtotal、Text to Columns、Group/Ungroup、Cell Styles、Merge 菜单。
+- [ ] Sheets 首次打开还可以再小（约 80 KiB Brotli，风险较高）：英文函数说明目录（`@univerjs/sheets-formula/locale/en-US`，约 39 KiB）在首次编辑公式时再加载，需要重新登记函数说明；AI 表面（`ai/`、`plan-operations`、`op-executor` 中只给 AI 用的部分）在首次使用 AI 时加载，需要先把它们和功能区命令分开。
 - [ ] Code & Text：WaveDrom 时序图；Markdown 导出 Word 时行内公式转为 Word 公式（块级公式已是 OMML）。
 - [ ] 转换器缩小下载（可选）：去掉 JS↔UNO 绑定、试按需加载（`tools/lo-wasm/`）。
 - [ ] PDF 转 Office 时扫描页接已有的 OCR（可选；现在扫描页保持图片）。

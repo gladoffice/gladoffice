@@ -1,7 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { EditorContext } from '@gladoffice/platform'
-import { onShellLanguageChanged } from '@gladoffice/ui'
-import { Buffer } from 'buffer'
+import { onLanguageReady } from '../chrome/i18n'
+
+/** Base64 without the Buffer polyfill, which would otherwise ship with the first open. */
+function toBase64(bytes: Uint8Array): string {
+  let binary = ''
+  for (let index = 0; index < bytes.length; index += 0x8000)
+    binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000))
+  return btoa(binary)
+}
 
 export function createBrowserServices(context: EditorContext) {
   const events = new EventTarget()
@@ -27,7 +34,8 @@ export function createBrowserServices(context: EditorContext) {
     openInNewDocs: false,
   }
   const api = {
-    onLanguageChanged: onShellLanguageChanged,
+    // a switch reaches the controller once its dictionaries have loaded
+    onLanguageChanged: onLanguageReady,
     onThemeChanged: (handler: (theme: any) => void) => {
       queueMicrotask(() => handler(document.documentElement.dataset.theme ?? 'system'))
       return subscribe('theme', handler)
@@ -46,7 +54,7 @@ export function createBrowserServices(context: EditorContext) {
     if (!file || !/^image\/(png|jpeg|gif)$/.test(file.mimeType)) return null
     return {
       mediaType: file.mimeType as 'image/png' | 'image/jpeg' | 'image/gif',
-      base64: Buffer.from(file.bytes).toString('base64'),
+      base64: toBase64(file.bytes),
     }
   }
   return {
