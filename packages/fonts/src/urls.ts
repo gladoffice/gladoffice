@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+/// <reference types="vite/client" />
 
 /**
  * URLs of every self-hosted font file, face list and license. The bundler copies them
