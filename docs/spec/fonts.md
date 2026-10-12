@@ -69,8 +69,10 @@ Acceptance:
   (moved from `apps/pdf/src/engine/text/util/localFonts.ts`), matching a face inside a
   collection (`.ttc`) by its PostScript name;
 - `sfntBytes(family, weight, text)`: the bytes PDF writers need. For an GladOffice font it
-  decodes WOFF2 to TrueType/OpenType (woff2-encoder, a WebAssembly build of Google's
-  woff2), pins a variable font to the requested weight (its other axes to their
+  decodes WOFF2 to TrueType/OpenType (`src/woff2.ts`: fontkit's WOFF2 reader and Brotli
+  decoder, and our own rebuild of the transformed `glyf` and `loca` tables; a
+  WebAssembly build of Google's woff2 cannot run under the app's CSP, since its embind
+  glue calls `new Function`), pins a variable font to the requested weight (its other axes to their
   defaults) and subsets it to `text` with the existing HarfBuzz subsetter. GladOffice fonts
   are cut by unicode-range into several files and a font cannot be merged back from
   them, so the result is one subset per file the text touches, each with the
@@ -89,6 +91,7 @@ Acceptance:
 
 - `GladOffice fonts load only the faces and shards the text needs, from our origin`
 - `a WOFF2 GladOffice font becomes subset TrueType bytes at the requested weight`
+- `WOFF2 decoding rebuilds the same glyphs and tables as Google’s decoder`
 - `a device font inside a collection is read by its own face`
 - `a font whose license forbids embedding is not embedded and the reason is shown`
 
