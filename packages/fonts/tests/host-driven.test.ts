@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/fonts.md, Two groups: a host with its own combobox (Docs' ribbon font box)
+// drives the picker without its search box.
+import { cleanup, render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import FontPicker from '../src/FontPicker.svelte'
+import { resetDeviceFonts } from '../src/device'
+
+beforeEach(() => resetDeviceFonts())
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+it('a host combobox drives the picker without its search box or focus', async () => {
+  class FakeFontFace {
+    constructor(
+      _family: string,
+      private src: string,
+    ) {}
+    load() {
+      return this.src === 'local("Georgia")'
+        ? Promise.resolve(this)
+        : Promise.reject(new Error('not installed'))
+    }
+  }
+  vi.stubGlobal('FontFace', FakeFontFace)
+  const host = document.body.appendChild(document.createElement('input'))
+  host.focus()
+  const view = render(FontPicker, {
+    value: 'Inter',
+    onPick: () => {},
+    searchBox: false,
+    query: 'ge',
+    activeFamily: 'Georgia',
+  })
+  await vi.waitFor(() => expect(document.querySelector('[data-group="device"]')).not.toBeNull())
+  // no search box of its own, and the host keeps focus
+  expect(document.querySelector('input[role="combobox"]')).toBeNull()
+  expect(document.activeElement).toBe(host)
+  // the host's text filters, the host's family is highlighted
+  const families = [...document.querySelectorAll('[role="option"][data-font-family]')].map((o) =>
+    o.getAttribute('data-font-family'),
+  )
+  expect(families[0]).toBe('Georgia')
+  expect(families.every((f) => f!.toLowerCase().includes('ge'))).toBe(true)
+  expect(document.querySelector('.row.active')?.getAttribute('data-font-family')).toBe('Georgia')
+  // the host steps through the fonts
+  const picker = view.component as unknown as {
+    step: (from: string | null | undefined, by: 1 | -1) => string | null
+  }
+  expect(picker.step('Georgia', 1)).toBe(families[1])
+  expect(picker.step(families[1], -1)).toBe('Georgia')
+  expect(picker.step('Georgia', -1)).toBeNull()
+  expect(picker.step(undefined, 1)).toBe('Georgia')
+  await view.rerender({ activeFamily: families[1] })
+  flushSync()
+  expect(document.querySelector('.row.active')?.getAttribute('data-font-family')).toBe(
+    families[1],
+  )
+})
