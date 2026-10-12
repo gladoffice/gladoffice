@@ -83,8 +83,6 @@ const doc = (elements: unknown[], kind?: string) => ({
 })
 
 const errorsOf = (d: unknown) => validateDocument(d, cat).errors
-const warningsOf = (d: unknown) =>
-  validateDocument(d, cat).warnings.map(({ message }: { message: string }) => message)
 
 describe('validator: table, chart and media elements', () => {
   it('a deck with a table, a chart and a video passes design_check', () => {
