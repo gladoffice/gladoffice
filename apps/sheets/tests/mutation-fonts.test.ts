@@ -65,15 +65,47 @@ describe('fonts a mutation brings in', () => {
     expect(
       mutationFontUses(
         { 5: { 1: { s: { ff: 'Noto Sans SC' } } } },
-        (row, col) => (row === 5 && col === 1 ? now : undefined),
+        (row, col) =>
+          row === 5 && col === 1 ? { cell: now, style: now.s as IStyleData } : undefined,
         styleOf,
       ),
     ).toEqual([{ family: 'Noto Sans SC', bold: true, text: '你好' }])
   })
 
-  it('reads nothing from cells that name no family', () => {
+  it('a cell made bold in an GladOffice font loads its bold face', () => {
+    // the family comes from the cell's resolved style, here the workbook default font
+    const now = { cell: { v: 'Bold', s: 'boldOnly' }, style: { ff: 'Lobster Two', bl: 1 } }
+    const rich: ICellData = {
+      p: {
+        id: 'd',
+        documentStyle: {},
+        body: { dataStream: 'ab\r\n', textRuns: [{ st: 0, ed: 2, ts: { bl: 1 } }] },
+      },
+    }
     expect(
-      mutationFontUses({ 0: { 0: { v: 'x', s: { bl: 1 } }, 1: null, 2: { v: 1 } } }, asIs, styleOf),
+      mutationFontUses(
+        { 2: { 0: { s: { bl: 1 } }, 1: rich } },
+        (_row, col) => (col === 0 ? now : { cell: rich, style: { ff: 'Inter' } }),
+        styleOf,
+      ),
+    ).toEqual([
+      { family: 'Lobster Two', bold: true, text: 'Bold' },
+      { family: 'Inter', bold: true, text: 'ab' },
+    ])
+  })
+
+  it('reads nothing from cells whose family and weight stay as they were', () => {
+    const now = { cell: { v: 'typed' }, style: { ff: 'Lobster Two' } }
+    expect(
+      mutationFontUses(
+        { 0: { 0: { v: 'typed' }, 1: null, 2: { v: 1, s: { cl: { rgb: '#f00' } } } } },
+        () => now,
+        styleOf,
+      ),
     ).toEqual([])
+  })
+
+  it('reads nothing when no family applies', () => {
+    expect(mutationFontUses({ 0: { 0: { v: 'x', s: { bl: 1 } } } }, asIs, styleOf)).toEqual([])
   })
 })

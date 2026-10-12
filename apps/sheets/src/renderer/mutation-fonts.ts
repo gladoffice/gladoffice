@@ -3,9 +3,10 @@
  * Loads the GladOffice fonts a cell gets from an edit (docs/spec/fonts.md, Sheets). Paste,
  * AI edits, the format painter and their undo and redo all end in
  * `SetRangeValuesMutation`, whose cells carry a style (inline, or an id into the
- * workbook's styles) and rich text runs. When one names a family, the cell as it now
- * stands gives the family, weight and text to load; `font-load-redraw.ts` redraws once
- * the files arrive. `gladoffice-fonts.ts` and the font catalogue load only then.
+ * workbook's styles) and rich text runs. When one sets a family or a weight, the cell
+ * as it now stands (its composed style: cell, row, column, workbook default) gives the
+ * family, weight and text to load; `font-load-redraw.ts` redraws once the files
+ * arrive. `gladoffice-fonts.ts` and the font catalogue load only when a family applies.
  */
 import {
   ICommandService,
@@ -22,6 +23,8 @@ import type { CellFontUse } from './gladoffice-fonts'
 import type { UniverRuntime } from './univer-state'
 
 type StyleOf = (s: ICellData['s']) => Nullable<IStyleData>
+/** A cell as it now stands, with its composed style. */
+type Current = { cell: Nullable<ICellData>; style: Nullable<IStyleData> }
 
 /** The family a CSS font list draws first, unquoted: `"Lobster Two", cursive`. */
 const firstFamily = (ff: Nullable<string>): string | undefined =>
@@ -30,13 +33,18 @@ const firstFamily = (ff: Nullable<string>): string | undefined =>
     .trim()
     .replace(/^["']|["']$/g, '') || undefined
 
-function namesFamily(cell: ICellData, styleOf: StyleOf): boolean {
-  return !!styleOf(cell.s)?.ff || !!cell.p?.body?.textRuns?.some((run) => run.ts?.ff)
+/** Does the change set a family or a weight, on the cell or on one of its rich runs? */
+function setsFont(cell: ICellData, styleOf: StyleOf): boolean {
+  const style = styleOf(cell.s)
+  return (
+    !!style?.ff ||
+    style?.bl != null ||
+    !!cell.p?.body?.textRuns?.some((run) => run.ts?.ff || run.ts?.bl != null)
+  )
 }
 
 /** The family, weight and text of a cell and of each of its rich runs. */
-function cellFontUses(cell: ICellData, styleOf: StyleOf, uses: CellFontUse[]): void {
-  const style = styleOf(cell.s)
+function cellFontUses(cell: ICellData, style: Nullable<IStyleData>, uses: CellFontUse[]): void {
   const family = firstFamily(style?.ff)
   const bold = style?.bl === 1
   const body = cell.p?.body
@@ -53,17 +61,21 @@ function cellFontUses(cell: ICellData, styleOf: StyleOf, uses: CellFontUse[]): v
 }
 
 /**
- * The fonts a `SetRangeValuesMutation` brings in: for each cell it gives a family,
- * the cell as it now stands (`current`), since a style-only change carries no text.
+ * The fonts a `SetRangeValuesMutation` brings in: for each cell it sets a family or a
+ * weight on, the cell as it now stands (`current`), since a style-only change carries
+ * no text and a weight-only change no family.
  */
 export function mutationFontUses(
   cellValue: IObjectMatrixPrimitiveType<Nullable<ICellData>>,
-  current: (row: number, col: number) => Nullable<ICellData>,
+  current: (row: number, col: number) => Current | undefined,
   styleOf: StyleOf,
 ): CellFontUse[] {
   const uses: CellFontUse[] = []
   new ObjectMatrix(cellValue).forValue((row, col, cell) => {
-    if (cell && namesFamily(cell, styleOf)) cellFontUses(current(row, col) ?? cell, styleOf, uses)
+    if (!cell || !setsFont(cell, styleOf)) return
+    const now = current(row, col)
+    if (now) cellFontUses(now.cell ?? cell, now.style, uses)
+    else cellFontUses(cell, styleOf(cell.s), uses)
   })
   return uses
 }
@@ -81,7 +93,10 @@ export function installMutationFontLoads(runtime: UniverRuntime): () => void {
     const styles = workbook.getStyles()
     const uses = mutationFontUses(
       cellValue,
-      (row, col) => sheet.getCellRaw(row, col),
+      (row, col) => ({
+        cell: sheet.getCellRaw(row, col),
+        style: sheet.getComposedCellStyle(row, col),
+      }),
       (s) => (typeof s === 'string' ? styles.get(s) : s),
     )
     if (!uses.length) return
