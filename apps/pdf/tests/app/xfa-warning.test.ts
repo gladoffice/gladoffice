@@ -116,7 +116,7 @@ it('PDF background recovery never opens or waits for an XFA confirmation', async
 });
 
 it.each(['document', 'documentKey', 'revision', 'permission'] as const)(
-  'rejects confirmation after %s changes even before host synchronization',
+  'PDF stale XFA confirmations cannot approve saving (%s changes before host synchronization)',
   async (change) => {
     const { controller, snapshot } = setup();
     const save = controller.beforeSave('user');

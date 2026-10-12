@@ -53,8 +53,12 @@ Acceptance criteria:
 
 - `PDF Previous and Next field wrap through document order and focus a virtualized target with progress`
 - `PDF Finish reports each empty required field once and focuses the first missing field`
-- `PDF Finish respects rejected field scripts, radio groups, read-only fields and digital signatures`
-- `PDF flat-form check and cross marks remain movable, removable and undoable after placement`
+- `Finish awaits a blur validation and rejects the script-rejected draft without changing history`
+- `PDF Finish aggregates radio groups across pages and checks actual selections`
+- `PDF Finish reports each empty required field once and skips read-only/nonfillable fields`
+- `visual marks and arbitrary signature values never satisfy required digital signatures`
+- `flat-form stamps use ordinary annotation history for exact undo`
+- `flat marks use 24pt stamp placement with a captured current-permission guard`
 - `PDF form controls preserve focus and update labels without remounting`
 - `PDF field commits made while another is saving apply in order instead of being dropped`
 - `PDF a second edit of the same field during its save is committed, not wiped`

@@ -10,15 +10,18 @@ it.each([
   ['foreground', 3, true],
   ['acroform', 1, false],
   ['text', 0, false],
-] as const)('PDFium detects %s form type %s with XFA=%s', async (kind, formType, expected) => {
-  const doc = await PdfDocument.open(xfaFixture(kind));
-  try {
-    expect(doc.m.FPDF_GetFormType(doc.handle)).toBe(formType);
-    expect(detectXfaForm(doc.m, doc.handle)).toBe(expected);
-  } finally {
-    doc.dispose();
-  }
-});
+] as const)(
+  'PDFium detects full and foreground XFA but not ordinary forms or literal XFA text (%s, type %s, XFA=%s)',
+  async (kind, formType, expected) => {
+    const doc = await PdfDocument.open(xfaFixture(kind));
+    try {
+      expect(doc.m.FPDF_GetFormType(doc.handle)).toBe(formType);
+      expect(detectXfaForm(doc.m, doc.handle)).toBe(expected);
+    } finally {
+      doc.dispose();
+    }
+  },
+);
 
 it('interactive XFA fixture exposes a real AcroForm value that survives an edit', async () => {
   const { readFields, setFieldValue } = await import('@/engine/pdfium/forms');

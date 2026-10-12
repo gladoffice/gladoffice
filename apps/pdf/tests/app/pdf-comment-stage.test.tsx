@@ -136,7 +136,7 @@ it('PDF mounted page comments preserve drafts through real stage layout and docu
   expect(view.container.querySelector('[data-thread-id="0:note-0"] textarea')).toBe(editor);
 });
 
-it('PDF mounted page comments save through current annotation actions and reject revoked permission', async () => {
+it('PDF mounted page comments save through the current annotation pipeline and reject revoked permission', async () => {
   const view = render(<CommentedPageStage />);
   const first = view.container.querySelector('[data-thread-id="0:note-0"]')!;
   const click = (label: string) =>

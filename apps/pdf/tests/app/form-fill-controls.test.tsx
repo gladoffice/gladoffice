@@ -28,7 +28,7 @@ function props() {
     onMark: vi.fn(),
   };
 }
-it('form controls keep focus and update live labels without remounting', () => {
+it('PDF form controls preserve focus and update labels without remounting', () => {
   const initial = props();
   const view = render(<SvelteFeature component={FormFillControls} props={initial} />);
   const next = view.getByRole('button', { name: 'Next field' });

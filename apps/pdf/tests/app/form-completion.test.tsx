@@ -48,7 +48,7 @@ async function open() {
   doc.dispose();
 }
 
-it('Finish reads committed required values and requests the first missing virtual page', async () => {
+it('PDF Finish reports each empty required field once and focuses the first missing field', async () => {
   await open();
   expect(
     (await formActions.finishFilling()).missing.map((group) => group.target.field.name),
@@ -135,7 +135,7 @@ it('flat-form stamps use ordinary annotation history for exact undo', async () =
   expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toHaveLength(0);
 });
 
-it('Previous and Next focus a newly mounted virtual page and wrap with logical progress', async () => {
+it('PDF Previous and Next field wrap through document order and focus a virtualized target with progress', async () => {
   await open();
   const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={true} />);
   await act(async () => {

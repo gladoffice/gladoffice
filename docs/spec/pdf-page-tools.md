@@ -42,7 +42,8 @@ choices are retained. A successful edit creates one undo entry.
 - `PDF N-up handles blank, mixed-size and rotated pages and a partially filled last sheet`
 - `PDF N-up preserves visible annotation and widget appearances as vector content`
 - `PDF N-up keeps selected button appearances and excludes invisible, hidden and non-viewable widgets`
-- `PDF N-up separators and saved page content match the preview without changing the source tab`
+- `PDF N-up separators survive saving as document vector strokes`
+- `PDF N-up opens a generated result while retaining the edited source document`
 
 The first displayed source page determines output sheet size; 2-up swaps its
 width and height. The grid uses two columns and one row for 2-up, otherwise
