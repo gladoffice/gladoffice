@@ -124,6 +124,41 @@ test('the ribbon font box picks an GladOffice font through the shared picker', a
   expect(await sheets.evaluate(() => document.fonts.check('11pt "Lobster Two"', 'A'))).toBe(true)
 })
 
+test('a cell pasted in an GladOffice font draws in that font', async ({ page }) => {
+  const { frame, sheets } = await openFontWorkbook(page)
+  await frame
+    .locator('canvas[id^="univer-sheet-main-canvas"]')
+    .click({ position: { x: 200, y: 120 } })
+  // Univer takes a paste from its hidden editor, the focus a grid click leaves
+  await expect
+    .poll(() => sheets.evaluate(() => (document.activeElement as HTMLElement).dataset.uComp))
+    .toBe('editor')
+  await sheets.evaluate(() => {
+    const data = new DataTransfer()
+    data.setData(
+      'text/html',
+      `<table><tr><td style="font-family:'Lobster Two'">Pasted</td></tr></table>`,
+    )
+    data.setData('text/plain', 'Pasted')
+    document.activeElement!.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }),
+    )
+  })
+  await expect
+    .poll(() =>
+      sheets.evaluate(() =>
+        [...document.fonts].some(
+          (face) =>
+            face.family.replace(/^["']|["']$/g, '') === 'Lobster Two' && face.status === 'loaded',
+        ),
+      ),
+    )
+    .toBe(true)
+  expect(await sheets.evaluate(() => document.fonts.check('11pt "Lobster Two"', 'Pasted'))).toBe(
+    true,
+  )
+})
+
 test('a workbook naming an GladOffice font prints in that font', async ({ page }) => {
   const { frame } = await openFontWorkbook(page)
   await fileMenu(frame, /^Print/)

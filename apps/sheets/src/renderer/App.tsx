@@ -37,6 +37,7 @@ import {
 } from './univer-sync'
 import { installGridGrowth } from './grid-growth'
 import { installFontLoadRedraw, redrawGrid } from './font-load-redraw'
+import { installMutationFontLoads } from './mutation-fonts'
 import {
   commitActiveCellEditor,
   installJournalSuppressionUndoFilter,
@@ -1004,6 +1005,8 @@ export function App({
     const gridGrowthDispose = installGridGrowth(runtime)
     // a font the grid measured before it loaded: measure and draw again (fonts.md, Sheets)
     const fontRedrawDispose = installFontLoadRedraw(() => redrawGrid(runtime))
+    // an GladOffice font a paste, AI edit or format painter brings in loads too
+    const mutationFontsDispose = installMutationFontLoads(runtime)
     // Load-time wrap-row measures queue until Univer's auto-height
     // interceptor exists (lifecycle Rendered).
     const wrapMeasureDisposable = installWrapMeasureLifecycle(runtime)
@@ -2352,6 +2355,7 @@ export function App({
       findRevealDispose()
       gridGrowthDispose()
       fontRedrawDispose()
+      mutationFontsDispose()
       wrapMeasureDisposable.dispose()
       prefersDark.removeEventListener('change', applyUniverDark)
       dateTextDisposable.dispose()

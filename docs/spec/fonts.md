@@ -117,7 +117,9 @@ script fallbacks).
   - Picking an GladOffice font awaits its load (regular and bold, for the characters the
     selection holds) before the format applies, then clears Univer's font measurement
     cache and redraws the grid. Opening a workbook loads the GladOffice fonts its cells
-    name, for the characters they hold, before the range paints.
+    name, for the characters they hold, before the range paints. A cell that gets an
+    GladOffice font any other way (paste, AI edits, the format painter, undo and redo)
+    loads it the same way.
   - Canvas text never starts a font download, and Univer measures each font string
     once (`FontCache`) and keeps each cell's layout. So whenever a font the grid has
     already measured finishes loading (`document.fonts` `loadingdone`), Sheets drops
@@ -168,6 +170,7 @@ Acceptance:
 
 - `picking an GladOffice font in Docs renders it and keeps calibrated families' layout`
 - `Sheets redraws cells in an GladOffice font once it has loaded`
+- `a cell pasted in an GladOffice font draws in that font`
 - `a workbook naming an GladOffice font prints in that font`
 - `a design may use a device font with a warning; a template may not`
 - `an installed family draws in its device face and is not reported missing`
