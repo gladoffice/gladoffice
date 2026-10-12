@@ -1,0 +1,127 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# PDF agent
+
+The PDF editor's side of the shared AI contract ([agent-rpc.md](agent-rpc.md)).
+`apps/pdf/src/app/ai/agent-surface.ts` builds the surface with
+`createAgentSurface` from `@gladoffice/platform/agent-surface`, like every other
+editor. The PDF host supplies the catalog, the document text, tool execution and
+`undoRun`; selection capture, one active run, serialized calls, the catalog check
+and error sanitizing are the shared helper's.
+
+AI edits are ordinary edits (owner decision, 2026-10-11): every tool that changes
+the source runs through the same operation the user's own command uses
+(`runDocumentOp`/`runBytesOp` via `pageActions`, `formActions`,
+`annotationActions`, `decorationActions`, or an isolated text/image editing
+session committed with `runBytesOp`). Each records one whole-document snapshot in
+the PDF history, as a manual edit does. There is no second history, no inverse,
+no receipt and no reservation.
+
+## Catalog
+
+| Tool                                                      | Permission      | Effect                                |
+| --------------------------------------------------------- | --------------- | ------------------------------------- |
+| `pdf_pages_list`, `pdf_read_pages`, `pdf_text_search`     | copy            | read                                  |
+| `pdf_metadata_read`, `pdf_decorations_list`               | copy            | read                                  |
+| `pdf_fields_list`, `pdf_notes_list`, `pdf_images_list`    | copy            | read                                  |
+| `pdf_navigate`                                            | copy            | scrolls the view only                 |
+| `pdf_pages_rotate`, `_delete`, `_insert_blank`            | modify          | source edit (`pageActions`)           |
+| `pdf_pages_duplicate`, `_reorder`, `_reverse`, `_resize`  | modify          | source edit (`pageActions`)           |
+| `pdf_metadata_set`, `pdf_watermark_add`                   | modify          | source edit                           |
+| `pdf_header_footer_add`, `pdf_decoration_remove`          | modify          | source edit (`decorationActions`)     |
+| `pdf_text_replace`, `pdf_redact_text`                     | modify (+ copy) | source edit                           |
+| `pdf_image_opacity`, `pdf_image_cutout`, `pdf_image_crop` | modify          | source edit                           |
+| `pdf_fields_set`                                          | fillForms       | source edit (`formActions.setValue`)  |
+| `pdf_notes_add`, `pdf_notes_reply`                        | annotate        | source edit (`annotationActions`)     |
+| `pdf_pages_nup`, `pdf_pages_split_grid`                   | copy            | new unsaved tab (only with `openNew`) |
+
+A run started from a captured text selection sees only `pdf_read_selection`,
+and, when the PDF allows modifying and the selection is on one page and at most
+4,096 characters, `pdf_replace_selection` and `pdf_redact_selection`. Page-wide
+tools are not offered in such a run and are refused if called. A tool the
+current permissions do not allow is left out of the catalog and refused.
+
+Page numbers are one-based at the boundary and converted once. Every input is
+checked against its schema by the PDF host: unknown or missing properties, page
+lists that are empty, repeated or longer than 100 (1,000 for page tools), strings
+over 4,096 characters, non-finite numbers and paper sizes outside 1 to 14,400
+points are refused with `invalid`. Reorder needs a full permutation; delete keeps
+at least one page; blank insertion adds 1 to 100 pages. No tool takes a path,
+URL, save or download argument.
+
+Text tools replace or redact one unique occurrence of exact text within a single
+editable text run; an ambiguous, missing or cross-run match is refused and
+nothing changes. Redaction refuses pending manual redaction marks, passes the
+exact phrase as `sensitiveTerms` ([pdf-redaction-text-scope.md](pdf-redaction-text-scope.md)),
+and reopens its output to check that every character outside the phrase is still
+where it was; otherwise nothing changes.
+
+## Protected sources and bounds
+
+- Edits use the manual operations, so a signed source is saved incrementally and
+  keeps its signatures, and an encrypted source keeps its encryption, exactly as
+  with the user's own edits.
+- Redaction must rewrite the whole file to remove content, which would break a
+  signature. On a signed source the redaction tools fail with a message and leave
+  the document unchanged.
+- Read output is bounded: 24,000 characters of page text, 1,000 list items. A
+  derived document over 32 MiB is not opened. Image tools refuse images over 4
+  megapixels.
+- The surface keeps a small record (a count and a counter) for the last 64 runs
+  that changed the document. An older run answers `gone`. Nothing else grows with
+  the number of runs or tool calls; there is no run or call limit.
+
+## Undo
+
+- Each AI edit is one entry in the PDF history, tagged with its run ID. The user's
+  Undo and Redo treat these entries like their own edits: newest first, one tool
+  edit at a time.
+- **Undo run** (`undoRun`) undoes the run's entries in one step when they are
+  still the newest entries of the history, one unbroken block, and nothing has
+  changed since outside that history (text typed in edit mode is not a history
+  entry, so it counts as a later change). It answers `undone`.
+- Otherwise it changes nothing and answers `not-latest`: the user undoes in order
+  with Undo, their later edits first. This also applies when a later edit came
+  between two edits of the same run, or when the run's entries fell out of the
+  20-entry history.
+- A run without edits, an unknown or forgotten run, or a run whose source was
+  replaced answers `gone`. Saving does not count as a change.
+- Undo run during an active run or a running operation answers `busy`.
+
+## Mounted output
+
+N-up and grid outputs open with the mount's `EditorContext.openNew` as new unsaved
+tabs behind the PDF ([agent-rpc.md](agent-rpc.md)); they are offered only when the
+mount has `openNew`. Each output tab is saved, undone or closed on its own; undoing
+the run does not close it.
+
+## Acceptance
+
+Catalog and input (`apps/pdf/tests/app/pdf-page-agent-operations.test.ts`):
+
+- `PDF page catalog declares only read, source-edit and unsaved-output tools`
+- `PDF page deletion retains a page and reorder requires a full permutation`
+- `PDF page preparation neither mutates caller input nor shares mutable arrays`
+
+Surface (`apps/pdf/tests/app/pdf-agent-surface.test.ts`):
+
+- `PDF agent reads and mutates real documents through the manual operations`
+- `PDF agent selection runs offer only the captured selection tools`
+- `PDF agent refuses invalid input and tools outside the catalog without a change`
+- `PDF agent run undoes as one step while it is the latest change`
+- `PDF agent Undo run answers not-latest after a later manual edit and Undo works in order`
+- `PDF agent Undo run answers not-latest after text typed in edit mode`
+- `PDF agent Undo run still works after the document is saved`
+- `PDF agent runs a hundred runs in one tab without reaching a limit`
+- `PDF agent output opens a background tab and leaves the source unchanged`
+- `PDF agent stops a run when the source is replaced`
+
+Tools (`apps/pdf/tests/app/pdf-agent-*.test.ts`):
+
+- `PDF selected-text replacement uses real editor commands and preserves text outside the scope`
+- `PDF selected-text redaction removes only captured content from saved PDF bytes`
+- `PDF agent redaction refuses a signed source with a message`
+- `PDF agent edits keep a signed source's signature`
+- `PDF agent fills real fields through manual validation and saves exact values`
+- `PDF agent does not expose or fill password fields`
+- `exact text redaction keeps an encrypted source encrypted` (`tests/engine/page-tools-redaction.test.ts`)

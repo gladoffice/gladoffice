@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it } from 'vitest';
 import '../engine/helpers/pdfium';
-import { makeFixture } from '../engine/helpers/fixtures';
+import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
 import { pageActions } from '@/app/document/pageActions';
 import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -74,3 +74,15 @@ it.each(['canceled', 'permission', 'document'] as const)(
     }
   },
 );
+
+it('PDF Combine appends other PDFs to a password-protected document and keeps its password', async () => {
+  const bytes = await encryptFixture(await makeFixture('two-pages'), 'reader', 'owner');
+  await useDocumentStore.getState().openBytes({ name: 'protected.pdf', bytes }, 'reader');
+  expect(await pageActions.combine([{ name: 'more.pdf', bytes: await makeFixture('blank') }])).toBe(
+    true,
+  );
+  const state = useDocumentStore.getState();
+  expect(state.doc!.pageCount).toBe(3);
+  expect(isEncrypted(state.doc!)).toBe(true);
+  expect(useHistoryStore.getState().past).toHaveLength(1);
+});

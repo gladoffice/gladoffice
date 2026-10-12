@@ -42,8 +42,11 @@ Acceptance criteria:
 - `PDF XFA open notice appears once per logical document and survives rewritten bytes`
 - `PDF user save requires a current explicit confirmation and cancellation preserves bytes and dirty state`
 - `PDF background recovery never opens or waits for an XFA confirmation`
-- `PDF stale, superseded, revoked and disposed XFA confirmations cannot approve saving`
-- `PDF XFA dialog keeps focus across live labels and cancels on Escape or unmount`
+- `PDF stale XFA confirmations cannot approve saving`
+- `superseded and detached responses cannot approve the current save`
+- `disposal, closed documents and revoked permission cannot approve saving`
+- `PDF XFA dialog keeps focus across live labels and cancels on Escape`
+- `unmount cancels the current request and restores its launcher`
 
 Focused tests cover the real PDFium detector, controller lifetime and mounted Svelte
 view. The integrated host's actual save/recovery wiring and browser modal behavior

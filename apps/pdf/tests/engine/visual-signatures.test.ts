@@ -88,7 +88,7 @@ describe('visual signature fields', () => {
   });
 
   it.each(['/V << /Type /Sig >>', '/Ff 1', ''])(
-    'signature fields inherit read-only and digital values from parent field dictionaries: %s',
+    'signature fields inherit read-only and digital values from parent field dictionaries, read once per document: %s',
     async (entry) => {
       const original = await empty();
       const field = captureSignatureField(original, 0, 0)!;
@@ -118,20 +118,23 @@ describe('visual signature fields', () => {
         },
       ])!;
       const inherited = await open(bytes);
+      const save = vi.spyOn(inherited, 'save');
       expect(readFields(inherited, 0)[0]!.value).toBe('');
       expect(signatureFieldValueStatus(inherited, 0, 0)).toBe(
         entry.startsWith('/V') ? 'present' : 'empty',
       );
       if (entry) expect(captureSignatureField(inherited, 0, 0)).toBeNull();
       else expect(captureSignatureField(inherited, 0, 0)).not.toBeNull();
+      // One structural snapshot serves every check of the same document.
+      expect(save).toHaveBeenCalledOnce();
       // The real inherited-value fixture must not be accepted if its structural
       // snapshot is unavailable; an unreadable field never counts as complete.
-      const snapshot = vi.spyOn(inherited, 'save').mockImplementation(() => {
+      const unavailable = await open(bytes);
+      vi.spyOn(unavailable, 'save').mockImplementation(() => {
         throw new Error('Snapshot unavailable');
       });
-      expect(signatureFieldValueStatus(inherited, 0, 0)).toBe('unreadable');
-      expect(captureSignatureField(inherited, 0, 0)).toBeNull();
-      snapshot.mockRestore();
+      expect(signatureFieldValueStatus(unavailable, 0, 0)).toBe('unreadable');
+      expect(captureSignatureField(unavailable, 0, 0)).toBeNull();
     },
   );
 

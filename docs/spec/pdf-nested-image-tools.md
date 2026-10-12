@@ -22,6 +22,7 @@ Acceptance criteria:
 - `nested image opacity and cutout retain alpha after save reopen undo and redo`
 - `repeated nested image edits preserve unrelated text and image identities`
 - `failed nested image preparation leaves saved bytes history and pixels unchanged`
+- `a nested replacement that fails after detaching its image frees that image`
 
 - `nested image tools preserve inline images and decode standard Form stream filters`
 

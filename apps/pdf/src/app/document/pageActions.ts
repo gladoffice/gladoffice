@@ -8,7 +8,6 @@ import {
   extractPages,
   importPages,
   insertBlankPage,
-  mergeDocuments,
   rotatePages,
 } from '@/engine/pdfium/pages';
 import { reorderPages } from '@/engine/pdfdoc/reorder';
@@ -24,8 +23,8 @@ import { createGridSplit, type GridCount } from '@/engine/pdfdoc/page-tools-grid
 import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
+import { captureCopySource } from './exportActions';
 import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
-import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
 export function targetPages(): number[] {
@@ -35,30 +34,6 @@ export function targetPages(): number[] {
 
 export function allPages(): number[] {
   return useDocumentStore.getState().pages.map((p) => p.index);
-}
-
-function baseName(): string {
-  return (useDocumentStore.getState().file?.name ?? 'document.pdf').replace(/\.pdf$/i, '');
-}
-
-/** Exported page copies require copy permission, without modifying the source. */
-function captureCopySource() {
-  const state = useDocumentStore.getState();
-  const doc = state.doc;
-  if (!doc || doc.isDisposed || state.loading) return null;
-  const isCurrent = () => {
-    const current = useDocumentStore.getState();
-    return (
-      current.doc === doc &&
-      current.sourceGeneration === state.sourceGeneration &&
-      !current.loading &&
-      !doc.isDisposed &&
-      current.revision === state.revision &&
-      current.pageRevisions === state.pageRevisions &&
-      (isOwnerUnlocked(doc) || readPermissions(doc).copy)
-    );
-  };
-  return isCurrent() ? { name: baseName(), isCurrent } : null;
 }
 
 type SourcePageGuard = PageToolGuard & DocumentOpGuard;
@@ -71,6 +46,7 @@ function sourceGuard(guard: SourcePageGuard): DocumentOpGuard {
       guard.assertCurrent?.();
     },
     onCommitted: guard.onCommitted,
+    run: guard.run,
   };
 }
 
@@ -226,6 +202,9 @@ export const pageActions = {
     const picked =
       files ?? (await getPlatform().openFiles({ filters: [PDF_FILTER], multiple: true }));
     if (!picked.length) return false;
-    return runBytesOp('combine', (bytes) => mergeDocuments([bytes, ...picked.map((f) => f.bytes)]));
+    // The open document, already unlocked with its password, takes the other files' pages.
+    return runDocumentOp('combine', async (doc) => {
+      for (const file of picked) await importPages(doc, file.bytes, doc.pageCount);
+    });
   },
 };

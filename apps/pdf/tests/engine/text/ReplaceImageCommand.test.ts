@@ -31,8 +31,6 @@ interface FakeModule {
 function fakePdfium(
   objs: number[],
   opts: {
-    imageMatrixSetter?: boolean;
-    insertAtIndex?: boolean;
     jpeg?: boolean;
   } = {},
 ): FakeModule {
@@ -110,26 +108,22 @@ function fakePdfium(
       removeFunction: () => undefined,
     },
   };
-  if (opts.imageMatrixSetter !== false) {
-    module.FPDFImageObj_SetMatrix = (
-      obj: number,
-      a: number,
-      b: number,
-      c: number,
-      d: number,
-      e: number,
-      f: number,
-    ) => {
-      state.matrixCalls.push([obj, a, b, c, d, e, f]);
-      return true;
-    };
-  }
-  if (opts.insertAtIndex !== false) {
-    module.FPDFPage_InsertObjectAtIndex = (_p: number, ptr: number, index: number) => {
-      objs.splice(index, 0, ptr);
-      return true;
-    };
-  }
+  module.FPDFImageObj_SetMatrix = (
+    obj: number,
+    a: number,
+    b: number,
+    c: number,
+    d: number,
+    e: number,
+    f: number,
+  ) => {
+    state.matrixCalls.push([obj, a, b, c, d, e, f]);
+    return true;
+  };
+  module.FPDFPage_InsertObjectAtIndex = (_p: number, ptr: number, index: number) => {
+    objs.splice(index, 0, ptr);
+    return true;
+  };
   if (opts.jpeg) {
     module.FPDFImageObj_LoadJpegFileInline = () => {
       state.jpegLoads += 1;
@@ -248,16 +242,13 @@ describe('ReplaceImageCommand', () => {
     expect(img.bounds).toEqual(BOX);
   });
 
-  it.each([true, false])(
-    "puts the replacement back in the old object's z-order slot with indexed insertion %s",
-    (insertAtIndex) => {
-      const page = pageWithImage();
-      const fake = fakePdfium([7, OLD_PTR, 9], { insertAtIndex });
-      makeCommand().apply(fakeDoc(fake, page));
+  it("puts the replacement back in the old object's z-order slot", () => {
+    const page = pageWithImage();
+    const fake = fakePdfium([7, OLD_PTR, 9]);
+    makeCommand().apply(fakeDoc(fake, page));
 
-      expect(fake.objs).toEqual([7, page.images[0].pdfiumObjPtr, 9]);
-    },
-  );
+    expect(fake.objs).toEqual([7, page.images[0].pdfiumObjPtr, 9]);
+  });
 
   it('detaches the old object WITHOUT destroying it, so undo is not a use-after-free', () => {
     const page = pageWithImage();
@@ -312,16 +303,6 @@ describe('ReplaceImageCommand', () => {
     expect(fake.newImageObjs).toBe(1);
     expect(fake.objs).toEqual([7, replacement, 9]);
     expect(page.images[0].pdfiumObjPtr).toBe(replacement);
-    expect(page.images[0].matrix).toEqual(ROTATED);
-  });
-
-  it('falls back to the FS_MATRIX setter when FPDFImageObj_SetMatrix is missing', () => {
-    const page = pageWithImage();
-    const fake = fakePdfium([OLD_PTR], { imageMatrixSetter: false });
-    makeCommand().apply(fakeDoc(fake, page));
-
-    const written = fake.structMatrixCalls.at(-1);
-    expect(written?.slice(1)).toEqual([0, 120, -80, 0, 300, 40]);
     expect(page.images[0].matrix).toEqual(ROTATED);
   });
 

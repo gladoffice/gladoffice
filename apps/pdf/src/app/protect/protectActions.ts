@@ -1,4 +1,5 @@
 /** Protect tab actions: security, redaction, signatures. */
+import { t } from 'i18next';
 import { create } from 'zustand';
 import type { Rect } from '@/engine/pdfium/links';
 import { clearMetadata } from '@/engine/pdfium/metadata';
@@ -25,6 +26,7 @@ import {
 import type { SignOptions } from '@/engine/sign';
 import { getPlatform, type OpenedFile } from '@/platform';
 import { runBytesOp, runDocumentOp } from '@/app/document/runDocumentOp';
+import { errorMessage } from '@/app/error-message';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useViewStore } from '@/app/stores/viewStore';
@@ -160,7 +162,7 @@ export const protectActions = {
       await getPlatform().saveAs(`${safe}.p12`, p12, [P12_FILTER]);
       return id;
     } catch (e) {
-      ui.showError('Digital ID', e instanceof Error ? e.message : String(e));
+      ui.showError(t('dialogs.sign.digitalId'), errorMessage(e));
       return null;
     } finally {
       ui.setBusy(null);

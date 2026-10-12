@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WatermarkSpec } from '@/engine/pdfium/decorations';
 import type { Base14, ImageSource } from '@/engine/pdfium/objects';
 import { decorationActions } from '@/app/document/decoration-actions';
-import { useDocumentStore } from '@/app/stores/documentStore';
+import { useDecorationOperation } from './decoration-operation';
 import { Button, Modal, ModalButtons } from './Modal';
 import {
   BASE14_OPTIONS,
@@ -24,27 +24,7 @@ import { ImagePicker } from './ImagePicker';
 
 export function WatermarkDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
-  const currentDocument = useDocumentStore((state) => state.doc);
-  const generation = useDocumentStore((state) => state.sourceGeneration);
-  const [owner] = useState(() => useDocumentStore.getState());
-  const operation = useRef<AbortController | null>(null);
-  const alive = useRef(true);
-  const [pending, setPending] = useState(false);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-      operation.current?.abort();
-    };
-  }, []);
-  useEffect(() => {
-    if (generation !== owner.sourceGeneration) operation.current?.abort();
-  }, [generation, owner.sourceGeneration]);
-  const current = currentDocument === owner.doc && generation === owner.sourceGeneration;
-  const close = () => {
-    operation.current?.abort();
-    onClose();
-  };
+  const { current, pending, close, submit: apply } = useDecorationOperation(onClose);
   const [kind, setKind] = useState<'text' | 'image'>('text');
   const [text, setText] = useState('CONFIDENTIAL');
   const [image, setImage] = useState<ImageSource | null>(null);
@@ -59,31 +39,25 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
   const [scope, setScope] = useState(defaultScope('all'));
   const pages = resolveScope(scope);
   const ready = !!pages?.length && (kind === 'text' ? !!text.trim() : !!image);
-  const submit = async () => {
-    if (!pages || !current || !owner.doc || operation.current) return;
-    const run = new AbortController();
-    operation.current = run;
-    setPending(true);
-    const ok = await decorationActions.watermark(
-      {
-        kind,
-        text,
-        image: image ?? undefined,
-        style: { font, size, color: hexToRgba(color) },
-        opacity: opacity / 100,
-        rotation,
-        scale: scale / 100,
-        position,
-        pages,
-        behind,
-      },
-      { document: owner.doc, signal: run.signal },
+  const submit = () => {
+    if (!pages) return;
+    void apply((guard) =>
+      decorationActions.watermark(
+        {
+          kind,
+          text,
+          image: image ?? undefined,
+          style: { font, size, color: hexToRgba(color) },
+          opacity: opacity / 100,
+          rotation,
+          scale: scale / 100,
+          position,
+          pages,
+          behind,
+        },
+        guard,
+      ),
     );
-    operation.current = null;
-    if (alive.current) {
-      setPending(false);
-      if (ok && !run.signal.aborted) onClose();
-    }
   };
   return (
     <Modal open onOpenChange={(o) => !o && close()} title={t('dialogs.watermark.title')} width="md">
@@ -161,7 +135,7 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
         <Button
           variant="primary"
           disabled={!ready || !current || pending}
-          onClick={() => void submit()}
+          onClick={submit}
           testId="watermark-submit"
         >
           {t('common.apply')}

@@ -16,7 +16,7 @@ function statusOf(r: SignatureReport): Status {
 }
 
 export function SignaturesPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const doc = useDocumentStore((s) => s.doc);
   const revision = useDocumentStore((s) => s.revision);
   const trusted = useTrustStore((s) => s.certificates);
@@ -100,7 +100,7 @@ export function SignaturesPanel() {
             </div>
             <div className="mt-1 text-slate-800">{r.signer || t('signatures.unknownSigner')}</div>
             {r.signingTime && (
-              <div className="text-slate-500">{r.signingTime.toLocaleString()}</div>
+              <div className="text-slate-500">{r.signingTime.toLocaleString(i18n.language)}</div>
             )}
             {r.reason && (
               <div className="text-slate-600">{t('signatures.reason', { reason: r.reason })}</div>
@@ -151,7 +151,7 @@ export function SignaturesPanel() {
                       ? 'signatures.trustedTimestamp'
                       : 'signatures.untrustedTimestamp',
                   )}
-                  {r.timestamp.time && ` · ${r.timestamp.time.toLocaleString()}`}
+                  {r.timestamp.time && ` · ${r.timestamp.time.toLocaleString(i18n.language)}`}
                   {r.timestamp.error && <div className="text-slate-500">{r.timestamp.error}</div>}
                 </li>
               )}

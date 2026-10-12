@@ -11,9 +11,7 @@ import { htmlDir, htmlLang, isLang, type Lang } from '@gladoffice/i18n';
 import pdfiumWasmUrl from '@embedpdf/pdfium/pdfium.wasm?url';
 import { App } from '@/app/App';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
-import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
-import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/useFileActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
@@ -85,7 +83,7 @@ export async function mountEditor(
   });
   setPlatform(platform);
   configureEngine();
-  let lang: Lang = isLang(context.lang) ? context.lang : 'en';
+  const lang: Lang = isLang(context.lang) ? context.lang : 'en';
   const cjkPreferences = createCjkPreferences(lang);
   const releaseCjkPreferences = installCjkPreferences(cjkPreferences);
   await initI18n(lang);
@@ -251,17 +249,12 @@ export async function mountEditor(
   const openNew = context.openNew;
   const agent = context.agentSessionId
     ? createPdfAgentSurface({
-        sessionId: context.agentSessionId,
         // behind the PDF, whose dock holds the conversation
         ...(openNew
           ? { openOutput: (file: OfficeFile) => openNew(file, { background: true }) }
           : {}),
       })
     : undefined;
-  const shared =
-    agent && context.agentSessionId
-      ? createPdfSharedSurface(agent, context.agentSessionId)
-      : undefined;
 
   const entry =
     agent && context.agentSessionId
@@ -271,16 +264,9 @@ export async function mountEditor(
           ...(context.agentHost ? { host: context.agentHost } : {}),
         })
       : undefined;
-  const initialInert = container.inert === true;
-  const updateInert = () => {
-    if (!disposed && getPlatform() === platform)
-      container.inert = initialInert || pdfMutationGate.reserved;
-  };
-  const stopReservationView = pdfMutationGate.subscribe(updateInert);
-  updateInert();
 
   return {
-    ...(shared ? { agent: shared } : {}),
+    ...(agent ? { agent } : {}),
     releaseAgentSelection(selectionId: string) {
       if (!disposed) agent?.releaseSelection(selectionId);
     },
@@ -288,76 +274,71 @@ export async function mountEditor(
       if (!disposed) entry?.setAvailable(available);
     },
     async save(options) {
-      const lease = pdfMutationGate.enter();
-      try {
-        const before = useDocumentStore.getState();
-        const background = options?.background === true;
-        const generation = background ? userSaveGeneration : ++userSaveGeneration;
-        if (disposed || getPlatform() !== platform || before.loading || before.doc?.isDisposed)
-          throw cancelled();
-        if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
-          throw cancelled();
-        let target = useDocumentStore.getState();
+      const before = useDocumentStore.getState();
+      const background = options?.background === true;
+      const generation = background ? userSaveGeneration : ++userSaveGeneration;
+      if (disposed || getPlatform() !== platform || before.loading || before.doc?.isDisposed)
+        throw cancelled();
+      if (before.doc && !(await warning.beforeSave(background ? 'recovery' : 'user')))
+        throw cancelled();
+      let target = useDocumentStore.getState();
+      if (
+        disposed ||
+        target.loading ||
+        target.doc !== before.doc ||
+        target.sourceGeneration !== before.sourceGeneration ||
+        (!background && generation !== userSaveGeneration)
+      )
+        throw cancelled();
+      for (let attempt = 1; ; attempt++) {
+        const revision = revisionToken();
+        const startedChanges = changes;
+        // Unopened password/error cases preserve their exact original bytes.
+        const bytes = target.doc
+          ? await currentDocumentBytes()
+          : context.file
+            ? context.file.bytes.slice()
+            : await createBlankDocument();
+        const current = useDocumentStore.getState();
         if (
           disposed ||
-          target.loading ||
-          target.doc !== before.doc ||
-          target.sourceGeneration !== before.sourceGeneration ||
+          getPlatform() !== platform ||
+          current.loading ||
+          current.sourceGeneration !== target.sourceGeneration ||
+          current.doc?.isDisposed ||
           (!background && generation !== userSaveGeneration)
         )
           throw cancelled();
-        for (let attempt = 1; ; attempt++) {
-          const revision = revisionToken();
-          const startedChanges = changes;
-          // Unopened password/error cases preserve their exact original bytes.
-          const bytes = target.doc
-            ? await currentDocumentBytes()
-            : context.file
-              ? context.file.bytes.slice()
-              : await createBlankDocument();
-          const current = useDocumentStore.getState();
-          if (
-            disposed ||
-            getPlatform() !== platform ||
-            current.loading ||
-            current.sourceGeneration !== target.sourceGeneration ||
-            current.doc?.isDisposed ||
-            (!background && generation !== userSaveGeneration)
-          )
-            throw cancelled();
-          if (
-            current.doc !== target.doc ||
-            revisionToken() !== revision ||
-            changes !== startedChanges
-          ) {
-            // An edit landed while serializing: try once more, then report a failure
-            // (the shell ignores an AbortError, so a user save would vanish silently).
-            if (attempt < 2) {
-              target = current;
-              continue;
-            }
-            if (background) throw cancelled();
-            throw new Error(i18next.t('app.saveFailed'));
+        if (
+          current.doc !== target.doc ||
+          revisionToken() !== revision ||
+          changes !== startedChanges
+        ) {
+          // An edit landed while serializing: try once more, then report a failure
+          // (the shell ignores an AbortError, so a user save would vanish silently).
+          if (attempt < 2) {
+            target = current;
+            continue;
           }
-          if (!bytes) throw new Error(i18next.t('app.saveFailed'));
-          if (!background)
-            lastSaved = {
-              bytes: bytes.slice(),
-              changes,
-              sourceGeneration: current.sourceGeneration,
-              document: current.doc,
-              generation,
-            };
-          return {
-            id: identity.id,
-            name: target.file?.name ?? identity.name ?? 'Untitled.pdf',
-            bytes: bytes.slice(),
-            mimeType: 'application/pdf',
-            lastModified: Date.now(),
-          };
+          if (background) throw cancelled();
+          throw new Error(i18next.t('app.saveFailed'));
         }
-      } finally {
-        lease.release();
+        if (!bytes) throw new Error(i18next.t('app.saveFailed'));
+        if (!background)
+          lastSaved = {
+            bytes: bytes.slice(),
+            changes,
+            sourceGeneration: current.sourceGeneration,
+            document: current.doc,
+            generation,
+          };
+        return {
+          id: identity.id,
+          name: target.file?.name ?? identity.name ?? 'Untitled.pdf',
+          bytes: bytes.slice(),
+          mimeType: 'application/pdf',
+          lastModified: Date.now(),
+        };
       }
     },
     focus() {
@@ -369,7 +350,6 @@ export async function mountEditor(
       // No early return for the current language: it must supersede a pending switch.
       if (disposed || !isLang(next)) return;
       if (!(await changeLanguage(next)) || disposed) return;
-      lang = next;
       cjkPreferences.setLanguage(next);
       document.documentElement.lang = htmlLang(next);
       document.documentElement.dir = htmlDir(next);
@@ -379,8 +359,6 @@ export async function mountEditor(
       if (disposed) return;
       entry?.dispose();
       agent?.dispose();
-      stopReservationView();
-      container.inert = initialInert;
       flushReadingPositions();
       disposed = true;
       userSaveGeneration++;

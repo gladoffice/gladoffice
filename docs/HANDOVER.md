@@ -92,8 +92,10 @@ tests use a mocked provider; real providers are unrun.
 There are two mutation authorities: document byte operations (pages, forms,
 annotations, decorations) and editor-session commands (selected text and images). Do
 not add a third history. Saving rebuilds the document, which is why text and image
-undo does not survive a save (owner decision pending, `TODO.md`). Signed and
-encrypted sources fail closed for operations that would change their bytes.
+undo does not survive a save (owner decision pending, `TODO.md`). Signed sources
+are saved incrementally so their signatures stay valid. AI edits use the same
+operations and are ordinary history entries; "Undo run" undoes a run only while it
+is the latest change (`docs/spec/pdf-agent.md`).
 
 ### 3.4 Docs
 

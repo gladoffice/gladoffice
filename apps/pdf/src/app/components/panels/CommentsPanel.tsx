@@ -25,14 +25,13 @@ const LABEL: Record<number, string> = {
   [ANNOT.STAMP]: 'stamp',
 };
 
-function when(s: string): string {
-  const d = fromPdfDate(s);
-  return d ? d.toLocaleString() : '';
+function when(s: string, lang: string): string {
+  return fromPdfDate(s)?.toLocaleString(lang) ?? '';
 }
 
 /** Every annotation in the document, grouped by page, with replies. */
 export function CommentsPanel() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const doc = useDocumentStore((s) => s.doc);
   const pages = useDocumentStore((s) => s.pages);
   const pageRevisions = useDocumentStore((s) => s.pageRevisions);
@@ -98,7 +97,9 @@ export function CommentsPanel() {
                         {t(`ribbon.review.${LABEL[a.subtype] ?? 'note'}`)}
                       </span>
                       <span className="flex-1" />
-                      <span className="text-[10px] text-slate-400">{when(a.modified)}</span>
+                      <span className="text-[10px] text-slate-400">
+                        {when(a.modified, i18n.language)}
+                      </span>
                     </div>
                     {editing === a.name ? (
                       <textarea
@@ -139,7 +140,9 @@ export function CommentsPanel() {
                             {r.author || t('comments.anonymous')}
                           </span>
                           <span className="flex-1" />
-                          <span className="text-[10px] text-slate-400">{when(r.modified)}</span>
+                          <span className="text-[10px] text-slate-400">
+                            {when(r.modified, i18n.language)}
+                          </span>
                           <button
                             type="button"
                             title={t('comments.delete')}

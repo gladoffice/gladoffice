@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Unbenannt.pdf",
     "largeFile": "„{{name}}“ ist eine große Datei ({{size}} MB). Das Öffnen und Bearbeiten kann langsam sein.",
-    "savedCopy": "Kopie als {{name}} gespeichert",
     "saveFailed": "Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet."
   },
   "welcome": {

@@ -12,6 +12,8 @@ import {
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { printPages } from '@/app/document/print';
 import { useUiStore } from '@/app/stores/uiStore';
+import en from '@/locales/en.json';
+import { initI18n } from '@/app/i18n';
 import { writeFileSync } from 'node:fs';
 import { encodeRgbaAsPng } from '@/engine/text/util/externalImageEdit';
 import { insertBlankPage } from '@/engine/pdfium/pages';
@@ -20,6 +22,7 @@ let print: ReturnType<typeof vi.fn>;
 let drawn: { width: number; height: number }[];
 let frames: HTMLIFrameElement[];
 beforeEach(async () => {
+  await initI18n();
   print = vi.fn();
   drawn = [];
   frames = [];
@@ -232,7 +235,7 @@ describe('PDF print permission audit', () => {
     });
     expect(await printPages([0], 150)).toBe(false);
     expect(frames[0]!.isConnected).toBe(false);
-    expect(useUiStore.getState().errorDialog?.message).toBe('Print unavailable');
+    expect(useUiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
   });
 
   it('a late afterprint from an older request never removes a newer frame', async () => {

@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TextRunSnapshot, WidthMode } from '@/engine/text/types';
@@ -364,6 +365,9 @@ export function TextRunOverlay({
   // Drag-to-move state. `dragOffset` is the live cursor delta applied as a
   // CSS transform so the box follows the cursor during the drag.
   const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
+  // Removes the window listeners of a drag in progress (also on unmount).
+  const endDragRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => endDragRef.current?.(), []);
   const [dragging, setDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number } | null>(null);
   // Which edge the pointer is over, so the cursor can advertise the gesture
@@ -743,9 +747,20 @@ export function TextRunOverlay({
               y: ev.clientY - origin.y,
             });
           };
-          const onPointerUp = (ev: PointerEvent) => {
+          const endDrag = () => {
             window.removeEventListener('pointermove', onPointerMove);
             window.removeEventListener('pointerup', onPointerUp);
+            window.removeEventListener('pointercancel', onPointerCancel);
+            endDragRef.current = null;
+          };
+          const onPointerCancel = () => {
+            endDrag();
+            dragOriginRef.current = null;
+            setDragging(false);
+            setDragOffset(null);
+          };
+          const onPointerUp = (ev: PointerEvent) => {
+            endDrag();
             setDragging(false);
             setDragOffset(null);
             const origin = dragOriginRef.current;
@@ -769,6 +784,8 @@ export function TextRunOverlay({
           };
           window.addEventListener('pointermove', onPointerMove);
           window.addEventListener('pointerup', onPointerUp);
+          window.addEventListener('pointercancel', onPointerCancel);
+          endDragRef.current = endDrag;
           return;
         }
         // Shift-click EXTENDS the multi-object selection.

@@ -129,7 +129,8 @@ replace the last captured visible position.
 - `PDF current-page tracking ignores tall comment margins after clamped navigation`
 - `PDF facing view shares mixed-size row geometry with fit and page coordinates`
 - `PDF keyboard navigation respects form, editor, dialog and button ownership`
-- `PDF reading position survives save and clamps page changes with bounded storage`
+- `PDF reading state survives save, clamps deleted pages and tolerates corrupt or full storage`
+- `PDF reading storage bounds file identities and flushes the latest capture on disposal`
 - `PDF Save As reading restore preserves custom zoom and fractional scroll from fresh frame defaults`
 
 ## Long documents: page thumbnails
@@ -164,6 +165,13 @@ instances against the mounted production stage, real PDFium page geometry and
 the existing stores. Canvas worker painting is stubbed; the test is not a browser
 or actual-device touch acceptance result.
 
+Dragging an edited text run (its frame or Ctrl+drag) listens on the window for the
+rest of the gesture. A `pointercancel` ends that drag without moving or selecting
+the run, and unmounting the run mid-drag removes its window listeners.
+
+- `PDF text drag ends on pointer cancel without moving the run`
+- `PDF text drag listeners are removed when the run unmounts mid-drag`
+
 ## Heading navigation
 
 Embedded bookmarks retain their existing editing controls and take precedence.
@@ -173,8 +181,13 @@ wrapped headings, rejects repeated headers and ambiguous size distributions,
 and uses size tiers for nesting. It navigates to the heading baseline without
 writing bookmarks or dirtying the file. Page/text revisions invalidate the
 result; canceled, disposed or replaced document scans cannot publish later.
+Each expand/collapse toggle is named `view.subheadings` (the heading title names only
+its navigation button), and the tree indents on the logical start side, so it
+mirrors in right-to-left languages.
 
-- `PDF generated outline groups headings and ignores repeated or ambiguous titles`
+- `PDF generated outline groups wrapped headings into nested size tiers`
+- `PDF heading outline ignores repeated headers and ambiguous size distributions`
+- `PDF heading outline toggles have their own name and indent on the logical start side`
 - `PDF bookmark fallback navigates to heading geometry without changing document bytes`
 - `PDF embedded bookmarks win and stale heading scans cannot replace a new outline`
 

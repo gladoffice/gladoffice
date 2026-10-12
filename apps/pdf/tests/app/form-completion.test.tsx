@@ -48,7 +48,7 @@ async function open() {
   doc.dispose();
 }
 
-it('Finish reads committed required values and requests the first missing virtual page', async () => {
+it('PDF Finish reports each empty required field once and focuses the first missing field', async () => {
   await open();
   expect(
     (await formActions.finishFilling()).missing.map((group) => group.target.field.name),
@@ -135,7 +135,7 @@ it('flat-form stamps use ordinary annotation history for exact undo', async () =
   expect(readAnnotations(useDocumentStore.getState().doc!, 0)).toHaveLength(0);
 });
 
-it('Previous and Next focus a newly mounted virtual page and wrap with logical progress', async () => {
+it('PDF Previous and Next field wrap through document order and focus a virtualized target with progress', async () => {
   await open();
   const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={true} />);
   await act(async () => {
@@ -225,7 +225,7 @@ it('choosing a flat mark waits for an in-flight blur commit even after its contr
   });
   const commit = formActions.setValue(0, 0, 'Ada');
   let settled = false;
-  const mark = formActions.chooseStaticMark('check', 'Check mark').then((value) => {
+  const mark = formActions.chooseStaticMark('check').then((value) => {
     settled = true;
     return value;
   });
@@ -236,4 +236,34 @@ it('choosing a flat mark waits for an in-flight blur commit even after its contr
   expect(await commit).toBe(true);
   expect(await mark).toBe(true);
   expect(settledBeforeCommit).toBe(false);
+});
+
+it('PDF field commits made while another is saving apply in order instead of being dropped', async () => {
+  await open();
+  const first = formActions.setValue(0, 0, 'Ada');
+  const second = formActions.setValue(1, 0, 'Lovelace');
+  expect(await first).toBe(true);
+  expect(await second).toBe(true);
+  expect(allFields(useDocumentStore.getState().doc!).map(({ field }) => field.value)).toEqual([
+    'Ada',
+    'Lovelace',
+    '',
+  ]);
+  expect(useHistoryStore.getState().past).toHaveLength(2);
+});
+
+it('PDF a second edit of the same field during its save is committed, not wiped', async () => {
+  await open();
+  const view = render(<FormLayer pageIndex={0} zoom={1} revision={0} design={false} />);
+  const input = view.getByTestId('fill-0-0') as HTMLInputElement;
+  fireEvent.focus(input);
+  fireEvent.input(input, { target: { value: 'Ad' } });
+  fireEvent.blur(input);
+  fireEvent.focus(input);
+  fireEvent.input(input, { target: { value: 'Ada Lovelace' } });
+  fireEvent.blur(input);
+  await act(async () => {
+    expect((await formActions.finishFilling()).status).toBe('missing');
+  });
+  expect(allFields(useDocumentStore.getState().doc!)[0]!.field.value).toBe('Ada Lovelace');
 });

@@ -16,23 +16,26 @@ The PDF test and type-check commands compile actual Svelte components.
 ## New documents
 
 An empty PDF island initializes a real one-page A4 document using the existing
-PDFium creator. File > New blank PDF and a delivered Ctrl/Cmd+N open new bytes
-through the owning shell's `context.openNew`, retaining the source document,
-history, edits and selection. The shared PDF platform exposes optional
-`openNew(OpenedFile): boolean` for later generated-document actions. A missing
-capability, changed owner or disposed island refuses the request; it never falls
-back to overwriting the source or downloading a copy. Repeated pending New
-requests coalesce. New documents receive a fresh identity and the existing shell
-save path chooses their first destination.
+PDFium creator. File > New blank PDF and a delivered Ctrl/Cmd+N ask the shell for a
+new PDF tab through its own New route (an `gladoffice-new-request` event of kind
+`pdf`), the route Home and the command palette use: the shell opens an untitled PDF
+tab, which starts clean as an empty island. The source document, history, edits and
+selection are untouched. A disposed or replaced island refuses the request.
 
-The shell owner separately changes Home and command-palette PDF creation to an
-empty PDF tab. Existing Open remains a distinct command. Browser-reserved New
-Window shortcuts cannot be intercepted, so the visible File command is required.
+Generated documents (N-up, grid split, from images, from HTML) use the shared PDF platform's optional
+`openNew(OpenedFile): boolean`, which opens the bytes in a new tab through the
+owning shell's `context.openNew`. A missing capability, changed owner or disposed
+island refuses the request; it never falls back to overwriting the source or
+downloading a copy. New documents receive a fresh identity and the existing shell
+save path chooses their first destination. Existing Open remains a distinct
+command. Browser-reserved New Window shortcuts cannot be intercepted, so the
+visible File command is required.
 
-- `PDF New opens saveable blank bytes without replacing the dirty source`
-- `PDF New refuses a changed document or disposed host after blank creation`
 - `PDF empty islands initialize editable blank documents`
+- `PDF New asks the shell for a new document without replacing the dirty source`
+- `PDF New refuses a disposed host`
 - `PDF delivered New shortcuts use the same document creation action`
+- `PDF generated-document capability refuses calls after its host is disposed`
 
 ## File menu placement
 
@@ -58,13 +61,15 @@ File > CJK glyph forms opens a keyboard-accessible native dialog. Its selection
 applies immediately; Escape and Close return focus to the File launcher. The
 same select stays mounted during a language switch. The island releases its
 preference controller on disposal, so a captured obsolete controller cannot
-change a later editor's glyph region.
+change a later editor's glyph region. A click on the backdrop closes the dialog; a
+click on its own padding does not.
 
 - `PDF explicit CJK preference survives language changes and reinitialization`
 - `PDF automatic CJK preference follows UI and browser language`
 - `PDF CJK preference tolerates invalid and unavailable storage`
 - `PDF Svelte file controls preserve preference and focus across live language changes`
 - `PDF island CJK choices preserve source bytes and history across live language changes`
+- `PDF CJK dialog closes on a backdrop click but not on a click in its padding`
 
 The existing English `welcome.new` key labels creation. CJK labels are supplied by
 the delegated translation work; this implementation does not own dictionaries.
@@ -99,18 +104,18 @@ from New/generated-document routing.
 - `PDF user save cancellation occurs before XFA serialization and preserves dirty state`
 - `PDF background capture does not disturb a pending user XFA confirmation`
 - `PDF stale serialization and saved receipts cannot clean or replace a newer source`
-- `PDF host disposal cancels pending saves and flushes reading state`
+- `PDF host disposal cancels pending saves and cannot reopen a released document`
 - `PDF save retries once when an edit lands during serialization`
 - `PDF save reports a failure, not a cancel, when edits keep landing during serialization`
 
 ## Shared AI island lifecycle
 
-A PDF island with a shell-minted `agentSessionId` exposes the real PDF-local
-`AgentSurface` on its editor handle. A legacy mount without that identifier does
-not advertise an agent. Availability starts disabled and is controlled only by
-acknowledged provider access epochs; mounting must not initiate a provider call.
-Disposal aborts the surface synchronously before tearing down the PDF document.
-An old surface cannot inspect or mutate a later document mounted in the frame.
+A PDF island with a shell-minted `agentSessionId` exposes the PDF agent surface
+([pdf-agent.md](pdf-agent.md)) on its editor handle. A mount without that
+identifier does not advertise an agent. The AI controls start hidden and follow
+`setAi`; mounting must not initiate a provider call. Disposal aborts the surface
+synchronously before tearing down the PDF document. Replacing the source stops
+the active run, so an old run cannot edit a later document in the frame.
 The production shared panel dock remains a separate shell-owner integration.
 
 Explicit AI launch actions carry a fresh shell-facing request ID. Transport retries

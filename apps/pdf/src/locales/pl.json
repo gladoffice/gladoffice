@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Bez nazwy.pdf",
     "largeFile": "„{{name}}” to duży plik ({{size}} MB). Otwieranie i edycja mogą być wolne.",
-    "savedCopy": "Zapisano kopię jako {{name}}",
     "saveFailed": "Nie można zapisać pliku PDF. Wprowadzone zmiany pozostają otwarte."
   },
   "welcome": {

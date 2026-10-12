@@ -78,8 +78,11 @@ prevent commits. Removing a saved root/reply is the existing undoable operation.
 - `PDF comment margin leaves textless marks and stamps out but keeps notes and markup comments`
 - `PDF margin and sidebar edit the same saved thread with reply and delete undo`
 - `PDF comment drafts and leader lines survive zoom, facing view and live language changes`
-- `PDF margin rejects stale targets and keeps drafts after a failed or superseded save`
-- `PDF margin preserves focus and caret when sidebar selection or permissions change`
+- `rejects a stale document and a missing or locked annotation before dispatch`
+- `retains a failed edit and blocks duplicate save requests`
+- `does not erase text typed after an older successful reply submission`
+- `preserves draft, caret, focus and leader endpoints across live language, zoom, spread and sidebar changes`
+- `keeps drafts on permission changes and does not submit during IME composition`
 
 Focused helper/component/pipeline tests cover these contracts. The dedicated
 browser test exercises the production margin and sidebar and reopens saved PDF
@@ -102,8 +105,9 @@ links with a visited set and descending index deletion; unrelated annotations wi
 duplicate names survive. Both changes reopen correctly and undo in one step.
 
 - `PDF imported comment preparation assigns persistent IDs atomically and undo restores unnamed bytes`
-- `PDF reply creation names its imported parent in the same history operation`
-- `PDF thread deletion removes nested and cyclic descendants without touching duplicate-name neighbors`
+- `names an imported parent when adding a reply, retaining the actual IRT reference`
+- `removes all nested descendants without matching unrelated duplicate names`
+- `terminates on cyclic imported IRT links and removes the connected descendants`
 - `PDF annotation creation rechecks the supplied guard through asynchronous commit boundaries`
 
 ## Production mount
@@ -116,7 +120,13 @@ component identity stays stable across `PdfDocument` replacement, page rotation,
 facing view and locale changes. Only a new source generation resets draft state.
 The wrapper captures the native source at render time and supplies mutation-time
 permission/document guards to both preparation and annotation mutations.
+Reading a page's comments releases a PDFium page it had to load, so a long document
+does not keep every page loaded. The margin geometry it passes to `PageStage` keeps its
+identity until threads, facing view or measured heights change; selection, zoom and
+locale changes do not relay out the rows.
 
 - `PDF mounted page comments preserve drafts through real stage layout and document replacement`
 - `PDF mounted page comments save through the current annotation pipeline and reject revoked permission`
 - `PDF mounted margins reserve outward spread slots without dirtying document bytes`
+- `PDF comment margins read every page without keeping its pages loaded`
+- `PDF comment margins keep their layout when an unrelated selection changes`

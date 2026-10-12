@@ -4,7 +4,8 @@ import type { PdfDocument } from '@/engine/pdfium/document';
 import { charCount, textRange } from '@/engine/pdfium/textsel';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import type { TextSelection } from '@/app/stores/annotationStore';
-import type { PdfAgentSurface } from './agent-surface';
+import { pdfSelection, type PdfAgentSurface } from './agent-surface';
+import { pdfPermissions } from './page-executor';
 
 export interface PdfAgentPreset {
   id: string;
@@ -75,7 +76,7 @@ export const PDF_AGENT_PRESETS: readonly PdfAgentPreset[] = Object.freeze(
       id: 'pdf.redact',
       label: 'Redact selection',
       prompt:
-        'Apply true redaction only to the captured selected text using the selection redaction tool. Do not redact any other content. Never save or export. Report that this operation has tail-only undo.',
+        'Apply true redaction only to the captured selected text using the selection redaction tool. Do not redact any other content. Never save or export.',
       requiresSelection: true,
     },
   ].map((preset) => Object.freeze(preset)),
@@ -106,17 +107,17 @@ export function capturePdfTextSelection(
     selection.start + selection.count > charCount(displayedDocument, selection.pageIndex)
   )
     return { ok: false, code: 'invalid', message: 'The PDF selection is invalid or too large' };
-  const captured = surface.captureSelection({
-    text: textRange(displayedDocument, selection.pageIndex, selection.start, selection.count),
-    pages: [selection.pageIndex + 1],
-  });
-  return captured.ok
-    ? captured
-    : {
-        ok: false,
-        code: captured.code === 'forbidden' ? 'forbidden' : 'invalid',
-        message: captured.message,
-      };
+  if (!pdfPermissions().copy)
+    return { ok: false, code: 'forbidden', message: 'Text copying is not permitted' };
+  const selectionId = surface.captureSelection(
+    pdfSelection(
+      textRange(displayedDocument, selection.pageIndex, selection.start, selection.count),
+      [selection.pageIndex + 1],
+    ),
+  );
+  return selectionId
+    ? { ok: true, value: { selectionId } }
+    : { ok: false, code: 'invalid', message: 'The PDF selection could not be captured' };
 }
 
 /** Invoke only from an explicit UI action. Compose never sends; the host owns preset dispatch. */

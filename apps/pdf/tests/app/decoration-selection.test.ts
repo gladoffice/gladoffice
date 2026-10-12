@@ -136,7 +136,7 @@ it.each(['watermark', 'header-footer'] as const)(
 );
 
 it.each(['cancel', 'permission', 'document'] as const)(
-  'PDF decoration selection rechecks permission and cancels stale work (%s)',
+  'PDF decoration selection rechecks permission and cancels stale or disposed work (%s)',
   async (reason) => {
     await useDocumentStore
       .getState()

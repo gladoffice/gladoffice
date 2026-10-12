@@ -28,7 +28,7 @@ function deferred() {
 for (const mode of ['document', 'bytes'] as const) {
   for (const phase of ['mutation', 'reopen'] as const) {
     it.each(['cancel', 'permission', 'document'] as const)(
-      `PDF page operations cancel after ${mode} ${phase} without changing source bytes or history (%s)`,
+      `PDF page operations cancel after mutation or output reopen without changing source bytes or history (${mode} ${phase}, %s)`,
       async (reason) => {
         const bytes = await makeFixture('two-pages');
         const other = await makeFixture('text');

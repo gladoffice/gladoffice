@@ -1,8 +1,9 @@
 import { t } from 'i18next';
-import { getPlatform, PDF_FILTER, type OpenedFile } from '@/platform';
+import { getPlatform, type OpenedFile } from '@/platform';
 import { isPdfError } from '@/engine/errors';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useUiStore } from '@/app/stores/uiStore';
+import { errorMessage } from '@/app/error-message';
 
 /**
  * Files at least this big get a "may be slow" notice: the whole file lives in the
@@ -21,14 +22,13 @@ export function requestOpen(): void {
 
 /**
  * Show `file` when nothing is open yet. A PDF made from an open document
- * (combined, converted, rendered from HTML) is handed to the user as a new
- * file instead: the editor shows one document, and the shell owns the tabs.
+ * (from images, rendered from HTML) opens in a new tab instead: the editor shows
+ * one document, and the shell owns the tabs.
  */
 export async function openFile(file: OpenedFile, password?: string): Promise<void> {
   const ui = useUiStore.getState();
   if (useDocumentStore.getState().doc && password === undefined) {
-    const result = await getPlatform().saveAs(file.name, file.bytes, [PDF_FILTER]);
-    if (result.ok) ui.toast('success', t('app.savedCopy', { name: result.name ?? file.name }));
+    getPlatform().openNew?.(file);
     return;
   }
   if (password === undefined && file.bytes.length >= LARGE_FILE_BYTES) {
@@ -61,7 +61,7 @@ export async function openFile(file: OpenedFile, password?: string): Promise<voi
       ui.showError(t('dialogs.error.title'), t('dialogs.error.outOfMemory', { name: file.name }));
       return;
     }
-    ui.showError(t('dialogs.error.title'), e instanceof Error ? e.message : String(e));
+    ui.showError(t('dialogs.error.title'), errorMessage(e));
   }
 }
 

@@ -110,19 +110,10 @@ The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 | 9     | In-app agent panels; CLI and MCP without cloud or Electron                                            |
 | 10    | Tauri desktop packaging (`nsis`, `dmg`, `deb`); CI on Linux, macOS and Windows                        |
 
-## PDF selective inverse specifications
+## PDF agent
 
-The shared agent contract is refined by these implementation-specific specifications:
-
-- [Selective graph inverses](pdf-agent-graph-inverse.md) define membership, resource dependency and conflict checks.
-- [Page sequence inverses](pdf-agent-page-sequence-inverse.md) define the native delete, insertion and duplication backend.
-- [Page sequence adapter](pdf-agent-page-sequence-adapter.md) defines source guards, receipts and per-tool/whole-run composition.
-- [Created decoration inverses](pdf-agent-created-decoration-inverse.md) define exact native fingerprints and guarded staging.
-- [Redaction inverses](pdf-agent-redaction-inverse.md) define reversible content/annotation graph handling.
+- [PDF agent](pdf-agent.md) defines the catalog, input checks, protected sources and tail-only run undo.
 - [Manual redaction scope](pdf-redaction-text-scope.md) defines exact Unicode terms and bounded annotation cleanup.
-
-These contracts preserve explicit protected-document and bounded-resource limits.
-Source tests and independent inverse review do not substitute for production-browser acceptance.
 
 ## Current integration and acceptance references
 

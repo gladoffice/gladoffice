@@ -10,10 +10,11 @@
     $props();
   const t = $derived(i18next.getFixedT(lang));
   let collapsed = $state<Set<string>>(new Set());
+  const titleId = $props.id();
 </script>
 
 {#snippet tree(items: HeadingNode[], prefix: string)}
-  <ul class="m-0 list-none pl-3">
+  <ul class="m-0 list-none ps-3">
     {#each items as node, index (`${node.pageIndex}:${node.fraction}:${node.title}`)}
       {@const key = `${prefix}.${index}`}
       <li>
@@ -21,9 +22,9 @@
           {#if node.children.length}
             <button
               type="button"
-              aria-label={node.title}
+              aria-label={t('view.subheadings')}
               aria-expanded={!collapsed.has(key)}
-              class="w-4 shrink-0"
+              class="w-4 shrink-0 rtl:-scale-x-100"
               onclick={() => {
                 const next = new Set(collapsed);
                 if (next.has(key)) next.delete(key);
@@ -36,7 +37,7 @@
           {/if}
           <button
             type="button"
-            class="min-w-0 flex-1 truncate rounded py-1 text-left text-[12px] hover:bg-slate-200"
+            class="min-w-0 flex-1 truncate rounded py-1 text-start text-[12px] hover:bg-slate-200"
             data-testid={`heading-${key}`}
             onclick={() => onNavigate(node.pageIndex, node.fraction)}>{node.title}</button
           >
@@ -47,7 +48,7 @@
     {/each}
   </ul>
 {/snippet}
-<section aria-label={t('view.headingOutline')} data-testid="heading-outline">
-  <p class="px-2 py-1 text-[12px] text-slate-500">{t('view.headingOutline')}</p>
+<section aria-labelledby={titleId} data-testid="heading-outline">
+  <p id={titleId} class="px-2 py-1 text-[12px] text-slate-500">{t('view.headingOutline')}</p>
   {@render tree(nodes, '')}
 </section>

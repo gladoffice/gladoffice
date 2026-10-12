@@ -60,7 +60,7 @@ it('XFDF export refuses fill-only documents and accepts an owner-unlocked source
 });
 
 it.each([true, false])(
-  'XFDF export preserves source identity, dirty state and history on delivery %s',
+  'XFDF export delivers current field values without changing source identity or history (delivered: %s)',
   async (ok) => {
     await open(PERMISSION.FILL_FORMS | PERMISSION.COPY);
     expect(await formActions.setValue(0, 0, 'Updated')).toBe(true);
@@ -89,32 +89,35 @@ it.each([
   'pageRevision',
   'permission',
   'generation',
-] as const)('XFDF export cancels a %s change while pending edits are awaited', async (reason) => {
-  await open(PERMISSION.COPY | PERMISSION.FILL_FORMS);
-  const snapshot = useDocumentStore.getState();
-  let resolve!: (bytes: Uint8Array | null) => void;
-  vi.spyOn(editor, 'currentDocumentBytes').mockReturnValueOnce(
-    new Promise((yes) => {
-      resolve = yes;
-    }),
-  );
-  const operation = formActions.exportXfdf();
-  if (reason === 'loading') useDocumentStore.setState({ loading: true });
-  if (reason === 'close') useDocumentStore.getState().close();
-  if (reason === 'document') await open();
-  if (reason === 'revision') useDocumentStore.setState({ revision: snapshot.revision + 1 });
-  if (reason === 'pageRevision') useDocumentStore.getState().markPageChanged(0);
-  if (reason === 'generation')
-    useDocumentStore.setState({ sourceGeneration: snapshot.sourceGeneration + 1 });
-  if (reason === 'permission')
-    vi.spyOn(security, 'readPermissions').mockReturnValue({
-      ...readPermissions(snapshot.doc!),
-      copy: false,
-    });
-  resolve(snapshot.file!.bytes);
-  expect(await operation).toBe(false);
-  expect(saveAs).not.toHaveBeenCalled();
-});
+] as const)(
+  'XFDF export cancels stale source, revision and permission captures before delivery (%s)',
+  async (reason) => {
+    await open(PERMISSION.COPY | PERMISSION.FILL_FORMS);
+    const snapshot = useDocumentStore.getState();
+    let resolve!: (bytes: Uint8Array | null) => void;
+    vi.spyOn(editor, 'currentDocumentBytes').mockReturnValueOnce(
+      new Promise((yes) => {
+        resolve = yes;
+      }),
+    );
+    const operation = formActions.exportXfdf();
+    if (reason === 'loading') useDocumentStore.setState({ loading: true });
+    if (reason === 'close') useDocumentStore.getState().close();
+    if (reason === 'document') await open();
+    if (reason === 'revision') useDocumentStore.setState({ revision: snapshot.revision + 1 });
+    if (reason === 'pageRevision') useDocumentStore.getState().markPageChanged(0);
+    if (reason === 'generation')
+      useDocumentStore.setState({ sourceGeneration: snapshot.sourceGeneration + 1 });
+    if (reason === 'permission')
+      vi.spyOn(security, 'readPermissions').mockReturnValue({
+        ...readPermissions(snapshot.doc!),
+        copy: false,
+      });
+    resolve(snapshot.file!.bytes);
+    expect(await operation).toBe(false);
+    expect(saveAs).not.toHaveBeenCalled();
+  },
+);
 
 it('XFDF export does not start while another source is loading', async () => {
   await open();

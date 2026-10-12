@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The editor's file access, through the GladOffice shell's platform (pickers, downloads). */
-import { pdfMutationGate } from '@/app/document/mutation-reservation';
 import {
   isPlatformCancellation,
   mimeTypeForName,
@@ -56,29 +55,25 @@ export function gladofficePlatform(
       }
     },
     async saveAs(name, bytes) {
-      const mutationLease = pdfMutationGate.enter();
+      if (options.isCurrent?.() === false) return { ok: false, cancelled: true };
+      const file = {
+        id: crypto.randomUUID(),
+        name,
+        bytes: bytes.slice(),
+        mimeType: mimeTypeForName(name),
+        lastModified: Date.now(),
+      };
       try {
-        if (options.isCurrent?.() === false) return { ok: false, cancelled: true };
-        const file = {
-          id: crypto.randomUUID(),
-          name,
-          bytes: bytes.slice(),
-          mimeType: mimeTypeForName(name),
-          lastModified: Date.now(),
-        };
-        try {
-          if (!(await options.exportFile(file))) return { ok: false, cancelled: true };
-          return { ok: true, name: file.name };
-        } catch (error) {
-          if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
-          throw error;
-        }
-      } finally {
-        mutationLease?.release();
+        if (!(await options.exportFile(file))) return { ok: false, cancelled: true };
+        return { ok: true, name: file.name };
+      } catch (error) {
+        if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
+        throw error;
       }
     },
+    // A link in a PDF is untrusted: only web and mail addresses leave the editor.
     async openExternal(url) {
-      window.open(url, '_blank', 'noopener,noreferrer');
+      if (/^(https?|mailto):/i.test(url)) window.open(url, '_blank', 'noopener,noreferrer');
     },
   };
 }

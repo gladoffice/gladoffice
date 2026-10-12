@@ -207,13 +207,7 @@
     else deletion[thread.id] = 'error';
   }
   function when(value: string): string {
-    const date = fromPdfDate(value);
-    if (!date) return '';
-    try {
-      return date.toLocaleString(lang);
-    } catch {
-      return date.toLocaleString();
-    }
+    return fromPdfDate(value)?.toLocaleString(lang) ?? '';
   }
 </script>
 

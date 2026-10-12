@@ -6,6 +6,7 @@ import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { useUiStore } from '@/app/stores/uiStore';
 import { getPlatform } from '@/platform';
+import { errorMessage } from '@/app/error-message';
 import { t } from 'i18next';
 
 export interface PageToolGuard {
@@ -68,10 +69,7 @@ export async function openPageToolResult(
     return host.openNew({ name: `${name}-${suffix}.pdf`, bytes: result });
   } catch (error) {
     if (!(error instanceof DocumentOpCancelled) && !cancellation.signal.aborted)
-      ui.showError(
-        t('dialogs.error.title'),
-        error instanceof Error ? error.message : String(error),
-      );
+      ui.showError(t('dialogs.error.title'), errorMessage(error));
     return false;
   } finally {
     guard.signal?.removeEventListener('abort', cancel);

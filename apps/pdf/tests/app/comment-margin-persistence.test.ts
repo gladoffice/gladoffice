@@ -29,7 +29,6 @@ const current = () => {
 const mutate = (request: CommentMutation) =>
   applyCommentMutation(request, {
     documentKey: 'fixture',
-    canEdit: true,
     annotations: current,
     actions: annotationActions,
   });
@@ -152,7 +151,7 @@ describe('PDF comment margin persistence through existing annotation actions', (
         expect(anchors[1]!.y).toBeGreaterThan(0);
       }
   });
-  it('rejects stale document, changed permission and missing annotation before dispatch', async () => {
+  it('rejects a stale document and a missing or locked annotation before dispatch', async () => {
     await openNotes();
     const actions = {
       update: vi.fn(async () => true),
@@ -168,7 +167,6 @@ describe('PDF comment margin persistence through existing annotation actions', (
     expect(
       await applyCommentMutation(request, {
         documentKey: 'other',
-        canEdit: true,
         annotations: current,
         actions,
       }),
@@ -176,15 +174,6 @@ describe('PDF comment margin persistence through existing annotation actions', (
     expect(
       await applyCommentMutation(request, {
         documentKey: 'fixture',
-        canEdit: false,
-        annotations: current,
-        actions,
-      }),
-    ).toBe(false);
-    expect(
-      await applyCommentMutation(request, {
-        documentKey: 'fixture',
-        canEdit: true,
         annotations: () => [],
         actions,
       }),
@@ -192,7 +181,6 @@ describe('PDF comment margin persistence through existing annotation actions', (
     expect(
       await applyCommentMutation(request, {
         documentKey: 'fixture',
-        canEdit: true,
         annotations: () => current().map((a) => ({ ...a, flags: a.flags | 128 })),
         actions,
       }),
@@ -202,7 +190,7 @@ describe('PDF comment margin persistence through existing annotation actions', (
 });
 
 describe('PDF imported thread preparation through annotationActions', () => {
-  it('prepares persistent names in one undo step and leaves already named targets unchanged', async () => {
+  it('PDF imported comment preparation assigns persistent IDs atomically and undo restores unnamed bytes', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     const { createAnnotation } = await import('@/engine/pdfium/annots');
     createAnnotation(doc, 0, {
@@ -225,7 +213,7 @@ describe('PDF imported thread preparation through annotationActions', () => {
     expect(await redoDocumentOp()).toBe(true);
     expect(current()[0]!.name).toBe(name);
   });
-  it('passes an annotation creation guard through the asynchronous pipeline', async () => {
+  it('PDF annotation creation rechecks the supplied guard through asynchronous commit boundaries', async () => {
     await useDocumentStore
       .getState()
       .openBytes({ name: 'blank.pdf', bytes: await makeFixture('blank') });
@@ -274,7 +262,6 @@ describe('PDF margin mutation-time permissions', () => {
       expect(
         await applyCommentMutation(request, {
           documentKey: 'fixture',
-          canEdit: true,
           annotations: current,
           actions: annotationActions,
           guard,

@@ -46,7 +46,7 @@ it('PDF keyboard routing navigates rows and moves focused thumbnails through the
   fireEvent.keyDown(stage, { key: 'PageDown' });
   expect(stage.scrollTop).toBe(540);
 });
-it('PDF keyboard routing yields to form fields, IME, dialogs and focused button Space', () => {
+it('PDF keyboard navigation respects form, editor, dialog and button ownership', () => {
   const view = render(<Harness />);
   fireEvent.keyDown(view.getByRole('textbox'), { key: 'ArrowRight' });
   fireEvent.keyDown(view.getByTestId('page-stage'), { key: 'ArrowRight', isComposing: true });

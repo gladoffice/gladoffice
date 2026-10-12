@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Base14 } from '@/engine/pdfium/objects';
 import { decorationActions } from '@/app/document/decoration-actions';
 import { useDocumentStore } from '@/app/stores/documentStore';
+import { useDecorationOperation } from './decoration-operation';
 import { Button, Modal, ModalButtons } from './Modal';
 import {
   BASE14_OPTIONS,
@@ -21,27 +22,7 @@ import {
 
 export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
-  const currentDocument = useDocumentStore((state) => state.doc);
-  const generation = useDocumentStore((state) => state.sourceGeneration);
-  const [owner] = useState(() => useDocumentStore.getState());
-  const operation = useRef<AbortController | null>(null);
-  const alive = useRef(true);
-  const [pending, setPending] = useState(false);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-      operation.current?.abort();
-    };
-  }, []);
-  useEffect(() => {
-    if (generation !== owner.sourceGeneration) operation.current?.abort();
-  }, [generation, owner.sourceGeneration]);
-  const current = currentDocument === owner.doc && generation === owner.sourceGeneration;
-  const close = () => {
-    operation.current?.abort();
-    onClose();
-  };
+  const { current, pending, close, submit: apply } = useDecorationOperation(onClose);
   const fileName = useDocumentStore((s) => s.file?.name ?? '');
   const [h, setH] = useState({ left: '', center: '', right: '' });
   const [f, setF] = useState({ left: '', center: 'Page {page} of {total}', right: '' });
@@ -53,28 +34,22 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
   const [scope, setScope] = useState(defaultScope('all'));
   const pages = resolveScope(scope);
   const any = [...Object.values(h), ...Object.values(f)].some((s) => s.trim());
-  const submit = async () => {
-    if (!pages?.length || !current || !owner.doc || operation.current) return;
-    const run = new AbortController();
-    operation.current = run;
-    setPending(true);
-    const ok = await decorationActions.headerFooter(
-      {
-        header: h,
-        footer: f,
-        margin,
-        style: { font, size, color: hexToRgba(color) },
-        pages,
-        startNumber: start,
-        file: fileName,
-      },
-      { document: owner.doc, signal: run.signal },
+  const submit = () => {
+    if (!pages?.length) return;
+    void apply((guard) =>
+      decorationActions.headerFooter(
+        {
+          header: h,
+          footer: f,
+          margin,
+          style: { font, size, color: hexToRgba(color) },
+          pages,
+          startNumber: start,
+          file: fileName,
+        },
+        guard,
+      ),
     );
-    operation.current = null;
-    if (alive.current) {
-      setPending(false);
-      if (ok && !run.signal.aborted) onClose();
-    }
   };
   const cell = (label: string, value: string, set: (v: string) => void) => (
     <Field label={label}>
@@ -122,7 +97,7 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
         <Button
           variant="primary"
           disabled={!any || !pages?.length || !current || pending}
-          onClick={() => void submit()}
+          onClick={submit}
         >
           {t('common.apply')}
         </Button>

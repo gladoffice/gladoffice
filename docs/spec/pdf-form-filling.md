@@ -32,12 +32,17 @@ shadow field values. They are removed with the control. Async completion capture
 source identity, then rechecks the current document and permission after each
 await; document switching, revocation or disposal cannot focus or mutate a new
 source. Mutation-time checks use the existing document operation authority.
+Field commits run one at a time: a commit made while another is saving (another
+field, or newer text in the same field) waits for it and then applies, instead of
+being refused by the busy document pipeline and its control text reset.
 
 Check/cross marks are small transparent image stamps generated from deterministic
 line geometry, independent of installed fonts or canvas glyph support. The existing
 stamp tool places, selects, moves, resizes, deletes and undoes them. They do not
 create AcroForm fields or alter any digital signature field value. The existing
-annotation permission is required when choosing or placing a mark.
+annotation permission is required when choosing or placing a mark. The chosen
+mark (and a QuickSign signature) keeps a translation key, so the Stamp button names
+it in the live language.
 
 New controls are Svelte hosted by the PDF-local feature bridge. They accept live
 translated labels and preserve focus on label updates. The integrator owns Forms
@@ -48,9 +53,16 @@ Acceptance criteria:
 
 - `PDF Previous and Next field wrap through document order and focus a virtualized target with progress`
 - `PDF Finish reports each empty required field once and focuses the first missing field`
-- `PDF Finish respects rejected field scripts, radio groups, read-only fields and digital signatures`
-- `PDF flat-form check and cross marks remain movable, removable and undoable after placement`
+- `Finish awaits a blur validation and rejects the script-rejected draft without changing history`
+- `PDF Finish aggregates radio groups across pages and checks actual selections`
+- `PDF Finish reports each empty required field once and skips read-only/nonfillable fields`
+- `visual marks and arbitrary signature values never satisfy required digital signatures`
+- `flat-form stamps use ordinary annotation history for exact undo`
+- `flat marks use 24pt stamp placement with a captured current-permission guard`
 - `PDF form controls preserve focus and update labels without remounting`
+- `PDF field commits made while another is saving apply in order instead of being dropped`
+- `PDF a second edit of the same field during its save is committed, not wiped`
+- `PDF chosen mark labels follow a live language switch`
 
 ## Source-session identity
 

@@ -20,7 +20,7 @@ it('PDF presets and selection capture make no provider or host request until an 
   await useDocumentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('text') });
-  surface = createPdfAgentSurface({ sessionId: 'presets' });
+  surface = createPdfAgentSurface();
   const requestAgent = vi.fn();
   const host = { requestAgent } as unknown as AgentHostPort;
   expect(PDF_AGENT_PRESETS).toHaveLength(9);
@@ -66,7 +66,7 @@ it('PDF selection capture rejects the old displayed document after a source swap
   await useDocumentStore
     .getState()
     .openBytes({ name: 'first.pdf', bytes: await makeFixture('text') });
-  surface = createPdfAgentSurface({ sessionId: 'presets' });
+  surface = createPdfAgentSurface();
   const displayed = useDocumentStore.getState().doc!;
   await useDocumentStore
     .getState()

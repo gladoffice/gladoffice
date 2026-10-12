@@ -348,6 +348,30 @@ describe('nested PDF image tools', () => {
     },
   );
 
+  it('a nested replacement that fails after detaching its image frees that image', async () => {
+    const view = await open(),
+      session = await edit(view),
+      m = view.doc.module;
+    const detached: number[] = [];
+    const removeObject = m.FPDFFormObj_RemoveObject.bind(m);
+    const remove = vi
+      .spyOn(m, 'FPDFFormObj_RemoveObject')
+      .mockImplementation((form: number, object: number) => {
+        detached.push(object);
+        return removeObject(form, object);
+      });
+    const text = vi.spyOn(m, 'FPDFText_LoadPage').mockImplementationOnce(() => {
+      throw new Error('Text page unavailable');
+    });
+    const destroy = vi.spyOn(m, 'FPDFPageObj_Destroy');
+    expect(session.apply({ kind: 'opacity', value: 50 })).toBe(false);
+    expect(detached).toHaveLength(1);
+    expect(destroy.mock.calls.map(([object]) => object)).toContain(detached[0]);
+    remove.mockRestore();
+    text.mockRestore();
+    destroy.mockRestore();
+  });
+
   it.each([
     { formMatrix: '1 .2 .1 1 10 5' },
     { pageEntries: '/Rotate 90 /CropBox [30 20 550 450]' },

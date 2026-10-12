@@ -4,14 +4,12 @@ export interface ViewPreferences {
   sidebarWidth: number;
   night: boolean;
   ribbonCollapsed: boolean;
-  facing: boolean;
 }
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 const defaults: ViewPreferences = {
   sidebarWidth: 168,
   night: false,
   ribbonCollapsed: false,
-  facing: false,
 };
 
 function storageOrNull(): StorageLike | null {
@@ -49,7 +47,6 @@ export function loadViewPreferences(
           : defaults.sidebarWidth,
       night: saved.night === true,
       ribbonCollapsed: saved.ribbonCollapsed === true,
-      facing: saved.facing === true,
     };
   } catch {
     return { ...defaults };

@@ -6,7 +6,6 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { createField, FIELD, readFields } from '@/engine/pdfium/forms';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
-import { createPdfSharedSurface } from '@/app/ai/shared-surface';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import {
   createAgentSession,
@@ -14,6 +13,7 @@ import {
 } from '../../../../packages/ai-web/src/agent-session';
 import { forgetConfiguration, setConfiguration } from '../../../../packages/ai-web/src/settings';
 import { annotationActions } from '@/app/annotations/annotationActions';
+import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { getPlatform } from '@/platform';
 
 vi.mock('@gladoffice/agent-core', () => import('../../../../packages/agent-core/src/index'));
@@ -104,10 +104,10 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
       }),
     );
   });
-  surface = createPdfAgentSurface({ sessionId: 'pdf-runtime' });
+  surface = createPdfAgentSurface();
   agent = createAgentSession({
     sessionId: 'pdf-runtime',
-    surface: createPdfSharedSurface(surface, 'pdf-runtime'),
+    surface: surface,
     fetch: fetchMock,
   });
   await agent.inspect();
@@ -149,7 +149,9 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
     },
     false,
   );
-  // The PDF run ledger still undoes selectively under later manual work.
+  // Undo run waits until the later manual work is undone first.
+  expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'not-latest' });
+  expect(await undoDocumentOp()).toBe(true);
   expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' });
   const afterUndo = await PdfDocument.open(useDocumentStore.getState().file!.bytes);
   try {
@@ -159,7 +161,7 @@ it('PDF shared runtime uses a mocked provider with real guarded PDF mutations an
       readAnnotations(afterUndo, 0)
         .filter((note) => note.subtype === ANNOT.TEXT)
         .map((note) => note.contents),
-    ).toEqual(['Later manual work']);
+    ).toEqual([]);
   } finally {
     afterUndo.dispose();
   }

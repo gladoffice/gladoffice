@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Senza titolo.pdf",
     "largeFile": "\"{{name}}\" è un file di grandi dimensioni ({{size}} MB). L'apertura e la modifica potrebbero essere lente.",
-    "savedCopy": "Copia salvata come {{name}}",
     "saveFailed": "Impossibile salvare il PDF. Le modifiche sono ancora aperte."
   },
   "welcome": {

@@ -63,7 +63,9 @@ document mutation/undo path and rechecks the field and document after asynchrono
 image decoding. A field with a live associated stamp, read-only flag or digital signature value cannot
 be replaced. Digital values inherited from parent fields also block placement. PDFium only
 returns linked dictionaries with annotation type; plain field parents are checked
-with the existing canonical-PDF reader over a synchronous saved snapshot. An
+with the existing canonical-PDF reader over a synchronous saved snapshot, read once
+per document (a committed change installs a new document), not once per field and
+render. Signature completion follows the same parent chain over the same snapshot. An
 unreadable parent chain fails closed and no snapshot is adopted into the document.
 Deleting an associated stamp permits replacement even if its private widget ID remains.
 Visual placement never writes a cryptographic signature value or reports digital
@@ -101,7 +103,7 @@ Additional acceptance criteria:
 - `signature cleanup previews transparent ink and toggles back to its untouched source`
 - `signature cleanup preserves control focus and preview across live language changes`
 - `moved visual signatures remain associated and deleting the stamp permits replacement`
-- `signature fields inherit read-only and digital values from parent field dictionaries`
+- `signature fields inherit read-only and digital values from parent field dictionaries, read once per document`
 - `visual field placement uses one document undo step and redo preserves the field association`
 - `visual field placement rechecks disposal during the asynchronous document snapshot`
 - `an empty writable signature widget launches its captured visual target`

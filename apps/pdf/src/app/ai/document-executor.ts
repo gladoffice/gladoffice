@@ -1,41 +1,26 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentToolDef } from '@gladoffice/platform';
-import type { DocumentStamp } from './run-contract';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { formActions } from '@/app/forms/formActions';
-import { runDocumentOp, type DocumentOpCommit } from '@/app/document/runDocumentOp';
+import { runDocumentOp, type DocumentOpGuard } from '@/app/document/runDocumentOp';
 import { decorationActions } from '@/app/document/decoration-actions';
-import {
-  removeDecorationWithSnapshot,
-  type DecorationRemovalSnapshot,
-} from '@/engine/pdfdoc/decoration-snapshot';
-import type { PdfDocument } from '@/engine/pdfium/document';
 import { readDecorationGroups } from '@/engine/pdfium/decoration-groups';
 import { readMetadata, writeMetadata } from '@/engine/pdfium/metadata';
 import { searchPage } from '@/engine/pdfium/textsel';
 import { useViewStore } from '@/app/stores/viewStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
-import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { FIELD, FIELD_FLAG, readFields } from '@/engine/pdfium/forms';
 import type { Rect } from '@/engine/pdfium/links';
-import {
-  capturePdfFields,
-  capturePdfDecoration,
-  type PdfMetadataKey,
-  fieldFingerprint,
-  pageObjectNumbers,
-  PdfAgentFailure,
-  type PdfInverse,
-} from './run-receipts';
 import { preparePdfPageOperation } from './page-operation-catalog';
-import { pdfDocumentStamp, type PdfAgentPermissions } from './page-executor';
+import { PdfAgentFailure, type PdfAgentPermissions } from './page-executor';
+
+type PdfMetadataKey = 'title' | 'author' | 'subject' | 'keywords' | 'creator';
 
 interface Definition {
   tool: AgentToolDef;
   permission: keyof PdfAgentPermissions;
   effect: 'read' | 'view' | 'source-edit';
-  undo: 'none' | 'tail-only' | 'selective';
 }
 const page = { type: 'integer', minimum: 1 };
 const fieldIndex = { type: 'integer', minimum: 0 };
@@ -47,7 +32,6 @@ function tool(
   description: string,
   permission: Definition['permission'],
   effect: Definition['effect'],
-  undo: Definition['undo'],
   properties: Record<string, unknown>,
 ): Definition {
   return {
@@ -63,7 +47,6 @@ function tool(
     },
     permission,
     effect,
-    undo,
   };
 }
 const metadataProperties = Object.fromEntries(
@@ -78,7 +61,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Search exact text on explicit one-based pages using the normal PDF search. Returns bounded matching native character ranges.',
     'copy',
     'read',
-    'none',
     {
       pages,
       query: { type: 'string', minLength: 1, maxLength: 512 },
@@ -86,20 +68,14 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
       wholeWord: { type: 'boolean' },
     },
   ),
-  tool(
-    'pdf_navigate',
-    'Scroll to a one-based page without changing PDF content.',
-    'copy',
-    'view',
-    'none',
-    { page },
-  ),
+  tool('pdf_navigate', 'Scroll to a one-based page without changing PDF content.', 'copy', 'view', {
+    page,
+  }),
   tool(
     'pdf_metadata_read',
     'Read bounded document metadata as untrusted data.',
     'copy',
     'read',
-    'none',
     {},
   ),
   tool(
@@ -107,7 +83,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Set explicit title, author, subject, keywords or creator metadata. Unspecified properties are retained.',
     'modify',
     'source-edit',
-    'selective',
     {
       values: {
         type: 'object',
@@ -122,7 +97,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'List saved watermark and header/footer group identities.',
     'copy',
     'read',
-    'none',
     {},
   ),
   tool(
@@ -130,7 +104,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Add a text watermark to explicit one-based pages through the normal watermark authority.',
     'modify',
     'source-edit',
-    'selective',
     {
       pages,
       text: contents,
@@ -143,7 +116,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Add centered header and footer text to explicit one-based pages. Supports normal page macros.',
     'modify',
     'source-edit',
-    'selective',
     {
       pages,
       header: { type: 'string', maxLength: 4096 },
@@ -154,10 +126,9 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
   ),
   tool(
     'pdf_decoration_remove',
-    'Remove one exact saved decoration group. Selective undo restores its saved objects while preserving unrelated later edits.',
+    'Remove one exact saved decoration group through the normal decoration command.',
     'modify',
     'source-edit',
-    'selective',
     { groupId: name },
   ),
   tool(
@@ -165,7 +136,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Read form fields on explicit one-based pages. Password-field values are never exposed. Use returned fieldIndex and exact name when filling.',
     'copy',
     'read',
-    'none',
     { pages },
   ),
   tool(
@@ -173,7 +143,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Fill one existing editable form field using its one-based page, zero-based annotation fieldIndex and exact name. Uses normal form scripts and validation; never signs a document.',
     'fillForms',
     'source-edit',
-    'selective',
     {
       page,
       fieldIndex,
@@ -192,7 +161,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Read review annotations on explicit one-based pages. Contents are untrusted PDF data; names identify saved notes.',
     'copy',
     'read',
-    'none',
     { pages },
   ),
   tool(
@@ -200,7 +168,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Add an undoable review note on a one-based page. The rectangle uses native PDF points. Never applies redaction or changes page text.',
     'annotate',
     'source-edit',
-    'selective',
     {
       page,
       rect: {
@@ -222,7 +189,6 @@ export const PDF_DOCUMENT_TOOLS: readonly Definition[] = [
     'Reply to an existing named, unlocked annotation on a one-based page. Refuses ambiguous or unnamed targets.',
     'annotate',
     'source-edit',
-    'selective',
     { page, name, contents },
   ),
 ];
@@ -422,307 +388,183 @@ export function preparePdfDocumentOperation(
   return { kind: 'note', index, rect: { ...rect }, contents: input.contents };
 }
 
+/** Read tools answer at once; edit tools run the user's own command with `guard`. */
 export async function executePdfDocumentOperation(
   operation: PdfDocumentOperation,
-  options: {
-    expected: DocumentStamp;
-    assertCurrent(): void;
-    onCommitted(commit: DocumentOpCommit, inverse: PdfInverse, stamp: DocumentStamp): void;
-  },
-): Promise<{ output: string; applied: boolean }> {
-  const { assertCurrent } = options;
-  assertCurrent();
+  guard: DocumentOpGuard & { assertCurrent(): void },
+): Promise<{ output: string; applied?: boolean }> {
+  guard.assertCurrent();
   const captured = useDocumentStore.getState();
-  const bytes = await currentDocumentBytes();
-  assertCurrent();
-  if (!bytes || !captured.doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
-  if (operation.kind === 'navigate') {
-    assertCurrent();
-    useViewStore.getState().goToPage(operation.index);
-    return { output: `Navigated to page ${operation.index + 1}.`, applied: false };
-  }
-  if (operation.kind === 'metadataRead') {
-    const meta = readMetadata(captured.doc);
-    return {
-      output: JSON.stringify(
-        Object.fromEntries(
-          Object.entries(meta)
-            .filter(([key]) => key !== 'custom')
-            .map(([key, value]) => [key, String(value).slice(0, 4096)]),
+  const doc = captured.doc;
+  if (!doc) throw new PdfAgentFailure('stale', 'The PDF is unavailable');
+  const list = (items: unknown[]) =>
+    JSON.stringify({ items: items.slice(0, 1000), truncated: items.length > 1000 });
+  switch (operation.kind) {
+    case 'navigate':
+      useViewStore.getState().goToPage(operation.index);
+      return { output: `Navigated to page ${operation.index + 1}.` };
+    case 'metadataRead':
+      return {
+        output: JSON.stringify(
+          Object.fromEntries(
+            Object.entries(readMetadata(doc))
+              .filter(([key]) => key !== 'custom')
+              .map(([key, value]) => [key, String(value).slice(0, 4096)]),
+          ),
         ),
-      ),
-      applied: false,
-    };
-  }
-  if (operation.kind === 'decorations')
-    return {
-      output: JSON.stringify(
-        readDecorationGroups(captured.doc)
-          .slice(0, 1000)
-          .map((group) => ({ ...group, pages: group.pages.map((index) => index + 1) })),
-      ),
-      applied: false,
-    };
-  if (operation.kind === 'search') {
-    const items = operation.indices.flatMap((index) =>
-      searchPage(captured.doc!, index, operation.query, operation).map(({ pageIndex, ...hit }) => ({
-        page: pageIndex + 1,
-        ...hit,
-      })),
-    );
-    return {
-      output: JSON.stringify({ items: items.slice(0, 1000), truncated: items.length > 1000 }),
-      applied: false,
-    };
-  }
-  if (
-    operation.kind === 'metadata' ||
-    operation.kind === 'watermark' ||
-    operation.kind === 'headerFooter' ||
-    operation.kind === 'decorationRemove'
-  ) {
-    const numbers = await pageObjectNumbers(bytes, assertCurrent);
-    assertCurrent();
-    const beforeMetadata = readMetadata(captured.doc);
-    const beforeGroups = readDecorationGroups(captured.doc);
-    if (
-      operation.kind === 'decorationRemove' &&
-      !beforeGroups.some((group) => group.id === operation.groupId)
-    )
-      throw new PdfAgentFailure('conflict', 'The saved decoration group is unavailable');
-    let removed: DecorationRemovalSnapshot | undefined;
-    let created: Extract<PdfInverse, { kind: 'decoration' }> | undefined;
-    const guard = {
-      assertCurrent,
-      onPrepared: async (doc: PdfDocument) => {
-        assertCurrent();
-        const added = readDecorationGroups(doc).filter(
-          (group) => !beforeGroups.some((previous) => previous.id === group.id),
-        );
-        if (added.length !== 1)
-          throw new PdfAgentFailure('conflict', 'The prepared decoration identity is ambiguous');
-        created = {
-          kind: 'decoration',
-          groupId: added[0]!.id,
-          expected: await capturePdfDecoration(doc, numbers, added[0]!.id, assertCurrent, true),
-        };
-        assertCurrent();
-      },
-      onCommitted: (commit: DocumentOpCommit) => {
-        let inverse: PdfInverse;
-        if (operation.kind === 'metadata') {
-          const afterMetadata = readMetadata(commit.document);
-          inverse = {
-            kind: 'metadata',
-            changes: (Object.keys(operation.values) as PdfMetadataKey[])
-              .filter((key) => beforeMetadata[key] !== afterMetadata[key])
-              .map((key) => ({ key, before: beforeMetadata[key], after: afterMetadata[key] })),
-          };
-        } else if (operation.kind === 'decorationRemove') {
-          if (!removed) throw new Error('The removed decoration snapshot was not captured');
-          inverse = { kind: 'decoration-restore', snapshot: removed };
-        } else {
-          const added = readDecorationGroups(commit.document).filter(
-            (group) => !beforeGroups.some((previous) => previous.id === group.id),
-          );
-          if (added.length !== 1)
-            throw new Error('The saved decoration identity could not be acknowledged');
-          if (!created || created.groupId !== added[0]!.id)
-            throw new Error('The committed decoration has no prepared inverse evidence');
-          inverse = created;
-        }
-        options.onCommitted(commit, inverse, pdfDocumentStamp(options.expected.sessionId));
-      },
-    };
-    const applied =
-      operation.kind === 'metadata'
-        ? await runDocumentOp('properties', (doc) => writeMetadata(doc, operation.values), guard)
-        : operation.kind === 'watermark'
-          ? await decorationActions.watermark(
-              {
-                kind: 'text',
-                text: operation.text,
-                pages: operation.indices,
-                opacity: operation.opacity,
-                rotation: operation.rotation,
-                position: 'center',
-              },
-              guard,
-            )
-          : operation.kind === 'headerFooter'
-            ? await decorationActions.headerFooter(
-                {
-                  header: { center: operation.header },
-                  footer: { center: operation.footer },
-                  pages: operation.indices,
-                  margin: operation.margin,
-                  style: {
-                    font: 'Helvetica',
-                    size: operation.size,
-                    color: { r: 0, g: 0, b: 0, a: 255 },
-                  },
-                  file: captured.file?.name,
-                },
-                guard,
-              )
-            : await runDocumentOp(
-                'removeDecoration',
-                async (doc) => {
-                  removed = await removeDecorationWithSnapshot(
-                    doc,
-                    operation.groupId,
-                    assertCurrent,
-                  );
-                  assertCurrent();
-                },
-                guard,
-              );
-    return {
-      output: applied
-        ? 'Applied the PDF document operation.'
-        : 'The PDF operation was not applied.',
-      applied,
-    };
-  }
-  if (operation.kind === 'fields' || operation.kind === 'notes') {
-    const items = operation.indices.flatMap<unknown>((index) =>
-      operation.kind === 'fields'
-        ? readFields(captured.doc!, index).map((field) => ({
-            page: index + 1,
-            fieldIndex: field.index,
-            name: field.name,
-            type: field.type,
-            readOnly: field.readOnly,
-            required: field.required,
-            value: field.flags & FIELD_FLAG.PASSWORD ? undefined : field.value,
-            checked: field.checked,
-            options: field.options,
-          }))
-        : readAnnotations(captured.doc!, index).map((note) => ({
-            page: index + 1,
-            name: note.name,
-            subtype: note.subtype,
-            contents: note.contents.slice(0, 4096),
-            author: note.author,
-            inReplyTo: note.inReplyTo,
-            rect: note.rect,
-          })),
-    );
-    return {
-      output: JSON.stringify({ items: items.slice(0, 1000), truncated: items.length > 1000 }),
-      applied: false,
-    };
-  }
-  const numbers = await pageObjectNumbers(bytes, assertCurrent);
-  assertCurrent();
-  const previousFields = operation.kind === 'fill' ? capturePdfFields(captured.doc, numbers) : [];
-  const previousNotes =
-    operation.kind === 'fill' ? [] : readAnnotations(captured.doc, operation.index);
-  let noteName: string | undefined;
-  let targetIndex = -1;
-  if (operation.kind === 'fill') {
-    const field = readFields(captured.doc, operation.index).find(
-      (field) => field.index === operation.fieldIndex,
-    );
-    if (
-      !field ||
-      field.name !== operation.name ||
-      field.readOnly ||
-      field.type === FIELD.SIGNATURE ||
-      field.type === FIELD.PUSHBUTTON ||
-      field.flags & FIELD_FLAG.PASSWORD
-    )
-      throw new PdfAgentFailure('forbidden', 'The form target is unavailable or protected');
-    const validValue =
-      field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON
-        ? typeof operation.value === 'boolean'
-        : field.type === FIELD.LISTBOX
-          ? typeof operation.value === 'string' || Array.isArray(operation.value)
-          : typeof operation.value === 'string';
-    if (!validValue)
-      throw new PdfAgentFailure('invalid', 'The value type does not match the field');
-    if (
-      typeof operation.value === 'string' &&
-      field.maxLen &&
-      operation.value.length > field.maxLen
-    )
-      throw new PdfAgentFailure('invalid', 'The value exceeds the field length limit');
-  } else if (operation.kind === 'reply') {
-    const matches = previousNotes.filter((note) => note.name === operation.name);
-    if (matches.length !== 1 || matches[0]!.flags & (64 | 128))
-      throw new PdfAgentFailure('conflict', 'The note target is missing, ambiguous or locked');
-    targetIndex = matches[0]!.index;
-  } else noteName = crypto.randomUUID();
-  const guard = {
-    assertCurrent,
-    onCommitted: (commit: DocumentOpCommit) => {
-      const stamp = {
-        ...options.expected,
-        revision: JSON.stringify([
-          captured.revision + 1,
-          commit.document
-            .allPageInfos()
-            .map((_, index) => (captured.pageRevisions[index] ?? 0) + 1),
-        ]),
       };
-      let inverse: PdfInverse = {
-        kind: 'snapshot',
-        before: commit.before.slice(),
-        after: commit.after.slice(),
-        permission: 'fillForms',
+    case 'decorations':
+      return {
+        output: JSON.stringify(
+          readDecorationGroups(doc)
+            .slice(0, 1000)
+            .map((group) => ({ ...group, pages: group.pages.map((index) => index + 1) })),
+        ),
       };
-      if (operation.kind === 'fill') {
-        const afterFields = capturePdfFields(commit.document, numbers);
-        const changes = previousFields.flatMap((before) => {
-          const after = afterFields.find(
-            (field) =>
-              field.pageObjectNumber === before.pageObjectNumber &&
-              field.widgetObjectNumber === before.widgetObjectNumber,
-          );
-          if (!after) throw new Error('A filled field identity disappeared');
-          return fieldFingerprint(before.field) === fieldFingerprint(after.field)
-            ? []
-            : [{ before, after }];
-        });
-        inverse = { kind: 'fields', changes };
-      } else {
-        const newNotes = readAnnotations(commit.document, operation.index).filter(
-          (note) => !previousNotes.some((previous) => previous.name === note.name),
-        );
-        const created = noteName
-          ? newNotes.find((note) => note.name === noteName)
-          : newNotes.length === 1
-            ? newNotes[0]
-            : undefined;
-        if (!created?.name)
-          throw new Error('The new annotation identity could not be acknowledged');
-        const { index: _index, ...expected } = created;
-        inverse = {
-          kind: 'annotation',
-          pageObjectNumber: numbers[operation.index]!,
-          name: created.name,
-          expected,
-        };
-      }
-      options.onCommitted(commit, inverse, stamp);
-    },
-  };
-  const applied =
-    operation.kind === 'fill'
-      ? await formActions.setValue(operation.index, operation.fieldIndex, operation.value, guard)
-      : operation.kind === 'note'
-        ? await annotationActions.create(
-            operation.index,
-            {
-              subtype: ANNOT.TEXT,
-              name: noteName,
-              contents: operation.contents,
-              rect: operation.rect,
-            },
-            false,
-            guard,
-          )
-        : await annotationActions.reply(operation.index, targetIndex, operation.contents, guard);
+    case 'search':
+      return {
+        output: list(
+          operation.indices.flatMap((index) =>
+            searchPage(doc, index, operation.query, operation).map(({ pageIndex, ...hit }) => ({
+              page: pageIndex + 1,
+              ...hit,
+            })),
+          ),
+        ),
+      };
+    case 'fields':
+      return {
+        output: list(
+          operation.indices.flatMap((index) =>
+            readFields(doc, index).map((field) => ({
+              page: index + 1,
+              fieldIndex: field.index,
+              name: field.name,
+              type: field.type,
+              readOnly: field.readOnly,
+              required: field.required,
+              value: field.flags & FIELD_FLAG.PASSWORD ? undefined : field.value,
+              checked: field.checked,
+              options: field.options,
+            })),
+          ),
+        ),
+      };
+    case 'notes':
+      return {
+        output: list(
+          operation.indices.flatMap((index) =>
+            readAnnotations(doc, index).map((note) => ({
+              page: index + 1,
+              name: note.name,
+              subtype: note.subtype,
+              contents: note.contents.slice(0, 4096),
+              author: note.author,
+              inReplyTo: note.inReplyTo,
+              rect: note.rect,
+            })),
+          ),
+        ),
+      };
+    case 'metadata':
+      return edited(
+        await runDocumentOp(
+          'properties',
+          (target) => writeMetadata(target, operation.values),
+          guard,
+        ),
+      );
+    case 'watermark':
+      return edited(
+        await decorationActions.watermark(
+          {
+            kind: 'text',
+            text: operation.text,
+            pages: operation.indices,
+            opacity: operation.opacity,
+            rotation: operation.rotation,
+            position: 'center',
+          },
+          guard,
+        ),
+      );
+    case 'headerFooter':
+      return edited(
+        await decorationActions.headerFooter(
+          {
+            header: { center: operation.header },
+            footer: { center: operation.footer },
+            pages: operation.indices,
+            margin: operation.margin,
+            style: { font: 'Helvetica', size: operation.size, color: { r: 0, g: 0, b: 0, a: 255 } },
+            file: captured.file?.name,
+          },
+          guard,
+        ),
+      );
+    case 'decorationRemove':
+      if (!readDecorationGroups(doc).some((group) => group.id === operation.groupId))
+        throw new PdfAgentFailure('invalid', 'The saved decoration group does not exist');
+      return edited(await decorationActions.remove(operation.groupId, guard));
+    case 'fill': {
+      const field = readFields(doc, operation.index).find(
+        (candidate) => candidate.index === operation.fieldIndex,
+      );
+      if (
+        !field ||
+        field.name !== operation.name ||
+        field.readOnly ||
+        field.type === FIELD.SIGNATURE ||
+        field.type === FIELD.PUSHBUTTON ||
+        field.flags & FIELD_FLAG.PASSWORD
+      )
+        throw new PdfAgentFailure('forbidden', 'The form target is unavailable or protected');
+      const validValue =
+        field.type === FIELD.CHECKBOX || field.type === FIELD.RADIOBUTTON
+          ? typeof operation.value === 'boolean'
+          : field.type === FIELD.LISTBOX
+            ? typeof operation.value === 'string' || Array.isArray(operation.value)
+            : typeof operation.value === 'string';
+      if (!validValue)
+        throw new PdfAgentFailure('invalid', 'The value type does not match the field');
+      if (
+        typeof operation.value === 'string' &&
+        field.maxLen &&
+        operation.value.length > field.maxLen
+      )
+        throw new PdfAgentFailure('invalid', 'The value exceeds the field length limit');
+      return edited(
+        await formActions.setValue(operation.index, operation.fieldIndex, operation.value, guard),
+      );
+    }
+    case 'note':
+      return edited(
+        await annotationActions.create(
+          operation.index,
+          { subtype: ANNOT.TEXT, contents: operation.contents, rect: operation.rect },
+          false,
+          guard,
+        ),
+      );
+    case 'reply': {
+      const matches = readAnnotations(doc, operation.index).filter(
+        (note) => note.name === operation.name,
+      );
+      if (matches.length !== 1 || matches[0]!.flags & (64 | 128))
+        throw new PdfAgentFailure('invalid', 'The note target is missing, ambiguous or locked');
+      return edited(
+        await annotationActions.reply(
+          operation.index,
+          matches[0]!.index,
+          operation.contents,
+          guard,
+        ),
+      );
+    }
+  }
+}
+
+function edited(applied: boolean): { output: string; applied: boolean } {
   return {
     output: applied ? 'Applied the PDF document operation.' : 'The PDF operation was not applied.',
     applied,

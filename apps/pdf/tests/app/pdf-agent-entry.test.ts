@@ -19,7 +19,7 @@ beforeEach(async () => {
   await useDocumentStore
     .getState()
     .openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
-  surface = createPdfAgentSurface({ sessionId: 'entry' });
+  surface = createPdfAgentSurface();
   entry = installPdfAgentEntry({
     surface,
     sessionId: 'entry',
@@ -43,7 +43,7 @@ it('PDF entry gates visibility through the shell AI availability', async () => {
   expect(getPdfAgentEntry().available).toBe(false);
   entry.setAvailable(true);
   expect(getPdfAgentEntry().available).toBe(true);
-  const context = await surface.inspect({ sessionId: 'entry', requestId: 'inspect' });
+  const context = await surface.inspect({});
   expect(context.ok).toBe(true);
   entry.setAvailable(false);
   expect(getPdfAgentEntry().available).toBe(false);
@@ -64,8 +64,6 @@ it('PDF native selection Ask AI preserves captured text after focus without send
     selectionId: expect.any(String),
   });
   const context = await surface.inspect({
-    requestId: 'captured',
-    sessionId: 'entry',
     selectionId: requestAgent.mock.calls[0]![0].selectionId,
   });
   expect(context.ok && context.value.document).toBe('One True');

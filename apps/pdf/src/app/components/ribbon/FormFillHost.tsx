@@ -54,8 +54,7 @@ export function FormFillHost() {
         },
         onPrevious: () => void run(() => formActions.previousField()),
         onNext: () => void run(() => formActions.nextField()),
-        onMark: (kind: 'check' | 'cross') =>
-          void run(() => formActions.chooseStaticMark(kind, t(`forms.fill.${kind}`))),
+        onMark: (kind: 'check' | 'cross') => void run(() => formActions.chooseStaticMark(kind)),
         onFinish: () =>
           void run(async () => {
             const result = await formActions.finishFilling();

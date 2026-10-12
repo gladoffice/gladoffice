@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Chưa đặt tên.pdf",
     "largeFile": "\"{{name}}\" là tệp lớn ({{size}} MB). Việc mở và chỉnh sửa có thể chậm.",
-    "savedCopy": "Đã lưu bản sao với tên {{name}}",
     "saveFailed": "Không thể lưu PDF. Các chỉnh sửa của bạn vẫn đang mở."
   },
   "welcome": {

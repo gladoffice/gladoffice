@@ -49,36 +49,31 @@ export async function attachEditor(
   store: EditorStore = new EditorStore(),
   initialDirty = false,
 ): Promise<EditSession> {
-  const mutationLease = store.enterMutation();
+  const doc = EditorDocument.fromPdfDocument(pdf, prepared);
   try {
-    const doc = EditorDocument.fromPdfDocument(pdf, prepared);
-    try {
-      await store.setDocument(doc, initialDirty);
-    } catch (error) {
-      if (store.document !== doc) doc.dispose();
-      throw error;
-    }
-    if (store.document !== doc || pdf.isDisposed) throw new EditorAttachmentSuperseded();
-    const snapshots: PageSnapshot[] = [];
-    for (let i = 0; i < doc.pageCount; i++) {
-      const page = doc.page(i);
-      snapshots.push({
-        pageIndex: i,
-        width: page.width,
-        height: page.height,
-        dirty: false,
-        revision: 0,
-        runs: [],
-        images: [],
-        display: page.display.toData(),
-      });
-    }
-    store.publishPages(snapshots);
-    if (store.document !== doc || pdf.isDisposed) throw new EditorAttachmentSuperseded();
-    return { pdf, doc, store, prepared };
-  } finally {
-    mutationLease?.release();
+    await store.setDocument(doc, initialDirty);
+  } catch (error) {
+    if (store.document !== doc) doc.dispose();
+    throw error;
   }
+  if (store.document !== doc || pdf.isDisposed) throw new EditorAttachmentSuperseded();
+  const snapshots: PageSnapshot[] = [];
+  for (let i = 0; i < doc.pageCount; i++) {
+    const page = doc.page(i);
+    snapshots.push({
+      pageIndex: i,
+      width: page.width,
+      height: page.height,
+      dirty: false,
+      revision: 0,
+      runs: [],
+      images: [],
+      display: page.display.toData(),
+    });
+  }
+  store.publishPages(snapshots);
+  if (store.document !== doc || pdf.isDisposed) throw new EditorAttachmentSuperseded();
+  return { pdf, doc, store, prepared };
 }
 
 function snapshotOf(doc: EditorDocument, index: number, previous: PageSnapshot): PageSnapshot {
@@ -95,42 +90,32 @@ function snapshotOf(doc: EditorDocument, index: number, previous: PageSnapshot):
 
 /** Make sure a page's runs/images are read, publish it, and return its snapshot. */
 export function readPage(store: EditorStore, index: number): PageSnapshot {
-  const mutationLease = store.enterMutation();
-  try {
-    const doc = store.document;
-    if (!doc) throw new Error('no document');
-    const page = doc.page(index);
-    if (!page.loaded) PdfiumTextReader.populate(doc, page, store.groupingMode);
-    const pages = store
-      .getState()
-      .pages.map((p) => (p.pageIndex === index ? snapshotOf(doc, index, p) : p));
-    store.publishPages(pages);
-    return pages[index]!;
-  } finally {
-    mutationLease?.release();
-  }
+  const doc = store.document;
+  if (!doc) throw new Error('no document');
+  const page = doc.page(index);
+  if (!page.loaded) PdfiumTextReader.populate(doc, page, store.groupingMode);
+  const pages = store
+    .getState()
+    .pages.map((p) => (p.pageIndex === index ? snapshotOf(doc, index, p) : p));
+  store.publishPages(pages);
+  return pages[index]!;
 }
 
 /** Read every page that has not been read yet. */
 export function readAllPages(store: EditorStore): PageSnapshot[] {
-  const mutationLease = store.enterMutation();
-  try {
-    const doc = store.document;
-    if (!doc) throw new Error('no document');
-    let any = false;
-    for (const p of store.getState().pages) {
-      const page = doc.page(p.pageIndex);
-      if (page.loaded) continue;
-      PdfiumTextReader.populate(doc, page, store.groupingMode);
-      any = true;
-    }
-    if (any) {
-      store.publishPages(store.getState().pages.map((p) => snapshotOf(doc, p.pageIndex, p)));
-    }
-    return store.getState().pages;
-  } finally {
-    mutationLease?.release();
+  const doc = store.document;
+  if (!doc) throw new Error('no document');
+  let any = false;
+  for (const p of store.getState().pages) {
+    const page = doc.page(p.pageIndex);
+    if (page.loaded) continue;
+    PdfiumTextReader.populate(doc, page, store.groupingMode);
+    any = true;
   }
+  if (any) {
+    store.publishPages(store.getState().pages.map((p) => snapshotOf(doc, p.pageIndex, p)));
+  }
+  return store.getState().pages;
 }
 
 export interface SerializeOptions {

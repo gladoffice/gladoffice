@@ -34,7 +34,7 @@ export function note(
 }
 
 describe('PDF comment threads', () => {
-  it('reuses annotation names and groups nested replies without losing orphans', () => {
+  it('PDF comment threads reuse annotation names and preserve orphaned and nested replies', () => {
     const items = [
       note(0, 'root'),
       note(1, 'reply', { inReplyTo: 'root' }),

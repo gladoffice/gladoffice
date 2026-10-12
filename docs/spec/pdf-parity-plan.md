@@ -165,11 +165,11 @@ glyphs merely because the preference changes.
 Acceptance in **new** `app/pdf-file-commands.test.ts`,
 `app/cjk-preference.test.ts`, and `pdf-file-commands.spec.ts`:
 
-- `PDF New opens a blank editable tab without replacing the dirty source tab`
-- `PDF New creates saveable blank bytes from the File menu and command palette`
-- `PDF delivered New shortcut uses the same host route as the File command`
-- `PDF explicit CJK choice survives language changes and embeds the selected regional glyphs`
-- `PDF automatic CJK choice follows language only when no explicit override exists`
+- `PDF New asks the shell for a new document without replacing the dirty source`
+- `PDF empty islands initialize editable blank documents`
+- `PDF delivered New shortcuts use the same document creation action`
+- `PDF explicit CJK preference survives language changes and reinitialization`
+- `PDF automatic CJK preference follows UI and browser language`
 
 ### P02 — sidebar, night display and ribbon collapse, owner V
 
@@ -209,10 +209,11 @@ modal dialogs and editor-owned keys; never steal Space from a focused button.
 Acceptance in **new** `app/spread.test.ts`, `app/pdf-navigation.test.ts`,
 `app/reading-position.test.ts`, and `pdf-reading.spec.ts`:
 
-- `PDF facing view pairs pages from page one and fits mixed-size rotated rows`
+- `PDF facing view shares mixed-size row geometry with fit and page coordinates`
 - `PDF navigation steps facing rows and respects form, text editor and dialog focus`
-- `PDF page coordinate tools still hit the correct page in facing view`
-- `PDF reopen restores file-specific page fraction and fit mode without dirtying content`
+- `PDF facing controls keep second-page rectangle tools and navigation on their own page`
+- `PDF reading position restores a stable identity and flushes the final scroll without dirtying content`
+- `PDF reading fit mode restores after measurement and survives byte replacement and page deletion`
 - `PDF reading state survives save, clamps deleted pages and tolerates corrupt or full storage`
 
 ### P04 — generated heading outline, owner O
@@ -229,9 +230,9 @@ heuristics; stop work on document change/disposal.
 Acceptance in **new** `engine/heading-lines.test.ts`,
 `app/heading-outline.test.ts`, and `pdf-heading-outline.spec.ts`:
 
-- `PDF without bookmarks exposes a nested heading outline and navigates to its baseline`
+- `PDF bookmark fallback navigates to heading geometry without changing document bytes`
 - `PDF heading outline ignores repeated headers and ambiguous size distributions`
-- `PDF embedded bookmarks win and stale heading scans cannot replace a new document outline`
+- `PDF embedded bookmarks win and stale heading scans cannot replace a new outline`
 
 ### P05 — beside-page comment threads, owner C
 
@@ -275,11 +276,12 @@ Acceptance in **new** `engine/image-bake.test.ts`,
 `app/image-edit-session.test.ts`, `app/svelte-image-edits.test.ts`, and
 `pdf-image-edits.spec.ts`:
 
-- `PDF image crop drag and Enter preserve the kept region under affine placement in one undo step`
-- `PDF image crop Escape restores the original pixels and placement`
+- `PDF crop keeps source pixels under the full affine placement`
+- `PDF crop handles and Enter apply one edit while Escape cancels without mutation`
 - `PDF cutout removes only edge-connected background at the selected tolerance`
-- `PDF image opacity previews do not compound and saved alpha survives reopen and undo`
-- `PDF late image decode cannot replace another selection or a reopened document`
+- `PDF opacity previews multiply original alpha without compounding`
+- `PDF image pixels and placement survive save and reopen`
+- `PDF image tools reject stale selection document source permission and disposal`
 
 Retain `ReplaceImageCommand.test.ts` assertions for z-order, exact matrix, failure
 atomicity, detached-object lifetime and redo reuse; add real PDF saved-render
@@ -304,8 +306,8 @@ Acceptance in **new** `engine/visual-signatures.test.ts`,
 `app/signature-placement.test.ts`, and `pdf-visual-signatures.spec.ts`:
 
 - `PDF signature cleanup removes white paper while preserving transparent dark ink`
-- `PDF clicking an empty signature field fits the chosen visual signature and preserves its field association`
-- `PDF visual signature placement cancels safely and never completes or overwrites a digital signature`
+- `PDF empty signature field placement fits and preserves its explicit association`
+- `PDF visual signatures never overwrite or complete a digital signature`
 
 ### P08 — field navigation, completion and flat-form marks, owner F
 
@@ -326,8 +328,10 @@ Acceptance in **new** `app/field-navigation.test.ts`,
 
 - `PDF Previous and Next field wrap through document order and focus a virtualized target with progress`
 - `PDF Finish reports each empty required field once and focuses the first missing field`
-- `PDF Finish respects rejected field scripts, radio groups, read-only fields and digital signatures`
-- `PDF flat-form check and cross marks remain movable, removable and undoable after placement`
+- `Finish awaits a blur validation and rejects the script-rejected draft without changing history`
+- `PDF Finish aggregates radio groups across pages and checks actual selections`
+- `visual marks and arbitrary signature values never satisfy required digital signatures`
+- `flat-form stamps use ordinary annotation history for exact undo`
 
 ### P09 — XFA notice and save warning, owner R
 
@@ -342,9 +346,10 @@ keep cancellation and accepted saves in the shell's existing flow.
 
 Acceptance in **new** `app/xfa-warning.test.ts` and `pdf-xfa-warning.spec.ts`:
 
-- `PDF XFA forms show the AcroForm-only warning while ordinary AcroForms do not`
-- `PDF user save warns about XFA data loss and cancellation leaves the document and dirty state intact`
-- `PDF background recovery does not open an XFA confirmation dialog`
+- `PDF XFA open notice appears once per logical document and survives rewritten bytes`
+- `ordinary AcroForms save without a notice`
+- `PDF user save requires a current explicit confirmation and cancellation preserves bytes and dirty state`
+- `PDF background recovery never opens or waits for an XFA confirmation`
 
 ### P10 — reverse page order, owner G
 
@@ -386,7 +391,7 @@ substitute a download for opening the resulting PDF.
 
 - `PDF N-up places 2 through 16 source pages in the selected traversal order`
 - `PDF N-up handles blank, mixed-size and rotated pages and a partially filled last sheet`
-- `PDF N-up separators and saved page content match the preview without changing the source tab`
+- `PDF N-up separators survive saving as document vector strokes`
 
 ### P13 — split each page into a grid, owner G
 
@@ -450,11 +455,11 @@ that can be copied intact: it expects PDF.js, old pending edits and IPC operatio
 Acceptance in **new** `app/pdf-ai-tools.test.ts`,
 `app/svelte-pdf-ai.test.ts`, and `pdf-ai.spec.ts`, using a fake configured provider:
 
-- `PDF AI controls are hidden without a provider and update live when the provider is removed`
-- `PDF AI panel keeps captured text selection as scope after composer focus`
-- `PDF Ask AI actions and presets send only after an explicit user action`
-- `PDF AI tools read and mutate through the same validated undoable operations as manual commands`
-- `PDF canceled or stale AI tool calls cannot edit a different document`
+- `PDF entry gates visibility through the shell AI availability`
+- `PDF native selection Ask AI preserves captured text after focus without sending`
+- `PDF preset opening prepares nothing remotely and an explicit preset sends once`
+- `PDF agent reads and mutates real documents through the manual operations`
+- `PDF agent stops a run when the source is replaced`
 
 ## Parallel order and acceptance gates
 

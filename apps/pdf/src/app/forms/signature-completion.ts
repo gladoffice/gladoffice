@@ -2,34 +2,14 @@
 import type { PdfDocument } from '@/engine/pdfium/document';
 import { allFields, FIELD } from '@/engine/pdfium/forms';
 import { readI32, withAlloc } from '@/engine/pdfium/memory';
-import { get, readCanonicalPdf, type CanonicalPdf, type Value } from '@/engine/pdfdoc/compact';
+import { get, type Value } from '@/engine/pdfdoc/compact';
+import {
+  fieldSnapshot,
+  inheritedFieldValue,
+  resolveValue,
+} from '@/engine/pdfium/visual-signatures';
 import { verifySignatures } from '@/engine/sign/verify';
 import { logicalFieldKey } from './field-navigation';
-
-function resolve(pdf: CanonicalPdf, value: Value | undefined): Value | undefined {
-  const seen = new Set<number>();
-  while (value?.kind === 'ref') {
-    if (seen.has(value.num)) return;
-    seen.add(value.num);
-    const object = pdf.object(value.num);
-    if (object.gen !== value.gen) return;
-    value = object.value;
-  }
-  return value;
-}
-
-function signatureValue(pdf: CanonicalPdf, widget: number): Value | undefined {
-  let dictionary: Value | undefined = pdf.object(widget).value;
-  const seen = new Set<Value>();
-  for (let depth = 0; depth < 32 && dictionary; depth++) {
-    dictionary = resolve(pdf, dictionary);
-    if (dictionary?.kind !== 'dict' || seen.has(dictionary)) return;
-    seen.add(dictionary);
-    const value = resolve(pdf, get(dictionary, 'V'));
-    if (value && !(value.kind === 'atom' && value.raw === 'null')) return value;
-    dictionary = get(dictionary, 'Parent');
-  }
-}
 
 function rangeKey(value: Value | undefined): string | null {
   if (value?.kind !== 'array' || value.items.length !== 4) return null;
@@ -74,16 +54,15 @@ export function completedSignatureFields(doc: PdfDocument, bytes: Uint8Array): S
       });
       validSignatures.add(`${range}:${contents}`);
     }
-    // This copy is inspected only, never adopted or saved. PDFium canonicalizes
-    // xref streams so parent dictionaries can be followed without raw text search.
-    const pdf = readCanonicalPdf(doc.save());
+    // PDFium canonicalizes xref streams so parent dictionaries can be followed.
+    const pdf = fieldSnapshot(doc);
     for (const located of fields) {
       const annot = m.FPDFPage_GetAnnot(doc.page(located.pageIndex), located.field.index);
       if (!annot) continue;
       try {
-        const signature = signatureValue(pdf, m.EPDFAnnot_GetObjectNumber(annot));
-        const key = signature && rangeKey(resolve(pdf, get(signature, 'ByteRange')));
-        const contents = signature && resolve(pdf, get(signature, 'Contents'));
+        const signature = inheritedFieldValue(pdf, m.EPDFAnnot_GetObjectNumber(annot));
+        const key = signature && rangeKey(resolveValue(pdf, get(signature, 'ByteRange')));
+        const contents = signature && resolveValue(pdf, get(signature, 'Contents'));
         const hex =
           contents?.kind === 'atom' && /^<[\da-f\s]*>$/i.test(contents.raw)
             ? contents.raw.slice(1, -1).replace(/\s/g, '').toLowerCase()

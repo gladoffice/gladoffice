@@ -7,6 +7,8 @@ import { FileMenu } from '@/app/components/ribbon/FileMenu';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
 import { getCjkRegion, setCjkRegion } from '@/engine/text/config';
+import { SvelteFeature } from '@/app/components/SvelteFeature';
+import CjkRegionMenu from '@/web-svelte/CjkRegionMenu.svelte';
 
 let release: (() => void) | undefined;
 const originalShow = Object.getOwnPropertyDescriptor(HTMLDialogElement.prototype, 'showModal');
@@ -111,4 +113,39 @@ it('PDF file menu uses logical placement in LTR and RTL without changing keyboar
     stylesheet.remove();
     document.documentElement.dir = originalDir;
   }
+});
+
+it('PDF CJK dialog closes on a backdrop click but not on a click in its padding', async () => {
+  await initI18n();
+  Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+    configurable: true,
+    value() {
+      this.setAttribute('open', '');
+    },
+  });
+  Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+    configurable: true,
+    value() {
+      this.removeAttribute('open');
+    },
+  });
+  const onClose = vi.fn();
+  const view = render(
+    <SvelteFeature
+      component={CjkRegionMenu}
+      props={{ lang: 'en', preference: 'auto', onPreference: vi.fn(), onClose }}
+    />,
+  );
+  const dialog = view.getByRole('dialog');
+  vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue({
+    left: 100,
+    top: 100,
+    right: 400,
+    bottom: 300,
+  } as DOMRect);
+  // A click on the dialog's own padding targets the dialog element too.
+  fireEvent.click(dialog, { clientX: 105, clientY: 105 });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.click(dialog, { clientX: 20, clientY: 20 });
+  expect(onClose).toHaveBeenCalledOnce();
 });

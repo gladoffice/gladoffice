@@ -9,7 +9,7 @@ import {
 import { Button, Modal, ModalButtons } from './Modal';
 
 export function TrustDialog({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const certificates = useTrustStore((s) => s.certificates);
   const [pending, setPending] = useState<TrustedCertificate[]>([]);
   const [error, setError] = useState('');
@@ -29,7 +29,7 @@ export function TrustDialog({ onClose }: { onClose: () => void }) {
     <div>
       <div className="font-medium">{c.name}</div>
       <div className="text-slate-500">
-        {t('signatures.expires', { date: new Date(c.expires).toLocaleDateString() })}
+        {t('signatures.expires', { date: new Date(c.expires).toLocaleDateString(i18n.language) })}
       </div>
       <div className="break-all font-mono text-[10px]">
         SHA-256: {c.fingerprint.match(/../g)?.join(':')}

@@ -2,7 +2,6 @@
   "app": {
     "untitled": "Untitled.pdf",
     "largeFile": "\"{{name}}\" is a large file ({{size}} MB). Opening and editing it may be slow.",
-    "savedCopy": "Saved a copy as {{name}}",
     "saveFailed": "The PDF could not be saved. Your edits are still open."
   },
   "welcome": {
@@ -197,7 +196,8 @@
       "title": "Something went wrong",
       "invalidFile": "\"{{name}}\" is not a valid PDF file.",
       "unsupportedSecurity": "\"{{name}}\" uses a security handler that is not supported.",
-      "outOfMemory": "\"{{name}}\" is too large to open with the memory available. Close other tabs and try again."
+      "outOfMemory": "\"{{name}}\" is too large to open with the memory available. Close other tabs and try again.",
+      "unexpected": "This could not be completed. Try again."
     },
     "scope": {
       "title": "Pages",
@@ -873,6 +873,7 @@
     "collapseRibbon": "Collapse ribbon",
     "expandRibbon": "Expand ribbon",
     "facingPages": "Facing pages",
-    "headingOutline": "Headings"
+    "headingOutline": "Headings",
+    "subheadings": "Subheadings"
   }
 }

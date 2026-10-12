@@ -6,6 +6,7 @@ import { useUiStore } from '@/app/stores/uiStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { LARGE_FILE_BYTES, useFileActions } from '@/app/hooks/useFileActions';
 import { initI18n } from '@/app/i18n';
+import en from '@/locales/en.json';
 
 /** A file that reports `size` bytes without allocating them. */
 const fileOfSize = (size: number): OpenedFile => ({
@@ -48,6 +49,15 @@ describe('opening large files', () => {
     expect(useUiStore.getState().errorDialog?.message).toMatch(/too large to open/);
   });
 
+  it('PDF open failures show a translated message, never the engine text', async () => {
+    openBytes.mockRejectedValue(new PdfError('PAGE_LOAD', 'Cannot load page 1'));
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { result } = renderHook(() => useFileActions());
+    await result.current.openFile(fileOfSize(10));
+    expect(useUiStore.getState().errorDialog?.message).toBe(en.dialogs.error.unexpected);
+    quiet.mockRestore();
+  });
+
   it('treats a refused ArrayBuffer the same way', async () => {
     openBytes.mockRejectedValue(new RangeError('Array buffer allocation failed'));
     const { result } = renderHook(() => useFileActions());
@@ -57,14 +67,16 @@ describe('opening large files', () => {
 });
 
 describe('one document per editor', () => {
-  it('saves a PDF made from the open document as a new file instead of replacing it', async () => {
+  it('PDF made from the open document opens in a new tab instead of replacing it', async () => {
+    const openNew = vi.fn(() => true);
+    setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn(), openNew });
     useDocumentStore.setState({ doc: {} as never });
-    saveAs.mockResolvedValue({ ok: true, name: 'combined.pdf' });
     const { result } = renderHook(() => useFileActions());
-    await result.current.openFile({ name: 'combined.pdf', bytes: new Uint8Array([1]) });
+    const file = { name: 'images.pdf', bytes: new Uint8Array([1]) };
+    await result.current.openFile(file);
+    expect(openNew).toHaveBeenCalledWith(file);
     expect(openBytes).not.toHaveBeenCalled();
-    expect(saveAs).toHaveBeenCalledWith('combined.pdf', new Uint8Array([1]), expect.anything());
-    expect(useUiStore.getState().toasts[0]!.message).toContain('combined.pdf');
+    expect(saveAs).not.toHaveBeenCalled();
   });
 
   it('asks the shell to save and to open files', () => {

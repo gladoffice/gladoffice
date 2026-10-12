@@ -52,7 +52,7 @@ it('PDF N-up opens a generated result while retaining the edited source document
 });
 
 it.each(['cancel', 'permission', 'document', 'host'] as const)(
-  'PDF N-up discards late output after %s changes',
+  'PDF page tools cancel stale document work and recheck live permissions before committing or opening output (%s)',
   async (kind) => {
     await useDocumentStore
       .getState()

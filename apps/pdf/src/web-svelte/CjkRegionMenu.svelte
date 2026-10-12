@@ -38,7 +38,17 @@
     close();
   }}
   onclick={(event) => {
-    if (event.target === dialog) close();
+    // The dialog's own padding is the dialog element too: only a click outside its box
+    // is on the backdrop.
+    const box = dialog.getBoundingClientRect();
+    if (
+      event.target === dialog &&
+      (event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom)
+    )
+      close();
   }}
 >
   <h2 id={titleId}>{t('file.cjkRegion')}</h2>

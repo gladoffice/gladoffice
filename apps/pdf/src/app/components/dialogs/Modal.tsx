@@ -99,7 +99,7 @@ export function Button({
           'shrink-0 whitespace-nowrap bg-blue-600 text-white hover:bg-blue-700',
         variant === 'secondary' &&
           'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
-        variant === 'danger' && 'bg-red-600 text-white hover:bg-red-700',
+        variant === 'danger' && 'bg-red-600 text-(--pdf-on-accent) hover:bg-red-700',
       )}
     >
       {children}

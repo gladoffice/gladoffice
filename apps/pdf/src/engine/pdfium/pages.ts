@@ -270,17 +270,3 @@ export function chunkRanges(pageCount: number, every: number): number[][] {
   }
   return out;
 }
-
-/** Merge whole documents in order into a new document. */
-export async function mergeDocuments(sources: Uint8Array[]): Promise<Uint8Array> {
-  if (sources.length === 0) throw new PdfError('INVALID_ARGUMENT', 'Nothing to merge');
-  const first = await PdfDocument.open(sources[0]!);
-  try {
-    for (let i = 1; i < sources.length; i++) {
-      await importPages(first, sources[i]!, first.pageCount);
-    }
-    return first.save();
-  } finally {
-    first.dispose();
-  }
-}
