@@ -13,9 +13,17 @@ export const en = {
 export type ChromeStringKey = keyof typeof en
 export type ChromeStrings = Record<ChromeStringKey, string>
 
-const shards = import.meta.glob<{ default: ChromeStrings }>('./i18n/*.ts', { eager: true })
+// one chunk per language, loaded with the Sheets dictionaries (editors.md, First open)
+const shards = import.meta.glob<{ default: ChromeStrings }>('./i18n/*.ts')
+const loaded: Partial<Record<Lang, ChromeStrings>> = { en }
 
-/** The chrome's own strings for a language; English when no shard exists. */
+/** Loads a language's chrome strings; English needs no load and has no shard. */
+export async function loadChromeStrings(lang: Lang): Promise<void> {
+  const load = shards[`./i18n/${lang}.ts`]
+  if (!loaded[lang] && load) loaded[lang] = (await load()).default
+}
+
+/** The chrome's own strings for a loaded language; English otherwise. */
 export function chromeStrings(lang: Lang): ChromeStrings {
-  return shards[`./i18n/${lang}.ts`]?.default ?? en
+  return loaded[lang] ?? en
 }

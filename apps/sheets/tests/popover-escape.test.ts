@@ -7,7 +7,7 @@ import { afterEach, expect, it } from 'vitest'
 import MenuSelect from '@gladoffice/ui/svelte/MenuSelect.svelte'
 import Dialogs from '../src/chrome/dialogs/Dialogs.svelte'
 import { modal } from '../src/chrome/modal'
-import { click, keydown, mountChromePart, type Mounted } from './chrome-harness'
+import { click, dialogCard, keydown, mountChromePart, type Mounted } from './chrome-harness'
 
 let mounted: Mounted | undefined
 let cleanup: (() => void) | undefined
@@ -19,11 +19,11 @@ afterEach(() => {
 })
 
 /** Opens a real Sheets dialog (its card listens for Escape itself). */
-function openDialog(command: string, actions: Parameters<typeof mountChromePart>[2] = {}) {
+async function openDialog(command: string, actions: Parameters<typeof mountChromePart>[2] = {}) {
   mounted = mountChromePart(Dialogs, {}, actions)
   mounted.chrome.run(command)
   flushSync()
-  return mounted.target.querySelector<HTMLElement>('[role="dialog"]')!
+  return dialogCard(mounted.target)
 }
 
 function pressEscape(target: HTMLElement): void {
@@ -32,8 +32,8 @@ function pressEscape(target: HTMLElement): void {
   flushSync()
 }
 
-it('Escape in an open palette inside a dialog closes only the palette', () => {
-  const card = openDialog('format-cells', { actions: { anchorValue: () => null } })
+it('Escape in an open palette inside a dialog closes only the palette', async () => {
+  const card = await openDialog('format-cells', { actions: { anchorValue: () => null } })
   const tabs = [...card.querySelectorAll<HTMLButtonElement>('.dialog-tabs button')]
   click(tabs.find((tab) => tab.textContent?.trim() === 'Font')!)
   const well = card.querySelector<HTMLButtonElement>('.color-well')!
@@ -44,12 +44,12 @@ it('Escape in an open palette inside a dialog closes only the palette', () => {
   expect(document.activeElement).toBe(well)
 })
 
-it('Escape in an open list inside a dialog closes only the list', () => {
+it('Escape in an open list inside a dialog closes only the list', async () => {
   const fields = [
     { colIndex: 0, label: 'Region' },
     { colIndex: 1, label: 'Sales' },
   ]
-  const card = openDialog('subtotal-open', { actions: { pivotFields: () => fields } })
+  const card = await openDialog('subtotal-open', { actions: { pivotFields: () => fields } })
   const trigger = card.querySelector<HTMLButtonElement>('.gs-dd-btn')!
   click(trigger)
   expect(card.querySelector('.gs-dd-pop')).not.toBeNull()

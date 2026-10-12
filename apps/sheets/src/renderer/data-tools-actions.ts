@@ -9,7 +9,6 @@
 import { ILayoutService } from '@univerjs/preset-sheets-core'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { decodeCsvBuffer, isNumericCell, parseCsv } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
   appendSymbol,
   type AdvancedFilterColumn,
@@ -88,17 +87,22 @@ export function handleImportCsv(ctx: DataToolsContext): void {
       ctx.setMessage(t('appCsvTooLarge'))
       return
     }
-    void file
-      .arrayBuffer()
-      .then((buffer) => {
-        importCsvText(ctx, decodeCsvBuffer(new Uint8Array(buffer), CSV_CHARSET_BY_LANG[getLang()]))
+    // the CSV pipeline (and its zip writer) loads on first use
+    void Promise.all([file.arrayBuffer(), import('@gladoffice/xlsx-gateway/gateway/csv-import')])
+      .then(([buffer, csv]) => {
+        const text = csv.decodeCsvBuffer(new Uint8Array(buffer), CSV_CHARSET_BY_LANG[getLang()])
+        importCsvText(ctx, text, csv)
       })
       .catch(() => ctx.setMessage(t('appCsvTooLarge')))
   }
   input.click()
 }
 
-function importCsvText(ctx: DataToolsContext, text: string): void {
+function importCsvText(
+  ctx: DataToolsContext,
+  text: string,
+  { isNumericCell, parseCsv }: typeof import('@gladoffice/xlsx-gateway/gateway/csv-import'),
+): void {
   const runtime = ctx.univerRef.current
   const workbook = runtime?.univerAPI.getActiveWorkbook()
   const worksheet = workbook?.getActiveSheet()

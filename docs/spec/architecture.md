@@ -205,7 +205,10 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
 
 - **Vite 7 builds one static site.** The shell's initial JavaScript stays under
   150 KB Brotli, measured by `tools/check-web-build.mjs`. Every editor, engine, WASM
-  file, font and template loads lazily.
+  file, font and template loads lazily. `gladoffice-build.json` records, per editor, the
+  files its first open downloads (`firstOpen`, the static import closure of its entry)
+  and the files the shell prefetches for it (`editors`, as in `editor-preload.json`:
+  the first-open files plus the lazy parts a first offline use needs).
 - **Service worker.** It precaches the shell, caches editor chunks after first use, and
   never caches AI traffic. "Update ready · Reload" is offered only when a newer worker
   waits behind the one already in control; a first install is never an update, even

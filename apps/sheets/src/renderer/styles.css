@@ -3194,6 +3194,11 @@ textarea:focus {
   backdrop-filter: blur(4px);
 }
 
+/* a dialog whose code is still loading (chrome/dialogs/LazyDialog.svelte) */
+.dialog-backdrop[aria-busy='true'] {
+  cursor: progress;
+}
+
 .format-cells-dialog {
   display: grid;
   gap: 10px;

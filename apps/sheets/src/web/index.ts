@@ -3,11 +3,12 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import type { EditorContext, EditorHandle } from '@gladoffice/platform'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
-import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
+import { applyAiPanelPrefs, installScreenTips } from '@gladoffice/ui'
 import { App } from '../renderer/App'
 import { LocaleProvider, setModuleLang, t } from '../renderer/i18n/locale'
 import { installCanvasFontFallback, registerCellFontAliases } from '../renderer/cell-font-fallback'
 import { mountChrome } from '../chrome/mount'
+import { loadLanguage, onLanguageReady } from '../chrome/i18n'
 import { installDocumentFontTail } from './lazy-fonts'
 import { createSheetsBridge } from './bridge'
 import { createSheetsAgentBinding } from '../renderer/ai/shared-agent-binding'
@@ -31,6 +32,8 @@ export async function mountEditor(
 ): Promise<EditorHandle> {
   container.id = 'root'
   const lang = isLang(context.lang) ? context.lang : 'en'
+  // English is bundled; any other language's dictionaries load first (First open)
+  await loadLanguage(lang)
   setModuleLang(lang)
   container.textContent = t('appOpeningWorkbook')
   document.documentElement.lang = htmlLang(lang)
@@ -49,9 +52,9 @@ export async function mountEditor(
   // The Svelte frame first: Univer starts inside it, and its key listeners must
   // precede Univer's. React then runs the controller and the panels that stay React.
   const frame = mountChrome(container, lang)
-  // The island runtime announces a switch as `gladoffice-lang-changed`; the React
-  // LocaleProvider hears the same event, so both halves switch in one task.
-  const stopLang = onShellLanguageChanged((next) => {
+  // The island runtime announces a switch as `gladoffice-lang-changed`; once its
+  // dictionaries have loaded, this and the React LocaleProvider switch in one task.
+  const stopLang = onLanguageReady((next) => {
     setModuleLang(next)
     frame.chrome.lang = next
   })

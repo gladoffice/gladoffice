@@ -10,11 +10,24 @@ const banned =
 const editorCode =
   /apps\/(?:docs|sheets|pdf|code)\/src\/|packages\/(?:docs-core|artboard|pptx-[\w-]+)\/src\/|node_modules\/(?:react|react-dom|pdfjs-dist|@codemirror|@univerjs)\//
 
+/** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
+export const SHEETS_FIRST_OPEN_BROTLI = 1792 * 1024
+
 /** The module graph rules of quality.md (Budgets) for an gladoffice-build.json report. */
 export function checkModuleGraph(report) {
   const errors = []
   if (report.initialJavaScriptBrotli > 150 * 1024)
     errors.push(`Initial JS is ${report.initialJavaScriptBrotli} bytes Brotli, over 150 KiB.`)
+  if (report.firstOpen?.sheets) {
+    const brotli = new Map(report.sizes.map((entry) => [entry.file, entry.brotli]))
+    const sheets = report.firstOpen.sheets
+      .filter((file) => /\.(?:js|css)$/.test(file))
+      .reduce((total, file) => total + (brotli.get(file) ?? 0), 0)
+    if (sheets > SHEETS_FIRST_OPEN_BROTLI)
+      errors.push(
+        `Sheets first open is ${sheets} bytes Brotli, over ${SHEETS_FIRST_OPEN_BROTLI / 1024} KiB.`,
+      )
+  }
   for (const [chunk, modules] of Object.entries(report.modules)) {
     for (const id of modules)
       if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
@@ -37,6 +50,8 @@ function main() {
   for (const kind of ['docs', 'sheets', 'slides', 'pdf', 'design', 'code']) {
     if (!report.editors[kind]?.some((file) => file.endsWith('.js')))
       errors.push(`No lazy bundle recorded for ${kind}`)
+    if (!report.firstOpen?.[kind]?.some((file) => file.endsWith('.js')))
+      errors.push(`No first-open list recorded for ${kind}`)
   }
   // The design island imports its editor lazily; offline use needs it prefetched too.
   if (

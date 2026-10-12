@@ -59,6 +59,8 @@ import {
 import { isNumericIdentifierText } from './cell-warning'
 import { dropLoadArtifacts } from './load-undo-artifacts'
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -68,7 +70,6 @@ import {
 } from 'react'
 import type { SheetsChrome } from '../chrome/store.svelte'
 import type { ChromeActions, ChromeSnapshot } from '../chrome/types'
-import { AiSelectionAsk } from './ai/AiSelectionAsk'
 
 import {
   CellValueType,
@@ -143,7 +144,6 @@ import { InMemoryWorkbookAdapter } from '@gladoffice/xlsx-gateway/domain/in-memo
 import { cfRuleUnsaveableReason, iconSetSaveable } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import { installLazyFindBridge } from './lazy-find'
 import { installReplaceAutoSearch } from './replace-autosearch'
-import { FindReplacePanel } from './FindReplacePanel'
 import {
   installCrossHighlight,
   loadCrossHighlightPreference,
@@ -386,9 +386,9 @@ import {
   setManualCalculation,
 } from './calc-options'
 import { solveGoalSeek } from './goal-seek'
-import { SlicerFieldPicker, SlicerPanels, type SlicerUiState } from './SlicerPanel'
-import { WatchWindowPanel, watchKey, type WatchCell, type WatchRowValue } from './WatchWindowPanel'
-import { TimelineFieldPicker, TimelinePanels, type TimelineUiState } from './TimelinePanel'
+import type { SlicerUiState } from './SlicerPanel'
+import { watchKey, type WatchCell, type WatchRowValue } from './watch-cells'
+import type { TimelineUiState } from './TimelinePanel'
 import type { DefinedNameAction, DefinedNameRow } from './dialog-models'
 import {
   clearVisualSelection,
@@ -404,8 +404,34 @@ import {
   type ChartVectorRead,
   type ShapeEditChanges,
 } from './WorkbookVisuals'
-import { ChartFormatPane, SelectDataDialog } from './ChartPanels'
 import { handleSheetsControl, type ControlRequest } from './control'
+
+// Panels shown on demand load on first use (editors.md, Sheets chrome, First open).
+const FindReplacePanel = lazy(() =>
+  import('./FindReplacePanel').then((m) => ({ default: m.FindReplacePanel })),
+)
+const ChartFormatPane = lazy(() =>
+  import('./ChartPanels').then((m) => ({ default: m.ChartFormatPane })),
+)
+const SelectDataDialog = lazy(() =>
+  import('./ChartPanels').then((m) => ({ default: m.SelectDataDialog })),
+)
+const SlicerFieldPicker = lazy(() =>
+  import('./SlicerPanel').then((m) => ({ default: m.SlicerFieldPicker })),
+)
+const SlicerPanels = lazy(() => import('./SlicerPanel').then((m) => ({ default: m.SlicerPanels })))
+const TimelineFieldPicker = lazy(() =>
+  import('./TimelinePanel').then((m) => ({ default: m.TimelineFieldPicker })),
+)
+const TimelinePanels = lazy(() =>
+  import('./TimelinePanel').then((m) => ({ default: m.TimelinePanels })),
+)
+const AiSelectionAsk = lazy(() =>
+  import('./ai/AiSelectionAsk').then((m) => ({ default: m.AiSelectionAsk })),
+)
+const WatchWindowPanel = lazy(() =>
+  import('./WatchWindowPanel').then((m) => ({ default: m.WatchWindowPanel })),
+)
 
 // Source sheet id of an in-flight copy-sheet command; the next insert-sheet
 // mutation is that copy and must journal as a duplicate, not a blank add.
@@ -1197,8 +1223,12 @@ export function App({
     )
     // Ctrl+F / Ctrl+H open the app's Excel-style Find & Replace panel; the
     // stock Univer dialog still mounts (it carries the session lifecycle) but
-    // a styles.css rule keeps it invisible.
-    setFindReplaceService(runtime.univer.__getInjector().get(IFindReplaceService))
+    // a styles.css rule keeps it invisible. The panel's code loads when the
+    // service first reveals it, and the panel stays mounted from then on.
+    const findService = runtime.univer.__getInjector().get(IFindReplaceService)
+    const findRevealed = findService.state$.subscribe(() => {
+      if (findService.revealed) setFindReplaceService(findService)
+    })
     // A canvas extension highlights the active row and column without
     // allocating per-selection float DOM or covering interactive visuals.
     crossHighlightRef.current = installCrossHighlight(runtime, {
@@ -2355,6 +2385,7 @@ export function App({
       ruleDetailDisposable()
       lazyFindDisposable.dispose()
       replaceAutoSearchDisposable.dispose()
+      findRevealed.unsubscribe()
       setFindReplaceService(null)
       crossHighlightRef.current?.dispose()
       crossHighlightRef.current = null
@@ -3627,92 +3658,116 @@ export function App({
   return (
     <>
       {chartDialog && chartDialogTarget && chartDialog.kind === 'format' && (
-        <ChartFormatPane
-          chart={chartDialogTarget.chart}
-          element={
-            chartElement?.visualId === chartDialogTarget.visualId ? chartElement.element : null
-          }
-          onEdit={(edit) => chartEditRef.current(chartDialog.editKey, edit)}
-          onClose={() => setChartDialog(null)}
-        />
+        <Suspense fallback={null}>
+          <ChartFormatPane
+            chart={chartDialogTarget.chart}
+            element={
+              chartElement?.visualId === chartDialogTarget.visualId ? chartElement.element : null
+            }
+            onEdit={(edit) => chartEditRef.current(chartDialog.editKey, edit)}
+            onClose={() => setChartDialog(null)}
+          />
+        </Suspense>
       )}
       {chartDialog && chartDialogTarget && chartDialog.kind === 'select-data' && (
-        <SelectDataDialog
-          chart={chartDialogTarget.chart}
-          supported={chartDialogTarget.supported}
-          readVector={(range) => chartVectorRef.current(chartDialog.editKey, range)}
-          onApply={(edit) => chartEditRef.current(chartDialog.editKey, edit)}
-          onClose={() => setChartDialog(null)}
-        />
+        <Suspense fallback={null}>
+          <SelectDataDialog
+            chart={chartDialogTarget.chart}
+            supported={chartDialogTarget.supported}
+            readVector={(range) => chartVectorRef.current(chartDialog.editKey, range)}
+            onApply={(edit) => chartEditRef.current(chartDialog.editKey, edit)}
+            onClose={() => setChartDialog(null)}
+          />
+        </Suspense>
       )}
       {aiSelectionAskAnchor && aiScopeChip.range && (
-        <AiSelectionAsk
-          anchor={aiSelectionAskAnchor}
-          range={aiScopeChip.range}
-          onDismiss={() => setAiSelectionAskAnchor(null)}
-          onSend={askAi}
-        />
+        <Suspense fallback={null}>
+          <AiSelectionAsk
+            anchor={aiSelectionAskAnchor}
+            range={aiScopeChip.range}
+            onDismiss={() => setAiSelectionAskAnchor(null)}
+            onSend={askAi}
+          />
+        </Suspense>
       )}
       {findReplaceService && (
-        <FindReplacePanel
-          service={findReplaceService}
-          getWorkbook={() =>
-            univerRef.current?.univer
-              .__getInjector()
-              .get(IUniverInstanceService)
-              .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET) ?? null
-          }
-          onJumpTo={(sheetId, bounds) =>
-            void selectWorkbookRange(readContext(), sheetId, bounds, setMessage)
-          }
-          onClose={() =>
-            univerRef.current?.univer.__getInjector().get(FindReplaceController).closePanel()
-          }
-          registerContainer={(element) => {
-            const disposable = univerRef.current?.univer
-              .__getInjector()
-              .get(ILayoutService)
-              .registerContainerElement(element)
-            return () => disposable?.dispose()
-          }}
-        />
+        <Suspense fallback={null}>
+          <FindReplacePanel
+            service={findReplaceService}
+            getWorkbook={() =>
+              univerRef.current?.univer
+                .__getInjector()
+                .get(IUniverInstanceService)
+                .getCurrentUnitOfType<Workbook>(UniverInstanceType.UNIVER_SHEET) ?? null
+            }
+            onJumpTo={(sheetId, bounds) =>
+              void selectWorkbookRange(readContext(), sheetId, bounds, setMessage)
+            }
+            onClose={() =>
+              univerRef.current?.univer.__getInjector().get(FindReplaceController).closePanel()
+            }
+            registerContainer={(element) => {
+              const disposable = univerRef.current?.univer
+                .__getInjector()
+                .get(ILayoutService)
+                .registerContainerElement(element)
+              return () => disposable?.dispose()
+            }}
+          />
+        </Suspense>
       )}
       {slicerPicker !== null && (
-        <SlicerFieldPicker
-          fields={slicerPicker.fields}
-          onPick={(field) => handleCreateSlicerImpl(pivotContext(), field)}
-          onClose={() => setSlicerPicker(null)}
-        />
+        <Suspense fallback={null}>
+          <SlicerFieldPicker
+            fields={slicerPicker.fields}
+            onPick={(field) => handleCreateSlicerImpl(pivotContext(), field)}
+            onClose={() => setSlicerPicker(null)}
+          />
+        </Suspense>
       )}
-      <SlicerPanels
-        slicers={slicers}
-        onToggle={(slicerId, member) => handleSlicerToggleImpl(pivotContext(), slicerId, member)}
-        onSelectAll={(slicerId) => handleSlicerSelectAllImpl(pivotContext(), slicerId)}
-        onRemove={(slicerId) => handleRemoveSlicerImpl(pivotContext(), slicerId)}
-      />
+      {slicers.length > 0 && (
+        <Suspense fallback={null}>
+          <SlicerPanels
+            slicers={slicers}
+            onToggle={(slicerId, member) =>
+              handleSlicerToggleImpl(pivotContext(), slicerId, member)
+            }
+            onSelectAll={(slicerId) => handleSlicerSelectAllImpl(pivotContext(), slicerId)}
+            onRemove={(slicerId) => handleRemoveSlicerImpl(pivotContext(), slicerId)}
+          />
+        </Suspense>
+      )}
       {timelinePicker !== null && (
-        <TimelineFieldPicker
-          fields={timelinePicker.fields}
-          onPick={(field) => handleCreateTimelineImpl(pivotContext(), field)}
-          onClose={() => setTimelinePicker(null)}
-        />
+        <Suspense fallback={null}>
+          <TimelineFieldPicker
+            fields={timelinePicker.fields}
+            onPick={(field) => handleCreateTimelineImpl(pivotContext(), field)}
+            onClose={() => setTimelinePicker(null)}
+          />
+        </Suspense>
       )}
-      <TimelinePanels
-        timelines={timelines}
-        onRange={(timelineId, start, end) =>
-          handleTimelineRangeImpl(pivotContext(), timelineId, { start, end })
-        }
-        onClear={(timelineId) => handleTimelineRangeImpl(pivotContext(), timelineId, null)}
-        onRemove={(timelineId) => handleRemoveTimelineImpl(pivotContext(), timelineId)}
-      />
+      {timelines.length > 0 && (
+        <Suspense fallback={null}>
+          <TimelinePanels
+            timelines={timelines}
+            onRange={(timelineId, start, end) =>
+              handleTimelineRangeImpl(pivotContext(), timelineId, { start, end })
+            }
+            onClear={(timelineId) => handleTimelineRangeImpl(pivotContext(), timelineId, null)}
+            onRemove={(timelineId) => handleRemoveTimelineImpl(pivotContext(), timelineId)}
+          />
+        </Suspense>
+      )}
       {watchOpen && (
-        <WatchWindowPanel
-          watches={watchCells}
-          onResolve={resolveWatch}
-          onAddSelection={addWatchSelection}
-          onRemove={(key) => setWatchCells(watchCells.filter((cell) => watchKey(cell) !== key))}
-          onClose={() => setWatchOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <WatchWindowPanel
+            watches={watchCells}
+            onResolve={resolveWatch}
+            onAddSelection={addWatchSelection}
+            onRemove={(key) => setWatchCells(watchCells.filter((cell) => watchKey(cell) !== key))}
+            onClose={() => setWatchOpen(false)}
+          />
+        </Suspense>
       )}
     </>
   )
