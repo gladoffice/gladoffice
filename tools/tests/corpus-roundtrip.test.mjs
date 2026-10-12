@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { PDFDocument } from 'pdf-lib'
+
+const root = fileURLToPath(new URL('../../', import.meta.url))
+const formats = [
+  { format: 'docx', app: 'docs', extension: 'docx', fixture: 'fixtures/generated/simple.docx' },
+  { format: 'workbook', app: 'sheets', extension: 'xlsx', fixture: 'fixtures/blank/blank.xlsx' },
+  { format: 'pdf', app: 'pdf', extension: 'pdf' },
+]
+
+function runCorpus({ app }, directory) {
+  const reportPath = join(directory, 'report.json')
+  const result = spawnSync(
+    process.execPath,
+    [
+      join(root, 'node_modules/vitest/vitest.mjs'),
+      'run',
+      app === 'pdf' ? 'tests/engine/corpus-roundtrip.test.ts' : 'tests/corpus-roundtrip.test.ts',
+      '--maxWorkers=1',
+    ],
+    {
+      cwd: join(root, 'apps', app),
+      env: {
+        ...process.env,
+        CORPUS_DIRS: directory,
+        CORPUS_REPORT: reportPath,
+        CORPUS_LIMIT: '0',
+        CORPUS_PROGRESS: '',
+        NO_COLOR: '1',
+      },
+      encoding: 'utf8',
+      timeout: 120_000,
+      maxBuffer: 2 << 20,
+    },
+  )
+  assert.ifError(result.error)
+  assert.equal(result.signal, null, result.stderr)
+  const report = JSON.parse(readFileSync(reportPath, 'utf8'))
+  assert.equal(report.files, 1)
+  return { result, report, counts: app === 'sheets' ? report.kinds.xlsx : report }
+}
+
+for (const format of formats) {
+  test(`${format.format} corpus fails unreadable files after writing the failure report`, () => {
+    const directory = mkdtempSync(join(tmpdir(), 'gladoffice-corpus-invalid-'))
+    try {
+      const file = join(directory, `invalid.${format.extension}`)
+      writeFileSync(file, 'This is not an office document.')
+      const { result, report, counts } = runCorpus(format, directory)
+      assert.equal(counts.opened, 0)
+      assert.equal(counts.crashes, 1)
+      assert.equal(report.crashFiles[0].file, file)
+      assert.equal(result.status, 1, `The corpus accepted an unreadable file:\n${result.stdout}`)
+      assert.match(result.stderr, new RegExp(`invalid\\.${format.extension}`))
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
+
+  test(`${format.format} corpus accepts a preserved file and edit`, async () => {
+    const directory = mkdtempSync(join(tmpdir(), 'gladoffice-corpus-valid-'))
+    try {
+      const file = join(directory, `valid.${format.extension}`)
+      if (format.fixture) copyFileSync(join(root, format.fixture), file)
+      else {
+        const pdf = await PDFDocument.create()
+        pdf.addPage().drawText('Corpus text survives saving and adding a note.')
+        writeFileSync(file, await pdf.save())
+      }
+      const { result, report, counts } = runCorpus(format, directory)
+      assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`)
+      assert.equal(counts.opened, 1)
+      assert.equal(counts.unchangedOk, 1)
+      assert.equal(counts.editedOk, 1)
+      assert.equal(counts.crashes, 0)
+      assert.deepEqual(report.hangs, [])
+      assert.deepEqual(report.problemFiles, [])
+    } finally {
+      rmSync(directory, { recursive: true, force: true })
+    }
+  })
+}

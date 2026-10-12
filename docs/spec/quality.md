@@ -17,6 +17,17 @@
   shared packages, including `@gladoffice/markdown-docx`; moving code out of an app
   must not remove its checks from the workspace validation path.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
+- **Corpus acceptance.** Word, workbook and PDF corpus runs write their optional report
+  before asserting that there are no crashes, timeouts or unedited/edited round-trip
+  differences. A failing run names the affected files even without `CORPUS_REPORT`.
+  Password-protected PDFs remain a separately counted skip. Regression tests invoke
+  the actual corpus suites with real input files and check their process results:
+  `docx corpus fails unreadable files after writing the failure report`,
+  `workbook corpus fails unreadable files after writing the failure report`,
+  `pdf corpus fails unreadable files after writing the failure report`,
+  `docx corpus accepts a preserved file and edit`,
+  `workbook corpus accepts a preserved file and edit`, and
+  `pdf corpus accepts a preserved file and edit`.
 - **Worktree isolation.** `lint ignores nested worktrees and still checks authored source`:
   root lint excludes `.claude/worktrees/` and resolves TypeScript configuration from
   its own checkout. Parallel checkouts must not change the result of `bun run lint`.
