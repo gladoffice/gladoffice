@@ -36,10 +36,11 @@ pages stay page images; OCR them first for editable text.
 
 ## Assets (all served from our origin)
 
-- `assets/fonts`: Noto Sans fallback and regional Noto Sans CJK (SC 10.7 MB, TC 7.2 MB,
-  JP 5.9 MB), loaded when first needed; GladOffice Rare Han (Hanazono 2017, extensions
-  B–F) as `RareHan.ttf.gz` (17.9 MB; 30.7 MB uncompressed, over the 25 MiB per-file
-  hosting limit). Rebuild with `python3 scripts/build-cjk-font.py` (fonttools 4.63.0).
+- `assets/fonts`: Noto Sans fallback, loaded when first needed; GladOffice Rare Han
+  (Hanazono 2017, extensions B–F) as `RareHan.ttf.gz` (17.9 MB; 30.7 MB uncompressed,
+  over the 25 MiB per-file hosting limit). Rebuild it with
+  `python3 scripts/build-cjk-font.py` (fonttools 4.63.0). The CJK fallback is the
+  GladOffice Noto Sans SC, TC and JP families from `@gladoffice/fonts` (`docs/spec/fonts.md`).
 - `assets/tessdata`: tessdata_fast models for the 21 GladOffice languages, gzipped.
 - tesseract.js worker and its SIMD LSTM core come from `node_modules`.
 

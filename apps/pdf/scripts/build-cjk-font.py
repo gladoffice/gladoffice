@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Rebuild the regular CJK font: python -m pip install fonttools==4.63.0."""
+"""Rebuild the Rare Han font and the CJK test fonts: python -m pip install fonttools==4.63.0."""
 import argparse
 import gzip
 import tarfile
@@ -68,9 +68,7 @@ def build_region(region):
     font = TTFont(io.BytesIO(data), recalcTimestamp=False)
     font = instantiateVariableFont(font, {'wght': 400}, inplace=True, updateFontNames=True)
     unique_unicode_glyphs(font)
-    target = ROOT / f'assets/fonts/NotoSans{region}-Regular.ttf'
-    font.save(target)
-    print(target.name, hashlib.sha256(target.read_bytes()).hexdigest(), flush=True)
+    # Only the test font: the editor's CJK fallback is the GladOffice Noto families.
     fixture(font, f'NotoSans{region}', FIXTURE_TEXT)
 
 

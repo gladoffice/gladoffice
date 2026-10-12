@@ -576,24 +576,6 @@
       "notices": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org\n\nhttps://openfontlicense.org"
     },
     {
-      "source": "apps/pdf/assets/fonts/NotoSansSC-Regular.ttf",
-      "sha256": "f458e44ee905492527a5f5026db7101bbaf46595773f5b55162056a345ad661e",
-      "license": "OFL-1.1",
-      "notices": "© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.\n\nhttp://scripts.sil.org/OFL"
-    },
-    {
-      "source": "apps/pdf/assets/fonts/NotoSansTC-Regular.ttf",
-      "sha256": "32805175ca174350236ffa645d4a9238a1725ee6fd1b908c1f9a2272553cf8cd",
-      "license": "OFL-1.1",
-      "notices": "© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.\n\nhttp://scripts.sil.org/OFL"
-    },
-    {
-      "source": "apps/pdf/assets/fonts/NotoSansJP-Regular.ttf",
-      "sha256": "83f6b9ca3ca5b1583c485738787e0d5f4f2665b2f7142017dac2478042e10db1",
-      "license": "OFL-1.1",
-      "notices": "© 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software.\n\nhttp://scripts.sil.org/OFL"
-    },
-    {
       "source": "apps/pdf/assets/fonts/RareHan.ttf.gz",
       "sha256": "481e9de1a3ce2f0ff998055eae209229231321105fbad498a128ab2de4729a6d",
       "license": "OFL-1.1",

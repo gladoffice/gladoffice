@@ -14,7 +14,7 @@ const repo = resolve(import.meta.dirname, '../../..')
 const files: Record<string, string> = {
   'Carlito-Regular': 'packages/ui/src/fonts/Carlito-Regular.ttf',
   'LiberationSans-Regular': 'apps/docs/src/renderer/fonts/LiberationSans-Regular.ttf',
-  'NotoSansSC-Regular': 'apps/pdf/assets/fonts/NotoSansSC-Regular.ttf',
+  'NotoSansSC-Test': 'apps/pdf/tests/fixtures/fonts/NotoSansSC-Test.ttf',
 }
 const localLoader = faceLoader(async (url) => {
   const key = Object.keys(files).find((k) => url.includes(k))
@@ -57,16 +57,16 @@ describe('Export PDF text', () => {
     const words = [
       word('Revenue', '/Carlito-Regular.ttf', 40),
       word('Total', '/LiberationSans-Regular.ttf', 200),
-      word('收入', '/NotoSansSC-Regular.ttf', 120),
+      word('你好', '/NotoSansSC-Test.ttf', 120),
     ]
     const faces = await embedFaces(pdf, words, localLoader, subset)
     await drawWords(page, words, 0.75, faces)
     const bytes = await pdf.save()
-    // subsets: far smaller than the 10 MB CJK face
+    // subsets: smaller than the faces they come from
     expect(bytes.length).toBeLessThan(200_000)
     const text = await pdfText(bytes)
     expect(text).toContain('Revenue')
-    expect(text).toContain('收入')
+    expect(text).toContain('你好')
     // every drawn character has an outline in the embedded face (fontkit's own
     // subsetting left Carlito's and Noto Sans SC's glyphs empty: blank text)
     const fontkit = await loadFontkit()
