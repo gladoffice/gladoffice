@@ -61,6 +61,9 @@ pub struct DefinedName {
 pub struct SheetMetadata {
     pub id: String,
     pub name: String,
+    /// A chart sheet (`xl/chartsheets/`): a tab holding one chart and no cells.
+    /// The renderer refuses cell edits on it, so saves keep its parts as they are.
+    pub chart_sheet: bool,
     pub row_count: usize,
     pub column_count: usize,
     /// Uncompressed worksheet XML size. The host uses this to avoid

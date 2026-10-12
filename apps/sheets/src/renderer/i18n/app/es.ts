@@ -292,6 +292,7 @@ export const es = {
     'La estructura está guardada, pero la segunda fase (tablas dinámicas/tablas/nombres definidos) falló: {reason}',
   appReadyInitial: 'Listo para un comando de IA local y determinista.',
   appPivotCellNoEdit: 'Esta celda forma parte de una tabla dinámica — su edición aún no se admite.',
+  appChartSheetNoEdit: 'Esta es una hoja de gráfico — sus celdas no se pueden editar.',
   appAreaStreaming:
     'Esa área todavía se está cargando por streaming — inténtelo de nuevo en un momento.',
   appFormulaRecordedPartial:

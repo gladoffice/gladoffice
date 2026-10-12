@@ -304,6 +304,8 @@ export const fr = {
   appReadyInitial: 'Prêt pour une commande IA locale et déterministe.',
   appPivotCellNoEdit:
     "Cette cellule fait partie d'un tableau croisé dynamique — sa modification n'est pas encore prise en charge.",
+  appChartSheetNoEdit:
+    'Ceci est une feuille de graphique — ses cellules ne peuvent pas être modifiées.',
   appAreaStreaming:
     'Cette zone est encore en cours de chargement en flux — réessayez dans un instant.',
   appFormulaRecordedPartial:

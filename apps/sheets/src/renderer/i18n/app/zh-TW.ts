@@ -244,6 +244,7 @@ export const zhTW = {
   appSaveSecondFailed: '結構已儲存，但第二段（樞紐分析表/表格/已定義名稱）失敗：{reason}',
   appReadyInitial: '就緒——可使用本機確定性 AI 命令。',
   appPivotCellNoEdit: '該儲存格屬於樞紐分析表——暫不支援編輯。',
+  appChartSheetNoEdit: '這是圖表工作表——其儲存格無法編輯。',
   appAreaStreaming: '該範圍還在串流載入——請稍後再試。',
   appFormulaRecordedPartial:
     '公式已記錄——會儲存進檔案，但這個大活頁簿是部分串流載入的，畫面上的結果可能不完整。',

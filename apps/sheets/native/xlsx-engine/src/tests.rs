@@ -323,6 +323,7 @@ fn rejects_oversized_ranges() {
     let sheet = SheetMetadata {
         id: "sheet-1".into(),
         name: "Sheet1".into(),
+        chart_sheet: false,
         row_count: 100_000,
         column_count: 100,
         source_xml_bytes: 1024,
@@ -487,6 +488,7 @@ fn omits_empty_sparklines_field_from_metadata_json() {
     let sheet = SheetMetadata {
         id: "sheet-1".into(),
         name: "Sheet1".into(),
+        chart_sheet: false,
         row_count: 1,
         column_count: 1,
         source_xml_bytes: 1024,
@@ -1849,6 +1851,9 @@ fn chartsheet_keeps_its_tab_and_renders_its_chart() {
         .collect();
     assert_eq!(names, ["Chart1", "Sheet1"]);
     assert_eq!(metadata.sheets[0].id, "sheet-9");
+    // the renderer refuses cell edits on a chart sheet: it has no cells
+    assert!(metadata.sheets[0].chart_sheet);
+    assert!(!metadata.sheets[1].chart_sheet);
     let chart = metadata
         .visuals
         .iter()

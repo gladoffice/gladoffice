@@ -279,6 +279,7 @@ export const ko = {
   appReadyInitial: '준비 완료 — 로컬 결정적 AI 명령을 사용할 수 있습니다.',
   // Streaming load / edit gating
   appPivotCellNoEdit: '이 셀은 피벗 테이블에 속해 있어 아직 편집할 수 없습니다.',
+  appChartSheetNoEdit: '이 시트는 차트 시트이므로 셀을 편집할 수 없습니다.',
   appAreaStreaming: '이 영역은 아직 스트리밍 로드 중입니다 — 잠시 후 다시 시도하십시오.',
   appFormulaRecordedPartial:
     '수식을 기록했습니다 — 파일에는 저장되지만, 이 큰 통합 문서는 부분 스트리밍 방식으로 로드되어 화면의 결과가 불완전할 수 있습니다.',

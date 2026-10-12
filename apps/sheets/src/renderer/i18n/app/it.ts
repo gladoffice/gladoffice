@@ -295,6 +295,7 @@ export const it = {
   appReadyInitial: 'Pronto per un comando IA locale e deterministico.',
   appPivotCellNoEdit:
     'Questa cella fa parte di una tabella pivot — la modifica non è ancora supportata.',
+  appChartSheetNoEdit: 'Questo è un foglio grafico — le sue celle non possono essere modificate.',
   appAreaStreaming:
     "Quell'area è ancora in caricamento streaming — riprova a modificarla tra poco.",
   appFormulaRecordedPartial:

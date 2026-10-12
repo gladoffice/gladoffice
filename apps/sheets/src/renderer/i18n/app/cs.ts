@@ -278,6 +278,7 @@ export const cs = {
   appReadyInitial: 'Připraveno na místní deterministický příkaz AI.',
   appPivotCellNoEdit:
     'Tato buňka je součástí kontingenční tabulky — její úprava zatím není podporována.',
+  appChartSheetNoEdit: 'Toto je list grafu — jeho buňky nelze upravovat.',
   appAreaStreaming: 'Tato oblast se stále načítá — zkuste ji upravit za chvíli znovu.',
   appFormulaRecordedPartial:
     'Vzorec zaznamenán — uloží se do souboru, ale výsledek na obrazovce může být neúplný, protože se tento velký sešit načítá po částech.',

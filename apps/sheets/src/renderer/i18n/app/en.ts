@@ -269,6 +269,7 @@ export const en = {
     'The structure is saved, but the second phase (PivotTables/tables/defined names) failed: {reason}',
   appReadyInitial: 'Ready for a local, deterministic AI command.',
   appPivotCellNoEdit: 'This cell is part of a PivotTable — editing it is not supported yet.',
+  appChartSheetNoEdit: 'This is a chart sheet — its cells cannot be edited.',
   appAreaStreaming: 'That area is still streaming in — try editing it again in a moment.',
   appFormulaRecordedPartial:
     'Formula recorded — it saves to the file, but the on-screen result may be incomplete because this large workbook streams partially.',
