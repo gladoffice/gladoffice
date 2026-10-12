@@ -58,9 +58,7 @@ it('a host combobox drives the picker without its search box or focus', async ()
   expect(picker.step(undefined, 1)).toBe('Georgia')
   await view.rerender({ activeFamily: families[1] })
   flushSync()
-  expect(document.querySelector('.row.active')?.getAttribute('data-font-family')).toBe(
-    families[1],
-  )
+  expect(document.querySelector('.row.active')?.getAttribute('data-font-family')).toBe(families[1])
 })
 
 it('a family the host keeps unloaded is listed and picked but never loaded', async () => {

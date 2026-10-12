@@ -56,15 +56,15 @@ from our origin only when a page needs them; the build ships one copy of each, s
 with Sheets and the PDF editor. Each family in an element's computed `font-family`
 maps to a face family, in order:
 
-| Document family                                                   | Embedded face          |
-| ----------------------------------------------------------------- | ---------------------- |
-| An GladOffice or granted, embeddable device font                     | that font (subsets)    |
-| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito                |
-| Cambria, Caladea                                                  | Caladea                |
-| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono        |
-| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans        |
-| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif       |
-| CJK families (Noto Sans/Serif CJK, DengXian, YaHei, SimSun, …)    | GladOffice Noto Sans SC   |
+| Document family                                                   | Embedded face        |
+| ----------------------------------------------------------------- | -------------------- |
+| An GladOffice or granted, embeddable device font                     | that font (subsets)  |
+| Calibri, Carlito, Aptos (and their `GO` aliases)                  | Carlito              |
+| Cambria, Caladea                                                  | Caladea              |
+| Courier New, Consolas, Menlo, Liberation Mono, monospace          | Liberation Mono      |
+| Arial, Helvetica, Liberation Sans, Segoe UI, Century Gothic, sans | Liberation Sans      |
+| Times New Roman, Liberation Serif, Georgia, Garamond, serif       | Liberation Serif     |
+| CJK families (Noto Sans/Serif CJK, DengXian, YaHei, SimSun, …)    | GladOffice Noto Sans SC |
 
 The CJK face is the GladOffice Noto Sans SC through `sfntBytes`, cut to the document's
 characters from U+2E80 up (one subset per file of the family the text touches), not a

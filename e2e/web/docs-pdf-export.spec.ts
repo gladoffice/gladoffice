@@ -235,7 +235,7 @@ test.describe('with downloads', () => {
     // the GladOffice font is embedded as itself, the CJK text in the GladOffice Noto Sans SC
     const names = fonts.map((font) => fontkit.create(font).familyName)
     expect(names).toContain('Lato')
-    expect(names.some((name) => name.startsWith('Noto Sans SC'))).toBe(true)
+    expect(names.some((name) => name?.startsWith('Noto Sans SC'))).toBe(true)
     // a subset of the 10 MB CJK face, not all of it
     expect(bytes.length).toBeLessThan(3_000_000)
 

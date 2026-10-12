@@ -150,25 +150,33 @@ function timeOpen(opener: Locator) {
   })
 }
 
-/** Scroll a font list 20 screens and check only the rows on screen show their faces. */
-async function expectPreviewsNearView(list: Locator, rowSelector: string, label: string) {
-  const rows = list.locator(rowSelector)
-  // the machine's families arrive asynchronously after the list opens
-  await expect.poll(() => rows.count()).toBeGreaterThanOrEqual(300)
-  const total = await rows.count()
+/**
+ * List every device font in the shared font picker, scroll it 20 screens, and check it
+ * renders only the rows near its viewport and previews only the rows on screen.
+ */
+async function expectPickerNearView(picker: Locator, label: string) {
+  // the full list, from the picker's own row (Local Font Access is granted)
+  await picker.locator('[data-font-list-all]').click()
+  const scroller = picker.locator('.scroll')
+  const listed = () =>
+    picker.locator('[role="listbox"]').evaluate((el) => el.getBoundingClientRect().height / 34)
+  await expect.poll(listed).toBeGreaterThanOrEqual(600)
+  const rows = picker.locator('[role="option"]')
   const previewed = () =>
-    list.evaluate(
-      (el, selector) =>
-        [...el.querySelectorAll<HTMLElement>(selector)].filter((b) => b.style.fontFamily).length,
-      rowSelector,
+    picker.evaluate(
+      (el) =>
+        [...el.querySelectorAll<HTMLElement>('[role="option"] .name')].filter(
+          (name) => name.style.fontFamily,
+        ).length,
     )
-  const result = await scrollAndTime(list, 20)
-  const live = await previewed()
-  console.log(label, JSON.stringify({ rows: total, ...result, live }))
+  const result = await scrollAndTime(scroller, 20)
+  const live = await rows.count()
+  console.log(label, JSON.stringify({ rows: Math.round(await listed()), ...result, live }))
   expect(result.scrollTop).toBeGreaterThan(0)
-  // The rows on screen show their faces once scrolling rests; the rest stay plain.
-  await expect.poll(previewed).toBeGreaterThan(0)
+  // only the rows near the viewport exist; the rows on screen show their faces once it rests
   expect(live).toBeLessThanOrEqual(60)
+  await expect.poll(previewed).toBeGreaterThan(0)
+  expect(await previewed()).toBeLessThanOrEqual(60)
 }
 
 test('Docs font list previews only the rows near the viewport', async ({ page, context }) => {
@@ -176,11 +184,7 @@ test('Docs font list previews only the rows near the viewport', async ({ page, c
   const { docs } = await openLongDocument(page, context)
   const open = await timeOpen(docs.locator('[data-font-group] .rb-combo-caret').first())
   console.log('Docs font menu open', JSON.stringify(open))
-  await expectPreviewsNearView(
-    docs.locator('.rb-font-family-menu'),
-    'button[data-font-key]',
-    'Docs font menu',
-  )
+  await expectPickerNearView(docs.locator('.rb-font-family-menu'), 'Docs font menu')
 })
 
 test('Docs Font dialog font list previews only the rows near the viewport', async ({
@@ -194,7 +198,7 @@ test('Docs Font dialog font list previews only the rows near the viewport', asyn
   const latin = dialog.getByRole('combobox', { name: 'Latin font', exact: true })
   const open = await timeOpen(latin)
   console.log('Docs Font dialog open', JSON.stringify(open))
-  await expectPreviewsNearView(dialog.locator('.gs-dd-pop'), '.gs-dd-item', 'Docs Font dialog list')
+  await expectPickerNearView(dialog.locator('.font-field-pop'), 'Docs Font dialog list')
 })
 
 test('the template gallery keeps live renders near the viewport', async ({ page }) => {

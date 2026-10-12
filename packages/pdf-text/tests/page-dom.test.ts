@@ -138,7 +138,8 @@ describe('Export PDF page DOM', () => {
 
   it('a word no single face draws is split where its face changes', async () => {
     layOut()
-    // a font cut into unicode-range files: one has "ab中", the other "文"
+    // a font cut into unicode-range files: the first file has the Latin letters and one
+    // ideograph, the second the other ideograph
     const first: FaceSource = { url: 'first', bold: false, italic: false }
     const second: FaceSource = { url: 'second', bold: false, italic: false }
     const faces = new Map<string, LoadedFace>([

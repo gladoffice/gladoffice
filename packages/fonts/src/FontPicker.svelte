@@ -257,26 +257,26 @@
 <div class="font-picker">
   <div class="head" class:bare={!searchBox && !filters}>
     {#if searchBox}<div class="search">
-      <svg viewBox="0 0 24 24" aria-hidden="true"
-        ><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg
-      >
-      <input
-        {@attach (node) => node.focus()}
-        value={query}
-        oninput={(e) => {
-          const next = e.currentTarget.value
-          restart(() => (query = next))
-        }}
-        onkeydown={keydown}
-        role="combobox"
-        aria-expanded="true"
-        aria-controls="{uid}-list"
-        aria-activedescendant={current >= 0 ? optionId(current) : undefined}
-        aria-autocomplete="list"
-        aria-label={t('Font family')}
-        placeholder={t('Search {count} fonts…', { count: fontCount.toLocaleString(lang) })}
-      />
-    </div>{/if}
+        <svg viewBox="0 0 24 24" aria-hidden="true"
+          ><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg
+        >
+        <input
+          {@attach (node) => node.focus()}
+          value={query}
+          oninput={(e) => {
+            const next = e.currentTarget.value
+            restart(() => (query = next))
+          }}
+          onkeydown={keydown}
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="{uid}-list"
+          aria-activedescendant={current >= 0 ? optionId(current) : undefined}
+          aria-autocomplete="list"
+          aria-label={t('Font family')}
+          placeholder={t('Search {count} fonts…', { count: fontCount.toLocaleString(lang) })}
+        />
+      </div>{/if}
     {#if filters}
       <div class="chips">
         {#if cjkMode}
