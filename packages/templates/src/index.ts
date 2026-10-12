@@ -5,7 +5,7 @@ import metas from './index.json'
 import featured from './featured.json'
 import { resolveAssetRefs } from './assets'
 
-export { assetUrl, resolveAssetRefs } from './assets'
+export { resolveAssetRefs } from './assets'
 
 import { TEMPLATE_CATEGORIES, categoryLabel } from './categories'
 
@@ -22,26 +22,25 @@ export const FEATURED = featured as {
   more: string[]
 }
 
-const loaders = import.meta.glob('../templates/*.json') as Record<
-  string,
-  () => Promise<{ default: Template }>
->
-
-const byId = new Map<string, () => Promise<{ default: Template }>>()
-for (const [path, load] of Object.entries(loaders)) {
-  const id = path
-    .split('/')
-    .pop()!
-    .replace(/\.json$/, '')
-  byId.set(id, load)
+/** One template from the template site at `site`, its pictures pointed there too */
+async function loadFromSite(id: string, site: string): Promise<Template> {
+  const response = await fetch(new URL(`${encodeURIComponent(id)}.json`, site))
+  if (!response.ok) throw new Error(`Template ${id}: HTTP ${response.status}`)
+  return resolveAssetRefs(
+    (await response.json()) as Template,
+    (name) => new URL(`img/${encodeURIComponent(name)}`, site).href,
+  )
 }
 
-/** Load full template content on demand (code-split per template), asset refs resolved */
-export async function loadTemplate(id: string): Promise<Template> {
-  const load = byId.get(id)
-  if (!load) throw new Error(`Unknown template: ${id}`)
-  const mod = await load()
-  return resolveAssetRefs(mod.default)
+/**
+ * Full template content on demand, asset refs resolved: from the template site when
+ * the build names one (docs/spec/architecture.md, Templates), else from the bundle.
+ * The condition is a build-time constant, so a build keeps only one of the two.
+ */
+export function loadTemplate(id: string): Promise<Template> {
+  return import.meta.env.GLADOFFICE_TEMPLATES_URL
+    ? loadFromSite(id, import.meta.env.GLADOFFICE_TEMPLATES_URL)
+    : import('./bundled').then((m) => m.loadBundled(id))
 }
 
 let resources: Promise<SearchResources> | null = null

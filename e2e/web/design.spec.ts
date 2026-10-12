@@ -78,10 +78,13 @@ test('an .gladoffice file reopens in the editor its kind names', async ({ page }
 })
 
 test('fonts load only from our origin', async ({ page }) => {
+  // the template site is ours too (docs/spec/architecture.md, Templates)
+  const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
   const foreign: string[] = []
   page.on('request', (request) => {
-    if (!request.url().startsWith(new URL(page.url()).origin) && /^https?:/.test(request.url()))
-      foreign.push(request.url())
+    const url = request.url()
+    if (templateSite && url.startsWith(templateSite) && request.resourceType() !== 'font') return
+    if (!url.startsWith(new URL(page.url()).origin) && /^https?:/.test(url)) foreign.push(url)
   })
   await page
     .locator('.templates-section')

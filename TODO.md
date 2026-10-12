@@ -2,7 +2,7 @@
 
 # GladOffice TODO
 
-更新：2026-10-12。工作落在 `next`，`main` 每次随之快进。规则见 [`AGENTS.md`](AGENTS.md)，现状和背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，规格见 [`docs/spec/`](docs/spec/README.md)。
+更新：2026-10-13。工作落在 `next`，`main` 每次随之快进。规则见 [`AGENTS.md`](AGENTS.md)，现状和背景见 [`docs/HANDOVER.md`](docs/HANDOVER.md)，规格见 [`docs/spec/`](docs/spec/README.md)。
 
 本文件只记**还要做的事**和**要你决定或你自己做的事**。做完的事看 `git log`；2026-10-11 之前的完整台账（各阶段明细、Codex/Dot 的验证记录、云端整合日志）在标签 `archive/ledger-20261011` 里：`git show archive/ledger-20261011:TODO.md`。
 
@@ -20,6 +20,7 @@
 - [ ] 往返测试发现、尚未修的问题：幻灯片里移动 SVG、OLE、图表图片等会改写成普通图片；逐段的全部大写在保存后变成真大写；LibreOffice QA 里还有 23 个 Word 文件不编辑也重写段落、7 个编辑后正文有变化；Word 里位于修订、移动或链接中的无文字形状每次保存都会重写并丢掉外层；用户在加粗或链接文字里输入的换行会存成单独的无格式段；约 40 MB 以上的 CSV 仍打不开。
 - [x] 对抗性审查（2026-10-12）：Codex（GPT-6 Astra xhigh）审查第三步的全部改动，报告 46 项（高 17、中 27、低 2），并由它修复；Claude 核实：每项都有修复前失败的测试（4 项另行核实），全套检查和 Chromium 全量 E2E 通过。要点：保存或 AI 编辑时手工输入被覆盖或误标已保存、图表工作表存出坏文件、CLI 写入失败损坏原件、设计校验可被绕过并触发第三方请求、加密 PDF 生成文件覆盖原件。
 - [x] 统一字体系统（2026-10-12，`docs/spec/fonts.md`）：新包 `packages/fonts`（`@gladoffice/fonts`）统一字体目录、加载器、设备字体和共用的 `FontPicker`；Docs、Sheets、PDF、设计、网页与 App、幻灯片的字体选择都分「本设备上」「GladOffice 字体」「本文档中」三组。本设备字体免授权探测常见约 40 种，Chromium 另有「显示本设备上的全部字体」，只在点击时请求权限，拒绝不记住。GladOffice 字体只加载需要的字重和分片。Sheets 打开、选字体、粘贴、AI 编辑、格式刷、加粗、撤销重做都会先加载 GladOffice 字体再重画。所有 PDF 导出和 PDF 编辑器用 `sfntBytes` 嵌入 GladOffice 字体或已授权设备字体的子集（WOFF2 解码不用 eval，许可证禁止嵌入时说明原因），CJK 后备统一改用 GladOffice 的 Noto Sans SC/TC/JP/KR，删掉 PDF 自带的 23.8 MB Noto CJK TTF；HTML/SVG 导出嵌入已授权设备字体；设计文件用设备字体给警告，模板仍只能用 GladOffice 字体。导出提示只列出既没有字体数据、也没有同尺寸替身（Carlito、Caladea、Liberation）的字体。新文字由 Sonnet 子代理译成 20 种语言。同时合入 Sheets 首次打开变小（见下），并修好它带来的问题：首页预取后离线新建表格失败。验证：类型检查、lint、全部单元测试、构建（首屏 58.3 KiB Brotli）、Chromium E2E 全量 585 通过，3 个失败重跑后全部通过（1 个真问题已修，2 个偶发）。
+- [x] 模板站（2026-10-13，你的决定：模板放到 `tmpl.gladoffice.org`，满 2 万个文件再开 `tmpl2`，规格见 `docs/spec/architecture.md`「Templates」）：设 `GLADOFFICE_TEMPLATES_URL` 构建时，模板 JSON 和图片写到 `dist-tmpl/`，不再进主站；不设时（开发、测试、CLI、桌面版）照旧打包。Service worker 把打开过的模板存进不随版本删除的缓存，离线也能再打开。`check-web-build` 现在真正检查两个站各自 2 万文件、25 MiB 的上限（规格早就这么写，代码之前没有）。本机实验：主站 127.0.0.1:4174、模板站 4175（同站不同源，与正式环境一致）；实验中发现并修掉 Firefox 下 SW 转发请求带上页面请求头、触发静态站点不应答的 CORS 预检的问题。验证：主站文件 8,176 → 4,713，模板站 3,465；`template-site.spec.ts` Chromium 5/5、Firefox 5/5、WebKit 4/4（离线一项 WebKit 无法模拟，跳过）；模板站模式下 `design.spec.ts` 和 `offline.spec.ts` Chromium 23/23。
 - [ ] 字体的后续小项：Docs 字体对话框和列表对话框不再列出本机没装的 Office 字体（Calibri 等只在文档用到时出现，功能区字体框仍可输入任意名称）；Docs 样式对话框的字体列表还是旧的；Docs 导出 PDF 时 CJK 子集为正文和页面图片各做一次，耗时未测；Sheets 导出 PDF 时 GladOffice 字体的斜体用正体代替；PDF 编辑器的 `RareHan.ttf.gz` 和 `NotoSans-Regular.ttf` 要等有 GladOffice 字体覆盖后再删。
 - [x] Sheets 首次打开变小（2026-10-12，`perf/sheets-split`）：首次打开的 JS+CSS 从 2,311 KiB 降到 1,702 KiB Brotli（-26%），连同 1,076 KiB 的 xlsx WASM 合计 3,387 → 2,777 KiB（-18%）。只打包英文词典，其他语言按需加载；对话框正文、React 面板（图表格式、选择数据、查找替换、切片器、日程表、监视窗口、AI 选区提问）、EMF/WMF 转换、CSV 管线和 zip 写入、保存计划、数据透视表定义、打印和 PDF 导出都在首次使用时加载；构建时预先算好 Univer 的三个 CJK 字符类，不再打包整套 Unicode 表（`unicode-regex`）。预算 1,792 KiB 写在 `quality.md`，由 `tools/check-web-build.mjs` 检查；`gladoffice-build.json` 新增 `firstOpen`。原定 -40%（含 WASM）达不到：WASM 和渲染工作簿必需的 Univer 部分合计已约 2.4 MB。
 - [ ] 对抗性审查的后续：PDF 文档操作在执行期间文档有任何改动就取消（R03），确认没有操作会因自身改动而取消；PowerPoint 里无法完整重写的组合被移动后不写入文件，应提示用户（R10）。
@@ -31,11 +32,11 @@
 - [ ] PDF：保存后，保存前做的文字和图片编辑不能再撤销（页面、表单、批注、装饰和 AI 编辑可以）。原因是保存会重建文档。要保留，得先定它和「已签名文件保存必须逐字节不变」怎么取舍，例如只对未签名文件保留，或保存后重放编辑。详见 `docs/spec/pdf-parity-plan.md`「Acceptance (2026-10-11)」。
 - [ ] 转换器发布：关于页里 LibreOffice 源码链接的措辞；打包好的 `convert/`（约 330 MB）作为发布附件放在哪里。
 - [ ] npm 包 `gladoffice`（CLI 和 MCP，名字目前没人占）：是否发布；约 80 MB 的模板库是否随包（现在不随包，`design create --template <id>` 只在仓库里能用）。
-- [ ] 模板库扩到约 7,800 个后，静态站点文件数会超过 Cloudflare Pages 免费版 2 万的上限（现在约 8,000）。选项：把模板 JSON 按类别合并打包；或把模板放到另一个 Pages 项目、用自有子域名（如 `tmpl.gladoffice.org`）提供，需加 CORS 并在架构规格里写明；或用付费版（10 万）。
 - [ ] 各功能对照表里的 `drop?` 提议（`docs/spec/parity/`：Docs 6、外壳与设计 18、Markdown/HTML 11、PDF 5、Sheets 6、Slides 5），每行写了理由。
 
 ## 需要你自己做
 
+- [ ] 模板站上线：在 Cloudflare 新建 Pages 项目，绑定 `tmpl.gladoffice.org`，部署 `dist-tmpl/`；主站的部署构建设 `GLADOFFICE_TEMPLATES_URL=https://tmpl.gladoffice.org/`。每次先部署模板站，再部署主站。上线前在真实子域名上跑一次 `e2e/web/template-site.spec.ts`（`*.pages.dev` 预览地址是另一个 site，测不出真实情况）。
 - [ ] 建好 GitHub 仓库 `gladoffice/gladoffice` 后推送，第一次跑 macOS 和 Windows 的 CI（`.github/workflows`，从没跑过）。
 - [ ] 用真实 API key 测各 AI 服务商的跨域请求（会产生费用）。
 - [ ] 在 Chrome 或 Edge 里手动试一次原生文件选择器的原地保存（Playwright 驱动不了系统对话框）。

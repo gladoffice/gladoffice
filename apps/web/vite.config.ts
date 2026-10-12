@@ -19,6 +19,7 @@ import type { OutputBundle, OutputChunk } from 'rollup'
 import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
+import { allowTemplateImages, templateSiteBase, writeTemplateSite } from './config/template-site'
 // The PDF editor brings its own React Compiler, Tailwind and engine resolution.
 import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
 
@@ -27,6 +28,11 @@ const browserBuffer = require.resolve('buffer/')
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
+// The template site, built beside dist (docs/spec/architecture.md, Templates).
+const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
+const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
+  ? templateSiteBase(process.env.GLADOFFICE_TEMPLATES_URL)
+  : undefined
 // Islands load from apps/<kind>/src/web/index.ts; page editors from their package entry.
 const editorSources: Record<string, string> = {
   docs: '/apps/docs/src/web/index.ts',
@@ -337,6 +343,12 @@ function staticOutput(): Plugin {
     },
     async closeBundle() {
       if (!bundleWritten || !initialAssets.length) return
+      if (templatesUrl) {
+        const headers = resolve(outDir, '_headers')
+        writeFileSync(headers, allowTemplateImages(readFileSync(headers, 'utf8'), templatesUrl))
+        const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir)
+        console.log(`\nTemplate site for ${templatesUrl}: ${count} files in ${templateSiteDir}`)
+      }
       const pdfRoot = resolve(repoRoot, 'node_modules/pdfjs-dist')
       if (existsSync(resolve(pdfRoot, 'package.json'))) {
         const version = JSON.parse(readFileSync(resolve(pdfRoot, 'package.json'), 'utf8')).version
@@ -435,7 +447,10 @@ function staticOutput(): Plugin {
       const allAssets = files
         .map((file) => relative(outDir, file).replaceAll('\\', '/'))
         .filter((file) => !file.startsWith('.') && !file.endsWith('.map'))
-      writeFileSync(resolve(outDir, 'sw.js'), serviceWorkerSource(hash, shellFiles, allAssets))
+      writeFileSync(
+        resolve(outDir, 'sw.js'),
+        serviceWorkerSource(hash, shellFiles, allAssets, templatesUrl),
+      )
       const sizes = files
         .filter((file) => /\.(?:js|css|wasm|html|json|svg)$/.test(file))
         .map((file) => {
@@ -459,6 +474,7 @@ function staticOutput(): Plugin {
       const report = {
         license: 'SPDX-License-Identifier: Apache-2.0',
         version: hash,
+        templateSite: templatesUrl ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
           (total, entry) => total + entry.brotli,
@@ -493,13 +509,22 @@ function staticOutput(): Plugin {
   }
 }
 
-function serviceWorkerSource(version: string, shellFiles: string[], assets: string[]): string {
+function serviceWorkerSource(
+  version: string,
+  shellFiles: string[],
+  assets: string[],
+  templates = '',
+): string {
   return `// SPDX-License-Identifier: Apache-2.0
 // Generated from the exact build graph. No user documents, API requests, tokens,
-// cross-origin responses, or URLs with query parameters are ever cached.
+// or URLs with query parameters are ever cached; the only cross-origin responses
+// cached are the public template site's (docs/spec/architecture.md, Templates).
 const VERSION = ${JSON.stringify(version)};
 const SHELL_CACHE = 'gladoffice-shell-' + VERSION;
 const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
+// Not versioned: templates opened once stay available offline across releases.
+const TEMPLATE_CACHE = 'gladoffice-templates';
+const TEMPLATES = ${JSON.stringify(templates)};
 const SCOPE = new URL(self.registration.scope);
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
@@ -511,6 +536,24 @@ async function warnCacheUnavailable() {
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const client of clients) client.postMessage({ type: 'OFFLINE_CACHE_UNAVAILABLE' });
   } catch { /* Reporting cannot break an otherwise usable online editor. */ }
+}
+// Stale-while-revalidate: a cached template answers at once (offline too) and the
+// network refreshes it. Only successful CORS responses are kept, never opaque ones.
+// A fresh request by URL carries none of the page's headers, so it never needs a
+// CORS preflight, which a static host does not answer.
+function fromTemplateSite(event) {
+  const request = event.request.url;
+  const cache = caches.open(TEMPLATE_CACHE).catch(() => { void warnCacheUnavailable(); });
+  let stored = Promise.resolve();
+  const network = fetch(request, { mode: 'cors', credentials: 'omit' }).then(response => {
+    if (response.ok && response.type === 'cors') {
+      const copy = response.clone();
+      stored = cache.then(open => open && open.put(request, copy)).catch(() => warnCacheUnavailable());
+    }
+    return response;
+  });
+  event.waitUntil(network.then(() => stored, () => {}));
+  event.respondWith(cache.then(open => open && open.match(request)).catch(() => undefined).then(cached => cached || network));
 }
 self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
 self.addEventListener('activate', event => event.waitUntil((async () => {
@@ -531,6 +574,10 @@ self.addEventListener('fetch', event => {
   // Request URLs keep the fragment, so a reload of the hash-routed shell
   // (e.g. /#/home) must still match the scope and cached asset URLs.
   url.hash = '';
+  if (TEMPLATES && request.method === 'GET' && !url.search && url.href.startsWith(TEMPLATES)) {
+    fromTemplateSite(event);
+    return;
+  }
   if (request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
     // Serve the shell version installed with this worker immediately. Mixing a
@@ -583,6 +630,9 @@ export default defineConfig({
   resolve: {
     alias: workspaceAliases(),
     conditions: ['browser', 'module', 'import', 'default', 'development|production'],
+  },
+  define: {
+    'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(templatesUrl ?? ''),
   },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['buffer'] },

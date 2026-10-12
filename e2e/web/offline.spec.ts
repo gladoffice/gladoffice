@@ -71,9 +71,14 @@ test('loaded shell and editor reopen offline; service worker stores only build a
       )
     ).flat()
   })
+  // build assets from our origin, and templates from the template site when there is one
+  const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
   expect(
     cached.every(
-      (url) => new URL(url).origin === new URL(page.url()).origin && !new URL(url).search,
+      (url) =>
+        (new URL(url).origin === new URL(page.url()).origin ||
+          (!!templateSite && url.startsWith(templateSite))) &&
+        !new URL(url).search,
     ),
   ).toBe(true)
   expect(cached.some((url) => url.endsWith('offline.md'))).toBe(false)

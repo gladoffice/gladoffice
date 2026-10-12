@@ -2,7 +2,7 @@
 // The module graph rules tools/check-web-build.mjs applies to every web build.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { checkModuleGraph, SHEETS_FIRST_OPEN_BROTLI } from '../check-web-build.mjs'
+import { checkModuleGraph, hostLimitErrors, SHEETS_FIRST_OPEN_BROTLI } from '../check-web-build.mjs'
 
 const report = (initialModules, bytes = 20 * 1024) => ({
   initialJavaScriptBrotli: bytes,
@@ -47,4 +47,22 @@ test('Sheets first open stays within its Brotli budget', () => {
     checkModuleGraph(sheets(SHEETS_FIRST_OPEN_BROTLI)).join(),
     /Sheets first open is \d+ bytes Brotli/,
   )
+})
+
+test("a site over the host's file limits fails the build check", () => {
+  const files = (count, size = 10) =>
+    Array.from({ length: count }, (_, i) => ({ path: `f${i}`, size }))
+  assert.deepEqual(hostLimitErrors('dist', files(20_000)), [])
+  assert.match(hostLimitErrors('dist', files(20_001)).join(), /20,001 files/)
+  assert.match(
+    hostLimitErrors('dist-tmpl', [{ path: 'big.webp', size: 25 * 1024 * 1024 + 1 }]).join(),
+    /big\.webp is over 25 MiB/,
+  )
+})
+
+test('a template-site build keeps template files out of the main site', () => {
+  const site = { ...report([]), templateSite: 'https://tmpl.gladoffice.org/' }
+  assert.deepEqual(checkModuleGraph(site), [])
+  site.modules['assets/poster.js'] = ['packages/templates/templates/poster.json']
+  assert.match(checkModuleGraph(site).join(), /bundled with a template site/)
 })

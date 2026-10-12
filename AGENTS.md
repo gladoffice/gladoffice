@@ -20,9 +20,10 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   the code. Acceptance criteria in the specs are phrased as test names.
 - **KISS, reuse, delete.** Prefer an existing module to a new one. Delete code,
   dependencies and files as soon as nothing uses them.
-- **No third-party requests at runtime.** Fonts, OCR data and templates are served
-  from our own origin. The only outgoing requests are the user's own AI provider,
-  and only after they configure a key and press Send.
+- **No third-party requests at runtime.** Fonts and OCR data are served from our own
+  origin; templates from our own domain (the template site `tmpl.gladoffice.org`,
+  `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
+  own AI provider, and only after they configure a key and press Send.
 - **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
   first line. Files from GenOffice stay Apache-2.0 and, once changed, say `Modified by
 GladOffice.` after their SPDX line (one short sentence, the same everywhere). A file
@@ -68,6 +69,16 @@ End-to-end tests run against a preview on **port 4174**, never the user's 4173:
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwright.config.ts \
   --project=chromium --timeout 60000 --max-failures 3
 ```
+
+- The template-site mode (`docs/spec/architecture.md` → Templates) needs its own
+  build and a second server on port 4175:
+
+  ```bash
+  GLADOFFICE_TEMPLATES_URL=http://127.0.0.1:4175/ bun run build:web
+  node tools/serve-static.mjs dist-tmpl 4175 &
+  GLADOFFICE_TEST_TEMPLATES_URL=http://127.0.0.1:4175/ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 \
+    bunx playwright test -c e2e/web/playwright.config.ts e2e/web/template-site.spec.ts
+  ```
 
 - Keep runs short: `--max-failures`, one project first, then the other engines.
 - On this Linux box `/tmp` is a tmpfs with per-user quotas; long runs can fail when

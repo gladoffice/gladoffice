@@ -211,14 +211,16 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
   and the files the shell prefetches for it (`editors`, as in `editor-preload.json`:
   the first-open files plus the lazy parts a first offline use needs).
 - **Service worker.** It precaches the shell, caches editor chunks after first use, and
-  never caches AI traffic. "Update ready · Reload" is offered only when a newer worker
+  never caches AI traffic. The only cross-origin responses it keeps are the template
+  site's (Templates, below). "Update ready · Reload" is offered only when a newer worker
   waits behind the one already in control; a first install is never an update, even
   when the browser (WebKit) reports the new worker as both waiting and controlling
   (`apps/web/tests/service-worker.test.ts`). The worker registers on `load`, or at once
   when the page finished loading before the shell asked (`registers the worker at once
 when the page finished loading before the call`). The PWA manifest makes GladOffice
   installable and registers file handlers for its formats.
-- **Cloudflare Pages (free plan) limits:**
+- **Cloudflare Pages (free plan) limits, per project** (the main site and each
+  template site is its own project):
   - at most 20,000 files;
   - at most 25 MiB per file;
   - `_headers` sets the CSP, COOP/COEP where needed, and long cache lifetimes for hashed
@@ -226,12 +228,58 @@ when the page finished loading before the call`). The PWA manifest makes GladOff
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
 
-  The build fails if either limit is exceeded (`check-web-build`).
+  `check-web-build` fails when `dist` or `dist-tmpl` exceeds either limit
+  (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
+build check`).
 
 - **Fonts.** GladOffice fonts are self-hosted and served from our origin; device fonts make
   no request. One catalogue, loader and picker serve every editor
   ([fonts.md](fonts.md)). A family is loaded when it is first used.
-- **Large data.** Templates are stored one JSON file each, with a compact search index.
+- **Templates** (decided 2026-10-13). Thousands of templates and their pictures would
+  push the main site past the file limit, so the deployed build serves them from a
+  template site on a subdomain of our own domain, `https://tmpl.gladoffice.org/`:
+  - `bun run build:web` with `GLADOFFICE_TEMPLATES_URL` set writes the template site to
+    `dist-tmpl/`: `<id>.json` for every template, `img/<name>` for every picture and a
+    `_headers` file (`Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy:
+same-site`, `Cache-Control: no-cache`). Templates are public data. The main site's
+    CSP adds the template origin to `img-src`; `connect-src` already allows `https:`.
+    The template JSON files and pictures are then not in `dist` at all.
+  - Without the variable (development, tests, the CLI, the desktop app) the templates
+    are bundled into `dist` as before, loaded with `import()`. Only the deploy build sets
+    it; if it is forgotten, `check-web-build` fails on the main site's file count.
+  - The catalogue (`index.json`) and the search data stay in the main site: the gallery
+    lists and searches without touching the template site. `loadTemplate` fetches
+    `<site><id>.json` and points `asset:` pictures at `<site>img/<name>`. Opening a
+    template inlines its pictures as data URLs (`inlineTemplateImages`), so documents,
+    exports and saves never refer to the template site; gallery previews load pictures
+    by URL with `crossorigin="anonymous"`.
+  - The service worker answers template-site requests from an unversioned cache,
+    `gladoffice-templates`, and refreshes it from the network (stale-while-revalidate), so
+    a template opened once opens again offline and across releases. It keeps only
+    successful CORS responses. It fetches each URL afresh, with no credentials and none
+    of the page's headers, so the request never needs a CORS preflight, which a static
+    host does not answer.
+  - Deploy the template site before the main site: a new id in the main site's
+    catalogue must already exist there. The template site only grows; a template removed
+    from the catalogue stays on it for at least one release, for clients still on the
+    previous version.
+  - Each template site is one Cloudflare Pages project and holds at most 20,000 files,
+    about 8,000 templates with their pictures. When it is full, a second site
+    (`tmpl2.gladoffice.org`) takes new templates: the catalogue then records each
+    template's site, and existing templates never move.
+  - Local runs: `node tools/serve-static.mjs dist-tmpl 4175` serves the template site
+    with its `_headers`; `127.0.0.1:4174` and `127.0.0.1:4175` are two origins of one
+    site, as `gladoffice.org` and `tmpl.gladoffice.org` are. A Cloudflare preview URL
+    (`*.pages.dev`) is another site, so `same-site` does not hold there.
+  - Acceptance (`e2e/web/template-site.spec.ts`, run with `GLADOFFICE_TEST_TEMPLATES_URL`):
+    `the template site serves templates and pictures to the main site`,
+    `gallery previews and opened templates load their pictures from the template site`,
+    `a deck from the template site exports to PowerPoint with its pictures`,
+    `a template opened once opens again offline`,
+    `a template missing from the template site says it could not open`. Unit:
+    `loads a template and its pictures from the template site`
+    (`packages/templates/src/template-site.test.ts`) and `apps/web/tests/template-site.test.ts`.
+- **Large data.** The template catalogue has a compact search index.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 
 ## Desktop (phase 10)

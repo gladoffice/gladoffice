@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/architecture.md, Templates: what the build writes for the template site.
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { headersForPath, parseStaticHeaders } from '../config/static-headers'
+import { allowTemplateImages, templateSiteBase, writeTemplateSite } from '../config/template-site'
+
+describe('template site build', () => {
+  it('ends the template site address with one slash', () => {
+    expect(templateSiteBase('https://tmpl.gladoffice.org')).toBe('https://tmpl.gladoffice.org/')
+    expect(templateSiteBase('https://tmpl.gladoffice.org//')).toBe('https://tmpl.gladoffice.org/')
+    expect(templateSiteBase('http://127.0.0.1:4175/')).toBe('http://127.0.0.1:4175/')
+  })
+
+  it('lets the main site show pictures from the template origin only', () => {
+    const csp = "default-src 'self'; img-src 'self' data: blob:; media-src 'self'"
+    expect(allowTemplateImages(csp, 'https://tmpl.gladoffice.org/')).toBe(
+      "default-src 'self'; img-src 'self' data: blob: https://tmpl.gladoffice.org; media-src 'self'",
+    )
+    expect(() => allowTemplateImages("default-src 'self'", 'https://tmpl.gladoffice.org/')).toThrow()
+  })
+
+  it('writes every template, every picture and public headers', () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const pkg = join(root, 'templates')
+    mkdirSync(join(pkg, 'templates'), { recursive: true })
+    mkdirSync(join(pkg, 'assets', 'img'), { recursive: true })
+    writeFileSync(join(pkg, 'templates', 'a.json'), '{}')
+    writeFileSync(join(pkg, 'templates', 'b.json'), '{}')
+    writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
+    const out = join(root, 'dist-tmpl')
+    expect(writeTemplateSite(pkg, out)).toBe(4)
+    expect(readdirSync(out).sort()).toEqual(['_headers', 'a.json', 'b.json', 'img'])
+    const headers = headersForPath(
+      parseStaticHeaders(readFileSync(join(out, '_headers'), 'utf8')),
+      '/a.json',
+    )
+    expect(headers['Access-Control-Allow-Origin']).toBe('*')
+    expect(headers['Cross-Origin-Resource-Policy']).toBe('same-site')
+  })
+})

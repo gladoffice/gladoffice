@@ -1,0 +1,48 @@
+// SPDX-License-Identifier: Apache-2.0
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
+/**
+ * The template site (docs/spec/architecture.md, Templates): every template JSON and
+ * its pictures, served from a subdomain of our own domain so the main site stays
+ * under the host's file limit. Public data: any page may read it (CORS), and the
+ * main site's COEP accepts it (CORP same-site).
+ */
+export const TEMPLATE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
+/*
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: same-site
+  X-Content-Type-Options: nosniff
+  Cache-Control: no-cache
+`
+
+/** `url` with exactly one trailing slash, so relative names resolve under it. */
+export function templateSiteBase(url: string): string {
+  return new URL(url).href.replace(/\/*$/, '/')
+}
+
+/** Writes `<id>.json` for every template and `img/<name>` for every picture. */
+export function writeTemplateSite(templatesPackage: string, outDir: string): number {
+  rmSync(outDir, { recursive: true, force: true })
+  mkdirSync(resolve(outDir, 'img'), { recursive: true })
+  let files = 0
+  for (const name of readdirSync(resolve(templatesPackage, 'templates')))
+    if (name.endsWith('.json')) {
+      cpSync(resolve(templatesPackage, 'templates', name), resolve(outDir, name))
+      files++
+    }
+  for (const name of readdirSync(resolve(templatesPackage, 'assets', 'img'))) {
+    cpSync(resolve(templatesPackage, 'assets', 'img', name), resolve(outDir, 'img', name))
+    files++
+  }
+  writeFileSync(resolve(outDir, '_headers'), TEMPLATE_SITE_HEADERS)
+  return files + 1
+}
+
+/** The main site's headers with the template site allowed as an image source. */
+export function allowTemplateImages(headers: string, base: string): string {
+  const origin = new URL(base).origin
+  const next = headers.replace(/(img-src [^;]*)/, `$1 ${origin}`)
+  if (next === headers) throw new Error('The main _headers has no img-src to extend.')
+  return next
+}

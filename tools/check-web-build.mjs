@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-import { readFileSync, existsSync } from 'node:fs'
-import { resolve, dirname } from 'node:path'
+import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { resolve, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const banned =
@@ -12,6 +12,32 @@ const editorCode =
 
 /** quality.md (Budgets): Sheets first-open JavaScript and CSS, the engine WASM excluded. */
 export const SHEETS_FIRST_OPEN_BROTLI = 1792 * 1024
+
+/** Cloudflare Pages, per project (quality.md, Budgets) */
+const HOST_FILES = 20_000
+const HOST_FILE_BYTES = 25 * 1024 * 1024
+// template content, which a build with a template site must leave out of dist
+const templateContent = /packages\/templates\/(?:templates|assets\/img)\//
+
+/** Errors for a deployed site (`files`: every path and size) over the host's limits. */
+export function hostLimitErrors(site, files) {
+  const errors = []
+  if (files.length > HOST_FILES)
+    errors.push(
+      `${site} has ${files.length.toLocaleString('en')} files, over ${HOST_FILES.toLocaleString('en')}.`,
+    )
+  for (const file of files)
+    if (file.size > HOST_FILE_BYTES) errors.push(`${site}/${file.path} is over 25 MiB.`)
+  return errors
+}
+
+function siteFiles(root) {
+  const walk = (directory) =>
+    readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? walk(resolve(directory, entry.name)) : [resolve(directory, entry.name)],
+    )
+  return walk(root).map((path) => ({ path: relative(root, path), size: statSync(path).size }))
+}
 
 /** The module graph rules of quality.md (Budgets) for an gladoffice-build.json report. */
 export function checkModuleGraph(report) {
@@ -29,8 +55,11 @@ export function checkModuleGraph(report) {
       )
   }
   for (const [chunk, modules] of Object.entries(report.modules)) {
-    for (const id of modules)
+    for (const id of modules) {
       if (banned.test(id)) errors.push(`${chunk} contains forbidden module ${id}`)
+      if (report.templateSite && templateContent.test(id.replaceAll('\\', '/')))
+        errors.push(`${chunk} has template content ${id}, bundled with a template site`)
+    }
   }
   for (const initial of report.initialJavaScript) {
     for (const id of report.modules[initial.file] ?? [])
@@ -83,6 +112,15 @@ function main() {
   ])
     if (!worker.includes(requirement))
       errors.push(`Service worker cache allowlist guard missing: ${requirement}`)
+  errors.push(...hostLimitErrors('dist', siteFiles(dist)))
+  if (report.templateSite) {
+    const site = resolve(dist, '..', 'dist-tmpl')
+    if (!existsSync(resolve(site, '_headers')))
+      errors.push('Missing template site dist-tmpl/_headers')
+    else errors.push(...hostLimitErrors('dist-tmpl', siteFiles(site)))
+    if (!worker.includes("'gladoffice-templates'"))
+      errors.push('Service worker has no template cache for the template site')
+  }
   if (errors.length) {
     console.error(errors.join('\n'))
     process.exitCode = 1

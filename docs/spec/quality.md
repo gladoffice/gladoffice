@@ -58,8 +58,12 @@
   prefetches them (`editors.sheets`, the same list as `editor-preload.json`). Checked by
   `tools/check-web-build.mjs`; acceptance:
   `Sheets first open stays within its Brotli budget`.
-- Static output must fit Cloudflare Pages: no more than 20,000 files and no file over
-  25 MiB.
+- Static output must fit Cloudflare Pages, per project: no more than 20,000 files and no
+  file over 25 MiB, for the main site (`dist`) and the template site (`dist-tmpl`).
+  Checked by `tools/check-web-build.mjs`. The default E2E run uses a build with bundled
+  templates; the deployed template-site mode is covered by `e2e/web/template-site.spec.ts`
+  and by any suite run against a build with `GLADOFFICE_TEMPLATES_URL`
+  (`docs/spec/architecture.md`, Templates).
 - Lighthouse desktop on `/`: performance 95 or higher, and accessibility 100.
 - CI checks the paint and Lighthouse budgets with `tools/check-web-performance.mjs` on
   its Lighthouse report (`tools/tests/check-web-performance.test.mjs`), and the
