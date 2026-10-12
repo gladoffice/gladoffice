@@ -405,7 +405,6 @@
         "@gladoffice/pdf-text": "*",
         "@gladoffice/ui": "*",
         "svelte": "^5.57.2",
-        "woff2-encoder": "2.0.0",
       },
       "devDependencies": {
         "@sveltejs/vite-plugin-svelte": "^6.2.4",
@@ -415,6 +414,7 @@
         "typescript": "^5.9.3",
         "vite": "^7.3.7",
         "vitest": "^4.1.11",
+        "woff2-encoder": "2.0.0",
       },
     },
     "packages/html2docx": {
