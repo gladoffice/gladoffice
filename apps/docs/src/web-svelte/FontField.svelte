@@ -108,7 +108,7 @@
   {#if open}
     <!-- the dialogs wrap a field in its <label>: a click on a picker row (not a control)
          would otherwise also click the field and close the picker -->
-    <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="gs-dd-pop font-field-pop"
       id={`${id}-picker`}
