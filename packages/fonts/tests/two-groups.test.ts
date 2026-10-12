@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// docs/spec/fonts.md, Two groups
+import { cleanup, fireEvent, render } from '@testing-library/svelte'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import FontPicker from '../src/FontPicker.svelte'
+import { resetDeviceFonts } from '../src/device'
+
+/** The machine has these fonts: `local()` finds them by any of their names. */
+function installed(...names: string[]) {
+  const loads: string[] = []
+  class FakeFontFace {
+    constructor(
+      _family: string,
+      private src: string,
+    ) {}
+    load() {
+      loads.push(this.src)
+      return names.some((n) => this.src === `local(${JSON.stringify(n)})`)
+        ? Promise.resolve(this)
+        : Promise.reject(new Error('not installed'))
+    }
+  }
+  vi.stubGlobal('FontFace', FakeFontFace)
+  return loads
+}
+
+function localFontAccess(query: () => Promise<unknown[]>) {
+  const spy = vi.fn(query)
+  Object.defineProperty(window, 'queryLocalFonts', { value: spy, configurable: true })
+  return spy
+}
+
+const groups = () =>
+  [...document.querySelectorAll('[data-font-group]')].map((g) => g.getAttribute('data-font-group'))
+const familiesIn = (group: string) =>
+  [...document.querySelectorAll(`[role="option"][data-group="${group}"]`)].map((o) =>
+    o.getAttribute('data-font-family'),
+  )
+const listAllRow = () => document.querySelector<HTMLElement>('[data-font-list-all]')
+
+const settle = () =>
+  vi.waitFor(() => expect(familiesIn('device').length).toBeGreaterThan(0), { timeout: 2000 })
+
+beforeEach(() => resetDeviceFonts())
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  Reflect.deleteProperty(window, 'queryLocalFonts')
+})
+
+describe('two groups', () => {
+  it("every editor's font picker lists device fonts and GladOffice fonts in the same groups", async () => {
+    installed('Arial', 'Georgia')
+    render(FontPicker, { value: 'Inter', onPick: () => {} })
+    await settle()
+    expect(groups()).toEqual(['device', 'gladoffice'])
+    expect(familiesIn('device')).toEqual(['Arial', 'Georgia'])
+    expect(familiesIn('gladoffice')[0]).toBe('Inter')
+    const listbox = document.querySelector('[role="listbox"]')!
+    expect(listbox.getAttribute('aria-label')).toBe('Font family')
+    // a device row previews its own face; the current font is the selected option
+    const arial = document.querySelector<HTMLElement>('[data-font-family="Arial"] .name')!
+    expect(arial.style.fontFamily).toContain('Arial')
+    expect(
+      document.querySelector('[data-font-family="Inter"]')!.getAttribute('aria-selected'),
+    ).toBe('true')
+    // the search filters both groups
+    const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    await fireEvent.input(search, { target: { value: 'ar' } })
+    expect(familiesIn('device')).toEqual(['Arial'])
+    expect(familiesIn('gladoffice').every((f) => f!.toLowerCase().includes('ar'))).toBe(true)
+  })
+
+  it('common device fonts are found without a permission prompt', async () => {
+    const loads = installed('Calibri', 'Times New Roman')
+    const query = localFontAccess(async () => [])
+    render(FontPicker, { value: 'Inter', onPick: () => {} })
+    await settle()
+    expect(familiesIn('device')).toEqual(['Calibri', 'Times New Roman'])
+    expect(query).not.toHaveBeenCalled()
+    // the probe is FontFace(local()) over the common Office and system families
+    expect(loads).toContain('local("Calibri")')
+    expect(loads).toContain('local("Segoe UI")')
+  })
+
+  it('device font enumeration asks only from its own click and asks again after a denial', async () => {
+    installed('Arial')
+    const denied = new DOMException('denied', 'NotAllowedError')
+    const query = localFontAccess(async () => [])
+    query.mockRejectedValueOnce(denied).mockResolvedValueOnce([
+      { family: 'Zebra Sans', style: 'Regular', fullName: 'Zebra Sans', postscriptName: 'Zebra' },
+      { family: 'Arial', style: 'Regular', fullName: 'Arial', postscriptName: 'ArialMT' },
+    ])
+    const picked = vi.fn()
+    render(FontPicker, { value: 'Inter', onPick: picked })
+    await settle()
+    expect(query).not.toHaveBeenCalled()
+
+    await fireEvent.click(listAllRow()!)
+    expect(query).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(listAllRow()).not.toBeNull())
+    expect(familiesIn('device')).toEqual(['Arial'])
+
+    // the denial was not remembered: the row asks again
+    await fireEvent.click(listAllRow()!)
+    expect(query).toHaveBeenCalledTimes(2)
+    await vi.waitFor(() => expect(familiesIn('device')).toEqual(['Arial', 'Zebra Sans']))
+    expect(listAllRow()).toBeNull()
+    expect(picked).not.toHaveBeenCalled()
+  })
+
+  it('a browser without Local Font Access hides the enumeration row and keeps the probed fonts', async () => {
+    installed('Verdana')
+    render(FontPicker, { value: 'Inter', onPick: () => {} })
+    await settle()
+    expect(familiesIn('device')).toEqual(['Verdana'])
+    expect(listAllRow()).toBeNull()
+  })
+
+  it('the font the document uses is listed even when neither group has it', async () => {
+    installed('Arial')
+    const picked = vi.fn()
+    render(FontPicker, {
+      value: 'Mystery Grotesk',
+      documentFamilies: ['Other Doc Font', 'Arial', 'Inter', 'sans-serif'],
+      onPick: picked,
+      height: 100_000,
+    })
+    await settle()
+    expect(groups()).toEqual(['device', 'gladoffice', 'document'])
+    expect(familiesIn('document')).toEqual(['Other Doc Font', 'Mystery Grotesk'])
+    const current = document.querySelector('[data-font-family="Mystery Grotesk"]')!
+    expect(current.getAttribute('aria-selected')).toBe('true')
+    expect(current.getAttribute('title')).toBe('Not available on this device')
+    // an GladOffice or installed family is listed in its own group, not again
+    expect(familiesIn('document')).not.toContain('Inter')
+    expect(familiesIn('device')).toEqual(['Arial'])
+  })
+
+  it('the keyboard moves through the options and picks one', async () => {
+    installed('Arial')
+    const picked = vi.fn()
+    render(FontPicker, { value: 'Inter', onPick: picked })
+    await settle()
+    const search = document.querySelector<HTMLInputElement>('input[role="combobox"]')!
+    expect(document.activeElement).toBe(search)
+    await fireEvent.keyDown(search, { key: 'ArrowDown' })
+    const active = search.getAttribute('aria-activedescendant')!
+    expect(document.getElementById(active)!.getAttribute('data-font-family')).toBe('Arial')
+    await fireEvent.keyDown(search, { key: 'ArrowDown' })
+    await fireEvent.keyDown(search, { key: 'Enter' })
+    expect(picked).toHaveBeenCalledWith('Inter')
+  })
+})

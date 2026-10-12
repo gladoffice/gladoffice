@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { FONT_PICKER_STRINGS } from '@gladoffice/fonts'
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
 import { en } from './en'
@@ -30,6 +31,8 @@ const sources = sourceFiles(SRC).map((file) => ({ file, text: readFileSync(file,
 
 function usedKeys(): Map<string, string> {
   const keys = new Map<string, string>()
+  // the shared font picker (@gladoffice/fonts) is translated with the editor's t()
+  for (const key of FONT_PICKER_STRINGS) keys.set(key, '@gladoffice/fonts FontPicker')
   const call = /\bt\(\s*'((?:\\.|[^'])*)'\s*[,)]/g
   for (const { file, text } of sources) {
     for (const m of text.matchAll(call)) {

@@ -219,13 +219,10 @@ describe('design panels', () => {
     button('Font family')!.click()
     flushSync()
     const search = document.body.querySelector<HTMLInputElement>('input[placeholder^="Search"]')!
-    // the virtual list's inner box is as tall as all matching rows
+    // the virtual list's box is as tall as all matching rows
     const listHeight = () =>
       Number.parseFloat(
-        search
-          .closest('.oab-pop, [class*="shadow"]')!
-          .querySelector<HTMLElement>('.oab-scroll > div[style*="position: relative"]')!.style
-          .height,
+        document.getElementById(search.getAttribute('aria-controls')!)!.style.height,
       )
     const all = listHeight()
     search.value = 'noto serif'
@@ -233,8 +230,8 @@ describe('design panels', () => {
     flushSync()
     expect(listHeight()).toBeLessThan(all)
     expect(listHeight()).toBeGreaterThan(0)
-    const first = [...document.body.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
-      /noto serif/i.test(b.textContent ?? ''),
+    const first = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].find((o) =>
+      /noto serif/i.test(o.textContent ?? ''),
     )!
     first.click()
     flushSync()

@@ -121,6 +121,7 @@ export default tseslint.config(
     ...config,
     files: [
       'packages/artboard/**/*.svelte',
+      'packages/fonts/**/*.svelte',
       'apps/sheets/**/*.svelte',
       'apps/docs/**/*.svelte',
       'apps/pdf/**/*.svelte',
@@ -130,6 +131,7 @@ export default tseslint.config(
   {
     files: [
       'packages/artboard/**/*.svelte',
+      'packages/fonts/**/*.svelte',
       'apps/sheets/**/*.svelte',
       'apps/docs/**/*.svelte',
       'apps/pdf/**/*.svelte',

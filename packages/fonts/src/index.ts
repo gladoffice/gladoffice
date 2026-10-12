@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * One font system for every editor (docs/spec/fonts.md): the GladOffice fonts (catalogue,
- * loader), the fonts on the user's device, and the font bytes PDF writers embed.
+ * loader), the fonts on the user's device, and the font bytes PDF writers embed. The
+ * shared picker is `@gladoffice/fonts/FontPicker.svelte`.
  */
 export {
   FEATURED_FONTS,
@@ -30,3 +31,11 @@ export {
 } from './loader'
 export * from './device'
 export { sfntBytes, type SfntFace, type SfntRefusal, type SfntResult } from './sfnt-bytes'
+export {
+  FONT_PICKER_STRINGS,
+  GROUP_LABELS,
+  pickerRows,
+  type FontGroup,
+  type PickerInput,
+  type PickerRow,
+} from './picker'

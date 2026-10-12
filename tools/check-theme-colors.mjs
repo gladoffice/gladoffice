@@ -31,7 +31,8 @@ const ENGINES = [
   'font-metrics',
   'zip-gate',
 ]
-const SKIP = new RegExp(`^packages/(?:${ENGINES.join('|')})/|/fonts/|/vendor/`)
+// font asset folders, but not the @gladoffice/fonts sources (its picker is chrome)
+const SKIP = new RegExp(`^packages/(?:${ENGINES.join('|')})/|/fonts/(?!src/)|/vendor/`)
 
 /** Files whose raw colors are intended, with the reason. */
 const ALLOWED = new Map([

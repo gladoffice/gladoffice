@@ -1,10 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { ChevronDown } from 'lucide'
+  import FontPicker from '@gladoffice/fonts/FontPicker.svelte'
+  import { documentFamilies } from '../../fonts/loader'
   import { t } from '../../i18n'
+  import { locale } from '../../i18n/locale.svelte'
+  import { editor } from '../../store/editorStore.svelte'
   import Icon from '../ui/Icon.svelte'
   import Popover from '../ui/Popover.svelte'
-  import FontList from './FontList.svelte'
 
   let { value, onChange }: { value: string; onChange: (family: string) => void } = $props()
 </script>
@@ -23,8 +26,13 @@
     </button>
   {/snippet}
   {#snippet children(close)}
-    <FontList
+    <!-- the shared picker: device fonts, GladOffice fonts with Design's filters, the document's others -->
+    <FontPicker
       {value}
+      {t}
+      lang={locale.current}
+      documentFamilies={[...documentFamilies(editor.doc)]}
+      filters
       onPick={(family) => {
         onChange(family)
         close()

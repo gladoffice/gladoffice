@@ -1320,4 +1320,16 @@ export default {
   Ink: 'Dakwat',
   'Screen Recording': 'Rakaman Skrin',
   '{kind}: {effect}': '{kind}: {effect}',
+  // ── fonts: English until translated (shared font picker, docs/spec/fonts.md)
+  'On this device': 'On this device',
+  'GladOffice fonts': 'GladOffice fonts',
+  'In this document': 'In this document',
+  'Show all fonts on this device': 'Show all fonts on this device',
+  'Not available on this device': 'Not available on this device',
+  'Song / Mincho': 'Song / Mincho',
+  'Hei / Gothic': 'Hei / Gothic',
+  'Kai / Regular script': 'Kai / Regular script',
+  Rounded: 'Rounded',
+  Calligraphy: 'Calligraphy',
+  Decorative: 'Decorative',
 } satisfies Record<MessageKey, string>

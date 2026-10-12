@@ -6,6 +6,7 @@
  */
 import { layoutElements, layoutsOf } from './layouts/layouts'
 import { flushSync, mount, unmount } from 'svelte'
+import '@gladoffice/ui/tokens.css'
 import './styles.css'
 import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gladoffice/platform'
 import Editor from './Editor.svelte'
