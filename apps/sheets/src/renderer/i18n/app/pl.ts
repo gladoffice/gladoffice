@@ -589,6 +589,8 @@ export const pl = {
   appNotePrevTitle: 'Przejdź do poprzedniego komentarza',
   appNoteNextTitle: 'Przejdź do następnego komentarza',
   appShowCommentsTitle: 'Przypnij/odepnij dymek komentarza zaznaczonej komórki',
+  appNumberStoredAsTextNote:
+    'Wartość w tej komórce jest zapisana jako tekst — w formułach nie będzie traktowana jako liczba.',
   appStructuralShiftBlocked:
     'Wykres lub tabela w tym arkuszu jest zakotwiczona w zmienianych wierszach/kolumnach; nie można ich przesunąć, zmiana strukturalna nie została zapisana. Cofnij ją (⌘Z) i zapisz ponownie.',
   appChartUpdated: 'Zaktualizowano wykres.',

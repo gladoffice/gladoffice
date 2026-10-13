@@ -570,6 +570,8 @@ export const ko = {
   appNotePrevTitle: '이전 메모로 이동',
   appNoteNextTitle: '다음 메모로 이동',
   appShowCommentsTitle: '선택한 셀의 메모 풍선 고정/고정 해제',
+  appNumberStoredAsTextNote:
+    '이 셀의 값은 텍스트로 저장되어 있습니다 — 수식에서 숫자로 처리되지 않습니다.',
   appStructuralShiftBlocked:
     '이 시트의 차트나 표가 해당 행/열에 고정되어 있어 이동할 수 없으며, 구조 변경은 저장되지 않았습니다. 실행 취소(⌘Z) 후 다시 저장하세요.',
   // Floating objects / chart editing

@@ -598,6 +598,8 @@ export const it = {
   appNotePrevTitle: 'Vai al commento precedente',
   appNoteNextTitle: 'Vai al commento successivo',
   appShowCommentsTitle: 'Fissa/sblocca il fumetto del commento della cella selezionata',
+  appNumberStoredAsTextNote:
+    'Il valore in questa cella è memorizzato come testo — nelle formule non verrà trattato come numero.',
   appStructuralShiftBlocked:
     'Un grafico o una tabella in questo foglio è ancorato alle righe/colonne interessate; non possono spostarsi e la modifica strutturale non è stata salvata. Annullala (⌘Z) e salva di nuovo.',
   appChartUpdated: 'Grafico aggiornato.',

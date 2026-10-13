@@ -501,6 +501,7 @@ export const zh = {
   appNotePrevTitle: '跳到上一条批注',
   appNoteNextTitle: '跳到下一条批注',
   appShowCommentsTitle: '固定/取消固定所选单元格的批注气泡',
+  appNumberStoredAsTextNote: '此单元格中的值以文本形式存储——在公式中不会被当作数字处理。',
   appStructuralShiftBlocked:
     '此工作表上有图表或表格锚定在受影响的行/列上,无法平移,结构改动没有保存。请撤销该改动(⌘Z)后重新保存。',
   // Floating objects / chart editing

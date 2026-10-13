@@ -555,8 +555,10 @@ export const vi = {
   appNotePrevTitle: 'Nhảy tới nhận xét trước',
   appNoteNextTitle: 'Nhảy tới nhận xét tiếp theo',
   appShowCommentsTitle: 'Ghim/bỏ ghim bong bóng nhận xét của ô đã chọn',
+  appNumberStoredAsTextNote:
+    'Giá trị trong ô này được lưu dưới dạng văn bản — nó sẽ không được coi là số trong công thức.',
   appStructuralShiftBlocked:
-    'Một biểu đồ hoặc bảng trên trang tính này được neo vào các hàng/cột bị ảnh hưởng, nên chúng không thể dịch chuyển; thay đổi cấu trúc chưa được lưu. Hãy hoàn tác (Cmd+Z) và lưu lại.',
+    'Một biểu đồ hoặc bảng trên trang tính này được neo vào các hàng/cột bị ảnh hưởng, nên chúng không thể dịch chuyển; thay đổi cấu trúc chưa được lưu. Hãy hoàn tác (⌘Z) và lưu lại.',
   appChartUpdated: 'Đã cập nhật biểu đồ.',
   appChartNotEditable: 'Biểu đồ này không thể chỉnh sửa.',
   appChartEditRecorded: 'Đã ghi lại chỉnh sửa biểu đồ — lưu bằng ⌘S.',

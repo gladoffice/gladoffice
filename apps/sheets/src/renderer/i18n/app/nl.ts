@@ -595,6 +595,8 @@ export const nl = {
   appNotePrevTitle: 'Naar de vorige opmerking springen',
   appNoteNextTitle: 'Naar de volgende opmerking springen',
   appShowCommentsTitle: 'De opmerkingsballon van de geselecteerde cel vastzetten/losmaken',
+  appNumberStoredAsTextNote:
+    'De waarde in deze cel is opgeslagen als tekst — in formules wordt deze niet als getal behandeld.',
   appStructuralShiftBlocked:
     'Een grafiek of tabel op dit blad is verankerd aan de betrokken rijen/kolommen; ze kunnen niet verschuiven en de structuurwijziging is niet opgeslagen. Maak deze ongedaan (⌘Z) en sla opnieuw op.',
   appChartUpdated: 'Grafiek bijgewerkt.',

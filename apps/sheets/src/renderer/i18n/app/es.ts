@@ -600,6 +600,8 @@ export const es = {
   appNotePrevTitle: 'Ir al comentario anterior',
   appNoteNextTitle: 'Ir al comentario siguiente',
   appShowCommentsTitle: 'Fijar o soltar el globo de comentario de la celda seleccionada',
+  appNumberStoredAsTextNote:
+    'El valor de esta celda está almacenado como texto — no se tratará como número en las fórmulas.',
   appStructuralShiftBlocked:
     'Un gráfico o tabla de esta hoja está anclado a las filas/columnas afectadas; no se pueden desplazar y el cambio estructural no se guardó. Deshágalo (⌘Z) y vuelva a guardar.',
   appChartUpdated: 'Gráfico actualizado.',

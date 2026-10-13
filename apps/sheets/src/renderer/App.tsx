@@ -1214,8 +1214,11 @@ export function App({
     // Excel shows no invalid-data marker until Circle Invalid Data is run.
     const dataValidationMarkerDisposable = installInvalidDataMarkerSuppression(runtime)
     // Univer's own UI (rule-management panels, dialogs) follows the app
-    // language instead of hard-coded English.
+    // language instead of hard-coded English, also when it changes live.
     void applyUniverLocale(runtime, getLang())
+    const stopUniverLanguage = window.desktopApi.onLanguageChanged(
+      (next) => void applyUniverLocale(runtime, next),
+    )
     // Rule-management panels show what each rule actually does: list options /
     // source range, CF formula text, ⚠ on #REF! dead rules.
     const ruleDetailDisposable = installRuleDetail(runtime)
@@ -2391,6 +2394,7 @@ export function App({
       dataValidationChromeDisposable.dispose()
       dataValidationMarkerDisposable.dispose()
       ruleDetailDisposable()
+      stopUniverLanguage()
       lazyFindDisposable.dispose()
       replaceAutoSearchDisposable.dispose()
       findRevealed.unsubscribe()

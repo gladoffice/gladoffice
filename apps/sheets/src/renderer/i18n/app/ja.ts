@@ -597,6 +597,8 @@ export const ja = {
   appNotePrevTitle: '前のコメントへ移動',
   appNoteNextTitle: '次のコメントへ移動',
   appShowCommentsTitle: '選択セルのコメント吹き出しを固定/固定解除',
+  appNumberStoredAsTextNote:
+    'このセルの値は文字列として保存されています — 数式では数値として扱われません。',
   appStructuralShiftBlocked:
     'このシートのグラフやテーブルが対象の行/列に固定されているため移動できず、構造変更は保存されませんでした。元に戻して(⌘Z)から再度保存してください。',
   // Floating objects / chart editing

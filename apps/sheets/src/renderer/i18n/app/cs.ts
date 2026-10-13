@@ -567,8 +567,10 @@ export const cs = {
   appNotePrevTitle: 'Přejít na předchozí komentář',
   appNoteNextTitle: 'Přejít na další komentář',
   appShowCommentsTitle: 'Připnout/odepnout bublinu komentáře vybrané buňky',
+  appNumberStoredAsTextNote:
+    'Hodnota v této buňce je uložena jako text — ve vzorcích se nebude považovat za číslo.',
   appStructuralShiftBlocked:
-    'Graf nebo tabulka na tomto listu je ukotvena k dotčeným řádkům/sloupcům, takže je nelze posunout; strukturální změna nebyla uložena. Vraťte ji zpět (Cmd+Z) a uložte znovu.',
+    'Graf nebo tabulka na tomto listu je ukotvena k dotčeným řádkům/sloupcům, takže je nelze posunout; strukturální změna nebyla uložena. Vraťte ji zpět (⌘Z) a uložte znovu.',
   appChartUpdated: 'Graf aktualizován.',
   appChartNotEditable: 'Tento graf nelze upravovat.',
   appChartEditRecorded: 'Úprava grafu zaznamenána — uložte pomocí ⌘S.',

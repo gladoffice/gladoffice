@@ -620,6 +620,8 @@ export const fr = {
   appNotePrevTitle: 'Aller au commentaire précédent',
   appNoteNextTitle: 'Aller au commentaire suivant',
   appShowCommentsTitle: 'Épingler/détacher la bulle de commentaire de la cellule sélectionnée',
+  appNumberStoredAsTextNote:
+    'La valeur de cette cellule est stockée sous forme de texte — elle ne sera pas traitée comme un nombre dans les formules.',
   appStructuralShiftBlocked:
     "Un graphique ou un tableau de cette feuille est ancré aux lignes/colonnes concernées : impossible de les décaler, la modification structurelle n'a pas été enregistrée. Annulez-la (⌘Z) puis réenregistrez.",
   appChartUpdated: 'Graphique mis à jour.',

@@ -518,6 +518,7 @@ export const he = {
   appNotePrevTitle: 'מעבר להערה הקודמת',
   appNoteNextTitle: 'מעבר להערה הבאה',
   appShowCommentsTitle: 'הצמדה/ביטול הצמדה של בועת ההערה בתא שנבחר',
+  appNumberStoredAsTextNote: 'הערך בתא זה מאוחסן כטקסט — הוא לא יטופל כמספר בנוסחאות.',
   appStructuralShiftBlocked:
     'תרשים או טבלה בגיליון זה מעוגנים לשורות/עמודות המושפעות ולכן אי אפשר להזיזן; השינוי המבני לא נשמר. בטלו אותו (⌘Z) ושמרו שוב.',
   appChartUpdated: 'התרשים עודכן.',

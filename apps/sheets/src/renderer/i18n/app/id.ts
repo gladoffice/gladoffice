@@ -566,6 +566,8 @@ export const id = {
   appNotePrevTitle: 'Lompat ke komentar sebelumnya',
   appNoteNextTitle: 'Lompat ke komentar berikutnya',
   appShowCommentsTitle: 'Sematkan/lepas sematan balon komentar sel yang dipilih',
+  appNumberStoredAsTextNote:
+    'Nilai di sel ini disimpan sebagai teks — nilai ini tidak akan diperlakukan sebagai angka dalam rumus.',
   appStructuralShiftBlocked:
     'Bagan atau tabel di sheet ini tertaut ke baris/kolom yang terdampak sehingga tidak bisa digeser; perubahan struktur tidak disimpan. Urungkan (⌘Z) lalu simpan lagi.',
   appChartUpdated: 'Bagan diperbarui.',

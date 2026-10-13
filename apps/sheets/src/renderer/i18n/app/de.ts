@@ -606,6 +606,8 @@ export const de = {
   appNotePrevTitle: 'Zum vorherigen Kommentar springen',
   appNoteNextTitle: 'Zum nächsten Kommentar springen',
   appShowCommentsTitle: 'Kommentar-Sprechblase der ausgewählten Zelle anheften/lösen',
+  appNumberStoredAsTextNote:
+    'Der Wert in dieser Zelle ist als Text gespeichert — er wird in Formeln nicht als Zahl behandelt.',
   appStructuralShiftBlocked:
     'Ein Diagramm oder eine Tabelle auf diesem Blatt ist an den betroffenen Zeilen/Spalten verankert; sie können nicht verschoben werden, die Strukturänderung wurde nicht gespeichert. Machen Sie sie rückgängig (⌘Z) und speichern Sie erneut.',
   appChartUpdated: 'Diagramm aktualisiert.',

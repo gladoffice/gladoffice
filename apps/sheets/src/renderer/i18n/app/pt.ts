@@ -601,6 +601,8 @@ export const pt = {
   appNotePrevTitle: 'Ir para o comentário anterior',
   appNoteNextTitle: 'Ir para o próximo comentário',
   appShowCommentsTitle: 'Fixar/desafixar o balão de comentário da célula selecionada',
+  appNumberStoredAsTextNote:
+    'O valor desta célula está armazenado como texto — ele não será tratado como número nas fórmulas.',
   appStructuralShiftBlocked:
     'Um gráfico ou tabela nesta planilha está ancorado às linhas/colunas afetadas; não é possível deslocá-las e a alteração estrutural não foi salva. Desfaça (⌘Z) e salve novamente.',
   appChartUpdated: 'Gráfico atualizado.',

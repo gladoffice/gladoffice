@@ -493,6 +493,7 @@ export const zhTW = {
   appNotePrevTitle: '跳到上一則註解',
   appNoteNextTitle: '跳到下一則註解',
   appShowCommentsTitle: '固定/取消固定所選儲存格的註解氣泡',
+  appNumberStoredAsTextNote: '此儲存格中的值以文字形式儲存——在公式中不會被視為數字。',
   appStructuralShiftBlocked:
     '此工作表上有圖表或表格錨定在受影響的列/欄上,無法平移,結構變更沒有儲存。請復原該變更(⌘Z)後重新儲存。',
   appChartUpdated: '圖表已更新。',

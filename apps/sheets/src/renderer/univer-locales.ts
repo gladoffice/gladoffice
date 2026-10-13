@@ -8,6 +8,8 @@
  */
 import { LocaleService, LocaleType, mergeLocales, type ILocales } from '@univerjs/core'
 
+import type { Lang } from '@gladoffice/i18n'
+import { translateSheets } from './i18n/strings'
 import type { UniverRuntime } from './univer-state'
 
 type LocalePack = Record<string, unknown>
@@ -228,22 +230,24 @@ const UNIVER_LOCALES: Record<
   },
 }
 
-const NUMBER_AS_TEXT_MESSAGE =
-  'The value in this cell is stored as text — it will not be treated as a number in formulas.'
-
 /**
  * Both "number stored as text" alerts title themselves "Error" (and sheets-ui
  * 0.25.1 references info keys no pack ships). Title with the numfmt pack's
  * localized "Number stored as text"; spread the namespaces because mergeLocales
  * merges shallowly.
  */
-export function numberAsTextAlertLocale(pack: LocalePack): LocalePack {
+export function numberAsTextAlertLocale(pack: LocalePack, lang: Lang = 'en'): LocalePack {
   const ns = (name: string) => (pack[name] ?? {}) as Record<string, unknown>
   const info = (name: string) => (ns(name).info ?? {}) as Record<string, string>
   const title = info('sheets-numfmt-ui').forceStringInfo ?? 'Number stored as text'
   const patched = (name: string) => ({
     ...ns(name),
-    info: { ...info(name), error: title, forceStringInfo: NUMBER_AS_TEXT_MESSAGE },
+    // the explanation in the app's own language (the packs have none worth showing)
+    info: {
+      ...info(name),
+      error: title,
+      forceStringInfo: translateSheets(lang, 'appNumberStoredAsTextNote'),
+    },
   })
   return { 'sheets-ui': patched('sheets-ui'), 'sheets-numfmt-ui': patched('sheets-numfmt-ui') }
 }
@@ -272,14 +276,27 @@ export function univerLocaleFor(lang: string): LocaleType | null {
   return UNIVER_LOCALES[lang]?.type ?? null
 }
 
+/** the latest switch per runtime: a slower pack load never overrides a later choice */
+const latestSwitch = new WeakMap<UniverRuntime, number>()
+
+/**
+ * Switch Univer's own UI to `lang`. English, and a language Univer has no pack for,
+ * use the English packs loaded at boot (createUniver), patched the same way.
+ */
 export async function applyUniverLocale(runtime: UniverRuntime, lang: string): Promise<void> {
-  const entry = UNIVER_LOCALES[lang]
-  if (!entry) return
-  const packs = (await entry.load()).map((mod) => mod.default)
-  const merged = mergeLocales(...packs) as LocalePack
-  Object.assign(merged, numberAsTextAlertLocale(merged))
-  Object.assign(merged, insertRowsBelowLocale(merged))
+  const turn = (latestSwitch.get(runtime) ?? 0) + 1
+  latestSwitch.set(runtime, turn)
   const localeService = runtime.univer.__getInjector().get(LocaleService)
+  const entry = UNIVER_LOCALES[lang]
+  if (!entry) {
+    localeService.setLocale(LocaleType.EN_US)
+    return
+  }
+  const packs = (await entry.load()).map((mod) => mod.default)
+  if (latestSwitch.get(runtime) !== turn) return
+  const merged = mergeLocales(...packs) as LocalePack
+  Object.assign(merged, numberAsTextAlertLocale(merged, lang as Lang))
+  Object.assign(merged, insertRowsBelowLocale(merged))
   localeService.load({ [entry.type]: merged } as unknown as ILocales)
   localeService.setLocale(entry.type)
 }

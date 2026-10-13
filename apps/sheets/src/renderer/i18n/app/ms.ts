@@ -567,6 +567,8 @@ export const ms = {
   appNotePrevTitle: 'Lompat ke komen sebelumnya',
   appNoteNextTitle: 'Lompat ke komen seterusnya',
   appShowCommentsTitle: 'Semat/nyahsemat belon komen sel yang dipilih',
+  appNumberStoredAsTextNote:
+    'Nilai dalam sel ini disimpan sebagai teks — ia tidak akan dianggap sebagai nombor dalam formula.',
   appStructuralShiftBlocked:
     'Carta atau jadual pada helaian ini berlabuh pada baris/lajur terjejas, jadi tidak boleh dianjak; perubahan struktur tidak disimpan. Buat asal (⌘Z) dan simpan semula.',
   appChartUpdated: 'Carta dikemas kini.',

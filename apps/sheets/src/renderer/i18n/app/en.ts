@@ -550,8 +550,10 @@ export const en = {
   appNotePrevTitle: 'Jump to the previous comment',
   appNoteNextTitle: 'Jump to the next comment',
   appShowCommentsTitle: "Pin/unpin the selected cell's comment bubble",
+  appNumberStoredAsTextNote:
+    'The value in this cell is stored as text — it will not be treated as a number in formulas.',
   appStructuralShiftBlocked:
-    "A chart or table on this sheet is anchored to the affected rows/columns, so they can't shift; the structural change was not saved. Undo it (Cmd+Z) and save again.",
+    "A chart or table on this sheet is anchored to the affected rows/columns, so they can't shift; the structural change was not saved. Undo it (⌘Z) and save again.",
   appChartUpdated: 'Chart updated.',
   appChartNotEditable: 'This chart is not editable.',
   appChartEditRecorded: 'Chart edit recorded — save with ⌘S.',
