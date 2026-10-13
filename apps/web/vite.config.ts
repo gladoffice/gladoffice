@@ -20,6 +20,7 @@ import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
 import { allowTemplateImages, templateSiteBase, writeTemplateSite } from './config/template-site'
+import { serviceWorkerSource } from './config/service-worker'
 // The PDF editor brings its own React Compiler, Tailwind and engine resolution.
 import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
 
@@ -507,111 +508,6 @@ function staticOutput(): Plugin {
       }
     },
   }
-}
-
-function serviceWorkerSource(
-  version: string,
-  shellFiles: string[],
-  assets: string[],
-  templates = '',
-): string {
-  return `// SPDX-License-Identifier: Apache-2.0
-// Generated from the exact build graph. No user documents, API requests, tokens,
-// or URLs with query parameters are ever cached; the only cross-origin responses
-// cached are the public template site's (docs/spec/architecture.md, Templates).
-const VERSION = ${JSON.stringify(version)};
-const SHELL_CACHE = 'gladoffice-shell-' + VERSION;
-const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
-// Not versioned: templates opened once stay available offline across releases.
-const TEMPLATE_CACHE = 'gladoffice-templates';
-const TEMPLATES = ${JSON.stringify(templates)};
-const SCOPE = new URL(self.registration.scope);
-const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
-const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
-let warned = false;
-async function warnCacheUnavailable() {
-  if (warned) return;
-  warned = true;
-  try {
-    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of clients) client.postMessage({ type: 'OFFLINE_CACHE_UNAVAILABLE' });
-  } catch { /* Reporting cannot break an otherwise usable online editor. */ }
-}
-// Stale-while-revalidate: a cached template answers at once (offline too) and the
-// network refreshes it. Only successful CORS responses are kept, never opaque ones.
-// A fresh request by URL carries none of the page's headers, so it never needs a
-// CORS preflight, which a static host does not answer.
-function fromTemplateSite(event) {
-  const request = event.request.url;
-  const cache = caches.open(TEMPLATE_CACHE).catch(() => { void warnCacheUnavailable(); });
-  let stored = Promise.resolve();
-  const network = fetch(request, { mode: 'cors', credentials: 'omit' }).then(response => {
-    if (response.ok && response.type === 'cors') {
-      const copy = response.clone();
-      stored = cache.then(open => open && open.put(request, copy)).catch(() => warnCacheUnavailable());
-    }
-    return response;
-  });
-  event.waitUntil(network.then(() => stored, () => {}));
-  event.respondWith(cache.then(open => open && open.match(request)).catch(() => undefined).then(cached => cached || network));
-}
-self.addEventListener('install', event => event.waitUntil(caches.open(SHELL_CACHE).then(cache => cache.addAll(SHELL)).catch(async error => { await warnCacheUnavailable(); throw error; })));
-self.addEventListener('activate', event => event.waitUntil((async () => {
-  await self.clients.claim();
-  // Keep one prior release for other open suite windows that still reference
-  // its hashed lazy chunks. No user document data lives in these caches.
-  const names = await caches.keys();
-  const versions = [...new Set(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name)).map(name => name.replace(/^gladoffice-(?:shell|assets)-/, '')))];
-  const previous = versions.filter(version => version !== VERSION).at(-1);
-  await Promise.all(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith(VERSION) && (!previous || !name.endsWith(previous))).map(name => caches.delete(name)));
-})()));
-self.addEventListener('message', event => {
-  if (event.data?.type === 'APPLY_UPDATE') self.skipWaiting();
-});
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  const url = new URL(request.url);
-  // Request URLs keep the fragment, so a reload of the hash-routed shell
-  // (e.g. /#/home) must still match the scope and cached asset URLs.
-  url.hash = '';
-  if (TEMPLATES && request.method === 'GET' && !url.search && url.href.startsWith(TEMPLATES)) {
-    fromTemplateSite(event);
-    return;
-  }
-  if (request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
-  if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {
-    // Serve the shell version installed with this worker immediately. Mixing a
-    // fresh network HTML file with an older asset allowlist breaks offline use.
-    // Browser worker-update checks still discover and offer each new release.
-    event.respondWith((async () => {
-      try {
-        const cache = await caches.open(SHELL_CACHE);
-        const page = new URL(url.pathname.endsWith('/editor.html') ? 'editor.html' : 'index.html', SCOPE).href;
-        const cached = await cache.match(page);
-        if (cached) return cached;
-      } catch { await warnCacheUnavailable(); }
-      return fetch(request);
-    })());
-    return;
-  }
-  if (!ALLOWED.has(url.href)) return;
-  event.respondWith((async () => {
-    let assets;
-    try {
-      const shell = await caches.open(SHELL_CACHE);
-      assets = await caches.open(ASSET_CACHE);
-      const cached = await shell.match(request) || await assets.match(request);
-      if (cached) return cached;
-    } catch { await warnCacheUnavailable(); }
-    const response = await fetch(request);
-    if (response.ok && response.type === 'basic' && assets) {
-      try { await assets.put(request, response.clone()); }
-      catch { await warnCacheUnavailable(); }
-    }
-    return response;
-  })());
-});
-`
 }
 
 export default defineConfig({

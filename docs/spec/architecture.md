@@ -215,7 +215,12 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
   the first-open files plus the lazy parts a first offline use needs).
 - **Service worker.** It precaches the shell, caches editor chunks after first use, and
   never caches AI traffic. The only cross-origin responses it keeps are the template
-  site's (Templates, below). "Update ready · Reload" is offered only when a newer worker
+  site's (Templates, below). A new worker keeps the previous release's caches, and a
+  window still on that release gets its hashed `assets/` and `pdfjs/` files from them,
+  offline too; nothing is stored for another release (`apps/web/config/service-worker.ts`;
+  `apps/web/tests/service-worker-cache.test.ts`: `serves an older window its release's
+lazy chunks from the kept cache`, `never stores a chunk of another release, and leaves
+documents and queries alone`). "Update ready · Reload" is offered only when a newer worker
   waits behind the one already in control; a first install is never an update, even
   when the browser (WebKit) reports the new worker as both waiting and controlling
   (`apps/web/tests/service-worker.test.ts`). The worker registers on `load`, or at once
