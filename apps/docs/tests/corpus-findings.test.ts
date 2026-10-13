@@ -201,6 +201,26 @@ describe('docx corpus findings', () => {
     expect(wText(xml)).toBe('QZXVDue: Pick a the date')
   })
 
+  // tdf170516_drawingBeforePlainText.docx: typing beside a control in a table cell rewrote
+  // the whole table, which drops what the table model does not hold
+  it('typing beside an inline content control in a table cell keeps the table as written', async () => {
+    const { editor, save } = await open(
+      '<w:tbl><w:tblGrid><w:gridCol w:w="4508"/></w:tblGrid><w:tr><w:tc>' +
+        `<w:p>${DATE_SDT}</w:p></w:tc></w:tr></w:tbl><w:p/>`,
+    )
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isTextblock && node.textContent.includes('Pick')) at = pos + 1
+      return at < 0
+    })
+    editor.view.dispatch(editor.state.tr.insertText('QZXV', at))
+    const { xml } = await save()
+    editor.destroy()
+    expect(xml).toContain('<w:gridCol w:w="4508"/>')
+    expect(xml).toContain('<w:alias w:val="Date"/>')
+    expect(wText(xml)).toContain('QZXV')
+  })
+
   // tdf169101_datePicker.docx again: a right-aligned tab to the margin came back as a plain tab
   it('an edited paragraph keeps its positional tab', async () => {
     const PTAB = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'

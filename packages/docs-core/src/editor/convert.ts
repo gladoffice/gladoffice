@@ -1192,6 +1192,9 @@ export function tableStructureSignature(table: PmNode): string {
   })
 }
 
+/** marks the cell text patch writes itself: they never force a table rewrite */
+const PATCHED_MARKS = new Set(['inlineSdt', 'docPtab'])
+
 function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
   const styles: string[] = []
   for (const node of content ?? []) {
@@ -1200,6 +1203,7 @@ function inlineFormattingSignature(content: PmNode[] | undefined): string[] {
       node.type === 'text'
         ? JSON.stringify(
             [...(node.marks ?? [])]
+              .filter((mark) => !PATCHED_MARKS.has(mark.type))
               .sort((a, b) => a.type.localeCompare(b.type))
               .map((mark) => [mark.type, mark.attrs ?? null]),
           )
