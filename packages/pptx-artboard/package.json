@@ -7,7 +7,8 @@
   "description": "PPTX import and export for the artboard editor (Slides), through pptx-engine and pptx-render",
   "exports": {
     ".": "./src/index.ts",
-    "./chart": "./src/chart.ts"
+    "./chart": "./src/chart.ts",
+    "./embedded-fonts": "./src/embedded-fonts.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

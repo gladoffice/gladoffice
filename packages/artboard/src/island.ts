@@ -55,16 +55,23 @@ async function loadPicture(src: string): Promise<Picture> {
 
 /** A .pptx as a deck; metafiles are drawn by the Docs engine's converter. */
 async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
-  const [{ importPptx }, { pptxSaver }, { unavailableFamilies }, { registerDeckFonts }] =
-    await Promise.all([
-      import('@gladoffice/pptx-artboard'),
-      import('./pptx/pptxSaver'),
-      import('./fonts/loader'),
-      import('./fonts/deck-fonts'),
-    ])
+  const [
+    { importPptx },
+    { pptxSaver },
+    { unavailableFamilies },
+    { registerDeckFonts },
+    { decodeFontsOffPage },
+  ] = await Promise.all([
+    import('@gladoffice/pptx-artboard'),
+    import('./pptx/pptxSaver'),
+    import('./fonts/loader'),
+    import('./fonts/deck-fonts'),
+    import('./pptx/decodeFonts'),
+  ])
   const { doc, report, source, fonts } = await importPptx(bytes, {
     name,
     rasterize: rasterizeMetafile,
+    decodeFonts: decodeFontsOffPage(),
   })
   // the deck's own fonts, before anything draws (and before the missing-font list)
   await registerDeckFonts(fonts)

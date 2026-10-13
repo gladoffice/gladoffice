@@ -49,6 +49,13 @@ faces does not add them to the artboard model or embed them in a fresh export.
 MTX support has the version and resource boundaries documented in its own
 specification.
 
+A large compressed (MTX) face takes seconds to decode, and an editor frame shares the
+tab's thread. So the import takes an optional `decodeFonts`, which receives the faces as
+stored and returns the decoded ones; Slides passes one that decodes in a worker
+(`packages/artboard/src/pptx/decodeFonts.ts`) and on the page where there is none or it
+fails. The stored bytes are copied to the worker, never transferred, because they may
+share the package's buffer.
+
 **Drawing with them** (`packages/artboard/src/fonts/deck-fonts.ts`): when the new
 Slides opens a deck, each returned face is registered from its bytes with the
 browser's `FontFace` API under the deck's family name, bold and italic as their own
@@ -77,6 +84,9 @@ embedded face as part of the page picture, not as PDF text.
 - `bad font relationships do not discard other embedded faces`
 - `a presentation without embedded fonts returns an empty font list`
 - `font families decode numeric XML character references once`
+- `import hands the stored embedded fonts to a supplied decoder, off the import thread`
+- `decodes in a worker and leaves the stored bytes usable`
+- `decodes on the page without a worker, or when the worker fails`
 - `font relationships use the exact Transitional or Strict vocabulary`
 - `embedded font extraction leaves an unchanged package byte-identical`
 

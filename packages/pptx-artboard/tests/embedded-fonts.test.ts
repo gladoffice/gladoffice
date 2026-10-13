@@ -355,6 +355,32 @@ describe('PPTX embedded font import', () => {
     for (const font of fonts) expectReconstructedFont(font.bytes)
   })
 
+  it('import hands the stored embedded fonts to a supplied decoder, off the import thread', async () => {
+    const received: { family: string; bold: boolean; compressed: boolean }[] = []
+    const { fonts } = await importPptx(
+      await presentation([
+        { family: 'Embedded MTX', style: 'bold', data: eot(compressedFont(), { flags: 0x4 }) },
+      ]),
+      {
+        decodeFonts: async (files) => {
+          for (const file of files)
+            received.push({
+              family: file.family,
+              bold: file.bold,
+              compressed: decodeEmbeddedFont(file.bytes) !== null && file.bytes.length > 0,
+            })
+          return files.flatMap((file) => {
+            const bytes = decodeEmbeddedFont(file.bytes)
+            return bytes ? [{ ...file, bytes }] : []
+          })
+        },
+      },
+    )
+    expect(received).toEqual([{ family: 'Embedded MTX', bold: true, compressed: true }])
+    expect(fonts).toHaveLength(1)
+    expectReconstructedFont(fonts[0]!.bytes)
+  })
+
   it.each(['uncompressed', 'MTX with XOR'])(
     'embedded font extraction leaves an unchanged package byte-identical (%s)',
     async (kind) => {

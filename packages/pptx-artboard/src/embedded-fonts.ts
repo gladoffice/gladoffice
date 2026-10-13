@@ -129,8 +129,8 @@ function node(value: unknown): Record<string, unknown> {
     : {}
 }
 
-/** Decode declared faces independently so one bad font cannot hide the others. */
-export function readEmbeddedFonts(archive: PackageArchive): EmbeddedFont[] {
+/** The declared faces with their font parts as stored (EOT or sfnt, not yet decoded). */
+export function readEmbeddedFontFiles(archive: PackageArchive): EmbeddedFont[] {
   const xml = archive.readText(PRESENTATION)
   if (!xml) return []
   let entries: unknown
@@ -159,15 +159,25 @@ export function readEmbeddedFonts(archive: PackageArchive): EmbeddedFont[] {
         continue
       const path = partPath(PRESENTATION, rel.target)
       const bytes = path ? archive.readBytes(path) : null
-      const decoded = bytes ? decodeEmbeddedFont(bytes) : null
-      if (decoded)
+      if (bytes)
         fonts.push({
           family,
           bold: style === 'bold' || style === 'boldItalic',
           italic: style === 'italic' || style === 'boldItalic',
-          bytes: decoded,
+          bytes,
         })
     }
   }
   return fonts
 }
+
+/** Decode each face independently so one bad font cannot hide the others. */
+export function decodeEmbeddedFonts(files: EmbeddedFont[]): EmbeddedFont[] {
+  return files.flatMap((file) => {
+    const bytes = decodeEmbeddedFont(file.bytes)
+    return bytes ? [{ ...file, bytes }] : []
+  })
+}
+
+export const readEmbeddedFonts = (archive: PackageArchive): EmbeddedFont[] =>
+  decodeEmbeddedFonts(readEmbeddedFontFiles(archive))

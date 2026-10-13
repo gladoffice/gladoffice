@@ -106,7 +106,7 @@ import { EMU_PER_PX } from './units'
 import { partPath } from './part-path'
 import { readComments, type CommentRef } from './comments'
 import { pictureRecolor } from './recolor'
-import { readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
+import { readEmbeddedFontFiles, readEmbeddedFonts, type EmbeddedFont } from './embedded-fonts'
 import { readTheme } from './theme'
 
 export interface ImportReportItem {
@@ -151,6 +151,11 @@ export interface ImportOptions {
   rasterize?: (bytes: Uint8Array, ext: string) => Promise<string | null>
   /** font metrics for text layout (vertical anchors); heuristic metrics without it */
   metrics?: FontMetricsProvider
+  /**
+   * Decodes the embedded fonts as stored (`decodeEmbeddedFonts`), for example in a
+   * worker: a large compressed font takes seconds. Without it they decode here.
+   */
+  decodeFonts?: (files: EmbeddedFont[]) => Promise<EmbeddedFont[]>
 }
 
 const MIME: Record<string, string> = {
@@ -1671,6 +1676,8 @@ export async function importPptx(
     doc,
     report: { compat: compatReasons(opened), items: [...report.values()] },
     source,
-    fonts: readEmbeddedFonts(archive),
+    fonts: opts.decodeFonts
+      ? await opts.decodeFonts(readEmbeddedFontFiles(archive))
+      : readEmbeddedFonts(archive),
   }
 }
