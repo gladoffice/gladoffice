@@ -11,7 +11,7 @@ Ten custom WOFF2 files were renamed and their family/PostScript/name/CFF brandin
 
 ## GladOffice logo
 
-`apps/web/public/gladoffice-logo.svg` (horizontal) and `gladoffice-logo-v.svg` (vertical) are the GladOffice logo, optimized with svgo 4.1.0 (pixel-identical to the originals at 710 px wide). `favicon.svg` is the emblem alone, cropped square from the same artwork. The header inlines the horizontal logo with its wordmark in the current text colour. No license is stated for the logo here; it is the project's own mark.
+`apps/web/public/gladoffice-logo.svg` (horizontal) and `gladoffice-logo-v.svg` (vertical) are the GladOffice logo, optimized with svgo 4.1.0 (pixel-identical to the originals at 710 px wide). `favicon.svg` is the emblem alone, cropped square from the same artwork. The header inlines the horizontal logo with its wordmark in the current text colour. All variants now use the owner's `#1257C5` blue palette with brighter highlights and deeper folded faces; the PWA PNGs and desktop PNG/ICO/ICNS icons are rendered from the updated favicon. No license is stated for the logo here; it is the project's own mark.
 
 ## Web shell editor tiles
 

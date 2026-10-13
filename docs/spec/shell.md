@@ -9,7 +9,8 @@ editor's document area.
 
 From the start of the line to the end:
 
-- the GladOffice logo, which goes to Home;
+- the GladOffice logo, which goes to Home; its ribbon uses `#1257C5` blue with bright
+  highlights and deep folded faces, shared by the favicon and installed app icons;
 - the open tabs;
 - the connection state, shown only when offline;
 - the language menu;
