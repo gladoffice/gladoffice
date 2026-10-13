@@ -1,0 +1,69 @@
+{
+  "common": "Landscape 3:2 composition. Place the main subject in the right 60% of the frame and keep the left 40% calm and low in detail (wall, sky, tabletop or plain ground) so text can sit there. Leave enough margin around the subject that it survives a centered square crop. Every listed element of the subject must be present and recognizable. No text, letters, numbers, signatures, seals, watermarks, logos or brand marks anywhere. No people and no human faces. Not in the style of any specific living artist, and not a copy of any existing artwork.",
+  "output": {
+    "generate": "1536x1024",
+    "quality": "high",
+    "webp": {
+      "width": 1200,
+      "maxBytes": 120000
+    },
+    "thumb": {
+      "width": 600,
+      "maxBytes": 50000
+    },
+    "archive": "原图 PNG 存在 git 忽略的 stimuli/originals/，M9 经 Tom 同意后上传到 GitHub Release；不进 git 历史，也不放进网站"
+  },
+  "themes": [
+    {
+      "id": "still",
+      "name": {
+        "zh": "静物",
+        "en": "Still life"
+      },
+      "prompt": "A still life on a tabletop: a round ceramic teapot, two small cups, a halved citrus fruit, a short vase with a few wild flowers, and a closed book.",
+      "required": {
+        "zh": [
+          "圆肚陶茶壶",
+          "两只小杯",
+          "切开的柑橘",
+          "插着几枝野花的矮瓶",
+          "一本合上的书"
+        ],
+        "en": [
+          "round ceramic teapot",
+          "two small cups",
+          "halved citrus fruit",
+          "short vase with wild flowers",
+          "closed book"
+        ]
+      }
+    },
+    {
+      "id": "scene",
+      "name": {
+        "zh": "场景",
+        "en": "Scene"
+      },
+      "prompt": "An outdoor scene: a winding path leads to a small house with a simple roof, one large tree stands beside the house, a low wall or fence runs along the path, and open sky with a few clouds rises above distant hills or a horizon line.",
+      "required": {
+        "zh": [
+          "蜿蜒小路",
+          "带简单屋顶的小房子",
+          "房子旁一棵大树",
+          "沿路的矮墙或篱笆",
+          "天空和几朵云",
+          "远处的山丘或地平线"
+        ],
+        "en": [
+          "winding path",
+          "small house with a simple roof",
+          "one large tree beside the house",
+          "low wall or fence",
+          "sky with a few clouds",
+          "distant hills or horizon"
+        ]
+      },
+      "adaptRule": "在类型世界里（赛博朋克、恐怖、蒸汽波等）这些元素可以被重新诠释，但每一样都必须仍然认得出来。"
+    }
+  ]
+}

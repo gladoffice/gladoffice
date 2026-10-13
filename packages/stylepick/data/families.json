@@ -1,0 +1,107 @@
+[
+  {
+    "id": "photo",
+    "name": {
+      "zh": "摄影",
+      "en": "Photography"
+    }
+  },
+  {
+    "id": "painting",
+    "name": {
+      "zh": "绘画",
+      "en": "Painting"
+    }
+  },
+  {
+    "id": "drawing",
+    "name": {
+      "zh": "线描与手绘",
+      "en": "Drawing"
+    }
+  },
+  {
+    "id": "print",
+    "name": {
+      "zh": "版画与印刷",
+      "en": "Printmaking"
+    }
+  },
+  {
+    "id": "craft",
+    "name": {
+      "zh": "纸与手工",
+      "en": "Paper and craft"
+    }
+  },
+  {
+    "id": "digital",
+    "name": {
+      "zh": "数字",
+      "en": "Digital"
+    }
+  },
+  {
+    "id": "art-movement",
+    "name": {
+      "zh": "美术流派",
+      "en": "Art movements"
+    }
+  },
+  {
+    "id": "east-asian",
+    "name": {
+      "zh": "东亚传统",
+      "en": "East Asian traditions"
+    }
+  },
+  {
+    "id": "world-folk",
+    "name": {
+      "zh": "世界各地传统与民间艺术",
+      "en": "World folk traditions"
+    }
+  },
+  {
+    "id": "design",
+    "name": {
+      "zh": "设计流派",
+      "en": "Design movements"
+    }
+  },
+  {
+    "id": "animation",
+    "name": {
+      "zh": "动画、漫画与游戏",
+      "en": "Animation, comics and games"
+    }
+  },
+  {
+    "id": "genre",
+    "name": {
+      "zh": "类型美学与亚文化",
+      "en": "Genre aesthetics and subcultures"
+    }
+  },
+  {
+    "id": "literature",
+    "name": {
+      "zh": "文学流派",
+      "en": "Literary movements"
+    }
+  },
+  {
+    "id": "profession",
+    "name": {
+      "zh": "职业与行业惯例",
+      "en": "Professions and industry conventions"
+    }
+  },
+  {
+    "id": "world-contemporary",
+    "name": {
+      "zh": "世界各地当代视觉",
+      "en": "Contemporary visual cultures"
+    }
+  }
+]

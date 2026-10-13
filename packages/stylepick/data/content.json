@@ -1,0 +1,227 @@
+{
+  "note": "全部虚构，不用真实品牌、名人或作品名。中文的数字、标点和货币按中文习惯排，英文按英文习惯排。doc 格式的正文段落由主 agent 每套写约 150 字（中英各一），Tom 过目。",
+  "sets": [
+    {
+      "id": "lifestyle",
+      "zh": "活动与生活方式",
+      "brand": {
+        "zh": "半日",
+        "en": "Half Day"
+      },
+      "about": "周末下午的手作课",
+      "title": {
+        "zh": "把周六下午留给慢慢做的事",
+        "en": "Give Saturday afternoon to something slow"
+      },
+      "subtitle": {
+        "zh": "陶艺、木刻、读书会和城市散步。每周六 14:00–18:00，每场 24 人。",
+        "en": "Pottery, woodcut, reading circles and city walks. Saturdays 2–6 pm, 24 places each."
+      },
+      "buttons": {
+        "zh": [
+          "预约本周",
+          "看看往期"
+        ],
+        "en": [
+          "Book this week",
+          "See past sessions"
+        ]
+      },
+      "nav": {
+        "zh": [
+          "课程",
+          "地点",
+          "往期",
+          "关于"
+        ],
+        "en": [
+          "Classes",
+          "Venues",
+          "Archive",
+          "About"
+        ]
+      },
+      "card": {
+        "zh": {
+          "title": "木刻入门",
+          "meta": "11 月 14 日，剩 6 个名额"
+        },
+        "en": {
+          "title": "Intro to woodcut",
+          "meta": "Nov 14, 6 places left"
+        }
+      },
+      "list": {
+        "zh": [
+          "陶艺拉坯",
+          "植物拓印",
+          "手工装订",
+          "夜间写生",
+          "城市散步",
+          "布料扎染",
+          "茶与香料",
+          "短篇读书会"
+        ],
+        "en": [
+          "Wheel throwing",
+          "Plant printing",
+          "Bookbinding",
+          "Night sketching",
+          "City walk",
+          "Tie-dye",
+          "Tea and spices",
+          "Short-story circle"
+        ]
+      },
+      "listMeta": "每条配一个 2026 年 11–12 月的日期"
+    },
+    {
+      "id": "product",
+      "zh": "产品与工具",
+      "brand": {
+        "zh": "圆角账本",
+        "en": "Roundsum"
+      },
+      "about": "家庭记账 App",
+      "title": {
+        "zh": "家里的每一笔钱，一眼看清",
+        "en": "Every household expense, at a glance"
+      },
+      "subtitle": {
+        "zh": "自动归类、共享账本、月底提醒。两个人一起记也不会乱。",
+        "en": "Automatic categories, shared ledgers and month-end reminders. Easy to run as a couple."
+      },
+      "buttons": {
+        "zh": [
+          "免费试用 30 天",
+          "看看怎么用"
+        ],
+        "en": [
+          "Try free for 30 days",
+          "See how it works"
+        ]
+      },
+      "nav": {
+        "zh": [
+          "功能",
+          "价格",
+          "下载",
+          "帮助"
+        ],
+        "en": [
+          "Features",
+          "Pricing",
+          "Download",
+          "Help"
+        ]
+      },
+      "card": {
+        "zh": {
+          "title": "本月已用 6,420 元",
+          "meta": "比上月少 8%"
+        },
+        "en": {
+          "title": "Spent this month: €1,240",
+          "meta": "8% less than last month"
+        }
+      },
+      "list": {
+        "zh": [
+          "买菜",
+          "房租",
+          "交通",
+          "水电",
+          "外出吃饭",
+          "孩子",
+          "宠物",
+          "订阅"
+        ],
+        "en": [
+          "Groceries",
+          "Rent",
+          "Transport",
+          "Utilities",
+          "Eating out",
+          "Kids",
+          "Pets",
+          "Subscriptions"
+        ]
+      },
+      "listMeta": "每条配一个金额"
+    },
+    {
+      "id": "culture",
+      "zh": "机构、文化与知识",
+      "brand": {
+        "zh": "河岸城市博物馆",
+        "en": "Riverside City Museum"
+      },
+      "about": "城市博物馆特展",
+      "title": {
+        "zh": "水的城市：两百年的桥与码头",
+        "en": "City of Water: two centuries of bridges and docks"
+      },
+      "subtitle": {
+        "zh": "地图、模型和 300 件居民捐赠的老物件。2026 年 11 月 6 日至 2027 年 3 月 28 日。",
+        "en": "Maps, models and 300 objects donated by residents. 6 Nov 2026 to 28 Mar 2027."
+      },
+      "buttons": {
+        "zh": [
+          "预订参观",
+          "展览导览"
+        ],
+        "en": [
+          "Book a visit",
+          "Exhibition guide"
+        ]
+      },
+      "nav": {
+        "zh": [
+          "展览",
+          "参观",
+          "学习",
+          "关于"
+        ],
+        "en": [
+          "Exhibitions",
+          "Visit",
+          "Learn",
+          "About"
+        ]
+      },
+      "card": {
+        "zh": {
+          "title": "周四夜场",
+          "meta": "每周四开放至 21:00"
+        },
+        "en": {
+          "title": "Late Thursdays",
+          "meta": "Open until 9 pm every Thursday"
+        }
+      },
+      "list": {
+        "zh": [
+          "策展人讲座",
+          "亲子导览",
+          "码头步行",
+          "老地图工作坊",
+          "口述史录音",
+          "模型修复开放日",
+          "学校团体",
+          "无障碍参观"
+        ],
+        "en": [
+          "Curator talk",
+          "Family tour",
+          "Dock walk",
+          "Old-maps workshop",
+          "Oral history recording",
+          "Model restoration open day",
+          "School groups",
+          "Accessible visits"
+        ]
+      },
+      "listMeta": "每条配一个日期"
+    }
+  ]
+}

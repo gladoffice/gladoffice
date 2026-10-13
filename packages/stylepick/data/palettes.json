@@ -1,0 +1,4822 @@
+{
+  "categories": [
+    {
+      "id": "nature",
+      "name": {
+        "zh": "季节与自然",
+        "en": "Seasons and nature"
+      }
+    },
+    {
+      "id": "light",
+      "name": {
+        "zh": "天光与时辰",
+        "en": "Light and time of day"
+      }
+    },
+    {
+      "id": "chinese",
+      "name": {
+        "zh": "中国传统色",
+        "en": "Chinese traditional colors"
+      }
+    },
+    {
+      "id": "east-asia",
+      "name": {
+        "zh": "日本与东亚",
+        "en": "Japan and East Asia"
+      }
+    },
+    {
+      "id": "world",
+      "name": {
+        "zh": "世界各地",
+        "en": "Around the world"
+      }
+    },
+    {
+      "id": "era",
+      "name": {
+        "zh": "年代",
+        "en": "Eras"
+      }
+    },
+    {
+      "id": "art",
+      "name": {
+        "zh": "艺术流派",
+        "en": "Art movements"
+      }
+    },
+    {
+      "id": "material",
+      "name": {
+        "zh": "材质",
+        "en": "Materials"
+      }
+    },
+    {
+      "id": "food",
+      "name": {
+        "zh": "食物与饮品",
+        "en": "Food and drink"
+      }
+    },
+    {
+      "id": "mood",
+      "name": {
+        "zh": "情绪",
+        "en": "Moods"
+      }
+    },
+    {
+      "id": "playful",
+      "name": {
+        "zh": "童趣与玩具",
+        "en": "Playful and toys"
+      }
+    },
+    {
+      "id": "dark",
+      "name": {
+        "zh": "暗黑与怪诞",
+        "en": "Dark and grotesque"
+      }
+    },
+    {
+      "id": "future",
+      "name": {
+        "zh": "科技与未来",
+        "en": "Technology and future"
+      }
+    },
+    {
+      "id": "limited",
+      "name": {
+        "zh": "单色与限色",
+        "en": "Monochrome and limited inks"
+      }
+    }
+  ],
+  "palettes": [
+    {
+      "id": "spring-blossom",
+      "category": "nature",
+      "name": {
+        "zh": "春日花开",
+        "en": "Spring blossom"
+      },
+      "colors": {
+        "ground": "#FBF5F3",
+        "panel": "#F3D9DC",
+        "text": "#3B2F33",
+        "primary": "#E58FA3",
+        "secondary": "#8DB580"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 5,
+      "contrast": {
+        "textOnGround": 11.86,
+        "textOnPanel": 9.61,
+        "primaryOnGround": 2.21
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "summer-meadow",
+      "category": "nature",
+      "name": {
+        "zh": "夏日草地",
+        "en": "Summer meadow"
+      },
+      "colors": {
+        "ground": "#F7F9EE",
+        "panel": "#DDE8B9",
+        "text": "#24301C",
+        "primary": "#5E9B3A",
+        "secondary": "#F2C14E"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 136,
+      "contrast": {
+        "textOnGround": 13.03,
+        "textOnPanel": 10.77,
+        "primaryOnGround": 3.17
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "autumn-forest",
+      "category": "nature",
+      "name": {
+        "zh": "秋林",
+        "en": "Autumn forest"
+      },
+      "colors": {
+        "ground": "#F6EEE3",
+        "panel": "#E7CDA8",
+        "text": "#2E2219",
+        "primary": "#B5532A",
+        "secondary": "#6B7B3A"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 42,
+      "contrast": {
+        "textOnGround": 13.43,
+        "textOnPanel": 10.08,
+        "primaryOnGround": 4.31
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "winter-frost",
+      "category": "nature",
+      "name": {
+        "zh": "冬霜",
+        "en": "Winter frost"
+      },
+      "colors": {
+        "ground": "#F3F6F9",
+        "panel": "#D6E2EC",
+        "text": "#1E2A36",
+        "primary": "#5B82A6",
+        "secondary": "#A9C4D9"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "monochromatic",
+      "primaryHue": 247,
+      "contrast": {
+        "textOnGround": 13.45,
+        "textOnPanel": 11.08,
+        "primaryOnGround": 3.73
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "monsoon",
+      "category": "nature",
+      "name": {
+        "zh": "季风雨",
+        "en": "Monsoon"
+      },
+      "colors": {
+        "ground": "#E9EEEC",
+        "panel": "#B9C9C4",
+        "text": "#1D2B29",
+        "primary": "#2F6F68",
+        "secondary": "#7A9E7E"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 186,
+      "contrast": {
+        "textOnGround": 12.52,
+        "textOnPanel": 8.54,
+        "primaryOnGround": 4.98
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "desert-dusk",
+      "category": "nature",
+      "name": {
+        "zh": "沙漠黄昏",
+        "en": "Desert dusk"
+      },
+      "colors": {
+        "ground": "#F8EBDD",
+        "panel": "#E9C29B",
+        "text": "#3A2620",
+        "primary": "#C8643B",
+        "secondary": "#7D4E6B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 42,
+      "contrast": {
+        "textOnGround": 12.12,
+        "textOnPanel": 8.56,
+        "primaryOnGround": 3.35
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "alpine-lake",
+      "category": "nature",
+      "name": {
+        "zh": "高山湖",
+        "en": "Alpine lake"
+      },
+      "colors": {
+        "ground": "#F2F7F7",
+        "panel": "#C7E0E0",
+        "text": "#14303A",
+        "primary": "#1F7A8C",
+        "secondary": "#E2B33C"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 214,
+      "contrast": {
+        "textOnGround": 12.83,
+        "textOnPanel": 10.02,
+        "primaryOnGround": 4.6
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "coral-reef",
+      "category": "nature",
+      "name": {
+        "zh": "珊瑚礁",
+        "en": "Coral reef"
+      },
+      "colors": {
+        "ground": "#FFF6F0",
+        "panel": "#FFD3C2",
+        "text": "#20323F",
+        "primary": "#FF7F66",
+        "secondary": "#19A3A3"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 32,
+      "contrast": {
+        "textOnGround": 12.39,
+        "textOnPanel": 9.66,
+        "primaryOnGround": 2.32
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "rainforest",
+      "category": "nature",
+      "name": {
+        "zh": "雨林",
+        "en": "Rainforest"
+      },
+      "colors": {
+        "ground": "#EDF3EA",
+        "panel": "#A9CDA0",
+        "text": "#10261A",
+        "primary": "#1F6B3E",
+        "secondary": "#E0A43A"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 153,
+      "contrast": {
+        "textOnGround": 14.16,
+        "textOnPanel": 9.08,
+        "primaryOnGround": 5.76
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "tundra",
+      "category": "nature",
+      "name": {
+        "zh": "冻原",
+        "en": "Tundra"
+      },
+      "colors": {
+        "ground": "#EEEDEA",
+        "panel": "#C9C6BC",
+        "text": "#2A2B2A",
+        "primary": "#7E8C7A",
+        "secondary": "#B05A3C"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 139,
+      "contrast": {
+        "textOnGround": 12.14,
+        "textOnPanel": 8.32,
+        "primaryOnGround": 3.03
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "lavender-field",
+      "category": "nature",
+      "name": {
+        "zh": "薰衣草田",
+        "en": "Lavender field"
+      },
+      "colors": {
+        "ground": "#F7F4FA",
+        "panel": "#D9CCEB",
+        "text": "#2B2438",
+        "primary": "#7B66B3",
+        "secondary": "#C9A227"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 295,
+      "contrast": {
+        "textOnGround": 13.65,
+        "textOnPanel": 9.76,
+        "primaryOnGround": 4.39
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "wheat-harvest",
+      "category": "nature",
+      "name": {
+        "zh": "麦收",
+        "en": "Wheat harvest"
+      },
+      "colors": {
+        "ground": "#FBF6E9",
+        "panel": "#EBD9A6",
+        "text": "#33281A",
+        "primary": "#C9932E",
+        "secondary": "#5E7D4F"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 79,
+      "contrast": {
+        "textOnGround": 13.34,
+        "textOnPanel": 10.29,
+        "primaryOnGround": 2.53
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "cherry-orchard",
+      "category": "nature",
+      "name": {
+        "zh": "樱桃园",
+        "en": "Cherry orchard"
+      },
+      "colors": {
+        "ground": "#FDF4F2",
+        "panel": "#F2C6C2",
+        "text": "#34171B",
+        "primary": "#B3263E",
+        "secondary": "#4F7A3A"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 17,
+      "contrast": {
+        "textOnGround": 15.1,
+        "textOnPanel": 10.61,
+        "primaryOnGround": 5.94
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "ocean-depth",
+      "category": "nature",
+      "name": {
+        "zh": "深海",
+        "en": "Ocean depth"
+      },
+      "colors": {
+        "ground": "#0E1E2B",
+        "panel": "#16364A",
+        "text": "#E8F1F5",
+        "primary": "#2C8DB3",
+        "secondary": "#F2A65A"
+      },
+      "mode": "dark",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 229,
+      "contrast": {
+        "textOnGround": 14.79,
+        "textOnPanel": 11.04,
+        "primaryOnGround": 4.49
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "volcanic",
+      "category": "nature",
+      "name": {
+        "zh": "火山岩",
+        "en": "Volcanic"
+      },
+      "colors": {
+        "ground": "#1E1B1A",
+        "panel": "#3A3330",
+        "text": "#F0E9E4",
+        "primary": "#D9481C",
+        "secondary": "#8A8279"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "neutral-accent",
+      "primaryHue": 36,
+      "contrast": {
+        "textOnGround": 14.25,
+        "textOnPanel": 10.31,
+        "primaryOnGround": 3.99
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "mossy-stone",
+      "category": "nature",
+      "name": {
+        "zh": "苔石",
+        "en": "Mossy stone"
+      },
+      "colors": {
+        "ground": "#EEF0E8",
+        "panel": "#C6CDB4",
+        "text": "#23281F",
+        "primary": "#5C7A45",
+        "secondary": "#8C7B6A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 133,
+      "contrast": {
+        "textOnGround": 13.1,
+        "textOnPanel": 9.17,
+        "primaryOnGround": 4.22
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "dawn",
+      "category": "light",
+      "name": {
+        "zh": "黎明",
+        "en": "Dawn"
+      },
+      "colors": {
+        "ground": "#FBF3EE",
+        "panel": "#F6D5C8",
+        "text": "#2D2A3A",
+        "primary": "#E98A7A",
+        "secondary": "#8C8DC4"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 30,
+      "contrast": {
+        "textOnGround": 12.74,
+        "textOnPanel": 10.15,
+        "primaryOnGround": 2.29
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "golden-hour",
+      "category": "light",
+      "name": {
+        "zh": "黄金时刻",
+        "en": "Golden hour"
+      },
+      "colors": {
+        "ground": "#FFF5E5",
+        "panel": "#FFD9A0",
+        "text": "#3A2A1E",
+        "primary": "#E9892B",
+        "secondary": "#B5523B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "monochromatic",
+      "primaryHue": 59,
+      "contrast": {
+        "textOnGround": 12.71,
+        "textOnPanel": 10.25,
+        "primaryOnGround": 2.41
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "blue-hour",
+      "category": "light",
+      "name": {
+        "zh": "蓝调时刻",
+        "en": "Blue hour"
+      },
+      "colors": {
+        "ground": "#1B2340",
+        "panel": "#2C3866",
+        "text": "#EEF0FA",
+        "primary": "#7C8FD9",
+        "secondary": "#F2B880"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "split-complementary",
+      "primaryHue": 272,
+      "contrast": {
+        "textOnGround": 13.58,
+        "textOnPanel": 9.91,
+        "primaryOnGround": 4.99
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "midnight",
+      "category": "light",
+      "name": {
+        "zh": "午夜",
+        "en": "Midnight"
+      },
+      "colors": {
+        "ground": "#0F1222",
+        "panel": "#1C2140",
+        "text": "#E6E8F2",
+        "primary": "#5865B8",
+        "secondary": "#D9C46A"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 274,
+      "contrast": {
+        "textOnGround": 15.21,
+        "textOnPanel": 12.82,
+        "primaryOnGround": 3.51
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "overcast",
+      "category": "light",
+      "name": {
+        "zh": "阴天",
+        "en": "Overcast"
+      },
+      "colors": {
+        "ground": "#ECEDEE",
+        "panel": "#CDD1D5",
+        "text": "#25282C",
+        "primary": "#5E6B78",
+        "secondary": "#A3765B"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "neutral-accent",
+      "primaryHue": 248,
+      "contrast": {
+        "textOnGround": 12.63,
+        "textOnPanel": 9.64,
+        "primaryOnGround": 4.65
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "storm",
+      "category": "light",
+      "name": {
+        "zh": "暴风雨",
+        "en": "Storm"
+      },
+      "colors": {
+        "ground": "#2A2F36",
+        "panel": "#444C57",
+        "text": "#EDF0F3",
+        "primary": "#6E8CA8",
+        "secondary": "#E3C25A"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 247,
+      "contrast": {
+        "textOnGround": 11.78,
+        "textOnPanel": 7.6,
+        "primaryOnGround": 3.84
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "high-noon",
+      "category": "light",
+      "name": {
+        "zh": "正午",
+        "en": "High noon"
+      },
+      "colors": {
+        "ground": "#FFFDF5",
+        "panel": "#FFF0B3",
+        "text": "#1F2421",
+        "primary": "#F2B705",
+        "secondary": "#2A7FBA"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 85,
+      "contrast": {
+        "textOnGround": 15.47,
+        "textOnPanel": 13.78,
+        "primaryOnGround": 1.79
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "fog",
+      "category": "light",
+      "name": {
+        "zh": "雾",
+        "en": "Fog"
+      },
+      "colors": {
+        "ground": "#F0F1EF",
+        "panel": "#DADDD8",
+        "text": "#3A3F3C",
+        "primary": "#8E9A92",
+        "secondary": "#B8A08A"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 157,
+      "contrast": {
+        "textOnGround": 9.47,
+        "textOnPanel": 7.83,
+        "primaryOnGround": 2.58
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "starlit",
+      "category": "light",
+      "name": {
+        "zh": "星夜",
+        "en": "Starlit"
+      },
+      "colors": {
+        "ground": "#11162A",
+        "panel": "#232A4A",
+        "text": "#F4F1E6",
+        "primary": "#E8C468",
+        "secondary": "#6F7DC8"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "complementary",
+      "primaryHue": 88,
+      "contrast": {
+        "textOnGround": 15.85,
+        "textOnPanel": 12.37,
+        "primaryOnGround": 10.69
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "sunset-coast",
+      "category": "light",
+      "name": {
+        "zh": "海岸落日",
+        "en": "Sunset coast"
+      },
+      "colors": {
+        "ground": "#FFF1EA",
+        "panel": "#FFC9A8",
+        "text": "#2C2233",
+        "primary": "#F06C4E",
+        "secondary": "#6A4C93"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 34,
+      "contrast": {
+        "textOnGround": 13.75,
+        "textOnPanel": 10.24,
+        "primaryOnGround": 2.73
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "tianqing",
+      "category": "chinese",
+      "name": {
+        "zh": "天青烟雨",
+        "en": "Celadon sky after rain"
+      },
+      "colors": {
+        "ground": "#EEF2F0",
+        "panel": "#C9D8D3",
+        "text": "#2A3A3A",
+        "primary": "#6E9C9F",
+        "secondary": "#B7A57A"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 201,
+      "contrast": {
+        "textOnGround": 10.54,
+        "textOnPanel": 8.07,
+        "primaryOnGround": 2.69
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "yanzhi-dai",
+      "category": "chinese",
+      "name": {
+        "zh": "胭脂与黛",
+        "en": "Rouge and kohl"
+      },
+      "colors": {
+        "ground": "#F7F1EF",
+        "panel": "#E7CFCB",
+        "text": "#2B2D3A",
+        "primary": "#9D2933",
+        "secondary": "#425066"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 21,
+      "contrast": {
+        "textOnGround": 12.2,
+        "textOnPanel": 9.22,
+        "primaryOnGround": 6.71
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "yuebai-tenghuang",
+      "category": "chinese",
+      "name": {
+        "zh": "月白与藤黄",
+        "en": "Moon white and gamboge"
+      },
+      "colors": {
+        "ground": "#F4F7F9",
+        "panel": "#D6E3EA",
+        "text": "#2D3036",
+        "primary": "#E8B004",
+        "secondary": "#4C6C8A"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 85,
+      "contrast": {
+        "textOnGround": 12.29,
+        "textOnPanel": 10.1,
+        "primaryOnGround": 1.83
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "zhusha-mo",
+      "category": "chinese",
+      "name": {
+        "zh": "朱砂与墨",
+        "en": "Cinnabar and ink"
+      },
+      "colors": {
+        "ground": "#F6F1E9",
+        "panel": "#E6DCCB",
+        "text": "#1F1D1B",
+        "primary": "#C23B22",
+        "secondary": "#5B5A57"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "neutral-accent",
+      "primaryHue": 33,
+      "contrast": {
+        "textOnGround": 14.94,
+        "textOnPanel": 12.37,
+        "primaryOnGround": 4.74
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "qinglv",
+      "category": "chinese",
+      "name": {
+        "zh": "青绿山水",
+        "en": "Blue-green landscape"
+      },
+      "colors": {
+        "ground": "#F3F1E6",
+        "panel": "#CFE0C8",
+        "text": "#1E3330",
+        "primary": "#2E8B6E",
+        "secondary": "#3D6F9E"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 169,
+      "contrast": {
+        "textOnGround": 11.8,
+        "textOnPanel": 9.64,
+        "primaryOnGround": 3.68
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "qiuxiang-zheshi",
+      "category": "chinese",
+      "name": {
+        "zh": "秋香与赭石",
+        "en": "Autumn olive and ochre"
+      },
+      "colors": {
+        "ground": "#F5F0E1",
+        "panel": "#D9C99A",
+        "text": "#3B2E22",
+        "primary": "#9A6A2F",
+        "secondary": "#A64B2A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 69,
+      "contrast": {
+        "textOnGround": 11.52,
+        "textOnPanel": 7.98,
+        "primaryOnGround": 4.12
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "gongqiang",
+      "category": "chinese",
+      "name": {
+        "zh": "宫墙红",
+        "en": "Palace wall red"
+      },
+      "colors": {
+        "ground": "#F7EEE7",
+        "panel": "#E8C9B9",
+        "text": "#2E1E1A",
+        "primary": "#A8322D",
+        "secondary": "#D4A23A"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "analogous",
+      "primaryHue": 27,
+      "contrast": {
+        "textOnGround": 13.93,
+        "textOnPanel": 10.24,
+        "primaryOnGround": 5.8
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "qingci",
+      "category": "chinese",
+      "name": {
+        "zh": "豆青青瓷",
+        "en": "Pea-green celadon"
+      },
+      "colors": {
+        "ground": "#EFF3EC",
+        "panel": "#C8D8C3",
+        "text": "#263228",
+        "primary": "#7FA58A",
+        "secondary": "#B48A5A"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 154,
+      "contrast": {
+        "textOnGround": 11.92,
+        "textOnPanel": 8.96,
+        "primaryOnGround": 2.44
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "dianlan",
+      "category": "chinese",
+      "name": {
+        "zh": "靛蓝扎染",
+        "en": "Indigo tie-dye"
+      },
+      "colors": {
+        "ground": "#F3F5F8",
+        "panel": "#CBD5E6",
+        "text": "#17203A",
+        "primary": "#284A8E",
+        "secondary": "#9FB4D6"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "monochromatic",
+      "primaryHue": 262,
+      "contrast": {
+        "textOnGround": 14.74,
+        "textOnPanel": 10.89,
+        "primaryOnGround": 7.81
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "ouhe-yaqing",
+      "category": "chinese",
+      "name": {
+        "zh": "藕荷与鸦青",
+        "en": "Lotus root and crow blue"
+      },
+      "colors": {
+        "ground": "#F6F1F4",
+        "panel": "#E2CFDA",
+        "text": "#2C2F3A",
+        "primary": "#A47E9B",
+        "secondary": "#424C50"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 335,
+      "contrast": {
+        "textOnGround": 11.94,
+        "textOnPanel": 9.0,
+        "primaryOnGround": 3.12
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "liuli",
+      "category": "chinese",
+      "name": {
+        "zh": "琉璃黄",
+        "en": "Glazed-tile yellow"
+      },
+      "colors": {
+        "ground": "#FFF8E6",
+        "panel": "#F7E1A1",
+        "text": "#2E2416",
+        "primary": "#E3A21A",
+        "secondary": "#2F6B5E"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 79,
+      "contrast": {
+        "textOnGround": 14.36,
+        "textOnPanel": 11.77,
+        "primaryOnGround": 2.1
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "dunhuang-earth",
+      "category": "chinese",
+      "name": {
+        "zh": "敦煌土",
+        "en": "Dunhuang earth"
+      },
+      "colors": {
+        "ground": "#F1E5D1",
+        "panel": "#D9B58B",
+        "text": "#3A2A22",
+        "primary": "#B5652F",
+        "secondary": "#3E7F78"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 52,
+      "contrast": {
+        "textOnGround": 11.0,
+        "textOnPanel": 7.13,
+        "primaryOnGround": 3.47
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "nianhua-red-green",
+      "category": "chinese",
+      "name": {
+        "zh": "年画大红大绿",
+        "en": "New Year print red and green"
+      },
+      "colors": {
+        "ground": "#FFF7EC",
+        "panel": "#FFD8B0",
+        "text": "#231A16",
+        "primary": "#D7261E",
+        "secondary": "#1F8A4C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 29,
+      "contrast": {
+        "textOnGround": 16.06,
+        "textOnPanel": 12.76,
+        "primaryOnGround": 4.72
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "xuanzhi",
+      "category": "chinese",
+      "name": {
+        "zh": "宣纸淡墨",
+        "en": "Rice paper and pale ink"
+      },
+      "colors": {
+        "ground": "#F4F1EA",
+        "panel": "#DEDAD1",
+        "text": "#2B2B2B",
+        "primary": "#6E6E6E",
+        "secondary": "#A33A2B"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 90,
+      "contrast": {
+        "textOnGround": 12.55,
+        "textOnPanel": 10.15,
+        "primaryOnGround": 4.52
+      },
+      "regions": [
+        "CN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "aizome",
+      "category": "east-asia",
+      "name": {
+        "zh": "蓝染",
+        "en": "Indigo dye"
+      },
+      "colors": {
+        "ground": "#F2F4F8",
+        "panel": "#C7D1E2",
+        "text": "#141C33",
+        "primary": "#1F3A6E",
+        "secondary": "#B6C4DB"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "monochromatic",
+      "primaryHue": 262,
+      "contrast": {
+        "textOnGround": 15.33,
+        "textOnPanel": 10.97,
+        "primaryOnGround": 10.1
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "sakura",
+      "category": "east-asia",
+      "name": {
+        "zh": "樱色",
+        "en": "Cherry blossom"
+      },
+      "colors": {
+        "ground": "#FCF4F4",
+        "panel": "#F4D7DA",
+        "text": "#3A2B30",
+        "primary": "#E6A3AE",
+        "secondary": "#6E8B5B"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 8,
+      "contrast": {
+        "textOnGround": 12.36,
+        "textOnPanel": 9.93,
+        "primaryOnGround": 1.9
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "matcha",
+      "category": "east-asia",
+      "name": {
+        "zh": "抹茶",
+        "en": "Matcha"
+      },
+      "colors": {
+        "ground": "#F4F6EC",
+        "panel": "#D5DFB5",
+        "text": "#26301C",
+        "primary": "#6F8C3A",
+        "secondary": "#C9A86A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 126,
+      "contrast": {
+        "textOnGround": 12.64,
+        "textOnPanel": 9.89,
+        "primaryOnGround": 3.51
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "kakishibu",
+      "category": "east-asia",
+      "name": {
+        "zh": "柿涩",
+        "en": "Persimmon tannin"
+      },
+      "colors": {
+        "ground": "#F6EEE6",
+        "panel": "#E3C3A2",
+        "text": "#2F2018",
+        "primary": "#B3592E",
+        "secondary": "#5B4636"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "monochromatic",
+      "primaryHue": 44,
+      "contrast": {
+        "textOnGround": 13.64,
+        "textOnPanel": 9.39,
+        "primaryOnGround": 4.17
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "sumi-shu",
+      "category": "east-asia",
+      "name": {
+        "zh": "墨与朱",
+        "en": "Ink and vermilion"
+      },
+      "colors": {
+        "ground": "#F4F2EE",
+        "panel": "#E2DED6",
+        "text": "#191919",
+        "primary": "#D23C2A",
+        "secondary": "#8A8680"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "neutral-accent",
+      "primaryHue": 30,
+      "contrast": {
+        "textOnGround": 15.72,
+        "textOnPanel": 13.11,
+        "primaryOnGround": 4.25
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "wakatake",
+      "category": "east-asia",
+      "name": {
+        "zh": "若竹",
+        "en": "Young bamboo"
+      },
+      "colors": {
+        "ground": "#F0F6F1",
+        "panel": "#C3E0CB",
+        "text": "#1C3326",
+        "primary": "#4E9A6A",
+        "secondary": "#E2B93B"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 154,
+      "contrast": {
+        "textOnGround": 12.35,
+        "textOnPanel": 9.57,
+        "primaryOnGround": 3.11
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "shion",
+      "category": "east-asia",
+      "name": {
+        "zh": "紫苑",
+        "en": "Aster purple"
+      },
+      "colors": {
+        "ground": "#F6F3F8",
+        "panel": "#DDD1E6",
+        "text": "#2A2135",
+        "primary": "#8A6FA8",
+        "secondary": "#C9A85C"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 306,
+      "contrast": {
+        "textOnGround": 13.96,
+        "textOnPanel": 10.49,
+        "primaryOnGround": 3.88
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "obangsaek",
+      "category": "east-asia",
+      "name": {
+        "zh": "五方色",
+        "en": "Five cardinal colors"
+      },
+      "colors": {
+        "ground": "#FBF8F1",
+        "panel": "#EDE3CF",
+        "text": "#1C1C1C",
+        "primary": "#C8302C",
+        "secondary": "#1F5FA8"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 27,
+      "contrast": {
+        "textOnGround": 16.07,
+        "textOnPanel": 13.38,
+        "primaryOnGround": 5.06
+      },
+      "regions": [
+        "KR"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "hanok",
+      "category": "east-asia",
+      "name": {
+        "zh": "韩屋",
+        "en": "Hanok wood and paper"
+      },
+      "colors": {
+        "ground": "#F3EEE6",
+        "panel": "#D8CCB8",
+        "text": "#2E2A25",
+        "primary": "#7B5E45",
+        "secondary": "#4E6B5C"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 62,
+      "contrast": {
+        "textOnGround": 12.34,
+        "textOnPanel": 8.99,
+        "primaryOnGround": 5.15
+      },
+      "regions": [
+        "KR"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "edo-murasaki",
+      "category": "east-asia",
+      "name": {
+        "zh": "江户紫",
+        "en": "Edo purple"
+      },
+      "colors": {
+        "ground": "#F5F2F7",
+        "panel": "#D9CDE3",
+        "text": "#24182E",
+        "primary": "#745399",
+        "secondary": "#C58F2B"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 304,
+      "contrast": {
+        "textOnGround": 15.2,
+        "textOnPanel": 11.08,
+        "primaryOnGround": 5.5
+      },
+      "regions": [
+        "JP"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "mediterranean",
+      "category": "world",
+      "name": {
+        "zh": "地中海",
+        "en": "Mediterranean"
+      },
+      "colors": {
+        "ground": "#F8FBFC",
+        "panel": "#D4E7F0",
+        "text": "#10283A",
+        "primary": "#1F6FB2",
+        "secondary": "#F2B33D"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 249,
+      "contrast": {
+        "textOnGround": 14.56,
+        "textOnPanel": 11.89,
+        "primaryOnGround": 5.08
+      },
+      "regions": [
+        "GR",
+        "IT",
+        "ES"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "nordic",
+      "category": "world",
+      "name": {
+        "zh": "北欧",
+        "en": "Nordic"
+      },
+      "colors": {
+        "ground": "#F5F5F2",
+        "panel": "#DDE0DC",
+        "text": "#24292D",
+        "primary": "#46627A",
+        "secondary": "#C9845A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 245,
+      "contrast": {
+        "textOnGround": 13.44,
+        "textOnPanel": 11.03,
+        "primaryOnGround": 5.85
+      },
+      "regions": [
+        "SE",
+        "NO",
+        "DK",
+        "FI"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "moroccan",
+      "category": "world",
+      "name": {
+        "zh": "摩洛哥",
+        "en": "Moroccan"
+      },
+      "colors": {
+        "ground": "#FBF1E4",
+        "panel": "#F0CFA3",
+        "text": "#2A1C18",
+        "primary": "#C2462E",
+        "secondary": "#1F6E8C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 33,
+      "contrast": {
+        "textOnGround": 14.72,
+        "textOnPanel": 11.08,
+        "primaryOnGround": 4.47
+      },
+      "regions": [
+        "MA"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "mexican",
+      "category": "world",
+      "name": {
+        "zh": "墨西哥",
+        "en": "Mexican"
+      },
+      "colors": {
+        "ground": "#FFF6EB",
+        "panel": "#FFD1A3",
+        "text": "#24161A",
+        "primary": "#E63E6D",
+        "secondary": "#1E9C89"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 9,
+      "contrast": {
+        "textOnGround": 16.3,
+        "textOnPanel": 12.37,
+        "primaryOnGround": 3.72
+      },
+      "regions": [
+        "MX"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "indian-festival",
+      "category": "world",
+      "name": {
+        "zh": "印度节庆",
+        "en": "Indian festival"
+      },
+      "colors": {
+        "ground": "#FFF5E8",
+        "panel": "#FFD58A",
+        "text": "#2B1420",
+        "primary": "#E8572E",
+        "secondary": "#8E2C8B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 36,
+      "contrast": {
+        "textOnGround": 15.92,
+        "textOnPanel": 12.37,
+        "primaryOnGround": 3.34
+      },
+      "regions": [
+        "IN"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "andalusian",
+      "category": "world",
+      "name": {
+        "zh": "安达卢西亚",
+        "en": "Andalusian"
+      },
+      "colors": {
+        "ground": "#FBF7F0",
+        "panel": "#E6DCC8",
+        "text": "#1C2440",
+        "primary": "#2D5DA8",
+        "secondary": "#E3A72F"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 259,
+      "contrast": {
+        "textOnGround": 14.29,
+        "textOnPanel": 11.22,
+        "primaryOnGround": 6.06
+      },
+      "regions": [
+        "ES"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "provence",
+      "category": "world",
+      "name": {
+        "zh": "普罗旺斯",
+        "en": "Provence"
+      },
+      "colors": {
+        "ground": "#FAF6EF",
+        "panel": "#E5D9EC",
+        "text": "#2D2B33",
+        "primary": "#8A73B0",
+        "secondary": "#D9B23D"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "split-complementary",
+      "primaryHue": 301,
+      "contrast": {
+        "textOnGround": 12.95,
+        "textOnPanel": 10.28,
+        "primaryOnGround": 3.78
+      },
+      "regions": [
+        "FR"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "tartan",
+      "category": "world",
+      "name": {
+        "zh": "苏格兰格纹",
+        "en": "Tartan"
+      },
+      "colors": {
+        "ground": "#F2EFE8",
+        "panel": "#C9C2B2",
+        "text": "#1E2420",
+        "primary": "#2E5A3E",
+        "secondary": "#A3282E"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 154,
+      "contrast": {
+        "textOnGround": 13.77,
+        "textOnPanel": 8.92,
+        "primaryOnGround": 6.91
+      },
+      "regions": [
+        "GB"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "caribbean",
+      "category": "world",
+      "name": {
+        "zh": "加勒比",
+        "en": "Caribbean"
+      },
+      "colors": {
+        "ground": "#FFFBF2",
+        "panel": "#BDEBE5",
+        "text": "#13303A",
+        "primary": "#11A39A",
+        "secondary": "#FF7A59"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "split-complementary",
+      "primaryHue": 188,
+      "contrast": {
+        "textOnGround": 13.45,
+        "textOnPanel": 10.7,
+        "primaryOnGround": 3.02
+      },
+      "regions": [
+        "JM",
+        "BS",
+        "TT"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "savanna",
+      "category": "world",
+      "name": {
+        "zh": "稀树草原",
+        "en": "Savanna"
+      },
+      "colors": {
+        "ground": "#F7EEDC",
+        "panel": "#E3C68D",
+        "text": "#2D2418",
+        "primary": "#C47A2C",
+        "secondary": "#5E6E3A"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 63,
+      "contrast": {
+        "textOnGround": 13.23,
+        "textOnPanel": 9.24,
+        "primaryOnGround": 2.95
+      },
+      "regions": [
+        "KE",
+        "TZ"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "andean",
+      "category": "world",
+      "name": {
+        "zh": "安第斯",
+        "en": "Andean"
+      },
+      "colors": {
+        "ground": "#FBF2E6",
+        "panel": "#F4C7A1",
+        "text": "#2A1520",
+        "primary": "#D2386C",
+        "secondary": "#2E8A63"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 5,
+      "contrast": {
+        "textOnGround": 15.45,
+        "textOnPanel": 11.03,
+        "primaryOnGround": 4.19
+      },
+      "regions": [
+        "PE",
+        "BO"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "icelandic",
+      "category": "world",
+      "name": {
+        "zh": "冰岛",
+        "en": "Icelandic"
+      },
+      "colors": {
+        "ground": "#EEF1F2",
+        "panel": "#C5CFD3",
+        "text": "#1D2629",
+        "primary": "#4F7380",
+        "secondary": "#D46A43"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 222,
+      "contrast": {
+        "textOnGround": 13.59,
+        "textOnPanel": 9.72,
+        "primaryOnGround": 4.52
+      },
+      "regions": [
+        "IS"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "tuscan",
+      "category": "world",
+      "name": {
+        "zh": "托斯卡纳",
+        "en": "Tuscan"
+      },
+      "colors": {
+        "ground": "#FAF3E8",
+        "panel": "#E8D2B0",
+        "text": "#2F241B",
+        "primary": "#A85A32",
+        "secondary": "#6C7A3C"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 46,
+      "contrast": {
+        "textOnGround": 13.71,
+        "textOnPanel": 10.28,
+        "primaryOnGround": 4.56
+      },
+      "regions": [
+        "IT"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "greek-island",
+      "category": "world",
+      "name": {
+        "zh": "希腊海岛",
+        "en": "Greek island"
+      },
+      "colors": {
+        "ground": "#FBFCFD",
+        "panel": "#E3EEF6",
+        "text": "#0E2238",
+        "primary": "#2A6FD6",
+        "secondary": "#D9418C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 259,
+      "contrast": {
+        "textOnGround": 15.67,
+        "textOnPanel": 13.66,
+        "primaryOnGround": 4.71
+      },
+      "regions": [
+        "GR"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "persian-garden",
+      "category": "world",
+      "name": {
+        "zh": "波斯花园",
+        "en": "Persian garden"
+      },
+      "colors": {
+        "ground": "#F7F4EA",
+        "panel": "#D3E3D2",
+        "text": "#1E2B3A",
+        "primary": "#1F6E8C",
+        "secondary": "#C2410C"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 228,
+      "contrast": {
+        "textOnGround": 13.05,
+        "textOnPanel": 10.73,
+        "primaryOnGround": 5.2
+      },
+      "regions": [
+        "IR"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "nordic-folk",
+      "category": "world",
+      "name": {
+        "zh": "北欧民艺",
+        "en": "Nordic folk"
+      },
+      "colors": {
+        "ground": "#FBF7F2",
+        "panel": "#F1D7CF",
+        "text": "#232527",
+        "primary": "#C8342D",
+        "secondary": "#2F5E8C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 28,
+      "contrast": {
+        "textOnGround": 14.42,
+        "textOnPanel": 11.25,
+        "primaryOnGround": 4.94
+      },
+      "regions": [
+        "SE",
+        "NO"
+      ],
+      "status": "seed"
+    },
+    {
+      "id": "victorian",
+      "category": "era",
+      "name": {
+        "zh": "维多利亚",
+        "en": "Victorian"
+      },
+      "colors": {
+        "ground": "#F1EBE2",
+        "panel": "#D7C6B0",
+        "text": "#2A1E1E",
+        "primary": "#6E2232",
+        "secondary": "#3C5A47"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "split-complementary",
+      "primaryHue": 11,
+      "contrast": {
+        "textOnGround": 13.6,
+        "textOnPanel": 9.67,
+        "primaryOnGround": 9.14
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1920s-deco",
+      "category": "era",
+      "name": {
+        "zh": "二十年代装饰艺术",
+        "en": "1920s deco"
+      },
+      "colors": {
+        "ground": "#14181F",
+        "panel": "#22303A",
+        "text": "#F2EBDD",
+        "primary": "#C9A14A",
+        "secondary": "#2E7A70"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 84,
+      "contrast": {
+        "textOnGround": 15.0,
+        "textOnPanel": 11.41,
+        "primaryOnGround": 7.36
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1950s-atomic",
+      "category": "era",
+      "name": {
+        "zh": "五十年代原子",
+        "en": "1950s atomic"
+      },
+      "colors": {
+        "ground": "#FBF6EC",
+        "panel": "#F3E1BA",
+        "text": "#2A2D2E",
+        "primary": "#2BA3A3",
+        "secondary": "#F2774B"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 195,
+      "contrast": {
+        "textOnGround": 12.88,
+        "textOnPanel": 10.76,
+        "primaryOnGround": 2.84
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1960s-mod",
+      "category": "era",
+      "name": {
+        "zh": "六十年代摩登",
+        "en": "1960s mod"
+      },
+      "colors": {
+        "ground": "#FAFAF7",
+        "panel": "#F2D7C9",
+        "text": "#1D1D1F",
+        "primary": "#E5512E",
+        "secondary": "#2C66B3"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 34,
+      "contrast": {
+        "textOnGround": 16.09,
+        "textOnPanel": 12.29,
+        "primaryOnGround": 3.62
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1960s-psychedelic",
+      "category": "era",
+      "name": {
+        "zh": "六十年代迷幻",
+        "en": "1960s psychedelic"
+      },
+      "colors": {
+        "ground": "#FFF1D6",
+        "panel": "#FFB86B",
+        "text": "#2A1240",
+        "primary": "#E8338A",
+        "secondary": "#7AC142"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 357,
+      "contrast": {
+        "textOnGround": 14.94,
+        "textOnPanel": 9.79,
+        "primaryOnGround": 3.57
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1970s-earth",
+      "category": "era",
+      "name": {
+        "zh": "七十年代大地",
+        "en": "1970s earth"
+      },
+      "colors": {
+        "ground": "#F6EBD9",
+        "panel": "#E3B97C",
+        "text": "#3B2618",
+        "primary": "#C0622A",
+        "secondary": "#6E7A2E"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 48,
+      "contrast": {
+        "textOnGround": 12.06,
+        "textOnPanel": 7.79,
+        "primaryOnGround": 3.55
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1980s-neon",
+      "category": "era",
+      "name": {
+        "zh": "八十年代霓虹",
+        "en": "1980s neon"
+      },
+      "colors": {
+        "ground": "#120E1F",
+        "panel": "#24183D",
+        "text": "#F4F0FF",
+        "primary": "#FF3EA5",
+        "secondary": "#2DE1FC"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "split-complementary",
+      "primaryHue": 353,
+      "contrast": {
+        "textOnGround": 16.92,
+        "textOnPanel": 14.73,
+        "primaryOnGround": 5.85
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1980s-pastel",
+      "category": "era",
+      "name": {
+        "zh": "八十年代粉彩",
+        "en": "1980s pastel"
+      },
+      "colors": {
+        "ground": "#FDF7F2",
+        "panel": "#FFD6E0",
+        "text": "#2B2A3A",
+        "primary": "#7FD1C7",
+        "secondary": "#B9A6F2"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 186,
+      "contrast": {
+        "textOnGround": 13.22,
+        "textOnPanel": 10.67,
+        "primaryOnGround": 1.67
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1990s-grunge",
+      "category": "era",
+      "name": {
+        "zh": "九十年代垃圾摇滚",
+        "en": "1990s grunge"
+      },
+      "colors": {
+        "ground": "#E8E3D8",
+        "panel": "#B7AE9C",
+        "text": "#1E1C1A",
+        "primary": "#6B4E2E",
+        "secondary": "#5E6B3A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 68,
+      "contrast": {
+        "textOnGround": 13.27,
+        "textOnPanel": 7.72,
+        "primaryOnGround": 5.96
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "1990s-web",
+      "category": "era",
+      "name": {
+        "zh": "九十年代网页",
+        "en": "1990s web"
+      },
+      "colors": {
+        "ground": "#DCDCDC",
+        "panel": "#B5B5B5",
+        "text": "#101010",
+        "primary": "#1A2FD6",
+        "secondary": "#CC0033"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 267,
+      "contrast": {
+        "textOnGround": 13.88,
+        "textOnPanel": 9.28,
+        "primaryOnGround": 6.32
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "y2k",
+      "category": "era",
+      "name": {
+        "zh": "千禧",
+        "en": "Y2K"
+      },
+      "colors": {
+        "ground": "#F1F4FA",
+        "panel": "#D7E3F7",
+        "text": "#1C2033",
+        "primary": "#7C9CFF",
+        "secondary": "#FF8AD8"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 269,
+      "contrast": {
+        "textOnGround": 14.62,
+        "textOnPanel": 12.44,
+        "primaryOnGround": 2.37
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "2010s-flat",
+      "category": "era",
+      "name": {
+        "zh": "一零年代扁平",
+        "en": "2010s flat"
+      },
+      "colors": {
+        "ground": "#F7F8FA",
+        "panel": "#E3E8EF",
+        "text": "#1F2933",
+        "primary": "#27AE60",
+        "secondary": "#E74C3C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 152,
+      "contrast": {
+        "textOnGround": 13.89,
+        "textOnPanel": 11.98,
+        "primaryOnGround": 2.7
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "2020s-soft",
+      "category": "era",
+      "name": {
+        "zh": "二零年代柔和",
+        "en": "2020s soft"
+      },
+      "colors": {
+        "ground": "#F6F4F1",
+        "panel": "#E6E0D8",
+        "text": "#2A2A2E",
+        "primary": "#8EA89A",
+        "secondary": "#E2A88E"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "triadic",
+      "primaryHue": 162,
+      "contrast": {
+        "textOnGround": 13.02,
+        "textOnPanel": 10.9,
+        "primaryOnGround": 2.33
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "midcentury",
+      "category": "era",
+      "name": {
+        "zh": "中世纪现代",
+        "en": "Midcentury"
+      },
+      "colors": {
+        "ground": "#F5EFE3",
+        "panel": "#E2C79A",
+        "text": "#2B2723",
+        "primary": "#D6702B",
+        "secondary": "#2F6D73"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 51,
+      "contrast": {
+        "textOnGround": 12.94,
+        "textOnPanel": 9.08,
+        "primaryOnGround": 2.95
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "impressionist",
+      "category": "art",
+      "name": {
+        "zh": "印象派",
+        "en": "Impressionist"
+      },
+      "colors": {
+        "ground": "#F4F1F7",
+        "panel": "#CBD9EC",
+        "text": "#2B3040",
+        "primary": "#6C8FC9",
+        "secondary": "#E9B44C"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "complementary",
+      "primaryHue": 260,
+      "contrast": {
+        "textOnGround": 11.74,
+        "textOnPanel": 9.17,
+        "primaryOnGround": 2.93
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "fauve",
+      "category": "art",
+      "name": {
+        "zh": "野兽派",
+        "en": "Fauve"
+      },
+      "colors": {
+        "ground": "#FFF2E3",
+        "panel": "#FFB36B",
+        "text": "#1F1A2E",
+        "primary": "#E8332E",
+        "secondary": "#2A6FDB"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 28,
+      "contrast": {
+        "textOnGround": 15.31,
+        "textOnPanel": 9.56,
+        "primaryOnGround": 3.86
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "de-stijl",
+      "category": "art",
+      "name": {
+        "zh": "风格派",
+        "en": "De stijl"
+      },
+      "colors": {
+        "ground": "#F7F5F0",
+        "panel": "#E9E6DF",
+        "text": "#121212",
+        "primary": "#D7261E",
+        "secondary": "#1B4FA0"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 29,
+      "contrast": {
+        "textOnGround": 17.19,
+        "textOnPanel": 15.03,
+        "primaryOnGround": 4.61
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "bauhaus",
+      "category": "art",
+      "name": {
+        "zh": "包豪斯",
+        "en": "Bauhaus"
+      },
+      "colors": {
+        "ground": "#F2EDE3",
+        "panel": "#E8C547",
+        "text": "#161616",
+        "primary": "#D93B2B",
+        "secondary": "#2A4D9C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 30,
+      "contrast": {
+        "textOnGround": 15.51,
+        "textOnPanel": 10.78,
+        "primaryOnGround": 3.9
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "constructivist",
+      "category": "art",
+      "name": {
+        "zh": "构成主义",
+        "en": "Constructivist"
+      },
+      "colors": {
+        "ground": "#EFE6D6",
+        "panel": "#D8C9AE",
+        "text": "#141414",
+        "primary": "#C4271E",
+        "secondary": "#6B6B6B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "neutral-accent",
+      "primaryHue": 29,
+      "contrast": {
+        "textOnGround": 14.88,
+        "textOnPanel": 11.3,
+        "primaryOnGround": 4.64
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "pop-art",
+      "category": "art",
+      "name": {
+        "zh": "波普",
+        "en": "Pop art"
+      },
+      "colors": {
+        "ground": "#FFF9E8",
+        "panel": "#FFE34D",
+        "text": "#111111",
+        "primary": "#FF3B3B",
+        "secondary": "#1D7BFF"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 26,
+      "contrast": {
+        "textOnGround": 17.95,
+        "textOnPanel": 14.7,
+        "primaryOnGround": 3.36
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "ukiyo-e",
+      "category": "art",
+      "name": {
+        "zh": "浮世绘",
+        "en": "Ukiyo e"
+      },
+      "colors": {
+        "ground": "#F2EAD8",
+        "panel": "#DCC8A0",
+        "text": "#1F2430",
+        "primary": "#1E3F73",
+        "secondary": "#C04B2C"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 259,
+      "contrast": {
+        "textOnGround": 12.96,
+        "textOnPanel": 9.47,
+        "primaryOnGround": 8.71
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "art-nouveau",
+      "category": "art",
+      "name": {
+        "zh": "新艺术",
+        "en": "Art nouveau"
+      },
+      "colors": {
+        "ground": "#F3EEDF",
+        "panel": "#D6CFA6",
+        "text": "#2B2A22",
+        "primary": "#8A9A5B",
+        "secondary": "#B68A3E"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "analogous",
+      "primaryHue": 121,
+      "contrast": {
+        "textOnGround": 12.43,
+        "textOnPanel": 9.15,
+        "primaryOnGround": 2.64
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "rococo",
+      "category": "art",
+      "name": {
+        "zh": "洛可可",
+        "en": "Rococo"
+      },
+      "colors": {
+        "ground": "#FBF4F2",
+        "panel": "#F2D4D7",
+        "text": "#3A3036",
+        "primary": "#A7C4D9",
+        "secondary": "#D6A85C"
+      },
+      "mode": "light",
+      "tone": "pastel",
+      "scheme": "complementary",
+      "primaryHue": 240,
+      "contrast": {
+        "textOnGround": 11.67,
+        "textOnPanel": 9.16,
+        "primaryOnGround": 1.67
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "baroque",
+      "category": "art",
+      "name": {
+        "zh": "巴洛克",
+        "en": "Baroque"
+      },
+      "colors": {
+        "ground": "#16110F",
+        "panel": "#2E221C",
+        "text": "#F1E6D8",
+        "primary": "#8E1F24",
+        "secondary": "#C99A3E"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "analogous",
+      "primaryHue": 24,
+      "contrast": {
+        "textOnGround": 15.21,
+        "textOnPanel": 12.52,
+        "primaryOnGround": 2.12
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "expressionist",
+      "category": "art",
+      "name": {
+        "zh": "表现主义",
+        "en": "Expressionist"
+      },
+      "colors": {
+        "ground": "#F2E7D3",
+        "panel": "#E8B04B",
+        "text": "#1A1A2E",
+        "primary": "#D1362F",
+        "secondary": "#2D4B8E"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 28,
+      "contrast": {
+        "textOnGround": 13.93,
+        "textOnPanel": 8.73,
+        "primaryOnGround": 4.01
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "memphis",
+      "category": "art",
+      "name": {
+        "zh": "孟菲斯",
+        "en": "Memphis"
+      },
+      "colors": {
+        "ground": "#FFF8EE",
+        "panel": "#FFD3E2",
+        "text": "#1B1B1B",
+        "primary": "#2FB5C8",
+        "secondary": "#FFD23F"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 209,
+      "contrast": {
+        "textOnGround": 16.33,
+        "textOnPanel": 12.85,
+        "primaryOnGround": 2.33
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "vaporwave",
+      "category": "art",
+      "name": {
+        "zh": "蒸汽波",
+        "en": "Vaporwave"
+      },
+      "colors": {
+        "ground": "#FDEFF8",
+        "panel": "#C9F2F0",
+        "text": "#2A1F3D",
+        "primary": "#FF71CE",
+        "secondary": "#01CDFE"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 343,
+      "contrast": {
+        "textOnGround": 13.86,
+        "textOnPanel": 12.81,
+        "primaryOnGround": 2.22
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "risograph",
+      "category": "art",
+      "name": {
+        "zh": "孔版",
+        "en": "Risograph"
+      },
+      "colors": {
+        "ground": "#FAFAF7",
+        "panel": "#FFE14D",
+        "text": "#1E2350",
+        "primary": "#FF4FA8",
+        "secondary": "#3657A8"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 354,
+      "contrast": {
+        "textOnGround": 14.23,
+        "textOnPanel": 11.43,
+        "primaryOnGround": 2.9
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "terracotta",
+      "category": "material",
+      "name": {
+        "zh": "陶土",
+        "en": "Terracotta"
+      },
+      "colors": {
+        "ground": "#F6ECE3",
+        "panel": "#E6B999",
+        "text": "#2E1F18",
+        "primary": "#B5562F",
+        "secondary": "#7A8C6A"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 42,
+      "contrast": {
+        "textOnGround": 13.6,
+        "textOnPanel": 8.88,
+        "primaryOnGround": 4.16
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "concrete",
+      "category": "material",
+      "name": {
+        "zh": "清水混凝土",
+        "en": "Concrete"
+      },
+      "colors": {
+        "ground": "#E7E6E2",
+        "panel": "#C9C8C3",
+        "text": "#212224",
+        "primary": "#6F7175",
+        "secondary": "#D2642C"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 265,
+      "contrast": {
+        "textOnGround": 12.75,
+        "textOnPanel": 9.5,
+        "primaryOnGround": 3.92
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "walnut",
+      "category": "material",
+      "name": {
+        "zh": "胡桃木",
+        "en": "Walnut"
+      },
+      "colors": {
+        "ground": "#F3ECE3",
+        "panel": "#CDB59A",
+        "text": "#2A1E16",
+        "primary": "#6B4428",
+        "secondary": "#8C9A7E"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 55,
+      "contrast": {
+        "textOnGround": 13.83,
+        "textOnPanel": 8.24,
+        "primaryOnGround": 7.22
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "patina",
+      "category": "material",
+      "name": {
+        "zh": "铜绿",
+        "en": "Patina"
+      },
+      "colors": {
+        "ground": "#EEF1EC",
+        "panel": "#B9D3C6",
+        "text": "#1E2B26",
+        "primary": "#3F8F7A",
+        "secondary": "#B07A3A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 174,
+      "contrast": {
+        "textOnGround": 12.9,
+        "textOnPanel": 9.24,
+        "primaryOnGround": 3.4
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "denim",
+      "category": "material",
+      "name": {
+        "zh": "牛仔布",
+        "en": "Denim"
+      },
+      "colors": {
+        "ground": "#EEF1F5",
+        "panel": "#B8C6DA",
+        "text": "#141E30",
+        "primary": "#2F4E7E",
+        "secondary": "#C9A26B"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 259,
+      "contrast": {
+        "textOnGround": 14.73,
+        "textOnPanel": 9.64,
+        "primaryOnGround": 7.38
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "linen",
+      "category": "material",
+      "name": {
+        "zh": "亚麻",
+        "en": "Linen"
+      },
+      "colors": {
+        "ground": "#F4F0E8",
+        "panel": "#E0D8C8",
+        "text": "#2E2B26",
+        "primary": "#8C7D66",
+        "secondary": "#5F7A83"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "split-complementary",
+      "primaryHue": 78,
+      "contrast": {
+        "textOnGround": 12.4,
+        "textOnPanel": 9.95,
+        "primaryOnGround": 3.53
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "marble",
+      "category": "material",
+      "name": {
+        "zh": "大理石",
+        "en": "Marble"
+      },
+      "colors": {
+        "ground": "#F7F6F4",
+        "panel": "#E3E1DD",
+        "text": "#2A2A2C",
+        "primary": "#8E8A86",
+        "secondary": "#3E6B60"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 68,
+      "contrast": {
+        "textOnGround": 13.26,
+        "textOnPanel": 10.97,
+        "primaryOnGround": 3.17
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "slate",
+      "category": "material",
+      "name": {
+        "zh": "板岩",
+        "en": "Slate"
+      },
+      "colors": {
+        "ground": "#E6E8EA",
+        "panel": "#B9BEC4",
+        "text": "#1C2024",
+        "primary": "#4A5560",
+        "secondary": "#C98B3A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "neutral-accent",
+      "primaryHue": 248,
+      "contrast": {
+        "textOnGround": 13.34,
+        "textOnPanel": 8.76,
+        "primaryOnGround": 6.2
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "copper",
+      "category": "material",
+      "name": {
+        "zh": "紫铜",
+        "en": "Copper"
+      },
+      "colors": {
+        "ground": "#1E1A18",
+        "panel": "#3A2E28",
+        "text": "#F3E8DF",
+        "primary": "#C2703D",
+        "secondary": "#6E9C8E"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 51,
+      "contrast": {
+        "textOnGround": 14.32,
+        "textOnPanel": 10.88,
+        "primaryOnGround": 4.67
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "leather",
+      "category": "material",
+      "name": {
+        "zh": "皮革",
+        "en": "Leather"
+      },
+      "colors": {
+        "ground": "#F2E8DD",
+        "panel": "#CFA98A",
+        "text": "#2B1D16",
+        "primary": "#7B3F22",
+        "secondary": "#3E4A3D"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "neutral-accent",
+      "primaryHue": 45,
+      "contrast": {
+        "textOnGround": 13.46,
+        "textOnPanel": 7.52,
+        "primaryOnGround": 6.74
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "jade",
+      "category": "material",
+      "name": {
+        "zh": "玉",
+        "en": "Jade"
+      },
+      "colors": {
+        "ground": "#F1F6F2",
+        "panel": "#C6DFCF",
+        "text": "#1C2E25",
+        "primary": "#3C8C62",
+        "secondary": "#C9B37A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 158,
+      "contrast": {
+        "textOnGround": 13.09,
+        "textOnPanel": 10.13,
+        "primaryOnGround": 3.75
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "porcelain",
+      "category": "material",
+      "name": {
+        "zh": "白瓷",
+        "en": "Porcelain"
+      },
+      "colors": {
+        "ground": "#FAFBFC",
+        "panel": "#E5EBF2",
+        "text": "#1F2733",
+        "primary": "#3B5B9A",
+        "secondary": "#C2A38A"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "split-complementary",
+      "primaryHue": 263,
+      "contrast": {
+        "textOnGround": 14.52,
+        "textOnPanel": 12.53,
+        "primaryOnGround": 6.44
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "rust",
+      "category": "material",
+      "name": {
+        "zh": "锈铁",
+        "en": "Rust"
+      },
+      "colors": {
+        "ground": "#EEE6DE",
+        "panel": "#C9A08A",
+        "text": "#2A1D18",
+        "primary": "#A2462A",
+        "secondary": "#4A5A5C"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "neutral-accent",
+      "primaryHue": 37,
+      "contrast": {
+        "textOnGround": 13.21,
+        "textOnPanel": 6.9,
+        "primaryOnGround": 4.94
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "velvet",
+      "category": "material",
+      "name": {
+        "zh": "天鹅绒",
+        "en": "Velvet"
+      },
+      "colors": {
+        "ground": "#1B1220",
+        "panel": "#33223E",
+        "text": "#F2E9F2",
+        "primary": "#8C2F5E",
+        "secondary": "#C9A14A"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 353,
+      "contrast": {
+        "textOnGround": 15.35,
+        "textOnPanel": 12.31,
+        "primaryOnGround": 2.33
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "espresso",
+      "category": "food",
+      "name": {
+        "zh": "浓缩咖啡",
+        "en": "Espresso"
+      },
+      "colors": {
+        "ground": "#F3ECE6",
+        "panel": "#D7C1AF",
+        "text": "#24170F",
+        "primary": "#6B3E26",
+        "secondary": "#C98A4A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "monochromatic",
+      "primaryHue": 48,
+      "contrast": {
+        "textOnGround": 14.9,
+        "textOnPanel": 10.08,
+        "primaryOnGround": 7.66
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "matcha-latte",
+      "category": "food",
+      "name": {
+        "zh": "抹茶拿铁",
+        "en": "Matcha latte"
+      },
+      "colors": {
+        "ground": "#F5F4EA",
+        "panel": "#DCE3C2",
+        "text": "#2A2E1E",
+        "primary": "#7FA04B",
+        "secondary": "#C9A27E"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 127,
+      "contrast": {
+        "textOnGround": 12.61,
+        "textOnPanel": 10.48,
+        "primaryOnGround": 2.7
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "citrus",
+      "category": "food",
+      "name": {
+        "zh": "柑橘",
+        "en": "Citrus"
+      },
+      "colors": {
+        "ground": "#FFF9EC",
+        "panel": "#FFE29A",
+        "text": "#2A2A1E",
+        "primary": "#F2A20C",
+        "secondary": "#3E9B4F"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 73,
+      "contrast": {
+        "textOnGround": 13.82,
+        "textOnPanel": 11.46,
+        "primaryOnGround": 2.01
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "berry",
+      "category": "food",
+      "name": {
+        "zh": "浆果",
+        "en": "Berry"
+      },
+      "colors": {
+        "ground": "#FBF2F5",
+        "panel": "#E8C3D2",
+        "text": "#2B1424",
+        "primary": "#8E2A5A",
+        "secondary": "#3E5BA8"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "triadic",
+      "primaryHue": 355,
+      "contrast": {
+        "textOnGround": 15.57,
+        "textOnPanel": 10.72,
+        "primaryOnGround": 7.27
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "candy-shop",
+      "category": "food",
+      "name": {
+        "zh": "糖果店",
+        "en": "Candy shop"
+      },
+      "colors": {
+        "ground": "#FFF5FA",
+        "panel": "#FFD3E8",
+        "text": "#2C1E3A",
+        "primary": "#FF5FA2",
+        "secondary": "#45C4D9"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 358,
+      "contrast": {
+        "textOnGround": 14.55,
+        "textOnPanel": 11.62,
+        "primaryOnGround": 2.66
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "spice-market",
+      "category": "food",
+      "name": {
+        "zh": "香料市场",
+        "en": "Spice market"
+      },
+      "colors": {
+        "ground": "#FAF0E2",
+        "panel": "#EBC089",
+        "text": "#2A1A12",
+        "primary": "#C2552A",
+        "secondary": "#8A6B1E"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 41,
+      "contrast": {
+        "textOnGround": 14.84,
+        "textOnPanel": 9.91,
+        "primaryOnGround": 4.03
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "wine-cellar",
+      "category": "food",
+      "name": {
+        "zh": "酒窖",
+        "en": "Wine cellar"
+      },
+      "colors": {
+        "ground": "#1F1518",
+        "panel": "#3A242A",
+        "text": "#F2E6E4",
+        "primary": "#7E1E34",
+        "secondary": "#B8955A"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "analogous",
+      "primaryHue": 12,
+      "contrast": {
+        "textOnGround": 14.6,
+        "textOnPanel": 11.74,
+        "primaryOnGround": 1.8
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "honey",
+      "category": "food",
+      "name": {
+        "zh": "蜂蜜",
+        "en": "Honey"
+      },
+      "colors": {
+        "ground": "#FFF8E6",
+        "panel": "#FBDDA0",
+        "text": "#2E2214",
+        "primary": "#D99A1E",
+        "secondary": "#7A5A2E"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "monochromatic",
+      "primaryHue": 78,
+      "contrast": {
+        "textOnGround": 14.63,
+        "textOnPanel": 11.77,
+        "primaryOnGround": 2.31
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "mint-ice",
+      "category": "food",
+      "name": {
+        "zh": "薄荷冰",
+        "en": "Mint ice"
+      },
+      "colors": {
+        "ground": "#F2FBF8",
+        "panel": "#C8EEE2",
+        "text": "#183A33",
+        "primary": "#3DBB9A",
+        "secondary": "#F48FB1"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "complementary",
+      "primaryHue": 172,
+      "contrast": {
+        "textOnGround": 11.78,
+        "textOnPanel": 9.92,
+        "primaryOnGround": 2.27
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "chocolate",
+      "category": "food",
+      "name": {
+        "zh": "巧克力",
+        "en": "Chocolate"
+      },
+      "colors": {
+        "ground": "#F2E9E2",
+        "panel": "#C9A48E",
+        "text": "#241510",
+        "primary": "#5A2F1F",
+        "secondary": "#D9A441"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "analogous",
+      "primaryHue": 41,
+      "contrast": {
+        "textOnGround": 14.73,
+        "textOnPanel": 7.72,
+        "primaryOnGround": 9.42
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "sorbet",
+      "category": "food",
+      "name": {
+        "zh": "雪葩",
+        "en": "Sorbet"
+      },
+      "colors": {
+        "ground": "#FFF6F0",
+        "panel": "#FFD9C7",
+        "text": "#3A2A33",
+        "primary": "#FF8C6B",
+        "secondary": "#A8D86E"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 37,
+      "contrast": {
+        "textOnGround": 12.63,
+        "textOnPanel": 10.26,
+        "primaryOnGround": 2.14
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "olive-oil",
+      "category": "food",
+      "name": {
+        "zh": "橄榄油",
+        "en": "Olive oil"
+      },
+      "colors": {
+        "ground": "#F7F5E8",
+        "panel": "#DCDAA8",
+        "text": "#26281A",
+        "primary": "#7C8A2E",
+        "secondary": "#C9A23A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 117,
+      "contrast": {
+        "textOnGround": 13.69,
+        "textOnPanel": 10.45,
+        "primaryOnGround": 3.47
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "calm",
+      "category": "mood",
+      "name": {
+        "zh": "平静",
+        "en": "Calm"
+      },
+      "colors": {
+        "ground": "#F2F5F4",
+        "panel": "#D5E2DF",
+        "text": "#22302E",
+        "primary": "#5E8F87",
+        "secondary": "#A7B8C9"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "analogous",
+      "primaryHue": 183,
+      "contrast": {
+        "textOnGround": 12.51,
+        "textOnPanel": 10.31,
+        "primaryOnGround": 3.33
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "energetic",
+      "category": "mood",
+      "name": {
+        "zh": "活力",
+        "en": "Energetic"
+      },
+      "colors": {
+        "ground": "#FFF7EE",
+        "panel": "#FFD5A3",
+        "text": "#1E1E28",
+        "primary": "#FF5A1F",
+        "secondary": "#1F7AE0"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 38,
+      "contrast": {
+        "textOnGround": 15.56,
+        "textOnPanel": 12.03,
+        "primaryOnGround": 2.94
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "playful",
+      "category": "mood",
+      "name": {
+        "zh": "俏皮",
+        "en": "Playful"
+      },
+      "colors": {
+        "ground": "#FFFAF0",
+        "panel": "#FFE08A",
+        "text": "#2A2340",
+        "primary": "#FF6FA3",
+        "secondary": "#3CC6B5"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 0,
+      "contrast": {
+        "textOnGround": 14.29,
+        "textOnPanel": 11.52,
+        "primaryOnGround": 2.51
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "mysterious",
+      "category": "mood",
+      "name": {
+        "zh": "神秘",
+        "en": "Mysterious"
+      },
+      "colors": {
+        "ground": "#15161F",
+        "panel": "#262A3A",
+        "text": "#E9E7F2",
+        "primary": "#6D5BD0",
+        "secondary": "#4FB3A9"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 286,
+      "contrast": {
+        "textOnGround": 14.73,
+        "textOnPanel": 11.65,
+        "primaryOnGround": 3.48
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "romantic",
+      "category": "mood",
+      "name": {
+        "zh": "浪漫",
+        "en": "Romantic"
+      },
+      "colors": {
+        "ground": "#FCF3F3",
+        "panel": "#F2D0D4",
+        "text": "#3A2228",
+        "primary": "#C2456B",
+        "secondary": "#8C6BAE"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 5,
+      "contrast": {
+        "textOnGround": 13.38,
+        "textOnPanel": 10.25,
+        "primaryOnGround": 4.42
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "melancholy",
+      "category": "mood",
+      "name": {
+        "zh": "忧郁",
+        "en": "Melancholy"
+      },
+      "colors": {
+        "ground": "#E9ECEF",
+        "panel": "#C3CCD6",
+        "text": "#273140",
+        "primary": "#5B6F8A",
+        "secondary": "#9A8C7B"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "neutral-accent",
+      "primaryHue": 256,
+      "contrast": {
+        "textOnGround": 11.07,
+        "textOnPanel": 8.08,
+        "primaryOnGround": 4.33
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "cozy",
+      "category": "mood",
+      "name": {
+        "zh": "温馨",
+        "en": "Cozy"
+      },
+      "colors": {
+        "ground": "#F8F0E6",
+        "panel": "#EBCFB0",
+        "text": "#2E2119",
+        "primary": "#C0683A",
+        "secondary": "#6E7F5A"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 47,
+      "contrast": {
+        "textOnGround": 13.8,
+        "textOnPanel": 10.45,
+        "primaryOnGround": 3.52
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "clinical",
+      "category": "mood",
+      "name": {
+        "zh": "冷静理性",
+        "en": "Clinical"
+      },
+      "colors": {
+        "ground": "#F7F9FA",
+        "panel": "#E2E8EC",
+        "text": "#1A2329",
+        "primary": "#2A7AB0",
+        "secondary": "#9AA7B0"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "neutral-accent",
+      "primaryHue": 243,
+      "contrast": {
+        "textOnGround": 15.11,
+        "textOnPanel": 12.91,
+        "primaryOnGround": 4.41
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "luxurious",
+      "category": "mood",
+      "name": {
+        "zh": "华贵",
+        "en": "Luxurious"
+      },
+      "colors": {
+        "ground": "#121417",
+        "panel": "#1F252B",
+        "text": "#F0EEE9",
+        "primary": "#2F6B5A",
+        "secondary": "#B9C2C9"
+      },
+      "mode": "dark",
+      "tone": "earth",
+      "scheme": "neutral-accent",
+      "primaryHue": 172,
+      "contrast": {
+        "textOnGround": 15.91,
+        "textOnPanel": 13.34,
+        "primaryOnGround": 2.96
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "rebellious",
+      "category": "mood",
+      "name": {
+        "zh": "叛逆",
+        "en": "Rebellious"
+      },
+      "colors": {
+        "ground": "#141414",
+        "panel": "#2A2A2A",
+        "text": "#F2F2F2",
+        "primary": "#E10600",
+        "secondary": "#F2E205"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 29,
+      "contrast": {
+        "textOnGround": 16.46,
+        "textOnPanel": 12.82,
+        "primaryOnGround": 3.71
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "nostalgic",
+      "category": "mood",
+      "name": {
+        "zh": "怀旧",
+        "en": "Nostalgic"
+      },
+      "colors": {
+        "ground": "#F1E8D8",
+        "panel": "#D9C39A",
+        "text": "#2E2620",
+        "primary": "#9B5C3A",
+        "secondary": "#5C7A80"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "complementary",
+      "primaryHue": 48,
+      "contrast": {
+        "textOnGround": 12.21,
+        "textOnPanel": 8.64,
+        "primaryOnGround": 4.33
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "dreamy",
+      "category": "mood",
+      "name": {
+        "zh": "梦幻",
+        "en": "Dreamy"
+      },
+      "colors": {
+        "ground": "#F7F3FC",
+        "panel": "#E0D6F5",
+        "text": "#2F2A44",
+        "primary": "#B39DDB",
+        "secondary": "#8FD3E0"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 300,
+      "contrast": {
+        "textOnGround": 12.49,
+        "textOnPanel": 9.84,
+        "primaryOnGround": 2.19
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "ominous",
+      "category": "mood",
+      "name": {
+        "zh": "不祥",
+        "en": "Ominous"
+      },
+      "colors": {
+        "ground": "#1A1C1A",
+        "panel": "#2E332E",
+        "text": "#E6E8DF",
+        "primary": "#7A8C2E",
+        "secondary": "#8C2F2A"
+      },
+      "mode": "dark",
+      "tone": "earth",
+      "scheme": "triadic",
+      "primaryHue": 119,
+      "contrast": {
+        "textOnGround": 13.86,
+        "textOnPanel": 10.42,
+        "primaryOnGround": 4.59
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "joyful",
+      "category": "mood",
+      "name": {
+        "zh": "喜悦",
+        "en": "Joyful"
+      },
+      "colors": {
+        "ground": "#FFFBEF",
+        "panel": "#FFE6A6",
+        "text": "#2B2216",
+        "primary": "#FFB000",
+        "secondary": "#E8463B"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 76,
+      "contrast": {
+        "textOnGround": 15.11,
+        "textOnPanel": 12.75,
+        "primaryOnGround": 1.77
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "crayon-box",
+      "category": "playful",
+      "name": {
+        "zh": "蜡笔盒",
+        "en": "Crayon box"
+      },
+      "colors": {
+        "ground": "#FFFDF6",
+        "panel": "#FFE9B3",
+        "text": "#232020",
+        "primary": "#E8453C",
+        "secondary": "#2E7DDB"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 28,
+      "contrast": {
+        "textOnGround": 15.88,
+        "textOnPanel": 13.52,
+        "primaryOnGround": 3.86
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "toy-blocks",
+      "category": "playful",
+      "name": {
+        "zh": "积木",
+        "en": "Toy blocks"
+      },
+      "colors": {
+        "ground": "#F7F7F2",
+        "panel": "#FFD23F",
+        "text": "#1E1E1E",
+        "primary": "#E63946",
+        "secondary": "#1D6FD1"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 22,
+      "contrast": {
+        "textOnGround": 15.51,
+        "textOnPanel": 11.54,
+        "primaryOnGround": 3.88
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "bubblegum",
+      "category": "playful",
+      "name": {
+        "zh": "泡泡糖",
+        "en": "Bubblegum"
+      },
+      "colors": {
+        "ground": "#FFF4F9",
+        "panel": "#FFC8E1",
+        "text": "#321A33",
+        "primary": "#FF5AA5",
+        "secondary": "#7BD3F7"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 356,
+      "contrast": {
+        "textOnGround": 14.69,
+        "textOnPanel": 10.97,
+        "primaryOnGround": 2.7
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "rainbow-sherbet",
+      "category": "playful",
+      "name": {
+        "zh": "彩虹冰沙",
+        "en": "Rainbow sherbet"
+      },
+      "colors": {
+        "ground": "#FFF8F1",
+        "panel": "#FFD6BA",
+        "text": "#2A2438",
+        "primary": "#FF9B71",
+        "secondary": "#9BE564"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 43,
+      "contrast": {
+        "textOnGround": 14.17,
+        "textOnPanel": 11.07,
+        "primaryOnGround": 1.96
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "kindergarten",
+      "category": "playful",
+      "name": {
+        "zh": "幼儿园",
+        "en": "Kindergarten"
+      },
+      "colors": {
+        "ground": "#FFFDF2",
+        "panel": "#CDEB8B",
+        "text": "#1E2A3A",
+        "primary": "#FF7F3F",
+        "secondary": "#3BA3E0"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 45,
+      "contrast": {
+        "textOnGround": 14.22,
+        "textOnPanel": 10.95,
+        "primaryOnGround": 2.46
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "cartoon-primary",
+      "category": "playful",
+      "name": {
+        "zh": "卡通三原色",
+        "en": "Cartoon primary"
+      },
+      "colors": {
+        "ground": "#FFFFF5",
+        "panel": "#FFE500",
+        "text": "#141414",
+        "primary": "#FF2A2A",
+        "secondary": "#2459FF"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 28,
+      "contrast": {
+        "textOnGround": 18.31,
+        "textOnPanel": 14.44,
+        "primaryOnGround": 3.72
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "gummy",
+      "category": "playful",
+      "name": {
+        "zh": "软糖",
+        "en": "Gummy"
+      },
+      "colors": {
+        "ground": "#FFF6F2",
+        "panel": "#FFC9B5",
+        "text": "#2B1A26",
+        "primary": "#FF4F6E",
+        "secondary": "#4CC38A"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 15,
+      "contrast": {
+        "textOnGround": 15.42,
+        "textOnPanel": 11.16,
+        "primaryOnGround": 2.99
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "picture-book",
+      "category": "playful",
+      "name": {
+        "zh": "绘本",
+        "en": "Picture book"
+      },
+      "colors": {
+        "ground": "#FBF6EA",
+        "panel": "#F2D7A6",
+        "text": "#2E2A26",
+        "primary": "#E07A5F",
+        "secondary": "#3D8B9E"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "complementary",
+      "primaryHue": 36,
+      "contrast": {
+        "textOnGround": 13.2,
+        "textOnPanel": 10.2,
+        "primaryOnGround": 2.74
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "balloon",
+      "category": "playful",
+      "name": {
+        "zh": "气球",
+        "en": "Balloon"
+      },
+      "colors": {
+        "ground": "#F7FBFF",
+        "panel": "#FFE3E3",
+        "text": "#1F2633",
+        "primary": "#FF5C5C",
+        "secondary": "#5CA8FF"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 24,
+      "contrast": {
+        "textOnGround": 14.6,
+        "textOnPanel": 12.54,
+        "primaryOnGround": 2.91
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "sticker",
+      "category": "playful",
+      "name": {
+        "zh": "贴纸",
+        "en": "Sticker"
+      },
+      "colors": {
+        "ground": "#FFFDF8",
+        "panel": "#D7F5E8",
+        "text": "#1D1D2B",
+        "primary": "#FF6B35",
+        "secondary": "#7B5CFF"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 39,
+      "contrast": {
+        "textOnGround": 16.36,
+        "textOnPanel": 14.34,
+        "primaryOnGround": 2.79
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "gothic",
+      "category": "dark",
+      "name": {
+        "zh": "哥特",
+        "en": "Gothic"
+      },
+      "colors": {
+        "ground": "#121012",
+        "panel": "#2A1F24",
+        "text": "#EEE6E6",
+        "primary": "#8B1E2D",
+        "secondary": "#6E6A75"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "neutral-accent",
+      "primaryHue": 19,
+      "contrast": {
+        "textOnGround": 15.42,
+        "textOnPanel": 12.95,
+        "primaryOnGround": 2.09
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "noir",
+      "category": "dark",
+      "name": {
+        "zh": "黑色电影",
+        "en": "Noir"
+      },
+      "colors": {
+        "ground": "#151515",
+        "panel": "#2B2B2B",
+        "text": "#EDEDED",
+        "primary": "#8A8A8A",
+        "secondary": "#C9A227"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 90,
+      "contrast": {
+        "textOnGround": 15.6,
+        "textOnPanel": 12.09,
+        "primaryOnGround": 5.29
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "cosmic-horror",
+      "category": "dark",
+      "name": {
+        "zh": "宇宙恐怖",
+        "en": "Cosmic horror"
+      },
+      "colors": {
+        "ground": "#0F1714",
+        "panel": "#1F2E28",
+        "text": "#E5EFE6",
+        "primary": "#7BC47F",
+        "secondary": "#5B3A6E"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "complementary",
+      "primaryHue": 145,
+      "contrast": {
+        "textOnGround": 15.46,
+        "textOnPanel": 12.04,
+        "primaryOnGround": 8.71
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "witch",
+      "category": "dark",
+      "name": {
+        "zh": "女巫",
+        "en": "Witch"
+      },
+      "colors": {
+        "ground": "#1B1522",
+        "panel": "#30243A",
+        "text": "#EFE8F2",
+        "primary": "#7E57A8",
+        "secondary": "#C8A445"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "split-complementary",
+      "primaryHue": 305,
+      "contrast": {
+        "textOnGround": 14.86,
+        "textOnPanel": 12.16,
+        "primaryOnGround": 3.24
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "swamp",
+      "category": "dark",
+      "name": {
+        "zh": "沼泽",
+        "en": "Swamp"
+      },
+      "colors": {
+        "ground": "#1C211A",
+        "panel": "#333B2C",
+        "text": "#E6E9DD",
+        "primary": "#6E7F3A",
+        "secondary": "#8C6A3E"
+      },
+      "mode": "dark",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 121,
+      "contrast": {
+        "textOnGround": 13.31,
+        "textOnPanel": 9.47,
+        "primaryOnGround": 3.71
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "decay",
+      "category": "dark",
+      "name": {
+        "zh": "衰败",
+        "en": "Decay"
+      },
+      "colors": {
+        "ground": "#2A2622",
+        "panel": "#47403A",
+        "text": "#EDE6DD",
+        "primary": "#8C7A5B",
+        "secondary": "#6E2F2A"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "analogous",
+      "primaryHue": 81,
+      "contrast": {
+        "textOnGround": 12.13,
+        "textOnPanel": 8.23,
+        "primaryOnGround": 3.61
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "toxic",
+      "category": "dark",
+      "name": {
+        "zh": "毒性",
+        "en": "Toxic"
+      },
+      "colors": {
+        "ground": "#141712",
+        "panel": "#262C20",
+        "text": "#F0F5E6",
+        "primary": "#B8E62E",
+        "secondary": "#8E2CB0"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 124,
+      "contrast": {
+        "textOnGround": 16.29,
+        "textOnPanel": 12.92,
+        "primaryOnGround": 12.4
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "abyss",
+      "category": "dark",
+      "name": {
+        "zh": "深渊",
+        "en": "Abyss"
+      },
+      "colors": {
+        "ground": "#070B12",
+        "panel": "#121B2A",
+        "text": "#DDE6F2",
+        "primary": "#2A5D8F",
+        "secondary": "#8C9FB8"
+      },
+      "mode": "dark",
+      "tone": "earth",
+      "scheme": "monochromatic",
+      "primaryHue": 250,
+      "contrast": {
+        "textOnGround": 15.65,
+        "textOnPanel": 13.71,
+        "primaryOnGround": 2.87
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "candlelit",
+      "category": "dark",
+      "name": {
+        "zh": "烛光",
+        "en": "Candlelit"
+      },
+      "colors": {
+        "ground": "#17110D",
+        "panel": "#2D2119",
+        "text": "#F3E6D3",
+        "primary": "#E09F3E",
+        "secondary": "#7A2E22"
+      },
+      "mode": "dark",
+      "tone": "light",
+      "scheme": "analogous",
+      "primaryHue": 74,
+      "contrast": {
+        "textOnGround": 15.21,
+        "textOnPanel": 12.71,
+        "primaryOnGround": 8.2
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "eclipse",
+      "category": "dark",
+      "name": {
+        "zh": "日食",
+        "en": "Eclipse"
+      },
+      "colors": {
+        "ground": "#0E0E12",
+        "panel": "#1E1E26",
+        "text": "#F2EEE6",
+        "primary": "#D96C2C",
+        "secondary": "#4A4A5E"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 47,
+      "contrast": {
+        "textOnGround": 16.65,
+        "textOnPanel": 14.3,
+        "primaryOnGround": 5.62
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "poison-garden",
+      "category": "dark",
+      "name": {
+        "zh": "毒花园",
+        "en": "Poison garden"
+      },
+      "colors": {
+        "ground": "#14191A",
+        "panel": "#243033",
+        "text": "#EAF0EC",
+        "primary": "#A23B72",
+        "secondary": "#4E9A6A"
+      },
+      "mode": "dark",
+      "tone": "deep",
+      "scheme": "complementary",
+      "primaryHue": 350,
+      "contrast": {
+        "textOnGround": 15.35,
+        "textOnPanel": 11.76,
+        "primaryOnGround": 2.88
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "dark-carnival",
+      "category": "dark",
+      "name": {
+        "zh": "暗黑嘉年华",
+        "en": "Dark carnival"
+      },
+      "colors": {
+        "ground": "#160F14",
+        "panel": "#2E1A26",
+        "text": "#F3E9EE",
+        "primary": "#D6283C",
+        "secondary": "#E6B23A"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 22,
+      "contrast": {
+        "textOnGround": 15.91,
+        "textOnPanel": 13.7,
+        "primaryOnGround": 3.8
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "cyberpunk",
+      "category": "future",
+      "name": {
+        "zh": "赛博朋克",
+        "en": "Cyberpunk"
+      },
+      "colors": {
+        "ground": "#0D0B14",
+        "panel": "#1C1730",
+        "text": "#EDEBFF",
+        "primary": "#FF2E88",
+        "secondary": "#19E3E0"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "complementary",
+      "primaryHue": 2,
+      "contrast": {
+        "textOnGround": 16.68,
+        "textOnPanel": 14.76,
+        "primaryOnGround": 5.58
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "solarpunk",
+      "category": "future",
+      "name": {
+        "zh": "太阳朋克",
+        "en": "Solarpunk"
+      },
+      "colors": {
+        "ground": "#F5F9EE",
+        "panel": "#D9EDB8",
+        "text": "#1D3020",
+        "primary": "#3E9B4F",
+        "secondary": "#F2B632"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 147,
+      "contrast": {
+        "textOnGround": 13.15,
+        "textOnPanel": 11.2,
+        "primaryOnGround": 3.27
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "clean-lab",
+      "category": "future",
+      "name": {
+        "zh": "洁净实验室",
+        "en": "Clean lab"
+      },
+      "colors": {
+        "ground": "#F8FAFB",
+        "panel": "#E6EEF2",
+        "text": "#172027",
+        "primary": "#2B8AC4",
+        "secondary": "#3CC2A5"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 241,
+      "contrast": {
+        "textOnGround": 15.77,
+        "textOnPanel": 14.05,
+        "primaryOnGround": 3.62
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "space-station",
+      "category": "future",
+      "name": {
+        "zh": "空间站",
+        "en": "Space station"
+      },
+      "colors": {
+        "ground": "#EEF0F2",
+        "panel": "#CCD2D8",
+        "text": "#1A1F25",
+        "primary": "#E8692C",
+        "secondary": "#3D5A80"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "split-complementary",
+      "primaryHue": 43,
+      "contrast": {
+        "textOnGround": 14.51,
+        "textOnPanel": 10.88,
+        "primaryOnGround": 2.83
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "hologram",
+      "category": "future",
+      "name": {
+        "zh": "全息",
+        "en": "Hologram"
+      },
+      "colors": {
+        "ground": "#F3F5FB",
+        "panel": "#DCE6F8",
+        "text": "#1E2235",
+        "primary": "#8AA8FF",
+        "secondary": "#FF9AD5"
+      },
+      "mode": "light",
+      "tone": "light",
+      "scheme": "triadic",
+      "primaryHue": 269,
+      "contrast": {
+        "textOnGround": 14.43,
+        "textOnPanel": 12.52,
+        "primaryOnGround": 2.11
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "terminal",
+      "category": "future",
+      "name": {
+        "zh": "终端",
+        "en": "Terminal"
+      },
+      "colors": {
+        "ground": "#0C1210",
+        "panel": "#16221D",
+        "text": "#D8F5E0",
+        "primary": "#3FD47B",
+        "secondary": "#E5C04A"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "analogous",
+      "primaryHue": 153,
+      "contrast": {
+        "textOnGround": 16.27,
+        "textOnPanel": 14.1,
+        "primaryOnGround": 9.84
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "retro-future",
+      "category": "future",
+      "name": {
+        "zh": "复古未来",
+        "en": "Retro future"
+      },
+      "colors": {
+        "ground": "#FDF6EC",
+        "panel": "#BCE3E6",
+        "text": "#23283A",
+        "primary": "#E85D3F",
+        "secondary": "#2F8F9D"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "complementary",
+      "primaryHue": 34,
+      "contrast": {
+        "textOnGround": 13.63,
+        "textOnPanel": 10.63,
+        "primaryOnGround": 3.22
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "biotech",
+      "category": "future",
+      "name": {
+        "zh": "生物科技",
+        "en": "Biotech"
+      },
+      "colors": {
+        "ground": "#F2F7F4",
+        "panel": "#CDE8DB",
+        "text": "#13281F",
+        "primary": "#19A974",
+        "secondary": "#7E5BEF"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 161,
+      "contrast": {
+        "textOnGround": 14.35,
+        "textOnPanel": 11.96,
+        "primaryOnGround": 2.78
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "deep-space",
+      "category": "future",
+      "name": {
+        "zh": "深空",
+        "en": "Deep space"
+      },
+      "colors": {
+        "ground": "#070A14",
+        "panel": "#141B33",
+        "text": "#E6EBFF",
+        "primary": "#6C7BFF",
+        "secondary": "#FF8A5B"
+      },
+      "mode": "dark",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 275,
+      "contrast": {
+        "textOnGround": 16.65,
+        "textOnPanel": 14.33,
+        "primaryOnGround": 5.57
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "synthwave",
+      "category": "future",
+      "name": {
+        "zh": "合成波",
+        "en": "Synthwave"
+      },
+      "colors": {
+        "ground": "#160E2B",
+        "panel": "#2B1B4F",
+        "text": "#F5EDFF",
+        "primary": "#FF4FB8",
+        "secondary": "#FFB547"
+      },
+      "mode": "dark",
+      "tone": "neon",
+      "scheme": "triadic",
+      "primaryHue": 348,
+      "contrast": {
+        "textOnGround": 16.29,
+        "textOnPanel": 13.44,
+        "primaryOnGround": 6.24
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "grayscale",
+      "category": "limited",
+      "name": {
+        "zh": "灰阶",
+        "en": "Grayscale"
+      },
+      "colors": {
+        "ground": "#F5F5F4",
+        "panel": "#D4D4D2",
+        "text": "#1C1C1C",
+        "primary": "#6B6B6B",
+        "secondary": "#A3A3A3"
+      },
+      "mode": "light",
+      "tone": "muted",
+      "scheme": "bw",
+      "primaryHue": 90,
+      "contrast": {
+        "textOnGround": 15.62,
+        "textOnPanel": 11.48,
+        "primaryOnGround": 4.89
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "sepia",
+      "category": "limited",
+      "name": {
+        "zh": "棕褐",
+        "en": "Sepia"
+      },
+      "colors": {
+        "ground": "#F3EADB",
+        "panel": "#D9C3A0",
+        "text": "#2E2116",
+        "primary": "#7A5634",
+        "secondary": "#A88A62"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "monochromatic",
+      "primaryHue": 63,
+      "contrast": {
+        "textOnGround": 13.08,
+        "textOnPanel": 9.12,
+        "primaryOnGround": 5.49
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "cyanotype",
+      "category": "limited",
+      "name": {
+        "zh": "蓝晒",
+        "en": "Cyanotype"
+      },
+      "colors": {
+        "ground": "#F1F5FA",
+        "panel": "#BFD3EA",
+        "text": "#0E2A5A",
+        "primary": "#1E4D9A",
+        "secondary": "#6F95C9"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "monochromatic",
+      "primaryHue": 260,
+      "contrast": {
+        "textOnGround": 12.81,
+        "textOnPanel": 9.16,
+        "primaryOnGround": 7.42
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "newsprint",
+      "category": "limited",
+      "name": {
+        "zh": "新闻纸",
+        "en": "Newsprint"
+      },
+      "colors": {
+        "ground": "#EFECE4",
+        "panel": "#D4D0C5",
+        "text": "#1E1E1E",
+        "primary": "#5A5A5A",
+        "secondary": "#B23A2E"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "neutral-accent",
+      "primaryHue": 90,
+      "contrast": {
+        "textOnGround": 14.12,
+        "textOnPanel": 10.82,
+        "primaryOnGround": 5.84
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "blueprint",
+      "category": "limited",
+      "name": {
+        "zh": "蓝图",
+        "en": "Blueprint"
+      },
+      "colors": {
+        "ground": "#1F3E73",
+        "panel": "#2B5592",
+        "text": "#F2F6FC",
+        "primary": "#9EC1EB",
+        "secondary": "#F2C14E"
+      },
+      "mode": "dark",
+      "tone": "pastel",
+      "scheme": "drenched",
+      "primaryHue": 253,
+      "contrast": {
+        "textOnGround": 9.71,
+        "textOnPanel": 6.87,
+        "primaryOnGround": 5.66
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "charcoal-chalk",
+      "category": "limited",
+      "name": {
+        "zh": "炭与粉笔",
+        "en": "Charcoal chalk"
+      },
+      "colors": {
+        "ground": "#2B2D2F",
+        "panel": "#3E4144",
+        "text": "#F1EFEA",
+        "primary": "#B8B4AC",
+        "secondary": "#D97B5B"
+      },
+      "mode": "dark",
+      "tone": "muted",
+      "scheme": "neutral-accent",
+      "primaryHue": 85,
+      "contrast": {
+        "textOnGround": 12.03,
+        "textOnPanel": 8.94,
+        "primaryOnGround": 6.69
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "red-black-print",
+      "category": "limited",
+      "name": {
+        "zh": "红黑印刷",
+        "en": "Red black print"
+      },
+      "colors": {
+        "ground": "#F7F4EE",
+        "panel": "#E8E2D6",
+        "text": "#161616",
+        "primary": "#C8281E",
+        "secondary": "#6A6A6A"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "neutral-accent",
+      "primaryHue": 29,
+      "contrast": {
+        "textOnGround": 16.48,
+        "textOnPanel": 14.03,
+        "primaryOnGround": 5.06
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "indigo-white",
+      "category": "limited",
+      "name": {
+        "zh": "靛白",
+        "en": "Indigo white"
+      },
+      "colors": {
+        "ground": "#F6F8FB",
+        "panel": "#DDE4EF",
+        "text": "#142247",
+        "primary": "#26458C",
+        "secondary": "#8EA3C6"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "monochromatic",
+      "primaryHue": 264,
+      "contrast": {
+        "textOnGround": 14.63,
+        "textOnPanel": 12.17,
+        "primaryOnGround": 8.54
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "green-ledger",
+      "category": "limited",
+      "name": {
+        "zh": "账本绿",
+        "en": "Green ledger"
+      },
+      "colors": {
+        "ground": "#F2F4EC",
+        "panel": "#D4DDC4",
+        "text": "#1C2A1E",
+        "primary": "#2F6B45",
+        "secondary": "#8A7A55"
+      },
+      "mode": "light",
+      "tone": "earth",
+      "scheme": "analogous",
+      "primaryHue": 154,
+      "contrast": {
+        "textOnGround": 13.53,
+        "textOnPanel": 10.68,
+        "primaryOnGround": 5.72
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "riso-pink-blue",
+      "category": "limited",
+      "name": {
+        "zh": "孔版粉蓝",
+        "en": "Riso pink blue"
+      },
+      "colors": {
+        "ground": "#FAFAF7",
+        "panel": "#FFD1E6",
+        "text": "#1E2A5E",
+        "primary": "#FF4FA8",
+        "secondary": "#3657A8"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 354,
+      "contrast": {
+        "textOnGround": 12.97,
+        "textOnPanel": 10.02,
+        "primaryOnGround": 2.9
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "orange-navy",
+      "category": "limited",
+      "name": {
+        "zh": "橙与藏青",
+        "en": "Orange navy"
+      },
+      "colors": {
+        "ground": "#FBF7F2",
+        "panel": "#FFD9C2",
+        "text": "#182544",
+        "primary": "#E8612C",
+        "secondary": "#2B4C8C"
+      },
+      "mode": "light",
+      "tone": "vivid",
+      "scheme": "triadic",
+      "primaryHue": 40,
+      "contrast": {
+        "textOnGround": 14.2,
+        "textOnPanel": 11.5,
+        "primaryOnGround": 3.19
+      },
+      "regions": [],
+      "status": "seed"
+    },
+    {
+      "id": "mono-green",
+      "category": "limited",
+      "name": {
+        "zh": "单绿",
+        "en": "Mono green"
+      },
+      "colors": {
+        "ground": "#F2F7F3",
+        "panel": "#CBE3D2",
+        "text": "#0F2E1C",
+        "primary": "#1F7A45",
+        "secondary": "#7FB894"
+      },
+      "mode": "light",
+      "tone": "deep",
+      "scheme": "monochromatic",
+      "primaryHue": 153,
+      "contrast": {
+        "textOnGround": 13.57,
+        "textOnPanel": 10.83,
+        "primaryOnGround": 4.93
+      },
+      "regions": [],
+      "status": "seed"
+    }
+  ]
+}

@@ -1,0 +1,656 @@
+{
+  "space": "所有计算在 OKLCH 中进行（L 0–1，C 彩度，H 色相角），输出前转换到 sRGB，超出色域时只降低 C 收回。",
+  "schemes": [
+    {
+      "id": "neutral-accent",
+      "zh": "中性加单强调",
+      "en": "Neutral plus one accent",
+      "kind": "full",
+      "rule": "底色和正文都是中性色；一个强调色，面积不超过 10%",
+      "affinity": {
+        "intensity": -1,
+        "boldness": -1
+      }
+    },
+    {
+      "id": "monochromatic",
+      "zh": "同色系深浅",
+      "en": "Monochromatic",
+      "kind": "full",
+      "rule": "只用一个色相，靠明度和彩度做出 4–6 级深浅；中性色带同一色相",
+      "affinity": {
+        "intensity": -1,
+        "boldness": -1
+      }
+    },
+    {
+      "id": "committed",
+      "zh": "单色大面积",
+      "en": "Committed color",
+      "kind": "full",
+      "rule": "中性底加一整块主色面板，主色占 30–60%",
+      "affinity": {
+        "boldness": 1
+      }
+    },
+    {
+      "id": "analogous",
+      "zh": "类似色",
+      "en": "Analogous",
+      "kind": "full",
+      "rule": "主色加左右相邻 30–60° 的两个色，一主两辅",
+      "affinity": {
+        "nature": -1,
+        "boldness": -1
+      }
+    },
+    {
+      "id": "complementary",
+      "zh": "互补色",
+      "en": "Complementary",
+      "kind": "full",
+      "rule": "主色加对面 180° 的色；面积约 7:3，不要五五开",
+      "affinity": {
+        "boldness": 1,
+        "intensity": 1
+      }
+    },
+    {
+      "id": "split-complementary",
+      "zh": "分裂互补",
+      "en": "Split complementary",
+      "kind": "full",
+      "rule": "主色加互补色两侧各 30° 的两个色",
+      "affinity": {
+        "boldness": 1
+      }
+    },
+    {
+      "id": "triadic",
+      "zh": "三角色",
+      "en": "Triadic",
+      "kind": "full",
+      "rule": "色环上相隔 120° 的三个色，一主两辅",
+      "affinity": {
+        "maturity": 1,
+        "boldness": 1
+      }
+    },
+    {
+      "id": "tetradic",
+      "zh": "四角色",
+      "en": "Tetradic",
+      "kind": "full",
+      "rule": "两对互补色（相隔 90° 或矩形分布）；一个主色，其余三个按面积递减",
+      "affinity": {
+        "intensity": 1,
+        "maturity": 1
+      }
+    },
+    {
+      "id": "drenched",
+      "zh": "浸满",
+      "en": "Drenched",
+      "kind": "full",
+      "rule": "底色本身就是主色；正文用同色相的极深或极浅；互补色只作小面积点缀",
+      "affinity": {
+        "boldness": 1,
+        "intensity": 1
+      }
+    },
+    {
+      "id": "bw",
+      "zh": "黑白",
+      "en": "Black and white",
+      "kind": "limited",
+      "rule": "没有色相，层次只靠灰度和网点密度",
+      "affinity": {
+        "fidelity": -1,
+        "luminance": -1,
+        "era": -1
+      }
+    },
+    {
+      "id": "mono-ink",
+      "zh": "单墨",
+      "en": "One ink",
+      "kind": "limited",
+      "rule": "纸色加一种墨（inks），靠深浅和网点密度做出全部层次",
+      "affinity": {
+        "era": -1,
+        "intensity": -1
+      }
+    },
+    {
+      "id": "duo-ink",
+      "zh": "双墨",
+      "en": "Two inks",
+      "kind": "limited",
+      "rule": "纸色加两种墨（inkPairs）：主墨占印刷面积 70–85%，副墨 15–30%，各有职责",
+      "affinity": {
+        "era": -1
+      }
+    },
+    {
+      "id": "tri-ink",
+      "zh": "三色套印",
+      "en": "Three-ink overprint",
+      "kind": "limited",
+      "rule": "纸色加三种专色（inkTrios），允许叠印出新色，允许轻微套印错位",
+      "affinity": {
+        "maturity": 1,
+        "boldness": 1,
+        "era": -1
+      }
+    },
+    {
+      "id": "from-image",
+      "zh": "从插图取色",
+      "en": "From the illustration",
+      "kind": "source",
+      "rule": "底色取插图主色里面积最大、彩度最低的一个；强调色取彩度最高的一个；其余按对比度推出",
+      "always": true
+    },
+    {
+      "id": "curated",
+      "zh": "精选配色",
+      "en": "Curated palettes",
+      "kind": "source",
+      "rule": "从 palettes.json 的精选配色库里选整套配色。选了它，第 5 轮显示与当前气质最接近、来自不同类别的 9 套，第 6 轮再在所选那套附近细化 6 套",
+      "always": true
+    },
+    {
+      "id": "from-style",
+      "zh": "风格自带配色",
+      "en": "The style's own palette",
+      "kind": "source",
+      "rule": "用所选风格片段里的 swatch 作为调色板（敦煌矿物色、浮世绘普鲁士蓝、孟菲斯撞色、八十年代霓虹等都由此而来），再按对比度分配角色",
+      "always": true
+    }
+  ],
+  "schemeRound": "第 4 轮显示 9 张：from-image、from-style、curated 三种来源必出；其余 13 种按 affinity 与当前气质画像的点积排序取前 5；再加 1 个意外位。'换一组'显示剩下的。",
+  "tones": [
+    {
+      "id": "pastel",
+      "zh": "粉彩",
+      "en": "Pastel",
+      "L": [
+        0.85,
+        0.93
+      ],
+      "C": [
+        0.04,
+        0.08
+      ],
+      "energy": 3
+    },
+    {
+      "id": "light",
+      "zh": "明亮",
+      "en": "Light",
+      "L": [
+        0.76,
+        0.86
+      ],
+      "C": [
+        0.08,
+        0.13
+      ],
+      "energy": 4
+    },
+    {
+      "id": "vivid",
+      "zh": "鲜艳",
+      "en": "Vivid",
+      "L": [
+        0.6,
+        0.74
+      ],
+      "C": [
+        0.16,
+        0.24
+      ],
+      "energy": 8
+    },
+    {
+      "id": "neon",
+      "zh": "荧光",
+      "en": "Neon",
+      "L": [
+        0.7,
+        0.88
+      ],
+      "C": "该色相在 sRGB 色域内的最大彩度",
+      "energy": 10,
+      "note": "通常配深色底；大面积使用时注意视觉疲劳"
+    },
+    {
+      "id": "muted",
+      "zh": "灰调",
+      "en": "Muted",
+      "L": [
+        0.55,
+        0.74
+      ],
+      "C": [
+        0.03,
+        0.07
+      ],
+      "energy": 3
+    },
+    {
+      "id": "earth",
+      "zh": "大地色",
+      "en": "Earth",
+      "L": [
+        0.38,
+        0.62
+      ],
+      "C": [
+        0.04,
+        0.1
+      ],
+      "energy": 4,
+      "note": "色相向 40–100°（赭、棕、橄榄）收拢，冷色相时降低彩度"
+    },
+    {
+      "id": "deep",
+      "zh": "浓郁",
+      "en": "Deep",
+      "L": [
+        0.3,
+        0.45
+      ],
+      "C": [
+        0.08,
+        0.14
+      ],
+      "energy": 6,
+      "note": "酒红、墨绿、藏青一类"
+    },
+    {
+      "id": "dusk",
+      "zh": "暗沉",
+      "en": "Dusky",
+      "L": [
+        0.18,
+        0.3
+      ],
+      "C": [
+        0.02,
+        0.06
+      ],
+      "energy": 5
+    }
+  ],
+  "toneRound": "全彩结构的第 5 轮显示全部 8 种色调，用当前结构和插图主色的色相。限色结构的第 5 轮改为选纸与墨（见 inkRound）；精选配色的第 5 轮改为挑精选配色；from-image 和 from-style 跳过第 5、6 轮。",
+  "hues": [
+    {
+      "id": "red",
+      "h": 25,
+      "zh": "红",
+      "en": "Red"
+    },
+    {
+      "id": "orange",
+      "h": 50,
+      "zh": "橙",
+      "en": "Orange"
+    },
+    {
+      "id": "amber",
+      "h": 75,
+      "zh": "琥珀",
+      "en": "Amber"
+    },
+    {
+      "id": "yellow",
+      "h": 95,
+      "zh": "黄",
+      "en": "Yellow"
+    },
+    {
+      "id": "lime",
+      "h": 125,
+      "zh": "黄绿",
+      "en": "Lime"
+    },
+    {
+      "id": "green",
+      "h": 150,
+      "zh": "绿",
+      "en": "Green"
+    },
+    {
+      "id": "teal",
+      "h": 180,
+      "zh": "青绿",
+      "en": "Teal"
+    },
+    {
+      "id": "cyan",
+      "h": 210,
+      "zh": "青",
+      "en": "Cyan"
+    },
+    {
+      "id": "blue",
+      "h": 250,
+      "zh": "蓝",
+      "en": "Blue"
+    },
+    {
+      "id": "indigo",
+      "h": 275,
+      "zh": "靛",
+      "en": "Indigo"
+    },
+    {
+      "id": "purple",
+      "h": 305,
+      "zh": "紫",
+      "en": "Purple"
+    },
+    {
+      "id": "magenta",
+      "h": 340,
+      "zh": "品红",
+      "en": "Magenta"
+    }
+  ],
+  "neutrals": [
+    {
+      "id": "warm",
+      "zh": "暖灰",
+      "en": "Warm neutral",
+      "hue": [
+        60,
+        80
+      ],
+      "C": [
+        0.006,
+        0.014
+      ]
+    },
+    {
+      "id": "cool",
+      "zh": "冷灰",
+      "en": "Cool neutral",
+      "hue": [
+        240,
+        260
+      ],
+      "C": [
+        0.006,
+        0.014
+      ]
+    },
+    {
+      "id": "pure",
+      "zh": "纯灰",
+      "en": "Pure neutral",
+      "C": 0
+    },
+    {
+      "id": "tinted",
+      "zh": "带主色的灰",
+      "en": "Tinted neutral",
+      "hue": "跟随主色",
+      "C": [
+        0.01,
+        0.02
+      ]
+    }
+  ],
+  "hueRound": "全彩结构的第 6 轮显示 6 张：3 个取插图主色附近的色相，1 个互补，1 个换中性色冷暖的变体，1 个意外位；中性色在候选之间交错。画像页提供连续色环微调（0–360°）。",
+  "attribution": "substrates 里的中性白、冷灰、浅米，以及 inks、inkPairs 的色值，取自 yanliudesign/mono-color-skill 的 design-system/colors.json（MIT License, Copyright (c) 2026 Yan Liu），仓库 NOTICE 和 README 致谢中注明；只用色值，不用它的任何图片（它的 examples 图片不在 MIT 授权内）。牛皮纸、黑卡纸和 inkTrios（含其中的 cmyk 组）为本项目自定的通用近似值，不对应任何品牌油墨。",
+  "substrates": [
+    {
+      "id": "neutral-white",
+      "zh": "中性白",
+      "hex": "#FAFAF7",
+      "default": true
+    },
+    {
+      "id": "cool-gray",
+      "zh": "冷灰",
+      "hex": "#E9E9E5"
+    },
+    {
+      "id": "pale-beige",
+      "zh": "浅米",
+      "hex": "#F5F1E8",
+      "only": "食物、旅行、手作、怀旧题材"
+    },
+    {
+      "id": "kraft",
+      "zh": "牛皮纸",
+      "hex": "#C9A87A",
+      "only": "手作、包装、复古题材；正文须用深墨"
+    },
+    {
+      "id": "black-paper",
+      "zh": "黑卡纸",
+      "hex": "#1C1C1E",
+      "only": "荧光或金属油墨"
+    }
+  ],
+  "inks": [
+    {
+      "id": "cobalt",
+      "zh": "钴蓝",
+      "hex": "#2148B8"
+    },
+    {
+      "id": "royal-blue",
+      "zh": "皇家蓝",
+      "hex": "#2058D4"
+    },
+    {
+      "id": "botanical-green",
+      "zh": "植物绿",
+      "hex": "#008A4B"
+    },
+    {
+      "id": "mint-green",
+      "zh": "薄荷绿",
+      "hex": "#5EB783",
+      "lightInk": true
+    },
+    {
+      "id": "terracotta",
+      "zh": "陶土橙",
+      "hex": "#C65F38"
+    },
+    {
+      "id": "signal-red",
+      "zh": "信号红",
+      "hex": "#C83232"
+    },
+    {
+      "id": "aubergine",
+      "zh": "茄紫",
+      "hex": "#63365F"
+    },
+    {
+      "id": "charcoal",
+      "zh": "炭黑",
+      "hex": "#30343A"
+    }
+  ],
+  "inkPairs": [
+    {
+      "id": "powder-blue+signal-red",
+      "zh": "粉蓝加信号红",
+      "inks": [
+        "#9EB8D3",
+        "#C83232"
+      ],
+      "lightInkIndex": 0
+    },
+    {
+      "id": "cobalt+terracotta",
+      "zh": "钴蓝加陶土橙",
+      "inks": [
+        "#2148B8",
+        "#C65F38"
+      ]
+    },
+    {
+      "id": "botanical-green+oxblood",
+      "zh": "植物绿加牛血红",
+      "inks": [
+        "#008A4B",
+        "#8F3434"
+      ]
+    },
+    {
+      "id": "charcoal+signal-red",
+      "zh": "炭黑加信号红",
+      "inks": [
+        "#30343A",
+        "#C83232"
+      ]
+    },
+    {
+      "id": "electric-blue+carbon",
+      "zh": "电光蓝加碳黑",
+      "inks": [
+        "#173AE3",
+        "#242321"
+      ]
+    },
+    {
+      "id": "mint-green+charcoal",
+      "zh": "薄荷绿加深炭",
+      "inks": [
+        "#5EB783",
+        "#302D2E"
+      ],
+      "lightInkIndex": 0
+    },
+    {
+      "id": "ultramarine+safety-orange",
+      "zh": "群青加安全橙",
+      "inks": [
+        "#263E99",
+        "#E55D2B"
+      ]
+    },
+    {
+      "id": "cyan+brick-red",
+      "zh": "青加砖红",
+      "inks": [
+        "#159DDA",
+        "#B64032"
+      ]
+    },
+    {
+      "id": "tangerine+slate-blue",
+      "zh": "橘加石板蓝",
+      "inks": [
+        "#E46C2D",
+        "#4773A5"
+      ]
+    }
+  ],
+  "inkTrios": [
+    {
+      "id": "fluoro-pink+blue+yellow",
+      "zh": "荧光粉、中蓝、向日葵黄",
+      "inks": [
+        "#FF4FA8",
+        "#3657A8",
+        "#FFE14D"
+      ]
+    },
+    {
+      "id": "teal+fluoro-orange+violet",
+      "zh": "青绿、荧光橙、紫罗兰",
+      "inks": [
+        "#00838A",
+        "#FF7A4F",
+        "#7656A6"
+      ]
+    },
+    {
+      "id": "green+red+navy",
+      "zh": "亮绿、番茄红、藏青",
+      "inks": [
+        "#12A45C",
+        "#F0533C",
+        "#23305E"
+      ]
+    },
+    {
+      "id": "cmyk",
+      "zh": "四色印刷（青、品红、黄加黑）",
+      "inks": [
+        "#00AEEF",
+        "#EC008C",
+        "#FFF200",
+        "#231F20"
+      ]
+    }
+  ],
+  "inkRound": "限色结构的第 5 轮选纸与墨，第 6 轮跳过。mono-ink 和 duo-ink：从对应清单挑 6 个（3 个与插图主色相近，2 个形成对比，1 个意外位），纸色在候选之间交错。tri-ink：显示全部 4 组。bw：只选纸，显示全部 5 种纸色（黑卡纸上为反白）。",
+  "inkRules": [
+    "纸色不算颜色；同一种墨的深浅和网点密度不算新颜色；两墨重叠处用 mix-blend-mode: multiply 叠印，叠出的深色不算新墨",
+    "先给每种墨定职责：主墨承担插图和标题，副墨只用于日期、标注或一个被选中的物件",
+    "始终露出纸色，不能把整页染成一层数码单色",
+    "墨色太浅时正文改用炭黑（inks 里 lightInk 为 true 的墨，或 inkPairs 里 lightInkIndex 指向的那一种）；黑卡纸上的正文用最亮的一种墨或纸白"
+  ],
+  "imageFilters": "黑白用 filter: grayscale(1) contrast(…)；单墨、双墨、三色用内联 SVG 滤镜（feColorMatrix 转灰度，再接 feComponentTransfer 做渐变映射）把插图明暗映射到「纸色到墨色」。其余结构插图保持原色。",
+  "finishes": [
+    {
+      "id": "matte",
+      "zh": "哑光平涂",
+      "en": "Matte",
+      "default": true,
+      "css": "纯色填充"
+    },
+    {
+      "id": "metallic",
+      "zh": "金属（金、银、铜）",
+      "en": "Metallic",
+      "css": "多段线性渐变模拟反光，加 1 px 高光描边；只用于标题、分隔线和小面积装饰，不用于正文"
+    },
+    {
+      "id": "chrome",
+      "zh": "镀铬",
+      "en": "Chrome",
+      "css": "高对比的多段渐变加环境反射色；只用于标题和图形"
+    },
+    {
+      "id": "iridescent",
+      "zh": "镭射幻彩",
+      "en": "Iridescent",
+      "css": "conic-gradient 色相循环，低不透明度叠在浅色面上"
+    },
+    {
+      "id": "fluorescent",
+      "zh": "荧光",
+      "en": "Fluorescent",
+      "css": "使用 neon 色调或荧光墨；深底或黑卡纸上效果最好"
+    },
+    {
+      "id": "gradient",
+      "zh": "渐变",
+      "en": "Gradient",
+      "css": "两到三个相邻色的平滑渐变或弥散渐变（mesh）；赢回默认禁令里与渐变相关的项"
+    }
+  ],
+  "finishRule": "质感不在测验中提问：取所选风格片段 front matter 的 finish（默认 matte），画像页可以开关。",
+  "modes": "产物同时输出浅色和深色两套 token。默认模式：气质 luminance ≤ −1 或结构为 drenched 且主色 L < 0.4 时为深色，否则浅色；画像页可改。深色模式底色 L 0.15–0.22、带少量色相，不用纯黑。",
+  "derived": [
+    "语义色：成功 145°、警告 75°、错误 25°、信息 250°，明度和彩度取当前色调的范围，并保证与底色的对比度",
+    "图表配色：分类色 6–8 个，从主色起在 OKLCH 色相上等距取，L 交错以便区分；顺序色 7 级（单色相由浅到深）；发散色 7 级（主色到互补色，中间为中性）",
+    "色弱检查：对分类色模拟红色盲、绿色盲、蓝色盲，相邻色的 ΔE（OKLab）小于 0.08 时调整明度并在产物里提示；画像页提供『色弱友好』开关，开启后分类色改用明度差为主的方案"
+  ],
+  "contrast": {
+    "body": 4.5,
+    "large": 3.0,
+    "largeDefinition": "24 px 以上，或 18.66 px 以上的粗体",
+    "method": "WCAG 2 相对亮度；不够就逐步调整文字的 L 直到达标。满版出血版式用测验图 manifest 的 leftZoneL 决定衬底颜色和不透明度（0.35–0.7）"
+  }
+}

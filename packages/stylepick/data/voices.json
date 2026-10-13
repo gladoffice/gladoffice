@@ -1,0 +1,202 @@
+{
+  "voices": [
+    {
+      "id": "geometric",
+      "name": {
+        "zh": "几何无衬线",
+        "en": "Geometric sans"
+      },
+      "energy": 5,
+      "latin": {
+        "display": "Sora",
+        "body": "Figtree"
+      },
+      "cjk": {
+        "display": "Source Han Sans SC Bold",
+        "body": "Source Han Sans SC"
+      }
+    },
+    {
+      "id": "grotesk",
+      "name": {
+        "zh": "怪诞无衬线",
+        "en": "Grotesque sans"
+      },
+      "energy": 6,
+      "latin": {
+        "display": "Schibsted Grotesk",
+        "body": "Hanken Grotesk"
+      },
+      "cjk": {
+        "display": "Source Han Sans SC Heavy",
+        "body": "Source Han Sans SC"
+      }
+    },
+    {
+      "id": "humanist",
+      "name": {
+        "zh": "人文无衬线",
+        "en": "Humanist sans"
+      },
+      "energy": 4,
+      "latin": {
+        "display": "Alegreya Sans",
+        "body": "Source Sans 3"
+      },
+      "cjk": {
+        "display": "Source Han Sans SC Medium",
+        "body": "Source Han Sans SC"
+      }
+    },
+    {
+      "id": "oldstyle",
+      "name": {
+        "zh": "古典衬线",
+        "en": "Old-style serif"
+      },
+      "energy": 3,
+      "latin": {
+        "display": "Newsreader",
+        "body": "Literata"
+      },
+      "cjk": {
+        "display": "Source Han Serif SC SemiBold",
+        "body": "Source Han Serif SC"
+      }
+    },
+    {
+      "id": "didone",
+      "name": {
+        "zh": "高对比衬线",
+        "en": "High-contrast serif"
+      },
+      "energy": 6,
+      "latin": {
+        "display": "Gloock",
+        "body": "Newsreader"
+      },
+      "cjk": {
+        "display": "Source Han Serif SC Heavy",
+        "body": "Source Han Serif SC"
+      }
+    },
+    {
+      "id": "slab",
+      "name": {
+        "zh": "粗衬线",
+        "en": "Slab serif"
+      },
+      "energy": 6,
+      "latin": {
+        "display": "Zilla Slab",
+        "body": "Source Sans 3"
+      },
+      "cjk": {
+        "display": "Source Han Serif SC Bold",
+        "body": "Source Han Sans SC"
+      }
+    },
+    {
+      "id": "condensed",
+      "name": {
+        "zh": "窄体粗标题",
+        "en": "Condensed display"
+      },
+      "energy": 8,
+      "latin": {
+        "display": "Big Shoulders Display",
+        "body": "Hanken Grotesk"
+      },
+      "cjk": {
+        "display": "Source Han Sans SC Heavy（字距收紧）",
+        "body": "Source Han Sans SC"
+      }
+    },
+    {
+      "id": "hand",
+      "name": {
+        "zh": "手写",
+        "en": "Handwritten"
+      },
+      "energy": 5,
+      "latin": {
+        "display": "Caveat",
+        "body": "Source Sans 3"
+      },
+      "cjk": {
+        "display": "LXGW WenKai Bold",
+        "body": "LXGW WenKai"
+      }
+    },
+    {
+      "id": "brush",
+      "name": {
+        "zh": "书法毛笔",
+        "en": "Brush script"
+      },
+      "energy": 7,
+      "latin": {
+        "display": "Kaushan Script",
+        "body": "Alegreya Sans"
+      },
+      "cjk": {
+        "display": "Ma Shan Zheng 或 Zhi Mang Xing",
+        "body": "LXGW WenKai"
+      }
+    },
+    {
+      "id": "rounded",
+      "name": {
+        "zh": "圆润",
+        "en": "Rounded"
+      },
+      "energy": 5,
+      "latin": {
+        "display": "Fredoka",
+        "body": "Nunito"
+      },
+      "cjk": {
+        "display": "ZCOOL KuaiLe",
+        "body": "Source Han Sans SC"
+      }
+    },
+    {
+      "id": "retro",
+      "name": {
+        "zh": "复古展示",
+        "en": "Retro display"
+      },
+      "energy": 8,
+      "latin": {
+        "display": "Shrikhand",
+        "body": "Hanken Grotesk"
+      },
+      "cjk": {
+        "display": "ZCOOL QingKe HuangYou",
+        "body": "Source Han Sans SC"
+      }
+    },
+    {
+      "id": "pixel",
+      "name": {
+        "zh": "像素",
+        "en": "Pixel"
+      },
+      "energy": 7,
+      "latin": {
+        "display": "Silkscreen",
+        "body": "Pixelify Sans"
+      },
+      "cjk": {
+        "display": "Fusion Pixel（或通格像素黑体，需 Tom 确认授权）",
+        "body": "Source Han Sans SC"
+      }
+    }
+  ],
+  "mono": {
+    "latin": "JetBrains Mono",
+    "cjk": "Sarasa Mono SC",
+    "use": "只用于代码、数据和测量，不算一种声音"
+  },
+  "license": "全部字体必须是 SIL OFL 1.1；打包前逐个核对授权文件并随包附上。中文字体按固定文案和界面用到的字形做子集。"
+}

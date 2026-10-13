@@ -1,0 +1,392 @@
+[
+  {
+    "id": "lit-epic",
+    "zh": "史诗",
+    "en": "Epic poetry"
+  },
+  {
+    "id": "lit-pastoral",
+    "zh": "田园诗",
+    "en": "Pastoral"
+  },
+  {
+    "id": "lit-fable",
+    "zh": "寓言",
+    "en": "Fable"
+  },
+  {
+    "id": "lit-fairy-tale",
+    "zh": "童话",
+    "en": "Fairy tale"
+  },
+  {
+    "id": "lit-arabian-nights",
+    "zh": "一千零一夜",
+    "en": "One Thousand and One Nights"
+  },
+  {
+    "id": "lit-norse-saga",
+    "zh": "萨迦",
+    "en": "Sagas"
+  },
+  {
+    "id": null,
+    "zh": "骑士文学",
+    "en": "Chivalric romance"
+  },
+  {
+    "id": null,
+    "zh": "文艺复兴人文主义",
+    "en": "Renaissance humanism"
+  },
+  {
+    "id": "lit-picaresque",
+    "zh": "流浪汉小说",
+    "en": "Picaresque"
+  },
+  {
+    "id": null,
+    "zh": "巴洛克诗歌",
+    "en": "Baroque poetry"
+  },
+  {
+    "id": null,
+    "zh": "古典主义文学",
+    "en": "Classicism"
+  },
+  {
+    "id": null,
+    "zh": "启蒙文学",
+    "en": "Enlightenment literature"
+  },
+  {
+    "id": null,
+    "zh": "感伤主义",
+    "en": "Sentimentalism"
+  },
+  {
+    "id": "lit-gothic-novel",
+    "zh": "哥特小说",
+    "en": "Gothic novel"
+  },
+  {
+    "id": "lit-romanticism",
+    "zh": "浪漫主义",
+    "en": "Romanticism"
+  },
+  {
+    "id": null,
+    "zh": "狂飙突进",
+    "en": "Sturm und Drang"
+  },
+  {
+    "id": "lit-realism",
+    "zh": "现实主义",
+    "en": "Realism"
+  },
+  {
+    "id": "lit-naturalism",
+    "zh": "自然主义",
+    "en": "Naturalism"
+  },
+  {
+    "id": "lit-symbolist-poetry",
+    "zh": "象征主义",
+    "en": "Symbolism"
+  },
+  {
+    "id": null,
+    "zh": "唯美主义",
+    "en": "Aestheticism"
+  },
+  {
+    "id": null,
+    "zh": "颓废派",
+    "en": "Decadent movement"
+  },
+  {
+    "id": "lit-modernism",
+    "zh": "现代主义",
+    "en": "Modernism"
+  },
+  {
+    "id": "lit-imagism",
+    "zh": "意象派",
+    "en": "Imagism"
+  },
+  {
+    "id": null,
+    "zh": "未来主义诗歌",
+    "en": "Futurist poetry"
+  },
+  {
+    "id": null,
+    "zh": "达达诗歌",
+    "en": "Dada poetry"
+  },
+  {
+    "id": null,
+    "zh": "超现实主义诗歌",
+    "en": "Surrealist poetry"
+  },
+  {
+    "id": null,
+    "zh": "迷惘的一代",
+    "en": "Lost Generation"
+  },
+  {
+    "id": "lit-hardboiled",
+    "zh": "冷硬派侦探小说",
+    "en": "Hardboiled fiction"
+  },
+  {
+    "id": "lit-pulp",
+    "zh": "低俗杂志",
+    "en": "Pulp fiction"
+  },
+  {
+    "id": "lit-golden-age-sf",
+    "zh": "黄金时代科幻",
+    "en": "Golden-age science fiction"
+  },
+  {
+    "id": "lit-existentialism",
+    "zh": "存在主义",
+    "en": "Existentialism"
+  },
+  {
+    "id": "lit-absurdism",
+    "zh": "荒诞派",
+    "en": "Absurdism"
+  },
+  {
+    "id": "lit-beat",
+    "zh": "垮掉的一代",
+    "en": "Beat Generation"
+  },
+  {
+    "id": "lit-confessional",
+    "zh": "自白派",
+    "en": "Confessional poetry"
+  },
+  {
+    "id": "lit-new-wave-sf",
+    "zh": "新浪潮科幻",
+    "en": "New Wave science fiction"
+  },
+  {
+    "id": null,
+    "zh": "新小说",
+    "en": "Nouveau roman"
+  },
+  {
+    "id": "lit-constrained",
+    "zh": "乌力波与限制写作",
+    "en": "Oulipo and constrained writing"
+  },
+  {
+    "id": "lit-magic-realism",
+    "zh": "魔幻现实主义",
+    "en": "Magical realism"
+  },
+  {
+    "id": null,
+    "zh": "拉美文学爆炸",
+    "en": "Latin American Boom"
+  },
+  {
+    "id": "lit-postmodern",
+    "zh": "后现代主义",
+    "en": "Postmodernism"
+  },
+  {
+    "id": "lit-minimalist-fiction",
+    "zh": "极简主义小说",
+    "en": "Minimalism"
+  },
+  {
+    "id": "lit-southern-gothic",
+    "zh": "南方哥特",
+    "en": "Southern Gothic"
+  },
+  {
+    "id": null,
+    "zh": "赛博朋克小说",
+    "en": "Cyberpunk fiction"
+  },
+  {
+    "id": null,
+    "zh": "蒸汽朋克小说",
+    "en": "Steampunk fiction"
+  },
+  {
+    "id": "lit-dystopia",
+    "zh": "反乌托邦",
+    "en": "Dystopian fiction"
+  },
+  {
+    "id": "lit-utopia",
+    "zh": "乌托邦",
+    "en": "Utopian fiction"
+  },
+  {
+    "id": "lit-afrofuturism",
+    "zh": "非洲未来主义",
+    "en": "Afrofuturism"
+  },
+  {
+    "id": null,
+    "zh": "新怪谭",
+    "en": "New Weird"
+  },
+  {
+    "id": null,
+    "zh": "自小说",
+    "en": "Autofiction"
+  },
+  {
+    "id": "lit-nonsense",
+    "zh": "胡话诗",
+    "en": "Nonsense verse"
+  },
+  {
+    "id": null,
+    "zh": "诗经",
+    "en": "Classic of Poetry"
+  },
+  {
+    "id": null,
+    "zh": "楚辞",
+    "en": "Chu Ci"
+  },
+  {
+    "id": null,
+    "zh": "魏晋风度",
+    "en": "Wei-Jin style"
+  },
+  {
+    "id": "lit-tang-poetry",
+    "zh": "唐诗",
+    "en": "Tang poetry"
+  },
+  {
+    "id": "lit-song-ci-wanyue",
+    "zh": "宋词婉约派",
+    "en": "Song ci, delicate school"
+  },
+  {
+    "id": "lit-song-ci-haofang",
+    "zh": "宋词豪放派",
+    "en": "Song ci, heroic school"
+  },
+  {
+    "id": null,
+    "zh": "元曲",
+    "en": "Yuan qu"
+  },
+  {
+    "id": "lit-zhiguai",
+    "zh": "志怪",
+    "en": "Zhiguai strange tales"
+  },
+  {
+    "id": null,
+    "zh": "传奇",
+    "en": "Tang chuanqi tales"
+  },
+  {
+    "id": "lit-chinese-classical-novel",
+    "zh": "古典世情小说",
+    "en": "Classical novel of manners"
+  },
+  {
+    "id": "lit-wuxia",
+    "zh": "武侠",
+    "en": "Wuxia"
+  },
+  {
+    "id": "lit-xianxia",
+    "zh": "仙侠",
+    "en": "Xianxia"
+  },
+  {
+    "id": null,
+    "zh": "鸳鸯蝴蝶派",
+    "en": "Mandarin Ducks and Butterflies"
+  },
+  {
+    "id": null,
+    "zh": "新月派",
+    "en": "Crescent Moon school"
+  },
+  {
+    "id": null,
+    "zh": "朦胧诗",
+    "en": "Misty poetry"
+  },
+  {
+    "id": null,
+    "zh": "先锋小说",
+    "en": "Chinese avant-garde fiction"
+  },
+  {
+    "id": null,
+    "zh": "寻根文学",
+    "en": "Roots-seeking literature"
+  },
+  {
+    "id": "lit-monogatari",
+    "zh": "物语",
+    "en": "Monogatari"
+  },
+  {
+    "id": "lit-haiku",
+    "zh": "俳句",
+    "en": "Haiku"
+  },
+  {
+    "id": null,
+    "zh": "私小说",
+    "en": "I-novel"
+  },
+  {
+    "id": null,
+    "zh": "新感觉派",
+    "en": "Shinkankakuha"
+  },
+  {
+    "id": null,
+    "zh": "无赖派",
+    "en": "Buraiha"
+  },
+  {
+    "id": null,
+    "zh": "吟游诗人与口述史诗",
+    "en": "Griot and oral epic"
+  },
+  {
+    "id": null,
+    "zh": "奈格里图德运动",
+    "en": "Négritude"
+  },
+  {
+    "id": null,
+    "zh": "苏菲诗歌",
+    "en": "Sufi poetry"
+  },
+  {
+    "id": null,
+    "zh": "波斯古典诗歌",
+    "en": "Persian classical poetry"
+  },
+  {
+    "id": null,
+    "zh": "梵语古典文学",
+    "en": "Sanskrit classical literature"
+  },
+  {
+    "id": null,
+    "zh": "俄国白银时代",
+    "en": "Russian Silver Age"
+  }
+]

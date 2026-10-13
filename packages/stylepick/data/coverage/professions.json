@@ -1,0 +1,537 @@
+[
+  {
+    "id": "prof-law",
+    "zh": "律师事务所",
+    "en": "Law firm"
+  },
+  {
+    "id": "prof-hospital",
+    "zh": "医院与诊所",
+    "en": "Hospital and clinic"
+  },
+  {
+    "id": null,
+    "zh": "牙科",
+    "en": "Dentistry"
+  },
+  {
+    "id": "prof-pharma",
+    "zh": "医药",
+    "en": "Pharmaceutical"
+  },
+  {
+    "id": null,
+    "zh": "医疗器械",
+    "en": "Medical devices"
+  },
+  {
+    "id": "prof-mental-health",
+    "zh": "心理咨询",
+    "en": "Mental health"
+  },
+  {
+    "id": "prof-bank",
+    "zh": "银行",
+    "en": "Banking"
+  },
+  {
+    "id": "prof-fintech",
+    "zh": "金融科技",
+    "en": "Fintech"
+  },
+  {
+    "id": null,
+    "zh": "投资与资管",
+    "en": "Investment management"
+  },
+  {
+    "id": "prof-insurance",
+    "zh": "保险",
+    "en": "Insurance"
+  },
+  {
+    "id": "prof-accounting",
+    "zh": "会计与审计",
+    "en": "Accounting"
+  },
+  {
+    "id": "prof-consulting",
+    "zh": "管理咨询",
+    "en": "Consulting"
+  },
+  {
+    "id": null,
+    "zh": "人力资源",
+    "en": "Human resources"
+  },
+  {
+    "id": null,
+    "zh": "招聘",
+    "en": "Recruiting"
+  },
+  {
+    "id": "prof-academic",
+    "zh": "大学与学术",
+    "en": "University"
+  },
+  {
+    "id": "prof-research-lab",
+    "zh": "科研机构",
+    "en": "Research institute"
+  },
+  {
+    "id": "prof-school",
+    "zh": "中小学教育",
+    "en": "School"
+  },
+  {
+    "id": "prof-early-childhood",
+    "zh": "幼教",
+    "en": "Early childhood"
+  },
+  {
+    "id": "prof-online-learning",
+    "zh": "在线教育",
+    "en": "Online learning"
+  },
+  {
+    "id": null,
+    "zh": "语言培训",
+    "en": "Language school"
+  },
+  {
+    "id": null,
+    "zh": "驾校",
+    "en": "Driving school"
+  },
+  {
+    "id": "prof-engineering",
+    "zh": "工程与制造",
+    "en": "Engineering"
+  },
+  {
+    "id": "prof-architecture",
+    "zh": "建筑事务所",
+    "en": "Architecture"
+  },
+  {
+    "id": null,
+    "zh": "室内设计",
+    "en": "Interior design"
+  },
+  {
+    "id": null,
+    "zh": "景观设计",
+    "en": "Landscape architecture"
+  },
+  {
+    "id": "prof-real-estate",
+    "zh": "房地产",
+    "en": "Real estate"
+  },
+  {
+    "id": "prof-construction",
+    "zh": "建筑施工",
+    "en": "Construction"
+  },
+  {
+    "id": null,
+    "zh": "家装维修",
+    "en": "Home repair"
+  },
+  {
+    "id": "prof-energy",
+    "zh": "能源",
+    "en": "Energy"
+  },
+  {
+    "id": null,
+    "zh": "环保与回收",
+    "en": "Environment and recycling"
+  },
+  {
+    "id": "prof-automotive",
+    "zh": "汽车",
+    "en": "Automotive"
+  },
+  {
+    "id": null,
+    "zh": "电动车与出行",
+    "en": "EV and mobility"
+  },
+  {
+    "id": "prof-aviation",
+    "zh": "航空",
+    "en": "Aviation"
+  },
+  {
+    "id": null,
+    "zh": "航运与港口",
+    "en": "Shipping and ports"
+  },
+  {
+    "id": "prof-logistics",
+    "zh": "物流",
+    "en": "Logistics"
+  },
+  {
+    "id": "prof-telecom",
+    "zh": "电信",
+    "en": "Telecom"
+  },
+  {
+    "id": "prof-saas",
+    "zh": "软件与 SaaS",
+    "en": "SaaS"
+  },
+  {
+    "id": "prof-devtools",
+    "zh": "开发者工具",
+    "en": "Developer tools"
+  },
+  {
+    "id": "prof-ai-startup",
+    "zh": "AI 公司",
+    "en": "AI company"
+  },
+  {
+    "id": "prof-cybersecurity",
+    "zh": "网络安全",
+    "en": "Cybersecurity"
+  },
+  {
+    "id": "prof-web3",
+    "zh": "Web3",
+    "en": "Web3"
+  },
+  {
+    "id": null,
+    "zh": "硬件与消费电子",
+    "en": "Consumer electronics"
+  },
+  {
+    "id": "prof-gaming",
+    "zh": "游戏",
+    "en": "Games"
+  },
+  {
+    "id": "prof-esports",
+    "zh": "电竞",
+    "en": "Esports"
+  },
+  {
+    "id": "prof-fashion",
+    "zh": "时尚",
+    "en": "Fashion"
+  },
+  {
+    "id": "prof-luxury",
+    "zh": "奢侈品",
+    "en": "Luxury"
+  },
+  {
+    "id": null,
+    "zh": "珠宝",
+    "en": "Jewelry"
+  },
+  {
+    "id": null,
+    "zh": "鞋履",
+    "en": "Footwear"
+  },
+  {
+    "id": "prof-beauty",
+    "zh": "美妆",
+    "en": "Beauty"
+  },
+  {
+    "id": null,
+    "zh": "美发与美甲",
+    "en": "Hair and nail salon"
+  },
+  {
+    "id": null,
+    "zh": "香水",
+    "en": "Fragrance"
+  },
+  {
+    "id": "prof-fitness",
+    "zh": "健身",
+    "en": "Fitness"
+  },
+  {
+    "id": null,
+    "zh": "瑜伽与冥想",
+    "en": "Yoga and meditation"
+  },
+  {
+    "id": "prof-sports-club",
+    "zh": "体育俱乐部",
+    "en": "Sports club"
+  },
+  {
+    "id": null,
+    "zh": "体育赛事",
+    "en": "Sports events"
+  },
+  {
+    "id": "prof-outdoor",
+    "zh": "户外",
+    "en": "Outdoor"
+  },
+  {
+    "id": "prof-fine-dining",
+    "zh": "高级餐厅",
+    "en": "Fine dining"
+  },
+  {
+    "id": "prof-cafe",
+    "zh": "咖啡馆",
+    "en": "Cafe"
+  },
+  {
+    "id": null,
+    "zh": "茶馆",
+    "en": "Tea house"
+  },
+  {
+    "id": null,
+    "zh": "酒吧",
+    "en": "Bar"
+  },
+  {
+    "id": null,
+    "zh": "精酿啤酒",
+    "en": "Craft brewery"
+  },
+  {
+    "id": "prof-winery",
+    "zh": "酒庄",
+    "en": "Winery"
+  },
+  {
+    "id": "prof-fast-food",
+    "zh": "快餐",
+    "en": "Fast food"
+  },
+  {
+    "id": null,
+    "zh": "街头小吃",
+    "en": "Street food"
+  },
+  {
+    "id": "prof-bakery",
+    "zh": "烘焙",
+    "en": "Bakery"
+  },
+  {
+    "id": null,
+    "zh": "甜品",
+    "en": "Desserts"
+  },
+  {
+    "id": "prof-farm",
+    "zh": "农业",
+    "en": "Agriculture"
+  },
+  {
+    "id": null,
+    "zh": "花店",
+    "en": "Florist"
+  },
+  {
+    "id": "prof-grocery",
+    "zh": "超市",
+    "en": "Grocery"
+  },
+  {
+    "id": "prof-ecommerce",
+    "zh": "电商",
+    "en": "E-commerce"
+  },
+  {
+    "id": null,
+    "zh": "家具与家居",
+    "en": "Furniture and home"
+  },
+  {
+    "id": null,
+    "zh": "宠物用品",
+    "en": "Pet supplies"
+  },
+  {
+    "id": "prof-veterinary",
+    "zh": "兽医",
+    "en": "Veterinary"
+  },
+  {
+    "id": null,
+    "zh": "母婴",
+    "en": "Mother and baby"
+  },
+  {
+    "id": null,
+    "zh": "玩具",
+    "en": "Toys"
+  },
+  {
+    "id": "prof-hotel",
+    "zh": "酒店",
+    "en": "Hotel"
+  },
+  {
+    "id": null,
+    "zh": "民宿",
+    "en": "Guesthouse"
+  },
+  {
+    "id": "prof-travel",
+    "zh": "旅行",
+    "en": "Travel"
+  },
+  {
+    "id": null,
+    "zh": "航空公司",
+    "en": "Airline"
+  },
+  {
+    "id": "prof-museum",
+    "zh": "博物馆与美术馆",
+    "en": "Museum and gallery"
+  },
+  {
+    "id": null,
+    "zh": "剧院与演出",
+    "en": "Theatre and performance"
+  },
+  {
+    "id": null,
+    "zh": "音乐节",
+    "en": "Music festival"
+  },
+  {
+    "id": "prof-record-label",
+    "zh": "唱片公司",
+    "en": "Record label"
+  },
+  {
+    "id": "prof-film-studio",
+    "zh": "电影公司",
+    "en": "Film studio"
+  },
+  {
+    "id": null,
+    "zh": "播客",
+    "en": "Podcast"
+  },
+  {
+    "id": "prof-publishing",
+    "zh": "出版",
+    "en": "Publishing"
+  },
+  {
+    "id": null,
+    "zh": "书店",
+    "en": "Bookstore"
+  },
+  {
+    "id": "prof-newsroom",
+    "zh": "新闻",
+    "en": "News"
+  },
+  {
+    "id": null,
+    "zh": "杂志",
+    "en": "Magazine"
+  },
+  {
+    "id": "prof-photographer",
+    "zh": "摄影师",
+    "en": "Photographer"
+  },
+  {
+    "id": "prof-design-studio",
+    "zh": "设计工作室",
+    "en": "Design studio"
+  },
+  {
+    "id": "prof-ad-agency",
+    "zh": "广告公司",
+    "en": "Advertising agency"
+  },
+  {
+    "id": null,
+    "zh": "插画师与艺术家",
+    "en": "Illustrator and artist"
+  },
+  {
+    "id": "prof-craftsperson",
+    "zh": "手工艺人",
+    "en": "Craftsperson"
+  },
+  {
+    "id": null,
+    "zh": "个人作品集与简历",
+    "en": "Personal portfolio and resume"
+  },
+  {
+    "id": "prof-nonprofit",
+    "zh": "公益",
+    "en": "Nonprofit"
+  },
+  {
+    "id": "prof-public-service",
+    "zh": "政府与公共服务",
+    "en": "Public service"
+  },
+  {
+    "id": null,
+    "zh": "社区组织",
+    "en": "Community organization"
+  },
+  {
+    "id": null,
+    "zh": "政治竞选",
+    "en": "Political campaign"
+  },
+  {
+    "id": "prof-wedding",
+    "zh": "婚礼",
+    "en": "Weddings"
+  },
+  {
+    "id": null,
+    "zh": "活动策划",
+    "en": "Event planning"
+  },
+  {
+    "id": "prof-funeral",
+    "zh": "殡葬",
+    "en": "Funeral services"
+  },
+  {
+    "id": "prof-coworking",
+    "zh": "联合办公",
+    "en": "Coworking"
+  },
+  {
+    "id": null,
+    "zh": "法律援助与公证",
+    "en": "Legal aid and notary"
+  },
+  {
+    "id": null,
+    "zh": "安保",
+    "en": "Security services"
+  },
+  {
+    "id": null,
+    "zh": "清洁服务",
+    "en": "Cleaning services"
+  },
+  {
+    "id": null,
+    "zh": "快递与外卖",
+    "en": "Delivery"
+  }
+]
