@@ -67,6 +67,7 @@
 - [ ] Code & Text：WaveDrom 时序图；Markdown 导出 Word 时行内公式转为 Word 公式（块级公式已是 OMML）。
 - [ ] 转换器缩小下载（可选）：去掉 JS↔UNO 绑定、试按需加载（`tools/lo-wasm/`）。
 - [ ] PDF 转 Office 时扫描页接已有的 OCR（可选；现在扫描页保持图片）。
+- [ ] 依赖告警（`bun audit`，2026-10-13 逐项按调用路径判断后暂留）：`node-forge` 1.4.0 没有修复版，PDF 签名验证已改为自己比对规范的 DigestInfo（`rsaSignatureVerifies`），出修复版后升级；`katex` 0.16→0.18 跨版本、只在已有原型污染时才有影响，下次升级 Docs 公式时一起升；`@grpc/grpc-js` 是 Univer 协议包的依赖，只在 Node 服务端用，不进网页包，随 Univer 升级；`brace-expansion`、`braces`、`source-map-js`、`image-size`（pptxgenjs 只在 Node 下读本地图片尺寸）是开发或构建工具链，修复版满两周后用 overrides 升级。
 - [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。
 
 ## 已知限制

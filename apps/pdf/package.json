@@ -21,7 +21,7 @@
     "@gladoffice/ui": "*",
     "asn1js": "^3.0.10",
     "clsx": "^2.1.1",
-    "dompurify": "3.4.15",
+    "dompurify": "3.4.16",
     "fflate": "^0.8.3",
     "html2canvas": "1.4.1",
     "i18next": "^26.4.2",
