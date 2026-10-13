@@ -48,6 +48,29 @@ export function renderPageMarkup(
     node.classList.add('oab-el', `oab-${el.type}`)
     node.setAttribute('data-name', layerName(el))
   }
+  // a clip plays where the page is opened: the browser's own player, not the editor's
+  // poster and play button (whose handler stays in the editor)
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = byId.get(node.getAttribute('data-el-id') ?? '')
+    const box = el?.type === 'media' ? node.querySelector('.oab-media') : null
+    if (!box || el?.type !== 'media') continue
+    const player = document.createElement(el.kind)
+    player.setAttribute('src', el.src)
+    player.setAttribute('controls', '')
+    player.setAttribute('preload', 'metadata')
+    if (el.loop) player.setAttribute('loop', '')
+    if (el.volume !== undefined && el.volume !== 1)
+      player.setAttribute('data-volume', String(el.volume))
+    if (el.kind === 'video') {
+      player.setAttribute('playsinline', '')
+      if (el.poster) player.setAttribute('poster', el.poster)
+    }
+    player.setAttribute(
+      'style',
+      `width:100%;height:100%${el.kind === 'video' ? ';object-fit:contain' : ''}`,
+    )
+    box.replaceChildren(player)
+  }
   for (const el of Array.from(
     tpl.content.querySelectorAll<HTMLElement>('[data-link-page],[data-link-url]'),
   )) {

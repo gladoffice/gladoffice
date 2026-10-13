@@ -166,23 +166,26 @@ export function buildHtmlFiles(
   return files
 }
 
-/** blob: pictures (just uploaded, not yet saved) become data URLs so they can be exported */
+/** blob: pictures and clips (just added, not yet saved) become data URLs so they can be exported */
 export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardDocument> {
   const out = structuredClone(doc)
   const jobs: Promise<void>[] = []
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'group') visit(el.children)
-      if (el.type === 'image' && el.src.startsWith('blob:'))
+      const inline = (src: string, set: (url: string) => void) =>
         jobs.push(
-          fetch(el.src)
+          fetch(src)
             .then((r) => r.blob())
             .then(blobToDataUrl)
-            .then((url) => {
-              el.src = url
-            })
+            .then(set)
             .catch(() => undefined),
         )
+      if (el.type === 'image' && el.src.startsWith('blob:')) inline(el.src, (url) => (el.src = url))
+      if (el.type === 'media') {
+        if (el.src.startsWith('blob:')) inline(el.src, (url) => (el.src = url))
+        if (el.poster?.startsWith('blob:')) inline(el.poster, (url) => (el.poster = url))
+      }
     }
   }
   for (const p of out.pages) visit(p.elements)

@@ -9,6 +9,19 @@ const EXT: Record<string, string> = {
   'image/gif': 'gif',
   'image/avif': 'avif',
   'image/svg+xml': 'svg',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+  'video/ogg': 'ogv',
+  'video/quicktime': 'mov',
+  'audio/mpeg': 'mp3',
+  'audio/mp4': 'm4a',
+  'audio/aac': 'aac',
+  'audio/wav': 'wav',
+  'audio/x-wav': 'wav',
+  'audio/wave': 'wav',
+  'audio/ogg': 'ogg',
+  'audio/webm': 'weba',
+  'audio/flac': 'flac',
 }
 
 /** bytes and mime type of a data URL, or null when it isn't one */
@@ -26,9 +39,9 @@ function decodeDataUrl(url: string): { mime: string; bytes: Uint8Array } | null 
 }
 
 /**
- * Moves every embedded (data URL) picture into its own file: `assets/1.png`, … The same
- * picture used several times is stored once. Returns a copy of the document whose images
- * point at those files; web (https) images are left as they are.
+ * Moves every embedded (data URL) picture, video, audio clip and clip poster into its own
+ * file: `assets/1.png`, … The same file used several times is stored once. Returns a copy
+ * of the document pointing at those files; web (https) addresses are left as they are.
  */
 export function extractAssets(doc: ArtboardDocument): {
   doc: ArtboardDocument
@@ -37,19 +50,27 @@ export function extractAssets(doc: ArtboardDocument): {
   const out = structuredClone(doc)
   const files = new Map<string, Uint8Array>()
   const byUrl = new Map<string, string>()
+  /** the file a data URL is stored in (the URL itself when it is not one) */
+  const file = (url: string): string => {
+    if (!url.startsWith('data:')) return url
+    let path = byUrl.get(url)
+    if (!path) {
+      const data = decodeDataUrl(url)
+      if (!data) return url
+      path = `assets/${byUrl.size + 1}.${EXT[data.mime.toLowerCase()] ?? 'bin'}`
+      byUrl.set(url, path)
+      files.set(path, data.bytes)
+    }
+    return path
+  }
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'group') visit(el.children)
-      if (el.type !== 'image' || !el.src.startsWith('data:')) continue
-      let path = byUrl.get(el.src)
-      if (!path) {
-        const data = decodeDataUrl(el.src)
-        if (!data) continue
-        path = `assets/${byUrl.size + 1}.${EXT[data.mime] ?? 'bin'}`
-        byUrl.set(el.src, path)
-        files.set(path, data.bytes)
+      if (el.type === 'image') el.src = file(el.src)
+      if (el.type === 'media') {
+        el.src = file(el.src)
+        if (el.poster) el.poster = file(el.poster)
       }
-      el.src = path
     }
   }
   for (const page of out.pages) visit(page.elements)

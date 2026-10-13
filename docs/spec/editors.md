@@ -1072,6 +1072,13 @@ its chart renderer loaded still has its chart`.
 
 A `media` element plays a video or an audio clip embedded in the document.
 
+- **HTML export.** A clip is exported as the browser's own `<video>` or `<audio>` player
+  with controls, its poster, loop and volume, and the clip and poster are files in the
+  zip's `assets/`. In an exported deck a clip stops when its slide is left, and clicks
+  and keys on a player work the player, not the slides. Acceptance: `a deck exported as
+HTML plays its video and audio` (E2E, real WebM and WAV played from the unzipped files),
+  `a video or audio clip is exported as a playable player, not a poster`, `moves embedded
+clips and posters into files, each once`.
 - **Screen Recording** (Insert › Video and audio, where the browser can record the
   screen): the browser asks what to share (a screen, a window or a tab, with its sound);
   a bar shows the time and Stop recording. Stopping there, or with the browser's own Stop

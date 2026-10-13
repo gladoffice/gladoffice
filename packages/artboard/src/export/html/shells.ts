@@ -93,7 +93,11 @@ const DECK_RUNTIME = `
   }
   function show(i, how) {
     if (i < 0 || i >= slides.length || i === index) return;
-    if (index >= 0) slides[index].classList.remove('is-current');
+    if (index >= 0) {
+      // a clip stops when its slide is left
+      [].forEach.call(slides[index].querySelectorAll('video,audio'), function (m) { m.pause(); });
+      slides[index].classList.remove('is-current');
+    }
     index = i;
     var s = slides[i];
     s.classList.add('is-current');
@@ -115,6 +119,8 @@ const DECK_RUNTIME = `
   function next() { if (player && player.next()) return; show(index + 1, 'forward'); }
   function prev() { show(index - 1, 'back'); }
   addEventListener('keydown', function (e) {
+    // keys on a focused player (space, arrows) work the player, not the slides
+    if (e.target && e.target.closest && e.target.closest('video,audio')) return;
     var k = e.key;
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter' || (k === 'ArrowDown' && !long)) next();
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || (k === 'ArrowUp' && !long)) prev();
@@ -127,6 +133,8 @@ const DECK_RUNTIME = `
     e.preventDefault();
   });
   addEventListener('click', function (e) {
+    // a click on a player's controls never turns the slide
+    if (e.target.closest && e.target.closest('video,audio')) return;
     var a = e.target.closest && e.target.closest('a');
     if (a) {
       var href = a.getAttribute('href') || '';
@@ -147,6 +155,13 @@ const DECK_RUNTIME = `
   var start = parseInt(location.hash.slice(1), 10);
   show(start > 0 && start <= slides.length ? start - 1 : 0, 'forward');
 })();
+`
+
+/** each exported clip plays at the volume set in the editor */
+const MEDIA_RUNTIME = `
+[].forEach.call(document.querySelectorAll('video[data-volume],audio[data-volume]'), function (m) {
+  m.volume = +m.getAttribute('data-volume');
+});
 `
 
 export function deckHtml(
@@ -170,6 +185,7 @@ ${sections}
 var TIMELINES = ${json(opts.timelines)};
 var oabPlayer = ${PLAYER_SOURCE};
 ${DECK_RUNTIME}
+${MEDIA_RUNTIME}
 </script>
 </body>
 </html>
@@ -259,6 +275,7 @@ export function pageHtml(
 var TIMELINE = ${json(opts.timeline)};
 var oabPlayer = ${PLAYER_SOURCE};
 ${PAGE_RUNTIME}
+${MEDIA_RUNTIME}
 </script>
 </body>
 </html>

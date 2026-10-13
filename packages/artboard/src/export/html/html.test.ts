@@ -9,6 +9,7 @@ import { extractAssets, pageSlugs } from './assets'
 import { renderPageMarkup } from './render'
 import { buildHtmlFiles, exportHtml } from './bundle'
 import { styleRange } from '../../text/runs'
+import { createMedia } from '../../media/media'
 
 const PNG = `data:image/png;base64,${btoa('png-bytes')}`
 
@@ -46,6 +47,31 @@ describe('extractAssets', () => {
     d.pages[0].elements = [createImage({ src: 'data:image/svg+xml,%3Csvg%2F%3E' })]
     const { files } = extractAssets(d)
     expect(new TextDecoder().decode(files.get('assets/1.svg'))).toBe('<svg/>')
+  })
+})
+
+describe('media files', () => {
+  it('moves embedded clips and posters into files, each once', () => {
+    const d = doc()
+    const video = createMedia({
+      kind: 'video',
+      src: 'data:video/webm;base64,AAEC',
+      mimeType: 'video/webm',
+      poster: 'data:image/png;base64,iVBORw0KGgo=',
+    })
+    const audio = createMedia({
+      kind: 'audio',
+      src: 'data:audio/wav;base64,UklGRg==',
+      mimeType: 'audio/wav',
+    })
+    d.pages[0].elements = [video, audio, { ...video, id: 'again' }]
+    const { doc: out, files } = extractAssets(d)
+    const [v, a, again] = out.pages[0].elements as (typeof video)[]
+    expect(v.src).toMatch(/^assets\/\d+\.webm$/)
+    expect(v.poster).toMatch(/^assets\/\d+\.png$/)
+    expect(a.src).toMatch(/^assets\/\d+\.wav$/)
+    expect(again.src).toBe(v.src)
+    expect(files.size).toBe(3)
   })
 })
 
@@ -128,6 +154,32 @@ describe('renderPageMarkup', () => {
     const html = renderPageMarkup(d, 0, () => null)
     expect(html).not.toContain('javascript:')
     expect(html).not.toContain('<a')
+  })
+
+  it('a video or audio clip is exported as a playable player, not a poster', () => {
+    const d = doc()
+    d.pages[0].elements = [
+      {
+        ...createMedia({
+          kind: 'video',
+          src: 'assets/1.webm',
+          mimeType: 'video/webm',
+          poster: 'assets/2.jpg',
+        }),
+        loop: true,
+        volume: 0.4,
+      },
+      createMedia({ kind: 'audio', src: 'assets/3.wav', mimeType: 'audio/wav' }),
+    ]
+    const html = renderPageMarkup(d, 0, () => null)
+    expect(html).toMatch(/<video[^>]* src="assets\/1\.webm"/)
+    expect(html).toMatch(/<video[^>]* controls/)
+    expect(html).toMatch(/<video[^>]* loop/)
+    expect(html).toMatch(/<video[^>]* poster="assets\/2\.jpg"/)
+    expect(html).toMatch(/<video[^>]* data-volume="0\.4"/)
+    expect(html).toMatch(/<audio[^>]* src="assets\/3\.wav"/)
+    // the editor's play button does nothing outside the editor
+    expect(html).not.toContain('data-media-play')
   })
 
   it('pictures load from files (no CORS mode, which file:// pages cannot satisfy)', () => {
