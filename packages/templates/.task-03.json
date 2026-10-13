@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20746-ink-brayer.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create one landscape illustration asset for a golden wedding anniversary print-workshop poster. Subject: an old craft ink brayer with a gracefully curved warm wooden handle and brass roller brackets, lying at an oblique angle beside two overlapping ink swipes; nuanced specific tool anatomy. Composition: single compact object across middle, plain mustard yellow field #E5B542, ample surrounding breathing space, no text area needed within asset. Light: flat daytime workshop light interpreted as hand-printed colors. Palette: mustard #E5B542 background, deep forest #193F33 roller and linework, coral #D86346 handle accent, pale gold highlights. Medium: bold hand-carved linocut illustration with organic carved contour lines and sparse coarse printing grain, flat confident three-color printing, not photorealistic. Mood: enduring, handmade celebration. Absolutely no lettering, numbers, logos, words, paper labels, border, watermark, people or wedding rings. Not generic icon art. Output landscape approximately 3:1.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-13",
+      "width": 2172,
+      "height": 724,
+      "bytes": 195240
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "poster-50th-golden-anniversary-elegant": "poster-local1000-50th-golden-anniversary-elegant-g20746"
+    }
+  }
+}
