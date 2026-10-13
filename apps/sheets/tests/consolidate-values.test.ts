@@ -23,7 +23,10 @@ async function consolidate(
   rows.forEach(([label, value], r) => {
     cells[r] = {
       ...cells[r],
-      ...(label === null ? {} : { 0: { v: label as never } }),
+      // a text label is a text cell, as in a saved file ("7" is not the number 7)
+      ...(label === null
+        ? {}
+        : { 0: typeof label === 'string' ? { v: label, t: 1 } : { v: label as never } }),
       ...(value === null ? {} : { 1: (typeof value === 'object' ? value : { v: value }) as never }),
     }
   })
@@ -48,7 +51,7 @@ describe('Consolidate by labels', () => {
     await vi.waitFor(() => expect(out(b, 1)).toEqual([['group', 10]]))
   })
 
-  it('averages and counts numbers only, past text and zero', async () => {
+  it('averages numbers only; counts every non-empty value, as COUNTA does', async () => {
     const rows: [unknown, unknown][] = [
       ['g', 10],
       ['g', 'n/a'],
@@ -58,7 +61,7 @@ describe('Consolidate by labels', () => {
     const avg = await consolidate(rows, 'average')
     await vi.waitFor(() => expect(out(avg, 1)).toEqual([['g', 5]]))
     const count = await consolidate(rows, 'count')
-    await vi.waitFor(() => expect(out(count, 1)).toEqual([['g', 2]]))
+    await vi.waitFor(() => expect(out(count, 1)).toEqual([['g', 3]]))
     const sum = await consolidate(rows, 'sum')
     await vi.waitFor(() => expect(out(sum, 1)).toEqual([['g', 10]]))
   })
@@ -122,7 +125,7 @@ describe('Consolidate by labels', () => {
     )
   })
 
-  it('keeps the values through the save', async () => {
+  it('keeps the values through the save and a reopen', async () => {
     const b = await consolidate(
       [
         ['group', 10],
@@ -132,6 +135,21 @@ describe('Consolidate by labels', () => {
     )
     await vi.waitFor(() => expect(out(b, 1)).toEqual([['group', 10]]))
     const saved = await b.save()
-    expect(saved.cells.E1?.value).toBe(10)
+    expect(saved.cells.D1?.value).toBe('group')
+    // the saved formula, opened again and calculated
+    const reopened = parityWorkbook(
+      {
+        0: {
+          0: { v: 'group', t: 1 },
+          1: { v: 10 },
+          3: { v: 'group', t: 1 },
+          4: { f: saved.cells.E1!.formula },
+        },
+        1: { 0: { v: 'group', t: 1 } },
+      },
+      true,
+    )
+    books.push(reopened)
+    await vi.waitFor(() => expect(reopened.sheet.getRange('E1').getValue()).toBe(10))
   })
 })

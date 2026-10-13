@@ -74,9 +74,22 @@ const POSITION_FN: Record<ConsolidateFn, string> = {
 }
 
 export interface OutputCell {
-  readonly v?: string | null
+  readonly v?: string | number | boolean | null
   readonly f?: string
+  /** Univer's cell value type (1: text) */
+  readonly t?: number
 }
+
+/** A label cell's value: text, or a number (7 and "7" are different labels). */
+export type ConsolidateLabel = string | number | boolean | null | undefined
+
+/** Labels match as Excel's `=` does: text without case, never a number with text. */
+const labelKey = (label: ConsolidateLabel): string | null =>
+  label === null || label === undefined || label === ''
+    ? null
+    : typeof label === 'string'
+      ? `s:${label.toLowerCase()}`
+      : `${typeof label}:${String(label)}`
 
 /// By-position: output extent is the max extent across areas; each output
 /// cell aggregates the same offset from every area that covers it.
@@ -107,7 +120,7 @@ export function buildPositionMatrix(
 export function buildLabelMatrix(
   fn: ConsolidateFn,
   areas: readonly ConsolidateArea[],
-  areaLabels: readonly (readonly string[])[],
+  areaLabels: readonly (readonly ConsolidateLabel[])[],
   target: { row: number; column: number },
 ): OutputCell[][] | string {
   if (fn === 'max' || fn === 'min') {
@@ -116,26 +129,29 @@ export function buildLabelMatrix(
   if (areas.some((area) => area.columns < 2)) {
     return t('appConsolidateLabelNeedsCols')
   }
-  const labels: string[] = []
+  const labels: Exclude<ConsolidateLabel, undefined>[] = []
   const seen = new Set<string>()
   for (const areaLabelList of areaLabels) {
     for (const label of areaLabelList) {
-      if (label === '' || seen.has(label)) continue
-      seen.add(label)
-      labels.push(label)
+      const key = labelKey(label)
+      if (key === null || seen.has(key)) continue
+      seen.add(key)
+      labels.push(label!)
     }
   }
+  const areaKeys = areaLabels.map((list) => new Set(list.map(labelKey)))
   if (labels.length === 0) return t('appConsolidateNoLabels')
   const valueColumns = Math.max(...areas.map((area) => area.columns)) - 1
   const matrix: OutputCell[][] = []
   labels.forEach((label, index) => {
     const criteria = `$${columnLabel(target.column)}${target.row + index + 1}`
-    const line: OutputCell[] = [{ v: label }]
+    // text stays text: "7" is not the number 7
+    const line: OutputCell[] = [typeof label === 'string' ? { v: label, t: 1 } : { v: label }]
     for (let column = 0; column < valueColumns; column += 1) {
       const parts = areas
         .map((area, areaIndex) => ({
           area,
-          hasLabel: areaLabels[areaIndex]?.includes(label) ?? false,
+          hasLabel: areaKeys[areaIndex]?.has(labelKey(label)) ?? false,
         }))
         .filter(({ area, hasLabel }) => hasLabel && column + 1 < area.columns)
         .map(({ area }) => ({
@@ -146,14 +162,25 @@ export function buildLabelMatrix(
         line.push({ v: null })
         continue
       }
-      const sumIfs = parts.map((part) => `SUMIF(${part.labelRange},${criteria},${part.valueRange})`)
-      const countIfs = parts.map((part) => `COUNTIF(${part.labelRange},${criteria})`)
+      // Labels match literally, never as a SUMIF criterion: `A*`, `?`, `~` or `>5` are
+      // labels, not patterns (`=` is not used either: the sheet engine applies wildcards
+      // to it). Case does not matter, as in Excel; a number never matches text. Sum adds
+      // the numbers of the label's rows, Count counts their non-empty values (COUNTA),
+      // Average divides the sum by how many numbers there are (a blank is not a zero).
+      const rows = (part: { labelRange: string }) =>
+        `--EXACT(UPPER(${part.labelRange}),UPPER(${criteria})),` +
+        `--(ISTEXT(${part.labelRange})=ISTEXT(${criteria}))`
+      const sums = parts.map((part) => `SUMPRODUCT(${rows(part)},${part.valueRange})`)
+      const filled = parts.map((part) => `SUMPRODUCT(${rows(part)},--(${part.valueRange}<>""))`)
+      const numbers = parts.map(
+        (part) => `SUMPRODUCT(${rows(part)},--ISNUMBER(${part.valueRange}))`,
+      )
       const formula =
         fn === 'sum'
-          ? sumIfs.join('+')
+          ? sums.join('+')
           : fn === 'count'
-            ? countIfs.join('+')
-            : `(${sumIfs.join('+')})/(${countIfs.join('+')})`
+            ? filled.join('+')
+            : `(${sums.join('+')})/(${numbers.join('+')})`
       line.push({ f: `=${formula}` })
     }
     matrix.push(line)

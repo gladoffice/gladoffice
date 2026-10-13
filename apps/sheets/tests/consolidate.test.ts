@@ -75,23 +75,25 @@ describe('buildLabelMatrix', () => {
     ['West', 'North'],
   ]
 
-  it('unions labels in first-appearance order with per-area SUMIF parts', () => {
+  it('unions labels in first-appearance order with one part per area holding the label', () => {
     const matrix = buildLabelMatrix('sum', areas, labels, { row: 0, column: 6 })
-    expect(Array.isArray(matrix)).toBe(true)
-    if (typeof matrix === 'string') return
+    if (typeof matrix === 'string') throw new Error(matrix)
     expect(matrix.map((line) => line[0]?.v)).toEqual(['East', 'West', 'North'])
-    expect(matrix[0]?.[1]).toEqual({ f: '=SUMIF(Q1!$A$2:$A$4,$G1,Q1!B2:B4)' })
-    expect(matrix[1]?.[1]).toEqual({
-      f: '=SUMIF(Q1!$A$2:$A$4,$G2,Q1!B2:B4)+SUMIF(Q2!$D$2:$D$3,$G2,Q2!E2:E3)',
-    })
-    expect(matrix[2]?.[1]).toEqual({ f: '=SUMIF(Q2!$D$2:$D$3,$G3,Q2!E2:E3)' })
+    const parts = (f: string | undefined) => f?.match(/SUMPRODUCT\(/g)?.length ?? 0
+    expect(parts(matrix[0]?.[1]?.f)).toBe(1)
+    expect(matrix[1]?.[1]?.f).toContain('Q1!$A$2:$A$4')
+    expect(matrix[1]?.[1]?.f).toContain('Q2!$D$2:$D$3')
+    expect(parts(matrix[1]?.[1]?.f)).toBe(2)
+    // labels are matched literally, never as SUMIF/COUNTIF criteria (computed values:
+    // consolidate-values.test.ts)
+    expect(matrix.flat().some((cell) => /SUMIF|COUNTIF/.test(cell.f ?? ''))).toBe(false)
   })
 
-  it('average divides summed parts by counted parts', () => {
+  it('average divides the sum by the count of numbers', () => {
     const matrix = buildLabelMatrix('average', areas, labels, { row: 0, column: 6 })
     if (typeof matrix === 'string') throw new Error(matrix)
-    expect(matrix[2]?.[1]?.f).toBe(
-      '=(SUMIF(Q2!$D$2:$D$3,$G3,Q2!E2:E3))/(COUNTIF(Q2!$D$2:$D$3,$G3))',
+    expect(matrix[2]?.[1]?.f).toMatch(
+      /^=\(SUMPRODUCT\(.*\)\)\/\(SUMPRODUCT\(.*ISNUMBER\(Q2!E2:E3\)\)\)$/,
     )
   })
 

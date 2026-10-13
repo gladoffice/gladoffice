@@ -16,6 +16,7 @@ import {
 } from './dialog-models'
 import {
   buildLabelMatrix,
+  type ConsolidateLabel,
   buildPositionMatrix,
   parseConsolidateReference,
   targetOverlapsSource,
@@ -503,7 +504,7 @@ export function handleCreateConsolidate(
     const areaLabels = areas.map((area, index) =>
       (
         sources[index]?.getRange(area.startRow, area.startColumn, area.rows, 1).getValues() ?? []
-      ).map((row) => String(row?.[0] ?? '')),
+      ).map((row) => row?.[0] as ConsolidateLabel),
     )
     const built = buildLabelMatrix(config.fn, areas, areaLabels, target)
     if (typeof built === 'string') return built
@@ -527,7 +528,11 @@ export function handleCreateConsolidate(
       .getRange(target.row, target.column, matrix.length, columns)
       .setValues(
         matrix.map((line) =>
-          line.map((cell) => (cell.f !== undefined ? { f: cell.f } : { v: cell.v ?? null })),
+          line.map((cell) =>
+            cell.f !== undefined
+              ? { f: cell.f }
+              : { v: cell.v ?? null, ...(cell.t !== undefined ? { t: cell.t } : {}) },
+          ),
         ),
       )
   } catch (error: unknown) {

@@ -29,6 +29,18 @@ Acceptance criteria:
   mutating the workbook.
 - Text to Columns splits comma, semicolon, space, and tab selections, preserves
   surrounding cells, persists the result, and restores the input with one Undo.
+- Consolidate by left-column labels matches labels literally and without case, as
+  Excel's labels do: `A*`, `?`, `~` and `>5` are labels, not patterns, and the number 7
+  is not the text "7". Sum adds the numbers of a label's rows, Count counts their
+  non-empty values (COUNTA, as by position), Average divides the sum by how many
+  numbers there are, so a blank or text value is never a zero. The formulas use
+  `EXACT`/`UPPER`/`ISTEXT` inside `SUMPRODUCT`, which Excel and the sheet engine both
+  evaluate literally (the engine applies wildcards to `=`). Acceptance, on values the
+  formula engine computes (`apps/sheets/tests/consolidate-values.test.ts`): `averages
+only the values there are: a blank is not a zero`, `averages numbers only; counts every
+non-empty value, as COUNTA does`, `matches labels literally: wildcards and comparison
+signs are just text`, `keeps a number label apart from the same digits as text`, `adds
+up several source areas`, `keeps the values through the save and a reopen`.
 - Text to Columns rejects a multi-column selection without changing cells.
 - Text to Columns writes exactly the fields each row splits into: the cell right of
   the last field, a formula there and a blank row's neighbours stay as they were; a
