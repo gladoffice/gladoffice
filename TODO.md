@@ -35,7 +35,6 @@
 - [ ] 字体的后续小项：Docs 字体对话框和列表对话框不再列出本机没装的 Office 字体（Calibri 等只在文档用到时出现，功能区字体框仍可输入任意名称）；Docs 样式对话框的字体列表还是旧的；Docs 导出 PDF 时 CJK 子集为正文和页面图片各做一次，耗时未测；Sheets 导出 PDF 时 GladOffice 字体的斜体用正体代替；PDF 编辑器的 `RareHan.ttf.gz` 和 `NotoSans-Regular.ttf` 要等有 GladOffice 字体覆盖后再删。
 - [x] Sheets 首次打开变小（2026-10-12，`perf/sheets-split`）：首次打开的 JS+CSS 从 2,311 KiB 降到 1,702 KiB Brotli（-26%），连同 1,076 KiB 的 xlsx WASM 合计 3,387 → 2,777 KiB（-18%）。只打包英文词典，其他语言按需加载；对话框正文、React 面板（图表格式、选择数据、查找替换、切片器、日程表、监视窗口、AI 选区提问）、EMF/WMF 转换、CSV 管线和 zip 写入、保存计划、数据透视表定义、打印和 PDF 导出都在首次使用时加载；构建时预先算好 Univer 的三个 CJK 字符类，不再打包整套 Unicode 表（`unicode-regex`）。预算 1,792 KiB 写在 `quality.md`，由 `tools/check-web-build.mjs` 检查；`gladoffice-build.json` 新增 `firstOpen`。原定 -40%（含 WASM）达不到：WASM 和渲染工作簿必需的 Univer 部分合计已约 2.4 MB。
 - [ ] PDF：关闭文档或退出编辑时清空的撤销历史里，被替换下的图片对象仍不释放（释放必须在文档关闭前）。
-- [ ] 第一轮留下的小问题：超过约 400 MB 的媒体导入会因 base64 过长失败。
 
 ## 需要你决定
 
@@ -71,6 +70,7 @@
 ## 已知限制
 
 - 跨格式另存会丢撤销历史和 AI 对话。
+- 幻灯片和设计里的视频、音频以 data URL 存在文档里，超过约 400 MB 的文件插入不了（提示「无法导入」）。要支持需改为单独存放媒体。
 - WebKit（Linux）的剪贴板不能带 HTML，对应测试跳过；Playwright WebKit 不能播放 MediaStream，也不能模拟离线导航。
 - 本机 WebKit 上 `design.spec.ts` 的「semantic export opens the generated code in Code & Text」失败（Chromium、Firefox 通过），待查。
 - 本机负载高时，个别 CPU 密集的单元测试偶尔超时，单独重跑能过。
