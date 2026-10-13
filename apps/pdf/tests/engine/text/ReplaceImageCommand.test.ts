@@ -259,6 +259,38 @@ describe('ReplaceImageCommand', () => {
     expect(fake.destroyed).toEqual([]);
   });
 
+  it('a replacement leaving the history frees the object only it still holds', () => {
+    // applied, then dropped (the oldest step past the history limit): the original goes
+    const page = pageWithImage();
+    const fake = fakePdfium([7, OLD_PTR, 9]);
+    const doc = fakeDoc(fake, page);
+    const applied = makeCommand();
+    applied.apply(doc);
+    const replacement = page.images[0].pdfiumObjPtr;
+    applied.dispose();
+    expect(fake.destroyed).toEqual([OLD_PTR]);
+    expect(fake.objs).toEqual([7, replacement, 9]);
+
+    // reverted, then dropped (a new edit discards redo): the replacement goes
+    const page2 = pageWithImage();
+    const fake2 = fakePdfium([7, OLD_PTR, 9]);
+    const doc2 = fakeDoc(fake2, page2);
+    const reverted = makeCommand();
+    reverted.apply(doc2);
+    const unused = page2.images[0].pdfiumObjPtr;
+    reverted.revert(doc2);
+    reverted.dispose();
+    expect(fake2.destroyed).toEqual([unused]);
+    expect(fake2.objs).toEqual([7, OLD_PTR, 9]);
+
+    // a replacement that never happened frees nothing
+    const fake3 = fakePdfium([7, OLD_PTR, 9]);
+    const none = new ReplaceImageCommand({ pageIndex: 0, imageId: 'missing', image: REPLACEMENT });
+    none.apply(fakeDoc(fake3, pageWithImage()));
+    none.dispose();
+    expect(fake3.destroyed).toEqual([]);
+  });
+
   it('marks the page dirty and needing regeneration instead of generating content', () => {
     const page = pageWithImage();
     const fake = fakePdfium([OLD_PTR]);

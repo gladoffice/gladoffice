@@ -34,7 +34,7 @@
 - [x] 模板站（2026-10-13，你的决定：模板放到 `tmpl.gladoffice.org`，满 2 万个文件再开 `tmpl2`，规格见 `docs/spec/architecture.md`「Templates」）：设 `GLADOFFICE_TEMPLATES_URL` 构建时，模板 JSON 和图片写到 `dist-tmpl/`，不再进主站；不设时（开发、测试、CLI、桌面版）照旧打包。Service worker 把打开过的模板存进不随版本删除的缓存，离线也能再打开。`check-web-build` 现在真正检查两个站各自 2 万文件、25 MiB 的上限（规格早就这么写，代码之前没有）。本机实验：主站 127.0.0.1:4174、模板站 4175（同站不同源，与正式环境一致）；实验中发现并修掉 Firefox 下 SW 转发请求带上页面请求头、触发静态站点不应答的 CORS 预检的问题。验证：主站文件 8,176 → 4,713，模板站 3,465；`template-site.spec.ts` Chromium 5/5、Firefox 5/5、WebKit 4/4（离线一项 WebKit 无法模拟，跳过）；模板站模式下 `design.spec.ts` 和 `offline.spec.ts` Chromium 23/23。
 - [ ] 字体的后续小项：Docs 字体对话框和列表对话框不再列出本机没装的 Office 字体（Calibri 等只在文档用到时出现，功能区字体框仍可输入任意名称）；Docs 样式对话框的字体列表还是旧的；Docs 导出 PDF 时 CJK 子集为正文和页面图片各做一次，耗时未测；Sheets 导出 PDF 时 GladOffice 字体的斜体用正体代替；PDF 编辑器的 `RareHan.ttf.gz` 和 `NotoSans-Regular.ttf` 要等有 GladOffice 字体覆盖后再删。
 - [x] Sheets 首次打开变小（2026-10-12，`perf/sheets-split`）：首次打开的 JS+CSS 从 2,311 KiB 降到 1,702 KiB Brotli（-26%），连同 1,076 KiB 的 xlsx WASM 合计 3,387 → 2,777 KiB（-18%）。只打包英文词典，其他语言按需加载；对话框正文、React 面板（图表格式、选择数据、查找替换、切片器、日程表、监视窗口、AI 选区提问）、EMF/WMF 转换、CSV 管线和 zip 写入、保存计划、数据透视表定义、打印和 PDF 导出都在首次使用时加载；构建时预先算好 Univer 的三个 CJK 字符类，不再打包整套 Unicode 表（`unicode-regex`）。预算 1,792 KiB 写在 `quality.md`，由 `tools/check-web-build.mjs` 检查；`gladoffice-build.json` 新增 `firstOpen`。原定 -40%（含 WASM）达不到：WASM 和渲染工作簿必需的 Univer 部分合计已约 2.4 MB。
-- [ ] 审查第三步留下的小问题：PDF 内置图章文字和信任库的错误信息仍是英文；PDF 若干低优先级项（释放分离的图片对象、侧栏宽度 effect、与 Docs 重复的组件属性）。
+- [ ] 审查第三步留下的小问题：PDF 若干低优先级项（侧栏宽度 effect 重复运行、与 Docs 重复的组件属性、cms 重复、多余的配置项）；关闭文档或退出编辑时清空的撤销历史里，被替换下的图片对象仍不释放（释放必须在文档关闭前）。
 - [ ] 第一轮留下的小问题：Docs 内部复制粘贴会丢行内公式；MTX 字体解码在主线程（大 CJK 字体约 6 秒）；超过约 400 MB 的媒体导入会因 base64 过长失败；TIFF 图片不能显示。
 
 ## 需要你决定

@@ -20,4 +20,7 @@ export interface Command {
   // Optional - true when the last revert put every page object back exactly where
   // it was (same objects, same list positions), so no paint-order repair is needed.
   revertedExactly?(): boolean;
+  // Optional - the command left the history for good (dropped past the limit, or a
+  // discarded redo step) while its document is open: free what only it still holds.
+  dispose?(): void;
 }

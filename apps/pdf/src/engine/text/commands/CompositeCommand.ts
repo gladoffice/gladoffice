@@ -32,6 +32,10 @@ export class CompositeCommand implements Command {
     }
   }
 
+  dispose(): void {
+    for (const cmd of this.commands) cmd.dispose?.();
+  }
+
   revertedExactly(): boolean {
     return this.commands.every((cmd) => cmd.revertedExactly?.() === true);
   }

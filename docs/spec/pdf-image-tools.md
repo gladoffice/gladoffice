@@ -77,6 +77,11 @@ Acceptance criteria:
 - `PDF cutout removes only edge-connected background at the selected tolerance`
 - `PDF opacity previews multiply original alpha without compounding`
 - `PDF image replacement changes pixels and affine placement in one undo step`
+- `a replacement leaving the history frees the object only it still holds`
+- `commands that leave the history for good are disposed, and only then`
+  (an undo step dropped past the history limit, or a redo step a new edit discards,
+  frees the image object it kept off the page; clearing the history frees nothing,
+  because it may follow the document's close)
 - `nested image crop preserves transformed siblings and reused forms after save and reopen`
 - `PDF image pixels and placement survive save and reopen`
 - `PDF image tools reject stale selection document source permission and disposal`

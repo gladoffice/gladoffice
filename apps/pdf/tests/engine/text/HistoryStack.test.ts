@@ -8,8 +8,9 @@ import type { EditorDocument } from '@/engine/text/model/EditorDocument';
 function makeCmd(type = 'test') {
   const apply = vi.fn();
   const revert = vi.fn();
-  const cmd: Command = { type, apply, revert };
-  return { cmd, apply, revert };
+  const dispose = vi.fn();
+  const cmd: Command = { type, apply, revert, dispose };
+  return { cmd, apply, revert, dispose };
 }
 
 const fakeDoc = {} as unknown as EditorDocument;
@@ -20,6 +21,31 @@ describe('HistoryStack', () => {
     expect(h.canUndo).toBe(false);
     expect(h.canRedo).toBe(false);
     expect(h.size()).toEqual({ undo: 0, redo: 0 });
+  });
+
+  it('commands that leave the history for good are disposed, and only then', () => {
+    const h = new HistoryStack(2);
+    const a = makeCmd('a');
+    const b = makeCmd('b');
+    const c = makeCmd('c');
+    h.execute(a.cmd, fakeDoc);
+    h.execute(b.cmd, fakeDoc);
+    h.undo(fakeDoc);
+    h.redo(fakeDoc);
+    expect(b.dispose).not.toHaveBeenCalled();
+    // past the limit: the oldest step is dropped
+    h.execute(c.cmd, fakeDoc);
+    expect(a.dispose).toHaveBeenCalledOnce();
+    // a new edit discards the redo branch
+    h.undo(fakeDoc);
+    const d = makeCmd('d');
+    h.execute(d.cmd, fakeDoc);
+    expect(c.dispose).toHaveBeenCalledOnce();
+    expect(b.dispose).not.toHaveBeenCalled();
+    // clearing may follow the document's close: nothing is freed then
+    h.clear();
+    expect(b.dispose).not.toHaveBeenCalled();
+    expect(d.dispose).not.toHaveBeenCalled();
   });
 
   it('execute applies and pushes onto the undo stack', () => {

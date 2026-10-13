@@ -82,13 +82,14 @@ export class HistoryStack {
     } else {
       this.undoStack.push(cmd);
       if (this.undoStack.length > this.limit) {
-        this.undoStack.shift();
+        this.undoStack.shift()?.dispose?.();
       }
     }
     this.lastCoalesceKey = key;
     // Stamped after apply() so the next execute() measures the idle gap.
     this.lastExecuteAt = Date.now();
-    this.redoStack.length = 0;
+    // The document is open here; `clear` may follow its close, so it frees nothing.
+    for (const dropped of this.redoStack.splice(0)) dropped.dispose?.();
   }
 
   undo(doc: EditorDocument): Command | null {

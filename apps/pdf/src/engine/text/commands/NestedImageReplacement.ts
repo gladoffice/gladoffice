@@ -119,6 +119,11 @@ export class NestedImageReplacement {
     this.doc.module.FPDFPageObj_Destroy(this.replacement);
   }
 
+  /** Frees whichever tree is off the page: the original once applied, else the replacement. */
+  disposeDetached(applied: boolean): void {
+    this.doc.module.FPDFPageObj_Destroy(applied ? this.original : this.replacement);
+  }
+
   apply(): void {
     this.swap(this.original, this.replacement, this.forward, false);
   }

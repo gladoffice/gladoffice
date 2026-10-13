@@ -27,6 +27,9 @@ export class ReplaceImageCommand implements Command {
   private prevIndex: number;
   private nextObjPtr: number;
   private nestedReplacement: NestedImageReplacement | null = null;
+  /** The module that holds the detached object, and whether the replacement is shown. */
+  private module: WrappedPdfiumModule | null = null;
+  private applied = false;
 
   constructor(opts: {
     pageIndex: number;
@@ -57,6 +60,7 @@ export class ReplaceImageCommand implements Command {
     if (!img || !img.pdfiumObjPtr) return this.failed();
     if (this.nestedReplacement) {
       this.nestedReplacement.apply();
+      this.applied = true;
       return;
     }
     if (img.containerPtr) {
@@ -74,6 +78,7 @@ export class ReplaceImageCommand implements Command {
         throw error;
       }
       this.nestedReplacement = replacement;
+      this.applied = true;
       return;
     }
     const m = doc.module;
@@ -92,6 +97,7 @@ export class ReplaceImageCommand implements Command {
       if (!removed) return this.failed();
       insertObjectAt(m, page.pagePtr, this.nextObjPtr, this.prevIndex);
       this.adopt(page, img, this.nextObjPtr);
+      this.applied = true;
       return;
     }
     let objPtr = this.jpegBytes
@@ -141,12 +147,15 @@ export class ReplaceImageCommand implements Command {
       insertObjectAt(m, page.pagePtr, objPtr, this.prevIndex);
     }
     this.nextObjPtr = objPtr;
+    this.module = m;
     this.adopt(page, img, objPtr);
+    this.applied = true;
   }
 
   revert(doc: EditorDocument): void {
     if (this.nestedReplacement) {
       this.nestedReplacement.revert();
+      this.applied = false;
       return;
     }
     if (!this.nextObjPtr || !this.prevObjPtr) return;
@@ -158,6 +167,19 @@ export class ReplaceImageCommand implements Command {
     m.FPDFPage_RemoveObject(page.pagePtr, this.nextObjPtr);
     insertObjectAt(m, page.pagePtr, this.prevObjPtr, this.prevIndex);
     this.adopt(page, img, this.prevObjPtr, true);
+    this.applied = false;
+  }
+
+  dispose(): void {
+    if (this.nestedReplacement) {
+      this.nestedReplacement.disposeDetached(this.applied);
+      this.nestedReplacement = null;
+      return;
+    }
+    if (!this.module || !this.nextObjPtr || !this.prevObjPtr) return;
+    // the object off the page: the original once replaced, else the unused replacement
+    this.module.FPDFPageObj_Destroy(this.applied ? this.prevObjPtr : this.nextObjPtr);
+    this.module = null;
   }
 
   revertedExactly(): boolean {
