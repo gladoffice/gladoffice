@@ -76,10 +76,11 @@ function canonical(value: unknown): string {
 }
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
 
-/** A picture changed only in its frame (position, size, rotation). */
+/** A picture changed only in its frame (position, size, rotation), or a group only moved
+ * or turned: a resized group scales its children, which the group's frame cannot say. */
 const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
-  el.type === 'image' &&
-  was.type === 'image' &&
+  ((el.type === 'image' && was.type === 'image') ||
+    (el.type === 'group' && el.width === was.width && el.height === was.height)) &&
   same(
     { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
     { ...was, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
@@ -224,8 +225,9 @@ export async function savePptxOnto(
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
       if (was && mapped && same(el, was)) kept.add(el.id)
-      // a picture only moved, resized or turned keeps its original (a chart, an OLE
-      // object, an SVG keep what they are): its frame is patched in place
+      // a picture only moved, resized or turned, or a group only moved or turned, keeps
+      // its original (a chart, an OLE object, an SVG keep what they are): its frame is
+      // patched in place
       else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
         const live = findBySpid(opened, index, mapped[0]!)
         if (live) {

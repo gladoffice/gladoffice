@@ -404,14 +404,18 @@ table gets a shape id no shape on the slide has, group children included`). Back
      in its frame (moved, resized, turned) is not written again: its original shape's
      `xfrm` moves by the change in place, so a chart, an OLE object or an SVG picture
      stays what it is (`a moved or resized chart keeps its chart, only its frame
-changes`, `a moved object without a picture stays on its slide`). A changed element's
+changes`, `a moved object without a picture stays on its slide`). A group only moved
+     or turned (its children unchanged) is patched the same way: its `grpSpPr` frame moves,
+     `chOff`/`chExt` and every child stay byte for byte (`a moved or turned group keeps its
+children, only its frame changes`). A resized group scales its children and is written
+     again. A changed element's
      original is removed only once its new version is written: an object shown without
      a picture (`src` empty), or one whose picture does not load, keeps its original
      (`a changed object without a picture stays, and the save says its change is lost`,
      `a changed picture that cannot be loaded stays on its slide`). This applies to every child of a group:
      a missing preview keeps the whole source group, and a partially written replacement
      is removed before retaining the original group and its media. Acceptance:
-     `a moved group keeps unsupported pictures and their media`, `a moved group keeps
+     `a changed group keeps unsupported pictures and their media`, `a moved group keeps
 all children when one picture cannot load`. Every object kept this way is in the save's
      notice, and a user save (not a background recovery capture) shows the count, as an
      export does (`saving onto a PowerPoint file says how many objects it could not hold`).

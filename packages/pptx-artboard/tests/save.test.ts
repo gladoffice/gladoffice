@@ -182,12 +182,38 @@ describe('saving onto the original pptx', () => {
       if (name.includes('/charts/')) expect(same(parts(saved.bytes)[name], bytes)).toBe(true)
   })
 
-  it('a moved group keeps unsupported pictures and their media', async () => {
+  it('a moved or turned group keeps its children, only its frame changes', async () => {
+    const original = read('packages/pptx-artboard/tests/fixtures/group-tiff.pptx')
+    const { doc, base } = await open(original)
+    const group = doc.pages[0]!.elements.find((el) => el.type === 'group')!
+    group.x += 40
+    group.rotation += 15
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const [slide] = await slideXml(saved.bytes)
+    const [before] = await slideXml(original)
+    const children = (xml: string) =>
+      xml.slice(xml.indexOf('<p:pic>'), xml.lastIndexOf('</p:grpSp>'))
+    expect(children(slide!)).toBe(children(before!))
+    const frame = /<p:grpSpPr>[\s\S]*?<\/p:grpSpPr>/g
+    expect([...slide!.matchAll(frame)][1]![0]).toBe(
+      '<p:grpSpPr><a:xfrm rot="900000"><a:off x="' +
+        (635000 + 40 * 6350) +
+        '" y="635000"/><a:ext cx="2540000" cy="1270000"/><a:chOff x="635000" y="635000"/>' +
+        '<a:chExt cx="2540000" cy="1270000"/></a:xfrm></p:grpSpPr>',
+    )
+    expect(parts(saved.bytes)['ppt/media/image1.tiff']).toEqual(
+      parts(original)['ppt/media/image1.tiff'],
+    )
+  })
+
+  it('a changed group keeps unsupported pictures and their media', async () => {
     const original = read('packages/pptx-artboard/tests/fixtures/group-tiff.pptx')
     const { doc, base } = await open(original)
     const group = doc.pages[0]!.elements.find((el) => el.type === 'group')!
     expect(group.children.find((el) => el.type === 'image')).toMatchObject({ src: '' })
-    group.x += 40
+    const shape = group.children.find((el) => el.type === 'shape') as ShapeElement
+    shape.fill = '#00ff00'
     const saved = await savePptxOnto(doc, base)
     expect(saved.notice).toContainEqual({
       page: 0,
