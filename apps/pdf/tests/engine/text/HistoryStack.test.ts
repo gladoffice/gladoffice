@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HistoryStack } from '@/engine/text/store/HistoryStack';
 import type { Command } from '@/engine/text/commands/Command';
@@ -42,10 +43,11 @@ describe('HistoryStack', () => {
     h.execute(d.cmd, fakeDoc);
     expect(c.dispose).toHaveBeenCalledOnce();
     expect(b.dispose).not.toHaveBeenCalled();
-    // clearing may follow the document's close: nothing is freed then
+    // clearing drops every step, undo and redo alike
+    h.undo(fakeDoc);
     h.clear();
-    expect(b.dispose).not.toHaveBeenCalled();
-    expect(d.dispose).not.toHaveBeenCalled();
+    expect(b.dispose).toHaveBeenCalledOnce();
+    expect(d.dispose).toHaveBeenCalledOnce();
   });
 
   it('execute applies and pushes onto the undo stack', () => {

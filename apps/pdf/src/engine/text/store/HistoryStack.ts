@@ -88,7 +88,6 @@ export class HistoryStack {
     this.lastCoalesceKey = key;
     // Stamped after apply() so the next execute() measures the idle gap.
     this.lastExecuteAt = Date.now();
-    // The document is open here; `clear` may follow its close, so it frees nothing.
     for (const dropped of this.redoStack.splice(0)) dropped.dispose?.();
   }
 
@@ -123,9 +122,10 @@ export class HistoryStack {
     return cmd;
   }
 
+  /** Drops every step and frees what each holds: call it while the document is open. */
   clear(): void {
-    this.undoStack.length = 0;
-    this.redoStack.length = 0;
+    for (const dropped of [...this.undoStack.splice(0), ...this.redoStack.splice(0)])
+      dropped.dispose?.();
     this.lastCoalesceKey = null;
   }
 

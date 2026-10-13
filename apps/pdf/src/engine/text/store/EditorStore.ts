@@ -243,10 +243,11 @@ export class EditorStore {
   }
 
   async setDocument(doc: EditorDocument, initialDirty = false): Promise<void> {
+    // the history frees its detached objects while their document is still open
+    this.history.clear();
     this.disposeDocumentIfAny();
     resetCharcodeCaches();
     this.doc = doc;
-    this.history.clear();
     this.savedTop = null;
     this.bakedDirty = initialDirty;
     this.selection.clear();
@@ -265,9 +266,9 @@ export class EditorStore {
   }
 
   clearDocument(): void {
+    this.history.clear();
     this.disposeDocumentIfAny();
     resetCharcodeCaches();
-    this.history.clear();
     this.savedTop = null;
     this.bakedDirty = false;
     this.selection.clear();
@@ -472,6 +473,7 @@ export class EditorStore {
   }
 
   dispose(): void {
+    this.history.clear();
     this.disposeDocumentIfAny();
     this.listeners.clear();
   }

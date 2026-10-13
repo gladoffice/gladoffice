@@ -79,9 +79,11 @@ Acceptance criteria:
 - `PDF image replacement changes pixels and affine placement in one undo step`
 - `a replacement leaving the history frees the object only it still holds`
 - `commands that leave the history for good are disposed, and only then`
-  (an undo step dropped past the history limit, or a redo step a new edit discards,
-  frees the image object it kept off the page; clearing the history frees nothing,
-  because it may follow the document's close)
+  (an undo step dropped past the history limit, a redo step a new edit discards, and
+  every step of a cleared history free the image object they kept off the page)
+- `closing a document frees its history before the document closes` (opening another
+  document, closing, regrouping text and recovering from a broken step clear the
+  history; the editor clears it while the document is still open)
 - `nested image crop preserves transformed siblings and reused forms after save and reopen`
 - `PDF image pixels and placement survive save and reopen`
 - `PDF image tools reject stale selection document source permission and disposal`

@@ -1,5 +1,6 @@
 // Portions Copyright (c) Stirling PDF contributors. Licensed under the MIT License.
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
+// Modified by GladOffice.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EditorStore } from '@/engine/text/store/EditorStore';
 import type { Command } from '@/engine/text/commands/Command';
@@ -110,5 +111,24 @@ describe('EditorStore dirty tracking', () => {
     expect(store.getState().dirty).toBe(true);
     store.undo();
     expect(store.getState().dirty).toBe(false);
+  });
+});
+
+describe('EditorStore history release', () => {
+  it('closing a document frees its history before the document closes', async () => {
+    const order: string[] = [];
+    const doc = { ...makeDoc(), dispose: () => order.push('close') } as unknown as EditorDocument;
+    const store = new EditorStore();
+    await store.setDocument(doc);
+    const cmd = { ...makeCmd('a'), dispose: () => order.push('free') } as unknown as Command;
+    store.dispatch(cmd);
+    store.clearDocument();
+    expect(order).toEqual(['free', 'close']);
+    // opening another document does the same
+    order.length = 0;
+    await store.setDocument(doc);
+    store.dispatch(cmd);
+    await store.setDocument(makeDoc());
+    expect(order).toEqual(['free', 'close']);
   });
 });
