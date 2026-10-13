@@ -307,6 +307,44 @@ describe('docx corpus findings', () => {
     expect(xml.match(/<wps:wsp/g)).toHaveLength(1)
   })
 
+  it.each([
+    [
+      'a tracked insertion',
+      '<w:ins w:id="7" w:author="A" w:date="2024-01-01T00:00:00Z">',
+      '</w:ins>',
+    ],
+    ['a hyperlink', '<w:hyperlink w:anchor="top">', '</w:hyperlink>'],
+  ])('a text-less shape inside %s is kept with its wrapper', async (_name, open_, close) => {
+    const { editor, save, typeBefore } = await open(
+      `<w:p><w:r><w:t>Some text</w:t></w:r>${open_}${RULE_RUN}${close}<w:r><w:t xml:space="preserve"> after</w:t></w:r></w:p>`,
+    )
+    expect((await save()).changed).toBe(0)
+    typeBefore('Some', 'X')
+    const { xml } = await save()
+    editor.destroy()
+    expect(xml).toContain('XSome text')
+    expect(xml).toContain(open_ + RULE_RUN + close)
+    expect(xml.match(/<wps:wsp/g)).toHaveLength(1)
+  })
+
+  it('a text-less shape inside a tracked move stays inside the move', async () => {
+    const by = 'w:author="A" w:date="2026-01-30T16:13:00Z"'
+    const { editor, save } = await open(
+      `<w:p><w:moveFromRangeStart w:id="0" ${by} w:name="move1"/>` +
+        `<w:moveFrom w:id="1" ${by}>${RULE_RUN}</w:moveFrom>` +
+        '<w:moveFromRangeEnd w:id="0"/><w:r><w:t>baseline</w:t></w:r>' +
+        `<w:moveToRangeStart w:id="3" ${by} w:name="move1"/>` +
+        `<w:moveTo w:id="4" ${by}>${RULE_RUN}</w:moveTo>` +
+        '<w:moveToRangeEnd w:id="3"/></w:p>',
+    )
+    // such a paragraph opens as a kept block: it saves exactly as it was
+    const { changed, xml } = await save()
+    editor.destroy()
+    expect(changed).toBe(0)
+    expect(xml).toContain(`<w:moveFrom w:id="1" ${by}>${RULE_RUN}</w:moveFrom>`)
+    expect(xml).toContain(`<w:moveTo w:id="4" ${by}>${RULE_RUN}</w:moveTo>`)
+  })
+
   // LibreOffice's redline-move.docx: a moved phrase (w:moveFrom here, w:moveTo there,
   // tied by move range markers) became a deletion and an insertion once its paragraph
   // was edited, and the moved-away text went from w:t to w:delText.

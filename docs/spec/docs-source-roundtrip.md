@@ -46,6 +46,14 @@ rules those cases hold:
   a box, a chart) beside the text is a run the editor carries unseen; saving writes
   its original run XML back at its position.
   - `typing in a paragraph keeps the text-less shape it holds`
+  A picture or shape inside a hyperlink or a tracked insertion or deletion keeps that
+  wrapper: the picture node carries the link and revision marks (not the text
+  formatting, which its own run properties hold), so a save without edits leaves the
+  paragraph as it was and an edited one writes the wrapper back. A paragraph whose
+  tracked move holds a drawing opens as a kept block and saves exactly as it was.
+  - `a text-less shape inside a tracked insertion is kept with its wrapper`
+  - `a text-less shape inside a hyperlink is kept with its wrapper`
+  - `a text-less shape inside a tracked move stays inside the move`
 - An edited paragraph keeps its tracked moves: `w:moveFrom` and `w:moveTo` (with
   their move range markers) save as moves, not as a deletion and an insertion.
   - `typing in a paragraph keeps its tracked moves as moves`

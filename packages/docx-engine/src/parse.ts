@@ -4056,6 +4056,8 @@ function extractRuns(
         const drawing: Run = {
           text: '',
           ...(rPr ? { rawRPr: serializeXNode(rPr) } : {}),
+          // inside a hyperlink it stays inside it
+          ...(link ? { link } : {}),
           image: { dataUrl: '', xml: unseen.xml },
         }
         if (run && !unseen.first) pushRun(run, rev)

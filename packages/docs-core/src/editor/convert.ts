@@ -1525,8 +1525,12 @@ export function runsToInline(runs: Run[]): PmNode[] {
     // A run can carry both w:t text and a w:drawing; generate.ts writes the
     // text before the drawing, so emit the image after the text segments
     if (run.image) {
+      // a picture keeps the hyperlink and the tracked change around it; its own look
+      // is in rawRPr
+      const wrappers = marks.filter((m) => WRAPPER_MARKS.has(m.type))
       nodes.push({
         type: 'docInlineImage',
+        ...(wrappers.length ? { marks: wrappers } : {}),
         attrs: {
           dataUrl: run.image.dataUrl,
           widthPx: run.image.widthPx ?? null,
@@ -1562,6 +1566,9 @@ export function runsToInline(runs: Run[]): PmNode[] {
   markLeadRule(nodes)
   return nodes
 }
+
+/** what a picture run keeps from the marks around it: its hyperlink and tracked change */
+const WRAPPER_MARKS = new Set(['link', 'ins', 'del'])
 
 const isRuleNode = (n: PmNode): boolean => n.type === 'docInlineImage' && !!n.attrs?.rule
 
@@ -3265,8 +3272,15 @@ export function inlineToRuns(content: PmNode[]): Run[] {
           : undefined
       // without a picture or rule: a drawing the editor carries unseen (still saved)
       if (xml || newImage) {
+        const wrapped = runFromMarks(
+          '',
+          (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
+        )
         runs.push({
           text: '',
+          ...(wrapped.link ? { link: wrapped.link } : {}),
+          ...(wrapped.ins ? { ins: wrapped.ins } : {}),
+          ...(wrapped.del ? { del: wrapped.del } : {}),
           ...(node.attrs?.rawRPr ? { rawRPr: String(node.attrs.rawRPr) } : {}),
           image: {
             dataUrl,
