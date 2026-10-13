@@ -87,3 +87,21 @@ for (const format of formats) {
     }
   })
 }
+
+test('a part only an orphan part points at is an orphan too', async () => {
+  const { referencedParts } = await import('../corpus/corpus.mjs')
+  const enc = (s) => new TextEncoder().encode(s)
+  const rel = (id, target) => `<Relationship Id="${id}" Type="t" Target="${target}"/>`
+  const rels = (...items) => enc(`<Relationships>${items.join('')}</Relationships>`)
+  const used = referencedParts({
+    '_rels/.rels': rels(rel('rId1', 'word/document.xml')),
+    'word/document.xml': enc('<w:document><a:blip r:embed="rId1"/></w:document>'),
+    'word/_rels/document.xml.rels': rels(
+      rel('rId1', 'media/used.png'),
+      rel('rId2', 'diagrams/drawing1.xml'),
+    ),
+    'word/diagrams/drawing1.xml': enc('<dsp:drawing><a:blip r:embed="rId1"/></dsp:drawing>'),
+    'word/diagrams/_rels/drawing1.xml.rels': rels(rel('rId1', '../media/orphan.png')),
+  })
+  assert.deepEqual([...used].sort(), ['word/document.xml', 'word/media/used.png'])
+})

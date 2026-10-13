@@ -171,22 +171,29 @@ export function packageProblems(entries, only) {
 }
 
 /**
- * Parts a used relationship points at: the target of a relationship whose Id its owner
- * part mentions, or of any relationship of a part that is not XML. Parts outside this set
- * are orphans an editor may drop without loss.
+ * Parts reachable from the package root through used relationships: a relationship
+ * counts when its owner part mentions its Id (or the owner is the package or not XML).
+ * Parts outside this set are orphans an editor may drop without loss, and so is every
+ * part only an orphan points at.
  */
 export function referencedParts(entries) {
   const out = new Set()
-  for (const rels of Object.keys(entries).filter((n) => n.endsWith('.rels'))) {
-    const owner = rels.replace(/(^|\/)_rels\/([^/]+)\.rels$/, '$1$2')
+  const queue = ['']
+  while (queue.length) {
+    const owner = queue.pop()
+    const rels = entries[relsOf(owner)]
+    if (!rels) continue
     const ownerText =
       /\.xml$/i.test(owner) && entries[owner] ? decoder.decode(entries[owner]) : null
-    for (const m of decoder.decode(entries[rels]).matchAll(/<Relationship\b[^>]*>/g)) {
+    for (const m of decoder.decode(rels).matchAll(/<Relationship\b[^>]*>/g)) {
       const id = attr(m[0], 'Id')
       const target = attr(m[0], 'Target')
       if (!target || attr(m[0], 'TargetMode') === 'External') continue
       if (ownerText && id && !ownerText.includes(`"${id}"`)) continue
-      out.add(resolveTarget(owner, decodeURI(target.split('#')[0])))
+      const part = resolveTarget(owner, decodeURI(target.split('#')[0]))
+      if (out.has(part)) continue
+      out.add(part)
+      queue.push(part)
     }
   }
   return out
