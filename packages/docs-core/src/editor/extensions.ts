@@ -913,6 +913,8 @@ export const DocNoteRef = Node.create({
       kind: { default: 'footnote' as 'footnote' | 'endnote' },
       id: { default: '' },
       num: { default: 1 },
+      /** the marker as read when it is not a number (a reference to a note the file lacks) */
+      label: { default: null as string | null },
     }
   },
   parseHTML() {

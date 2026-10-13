@@ -1506,6 +1506,7 @@ export function runsToInline(runs: Run[]): PmNode[] {
           kind: run.noteRef.kind,
           id: run.noteRef.id,
           num: parseInt(run.text, 10) || 1,
+          ...(/^\d+$/.test(run.text) ? {} : { label: run.text }),
         },
       })
       continue
@@ -3247,7 +3248,7 @@ export function inlineToRuns(content: PmNode[]): Run[] {
         (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
       )
       runs.push({
-        text: String(node.attrs?.num ?? 1),
+        text: node.attrs?.label != null ? String(node.attrs.label) : String(node.attrs?.num ?? 1),
         ...(wrapped.link ? { link: wrapped.link } : {}),
         ...(wrapped.ins ? { ins: wrapped.ins } : {}),
         ...(wrapped.del ? { del: wrapped.del } : {}),
