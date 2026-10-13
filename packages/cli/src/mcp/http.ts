@@ -62,9 +62,14 @@ export async function startHttp(opts: HttpServeOptions): Promise<HttpHandle> {
     join(tmpdir(), `gladoffice-mcp-http-${process.pid}-${randomBytes(4).toString('hex')}`),
   )
   const roots = opts.env.GLADOFFICE_ALLOWED_ROOTS?.trim()
-  const env = {
-    ...opts.env,
-    GLADOFFICE_ALLOWED_ROOTS: roots ? `${roots}${delimiter}${files.root}` : files.root,
+  /**
+   * A session's tools reach its own directory and the uploads (each behind an
+   * unguessable id, like their download URLs), never another session's directory:
+   * the whole store would let one client read another's output by its path.
+   */
+  const sessionEnv = (dir: string) => {
+    const own = [dir, join(files.root, 'uploads')].join(delimiter)
+    return { ...opts.env, GLADOFFICE_ALLOWED_ROOTS: roots ? `${roots}${delimiter}${own}` : own }
   }
   const sessions = new Map<string, Session>()
   const sockets = new Set<Socket>()
@@ -101,10 +106,11 @@ export async function startHttp(opts: HttpServeOptions): Promise<HttpHandle> {
 
   const openSession = async (req: IncomingMessage, body: unknown): Promise<Session> => {
     const id = randomUUID()
+    const dir = join(files.root, 'sessions', id)
     const ctx = createContext({
-      cwd: join(files.root, 'sessions', id),
-      scratchDir: join(files.root, 'sessions', id),
-      env,
+      cwd: dir,
+      scratchDir: dir,
+      env: sessionEnv(dir),
       log,
       mode: 'http',
       files,

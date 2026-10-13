@@ -197,6 +197,39 @@ describe('gladoffice mcp --http', () => {
     }
   })
 
+  it("keeps sessions apart: one session cannot read another's output by its path", async () => {
+    const other = new Client({ name: 'other', version: '0' })
+    await other.connect(
+      new StreamableHTTPClientTransport(new URL(`${handle.url}/mcp`), {
+        requestInit: { headers },
+      }),
+    )
+    try {
+      const mine = (await call('create_docx', { markdown: '# Private\n\nOnly mine.' })).json()
+      const peek = await other.callTool({
+        name: 'docs_read',
+        arguments: { file: mine.output_path, range: '0', full: true },
+      })
+      const text = (peek.content as Content[])[0]!.text!
+      expect(peek.isError).toBe(true)
+      expect(JSON.parse(text).error).toBe('outside_allowed_roots')
+      const plant = await other.callTool({
+        name: 'create_docx',
+        arguments: {
+          markdown: '# Planted',
+          out: mine.output_path.replace(/[^/\\]+$/, 'planted.docx'),
+        },
+      })
+      expect(plant.isError).toBe(true)
+      expect(JSON.parse((plant.content as Content[])[0]!.text!).error).toBe('outside_allowed_roots')
+      // this session still reads its own output
+      const own = await call('docs_read', { file: mine.output_path, range: '0', full: true })
+      expect(own.json().detail.items[0].text).toContain('Private')
+    } finally {
+      await other.close()
+    }
+  })
+
   it('answers /health and 404s elsewhere', async () => {
     const health = (await (await fetch(`${handle.url}/health`)).json()) as { sessions: number }
     expect(health.sessions).toBeGreaterThanOrEqual(1)

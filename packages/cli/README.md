@@ -172,7 +172,10 @@ deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
 tools over Streamable HTTP for clients on other machines: `PUT /files/<name>`
 uploads a file and returns a URL, every path parameter also takes an http(s)
 URL, and a tool that writes a file returns `output_url` plus the bytes when
-small. Behind a reverse proxy, set `GLADOFFICE_TRUST_PROXY_HEADERS=1`.
+small. Each MCP session's tools read and write only that session's own
+directory, the uploads and any `GLADOFFICE_ALLOWED_ROOTS`; another session's
+files are out of reach even by their absolute path. Behind a reverse proxy,
+set `GLADOFFICE_TRUST_PROXY_HEADERS=1`.
 Without `--token`, requests from a web page on another origin (any `Origin`
 header that is not a loopback host) are refused, so a website cannot reach
 the server through your browser.
