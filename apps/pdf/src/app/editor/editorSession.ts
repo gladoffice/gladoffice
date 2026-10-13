@@ -204,11 +204,17 @@ export function ensurePageRead(pageIndex: number): void {
 }
 
 /** Serialise the current document through the editor when it is attached. */
+/** Waits until text edits held for a font have landed; false when one was dropped. */
+export async function settleTextEdits(): Promise<boolean> {
+  for (let pending = pendingTextEdits; pending; pending = pendingTextEdits) {
+    if (!(await pending)) return false;
+  }
+  return true;
+}
+
 export async function currentDocumentBytes(): Promise<Uint8Array | null> {
   const expectedDocument = useDocumentStore.getState().doc;
-  for (let pending = pendingTextEdits; pending; pending = pendingTextEdits) {
-    if (!(await pending)) return null;
-  }
+  if (!(await settleTextEdits())) return null;
   const st = useDocumentStore.getState();
   if (st.doc !== expectedDocument) return null;
   if (!st.doc || !st.file) return null;

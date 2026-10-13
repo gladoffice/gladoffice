@@ -16,6 +16,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { loadFontPackage, serveOwnOrigin } from '../engine/helpers/ownOrigin';
 import { ensureFamilyFont, familyFontFor, resetFallbackFonts } from '@/engine/fonts/fallback';
 import { extractPageText } from '@/engine/pdfium/text';
+import { pageActions } from '@/app/document/pageActions';
 
 const original = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
@@ -96,6 +97,33 @@ describe('edits waiting for a font', () => {
     finish(new Response(cjk.slice().buffer));
     expect(await saving).toBeNull();
     expect(edit).not.toHaveBeenCalled();
+  });
+
+  it('a page operation started while an edit waits for its font applies after that edit', async () => {
+    let finish!: (response: Response) => void;
+    const fetch = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const run = editorStore.getState().pages[0]!.runs[0]!;
+    withTextFonts('中文', () =>
+      editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: '中文' })),
+    );
+    const rotating = pageActions.rotate([0], 1);
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+    finish(new Response(cjk.slice().buffer));
+    expect(await rotating).toBe(true);
+    const st = useDocumentStore.getState();
+    expect(st.pages[0]!.rotation).toBe(1);
+    const reopened = await PdfDocument.open(st.file!.bytes);
+    try {
+      expect(extractPageText(reopened, 0)).toContain('中文');
+    } finally {
+      reopened.dispose();
+    }
   });
 
   it("typing in a document's own GladOffice family never waits; a chosen family does", async () => {

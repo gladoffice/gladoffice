@@ -9,7 +9,12 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { useHistoryStore, type Snapshot } from '@/app/stores/historyStore';
 import { useUiStore } from '@/app/stores/uiStore';
-import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
+import {
+  currentDocumentBytes,
+  editorStore,
+  isEditorAttached,
+  settleTextEdits,
+} from '@/app/editor/editorSession';
 import { saveDocument } from './saveDocument';
 import { errorMessage } from '@/app/error-message';
 
@@ -150,6 +155,8 @@ async function commitOp(
   running = true;
   try {
     return await withBusy(label, async () => {
+      // edits typed before the operation land first: they are not a change during it
+      if (!(await settleTextEdits())) return false;
       const st = useDocumentStore.getState();
       if (!st.doc || !st.file) return false;
       const assertCurrent = captureDocumentOp(guard);
