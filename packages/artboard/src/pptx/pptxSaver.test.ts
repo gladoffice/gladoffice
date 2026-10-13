@@ -47,7 +47,8 @@ describe('pptx saver', () => {
     const edited = structuredClone(opened)
     edited.pages[0]!.elements.push(createShape({ x: 10, y: 10, width: 200, height: 100 }))
     edited.pages[1]!.elements.push(createImage({ src: SVG, width: 100, height: 100 }))
-    const bytes = await saver.save(edited)
+    const { bytes, skipped } = await saver.save(edited)
+    expect(skipped).toBe(0)
     expect(worker.posted.some((m) => m.kind === 'save')).toBe(true)
     expect(loadImage).toHaveBeenCalledWith(SVG)
     const back = (await importPptx(bytes)).doc
@@ -55,7 +56,7 @@ describe('pptx saver', () => {
     expect(back.pages[1]!.elements.some((e) => e.type === 'image')).toBe(true)
 
     // a second save writes onto the first
-    const again = await saver.save(structuredClone(edited))
+    const { bytes: again } = await saver.save(structuredClone(edited))
     expect((await importPptx(again)).doc.pages[1]!.elements.length).toBe(
       back.pages[1]!.elements.length,
     )
@@ -66,12 +67,20 @@ describe('pptx saver', () => {
       if (m.kind === 'save') queueMicrotask(() => broken.dispatchEvent(new Event('error')))
     }
     const fallback = pptxSaver(base, loadImage, () => broken as unknown as Worker)
-    const saved = await fallback.save(edited)
+    const { bytes: saved } = await fallback.save(edited)
     expect((await importPptx(saved)).doc.pages[0]!.elements.some((e) => e.type === 'shape')).toBe(
       true,
     )
     // and without workers at all
     const page = pptxSaver(base, loadImage, () => null)
-    expect((await page.save(edited)).length).toBeGreaterThan(0)
+    expect((await page.save(edited)).bytes.length).toBeGreaterThan(0)
+
+    // a picture the page cannot give: the worker's save counts it for the notice
+    const missing = pptxSaver(
+      base,
+      async () => null,
+      () => new LocalWorker() as unknown as Worker,
+    )
+    expect((await missing.save(edited)).skipped).toBe(1)
   })
 })

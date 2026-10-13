@@ -27,7 +27,7 @@ export function saveHost(post: (message: FromSaver, transfer?: Transferable[]) =
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
       // the worker keeps its own copy: the page gets the file to write
       const bytes = saved.bytes.slice()
-      post({ kind: 'saved', id, bytes }, [bytes.buffer])
+      post({ kind: 'saved', id, bytes, skipped: saved.notice.length }, [bytes.buffer])
     } catch (error) {
       post({ kind: 'failed', id, message: String((error as Error)?.message ?? error) })
     }

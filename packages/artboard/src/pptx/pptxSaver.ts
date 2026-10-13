@@ -13,15 +13,18 @@ export type ToSaver =
   | { kind: 'save'; id: number; doc: ArtboardDocument }
   | { kind: 'picture'; id: number; picture: Picture }
 
+/** the saved file, and how many objects or changes it could not hold (the save notice) */
+export type SavedPptx = { bytes: Uint8Array; skipped: number }
+
 export type FromSaver =
-  | { kind: 'saved'; id: number; bytes: Uint8Array }
+  | { kind: 'saved'; id: number; bytes: Uint8Array; skipped: number }
   | { kind: 'failed'; id: number; message: string }
   | { kind: 'picture'; id: number; src: string }
 
 export interface PptxSaver {
   /** the import's document as the editor holds it after loading */
   loaded(snapshot: ArtboardDocument): void
-  save(doc: ArtboardDocument): Promise<Uint8Array>
+  save(doc: ArtboardDocument): Promise<SavedPptx>
 }
 
 /**
@@ -36,7 +39,7 @@ export function pptxSaver(
   // the page keeps the file too: should the worker fail, saves go on here
   const page = pageSaver(base, loadImage)
   let worker: Worker | null | undefined
-  type Job = { doc: ArtboardDocument; resolve(b: Uint8Array): void; reject(e: Error): void }
+  type Job = { doc: ArtboardDocument; resolve(saved: SavedPptx): void; reject(e: Error): void }
   const pending = new Map<number, Job>()
   let next = 0
 
@@ -63,7 +66,7 @@ export function pptxSaver(
       }
       const job = pending.get(m.id)
       pending.delete(m.id)
-      if (m.kind === 'saved') job?.resolve(m.bytes)
+      if (m.kind === 'saved') job?.resolve({ bytes: m.bytes, skipped: m.skipped })
       else job?.reject(new Error(m.message))
     })
     w.addEventListener('error', fail)
@@ -108,11 +111,11 @@ function pageSaver(base: PptxBase, loadImage: (src: string) => Promise<Picture>)
     loaded: (snapshot: ArtboardDocument) => {
       base = { ...base, snapshot }
     },
-    save: async (doc: ArtboardDocument) => {
+    save: async (doc: ArtboardDocument): Promise<SavedPptx> => {
       const { savePptxOnto } = await import('@gladoffice/pptx-artboard')
       const saved = await savePptxOnto(doc, base, { loadImage })
       base = { bytes: saved.bytes, source: saved.source, snapshot: doc }
-      return saved.bytes
+      return { bytes: saved.bytes, skipped: saved.notice.length }
     },
   }
 }

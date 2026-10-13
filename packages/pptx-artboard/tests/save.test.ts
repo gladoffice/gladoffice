@@ -96,9 +96,15 @@ describe('saving onto the original pptx', () => {
     if (object.type === 'image') object.src = ''
     base.snapshot = structuredClone(doc)
     object.x += 40
-    const { bytes } = await savePptxOnto(doc, base)
+    const { bytes, notice } = await savePptxOnto(doc, base)
     const [slide] = await slideXml(bytes)
     expect(slide).toContain('<p:pic>')
+    // the move is lost: the save says so
+    expect(notice).toContainEqual({
+      page: 0,
+      kind: 'image-source',
+      element: object.name ?? object.id,
+    })
   })
 
   // A changed picture is removed and written again; when its picture did not load the
@@ -127,6 +133,11 @@ describe('saving onto the original pptx', () => {
     expect(group.children.find((el) => el.type === 'image')).toMatchObject({ src: '' })
     group.x += 40
     const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toContainEqual({
+      page: 0,
+      kind: 'image-source',
+      element: group.name ?? group.id,
+    })
     const back = await openPptx(saved.bytes)
     const elements = back.deck.slides[0]!.elements
     expect(elements).toHaveLength(1)

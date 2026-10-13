@@ -7,6 +7,7 @@ import { parseGladOfficeFile } from './export/gladoffice-file'
 import { mountEditor, GLADOFFICE_MIME, type ArtboardEditorContext } from './mount'
 import { editor } from './store/editorStore.svelte'
 import { ui } from './components/uiState.svelte'
+import { overlays } from './components/overlays.svelte'
 import type { Template } from './types'
 import { createDocument, createText } from './utils/factory'
 
@@ -369,7 +370,7 @@ describe('saving and the unsaved state', () => {
         save: async (doc) => {
           written.push(doc.pages[0]!.elements.map((e) => e.id))
           await new Promise<void>((resolve) => (release = resolve))
-          return new Uint8Array([1])
+          return { bytes: new Uint8Array([1]), skipped: 0 }
         },
       }),
     })
@@ -390,6 +391,32 @@ describe('saving and the unsaved state', () => {
     // the host hears of the edit before the save resolves, so it keeps the tab unsaved
     expect(onDirty.mock.calls.length).toBeGreaterThan(reports)
     expect(ctx.onDirty).toHaveBeenLastCalledWith(true)
+    handle.dispose()
+  })
+
+  it('saving onto a PowerPoint file says how many objects it could not hold', async () => {
+    const ctx = context({
+      file: {
+        id: 'd',
+        name: 'Deck.pptx',
+        bytes: new Uint8Array([80, 75]),
+        mimeType: '',
+        lastModified: 1,
+      },
+      fromPptx: async () => ({
+        doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+        report: { compat: [], items: [] },
+        loaded() {},
+        save: async () => ({ bytes: new Uint8Array([1]), skipped: 2 }),
+      }),
+    })
+    const handle = await mountEditor(container(), ctx)
+    const shown = () => overlays.toast?.message ?? null
+    overlays.toast = null
+    await handle.save({ background: true })
+    expect(shown()).toBeNull()
+    await handle.save()
+    expect(shown()).toBe('2 elements could not be exported to PowerPoint')
     handle.dispose()
   })
 
@@ -440,7 +467,7 @@ describe('saving and the unsaved state', () => {
           },
           report: { compat: [], items: [] },
           loaded() {},
-          save: async () => new Uint8Array([1]),
+          save: async () => ({ bytes: new Uint8Array([1]), skipped: 0 }),
         }),
       })
     for (const name of ['Deck.pptm', 'Deck.ppsx', 'Deck.pptx']) {

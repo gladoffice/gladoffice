@@ -12,11 +12,11 @@ import type { EditorContext, EditorHandle, ImportSummary, OfficeFile } from '@gl
 import Editor from './Editor.svelte'
 import type { EditorConfig, TemplateLibrary } from './components/config'
 import { setTheme } from './components/host.svelte'
-import { closeOverlays } from './components/overlays.svelte'
+import { closeOverlays, toast } from './components/overlays.svelte'
 import { ui } from './components/uiState.svelte'
 import { parseGladOfficeFile, serializeDoc } from './export/gladoffice-file'
 import type { SemanticRequest } from './export/semantic'
-import { setLang } from './i18n'
+import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
 import { createDocument, docFromTemplate } from './utils/factory'
@@ -34,8 +34,9 @@ export interface PptxImport {
   report: ImportSummary
   /** the deck as the editor loaded it: what later saves compare with */
   loaded(doc: ArtboardDocument): void
-  /** the deck as .pptx bytes, written onto the last saved package */
-  save(doc: ArtboardDocument): Promise<Uint8Array>
+  /** the deck as .pptx bytes, written onto the last saved package; `skipped` counts
+   * the objects or changes the file could not hold */
+  save(doc: ArtboardDocument): Promise<{ bytes: Uint8Array; skipped: number }>
 }
 
 /** PowerPoint files Slides opens: a deck, a macro-enabled deck, a show */
@@ -238,8 +239,10 @@ export async function mountEditor(
       const background = !!options?.background
       if (source) {
         // with the slides, also while Slide Master view is open
-        const bytes = await source.save(plain(editor.documentNow))
+        const { bytes, skipped } = await source.save(plain(editor.documentNow))
         settle(captured, background)
+        if (skipped && !background)
+          toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
         const name = fileName!
         return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }

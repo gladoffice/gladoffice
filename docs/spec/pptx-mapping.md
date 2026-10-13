@@ -406,7 +406,9 @@ cannot be loaded stays on its slide`). This applies to every child of a group:
      a missing preview keeps the whole source group, and a partially written replacement
      is removed before retaining the original group and its media. Acceptance:
      `a moved group keeps unsupported pictures and their media`, `a moved group keeps
-all children when one picture cannot load`.
+all children when one picture cannot load`. Every object kept this way is in the save's
+     notice, and a user save (not a background recovery capture) shows the count, as an
+     export does (`saving onto a PowerPoint file says how many objects it could not hold`).
      A new stacking order moves unchanged elements too (bring to front, send to back),
      so the order survives the save; with the order unchanged they keep their place
      among shapes the import skipped. Acceptance: `bringing an unchanged object to the
