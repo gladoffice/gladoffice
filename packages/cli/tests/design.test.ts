@@ -396,14 +396,14 @@ describe('gladoffice design', () => {
       'design',
       'create',
       '--template',
-      'mobile-app-fitness-tracker-dashboard',
+      'mobile-app-halfmile-dawn-run-summary-g2006',
       '--out',
       out,
       '--json',
     ])
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail).toMatchObject({
-      template: 'mobile-app-fitness-tracker-dashboard',
+      template: 'mobile-app-halfmile-dawn-run-summary-g2006',
       kind: 'app',
     })
     expect(r.json().detail.missingAssets).toBeUndefined()

@@ -100,7 +100,7 @@ describe('templates and text runs', () => {
       const t = JSON.parse(readFileSync(join(dir, f), 'utf8')) as { pages: { elements: El[] }[] }
       for (const p of t.pages) visit(f, p.elements)
     }
-    expect(files.length).toBeGreaterThan(3000)
+    expect(files.length).toBeGreaterThan(2000)
     expect(styled).toEqual([])
   })
 })

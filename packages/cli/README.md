@@ -56,7 +56,7 @@ gladoffice docs apply report.docx --ops ops.json [--dry-run]
 gladoffice docs check report.docx --json
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.gladoffice
-gladoffice design create --template mobile-app-food-delivery-home --out app.gladoffice   # a library id (repository checkout) or a template .json
+gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.gladoffice   # a library id (repository checkout) or a template .json
 gladoffice design read launch.gladoffice [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
 gladoffice design apply launch.gladoffice --ops ops.json [--dry-run] [--out copy.gladoffice]
 gladoffice design check launch.gladoffice --json                   # the template validator CI runs

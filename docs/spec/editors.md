@@ -857,7 +857,7 @@ extension of its own file`.
     - `every colour from an .gladoffice file is a plain colour: a url() never reaches a style`
     - `crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style`
 - **Exports:** PNG, JPG, SVG, PDF and HTML.
-- **Templates:** 3,369 templates in 31 categories, searchable from Home and inside the
+- **Templates:** 2,470 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of

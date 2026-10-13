@@ -105,8 +105,8 @@ describe('GLADOFFICE_ALLOWED_ROOTS', () => {
     const root = tempDir()
     const inside = join(root, 'templates')
     const library = join(__dirname, '../../templates')
-    const id = 'mobile-app-fitness-tracker-dashboard'
-    const image = 'fitness-tracker-dashboard-route-map.svg'
+    const id = 'mobile-app-halfmile-dawn-run-summary-g2006'
+    const image = 'halfmile-dawn-run-summary-route-map.svg'
     mkdirSync(inside)
     mkdirSync(join(root, 'assets/img'), { recursive: true })
     writeFileSync(join(inside, 't.json'), readFileSync(join(library, 'templates', `${id}.json`)))
