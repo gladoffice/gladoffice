@@ -4067,6 +4067,17 @@ function extractRuns(
         if (run && !unseen.first) pushRun(run, rev)
         pushRun(drawing, rev)
         if (run && unseen.first) pushRun(run, rev)
+      } else if (run?.image && run.text !== '') {
+        // text and a picture in one w:r: a text run and a picture run, in the file's
+        // order, as the editor hands them back (so a save without edits keeps the paragraph)
+        const { image, ...textRun } = run
+        const kids = childrenOf(part).map((c) => nameOf(c) ?? '')
+        const pictureFirst =
+          kids.findIndex((k) => IMAGE_RUN_CHILDREN.has(k)) < kids.findIndex((k) => k === 'w:t')
+        const pictureRun: Run = { ...textRun, text: '', image }
+        if (pictureFirst) pushRun(pictureRun, rev)
+        pushRun(textRun, rev)
+        if (!pictureFirst) pushRun(pictureRun, rev)
       } else if (run) pushRun(run, rev)
     }
   }
