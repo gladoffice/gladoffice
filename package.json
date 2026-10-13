@@ -42,6 +42,8 @@
     "preview": "bun run --filter @gladoffice/web preview"
   },
   "overrides": {
+    "prosemirror-model": "1.25.12",
+    "prosemirror-view": "1.42.6",
     "nanoid@3": "^3.3.17",
     "nanoid@5": "^5.1.16",
     "@tiptap/extension-mathematics": "3.31.0",
