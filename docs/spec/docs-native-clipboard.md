@@ -35,12 +35,20 @@ a stored markup string. Likewise a pasted `div[data-doc-protected]` never carrie
 protected block's payload: only a copied picture rebuilds, from its image and size,
 and the generated XML, revisions and document indexes keep their defaults.
 
+An inline equation copied within GladOffice does come back, from GladOffice's own data
+rather than the HTML: a copy tags each equation with a random token and keeps its
+OMML, LaTeX and text in the tab's `sessionStorage` (shared by every editor frame of the
+tab, written only by our code). A paste restores an equation only from a token of the
+latest copy; any other token, or none, leaves it empty as above
+(`packages/docs-core/src/editor/math-clipboard.ts`).
+
 Acceptance:
 
 - `Docs paste ignores inline equation markup carried by pasted HTML`
 - `Docs Markdown paste ignores inline equation markup carried by inline HTML`
 - `Docs inline equations render their MathML from the OMML, not a stored markup string`
 - `Docs paste never takes a protected block payload from pasted HTML`
+- `Docs copy and paste within GladOffice keeps inline equations`
 
 A pasted horizontal rule (`span[data-inline-rule]`) keeps only its typed properties:
 colour as six hex digits, thickness, width and alignment as positive numbers. Its

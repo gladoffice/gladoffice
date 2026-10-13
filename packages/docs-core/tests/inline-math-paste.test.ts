@@ -73,4 +73,37 @@ describe('inline equation paste', () => {
     expect(span?.querySelector('#pwn')).toBeNull()
     expect(span?.querySelector('math msup')).not.toBeNull()
   })
+
+  it('Docs copy and paste within GladOffice keeps inline equations', () => {
+    const source = editor()
+    const node = inlineEquationNodeJson('x^2')
+    source.commands.setContent({
+      type: 'doc',
+      content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'a ' }, node] }],
+    })
+    const copy = () =>
+      source.view.serializeForClipboard(source.state.doc.slice(0, source.state.doc.content.size))
+        .dom.innerHTML
+    const html = copy()
+    expect(html).toContain('data-math-clip')
+    // another document (an editor in another frame of the tab) pastes it
+    const target = editor()
+    target.view.pasteHTML(html)
+    const pasted = inlineMath(target)
+    expect(pasted?.omml).toBe(node.attrs?.omml)
+    expect(pasted?.latex).toBe('x^2')
+    expect(pasted?.clip ?? null).toBeNull()
+    expect(target.view.dom.querySelector('[data-inline-math] math msup')).not.toBeNull()
+
+    // a token that is not from the latest copy restores nothing
+    copy()
+    const stale = editor()
+    stale.view.pasteHTML(html)
+    expect(inlineMath(stale)?.omml).toBe('')
+    const forged = editor()
+    forged.view.pasteHTML(
+      `<p><span data-inline-math="1" data-math-clip="${'0'.repeat(32)}" omml="${omml}">x</span></p>`,
+    )
+    expect(inlineMath(forged)?.omml).toBe('')
+  })
 })

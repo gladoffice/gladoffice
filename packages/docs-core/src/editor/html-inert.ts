@@ -17,6 +17,8 @@ export const HTML_PARSED_ATTRIBUTES: Readonly<Record<string, readonly string[]>>
   // merged cells from our own copies and from Word/web tables (positive integers)
   docTableCell: ['colspan', 'rowspan'],
   docTableHeader: ['colspan', 'rowspan'],
+  // an inline equation copied within GladOffice, by its token (math-clipboard.ts)
+  docInlineMath: ['omml', 'latex', 'text'],
 }
 
 const fromNothing = () => null

@@ -156,6 +156,7 @@ import {
   type PmNode as PmJson,
 } from './convert'
 import { inlineMathML } from './equation'
+import { heldMath, tagCopiedMath } from './math-clipboard'
 import { constrainTableWidthAtCell } from './table-sizing'
 import { tableColumnDrag } from './table-column-drag'
 
@@ -1230,13 +1231,24 @@ export const DocInlineMath = Node.create({
   addAttributes() {
     return {
       // never read from pasted HTML: omml saves verbatim into the document XML,
-      // and markup from a clipboard must not reach the node view
-      omml: { default: '', parseHTML: () => '' },
+      // and markup from a clipboard must not reach the node view. Only an equation
+      // copied within GladOffice comes back, from its token (math-clipboard.ts).
+      omml: { default: '', parseHTML: (el) => heldMath(el)?.omml ?? '' },
       mathml: { default: '', parseHTML: () => '' },
-      latex: { default: null as string | null },
+      latex: { default: null as string | null, parseHTML: (el) => heldMath(el)?.latex ?? null },
       /** flat token strip (word count / AI read fallback) */
-      text: { default: '' },
+      text: { default: '', parseHTML: (el) => heldMath(el)?.text ?? '' },
+      /** a copy's token, only in the copied HTML; never read back */
+      clip: { default: null as string | null, parseHTML: () => null },
     }
+  },
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey('mathClipboard'),
+        props: { transformCopied: tagCopiedMath },
+      }),
+    ]
   },
   parseHTML() {
     return [{ tag: 'span[data-inline-math]' }]
@@ -1290,6 +1302,7 @@ export const DocInlineMath = Node.create({
 function inlineMathDomAttrs(node: { attrs: Record<string, unknown> }): Record<string, string> {
   return {
     'data-inline-math': '1',
+    ...(node.attrs.clip ? { 'data-math-clip': String(node.attrs.clip) } : {}),
     class: 'doc-inline-math',
     title: node.attrs.latex
       ? t('editorEquationEditHint', { latex: String(node.attrs.latex) })
