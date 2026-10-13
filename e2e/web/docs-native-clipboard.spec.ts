@@ -134,12 +134,44 @@ test('Docs copy and paste within GladOffice keeps inline equations', async ({ pa
   const content = frame.locator('.editor-scroll .tiptap').first()
   await expect(content).toContainText('Paste target')
   await expect(content.locator('[data-inline-math] math')).toHaveCount(1)
-  await content.locator('p').nth(0).click()
-  await page.keyboard.press('Home')
-  await page.keyboard.press('Shift+End')
+  await expect(frame.locator('[data-docs-root="svelte"]')).toBeVisible()
+  // select the first line; the editor reads the selection on selectionchange, so copy
+  // only once it has it (right after opening, a key can land before the editor is ready)
+  await expect(async () => {
+    await content.locator('p').nth(0).click()
+    await page.keyboard.press('Home')
+    await page.keyboard.press('Shift+End')
+    const selected = await content.evaluate(
+      (element) =>
+        !(element as HTMLElement & { editor: { state: { selection: { empty: boolean } } } }).editor
+          .state.selection.empty,
+    )
+    expect(selected).toBe(true)
+  }).toPass({ timeout: 20_000 })
   await page.keyboard.press('ControlOrMeta+c')
+  // the copy has held the equation (math-clipboard.ts) before the caret moves on
+  await expect
+    .poll(() =>
+      content.evaluate((element) =>
+        element.ownerDocument.defaultView!.sessionStorage.getItem('gladoffice-math-clipboard'),
+      ),
+    )
+    .not.toBeNull()
   await content.getByText('Paste target', { exact: true }).click()
   await page.keyboard.press('End')
+  // paste once the editor's caret is at the end of the target line
+  await expect
+    .poll(() =>
+      content.evaluate((element) => {
+        const { state } = (
+          element as HTMLElement & {
+            editor: { state: { selection: { from: number }; doc: { content: { size: number } } } }
+          }
+        ).editor
+        return state.selection.from === state.doc.content.size - 1
+      }),
+    )
+    .toBe(true)
   await page.keyboard.press('ControlOrMeta+v')
   await expect(content.locator('[data-inline-math] math')).toHaveCount(2)
   const saved = await saveDownload(page, info, 'equation-clipboard.docx')
