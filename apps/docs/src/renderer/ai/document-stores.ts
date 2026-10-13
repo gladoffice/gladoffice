@@ -188,10 +188,13 @@ export interface DocsStoreAuthority {
   /** Must synchronously install the already-validated values using controller setters. */
   install(next: DocsStoreSnapshot): void
 }
-const installedStoreHistory = new WeakSet<Editor>()
 export function installDocsStoreHistory(editor: Editor, authority: DocsStoreAuthority): () => void {
   // History outlives the panel/provider and keeps normal undo usable after disposal.
-  if (installedStoreHistory.has(editor)) return () => {}
+  // Checked on the live state: a plugin registered before the view mounted is gone.
+  const installed = editor.state.plugins.some((p) =>
+    String((p as unknown as { key: string }).key).startsWith('gladofficeDocsStores$'),
+  )
+  if (installed) return () => {}
   const key = new PluginKey('gladofficeDocsStores')
   const plugin = new Plugin({
     key,
@@ -208,7 +211,6 @@ export function installDocsStoreHistory(editor: Editor, authority: DocsStoreAuth
     },
   })
   editor.registerPlugin(plugin)
-  installedStoreHistory.add(editor)
   return () => {}
 }
 

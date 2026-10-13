@@ -124,3 +124,49 @@ test('a page orientation change is undone and redone in order with typing', asyn
   expect(await text('step2-text.docx')).not.toContain('typed')
   expect(await orientation('step2.docx')).toBe('portrait')
 })
+
+test('theme, watermark and page border changes are each one undo step', async ({
+  page,
+}, testInfo) => {
+  const { frame, content } = await openDocument(page)
+  const undo = frame.getByRole('button', { name: 'Undo', exact: true })
+  const redo = frame.getByRole('button', { name: 'Redo', exact: true })
+  const saved = async (file: string) =>
+    parseDocx((await saveDownload(page, testInfo, file)).bytes)
+  await content.getByText('First section', { exact: true }).click()
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Design', exact: true }).click()
+
+  // a theme sets fonts and colors together: one step
+  await frame.getByRole('button', { name: 'Themes', exact: true }).click()
+  await frame.getByRole('button', { name: 'Facet', exact: true }).click()
+  await expect(undo).toBeEnabled()
+  await undo.click()
+  let parsed = await saved('theme-undone.docx')
+  expect(parsed.themeColors?.accent1).not.toBe('90C226')
+  expect(parsed.themeFonts?.major).not.toBe('Trebuchet MS')
+  await redo.click()
+  parsed = await saved('theme-redone.docx')
+  expect(parsed.themeColors).toMatchObject({ accent1: '90C226' })
+  expect(parsed.themeFonts).toMatchObject({ major: 'Trebuchet MS' })
+
+  await frame.getByRole('button', { name: 'Watermark', exact: true }).click()
+  await frame.getByRole('button', { name: 'Custom Text Watermark…', exact: true }).click()
+  const prompt = frame.getByRole('dialog', { name: 'Custom Text Watermark', exact: true })
+  await prompt.getByRole('textbox', { name: 'Custom Text Watermark', exact: true }).fill('Draft')
+  await prompt.getByRole('textbox', { name: 'Custom Text Watermark', exact: true }).press('Enter')
+  await undo.click()
+  parsed = await saved('watermark-undone.docx')
+  expect(parsed.watermarkText ?? null).toBeNull()
+  expect(parsed.themeColors).toMatchObject({ accent1: '90C226' })
+  await redo.click()
+  expect((await saved('watermark-redone.docx')).watermarkText).toBe('Draft')
+
+  await frame.getByRole('button', { name: 'Page Borders', exact: true }).click()
+  await frame.getByRole('button', { name: 'Box (single line)', exact: true }).click()
+  await undo.click()
+  parsed = await saved('border-undone.docx')
+  expect(readSections(parsed).at(-1)!.settings.pageBorder ?? false).toBe(false)
+  expect(parsed.watermarkText).toBe('Draft')
+  await redo.click()
+  expect(readSections(await saved('border-redone.docx')).at(-1)!.settings.pageBorder).toBe(true)
+})

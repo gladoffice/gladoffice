@@ -114,6 +114,7 @@ export interface RibbonProps {
   onThemeFonts: (fonts: ThemeFonts) => void
   themeColors: ThemeColors | null
   onThemeColors: (colors: ThemeColors) => void
+  onTheme: (fonts: ThemeFonts, colors: ThemeColors) => void
   /** Draw → pen / highlighter / eraser */
   inkTool: InkTool
   onInkTool: (tool: InkTool) => void

@@ -62,9 +62,11 @@ Acceptance criteria (test names):
 - `Docs Design saves themes and page backgrounds`
 - `Docs Layout saves scoped setup and undoable paragraph formatting`
 - `a page orientation change is undone and redone in order with typing`
+- `theme, watermark and page border changes are each one undo step`
 
-Page layout (each section's size, orientation, margins and columns; mirror margins; page
-color) is one undo step per change, in order with typing: each change also moves a
-revision on the editor's document node, and Undo or Redo restores the layout of the
-revision it lands on (`apps/docs/src/renderer/layout-history.ts`). Theme, watermark and
-page borders are not yet undoable (TODO).
+Page layout and design (each section's size, orientation, margins, columns and page
+borders; mirror margins; page color; watermark; theme fonts and colors) is one undo step
+per change, in order with typing. The change is recorded in the editor's history as a
+store step, the same step AI edits use (`DocsStoreStep`,
+`apps/docs/src/renderer/ai/document-stores.ts`), so Undo or Redo puts those values back.
+Choosing a theme sets its fonts and colors in one step.

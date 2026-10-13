@@ -29,6 +29,7 @@
     themeFonts,
     onThemeFonts,
     onThemeColors,
+    onTheme,
     lang,
   }: DesignTabProps & { lang: Lang } = $props()
   const t: TFunc = (key, params) => translate(lang, key, params)
@@ -119,11 +120,7 @@
     >
       {#each THEME_PRESETS as preset}<button
           disabled={!menuEnabled}
-          onclick={() =>
-            apply(() => {
-              onThemeFonts(preset.fonts)
-              onThemeColors(preset.colors)
-            })}
+          onclick={() => apply(() => onTheme(preset.fonts, preset.colors))}
         >
           <span class="theme-accent-row"
             >{#each ['accent1', 'accent2', 'accent3', 'accent4'] as key}<span

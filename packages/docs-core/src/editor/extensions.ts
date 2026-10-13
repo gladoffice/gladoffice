@@ -891,11 +891,6 @@ export const DocDocument = Node.create({
   name: 'doc',
   topNode: true,
   content: 'block+',
-  // a revision number the Docs app moves with each page layout change, so the change is
-  // an undoable step (apps/docs/src/renderer/layout-history.ts); never saved
-  addAttributes() {
-    return { layout: { default: null, rendered: false } }
-  },
 })
 
 export const DocText = Node.create({

@@ -95,6 +95,7 @@ function design(editor?: Editor) {
     themeFonts: null,
     onThemeFonts: vi.fn(),
     onThemeColors: vi.fn(),
+    onTheme: vi.fn(),
   } as ComponentProps<typeof Design>)
   flushSync(() => {
     view.props.setDropdown = (update: (previous: string | null) => string | null) => {
@@ -159,8 +160,7 @@ it('Svelte Design retains every theme, font, palette and page-background option'
     expect(choices(view.target)).toHaveLength(4)
     expect(view.target.querySelectorAll('.theme-accent-dot')).toHaveLength(16)
     click(choices(view.target)[index])
-    expect(view.props.onThemeFonts).toHaveBeenLastCalledWith(preset.fonts)
-    expect(view.props.onThemeColors).toHaveBeenLastCalledWith(preset.colors)
+    expect(view.props.onTheme).toHaveBeenLastCalledWith(preset.fonts, preset.colors)
   }
   for (const [index, preset] of THEME_FONT_PRESETS.entries()) {
     menu(view.target, 'themefonts')
@@ -585,6 +585,7 @@ for (const kind of ['design', 'layout'] as const)
       })
       expect(view.props.onSection).not.toHaveBeenCalled()
       if ('onThemeFonts' in view.props) expect(view.props.onThemeFonts).not.toHaveBeenCalled()
+      if ('onTheme' in view.props) expect(view.props.onTheme).not.toHaveBeenCalled()
     })
   }
 

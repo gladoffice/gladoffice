@@ -191,4 +191,6 @@ export interface DesignTabProps extends PageRibbonProps {
   themeFonts: ThemeFonts | null
   onThemeFonts: (fonts: ThemeFonts) => void
   onThemeColors: (colors: ThemeColors) => void
+  /** a whole theme: its fonts and colors as one change */
+  onTheme: (fonts: ThemeFonts, colors: ThemeColors) => void
 }

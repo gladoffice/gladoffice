@@ -185,6 +185,7 @@ import type { ContextMenuState } from './context-menu-props'
 import type { TableDialogKind, TablePropertiesTab } from './table-dialog-values'
 import { closeHistory } from '@tiptap/pm/history'
 import { createDocsAgentStores } from './ai/store-access'
+import { DocsStoreStep, installDocsStoreHistory, storesChanged } from './ai/document-stores'
 import { editableOrToast, ensureCaretInTable } from '@gladoffice/docs-core/editor/table-ops'
 import type { DocStats } from './view-controls'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
@@ -244,8 +245,6 @@ import {
   type PendingPdfExport,
   type PdfTake,
 } from './file-actions'
-import { currentDocGeneration } from './file-actions'
-import { createLayoutHistory, type LayoutSnapshot } from './layout-history'
 import { cancelPhasedContent, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
 import { clampDocsZoom, nextDocsZoom, stepDocsZoom, type ZoomFitMode } from './wheel-zoom'
@@ -2290,9 +2289,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
         if (transaction.docChanged) {
           host.onDirty(true)
           dirtyRef.current = true
-          // Undo or Redo of a page layout change brings that layout back
-          const layout = layoutHistory.follow(changed.state.doc, currentDocGeneration(changed))
-          if (layout) restoreLayout(layout)
           // Undo or Redo of a comment deletion brings the body back with its anchor, or
           // takes it away again
           if (deletedComments.size) {
@@ -5436,38 +5432,18 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
-  // page layout is controller state: each change is also one undoable editor step
-  const layoutHistory = createLayoutHistory()
-  const layoutSnapshot = (): LayoutSnapshot => ({
-    settings: sections.map((s) => s.settings),
-    section,
-    mirrorMargins,
-    pageColor,
-  })
-  const withLayoutUndo = (change: () => void) => {
-    const before = layoutSnapshot()
+  // page layout and design are controller state: each change is also one undoable
+  // editor step, the same store step AI edits use
+  const withStoreUndo = (change: () => void) => {
+    const before = agentStores.capture()
     change()
-    if (!editor || editor.isDestroyed) return
-    layoutHistory.record(editor, currentDocGeneration(editor), before, layoutSnapshot())
-  }
-  const restoreLayout = (snapshot: LayoutSnapshot) => {
-    if (snapshot.settings.length === sections.length) {
-      setSections((prev) => prev.map((s, i) => ({ ...s, settings: snapshot.settings[i]! })))
-      const earlier = sections.slice(0, -1).map((_, i) => i)
-      if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
-    }
-    if (snapshot.section) {
-      setSection(snapshot.section)
-      setSectionDirty(true)
-    }
-    if (snapshot.mirrorMargins !== mirrorMargins) {
-      setMirrorMargins(snapshot.mirrorMargins)
-      setMirrorMarginsDirty(true)
-    }
-    if (snapshot.pageColor !== pageColor) {
-      setPageColor(snapshot.pageColor)
-      setPageColorDirty(true)
-    }
+    if (editor.isDestroyed) return
+    const patch = { before, after: agentStores.capture() }
+    if (!storesChanged(patch)) return
+    installDocsStoreHistory(editor, agentStores)
+    editor.view.dispatch(
+      closeHistory(editor.state.tr.step(new DocsStoreStep(patch)).setMeta(TRACK_IGNORE, true)),
+    )
   }
 
   const ribbonActions = $derived({
@@ -5501,7 +5477,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
       launchAgent('compose')
     },
     onSection: (next: SectionSettings) =>
-      withLayoutUndo(() => {
+      withStoreUndo(() => {
         // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
         setSections((prev) =>
           prev.map((s, i) => (i === activeSection ? { ...s, settings: next } : s)),
@@ -5523,7 +5499,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         orientation === 'landscape'
           ? { ...s, orientation, pageWidth: portraitH, pageHeight: portraitW }
           : { ...s, orientation, pageWidth: portraitW, pageHeight: portraitH }
-      withLayoutUndo(() => {
+      withStoreUndo(() => {
         setSections((prev) => prev.map((s) => ({ ...s, settings: sized(s.settings) })))
         if (section) {
           setSection(sized(section))
@@ -5535,7 +5511,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     onMirrorMargins: (on: boolean) => {
       if (on === mirrorMargins) return
-      withLayoutUndo(() => {
+      withStoreUndo(() => {
         setMirrorMargins(on)
         setMirrorMarginsDirty(true)
       })
@@ -5543,25 +5519,40 @@ export function createDocumentController(options: DocumentControllerOptions) {
     onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
       insertSectionBreak(type),
     onPageColor: (next: string | null) =>
-      withLayoutUndo(() => {
+      withStoreUndo(() => {
         setPageColor(next)
         setPageColorDirty(true)
       }),
     onWatermark: (next: string | null) => {
-      setWatermark(next)
-      setWatermarkDirty(true)
-      setWatermarkStyle(null)
-      setWatermarkPicture(null)
+      withStoreUndo(() => {
+        setWatermark(next)
+        setWatermarkDirty(true)
+        setWatermarkStyle(null)
+        setWatermarkPicture(null)
+      })
       setStatus(next ? t('appWatermarkSet', { text: next }) : t('appWatermarkRemoved'))
     },
     onThemeFonts: (fonts: ThemeFonts) => {
-      setThemeFonts(fonts)
-      setThemeFontsDirty(true)
+      withStoreUndo(() => {
+        setThemeFonts(fonts)
+        setThemeFontsDirty(true)
+      })
       setStatus(t('appThemeFontsChanged'))
     },
     onThemeColors: (colors: ThemeColors) => {
-      setThemeColors(colors)
-      setThemeColorsDirty(true)
+      withStoreUndo(() => {
+        setThemeColors(colors)
+        setThemeColorsDirty(true)
+      })
+      setStatus(t('appThemeColorsApplied', { name: colors.name ?? '' }))
+    },
+    onTheme: (fonts: ThemeFonts, colors: ThemeColors) => {
+      withStoreUndo(() => {
+        setThemeFonts(fonts)
+        setThemeFontsDirty(true)
+        setThemeColors(colors)
+        setThemeColorsDirty(true)
+      })
       setStatus(t('appThemeColorsApplied', { name: colors.name ?? '' }))
     },
     onInkTool: setInkTool,
