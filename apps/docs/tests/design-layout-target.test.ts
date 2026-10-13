@@ -64,6 +64,7 @@ function setup(kind: 'design' | 'layout') {
           themeFonts: null,
           onThemeFonts,
           onThemeColors: vi.fn(),
+          onTheme: vi.fn(),
         })
       : renderNative(LayoutTab, {
           editor,

@@ -131,8 +131,7 @@ test('theme, watermark and page border changes are each one undo step', async ({
   const { frame, content } = await openDocument(page)
   const undo = frame.getByRole('button', { name: 'Undo', exact: true })
   const redo = frame.getByRole('button', { name: 'Redo', exact: true })
-  const saved = async (file: string) =>
-    parseDocx((await saveDownload(page, testInfo, file)).bytes)
+  const saved = async (file: string) => parseDocx((await saveDownload(page, testInfo, file)).bytes)
   await content.getByText('First section', { exact: true }).click()
   await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Design', exact: true }).click()
 
