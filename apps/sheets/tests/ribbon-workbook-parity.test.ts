@@ -46,6 +46,27 @@ describe('Text to Columns workbook parity', () => {
     ])
   })
 
+  it('keeps the cell right of the fields, also in the saved workbook', async () => {
+    const b = boot({ 0: { 0: { v: 'one,two' }, 2: { v: 'KEEP C' } } })
+    b.select('A1')
+    handleRibbonCommand(b.ribbon, 'text-to-columns:2')
+    await vi.waitFor(() => expect(b.sheet.getRange('A1:B1').getValues()).toEqual([['one', 'two']]))
+    expect(b.sheet.getRange('C1').getValue()).toBe('KEEP C')
+    const saved = await b.save()
+    expect(saved.cells.C1?.value).toBe('KEEP C')
+  })
+
+  it('splits a selection below the first row, also in the saved workbook', async () => {
+    const b = boot({ 9: { 0: { v: 'one,two' } } })
+    b.select('A10')
+    handleRibbonCommand(b.ribbon, 'text-to-columns:2')
+    await vi.waitFor(() =>
+      expect(b.sheet.getRange('A10:B10').getValues()).toEqual([['one', 'two']]),
+    )
+    const saved = await b.save()
+    expect([saved.cells.A10?.value, saved.cells.B10?.value]).toEqual(['one', 'two'])
+  })
+
   it('rejects a multi-column selection without changing cells', () => {
     const b = boot({ 0: { 0: { v: 'one,two' }, 1: { v: 'keep' } } })
     b.select('A1:B1')

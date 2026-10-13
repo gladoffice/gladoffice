@@ -9,6 +9,7 @@
 import {
   BooleanNumber,
   BorderStyleTypes,
+  ICommandService,
   WrapStrategy,
   type ICellData,
   type IStyleData,
@@ -110,6 +111,7 @@ import {
 } from './visual-actions'
 import type { ChartDialogKind, ChartEditData, ShapeEditChanges } from './WorkbookVisuals'
 import { clampZoomPercent, clampZoomRatio, stepZoomPercent } from './zoom-range'
+import { SPLIT_TEXT_TO_COLUMNS_ID, ensureTextToColumns } from './text-to-columns'
 
 /** The App refs/state the ribbon dispatcher needs; built fresh per call. */
 export interface RibbonCommandContext {
@@ -1856,7 +1858,9 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
         const delimiter = Number(argument)
         if (!Number.isInteger(delimiter) || delimiter <= 0) return
         ctx.setMessage(t('appSplitIntoColumns'))
-        void runtime.univerAPI.executeCommand('sheet.command.split-text-to-columns', {
+        // our corrected copy of Univer's command (text-to-columns.ts)
+        ensureTextToColumns(runtime.univer.__getInjector().get(ICommandService))
+        void runtime.univerAPI.executeCommand(SPLIT_TEXT_TO_COLUMNS_ID, {
           range: {
             startRow: range.getRow(),
             endRow: range.getRow() + range.getHeight() - 1,

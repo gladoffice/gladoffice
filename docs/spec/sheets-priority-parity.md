@@ -30,6 +30,14 @@ Acceptance criteria:
 - Text to Columns splits comma, semicolon, space, and tab selections, preserves
   surrounding cells, persists the result, and restores the input with one Undo.
 - Text to Columns rejects a multi-column selection without changing cells.
+- Text to Columns writes exactly the fields each row splits into: the cell right of
+  the last field, a formula there and a blank row's neighbours stay as they were; a
+  selection below row 1 is split like any other; one Undo restores everything. It runs
+  GladOffice's corrected copy of Univer's command (`apps/sheets/src/renderer/text-to-columns.ts`;
+  Univer's clears one column too many and reads its row index as absolute). Acceptance:
+  `keeps the cell right of the fields, also in the saved workbook`, `splits a selection
+below the first row, also in the saved workbook` (`ribbon-workbook-parity.test.ts`),
+  and the five cases of `apps/sheets/tests/text-to-columns.test.ts`.
 - Outline groups and ungroups rows and columns with levels clamped to zero
   through seven, saves the levels, and restores both metadata and persisted
   output with Undo and Redo.
