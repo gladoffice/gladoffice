@@ -553,7 +553,7 @@ Details for text elements:
   - `fontFamily`;
   - `letterSpacing = em * pt`.
 - **Element styles:**
-  - `textTransform: 'uppercase'` → `capExplicit: 'all'`;
+  - `textTransform: 'uppercase'` → `capExplicit: 'all'`, the letters as typed (`all-caps text saves as PowerPoint caps, not as capital letters`);
   - `backgroundColor` → run `highlight`;
   - `strokeColor`/`strokeWidth` → run `outline`;
   - `shadow` → `setElementEffects` on the box (PowerPoint draws a no-fill box's shadow on

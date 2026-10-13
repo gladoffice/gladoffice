@@ -126,6 +126,25 @@ describe('saving onto the original pptx', () => {
 
   // A changed picture is removed and written again; when its picture did not load the
   // writer adds nothing (the save's notice is not shown), so it vanished from its slide
+  it('all-caps text saves as PowerPoint caps, not as capital letters', async () => {
+    const { createText } = await import('@gladoffice/artboard/model')
+    const made = createDocument({ width: 1920, height: 1080, name: 'Caps' })
+    made.pages[0]!.elements.push(
+      createText({ text: 'Quarterly review', x: 100, y: 100, width: 600, height: 80 }),
+    )
+    const box = made.pages[0]!.elements[0] as TextElement
+    box.textTransform = 'uppercase'
+    const exported = (await exportPptx(made)).bytes
+    const [slide] = await slideXml(exported)
+    expect(slide).toContain('cap="all"')
+    expect(slide).toContain('>Quarterly review</a:t>')
+    // and it opens again as caps over the letters as typed
+    const { doc } = await open(exported)
+    const back = doc.pages[0]!.elements.find((e) => e.type === 'text') as TextElement
+    expect(back.textTransform).toBe('uppercase')
+    expect(back.text).toBe('Quarterly review')
+  })
+
   it('a changed picture that cannot be loaded stays on its slide', async () => {
     const { createImage } = await import('@gladoffice/artboard/model')
     const png =

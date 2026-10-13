@@ -653,7 +653,9 @@ export function paragraphs(
       const style = resolveStyle(el, run)
       const pt = ptFromPx(style.fontSize)
       return {
-        text: el.textTransform === 'uppercase' ? run.text.toUpperCase() : run.text,
+        text: run.text,
+        // all caps is a run property in PowerPoint: the letters stay as typed
+        ...(el.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
         fontSize: pt,
         fontFamily: style.fontFamily,
         bold: style.fontWeight >= 600,
