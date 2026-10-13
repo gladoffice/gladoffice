@@ -63,7 +63,12 @@ export function loadFragments(root: string): Map<string, Fragment> {
 		for (const dim of readdirSync(dir)) {
 			for (const file of readdirSync(join(dir, dim))) {
 				if (!file.endsWith('.md')) continue;
-				const f = parseFragment(readFileSync(join(dir, dim, file), 'utf8'), lang);
+				let f: Fragment;
+				try {
+					f = parseFragment(readFileSync(join(dir, dim, file), 'utf8'), lang);
+				} catch (e) {
+					throw new Error(`${lang}/${dim}/${file}: ${(e as Error).message}`);
+				}
 				out.set(`${lang}/${dim}/${file.replace(/\.md$/, '')}`, f);
 			}
 		}

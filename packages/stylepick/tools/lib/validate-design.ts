@@ -6,8 +6,9 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { iso31661 } from 'iso-3166';
-import { readDocument } from './content';
 import { readJson, type RecipeEntry } from './data';
+import { checkFragment, loadFragments } from './fragments';
+import { LANGS } from '../../src/core/i18n';
 import type { Issue } from './validate';
 
 interface Style {
@@ -21,6 +22,7 @@ interface Style {
 	breadth: string;
 	stimulus: boolean;
 	batch: number | null;
+	copyVoice?: boolean;
 }
 interface PlanItem {
 	id: string;
@@ -198,49 +200,55 @@ export function validateDesign(root: string): Issue[] {
 		}
 	}
 
-	checkFragments(root, issues);
+	checkFragments(root, issues, styleById);
 	return issues;
 }
 
-/** zh and en fragment files come in pairs and agree on id and dimension (FRAGMENTS.md). */
-function checkFragments(root: string, issues: Issue[]): void {
+/** Fragment files: language parity, id/dimension, required sections, lengths (FRAGMENTS.md). */
+function checkFragments(root: string, issues: Issue[], styleById: Map<string, Style>): void {
 	const base = join(root, 'data/design/fragments');
 	if (!existsSync(base)) return;
-	const list = (lang: string) => {
-		const dir = join(base, lang);
-		if (!existsSync(dir)) return new Set<string>();
-		return new Set(
-			readdirSync(dir, { withFileTypes: true })
-				.filter((e) => e.isDirectory())
-				.flatMap((dim) => readdirSync(join(dir, dim.name)).map((f) => `${dim.name}/${f}`))
-		);
-	};
-	const zh = list('zh');
-	const en = list('en');
-	for (const f of zh)
-		if (!en.has(f))
-			issues.push({
-				level: 'error',
-				where: `data/design/fragments/zh/${f}`,
-				message: 'no English counterpart'
-			});
-	for (const f of en)
-		if (!zh.has(f))
-			issues.push({
-				level: 'error',
-				where: `data/design/fragments/en/${f}`,
-				message: 'no Chinese counterpart'
-			});
-	for (const lang of ['zh', 'en']) {
-		for (const f of lang === 'zh' ? zh : en) {
-			const path = join(base, lang, f);
-			const [dim, file] = f.split('/') as [string, string];
-			const { data } = readDocument<{ id?: string; dimension?: string }>(path);
-			const where = relative(root, path);
-			if (data.id !== file.replace(/\.md$/, ''))
-				issues.push({ level: 'error', where, message: 'id must match the file name' });
-			if (data.dimension !== dim)
-				issues.push({ level: 'error', where, message: `dimension must be ${dim}` });
+	const all = loadFragments(root);
+	const keysByLang = new Map<string, Set<string>>();
+	for (const key of all.keys()) {
+		const [lang, ...rest] = key.split('/');
+		const set = keysByLang.get(lang!) ?? new Set<string>();
+		set.add(rest.join('/'));
+		keysByLang.set(lang!, set);
+	}
+	const union = new Set([...keysByLang.values()].flatMap((s) => [...s]));
+	for (const lang of LANGS) {
+		const have = keysByLang.get(lang) ?? new Set<string>();
+		for (const k of union) {
+			if (!have.has(k))
+				issues.push({
+					level: 'warn',
+					where: `data/design/fragments/${lang}/${k}.md`,
+					message: 'missing translation'
+				});
 		}
+	}
+	const bans = readJson<{ base: Named[]; hard: Named[]; conditional: Named[] }>(
+		'data/design/bans.json',
+		root
+	);
+	const winnable = new Set([...bans.base, ...bans.conditional].map((b) => b.id));
+	const hard = new Set(bans.hard.map((b) => b.id));
+	for (const [key, f] of all) {
+		const [, dim, id] = key.split('/') as [string, string, string];
+		const where = `data/design/fragments/${key}.md`;
+		if (f.id !== id) issues.push({ level: 'error', where, message: 'id must match the file name' });
+		if (f.dimension !== dim)
+			issues.push({ level: 'error', where, message: `dimension must be ${dim}` });
+		const style = dim === 'style' ? styleById.get(id) : undefined;
+		if (dim === 'style' && !style)
+			issues.push({ level: 'error', where, message: 'no such style in styles.json' });
+		for (const i of checkFragment(where, f, {
+			copyVoice: Boolean(style?.copyVoice),
+			profession: style?.family === 'profession',
+			winnable,
+			hard
+		}))
+			issues.push(i);
 	}
 }
