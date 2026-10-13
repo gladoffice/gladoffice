@@ -28,6 +28,8 @@ export interface Word {
   face: FaceSource
   /** synthetic bold for a face without a bold style */
   fakeBold: boolean
+  /** synthetic italic (a slant) for an upright face, as the browser draws it */
+  fakeItalic?: boolean
   clip: Rect | null
 }
 
@@ -93,6 +95,7 @@ export async function readWords(
       : 1
     const size = parseFloat(style.fontSize) * (Number.isFinite(scale) && scale > 0 ? scale : 1)
     const bold = Number(style.fontWeight) >= 600
+    const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
     for (const word of pieces) {
       for (const run of runs.get(word.text) ?? []) {
         const from = word.edges[run.from]!
@@ -107,6 +110,7 @@ export async function readWords(
           color,
           face: run.face,
           fakeBold: bold && !run.face.bold,
+          fakeItalic: italic && !run.face.italic,
           clip,
         })
       }

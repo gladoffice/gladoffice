@@ -85,7 +85,8 @@ export async function exportFonts(
     // an GladOffice family without a bold weight is drawn bold synthetically, as on the page
     const gladoffice = gladofficeFamily(entry.family)
     const bold = entry.bold && (!gladoffice || HOSTED[gladoffice]!.weights.some((w) => w >= 600))
-    own.set(key, sources(result.faces, bold, entry.italic))
+    // GladOffice faces are upright: italic text in them is drawn slanted, as on the page
+    own.set(key, sources(result.faces, bold, entry.italic && !gladoffice))
   }
   const fallback = cjk.size ? await sfntBytes(CJK_FAMILY, 400, [...cjk].join('')) : null
   return {

@@ -103,6 +103,18 @@ describe('Docs PDF fonts from sfntBytes', { timeout: 60_000 }, () => {
     }
   })
 
+  it('italic GladOffice-font text uses the upright face, which the PDF slants', async () => {
+    serveOwnOrigin()
+    const { sheet } = sheetWith(`'Lato',sans-serif`, 'GladOffice italic')
+    const span = sheet.querySelector('span')!
+    span.style.fontStyle = 'italic'
+    const prepared = await exportFonts([sheet], ['Lato'])
+    const [first] = faceChooser(prepared.fonts)(getComputedStyle(span)) as ExportFace[]
+    expect(familyOf(prepared.bytes.get(first!.url)!)).toBe('Lato')
+    // not italic: the PDF draws it slanted (fakeItalic)
+    expect(first!.italic).toBe(false)
+  })
+
   it('the Docs PDF CJK fallback comes from the GladOffice Noto Sans SC subsets', async () => {
     serveOwnOrigin()
     const { sheet, style } = sheetWith(`'SimSun','Noto Serif CJK SC',serif`, '中文导出测试')

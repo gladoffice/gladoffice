@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFRawStream, decodePDFRawStream } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import { drawWords, embedFaces, faceLoader, loadFontkit, subsetter, type Word } from '../src'
 import { subsetWasmUrl } from '../src/subset'
@@ -78,6 +78,38 @@ describe('Export PDF text', () => {
         expect(maxX - minX, `${char} in ${w.face.url}`).toBeGreaterThan(0)
       }
     }
+  })
+
+  it('italic text in an upright face is drawn slanted', async () => {
+    const pdf = await PDFDocument.create()
+    pdf.registerFontkit(await loadFontkit())
+    const page = pdf.addPage([595, 842])
+    const word = (text: string, x: number, fakeItalic: boolean): Word => ({
+      text,
+      x,
+      top: 100,
+      height: 18,
+      width: 60,
+      size: 15,
+      color: [0, 0, 0, 1],
+      face: { url: '/Carlito-Regular.ttf', bold: false, italic: false },
+      fakeBold: false,
+      fakeItalic,
+      clip: null,
+    })
+    const words = [word('Slanted', 40, true), word('Upright', 200, false)]
+    const faces = await embedFaces(pdf, words, localLoader, subset)
+    await drawWords(page, words, 0.75, faces)
+    const doc = await PDFDocument.load(await pdf.save())
+    const contents = doc.getPage(0).node.Contents()
+    const streams = contents && 'asArray' in contents ? contents.asArray() : [contents]
+    const ops = streams
+      .map((ref) => doc.context.lookup(ref))
+      .filter((s) => s instanceof PDFRawStream)
+      .map((s) => new TextDecoder().decode(decodePDFRawStream(s as PDFRawStream).decode()))
+      .join('\n')
+    const matrices = [...ops.matchAll(/^(\S+ \S+ \S+ \S+) \S+ \S+ Tm$/gm)].map((m) => m[1])
+    expect(matrices).toEqual(['1 0 0.25 1', '1 0 0 1'])
   })
 
   it('draws each character of ligature-forming words, so the text extracts whole', async () => {

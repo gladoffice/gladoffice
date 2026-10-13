@@ -106,7 +106,8 @@ export async function drawWords(
         ops.setStrokingRgbColor(r, g, b),
       )
     draw.push(
-      ops.setTextMatrix(1, 0, 0, 1, word.x * pxToPt, height - baseline),
+      // Chromium's synthetic oblique: x shifts by a quarter of the height above the baseline
+      ops.setTextMatrix(1, 0, word.fakeItalic ? 0.25 : 0, 1, word.x * pxToPt, height - baseline),
       ops.showText(font.encodeText(word.text)),
       ops.endText(),
       ops.popGraphicsState(),

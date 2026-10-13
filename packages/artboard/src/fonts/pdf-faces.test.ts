@@ -50,8 +50,11 @@ describe('PDF faces', { timeout: 30_000 }, () => {
     const [bold] = fonts.choose(style('Lora', '700'))
     expect(bold).toMatchObject({ bold: true })
     expect(bold!.url).not.toBe(lora!.url)
-    // the faces are upright: italic text stays in the picture
-    expect(fonts.choose(style('Lora', '400', 'italic'))).toEqual([])
+    // the faces are upright: italic text uses them, and the PDF slants it
+    expect(fonts.choose(style('Lora', '400', 'italic'))[0]).toMatchObject({
+      url: lora!.url,
+      italic: false,
+    })
 
     const [device] = fonts.choose(style('"Device Sans"'))
     expect(face(device!.url).postscriptName).toBe('CarlitoGO')

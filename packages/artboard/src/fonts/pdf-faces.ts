@@ -87,10 +87,11 @@ export async function pdfFonts(pages: Page[]): Promise<PdfFonts> {
     const italic = style.fontStyle === 'italic' || style.fontStyle.startsWith('oblique')
     const family = firstFamily(style.fontFamily)
     if (isDeckFont(family)) return []
-    // the subset faces are upright: italic text stays in the picture
+    // the subset faces are upright: italic text in them is drawn slanted, but an Office
+    // family keeps its metric-compatible italic face
     const faces = own.get(key(family, weight))
-    if (faces && !italic) return [...faces, ...cjk]
     const office = officeFamily(family)
+    if (faces && (!italic || !office)) return [...faces, ...cjk]
     if (!office) return []
     const bold = weight >= 600
     const face = OFFICE_FACES[office].find(

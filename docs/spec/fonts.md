@@ -204,9 +204,13 @@ Acceptance:
   - Design and Slides take the text per family and weight from the document before
     the pages render, and ask `sfntBytes` once for each. An Office family uses the
     device face when it gives bytes, else its metric-compatible face as before (no
-    notice). Upright faces only: italic text in an GladOffice or device font stays in the
-    page picture, as does text in a deck's own fonts (named in the notice).
+    notice). Text in a deck's own fonts stays in the page picture (named in the notice).
   - The notice is part of the "Exported" message, so it stays readable.
+  - GladOffice fonts have upright faces only. Italic text drawn in an upright face is
+    slanted in the PDF as the browser slants it on screen (a text matrix skewed by a
+    quarter of the size), in every exporter; a face with its own italic is used as is.
+    Acceptance: `italic text in an upright face is drawn slanted`, `italic GladOffice-font
+text uses the upright face, which the PDF slants`.
 - The CJK fallback in every PDF export uses the GladOffice Noto CJK families through
   `sfntBytes`, not a bundled TrueType file.
 
