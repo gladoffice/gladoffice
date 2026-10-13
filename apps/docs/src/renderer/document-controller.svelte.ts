@@ -2842,7 +2842,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         commentsDirty,
         setComments,
         setCommentsDirty,
-        deletedComments,
+        forgetDeletedComments: () => deletedComments.clear(),
         setShowComments,
         setCommentComposing,
         watermark,

@@ -103,7 +103,7 @@ export interface ReviewContext {
    * Bodies of deleted comments, by id, with their place in the list. Undo brings a
    * comment's anchor back, and the body returns with it (`reconcileDeletedComments`).
    */
-  deletedComments: Map<string, DeletedComment>
+  deletedComments?: Map<string, DeletedComment>
   setInkAnnotations: StateSetter<InkAnnotation[]>
   setInksDirty: (dirty: boolean) => void
   setCompareResult: (value: { otherName: string; entries: CompareEntry[] } | null) => void
@@ -280,7 +280,7 @@ export function resolveComment(ctx: ReviewContext, id: string, done: boolean): v
 /** keep the bodies of comments about to be deleted, so Undo can bring them back */
 function rememberDeleted(ctx: ReviewContext, ids: readonly string[]): void {
   ctx.comments.forEach((info, index) => {
-    if (ids.includes(info.id)) ctx.deletedComments.set(info.id, { info, index })
+    if (ids.includes(info.id)) ctx.deletedComments?.set(info.id, { info, index })
   })
 }
 
