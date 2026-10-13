@@ -285,6 +285,12 @@ same-site`, `Cache-Control: no-cache`). Templates are public data. The main site
 - **Large data.** The template catalogue has a compact search index.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
 
+- **The `gladoffice` npm package** (`packages/cli`) is one esbuild bundle with the
+  workspace engines inside it; its `dependencies` list only what the bundle leaves
+  external (`jsdom`), never a workspace package, which is private and not on npm
+  (`packages/cli/tests/package-manifest.test.ts`: `declares only the runtime
+dependencies the bundle leaves external`).
+
 ## Desktop (phase 10)
 
 - `apps/desktop` is a Tauri 2 shell that loads the same static build.

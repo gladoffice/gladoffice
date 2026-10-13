@@ -299,9 +299,10 @@
     "packages/cli": {
       "name": "gladoffice",
       "version": "0.10.0",
-      "bin": "bin/gladoffice",
+      "bin": {
+        "gladoffice": "bin/gladoffice",
+      },
       "dependencies": {
-        "@gladoffice/markdown-docx": "*",
         "jsdom": "^28.0.0",
       },
       "devDependencies": {
@@ -310,6 +311,7 @@
         "@gladoffice/artboard": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
+        "@gladoffice/markdown-docx": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/pipelines": "*",
         "@gladoffice/pptx-engine": "*",
