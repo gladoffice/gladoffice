@@ -139,7 +139,7 @@ export const id = {
   appProtectTitle: 'Proteksi Dokumen',
   appProtectSecurity: 'Keamanan',
   appProtectDesc:
-    'Atur kata sandi buka/ubah, pembatasan pengeditan, dan opsi privasi; berlaku saat disimpan',
+    'Atur kata sandi untuk mengubah dokumen, pembatasan pengeditan, dan opsi privasi; perubahan berlaku saat dokumen disimpan',
   appOptional: '(opsional)',
   appOptionalBlank: '(opsional)',
   appProtectModifyPwd: 'Kata sandi untuk mengubah dokumen ini',

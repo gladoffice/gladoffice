@@ -142,7 +142,7 @@ export const de = {
   appProtectTitle: 'Dokument schützen',
   appProtectSecurity: 'Sicherheit',
   appProtectDesc:
-    'Kennwörter zum Öffnen und Ändern, Bearbeitungseinschränkungen und Datenschutzoptionen festlegen; wird beim Speichern angewendet',
+    'Kennwort zum Ändern des Dokuments, Bearbeitungseinschränkungen und Datenschutzoptionen festlegen; Änderungen werden beim Speichern des Dokuments angewendet',
   appOptional: '(optional)',
   appOptionalBlank: '(optional)',
   appProtectModifyPwd: 'Kennwort zum Ändern dieses Dokuments',

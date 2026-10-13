@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const vi = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'Yêu cầu AI có thể phát sinh phí từ nhà cung cấp bạn đã chọn.',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'Gửi nội dung này đến nhà cung cấp AI bạn đã chọn? Nhà cung cấp có thể tính phí.',
   ribbonTabHome: 'Trang đầu',
   ribbonTabInsert: 'Chèn',
   ribbonTabDraw: 'Vẽ',

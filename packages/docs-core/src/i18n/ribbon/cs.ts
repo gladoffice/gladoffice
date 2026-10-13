@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const cs = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'Požadavky AI mohou být zpoplatněny vybraným poskytovatelem.',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'Odeslat tento obsah vybranému poskytovateli AI? Mohou se uplatnit poplatky poskytovatele.',
   ribbonTabHome: 'Domů',
   ribbonTabInsert: 'Vložení',
   ribbonTabDraw: 'Kreslení',

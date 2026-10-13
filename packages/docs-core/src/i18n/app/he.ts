@@ -132,7 +132,8 @@ export const he = {
   appNoRevisionsToHandle: 'אין שינויים במעקב לטיפול',
   appProtectTitle: 'הגנה על המסמך',
   appProtectSecurity: 'אבטחה',
-  appProtectDesc: 'הגדירו סיסמאות פתיחה ושינוי, הגבלות עריכה ואפשרויות פרטיות; חל בשמירה',
+  appProtectDesc:
+    'הגדירו סיסמה לשינוי המסמך, הגבלות עריכה ואפשרויות פרטיות; השינויים חלים בעת שמירת המסמך',
   appOptional: '(לא חובה)',
   appOptionalBlank: '(לא חובה)',
   appProtectModifyPwd: 'סיסמה לשינוי מסמך זה',

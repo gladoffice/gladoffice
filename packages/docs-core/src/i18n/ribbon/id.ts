@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const id = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'Permintaan AI dapat dikenai biaya oleh penyedia yang Anda pilih.',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'Kirim konten ini ke penyedia AI yang Anda pilih? Biaya dari penyedia mungkin berlaku.',
   ribbonTabHome: 'Beranda',
   ribbonTabInsert: 'Sisipkan',
   ribbonTabDraw: 'Gambar',

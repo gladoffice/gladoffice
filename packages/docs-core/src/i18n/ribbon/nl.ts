@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const nl = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'AI-verzoeken kunnen kosten met zich meebrengen bij de gekozen provider.',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'Deze inhoud naar de gekozen AI-provider sturen? Er kunnen kosten van de provider in rekening worden gebracht.',
   ribbonTabHome: 'Start',
   ribbonTabInsert: 'Invoegen',
   ribbonTabDraw: 'Tekenen',

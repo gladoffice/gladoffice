@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const ru = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'За запросы к ИИ выбранный поставщик может взимать плату.',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'Отправить это содержимое выбранному поставщику ИИ? Поставщик может взимать плату.',
   ribbonTabHome: 'Главная',
   ribbonTabInsert: 'Вставка',
   ribbonTabDraw: 'Рисование',

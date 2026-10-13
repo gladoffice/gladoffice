@@ -137,7 +137,7 @@ export const cs = {
   appProtectTitle: 'Zamknout dokument',
   appProtectSecurity: 'Zabezpečení',
   appProtectDesc:
-    'Nastavte hesla pro otevření a úpravy, omezení úprav a možnosti ochrany osobních údajů; změny se použijí při uložení dokumentu',
+    'Nastavte heslo pro úpravy dokumentu, omezení úprav a možnosti ochrany osobních údajů; změny se použijí při uložení dokumentu',
   appOptional: '(nepovinné)',
   appOptionalBlank: '(nepovinné)',
   appProtectModifyPwd: 'Heslo pro úpravy tohoto dokumentu',

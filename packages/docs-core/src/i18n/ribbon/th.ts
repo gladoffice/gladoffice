@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const th = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'คำขอ AI อาจมีค่าใช้จ่ายจากผู้ให้บริการที่คุณเลือก',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'ส่งเนื้อหานี้ไปยังผู้ให้บริการ AI ที่คุณเลือกหรือไม่ ผู้ให้บริการอาจคิดค่าใช้จ่าย',
   ribbonTabHome: 'หน้าแรก',
   ribbonTabInsert: 'แทรก',
   ribbonTabDraw: 'วาด',

@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const ar = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'قد تُحتسب رسوم على طلبات الذكاء الاصطناعي من المزوّد الذي اخترته.',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'هل تريد إرسال هذا المحتوى إلى مزوّد الذكاء الاصطناعي الذي اخترته؟ قد تُطبَّق رسوم المزوّد.',
   ribbonTabHome: 'الشريط الرئيسي',
   ribbonTabInsert: 'إدراج',
   ribbonTabDraw: 'رسم',

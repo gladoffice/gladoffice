@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const ja = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'AI リクエストには、選択したプロバイダーから料金が発生する場合があります。',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'この内容を選択した AI プロバイダーに送信しますか？プロバイダーの料金が発生する場合があります。',
   // Tabs
   ribbonTabHome: 'ホーム',
   ribbonTabInsert: '挿入',

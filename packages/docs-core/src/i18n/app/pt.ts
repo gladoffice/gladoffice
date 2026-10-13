@@ -138,7 +138,7 @@ export const pt = {
   appProtectTitle: 'Proteger documento',
   appProtectSecurity: 'Segurança',
   appProtectDesc:
-    'Defina senhas de abertura e modificação, restrições de edição e opções de privacidade; aplica-se ao salvar',
+    'Defina uma senha para modificar o documento, restrições de edição e opções de privacidade; as alterações se aplicam ao salvar o documento',
   appOptional: '(opcional)',
   appOptionalBlank: '(opcional)',
   appProtectModifyPwd: 'Senha para modificar este documento',

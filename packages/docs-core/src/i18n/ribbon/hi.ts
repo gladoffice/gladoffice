@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const hi = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'AI अनुरोधों पर आपके चुने हुए प्रदाता द्वारा शुल्क लग सकता है।',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    'इस सामग्री को आपके चुने हुए AI प्रदाता को भेजें? प्रदाता का शुल्क लागू हो सकता है।',
   ribbonTabHome: 'होम',
   ribbonTabInsert: 'सम्मिलित करें',
   ribbonTabDraw: 'आरेखण',

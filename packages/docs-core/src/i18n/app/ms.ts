@@ -140,7 +140,7 @@ export const ms = {
   appProtectTitle: 'Lindungi Dokumen',
   appProtectSecurity: 'Keselamatan',
   appProtectDesc:
-    'Tetapkan kata laluan buka/ubah suai, sekatan pengeditan dan pilihan privasi; berkuat kuasa semasa menyimpan',
+    'Tetapkan kata laluan untuk mengubah suai dokumen, sekatan pengeditan dan pilihan privasi; perubahan berkuat kuasa semasa dokumen disimpan',
   appOptional: '(pilihan)',
   appOptionalBlank: '(pilihan)',
   appProtectModifyPwd: 'Kata laluan untuk mengubah suai dokumen ini',

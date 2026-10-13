@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const ko = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
+  ribbonAiCreditNote: 'AI 요청에는 선택한 제공업체의 요금이 부과될 수 있습니다.',
   ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+    '이 내용을 선택한 AI 제공업체로 보낼까요? 제공업체 요금이 부과될 수 있습니다.',
   // Tabs
   ribbonTabHome: '홈',
   ribbonTabInsert: '삽입',

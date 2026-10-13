@@ -141,7 +141,7 @@ export const fr = {
   appProtectTitle: 'Protéger le document',
   appProtectSecurity: 'Sécurité',
   appProtectDesc:
-    'Définissez les mots de passe d’ouverture et de modification, les restrictions de modification et les options de confidentialité ; appliqué à l’enregistrement',
+    'Définissez un mot de passe de modification du document, des restrictions de modification et des options de confidentialité ; les changements s’appliquent à l’enregistrement du document',
   appOptional: '(facultatif)',
   appOptionalBlank: '(facultatif)',
   appProtectModifyPwd: 'Mot de passe pour modifier ce document',

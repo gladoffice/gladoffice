@@ -132,7 +132,7 @@ export const zhTW = {
   appNoRevisionsToHandle: '沒有可處理的修訂',
   appProtectTitle: '保護文件',
   appProtectSecurity: '安全性',
-  appProtectDesc: '設定開啟/修改密碼、編輯限制與隱私選項,儲存後生效',
+  appProtectDesc: '設定修改文件的密碼、編輯限制與隱私選項,變更會在儲存文件時生效',
   appOptional: '(可選)',
   appOptionalBlank: '(可留空)',
   appProtectModifyPwd: '修改此文件的密碼',

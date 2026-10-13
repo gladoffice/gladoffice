@@ -2,9 +2,8 @@
 // Modified by GladOffice.
 /** ribbon strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
-  ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+  ribbonAiCreditNote: 'AI 请求可能会产生所选服务商收取的费用。',
+  ribbonAiRewriteConfirm: '要将此内容发送给所选的 AI 服务商吗？服务商可能会收取费用。',
   // Tabs
   ribbonTabHome: '开始',
   ribbonTabInsert: '插入',

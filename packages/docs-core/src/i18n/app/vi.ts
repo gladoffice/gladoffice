@@ -135,7 +135,7 @@ export const vi = {
   appProtectTitle: 'Bảo vệ tài liệu',
   appProtectSecurity: 'Bảo mật',
   appProtectDesc:
-    'Thiết lập mật khẩu mở và sửa đổi, hạn chế chỉnh sửa và tùy chọn quyền riêng tư; thay đổi sẽ có hiệu lực khi lưu tài liệu',
+    'Đặt mật khẩu để sửa đổi tài liệu, hạn chế chỉnh sửa và tùy chọn quyền riêng tư; thay đổi sẽ có hiệu lực khi lưu tài liệu',
   appOptional: '(tùy chọn)',
   appOptionalBlank: '(có thể để trống)',
   appProtectModifyPwd: 'Mật khẩu sửa đổi tài liệu này',

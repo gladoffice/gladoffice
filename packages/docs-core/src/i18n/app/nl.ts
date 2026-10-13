@@ -143,7 +143,7 @@ export const nl = {
   appProtectTitle: 'Document beveiligen',
   appProtectSecurity: 'Beveiliging',
   appProtectDesc:
-    'Stel wachtwoorden voor openen en wijzigen, bewerkingsbeperkingen en privacyopties in; toegepast bij opslaan',
+    'Stel een wachtwoord in voor het wijzigen van het document, bewerkingsbeperkingen en privacyopties; wijzigingen worden toegepast bij het opslaan van het document',
   appOptional: '(optioneel)',
   appOptionalBlank: '(optioneel)',
   appProtectModifyPwd: 'Wachtwoord om dit document te wijzigen',

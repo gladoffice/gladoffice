@@ -140,7 +140,7 @@ export const pl = {
   appProtectTitle: 'Chroń dokument',
   appProtectSecurity: 'Zabezpieczenia',
   appProtectDesc:
-    'Ustaw hasła otwierania i modyfikacji, ograniczenia edycji oraz opcje prywatności; zastosowane przy zapisie',
+    'Ustaw hasło do modyfikowania dokumentu, ograniczenia edycji oraz opcje prywatności; zmiany zostaną zastosowane po zapisaniu dokumentu',
   appOptional: '(opcjonalne)',
   appOptionalBlank: '(opcjonalne)',
   appProtectModifyPwd: 'Hasło do modyfikacji tego dokumentu',

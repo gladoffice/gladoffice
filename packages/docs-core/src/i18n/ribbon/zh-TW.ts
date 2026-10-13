@@ -3,9 +3,8 @@
 import type { zh } from './zh'
 
 export const zhTW = {
-  ribbonAiCreditNote: 'AI requests may incur charges from your selected provider.',
-  ribbonAiRewriteConfirm:
-    'Send this content to your selected AI provider? Provider charges may apply.',
+  ribbonAiCreditNote: 'AI 要求可能會產生所選服務商收取的費用。',
+  ribbonAiRewriteConfirm: '要將此內容傳送給所選的 AI 服務商嗎？服務商可能會收取費用。',
   ribbonTabHome: '常用',
   ribbonTabInsert: '插入',
   ribbonTabDraw: '繪圖',

@@ -146,7 +146,8 @@ export const ja = {
   appNoRevisionsToHandle: '処理する変更履歴はありません',
   appProtectTitle: '文書の保護',
   appProtectSecurity: 'セキュリティ',
-  appProtectDesc: '開く/変更のパスワード、編集制限、プライバシーを設定します(保存時に適用)',
+  appProtectDesc:
+    '文書を変更するパスワード、編集制限、プライバシーを設定します(変更は文書の保存時に適用)',
   appOptional: '(省略可)',
   appOptionalBlank: '(省略可)',
   appProtectModifyPwd: 'この文書を変更するパスワード',
