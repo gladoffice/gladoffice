@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
 import { generateTableModelXml, parseDocx, reconcileGridColumns } from '../src/index'
 import { buildDocx } from './helpers/build-docx'
@@ -48,9 +49,14 @@ describe('grid reconciliation from tcW boundaries', () => {
     expect(cellWidth(widths, table.rows[0], 0)).toBe(5799)
     expect(cellWidth(widths, table.rows[0], 1)).toBe(3780)
     expect(cellWidth(widths, table.rows[1], 3)).toBe(3842)
-    // no column may be a sliver that a text cell sits on alone
+    // no column may be a sliver that a text cell sits on alone (the first row's short end
+    // is grid space, not a cell)
     expect(
-      Math.min(...table.rows.flatMap((r) => r.map((_c, ci) => cellWidth(widths, r, ci)))),
+      Math.min(
+        ...table.rows.flatMap((r) =>
+          r.flatMap((c, ci) => (c.gridGap ? [] : [cellWidth(widths, r, ci)])),
+        ),
+      ),
     ).toBeGreaterThan(500)
   })
 

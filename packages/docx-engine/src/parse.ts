@@ -5051,6 +5051,15 @@ function extractTableModel(
     const total = reconciled.reduce((a, b) => a + b, 0)
     colWidthsPct = reconciled.map((w) => (w / total) * 100)
   }
+  // a row with fewer cells than the widest one ends early, as in Word: the missing end
+  // is grid space like w:gridAfter, not a cell to add
+  const spans = rows.map((cells) => cells.reduce((sum, c) => sum + (c.colSpan ?? 1), 0))
+  const widest = Math.max(...spans)
+  rows.forEach((cells, i) => {
+    const missing = widest - spans[i]
+    if (missing > 0)
+      cells.push({ paras: [], gridGap: true, ...(missing > 1 ? { colSpan: missing } : {}) })
+  })
   const effBorders = tblBorders ?? styleTable?.borders
   const model: TableModel = { rows, colWidthsPct }
   if (colWidthsTwips) model.colWidthsTwips = colWidthsTwips
