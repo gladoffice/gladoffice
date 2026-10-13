@@ -5,21 +5,21 @@
  */
 
 /** Every language the site and the prompts ship in. */
-export const LANGS = ['en', 'zh'] as const;
+export const LANGS = ['en', 'zh', 'fr'] as const;
 export type Lang = (typeof LANGS)[number];
 
 /** The language prompts are authored in; its files carry the front matter (`<id>.md`). */
 export const SOURCE_LANG: Lang = 'en';
 
 /** Reserved for later; routes and data shapes already leave room for them. */
-export const RESERVED_LANGS = ['fr'] as const;
+export const RESERVED_LANGS: readonly string[] = [];
 
 export function isLang(v: unknown): v is Lang {
 	return typeof v === 'string' && (LANGS as readonly string[]).includes(v);
 }
 
 /** URL prefix of each UI language (SPEC section 2). */
-export const ROUTE_PREFIX: Record<Lang, string> = { en: '', zh: '/zh' };
+export const ROUTE_PREFIX: Record<Lang, string> = { en: '', zh: '/zh', fr: '/fr' };
 
 /** File suffix of a content file in a language: `<id>.md` for the source language, else `<id>.<lang>.md`. */
 export function contentSuffix(lang: Lang): string {
@@ -59,6 +59,15 @@ export const PROMPT_STRINGS: Record<Lang, PromptStrings> = {
 		sourceLine: (route, sources) =>
 			`由 byeskills.com${route} 综合自 ${sources.map((s) => `${s.repo}(${s.license})`).join('、')}。`,
 		originalLine: (route) => `由 byeskills.com${route} 原创。`
+	},
+	fr: {
+		effectsHeading: '## Effets à inclure',
+		stackHeading: '## Stack technique',
+		styleHeading: '## Style visuel (choisi par l’utilisateur)',
+		part: (n, title) => `# Partie ${n}\u00a0: ${title}`,
+		sourceLine: (route, sources) =>
+			`Synthétisé sur byeskills.com${route} à partir de ${sources.map((s) => `${s.repo} (${s.license})`).join(', ')}.`,
+		originalLine: (route) => `Rédigé par byeskills.com${route} (original).`
 	}
 };
 
