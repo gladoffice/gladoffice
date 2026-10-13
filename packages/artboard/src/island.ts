@@ -87,8 +87,12 @@ async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
   }
 }
 
-/** EMF and WMF as PNG data URLs (TIFF stays an empty frame). */
+/** EMF, WMF and TIFF, which browsers cannot show, as PNG data URLs. */
 async function rasterizeMetafile(bytes: Uint8Array, ext: string): Promise<string | null> {
+  if (/^tiff?$/.test(ext)) {
+    const { tiffToDataUrl } = await import('@gladoffice/docx-engine/tiff')
+    return tiffToDataUrl(bytes)
+  }
   if (!/^(emf|wmf|emz|wmz)$/.test(ext)) return null
   try {
     const { metafileToDataUrl } = await import('@gladoffice/docx-engine/metafile')

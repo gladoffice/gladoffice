@@ -233,3 +233,11 @@ test('a deck’s embedded font draws its text', async ({ page }, testInfo) => {
   // and it is not reported as missing
   await expect(page.locator('[data-import-strip]').filter({ hasText: family })).toHaveCount(0)
 })
+
+test('a TIFF picture in a pptx shows in Slides', async ({ page }) => {
+  await openFile(page, resolve(repoRoot, 'packages/pptx-artboard/tests/fixtures/group-tiff.pptx'))
+  const frame = await slidesReady(page)
+  const picture = frame.locator('[data-el-type="image"] img[src^="data:image/png"]').first()
+  await expect(picture).toBeVisible()
+  expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+})
