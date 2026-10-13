@@ -61,3 +61,10 @@ Acceptance criteria (test names):
 - `Svelte page menus preserve keyboard movement and local Escape focus`
 - `Docs Design saves themes and page backgrounds`
 - `Docs Layout saves scoped setup and undoable paragraph formatting`
+- `a page orientation change is undone and redone in order with typing`
+
+Page layout (each section's size, orientation, margins and columns; mirror margins; page
+color) is one undo step per change, in order with typing: each change also moves a
+revision on the editor's document node, and Undo or Redo restores the layout of the
+revision it lands on (`apps/docs/src/renderer/layout-history.ts`). Theme, watermark and
+page borders are not yet undoable (TODO).

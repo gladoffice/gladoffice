@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A deleted comment's body follows its anchor through Undo and Redo (review-actions.ts).
 import { describe, expect, it } from 'vitest'
-import type { CommentInfo } from '@gladoffice/docs-core'
+import type { CommentInfo } from '@gladoffice/docx-engine'
 import { reconcileDeletedComments, type DeletedComment } from '../src/renderer/review-actions'
 
 const c = (id: string, parentId?: string): CommentInfo =>

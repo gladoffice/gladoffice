@@ -85,3 +85,42 @@ test('Docs Layout saves scoped setup and undoable paragraph formatting', async (
   )
   expect(target?.format?.indentLeft).toBe(-360)
 })
+
+test('a page orientation change is undone and redone in order with typing', async ({
+  page,
+}, testInfo) => {
+  const { frame, content } = await openDocument(page)
+  const undo = frame.getByRole('button', { name: 'Undo', exact: true })
+  const redo = frame.getByRole('button', { name: 'Redo', exact: true })
+  const orientation = async (file: string) =>
+    readSections(await parseDocx((await saveDownload(page, testInfo, file)).bytes)).at(-1)!.settings
+      .orientation
+  const text = async (file: string) =>
+    (await parseDocx((await saveDownload(page, testInfo, file)).bytes)).blocks
+      .flatMap((b) => b.runs?.map((r) => r.text) ?? [])
+      .join('')
+
+  // the layout change alone
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Layout', exact: true }).click()
+  await frame.getByRole('button', { name: 'Orientation', exact: true }).click()
+  await frame.getByRole('button', { name: 'Landscape', exact: true }).click()
+  await expect(undo).toBeEnabled()
+  await undo.click()
+  expect(await orientation('portrait.docx')).toBe('portrait')
+  await redo.click()
+  expect(await orientation('landscape.docx')).toBe('landscape')
+  await undo.click()
+
+  // typing, then the layout change: Undo takes them back newest first
+  await content.getByText('Second section', { exact: true }).click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' typed')
+  await frame.getByRole('button', { name: 'Orientation', exact: true }).click()
+  await frame.getByRole('button', { name: 'Landscape', exact: true }).click()
+  await undo.click()
+  expect(await orientation('step1.docx')).toBe('portrait')
+  expect(await text('step1-text.docx')).toContain('Second section typed')
+  await undo.click()
+  expect(await text('step2-text.docx')).not.toContain('typed')
+  expect(await orientation('step2.docx')).toBe('portrait')
+})

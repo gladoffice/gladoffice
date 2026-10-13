@@ -244,6 +244,8 @@ import {
   type PendingPdfExport,
   type PdfTake,
 } from './file-actions'
+import { currentDocGeneration } from './file-actions'
+import { createLayoutHistory, type LayoutSnapshot } from './layout-history'
 import { cancelPhasedContent, waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { sameSectionInfos } from '@gladoffice/docs-core/pagination-sections'
 import { clampDocsZoom, nextDocsZoom, stepDocsZoom, type ZoomFitMode } from './wheel-zoom'
@@ -2288,6 +2290,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
         if (transaction.docChanged) {
           host.onDirty(true)
           dirtyRef.current = true
+          // Undo or Redo of a page layout change brings that layout back
+          const layout = layoutHistory.follow(changed.state.doc, currentDocGeneration(changed))
+          if (layout) restoreLayout(layout)
           // Undo or Redo of a comment deletion brings the body back with its anchor, or
           // takes it away again
           if (deletedComments.size) {
@@ -5431,6 +5436,40 @@ export function createDocumentController(options: DocumentControllerOptions) {
     }
   })
 
+  // page layout is controller state: each change is also one undoable editor step
+  const layoutHistory = createLayoutHistory()
+  const layoutSnapshot = (): LayoutSnapshot => ({
+    settings: sections.map((s) => s.settings),
+    section,
+    mirrorMargins,
+    pageColor,
+  })
+  const withLayoutUndo = (change: () => void) => {
+    const before = layoutSnapshot()
+    change()
+    if (!editor || editor.isDestroyed) return
+    layoutHistory.record(editor, currentDocGeneration(editor), before, layoutSnapshot())
+  }
+  const restoreLayout = (snapshot: LayoutSnapshot) => {
+    if (snapshot.settings.length === sections.length) {
+      setSections((prev) => prev.map((s, i) => ({ ...s, settings: snapshot.settings[i]! })))
+      const earlier = sections.slice(0, -1).map((_, i) => i)
+      if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
+    }
+    if (snapshot.section) {
+      setSection(snapshot.section)
+      setSectionDirty(true)
+    }
+    if (snapshot.mirrorMargins !== mirrorMargins) {
+      setMirrorMargins(snapshot.mirrorMargins)
+      setMirrorMarginsDirty(true)
+    }
+    if (snapshot.pageColor !== pageColor) {
+      setPageColor(snapshot.pageColor)
+      setPageColorDirty(true)
+    }
+  }
+
   const ribbonActions = $derived({
     allocateNumId: (kind: 'bullet' | 'ordered') => allocateListNumId(kind),
     createListDef: (levels: CustomNumberingLevel[]) => {
@@ -5461,19 +5500,20 @@ export function createDocumentController(options: DocumentControllerOptions) {
     onToggleAi: () => {
       launchAgent('compose')
     },
-    onSection: (next: SectionSettings) => {
-      // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
-      setSections((prev) =>
-        prev.map((s, i) => (i === activeSection ? { ...s, settings: next } : s)),
-      )
-      if (sections.length <= 1 || activeSection === sections.length - 1) {
-        setSection(next)
-        setSectionDirty(true)
-      } else {
-        setSectionsDirty((d) => (d.includes(activeSection) ? d : [...d, activeSection]))
-        setStatus(t('appSectionSettingsApplied', { n: activeSection + 1 }))
-      }
-    },
+    onSection: (next: SectionSettings) =>
+      withLayoutUndo(() => {
+        // layout applies to the cursor's section; the final section's sectPr goes through SaveOptions.section (also drives canvas geometry)
+        setSections((prev) =>
+          prev.map((s, i) => (i === activeSection ? { ...s, settings: next } : s)),
+        )
+        if (sections.length <= 1 || activeSection === sections.length - 1) {
+          setSection(next)
+          setSectionDirty(true)
+        } else {
+          setSectionsDirty((d) => (d.includes(activeSection) ? d : [...d, activeSection]))
+          setStatus(t('appSectionSettingsApplied', { n: activeSection + 1 }))
+        }
+      }),
     onPaperSizeAll: (
       portraitW: number,
       portraitH: number,
@@ -5483,25 +5523,30 @@ export function createDocumentController(options: DocumentControllerOptions) {
         orientation === 'landscape'
           ? { ...s, orientation, pageWidth: portraitH, pageHeight: portraitW }
           : { ...s, orientation, pageWidth: portraitW, pageHeight: portraitH }
-      setSections((prev) => prev.map((s) => ({ ...s, settings: sized(s.settings) })))
-      if (section) {
-        setSection(sized(section))
-        setSectionDirty(true)
-      }
-      const earlier = sections.slice(0, -1).map((_, i) => i)
-      if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
+      withLayoutUndo(() => {
+        setSections((prev) => prev.map((s) => ({ ...s, settings: sized(s.settings) })))
+        if (section) {
+          setSection(sized(section))
+          setSectionDirty(true)
+        }
+        const earlier = sections.slice(0, -1).map((_, i) => i)
+        if (earlier.length > 0) setSectionsDirty((d) => [...new Set([...d, ...earlier])])
+      })
     },
     onMirrorMargins: (on: boolean) => {
       if (on === mirrorMargins) return
-      setMirrorMargins(on)
-      setMirrorMarginsDirty(true)
+      withLayoutUndo(() => {
+        setMirrorMargins(on)
+        setMirrorMarginsDirty(true)
+      })
     },
     onInsertSectionBreak: (type: 'nextPage' | 'continuous' | 'evenPage' | 'oddPage') =>
       insertSectionBreak(type),
-    onPageColor: (next: string | null) => {
-      setPageColor(next)
-      setPageColorDirty(true)
-    },
+    onPageColor: (next: string | null) =>
+      withLayoutUndo(() => {
+        setPageColor(next)
+        setPageColorDirty(true)
+      }),
     onWatermark: (next: string | null) => {
       setWatermark(next)
       setWatermarkDirty(true)
