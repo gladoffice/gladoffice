@@ -400,11 +400,15 @@ save`, `a deck with no slides saves with the slides added to it`.
      their stacking position (`reorderElement`). New shapes take the next free
      `p:cNvPr id` of the slide, group children included (`nextCNvPrId`; `an added
 table gets a shape id no shape on the slide has, group children included`). Background, notes, transition and
-     hidden are written only when they differ from the snapshot. A changed element's
+     hidden are written only when they differ from the snapshot. A picture changed only
+     in its frame (moved, resized, turned) is not written again: its original shape's
+     `xfrm` moves by the change in place, so a chart, an OLE object or an SVG picture
+     stays what it is (`a moved or resized chart keeps its chart, only its frame
+changes`, `a moved object without a picture stays on its slide`). A changed element's
      original is removed only once its new version is written: an object shown without
      a picture (`src` empty), or one whose picture does not load, keeps its original
-     (`a moved object without a picture stays on its slide`, `a moved picture that
-cannot be loaded stays on its slide`). This applies to every child of a group:
+     (`a changed object without a picture stays, and the save says its change is lost`,
+     `a changed picture that cannot be loaded stays on its slide`). This applies to every child of a group:
      a missing preview keeps the whole source group, and a partially written replacement
      is removed before retaining the original group and its media. Acceptance:
      `a moved group keeps unsupported pictures and their media`, `a moved group keeps

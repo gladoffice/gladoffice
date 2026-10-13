@@ -99,7 +99,24 @@ describe('saving onto the original pptx', () => {
     const { bytes, notice } = await savePptxOnto(doc, base)
     const [slide] = await slideXml(bytes)
     expect(slide).toContain('<p:pic>')
-    // the move is lost: the save says so
+    // only its frame moved: the original is patched in place, nothing is lost
+    expect(notice).toEqual([])
+    expect(slide).toContain(`<a:off x="${(100 + 40) * 6350}"`)
+  })
+
+  it('a changed object without a picture stays, and the save says its change is lost', async () => {
+    const { createImage } = await import('@gladoffice/artboard/model')
+    const png =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    const made = createDocument({ width: 1920, height: 1080, name: 'Object' })
+    made.pages[0]!.elements.push(createImage({ src: png, x: 100, y: 100, width: 200, height: 200 }))
+    const { doc, base } = await open((await exportPptx(made)).bytes)
+    const object = doc.pages[0]!.elements.find((e) => e.type === 'image')!
+    if (object.type === 'image') object.src = ''
+    base.snapshot = structuredClone(doc)
+    object.opacity = 0.5
+    const { bytes, notice } = await savePptxOnto(doc, base)
+    expect((await slideXml(bytes))[0]).toContain('<p:pic>')
     expect(notice).toContainEqual({
       page: 0,
       kind: 'image-source',
@@ -109,7 +126,7 @@ describe('saving onto the original pptx', () => {
 
   // A changed picture is removed and written again; when its picture did not load the
   // writer adds nothing (the save's notice is not shown), so it vanished from its slide
-  it('a moved picture that cannot be loaded stays on its slide', async () => {
+  it('a changed picture that cannot be loaded stays on its slide', async () => {
     const { createImage } = await import('@gladoffice/artboard/model')
     const png =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
@@ -119,11 +136,31 @@ describe('saving onto the original pptx', () => {
     const picture = doc.pages[0]!.elements.find((e) => e.type === 'image')!
     if (picture.type === 'image') picture.src = 'blob:gladoffice/missing'
     base.snapshot = structuredClone(doc)
-    picture.x += 40
+    // a change beyond its frame: the picture must be written again
+    picture.opacity = 0.5
     const { bytes, notice } = await savePptxOnto(doc, base)
     expect(notice.length).toBeGreaterThan(0)
     const [slide] = await slideXml(bytes)
     expect(slide).toContain('<p:pic>')
+  })
+
+  it('a moved or resized chart keeps its chart, only its frame changes', async () => {
+    const original = read('fixtures/generated/chart-deck.pptx')
+    const { doc, base } = await open(original)
+    const chart = doc.pages[0]!.elements.find((el) => el.type === 'image')!
+    chart.x += 40
+    chart.width += 20
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const [slide] = await slideXml(saved.bytes)
+    expect(slide).toContain('<c:chart ')
+    expect(slide).not.toContain('<p:pic>')
+    const frame = /<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/.exec(slide)![0]
+    expect(frame).toContain(`<a:off x="${914400 + 40 * 6350}" y="1828800"/>`)
+    expect(frame).toContain(`cx="${3657600 + 20 * 6350}"`)
+    // the chart's own parts are untouched
+    for (const [name, bytes] of Object.entries(parts(original)))
+      if (name.includes('/charts/')) expect(same(parts(saved.bytes)[name], bytes)).toBe(true)
   })
 
   it('a moved group keeps unsupported pictures and their media', async () => {

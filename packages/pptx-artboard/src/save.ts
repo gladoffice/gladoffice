@@ -23,6 +23,7 @@ import {
   setSlideHidden,
   setSlideNotes,
   type OpenedPptx,
+  type SlideElement,
 } from '@gladoffice/pptx-engine'
 import {
   background,
@@ -74,6 +75,15 @@ function canonical(value: unknown): string {
   )
 }
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b)
+
+/** A picture changed only in its frame (position, size, rotation). */
+const frameOnly = (el: CanvasElement, was: CanvasElement): boolean =>
+  el.type === 'image' &&
+  was.type === 'image' &&
+  same(
+    { ...el, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
+    { ...was, x: 0, y: 0, width: 0, height: 0, rotation: 0 },
+  )
 
 const hasMissingPicture = (el: CanvasElement): boolean =>
   el.type === 'group' ? el.children.some(hasMissingPicture) : el.type === 'image' && !el.src
@@ -214,6 +224,15 @@ export async function savePptxOnto(
       const was = oldById.get(el.id)
       const mapped = from.elements[el.id]
       if (was && mapped && same(el, was)) kept.add(el.id)
+      // a picture only moved, resized or turned keeps its original (a chart, an OLE
+      // object, an SVG keep what they are): its frame is patched in place
+      else if (was && Array.isArray(mapped) && mapped.length === 1 && frameOnly(el, was)) {
+        const live = findBySpid(opened, index, mapped[0]!)
+        if (live) {
+          moveFrame(live, el, was)
+          kept.add(el.id)
+        }
+      }
       // an object shown without a picture cannot be written again: its original stays
       // (a move or resize is lost, never the object), and the save says so
       else if (was && Array.isArray(mapped) && hasMissingPicture(el)) {
@@ -405,21 +424,7 @@ async function writeMasters(
         continue
       }
       map[el.id] = spids
-      if (!same(placementOf(el), placementOf(was))) {
-        // by the change, so whatever the part's own box adds stays as it was
-        const o = live.transform.offset
-        live.transform = {
-          ...live.transform,
-          offset: {
-            x: o.x + emu(el.x - was.x),
-            y: o.y + emu(el.y - was.y),
-            cx: Math.max(1, o.cx + emu(el.width - was.width)),
-            cy: Math.max(1, o.cy + emu(el.height - was.height)),
-          },
-          rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
-        }
-        live.dirtyTransform = true
-      }
+      if (!same(placementOf(el), placementOf(was))) moveFrame(live, el, was)
     }
     if (
       !same(mp.page.background, old.page.background) ||
@@ -434,3 +439,20 @@ async function writeMasters(
 }
 
 const placementOf = (e: CanvasElement) => [e.x, e.y, e.width, e.height, e.rotation]
+
+/** Moves a shape's frame in place by the element's change, so whatever its own box adds
+ * (and its exact EMU values) stays as it was; the shape's XML is otherwise untouched. */
+function moveFrame(live: SlideElement, el: CanvasElement, was: CanvasElement): void {
+  const o = live.transform.offset
+  live.transform = {
+    ...live.transform,
+    offset: {
+      x: o.x + emu(el.x - was.x),
+      y: o.y + emu(el.y - was.y),
+      cx: Math.max(1, o.cx + emu(el.width - was.width)),
+      cy: Math.max(1, o.cy + emu(el.height - was.height)),
+    },
+    rot: (live.transform.rot ?? 0) + Math.round((el.rotation - was.rotation) * 60000),
+  }
+  live.dirtyTransform = true
+}
