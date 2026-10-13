@@ -52,9 +52,13 @@ describe('markdown pipeline', () => {
     expect(xml).toContain('Report')
     expect(xml).toContain('<w:tbl>')
     expect(xml).toContain('<w:numPr>')
-    // display math becomes a Word equation; inline math keeps its LaTeX source
-    expect(xml).toContain('<m:oMath')
-    expect(xml).toContain('$e^{i\\pi}+1=0$')
+    // display and inline math become Word equations; the inline one stays in its line
+    expect(xml).toContain('<m:oMathPara')
+    expect(xml).toMatch(/Euler: <\/w:t><\/w:r><m:oMath>/)
+    expect(xml).not.toContain('$e^{i\\pi}+1=0$')
+    // LaTeX the converter cannot read keeps its source
+    const unknown = documentXml(await markdownToDocx('Odd: $\\unknowncommand{x}$\n'))
+    expect(unknown).toContain('$\\unknowncommand{x}$')
   })
 
   it('keeps an image it can load and falls back to alt text otherwise', async () => {

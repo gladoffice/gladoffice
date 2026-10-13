@@ -49,9 +49,15 @@ function runsFromInline(content: JSONContent[] | undefined): Run[] {
       continue
     }
     if (child.type === 'inlineMath') {
-      // Run[] cannot carry OMML — keep the LaTeX source visible instead
       const latex = String(child.attrs?.latex ?? '')
-      if (latex) runs.push({ text: `$${latex}$`, font: CODE_FONT })
+      if (!latex) continue
+      try {
+        // a Word equation within the line; its text is the LaTeX, for search
+        runs.push({ text: latex, math: { omml: `<m:oMath>${latexToOmml(latex)}</m:oMath>` } })
+      } catch {
+        // LaTeX outside the OMML converter's subset: keep the source visible
+        runs.push({ text: `$${latex}$`, font: CODE_FONT })
+      }
       continue
     }
     if (child.type === 'image') {

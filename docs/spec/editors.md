@@ -2002,8 +2002,8 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
   it to the shell's export (`EditorContext.exportFile`; shell.md, Exports): picker,
   download or desktop dialog, never a recent file, and closing the dialog is not an
-  error. Display formulas become
-  Word equations, inline ones keep their LaTeX; inline (`data:`) images are embedded,
+  error. Display and inline formulas become Word equations (inline ones within their
+  line); LaTeX the converter cannot read keeps its source; inline (`data:`) images are embedded,
   linked ones become their alt text, so nothing is fetched.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
