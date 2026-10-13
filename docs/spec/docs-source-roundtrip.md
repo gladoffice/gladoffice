@@ -63,6 +63,15 @@ rules those cases hold:
 - A table rewritten because its formatting changed keeps each cell paragraph's style
   (`w:pStyle`).
   - `bolding a word in a table cell keeps the cell paragraph's style`
+- Character formatting changed in a cell (bold, a colour, typing in another style) patches
+  only the paragraphs whose runs changed: the table, its other cells and what a cell
+  holds besides text (drawings, text boxes) stay as written. Only a change to the table,
+  its rows or cells, or a cell paragraph's own properties rewrites the table.
+  - `bolding a word in a table cell keeps the rest of the table as written`
+- Typing in a cell is never lost: a table inside a text box in the cell is not a nested
+  table of the cell, and a cell the patch cannot write rewrites the table instead.
+  - `typing in a table cell that holds a text box with a table is saved`
+  - `an XML comment in an edited table stays where it was`
 - A line break the user types (Shift+Enter) takes the formatting typing would take
   at that point, so it joins the bold run or the hyperlink around it instead of
   splitting it with a plain run.

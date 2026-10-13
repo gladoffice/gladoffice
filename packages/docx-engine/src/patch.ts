@@ -1555,7 +1555,8 @@ export async function saveDocx(
       xml = `<w:${revision.kind}${attrs}>${xml}</w:${revision.kind}>`
     }
     if (fbDocxIndex !== undefined && fb.kind !== 'original') {
-      const nested = (nestedOpaque.get(fbDocxIndex) ?? []).join('')
+      // a block patched from its original bytes still holds its comments
+      const nested = (nestedOpaque.get(fbDocxIndex) ?? []).filter((c) => !xml.includes(c)).join('')
       if (nested) xml = insertBeforeClosingTag(xml, nested)
     }
     if (fbDocxIndex !== undefined) {

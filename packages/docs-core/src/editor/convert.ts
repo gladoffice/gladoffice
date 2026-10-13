@@ -1187,6 +1187,8 @@ export function tableStructureSignature(table: PmNode): string {
         cell.attrs?.cellMar ?? null,
         cell.attrs?.noWrap ?? null,
         cell.attrs?.tcPrEdited ?? false,
+        // a cell turned into grid space (w:gridBefore/w:gridAfter) is a structural change
+        cell.attrs?.gridGap ?? false,
       ]),
     ]),
   })
@@ -1228,6 +1230,18 @@ export function tableFormattingSignature(table: PmNode): string {
       ),
     ),
   )
+}
+
+/** a table formatting signature without the cells' character formatting: whether only
+ *  runs changed (which the cell patch writes) or the paragraphs' own properties too */
+function paragraphFormatsOf(signature: unknown): string | null {
+  if (typeof signature !== 'string') return null
+  try {
+    const rows = JSON.parse(signature) as unknown[][][][]
+    return JSON.stringify(rows.map((row) => row.map((cell) => cell.map((p) => p.slice(0, 2)))))
+  } catch {
+    return null
+  }
 }
 
 function paragraphText(node: PmNode): string {
@@ -2077,14 +2091,29 @@ export function pmDocToSavePlan(inputDoc: PmNode, originalBlocks: Block[]): Save
           pushBlock({ kind: 'xml', xml: unwrapBlockRevisionXml(original.originalXml) })
           continue
         }
+        // only the cells' character formatting changed: the cell patch writes it
+        const runsOnly =
+          structurallyUnchanged &&
+          !formattingUnchanged &&
+          paragraphFormatsOf(node.attrs?.originalFormatting) ===
+            paragraphFormatsOf(tableFormattingSignature(node))
         const tableTexts =
-          structurallyUnchanged && formattingUnchanged
-            ? tableTextsPatchFromModel(model, original)
+          structurallyUnchanged && (formattingUnchanged || runsOnly)
+            ? tableTextsPatchFromModel(model, original, runsOnly)
             : null
-        if (tableTexts && tableTexts !== 'regenerate' && original.originalXml) {
+        let unpatched = false
+        const patched =
+          tableTexts && tableTexts !== 'regenerate' && original.originalXml
+            ? patchTableCellTexts(original.originalXml, tableTexts, () => (unpatched = true))
+            : null
+        if (patched !== null && !unpatched) {
           changedCount++
-          pushBlock({ kind: 'xml', xml: patchTableCellTexts(original.originalXml, tableTexts) })
-        } else if (structurallyUnchanged && formattingUnchanged && tableTexts !== 'regenerate') {
+          pushBlock({ kind: 'xml', xml: patched, docxIndex: idx! })
+        } else if (
+          tableTexts === null &&
+          structurallyUnchanged &&
+          (formattingUnchanged || runsOnly)
+        ) {
           pushBlock({ kind: 'original', docxIndex: idx! })
         } else {
           changedCount++
@@ -2760,6 +2789,7 @@ function tableTextsPatch(node: PmNode, original: Block): (string[] | null)[][] |
 function tableTextsPatchFromModel(
   current: TableModel,
   original: Block,
+  runsChanged = false,
 ): (CellTextsPatch | null)[][] | null | 'regenerate' {
   if (original.type !== 'table' || !original.table) return null
   let changed = false
@@ -2792,6 +2822,25 @@ function tableTextsPatchFromModel(
         return null
       }
       const origTexts = parsedCellParaTexts(originalCell)
+      // character formatting changed somewhere in the table: patch each paragraph whose
+      // runs differ, keeping the others (and their drawings) as written
+      if (runsChanged) {
+        const rich = cell.richParas
+        const origRich = originalCell.richParas
+        if (!rich || !origRich || rich.length !== origRich.length) {
+          if (cell.paras.join('\n') === origTexts.join('\n')) return null
+          regenerate = true
+          return null
+        }
+        const same = (a: Run[], b: Run[]) =>
+          JSON.stringify(normalizedRuns(a)) === JSON.stringify(normalizedRuns(b))
+        const patch = rich.map((p, i): CellParaPatch =>
+          same(p.runs, origRich[i]!.runs) ? null : { runs: p.runs },
+        )
+        if (patch.every((p) => p === null)) return null
+        changed = true
+        return patch
+      }
       if (cell.paras.join('\n') === origTexts.join('\n')) return null
       changed = true
       const rich = cell.richParas

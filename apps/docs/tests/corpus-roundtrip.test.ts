@@ -117,6 +117,17 @@ function shapeOf(xml: string): Shape {
   }
 }
 
+/** The main document part the package's root relationships name (Word allows any name). */
+function mainPart(entries: Entries): string {
+  const rels = entries['_rels/.rels'] ? decoder.decode(entries['_rels/.rels']) : ''
+  for (const m of rels.matchAll(/<Relationship\b[^>]*>/g)) {
+    if (!/Type="[^"]*\/officeDocument"/.test(m[0])) continue
+    const target = /Target="([^"]+)"/.exec(m[0])?.[1]
+    if (target) return target.replace(/^\//, '')
+  }
+  return 'word/document.xml'
+}
+
 const SIDE_PART = /^word\/(header\d*|footer\d*|footnotes|endnotes|comments)\.xml$/
 
 /** Problems of `saved` against `original`, where `marker` was typed once into the body. */
@@ -127,8 +138,9 @@ function compare(original: Entries, saved: Entries, marker: string): string[] {
   for (const name of Object.keys(original))
     if (!name.endsWith('/') && !(name in saved) && used.has(name))
       problems.push(`part lost: ${name}`)
-  const was = decoder.decode(original['word/document.xml']!)
-  const now = decoder.decode(saved['word/document.xml']!)
+  const main = mainPart(original)
+  const was = decoder.decode(original[main]!)
+  const now = decoder.decode(saved[main] ?? new Uint8Array())
   const text = partText(now)
   const markers = marker ? text.split(marker).length - 1 : 0
   if (markers !== (marker ? 1 : 0)) problems.push(`marker found ${markers} times`)

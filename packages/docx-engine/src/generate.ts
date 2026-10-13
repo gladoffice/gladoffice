@@ -552,6 +552,8 @@ function xmlSegments(
   from: number,
   to: number,
 ): Array<{ start: number; end: number }> {
+  // markup inside an XML comment is not markup: blank comments out, keeping offsets
+  if (xml.includes('<!--')) xml = xml.replace(/<!--[\s\S]*?-->/g, (c) => ' '.repeat(c.length))
   const openPrefix = '<' + tag
   const closeTag = '</' + tag + '>'
   const segs: Array<{ start: number; end: number }> = []
@@ -600,7 +602,9 @@ function xmlSegments(
  * Returns null when the cell is too complex to patch safely (nested table).
  */
 function patchCellXml(tcXml: string, paras: readonly CellParaPatch[]): string | null {
-  if (tcXml.indexOf('<w:tbl', 1) !== -1) return null
+  // a nested table of the cell (a table inside a text box in the cell is the box's)
+  if (/<w:tbl[\s>]/.test(tcXml.replace(/<w:txbxContent\b[\s\S]*?<\/w:txbxContent>/g, '')))
+    return null
   const openTag = /^<w:tc(?: [^>]*)?>/.exec(tcXml)?.[0]
   if (!openTag) return null
   // whole elements: a tracked change (w:tcPrChange, w:pPrChange, w:rPrChange) nests an
@@ -730,6 +734,8 @@ export type CellTextsPatch =
 export function patchTableCellTexts(
   tableXml: string,
   texts: ReadonlyArray<ReadonlyArray<CellTextsPatch | null | undefined> | null | undefined>,
+  /** called for a cell that has a patch the cell's XML cannot take */
+  onUnpatched?: () => void,
 ): string {
   const trSegs = xmlSegments(tableXml, 'w:tr', 0, tableXml.length)
   let out = ''
@@ -745,7 +751,10 @@ export function patchTableCellTexts(
       const patched = Array.isArray(entry)
         ? patchCellXml(tcXml, entry as CellParaPatch[])
         : patchNestedInCell(tcXml, (entry as { nested?: unknown }).nested as never)
-      if (patched === null) return
+      if (patched === null) {
+        onUnpatched?.()
+        return
+      }
       out += tableXml.slice(cursor, tc.start) + patched
       cursor = tc.end
     })
