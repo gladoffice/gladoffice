@@ -868,7 +868,12 @@ it`.
     (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
     languages, not only its category or style. `scripts/build-lexicon.mjs` fails when a
     language covers less than 95 % of the concepts.
-  - Acceptance: `a template's subject is found from every UI language`
+  - A query matches every word it names, function words aside. When no template does,
+    results missing any one word are shown: the results missing each word take turns,
+    starting with those that keep a category the query names, so "flyer for a bakery"
+    lists flyers and bakery templates alternately, a flyer first.
+  - Acceptance: `a template's subject is found from every UI language`,
+    `keeps the named category when no template matches every word`
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)

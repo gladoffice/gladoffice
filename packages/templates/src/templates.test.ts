@@ -150,6 +150,7 @@ describe('catalog payloads', () => {
   it('keeps the eagerly-loaded index small', () => {
     expect(brotliBytes('index.json')).toBeLessThanOrEqual(700 * 1024)
   })
+  // one Brotli pass at quality 11 over several megabytes takes seconds
   it('puts heavy search fields in search-data.json, one entry per template', () => {
     const data = JSON.parse(readFileSync(join(here, 'search-data.json'), 'utf8')) as Record<
       string,
@@ -159,7 +160,7 @@ describe('catalog payloads', () => {
     expect(Object.keys(data).sort()).toEqual(index.map((m) => m.id).sort())
     for (const [id, e] of Object.entries(data))
       expect((e.x ?? '').length, id).toBeLessThanOrEqual(200)
-  })
+  }, 30_000)
   it('light index has no descriptions or i18n tags', () => {
     for (const m of index as unknown as {
       description?: string

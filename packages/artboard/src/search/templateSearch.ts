@@ -268,6 +268,17 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
     expansions[name] = [...(expansions[name] ?? []), ...terms]
   }
   const rev = Object.keys(expansions).length ? buildReverse(expansions) : null
+  const categories = new Set(
+    Object.keys(resources?.categoryTerms ?? {}).map((id) => id.replace(/-/g, ' ')),
+  )
+  /** a query part that names a category, in its own word or a synonym (see slot()) */
+  const namesCategory = (part: Query) =>
+    typeof part !== 'string' &&
+    part.queries.some(
+      (alt) =>
+        typeof alt !== 'string' &&
+        alt.queries.some((term) => typeof term === 'string' && categories.has(term)),
+    )
 
   return {
     search: (query: string) => {
@@ -279,13 +290,21 @@ function searcher(mini: MiniSearch<IndexedTemplate>, resources?: SearchResources
       // (one typo or unknown word) — never results matching just one word of a long query
       const hits = mini.search({ combineWith: 'AND', queries: slots } as never)
       if (hits.length || slots.length < 2) return hits.map((r) => r.id as string)
-      const best = new Map<string, number>()
-      for (let skip = 0; skip < slots.length; skip++) {
-        const rest = slots.filter((_, k) => k !== skip)
-        for (const r of mini.search({ combineWith: 'AND', queries: rest } as never))
-          best.set(r.id as string, Math.max(best.get(r.id as string) ?? 0, r.score))
-      }
-      return [...best.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
+      // the results missing each word take turns, those keeping a named category first,
+      // so neither the category nor the subject disappears from the top of the list
+      const groups = slots
+        .map((part, skip) => ({
+          kept: namesCategory(part) ? 0 : 1,
+          ids: mini
+            .search({ combineWith: 'AND', queries: slots.filter((_, k) => k !== skip) } as never)
+            .map((r) => r.id as string),
+        }))
+        .filter((g) => g.ids.length)
+        .sort((a, b) => b.kept - a.kept)
+      const out = new Set<string>()
+      for (let i = 0; groups.some((g) => i < g.ids.length); i++)
+        for (const g of groups) if (i < g.ids.length) out.add(g.ids[i]!)
+      return [...out]
     },
   }
 }

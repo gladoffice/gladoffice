@@ -221,6 +221,33 @@ describe('natural-language queries', () => {
     expect(s.search('resume for a teacher')).toEqual(['teacher'])
     expect(s.search('volante de panadería')).toEqual(['bakery'])
   })
+  it('keeps the named category when no template matches every word', () => {
+    const subjectElsewhere = [
+      {
+        id: 'video',
+        name: 'Bakery New Year',
+        category: 'mobile-video',
+        tags: ['bakery', 'honey'],
+        width: 1,
+        height: 1,
+        palette: [],
+      },
+      {
+        id: 'tango',
+        name: 'Tango Night',
+        category: 'flyer',
+        tags: ['tango'],
+        width: 1,
+        height: 1,
+        palette: [],
+      },
+    ] as never
+    const search = buildTemplateSearch(subjectElsewhere, {
+      categoryTerms: { flyer: ['volante'], 'mobile-video': ['reel'] },
+    })
+    expect(search.search('flyer for a bakery')[0]).toBe('tango')
+    expect(search.search('volante de bakery')[0]).toBe('tango')
+  })
   it('falls back to all-but-one words, not to any single word', () => {
     expect(s.search('bakery flyer zzzz')).toEqual(['bakery'])
   })
