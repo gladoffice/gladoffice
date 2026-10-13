@@ -93,3 +93,48 @@ test('Docs Review comments and tracked changes persist through save and reopen',
   expect(acceptedXml).not.toContain('<w:ins')
   expect((await parseDocx(accepted.bytes)).comments.every((comment) => comment.done)).toBe(true)
 })
+
+test('a deleted comment comes back with Undo, and stays through save and reopen', async ({
+  page,
+}, info) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  const bytes = await buildDocx({ bodyXml: '<w:p><w:r><w:t>Comment anchor</w:t></w:r></w:p>' })
+  await dropFile(page, 'Commented.docx', Buffer.from(bytes), MIME)
+  let frame = await editor(page, 'docs')
+  let content = frame.locator('.editor-scroll .tiptap')
+  await content.click()
+  await page.keyboard.press('ControlOrMeta+Home')
+  await page.keyboard.press('ControlOrMeta+Shift+End')
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await frame.getByRole('button', { name: 'New Comment', exact: true }).click()
+  let panel = frame.locator('.comments-pane')
+  await panel.locator('.comment-compose textarea').fill('KEEP COMMENT')
+  await panel.locator('.comment-compose .primary').click()
+  const first = await saveDownload(page, info, 'commented.docx')
+  expect((await parseDocx(first.bytes)).comments.map((c) => c.text)).toEqual(['KEEP COMMENT'])
+  await closeActive(page)
+
+  // the saved file, reopened: delete its comment, then undo
+  await dropFile(page, 'commented.docx', first.bytes, MIME)
+  frame = await editor(page, 'docs')
+  content = frame.locator('.editor-scroll .tiptap')
+  await frame.locator('.ribbon-tabs').getByRole('tab', { name: 'Review', exact: true }).click()
+  await frame.getByRole('button', { name: 'Show Comments', exact: true }).click()
+  panel = frame.locator('.comments-pane')
+  await expect(panel.locator('.comment-text')).toHaveText('KEEP COMMENT')
+  await panel.getByRole('button', { name: 'Delete comment', exact: true }).click()
+  await expect(panel.locator('.comment-text')).toHaveCount(0)
+  await content.click()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(panel.locator('.comment-text')).toHaveText('KEEP COMMENT')
+  const restored = await saveDownload(page, info, 'restored.docx')
+  expect((await parseDocx(restored.bytes)).comments.map((c) => c.text)).toEqual(['KEEP COMMENT'])
+
+  // redo deletes it again, and the save agrees
+  await content.click()
+  await page.keyboard.press('ControlOrMeta+y')
+  await expect(panel.locator('.comment-text')).toHaveCount(0)
+  const deleted = await saveDownload(page, info, 'deleted.docx')
+  expect((await parseDocx(deleted.bytes)).comments).toEqual([])
+})

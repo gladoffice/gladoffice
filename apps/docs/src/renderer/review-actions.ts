@@ -51,6 +51,34 @@ export interface NotePrompt {
 }
 
 /** The App state the review actions need; built fresh per call. */
+export interface DeletedComment {
+  info: CommentInfo
+  index: number
+}
+
+/**
+ * Comment bodies follow their anchors through undo and redo: a deleted comment whose
+ * anchor is back in the document is listed again at its old place, and one whose
+ * anchor went again leaves the list. Only comments that were deleted are considered.
+ * Returns the new list, or null when nothing changed.
+ */
+export function reconcileDeletedComments(
+  comments: CommentInfo[],
+  deleted: Map<string, DeletedComment>,
+  anchored: Set<string>,
+): CommentInfo[] | null {
+  if (deleted.size === 0) return null
+  let next = comments.filter((c) => !deleted.has(c.id) || anchored.has(c.id))
+  const listed = new Set(next.map((c) => c.id))
+  const back = [...deleted.values()]
+    .filter((d) => anchored.has(d.info.id) && !listed.has(d.info.id))
+    .sort((a, b) => a.index - b.index)
+  for (const d of back) {
+    next = [...next.slice(0, d.index), d.info, ...next.slice(d.index)]
+  }
+  return next.length === comments.length && next.every((c, i) => c === comments[i]) ? null : next
+}
+
 export interface ReviewContext {
   pickComparisonFile(): Promise<ComparisonFile | null>
   editor: Editor | null
@@ -71,6 +99,11 @@ export interface ReviewContext {
   setShowComments: (show: boolean) => void
   /** highlight one thread in the comments pane (Previous / Next) */
   setCommentFocus: (focus: { id: string; nonce: number } | null) => void
+  /**
+   * Bodies of deleted comments, by id, with their place in the list. Undo brings a
+   * comment's anchor back, and the body returns with it (`reconcileDeletedComments`).
+   */
+  deletedComments: Map<string, DeletedComment>
   setInkAnnotations: StateSetter<InkAnnotation[]>
   setInksDirty: (dirty: boolean) => void
   setCompareResult: (value: { otherName: string; entries: CompareEntry[] } | null) => void
@@ -244,10 +277,18 @@ export function resolveComment(ctx: ReviewContext, id: string, done: boolean): v
   ctx.setStatus(done ? t('appCommentResolvedMsg') : t('appCommentReopenedMsg'))
 }
 
+/** keep the bodies of comments about to be deleted, so Undo can bring them back */
+function rememberDeleted(ctx: ReviewContext, ids: readonly string[]): void {
+  ctx.comments.forEach((info, index) => {
+    if (ids.includes(info.id)) ctx.deletedComments.set(info.id, { info, index })
+  })
+}
+
 export function deleteComment(ctx: ReviewContext, id: string): void {
   if (!ctx.editor) return
   // cascade: deleting a parent comment also deletes its replies (including their anchor marks)
   const victims = [id, ...ctx.comments.filter((c) => c.parentId === id).map((c) => c.id)]
+  rememberDeleted(ctx, victims)
   for (const v of victims) removeCommentFromDoc(ctx.editor, v)
   ctx.setComments((prev) => prev.filter((c) => !victims.includes(c.id)))
   ctx.setCommentsDirty(true)
@@ -279,6 +320,7 @@ export function deleteAllComments(ctx: ReviewContext, resolvedOnly: boolean): vo
     .filter((c) => !resolvedOnly || c.done || (c.parentId && doneThreads.has(c.parentId)))
     .map((c) => c.id)
   if (victims.length === 0) return
+  rememberDeleted(ctx, victims)
   removeCommentsFromDoc(ctx.editor, victims)
   const gone = new Set(victims)
   ctx.setComments((prev) => prev.filter((c) => !gone.has(c.id)))

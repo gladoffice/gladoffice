@@ -274,9 +274,12 @@ import {
   startNewComment as startNewCommentImpl,
   submitNewComment as submitNewCommentImpl,
   submitNote as submitNoteImpl,
+  reconcileDeletedComments,
+  type DeletedComment,
   type NotePrompt,
   type ReviewContext,
 } from './review-actions'
+import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
 import { twipsToPx } from './units'
 const WORD_COUNT_THROTTLE_MS = 400
 const IS_MAC = navigator.platform.toLowerCase().includes('mac')
@@ -1312,6 +1315,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
   }
 
   const commentsLiveRef: { current: CommentInfo[] } = { current: [] }
+  /** bodies of deleted comments, for Undo (review-actions.ts, reconcileDeletedComments) */
+  const deletedComments = new Map<string, DeletedComment>()
 
   const setComments = $derived.by(() => {
     void []
@@ -2279,10 +2284,24 @@ export function createDocumentController(options: DocumentControllerOptions) {
       onSelectionUpdate: () => forceRender(),
       // typing in the main document takes ribbon routing back from any textbox
       onFocus: () => setActiveSubEditor(null),
-      onUpdate: ({ transaction }) => {
+      onUpdate: ({ editor: changed, transaction }) => {
         if (transaction.docChanged) {
           host.onDirty(true)
           dirtyRef.current = true
+          // Undo or Redo of a comment deletion brings the body back with its anchor, or
+          // takes it away again
+          if (deletedComments.size) {
+            const anchored = new Set(commentAnchors(changed.state.doc).map((a) => a.id))
+            const next = reconcileDeletedComments(
+              commentsLiveRef.current,
+              deletedComments,
+              anchored,
+            )
+            if (next) {
+              setComments(next)
+              setCommentsDirty(true)
+            }
+          }
         }
         forceRender()
       },
@@ -2818,6 +2837,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         commentsDirty,
         setComments,
         setCommentsDirty,
+        deletedComments,
         setShowComments,
         setCommentComposing,
         watermark,
@@ -3527,6 +3547,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         setCommentComposing,
         setShowComments,
         setCommentFocus,
+        deletedComments,
         setInkAnnotations,
         setInksDirty,
         setCompareResult,

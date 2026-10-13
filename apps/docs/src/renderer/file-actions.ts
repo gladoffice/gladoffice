@@ -184,6 +184,8 @@ export interface FileActionContext {
   commentsDirty: boolean
   setComments: (value: CommentInfo[]) => void
   setCommentsDirty: (dirty: boolean) => void
+  /** bodies kept for Undo of a deleted comment; another document starts without them */
+  deletedComments?: Map<string, unknown>
   setShowComments: (show: boolean) => void
   setCommentComposing: (composing: boolean) => void
   watermark: string | null
@@ -485,6 +487,7 @@ export async function loadFile(
     ctx.setShowComments(hasUnanchoredComments(parsed.comments, parsed.blocks))
     ctx.setReadMode(tier === 'readOnly')
     ctx.setLargeDocSpellOff(tier !== 'normal')
+    ctx.deletedComments?.clear()
     ctx.setComments(parsed.comments)
     ctx.setCommentsDirty(false)
     ctx.setWatermark(parsed.watermarkText ?? null)
@@ -597,6 +600,7 @@ export async function newFile(ctx: FileActionContext): Promise<boolean | undefin
     ctx.setHfVariantsDirty([])
     resetCrossDocEditState(ctx)
     ctx.setShowComments(false)
+    ctx.deletedComments?.clear()
     ctx.setComments([])
     ctx.setCommentsDirty(false)
     ctx.setWatermark(null)

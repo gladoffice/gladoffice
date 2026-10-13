@@ -38,9 +38,16 @@ omitted. Editor roots pass `editor.view.dom` (or null while unavailable), and a 
 change updates summaries and subsequent navigation without losing comment drafts.
 Comment dates are formatted in the UI language.
 
+Deleting a comment (one thread, or Delete All) is one undoable step for its anchor and
+its body: Undo lists the comment again at its place and saves it, Redo removes it again.
+The bodies of deleted comments are kept until another document opens.
+
 Acceptance criteria:
 
 - `shows comment dates in the UI language`
+- `a deleted comment comes back with Undo, and stays through save and reopen` (E2E,
+  `e2e/web/docs-review.spec.ts`), and `reconcileDeletedComments`
+  (`apps/docs/tests/comment-delete-undo.test.ts`)
 
 - `Docs Svelte Review dispatches comment commands and revision menus`
 - `Docs Svelte Review rechecks read-only protection and forced tracking in open menus`
