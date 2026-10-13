@@ -31,6 +31,7 @@
   } from '../renderer/style-form'
   import { focusDocumentNow, keepDocumentFocus } from '../renderer/ribbon-focus'
   import StyleDialog from './StyleDialog.svelte'
+  import { documentFonts } from '../renderer/gladoffice-fonts'
   import StylePreview from './StylePreview.svelte'
 
   let {
@@ -318,6 +319,7 @@
       {lang}
       canEdit={editable}
       returnFocus={dialog.opener}
+      documentFamilies={() => documentFonts(editor)}
       onSubmit={submit}
       onClose={() => {
         dialog = null

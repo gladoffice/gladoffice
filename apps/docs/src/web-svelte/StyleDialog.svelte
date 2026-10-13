@@ -5,8 +5,8 @@
   import type { Lang } from '@gladoffice/i18n'
   import type { StyleInfo, StyleUpsert } from '@gladoffice/docx-engine'
   import { translate } from '@gladoffice/docs-core/i18n/locale'
-  import { fontFamiliesFor } from '@gladoffice/docs-core/font-list'
   import { cssFontFamily } from '@gladoffice/docs-core/line-metrics'
+  import { loadGladOfficeFonts } from '../renderer/gladoffice-fonts'
   import { styleLabel, type StyleMap } from '../renderer/style-gallery'
   import {
     ALIGNS,
@@ -17,6 +17,7 @@
     type StyleFormValues,
   } from '../renderer/style-form'
   import Dialog from './Dialog.svelte'
+  import FontField from './FontField.svelte'
 
   let {
     target,
@@ -26,6 +27,7 @@
     lang,
     canEdit = true,
     returnFocus,
+    documentFamilies = () => [],
     onSubmit,
     onClose,
   }: {
@@ -36,6 +38,8 @@
     lang: Lang
     canEdit?: boolean
     returnFocus?: HTMLElement | null
+    /** the document's fonts, for the font picker */
+    documentFamilies?: () => readonly string[]
     onSubmit(up: StyleUpsert): void
     onClose(): void
   } = $props()
@@ -43,11 +47,6 @@
   let touched = $state<Set<keyof StyleFormValues>>(new Set())
   const t = (key: Parameters<typeof translate>[1]) => translate(lang, key)
   const creating = $derived(target === null)
-  const fonts = $derived.by(() => {
-    const list = [...fontFamiliesFor(lang)]
-    if (values.font && !list.includes(values.font)) list.unshift(values.font)
-    return list
-  })
   const bases = $derived(
     [...styles.values()].filter(
       (s) => s.type === values.type && !s.linkedCharShell && s.styleId !== target?.styleId,
@@ -134,12 +133,18 @@
   </div>
   <div class="font-dialog-row">
     <label
-      >{t('appFontTabFont')}
-      <select value={values.font} onchange={(event) => set('font', event.currentTarget.value)}>
-        <option value="">&#8212;</option>
-        {#each fonts as font (font)}<option value={font}>{font}</option>{/each}
-      </select>
-    </label>
+      >{t('appFontTabFont')}<FontField
+        value={values.font}
+        label={t('appFontTabFont')}
+        {lang}
+        placeholder="&#8212;"
+        {documentFamilies}
+        onPick={(family) => {
+          loadGladOfficeFonts([family])
+          set('font', family)
+        }}
+      /></label
+    >
     <label class="style-dialog-num"
       >{t('appFontSizeLabel')}
       <input

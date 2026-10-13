@@ -497,3 +497,24 @@ it('Docs Svelte Styles returns focus to the document at once so a later frame ne
   await create('Quick character', 'character')
   expect(ui.editor.getAttributes('docTextStyle').styleId).toBe('Quickcharacter')
 })
+
+it('the Style dialog picks its font through the shared picker', async () => {
+  const ui = setup(true)
+  ui.textButton('ribbonStyleNew').click()
+  await tick()
+  await ui.fill('ribbonStyleDialogName', 'Picked font')
+  const field = document.querySelector<HTMLElement>(
+    `.gs-dd-btn[aria-label="${translate('en', 'appFontTabFont')}"]`,
+  )!
+  flushSync(() => field.click())
+  const row = await vi.waitFor(() => {
+    const found = document.querySelector<HTMLElement>('[role="option"][data-font-family="Lato"]')
+    expect(found).not.toBeNull()
+    return found!
+  })
+  flushSync(() => row.click())
+  expect(field.textContent).toContain('Lato')
+  ui.textButton('appOk').click()
+  await tick()
+  expect(ui.upsert.mock.lastCall?.[0]).toMatchObject({ rPr: { font: 'Lato' } })
+})
