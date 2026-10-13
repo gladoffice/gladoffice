@@ -1630,6 +1630,16 @@ function runMarks(run: Run): PmMark[] {
   }
   if (run.sdtCheckboxXml !== undefined)
     marks.push({ type: 'ctrlCheckbox', attrs: { sdtPr: run.sdtCheckboxXml } })
+  if (run.sdt)
+    marks.push({
+      type: 'inlineSdt',
+      attrs: {
+        key: run.sdt.key,
+        pr: run.sdt.pr,
+        endPr: run.sdt.endPr ?? null,
+        text: run.sdt.text,
+      },
+    })
   if (run.commentIds?.length)
     marks.push({ type: 'comment', attrs: { ids: run.commentIds.join(' ') } })
   for (const type of ['ins', 'del'] as const) {
@@ -3362,6 +3372,14 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       }
     } else if (mark.type === 'ctrlCheckbox') {
       run.sdtCheckboxXml = String(mark.attrs?.sdtPr ?? '')
+    } else if (mark.type === 'inlineSdt') {
+      const endPr = mark.attrs?.endPr
+      run.sdt = {
+        key: Number(mark.attrs?.key ?? 0),
+        pr: String(mark.attrs?.pr ?? ''),
+        ...(typeof endPr === 'string' ? { endPr } : {}),
+        text: String(mark.attrs?.text ?? ''),
+      }
     } else if (mark.type === 'comment') {
       const ids = String(mark.attrs?.ids ?? '')
         .split(' ')
@@ -3508,6 +3526,7 @@ function runStyleKey(run: Run): string {
     run.fldBeginXml ?? null,
     run.fldDirty ?? null,
     run.sdtCheckboxXml ?? null,
+    run.sdt ? [run.sdt.key, run.sdt.pr, run.sdt.endPr ?? null, run.sdt.text] : null,
     run.math?.omml ?? null,
     run.sym ? [run.sym.font, run.sym.char] : null,
     run.ruby?.xml ?? null,
@@ -3573,6 +3592,7 @@ function normalizedRuns(runs: Run[]): unknown[] {
           r.fldBeginXml ?? null,
           r.fldDirty ?? null,
           r.sdtCheckboxXml ?? null,
+          r.sdt ? [r.sdt.key, r.sdt.pr, r.sdt.endPr ?? null, r.sdt.text] : null,
           r.math?.omml ?? null,
           r.sym ? [r.sym.font, r.sym.char] : null,
           r.ruby?.xml ?? null,

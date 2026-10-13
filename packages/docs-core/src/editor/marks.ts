@@ -452,6 +452,25 @@ export const CtrlCheckboxMark = Mark.create({
   },
 })
 
+/** An inline content control (w:sdt in a paragraph): `pr`/`endPr` are its properties as
+ * written, `text` what it held when read (docs-source-roundtrip.md). Never made from
+ * pasted HTML: it has no parse rule. */
+export const InlineSdtMark = Mark.create({
+  name: 'inlineSdt',
+  inclusive: false,
+  addAttributes() {
+    return {
+      key: { default: 0 },
+      pr: { default: '' },
+      endPr: { default: null },
+      text: { default: '' },
+    }
+  },
+  renderHTML() {
+    return ['span', { 'data-inline-sdt': '' }, 0]
+  },
+})
+
 /**
  * font-family chain → dual-slot font attrs, inverting renderHTML's encoding:
  * the Latin slot is the chain's first Latin family, the eastAsia slot its first

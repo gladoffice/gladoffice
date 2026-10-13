@@ -927,6 +927,7 @@ function sameStyle(a: Run, b: Run): boolean {
     (a.link?.rId ?? '') === (b.link?.rId ?? '') &&
     (a.link?.plain ?? false) === (b.link?.plain ?? false) &&
     (a.commentIds ?? []).join(',') === (b.commentIds ?? []).join(',') &&
+    a.sdt?.key === b.sdt?.key &&
     sameRevision(a.ins, b.ins) &&
     sameRevision(a.del, b.del)
   )

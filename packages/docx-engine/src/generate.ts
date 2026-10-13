@@ -2648,12 +2648,35 @@ function runsXml(runs: Run[], allocate: ((href: string) => string) | null): stri
     }
   })
 
-  // serialize run indices [from, to) handling hyperlink grouping + comment markers
-  const emitRange = (from: number, to: number) => {
+  // inline content controls: the text each holds now, and which already wrote its w:id
+  const sdtText = new Map<number, string>()
+  for (const run of runs)
+    if (run.sdt) sdtText.set(run.sdt.key, (sdtText.get(run.sdt.key) ?? '') + run.text)
+  const sdtWritten = new Set<number>()
+  const sdtOpen = (sdt: NonNullable<Run['sdt']>) => {
+    let pr = sdt.pr
+    // typed text is no longer the placeholder; a control split by a tracked change
+    // keeps its id on the first part
+    if (sdtText.get(sdt.key) !== sdt.text) pr = pr.replace(/<w:showingPlcHdr\b[^>]*\/>/g, '')
+    if (sdtWritten.has(sdt.key)) pr = pr.replace(/<w:id\b[^>]*\/>/g, '')
+    sdtWritten.add(sdt.key)
+    return `<w:sdt>${pr}${sdt.endPr ?? ''}<w:sdtContent>`
+  }
+
+  // serialize run indices [from, to) handling content control and hyperlink grouping
+  // + comment markers
+  const emitRange = (from: number, to: number, inSdt = false) => {
     let i = from
     while (i < to) {
       const run = runs[i]
-      if (run.link) {
+      if (run.sdt && !inSdt) {
+        const start = i
+        const key = run.sdt.key
+        while (i < to && runs[i].sdt?.key === key) i++
+        parts.push(sdtOpen(run.sdt))
+        emitRange(start, i, true)
+        parts.push('</w:sdtContent></w:sdt>')
+      } else if (run.link) {
         // group consecutive runs sharing the same link target; runs parsed from
         // distinct w:hyperlink elements (own rId) stay separate so no relationship is orphaned
         const group: Run[] = []

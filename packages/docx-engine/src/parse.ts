@@ -57,6 +57,7 @@ import type {
   CellBorders,
   CellMargins,
   RevisionInfo,
+  InlineSdt,
   Run,
   SectionSettings,
   SourceInfo,
@@ -3701,6 +3702,7 @@ const RESULT_FORMAT_SKIP = new Set([
   'fldBeginXml',
   'fldDirty',
   'sdtCheckboxXml',
+  'sdt',
   'commentIds',
   'ins',
   'del',
@@ -3762,6 +3764,7 @@ function extractRuns(
   const runs: Run[] = []
   let mathIndex = 0
   let rubyIndex = 0
+  let sdtKey = 0
   // paragraph-style rtl inherits into runs without their own flag
   const pStyleId = attrsOf(findChild(findChild(pNode, 'w:pPr') ?? {}, 'w:pStyle') ?? {})['w:val']
   const paraRtl = pStyleId ? ctx.styles?.get(pStyleId)?.display?.rtl : undefined
@@ -4187,9 +4190,23 @@ function extractRuns(
         const base = runs.slice(first).find((r) => r.text.trim() !== '') ?? runs[first]
         runs.length = first
         pushRun({ ...(base ?? {}), text: control.glyph, sdtCheckboxXml: control.sdtPrXml }, rev)
+      } else if (name === 'w:sdt') {
+        // an inline content control: its runs carry it, so a save writes it around them
+        // again (an inner control keeps its runs)
+        const pr = findChild(node, 'w:sdtPr')
+        const endPr = findChild(node, 'w:sdtEndPr')
+        const first = runs.length
+        walk(childrenOf(node), link, rev)
+        const held = runs.slice(first).filter((run) => !run.sdt)
+        const control: InlineSdt = {
+          key: sdtKey++,
+          pr: pr ? serializeXNode(pr) : '',
+          ...(endPr ? { endPr: serializeXNode(endPr) } : {}),
+          text: held.map((run) => run.text).join(''),
+        }
+        for (const run of held) run.sdt = control
       } else if (
         name === 'w:smartTag' ||
-        name === 'w:sdt' ||
         name === 'w:sdtContent' ||
         name === 'w:dir' ||
         name === 'w:bdo'

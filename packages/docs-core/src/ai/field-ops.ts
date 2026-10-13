@@ -54,6 +54,7 @@ const NO_INHERIT = new Set([
   'link',
   'docSym',
   'ctrlCheckbox',
+  'inlineSdt',
   'revisionOriginal',
   'rprChange',
 ])

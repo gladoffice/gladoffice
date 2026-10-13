@@ -169,6 +169,9 @@ export interface Run {
   /** w:sdtPr of a content-control checkbox (w14:checkbox) wrapping this run; the run text is the
    * box glyph, and write-back sets w14:checked from it */
   sdtCheckboxXml?: string
+  /** an inline content control (w:sdt in a paragraph) around this run, written back around
+   * every run that carries the same control */
+  sdt?: InlineSdt
   /**
    * Run-level formatting revision (w:rPrChange): records the review info and the modeled
    * subset of the pre-revision formatting. Accept = keep the current formatting and clear
@@ -277,6 +280,18 @@ export interface CommentInfo {
 }
 
 export type ParaAlign = 'left' | 'center' | 'right' | 'justify' | 'distribute'
+
+/** An inline content control: its properties as written and the text it held. */
+export interface InlineSdt {
+  /** tells controls of one paragraph apart */
+  key: number
+  /** the w:sdtPr element ('' when the file had none) */
+  pr: string
+  /** the w:sdtEndPr element */
+  endPr?: string
+  /** the text the control held when read; other text drops w:showingPlcHdr on save */
+  text: string
+}
 
 /**
  * Preserved shell of a structured document tag (w:sdt) wrapping this block.
