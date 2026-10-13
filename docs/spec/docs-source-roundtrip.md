@@ -55,6 +55,9 @@ rules those cases hold:
 - A positional tab (`w:ptab`, a tab to the margin or the centre that ignores tab stops)
   reads as a tab and saves as the `w:ptab` it was, in an edited paragraph too.
   - `an edited paragraph keeps its positional tab`
+- A table rewritten because its formatting changed keeps each cell paragraph's style
+  (`w:pStyle`).
+  - `bolding a word in a table cell keeps the cell paragraph's style`
 - A line break the user types (Shift+Enter) takes the formatting typing would take
   at that point, so it joins the bold run or the hyperlink around it instead of
   splitting it with a plain run.

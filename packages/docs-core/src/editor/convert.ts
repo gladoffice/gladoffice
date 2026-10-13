@@ -1343,6 +1343,7 @@ export function pmTableToModel(table: PmNode): TableModel {
           paras: cellParas.map(paragraphText),
           richParas: cellParas.map((paragraph) => ({
             ...nodeFormat(paragraph),
+            ...(paragraph.attrs?.styleId ? { styleId: String(paragraph.attrs.styleId) } : {}),
             ...(paragraph.type === 'docListItem' && paragraph.attrs?.numId
               ? {
                   list: {

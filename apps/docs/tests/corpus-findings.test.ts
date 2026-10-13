@@ -214,6 +214,35 @@ describe('docx corpus findings', () => {
     expect(xml).not.toContain('<w:tab/>')
   })
 
+  // tdf151704_thinColumnHeight.docx: a formatting change in a cell rewrites the table, and
+  // that dropped every cell paragraph's style
+  it("bolding a word in a table cell keeps the cell paragraph's style", async () => {
+    const { editor, save } = await open(
+      '<w:tbl><w:tblGrid><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:tc><w:p>' +
+        '<w:pPr><w:pStyle w:val="BodyText"/></w:pPr><w:r><w:t>Hello world</w:t></w:r>' +
+        '</w:p></w:tc></w:tr></w:tbl><w:p/>',
+      {
+        extraStylesXml:
+          '<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/></w:style>',
+      },
+    )
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.isText && node.text?.includes('world'))
+        at = pos + node.text.indexOf('world')
+      return at < 0
+    })
+    editor
+      .chain()
+      .setTextSelection({ from: at, to: at + 5 })
+      .setMark('bold')
+      .run()
+    const { changed, xml } = await save()
+    editor.destroy()
+    expect(changed).toBe(1)
+    expect(xml).toMatch(/<w:tc>(?:(?!<\/w:tc>)[\s\S])*<w:pStyle w:val="BodyText"\/>/)
+  })
+
   // The owner's travel plan: a paragraph whose borders are all reset (w:pBdr of w:val="nil")
   // parses to a display-only format, which the editor does not hand back; the save plan
   // then saw "no format" against "a format" and rewrote the paragraph on every save
