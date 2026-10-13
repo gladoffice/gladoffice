@@ -1606,6 +1606,7 @@ function runMarks(run: Run): PmMark[] {
       attrs: { name: run.refField, instr: run.refInstr ?? null, dirty: run.fldDirty === true },
     })
   if (run.sym) marks.push({ type: 'docSym', attrs: { font: run.sym.font, char: run.sym.char } })
+  if (run.ptab) marks.push({ type: 'docPtab', attrs: { xml: run.ptab } })
   if (run.instrField !== undefined) {
     const isZotero = /^\s*(?:ADDIN\s+)?(?:ZOTERO_|CSL_)/i.test(run.instrField)
     let fieldId: number | null = null
@@ -3349,6 +3350,9 @@ function runFromMarks(text: string, marks: PmMark[]): Run {
       run.refField = String(mark.attrs?.name ?? '')
       if (mark.attrs?.instr) run.refInstr = String(mark.attrs.instr)
       if (mark.attrs?.dirty === true) run.fldDirty = true
+    } else if (mark.type === 'docPtab') {
+      const xml = String(mark.attrs?.xml ?? '')
+      if (xml) run.ptab = xml
     } else if (mark.type === 'docSym') {
       run.sym = { font: String(mark.attrs?.font ?? ''), char: String(mark.attrs?.char ?? '') }
       if (run.text === symbolPuaChar(run.sym.char))
@@ -3468,6 +3472,7 @@ function mergeRuns(runs: Run[]): Run[] {
       run.sdtCheckboxXml !== undefined ||
       run.math ||
       run.sym ||
+      run.ptab ||
       run.ruby ||
       run.image ||
       prev?.noteRef ||
@@ -3476,6 +3481,7 @@ function mergeRuns(runs: Run[]): Run[] {
       prev?.sdtCheckboxXml !== undefined ||
       prev?.math ||
       prev?.sym ||
+      prev?.ptab ||
       prev?.ruby ||
       prev?.image
     if (prev && !atomic && runStyleKey(prev) === runStyleKey(run)) prev.text += run.text
@@ -3529,6 +3535,7 @@ function runStyleKey(run: Run): string {
     run.sdt ? [run.sdt.key, run.sdt.pr, run.sdt.endPr ?? null, run.sdt.text] : null,
     run.math?.omml ?? null,
     run.sym ? [run.sym.font, run.sym.char] : null,
+    run.ptab ?? null,
     run.ruby?.xml ?? null,
   ])
 }
@@ -3595,6 +3602,7 @@ function normalizedRuns(runs: Run[]): unknown[] {
           r.sdt ? [r.sdt.key, r.sdt.pr, r.sdt.endPr ?? null, r.sdt.text] : null,
           r.math?.omml ?? null,
           r.sym ? [r.sym.font, r.sym.char] : null,
+          r.ptab ?? null,
           r.ruby?.xml ?? null,
           r.image?.xml ?? null,
         ],

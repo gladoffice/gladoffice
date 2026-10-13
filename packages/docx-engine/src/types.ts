@@ -206,6 +206,8 @@ export interface Run {
    * Word keeps the glyph instead of a literal private-use code point.
    */
   sym?: { font: string; char: string }
+  /** a run that is only a positional tab (its text a tab): the w:ptab element, written back as it was */
+  ptab?: string
   /**
    * Phonetic guide (w:ruby). `text` holds the base characters; `rt` the
    * phonetic text; `xml` the exact <w:ruby> fragment, re-wrapped in a w:r

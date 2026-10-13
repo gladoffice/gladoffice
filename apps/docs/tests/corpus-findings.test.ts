@@ -201,6 +201,19 @@ describe('docx corpus findings', () => {
     expect(wText(xml)).toBe('QZXVDue: Pick a the date')
   })
 
+  // tdf169101_datePicker.docx again: a right-aligned tab to the margin came back as a plain tab
+  it('an edited paragraph keeps its positional tab', async () => {
+    const PTAB = '<w:ptab w:relativeTo="margin" w:alignment="right" w:leader="none"/>'
+    const { editor, save, typeBefore } = await open(
+      `<w:p><w:r><w:t>Report</w:t></w:r><w:r>${PTAB}</w:r><w:r><w:t>Week 1</w:t></w:r></w:p>`,
+    )
+    typeBefore('Report', 'QZXV')
+    const { xml } = await save()
+    editor.destroy()
+    expect(xml).toContain(PTAB)
+    expect(xml).not.toContain('<w:tab/>')
+  })
+
   // The owner's travel plan: a paragraph whose borders are all reset (w:pBdr of w:val="nil")
   // parses to a display-only format, which the editor does not hand back; the save plan
   // then saw "no format" against "a format" and rewrote the paragraph on every save

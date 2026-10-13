@@ -3703,6 +3703,7 @@ const RESULT_FORMAT_SKIP = new Set([
   'fldDirty',
   'sdtCheckboxXml',
   'sdt',
+  'ptab',
   'commentIds',
   'ins',
   'del',
@@ -4285,6 +4286,7 @@ function buildRun(
 ): Run | null {
   let text = ''
   let sym: (Run['sym'] & { glyph: string }) | null | undefined
+  let ptab: string | undefined
   for (const child of childrenOf(rNode)) {
     const name = nameOf(child)
     if (name === 'w:t' || name === 'w:delText') {
@@ -4293,7 +4295,11 @@ function buildRun(
         decodeNumericCharRefs(textOf(child)),
         own === 'preserve' || (own === undefined && partPreserve === true),
       )
-    } else if (name === 'w:tab' || name === 'w:ptab') text += '\t'
+    } else if (name === 'w:tab') text += '\t'
+    else if (name === 'w:ptab') {
+      text += '\t'
+      ptab = serializeXNode(child)
+    }
     // In-paragraph page breaks (w:br w:type="page") are encoded as \f and preserved; column/soft breaks become \n
     else if (name === 'w:br') text += breakCharOf(attrsOf(child))
     else if (name === 'w:cr') text += '\n'
@@ -4417,6 +4423,8 @@ function buildRun(
   const run: Run = { text }
   // only a run that is nothing but one w:sym stays a symbol run
   if (sym && text === sym.glyph) run.sym = { font: sym.font, char: sym.char }
+  // and only a run that is nothing but one w:ptab a positional tab
+  if (ptab && text === '\t') run.ptab = ptab
   if (image) run.image = image
   if (link) run.link = link
   // a bare run under an rtl style still selects the Cs set from its style chain

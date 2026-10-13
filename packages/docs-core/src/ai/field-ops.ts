@@ -55,6 +55,7 @@ const NO_INHERIT = new Set([
   'docSym',
   'ctrlCheckbox',
   'inlineSdt',
+  'docPtab',
   'revisionOriginal',
   'rprChange',
 ])

@@ -2806,6 +2806,7 @@ function runFragmentXml(run: Run, insideLink: boolean): string {
     const text = run.text === '' ? '' : generateRunXml({ ...run, image: undefined }, insideLink)
     return `${text}<w:r>${run.rawRPr ?? ''}${run.image.xml}</w:r>`
   }
+  if (run.ptab && run.text === '\t') return `<w:r>${runRPrXml(run, insideLink)}${run.ptab}</w:r>`
   if (run.sym) {
     return (
       `<w:r>${runRPrXml(run, insideLink)}<w:sym w:font="${escapeXmlAttr(run.sym.font)}"` +

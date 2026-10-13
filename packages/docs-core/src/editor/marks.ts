@@ -452,6 +452,19 @@ export const CtrlCheckboxMark = Mark.create({
   },
 })
 
+/** A positional tab (w:ptab) on its tab character: `xml` is the element as written. Never
+ * made from pasted HTML: it has no parse rule. */
+export const DocPtabMark = Mark.create({
+  name: 'docPtab',
+  inclusive: false,
+  addAttributes() {
+    return { xml: { default: '' } }
+  },
+  renderHTML() {
+    return ['span', { 'data-ptab': '' }, 0]
+  },
+})
+
 /** An inline content control (w:sdt in a paragraph): `pr`/`endPr` are its properties as
  * written, `text` what it held when read (docs-source-roundtrip.md). Never made from
  * pasted HTML: it has no parse rule. */
