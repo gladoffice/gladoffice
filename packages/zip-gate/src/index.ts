@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Metered-inflation zip bomb gate, shared by the docx engine, the pptx engine
  * and the attachment parsers (file-parse).
@@ -107,7 +109,8 @@ export async function assertZipInflatesWithinLimits(
   bytes: Uint8Array,
   limits: ZipLimits = DEFAULT_ZIP_LIMITS,
 ): Promise<void> {
-  const parts = scanParts(bytes)
+  const scanned = scanParts(bytes)
+  const parts = scanned.filter((part) => !part.name.endsWith('/'))
   if (parts.length > limits.maxParts) {
     throw new Error(`zip rejected: ${parts.length} parts exceeds the ${limits.maxParts} limit`)
   }
@@ -126,6 +129,13 @@ export async function assertZipInflatesWithinLimits(
           `${limits.maxTotalBytes} limit`,
       )
     }
+  }
+  // Directories carry no payload and JSZip's own gate does not count them. One that
+  // inflates to anything is refused: other unzippers (fflate) inflate it all the same.
+  for (const part of scanned) {
+    if (!part.name.endsWith('/')) continue
+    if (part.csize > 0 && !(await inflatesToNothing(bytes, part)))
+      throw new Error(`zip rejected: directory entry ${part.name} carries data`)
   }
 }
 
@@ -207,8 +217,16 @@ function scanParts(bytes: Uint8Array): ScannedPart[] {
     }
     part.dataStart = start
   }
-  // Directories carry no payload and JSZip's own gate does not count them.
-  return parts.filter((part) => !part.name.endsWith('/'))
+  return parts
+}
+
+/** A directory entry is empty only if it inflates to no byte, whatever it declares. */
+async function inflatesToNothing(bytes: Uint8Array, part: ScannedPart): Promise<boolean> {
+  try {
+    return (await verifiedSize(bytes, { ...part, usize: 0 })) === 0
+  } catch {
+    return false
+  }
 }
 
 /** The part's real length, refusing to inflate past what it declared. */

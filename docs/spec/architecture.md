@@ -121,7 +121,10 @@ LibreOffice do.
 keeps its macros and its type when edited`, `a potx opens as a new presentation`.
     The package passes the engines' zip bomb limits (`@gladoffice/zip-gate`) before it
     is unzipped: `a template whose part inflates past its declared size is refused
-before unzipping`.
+before unzipping`. A directory entry carries no data; one that inflates to any byte is refused,
+    since an unzip would inflate it outside the gate's count (`refuses a directory name
+that carries data, which an unzip would still inflate`, `accepts ordinary empty
+directory entries`, `packages/zip-gate/tests/zip-gate.test.ts`).
 - **The converter:** LibreOffice built for WebAssembly, served from our own origin,
   loaded in a hidden same-origin frame (not a worker; see below) only when such a file
   is opened or saved. It turns doc, ppt, xls, odt, odp, ods and rtf into OOXML for the

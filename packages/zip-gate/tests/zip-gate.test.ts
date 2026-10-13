@@ -126,6 +126,24 @@ describe('assertZipInflatesWithinLimits', () => {
   })
 })
 
+describe('directory entries', () => {
+  it('refuses a directory name that carries data, which an unzip would still inflate', async () => {
+    // a name ending in '/' is a directory to the gate, but fflate and others inflate
+    // its payload all the same; 1 MiB of zeros compresses to about 1 KiB
+    const bytes = await onePart(1 * MB, 1 * MB, { name: 'payload/' })
+    const small = { maxParts: 10, maxPartBytes: 1 * KB, maxTotalBytes: 2 * KB }
+    await expect(assertZipInflatesWithinLimits(bytes, small)).rejects.toThrow(/directory/)
+  })
+
+  it('accepts ordinary empty directory entries', async () => {
+    const zip = new JSZip()
+    zip.folder('word/media')
+    zip.file('word/document.xml', '<w:document/>')
+    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    await expect(assertZipInflatesWithinLimits(bytes, LIMITS)).resolves.toBeUndefined()
+  })
+})
+
 describe('assertDeclaredSizesWithinLimits', () => {
   it('rejects too many parts by declared count alone', () => {
     const parts: DeclaredPart[] = Array.from({ length: LIMITS.maxParts + 1 }, (_, i) => ({
