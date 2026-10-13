@@ -217,3 +217,21 @@ export function imageCount(template) {
   for (const p of template.pages) visit(p.elements)
   return n
 }
+
+/**
+ * Kinds of the artwork a template carries (photo, illustration, graphic…), read from
+ * the asset manifest through `kindOf(name)`; pictures that are not assets have none.
+ */
+export function artworkKinds(template, kindOf) {
+  const kinds = new Set()
+  const visit = (els) => {
+    for (const el of els) {
+      if (el.type === 'image' && el.src?.startsWith('asset:')) {
+        const kind = kindOf(el.src.slice('asset:'.length))
+        if (kind) kinds.add(kind)
+      } else if (el.type === 'group') visit(el.children)
+    }
+  }
+  for (const p of template.pages) visit(p.elements)
+  return kinds
+}

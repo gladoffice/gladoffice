@@ -5,10 +5,19 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { detectLanguage, imageCount, photoCount, templateText } from './detect-lang.mjs'
+import {
+  artworkKinds,
+  detectLanguage,
+  imageCount,
+  photoCount,
+  templateText,
+} from './detect-lang.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
+const manifest = JSON.parse(
+  readFileSync(join(here, '..', 'assets', 'manifest.json'), 'utf8'),
+).assets
 
 const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
 const EXCERPT_MAX = 200
@@ -106,8 +115,12 @@ function facets(t, meta) {
   const r = t.width / t.height
   out.push(r > 1.05 ? 'landscape' : r < 0.95 ? 'portrait' : 'square')
   if (meta.pageCount > 1) out.push('multi-page')
-  if (meta.images > 0) out.push('illustrated', 'with images')
-  if (meta.photos > 0) out.push('photo', 'photo frames')
+  // by the kind of artwork, never by its presence: a photograph is not an illustration
+  const kinds = artworkKinds(t, (name) => manifest[name]?.kind)
+  if (meta.images > 0) out.push('with images')
+  if (kinds.has('illustration')) out.push('illustrated')
+  if (kinds.has('photo')) out.push('photo')
+  if (meta.photos > 0) out.push('photo frames')
   if (!meta.images && !meta.photos) out.push('no photos')
   for (const c of t.palette ?? []) {
     const f = colorFamily(c)

@@ -868,12 +868,17 @@ it`.
     (porcelain, salt marsh, a city, a festival) is found from any of the 21 UI
     languages, not only its category or style. `scripts/build-lexicon.mjs` fails when a
     language covers less than 95 % of the concepts.
+  - The catalogue derives search words from each template's pictures, by the kind the
+    asset manifest records: "illustrated" only for illustrations, "photo" only for
+    photographs, "with images" for any artwork, and "photo frames" for empty frames
+    the user fills. A photograph never makes a template "illustrated".
   - A query matches every word it names, function words aside. When no template does,
     results missing any one word are shown: the results missing each word take turns,
     starting with those that keep a category the query names, so "flyer for a bakery"
     lists flyers and bakery templates alternately, a flyer first.
   - Acceptance: `a template's subject is found from every UI language`,
-    `keeps the named category when no template matches every word`
+    `keeps the named category when no template matches every word`,
+    `a photograph never makes a template illustrated` (`packages/templates/src/facets.test.ts`)
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
