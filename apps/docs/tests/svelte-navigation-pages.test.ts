@@ -6,7 +6,7 @@ import { Plugin } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import Pages from '../src/web-svelte/NavigationPages.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { snapshotPages } from '../src/renderer/navigation-pages'
 vi.mock('react', () => {
   throw new Error('Svelte thumbnails must not import React')

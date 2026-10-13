@@ -8,7 +8,7 @@ import { parseDocx, readSections } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { testHost } from './helpers/docs-host'
 
 vi.mock('react', () => {

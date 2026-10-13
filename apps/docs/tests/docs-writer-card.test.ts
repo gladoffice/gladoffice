@@ -7,7 +7,7 @@ import type { AgentWriterHandle, AgentWriterPort, AgentWriterUpdate } from '@gla
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import { createDocsAgentWriter } from '../src/renderer/ai/agent-writer.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import AiWriterStatus from '../src/web-svelte/AiWriterStatus.svelte'
 
 const cleanup: Array<() => void> = []

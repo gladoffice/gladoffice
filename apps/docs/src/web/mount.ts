@@ -17,7 +17,7 @@ import { currentDocGeneration } from '../renderer/file-actions'
 import type { DocumentSaveReceipt } from '../renderer/document-save-snapshot'
 import BrowserDocs from '../web-svelte/BrowserDocs.svelte'
 import type { BrowserDocsProps } from './browser-props'
-import { createComponentProps } from '../web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { applyAiPanelPrefs, installScreenTips, onShellLanguageChanged } from '@gladoffice/ui'
 import {
   commonApi,

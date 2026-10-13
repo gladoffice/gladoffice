@@ -4,7 +4,7 @@ import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { changeLanguage, initI18n } from '@/app/i18n';
 import DecorationSelection from '@/web-svelte/DecorationSelection.svelte';
-import { createComponentProps } from '@/web-svelte/component-props.svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import type { DecorationSelectionProps } from '@/web-svelte/decoration-selection';
 
 const mounted: ReturnType<typeof mount>[] = [];

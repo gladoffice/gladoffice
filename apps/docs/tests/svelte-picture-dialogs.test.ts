@@ -5,7 +5,7 @@ import { LANGS } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import Crop from '../src/web-svelte/CropDialog.svelte'
 import Cutout from '../src/web-svelte/CutoutDialog.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import {
   moveCrop,
   type PictureDialogProps,

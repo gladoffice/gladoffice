@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { DEFAULT_SECTION } from '@gladoffice/docx-engine'
 import PagePreview from '../src/web-svelte/PagePreview.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { PreviewProps } from '../src/renderer/pagination-preview-props'
 
 vi.mock('react', () => {

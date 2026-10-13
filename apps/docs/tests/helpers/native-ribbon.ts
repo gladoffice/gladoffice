@@ -6,7 +6,7 @@ import type { Lang } from '@gladoffice/i18n'
 import Ribbon from '../../src/web-svelte/Ribbon.svelte'
 import type { RibbonProps } from '../../src/renderer/ribbon-props'
 import { computeFormatState } from '../../src/renderer/components/ribbon-format-state'
-import { createComponentProps } from '../../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { ribbonProps } from './ribbon-props'
 
 /** Mount the production Svelte Ribbon with controlled document and host inputs. */

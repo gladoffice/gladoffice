@@ -15,7 +15,7 @@ import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import References from '../src/web-svelte/References.svelte'
 import type { ReferencesProps } from '../src/web-svelte/references-props'
 import { nextCaptionNumber } from '../src/renderer/references-actions'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte References must not load React')

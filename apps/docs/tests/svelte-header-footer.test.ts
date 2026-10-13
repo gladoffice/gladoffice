@@ -8,7 +8,7 @@ import { getActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import type { HfEditorHandle } from '@gladoffice/docs-core/editor/hf-editor'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import HeaderFooterView from '../src/web-svelte/HeaderFooter.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { HeaderFooterProps } from '../src/renderer/header-footer-ui'
 vi.mock('react', () => {
   throw new Error('Svelte header/footer must not import React')

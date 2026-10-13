@@ -6,7 +6,7 @@ import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import type { InkTool } from '@gladoffice/docs-core/editor/ink'
 import { INK_COLORS, type InkPenSettings } from '../src/renderer/ink-controls'
 import Draw from '../src/web-svelte/Draw.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte drawing controls must not load React')

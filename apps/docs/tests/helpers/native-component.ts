@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync, mount, unmount, type Component } from 'svelte'
-import { createComponentProps } from '../../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 export function renderNative<P extends object>(
   component: Component<P>,

@@ -4,7 +4,7 @@ import { flushSync, mount, tick, unmount } from 'svelte'
 import { LANGS, type Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import Print from '../src/web-svelte/Print.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte print must not import React')

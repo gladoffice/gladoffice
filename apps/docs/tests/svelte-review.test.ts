@@ -10,7 +10,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import Review from '../src/web-svelte/Review.svelte'
 import Comments from '../src/web-svelte/CommentsPanel.svelte'
 import Compare from '../src/web-svelte/ComparePanel.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte review UI must not load React')

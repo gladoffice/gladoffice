@@ -4,7 +4,7 @@ import { flushSync, mount, tick, unmount } from 'svelte'
 import { LANGS } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import Notes from '../src/web-svelte/PageNotes.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { PageNotesProps } from '../src/renderer/header-footer-ui'
 vi.mock('react', () => {
   throw new Error('Svelte notes must not import React')

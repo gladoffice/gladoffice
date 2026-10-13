@@ -9,7 +9,7 @@ import { addQueueAnchor, AI_QUEUE_ANCHOR_CLICK } from '@gladoffice/docs-core/edi
 import { getLang, setModuleLang, translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { EDIT_INSTRUCTION_MAX, type DocsEditQueueItem } from '@gladoffice/docs-core/ai/edit-queue'
 import AiAskPopover from '../src/web-svelte/AiAskPopover.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 type Props = ComponentProps<typeof AiAskPopover>
 /** Run a change, then settle Svelte effects (the React suite's act). */

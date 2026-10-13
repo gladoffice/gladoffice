@@ -7,7 +7,7 @@ import type { DocProtection } from '@gladoffice/docx-engine'
 import Protect from '../src/web-svelte/ProtectDialog.svelte'
 import Password from '../src/web-svelte/PasswordDialog.svelte'
 import PasswordInput from '../src/web-svelte/PasswordInput.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 const cryptoOps = vi.hoisted(() => ({ hash: vi.fn(), verify: vi.fn() }))
 vi.mock('@gladoffice/docx-engine', async (importOriginal) => ({

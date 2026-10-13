@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { flushSync, mount, unmount, type Component } from 'svelte'
-import { createComponentProps } from '../../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 /** Mount the production Svelte component with caller-owned, shallow reactive props. */
 export function mountSvelte<P extends object>(component: Component<P>, initial: NoInfer<P>) {

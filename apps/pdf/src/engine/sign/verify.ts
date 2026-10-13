@@ -2,7 +2,7 @@
 import forge from 'node-forge';
 import type { PdfDocument } from '../pdfium/document';
 import { readI32, readUtf16, readUtf8, withAlloc } from '../pdfium/memory';
-import { displayName, fromBinary } from './pkcs12';
+import { displayName, fromBinary, toBinary } from './pkcs12';
 
 export interface SignatureReport {
   index: number;
@@ -26,13 +26,6 @@ export interface SignatureReport {
   timestamp?: { time?: Date; valid: boolean; trusted: boolean; error?: string };
   ltv?: 'verified' | 'incomplete' | 'absent';
   error?: string;
-}
-
-function toBinary(bytes: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
-  return s;
 }
 
 interface SignerInfo {

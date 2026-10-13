@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import ImageTools from '@/web-svelte/ImageTools.svelte';
-import { createComponentProps } from '@/web-svelte/component-props.svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import type { ImageToolsSession } from '@/app/editor/image-tools-session';
 import {
   cropImagePixels,

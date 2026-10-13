@@ -45,6 +45,9 @@ export default defineConfig({
         '@gladoffice/docs-core': local('../../packages/docs-core/src'),
         // subpath before the bare name: string aliases are prefix replacements
         '@gladoffice/ui/FileMenu.svelte': local('../../packages/ui/src/FileMenu.svelte'),
+        '@gladoffice/ui/svelte/component-props': local(
+          '../../packages/ui/src/svelte/component-props.svelte.ts',
+        ),
         '@gladoffice/ui': local('../../packages/ui/src/index.ts'),
       }).map(([find, replacement]) => ({ find, replacement })),
     ],

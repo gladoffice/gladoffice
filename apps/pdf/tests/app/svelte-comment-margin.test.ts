@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import { fireEvent, waitFor } from '@testing-library/dom';
 import CommentMargin from '@/web-svelte/CommentMargin.svelte';
-import { createComponentProps } from '@/web-svelte/component-props.svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { buildCommentThreads, type CommentMarginProps } from '@/app/annotations/comment-threads';
 import type { AnnotationInfo } from '@/engine/pdfium/annots';
 

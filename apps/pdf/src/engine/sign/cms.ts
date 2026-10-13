@@ -1,21 +1,7 @@
 /** Detached CMS/PKCS#7 signatures (node-forge). */
 import forge from 'node-forge';
 import type { DigitalId } from './pkcs12';
-import { fromBinary } from './pkcs12';
-
-function toBinary(bytes: Uint8Array): string {
-  let s = '';
-  for (let i = 0; i < bytes.length; i += 0x8000)
-    s += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + 0x8000)));
-  return s;
-}
-
-/** SHA-256 of `data` as raw bytes. */
-export function sha256(data: Uint8Array): Uint8Array {
-  const md = forge.md.sha256.create();
-  md.update(toBinary(data));
-  return fromBinary(md.digest().getBytes());
-}
+import { fromBinary, toBinary } from './pkcs12';
 
 /**
  * Detached SignedData over `data` (content omitted), SHA-256 + RSA PKCS#1 v1.5,

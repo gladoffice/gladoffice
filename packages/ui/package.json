@@ -32,6 +32,7 @@
     "./svelte/Dropdown.svelte": "./src/svelte/Dropdown.svelte",
     "./svelte/EditableMenuSelect.svelte": "./src/svelte/EditableMenuSelect.svelte",
     "./svelte/MenuSelect.svelte": "./src/svelte/MenuSelect.svelte",
+    "./svelte/component-props": "./src/svelte/component-props.svelte.ts",
     "./svelte/menu": "./src/svelte/menu.ts",
     "./symbol-fonts": "./src/symbol-fonts.ts",
     "./tokens.css": "./src/tokens.css",

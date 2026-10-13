@@ -20,7 +20,6 @@ export interface FallbackFontSource {
 }
 
 let fallback: FallbackFontSource = {};
-let cjkFallback: FallbackFontSource = {};
 export type CjkRegion = 'SC' | 'TC' | 'JP';
 let cjkRegion: CjkRegion = 'SC';
 const regionalFonts = new Map<CjkRegion, FallbackFontSource>();
@@ -34,16 +33,16 @@ export function getFallbackFontSource(): FallbackFontSource {
   return fallback;
 }
 
+/** The Simplified Chinese source, which other regions fall back to. */
 export function setCjkFontSource(src: FallbackFontSource): void {
-  cjkFallback = { ...src };
+  setRegionalFontSource('SC', src);
 }
 
 export function setRegionalFontSource(region: CjkRegion, source: FallbackFontSource): void {
-  if (region === 'SC') setCjkFontSource(source);
-  else regionalFonts.set(region, { ...source });
+  regionalFonts.set(region, { ...source });
 }
 export function getRegionalFontSource(region: CjkRegion): FallbackFontSource {
-  return region === 'SC' ? cjkFallback : (regionalFonts.get(region) ?? cjkFallback);
+  return regionalFonts.get(region) ?? regionalFonts.get('SC') ?? {};
 }
 export function setRareHanFontSource(source: FallbackFontSource): void {
   rareHan = { ...source };

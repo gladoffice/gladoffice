@@ -6,7 +6,7 @@ import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions, searchPluginKey } from '@gladoffice/docs-core/editor/extensions'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import Find from '../src/web-svelte/Find.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte Find must not import React')

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { i18next } from '@/app/i18n';
   import { clampSidebarWidth, sidebarBounds } from '@/app/preferences/view-preferences';
   let { lang, width, onResize }: { lang: string; width: number; onResize(width: number): void } =
@@ -26,7 +27,8 @@
       viewport = window.innerWidth;
       resize(width);
     };
-    update();
+    // once per mount: reading width here must not subscribe again on every change
+    untrack(update);
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   });

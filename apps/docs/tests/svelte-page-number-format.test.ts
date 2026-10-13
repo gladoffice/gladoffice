@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import PageNumberFormat from '../src/web-svelte/PageNumberFormat.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { ComponentProps } from 'svelte'
 
 const cleanup: (() => Promise<void>)[] = []

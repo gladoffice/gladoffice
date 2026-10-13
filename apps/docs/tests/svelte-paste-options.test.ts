@@ -11,7 +11,7 @@ import {
   takePastePayload,
 } from '@gladoffice/docs-core/editor/paste-options'
 import PasteOptions from '../src/web-svelte/PasteOptions.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { makePasteEditor, caretIntoEmptyParagraph, runFonts } from './helpers/paste-editor'
 import { mockClipboard } from './helpers/clipboard'
 

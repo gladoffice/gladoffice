@@ -19,7 +19,7 @@ import { computeFormatState } from '../src/renderer/components/ribbon-format-sta
 import { WRAP_OPTIONS } from '../src/renderer/wrap-options'
 import { createShapeTabActions, type ShapeTabProps } from '../src/renderer/shape-tab-actions'
 import ShapeTab from '../src/web-svelte/ShapeFormatTab.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte Shape Format must not load React')

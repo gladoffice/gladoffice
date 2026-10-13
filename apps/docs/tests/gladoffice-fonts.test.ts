@@ -15,7 +15,7 @@ import {
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { loadFile, type FileActionContext } from '../src/renderer/file-actions'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import FontGroup from '../src/web-svelte/FontGroup.svelte'
 import type { FontGroupProps } from '../src/web-svelte/font-group-props'
 

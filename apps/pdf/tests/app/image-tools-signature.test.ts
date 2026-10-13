@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import ImageToolsSignature from '@/web-svelte/ImageToolsSignature.svelte';
-import { createComponentProps } from '@/web-svelte/component-props.svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 
 const source = {
   width: 3,

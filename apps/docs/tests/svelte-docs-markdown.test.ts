@@ -9,7 +9,7 @@ import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import Docs from '../src/web-svelte/Docs.svelte'
 import type { DocumentController } from '../src/renderer/document-controller.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { createMarkdownSession } from '../src/web/markdown-session'
 import { testHost } from './helpers/docs-host'
 

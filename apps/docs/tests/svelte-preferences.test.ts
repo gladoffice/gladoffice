@@ -19,7 +19,7 @@ import { SHORTCUTS, SHORTCUT_GROUPS, shortcutKeys } from '../src/renderer/shortc
 import Preferences from '../src/web-svelte/Preferences.svelte'
 import Shortcuts from '../src/web-svelte/Shortcuts.svelte'
 import AutoCorrect from '../src/web-svelte/AutoCorrect.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 vi.mock('react', () => {
   throw new Error('Svelte preference dialogs must not import React')
 })

@@ -12,7 +12,7 @@ import { measureBlocks, sliceWithLineSplit, type PageSlice } from '@gladoffice/d
 import { syncPreviewLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import Pagination from '../src/web-svelte/PagePreview.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { snapshotPreview } from '../src/renderer/pagination-preview-snapshot'
 import type { PreviewProps } from '../src/renderer/pagination-preview-props'
 

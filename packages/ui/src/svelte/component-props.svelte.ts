@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { SvelteMap } from 'svelte/reactivity'
 
-/** Keep caller-owned identities intact across repeated adapter updates. */
+/** Reactive props for a Svelte component mounted from plain code: each key is a signal,
+ * and values keep their identity (no deep proxy), so engine handles pass through. */
 export function createComponentProps<P extends object>(initial: P): P {
   const props = { ...initial }
   const values = new SvelteMap<string | symbol, unknown>(

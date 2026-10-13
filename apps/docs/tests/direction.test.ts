@@ -20,7 +20,7 @@ import {
 import { en } from '@gladoffice/docs-core/i18n/ribbon/en'
 import ParagraphGroup from '../src/web-svelte/ParagraphGroup.svelte'
 import type { ParagraphGroupProps } from '../src/renderer/paragraph-group'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 interface JsonNode {
   type: string

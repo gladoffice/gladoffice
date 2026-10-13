@@ -4,7 +4,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import { LANGS, type Lang } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import ImageViewer from '../src/web-svelte/ImageViewer.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import {
   IMAGE_VIEWER_TITLES,
   fitImageScale,

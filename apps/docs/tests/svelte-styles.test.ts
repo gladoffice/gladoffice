@@ -11,7 +11,7 @@ import { createCommandRegistry } from '@gladoffice/docs-core/commands'
 import { homeCommandDefinitions } from '../src/renderer/home-commands'
 import Gallery from '../src/web-svelte/StyleGallery.svelte'
 import Pane from '../src/web-svelte/StylesPane.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte Styles must not load React')

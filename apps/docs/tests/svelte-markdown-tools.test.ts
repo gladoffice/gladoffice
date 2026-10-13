@@ -9,7 +9,7 @@ import { editorExtensions, textboxSubExtensions } from '@gladoffice/docs-core/ed
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import MarkdownTools from '../src/web-svelte/MarkdownTools.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { MarkdownMetadata } from '../src/renderer/markdown-metadata'
 import { importMarkdownFile, exportMarkdownFile } from '../src/renderer/markdown-files'
 import {

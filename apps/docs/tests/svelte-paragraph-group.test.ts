@@ -9,7 +9,7 @@ import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import ParagraphGroup from '../src/web-svelte/ParagraphGroup.svelte'
 import type { ParagraphGroupProps } from '../src/renderer/paragraph-group'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import {
   bulletPresetLevels,
   numberPresetLevels,

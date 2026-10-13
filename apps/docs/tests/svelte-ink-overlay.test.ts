@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount, type ComponentProps } from 'svelte'
 import { HIGHLIGHTER_ALPHA, type InkAnnotation } from '@gladoffice/docs-core/editor/ink'
 import Overlay from '../src/web-svelte/InkOverlay.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte ink must not load React')

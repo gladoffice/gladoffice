@@ -11,7 +11,7 @@ import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import Insert from '../src/web-svelte/Insert.svelte'
 import InsertDialog from '../src/web-svelte/InsertDialog.svelte'
 import Equation from '../src/web-svelte/InsertEquation.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte Insert UI must not load React')

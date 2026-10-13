@@ -5,7 +5,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import { LANGS, htmlDir } from '@gladoffice/i18n';
 import { initI18n, changeLanguage, i18next } from '@/app/i18n';
 import PageToolsDialog from '@/web-svelte/PageToolsDialog.svelte';
-import { createComponentProps } from '@/web-svelte/component-props.svelte';
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import type { PageToolsDialogProps } from '@/app/pages/page-tools-dialog';
 
 const mounted: ReturnType<typeof mount>[] = [];

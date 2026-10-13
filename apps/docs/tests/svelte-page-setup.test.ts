@@ -12,7 +12,7 @@ import MarginDialog from '../src/web-svelte/MarginDialog.svelte'
 import PaperSizeDialog from '../src/web-svelte/PaperSizeDialog.svelte'
 import LengthInput from '../src/web-svelte/LengthInput.svelte'
 import Ruler from '../src/web-svelte/Ruler.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { IndentAttrs } from '../src/renderer/ruler-model'
 import { setMeasurementUnit } from '../src/renderer/units'
 

@@ -2,7 +2,7 @@
 import { afterEach, expect, vi } from 'vitest'
 import { flushSync, mount, unmount, type Component } from 'svelte'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
-import { createComponentProps } from '../../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { DocumentController } from '../../src/renderer/document-controller.svelte'
 import { testHost } from './docs-host'
 

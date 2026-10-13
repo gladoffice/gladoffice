@@ -14,7 +14,7 @@ import { setMeasurementUnit } from '../src/renderer/units'
 import FontDialog from '../src/web-svelte/FontDialog.svelte'
 import ParagraphDialog from '../src/web-svelte/ParagraphDialog.svelte'
 import Dropdown from '../src/web-svelte/DialogDropdown.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte format dialogs must not load React')

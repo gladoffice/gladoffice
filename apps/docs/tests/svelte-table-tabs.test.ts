@@ -16,7 +16,7 @@ import {
   CELL_ALIGN_GRID,
   CELL_TEXT_DIRECTIONS,
 } from '../src/renderer/table-ribbon-model'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { setMeasurementUnit } from '../src/renderer/units'
 import Design from '../src/web-svelte/TableDesign.svelte'
 import Layout from '../src/web-svelte/TableLayout.svelte'

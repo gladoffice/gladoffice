@@ -8,7 +8,7 @@ import View from '../src/web-svelte/View.svelte'
 import StatusBar from '../src/web-svelte/StatusBar.svelte'
 import Zoom from '../src/web-svelte/Zoom.svelte'
 import WordCount from '../src/web-svelte/WordCount.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 
 vi.mock('react', () => {
   throw new Error('Svelte view controls must not load React')

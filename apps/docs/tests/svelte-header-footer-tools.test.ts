@@ -5,7 +5,7 @@ import { LANGS } from '@gladoffice/i18n'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { mountHfEditor } from '@gladoffice/docs-core/editor/hf-editor'
 import Tools from '../src/web-svelte/HeaderFooterTools.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import type { HeaderFooterToolsProps } from '../src/renderer/header-footer-ui'
 
 vi.mock('react', () => {

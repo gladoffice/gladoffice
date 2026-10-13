@@ -24,7 +24,7 @@ import { setMeasurementUnit } from '../src/renderer/units'
 import Design from '../src/web-svelte/Design.svelte'
 import Layout from '../src/web-svelte/Layout.svelte'
 import Palette from '../src/web-svelte/RibbonColorPalette.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 vi.mock('react', () => {
   throw new Error('Svelte Design and Layout must not load React')
 })

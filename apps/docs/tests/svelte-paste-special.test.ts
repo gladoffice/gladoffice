@@ -7,7 +7,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { ClipboardPayload } from '@gladoffice/docs-core/editor/paste-actions'
 import PasteSpecial from '../src/web-svelte/PasteSpecial.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { mockClipboard } from './helpers/clipboard'
 
 vi.mock('react', () => {

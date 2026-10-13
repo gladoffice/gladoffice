@@ -9,7 +9,7 @@ import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import TableCellsDialog from '../src/web-svelte/TableCellsDialog.svelte'
 import TablePropertiesDialog from '../src/web-svelte/TablePropertiesDialog.svelte'
-import { createComponentProps } from '../src/web-svelte/component-props.svelte'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { setMeasurementUnit } from '../src/renderer/units'
 import { createTableDialogSession } from '../src/renderer/table-dialog-session'
 

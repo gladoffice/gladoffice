@@ -120,3 +120,29 @@ it('PDF sidebar keeps the stored width while its frame has no layout width', asy
   expect(view.getByRole('separator')).toHaveAttribute('aria-valuenow', '200');
   expect(loadViewPreferences().sidebarWidth).toBe(200);
 });
+
+it('PDF sidebar resize subscribes to window resizes once, not on every width change', async () => {
+  await initI18n();
+  vi.stubGlobal('innerWidth', 1000);
+  useViewStore.setState({ sidebarWidth: 168 });
+  const add = vi.spyOn(window, 'addEventListener');
+  const resize = vi.fn(useViewStore.getState().setSidebarWidth);
+  function Resize() {
+    const width = useViewStore((state) => state.sidebarWidth);
+    return (
+      <SvelteFeature component={SidebarResize} props={{ lang: 'en', width, onResize: resize }} />
+    );
+  }
+  const view = render(<Resize />);
+  const divider = view.getByRole('separator');
+  const subscriptions = () => add.mock.calls.filter(([type]) => type === 'resize').length;
+  expect(subscriptions()).toBe(1);
+  resize.mockClear();
+  for (let i = 0; i < 5; i++) fireEvent.keyDown(divider, { key: 'ArrowRight' });
+  flushSync();
+  expect(useViewStore.getState().sidebarWidth).toBe(218);
+  expect(subscriptions()).toBe(1);
+  // each key press reports its width once; nothing echoes it back
+  expect(resize).toHaveBeenCalledTimes(5);
+  add.mockRestore();
+});
