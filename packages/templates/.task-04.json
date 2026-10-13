@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20757-ebru-tulip-wrap.webp": {
+      "kind": "pattern",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Create a square 1080x1080 artwork for Turkish ebru gift wrapping paper. Genuine handmade wet-paper marbling appearance: long feather-combed streams, twisting pigment curls and a few small red Turkish tulip blossoms formed within the marbling. Top-down flat printed sheet, entirely covered edge to edge. Dense rich indigo #223d9a owns about 55 percent, vermilion #cc432f accents, saffron #e2a626 thin veins, pale cool blue #deedf0 small channels. Diffuse daylight, matte printing texture, tactile pigment edges, bold flowing rhythm. Center will be covered by a large calm editable rectangular label, so concentrate the finest tulip details near left and right edges and bottom corners. Do not draw the label. No words, letters, numbers, branding, watermark, people, photograph or 3D mockup.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-13",
+      "description": "Indigo ebru-inspired marbling with vermilion tulips and saffron veins.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 388106
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "quote-ebru-marbling-yol-sozu-g1220": "quote-local1000-ebru-marbling-yol-sozu-g20757"
+    }
+  }
+}
