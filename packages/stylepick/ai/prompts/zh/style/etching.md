@@ -25,4 +25,4 @@ tier: full
 `Fine-line etching of {subject} with dense parallel hatching and stippling, vintage scientific-illustration precision, warm black ink on off-white paper. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-插图必须是生成的位图;这么细的排线用 SVG 不现实。底色用奶白纸色，正文用暖黑，配古典衬线。细线和宽页边能呼应老图版的感觉。
+插图必须是生成的位图；这么细的排线用 SVG 不现实。底色用奶白纸色，正文用暖黑，配古典衬线。细线和宽页边能呼应老图版的感觉。

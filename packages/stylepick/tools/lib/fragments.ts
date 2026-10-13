@@ -67,7 +67,7 @@ export function loadFragments(root: string): Map<string, Fragment> {
 				try {
 					f = parseFragment(readFileSync(join(dir, dim, file), 'utf8'), lang);
 				} catch (e) {
-					throw new Error(`${lang}/${dim}/${file}: ${(e as Error).message}`);
+					throw new Error(`${lang}/${dim}/${file}: ${(e as Error).message}`, { cause: e });
 				}
 				out.set(`${lang}/${dim}/${file.replace(/\.md$/, '')}`, f);
 			}

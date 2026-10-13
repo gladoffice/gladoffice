@@ -8,7 +8,7 @@ import {
 	encodeProfile
 } from '../../src/design/core/profile';
 import { play } from '../../src/design/core/session';
-import { simulate } from '../helpers/simulate';
+import { simulate } from '../../tools/lib/simulate';
 import { loadFragments, lookupFrom } from '../../tools/lib/fragments';
 import { ROOT } from '../../tools/lib/data';
 

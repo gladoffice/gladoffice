@@ -3,8 +3,8 @@
  * references, stimulus plan ↔ catalogue, fragment pairs. Fragment content checks
  * (headings, lengths) grow with the fragments in M2.
  */
-import { existsSync, readdirSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { iso31661 } from 'iso-3166';
 import { readJson, type RecipeEntry } from './data';
 import { checkFragment, loadFragments } from './fragments';

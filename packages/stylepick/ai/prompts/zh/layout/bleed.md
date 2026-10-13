@@ -2,7 +2,7 @@
 id: bleed
 dimension: layout
 name: "满版出血"
-summary: "插图铺满画面;文字落在它安静的一侧。"
+summary: "插图铺满画面；文字落在它安静的一侧。"
 ---
 
 ## 怎么用

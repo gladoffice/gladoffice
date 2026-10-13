@@ -25,4 +25,4 @@ tier: full
 `Naive doodle art of {subject} drawn with markers on plain paper: wobbly lines, imperfect perspective, scribbled fills, a few small doodled stars and squiggles around the subject, joyful and loose like a sketchbook page. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-可以用 SVG 画：一种马克笔线宽，路径略带抖动(用固定种子，不要每次加载都变),圆头，三四种颜色，少于 50 条路径。渲染后按 SVG 质检清单检查;看起来生硬或凌乱就改用生成的位图。配手写展示字和抖动的边框(rough.js)。
+可以用 SVG 画：一种马克笔线宽，路径略带抖动（用固定种子，不要每次加载都变），圆头，三四种颜色，少于 50 条路径。渲染后按 SVG 质检清单检查；看起来生硬或凌乱就改用生成的位图。配手写展示字和抖动的边框（rough.js）。

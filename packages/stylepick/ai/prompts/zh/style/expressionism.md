@@ -25,4 +25,4 @@ tier: full
 `Expressionist painting of {subject}: distorted angular forms, jarring emotional colours, raw anxious brushwork, tilted perspective, dark dragged contours. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-图像必须是生成的位图。版面里用厚重、略不规则的展示字，从画里取大块强色，偶尔(每页一次)让分节边缘倾斜。正文放在平静、高对比的面板上。
+图像必须是生成的位图。版面里用厚重、略不规则的展示字，从画里取大块强色，偶尔（每页一次）让分节边缘倾斜。正文放在平静、高对比的面板上。

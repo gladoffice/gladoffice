@@ -1,0 +1,94 @@
+/* byeskills design tokens. Generated from profile.json; do not edit by hand. */
+:root {
+	--bd-ground: #121417;
+	--bd-panel: #1F252B;
+	--bd-ink: #F0EEE9;
+	--bd-ink-2: #84827F;
+	--bd-accent: #326E5D;
+	--bd-accent-2: #B9C2C9;
+	--bd-success: #419547;
+	--bd-warning: #AC7300;
+	--bd-error: #C95C57;
+	--bd-info: #3284D0;
+	--bd-chart-1: #1F7A63;
+	--bd-chart-2: #67AFD4;
+	--bd-chart-3: #6A5F98;
+	--bd-chart-4: #D18DAA;
+	--bd-chart-5: #915935;
+	--bd-chart-6: #A5AB67;
+	--bd-seq-1: #D5EFE6;
+	--bd-seq-2: #A7D2C4;
+	--bd-seq-3: #79B6A3;
+	--bd-seq-4: #479B83;
+	--bd-seq-5: #007F65;
+	--bd-seq-6: #005E4B;
+	--bd-seq-7: #004032;
+	--bd-div-1: #005543;
+	--bd-div-2: #2B826C;
+	--bd-div-3: #82B0A1;
+	--bd-div-4: #E2EAE7;
+	--bd-div-5: #C097A8;
+	--bd-div-6: #9A5B77;
+	--bd-div-7: #6B314C;
+	--bd-font-display: "Schibsted Grotesk", "Source Han Sans SC Heavy", sans-serif;
+	--bd-font-body: "Hanken Grotesk", "Source Han Sans SC", sans-serif;
+	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
+	--bd-scale: 1.367;
+	--bd-text-sm: 11.7px;
+	--bd-text-base: 16px;
+	--bd-text-lg: 21.9px;
+	--bd-text-xl: 29.9px;
+	--bd-text-2xl: 40.9px;
+	--bd-text-3xl: 55.9px;
+	--bd-text-4xl: 76.4px;
+	--bd-space: 1;
+	--bd-space-1: 4px;
+	--bd-space-2: 8px;
+	--bd-space-3: 12px;
+	--bd-space-4: 16px;
+	--bd-space-5: 24px;
+	--bd-space-6: 32px;
+	--bd-space-7: 48px;
+	--bd-space-8: 64px;
+	--bd-radius: 0;
+	--bd-radius-control: 0;
+	--bd-border: 1px solid var(--bd-ink);
+	--bd-shadow: none;
+	--bd-surface: none;
+	--bd-motion-duration: 600ms;
+	--bd-motion-easing: cubic-bezier(0.16, 1, 0.3, 1);
+	--bd-image: none;
+	--bd-image-filter: none;
+}
+
+@media (prefers-color-scheme: light) {
+	:root:not([data-theme="dark"]) {
+		--bd-ground: #F0F7F4;
+		--bd-panel: #E0EBE7;
+		--bd-ink: #111E1A;
+		--bd-ink-2: #606C68;
+		--bd-accent: #326E5D;
+		--bd-accent-2: #858D94;
+		--bd-success: #298032;
+		--bd-warning: #996600;
+		--bd-error: #B84D49;
+		--bd-info: #1B72BC;
+	}
+}
+
+:root[data-theme="light"] {
+	--bd-ground: #F0F7F4;
+	--bd-panel: #E0EBE7;
+	--bd-ink: #111E1A;
+	--bd-ink-2: #606C68;
+	--bd-accent: #326E5D;
+	--bd-accent-2: #858D94;
+	--bd-success: #298032;
+	--bd-warning: #996600;
+	--bd-error: #B84D49;
+	--bd-info: #1B72BC;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	:root { --bd-motion-duration: 0.01ms; }
+}

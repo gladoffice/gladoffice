@@ -25,4 +25,4 @@ tier: full
 `Chinese shadow-puppetry scene of {subject}: translucent dyed-leather props with intricate punched patterns and visible joints, backlit through a warm glowing screen, coloured translucent fills, dark surround. No text, no seals, no logos, no people, no faces.`
 
 ## 代码实现提示
-插图必须是生成的位图。底色用很深的暖色，图片背后加一点暖光(这里可以用克制的径向渐变),琥珀和红作点缀，标题配书法感或古典的展示字。界面元素保持扁平，不加阴影。
+插图必须是生成的位图。底色用很深的暖色，图片背后加一点暖光（这里可以用克制的径向渐变），琥珀和红作点缀，标题配书法感或古典的展示字。界面元素保持扁平，不加阴影。

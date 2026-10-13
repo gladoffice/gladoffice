@@ -25,4 +25,4 @@ tier: full
 `Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是位图。界面里用纯黑和米白，剪下来的色块用 transform: rotate(-1deg) 稍稍转一下，再叠一层碳粉斑点位图。适合打字机字体或窄体怪诞无衬线;点缀最多一种红。
+图像必须是位图。界面里用纯黑和米白，剪下来的色块用 transform: rotate(-1deg) 稍稍转一下，再叠一层碳粉斑点位图。适合打字机字体或窄体怪诞无衬线；点缀最多一种红。

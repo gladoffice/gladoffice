@@ -2,7 +2,7 @@
 id: editorial
 dimension: layout
 name: "编辑式不对称"
-summary: "巨大标题占据大半版面;插图较小、偏离网格并与标题重叠。"
+summary: "巨大标题占据大半版面；插图较小、偏离网格并与标题重叠。"
 ---
 
 ## 怎么用

@@ -25,4 +25,4 @@ tier: full
 `Baroque tenebrist oil painting of {subject}: a hard spotlight from one side, deep black background, rich crimson and gold, smooth glazed surfaces, theatrical drama. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-图像必须是生成的位图。底色用近黑的暖色(这里允许纯黑),正文用羊皮纸色，深红和少量金属金只用于线条和标题。配高对比衬线;其余一切保持安静、深沉。
+图像必须是生成的位图。底色用近黑的暖色（这里允许纯黑），正文用羊皮纸色，深红和少量金属金只用于线条和标题。配高对比衬线；其余一切保持安静、深沉。

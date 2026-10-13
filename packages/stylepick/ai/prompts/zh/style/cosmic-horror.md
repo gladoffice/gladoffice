@@ -25,4 +25,4 @@ tier: full
 `Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。配近黑的墨绿底、苍白骨色正文，病态的绿作唯一点缀。窄体或高对比衬线的展示字都合适;动效要慢或干脆不要。
+图像必须是生成的位图。配近黑的墨绿底、苍白骨色正文，病态的绿作唯一点缀。窄体或高对比衬线的展示字都合适；动效要慢或干脆不要。

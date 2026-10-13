@@ -71,7 +71,13 @@ export interface CompilerStrings {
 	stackLead: string;
 	nothingChosen: string;
 	mix: (a: string, b: string) => string;
-	poles: string;
+	poles: (x: string) => string;
+	layoutDensity: (layout: string, density: string) => string;
+	/** Ends a bold lead-in name; separates sentences. */
+	stop: string;
+	space: string;
+	avoidLabel: string;
+	score: (v: string) => string;
 	join: string;
 	clauseJoin: string;
 	end: string;
@@ -175,7 +181,12 @@ export const STRINGS: Record<Lang, CompilerStrings> = {
 		stackLead: 'Build with this stack:',
 		nothingChosen: 'not chosen',
 		mix: (a, b) => `${a}, with a little ${b}`,
-		poles: 'Overall',
+		poles: (x) => `overall ${x}`,
+		layoutDensity: (l, d) => `${l} layout, ${d.toLowerCase()} density`,
+		stop: '.',
+		space: ' ',
+		avoidLabel: 'Avoid: ',
+		score: (v) => ` (${v}): `,
 		join: '; ',
 		clauseJoin: ', ',
 		end: '.'
@@ -207,7 +218,7 @@ export const STRINGS: Record<Lang, CompilerStrings> = {
 			'图像必须使用所选风格的媒介和画法。只有风格本身是摄影时才用照片；不要因为是商业项目就转向写实、职业感的图像。',
 		svgAllowed: '这个风格可以用 SVG 插图，但每张 SVG 都必须通过下面的检查：',
 		svgDefault: '不要用 SVG 画插图，改用所选风格的位图图像。',
-		imagePrompt: '生图提示词模板(把 {subject} 换成题材):',
+		imagePrompt: '生图提示词模板（把 {subject} 换成题材）：',
 		defaultMode: (mode) => `默认模式：${mode === 'light' ? '浅色' : '深色'}。两套都要做。`,
 		lightSet: '浅色',
 		darkSet: '深色',
@@ -239,22 +250,22 @@ export const STRINGS: Record<Lang, CompilerStrings> = {
 		body: '正文',
 		mono: '只用于代码和数据',
 		cjk: '中文搭配',
-		scale: (r) => `字号阶梯(基准 16 px,比例 ${r}):`,
+		scale: (r) => `字号阶梯（基准 16 px，比例 ${r}）：`,
 		secondaryVoice: (name) => `可以在一个辅助角色上带一点${name}。`,
-		spacing: '间距阶梯(px):',
+		spacing: '间距阶梯（px）：',
 		dials: (v, d, e) =>
-			`调节项：变化度 ${v}/10,密度 ${d}/10,能量 ${e}/10。直接用这些值，不要重新推断。`,
+			`调节项：变化度 ${v}/10，密度 ${d}/10，能量 ${e}/10。直接用这些值，不要重新推断。`,
 		signature: (name, card) => `招牌技法：${name}。卡片：https://byeskills.com/zh/design/${card}`,
 		showcaseCard: '展示级网站的完整做法：https://byeskills.com/zh/design/showcase-site',
 		recipes: '推荐效果：',
-		reducedMotion: '开启减少动态效果时只保留透明度变化;招牌元素改为设计过的静态画面。',
+		reducedMotion: '开启减少动态效果时只保留透明度变化；招牌元素改为设计过的静态画面。',
 		industryLead: '先知道惯例，再决定哪些保留、哪些打破。',
 		must: '必须',
 		defaults: '默认倾向',
 		defaultsLead: '与上面所选风格冲突时，一律以所选风格为准。',
 		excluded: '无论什么风格都不做：',
-		colorBanNote: '(不适用于上面选定的颜色)',
-		refsLead: '参考图只用于理解画法、质感和用色，不要照搬其中的题材(茶壶、小屋等)。',
+		colorBanNote: '（不适用于上面选定的颜色）',
+		refsLead: '参考图只用于理解画法、质感和用色，不要照搬其中的题材（茶壶、小屋等）。',
 		freeLead: (dims) => `用户对这些没有偏好：${dims}。由你按项目决定，但要和以上保持一致。`,
 		noNote: '无。',
 		dimNames: {
@@ -271,8 +282,13 @@ export const STRINGS: Record<Lang, CompilerStrings> = {
 		stackLead: '用这个技术栈实现：',
 		nothingChosen: '未选',
 		mix: (a, b) => `以${a}为主，可以带一点${b}`,
-		poles: '整体',
-		join: ';',
+		poles: (x) => `整体${x}`,
+		layoutDensity: (l, d) => `${l}版式、${d}密度`,
+		stop: '。',
+		space: '',
+		avoidLabel: '避免：',
+		score: (v) => `（${v}）：`,
+		join: '；',
 		clauseJoin: '、',
 		end: '。'
 	},
@@ -299,7 +315,7 @@ export const STRINGS: Record<Lang, CompilerStrings> = {
 		chosenByUser:
 			'L’utilisateur a choisi ce style lui-même. Ne choisissez pas un autre univers visuel et ne le réécrivez pas selon vos goûts.',
 		accent: (name) => `Style d’appoint : ${name}`,
-		accentLead: 'N’empruntez au style d’appoint que ceci :',
+		accentLead: 'N’empruntez au style d’appoint que ceci\u00a0:',
 		mediumRule:
 			'Les images doivent utiliser le médium et la technique du style choisi. N’utilisez des photos que si le style est lui-même photographique ; ne glissez pas vers une imagerie réaliste et institutionnelle parce que le projet est commercial.',
 		svgAllowed:
@@ -383,7 +399,12 @@ export const STRINGS: Record<Lang, CompilerStrings> = {
 		stackLead: 'Réalisez-le avec cette stack :',
 		nothingChosen: 'non choisi',
 		mix: (a, b) => `${a}, avec une touche de ${b}`,
-		poles: 'Dans l’ensemble',
+		poles: (x) => `dans l’ensemble ${x}`,
+		layoutDensity: (l, d) => `${l} (mise en page), ${d} (densité)`,
+		stop: '.',
+		space: ' ',
+		avoidLabel: 'À éviter\u00a0: ',
+		score: (v) => ` (${v})\u00a0: `,
 		join: ' ; ',
 		clauseJoin: ', ',
 		end: '.'

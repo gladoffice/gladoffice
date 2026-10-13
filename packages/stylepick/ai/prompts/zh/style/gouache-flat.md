@@ -25,4 +25,4 @@ tier: full
 `Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-插图最好是生成的位图，保留笔触;简单的装饰形状可以用 SVG,但要保持平涂、哑光、同样四种颜色。底色用暖纸色，正文用最深的颜料色。
+插图最好是生成的位图，保留笔触；简单的装饰形状可以用 SVG，但要保持平涂、哑光、同样四种颜色。底色用暖纸色，正文用最深的颜料色。

@@ -25,4 +25,4 @@ tier: full
 `Surrealist painting of {subject}: impossible juxtapositions, floating or melting objects, long sharp shadows across an empty plain, smooth precise rendering, clear low light and a deep blue-to-gold sky. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-图像必须是生成的位图。版面从容、大量留白，配安静的衬线，配色从天空里取。界面动效保持静止;怪异感交给图片。
+图像必须是生成的位图。版面从容、大量留白，配安静的衬线，配色从天空里取。界面动效保持静止；怪异感交给图片。

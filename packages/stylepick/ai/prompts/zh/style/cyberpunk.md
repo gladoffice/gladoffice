@@ -25,4 +25,4 @@ tier: full
 `Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。这里允许近黑底上的霓虹和发光：配很深的蓝底、白色正文，发光只用于标题和一处强调。配窄体科技感展示字;等宽字体只用于数据。
+图像必须是生成的位图。这里允许近黑底上的霓虹和发光：配很深的蓝底、白色正文，发光只用于标题和一处强调。配窄体科技感展示字；等宽字体只用于数据。

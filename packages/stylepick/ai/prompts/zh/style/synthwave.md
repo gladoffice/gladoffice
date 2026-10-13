@@ -25,4 +25,4 @@ tier: full
 `Synthwave scene of {subject}: neon magenta and cyan rim light, chrome surfaces, a laser grid horizon, a striped sunset, deep violet night sky, faint scanlines. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像应是生成的位图;网格和条纹太阳可以用 CSS 渐变。这里允许发光和近黑底上的霓虹：正文在暗底上用白色，发光只用于标题或主视觉元素。
+图像应是生成的位图；网格和条纹太阳可以用 CSS 渐变。这里允许发光和近黑底上的霓虹：正文在暗底上用白色，发光只用于标题或主视觉元素。

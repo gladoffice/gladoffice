@@ -25,4 +25,4 @@ tier: full
 `Mixed-media collage of {subject} made of torn coloured paper, cut halftone magazine scraps with no readable text, gouache marks and strips of masking tape, pieces layered at slight angles, analog texture on plain card. No text, no letters, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。版面里用旋转 1 到 2 度的色块、撕边蒙版(用位图做 mask-image)和一条胶带图片来呼应拼贴。正文放在干净、不旋转的面板上，保证可读。
+图像必须是生成的位图。版面里用旋转 1 到 2 度的色块、撕边蒙版（用位图做 mask-image）和一条胶带图片来呼应拼贴。正文放在干净、不旋转的面板上，保证可读。

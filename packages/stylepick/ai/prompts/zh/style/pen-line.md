@@ -25,4 +25,4 @@ tier: full
 `Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-主插图应是生成的位图。小的线描插图可以用 SVG,但要稀疏：一种线宽、圆头，只用墨色，少于 40 条路径，渲染后按 SVG 质检清单检查。底色用暖白，正文用近黑墨色。
+主插图应是生成的位图。小的线描插图可以用 SVG，但要稀疏：一种线宽、圆头，只用墨色，少于 40 条路径，渲染后按 SVG 质检清单检查。底色用暖白，正文用近黑墨色。

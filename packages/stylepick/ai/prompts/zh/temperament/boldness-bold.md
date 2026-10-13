@@ -2,7 +2,7 @@
 id: boldness-bold
 dimension: temperament
 name: "大胆"
-summary: "自信、直接、有力量;有立场。"
+summary: "自信、直接、有力量；有立场。"
 ---
 
 ## 语气与光线

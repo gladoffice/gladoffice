@@ -25,4 +25,4 @@ tier: full
 `Chinese gongbi fine-brush painting of {subject} on silk: precise ink outlines, layered mineral colours with delicate gradations, careful realistic detail, muted warm silk ground, generous empty space. No seals, no calligraphy, no text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图。底色用暖绢色，正文用深墨棕，朱砂作点缀。中文配宋体或楷体，拉丁文字配精致衬线;边框用极细线，装饰尽量少。
+图像必须是生成的位图。底色用暖绢色，正文用深墨棕，朱砂作点缀。中文配宋体或楷体，拉丁文字配精致衬线；边框用极细线，装饰尽量少。

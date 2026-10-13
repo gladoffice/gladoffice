@@ -25,4 +25,4 @@ tier: full
 `Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
 
 ## 代码实现提示
-图像必须是生成的位图。配深蓝灰底、浅灰正文，暖色点缀少用。细长或窄体的展示字和略微倾斜的元素都合适;正文保持端正。
+图像必须是生成的位图。配深蓝灰底、浅灰正文，暖色点缀少用。细长或窄体的展示字和略微倾斜的元素都合适；正文保持端正。

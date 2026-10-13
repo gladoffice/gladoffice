@@ -25,4 +25,4 @@ tier: full
 `Film noir still of {subject}: high-contrast black and white, hard low-key light, slatted window-blind shadows, smoky night haze, wet glossy surfaces, film grain, slight dutch angle. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是位图。配黑底(这里允许纯黑)、米白正文和窄的高对比衬线或窄体无衬线。百叶窗影子可以用 CSS repeating-linear-gradient 叠在主图上。
+图像必须是位图。配黑底（这里允许纯黑）、米白正文和窄的高对比衬线或窄体无衬线。百叶窗影子可以用 CSS repeating-linear-gradient 叠在主图上。

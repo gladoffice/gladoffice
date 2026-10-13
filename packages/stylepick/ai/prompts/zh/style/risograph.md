@@ -25,4 +25,4 @@ tier: full
 `Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-生成的位图最能保留颗粒。在界面里，用 mix-blend-mode: multiply 叠在平面形上模拟叠印，把一层偏移 1 到 2 px 模拟错版，再叠一层淡淡的颗粒位图。只用这几种墨;正文用深墨色，不用纯黑。
+生成的位图最能保留颗粒。在界面里，用 mix-blend-mode: multiply 叠在平面形上模拟叠印，把一层偏移 1 到 2 px 模拟错版，再叠一层淡淡的颗粒位图。只用这几种墨；正文用深墨色，不用纯黑。

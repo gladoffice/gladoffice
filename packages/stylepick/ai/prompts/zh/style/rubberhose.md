@@ -25,4 +25,4 @@ tier: full
 `1930s rubber-hose cartoon of {subject}: objects with bendy noodle limbs and pie-cut eyes, round even ink lines, squash and stretch, black-and-white film grain, soft vignette. No text, no logos, no copyrighted characters, no people, no human faces.`
 
 ## 代码实现提示
-图像应是生成的位图，保留胶片质感。小线描插图可以用 SVG,一种圆头线宽、灰色填充，少于 40 条路径，渲染后检查。配有弹性、圆润的展示字和轻柔的弹簧动效。
+图像应是生成的位图，保留胶片质感。小线描插图可以用 SVG，一种圆头线宽、灰色填充，少于 40 条路径，渲染后检查。配有弹性、圆润的展示字和轻柔的弹簧动效。

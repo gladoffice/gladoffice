@@ -25,4 +25,4 @@ tier: full
 `Kidcore scene of {subject}: primary-colour plastic toys and blocks, crayon scribbles, star stickers, rainbow stripes, bright 1990s childhood energy, one clear main object. No text, no logos, no brands, no people, no faces.`
 
 ## 代码实现提示
-小插图适合 SVG:敦实圆润的形、三原色平涂，少于 40 个形状，渲染后检查。配白底、敦实圆润的字体和明亮的按钮;emoji 只能当装饰，旁边要有文字标签。
+小插图适合 SVG：敦实圆润的形、三原色平涂，少于 40 个形状，渲染后检查。配白底、敦实圆润的字体和明亮的按钮；emoji 只能当装饰，旁边要有文字标签。

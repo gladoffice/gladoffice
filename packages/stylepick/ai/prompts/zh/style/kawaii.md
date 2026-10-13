@@ -25,4 +25,4 @@ tier: full
 `Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
 
 ## 代码实现提示
-很适合 SVG:圆润的形、粉彩平涂、同色系细描边，少于 40 个形状，渲染后按 SVG 质检清单检查。配胶囊按钮、圆润展示字和柔和的短阴影。如果用 emoji 当图标，一定要配文字标签。
+很适合 SVG：圆润的形、粉彩平涂、同色系细描边，少于 40 个形状，渲染后按 SVG 质检清单检查。配胶囊按钮、圆润展示字和柔和的短阴影。如果用 emoji 当图标，一定要配文字标签。

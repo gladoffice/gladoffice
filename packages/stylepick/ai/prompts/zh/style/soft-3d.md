@@ -25,4 +25,4 @@ tier: full
 `Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像必须是生成的位图(或真实的 3D 渲染);不要用 CSS 假装体积。配浅粉彩底色、深紫灰正文、圆润字体和胶囊形组件，阴影柔而短。
+图像必须是生成的位图（或真实的 3D 渲染）；不要用 CSS 假装体积。配浅粉彩底色、深紫灰正文、圆润字体和胶囊形组件，阴影柔而短。

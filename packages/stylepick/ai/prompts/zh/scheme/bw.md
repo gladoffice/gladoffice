@@ -2,7 +2,7 @@
 id: bw
 dimension: scheme
 name: "黑白"
-summary: "没有色相;层次只靠灰度和网点密度。"
+summary: "没有色相；层次只靠灰度和网点密度。"
 ---
 
 ## 怎么用

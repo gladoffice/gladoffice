@@ -25,4 +25,4 @@ tier: full
 `Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像应是生成的位图;网格地面和渐变天空可以用 CSS。这个风格允许渐变和渐变文字。配深紫底、粉彩点缀和宽体展示字;正文保持朴素可读。
+图像应是生成的位图；网格地面和渐变天空可以用 CSS。这个风格允许渐变和渐变文字。配深紫底、粉彩点缀和宽体展示字；正文保持朴素可读。

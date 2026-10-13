@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## 做法
-用刻掉什么、留下什么来想画面。大块面要么是实黑，要么是纸白;质感来自顺着形体走的平行刀痕，比如天空的放射线、屋顶的木纹。边缘略不规则，像刀留下的。只用黑加最多一种专色，专色是第二块版，不一定完全对准。
+用刻掉什么、留下什么来想画面。大块面要么是实黑，要么是纸白；质感来自顺着形体走的平行刀痕，比如天空的放射线、屋顶的木纹。边缘略不规则，像刀留下的。只用黑加最多一种专色，专色是第二块版，不一定完全对准。
 
 ## 质感与构图
 上墨不均：有些黑里带白点，那是纸没吃到墨。形要大而好认，用刻进黑里的白线分开不同的形。轮廓在天空前要强。左边留一大块没刻或浅刻的区域放文字。
@@ -25,4 +25,4 @@ tier: full
 `Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-插图必须是生成的位图;刀刻质感做成干净的 SVG 就没了。底色用纸色，正文用黑，专色作唯一点缀。标题适合粗衬线或窄体字。
+插图必须是生成的位图；刀刻质感做成干净的 SVG 就没了。底色用纸色，正文用黑，专色作唯一点缀。标题适合粗衬线或窄体字。

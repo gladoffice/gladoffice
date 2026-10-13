@@ -25,4 +25,4 @@ tier: full
 `Digital glitch art of {subject}: RGB channel splits, horizontal pixel sorting, datamosh blocks and fine scanlines over a recognisable image, dark background, a few calm undistorted bands. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-主图用生成的位图。小效果可以用 CSS:把文字复制两层，青和品红各偏移 2 px,用 mix-blend-mode: screen。默认不要做闪烁动画，并尊重减少动态效果设置。等宽字体只用于数据，不当装饰。
+主图用生成的位图。小效果可以用 CSS：把文字复制两层，青和品红各偏移 2 px，用 mix-blend-mode: screen。默认不要做闪烁动画，并尊重减少动态效果设置。等宽字体只用于数据，不当装饰。

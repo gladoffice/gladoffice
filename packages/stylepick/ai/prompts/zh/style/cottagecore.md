@@ -25,4 +25,4 @@ tier: full
 `Cottagecore scene of {subject}: wildflowers, linen and worn wood, a sunlit country kitchen or cottage garden, handmade bread and earthenware, soft warm golden light, faded colours. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-图像可以是这种情绪的生成绘画或照片。配暖奶油底(所选风格可以用)、深棕正文、灰玫瑰和鼠尾草绿点缀，以及温柔的衬线或手写展示字。
+图像可以是这种情绪的生成绘画或照片。配暖奶油底（所选风格可以用）、深棕正文、灰玫瑰和鼠尾草绿点缀，以及温柔的衬线或手写展示字。

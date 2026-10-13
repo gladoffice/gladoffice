@@ -25,4 +25,4 @@ tier: full
 `Art Nouveau illustration of {subject} with flowing organic whiplash lines, an ornamental floral frame, muted gold, sage and dusty rose, decorative flatness with fine outlines. No text, no letters, no monograms, no logos, no people, no faces.`
 
 ## 代码实现提示
-主图应是生成的位图。边框和分隔线可以用 SVG,一种线宽、配色平涂，渲染后检查，少于 60 条路径。配那个年代风格的优雅展示字，金属金只用于线条和标题。
+主图应是生成的位图。边框和分隔线可以用 SVG，一种线宽、配色平涂，渲染后检查，少于 60 条路径。配那个年代风格的优雅展示字，金属金只用于线条和标题。

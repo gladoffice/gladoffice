@@ -25,4 +25,4 @@ tier: full
 `Bold-outline cartoon illustration of {subject} with thick even black outlines, flat bright fills, simple one-step cel shading, clear-line clarity and rounded friendly shapes. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-这个风格适合 SVG:一种描边宽度(在 1440 宽的画面上约 4 px)、圆角连接、只用页面配色的平涂，每张插图不超过 40 个形状，渲染后按 SVG 质检清单检查。配圆润或敦实的展示字，按钮用同样粗的边框。
+这个风格适合 SVG：一种描边宽度（在 1440 宽的画面上约 4 px）、圆角连接、只用页面配色的平涂，每张插图不超过 40 个形状，渲染后按 SVG 质检清单检查。配圆润或敦实的展示字，按钮用同样粗的边框。

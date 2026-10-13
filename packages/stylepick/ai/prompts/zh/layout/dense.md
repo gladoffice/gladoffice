@@ -2,7 +2,7 @@
 id: dense
 dimension: layout
 name: "信息密集"
-summary: "导航和列表占主体;图片只是一个小块。"
+summary: "导航和列表占主体；图片只是一个小块。"
 ---
 
 ## 怎么用

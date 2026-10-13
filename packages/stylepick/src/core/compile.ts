@@ -166,6 +166,11 @@ const DENSE_STYLES = [
 	'mcbling'
 ];
 const FALLBACK_FONT: Record<'display' | 'body', string> = { display: 'serif', body: 'sans-serif' };
+// Generic family to end each stack with, by the Latin face it follows.
+const SERIF_FACES = ['Newsreader', 'Literata', 'Gloock', 'Zilla Slab', 'Shrikhand'];
+const SCRIPT_FACES = ['Caveat', 'Kaushan Script'];
+const genericOf = (face: string) =>
+	SERIF_FACES.includes(face) ? 'serif' : SCRIPT_FACES.includes(face) ? 'cursive' : 'sans-serif';
 
 const fmtHex = (hex: string) => {
 	const [l, c, h] = describeOklch(hex);
@@ -306,6 +311,13 @@ export function compile(input: CompileInput): Compiled {
 	const p = input.profile;
 	const lang = p.lang;
 	const S = STRINGS[lang];
+	// A bold name followed by its text: "**Name.** Body." / "**名称。**正文。"
+	const lead = (name: string, ...body: (string | null | undefined)[]) =>
+		`**${name}${S.stop}**${S.space}${body.filter(Boolean).join(S.space)}`.trimEnd();
+	const avoidOf = (f: Fragment | null | undefined) => {
+		const a = section(f, 'avoid');
+		return a ? `${S.avoidLabel}${a}` : null;
+	};
 	const F = input.fragments;
 	const origin = input.origin ?? 'https://byeskills.com';
 	const t = p.temperament;
@@ -342,14 +354,19 @@ export function compile(input: CompileInput): Compiled {
 		schemeId ? nameOf(F, lang, 'scheme', schemeId, lang === 'zh' ? scheme?.zh : scheme?.en) : '',
 		voice ? nameOf(F, lang, 'voice', voice.id, lang === 'zh' ? voice.name.zh : voice.name.en) : '',
 		p.layout.primary
-			? `${nameOf(F, lang, 'layout', p.layout.primary)}${S.clauseJoin}${nameOf(F, lang, 'density', p.layout.density)}`
+			? S.layoutDensity(
+					nameOf(F, lang, 'layout', p.layout.primary),
+					nameOf(F, lang, 'density', p.layout.density)
+				)
 			: '',
 		p.shape.primary ? nameOf(F, lang, 'shape', p.shape.primary) : '',
 		poles.length
-			? `${S.poles} ${poles
-					.slice(0, 2)
-					.map((x) => poleName(x.axis, x.v))
-					.join(S.clauseJoin)}`
+			? S.poles(
+					poles
+						.slice(0, 2)
+						.map((x) => poleName(x.axis, x.v).toLowerCase())
+						.join(S.clauseJoin)
+				)
 			: ''
 	].filter(Boolean);
 	const direction = parts.join(S.join) + S.end;
@@ -366,7 +383,7 @@ export function compile(input: CompileInput): Compiled {
 	for (const { axis, v } of poles) {
 		const frag = F(lang, 'temperament', `${axis}-${POLES[axis]![v < 0 ? 0 : 1]}`);
 		out.push(
-			`- **${poleName(axis, v)}** (${v > 0 ? '+' : ''}${v})${frag ? ': ' + [section(frag, 'tone'), section(frag, 'composition')].filter(Boolean).join(' ') : ''}`
+			`- **${poleName(axis, v)}**${S.score(`${v > 0 ? '+' : ''}${v}`)}${frag ? [section(frag, 'tone'), section(frag, 'composition')].filter(Boolean).join(S.space) : ''}`.trimEnd()
 		);
 	}
 
@@ -378,7 +395,7 @@ export function compile(input: CompileInput): Compiled {
 		for (const sec of styleFrag.sections.filter(
 			(x) => !['prompt', 'copyVoice', 'beyond'].includes(x.key)
 		))
-			out.push(`**${sec.heading}.** ${sec.body}`, '');
+			out.push(lead(sec.heading, sec.body), '');
 		const prompt = section(styleFrag, 'prompt');
 		if (prompt)
 			out.push(S.imagePrompt, '', prompt.startsWith('`') ? prompt : '`' + prompt + '`', '');
@@ -389,7 +406,7 @@ export function compile(input: CompileInput): Compiled {
 		out.push(
 			`### ${S.accent(s2Name)}`,
 			'',
-			`${S.accentLead} ${section(style2Frag, 'accent') ?? style2Data?.prompt ?? ''}`,
+			`${S.accentLead}${S.space}${section(style2Frag, 'accent') ?? style2Data?.prompt ?? ''}`,
 			''
 		);
 	}
@@ -422,16 +439,9 @@ export function compile(input: CompileInput): Compiled {
 	h2(S.sections.color);
 	const schemeFrag = schemeId ? F(lang, 'scheme', schemeId) : null;
 	if (schemeFrag)
-		out.push(
-			`**${schemeFrag.name}.** ${section(schemeFrag, 'howToUse') ?? ''} ${section(schemeFrag, 'avoid') ?? ''}`.trim(),
-			''
-		);
+		out.push(lead(schemeFrag.name, section(schemeFrag, 'howToUse'), avoidOf(schemeFrag)), '');
 	const toneFrag = p.color.tone ? F(lang, 'tone', p.color.tone) : null;
-	if (toneFrag)
-		out.push(
-			`**${toneFrag.name}.** ${section(toneFrag, 'howToUse') ?? ''} ${section(toneFrag, 'avoid') ?? ''}`.trim(),
-			''
-		);
+	if (toneFrag) out.push(lead(toneFrag.name, section(toneFrag, 'howToUse'), avoidOf(toneFrag)), '');
 	out.push(
 		S.defaultMode(p.color.mode),
 		'',
@@ -460,7 +470,7 @@ export function compile(input: CompileInput): Compiled {
 	for (const fin of p.color.finish) {
 		const ff = F(lang, 'finish', fin);
 		if (ff && fin !== 'matte')
-			out.push(`**${S.finishes}: ${ff.name}.** ${section(ff, 'howToUse') ?? ''}`, '');
+			out.push(lead(`${S.finishes}: ${ff.name}`, section(ff, 'howToUse')), '');
 	}
 	out.push(
 		`### ${S.semantic}`,
@@ -497,11 +507,7 @@ export function compile(input: CompileInput): Compiled {
 	h2(S.sections.type);
 	if (voice) {
 		const vf = F(lang, 'voice', voice.id);
-		if (vf)
-			out.push(
-				`**${vf.name}.** ${section(vf, 'howToUse') ?? ''} ${section(vf, 'avoid') ?? ''}`.trim(),
-				''
-			);
+		if (vf) out.push(lead(vf.name, section(vf, 'howToUse'), avoidOf(vf)), '');
 		out.push(
 			`- ${S.display}: ${voice.latin.display}`,
 			`- ${S.body}: ${voice.latin.body}`,
@@ -529,11 +535,7 @@ export function compile(input: CompileInput): Compiled {
 		['density', p.layout.density]
 	] as const) {
 		const lf = id ? F(lang, dim, id) : null;
-		if (lf)
-			out.push(
-				`**${lf.name}.** ${section(lf, 'howToUse') ?? ''} ${section(lf, 'avoid') ?? ''}`.trim(),
-				''
-			);
+		if (lf) out.push(lead(lf.name, section(lf, 'howToUse'), avoidOf(lf)), '');
 	}
 	out.push(
 		S.dials(p.dials.variance, p.dials.density, p.dials.energy),
@@ -545,11 +547,7 @@ export function compile(input: CompileInput): Compiled {
 	h2(S.sections.components);
 	if (p.shape.primary && shape) {
 		const sf = F(lang, 'shape', p.shape.primary);
-		if (sf)
-			out.push(
-				`**${sf.name}.** ${section(sf, 'howToUse') ?? ''} ${section(sf, 'avoid') ?? ''}`.trim(),
-				''
-			);
+		if (sf) out.push(lead(sf.name, section(sf, 'howToUse'), avoidOf(sf)), '');
 		out.push(
 			'```css',
 			`.card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }`,
@@ -562,11 +560,7 @@ export function compile(input: CompileInput): Compiled {
 	h2(S.sections.motion);
 	if (p.motion.primary && motion) {
 		const mf = F(lang, 'motion', p.motion.primary);
-		if (mf)
-			out.push(
-				`**${mf.name}.** ${section(mf, 'howToUse') ?? ''} ${section(mf, 'avoid') ?? ''}`.trim(),
-				''
-			);
+		if (mf) out.push(lead(mf.name, section(mf, 'howToUse'), avoidOf(mf)), '');
 		out.push(
 			`- duration: ${motion.duration}`,
 			`- easing: \`${motion.easing}\``,
@@ -580,8 +574,7 @@ export function compile(input: CompileInput): Compiled {
 			const tf = F(lang, 'motion', `signature-${p.motion.signatureTechnique}`);
 			if (tech) {
 				out.push(S.signature(tf?.name ?? tech.id, tech.card), S.showcaseCard, '');
-				if (tf)
-					out.push(`${section(tf, 'howToUse') ?? ''} ${section(tf, 'avoid') ?? ''}`.trim(), '');
+				if (tf) out.push([section(tf, 'howToUse'), avoidOf(tf)].filter(Boolean).join(S.space), '');
 				const recs = recommendRecipes(input.recipes ?? [], tech.id, t);
 				if (recs.length)
 					out.push(
@@ -616,7 +609,13 @@ export function compile(input: CompileInput): Compiled {
 	if (p.industry) {
 		const inf = F(lang, 'style', p.industry);
 		h2(S.sections.industry);
-		out.push(`**${styleName(F, lang, p.industry)}.** ${section(inf, 'how') ?? ''}`.trim(), '');
+		out.push(
+			lead(
+				styleName(F, lang, p.industry),
+				section(inf, 'how') ?? styleById.get(p.industry)?.prompt
+			),
+			''
+		);
 		const beyond = section(inf, 'beyond');
 		if (beyond) out.push(beyond, '');
 		out.push(S.industryLead);
@@ -690,15 +689,6 @@ export function compile(input: CompileInput): Compiled {
 	};
 	const bans = banList(lang);
 	out.push(...bans.map((b) => `- ${b}`), '');
-	const avoids = [
-		styleFrag,
-		voice ? F(lang, 'voice', voice.id) : null,
-		p.layout.primary ? F(lang, 'layout', p.layout.primary) : null,
-		p.shape.primary ? F(lang, 'shape', p.shape.primary) : null
-	]
-		.map((f) => (f ? section(f, 'avoid') : null))
-		.filter(Boolean) as string[];
-	if (avoids.length) out.push(...avoids.map((a) => `- ${a}`), '');
 	const excluded = (DATA.bans as unknown as { excludedI18n: Record<Lang, string[]> }).excludedI18n[
 		lang
 	];
@@ -810,7 +800,7 @@ function tokensCss(
 			: 'url(#bd-ink-map)';
 	const font = (role: 'display' | 'body') =>
 		voice
-			? `"${voice.latin[role]}", "${voice.cjk[role].replace(/[（(].*$/, '').trim()}", ${FALLBACK_FONT[role]}`
+			? `"${voice.latin[role]}", "${voice.cjk[role].replace(/[（(].*$/, '').trim()}", ${genericOf(voice.latin[role])}`
 			: FALLBACK_FONT[role];
 	const lines = [
 		'/* byeskills design tokens. Generated from profile.json; do not edit by hand. */',
@@ -943,11 +933,11 @@ function designMd(
 		`  text-secondary: ${q(L.ink2)}`,
 		'typography:',
 		'  display:',
-		`    fontFamily: ${q(voice ? `${voice.latin.display}, ${FALLBACK_FONT.display}` : FALLBACK_FONT.display)}`,
+		`    fontFamily: ${q(voice ? `${voice.latin.display}, ${genericOf(voice.latin.display)}` : FALLBACK_FONT.display)}`,
 		`    fontSize: ${q(`${scale.steps[6]![1]}px`)}`,
 		'    lineHeight: 1.05',
 		'  body:',
-		`    fontFamily: ${q(voice ? `${voice.latin.body}, ${FALLBACK_FONT.body}` : FALLBACK_FONT.body)}`,
+		`    fontFamily: ${q(voice ? `${voice.latin.body}, ${genericOf(voice.latin.body)}` : FALLBACK_FONT.body)}`,
 		'    fontSize: "16px"',
 		'    lineHeight: 1.55',
 		'rounded:',

@@ -25,4 +25,4 @@ tier: full
 `Oil painting of {subject} with thick impasto strokes, visible bristle marks and palette-knife ridges, rich layered colour, painterly light, canvas texture at the edges. No text, no logos, no people, no faces, no signature.`
 
 ## 代码实现提示
-插图必须是生成的位图。底色选暖色的画布色，正文用深蓝或赭褐，点缀用画里最强的两种颜色。图旁边不要放锐利的几何界面元素;稍重的边框和衬线或人文无衬线更合适。
+插图必须是生成的位图。底色选暖色的画布色，正文用深蓝或赭褐，点缀用画里最强的两种颜色。图旁边不要放锐利的几何界面元素；稍重的边框和衬线或人文无衬线更合适。

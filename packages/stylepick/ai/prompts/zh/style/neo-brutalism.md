@@ -25,4 +25,4 @@ tier: full
 `Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
 
 ## 代码实现提示
-直接用 CSS 和 SVG 做：border: 3px solid #111、box-shadow: 4px 4px 0 #111、平涂、不加或只加很小的圆角。插图用 SVG,少于 40 个形状，渲染后检查。配粗重的怪诞无衬线展示字，每个组件的偏移保持一致。
+直接用 CSS 和 SVG 做：border: 3px solid #111、box-shadow: 4px 4px 0 #111、平涂、不加或只加很小的圆角。插图用 SVG，少于 40 个形状，渲染后检查。配粗重的怪诞无衬线展示字，每个组件的偏移保持一致。
