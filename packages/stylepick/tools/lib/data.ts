@@ -1,10 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Lang } from '../../src/core/i18n';
 
-export interface Bilingual {
-	en: string;
-	zh: string;
-}
+/** One string per language in LANGS (src/core/i18n.ts). */
+export type Bilingual = Record<Lang, string>;
 
 export interface SourceRef {
 	repo: string;
