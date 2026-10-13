@@ -1347,7 +1347,18 @@ export const DocHardBreak = Node.create({
   },
   addKeyboardShortcuts() {
     return {
-      'Shift-Enter': () => this.editor.commands.insertContent({ type: 'hardBreak' }),
+      // the break takes the formatting typing would (bold, a link), so the run or the
+      // hyperlink around it is not split by a plain break
+      'Shift-Enter': () =>
+        this.editor.commands.command(({ tr, state, dispatch }) => {
+          const marks = state.storedMarks ?? state.selection.$from.marks()
+          if (dispatch) {
+            tr.replaceSelectionWith(this.type.create(null, null, marks), false)
+            tr.setStoredMarks(marks)
+            tr.scrollIntoView()
+          }
+          return true
+        }),
     }
   },
 })
