@@ -524,7 +524,14 @@ export default defineConfig({
     retireServiceWorkerInDev(),
   ],
   resolve: {
-    alias: workspaceAliases(),
+    alias: [
+      ...workspaceAliases(),
+      // WaveDrom's renderer alone: its package root also bundles an eval-based parser
+      {
+        find: 'wavedrom/render-any',
+        replacement: resolve(dirname(require.resolve('wavedrom')), 'render-any.js'),
+      },
+    ],
     conditions: ['browser', 'module', 'import', 'default', 'development|production'],
   },
   define: {

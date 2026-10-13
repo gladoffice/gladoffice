@@ -1996,7 +1996,9 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   not rendered. `$…$` and `$$…$$` formulas render with KaTeX (loaded on first use,
   fonts self-hosted); prices such as `$5 and 10$` stay text. ` ```mermaid ` blocks render
   as diagrams (Mermaid loaded on the first one, strict security, shown as an image; a
-  block that does not parse shows its error above its source). Diagrams and formulas
+  block that does not parse shows its error above its source). ` ```wavedrom ` blocks
+  render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5
+  source is parsed as data, never run). Diagrams and formulas
   are document content and keep their own colours in both themes.
 - **Export as Word:** File › Export as Word (Markdown files) builds a .docx through
   `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
@@ -2023,6 +2025,7 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `Ctrl+P prints the rendered Markdown, not the app`
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
+  - `wavedrom timing diagrams render as images`
   - `a Markdown file exports as a Word document`
   - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`

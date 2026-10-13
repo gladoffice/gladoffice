@@ -24,7 +24,7 @@
   import { platformShortcuts } from '@gladoffice/i18n'
   import type { TextEncodingName } from '@gladoffice/platform'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
-  import { diagramDrawer, mermaidBlocks, type Diagrams } from './diagrams'
+  import { diagramBlocks, diagramDrawer, type Diagrams } from './diagrams'
   import { containsMath, loadMath, type MathSupport } from './math'
   import { previewDocument, previewKindFor, printDocument, svgImageUrl } from './preview'
   import { codeHighlight, codeTheme } from './theme'
@@ -126,14 +126,14 @@
   $effect(() => {
     if (!math) void mathFor(previewText).then((loaded) => (math = loaded))
   })
-  // Mermaid loads the first time a Markdown file shows a diagram; renders are
-  // kept by source, and dropped once no block uses them.
+  // Mermaid and WaveDrom load the first time a Markdown file shows their diagram; renders are
+  // kept by kind and source, and dropped once no block uses them.
   const diagrams: Diagrams = new Map()
   const drawer = diagramDrawer(diagrams)
   let diagramsDrawn = $state(0)
   const drawDiagrams = async (text: string) => {
     if (previewKind !== 'markdown') return
-    if (await drawer(mermaidBlocks(text))) diagramsDrawn++
+    if (await drawer(diagramBlocks(text))) diagramsDrawn++
   }
   $effect(() => void drawDiagrams(previewText))
   const extras = $derived.by(() => {

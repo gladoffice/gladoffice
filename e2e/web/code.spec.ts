@@ -117,6 +117,24 @@ test('mermaid diagrams render as images; a broken one shows its error', async ({
   expect(foreign).toEqual([])
 })
 
+test('wavedrom timing diagrams render as images', async ({ page }) => {
+  await dropFile(
+    page,
+    'timing.md',
+    Buffer.from(
+      "# Bus\n\n```wavedrom\n{ signal: [ { name: 'clk', wave: 'p.....' }, { name: 'data', wave: 'x.34.x', data: ['a', 'b'] } ] }\n```\n",
+    ),
+    'text/markdown',
+  )
+  await editor(page, 'code')
+  const preview = page.frameLocator('.editor-panel:not([hidden]) .code-preview iframe')
+  const image = preview.locator('img.diagram')
+  await expect(image).toHaveCount(1, { timeout: 20_000 })
+  await expect
+    .poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBeGreaterThan(50)
+})
+
 test('a Markdown file exports as a Word document', async ({ page }) => {
   await dropFile(
     page,

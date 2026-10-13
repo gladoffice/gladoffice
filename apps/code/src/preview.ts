@@ -3,7 +3,7 @@
 // a document can neither run scripts nor make network requests.
 import DOMPurify from 'dompurify'
 import { Marked, marked } from 'marked'
-import type { Diagrams } from './diagrams'
+import { DIAGRAM_LANGS, diagramKey, type DiagramLang, type Diagrams } from './diagrams'
 import type { MathSupport } from './math'
 
 /** What the preview renders beyond plain Markdown, once loaded. */
@@ -31,17 +31,18 @@ export function previewKindFor(name: string): PreviewKind | null {
 const escapeHtml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** A rendered Mermaid block becomes an image; one still rendering stays source. */
+/** A rendered diagram block becomes an image; one still rendering stays source. */
 function diagramRenderer(diagrams: Diagrams, label: string) {
   return {
     renderer: {
       code({ text, lang }: { text: string; lang?: string }): string | false {
-        if (lang?.trim() !== 'mermaid') return false
-        const diagram = diagrams.get(text)
+        const kind = lang?.trim() as DiagramLang
+        if (!DIAGRAM_LANGS.includes(kind)) return false
+        const diagram = diagrams.get(diagramKey({ lang: kind, source: text }))
         if (diagram && 'svg' in diagram)
           return `<p><img class="diagram" alt="${escapeHtml(label)}" src="${svgDataUrl(diagram.svg)}"></p>\n`
         const note = diagram ? `<p class="diagram-error">${escapeHtml(diagram.error)}</p>` : ''
-        return `${note}<pre><code class="language-mermaid">${escapeHtml(text)}</code></pre>\n`
+        return `${note}<pre><code class="language-${kind}">${escapeHtml(text)}</code></pre>\n`
       },
     },
   }
