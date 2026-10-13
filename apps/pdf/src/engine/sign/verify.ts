@@ -99,6 +99,47 @@ function attrValue(attrs: forge.asn1.Asn1, oid: string): forge.asn1.Asn1 | null 
   return null;
 }
 
+/**
+ * RSASSA-PKCS1-v1_5 with exactly one accepted encoding: the decrypted block must be the
+ * canonical DER DigestInfo of `digestOid` and `digest` (with NULL parameters, or without
+ * them as some signers write it). node-forge's own check parses the block leniently and
+ * lets extra data into the algorithm identifier, the room a forgery against a
+ * small-exponent key needs (digitalbazaar/forge#1149); its 'NONE' scheme compares the
+ * unpadded block byte for byte instead.
+ */
+export function rsaSignatureVerifies(
+  key: forge.pki.rsa.PublicKey,
+  digestOid: string,
+  digest: string,
+  signature: string,
+): boolean {
+  const { asn1 } = forge;
+  const encoding = (params: boolean) =>
+    asn1
+      .toDer(
+        asn1.create(asn1.Class.UNIVERSAL, asn1.Type.SEQUENCE, true, [
+          asn1.create(asn1.Class.UNIVERSAL, asn1.Type.SEQUENCE, true, [
+            asn1.create(
+              asn1.Class.UNIVERSAL,
+              asn1.Type.OID,
+              false,
+              asn1.oidToDer(digestOid).getBytes(),
+            ),
+            ...(params ? [asn1.create(asn1.Class.UNIVERSAL, asn1.Type.NULL, false, '')] : []),
+          ]),
+          asn1.create(asn1.Class.UNIVERSAL, asn1.Type.OCTETSTRING, false, digest),
+        ]),
+      )
+      .getBytes();
+  return [true, false].some((params) => {
+    try {
+      return key.verify(encoding(params), signature, 'NONE');
+    } catch {
+      return false;
+    }
+  });
+}
+
 /** Verify one CMS blob over `data`. */
 export function verifyCms(
   cmsDer: Uint8Array,
@@ -156,12 +197,12 @@ export function verifyCms(
     const md2 = mdFor(signer.digestAlgorithm)!;
     md2.update(signedBytes);
     const pub = cert.publicKey as forge.pki.rsa.PublicKey;
-    let ok = false;
-    try {
-      ok = pub.verify(md2.digest().getBytes(), signer.signature);
-    } catch {
-      ok = false;
-    }
+    const ok = rsaSignatureVerifies(
+      pub,
+      signer.digestAlgorithm,
+      md2.digest().getBytes(),
+      signer.signature,
+    );
     return {
       intact: ok,
       signer: cert,

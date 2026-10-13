@@ -25,7 +25,12 @@ Read-only and nonfillable fields are excluded. A required signature is complete
 only when its own digital signature verifies against current bytes and its
 certificate is valid. A visual signature, arbitrary nonempty `/V`, or a valid
 signature on a different field never satisfies it. Trust-chain acceptance remains
-the existing signature panel's separate responsibility.
+the existing signature panel's separate responsibility. "Verifies" means the RSA
+signature decrypts to exactly the canonical DigestInfo of the signer's digest
+algorithm (`rsaSignatureVerifies`, `apps/pdf/src/engine/sign/verify.ts`), not
+whatever node-forge's lenient parser accepts (digitalbazaar/forge#1149). Acceptance
+(`tests/engine/rsa-strict-verify.test.ts`): `rejects extra data hidden in the algorithm
+identifier`, `rejects another digest and another digest algorithm`.
 
 Field UI registrations contain only control callbacks and focus identity, never
 shadow field values. They are removed with the control. Async completion captures
