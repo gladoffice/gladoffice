@@ -30,6 +30,11 @@ Replace/Replace All and undo. Enter and Shift+Enter use fresh search results eve
 before the debounce elapses. Changes to the document rescan the current query. Result clicks also flush pending
 scans so they cannot navigate positions from an older document.
 Large scans cancel when superseded or disposed. Closing clears owned decorations.
+A regex search steps over whole characters: a zero-length or rejected match next to an
+emoji or a supplementary-plane character moves past the whole character, so the scan
+always ends, and whole word reads whole characters on both sides (`apps/docs/tests/find-replace.test.ts`:
+`ends on zero-length matches next to an emoji or a supplementary ideograph`, `ends when a
+whole-word match is rejected beside an emoji, and reads whole characters`).
 Below 640px, Find stays inset within the editor workspace, including its expanded
 results. Search, replacement and Go To rows may wrap; their inputs shrink within
 the available width, and every option, result and Close control remains reachable.

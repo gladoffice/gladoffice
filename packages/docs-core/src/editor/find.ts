@@ -55,6 +55,11 @@ export const BREAK_CHAR = '\n'
 /** wildcard `?`: any character that is not a leaf or a break */
 const ANY_CHAR = '[^\\u0000\\n]'
 const isWordChar = (ch: string | undefined) => !!ch && /[\p{L}\p{N}_]/u.test(ch)
+/** the whole character (code point) at or before a UTF-16 index, not half a surrogate pair */
+const charAt = (s: string, i: number) =>
+  i < s.length ? String.fromCodePoint(s.codePointAt(i)!) : undefined
+const charBefore = (s: string, i: number) =>
+  i <= 0 ? undefined : /[\udc00-\udfff]/.test(s[i - 1]!) && i >= 2 ? s.slice(i - 2, i) : s[i - 1]
 
 /** length-preserving lowercase: chars whose lowercase grows ('İ' → 'i̇') stay as-is so match offsets never shift */
 export function foldCase(s: string): string {
@@ -409,7 +414,10 @@ function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: Fi
     if (len <= 0) return false
     // a regex `.` or `[^x]` can swallow an image / field stand-in; those are not characters
     if (text.slice(start, start + len).includes(LEAF_CHAR)) return false
-    if (opts.wholeWord && (isWordChar(text[start - 1]) || isWordChar(text[start + len])))
+    if (
+      opts.wholeWord &&
+      (isWordChar(charBefore(text, start)) || isWordChar(charAt(text, start + len)))
+    )
       return false
     out.push({
       from: posAt[start],
@@ -433,9 +441,12 @@ function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: Fi
   const haystack = foldHaystack(text, opts, true)
   q.re.lastIndex = 0
   let m: RegExpExecArray | null
+  // A unicode regex snaps an index inside a surrogate pair back to the pair's start,
+  // so stepping one unit could match the same spot forever: step a whole code point.
+  const after = (i: number) => i + (haystack.codePointAt(i)! > 0xffff ? 2 : 1)
   while ((m = q.re.exec(haystack)) !== null) {
     if (m[0].length === 0) {
-      q.re.lastIndex++
+      q.re.lastIndex = after(m.index)
       continue
     }
     // folding is one-to-one per char, so folded indices address the original text
@@ -443,7 +454,7 @@ function scanBlock(flat: FlatBlock, q: CompiledQuery, opts: FindOptions, out: Fi
     const groups =
       m.length > 1 ? spans.slice(1).map((sp) => (sp ? text.slice(sp[0], sp[1]) : '')) : null
     // a rejected span may hide a shorter valid hit inside it: rescan from its second char
-    if (!push(m.index, m[0].length, groups)) q.re.lastIndex = m.index + 1
+    if (!push(m.index, m[0].length, groups)) q.re.lastIndex = after(m.index)
   }
 }
 

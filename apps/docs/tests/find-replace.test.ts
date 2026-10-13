@@ -378,3 +378,31 @@ describe('go to', () => {
     expect(lineIndexAtPos(view, layout, 1)).toBe(4)
   })
 })
+
+describe('regex find over characters outside the BMP', () => {
+  // an emoji and a supplementary-plane ideograph are two UTF-16 units each
+  const EMOJI = cp(0x1f600)
+  const EXT_B = cp(0x20000)
+
+  it('ends on zero-length matches next to an emoji or a supplementary ideograph', () => {
+    const editor = createEditor([para(EMOJI), para(`a${EXT_B}a${EMOJI}`)])
+    expect(texts(editor, 'a*', { mode: 'regex' })).toEqual(['a', 'a'])
+    expect(texts(editor, '(?:)', { mode: 'regex' })).toEqual([])
+  })
+
+  it('ends when a whole-word match is rejected beside an emoji, and reads whole characters', () => {
+    const editor = createEditor([para(`${EMOJI}x${EMOJI}xx ${EXT_B}x`)])
+    // the emoji is not a letter; the supplementary ideograph is
+    expect(texts(editor, '.x', { mode: 'regex', wholeWord: true })).toEqual([
+      `${EMOJI}x`,
+      'xx',
+      `${EXT_B}x`,
+    ])
+    expect(texts(editor, 'x', { mode: 'regex', wholeWord: true })).toEqual(['x'])
+  })
+
+  it('still finds the emoji and ideograph themselves', () => {
+    const editor = createEditor([para(`go ${EMOJI} ${EXT_B}`)])
+    expect(texts(editor, `${EMOJI}|${EXT_B}`, { mode: 'regex' })).toEqual([EMOJI, EXT_B])
+  })
+})
