@@ -17,8 +17,6 @@ export interface SourceRef {
 
 export type Requirement = 'chat' | 'shell' | 'tool';
 export type Status = 'planned' | 'draft' | 'reviewed' | 'approved';
-export type Safety =
-	'authorization' | 'not-professional-advice' | 'self-only' | 'no-person-targeting';
 
 export interface CardEntry {
 	id: string;
@@ -34,7 +32,6 @@ export interface CardEntry {
 	status: Status;
 	original: boolean;
 	kind: string | null;
-	safety: Safety[];
 }
 
 export interface ModuleEntry {
@@ -109,13 +106,14 @@ export function readJson<T>(rel: string, root = ROOT): T {
 
 /**
  * Serialise in the format the data files already use (Python `json.dumps(indent=1,
- * ensure_ascii=False)` plus a final newline). Refuses to write if that format would
+ * ensure_ascii=False)`, keeping or omitting the final newline as the file does). Refuses to write if that format would
  * not round-trip the current file byte for byte.
  */
 export function writeJsonPreservingFormat(rel: string, value: unknown, root = ROOT): void {
 	const path = join(root, rel);
 	const raw = readFileSync(path, 'utf8');
-	const format = (v: unknown) => JSON.stringify(v, null, 1) + '\n';
+	const eol = raw.endsWith('\n') ? '\n' : '';
+	const format = (v: unknown) => JSON.stringify(v, null, 1) + eol;
 	if (format(JSON.parse(raw)) !== raw) {
 		throw new Error(`${rel}: existing formatting does not round-trip; refusing to rewrite it`);
 	}

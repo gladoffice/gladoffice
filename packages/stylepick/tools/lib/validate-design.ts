@@ -5,7 +5,7 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import countries from 'world-countries';
+import { iso31661 } from 'iso-3166';
 import { readDocument } from './content';
 import { readJson, type RecipeEntry } from './data';
 import type { Issue } from './validate';
@@ -55,7 +55,7 @@ export function validateDesign(root: string): Issue[] {
 	const families = j<Named[]>('families.json').map((f) => f.id);
 	const styles = j<Style[]>('styles.json');
 	const styleById = new Map(styles.map((s) => [s.id, s]));
-	const iso = new Set(countries.map((c) => c.cca2));
+	const iso = new Set(iso31661.map((c) => c.alpha2));
 	const checkAffinity = (where: string, affinity: Record<string, number> | null | undefined) => {
 		for (const [k, v] of Object.entries(affinity ?? {})) {
 			if (!axes.includes(k)) err(where, `affinity uses unknown axis ${k}`);
