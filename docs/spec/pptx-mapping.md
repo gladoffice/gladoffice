@@ -407,10 +407,19 @@ cannot be loaded stays on its slide`). This applies to every child of a group:
      is removed before retaining the original group and its media. Acceptance:
      `a moved group keeps unsupported pictures and their media`, `a moved group keeps
 all children when one picture cannot load`.
+     A new stacking order moves unchanged elements too (bring to front, send to back),
+     so the order survives the save; with the order unchanged they keep their place
+     among shapes the import skipped. Acceptance: `bringing an unchanged object to the
+front survives the save`, `sending an unchanged object to the back survives the save`,
+     `a new stacking order and a changed object both survive the save`.
   4. Decorations are never written while unchanged (the master draws them). If one is
      changed or deleted, the slide gets `showMasterSp="0"` and its remaining decorations
      are written as ordinary shapes.
-  5. If any element of a slide was replaced or its animations changed, the slide's
+  5. A changed slide size is written to `p:sldSz` whether or not any page changed.
+     Only the size: the document already holds the geometry the user chose (content
+     scaled or not), so slides and masters are not rescaled again. Acceptance: `a new
+slide size is saved, whether or not the content was scaled`.
+  6. If any element of a slide was replaced or its animations changed, the slide's
      timing is rewritten from the model (`setSlideAnimations`), so no animation points
      at a shape that is gone; otherwise the timing is left as it was.
 - **Rebase.** Each save returns the new bytes and source map; they become the base and

@@ -108,6 +108,25 @@ function placeAbove(opened: OpenedPptx, index: number, spid: number, below: numb
   }
 }
 
+/**
+ * Only the presentation's slide size. The engine's `setSlideSize` also rescales every
+ * slide and master, but the document already holds the geometry the user chose
+ * (content scaled or not): changed elements are written from it, the rest stay.
+ */
+function writeSlideSize(opened: OpenedPptx, cx: number, cy: number) {
+  const path = 'ppt/presentation.xml'
+  const xml = opened.archive.readText(path)
+  const tag = xml && /<p:sldSz\b[^>]*?\/?>/.exec(xml)?.[0]
+  if (!xml || !tag) return
+  const sized = tag
+    .replace(/\bcx=["']\d+["']/, `cx="${cx}"`)
+    .replace(/\bcy=["']\d+["']/, `cy="${cy}"`)
+    // a custom size: PowerPoint names a preset only when the size is that preset's
+    .replace(/\s+type=["'][^"']*["']/, '')
+  opened.archive.entries.set(path, new TextEncoder().encode(xml.replace(tag, () => sized)))
+  opened.deck.size = { cx, cy }
+}
+
 /** Write a page that has no slide to keep from scratch, as the export does. */
 async function writeNewPage(
   opened: OpenedPptx,
@@ -149,6 +168,9 @@ export async function savePptxOnto(
   // a deck saved with no slides has none to insert new ones after: export afresh
   if (!opened.deck.slides.length) return exportPptx(doc, options)
   arrangeSlides(opened, doc, base)
+  // the slide size is the document's, whether or not any page changed with it
+  if (doc.width !== base.snapshot.width || doc.height !== base.snapshot.height)
+    writeSlideSize(opened, emu(doc.width), emu(doc.height))
   const before = new Map(base.snapshot.pages.map((p) => [p.id, p]))
   const source: PptxSource = { pages: {} }
 
@@ -227,6 +249,12 @@ export async function savePptxOnto(
       )
       live.structureDirty = true
     }
+    // A new stacking order moves unchanged elements too; otherwise they keep their
+    // place among the shapes the import skipped.
+    const keptOrder = (ids: string[]) => ids.filter((id) => oldById.has(id) && onPage.has(id))
+    const restacked =
+      keptOrder(old.elements.map((e) => e.id)).join() !==
+      keptOrder(page.elements.map((e) => e.id)).join()
     // write the rest in page order, each right above the element before it
     let replaced = false
     let below: number | null = null
@@ -234,7 +262,12 @@ export async function savePptxOnto(
       const mapped = from.elements[el.id]
       if (kept.has(el.id) && Array.isArray(mapped)) {
         map[el.id] = mapped
-        below = mapped.at(-1) ?? below
+        if (restacked)
+          for (const spid of mapped) {
+            placeAbove(opened, index, spid, below)
+            below = spid
+          }
+        else below = mapped.at(-1) ?? below
         continue
       }
       if (kept.has(el.id)) {

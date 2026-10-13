@@ -17,6 +17,7 @@ import {
   openPptx,
   type TextElement as PptxShape,
 } from '@gladoffice/pptx-engine'
+import { resizePageContent } from '../../artboard/src/utils/resize'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
 
 const repo = resolve(import.meta.dirname, '../../..')
@@ -218,6 +219,76 @@ describe('saving onto the original pptx', () => {
     const els = (await openPptx(bytes)).deck.slides[0]!.elements as PptxShape[]
     expect(els.map((e) => e.presetGeometry)).toEqual(['rect', 'ellipse', 'triangle'])
     expect(els[0]!.fill).toMatchObject({ type: 'solid', color: '#ABCDEF' })
+  })
+
+  /** A one-slide deck of three overlapping shapes, opened as a base. */
+  async function stack() {
+    const deck = createDocument({ width: 960, height: 540, name: 'Stack' })
+    deck.pages[0]!.elements.push(
+      createShape({ shapeId: 'rect', fill: '#111111', x: 0, y: 0, width: 600, height: 400 }),
+      createShape({ shapeId: 'circle', fill: '#222222', x: 100, y: 100, width: 300, height: 300 }),
+      createShape({
+        shapeId: 'triangle',
+        fill: '#333333',
+        x: 200,
+        y: 200,
+        width: 300,
+        height: 300,
+      }),
+    )
+    return open((await exportPptx(deck)).bytes)
+  }
+  const geometry = async (bytes: Uint8Array) =>
+    ((await openPptx(bytes)).deck.slides[0]!.elements as PptxShape[]).map((e) => e.presetGeometry)
+
+  it('bringing an unchanged object to the front survives the save', async () => {
+    const { doc, base } = await stack()
+    const els = doc.pages[0]!.elements
+    els.push(els.shift()!)
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(await geometry(bytes)).toEqual(['ellipse', 'triangle', 'rect'])
+  })
+
+  it('sending an unchanged object to the back survives the save', async () => {
+    const { doc, base } = await stack()
+    const els = doc.pages[0]!.elements
+    els.unshift(els.pop()!)
+    const { bytes } = await savePptxOnto(doc, base)
+    expect(await geometry(bytes)).toEqual(['triangle', 'rect', 'ellipse'])
+    // a second save onto the result keeps it
+    const again = await open(bytes)
+    expect(await geometry((await savePptxOnto(again.doc, again.base)).bytes)).toEqual([
+      'triangle',
+      'rect',
+      'ellipse',
+    ])
+  })
+
+  it('a new stacking order and a changed object both survive the save', async () => {
+    const { doc, base } = await stack()
+    const els = doc.pages[0]!.elements
+    els.push(els.shift()!)
+    ;(els[0] as ShapeElement).fill = '#abcdef'
+    const { bytes } = await savePptxOnto(doc, base)
+    const saved = (await openPptx(bytes)).deck.slides[0]!.elements as PptxShape[]
+    expect(saved.map((e) => e.presetGeometry)).toEqual(['ellipse', 'triangle', 'rect'])
+    expect(saved[0]!.fill).toMatchObject({ type: 'solid', color: '#ABCDEF' })
+  })
+
+  it('a new slide size is saved, whether or not the content was scaled', async () => {
+    for (const scale of [false, true]) {
+      const { doc, base } = await stack()
+      const from = { width: doc.width, height: doc.height }
+      doc.width = 720
+      doc.height = 960
+      if (scale) for (const page of doc.pages) resizePageContent(page, from, doc)
+      const { bytes } = await savePptxOnto(doc, base)
+      const back = (await importPptx(bytes)).doc
+      expect([back.width, back.height], `scaled: ${scale}`).toEqual([720, 960])
+      const first = back.pages[0]!.elements[0]!
+      const expected = doc.pages[0]!.elements[0]!
+      expect(Math.round(first.width), `scaled: ${scale}`).toBe(Math.round(expected.width))
+    }
   })
 
   it('animations never point at a replaced shape', async () => {
