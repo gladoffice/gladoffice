@@ -19,7 +19,7 @@ import {
   pmDocToSavePlan,
   type PmNode,
 } from '@gladoffice/docs-core/editor/convert'
-import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { TABLE_TRAILING_SKIP, editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { docWeight, openTierFor } from '../src/renderer/large-document'
 import {
   CorpusTimeout,
@@ -135,11 +135,6 @@ function compare(original: Entries, saved: Entries, marker: string): string[] {
   if (text.replace(marker, '') !== partText(was)) problems.push('body text changed')
   const a = shapeOf(was)
   const b = shapeOf(now)
-  // Word too ends a body with a paragraph: the editor adds an empty one after a final table
-  const endsWithTable = /<\/w:tbl>\s*(<w:sectPr\b[\s\S]*?<\/w:sectPr>\s*)?<\/w:body>/
-  const endsWithAddedParagraph =
-    /<\/w:tbl>\s*(<w:p>\s*<\/w:p>|<w:p\/>)\s*(<w:sectPr\b[\s\S]*?<\/w:sectPr>\s*)?<\/w:body>/
-  if (endsWithTable.test(was) && endsWithAddedParagraph.test(now)) b.paragraphs--
   for (const key of ['paragraphs', 'tables', 'drawings'] as const)
     if (a[key] !== b[key]) problems.push(`${key} ${a[key]} → ${b[key]}`)
   for (const name of Object.keys(original)) {
@@ -196,9 +191,12 @@ async function roundTrip(file: string): Promise<Outcome> {
     editor.storage.listNumbering.styles = parsed.styles
     editor.storage.listNumbering.docDefaults = parsed.docDefaults
     editor.storage.listNumbering.defs = parsed.numbering
-    editor.commands.setContent(
-      blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never,
-    )
+    // as the app opens a file: a body that ends with a table gets no paragraph after it
+    editor
+      .chain()
+      .setMeta(TABLE_TRAILING_SKIP, true)
+      .setContent(blocksToPmDoc(parsed.blocks, readSections(parsed), pmDocOptions(parsed)) as never)
+      .run()
     let regenerated = 0
     const save = async (expected: string, marker: string) => {
       const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
