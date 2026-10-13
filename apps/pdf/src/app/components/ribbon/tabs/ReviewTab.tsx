@@ -191,7 +191,7 @@ export function ReviewTab() {
           testId="tool-stamp"
           entries={[
             ...BUILTIN_STAMPS.map((s) => ({
-              label: s.label!,
+              label: t(s.labelKey!),
               onSelect: () => {
                 setStamp(s);
                 setTool('stamp');

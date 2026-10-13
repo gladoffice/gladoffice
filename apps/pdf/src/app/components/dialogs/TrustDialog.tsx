@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { UserFacingError, errorMessage } from '@/app/error-message';
 import { useTranslation } from 'react-i18next';
 import { getPlatform } from '@/platform';
 import {
@@ -22,7 +23,7 @@ export function TrustDialog({ onClose }: { onClose: () => void }) {
       setPending((await Promise.all(files.map((f) => inspectCertificates(f.bytes)))).flat());
       setError('');
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(e instanceof UserFacingError ? e.message : t('signatures.certificateUnreadable'));
     }
   };
   const entry = (c: TrustedCertificate) => (
@@ -75,7 +76,7 @@ export function TrustDialog({ onClose }: { onClose: () => void }) {
                 useTrustStore.getState().add(pending);
                 setPending([]);
               } catch (e) {
-                setError(String(e));
+                setError(errorMessage(e));
               }
             }}
           >

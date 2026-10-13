@@ -101,7 +101,19 @@
       "pencil": "鉛筆",
       "eraser": "消しゴム",
       "stamp": "スタンプ",
-      "comments": "コメント"
+      "comments": "コメント",
+      "stamps": {
+        "approved": "承認済み",
+        "notApproved": "未承認",
+        "draft": "下書き",
+        "final": "最終版",
+        "confidential": "機密",
+        "reviewed": "確認済み",
+        "signHere": "ここに署名",
+        "void": "無効",
+        "completed": "完了",
+        "forPublicRelease": "一般公開用"
+      }
     },
     "forms": {
       "textField": "テキスト フィールド",
@@ -756,7 +768,10 @@
       "verified": "埋め込まれた失効確認の証拠は、信頼できるタイムスタンプ時点で検証されました",
       "incomplete": "埋め込まれた検証データが不完全か、未検証です",
       "absent": "埋め込まれた失効確認の証拠がありません"
-    }
+    },
+    "certificateUnreadable": "このファイルには、読み取り可能な証明書が含まれていません。",
+    "certificateTooLarge": "証明書ファイルが 2 MB を超えています。",
+    "tooManyCertificates": "信頼する証明書は 100 件までです。"
   },
   "bates": {
     "title": "Bates 番号",

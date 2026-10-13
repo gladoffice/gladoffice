@@ -101,7 +101,19 @@
       "pencil": "연필",
       "eraser": "지우개",
       "stamp": "스탬프",
-      "comments": "주석"
+      "comments": "주석",
+      "stamps": {
+        "approved": "승인됨",
+        "notApproved": "승인되지 않음",
+        "draft": "초안",
+        "final": "최종",
+        "confidential": "기밀",
+        "reviewed": "검토됨",
+        "signHere": "여기에 서명",
+        "void": "무효",
+        "completed": "완료됨",
+        "forPublicRelease": "일반 공개용"
+      }
     },
     "forms": {
       "textField": "텍스트 필드",
@@ -756,7 +768,10 @@
       "verified": "포함된 해지 증거가 신뢰할 수 있는 타임스탬프 시점에서 확인되었습니다",
       "incomplete": "포함된 유효성 검사 데이터가 불완전하거나 확인되지 않았습니다",
       "absent": "포함된 해지 증거가 없습니다"
-    }
+    },
+    "certificateUnreadable": "이 파일에는 읽을 수 있는 인증서가 없습니다.",
+    "certificateTooLarge": "인증서 파일이 2MB보다 큽니다.",
+    "tooManyCertificates": "신뢰할 수 있는 인증서는 최대 100개입니다."
   },
   "bates": {
     "title": "Bates 번호 매기기",

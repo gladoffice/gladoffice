@@ -101,7 +101,19 @@
       "pencil": "Stift",
       "eraser": "Radierer",
       "stamp": "Stempel",
-      "comments": "Kommentare"
+      "comments": "Kommentare",
+      "stamps": {
+        "approved": "Genehmigt",
+        "notApproved": "Nicht genehmigt",
+        "draft": "Entwurf",
+        "final": "Endgültig",
+        "confidential": "Vertraulich",
+        "reviewed": "Geprüft",
+        "signHere": "Hier unterschreiben",
+        "void": "Ungültig",
+        "completed": "Abgeschlossen",
+        "forPublicRelease": "Zur öffentlichen Freigabe"
+      }
     },
     "forms": {
       "textField": "Textfeld",
@@ -756,7 +768,10 @@
       "verified": "Eingebetteter Sperrnachweis zum vertrauenswürdigen Zeitstempel verifiziert",
       "incomplete": "Eingebettete Validierungsdaten sind unvollständig oder nicht verifiziert",
       "absent": "Kein eingebetteter Sperrnachweis"
-    }
+    },
+    "certificateUnreadable": "Diese Datei enthält kein lesbares Zertifikat.",
+    "certificateTooLarge": "Die Zertifikatsdatei ist größer als 2 MB.",
+    "tooManyCertificates": "Es sind höchstens 100 vertrauenswürdige Zertifikate zulässig."
   },
   "bates": {
     "title": "Bates-Nummerierung",

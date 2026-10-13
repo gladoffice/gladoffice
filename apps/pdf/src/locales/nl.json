@@ -101,7 +101,19 @@
       "pencil": "Potlood",
       "eraser": "Gum",
       "stamp": "Stempel",
-      "comments": "Opmerkingen"
+      "comments": "Opmerkingen",
+      "stamps": {
+        "approved": "Goedgekeurd",
+        "notApproved": "Niet goedgekeurd",
+        "draft": "Concept",
+        "final": "Definitief",
+        "confidential": "Vertrouwelijk",
+        "reviewed": "Beoordeeld",
+        "signHere": "Hier ondertekenen",
+        "void": "Ongeldig",
+        "completed": "Voltooid",
+        "forPublicRelease": "Voor openbaarmaking"
+      }
     },
     "forms": {
       "textField": "Tekstveld",
@@ -756,7 +768,10 @@
       "verified": "Ingebed intrekkingsbewijs geverifieerd op de vertrouwde tijdstempel",
       "incomplete": "Ingebedde validatiegegevens zijn onvolledig of niet geverifieerd",
       "absent": "Geen ingebed intrekkingsbewijs"
-    }
+    },
+    "certificateUnreadable": "Dit bestand bevat geen leesbaar certificaat.",
+    "certificateTooLarge": "Het certificaatbestand is groter dan 2 MB.",
+    "tooManyCertificates": "Het aantal vertrouwde certificaten is beperkt tot 100."
   },
   "bates": {
     "title": "Bates-nummering",

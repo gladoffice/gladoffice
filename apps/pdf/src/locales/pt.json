@@ -101,7 +101,19 @@
       "pencil": "Lápis",
       "eraser": "Borracha",
       "stamp": "Carimbo",
-      "comments": "Comentários"
+      "comments": "Comentários",
+      "stamps": {
+        "approved": "Aprovado",
+        "notApproved": "Não aprovado",
+        "draft": "Rascunho",
+        "final": "Final",
+        "confidential": "Confidencial",
+        "reviewed": "Revisado",
+        "signHere": "Assine aqui",
+        "void": "Anulado",
+        "completed": "Concluído",
+        "forPublicRelease": "Para divulgação pública"
+      }
     },
     "forms": {
       "textField": "Campo de texto",
@@ -756,7 +768,10 @@
       "verified": "Evidências de revogação incorporadas verificadas no carimbo de data/hora confiável",
       "incomplete": "Os dados de validação incorporados estão incompletos ou não verificados",
       "absent": "Nenhuma evidência de revogação incorporada"
-    }
+    },
+    "certificateUnreadable": "Este arquivo não contém um certificado legível.",
+    "certificateTooLarge": "O arquivo do certificado tem mais de 2 MB.",
+    "tooManyCertificates": "Os certificados confiáveis são limitados a 100."
   },
   "bates": {
     "title": "Numeração Bates",

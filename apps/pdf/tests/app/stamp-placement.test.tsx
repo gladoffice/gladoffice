@@ -8,7 +8,7 @@ import { DrawLayer } from '@/app/components/stage/DrawLayer';
 import { formActions } from '@/app/forms/formActions';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { useDocumentStore } from '@/app/stores/documentStore';
-import { useAnnotationStore } from '@/app/stores/annotationStore';
+import { BUILTIN_STAMPS, useAnnotationStore } from '@/app/stores/annotationStore';
 import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
 import { ReviewTab } from '@/app/components/ribbon/tabs/ReviewTab';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
@@ -81,6 +81,25 @@ it('PDF chosen mark labels follow a live language switch', async () => {
   });
   expect(stamp).toHaveTextContent(i18next.t('forms.fill.check'));
   expect(i18next.t('forms.fill.check')).not.toBe('Check mark');
+  await act(async () => {
+    await changeLanguage('en');
+  });
+});
+
+it('PDF built-in stamp names follow a live language switch', async () => {
+  await initI18n();
+  await open();
+  const view = render(<ReviewTab />);
+  await act(async () => {
+    await changeLanguage('de');
+  });
+  // Radix opens its menu on a primary-button pointer down
+  fireEvent.pointerDown(view.getByTestId('tool-stamp'), { button: 0, pointerType: 'mouse' });
+  for (const stamp of BUILTIN_STAMPS) {
+    expect(stamp.labelKey).toBeTruthy();
+    expect(await view.findByRole('menuitem', { name: i18next.t(stamp.labelKey!) })).toBeTruthy();
+  }
+  expect(i18next.t(BUILTIN_STAMPS[0]!.labelKey!)).not.toBe('Approved');
   await act(async () => {
     await changeLanguage('en');
   });

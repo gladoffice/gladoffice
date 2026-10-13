@@ -101,7 +101,19 @@
       "pencil": "Lápiz",
       "eraser": "Borrador",
       "stamp": "Sello",
-      "comments": "Comentarios"
+      "comments": "Comentarios",
+      "stamps": {
+        "approved": "Aprobado",
+        "notApproved": "No aprobado",
+        "draft": "Borrador",
+        "final": "Final",
+        "confidential": "Confidencial",
+        "reviewed": "Revisado",
+        "signHere": "Firmar aquí",
+        "void": "Anulado",
+        "completed": "Completado",
+        "forPublicRelease": "Para difusión pública"
+      }
     },
     "forms": {
       "textField": "Campo de texto",
@@ -756,7 +768,10 @@
       "verified": "Pruebas de revocación incrustadas verificadas en la marca de tiempo de confianza",
       "incomplete": "Los datos de validación incrustados están incompletos o sin verificar",
       "absent": "Sin pruebas de revocación incrustadas"
-    }
+    },
+    "certificateUnreadable": "Este archivo no contiene un certificado legible.",
+    "certificateTooLarge": "El archivo del certificado supera los 2 MB.",
+    "tooManyCertificates": "Los certificados de confianza están limitados a 100."
   },
   "bates": {
     "title": "Numeración Bates",

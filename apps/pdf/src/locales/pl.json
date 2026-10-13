@@ -101,7 +101,19 @@
       "pencil": "Ołówek",
       "eraser": "Gumka",
       "stamp": "Pieczątka",
-      "comments": "Komentarze"
+      "comments": "Komentarze",
+      "stamps": {
+        "approved": "Zatwierdzono",
+        "notApproved": "Niezatwierdzono",
+        "draft": "Wersja robocza",
+        "final": "Wersja ostateczna",
+        "confidential": "Poufne",
+        "reviewed": "Sprawdzono",
+        "signHere": "Podpisz tutaj",
+        "void": "Nieważne",
+        "completed": "Zakończono",
+        "forPublicRelease": "Do publicznego udostępnienia"
+      }
     },
     "forms": {
       "textField": "Pole tekstowe",
@@ -756,7 +768,10 @@
       "verified": "Osadzone dowody unieważnienia zweryfikowano względem zaufanego znacznika czasu",
       "incomplete": "Osadzone dane weryfikacji są niekompletne lub niezweryfikowane",
       "absent": "Brak osadzonych dowodów unieważnienia"
-    }
+    },
+    "certificateUnreadable": "Ten plik nie zawiera certyfikatu, który można odczytać.",
+    "certificateTooLarge": "Plik certyfikatu jest większy niż 2 MB.",
+    "tooManyCertificates": "Liczba zaufanych certyfikatów jest ograniczona do 100."
   },
   "bates": {
     "title": "Numeracja Bates",

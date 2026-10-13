@@ -101,7 +101,19 @@
       "pencil": "手繪",
       "eraser": "橡皮擦",
       "stamp": "圖章",
-      "comments": "註解"
+      "comments": "註解",
+      "stamps": {
+        "approved": "已核准",
+        "notApproved": "未核准",
+        "draft": "草稿",
+        "final": "最終版",
+        "confidential": "機密",
+        "reviewed": "已審閱",
+        "signHere": "在此簽名",
+        "void": "作廢",
+        "completed": "已完成",
+        "forPublicRelease": "供公開發佈"
+      }
     },
     "forms": {
       "textField": "文字欄位",
@@ -756,7 +768,10 @@
       "verified": "已按可信時間戳記驗證嵌入的廢止資料",
       "incomplete": "嵌入的驗證資料不完整或未通過驗證",
       "absent": "未嵌入廢止資料"
-    }
+    },
+    "certificateUnreadable": "此檔案不含可讀取的憑證。",
+    "certificateTooLarge": "憑證檔案大於 2 MB。",
+    "tooManyCertificates": "受信任憑證最多 100 個。"
   },
   "bates": {
     "title": "Bates 編號",

@@ -101,7 +101,19 @@
       "pencil": "עיפרון",
       "eraser": "מחק",
       "stamp": "חותמת",
-      "comments": "הערות"
+      "comments": "הערות",
+      "stamps": {
+        "approved": "אושר",
+        "notApproved": "לא אושר",
+        "draft": "טיוטה",
+        "final": "סופי",
+        "confidential": "חסוי",
+        "reviewed": "נבדק",
+        "signHere": "חתום כאן",
+        "void": "מבוטל",
+        "completed": "הושלם",
+        "forPublicRelease": "לפרסום לציבור"
+      }
     },
     "forms": {
       "textField": "שדה טקסט",
@@ -756,7 +768,10 @@
       "verified": "ראיות ביטול מוטמעות אומתו בזמן חותמת הזמן המהימנה",
       "incomplete": "נתוני האימות המוטמעים אינם שלמים או לא אומתו",
       "absent": "אין ראיות ביטול מוטמעות"
-    }
+    },
+    "certificateUnreadable": "הקובץ הזה אינו מכיל אישור שניתן לקרוא.",
+    "certificateTooLarge": "קובץ האישור גדול מ-2 MB.",
+    "tooManyCertificates": "מספר האישורים המהימנים מוגבל ל-100."
   },
   "bates": {
     "title": "מספור Bates",

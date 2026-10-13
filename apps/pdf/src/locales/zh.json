@@ -101,7 +101,19 @@
       "pencil": "手绘",
       "eraser": "橡皮擦",
       "stamp": "图章",
-      "comments": "批注"
+      "comments": "批注",
+      "stamps": {
+        "approved": "已批准",
+        "notApproved": "未批准",
+        "draft": "草稿",
+        "final": "最终版",
+        "confidential": "机密",
+        "reviewed": "已审阅",
+        "signHere": "在此签名",
+        "void": "作废",
+        "completed": "已完成",
+        "forPublicRelease": "供公开发布"
+      }
     },
     "forms": {
       "textField": "文本域",
@@ -756,7 +768,10 @@
       "verified": "已按可信时间戳验证嵌入的吊销资料",
       "incomplete": "嵌入的验证资料不完整或未通过验证",
       "absent": "未嵌入吊销资料"
-    }
+    },
+    "certificateUnreadable": "此文件不包含可读取的证书。",
+    "certificateTooLarge": "证书文件大于 2 MB。",
+    "tooManyCertificates": "受信任证书最多 100 个。"
   },
   "bates": {
     "title": "Bates 编号",

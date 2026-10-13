@@ -101,7 +101,19 @@
       "pencil": "Bút chì",
       "eraser": "Tẩy",
       "stamp": "Con dấu",
-      "comments": "Nhận xét"
+      "comments": "Nhận xét",
+      "stamps": {
+        "approved": "Đã phê duyệt",
+        "notApproved": "Chưa phê duyệt",
+        "draft": "Bản nháp",
+        "final": "Bản cuối cùng",
+        "confidential": "Mật",
+        "reviewed": "Đã xem xét",
+        "signHere": "Ký tại đây",
+        "void": "Vô hiệu",
+        "completed": "Đã hoàn thành",
+        "forPublicRelease": "Để phát hành công khai"
+      }
     },
     "forms": {
       "textField": "Trường văn bản",
@@ -756,7 +768,10 @@
       "verified": "Bằng chứng thu hồi nhúng sẵn đã được xác minh tại dấu thời gian đáng tin cậy",
       "incomplete": "Dữ liệu xác thực nhúng sẵn chưa đầy đủ hoặc chưa được xác minh",
       "absent": "Không có bằng chứng thu hồi nhúng sẵn"
-    }
+    },
+    "certificateUnreadable": "Tệp này không chứa chứng chỉ có thể đọc được.",
+    "certificateTooLarge": "Tệp chứng chỉ lớn hơn 2 MB.",
+    "tooManyCertificates": "Số chứng chỉ đáng tin cậy được giới hạn ở 100."
   },
   "bates": {
     "title": "Đánh số Bates",

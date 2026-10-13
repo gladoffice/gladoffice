@@ -787,6 +787,10 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `PDF links open only http, https and mailto addresses`
   - `PDF operation failures show a translated message, never the engine text`
   - `PDF open failures show a translated message, never the engine text`
+  - `PDF trust store refusals are translated, never engine text`
+  - `PDF built-in stamp names follow a live language switch` (the names in the Stamp
+    menu are translated; the stamp text on the page stays English, because it is drawn in
+    a standard PDF font that has only Latin letters)
   - `PDF dates in properties and comments follow the UI language`
   - `PDF made from the open document opens in a new tab instead of replacing it`
   - `pdf images convert to a new file, export and print`

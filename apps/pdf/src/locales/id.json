@@ -101,7 +101,19 @@
       "pencil": "Pensil",
       "eraser": "Penghapus",
       "stamp": "Stempel",
-      "comments": "Komentar"
+      "comments": "Komentar",
+      "stamps": {
+        "approved": "Disetujui",
+        "notApproved": "Tidak disetujui",
+        "draft": "Draf",
+        "final": "Final",
+        "confidential": "Rahasia",
+        "reviewed": "Ditinjau",
+        "signHere": "Tanda tangan di sini",
+        "void": "Batal",
+        "completed": "Selesai",
+        "forPublicRelease": "Untuk rilis publik"
+      }
     },
     "forms": {
       "textField": "Bidang teks",
@@ -756,7 +768,10 @@
       "verified": "Bukti pencabutan tersemat terverifikasi pada stempel waktu tepercaya",
       "incomplete": "Data validasi tersemat tidak lengkap atau belum terverifikasi",
       "absent": "Tidak ada bukti pencabutan tersemat"
-    }
+    },
+    "certificateUnreadable": "File ini tidak berisi sertifikat yang dapat dibaca.",
+    "certificateTooLarge": "File sertifikat berukuran lebih dari 2 MB.",
+    "tooManyCertificates": "Sertifikat tepercaya dibatasi hingga 100."
   },
   "bates": {
     "title": "Penomoran Bates",

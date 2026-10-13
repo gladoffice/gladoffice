@@ -101,7 +101,19 @@
       "pencil": "قلم رصاص",
       "eraser": "ممحاة",
       "stamp": "ختم",
-      "comments": "التعليقات"
+      "comments": "التعليقات",
+      "stamps": {
+        "approved": "معتمد",
+        "notApproved": "غير معتمد",
+        "draft": "مسودة",
+        "final": "نهائي",
+        "confidential": "سري",
+        "reviewed": "تمت المراجعة",
+        "signHere": "وقّع هنا",
+        "void": "ملغى",
+        "completed": "مكتمل",
+        "forPublicRelease": "للنشر العام"
+      }
     },
     "forms": {
       "textField": "حقل نصي",
@@ -756,7 +768,10 @@
       "verified": "تم التحقق من أدلة الإلغاء المضمّنة عند وقت الختم الزمني الموثوق",
       "incomplete": "بيانات التحقق المضمّنة غير مكتملة أو لم يُتحقق منها",
       "absent": "لا توجد أدلة إلغاء مضمّنة"
-    }
+    },
+    "certificateUnreadable": "لا يحتوي هذا الملف على شهادة يمكن قراءتها.",
+    "certificateTooLarge": "حجم ملف الشهادة أكبر من 2 ميغابايت.",
+    "tooManyCertificates": "الحد الأقصى للشهادات الموثوقة هو 100 شهادة."
   },
   "bates": {
     "title": "ترقيم Bates",

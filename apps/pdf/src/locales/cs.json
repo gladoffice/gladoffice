@@ -101,7 +101,19 @@
       "pencil": "Tužka",
       "eraser": "Guma",
       "stamp": "Razítko",
-      "comments": "Komentáře"
+      "comments": "Komentáře",
+      "stamps": {
+        "approved": "Schváleno",
+        "notApproved": "Neschváleno",
+        "draft": "Koncept",
+        "final": "Konečná verze",
+        "confidential": "Důvěrné",
+        "reviewed": "Zkontrolováno",
+        "signHere": "Podepište zde",
+        "void": "Neplatné",
+        "completed": "Dokončeno",
+        "forPublicRelease": "Pro veřejné zveřejnění"
+      }
     },
     "forms": {
       "textField": "Textové pole",
@@ -756,7 +768,10 @@
       "verified": "Vložený důkaz o odvolání byl ověřen k důvěryhodnému časovému razítku",
       "incomplete": "Vložená ověřovací data jsou neúplná nebo neověřená",
       "absent": "Žádný vložený důkaz o odvolání"
-    }
+    },
+    "certificateUnreadable": "Tento soubor neobsahuje čitelný certifikát.",
+    "certificateTooLarge": "Soubor certifikátu je větší než 2 MB.",
+    "tooManyCertificates": "Počet důvěryhodných certifikátů je omezen na 100."
   },
   "bates": {
     "title": "Číslování Bates",

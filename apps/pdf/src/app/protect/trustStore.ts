@@ -1,6 +1,8 @@
 /** Explicit, local certificate trust. Certificates in a document never enter this store. */
 import { create } from 'zustand';
 import forge from 'node-forge';
+import { t } from 'i18next';
+import { UserFacingError } from '@/app/error-message';
 import { sha256Hex } from '@/engine/text/util/sha256';
 
 export interface TrustedCertificate {
@@ -46,7 +48,7 @@ export const useTrustStore = create<{
     const combined = [
       ...new Map([...get().certificates, ...certificates].map((c) => [c.fingerprint, c])).values(),
     ];
-    if (combined.length > 100) throw new Error('The trust store is limited to 100 certificates');
+    if (combined.length > 100) throw new UserFacingError(t('signatures.tooManyCertificates'));
     save(combined);
     set({ certificates: combined });
   },
@@ -62,7 +64,7 @@ export function trustedCertificateBytes(): Uint8Array[] {
     .certificates.map((c) => Uint8Array.from(forge.util.decode64(c.der), (ch) => ch.charCodeAt(0)));
 }
 export async function inspectCertificates(bytes: Uint8Array): Promise<TrustedCertificate[]> {
-  if (bytes.length > 2_000_000) throw new Error('Certificate file exceeds the size limit');
+  if (bytes.length > 2_000_000) throw new UserFacingError(t('signatures.certificateTooLarge'));
   const { Certificate } = await import('pkijs');
   const { asBuffer, certName } = await import('@/engine/sign/pki');
   const text = new TextDecoder().decode(bytes);
@@ -74,9 +76,14 @@ export async function inspectCertificates(bytes: Uint8Array): Promise<TrustedCer
         Uint8Array.from(forge.util.decode64(m[1]!.replace(/\s/g, '')), (c) => c.charCodeAt(0)),
       )
     : [bytes];
-  if (entries.length > 100) throw new Error('Too many certificates');
+  if (entries.length > 100) throw new UserFacingError(t('signatures.tooManyCertificates'));
   return entries.map((der) => {
-    const cert = Certificate.fromBER(asBuffer(der));
+    let cert: InstanceType<typeof Certificate>;
+    try {
+      cert = Certificate.fromBER(asBuffer(der));
+    } catch {
+      throw new UserFacingError(t('signatures.certificateUnreadable'));
+    }
     return {
       fingerprint: sha256Hex(der),
       name: certName(cert),

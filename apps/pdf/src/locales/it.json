@@ -101,7 +101,19 @@
       "pencil": "Matita",
       "eraser": "Gomma",
       "stamp": "Timbro",
-      "comments": "Commenti"
+      "comments": "Commenti",
+      "stamps": {
+        "approved": "Approvato",
+        "notApproved": "Non approvato",
+        "draft": "Bozza",
+        "final": "Finale",
+        "confidential": "Riservato",
+        "reviewed": "Rivisto",
+        "signHere": "Firma qui",
+        "void": "Annullato",
+        "completed": "Completato",
+        "forPublicRelease": "Per diffusione pubblica"
+      }
     },
     "forms": {
       "textField": "Campo di testo",
@@ -756,7 +768,10 @@
       "verified": "Prove di revoca incorporate verificate alla marca temporale attendibile",
       "incomplete": "I dati di convalida incorporati sono incompleti o non verificati",
       "absent": "Nessuna prova di revoca incorporata"
-    }
+    },
+    "certificateUnreadable": "Questo file non contiene un certificato leggibile.",
+    "certificateTooLarge": "Il file del certificato supera i 2 MB.",
+    "tooManyCertificates": "I certificati attendibili sono limitati a 100."
   },
   "bates": {
     "title": "Numerazione Bates",

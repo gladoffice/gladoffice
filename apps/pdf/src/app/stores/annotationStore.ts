@@ -38,17 +38,18 @@ export interface TextSelection {
   count: number;
 }
 
+// The stamp text stays English: it is drawn in a standard PDF font (Latin only)
 export const BUILTIN_STAMPS: StampChoice[] = [
-  { kind: 'text', text: 'APPROVED', color: '#0a8a2a', label: 'Approved' },
-  { kind: 'text', text: 'NOT APPROVED', color: '#c41e1e', label: 'Not approved' },
-  { kind: 'text', text: 'DRAFT', color: '#1d4ed8', label: 'Draft' },
-  { kind: 'text', text: 'FINAL', color: '#0a8a2a', label: 'Final' },
-  { kind: 'text', text: 'CONFIDENTIAL', color: '#c41e1e', label: 'Confidential' },
-  { kind: 'text', text: 'REVIEWED', color: '#1d4ed8', label: 'Reviewed' },
-  { kind: 'text', text: 'SIGN HERE', color: '#c41e1e', label: 'Sign here' },
-  { kind: 'text', text: 'VOID', color: '#c41e1e', label: 'Void' },
-  { kind: 'text', text: 'COMPLETED', color: '#0a8a2a', label: 'Completed' },
-  { kind: 'text', text: 'FOR PUBLIC RELEASE', color: '#1d4ed8', label: 'For public release' },
+  { kind: 'text', text: 'APPROVED', color: '#0a8a2a', labelKey: 'ribbon.review.stamps.approved' },
+  { kind: 'text', text: 'NOT APPROVED', color: '#c41e1e', labelKey: 'ribbon.review.stamps.notApproved' },
+  { kind: 'text', text: 'DRAFT', color: '#1d4ed8', labelKey: 'ribbon.review.stamps.draft' },
+  { kind: 'text', text: 'FINAL', color: '#0a8a2a', labelKey: 'ribbon.review.stamps.final' },
+  { kind: 'text', text: 'CONFIDENTIAL', color: '#c41e1e', labelKey: 'ribbon.review.stamps.confidential' },
+  { kind: 'text', text: 'REVIEWED', color: '#1d4ed8', labelKey: 'ribbon.review.stamps.reviewed' },
+  { kind: 'text', text: 'SIGN HERE', color: '#c41e1e', labelKey: 'ribbon.review.stamps.signHere' },
+  { kind: 'text', text: 'VOID', color: '#c41e1e', labelKey: 'ribbon.review.stamps.void' },
+  { kind: 'text', text: 'COMPLETED', color: '#0a8a2a', labelKey: 'ribbon.review.stamps.completed' },
+  { kind: 'text', text: 'FOR PUBLIC RELEASE', color: '#1d4ed8', labelKey: 'ribbon.review.stamps.forPublicRelease' },
 ];
 
 export interface AnnotationState {

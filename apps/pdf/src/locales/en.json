@@ -101,7 +101,19 @@
       "pencil": "Pencil",
       "eraser": "Eraser",
       "stamp": "Stamp",
-      "comments": "Comments"
+      "comments": "Comments",
+      "stamps": {
+        "approved": "Approved",
+        "notApproved": "Not approved",
+        "draft": "Draft",
+        "final": "Final",
+        "confidential": "Confidential",
+        "reviewed": "Reviewed",
+        "signHere": "Sign here",
+        "void": "Void",
+        "completed": "Completed",
+        "forPublicRelease": "For public release"
+      }
     },
     "forms": {
       "textField": "Text field",
@@ -756,7 +768,10 @@
       "verified": "Embedded revocation evidence verified at the trusted timestamp",
       "incomplete": "Embedded validation data is incomplete or unverified",
       "absent": "No embedded revocation evidence"
-    }
+    },
+    "certificateUnreadable": "This file does not contain a certificate that can be read.",
+    "certificateTooLarge": "The certificate file is larger than 2 MB.",
+    "tooManyCertificates": "The trusted certificates are limited to 100."
   },
   "bates": {
     "title": "Bates numbering",

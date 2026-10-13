@@ -101,7 +101,19 @@
       "pencil": "Crayon",
       "eraser": "Gomme",
       "stamp": "Tampon",
-      "comments": "Commentaires"
+      "comments": "Commentaires",
+      "stamps": {
+        "approved": "Approuvé",
+        "notApproved": "Non approuvé",
+        "draft": "Brouillon",
+        "final": "Final",
+        "confidential": "Confidentiel",
+        "reviewed": "Révisé",
+        "signHere": "Signer ici",
+        "void": "Annulé",
+        "completed": "Terminé",
+        "forPublicRelease": "Pour diffusion publique"
+      }
     },
     "forms": {
       "textField": "Champ de texte",
@@ -756,7 +768,10 @@
       "verified": "Données de révocation intégrées vérifiées à la date de l’horodatage de confiance",
       "incomplete": "Données de validation intégrées incomplètes ou non vérifiées",
       "absent": "Aucune donnée de révocation intégrée"
-    }
+    },
+    "certificateUnreadable": "Ce fichier ne contient aucun certificat lisible.",
+    "certificateTooLarge": "Le fichier de certificat dépasse 2 Mo.",
+    "tooManyCertificates": "Les certificats de confiance sont limités à 100."
   },
   "bates": {
     "title": "Numérotation Bates",

@@ -101,7 +101,19 @@
       "pencil": "Pensel",
       "eraser": "Pemadam",
       "stamp": "Setem",
-      "comments": "Ulasan"
+      "comments": "Ulasan",
+      "stamps": {
+        "approved": "Diluluskan",
+        "notApproved": "Tidak diluluskan",
+        "draft": "Draf",
+        "final": "Akhir",
+        "confidential": "Sulit",
+        "reviewed": "Disemak",
+        "signHere": "Tandatangan di sini",
+        "void": "Terbatal",
+        "completed": "Selesai",
+        "forPublicRelease": "Untuk pengeluaran awam"
+      }
     },
     "forms": {
       "textField": "Medan teks",
@@ -756,7 +768,10 @@
       "verified": "Bukti pembatalan terbenam disahkan pada cap masa yang dipercayai",
       "incomplete": "Data pengesahan terbenam tidak lengkap atau belum disahkan",
       "absent": "Tiada bukti pembatalan terbenam"
-    }
+    },
+    "certificateUnreadable": "Fail ini tidak mengandungi sijil yang boleh dibaca.",
+    "certificateTooLarge": "Fail sijil melebihi 2 MB.",
+    "tooManyCertificates": "Sijil dipercayai dihadkan kepada 100."
   },
   "bates": {
     "title": "Penomboran Bates",
