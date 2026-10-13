@@ -314,3 +314,82 @@ it('closing a clean tab preserves a newer recovery written by another window', a
   await workspace.closeTab(tab)
   expect(text(await otherWindow.autosave.get('report'))).toBe('B later changes')
 })
+
+/** A second window on the same storage writes a newer recovery copy of the report. */
+async function otherWindowWrites(content: string) {
+  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  const other = createPlatform({ storage, pickers: () => ({}) })
+  await other.autosave.put(officeFile('report', 'Report.docx', content))
+  return other
+}
+
+it('saving keeps a newer recovery written by another window', async () => {
+  let content = 'A v1'
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', content))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  const other = await otherWindowWrites('B later changes')
+  content = 'A v2'
+  context.onDirty(true)
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(disk).toBe('A v2')
+  expect(text(await other.autosave.get('report'))).toBe('B later changes')
+})
+
+it('discarding keeps a newer recovery written by another window', async () => {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'A unsaved'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  const other = await otherWindowWrites('B later changes')
+  await workspace.closeTab(tab)
+  expect(tab.closed).toBe(true)
+  expect(text(await other.autosave.get('report'))).toBe('B later changes')
+})
+
+it('discarding removes the recovery copy this tab wrote', async () => {
+  const tab = workspace.createTab('docs', (await platform.files.get('report'))!)
+  const context = await mount(tab, () => officeFile('report', 'Report.docx', 'A unsaved'))
+  context.onDirty(true)
+  await workspace.autosave(tab)
+  await workspace.closeTab(tab)
+  expect(await platform.autosave.get('report')).toBeUndefined()
+})
+
+it('saving a tab restored from a recovery copy removes that copy', async () => {
+  await platform.autosave.put(officeFile('report', 'Report.docx', 'recovered work'))
+  await reload([{ id: 'r', kind: 'docs', fileId: 'report', dirty: true }])
+  const tab = workspace.workspace.tabs[0]!
+  await mount(tab, () => officeFile('report', 'Report.docx', 'recovered work, saved'))
+  expect(await workspace.saveTab(tab)).toBe(true)
+  expect(await platform.autosave.get('report')).toBeUndefined()
+})
+
+it('a declined recovery copy is not restored after a reload', async () => {
+  const declined = vi.fn(async () => false)
+  const { createPlatform } = await import('../../../packages/platform/src/platform')
+  platform = createPlatform({ storage, pickers: () => ({}), confirm: declined })
+  f.platform = platform
+  vi.resetModules()
+  workspace = await import('../src/lib/workspace.svelte')
+  await platform.autosave.put(officeFile('report', 'Report.docx', 'declined work'))
+  await workspace.openFile((await platform.files.get('report'))!)
+  expect(declined).toHaveBeenCalled()
+  const tab = workspace.workspace.tabs[0]!
+  expect(text(tab.file)).toBe('v0')
+  await reload([{ id: tab.id, kind: 'docs', fileId: 'report', dirty: false }])
+  expect(text(workspace.workspace.tabs[0]!.file)).toBe('v0')
+  expect(workspace.workspace.tabs[0]!.dirty).toBe(false)
+})
+
+it('two different files with the same name, time and size open in two tabs', async () => {
+  const first = { ...officeFile('a', 'Notes.txt', 'AAAA'), lastModified: 5 }
+  const second = { ...officeFile('b', 'Notes.txt', 'BBBB'), lastModified: 5 }
+  await workspace.openFile(first)
+  await workspace.openFile(second)
+  expect(workspace.workspace.tabs.map((tab) => text(tab.file))).toEqual(['AAAA', 'BBBB'])
+  // picking the very same file again (a new id, as without file handles) reuses its tab
+  await workspace.openFile({ ...officeFile('a2', 'Notes.txt', 'AAAA'), lastModified: 5 })
+  expect(workspace.workspace.tabs).toHaveLength(2)
+})

@@ -181,6 +181,19 @@ capture the editor cancels is not reported as a recovery failure`.
     the save (the next recovery copy then follows). A recovery copy written before the
     save is older than the saved file and is never restored over it. Test:
     `a successful save removes an older recovery copy so a reload opens the saved file`.
+  - Saving, and discarding at close, remove only the recovery copy that tab wrote or
+    opened from, atomically checking its contents; a copy another window wrote since is
+    newer work and stays. Tests: `saving keeps a newer recovery written by another
+window`, `discarding keeps a newer recovery written by another window`, `discarding
+removes the recovery copy this tab wrote`, `saving a tab restored from a recovery copy
+removes that copy`.
+  - Declining a newer recovery copy when opening a file removes that copy (unless
+    another window replaced it meanwhile), so a reload opens the saved file. Test:
+    `a declined recovery copy is not restored after a reload`.
+  - Opening a file that a tab already shows switches to that tab: the same platform
+    file, or, when the browser gives no file handle, the same name, time, size and
+    content. Name, time and size alone never make two files one. Test: `two different
+files with the same name, time and size open in two tabs`.
   - Closing a clean tab removes only the last recovery copy written by that tab,
     atomically checking its contents before removal. A copy written by another window
     survives. Acceptance: `closing a clean window preserves another window recovery`

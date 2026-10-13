@@ -112,7 +112,8 @@ export class Tab {
   /** the canvas of a new blank design (Home's Web & App card) */
   blank?: DesignBlank
   /** name, time and size of the file as opened: a second pick of it is this tab */
-  openedAs?: { name: string; lastModified: number; size: number }
+  /** what the opened file was, to find it again when it is picked a second time */
+  openedAs?: { name: string; lastModified: number; size: number; digest: Promise<string> }
   /** the file as opened, before an editor converted it (a CSV Sheets keeps as a workbook) */
   source?: OfficeFile
   /** Slides: what opening a .pptx found, shown above the editor */
@@ -321,10 +322,16 @@ async function exportForTab(tab: Tab, requestId: string, file: OfficeFile): Prom
   }
 }
 
-/** Remove a recovery copy nothing needs any more; a failure is reported, never thrown. */
-async function removeRecovery(id: string): Promise<void> {
+/**
+ * Remove the recovery copy this tab wrote or opened, only while it is still that copy:
+ * another window may have replaced it with newer work. A failure is reported, never thrown.
+ */
+async function removeOwnRecovery(tab: Tab): Promise<void> {
+  const own = tab.recoveryFile
+  if (!own) return
   try {
-    await platform.autosave.remove(id)
+    await platform.autosave.remove(own.id, own)
+    if (tab.recoveryFile === own) tab.recoveryFile = undefined
   } catch (error) {
     notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
   }
@@ -352,9 +359,10 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
       ...(format ? { extensions: format.extensions } : {}),
     })
     tab.saveAsFirst = false
-    // Every recovery copy predates this save (the queue is paused), so none may come
-    // back over the saved file; an edit made since is copied again in `finally`.
-    if (tab.generation === generation) await removeRecovery(saved.id)
+    // This tab's recovery copies predate this save (the queue is paused), so its last
+    // one may not come back over the saved file; an edit made since is copied again in
+    // `finally`. A copy another window wrote since is newer work and stays.
+    if (tab.generation === generation) await removeOwnRecovery(tab)
     // another format: the tab now edits the saved file, reopened in its place
     if (format && current && format.id !== current.id) {
       if (tab.generation === generation) reopen = saved
@@ -415,8 +423,10 @@ export async function closeTab(tab: Tab): Promise<void> {
     if (answer === 'discard') {
       tab.closing = true
       try {
+        // only this tab's copy: another window may hold newer work on the same file
         await tab.recovery.discard(async () => {
-          if (tab.file) await platform.autosave.remove(tab.file.id)
+          const own = tab.recoveryFile
+          if (own) await platform.autosave.remove(own.id, own)
         })
       } catch (error) {
         notify(() => t('removeRecoveryFailed', { error: messageForError(error) }), true)
@@ -541,7 +551,12 @@ export function createTab(
   // an opened file or a template has a real name; a blank document keeps "Untitled …"
   tab.named = (!!file || !!template) && !saved
   if (file && !saved)
-    tab.openedAs = { name: file.name, lastModified: file.lastModified, size: file.bytes.byteLength }
+    tab.openedAs = {
+      name: file.name,
+      lastModified: file.lastModified,
+      size: file.bytes.byteLength,
+      digest: contentDigest(file.bytes),
+    }
   // only formats two editors open need the original (a copy of each would double memory)
   if (file && !saved && editorChoiceFor(file.name)) tab.source = copyOfficeFile(file)
   workspace.tabs.push(tab)
@@ -808,6 +823,31 @@ export async function mountInPage(
   }
 }
 
+async function contentDigest(bytes: Uint8Array): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/**
+ * The tab already showing this file: the same platform id, or (without file handles a
+ * second pick gets a new id) the same name, time, size and content as the file it opened.
+ * Name, time and size alone never prove two files are one.
+ */
+async function findOpenTab(file: OfficeFile): Promise<Tab | undefined> {
+  const byId = workspace.tabs.find((tab) => tab.file?.id === file.id)
+  if (byId) return byId
+  const alike = workspace.tabs.filter(
+    (tab) =>
+      tab.openedAs?.name === file.name &&
+      tab.openedAs.lastModified === file.lastModified &&
+      tab.openedAs.size === file.bytes.byteLength,
+  )
+  if (!alike.length) return undefined
+  const digest = await contentDigest(file.bytes)
+  for (const tab of alike) if ((await tab.openedAs!.digest) === digest) return tab
+  return undefined
+}
+
 export async function openFile(opened: OfficeFile): Promise<void> {
   // a template opens as a new, unnamed document
   const template = isTemplate(opened.name)
@@ -818,13 +858,7 @@ export async function openFile(opened: OfficeFile): Promise<void> {
     notify(() => t('openNamedFailed', { name: opened.name, error: messageForError(error) }), true)
     return
   }
-  const existing = workspace.tabs.find(
-    (tab) =>
-      tab.file?.id === file.id ||
-      (tab.openedAs?.name === file.name &&
-        tab.openedAs.lastModified === file.lastModified &&
-        tab.openedAs.size === file.bytes.byteLength),
-  )
+  const existing = await findOpenTab(file)
   if (existing) {
     activate(existing.id)
     return
@@ -846,9 +880,11 @@ export async function openFile(opened: OfficeFile): Promise<void> {
           fileId: file.id,
           title: recovery!.name,
           dirty: true,
-        })
+        }).recoveryFile = recovery
         return
       }
+      // declined: the copy goes, unless another window has replaced it meanwhile
+      await platform.autosave.remove(file.id, recovery)
     }
     const tab = createTab(kind, file)
     if (template) {
@@ -965,7 +1001,8 @@ export async function restoreSession(startupRoute: string): Promise<void> {
       if (!file) continue
       // a document that was never saved is unsaved work only if the session says so
       const dirty = saved.dirty || (!!original && hasRecoveryChanges(original, recovery))
-      createTab(saved.kind, file, { ...saved, dirty }, false)
+      const tab = createTab(saved.kind, file, { ...saved, dirty }, false)
+      if (recovery) tab.recoveryFile = recovery
       if (dirty) recovered += 1
     }
     for (const recovery of await platform.autosave.list()) {
@@ -982,7 +1019,7 @@ export async function restoreSession(startupRoute: string): Promise<void> {
             fileId: recovery.id,
             title: recovery.name,
             dirty: true,
-          })
+          }).recoveryFile = recovery
         },
       })
     }
