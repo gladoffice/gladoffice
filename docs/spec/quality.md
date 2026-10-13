@@ -48,7 +48,7 @@
 
 ## Budgets
 
-- Initial shell JavaScript: at most 150 KB Brotli. Today it is about 20 KB. Record the
+- Initial shell JavaScript: at most 150 KB Brotli. It was 58.4 KiB on 2026-10-13. Record the
   new baseline in `TODO.md` whenever it moves by more than 5 KB.
 - No editor, engine, WASM or font request before first contentful paint.
 - Sheets first open: the JavaScript and CSS that opening a workbook downloads (the static

@@ -6,6 +6,7 @@ import { useHistoryStore } from '@/app/stores/historyStore';
 import { useViewStore } from '@/app/stores/viewStore';
 import { pageActions } from '@/app/document/pageActions';
 import {
+  readDocument,
   redoDocumentOp,
   runBytesOp,
   undoDocumentOp,
@@ -101,6 +102,18 @@ describe('document operations pipeline', () => {
     expect(await pageActions.rotate([0], 1)).toBe(true);
     useUiStore.getState().setBusy(null);
     expect(useHistoryStore.getState().past).toHaveLength(history + 1);
+  });
+
+  it('PDF document reads never run under another busy overlay or clear it', async () => {
+    for (const busy of ['nup', 'print', 'toOffice']) {
+      useUiStore.getState().setBusy(busy);
+      const read = vi.fn(() => 1);
+      expect(await readDocument('toImages', read)).toBeNull();
+      expect(read).not.toHaveBeenCalled();
+      expect(useUiStore.getState().busy).toBe(busy);
+    }
+    useUiStore.getState().setBusy(null);
+    expect(await readDocument('toImages', () => 1)).toBe(1);
   });
 
   it('PDF operation failures show a translated message, never the engine text', async () => {

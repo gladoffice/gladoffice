@@ -54,6 +54,8 @@ export async function decodeImageInput(file: OpenedFile): Promise<ImageInput> {
 
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
   const ui = useUiStore.getState();
+  // never under another operation's overlay, which this one's end would clear
+  if (ui.busy) return null;
   ui.setBusy(label);
   try {
     return await fn();

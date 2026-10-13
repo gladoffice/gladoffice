@@ -25,7 +25,7 @@ let running = false;
  * hold `running` (N-up, split, print, conversion). A pending font load is waited
  * out instead, by `currentDocumentBytes`.
  */
-function blocked(): boolean {
+export function blocked(): boolean {
   const busy = useUiStore.getState().busy;
   return running || (!!busy && busy !== 'textFonts');
 }
@@ -318,7 +318,11 @@ export async function readDocument<T>(
   label: string,
   fn: (doc: PdfDocument) => Promise<T> | T,
 ): Promise<T | null> {
+  // never under another operation's overlay, which its end would clear
+  if (blocked()) return null;
   return withBusy(label, async () => {
+    // edits typed before the read land first: the read includes them
+    if (!(await settleTextEdits())) return null;
     const st = useDocumentStore.getState();
     const doc = st.doc;
     if (!doc || doc.isDisposed || st.loading) return null;

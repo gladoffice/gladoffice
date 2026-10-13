@@ -158,16 +158,16 @@ describe('PDF print permission audit', () => {
     expect(print).not.toHaveBeenCalled();
   });
 
-  it('a newer print request wins when an older request renders more pages', async () => {
+  it('a print request while another renders is refused; the running one prints', async () => {
     await useDocumentStore
       .getState()
       .openBytes({ name: 'two-pages.pdf', bytes: await makeFixture('two-pages') });
     const older = printPages([0, 1], 96);
     const newer = printPages([1], 96);
-    expect(await older).toBe(false);
-    expect(await newer).toBe(true);
+    expect(await newer).toBe(false);
+    expect(await older).toBe(true);
     expect(print).toHaveBeenCalledOnce();
-    expect(frames.at(-1)!.contentDocument!.images).toHaveLength(1);
+    expect(frames.at(-1)!.contentDocument!.images).toHaveLength(2);
   });
 
   it('closing a source cancels an image wait even when the image never loads', async () => {

@@ -1,6 +1,6 @@
 /** Printing: render the pages to images inside a hidden iframe and call its print(). */
 import { renderPages } from '@/engine/convert';
-import { readDocument } from './runDocumentOp';
+import { blocked, readDocument } from './runDocumentOp';
 import { useUiStore } from '@/app/stores/uiStore';
 import { useDocumentStore } from '@/app/stores/documentStore';
 import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
@@ -54,6 +54,9 @@ export async function printPages(pages: number[], dpi = 150): Promise<boolean> {
     useUiStore.getState().showError(t('dialogs.error.title'), message);
     return false;
   }
+  // another operation (an earlier print too) is running: this request is refused
+  // before it claims the print, so the running one is not discarded
+  if (blocked()) return false;
   printGeneration = request;
   cancelPendingPrint?.();
   const rendered = await readDocument('print', async (doc) => {

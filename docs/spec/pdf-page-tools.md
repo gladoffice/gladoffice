@@ -87,11 +87,17 @@ Hidden and non-viewable fields do not become visible page content.
 - `PDF page tools cancel stale document work and recheck live permissions before committing or opening output`
 - `PDF page operations cancel after mutation or output reopen without changing source bytes or history`
 - `a page operation started while an edit waits for its font applies after that edit`
+- `PDF document reads never run under another busy overlay or clear it`
+- `a document read started while an edit waits for its font reads that edit`
+- `a print request while another renders is refused; the running one prints`
 - `PDF page tool dialogs keep every field and action reachable on narrow RTL layouts`
 
 A page operation cancels when the document changes while it runs. Text typed before it
 that is still waiting for a font is not such a change: the operation lets it land first,
 then captures the document.
+Reads of the document (print, export to images or Office files) follow the same rules:
+they lay out pending text first, and none starts while another operation shows the busy
+overlay, so one operation's end never clears another's overlay.
 
 Dialogs use explicit live language, document identity, permission and host props.
 Escape and Cancel discard drafts. Invalid input cannot start an operation. A

@@ -17,6 +17,7 @@ import { loadFontPackage, serveOwnOrigin } from '../engine/helpers/ownOrigin';
 import { ensureFamilyFont, familyFontFor, resetFallbackFonts } from '@/engine/fonts/fallback';
 import { extractPageText } from '@/engine/pdfium/text';
 import { pageActions } from '@/app/document/pageActions';
+import { readDocument } from '@/app/document/runDocumentOp';
 
 const original = new Uint8Array(readFileSync('tests/fixtures/subset-fonts.pdf'));
 const cjk = new Uint8Array(readFileSync('tests/fixtures/fonts/NotoSansSC-Test.ttf'));
@@ -119,6 +120,34 @@ describe('edits waiting for a font', () => {
     const st = useDocumentStore.getState();
     expect(st.pages[0]!.rotation).toBe(1);
     const reopened = await PdfDocument.open(st.file!.bytes);
+    try {
+      expect(extractPageText(reopened, 0)).toContain('中文');
+    } finally {
+      reopened.dispose();
+    }
+  });
+
+  it('a document read started while an edit waits for its font reads that edit', async () => {
+    let finish!: (response: Response) => void;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            finish = resolve;
+          }),
+      ),
+    );
+    const run = editorStore.getState().pages[0]!.runs[0]!;
+    withTextFonts('中文', () =>
+      editorStore.dispatch(new EditTextCommand({ pageIndex: 0, runId: run.id, nextText: '中文' })),
+    );
+    const reading = readDocument('toImages', () => currentDocumentBytes());
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
+    finish(new Response(cjk.slice().buffer));
+    const bytes = await reading;
+    expect(bytes).not.toBeNull();
+    const reopened = await PdfDocument.open(bytes!);
     try {
       expect(extractPageText(reopened, 0)).toContain('中文');
     } finally {
