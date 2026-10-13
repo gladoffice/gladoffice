@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20827-skyglaze.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in tool",
+      "prompt": "Use case: stylized-concept. Create a premium editorial gouache illustration for an Italian ceramic unboxing thumbnail, landscape 4:3 image. A single handmade stoneware carafe with a thick loop handle and flared pouring lip, glazed pale blue with a cobalt cloudscape painted across its belly, standing on a storm-blue shelf. Behind it a dramatic but spare Italian summer sky, thick hand-painted white cumulus and indigo blue upper sky. Composition: carafe centered slightly right, occupies 65% of image height; keep lower left and upper left calm. Light: crisp daylight from upper left; a beautiful broad blue shadow. Palette: cobalt #2449BD, ink blue #152B64, chalk blue #DCE8F4, pale cloud #FAFCFF. Medium: visibly hand-painted gouache, tactile dry brush, simplified but physically convincing ceramic form, no photorealism, no geometric clipart. Mood fresh, crafted. No words, numbers, letters, labels, logos, watermarks, brands or people.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-13",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 226472
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "youtube-product-unboxing-ultra-minimalist-g343": "youtube-local1000-product-unboxing-ultra-minimalist-g20827"
+    }
+  }
+}
