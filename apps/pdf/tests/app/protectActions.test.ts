@@ -5,6 +5,8 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { pageActions } from '@/app/document/pageActions';
 import { protectActions, useSignStore } from '@/app/protect/protectActions';
+import { redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { useHistoryStore } from '@/app/stores/historyStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { isEncrypted, readPermissions } from '@/engine/pdfium/security';
 import { countSignatures, createSelfSignedId, verifySignatures } from '@/engine/sign';
@@ -35,6 +37,54 @@ describe('protect actions', () => {
     const plain = await PdfDocument.open(after.file!.bytes);
     expect(plain.pageInfo(0).rotation).toBe(1);
     plain.dispose();
+  });
+
+  it('removing security can be undone and redone', async () => {
+    useHistoryStore.getState().clear();
+    const encrypted = await encryptFixture(await makeFixture('two-pages'), 'user', 'owner');
+    await useDocumentStore.getState().openBytes({ name: 'enc.pdf', bytes: encrypted }, 'user');
+    expect(await protectActions.removeSecurity('owner')).toBe(true);
+    expect(isEncrypted(useDocumentStore.getState().doc!)).toBe(false);
+    expect(await undoDocumentOp()).toBe(true);
+    let st = useDocumentStore.getState();
+    expect(isEncrypted(st.doc!)).toBe(true);
+    expect(st.password).toBe('user');
+    expect(st.pages).toHaveLength(2);
+    expect(await redoDocumentOp()).toBe(true);
+    st = useDocumentStore.getState();
+    expect(isEncrypted(st.doc!)).toBe(false);
+    expect(st.password).toBeUndefined();
+  });
+
+  it('adding and changing a password can be undone and redone with their permissions', async () => {
+    useHistoryStore.getState().clear();
+    await useDocumentStore
+      .getState()
+      .openBytes({ name: 'plain.pdf', bytes: await makeFixture('text') });
+    expect(
+      await protectActions.protect({ userPassword: 'one', ownerPassword: 'own1', permissions: 4 }),
+    ).toBe(true);
+    expect(
+      await protectActions.protect({ userPassword: 'two', ownerPassword: 'own2', permissions: 0 }),
+    ).toBe(true);
+    expect(useDocumentStore.getState().password).toBe('two');
+    // back to the first password and its permissions
+    expect(await undoDocumentOp()).toBe(true);
+    let st = useDocumentStore.getState();
+    expect(st.password).toBe('one');
+    expect(readPermissions(st.doc!).print).toBe(true);
+    // back to no password
+    expect(await undoDocumentOp()).toBe(true);
+    st = useDocumentStore.getState();
+    expect(st.password).toBeUndefined();
+    expect(isEncrypted(st.doc!)).toBe(false);
+    // and forward again
+    expect(await redoDocumentOp()).toBe(true);
+    expect(useDocumentStore.getState().password).toBe('one');
+    expect(await redoDocumentOp()).toBe(true);
+    st = useDocumentStore.getState();
+    expect(st.password).toBe('two');
+    expect(readPermissions(st.doc!).print).toBe(false);
   });
 
   it('protects a document with permissions', async () => {

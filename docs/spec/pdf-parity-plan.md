@@ -66,6 +66,12 @@ crop may compose pixel replacement and a matrix change in one command; replacing
 pixels alone intentionally preserves the old footprint and cannot implement crop.
 Do not add a third legacy overlay/history store.
 
+Each document history entry keeps, with its bytes, the password that opens them, so
+Undo and Redo across Protect, a password change or Remove Security reopen each state
+with its own password and permissions. Acceptance (`tests/app/protectActions.test.ts`):
+`removing security can be undone and redone`, `adding and changing a password can be
+undone and redone with their permissions`.
+
 Capture document identity and object/field identity before asynchronous decode,
 font loading, scanning, or dialogs. A new document, disposal, canceled operation,
 changed permission or missing target prevents a late commit. Use current values

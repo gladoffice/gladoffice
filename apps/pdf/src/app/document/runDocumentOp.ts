@@ -103,6 +103,7 @@ async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T> {
 function acknowledgeCommit(
   label: string,
   before: Uint8Array,
+  beforePassword: string | undefined,
   after: Uint8Array,
   document: PdfDocument,
   options: DocumentOpGuard,
@@ -121,7 +122,7 @@ function acknowledgeCommit(
   };
   try {
     assertAdopted();
-    useHistoryStore.getState().push(label, before, options.run);
+    useHistoryStore.getState().push(label, before, options.run, beforePassword);
     assertAdopted();
     useDocumentStore.getState().setDirty(true);
     assertAdopted();
@@ -162,7 +163,15 @@ async function commitOp(
       const committed = await useDocumentStore
         .getState()
         .replaceBytes(after, password, assertCurrent, (document) => {
-          acknowledgeCommit(label, before, after, document, guard, st.sourceGeneration);
+          acknowledgeCommit(
+            label,
+            before,
+            st.password,
+            after,
+            document,
+            guard,
+            st.sourceGeneration,
+          );
         });
       const current = useDocumentStore.getState();
       return (
@@ -233,6 +242,9 @@ async function restoreSnapshot(
     if (!steps || tail.length !== steps || !matches(tail)) return false;
     const current = await currentDocumentBytes();
     if (!current) return false;
+    // each entry holds the password that opens its bytes: a protect, a password change or
+    // removing security changes it, so the restored bytes open with their own
+    const currentPassword = useDocumentStore.getState().password;
     const unchanged = () => {
       const now = stack();
       if (tail.some((entry, index) => now[now.length - steps + index] !== entry))
@@ -240,11 +252,16 @@ async function restoreSnapshot(
     };
     const installed = await useDocumentStore
       .getState()
-      .replaceBytes(tail[0]!.bytes, undefined, unchanged, () => {
+      .replaceBytes(tail[0]!.bytes, tail[0]!.password ?? null, unchanged, () => {
         let bytes = current;
+        let password = currentPassword;
         for (let step = 0; step < steps; step++) {
           const store = useHistoryStore.getState();
-          bytes = (direction === 'undo' ? store.popUndo(bytes) : store.popRedo(bytes))!.bytes;
+          const popped = (
+            direction === 'undo' ? store.popUndo(bytes, password) : store.popRedo(bytes, password)
+          )!;
+          bytes = popped.bytes;
+          password = popped.password;
         }
         useDocumentStore.getState().setDirty(true);
       });
