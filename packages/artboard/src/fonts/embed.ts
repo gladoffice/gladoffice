@@ -79,14 +79,14 @@ export function usage(pages: Page[]): Map<string, FamilyUsage> {
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'text') {
-        const cased = !!el.textTransform && el.textTransform !== 'none'
+        const cased = (t?: string) => !!t && t !== 'none'
         // plain text and list markers render in the base font
-        if (!el.paragraphs) add(el.fontFamily, el.fontWeight, el.text, cased)
+        if (!el.paragraphs) add(el.fontFamily, el.fontWeight, el.text, cased(el.textTransform))
         else if (el.listStyle && el.listStyle !== 'none')
           add(el.fontFamily, el.fontWeight, '•0123456789.')
         for (const run of el.paragraphs ? allRuns(el) : []) {
           const s = resolveStyle(el, run)
-          add(s.fontFamily, s.fontWeight, run.text, cased)
+          add(s.fontFamily, s.fontWeight, run.text, cased(s.textTransform))
         }
       }
       if (el.type === 'group') visit(el.children)

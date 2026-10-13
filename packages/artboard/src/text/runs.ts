@@ -19,6 +19,7 @@ export const RUN_STYLE_KEYS = [
   'color',
   'letterSpacing',
   'baseline',
+  'textTransform',
   'href',
   'highlight',
 ] as const satisfies readonly (keyof TextRunStyle)[]
@@ -49,6 +50,7 @@ export function baseStyle(el: TextElement): ResolvedRunStyle {
     color: el.color,
     letterSpacing: el.letterSpacing,
     baseline: el.baseline ?? 'none',
+    textTransform: el.textTransform ?? 'none',
     // links and highlights belong to runs
     href: '',
     highlight: '',
@@ -459,6 +461,8 @@ export function isFontWeight(v: unknown): v is number {
   return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 1000
 }
 
+const TRANSFORMS = new Set(['none', 'uppercase', 'lowercase', 'capitalize'])
+
 function cleanOverride(k: RunStyleKey, v: unknown): unknown {
   switch (k) {
     case 'fontFamily':
@@ -474,6 +478,8 @@ function cleanOverride(k: RunStyleKey, v: unknown): unknown {
       return typeof v === 'number' && Number.isFinite(v) ? v : undefined
     case 'baseline':
       return v === 'super' || v === 'sub' || v === 'none' ? v : undefined
+    case 'textTransform':
+      return typeof v === 'string' && TRANSFORMS.has(v) ? v : undefined
     case 'href':
       return typeof v === 'string' && (/^page:[\w-]+$/.test(v) || safeLinkUrl(v) === v)
         ? v

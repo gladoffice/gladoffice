@@ -93,6 +93,19 @@ describe('text runs', () => {
     ])
   })
 
+  it('uppercase on a selection changes only its runs', () => {
+    const el = text('Hello world')
+    styleRange(el, 6, 11, { textTransform: 'uppercase' })
+    expect(el.paragraphs).toEqual([
+      { runs: [{ text: 'Hello ' }, { text: 'world', textTransform: 'uppercase' }] },
+    ])
+    expect(el.textTransform).toBeUndefined()
+    expect(rangeStyle(el, 6, 11).textTransform).toBe('uppercase')
+    // the whole box clears the runs' own caps
+    styleWhole(el, { textTransform: 'none' })
+    expect(el.paragraphs).toBeUndefined()
+  })
+
   it('styling everything through a range leaves plain text in a new base', () => {
     const el = text('Hello')
     styleRange(el, 0, 5, { italic: true })

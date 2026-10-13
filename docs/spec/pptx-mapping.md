@@ -151,7 +151,7 @@ That drops overrides equal to the base and merges runs.
 | Latin and East Asian font    | `fontFamily` (resolved), `latinFamily`, `latinFont`, `eaFont` (E/types.ts:206-227) | `fontFamily` (one family)              | (a) for one family. Use `fontFamily`, which the engine already picked by script. A second family (Latin vs ea) is lost (approx, reported once per deck). |
 | Letter spacing               | `letterSpacing` pt                                                                 | `letterSpacing` em (`pt / fontSizePt`) | (a)                                                                                                                                                      |
 | Super- and subscript         | `baseline` % (E/types.ts:248)                                                      | `baseline`                             | (b). Without it: (c) approx, plain text.                                                                                                                 |
-| Caps                         | `cap` `'all'`, `'small'`                                                           | element `textTransform: 'uppercase'`   | (a) when all runs agree. Per-run caps and small caps are approx.                                                                                         |
+| Caps                         | `cap` `'all'`, `'small'`                                                           | `textTransform: 'uppercase'`           | (a), on the box or on its runs like any run style (`all caps on part of the text round-trips as cap="all" on those runs`). Small caps are approx.        |
 | Highlight                    | `highlight`                                                                        | run `highlight`                        | (a)                                                                                                                                                      |
 | Outline                      | `outline { color, widthEmu }`                                                      | element `strokeColor`, `strokeWidth`   | (a) when uniform.                                                                                                                                        |
 | Run shadow, glow, reflection | `shadow`, `glow`, `reflection`                                                     | element `shadow` (shadow only)         | (a) shadow when uniform; the others are approx.                                                                                                          |
@@ -556,8 +556,9 @@ Details for text elements:
   - `color`;
   - `fontFamily`;
   - `letterSpacing = em * pt`.
+  - a run's resolved `textTransform: 'uppercase'` → `capExplicit: 'all'`, the letters as
+    typed (`all-caps text saves as PowerPoint caps, not as capital letters`).
 - **Element styles:**
-  - `textTransform: 'uppercase'` → `capExplicit: 'all'`, the letters as typed (`all-caps text saves as PowerPoint caps, not as capital letters`);
   - `backgroundColor` → run `highlight`;
   - `strokeColor`/`strokeWidth` → run `outline`;
   - `shadow` → `setElementEffects` on the box (PowerPoint draws a no-fill box's shadow on

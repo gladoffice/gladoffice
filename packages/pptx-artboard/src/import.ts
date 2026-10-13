@@ -366,6 +366,7 @@ interface RunStyle {
   color: string
   letterSpacing: number
   baseline: 'none' | 'super' | 'sub'
+  textTransform: 'none' | 'uppercase'
   href: string
   highlight: string
 }
@@ -379,6 +380,7 @@ const STYLE_KEYS = [
   'color',
   'letterSpacing',
   'baseline',
+  'textTransform',
   'href',
   'highlight',
 ] as const
@@ -396,6 +398,7 @@ function runStyle(run: PptxRun, fallbackFamily: string, pageIds: string[] = []):
     color: css(run.color),
     letterSpacing: run.letterSpacing ? round((run.letterSpacing / pt) * 1000) / 1000 : 0,
     baseline: run.baseline ? (run.baseline > 0 ? 'super' : 'sub') : 'none',
+    textTransform: run.cap === 'all' ? 'uppercase' : 'none',
     href: runHref(run.hyperlink, pageIds),
     highlight: run.highlight ? css(run.highlight) : '',
   }
@@ -504,7 +507,7 @@ function textElement(
   const { paragraphs, source, edges } = textRuns(body, layout, ctx.pageIds)
   const all = paragraphs.flat()
   // links belong to runs (or the whole element), never to the box's base style
-  const { href: _href, ...base } = commonStyle(all)
+  const { href: _href, textTransform, ...base } = commonStyle(all)
   const p0 = source.find((_, i) => paragraphs[i]!.some((r) => r.text)) ?? source[0]!
   if (all.some((r) => r.fontFamily !== base.fontFamily)) note(ctx, 'text.mixed-fonts', 'info')
   const runs = body.paragraphs.flatMap((p) => p.runs).filter((r) => !r.paraMark && r.text)
@@ -548,7 +551,6 @@ function textElement(
       : {}),
     ...(bullet === 'number' && b?.startAt && b.startAt > 1 ? { numberStart: b.startAt } : {}),
   }
-  const caps = runs.length > 0 && runs.every((r) => r.cap === 'all')
   if (runs.some((r) => r.cap === 'small')) note(ctx, 'text.small-caps', 'approx')
   // Shrink text on overflow keeps PowerPoint's cached scale (docs/spec/editors.md)
   const shrink = body.autofit === 'shrink'
@@ -585,7 +587,7 @@ function textElement(
       ? { columns, columnGap: round((body.spcCol ?? 0) / EMU_PER_PX), autoHeight: false }
       : {}),
     ...(listStyle ? { listStyle, ...listLook } : {}),
-    ...(caps ? { textTransform: 'uppercase' as const } : {}),
+    ...(textTransform === 'uppercase' ? { textTransform } : {}),
     ...(warp
       ? {
           warp: { preset: warp.prst, ...(warp.adj ? { adj: { ...warp.adj } } : {}) },

@@ -3,7 +3,7 @@
   import { untrack } from 'svelte'
   import type { TextAlign, TextElement } from '../../types'
   import { ensureFont } from '../../fonts/loader'
-  import { runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
+  import { resolveStyle, runLinkAttrs, textFamilies, textParagraphs } from '../../text/runs'
   import {
     readEditorDom,
     runCss,
@@ -338,7 +338,9 @@
                 font-weight={run.fontWeight}
                 font-style={run.italic === undefined ? undefined : run.italic ? 'italic' : 'normal'}
                 >{(i > 0 && j === 0 ? ' ' : '') +
-                  (view.textTransform === 'uppercase' ? run.text.toUpperCase() : run.text)}</tspan
+                  (resolveStyle(view, run).textTransform === 'uppercase'
+                    ? run.text.toUpperCase()
+                    : run.text)}</tspan
               >{/if}{/each}{/each}</textPath
       ></text
     >

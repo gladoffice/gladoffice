@@ -655,7 +655,7 @@ export function paragraphs(
       return {
         text: run.text,
         // all caps is a run property in PowerPoint: the letters stay as typed
-        ...(el.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
+        ...(style.textTransform === 'uppercase' ? { capExplicit: 'all' } : {}),
         fontSize: pt,
         fontFamily: style.fontFamily,
         bold: style.fontWeight >= 600,

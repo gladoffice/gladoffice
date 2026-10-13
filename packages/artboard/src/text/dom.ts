@@ -35,6 +35,7 @@ export function runCss(el: TextElement, run: TextRunStyle): string {
     r.fontWeight !== undefined && `font-weight:${r.fontWeight}`,
     r.italic !== undefined && `font-style:${r.italic ? 'italic' : 'normal'}`,
     r.letterSpacing !== undefined && `letter-spacing:${r.letterSpacing}em`,
+    r.textTransform !== undefined && `text-transform:${r.textTransform}`,
     r.color !== undefined && `color:${r.color}`,
     r.highlight && `background-color:${r.highlight}`,
     decoration && `text-decoration:${decoration}`,

@@ -29,6 +29,23 @@ test('a text box takes Enter to edit, and superscript from the toolbar', async (
   await expect(sup).toHaveText('2')
 })
 
+test('uppercase on a selection changes only its runs', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
+  await frame.getByRole('button', { name: 'Add a heading' }).first().click()
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('big deal')
+  for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+ArrowLeft')
+  await frame.getByRole('button', { name: 'Uppercase', exact: true }).click()
+  await page.keyboard.press('Escape')
+  const caps = frame.locator(
+    `${canvas} [data-el-type="text"] span[data-run*='"textTransform":"uppercase"']`,
+  )
+  await expect(caps).toHaveText('deal')
+  await expect(caps).toHaveCSS('text-transform', 'uppercase')
+})
+
 test("a slide number shows each slide's number", async ({ page }) => {
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Text', exact: true }).first().click()

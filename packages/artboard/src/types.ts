@@ -190,6 +190,7 @@ export type TextRunStyle = Partial<
     | 'color'
     | 'letterSpacing'
     | 'baseline'
+    | 'textTransform'
   >
 > & {
   /** a link on the run (schema 3): `page:<page id>` or a web address */

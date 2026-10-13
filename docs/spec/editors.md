@@ -922,11 +922,11 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
 
 - **Model** (`TextElement`, `.gladoffice` schema 3):
   - The element keeps its base style (`fontFamily`, `fontSize`, `fontWeight`, `italic`,
-    `underline`, `strike`, `color`, `letterSpacing`) and its box-level properties (`align`,
-    `lineHeight`, `listStyle`, `textTransform`, `shadow`, `backgroundColor`, outline,
-    `autoHeight`). Those stay where they are.
+    `underline`, `strike`, `color`, `letterSpacing`, `baseline`, `textTransform`) and its
+    box-level properties (`align`, `lineHeight`, `listStyle`, `shadow`, `backgroundColor`,
+    outline, `autoHeight`). Those stay where they are.
   - `paragraphs?: { runs: TextRun[] }[]` holds the styled text. A run is `{ text, ...overrides }`;
-    an override is any of the eight base-style fields above and wins over the base for that
+    an override is any of the base-style fields above and wins over the base for that
     run. One paragraph is one line of `text` (lists number paragraphs).
   - `text` stays: it is the plain text, always equal to the paragraphs' run texts joined
     with `\n`. Search, layer names, bulk fields, the template validator and the CLI read it.
@@ -950,7 +950,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
     composition is open; the selection is restored by character offsets. Paste inserts
     plain text in the style at the caret.
   - With part of the text selected, the text toolbar (font, size, colour, bold, italic,
-    underline, strikethrough, letter spacing) and Ctrl/Cmd+B/I/U style only the selection,
+    underline, strikethrough, letter spacing, uppercase) and Ctrl/Cmd+B/I/U style only the selection,
     and the toolbar shows the selection's common style. Without a selection (or outside
     editing) they style the whole box and clear that property's run overrides.
     "Clear formatting" removes every run override.
@@ -968,6 +968,7 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
   - `runs that do not match the text are discarded`
   - `the editor DOM serializes to runs and back`
   - `styling a selection changes only its runs`
+  - `uppercase on a selection changes only its runs`
   - `styling the whole box clears the property's run overrides`
   - `scaling a text box scales run font sizes`
   - `recolour maps run colours`

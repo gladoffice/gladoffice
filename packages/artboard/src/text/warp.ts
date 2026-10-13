@@ -184,7 +184,7 @@ export function warpGlyphs(
     .map((p) =>
       p.runs.flatMap((run) => {
         const style = resolveStyle(el, run)
-        const text = el.textTransform === 'uppercase' ? run.text.toUpperCase() : run.text
+        const text = style.textTransform === 'uppercase' ? run.text.toUpperCase() : run.text
         return [...text].map((char) => ({ char, style, width: advance(char, style) }))
       }),
     )

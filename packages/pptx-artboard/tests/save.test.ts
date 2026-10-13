@@ -145,6 +145,28 @@ describe('saving onto the original pptx', () => {
     expect(back.text).toBe('Quarterly review')
   })
 
+  it('all caps on part of the text round-trips as cap="all" on those runs', async () => {
+    const { createText } = await import('@gladoffice/artboard/model')
+    const made = createDocument({ width: 1920, height: 1080, name: 'Caps' })
+    const box = createText({ text: 'Quarterly review', x: 100, y: 100, width: 600, height: 80 })
+    box.paragraphs = [
+      { runs: [{ text: 'Quarterly ' }, { text: 'review', textTransform: 'uppercase' }] },
+    ]
+    made.pages[0]!.elements.push(box)
+    const exported = (await exportPptx(made)).bytes
+    const [slide] = await slideXml(exported)
+    expect(slide!.match(/cap="all"/g)).toHaveLength(1)
+    expect(slide).toMatch(/cap="all"[^>]*>(?:(?!<\/a:r>)[\s\S])*>review<\/a:t>/)
+    const { doc } = await open(exported)
+    const back = doc.pages[0]!.elements.find((e) => e.type === 'text') as TextElement
+    expect(back.textTransform).toBeUndefined()
+    expect(back.paragraphs![0]!.runs).toEqual([
+      expect.objectContaining({ text: 'Quarterly ' }),
+      expect.objectContaining({ text: 'review', textTransform: 'uppercase' }),
+    ])
+    expect(back.paragraphs![0]!.runs[0]!.textTransform).toBeUndefined()
+  })
+
   it('a changed picture that cannot be loaded stays on its slide', async () => {
     const { createImage } = await import('@gladoffice/artboard/model')
     const png =

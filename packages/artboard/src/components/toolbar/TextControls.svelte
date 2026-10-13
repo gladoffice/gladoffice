@@ -109,7 +109,7 @@
   /** the paragraph at the selection while editing, else the box's first */
   const para = $derived(shownParagraph(tx))
   const bold = $derived((shown.fontWeight ?? 0) >= 600)
-  const uppercase = $derived(tx.textTransform === 'uppercase')
+  const uppercase = $derived(shown.textTransform === 'uppercase')
   const hasRuns = $derived(els.some((el) => !!el.paragraphs))
   const clampSize = (v: number) => Math.min(800, Math.max(4, v))
 
@@ -426,7 +426,7 @@
 <IconBtn
   label={t('Uppercase')}
   active={uppercase}
-  onclick={() => set({ textTransform: uppercase ? 'none' : 'uppercase' })}
+  onclick={() => styleText(ids, { textTransform: uppercase ? 'none' : 'uppercase' })}
 >
   <Icon icon={CaseUpper} size={16} />
 </IconBtn>

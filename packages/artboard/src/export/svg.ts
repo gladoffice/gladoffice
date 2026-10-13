@@ -498,7 +498,7 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
         .filter((r) => r.text)
         .map(
           (r, j) =>
-            `<tspan${runAttrs(el, r)}>${esc((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, el.textTransform))}</tspan>`,
+            `<tspan${runAttrs(el, r)}>${esc((i > 0 && j === 0 ? ' ' : '') + transformText(r.text, resolveStyle(el, r).textTransform))}</tspan>`,
         ),
     )
     .join('')
@@ -562,7 +562,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
         .filter((s) => s.text.length > 0)
         .map(
           (s) =>
-            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${esc(transformText(s.text, el.textTransform))}</tspan>`,
+            `<tspan${s.flow ? '' : ` x="${n(s.x)}" y="${n(line.y + scriptShift(el, s.style))}"${line.anchor ? ` text-anchor="${line.anchor}"` : ''}`}${runAttrs(el, s.style)}>${esc(transformText(s.text, resolveStyle(el, s.style ?? {}).textTransform))}</tspan>`,
         ),
     )
     .join('')
