@@ -1497,8 +1497,11 @@ export function runsToInline(runs: Run[]): PmNode[] {
       continue
     }
     if (run.noteRef) {
+      // a reference keeps the hyperlink and the tracked change around it, as a picture does
+      const wrappers = runMarks(run).filter((m) => WRAPPER_MARKS.has(m.type))
       nodes.push({
         type: 'docNoteRef',
+        ...(wrappers.length ? { marks: wrappers } : {}),
         attrs: {
           kind: run.noteRef.kind,
           id: run.noteRef.id,
@@ -3239,8 +3242,15 @@ export function inlineToRuns(content: PmNode[]): Run[] {
       continue
     }
     if (node.type === 'docNoteRef') {
+      const wrapped = runFromMarks(
+        '',
+        (node.marks ?? []).filter((m) => WRAPPER_MARKS.has(m.type)),
+      )
       runs.push({
         text: String(node.attrs?.num ?? 1),
+        ...(wrapped.link ? { link: wrapped.link } : {}),
+        ...(wrapped.ins ? { ins: wrapped.ins } : {}),
+        ...(wrapped.del ? { del: wrapped.del } : {}),
         noteRef: {
           kind: (node.attrs?.kind as 'footnote' | 'endnote') ?? 'footnote',
           id: String(node.attrs?.id ?? ''),
