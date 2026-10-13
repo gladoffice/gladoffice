@@ -3,155 +3,225 @@
   "base": [
     {
       "id": "eyebrow",
-      "zh": "标题上方小号、加大字距、全大写的眉题标签"
+      "zh": "标题上方小号、加大字距、全大写的眉题标签",
+      "en": "A small, tracked, all-caps eyebrow label above headings",
+      "fr": "Un petit surtitre en capitales espacées au-dessus des titres"
     },
     {
       "id": "section-numbers",
-      "zh": "装饰性的章节编号（01 —、001 · 关于），除非顺序本身就是信息"
+      "zh": "装饰性的章节编号（01 —、001 · 关于），除非顺序本身就是信息",
+      "en": "Decorative section numbers (01 —, 001 · About) unless the order itself is information",
+      "fr": "Des numéros de section décoratifs (01 —, 001 · À propos), sauf si l’ordre est une information"
     },
     {
       "id": "pagination-labels",
-      "zh": "页码标签（02 / 06）和版本标记（v2.0、BETA）"
+      "zh": "页码标签（02 / 06）和版本标记（v2.0、BETA）",
+      "en": "Pagination labels (02 / 06) and version stamps (v2.0, BETA)",
+      "fr": "Des mentions de pagination (02 / 06) et de version (v2.0, BETA)"
     },
     {
       "id": "dash-separators",
-      "zh": "英文文案里用长短破折号作分隔符；中文的「——」等原生标点不受限"
+      "zh": "英文文案里用长短破折号作分隔符；中文的「——」等原生标点不受限",
+      "en": "Em or en dashes used as separators in English copy; native punctuation in other languages (such as Chinese ——) is fine",
+      "fr": "Des tirets longs ou demi-cadratins comme séparateurs dans un texte anglais ; la ponctuation propre aux autres langues reste permise"
     },
     {
       "id": "middle-dot-strips",
-      "zh": "间隔点文字条（A · B · C · D）"
+      "zh": "间隔点文字条（A · B · C · D）",
+      "en": "Middle-dot strips (A · B · C · D)",
+      "fr": "Des enchaînements de mots séparés par des points médians (A · B · C · D)"
     },
     {
       "id": "decorative-dots",
-      "zh": "装饰性状态圆点，以及只为显得有设计感的十字准星和网格线"
+      "zh": "装饰性状态圆点，以及只为显得有设计感的十字准星和网格线",
+      "en": "Decorative status dots, and crosshairs or grid lines drawn only to look designed",
+      "fr": "Des pastilles d’état décoratives, et des mires ou grilles dessinées seulement pour faire « design »"
     },
     {
       "id": "rotated-side-text",
-      "zh": "旋转成竖排的侧边文字和装饰性词语条"
+      "zh": "旋转成竖排的侧边文字和装饰性词语条",
+      "en": "Rotated vertical side text and decorative word strips",
+      "fr": "Du texte vertical pivoté sur les côtés et des bandeaux de mots décoratifs"
     },
     {
       "id": "photo-pills",
-      "zh": "叠在图片上的胶囊标签，以及装饰性的虚假摄影署名"
+      "zh": "叠在图片上的胶囊标签，以及装饰性的虚假摄影署名",
+      "en": "Pills or tags laid over images, and fake photo credits as decoration",
+      "fr": "Des étiquettes posées sur les images, et de faux crédits photo décoratifs"
     },
     {
       "id": "swatch-strips",
-      "zh": "一排内部没有内容的彩色色块"
+      "zh": "一排内部没有内容的彩色色块",
+      "en": "Rows of coloured blocks with nothing in them",
+      "fr": "Des rangées de pavés de couleur vides"
     },
     {
       "id": "hard-offset-shadow",
-      "zh": "零模糊、带偏移的硬投影"
+      "zh": "零模糊、带偏移的硬投影",
+      "en": "Hard, zero-blur offset shadows",
+      "fr": "Des ombres portées dures, décalées et sans flou"
     },
     {
       "id": "side-stripe",
-      "zh": "卡片或提示框一侧的粗彩色竖条"
+      "zh": "卡片或提示框一侧的粗彩色竖条",
+      "en": "A thick coloured stripe down one side of a card or callout",
+      "fr": "Une épaisse bande de couleur sur un côté d’une carte ou d’un encadré"
     },
     {
       "id": "emoji-icons",
       "zh": "用 emoji 或 Unicode 字形代替图标",
-      "whenWonBack": "赢回时也必须保证在主流平台上都能正确显示，并有文字替代"
+      "whenWonBack": "赢回时也必须保证在主流平台上都能正确显示，并有文字替代",
+      "en": "Emoji or Unicode glyphs standing in for icons",
+      "fr": "Des emoji ou des glyphes Unicode à la place des icônes"
     },
     {
       "id": "nested-cards",
-      "zh": "卡片套卡片"
+      "zh": "卡片套卡片",
+      "en": "Cards inside cards",
+      "fr": "Des cartes imbriquées dans des cartes"
     },
     {
       "id": "icon-card-grid",
-      "zh": "三张以上同款「图标加标题加正文」卡片作为主结构"
+      "zh": "三张以上同款「图标加标题加正文」卡片作为主结构",
+      "en": "Three or more identical icon + heading + text cards as the main structure",
+      "fr": "Trois cartes identiques ou plus « icône + titre + texte » comme structure principale"
     },
     {
       "id": "empty-grid-cells",
-      "zh": "网格里为了凑数留下的空格子"
+      "zh": "网格里为了凑数留下的空格子",
+      "en": "Empty grid cells left to fill a row",
+      "fr": "Des cases vides laissées pour compléter une grille"
     },
     {
       "id": "gradient-text",
-      "zh": "渐变文字"
+      "zh": "渐变文字",
+      "en": "Gradient text",
+      "fr": "Du texte en dégradé"
     },
     {
       "id": "glow",
-      "zh": "发光光晕和零偏移的彩色光圈"
+      "zh": "发光光晕和零偏移的彩色光圈",
+      "en": "Glowing halos and zero-offset coloured rings",
+      "fr": "Des halos lumineux et des anneaux colorés sans décalage"
     },
     {
       "id": "ai-purple",
-      "zh": "默认的紫到蓝渐变"
+      "zh": "默认的紫到蓝渐变",
+      "en": "The default purple-to-blue gradient",
+      "fr": "Le dégradé violet vers bleu par défaut"
     },
     {
       "id": "cyan-neon-on-black",
-      "zh": "近黑底配青色或霓虹色"
+      "zh": "近黑底配青色或霓虹色",
+      "en": "Cyan or neon on a near-black ground",
+      "fr": "Du cyan ou du néon sur un fond presque noir"
     },
     {
       "id": "glassmorphism",
-      "zh": "作为装饰的毛玻璃"
+      "zh": "作为装饰的毛玻璃",
+      "en": "Frosted glass as decoration",
+      "fr": "Du verre dépoli décoratif"
     },
     {
       "id": "pure-black",
-      "zh": "纯黑 #000000 底色"
+      "zh": "纯黑 #000000 底色",
+      "en": "A pure #000000 ground",
+      "fr": "Un fond noir pur #000000"
     },
     {
       "id": "tasteful-ai-palette",
-      "zh": "所谓「有品位的 AI 配色」：奶油或米色底、高对比衬线字、陶土或黄铜或牛血红强调色"
+      "zh": "所谓「有品位的 AI 配色」：奶油或米色底、高对比衬线字、陶土或黄铜或牛血红强调色",
+      "en": "The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent",
+      "fr": "La palette « IA de bon goût » : fond crème ou beige, serif très contrasté, accent terre cuite, laiton ou sang-de-bœuf"
     },
     {
       "id": "reflex-fonts",
-      "zh": "把条件反射式的字体当展示字：Inter、Roboto、Fraunces、Playfair Display、Cormorant、Instrument Serif、Space Grotesk、DM Sans、Outfit、Plus Jakarta Sans、Syne、Montserrat、Poppins"
+      "zh": "把条件反射式的字体当展示字：Inter、Roboto、Fraunces、Playfair Display、Cormorant、Instrument Serif、Space Grotesk、DM Sans、Outfit、Plus Jakarta Sans、Syne、Montserrat、Poppins",
+      "en": "Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins",
+      "fr": "Les polices de titrage réflexes : Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins"
     },
     {
       "id": "mono-costume",
-      "zh": "把等宽字体当作「科技感」装饰"
+      "zh": "把等宽字体当作「科技感」装饰",
+      "en": "Monospace used as a costume for “technical”",
+      "fr": "Une police à chasse fixe utilisée comme déguisement « technique »"
     },
     {
       "id": "basic-shape-clipart",
-      "zh": "用基本形状拼成的剪贴画冒充插图"
+      "zh": "用基本形状拼成的剪贴画冒充插图",
+      "en": "Clip art assembled from basic shapes passed off as illustration",
+      "fr": "Des cliparts faits de formes simples présentés comme des illustrations"
     },
     {
       "id": "gradient-as-image",
-      "zh": "用渐变、色块或图标方块代替图像"
+      "zh": "用渐变、色块或图标方块代替图像",
+      "en": "Gradients, colour blocks or icon tiles standing in for an image",
+      "fr": "Des dégradés, des aplats ou des tuiles d’icônes à la place d’une image"
     }
   ],
   "hard": [
     {
       "id": "fake-screenshots",
-      "zh": "用矩形拼出的假产品截图"
+      "zh": "用矩形拼出的假产品截图",
+      "en": "Fake product screenshots built from rectangles",
+      "fr": "De fausses captures de produit faites de rectangles"
     },
     {
       "id": "baked-text",
-      "zh": "把文字直接画进图像里"
+      "zh": "把文字直接画进图像里",
+      "en": "Text drawn into images",
+      "fr": "Du texte dessiné dans les images"
     },
     {
       "id": "real-brands-people",
-      "zh": "图像里出现真实品牌、可识别的真人，或模仿具名的在世艺术家"
+      "zh": "图像里出现真实品牌、可识别的真人，或模仿具名的在世艺术家",
+      "en": "Real brands, identifiable people, or imitation of a named living artist in images",
+      "fr": "Des marques réelles, des personnes identifiables ou l’imitation d’un artiste vivant nommé dans les images"
     },
     {
       "id": "fake-claims",
-      "zh": "伪造的精确数据和商业宣传（客户、奖项、基准成绩）"
+      "zh": "伪造的精确数据和商业宣传（客户、奖项、基准成绩）",
+      "en": "Invented precise data and commercial claims (customers, awards, benchmarks)",
+      "fr": "Des données précises et des arguments commerciaux inventés (clients, prix, performances)"
     }
   ],
   "conditional": [
     {
       "id": "asymmetry-first",
       "zh": "优先不对称；居中只用于宣言、邀请、证书",
-      "voidWhen": "版式选了 center，或风格本身讲究对称（年画、剪纸、伊斯兰几何、装饰艺术、风格派等）"
+      "voidWhen": "版式选了 center，或风格本身讲究对称（年画、剪纸、伊斯兰几何、装饰艺术、风格派等）",
+      "en": "Prefer asymmetry; centre only manifestos, invitations and certificates",
+      "fr": "Préférer l’asymétrie ; ne centrer que les manifestes, invitations et certificats"
     },
     {
       "id": "saturation-cap",
       "zh": "饱和度控制在约 80% 以下",
-      "voidWhen": "色调为鲜艳或荧光，或气质 intensity ≥ 1"
+      "voidWhen": "色调为鲜艳或荧光，或气质 intensity ≥ 1",
+      "en": "Keep saturation below about 80%",
+      "fr": "Garder la saturation sous environ 80 %"
     },
     {
       "id": "real-imagery",
       "zh": "使用为作品专门创作的图像",
-      "rewrite": "设计模块改写为：图像必须使用所选风格的媒介和画法，不默认使用照片；只有风格本身是摄影时才用照片"
+      "rewrite": "设计模块改写为：图像必须使用所选风格的媒介和画法，不默认使用照片；只有风格本身是摄影时才用照片",
+      "en": "Images must use the chosen style’s medium and technique; do not default to photographs, and use photographs only when the style itself is photography",
+      "fr": "Les images doivent utiliser le médium et la technique du style choisi ; pas de photo par défaut, et des photos seulement si le style est lui-même photographique"
     },
     {
       "id": "svg-illustration",
       "zh": "用 SVG 画插图",
       "default": "默认不用 SVG 画插图（写实、绘画、摄影类风格尤其不要）",
       "voidWhen": "所选风格的 winsBack 含 svg-illustration（扁平、卡通、涂鸦、几何、贴纸、可爱系、孟菲斯、单线等轻快风格）",
-      "alwaysApply": "即使允许，也必须通过 svgQualityGate；通不过就简化、改用位图或删掉"
+      "alwaysApply": "即使允许，也必须通过 svgQualityGate；通不过就简化、改用位图或删掉",
+      "en": "Illustrations drawn in SVG",
+      "fr": "Des illustrations dessinées en SVG"
     },
     {
       "id": "one-dominant-move",
       "zh": "每个画面只有一个主导动作",
-      "voidWhen": "风格为极繁主义、贴纸轰炸、孟菲斯等以繁密为特征的风格时，改为「一个视觉中心」"
+      "voidWhen": "风格为极繁主义、贴纸轰炸、孟菲斯等以繁密为特征的风格时，改为「一个视觉中心」",
+      "en": "One dominant move per view",
+      "fr": "Un seul geste dominant par écran"
     }
   ],
   "rules": [
@@ -174,7 +244,49 @@
       "画风与所选风格和整页其他元素一致，不像从别处拼来的剪贴画",
       "单个文件一般不超过 30 KB，没有内嵌位图"
     ],
-    "onFail": "改一次再检查；第二次仍不合格就简化成更少的形状、改用位图插图，或者删掉。不要留下不好看的 SVG"
+    "onFail": "改一次再检查；第二次仍不合格就简化成更少的形状、改用位图插图，或者删掉。不要留下不好看的 SVG",
+    "en": {
+      "mustRender": "Render every SVG illustration after generating it and look at it at full size and at 300 px wide. Where you cannot see rendered output, draw only simple geometric shapes.",
+      "checks": [
+        "It is recognisable at a glance, including at 300 px wide",
+        "Restraint: at most one main illustration plus up to three small ones per view; do not fill empty space with SVG",
+        "Not fussy: no swarms of tiny shapes, scattered decorative dots or meaningless curves; usually no more than 60 paths and shapes per illustration",
+        "Colours come only from the current palette, at most five",
+        "Consistent strokes: at most two stroke widths per page, with consistent caps and joins",
+        "Clean shapes: no holes, misalignments, accidental overlaps or clipped edges",
+        "It matches the chosen style and the rest of the page; it does not look like clip art from elsewhere",
+        "Usually under 30 KB per file, with no embedded bitmaps"
+      ],
+      "onFail": "Fix it once and check again. If it still fails, simplify to fewer shapes, switch to a raster illustration, or remove it. Never leave an ugly SVG in place."
+    },
+    "fr": {
+      "mustRender": "Affichez chaque illustration SVG après l’avoir générée et regardez-la en taille réelle et à 300 px de large. Si vous ne pouvez pas voir le rendu, ne dessinez que des formes géométriques simples.",
+      "checks": [
+        "On la reconnaît d’un coup d’œil, y compris à 300 px de large",
+        "Sobriété : au plus une illustration principale et trois petites par écran ; ne pas remplir les vides avec du SVG",
+        "Pas de fouillis : pas d’essaims de petites formes, de points décoratifs épars ni de courbes gratuites ; en général pas plus de 60 tracés et formes par illustration",
+        "Les couleurs viennent uniquement de la palette, cinq au plus",
+        "Traits cohérents : deux épaisseurs au plus par page, extrémités et angles traités de la même façon",
+        "Formes propres : pas de trous, de décalages, de chevauchements accidentels ni de bords coupés",
+        "Elle s’accorde avec le style choisi et le reste de la page ; elle ne ressemble pas à un clipart venu d’ailleurs",
+        "En général moins de 30 Ko par fichier, sans image bitmap intégrée"
+      ],
+      "onFail": "Corrigez-la une fois puis vérifiez à nouveau. Si elle échoue encore, simplifiez-la, passez à une illustration bitmap ou supprimez-la. Ne laissez jamais un SVG laid."
+    },
+    "zh": {
+      "mustRender": "每张 SVG 插图生成后都要渲染出来，在原尺寸和 300 px 宽两种大小下实际看一遍；看不到渲染结果的环境里，只允许画简单的几何图形",
+      "checks": [
+        "一眼能认出画的是什么，300 px 宽时仍然成立",
+        "数量克制：每个画面最多 1 张主插图加 3 张以内的小插图，不用 SVG 填满空白",
+        "不琐碎：没有大量细碎的小形状、零散的装饰点和无意义的曲线；单张插图的路径和形状总数一般不超过 60 个",
+        "颜色只来自当前配色，最多 5 种",
+        "线宽统一，整页最多 2 种线宽；线条端点和转角处理一致",
+        "形状干净：没有破洞、错位、意外重叠、被截断的边缘",
+        "画风与所选风格和整页其他元素一致，不像从别处拼来的剪贴画",
+        "单个文件一般不超过 30 KB，没有内嵌位图"
+      ],
+      "onFail": "改一次再检查；第二次仍不合格就简化成更少的形状、改用位图插图，或者删掉。不要留下不好看的 SVG"
+    }
   },
   "winsBackExamples": {
     "neo-brutalism": [
@@ -274,5 +386,28 @@
     "仇恨与军国主义符号：纳粹标志及其变体、旭日旗光芒、邦联旗、被极端组织挪用的北欧符文",
     "政治宣传：政党标志和宣传口号。构成主义、社会现实主义、苏联马赛克等只取构图和配色",
     "在世艺术家的个人风格、受版权保护的角色、真实品牌。目录只写流派、年代、地区和技法，不写人名"
-  ]
+  ],
+  "excludedI18n": {
+    "en": [
+      "Imagery tied to Indigenous religious ritual or restricted knowledge, such as Aboriginal Australian dot painting and sacred designs, Māori tā moko, Native American sand painting and regalia, Huichol nierika; religious paintings such as thangka",
+      "Religious icons used as decoration: icons, Buddhas, deities, scripture. Dunhuang, Byzantine and Thai ornament take only colour, line and pattern, never sacred figures",
+      "Hate and militarist symbols: the swastika and its variants, the Rising Sun rays, the Confederate flag, Norse runes appropriated by extremists",
+      "Political propaganda: party emblems and slogans. Constructivism, socialist realism and Soviet mosaics take only composition and colour",
+      "The personal style of living artists, copyrighted characters and real brands. Name movements, eras, regions and techniques, never people"
+    ],
+    "fr": [
+      "Les images liées à des rituels religieux autochtones ou à des savoirs restreints : peinture à points et motifs sacrés aborigènes, tā moko maori, peintures de sable et parures sacrées amérindiennes, nierika huichol ; peintures religieuses comme les thangka",
+      "Les icônes religieuses employées comme décor : icônes, bouddhas, divinités, écritures saintes. Dunhuang, Byzance ou l’ornement thaï n’apportent que couleurs, lignes et motifs, jamais de figures sacrées",
+      "Les symboles de haine et militaristes : la croix gammée et ses variantes, les rayons du Soleil levant, le drapeau confédéré, les runes nordiques détournées par des extrémistes",
+      "La propagande politique : emblèmes et slogans de partis. Le constructivisme, le réalisme socialiste et les mosaïques soviétiques n’apportent que composition et couleurs",
+      "Le style personnel d’artistes vivants, les personnages protégés et les marques réelles. Nommer des mouvements, des époques, des régions et des techniques, jamais des personnes"
+    ],
+    "zh": [
+      "与原住民宗教仪式或受限知识相关的图式：澳大利亚原住民的点画与圣图、毛利 tā moko 纹面、美洲原住民的沙画和羽冠等圣物、惠乔尔族的 nierika；唐卡等宗教绘画",
+      "把宗教圣像当装饰：圣像、佛像、神像、经文。敦煌、拜占庭、泰式装饰等只取用色、线条和纹饰，不画神佛人物",
+      "仇恨与军国主义符号：纳粹标志及其变体、旭日旗光芒、邦联旗、被极端组织挪用的北欧符文",
+      "政治宣传：政党标志和宣传口号。构成主义、社会现实主义、苏联马赛克等只取构图和配色",
+      "在世艺术家的个人风格、受版权保护的角色、真实品牌。目录只写流派、年代、地区和技法，不写人名"
+    ]
+  }
 }
