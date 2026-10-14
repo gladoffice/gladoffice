@@ -23,12 +23,25 @@
       "width": 1536,
       "height": 1024,
       "bytes": 202870
+    },
+    "local1000-20972-tasting-table.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Portrait 3:4 artwork background for a French sommelier certificate, absolutely NO TEXT. A fine original copperplate engraving-style still life of a wine tasting table, seen from a high oblique overhead viewpoint. A tall unlabelled bottle is cropped by the lower left corner; at the bottom right a stemmed tasting wine glass containing a little dark wine, a sommelier corkscrew, two natural corks, a small cheese wedge and several grapes are arranged on a stone tabletop. Crucial composition: all objects stay strictly within the bottom 22 percent of the canvas, forming a lively detailed horizontal still-life frieze, cropped at the bottom and sides. The upper 78 percent is entirely uninterrupted plain cool stone gray #e0e5e2, empty negative space for separately placed editable type. Do not add any drawing, marks or object above the bottom22 percent. Finely hatched graphite-gray #56615f engraving lines, a restrained single wine-red #6c283e accent only in the wine. Soft north daylight, quiet culinary expertise mood. Hand-incised copperplate detail with fine organic irregularity, no gold, no beige, no ornate border, no vintage paper, no letters, no words, no numbers, no labels, no watermarks, no logos. No photo.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1086,
+      "height": 1448,
+      "bytes": 149888
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "announcement-tuscan-save-the-date-g931": "announcement-local1000-tuscan-save-the-date-g20941",
-      "invitation-songket-malay-engagement": "invitation-local1000-songket-malay-engagement-g20956"
+      "invitation-songket-malay-engagement": "invitation-local1000-songket-malay-engagement-g20956",
+      "certificate-wine-spirit-sommelier-wset-certificate-g2096": "certificate-local1000-wine-spirit-sommelier-wset-certificate-g20972"
     }
   }
 }
