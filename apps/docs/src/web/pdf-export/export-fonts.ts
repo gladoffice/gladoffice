@@ -5,7 +5,8 @@
  * own families that the sheets draw (an GladOffice font Docs draws, or a device font the
  * user has already granted Local Font Access to; never a prompt), and of the GladOffice
  * Noto Sans SC for the CJK fallback. Each subset becomes a face of its own, served to
- * the face loader from memory under its own URL.
+ * the face loader from memory under its own URL. The CJK fallback's subsets are shared
+ * with the page pictures (`cjkFallback`), so each character is cut once per export.
  */
 import { HOSTED, sfntBytes, type SfntFace, type SfntResult } from '@gladoffice/fonts'
 import type { FaceSource } from '@gladoffice/pdf-text'
@@ -20,7 +21,15 @@ export interface PreparedFonts {
   fonts: ExportFonts
   /** the subsets' bytes, by face URL */
   bytes: ReadonlyMap<string, Uint8Array>
+  /** the CJK fallback's subsets for any text, sharing those cut for the PDF text */
+  cjk: CjkFallback
 }
+
+/**
+ * Subsets of the CJK fallback that draw `text`, each with the characters of `text` it
+ * draws; null when none can be read.
+ */
+export type CjkFallback = (text: string) => Promise<SfntFace[] | null>
 
 interface Wanted {
   family: string
@@ -88,19 +97,46 @@ export async function exportFonts(
     // GladOffice faces are upright: italic text in them is drawn slanted, as on the page
     own.set(key, sources(result.faces, bold, entry.italic && !gladoffice))
   }
-  const fallback = cjk.size ? await sfntBytes(CJK_FAMILY, 400, [...cjk].join('')) : null
+  const fallback = cjkFallback()
+  const faces = cjk.size ? await fallback([...cjk].join('')) : null
   return {
     fonts: {
       own,
-      cjk: fallback?.ok ? sources(fallback.faces, false, false) : [],
+      cjk: faces ? sources(faces, false, false) : [],
       documentFamilies: named,
     },
     bytes,
+    cjk: fallback,
   }
 }
 
-/** Subsets of the CJK fallback for `text` (the page pictures' stand-in for large CJK faces). */
-export async function cjkSubsets(text: string): Promise<SfntFace[] | null> {
-  const result = await sfntBytes(CJK_FAMILY, 400, text)
-  return result.ok ? result.faces : null
+/**
+ * The CJK fallback of one export (the PDF text's, and the page pictures' stand-in for
+ * large CJK faces). Decoding and cutting the Noto Sans SC files is the slow part, so
+ * each character is cut once: a request cuts only the characters not asked before and
+ * is answered from every subset cut so far, each given with just the characters of the
+ * request it draws. Requests run one at a time.
+ */
+export function cjkFallback(): CjkFallback {
+  const asked = new Set<string>()
+  const cut: SfntFace[] = []
+  let queue: Promise<unknown> = Promise.resolve()
+  return (text) => {
+    const run = queue.then(async () => {
+      const wanted = new Set(text)
+      const missing = [...wanted].filter((char) => !asked.has(char))
+      if (missing.length) {
+        const result = await sfntBytes(CJK_FAMILY, 400, missing.join(''))
+        if (!result.ok) return null
+        for (const char of missing) asked.add(char)
+        cut.push(...result.faces)
+      }
+      return cut.flatMap((face) => {
+        const chars = [...face.text].filter((char) => wanted.has(char)).join('')
+        return chars ? [{ bytes: face.bytes, text: chars }] : []
+      })
+    })
+    queue = run.catch(() => undefined)
+    return run
+  }
 }
