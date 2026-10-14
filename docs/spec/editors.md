@@ -2110,7 +2110,7 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5
   source is parsed as data, never run). Diagrams and formulas
   are document content and keep their own colours in both themes.
-- **Export as Word:** File › Export as Word (Markdown files) builds a .docx through
+- **Export as Word:** File › Export as Word (Markdown files; HTML files below) builds a .docx through
   `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
   it to the shell's export (`EditorContext.exportFile`; shell.md, Exports): picker,
   download or desktop dialog, never a recent file, and closing the dialog is not an
@@ -2123,6 +2123,30 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   (the page width) wide. A block that does not draw stays a code block. Drawings are
   sanitised; `<use>` may only point inside the drawing (WaveDrom draws its waves with it).
   The CLI does the same in a local Chrome, Chromium or Edge (`packages/cli/README.md`).
+- **HTML to Word:** File › Export as Word on an `.html` or `.htm` file converts the page's
+  layout with html2docx (`packages/html2docx`): headings, paragraphs, lists, tables,
+  cards, KPI rows and page backgrounds become native Word content, and what Word cannot
+  express (gradients, icons, decorated boxes) becomes a picture. html2docx drives a
+  browser page, so the app runs it inside one: a hidden same-origin frame of
+  `html2docx.html` (`apps/web/src/html2docx-host.ts`) gets the source over a MessagePort,
+  replaces its own document with the sanitised page, runs the converter there, takes
+  screenshots with html2canvas and sends back the .docx, which goes to the shell's
+  export like the Markdown one. The app's CSP forbids eval, so the extractor html2docx
+  would inject as text is assembled into code at build time
+  (`apps/web/config/html2docx-extractor.ts`; a unit test keeps it identical to
+  html2docx's `EXTRACTOR_SOURCE`). Sanitising drops scripts, frames, forms, `meta`,
+  `base` and `link` elements, pictures that are not inline `data:` images and CSS
+  `url()`s and `@import`s that are not inline data; the CSP blocks the rest, so the
+  conversion loads nothing. Acceptance: `an HTML file exports as a Word document through
+html2docx, loading nothing`; unit `assembles the same extractor and helpers html2docx
+injects`.
+  - **Decision (2026-10-14):** `.html` keeps one editor, Code & Text; it does not join
+    the editor choice with Docs. html2docx is one-way: a Docs tab on an `.html` could
+    only save it back through the semantic HTML reader, silently dropping the layout
+    the conversion kept. The way to Docs is Export as Word, then open the .docx. The
+    CLI's `convert` still answers `unsupported` for HTML to Word (its `create docx --from
+page.html` reads HTML semantically); a layout conversion there would need a browser
+    driven like the diagram renderer and is not built.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
   to a PDF.

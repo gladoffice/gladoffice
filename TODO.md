@@ -76,7 +76,7 @@
   - Slides：AI 一键检查拼写、一键翻译当前幻灯片（现在只能在 AI 面板里说）；把演示文稿的样式存成可复用的模板。
   - Slides：与 PowerPoint 的小差异：字号按 2 px 增减而非 PowerPoint 的档位；取色器没有主题色；⇧F5、⌘Enter 不能开始放映。
   - ~~Code & Text：导出 Word 时 Mermaid 和 WaveDrom 图表成了代码块~~（2026-10-14 已完成：SVG 加 PNG 后备；CLI 用本机 Chrome、Chromium 或 Edge 画，没有时保留代码并给出警告）。
-  - Code & Text：`.html` 转 Word：`.html` 只能在 Code & Text 打开，html2docx 没有接入。
+  - ~~Code & Text：`.html` 转 Word~~（2026-10-14 已完成：Code & Text「导出为 Word」经 html2docx 转换版式；`.html` 仍只在 Code & Text 打开，理由见 `docs/spec/editors.md`；CLI 的 HTML 转 Word 仍是 `unsupported`）。
   - ~~Code & Text：新建 Markdown 按第一个标题自动命名~~（2026-10-14 已完成：保存前按第一个标题命名为 `<标题>.md`，标签页标题仍是「未命名」直到保存）。
   - 外壳：最近文件不能单个移除、加星标、按名称排序，设计文件没有缩略图。
   - 外壳：标签页不能拖动排序；界面上看不到版本号。
