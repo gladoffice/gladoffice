@@ -516,8 +516,13 @@ export const cs = {
   appDocsConverterConvert: 'Převod dokumentu… {percent}',
   appDocsConverterCancelled: 'Převod dokumentu byl zrušen.',
   appDocsSourceUnsupported: 'Docs nedokáže otevřít tento typ souboru.',
-  appDocsEncryptedUnsupported:
-    'Soubory DOCX zašifrované heslem je třeba před otevřením v GladOffice dešifrovat v desktopovém editoru.',
+  appOpenPwdTitle: 'Zašifrovaný dokument',
+  appOpenPwdBody: '„{name}“ je chráněn heslem. Pro otevření zadejte heslo.',
+  appOpenPwdPlaceholder: 'Zadejte heslo pro otevření',
+  appDocsPasswordCancelled: 'Dokument nebyl otevřen: vyžaduje heslo.',
+  appDocsEncryptionUnsupported: 'Tento soubor Word používá šifrování, které GladOffice nepodporuje.',
+  appDocsSavedWithoutPassword:
+    'Soubor {format} byl uložen bez hesla: heslo lze zachovat pouze ve formátech Word.',
   appDocsStillOpening: 'Dokument se ještě otevírá. Zkuste uložit znovu, až se načte.',
   appDocsClosed: 'Tento dokument je zavřený.',
   appDocsSaveAsUnsupported: 'Docs nedokáže uložit jako {format}.',

@@ -68,6 +68,7 @@ export const nl = {
   aiSumReplacedBlocks: 'Blokken {start}-{end} vervangen',
   aiSumInsertChart: 'Grafiek invoegen',
   aiSumDefineStyle: 'Stijl definiëren',
+  aiSumCreateDocument: 'Document maken',
   aiSumSetWatermark: 'Watermerk instellen',
   aiSumInsertTextBox: 'Tekstvak invoegen',
   aiSumInsertPicture: 'Afbeelding invoegen',

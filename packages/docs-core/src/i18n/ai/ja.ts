@@ -67,6 +67,7 @@ export const ja = {
   aiSumReplacedBlocks: 'ブロック{start}-{end}を置換',
   aiSumInsertChart: 'グラフを挿入',
   aiSumDefineStyle: 'スタイルを定義',
+  aiSumCreateDocument: '文書を作成',
   aiSumSetWatermark: '透かしを設定',
   aiSumInsertTextBox: 'テキストボックスを挿入',
   aiSumInsertPicture: '画像を挿入',

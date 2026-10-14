@@ -66,6 +66,7 @@ export const ko = {
   aiSumReplacedBlocks: '블록 {start}-{end} 바꿈',
   aiSumInsertChart: '차트 삽입',
   aiSumDefineStyle: '스타일 정의',
+  aiSumCreateDocument: '문서 만들기',
   aiSumSetWatermark: '워터마크 설정',
   aiSumInsertTextBox: '텍스트 상자 삽입',
   aiSumInsertPicture: '그림 삽입',

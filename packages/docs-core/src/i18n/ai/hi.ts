@@ -66,6 +66,7 @@ export const hi = {
   aiSumReplacedBlocks: 'ब्लॉक {start}-{end} बदले गए',
   aiSumInsertChart: 'चार्ट सम्मिलित करें',
   aiSumDefineStyle: 'शैली परिभाषित करें',
+  aiSumCreateDocument: 'दस्तावेज़ बनाएँ',
   aiSumSetWatermark: 'वॉटरमार्क सेट करें',
   aiSumInsertTextBox: 'टेक्स्ट बॉक्स सम्मिलित करें',
   aiSumInsertPicture: 'चित्र सम्मिलित करें',

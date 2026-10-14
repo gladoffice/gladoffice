@@ -66,6 +66,7 @@ export const ar = {
   aiSumReplacedBlocks: 'تم استبدال الكتل {start}-{end}',
   aiSumInsertChart: 'إدراج مخطط',
   aiSumDefineStyle: 'تعريف نمط',
+  aiSumCreateDocument: 'إنشاء مستند',
   aiSumSetWatermark: 'تعيين علامة مائية',
   aiSumInsertTextBox: 'إدراج مربع نص',
   aiSumInsertPicture: 'إدراج صورة',

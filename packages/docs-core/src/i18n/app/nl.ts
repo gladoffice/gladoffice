@@ -525,8 +525,15 @@ export const nl = {
   appDocsConverterConvert: 'Document converteren… {percent}',
   appDocsConverterCancelled: 'De documentconversie is geannuleerd.',
   appDocsSourceUnsupported: 'Docs kan dit bestandstype niet openen.',
-  appDocsEncryptedUnsupported:
-    'Met een wachtwoord versleutelde DOCX-bestanden moeten in een desktopeditor worden ontsleuteld voordat ze in GladOffice kunnen worden geopend.',
+  appOpenPwdTitle: 'Versleuteld document',
+  appOpenPwdBody:
+    '"{name}" is beveiligd met een wachtwoord. Voer het wachtwoord in om het te openen.',
+  appOpenPwdPlaceholder: 'Voer het wachtwoord in om te openen',
+  appDocsPasswordCancelled: 'Het document is niet geopend: het wachtwoord is vereist.',
+  appDocsEncryptionUnsupported:
+    'Dit Word-bestand gebruikt een versleuteling die GladOffice niet ondersteunt.',
+  appDocsSavedWithoutPassword:
+    'Het {format}-bestand is zonder wachtwoord opgeslagen: alleen Word-indelingen kunnen het behouden.',
   appDocsStillOpening:
     'Het document wordt nog geopend. Probeer opnieuw op te slaan zodra het is geladen.',
   appDocsClosed: 'Dit document is gesloten.',

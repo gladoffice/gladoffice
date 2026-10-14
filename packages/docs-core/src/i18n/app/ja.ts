@@ -540,8 +540,14 @@ export const ja = {
   appDocsConverterConvert: 'ドキュメントを変換しています… {percent}',
   appDocsConverterCancelled: 'ドキュメントの変換がキャンセルされました。',
   appDocsSourceUnsupported: 'Docsではこのファイル形式を開けません。',
-  appDocsEncryptedUnsupported:
-    'パスワードで暗号化されたDOCXファイルは、デスクトップエディターで復号してからGladOfficeで開いてください。',
+  appOpenPwdTitle: '暗号化された文書',
+  appOpenPwdBody:
+    '「{name}」はパスワードで保護されています。開くにはパスワードを入力してください。',
+  appOpenPwdPlaceholder: '読み取りパスワードを入力',
+  appDocsPasswordCancelled: '文書を開きませんでした。開くにはパスワードが必要です。',
+  appDocsEncryptionUnsupported: 'このWordファイルはGladOfficeで開けない暗号化方式を使用しています。',
+  appDocsSavedWithoutPassword:
+    '{format}ファイルはパスワードなしで保存されました。パスワードを保持できるのはWord形式のみです。',
   appDocsStillOpening:
     'ドキュメントはまだ開いている途中です。読み込みが完了してから、もう一度保存してください。',
   appDocsClosed: 'このドキュメントは閉じられています。',

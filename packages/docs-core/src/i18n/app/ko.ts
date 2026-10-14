@@ -540,8 +540,13 @@ export const ko = {
   appDocsConverterConvert: '문서를 변환하는 중… {percent}',
   appDocsConverterCancelled: '문서 변환이 취소되었습니다.',
   appDocsSourceUnsupported: 'Docs에서 이 파일 형식을 열 수 없습니다.',
-  appDocsEncryptedUnsupported:
-    '암호로 암호화된 DOCX 파일은 데스크톱 편집기에서 암호를 해제한 후 GladOffice에서 열어야 합니다.',
+  appOpenPwdTitle: '암호화된 문서',
+  appOpenPwdBody: '"{name}" 문서는 암호로 보호되어 있습니다. 열려면 암호를 입력하세요.',
+  appOpenPwdPlaceholder: '열기 암호 입력',
+  appDocsPasswordCancelled: '문서를 열지 않았습니다. 문서를 열려면 암호가 필요합니다.',
+  appDocsEncryptionUnsupported: '이 Word 파일은 GladOffice에서 열 수 없는 암호화 방식을 사용합니다.',
+  appDocsSavedWithoutPassword:
+    '{format} 파일이 암호 없이 저장되었습니다. Word 형식만 암호를 유지할 수 있습니다.',
   appDocsStillOpening: '문서를 아직 여는 중입니다. 로드가 완료된 후 다시 저장해 보세요.',
   appDocsClosed: '이 문서는 닫혀 있습니다.',
   appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',

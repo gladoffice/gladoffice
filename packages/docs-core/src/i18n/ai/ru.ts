@@ -67,6 +67,7 @@ export const ru = {
   aiSumReplacedBlocks: 'Заменены блоки {start}-{end}',
   aiSumInsertChart: 'Вставка диаграммы',
   aiSumDefineStyle: 'Определить стиль',
+  aiSumCreateDocument: 'Создать документ',
   aiSumSetWatermark: 'Задать подложку',
   aiSumInsertTextBox: 'Вставка надписи',
   aiSumInsertPicture: 'Вставка рисунка',

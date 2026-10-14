@@ -528,8 +528,16 @@ export const de = {
   appDocsConverterConvert: 'Dokument wird konvertiert… {percent}',
   appDocsConverterCancelled: 'Die Dokumentkonvertierung wurde abgebrochen.',
   appDocsSourceUnsupported: 'Docs kann diesen Dateityp nicht öffnen.',
-  appDocsEncryptedUnsupported:
-    'Passwortgeschützte DOCX-Dateien müssen in einem Desktop-Editor entschlüsselt werden, bevor sie in GladOffice geöffnet werden können.',
+  appOpenPwdTitle: 'Verschlüsseltes Dokument',
+  appOpenPwdBody:
+    '„{name}“ ist durch ein Kennwort geschützt. Geben Sie das Kennwort zum Öffnen ein.',
+  appOpenPwdPlaceholder: 'Kennwort zum Öffnen eingeben',
+  appDocsPasswordCancelled:
+    'Das Dokument wurde nicht geöffnet: Dafür ist sein Kennwort erforderlich.',
+  appDocsEncryptionUnsupported:
+    'Diese Word-Datei verwendet eine Verschlüsselung, die GladOffice nicht unterstützt.',
+  appDocsSavedWithoutPassword:
+    'Die {format}-Datei wurde ohne Kennwort gespeichert: Nur Word-Formate können es beibehalten.',
   appDocsStillOpening:
     'Das Dokument wird noch geöffnet. Versuchen Sie es mit dem Speichern erneut, sobald es geladen ist.',
   appDocsClosed: 'Dieses Dokument ist geschlossen.',

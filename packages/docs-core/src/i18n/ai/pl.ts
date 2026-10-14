@@ -67,6 +67,7 @@ export const pl = {
   aiSumReplacedBlocks: 'Zamieniono bloki {start}-{end}',
   aiSumInsertChart: 'Wstaw wykres',
   aiSumDefineStyle: 'Zdefiniuj styl',
+  aiSumCreateDocument: 'Utwórz dokument',
   aiSumSetWatermark: 'Ustaw znak wodny',
   aiSumInsertTextBox: 'Wstaw pole tekstowe',
   aiSumInsertPicture: 'Wstaw obraz',

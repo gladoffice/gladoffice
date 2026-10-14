@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: Apache-2.0
+// The password to open an encrypted Word file, asked over the editor area before
+// the editor mounts (docs/spec/docs-encrypted-files.md).
+import { flushSync, mount, unmount } from 'svelte'
+import type { Lang } from '@gladoffice/i18n'
+import { translate } from '@gladoffice/docs-core/i18n/locale'
+import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
+import PasswordDialog from '../web-svelte/PasswordDialog.svelte'
+import type { PasswordDialogProps } from '../web-svelte/protection-props'
+
+export const WRONG_PASSWORD = Symbol('wrong password')
+
+export interface OpenPasswordPrompt<T> {
+  /** The attempt's result, or null when the user cancels. */
+  result: Promise<T | null>
+  /** Relabel after a live language switch. */
+  relabel(): void
+  close(): void
+}
+
+/**
+ * Ask until `attempt` succeeds or the user cancels. `attempt` answers
+ * WRONG_PASSWORD to ask again; any error it throws ends the prompt with it.
+ */
+export function askOpenPassword<T>(
+  container: HTMLElement,
+  name: string,
+  lang: () => Lang,
+  attempt: (password: string) => Promise<T | typeof WRONG_PASSWORD>,
+): OpenPasswordPrompt<T> {
+  let settle!: { resolve(value: T | null): void; reject(error: unknown): void }
+  const result = new Promise<T | null>((resolve, reject) => (settle = { resolve, reject }))
+  let wrong = false
+  const labels = () => ({
+    title: translate(lang(), 'appOpenPwdTitle'),
+    body: translate(lang(), 'appOpenPwdBody', { name }),
+    label: translate(lang(), 'appDocPwdLabel'),
+    placeholder: translate(lang(), 'appOpenPwdPlaceholder'),
+    error: wrong ? translate(lang(), 'appDocPwdWrong') : '',
+    submitLabel: translate(lang(), 'appOk'),
+    cancelLabel: translate(lang(), 'appCancel'),
+    lang: lang(),
+  })
+  const props = createComponentProps<PasswordDialogProps & { lang: Lang }>({
+    ...labels(),
+    value: '',
+    busy: false,
+    onChange(value) {
+      props.value = value
+      wrong = false
+      props.error = ''
+    },
+    async onSubmit() {
+      props.busy = true
+      try {
+        const opened = await attempt(props.value)
+        if (opened === WRONG_PASSWORD) {
+          wrong = true
+          props.error = translate(lang(), 'appDocPwdWrong')
+          return
+        }
+        close()
+        settle.resolve(opened)
+      } catch (error) {
+        close()
+        settle.reject(error)
+      } finally {
+        props.busy = false
+      }
+    },
+    onCancel() {
+      close()
+      settle.resolve(null)
+    },
+  })
+  const root = flushSync(() => mount(PasswordDialog, { target: container, props }))
+  let closed = false
+  function close() {
+    if (closed) return
+    closed = true
+    void unmount(root)
+  }
+  return {
+    result,
+    relabel() {
+      if (!closed) flushSync(() => Object.assign(props, labels()))
+    },
+    close() {
+      close()
+      settle.resolve(null)
+    },
+  }
+}

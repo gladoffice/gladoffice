@@ -515,8 +515,14 @@ export const hi = {
   appDocsConverterConvert: 'दस्तावेज़ को कनवर्ट किया जा रहा है… {percent}',
   appDocsConverterCancelled: 'दस्तावेज़ का रूपांतरण रद्द कर दिया गया।',
   appDocsSourceUnsupported: 'Docs इस फ़ाइल प्रकार को नहीं खोल सकता।',
-  appDocsEncryptedUnsupported:
-    'पासवर्ड से एन्क्रिप्ट की गई DOCX फ़ाइलों को GladOffice में खोलने से पहले डेस्कटॉप एडिटर में डिक्रिप्ट करना होगा।',
+  appOpenPwdTitle: 'एन्क्रिप्ट किया गया दस्तावेज़',
+  appOpenPwdBody: '“{name}” पासवर्ड से सुरक्षित है। इसे खोलने के लिए पासवर्ड दर्ज करें।',
+  appOpenPwdPlaceholder: 'खोलने के लिए पासवर्ड दर्ज करें',
+  appDocsPasswordCancelled: 'दस्तावेज़ नहीं खोला गया: इसके लिए पासवर्ड ज़रूरी है।',
+  appDocsEncryptionUnsupported:
+    'इस Word फ़ाइल में ऐसे एन्क्रिप्शन का उपयोग हुआ है जिसका GladOffice समर्थन नहीं करता।',
+  appDocsSavedWithoutPassword:
+    '{format} फ़ाइल बिना पासवर्ड के सहेजी गई: केवल Word फ़ॉर्मैट ही पासवर्ड बनाए रख सकते हैं।',
   appDocsStillOpening: 'दस्तावेज़ अभी खुल रहा है। लोड होने के बाद फिर से सहेजने का प्रयास करें।',
   appDocsClosed: 'यह दस्तावेज़ बंद है।',
   appDocsSaveAsUnsupported: 'Docs {format} के रूप में सहेज नहीं सकता।',

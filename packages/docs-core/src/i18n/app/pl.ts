@@ -521,8 +521,13 @@ export const pl = {
   appDocsConverterConvert: 'Konwertowanie dokumentu… {percent}',
   appDocsConverterCancelled: 'Konwersja dokumentu została anulowana.',
   appDocsSourceUnsupported: 'Docs nie może otworzyć tego typu pliku.',
-  appDocsEncryptedUnsupported:
-    'Pliki DOCX zaszyfrowane hasłem trzeba odszyfrować w edytorze na komputerze, zanim zostaną otwarte w GladOffice.',
+  appOpenPwdTitle: 'Zaszyfrowany dokument',
+  appOpenPwdBody: '„{name}” jest chroniony hasłem. Wprowadź hasło, aby go otworzyć.',
+  appOpenPwdPlaceholder: 'Wprowadź hasło otwarcia',
+  appDocsPasswordCancelled: 'Dokument nie został otwarty: wymagane jest jego hasło.',
+  appDocsEncryptionUnsupported: 'Ten plik Word używa szyfrowania nieobsługiwanego przez GladOffice.',
+  appDocsSavedWithoutPassword:
+    'Plik {format} zapisano bez hasła: tylko formaty Word pozwalają je zachować.',
   appDocsStillOpening:
     'Dokument jest jeszcze otwierany. Spróbuj zapisać ponownie po jego załadowaniu.',
   appDocsClosed: 'Ten dokument jest zamknięty.',

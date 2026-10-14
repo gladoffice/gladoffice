@@ -68,6 +68,7 @@ export const en = {
   aiSumReplacedBlocks: 'Replaced blocks {start}-{end}',
   aiSumInsertChart: 'Insert chart',
   aiSumDefineStyle: 'Define style',
+  aiSumCreateDocument: 'Create document',
   aiSumSetWatermark: 'Set watermark',
   aiSumInsertTextBox: 'Insert text box',
   aiSumInsertPicture: 'Insert picture',

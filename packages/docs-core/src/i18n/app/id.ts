@@ -517,8 +517,14 @@ export const id = {
   appDocsConverterConvert: 'Mengonversi dokumen… {percent}',
   appDocsConverterCancelled: 'Konversi dokumen dibatalkan.',
   appDocsSourceUnsupported: 'Docs tidak dapat membuka jenis file ini.',
-  appDocsEncryptedUnsupported:
-    'File DOCX yang dienkripsi dengan kata sandi harus didekripsi di editor desktop sebelum dibuka di GladOffice.',
+  appOpenPwdTitle: 'Dokumen Terenkripsi',
+  appOpenPwdBody: '"{name}" dilindungi kata sandi. Masukkan kata sandi untuk membukanya.',
+  appOpenPwdPlaceholder: 'Masukkan kata sandi untuk membuka',
+  appDocsPasswordCancelled: 'Dokumen tidak dibuka: kata sandinya diperlukan.',
+  appDocsEncryptionUnsupported:
+    'File Word ini menggunakan enkripsi yang tidak didukung oleh GladOffice.',
+  appDocsSavedWithoutPassword:
+    'File {format} disimpan tanpa kata sandi: hanya format Word yang dapat mempertahankannya.',
   appDocsStillOpening: 'Dokumen masih dibuka. Coba simpan lagi setelah dokumen selesai dimuat.',
   appDocsClosed: 'Dokumen ini sudah ditutup.',
   appDocsSaveAsUnsupported: 'Docs tidak dapat menyimpan sebagai {format}.',

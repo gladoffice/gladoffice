@@ -67,6 +67,7 @@ export const ms = {
   aiSumReplacedBlocks: 'Blok {start}-{end} diganti',
   aiSumInsertChart: 'Sisipkan carta',
   aiSumDefineStyle: 'Takrifkan gaya',
+  aiSumCreateDocument: 'Cipta dokumen',
   aiSumSetWatermark: 'Tetapkan tera air',
   aiSumInsertTextBox: 'Sisipkan kotak teks',
   aiSumInsertPicture: 'Sisipkan gambar',

@@ -511,8 +511,13 @@ export const th = {
   appDocsConverterConvert: 'กำลังแปลงเอกสาร… {percent}',
   appDocsConverterCancelled: 'ยกเลิกการแปลงเอกสารแล้ว',
   appDocsSourceUnsupported: 'Docs ไม่สามารถเปิดไฟล์ประเภทนี้ได้',
-  appDocsEncryptedUnsupported:
-    'ไฟล์ DOCX ที่เข้ารหัสด้วยรหัสผ่านต้องถอดรหัสในโปรแกรมแก้ไขบนเดสก์ท็อปก่อนจึงจะเปิดใน GladOffice ได้',
+  appOpenPwdTitle: 'เอกสารที่เข้ารหัส',
+  appOpenPwdBody: '"{name}" มีการป้องกันด้วยรหัสผ่าน ป้อนรหัสผ่านเพื่อเปิด',
+  appOpenPwdPlaceholder: 'ป้อนรหัสผ่านสำหรับเปิด',
+  appDocsPasswordCancelled: 'ไม่ได้เปิดเอกสาร: ต้องใช้รหัสผ่านของเอกสาร',
+  appDocsEncryptionUnsupported: 'ไฟล์ Word นี้ใช้การเข้ารหัสที่ GladOffice ไม่สามารถเปิดได้',
+  appDocsSavedWithoutPassword:
+    'บันทึกไฟล์ {format} โดยไม่มีรหัสผ่านแล้ว: มีเพียงรูปแบบ Word ที่สามารถเก็บรหัสผ่านไว้ได้',
   appDocsStillOpening: 'เอกสารยังเปิดอยู่ ลองบันทึกอีกครั้งหลังจากโหลดเสร็จแล้ว',
   appDocsClosed: 'เอกสารนี้ถูกปิดแล้ว',
   appDocsSaveAsUnsupported: 'Docs ไม่สามารถบันทึกเป็น {format} ได้',
