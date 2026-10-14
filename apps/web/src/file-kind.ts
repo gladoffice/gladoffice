@@ -27,6 +27,23 @@ export const homeCategories: {
   },
   { id: 'code', kind: 'code', formats: ['.md', '.txt', '.html'] },
 ]
+/**
+ * Sizes Home's Design card offers (docs/spec/shell.md, Create › Design sizes), in CSS
+ * pixels as the design editor uses them; labels are `size_<id>` in the dictionaries.
+ */
+export const designSizes = [
+  { id: 'instagramPost', width: 1080, height: 1080 },
+  { id: 'instagramStory', width: 1080, height: 1920 },
+  { id: 'facebookPost', width: 1200, height: 630 },
+  { id: 'youtubeThumbnail', width: 1280, height: 720 },
+  { id: 'presentation', width: 1920, height: 1080 },
+  { id: 'posterA3', width: 1191, height: 1684 },
+  { id: 'a4', width: 794, height: 1123 },
+  { id: 'businessCard', width: 525, height: 300 },
+] as const
+/** the custom size's bounds, in pixels: the design editor's Resize allows the same */
+export const DESIGN_SIZE_MIN = 50
+export const DESIGN_SIZE_MAX = 8000
 // Display names and actions live in the shell dictionaries under each kind.
 export const editors: Record<EditorKind, { extensions: string[] }> = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md)
@@ -211,4 +228,14 @@ export function readHashRoute(hash: string): string {
   } catch {
     return 'home'
   }
+}
+
+/**
+ * A template link (docs/spec/shell.md, Home › Templates › Links): `templates/<id>`
+ * names a template, `templates` the gallery; anything else is not one.
+ */
+export function templateRoute(route: string): { id?: string } | undefined {
+  const match = /^templates(?:\/(.*))?$/.exec(route)
+  if (!match) return undefined
+  return match[1] ? { id: match[1] } : {}
 }

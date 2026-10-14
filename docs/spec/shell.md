@@ -25,6 +25,17 @@ In right-to-left languages the order mirrors.
 - **Tabs.** Each tab shows the file-type icon, the title and a dot when the file has
   unsaved changes. The tooltip states the save status. Middle-click or Delete closes the
   tab. Arrow keys move between tabs.
+  - **Reordering.** Dragging a tab with a mouse or pen moves it along the strip; a press
+    that moves less than 6 px is still a click. Ctrl+Shift+Arrow (⌘⇧Arrow on macOS) moves
+    the focused tab one place, Ctrl+Shift+Home or End to either end, in the visual
+    direction (mirrored in right-to-left languages), and a screen reader hears the new
+    position. On touch screens a drag scrolls the strip, as before. The order is kept
+    with the session. Moving a tab never reloads its editor: the editor panels keep the
+    order the tabs were opened in. Acceptance (`e2e/web/shell-basics.spec.ts`):
+    `dragging a tab reorders the strip and keeps every editor mounted`, `Ctrl+Shift+Arrow
+moves the focused tab and the order survives a reload`. Test:
+    `moving a tab reorders the strip but not the panels`
+    (`apps/web/tests/workspace-tabs.test.ts`).
 - **Language menu.**
   - A language icon. Hovering it (mouse) or tapping it (touch) opens a menu that lists each
     language in its own script; keyboard focus opens it too, and Enter or Space on the
@@ -81,6 +92,14 @@ window` (`e2e/web/layout.spec.ts`).
   - Acceptance: `each create card names its file types, and the template editors count
 their templates` (`e2e/web/shell.spec.ts`), `template counts follow the editor each
 template opens in` (`apps/web/tests/template-counts.test.ts`).
+  - **Design sizes.** The Design card opens a 1080 × 1080 design at once. A small size
+    button on the card's inline-end corner opens a menu of common sizes: Instagram post
+    (1080 × 1080), Instagram story (1080 × 1920), Facebook post (1200 × 630), YouTube
+    thumbnail (1280 × 720), Presentation 16:9 (1920 × 1080), Poster A3 (1191 × 1684),
+    A4 (794 × 1123), Business card (525 × 300), and Custom size, which asks for a width
+    and a height in pixels (50 to 8000, as Resize in the editor). Each entry shows its pixel size; choosing one
+    opens a new design of that size. Acceptance: `New Design opens at a chosen size,
+or at a custom size` (`e2e/web/shell.spec.ts`).
 - **Templates.** A strip of templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, orientation
   and colour filters. The gallery adds cards in pages of 48 as it scrolls, and a card
@@ -88,14 +107,46 @@ template opens in` (`apps/web/tests/template-counts.test.ts`).
   screen: after 25 screens it keeps fewer than 30 live renders and 10,000 elements.
   Acceptance: `the template gallery keeps live renders near the viewport` (Chromium,
   `e2e/web/long-lists.spec.ts`).
+  - **Search.** A search box in the strip's heading searches every template: Enter
+    opens the gallery with the words in its own search box. It uses the catalogue's
+    multilingual search data (`packages/templates`), which starts loading when the box
+    takes focus, so words in any interface language find templates. Acceptance:
+    `the Home template search opens the gallery with its results` (`e2e/web/shell.spec.ts`).
+  - **Links.** `#/templates/<id>` opens Home with that template's preview (every page,
+    its facts and Use this template); `#/templates` opens the gallery. A preview has
+    **Copy link**, which copies the template's link for this site. Closing a preview the
+    link opened leaves `#/home` in the address bar; an unknown id shows a notice. Tests:
+    `template routes name a template or the gallery` (`apps/web/tests/routes.test.ts`);
+    acceptance: `a template link opens its preview, and Copy link gives it back`
+    (`e2e/web/shell.spec.ts`).
 - **Recent files.** A list with search. Each entry shows its type, size and date, the
   size and date in the interface language (`Intl`).
   - **Clear history** (shown while the list has entries) asks first, then empties the
     list and the copies this browser keeps of those files; the files themselves are
-    untouched. Files an open tab shows stay, since the tab reopens from them.
+    untouched. Files an open tab shows stay, since the tab reopens from them, and so do
+    starred files (as Office's "Clear unpinned items").
     Tests: `forgetting files removes them from recents and their handles`
     (`packages/platform/tests/platform.test.ts`), `Clear history keeps the files open
-tabs show` (`apps/web/tests/workspace-recovery.test.ts`).
+tabs show` and `Clear history keeps starred files` (`apps/web/tests/workspace-recovery.test.ts`).
+  - **Remove from list.** Each entry not shown in an open tab has a remove button that
+    forgets that one file at once (no question: the file itself is untouched).
+  - **Star.** Each entry has a star button; starred files stay at the top of the list,
+    in either order, and survive Clear history. Stars are kept in browser storage
+    (`shell.starred`) and dropped with their file.
+  - **Order.** Last opened first (the default) or by name, in the interface language's
+    collation; the choice is remembered (`shell.recentSort`).
+  - Tests (`apps/web/tests/recent-order.test.ts`): `starred files come first in either
+order`, `sorting by name follows the interface language`, `stars of forgotten files
+are dropped`. Acceptance (`e2e/web/shell.spec.ts`): `a recent file can be starred,
+sorted by name and removed on its own`.
+  - **Design thumbnails.** An `.gladoffice` entry shows a small picture of its first page
+    instead of the file-type tile. It is drawn in this browser, after Home has painted,
+    one file at a time, and cached in browser storage (`shell.thumbnails`, keyed by the
+    file and its time of change; entries of files no longer in the list are dropped).
+    Files over 20 MB keep the tile. Nothing is fetched to draw it. Test:
+    `a cached thumbnail is reused until the file changes` (`apps/web/tests/thumbnails.test.ts`);
+    acceptance: `a design in Recent files shows a thumbnail of its first page`
+    (`e2e/web/design.spec.ts`).
 - **Drop hint.** "A place for all your files": clicking anywhere on it browses for
   files. Acceptance: `the whole drop hint browses for files` (`e2e/web/shell-basics.spec.ts`).
 - No footer (user decision, 2026-10-14): the licences and notices still ship with the
@@ -295,6 +346,16 @@ note stays as written`.
   `a wrong extension rejects with a stable code and the extension to use`,
   `platform errors are shown in the shell language` (`apps/web/tests/error-message.test.ts`).
 
+## About
+
+The build carries its version: the root `package.json` version and, when the build
+ran in a git checkout, the short commit (`import.meta.env.GLADOFFICE_VERSION`, set in
+`apps/web/vite.config.ts`). It shows in the GladOffice logo's tooltip and in the **About
+GladOffice** dialog, opened from the command palette, which also links to the licences
+shipped with the site (`licenses/`) and to the source on GitHub. It names GladOffice
+only; attribution stays in NOTICE. Acceptance: `About GladOffice shows the version`
+(`e2e/web/shell-basics.spec.ts`).
+
 ## Focus
 
 An editor frame never takes focus from the shell on its own. Inside its frame an
@@ -308,7 +369,7 @@ open while an editor updates in the background (`apps/web/src/focus-guard.ts`).
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
 Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
-unused. It offers: new document of each kind, open file (any, or a PDF), save and
+unused. It offers: new document of each kind, open file (any, or a PDF), About GladOffice, save and
 save as (while an editor tab is active), Home, switch tab, theme, language, AI
 settings, and opening or closing the AI assistant (while a provider is configured
 and an editor tab is active). Recent files are on Home; editor commands are in each

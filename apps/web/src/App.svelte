@@ -11,14 +11,16 @@
     openFiles,
     saveTab,
     activate,
+    panelOrder,
   } from './lib/workspace.svelte'
-  import { messageForError, readHashRoute } from './file-kind'
+  import { messageForError, readHashRoute, templateRoute } from './file-kind'
   import Header from './components/Header.svelte'
   import Home from './components/Home.svelte'
   import EditorPanel from './components/EditorPanel.svelte'
   import Notices from './components/Notices.svelte'
   import Dialogs from './components/Dialogs.svelte'
   import AiDialog from './components/AiDialog.svelte'
+  import AboutDialog from './components/AboutDialog.svelte'
   import DropOverlay from './components/DropOverlay.svelte'
   import CommandPalette from './components/CommandPalette.svelte'
   import { ui } from './lib/ui.svelte'
@@ -59,6 +61,14 @@
     untrack(() => broadcast(message))
   })
 
+  /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
+  function followHash(): void {
+    const route = readHashRoute(location.hash)
+    const link = templateRoute(route)
+    if (link) ui.templateLink = link
+    activate(link ? 'home' : route, false)
+  }
+
   function keydown(event: KeyboardEvent): void {
     // an editor that handled the key itself (Code's own Ctrl+P) wins
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.defaultPrevented) return
@@ -81,10 +91,7 @@
   }
 </script>
 
-<svelte:window
-  onkeydown={keydown}
-  onhashchange={() => activate(readHashRoute(location.hash), false)}
-/>
+<svelte:window onkeydown={keydown} onhashchange={followHash} />
 
 <Header onAiSettings={() => (ui.aiOpen = true)} />
 <!-- After the header: on phones the notices are a strip above the editor (styles.css) -->
@@ -92,7 +99,8 @@
 <div class="workspace-body">
   <main id="panels">
     <Home />
-    {#each workspace.tabs as tab (tab.id)}
+    <!-- in the order tabs were opened: a moved frame would reload its editor -->
+    {#each panelOrder() as tab (tab.id)}
       <EditorPanel {tab} />
     {/each}
   </main>
@@ -101,6 +109,7 @@
 <DropOverlay />
 <Dialogs />
 <AiDialog bind:open={ui.aiOpen} />
+<AboutDialog bind:open={ui.aboutOpen} />
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>

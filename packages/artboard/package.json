@@ -10,6 +10,7 @@
     "./mount": "./src/mount.ts",
     "./model": "./src/model.ts",
     "./gallery": "./src/gallery/index.ts",
+    "./thumbnail": "./src/thumbnail.ts",
     "./styles.css": "./src/styles.css"
   },
   "scripts": {

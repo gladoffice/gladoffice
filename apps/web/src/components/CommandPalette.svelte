@@ -16,6 +16,7 @@
     ai,
   } from '../lib/workspace.svelte'
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
+  import { ui } from '../lib/ui.svelte'
 
   let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
 
@@ -57,6 +58,7 @@
         run: () => toggleTheme(),
       },
       { id: 'ai', label: t('aiSettings'), run: onAiSettings },
+      { id: 'about', label: t('aboutGladOffice'), run: () => (ui.aboutOpen = true) },
       ...(tab && (ai.available || agentDock.open)
         ? [
             {

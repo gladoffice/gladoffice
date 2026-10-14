@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { builtinModules, createRequire } from 'node:module'
 import {
@@ -36,6 +37,24 @@ const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
   ? templateSiteBase(process.env.GLADOFFICE_TEMPLATES_URL)
   : undefined
+// The version the shell shows (docs/spec/shell.md, About): the release, and the commit
+// when the build runs in a git checkout.
+function buildVersion(): string {
+  const { version } = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8')) as {
+    version: string
+  }
+  try {
+    const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: repoRoot,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .toString()
+      .trim()
+    return commit ? `${version} (${commit})` : version
+  } catch {
+    return version
+  }
+}
 // Islands load from apps/<kind>/src/web/index.ts; page editors from their package entry.
 const editorSources: Record<string, string> = {
   docs: '/apps/docs/src/web/index.ts',
@@ -539,6 +558,7 @@ export default defineConfig({
   },
   define: {
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(templatesUrl ?? ''),
+    'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
   },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['buffer'] },

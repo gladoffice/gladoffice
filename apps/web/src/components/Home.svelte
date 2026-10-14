@@ -6,15 +6,21 @@
   import { fileTile, icon } from '../icons'
   import { prefetchEditor } from '../prefetch'
   import { templateCounts } from '../template-counts'
+  import { orderRecent } from '../recent-order'
+  import { designThumbnails, hasThumbnail } from '../thumbnails'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import {
     clearRecent,
+    forgetRecent,
     recent,
+    setRecentSort,
+    toggleStar,
     workspace,
     createTab,
     openFile,
     openFiles,
   } from '../lib/workspace.svelte'
+  import DesignSizes from './DesignSizes.svelte'
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
     .userAgentData?.platform
@@ -24,12 +30,32 @@
 
   let query = $state('')
   const filtered = $derived(
-    recent.files.filter((file) => file.name.toLowerCase().includes(query.trim().toLowerCase())),
+    orderRecent(
+      recent.files.filter((file) => file.name.toLowerCase().includes(query.trim().toLowerCase())),
+      { sort: recent.sort, starred: recent.starred, lang: htmlLang(currentLang()) },
+    ),
   )
-  // files an open tab shows stay in the list (docs/spec/shell.md, Recent files)
+  // files an open tab shows, and starred files, stay in the list (docs/spec/shell.md, Recent files)
+  const isOpen = (file: OfficeFile) => workspace.tabs.some((tab) => tab.file?.id === file.id)
   const clearable = $derived(
-    recent.files.some((file) => !workspace.tabs.some((tab) => tab.file?.id === file.id)),
+    recent.files.some((file) => !isOpen(file) && !recent.starred.includes(file.id)),
   )
+  const starIcon =
+    '<svg class="icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>'
+
+  // Design thumbnails, drawn after Home has painted, one at a time (docs/spec/shell.md).
+  let thumbs = $state<Record<string, string>>({})
+  let idle = $state(false)
+  $effect(() => {
+    if (!idle || !recent.loaded || workspace.active !== 'home') return
+    const files = recent.files
+    const thumbnails = designThumbnails()
+    void thumbnails.prune(files.map((file) => file.id))
+    for (const file of files.filter((entry) => hasThumbnail(entry)))
+      void thumbnails.get(file).then((url) => {
+        if (url && thumbs[file.id] !== url) thumbs[file.id] = url
+      })
+  })
   const dates = $derived(
     new Intl.DateTimeFormat(htmlLang(currentLang()), { month: 'short', day: 'numeric' }),
   )
@@ -50,6 +76,7 @@
   const number = $derived(new Intl.NumberFormat(htmlLang(currentLang())))
   $effect(() => {
     const load = () => {
+      idle = true
       shelf = import('./TemplateShelf.svelte')
       // the catalogue the shelf loads also gives the cards their template counts
       void import('@gladoffice/templates').then(
@@ -82,21 +109,29 @@
     <div class="create-grid">
       {#each homeCategories as category (category.id)}
         {@const { id, kind, formats } = category}
-        <button
-          class="create-card {id}"
-          data-kind={id}
-          aria-label={t(`action_${id}`)}
-          onclick={() => create(category)}
-          onpointerenter={() => prefetchEditor(kind, true)}
-          onfocus={() => prefetchEditor(kind, true)}
-          ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
-            >{t(`label_${id}`)}</span
-          ><span class="card-description">{t(`description_${id}`)}</span><span class="card-formats"
-            >{formats.join(' ')}</span
-          >{#if counts[id]}<span class="card-templates"
-              >{t('templateCount', { n: number.format(counts[id]) })}</span
-            >{/if}</button
-        >
+        <div class="create-slot">
+          <button
+            class="create-card {id}"
+            data-kind={id}
+            aria-label={t(`action_${id}`)}
+            onclick={() => create(category)}
+            onpointerenter={() => prefetchEditor(kind, true)}
+            onfocus={() => prefetchEditor(kind, true)}
+            ><span class="file-icon">{@html fileTile(id)}</span><span class="card-title"
+              >{t(`label_${id}`)}</span
+            ><span class="card-description">{t(`description_${id}`)}</span><span
+              class="card-formats">{formats.join(' ')}</span
+            >{#if counts[id]}<span class="card-templates"
+                >{t('templateCount', { n: number.format(counts[id]) })}</span
+              >{/if}</button
+          >
+          {#if id === 'design'}
+            <DesignSizes
+              onCreate={(blank) =>
+                createTab('design', undefined, undefined, true, undefined, blank)}
+            />
+          {/if}
+        </div>
       {/each}
     </div>
   </section>
@@ -119,6 +154,17 @@
             bind:value={query}
           /></label
         >
+        <select
+          class="recent-sort"
+          aria-label={t('sortRecent')}
+          title={t('sortRecent')}
+          value={recent.sort}
+          onchange={(event) =>
+            setRecentSort(event.currentTarget.value === 'name' ? 'name' : 'date')}
+        >
+          <option value="date">{t('sortByDate')}</option>
+          <option value="name">{t('sortByName')}</option>
+        </select>
         {#if clearable}
           <button class="quiet-button" onclick={() => void clearRecent()}
             >{t('clearHistory')}</button
@@ -140,12 +186,19 @@
       {:else}
         <ul class="recent-files">
           {#each filtered as file (file.id)}
-            <li>
+            {@const starred = recent.starred.includes(file.id)}
+            <li class:is-starred={starred}>
               <button
                 class="recent-file {kindOf(file)}"
                 onclick={() => openFile(file)}
                 onpointerenter={() => prefetchEditor(kindOf(file), true)}
-                >{@html fileTile(kindOf(file))}<span class="recent-file-name">{file.name}</span
+                >{#if thumbs[file.id]}<img
+                    class="recent-thumbnail"
+                    src={thumbs[file.id]}
+                    alt=""
+                    draggable="false"
+                  />{:else}{@html fileTile(kindOf(file))}{/if}<span class="recent-file-name"
+                  >{file.name}</span
                 ><span class="recent-file-meta"
                   >{t(`label_${kindOf(file)}`)} · {formatBytes(
                     file.bytes.byteLength,
@@ -153,6 +206,23 @@
                   )}</span
                 ><span class="recent-file-date">{dates.format(file.lastModified)}</span></button
               >
+              <span class="recent-actions">
+                <button
+                  class="icon-button recent-star"
+                  aria-pressed={starred}
+                  aria-label={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
+                  title={t(starred ? 'unstarFile' : 'starFile', { name: file.name })}
+                  onclick={() => void toggleStar(file)}>{@html starIcon}</button
+                >
+                {#if !isOpen(file)}
+                  <button
+                    class="icon-button recent-remove"
+                    aria-label={t('removeRecent', { name: file.name })}
+                    title={t('removeRecent', { name: file.name })}
+                    onclick={() => void forgetRecent(file)}>{@html icon('close')}</button
+                  >
+                {/if}
+              </span>
             </li>
           {/each}
         </ul>
