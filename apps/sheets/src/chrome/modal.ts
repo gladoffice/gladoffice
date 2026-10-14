@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { trapTab } from '../renderer/modal-dialog'
-
 const FOCUSABLE =
   'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
 
@@ -46,5 +44,28 @@ export function modal(card: HTMLElement, onClose: () => void) {
       window.removeEventListener('keydown', onWindowKey)
       if (opener && opener !== document.body && opener.isConnected) opener.focus()
     },
+  }
+}
+
+/** Keeps Tab and Shift+Tab inside the card, wrapping at either end. */
+export function trapTab(
+  card: HTMLElement | null,
+  event: { readonly shiftKey: boolean; preventDefault: () => void },
+): void {
+  if (!card) return
+  const items = [...card.querySelectorAll<HTMLElement>(FOCUSABLE)]
+  if (items.length === 0) {
+    event.preventDefault()
+    return
+  }
+  const first = items[0]!
+  const last = items[items.length - 1]!
+  const active = document.activeElement
+  if (event.shiftKey && (active === first || !card.contains(active))) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && (active === last || !card.contains(active))) {
+    event.preventDefault()
+    first.focus()
   }
 }

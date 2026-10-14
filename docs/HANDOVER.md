@@ -25,7 +25,7 @@ update. Nothing has been pushed or deployed.
 | 3     | gladoffice-pdf as the PDF editor                                        | Done; all 28 parity items accepted in the browser on the production build      |
 | 4–5   | Design and Web & App (artboard)                                 | Done, including File menu, exports through the shell and the AI surface        |
 | 6     | Docs: framework-free core (`packages/docs-core`) and Svelte UI      | Done; three-engine and 21-language milestone passed                            |
-| 7     | Sheets: Svelte chrome around the React/Univer controller            | Done; some floating panels are still React (`TODO.md`)                         |
+| 7     | Sheets: Svelte chrome around the React/Univer controller            | Done; React stays for the controller and grid overlays                         |
 | 8     | New Slides on the artboard canvas, replacing GenOffice Slides       | Done; 137 of 139 parity rows, 2 dropped; compatibility mode deleted 2026-10-11 |
 | 9     | Shared BYOK AI dock in every editor; CLI and MCP for outside agents | Done with a mocked provider; real provider keys and CORS are unrun             |
 | 10    | Exports, PWA, Tauri desktop, CI                                     | Exports and PWA done; desktop on hold (owner); CI prepared but never run       |
@@ -44,7 +44,7 @@ shape daily work:
   hold; when it resumes it keeps the same WebAssembly engines (§3.7).
 - **Engines stay upstream.** GenOffice's format engines keep their paths and stay
   close to upstream so fixes can be cherry-picked (`AGENTS.md` lists them).
-- **Svelte 5 everywhere.** React remains only inside Sheets panels not yet rewritten.
+- **Svelte 5 everywhere.** React remains only in the Sheets controller (`App.tsx`), its grid overlays and the selection Ask, and in Univer's own UI.
 - **Microsoft Office parity** (2026-10-10). Keep every feature; list what is not built
   as to-do; drop only what is impossible or pointless, with the reason. What may be
   trimmed is verification overhead: no dedicated test per feature, and full

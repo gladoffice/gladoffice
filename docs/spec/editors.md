@@ -585,11 +585,29 @@ passes the strict metadata check`.
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
+- **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
+  slicer and timeline panels, and the Watch Window are Svelte too
+  (`src/chrome/panels/`). They render after the frame's `<main>`, where the React
+  panels were, with the same classes and positions. The controller publishes their
+  data in the snapshot: the find service once a session first reveals the panel, the
+  open chart panel with its chart resolved live (pending edits applied), the slicers,
+  the timelines, and the watched cells (null while the Watch Window is closed). Every
+  edit goes back through `ChromeActions`. The slicer and timeline field pickers are
+  chrome dialogs (`pivot-field-picker`) opened by the controller; a pick that fails
+  says why in the picker. Acceptance:
+  - `Find and Replace steps through matches, lists them and replaces from the Replace tab`,
+  - `Find and Replace registers its panel with Univer only while revealed`,
+  - `the Watch Window lists watched cells and refreshes their values`,
+  - `a slicer toggles members, selects all and is removed from its panel`,
+  - `a timeline selects a month and Shift extends the range`,
+  - `the field picker creates a slicer or a timeline and shows why a pick failed`,
+  - `the chart Format pane edits the selected element and commits fields on blur`,
+  - `Select Data reorders, adds and removes series and applies them as one edit`,
+  - `the floating panels open over the grid and act on the workbook` (E2E).
 - **Stays React, for now:** the selection Ask prompt (the AI assistant is the shell's
-  agent dock), the find-and-replace panel (it registers with Univer's layout and find services), the
-  watch window, the slicer and timeline panels with their field pickers, and the chart
-  format panes (floating grid layers that edit workbook objects), and the grid overlays
-  (charts, pictures, cross-highlight, trace arrows, validation lists).
+  agent dock), and the grid overlays (charts, pictures, cross-highlight, trace
+  arrows, validation lists), with the controller (`App.tsx`) itself. Univer's own UI
+  is React as well, so React stays in the Sheets bundle.
 - **First open.** Opening a workbook downloads only what shows and edits cells: the
   Svelte frame, the React controller, Univer with the plugins that draw workbook content
   (conditional formatting, data validation, filters, tables, drawings, notes, sort, find),
@@ -601,7 +619,7 @@ passes the strict metadata check`.
   - every dialog body under `src/chrome/dialogs/` (Format Cells, PivotTable, Name Manager,
     Insert Function, Goal Seek, Symbol, Icons with its icon catalogue, Equation with its
     math converter, and the rest);
-  - the React panels: chart Format and Select Data, Find and Replace, slicers and
+  - the floating panels: chart Format and Select Data, Find and Replace, slicers and
     timelines with their field pickers, and the Watch Window;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;

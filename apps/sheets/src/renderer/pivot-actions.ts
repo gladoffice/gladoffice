@@ -20,8 +20,13 @@ import type { WorkbookFile, WorkbookPivotDefinition } from '../shared/desktop-ap
 import { journalSize, recordPivotCacheRefresh, recordPivotRefreshUpdate } from './edit-journal'
 import { t } from './i18n/locale'
 import type { OoXmlPivotConfig, PivotEditSeed, PivotField } from './dialog-models'
-import type { SlicerMember, SlicerUiState } from './SlicerPanel'
-import type { TimelineUiState } from './TimelinePanel'
+import type {
+  PivotFieldPicker,
+  PivotFilterKind,
+  SlicerMember,
+  SlicerUiState,
+  TimelineUiState,
+} from './panel-models'
 import { resolvePivotSource } from './pivot-source'
 import type { LazyWorkbookState, UniverRuntime } from './univer-state'
 import {
@@ -43,35 +48,19 @@ export interface PivotEditContext {
   fields: PivotField[]
 }
 
-/// Non-null while the "Insert Slicer" field picker is open.
-export interface SlicerPickerState {
-  sheetId: string
-  pivotPath: string
-  fields: readonly { field: number; name: string }[]
-}
-
-/// Non-null while the "Insert Timeline" field picker is open.
-export interface TimelinePickerState {
-  sheetId: string
-  pivotPath: string
-  fields: readonly { field: number; name: string }[]
-}
-
 /** The App refs/state the pivot actions need; built fresh per call. */
 export interface PivotActionContext {
   univerRef: { readonly current: UniverRuntime | null }
   lazyWorkbookRef: { readonly current: LazyWorkbookState | null }
   pivotEditContextRef: { current: PivotEditContext | null }
   slicers: readonly SlicerUiState[]
-  slicerPicker: SlicerPickerState | null
   setSlicers: (update: (current: readonly SlicerUiState[]) => readonly SlicerUiState[]) => void
-  setSlicerPicker: (value: SlicerPickerState | null) => void
   timelines: readonly TimelineUiState[]
-  timelinePicker: TimelinePickerState | null
   setTimelines: (
     update: (current: readonly TimelineUiState[]) => readonly TimelineUiState[],
   ) => void
-  setTimelinePicker: (value: TimelinePickerState | null) => void
+  /// Opens the "Insert Slicer" / "Insert Timeline" field picker.
+  openFieldPicker: (kind: PivotFilterKind, picker: PivotFieldPicker) => void
   setMessage: (message: string) => void
   setPendingEdits: (count: number) => void
 }
@@ -539,16 +528,23 @@ export function handleOpenSlicerPicker(ctx: PivotActionContext): void {
     ctx.setMessage(t('appFieldFilterTaken'))
     return
   }
-  ctx.setSlicerPicker({ sheetId: found.sheetId, pivotPath: found.pivot.path, fields: available })
+  ctx.openFieldPicker('slicer', {
+    sheetId: found.sheetId,
+    pivotPath: found.pivot.path,
+    fields: available,
+  })
 }
 
 /// Creates the slicer panel after field selection: members come from the pivot
 /// cache's sharedItems; initial selection = currently visible (unhidden)
 /// members. Returns an error message; null = success.
-export function handleCreateSlicer(ctx: PivotActionContext, field: number): string | null {
+export function handleCreateSlicer(
+  ctx: PivotActionContext,
+  picker: PivotFieldPicker,
+  field: number,
+): string | null {
   const state = ctx.lazyWorkbookRef.current
-  const picker = ctx.slicerPicker
-  if (!state || !picker) return t('appSlicerPivotStale')
+  if (!state) return t('appSlicerPivotStale')
   const definition = state.pivotDefinitions.get(picker.pivotPath)
   if (!definition) return t('appPivotDefNotLoaded')
   const members: SlicerMember[] = []
@@ -745,15 +741,22 @@ export function handleOpenTimelinePicker(ctx: PivotActionContext): void {
     ctx.setMessage(t('appFieldFilterTaken'))
     return
   }
-  ctx.setTimelinePicker({ sheetId: found.sheetId, pivotPath: found.pivot.path, fields: available })
+  ctx.openFieldPicker('timeline', {
+    sheetId: found.sheetId,
+    pivotPath: found.pivot.path,
+    fields: available,
+  })
 }
 
 /// Creates the timeline panel after field selection. Returns an error message;
 /// null = success.
-export function handleCreateTimeline(ctx: PivotActionContext, field: number): string | null {
+export function handleCreateTimeline(
+  ctx: PivotActionContext,
+  picker: PivotFieldPicker,
+  field: number,
+): string | null {
   const state = ctx.lazyWorkbookRef.current
-  const picker = ctx.timelinePicker
-  if (!state || !picker) return t('appSlicerPivotStale')
+  if (!state) return t('appSlicerPivotStale')
   const definition = state.pivotDefinitions.get(picker.pivotPath)
   if (!definition) return t('appPivotDefNotLoaded')
   const meta = definition.fields[field]
