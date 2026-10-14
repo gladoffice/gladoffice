@@ -12,11 +12,25 @@
       "width": 600,
       "height": 470,
       "bytes": 2508
+    },
+    "local1000-20824-olive-engraving.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20824-olive-engraving.svg",
+      "description": "A tall olive specimen with fifteen veined lanceolate leaves and six hatched fruits, drawn as a market-label engraving.",
+      "width": 260,
+      "height": 760,
+      "bytes": 20180
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "logo-huichol-yarn-art-jewelry": "logo-local1000-huichol-yarn-art-jewelry-g20820"
+      "logo-huichol-yarn-art-jewelry": "logo-local1000-huichol-yarn-art-jewelry-g20820",
+      "menu-sabaa-zaytounat-mezze-g2003": "menu-local1000-sabaa-zaytounat-mezze-g20824"
     }
   }
 }
