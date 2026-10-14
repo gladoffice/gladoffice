@@ -47,12 +47,25 @@
       "width": 1600,
       "height": 400,
       "bytes": 6888
+    },
+    "local1000-20788-woodblock.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20788-woodblock.svg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 65421
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "presentation-tidal-marsh-restoration-report-g2262": "presentation-local1000-tidal-marsh-restoration-report-g20775",
-      "infographic-crypto-wallet-safety-g1038": "infographic-local1000-crypto-wallet-safety-g20767"
+      "infographic-crypto-wallet-safety-g1038": "infographic-local1000-crypto-wallet-safety-g20767",
+      "mobile-video-motivation-quote-retro-70s-g215": "mobile-video-local1000-motivation-quote-retro-70s-g20788"
     }
   }
 }
