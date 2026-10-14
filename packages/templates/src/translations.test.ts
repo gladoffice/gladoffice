@@ -449,6 +449,14 @@ describe('the translations tool', () => {
       [],
     )
     expect(itemProblems({ key: 'h', text: '@茶屋.jp', translation: '@茶屋.jp' }, 'fr')).toEqual([])
+    // a reviewer confirmed that this text rightly has no Chinese (a romanized name, a date)
+    const confirmed = {
+      key: 'c',
+      text: 'Medova Kvitka / Honey Flower',
+      translation: 'Medova Kvitka',
+    }
+    expect(itemProblems(confirmed, 'zh')).toHaveLength(1)
+    expect(itemProblems({ ...confirmed, confirmed: true }, 'zh')).toEqual([])
     const sentence = 'Καλώς ήρθατε στο εργαστήριο μας'
     expect(itemProblems({ key: 'g', text: sentence, translation: sentence }, 'fr')).toHaveLength(1)
   })

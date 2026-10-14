@@ -187,7 +187,14 @@ export function itemProblems(item, lang) {
     out.push(`${item.key}: placeholders differ from the source`)
   // a sentence left untranslated (a name or a short brand line may stay in Latin letters)
   const words = item.text.trim().split(/\s+/).length
-  if (lang === 'zh' && !HAN.test(t) && hasLanguage(item.text) && words > 3 && t !== item.text)
+  if (
+    lang === 'zh' &&
+    !item.confirmed &&
+    !HAN.test(t) &&
+    hasLanguage(item.text) &&
+    words > 3 &&
+    t !== item.text
+  )
     out.push(`${item.key}: no Chinese in the zh translation`)
   // a handle, domain or e-mail address kept as it is
   const identifier = t === item.text && !/\s/.test(t) && /[.@]/.test(t)
