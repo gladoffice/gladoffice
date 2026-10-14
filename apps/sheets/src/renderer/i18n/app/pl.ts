@@ -493,6 +493,12 @@ export const pl = {
   appBridgeUnavailable: 'Otwieranie plików jest niedostępne. Odśwież stronę.',
   appOpenCanceled: 'Anulowano wybór skoroszytu.',
   appOpeningWorkbook: 'Otwieranie skoroszytu…',
+  appSheetsConverterDownload: 'Pobieranie konwertera arkuszy kalkulacyjnych… {percent}',
+  appSheetsConverterStart: 'Uruchamianie konwertera arkuszy kalkulacyjnych…',
+  appSheetsConverterConvert: 'Konwertowanie skoroszytu… {percent}',
+  appSheetsConverterCancelled: 'Konwersja skoroszytu została anulowana.',
+  appSheetsConverterUnavailable:
+    'Zapisanie jako .xls lub .ods wymaga konwertera dokumentów, który nie jest tutaj dostępny.',
   appOpened: 'Otwarto {name} — zmiany w komórkach zapisujesz z powrotem za pomocą ⌘S.',
   appOpenFailed: 'Nie można otworzyć skoroszytu.',
   appPageSetupNeedsFile: 'Najpierw otwórz plik XLSX — ustawienia strony są zapisywane w pliku.',

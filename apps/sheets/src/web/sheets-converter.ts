@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+// Sheets' side of the office converter (docs/spec/editors.md, Sheets, Through the
+// office converter): xls and ods open as xlsx through LibreOffice's Calc module and
+// Save As writes them back. The converter loads only when a file or a save needs it.
+import type { SaveFormat } from '@gladoffice/platform'
+
+export type SheetsConvertApi = Pick<
+  typeof import('@gladoffice/office-convert'),
+  'convert' | 'available' | 'ConverterUnavailableError'
+>
+/** How the bridge gets the converter: a dynamic import, never part of Sheets' start. */
+export type LoadConverter = () => Promise<SheetsConvertApi>
+export const loadOfficeConvert: LoadConverter = () => import('@gladoffice/office-convert')
+
+/** The formats only the converter writes. */
+export type ConvertedFormat = 'xls' | 'ods'
+export const CONVERTED_TYPES: Record<ConvertedFormat, string> = {
+  xls: 'application/vnd.ms-excel',
+  ods: 'application/vnd.oasis.opendocument.spreadsheet',
+}
+export const isConvertedFormat = (format: string | undefined): format is ConvertedFormat =>
+  format === 'xls' || format === 'ods'
+
+const XLSX_TYPES: Record<'xlsx' | 'xlsm', string> = {
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+}
+
+/** The media type of a format Sheets writes. */
+export const mimeTypeFor = (format: string): string =>
+  isConvertedFormat(format) ? CONVERTED_TYPES[format] : XLSX_TYPES[format as 'xlsx' | 'xlsm']
+
+/** The workbook's own package format: xlsm for a macro-enabled one, else xlsx. */
+export const packageFormat = (name: string): 'xlsx' | 'xlsm' =>
+  /\.xlsm$/i.test(name) ? 'xlsm' : 'xlsx'
+
+/** How long the mount waits for the converter's answers before listing the formats. */
+const PROBE_MS = 5_000
+
+/** The formats the converter can write here, asked once, answered within PROBE_MS. */
+export async function writableFormats(load: LoadConverter): Promise<ConvertedFormat[]> {
+  const writable = new Set<ConvertedFormat>()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  await Promise.race([
+    load().then(
+      (api) =>
+        Promise.all(
+          (['xls', 'ods'] as const).map((format) =>
+            api.available('xlsx', format).then(
+              (yes) => void (yes && writable.add(format)),
+              () => {},
+            ),
+          ),
+        ),
+      () => {},
+    ),
+    new Promise((resolve) => (timer = setTimeout(resolve, PROBE_MS))),
+  ])
+  clearTimeout(timer)
+  return (['xls', 'ods'] as const).filter((format) => writable.has(format))
+}
+
+/** Save as type: the workbook's own format, then what the converter writes here. */
+export function sheetsSaveFormats(name: string, writable: ConvertedFormat[]): SaveFormat[] {
+  const own = packageFormat(name)
+  return [
+    { id: own, extensions: [own], mimeType: XLSX_TYPES[own] },
+    ...writable.map((id) => ({
+      id,
+      extensions: [id],
+      mimeType: CONVERTED_TYPES[id],
+      notice: 'converter' as const,
+    })),
+  ]
+}
+
+export type Phase = 'download' | 'start' | 'convert'
+
+/**
+ * `bytes` from one format to another through the converter, or null where it cannot run
+ * (not deployed, the page not cross-origin isolated).
+ */
+export async function convertThrough(
+  load: LoadConverter,
+  bytes: Uint8Array,
+  from: 'xlsx' | ConvertedFormat,
+  to: 'xlsx' | ConvertedFormat,
+  options: { signal?: AbortSignal; onProgress?(phase: Phase, fraction?: number): void },
+): Promise<Uint8Array | null> {
+  let api: SheetsConvertApi
+  try {
+    api = await load()
+  } catch {
+    return null
+  }
+  try {
+    const result = await api.convert(bytes.slice(), from, to, options)
+    if (result.format !== to) throw new Error(`The converter returned ${result.format}.`)
+    return result.bytes
+  } catch (error) {
+    if (error instanceof api.ConverterUnavailableError) return null
+    throw error
+  }
+}

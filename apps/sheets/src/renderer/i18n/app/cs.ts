@@ -474,6 +474,12 @@ export const cs = {
   appBridgeUnavailable: 'Otevírání souborů není k dispozici. Načtěte stránku znovu.',
   appOpenCanceled: 'Výběr sešitu zrušen.',
   appOpeningWorkbook: 'Otevírání sešitu…',
+  appSheetsConverterDownload: 'Stahování převodníku tabulek… {percent}',
+  appSheetsConverterStart: 'Spouštění převodníku tabulek…',
+  appSheetsConverterConvert: 'Převod sešitu… {percent}',
+  appSheetsConverterCancelled: 'Převod sešitu byl zrušen.',
+  appSheetsConverterUnavailable:
+    'Uložení ve formátu .xls nebo .ods vyžaduje převodník dokumentů, který zde není k dispozici.',
   appOpened: 'Otevřeno {name} — úpravy buněk se uloží zpět pomocí ⌘S.',
   appOpenFailed: 'Sešit nelze otevřít.',
   appPageSetupNeedsFile: 'Nejprve otevřete soubor XLSX — vzhled stránky se ukládá do souboru.',

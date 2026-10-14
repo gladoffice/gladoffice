@@ -498,6 +498,12 @@ export const nl = {
   appBridgeUnavailable: 'Bestanden openen is niet beschikbaar. Laad de pagina opnieuw.',
   appOpenCanceled: 'Werkmapselectie geannuleerd.',
   appOpeningWorkbook: 'Werkmap openen…',
+  appSheetsConverterDownload: 'Spreadsheetconverter downloaden… {percent}',
+  appSheetsConverterStart: 'Spreadsheetconverter starten…',
+  appSheetsConverterConvert: 'Werkmap converteren… {percent}',
+  appSheetsConverterCancelled: 'De conversie van de werkmap is geannuleerd.',
+  appSheetsConverterUnavailable:
+    'Opslaan als .xls of .ods vereist de documentconverter, die hier niet beschikbaar is.',
   appOpened: '{name} geopend — celbewerkingen slaat u terug op met ⌘S.',
   appOpenFailed: 'Kan de werkmap niet openen.',
   appPageSetupNeedsFile:

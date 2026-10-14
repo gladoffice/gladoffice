@@ -450,6 +450,12 @@ export const ar = {
   appBridgeUnavailable: 'فتح الملفات غير متاح. أعد تحميل الصفحة.',
   appOpenCanceled: 'أُلغي اختيار المصنف.',
   appOpeningWorkbook: 'جارٍ فتح المصنف…',
+  appSheetsConverterDownload: 'جارٍ تنزيل محوّل جداول البيانات… {percent}',
+  appSheetsConverterStart: 'جارٍ تشغيل محوّل جداول البيانات…',
+  appSheetsConverterConvert: 'جارٍ تحويل المصنف… {percent}',
+  appSheetsConverterCancelled: 'أُلغي تحويل المصنف.',
+  appSheetsConverterUnavailable:
+    'يتطلب الحفظ بصيغة .xls أو .ods محوّل المستندات، وهو غير متاح هنا.',
   appOpened: 'فُتح {name} — تُحفظ تعديلات الخلايا في الملف بـ ⌘S.',
   appOpenFailed: 'يتعذر فتح المصنف.',
   appPageSetupNeedsFile: 'افتح ملف XLSX أولاً — تُحفظ إعدادات الصفحة في الملف.',

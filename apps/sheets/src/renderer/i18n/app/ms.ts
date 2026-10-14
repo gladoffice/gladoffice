@@ -471,6 +471,12 @@ export const ms = {
   appBridgeUnavailable: 'Pembukaan fail tidak tersedia. Muat semula halaman.',
   appOpenCanceled: 'Pemilihan buku kerja dibatalkan.',
   appOpeningWorkbook: 'Membuka buku kerja…',
+  appSheetsConverterDownload: 'Memuat turun penukar hamparan… {percent}',
+  appSheetsConverterStart: 'Memulakan penukar hamparan…',
+  appSheetsConverterConvert: 'Menukar buku kerja… {percent}',
+  appSheetsConverterCancelled: 'Penukaran buku kerja dibatalkan.',
+  appSheetsConverterUnavailable:
+    'Menyimpan sebagai .xls atau .ods memerlukan penukar dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — suntingan sel disimpan semula dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
   appPageSetupNeedsFile: 'Buka fail XLSX dahulu — persediaan halaman disimpan ke dalam fail.',

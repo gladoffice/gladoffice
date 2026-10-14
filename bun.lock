@@ -169,6 +169,7 @@
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/office-convert": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
