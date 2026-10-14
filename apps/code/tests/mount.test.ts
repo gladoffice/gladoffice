@@ -75,7 +75,7 @@ describe('Code & Text editor', () => {
     flushSync()
     expect((await handle.save()).name).toBe('Road plan.md')
     // saved under a name of the user's choosing: that name stays
-    handle.saved({ ...(await handle.save()), name: 'mine.md' })
+    handle.saved?.({ ...(await handle.save()), name: 'mine.md' })
     editor.dispatch({ changes: { from: 0, to: 11, insert: '# Other' } })
     flushSync()
     expect((await handle.save()).name).toBe('mine.md')
