@@ -1,0 +1,25 @@
+---
+id: prof-aviation
+dimension: style
+name: "Aéronautique"
+summary: "Dégradés de ciel, blanc net et bleu marine, silhouettes d’avions et typographie précise de la signalétique aéroportuaire."
+swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Blanc et un doux dégradé de ciel, du bleu pâle au blanc, texte bleu marine et un seul accent ambre ou jaune emprunté aux panneaux d’orientation. Composer dans un sans précis et ouvert, chiffres tabulaires pour horaires, portes et codes. Les images montrent des avions en lumière claire, des bords d’aile, des instruments de cockpit, des hangars. Disposer l’information comme un tableau des départs ou une carte : champs étiquetés, filets fins, axe horizontal marqué.
+
+## En appoint
+N’emprunter que l’accent ambre de signalétique avec un sans précis et ouvert.
+
+## À éviter
+Avions sur coucher de soleil, icônes de globe et d’avion, virgules graphiques, traînées de condensation décoratives, dégradés bleus sans raison.
+
+## Modèle de prompt d’image
+`Aviation visual style showing {subject}: clean high-altitude light, soft sky gradient from pale blue to white, aluminium skin, rivets and wing edges, crisp white and navy palette with one amber wayfinding accent, precise horizontal composition, generous negative space. No text, no logos, no real airline liveries, no faces.`
+
+## Au-delà des codes
+Reprendre les codes des cartes aéronautiques, points de report, caps et routes, comme lignes graphiques ; photographier de près le revêtement d’aluminium, les rivets et les joints ; faire des données de vol la typographie principale.

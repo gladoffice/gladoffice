@@ -10,10 +10,10 @@ tier: short
 ---
 
 ## Technique
-Travailler en noir et blanc granuleux ou en pellicule couleur fanée, à main levée, cadre un peu penché. Sujets : une route vide au crépuscule, un comptoir de diner, un club enfumé sous une seule ampoule, une machine à écrire avec un long rouleau, des ronds de café sur un manuscrit. Garder le flou et la sous-exposition. Composer décentré, la route ou le papier sortant du cadre.
+Noir et blanc granuleux ou pellicule couleur fanée, à main levée, cadre un peu penché : une route vide au crépuscule, un club enfumé sous une seule ampoule, une machine à écrire avec un long rouleau, des ronds de café sur un manuscrit. Garder le flou et la sous-exposition ; composer décentré, la route ou le papier sortant du cadre.
 
 ## En appoint
-N’emprunter qu’un instantané granuleux pris à la main, à côté d’une page tapée à la machine.
+N’emprunter qu’un instantané granuleux à côté d’une page tapée à la machine.
 
 ## À éviter
 Bérets et bongos en déguisement, filtres rétro propres, nostalgie posée, mises en page symétriques et sages.

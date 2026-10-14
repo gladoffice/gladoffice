@@ -22,4 +22,4 @@ Héros bodybuildés, clichés d’heroic fantasy, reflets d’objectif d’affic
 `Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`
 
 ## Ton des textes
-Longues phrases mesurées, au pas régulier, à la troisième personne, vocabulaire élevé mais simple ; épithètes fixes, énumérations de lieux et de navires, comparaisons tirées de la mer et du temps. Éviter l’ironie moderne et les apartés familiers. Exemple : Neuf jours ils ramèrent contre le vent gris, et le dixième la côte se leva comme un souffle retenu.
+Longues phrases mesurées, au pas régulier, à la troisième personne, vocabulaire élevé mais simple ; énumérations de lieux et de navires, comparaisons tirées de la mer et du temps. Éviter l’ironie moderne. Exemple : Neuf jours ils ramèrent contre le vent gris, et le dixième la côte se leva comme un souffle retenu.

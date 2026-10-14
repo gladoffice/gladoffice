@@ -10,7 +10,7 @@ tier: short
 ---
 
 ## Technique
-Peindre à la gouache lisse ou à l’aérographe : une fusée argentée à ailerons sur sa tour ou s’élevant au-dessus d’un sol étrange, une planète à anneaux ou deux lunes dans un ciel bleu profond qui vire à l’orange vers l’horizon. Formes en goutte et en dôme, paysages d’aiguilles rocheuses et de plaines de cristal. Ambiance nette et ensoleillée, avec de grands aplats de ciel calme.
+Gouache lisse ou aérographe : une fusée argentée à ailerons s’élevant au-dessus d’un sol étrange, une planète à anneaux dans un ciel bleu profond qui vire à l’orange vers l’horizon. Formes en goutte et en dôme, aiguilles rocheuses et plaines de cristal. Ambiance nette et ensoleillée, grands aplats de ciel calme.
 
 ## En appoint
 N’emprunter qu’une fusée profilée à ailerons, ou un dôme, sur un ciel du bleu à l’orange.

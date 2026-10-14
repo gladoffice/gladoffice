@@ -22,4 +22,4 @@ Fusées chromées et pistolets laser, villes cyberpunk au néon, papier peint en
 `New Wave science-fiction cover painting of {subject}: surreal inner-space landscape, melting bending horizon, objects floating at impossible scale, experimental psychedelic color fields in burnt orange, violet and teal, soft airbrushed gradients. No text, no logos, no faces.`
 
 ## Ton des textes
-Prose expérimentale et fragmentée : temps qui changent, deuxième personne ou narrateur instable, listes, collages de rapports et de rêves ; les idées plutôt que les gadgets. Éviter l’héroïsme pulp et les fins bien rangées. Exemple : Tu te réveilles encore sur la plage, et la marée descend dans le mauvais sens, vers le ciel.
+Prose fragmentée et expérimentale : temps qui changent, deuxième personne ou narrateur instable, collages de rapports et de rêves ; les idées plutôt que les gadgets. Éviter l’héroïsme pulp et les fins rangées. Exemple : Tu te réveilles encore sur la plage, et la marée se retire vers le ciel.

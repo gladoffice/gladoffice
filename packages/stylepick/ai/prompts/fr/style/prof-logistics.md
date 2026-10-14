@@ -1,0 +1,25 @@
+---
+id: prof-logistics
+dimension: style
+name: "Logistique"
+summary: "Une couleur forte, des conteneurs, des camions et des cartes, avec des flèches et des itinéraires qui montrent le mouvement."
+swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Choisir une couleur de marque forte, orange, rouge ou jaune, et la poser sur blanc cassé et gris acier, texte presque noir. Composer dans un grotesque robuste, chiffres tabulaires pour le suivi, les poids et les délais. Photos de parcs à conteneurs, rayonnages, quais et camions en lumière plate, souvent vus d’en haut. Un seul axe directionnel par page ; itinéraires en traits épais avec nœuds, flèches courtes et fonctionnelles.
+
+## En appoint
+N’emprunter que la couleur forte sur un itinéraire en trait épais.
+
+## À éviter
+Avions tournant autour d’un globe, pièces de puzzle, lignes de vitesse sur les camions, cartons à ailes, poignées de main devant une palette.
+
+## Modèle de prompt d’image
+`Logistics visual style showing {subject}: container yards, warehouse racking, pallets and trucks in flat daylight, strong single orange against steel grey and off-white, clear directional composition along one axis. No text, no logos, no globe icons, no faces.`
+
+## Au-delà des codes
+Prendre les vrais marquages d’expédition, codes au pochoir et numéros de conteneur comme langage graphique ; dessiner le réseau comme un plan de métro ; suivre le trajet d’un colis en séquence horodatée.
