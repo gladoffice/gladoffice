@@ -420,7 +420,7 @@ export const editorStrings = defineStrings({
     editorMoveEquation: 'Pindahkan persamaan',
     editorMoveChart: 'Pindahkan bagan',
     editorSectionBreak: 'Pemisah Bagian',
-    editorFormatRevision: 'Revisi format',
+    editorFormatRevision: 'Perubahan format',
     editorRevDeleted: 'Dihapus',
     editorRevFormatted: 'Diformat',
     editorRevFont: 'Font',
