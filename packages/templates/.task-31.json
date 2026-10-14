@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20875-marble-universe.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original text-free square painted illustration for a contemplative Persian-inspired poetry card titled A Universe at Play. Full bleed, bold editorial gouache painting, not photorealism, sophisticated brushwork. Three glass toy marbles occupy the bottom 38 percent: one huge transparent scarlet and ultramarine swirl marble at lower right containing a tiny imagined starry universe, two smaller rich blue marbles at bottom left. Convincing glass reflections rendered with expressive paint, hand-painted orbitlike swirls inside glass, interesting cropped scale, richly observed rather than primitive spheres. Upper 62 percent is entirely calm flat deep ultramarine #193CA6 with no objects or stars, reserved for editable text. Bottom field deep navy #10244E; scarlet #D94137 and light ice blue #E7F2FF reflections. Ultramarine owns about half of the square. Soft side light, intimate and wondrous. No letters, symbols, numerals, words, logos, borders, identifiable person, or calligraphy.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 200428
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "quote-rumi-persian-ornament-g928": "quote-local1000-rumi-persian-ornament-g20875"
+    }
+  }
+}
