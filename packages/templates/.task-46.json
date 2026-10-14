@@ -1,0 +1,35 @@
+{
+  "assets": {
+    "local1000-20898-embroidered-garden.webp": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20898-embroidered-garden.svg",
+      "description": "Original embroidered rose-and-ivy couture panel, drawn as layered stitched petals on plum woven cloth.",
+      "width": 800,
+      "height": 1080,
+      "bytes": 105082
+    },
+    "local1000-20898-rose-sampler.webp": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20898-rose-sampler.svg",
+      "description": "Original rose sampler with interlocking ivy stitches on plum cloth, a second coordinated botanical textile.",
+      "width": 800,
+      "height": 1080,
+      "bytes": 105768
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "presentation-bachelor-prom-sweet16-event": "presentation-local1000-bachelor-prom-sweet16-event-g20898"
+    }
+  }
+}
