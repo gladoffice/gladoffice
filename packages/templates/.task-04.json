@@ -12,11 +12,25 @@
       "width": 1254,
       "height": 1254,
       "bytes": 388106
+    },
+    "local1000-20864-woven-garment-collage.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Project-original illustration, a fashion collage of two overlapping modest long-sleeved 1970s Gulf-inspired dresses and one draped narrow scarf, empty garments without bodies, models or hangers. Cut from thick colored paper and woven fabric print scraps: one flowing ochre caftan with stepped diamond woven trim, one olive-green flared sleeve garment with cream and rust striped cuffs, scarf with restrained Gulf textile geometric pattern. Bold asymmetrical collage, garments placed diagonally and filling a square frame with cropped lower hems, no environment. Solid deep rust-red #982e24 background, garment palette ochre #dba83d olive #687335 warm ivory #fff0c9 and near-black #30251e. Flat frontal editorial illustration with paper fibers, slight ink misregistration and crisp cut edges, subtle light from upper left, confident warm mood. Small negative spaces around upper corners; no text, letters, numbers, labels, brands, faces, people, fashion photography or 3D mockup.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-13",
+      "description": "Paper-cut ochre and olive garments with Gulf-inspired woven geometric trims on rust red.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 365944
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "quote-ebru-marbling-yol-sozu-g1220": "quote-local1000-ebru-marbling-yol-sozu-g20757"
+      "quote-ebru-marbling-yol-sozu-g1220": "quote-local1000-ebru-marbling-yol-sozu-g20757",
+      "banner-fashion-drop-retro-70s-g859": "banner-local1000-fashion-drop-retro-70s-g20864"
     }
   }
 }
