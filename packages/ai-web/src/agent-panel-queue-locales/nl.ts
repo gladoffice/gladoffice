@@ -10,7 +10,7 @@ export default {
   discard: 'Wijziging in wachtrij verwerpen',
   clear: 'Wachtrij wissen',
   confirmClear: 'Alle wijzigingen in de wachtrij verwerpen? Aantal: {count}',
-  send: 'Wijzigingen uit wachtrij versturen',
+  send: 'Wijzigingen uit wachtrij verzenden',
   orphan: 'Het oorspronkelijke tekstgedeelte is niet meer beschikbaar.',
   unavailable:
     'De wijzigingen in de wachtrij konden niet worden voorbereid. Controleer de wachtrij en probeer het opnieuw.',
