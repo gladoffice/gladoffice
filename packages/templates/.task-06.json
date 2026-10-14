@@ -11,11 +11,24 @@
       "width": 1536,
       "height": 1024,
       "bytes": 333994
+    },
+    "local1000-20793-theatre-light.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. A text-free original ink and coarse halftone illustration for a theatre-inspired design-school course announcement. Landscape 3:2, tightly composed. Subject: an antique theatrical Fresnel spotlight seen in three-quarter view at lower right, its barn doors, ribbed metal casing, adjustment wheel and cable drawn in precise expressive engraving strokes. A wide pale beam projects diagonally up-left through floating blank rectangular printing sorts and a few thin typographic grid lines; all sorts are blank, no characters. Composition focal light source on right, beam leads upward left, no room text needs to overlay. Light: theatrical single-source angular beam. Palette: mist blue grey #D9E2E5 background, graphite blue #243941 ink, subtle warm grey highlights, a single deep red #A5353A accent on the spotlight housing. Medium: hand-inked linelike engraving with visibly printed halftone dots and small edge imperfections, stylish theatre poster art, flat restrained colors, no photographic sheen. Mood: thoughtful and dramatic. Absolutely no words, letters, numerals, logos, people, watermark, faux interface, or generic floating cubes.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 378516
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "mobile-video-motivation-quote-flat-geometric-g254": "mobile-video-local1000-motivation-quote-flat-geometric-g20787"
+      "mobile-video-motivation-quote-flat-geometric-g254": "mobile-video-local1000-motivation-quote-flat-geometric-g20787",
+      "social-post-education-course-retro-70s-g77": "social-post-local1000-education-course-retro-70s-g20793"
     }
   }
 }
