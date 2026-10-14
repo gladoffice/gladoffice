@@ -12818,7 +12818,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Soviet-era modernist mosaic murals: monumental geometric figures-free compositions of space and nature in smalti tiles, no political symbols.",
+    "prompt": "Soviet-era modernist mosaic murals: monumental geometric compositions of space and nature in smalti tiles, no figures, no political symbols.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -14192,7 +14192,7 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Pattachitra cloth painting: bold outlines, ornate borders, mineral reds and yellows, decorative flat figures-free scenes of nature.",
+    "prompt": "Pattachitra cloth painting: bold outlines, ornate borders, mineral reds and yellows, flat decorative scenes of nature, no figures.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -19669,6 +19669,1767 @@
     "regions": [
       "ZA",
       "SZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-airline",
+    "family": "profession",
+    "name": {
+      "zh": "航空公司",
+      "en": "Airline"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Airline convention: a white fuselage with one bold two-color tail-fin livery, cabin seat-fabric patterns, boarding-pass field grids and thin route-map arcs.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-theatre",
+    "family": "profession",
+    "name": {
+      "zh": "剧院与演出",
+      "en": "Theatre and performance"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Theatre convention: a single pool of stage light on a dark bare stage, black-box and red-velvet textures, one striking production image, season-calendar grids and ticket-stub shapes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-music-festival",
+    "family": "profession",
+    "name": {
+      "zh": "音乐节",
+      "en": "Music festival"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Music-festival convention: an open field and stage rigging at dusk, saturated fluorescent color blocks, tiered line-up poster hierarchy, fabric wristbands and illustrated site maps.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-podcast",
+    "family": "profession",
+    "name": {
+      "zh": "播客",
+      "en": "Podcast"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Podcast convention: a square cover tile that still reads at thumbnail size, one flat bold color field, a single cut-out object or graphic shape, and a simple episode-list rhythm.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-bookstore",
+    "family": "profession",
+    "name": {
+      "zh": "书店",
+      "en": "Bookstore"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bookstore convention: warm wood shelves packed with spines, handwritten recommendation cards clipped to shelf edges, kraft-paper bags with a rubber-stamped mark, lamplight over a reading chair.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-magazine",
+    "family": "profession",
+    "name": {
+      "zh": "杂志",
+      "en": "Magazine"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Magazine convention: a full-bleed cover still life under a large empty masthead band, open double-page spreads with oversized pull-quote areas, high-contrast serif headline rhythm, glossy coated paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-illustrator",
+    "family": "profession",
+    "name": {
+      "zh": "插画师与艺术家",
+      "en": "Illustrator and artist"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Illustrator-portfolio convention: finished artworks shown uncropped on a pale wall-like ground, open sketchbook pages and pencils beside them, hand-drawn interface marks, one bright accent color.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-portfolio-resume",
+    "family": "profession",
+    "name": {
+      "zh": "个人作品集与简历",
+      "en": "Personal portfolio and resume"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Personal portfolio and resume convention: a crisp A4 sheet on a desk, one clear reading column with a strong name line, one accent color, and a short row of project thumbnails beside it.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-community-org",
+    "family": "profession",
+    "name": {
+      "zh": "社区组织",
+      "en": "Community organization"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Community-organization convention: two-color risograph flyers pinned to a cork noticeboard, hand-drawn neighbourhood maps, paper sign-up sheets with tear-off tabs, bright friendly colors on cheap paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-political-campaign",
+    "family": "profession",
+    "name": {
+      "zh": "政治竞选",
+      "en": "Political campaign"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Political-campaign convention, layout and color only: rectangular lawn signs on wire stakes, round pin-back buttons and door hangers in two or three solid colors, with a heavy blank name band and a date strip.",
+    "avoid": null,
+    "note": "Layout and color conventions only; no party emblems, slogans, real candidates or color pairings tied to a named party.",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-event-planning",
+    "family": "profession",
+    "name": {
+      "zh": "活动策划",
+      "en": "Event planning"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Event-planning convention: an overhead flat lay of a mood board with fabric swatches, a printed floor plan with round tables, place cards and ribbon, and a dressed venue in warm evening light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-legal-aid",
+    "family": "profession",
+    "name": {
+      "zh": "法律援助与公证",
+      "en": "Legal aid and notary"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Legal-aid and notary convention: plain forms on off-white paper, a blind-embossed seal and a rubber stamp beside an ink pad, a fountain pen, and clear numbered step layouts in one sober civic color.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-security",
+    "family": "profession",
+    "name": {
+      "zh": "安保",
+      "en": "Security services"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Security-services convention: keycard readers, turnstiles and dome cameras at a floodlit night entrance, black and safety-yellow signage panels, and reflective high-visibility fabric.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-cleaning",
+    "family": "profession",
+    "name": {
+      "zh": "清洁服务",
+      "en": "Cleaning services"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cleaning-services convention: bright daylight on spotless surfaces, color-coded microfibre cloths folded in rows, plain spray bottles and a mop bucket, fresh aqua and white with one sunny accent.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-delivery",
+    "family": "profession",
+    "name": {
+      "zh": "快递与外卖",
+      "en": "Delivery"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Delivery convention: an insulated cube bag and a taped parcel on a doorstep, a scooter at the kerb, a phone map with one dotted route line, and one loud saturated brand color against white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-library",
+    "family": "profession",
+    "name": {
+      "zh": "公共图书馆",
+      "en": "Public library"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Public-library convention: a daylit reading room with long tables and plywood shelving, call-number labels on spines, card-catalogue drawers, due-date stamp grids and color-coded zone signage panels.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-public-transport",
+    "family": "profession",
+    "name": {
+      "zh": "公共交通",
+      "en": "Public transport"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Public-transport convention: a diagrammatic line map with 45-degree angles and one saturated color per line, round interchange markers, tiled station walls, pictogram wayfinding panels and ticket gates.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-auction-house",
+    "family": "profession",
+    "name": {
+      "zh": "拍卖行",
+      "en": "Auction house"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Auction-house convention: single antique objects photographed on a seamless grey sweep, catalogue spreads with a large lot-number area, a saleroom with dark green walls, numbered bidding paddles.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-optician",
+    "family": "profession",
+    "name": {
+      "zh": "眼镜店",
+      "en": "Optician and eyewear"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Optician convention: eyeglass frames laid on clean white or pale tinted surfaces, close-ups of tortoiseshell acetate and thin metal hinges, soft lens reflections, and display walls of frames in rows.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-zoo-aquarium",
+    "family": "profession",
+    "name": {
+      "zh": "动物园与水族馆",
+      "en": "Zoo and aquarium"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "幼稚"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Zoo and aquarium convention: deep blue light through thick aquarium glass, planted enclosures with rope and timber, simple silhouette animal pictograms, and an illustrated park map in leafy greens.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-tattoo-studio",
+    "family": "profession",
+    "name": {
+      "zh": "纹身工作室",
+      "en": "Tattoo studio"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tattoo-studio convention: flash sheets of bold black-outlined motifs with flat red, yellow and green fills on aged paper, a dark studio with a clean steel workstation, ink caps and stencil paper.",
+    "avoid": "Indigenous and sacred tattoo designs",
+    "note": "Draws on Western flash sheets and contemporary studio practice; leaves out Indigenous and sacred tattoo designs such as Māori tā moko.",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-tailor",
+    "family": "profession",
+    "name": {
+      "zh": "定制裁缝",
+      "en": "Bespoke tailor"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bespoke-tailor convention: tailor's chalk lines on wool cloth, brown paper patterns hung on hooks, cloth swatch books, tape measures and pins, in charcoal, navy and chalk white under a work lamp.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "patola-ikat",
+    "family": "world-folk",
+    "name": {
+      "zh": "帕托拉双絣丝绸",
+      "en": "Patola double ikat"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Patola double-ikat silk: warp and weft resist-dyed before weaving so motifs lock into crisp stepped grids, small elephants, parrots and flower lattices with feathered edges, deep red, black, white and saffron.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bandhani",
+    "family": "world-folk",
+    "name": {
+      "zh": "班达尼扎染",
+      "en": "Bandhani tie-dye"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bandhani tie-dyed cloth: thousands of tiny pale resist dots with coloured centres arranged in waves, diamonds and medallions, softly crinkled cotton in bright red, saffron, magenta and green.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN",
+      "PK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kantha",
+    "family": "world-folk",
+    "name": {
+      "zh": "康塔绗缝",
+      "en": "Kantha stitch"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "温和",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kantha running-stitch quilt: layers of soft worn cotton held by dense rows of small running stitches that ripple the surface, stitched flowers, fish and vines, faded red, indigo and ochre thread on cream.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BD",
+      "IN"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "phulkari",
+    "family": "world-folk",
+    "name": {
+      "zh": "普尔卡里刺绣",
+      "en": "Phulkari embroidery"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Phulkari embroidery: long darning stitches in glossy untwisted silk floss forming dense stepped lozenges and chevrons, golden yellow, orange and white silk shining on coarse rust-red cotton.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN",
+      "PK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kolam",
+    "family": "world-folk",
+    "name": {
+      "zh": "科拉姆点线画",
+      "en": "Kolam threshold drawing"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "自然"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kolam floor drawing: one continuous white rice-flour line looping around a grid of dots into a symmetrical knot, grainy powder edges on swept dark earth or stone, wide bare margin.",
+    "avoid": null,
+    "note": "只取点阵与连续线的几何；不画神像和节庆祭祀专用的图样。也可用代码（SVG）生成。",
+    "method": "image",
+    "regions": [
+      "IN",
+      "LK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "parchin-kari",
+    "family": "world-folk",
+    "name": {
+      "zh": "白大理石宝石镶嵌",
+      "en": "Parchin kari stone inlay"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Parchin kari stone inlay: flowering plants and scrolling vines cut from lapis, carnelian, jade and onyx set flush into polished white marble, hairline joints, symmetrical panels.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "jali-screen",
+    "family": "world-folk",
+    "name": {
+      "zh": "石雕镂空窗",
+      "en": "Jali screen"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Jali screen: a single slab of red sandstone or white marble pierced in a repeating lattice of hexagons, stars and vine tracery, sunlight casting the pattern as sharp shadow across the floor.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN",
+      "PK"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bidriware",
+    "family": "world-folk",
+    "name": {
+      "zh": "比德里银嵌黑器",
+      "en": "Bidriware"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bidriware metalwork: deep matte black zinc alloy inlaid with bright silver wire and sheet in poppy sprays, scrolling vines and chevron bands, on round vessels and small boxes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kashi-blue-pottery",
+    "family": "world-folk",
+    "name": {
+      "zh": "南亚蓝陶",
+      "en": "South Asian blue pottery"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "South Asian blue pottery: cobalt-outlined floral arabesques with turquoise and pale blue fills on a bright white ground under a clear glossy glaze, on rounded vases and square tile panels.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN",
+      "PK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ralli-quilt",
+    "family": "world-folk",
+    "name": {
+      "zh": "拉利拼布被",
+      "en": "Ralli quilt"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ralli quilt: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders and rows of visible running stitch, in red, black, white, yellow and green.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PK",
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "jamdani",
+    "family": "world-folk",
+    "name": {
+      "zh": "贾姆达尼薄纱",
+      "en": "Jamdani muslin"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Jamdani muslin: sheer translucent handloom cotton with small opaque floral sprigs and diagonal vines woven in by supplementary weft, white, pale grey and soft indigo with muted gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BD"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "newar-woodcarving",
+    "family": "world-folk",
+    "name": {
+      "zh": "尼瓦尔木雕窗",
+      "en": "Newar carved windows"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Newar carved windows: dark weathered hardwood lattice windows set in narrow red brick walls, fine interlocking latticework, carved floral bands, beaded mouldings and peacock-fan motifs.",
+    "avoid": null,
+    "note": "只取格窗、砖墙与花卉、孔雀纹饰；不画神庙斜撑上的神像。",
+    "method": "image",
+    "regions": [
+      "NP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lokta-paper",
+    "family": "world-folk",
+    "name": {
+      "zh": "洛克塔树皮纸",
+      "en": "Lokta paper print"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lokta paper print: thick handmade bark-fibre paper with visible fibres and deckled edges, simple repeating motifs block-printed in one or two inks, dyed saffron, magenta, indigo or natural cream sheets.",
+    "avoid": null,
+    "note": "取纸的纤维和木版印花；不印佛眼、经文等宗教符号。",
+    "method": "image",
+    "regions": [
+      "NP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bhutanese-weave",
+    "family": "world-folk",
+    "name": {
+      "zh": "不丹腰机织物",
+      "en": "Bhutanese backstrap weaving"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bhutanese backstrap-woven textile: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags in bright red, golden yellow, green and black on white.",
+    "avoid": null,
+    "note": "只取织物的条纹与几何纹；不画穿民族服装的人，不用宗教法器纹样。",
+    "method": "image",
+    "regions": [
+      "BT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "dumbara-weaving",
+    "family": "world-folk",
+    "name": {
+      "zh": "敦巴拉编织",
+      "en": "Dumbara weaving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Dumbara weaving: hand-loomed hemp and rush mats with tight stepped bands of stylized birds, elephants and lozenges in black and earthy red on straw beige.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "LK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "thundu-kunaa",
+    "family": "world-folk",
+    "name": {
+      "zh": "马尔代夫细草席",
+      "en": "Thundu kunaa mat"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Thundu kunaa mat: very fine reed mat woven from glossy dyed sedge strips into small precise checks, zigzags and nested diamonds in horizontal bands, black, golden brown and natural straw only.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MV"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "khamak",
+    "family": "world-folk",
+    "name": {
+      "zh": "坎大哈细绣",
+      "en": "Khamak embroidery"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "温和",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Khamak embroidery: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid with generous plain cloth.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AF"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "persian-carpet",
+    "family": "world-folk",
+    "name": {
+      "zh": "波斯地毯",
+      "en": "Persian carpet"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Persian carpet: hand-knotted wool pile with a large central medallion and corner quarters, palmettes, rosettes and scrolling vines in mirror symmetry, layered guard borders, madder red, indigo, ivory and saffron.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "khatam",
+    "family": "world-folk",
+    "name": {
+      "zh": "哈塔姆细木镶嵌",
+      "en": "Khatam marquetry"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Khatam marquetry: micro-mosaic of tiny triangles of dark and light wood, bone and brass packed into repeating six-point stars and hexagons, narrow plain wood borders with thin metal lines, soft polished sheen.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "aineh-kari",
+    "family": "world-folk",
+    "name": {
+      "zh": "镜面马赛克",
+      "en": "Mirror mosaic (aineh-kari)"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Aineh-kari mirror mosaic: thousands of small cut mirror pieces set at slightly different angles in white plaster, faceted stars, honeycomb cells and muqarnas vaults breaking light into countless glittering reflections.",
+    "avoid": null,
+    "note": "取镜片切面与碎光；不画宗教题字和圣陵内的宗教陈设。",
+    "method": "image",
+    "regions": [
+      "IR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "desi-pop-graphics",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "南亚当代波普",
+      "en": "South Asian pop graphics"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "South Asian pop graphics: contemporary design remixing roadside kitsch, flat hot pink, saffron, turquoise and parrot green, halftone photo-fragment collage framed by sign-painter scallops and floral corners, slight ink misregistration.",
+    "avoid": null,
+    "note": "只取色彩、网点拼贴和招牌画装饰；不画明星和神像，不仿真实品牌与电影海报。",
+    "method": "image",
+    "regions": [
+      "IN",
+      "PK",
+      "BD"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "matchbox-label",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "印度火柴盒贴画",
+      "en": "Indian matchbox label"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Indian matchbox label: small horizontal printed rectangle in three or four flat offset-litho colours with slight misregistration, one centred emblem such as a tiger, ship or lamp, thin decorative frame on cream paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "abr-ikat",
+    "family": "world-folk",
+    "name": {
+      "zh": "中亚扎经丝绸",
+      "en": "Central Asian ikat"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "夸张",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Central Asian abr ikat: warp-resist-dyed silk with large bold combs, pomegranates and ram's-horn shapes stacked in tall columns, every edge jagged with short vertical streaks, magenta, saffron, emerald, indigo and white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "UZ",
+      "TJ"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "rishtan-ceramics",
+    "family": "world-folk",
+    "name": {
+      "zh": "里什坦陶器",
+      "en": "Rishtan ceramics"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Rishtan ceramics: round plates and bowls under a deep glassy turquoise and cobalt alkaline glaze, a radiating rosette ringed by pomegranates, almond shapes and leafy branches, fine dark-brown outlines and crackle.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "UZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bannai-brickwork",
+    "family": "world-folk",
+    "name": {
+      "zh": "釉砖砌纹",
+      "en": "Banna'i glazed brickwork"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Banna'i brickwork: unglazed sandy brick walls with glazed turquoise and dark blue bricks set into large stepped meanders, interlocking squares and lozenges that follow the brick courses, under a bright dry sky.",
+    "avoid": null,
+    "note": "原建筑上的方体库法体常写宗教文句；只取阶梯回纹与砖缝几何，不写可读文字。",
+    "method": "image",
+    "regions": [
+      "UZ",
+      "TM",
+      "AF",
+      "IR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ganch-carving",
+    "family": "world-folk",
+    "name": {
+      "zh": "刚奇石膏雕",
+      "en": "Ganch plaster carving"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ganch carving: smooth white alabaster plaster panels deep-cut with symmetrical scrolling vines, palmettes, rosettes and pointed niches, crisp shadow in the recesses, pale blue grounds and touches of gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "UZ",
+      "TJ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "chiy-screen",
+    "family": "world-folk",
+    "name": {
+      "zh": "芨芨草帘",
+      "en": "Chiy reed screen"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chiy reed screen: thin upright steppe reeds side by side, each wrapped in coloured wool at precise heights so ram's-horn scrolls and lozenges emerge like pixels, fine vertical striping, red, ochre, black and cream on pale gold reed.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KZ",
+      "KG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ala-kiyiz",
+    "family": "world-folk",
+    "name": {
+      "zh": "压花毡",
+      "en": "Ala-kiyiz felt"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ala-kiyiz felt: thick matte pressed wool felt with loose coloured wool felted in as soft-edged ram's-horn scrolls, spirals and wave borders, blurred outlines, red, gold, brown and dark blue on undyed cream.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KG",
+      "KZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "zardozi",
+    "family": "world-folk",
+    "name": {
+      "zh": "扎尔多兹金线绣",
+      "en": "Zardozi goldwork"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Zardozi goldwork: raised padded gold and silver thread, coiled wire and couched metallic cord on deep maroon, bottle green or midnight velvet, dense floral sprays, paisleys and scalloped borders with clustered sequins.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "UZ",
+      "TJ",
+      "IN",
+      "PK",
+      "IR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "yurt-lattice",
+    "family": "world-folk",
+    "name": {
+      "zh": "毡房木构",
+      "en": "Yurt lattice"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Yurt interior structure: red-painted criss-cross willow lattice walls, slender curved roof poles radiating up to a round wooden crown with a disc of daylight, woven bands with red, ochre and black zigzags, cream felt.",
+    "avoid": null,
+    "note": "只取木构、编织带与毡；不画穿民族服装的人。",
+    "method": "image",
+    "regions": [
+      "KZ",
+      "KG"
     ],
     "breadth": "niche",
     "stimulus": false,

@@ -390,7 +390,7 @@
     "en": "Travel"
   },
   {
-    "id": null,
+    "id": "prof-airline",
     "zh": "航空公司",
     "en": "Airline"
   },
@@ -400,12 +400,12 @@
     "en": "Museum and gallery"
   },
   {
-    "id": null,
+    "id": "prof-theatre",
     "zh": "剧院与演出",
     "en": "Theatre and performance"
   },
   {
-    "id": null,
+    "id": "prof-music-festival",
     "zh": "音乐节",
     "en": "Music festival"
   },
@@ -420,7 +420,7 @@
     "en": "Film studio"
   },
   {
-    "id": null,
+    "id": "prof-podcast",
     "zh": "播客",
     "en": "Podcast"
   },
@@ -430,7 +430,7 @@
     "en": "Publishing"
   },
   {
-    "id": null,
+    "id": "prof-bookstore",
     "zh": "书店",
     "en": "Bookstore"
   },
@@ -440,7 +440,7 @@
     "en": "News"
   },
   {
-    "id": null,
+    "id": "prof-magazine",
     "zh": "杂志",
     "en": "Magazine"
   },
@@ -460,7 +460,7 @@
     "en": "Advertising agency"
   },
   {
-    "id": null,
+    "id": "prof-illustrator",
     "zh": "插画师与艺术家",
     "en": "Illustrator and artist"
   },
@@ -470,7 +470,7 @@
     "en": "Craftsperson"
   },
   {
-    "id": null,
+    "id": "prof-portfolio-resume",
     "zh": "个人作品集与简历",
     "en": "Personal portfolio and resume"
   },
@@ -485,12 +485,12 @@
     "en": "Public service"
   },
   {
-    "id": null,
+    "id": "prof-community-org",
     "zh": "社区组织",
     "en": "Community organization"
   },
   {
-    "id": null,
+    "id": "prof-political-campaign",
     "zh": "政治竞选",
     "en": "Political campaign"
   },
@@ -500,7 +500,7 @@
     "en": "Weddings"
   },
   {
-    "id": null,
+    "id": "prof-event-planning",
     "zh": "活动策划",
     "en": "Event planning"
   },
@@ -515,22 +515,22 @@
     "en": "Coworking"
   },
   {
-    "id": null,
+    "id": "prof-legal-aid",
     "zh": "法律援助与公证",
     "en": "Legal aid and notary"
   },
   {
-    "id": null,
+    "id": "prof-security",
     "zh": "安保",
     "en": "Security services"
   },
   {
-    "id": null,
+    "id": "prof-cleaning",
     "zh": "清洁服务",
     "en": "Cleaning services"
   },
   {
-    "id": null,
+    "id": "prof-delivery",
     "zh": "快递与外卖",
     "en": "Delivery"
   }
