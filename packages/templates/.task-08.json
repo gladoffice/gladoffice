@@ -23,12 +23,25 @@
       "width": 1536,
       "height": 1024,
       "bytes": 387260
+    },
+    "local1000-20828-paper-game-table.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI built-in image_gen",
+      "prompt": "Use case: stylized-concept. Original cut-paper collage illustration for a playful Japanese audio unboxing review, board-game table visual world. Wide landscape 3:2 image. A tactile tabletop still life of die-cut paper game pieces: curving sky-blue folded paper game path with unnumbered empty squares, two sculptural little yellow and pale-blue pawn silhouettes, one ivory paper dice cube showing realistic black pip dots, a few round cardboard punchboard tokens, and a folded empty packaging tray at an oblique angle. No actual audio product, no earbuds, no product likeness. Rich vermilion red #C63E2F paper surface dominates; sky blue #B5DDE5, pale yellow #FFF0CC, dark brown #36261E details. All objects visibly cut and folded from paper/cardboard, rough scissor edges, fibers, short crisp noon shadows. Bold playful arrangement swept diagonally lower-left to upper-right, breathable vermilion gaps around shapes. No text, no letters, no numbers, no logos, no stars or rating marks, no interface or screenshots.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 265368
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "announcement-tokyo-jazz-kissa-reopen": "announcement-local1000-tokyo-jazz-kissa-reopen-g20805",
-      "email-sale-promo-mid-century-g776": "email-local1000-sale-promo-mid-century-g20813"
+      "email-sale-promo-mid-century-g776": "email-local1000-sale-promo-mid-century-g20813",
+      "youtube-product-unboxing-aurora-gradient-g364": "youtube-local1000-product-unboxing-aurora-gradient-g20828"
     }
   }
 }
