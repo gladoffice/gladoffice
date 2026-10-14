@@ -12403,7 +12403,8 @@
     "note": null,
     "method": "image",
     "regions": [
-      "NG"
+      "NG",
+      "GH"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -12411,7 +12412,7 @@
   },
   {
     "id": "wax-print",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "非洲蜡染印花布",
       "en": "African wax print"
