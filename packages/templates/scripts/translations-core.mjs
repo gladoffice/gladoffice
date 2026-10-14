@@ -68,6 +68,7 @@ export function placeholders(text) {
   return (String(text).match(PLACEHOLDER) ?? []).sort()
 }
 
+const HAN = /\p{Script=Han}/u
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const NOT_LANGUAGE =
   /\{\{[^}]*\}\}|\S+@\S+\.\S+|https?:\/\/\S+|www\.\S+|\b[\w-]+\.(?:com|org|net|io|co|app|dev|me|fr|cn|uk|de)\b(?:\/\S*)?|@\w+/giu
@@ -276,16 +277,22 @@ export function zhTwFromZh(template, zh, toTw, families) {
   return out
 }
 
-/** A zh-TW translation of a template written in Simplified Chinese, or null. */
+/**
+ * A zh-TW translation of a template written in Simplified Chinese, or null: texts
+ * OpenCC changes, and a Traditional family for every text with Chinese characters, so a
+ * page does not mix Simplified and Traditional glyph styles.
+ */
 export function zhTwFromTemplate(template, toTw, families) {
   const texts = {}
+  const fonts = {}
   for (const { key, el } of textElements(template)) {
     const converted = toTw(el.text)
     if (converted !== el.text) texts[key] = converted
+    if (HAN.test(converted) && needsFont(el.fontFamily, converted, 'zh-TW', families))
+      fonts[key] = mapFont(el.fontFamily, 'zh-TW', families)
   }
   if (!Object.keys(texts).length) return null
   const out = { texts }
-  const fonts = fontsFor(template, texts, 'zh-TW', families)
   if (Object.keys(fonts).length) out.fonts = fonts
   const name = template.i18n?.zh?.name
   if (name) out.name = toTw(name)

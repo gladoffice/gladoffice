@@ -21,6 +21,7 @@ import {
   needsFont,
   shardOf,
   textElements,
+  zhTwFromTemplate,
   zhTwFromZh,
   type TemplateTranslation,
 } from '../scripts/translations-core.mjs'
@@ -31,7 +32,14 @@ import {
   readTemplate,
   readerTranslation,
 } from '../scripts/build-translations.mjs'
-import { apply, batchOf, extract, itemProblems, makeJob } from '../tools/translations.mjs'
+import {
+  apply,
+  batchOf,
+  extract,
+  itemProblems,
+  makeJob,
+  overflowOf,
+} from '../tools/translations.mjs'
 import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -192,6 +200,18 @@ describe('zh-TW', () => {
     expect(tw.name).toBe('春季集市')
   })
 
+  it('gives every Chinese text of a Simplified template a Traditional family', async () => {
+    const { toTw } = await chineseConverters()
+    const t = fixture()
+    const els = t.pages[0]!.elements as El[]
+    els[0] = text('t1', '新茶上市', { fontFamily: 'WDXL Lubrifont SC' })
+    els[1] = text('t2', '软件', { fontFamily: 'Noto Sans SC' })
+    const tw = zhTwFromTemplate(t, toTw, families)!
+    // only the changed text is stored; both take a Traditional family
+    expect(tw.texts).toEqual({ 'p1/t2': '軟體' })
+    expect(tw.fonts).toEqual({ 'p1/t1': 'WDXL Lubrifont TC', 'p1/t2': 'Noto Sans TC' })
+  })
+
   it('a Simplified Chinese template gets a generated zh-TW translation', async () => {
     const simplified = TEMPLATE_INDEX.find((m) => m.lang === 'zh' && m.tr?.includes('zh-TW'))!
     const tw = await readerTranslation(readTemplate(simplified.id), 'zh-TW')
@@ -347,6 +367,18 @@ describe('the translations tool', () => {
     })
     // a template already translated is not extracted again (unless --all)
     expect(extract({ ids: ['poster-fixture'], lang: 'zh', out: jobs, root: dir })).toHaveLength(0)
+  })
+
+  it('reports text taller than its box and than the original, or a word wider than the box', () => {
+    const fits = { boxW: 100, boxH: 50, contentH: 48, widest: 90, nowrap: false, lineW: 0 }
+    expect(overflowOf(fits, null, 20)).toBeNull()
+    expect(overflowOf({ ...fits, widest: 150 }, null, 20)).toMatch(/^word 150px wider/)
+    expect(overflowOf({ ...fits, nowrap: true, lineW: 130 }, null, 20)).toMatch(/^line 130px/)
+    expect(overflowOf({ ...fits, contentH: 80 }, null, 20)).toMatch(
+      /^text 80px taller than its box/,
+    )
+    // an auto-height box that already grew in the source: only growth beyond it counts
+    expect(overflowOf({ ...fits, contentH: 80 }, { ...fits, contentH: 79 }, 20)).toBeNull()
   })
 
   it('checks placeholders and the target script', () => {
