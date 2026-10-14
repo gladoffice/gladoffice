@@ -14402,7 +14402,7 @@
   },
   {
     "id": "brazil-concrete",
-    "family": "world-contemporary",
+    "family": "art-movement",
     "name": {
       "zh": "巴西具体艺术",
       "en": "Brazilian concrete art"
@@ -14423,7 +14423,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Brazilian concrete and neo-concrete art: precise geometric planes, bold primaries, modular rhythm.",
+    "prompt": "Brazilian concrete art: precise geometric planes, bold primaries, modular rhythm and mathematical order.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -15178,7 +15178,8 @@
     "note": null,
     "method": "image",
     "regions": [
-      "IN"
+      "IN",
+      "BD"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -15213,8 +15214,9 @@
     "method": "image",
     "regions": [
       "IQ",
-      "SA",
-      "SD"
+      "SD",
+      "LB",
+      "MA"
     ],
     "breadth": "niche",
     "stimulus": false,
@@ -15277,7 +15279,7 @@
       "era": 1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Kinetic and optical art: vibrating parallel lines and moiré color shifts that seem to move.",
+    "prompt": "Kinetic art: layered transparent strips and suspended rods in front of a striped panel, colour and moiré shifting with the viewpoint.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -15718,7 +15720,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Harlem Renaissance visual art: stylized silhouettes, concentric light rings, Art Deco rhythm, purple and gold.",
-    "avoid": null,
+    "avoid": "漫画化、刻板化的人物",
     "note": null,
     "method": "image",
     "regions": [

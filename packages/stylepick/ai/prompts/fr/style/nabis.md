@@ -1,0 +1,22 @@
+---
+id: nabis
+dimension: style
+name: "Nabis"
+summary: "Intérieurs intimes aplatis en motifs juxtaposés, tons précieux éteints, mats comme une détrempe sur carton."
+swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Aplatir un intérieur intime, pièce sous la lampe, table, fenêtre, en zones de motifs : papier peint rayé, nappe à carreaux, rideau fleuri, chacun posé par petites touches plates. Laisser les motifs se toucher pour que objets et fond se fondent en une seule surface décorative. Tons précieux éteints, prune, olive, ocre, vieux rose, bleu ardoise, mats comme une détrempe sur carton. Cadrer serré, relever le sol, réduire les ombres à des aplats plus sombres.
+
+## En appoint
+N’emprunter qu’un patchwork serré de motifs éteints côte à côte.
+
+## À éviter
+Perspective profonde, modelé, couleurs saturées, visages détaillés, grands murs nus.
+
+## Modèle de prompt d’image
+`Nabis-style painting of {subject}: intimate lamp-lit interior flattened into side-by-side decorative patterns, striped wallpaper, checked cloth and floral curtain merging into one surface, muted plum, olive, ochre, dusty rose and slate blue, matte distemper on cardboard, tilted floor. No text, no logos, no faces.`
