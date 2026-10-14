@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Sheets chrome in a browser window: the ribbon fits any width.
-import { expect, test } from '@playwright/test'
+import { expect, test, type FrameLocator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -54,4 +54,74 @@ test('an editor never pulls focus out of an open shell menu', async ({ page }) =
   await page.waitForTimeout(800)
   await expect(page.getByRole('menuitemradio', { name: 'Français', exact: true })).toBeVisible()
   await expect(page.locator('#language-button')).toBeFocused()
+})
+
+/** Runs `script` against the live workbook through the grid's debug API (on in tests). */
+const withWorkbook = (frame: FrameLocator, script: string) =>
+  frame.locator('body').evaluate((_, source) => {
+    const api = (window as Window & { __gladofficeDebug?: { univerAPI?: unknown } }).__gladofficeDebug
+      ?.univerAPI
+    return new Function('api', source)(api) as unknown
+  }, script)
+
+test('the floating panels open over the grid and act on the workbook', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  await expect(frame.locator('#univer-container canvas').first()).toBeVisible()
+  await withWorkbook(
+    frame,
+    `const sheet = api.getActiveWorkbook().getActiveSheet()
+     sheet.getRange('A1:B3').setValues([['Fruit', 'Count'], ['apple', 3], ['pear', 5]])
+     sheet.getRange('A1:B3').activate()`,
+  )
+
+  // Watch Window (Formulas): adds the selection and shows the values
+  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Formulas', exact: true }).click()
+  await frame.getByRole('button', { name: 'Watch Window', exact: true }).click()
+  const watch = frame.getByRole('dialog', { name: 'Watch Window' })
+  await expect(watch).toBeVisible()
+  await watch.getByRole('button', { name: 'Add Watch' }).click()
+  await expect(watch.locator('tbody tr')).toHaveCount(6)
+  await expect(watch.locator('tbody tr').nth(5).locator('td').nth(2)).toHaveText('5')
+  await watch.getByRole('button', { name: 'Close' }).click()
+  await expect(watch).toBeHidden()
+
+  // Find and Replace (Ctrl+F): Find All lists the matches
+  // the grid takes the keyboard (Univer layers its canvases)
+  await frame
+    .locator('#univer-container canvas')
+    .first()
+    .click({
+      position: { x: 300, y: 300 },
+      force: true,
+    })
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+f' : 'Control+f')
+  const find = frame.getByRole('dialog', { name: 'Find and Replace' })
+  await expect(find).toBeVisible()
+  await page.keyboard.type('p')
+  await find.getByRole('button', { name: 'Find All' }).click()
+  await expect(find.locator('.fr-results tbody tr')).toHaveCount(2)
+  await page.keyboard.press('Escape')
+  await expect(find).toBeHidden()
+
+  // a chart's Format pane and Select Data (Chart Design)
+  await withWorkbook(frame, `api.getActiveWorkbook().getActiveSheet().getRange('A1:B3').activate()`)
+  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Insert', exact: true }).click()
+  await frame.getByRole('button', { name: 'Column chart — from selection' }).click()
+  await frame.locator('.xlsx-chart').first().click()
+  await frame.locator('.ribbon-tabs').getByRole('button', { name: 'Chart Design' }).click()
+  await frame.getByRole('button', { name: 'Format Pane', exact: true }).click()
+  const pane = frame.locator('.chart-format-pane')
+  await expect(pane).toBeVisible()
+  await pane.locator('input[type="text"]').first().fill('Fruit count')
+  await pane.locator('input[type="text"]').first().press('Enter')
+  await pane.getByRole('button', { name: 'Close' }).click()
+  await expect(pane).toBeHidden()
+  await frame.getByRole('button', { name: 'Select Data', exact: true }).click()
+  const data = frame.getByRole('dialog', { name: 'Select Data Source' })
+  await expect(data).toBeVisible()
+  await expect(data.locator('.select-data-rows .select-data-row')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(data).toBeHidden()
 })
