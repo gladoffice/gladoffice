@@ -14239,7 +14239,7 @@
   },
   {
     "id": "tapa",
-    "family": "world-contemporary",
+    "family": "world-folk",
     "name": {
       "zh": "塔帕树皮布",
       "en": "Tapa cloth"
@@ -16238,6 +16238,2565 @@
     "note": null,
     "method": "image",
     "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "federation-architecture",
+    "family": "world-folk",
+    "name": {
+      "zh": "澳洲联邦风格建筑",
+      "en": "Federation architecture"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Australian Federation architecture: red face brick with cream render bands, terracotta tile roofs with ridge cresting, white timber fretwork verandahs and leadlight windows of waratah and flannel-flower motifs.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "iron-lace-terrace",
+    "family": "world-folk",
+    "name": {
+      "zh": "铸铁花边排屋",
+      "en": "Iron lace terrace"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Victorian iron lace terrace: rows of narrow two-storey terrace houses with cast-iron lacework balconies in floral filigree, painted stucco parapets, bluestone footpaths and lace shadows on the walls.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "queenslander-house",
+    "family": "world-folk",
+    "name": {
+      "zh": "昆士兰高脚木屋",
+      "en": "Queenslander house"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Queenslander house: timber house raised on stumps, wide shaded verandahs with white timber balustrades and battened lattice below, corrugated-iron roof, pastel weatherboards among mango and frangipani trees.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sydney-school-architecture",
+    "family": "design",
+    "name": {
+      "zh": "悉尼学派建筑",
+      "en": "Sydney School architecture"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sydney School architecture: clinker and recycled brick, dark-stained timber beams and clerestory windows, houses stepping down bushland slopes among eucalypts, earthy browns and greys under dappled light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "napier-art-deco",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "纳皮尔装饰艺术",
+      "en": "Napier Art Deco"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Napier Art Deco streetscape: low two-storey stucco shopfronts in pastel pink, mint, cream and pale ochre, raised zigzags, sunbursts and stepped parapets, fern-frond relief bands, bright coastal light.",
+    "avoid": null,
+    "note": "Takes the geometric and floral deco ornament of the rebuilt town; leaves out the Māori-pattern panels on a few of its buildings.",
+    "method": "image",
+    "regions": [
+      "NZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "australian-modernist-textile",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "澳洲现代主义印花布",
+      "en": "Australian modernist textile print"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "1940s–50s Australian modernist screen-printed textile: bold simplified native flowers, gum leaves, seed pods and shells repeated on linen in two or three flat inks, ochre, eucalyptus green and charcoal on oatmeal.",
+    "avoid": null,
+    "note": "Uses native plants, shells and landscape; leaves out the borrowed Aboriginal motifs that some textiles of the period used.",
+    "method": "image",
+    "regions": [
+      "AU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "outback-vernacular",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "澳洲内陆乡土",
+      "en": "Outback vernacular"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Australian outback vernacular: rusted corrugated-iron sheds and water tanks, a steel windmill, sun-faded hand-painted signs without readable words, red earth, spinifex and a hard blue sky.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kiwiana",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "新西兰怀旧风物",
+      "en": "Kiwiana"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kiwiana: mid-century New Zealand everyday kitsch in flat retro print colours, iridescent pāua shell, red pōhutukawa blossom, fern fronds, jandals, pavlova and corrugated-iron beach huts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "harakeke-weaving",
+    "family": "world-folk",
+    "name": {
+      "zh": "新西兰麻编织",
+      "en": "Harakeke flax weaving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Harakeke flax weaving: plaited strips of New Zealand flax in natural gold-green, undyed cream and black-dyed strands, diagonal checks and stepped twill patterns on kete bags and floor mats.",
+    "avoid": null,
+    "note": "Covers kete bags and mats that weavers make and sell today; leaves out cloaks and patterns held by particular iwi.",
+    "method": "image",
+    "regions": [
+      "NZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bilum",
+    "family": "world-folk",
+    "name": {
+      "zh": "比鲁姆网袋",
+      "en": "Bilum string bag"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Papua New Guinea bilum: looped string bags in bright acrylic yarn, dense stripes, zigzags and diamond bands in red, yellow, green, black and blue, the looped mesh texture visible up close.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "solomon-shell-inlay",
+    "family": "world-folk",
+    "name": {
+      "zh": "所罗门群岛贝壳镶嵌",
+      "en": "Solomon Islands shell inlay"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Solomon Islands shell inlay: carved and polished blackwood with small cut pieces of white nautilus shell and mother-of-pearl set flush in zigzag, chevron and stepped bands, glossy black against pearl white.",
+    "avoid": null,
+    "note": "Covers inlaid bowls, trays and boards that carvers sell; leaves out shell money, carved guardian figures and customary objects.",
+    "method": "image",
+    "regions": [
+      "SB"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "fijian-pottery",
+    "family": "world-folk",
+    "name": {
+      "zh": "斐济树脂釉陶",
+      "en": "Fijian resin-glazed pottery"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fijian village pottery: hand-built paddled earthenware in warm red-brown clay with dark fire clouds, coated while hot with tree resin for an amber gloss, incised and impressed bands near the rim.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FJ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lalava",
+    "family": "world-folk",
+    "name": {
+      "zh": "椰绳绑扎纹",
+      "en": "Lalava sennit lashing"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lalava sennit lashing: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "TO",
+      "FJ",
+      "WS"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pacific-floral-print",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "太平洋花卉印花布",
+      "en": "Pacific island floral print"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pacific island floral print fabric: large screen-printed hibiscus, frangipani and breadfruit leaves with tapa-style geometric borders, two or three bold colours on cotton, as on sulu, lavalava and pareu cloth.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FJ",
+      "WS",
+      "TO",
+      "PF",
+      "CK",
+      "AS"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "palauan-storyboard",
+    "family": "world-folk",
+    "name": {
+      "zh": "帕劳故事板",
+      "en": "Palauan storyboard"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Palauan storyboard: low-relief carving on a long hardwood plank telling a village legend in a row of simplified figures, houses, canoes, fish and palms, details picked out with white lime and soft stains.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PW"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "micronesian-pandanus-weaving",
+    "family": "world-folk",
+    "name": {
+      "zh": "密克罗尼西亚露兜叶编织",
+      "en": "Micronesian pandanus weaving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Micronesian fine pandanus weaving: narrow plaited pandanus strips in pale straw with dyed brown and black diamond and checkerboard borders, handbags and fans edged with small cowrie shells.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MH",
+      "KI",
+      "FM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "latte-stone",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "拉提石柱",
+      "en": "Latte stone design"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Latte stone design: paired grey limestone pillars with hemispherical capstones, the column-and-cup silhouette used in Guam architecture and flat graphic emblems, framed by tropical greens and ocean blue.",
+    "avoid": null,
+    "note": "Uses the latte silhouette as Guam architecture and graphics use it today; leaves out ancestral latte sites and burial grounds.",
+    "method": "image",
+    "regions": [
+      "GU",
+      "MP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tivaevae",
+    "family": "world-folk",
+    "name": {
+      "zh": "库克群岛拼布",
+      "en": "Tīvaevae quilt"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cook Islands tīvaevae quilt: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CK",
+      "PF"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "samoan-fale",
+    "family": "world-folk",
+    "name": {
+      "zh": "萨摩亚法雷屋",
+      "en": "Samoan fale"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Samoan fale: open-sided round or oval house on a raised stone platform, a high domed thatched roof on timber posts, pale coral-gravel floor, woven blinds rolled up under the eaves, lagoon light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "WS",
+      "AS",
+      "TO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pasifika-graphics",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "太平洋裔当代平面设计",
+      "en": "Contemporary Pasifika graphics"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Contemporary Pasifika graphic design: flat vector layouts built from tapa- and weaving-derived triangles, stars and stepped bands, bold black with ochre, red, ocean blue and off-white, crisp open space for type.",
+    "avoid": null,
+    "note": "Draws on publicly used tapa and weaving geometry; leaves out tatau and other body-marking patterns.",
+    "method": "image",
+    "regions": [
+      "NZ",
+      "AU",
+      "WS",
+      "TO",
+      "CK",
+      "FJ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "songket",
+    "family": "world-folk",
+    "name": {
+      "zh": "宋吉金线锦",
+      "en": "Songket brocade"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Songket brocade: gold and silver supplementary-weft threads floated over deep maroon or royal-blue silk, dense geometric bands of bamboo-shoot triangles and eight-petal stars, metallic sheen.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MY",
+      "BN",
+      "ID"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hol-silk-ikat",
+    "family": "world-folk",
+    "name": {
+      "zh": "柬埔寨霍尔丝绸",
+      "en": "Cambodian hol silk ikat"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cambodian hol silk: weft-ikat twill with finely blurred diagonal lattices and small diamond motifs in deep red, ochre yellow, green and black, feathered edges where the dye bled.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tais-weave",
+    "family": "world-folk",
+    "name": {
+      "zh": "帝汶泰斯织布",
+      "en": "Timorese tais weaving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Timorese tais weaving: backstrap-loomed cotton in long vertical stripes with narrow warp-ikat bands of hooks and diamonds and small supplementary-weft accents, deep red, indigo, black and natural white.",
+    "avoid": null,
+    "note": "Takes the stripes, ikat bands and colours of tais sold as cloth today; leaves out ceremonial uses and clan-specific designs.",
+    "method": "image",
+    "regions": [
+      "TL",
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pina-embroidery",
+    "family": "world-folk",
+    "name": {
+      "zh": "菲律宾菠萝纤维绣",
+      "en": "Piña cloth embroidery"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Piña cloth embroidery: sheer, crisp pineapple-fibre fabric in ivory, hand-embroidered white-on-white floral sprays and openwork calado lattices, translucent layers catching soft light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "inabel-binakol",
+    "family": "world-folk",
+    "name": {
+      "zh": "伊洛卡诺旋纹织布",
+      "en": "Inabel binakol weave"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Inabel binakol weave: handloomed cotton in tight optical whirlwind patterns of concentric squares and zigzags that seem to spin, indigo or red on white, crisp geometric blocks.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "benjarong",
+    "family": "world-folk",
+    "name": {
+      "zh": "班加隆五彩瓷",
+      "en": "Benjarong porcelain"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Benjarong porcelain: hand-painted overglaze enamels in five colours on white porcelain, dense flame-like scrolls and flower lattices, gold outlines on every motif, small lidded jars and bowls.",
+    "avoid": null,
+    "note": "Uses scroll, flower and lattice patterns; leaves out religious figures.",
+    "method": "image",
+    "regions": [
+      "TH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nielloware",
+    "family": "world-folk",
+    "name": {
+      "zh": "乌银器",
+      "en": "Niello silverware"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Niello silverware: engraved silver with fine scrolling floral motifs, the background cut away and filled with fused black niello, polished to a sharp contrast of bright metal against glossy black.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "TH",
+      "MY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "vn-mother-of-pearl",
+    "family": "world-folk",
+    "name": {
+      "zh": "越南螺钿镶嵌",
+      "en": "Vietnamese mother-of-pearl inlay"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Vietnamese mother-of-pearl inlay: cut iridescent shell set flush into black or dark-brown lacquered wood, branches of blossom, birds and bamboo built from tiny shell fragments, pink-green sheen against a deep ground.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "VN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pandan-mat-weave",
+    "family": "world-folk",
+    "name": {
+      "zh": "露兜叶编席",
+      "en": "Pandan mat weaving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pandan mat weaving: flat plaited strips of dried pandan or mengkuang leaf in diagonal twill, stepped chevrons and diamonds in dyed magenta, green and black against natural straw.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MY",
+      "BN",
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "malay-woodcarving",
+    "family": "world-folk",
+    "name": {
+      "zh": "马来木雕",
+      "en": "Malay woodcarving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Malay woodcarving: pierced and relief-carved hardwood panels with continuous curling vine and leaf tendrils, no animal or human forms, warm brown timber, used as eave boards and ventilation grilles.",
+    "avoid": null,
+    "note": "Follows the tradition of plant and geometric motifs only; no human or animal figures.",
+    "method": "image",
+    "regions": [
+      "MY",
+      "BN",
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "wau-kite",
+    "family": "world-folk",
+    "name": {
+      "zh": "马来月亮风筝",
+      "en": "Wau bulan kite"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Wau bulan kite: crescent-tailed bamboo-frame kite covered in layers of cut glazed paper, symmetrical floral and vine cutwork in red, yellow, green and blue stacked over each other, crisp paper edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "batuan-painting",
+    "family": "world-folk",
+    "name": {
+      "zh": "巴厘岛巴土安画",
+      "en": "Balinese Batuan painting"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Balinese Batuan painting: ink and tempera on cloth or paper, every inch filled with layered foliage, rice terraces, animals and tiny village scenes, many grey ink-wash layers built up into dark, dense tones with pale highlights.",
+    "avoid": null,
+    "note": "Uses forest, field and village subjects; leaves out temple ritual and the epic and deity scenes these painters also paint.",
+    "method": "image",
+    "regions": [
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kalaga",
+    "family": "world-folk",
+    "name": {
+      "zh": "缅甸卡拉加亮片绣",
+      "en": "Burmese kalaga tapestry"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Burmese kalaga tapestry: padded appliqué shapes raised from black or deep red velvet, outlined in couched metallic thread and covered in sequins and glass beads, animals and flowering trees in a glittering frieze.",
+    "avoid": null,
+    "note": "Uses animals, plants and court-style ornament; leaves out the Buddhist narrative scenes these hangings often carry.",
+    "method": "image",
+    "regions": [
+      "MM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "capiz-window",
+    "family": "world-folk",
+    "name": {
+      "zh": "菲律宾海月贝窗",
+      "en": "Capiz shell windows"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Capiz shell windows: sliding hardwood window frames with a grid of small square panes of thin translucent capiz shell, pearly white light diffusing through, dark wooden lattice of an old Philippine house.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "toraja-carving",
+    "family": "world-folk",
+    "name": {
+      "zh": "托拉查雕绘纹板",
+      "en": "Toraja carved panels"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Toraja carved panels: flat wooden boards incised with interlocking spirals, buffalo-horn curves, rosettes and wing-like lines, painted in red ochre, black soot, white lime and yellow earth.",
+    "avoid": null,
+    "note": "Takes the geometric house-panel patterns that Toraja carvers sell as panels and boxes; leaves out funeral effigies and grave figures.",
+    "method": "image",
+    "regions": [
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "khmer-stone-relief",
+    "family": "world-folk",
+    "name": {
+      "zh": "高棉石雕",
+      "en": "Khmer stone relief"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Khmer stone relief: deep-cut sandstone lintels and pilasters with swirling foliage scrolls, lotus buds and repeated rosettes, weathered grey-pink stone with lichen, raking sunlight.",
+    "avoid": null,
+    "note": "Only foliage, rosettes and architectural mouldings; leaves out deities, celestial dancers and temple narratives.",
+    "method": "image",
+    "regions": [
+      "KH"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "porcelain-shard-mosaic",
+    "family": "world-folk",
+    "name": {
+      "zh": "越南碎瓷镶嵌",
+      "en": "Vietnamese porcelain-shard mosaic"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Vietnamese porcelain-shard mosaic: broken blue-and-white and polychrome ceramic fragments pressed into lime plaster on roof ridges, gables and columns, curling cloud, flower and stylised dragon scrolls, glossy shards against weathered plaster.",
+    "avoid": null,
+    "note": "Takes the ornamental technique on roofs and gates; leaves out altar and deity imagery.",
+    "method": "image",
+    "regions": [
+      "VN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "batik-pesisir",
+    "family": "world-folk",
+    "name": {
+      "zh": "印尼北岸彩色蜡染",
+      "en": "Coastal pesisir batik"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pesisir coastal batik: fine hand-drawn wax lines with dotted fills, bouquets, birds, butterflies and phoenix-like plumes on a light ground, bright reds, pinks, greens and soft blues, a wide decorative border along one edge.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "malaysian-batik",
+    "family": "world-folk",
+    "name": {
+      "zh": "马来西亚手绘蜡染",
+      "en": "Malaysian hand-painted batik"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Malaysian hand-painted batik: free-flowing wax outlines on silk or rayon, large hibiscus, leaves and ferns filled with brushed dyes that blend from one colour into the next, bright magenta, teal and yellow, no crackle.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "acheik-weave",
+    "family": "world-folk",
+    "name": {
+      "zh": "缅甸波纹织锦",
+      "en": "Burmese acheik weave"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Burmese acheik weave: silk tapestry woven with dozens of small shuttles into undulating horizontal waves and interlocking hooks, bands of many bright colours, crisp stepped edges along every curve.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cukil-woodcut",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "印尼木刻版画（Cukil）",
+      "en": "Indonesian cukil woodcut"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Indonesian cukil woodcut: hand-gouged plywood prints in solid black on kraft paper or unbleached cloth, raw chisel marks, dense scenes of tools, plants, markets and street life, one flat red or yellow accent.",
+    "avoid": null,
+    "note": "Takes the collective woodcut's cutting and layout; leaves out slogans and party emblems.",
+    "method": "image",
+    "regions": [
+      "ID"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sg-mosaic-playground",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "新加坡马赛克游乐场",
+      "en": "Singapore mosaic playground"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "幼稚"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Singapore mosaic playground: concrete play sculptures shaped like dragons, fruit and animals, clad in small square ceramic mosaic tiles and terrazzo, bright orange, red, yellow and white, rising from a sand pit.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kopitiam",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "南洋咖啡店（Kopitiam）",
+      "en": "Kopitiam coffee shop"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kopitiam coffee-shop aesthetic: round marble-top tables, bentwood chairs, green-and-white floor tiles, thick porcelain cups on saucers, ceiling fans, worn mint and cream walls, warm morning light from an open shopfront.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MY",
+      "SG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "new-khmer-architecture",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "新高棉建筑",
+      "en": "New Khmer Architecture"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "New Khmer Architecture: 1960s tropical modernist concrete buildings with folded and hyperbolic roofs, deep brise-soleil screens, raised floors and shaded breezeways, white and ochre walls under harsh sun with strong shadows.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "indochine-interior",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "印度支那风格室内",
+      "en": "Indochine interior"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Indochine interior style: dark lacquered wood and rattan furniture, patterned encaustic cement floor tiles, louvred shutters, ceiling fans, ochre walls, palms and celadon ceramics in slatted tropical light.",
+    "avoid": null,
+    "note": "A mixed interior style of the colonial era; describe materials and light, not costume or exotic stereotypes.",
+    "method": "image",
+    "regions": [
+      "VN",
+      "KH",
+      "LA"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "thai-retro-packaging",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "泰国复古包装",
+      "en": "Thai retro packaging"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Thai retro packaging: mid-century offset-printed labels and tins for balms, snacks and matches, flat red, green, gold and cream inks, ornate scroll borders, animal mascots and medallions, slight misregistration and faded paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "TH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "adire",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿迪雷靛蓝布",
+      "en": "Adire indigo cloth"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Adire indigo resist cloth: cassava-starch paste painted or stencilled onto white cotton, then dyed deep indigo, leaving pale blue-white grids of circles, lines and leaf motifs with soft crackled edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NG"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "adinkra-cloth",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿丁克拉印花布",
+      "en": "Adinkra stamped cloth"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Adinkra stamped cloth: carved calabash stamps printed in thick black bark dye on plain cotton, the field ruled into squares by comb-drawn bands, each square filled with one repeated abstract symbol.",
+    "avoid": null,
+    "note": "Use the stamped symbols as abstract geometry; do not attach invented meanings to them.",
+    "method": "image",
+    "regions": [
+      "GH"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "aso-oke",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿索奥克手织布",
+      "en": "Aso oke strip weave"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Aso oke strip weaving: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets and metallic threads catching the light in wine, gold and indigo.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sahel-earthen-architecture",
+    "family": "world-folk",
+    "name": {
+      "zh": "萨赫勒土坯建筑",
+      "en": "Sahelian earthen architecture"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sahelian earthen architecture: smooth hand-plastered walls of ochre mud, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles casting hard shadows under a white sky.",
+    "avoid": null,
+    "note": "Draw houses, granaries, gateways and town walls as built form; leave out worship and the interiors of mosques.",
+    "method": "image",
+    "regions": [
+      "ML",
+      "BF",
+      "NE"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kassena-painted-walls",
+    "family": "world-folk",
+    "name": {
+      "zh": "卡塞纳彩绘土屋",
+      "en": "Kassena painted walls"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kassena painted earth houses: rounded and rectangular mud walls covered in burnished geometric bands of triangles, chevrons and checkerboards in red laterite, black and chalk white, with low relief lines.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BF",
+      "GH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hausa-facade-relief",
+    "family": "world-folk",
+    "name": {
+      "zh": "豪萨土墙浮雕",
+      "en": "Hausa facade relief"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hausa facade relief: earth-plastered house fronts with raised interlace, knot and arabesque motifs modelled in mud around the doorway, some ridges picked out in white, blue or green paint.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NG",
+      "NE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "oualata-wall-painting",
+    "family": "world-folk",
+    "name": {
+      "zh": "瓦拉塔墙饰",
+      "en": "Oualata wall decoration"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Oualata wall decoration: red-earth scrolls, rosettes and arabesques painted and modelled in low relief around doorways and niches on whitewashed walls, strictly symmetrical, ochre on cream.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ghana-movie-poster",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "加纳手绘电影海报",
+      "en": "Ghanaian hand-painted movie poster"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "怪诞"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ghanaian hand-painted movie poster: oil paint on stitched flour-sack canvas, lurid saturated colours, invented monsters, lightning and blood-red skies crowded into one exaggerated scene, lettering shapes left unreadable.",
+    "avoid": "Recognisable actors, real film titles, readable lettering.",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GH"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "west-african-studio-portrait",
+    "family": "photo",
+    "name": {
+      "zh": "西非照相馆肖像",
+      "en": "West African studio portrait"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "West African studio portrait: medium-format black-and-white photograph, subject posed frontally before a boldly patterned cloth backdrop that clashes with a patterned floor mat, soft daylight, fine grain, square frame.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "ML",
+      "SN",
+      "BJ"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "car-rapide-paint",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "塞内加尔快车彩绘",
+      "en": "Car rapide bus painting"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Car rapide bus painting: old minibus bodies in sunflower yellow and sky blue, hand-painted borders of stripes, stars and flowers, small painted landscapes on the panels, ribbons and tassels on the mirrors.",
+    "avoid": null,
+    "note": "Keep the paint, colour and ornament; leave out the religious names and portraits often painted on real buses.",
+    "method": "image",
+    "regions": [
+      "SN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "saharan-leatherwork",
+    "family": "world-folk",
+    "name": {
+      "zh": "撒哈拉皮革工艺",
+      "en": "Saharan leatherwork"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Saharan leatherwork: goatskin dyed red, green, yellow and black, cut into geometric appliqué, incised and stamped with fine lines, edged with long fringes and small metal studs.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NE",
+      "ML",
+      "MR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "engraved-calabash",
+    "family": "world-folk",
+    "name": {
+      "zh": "雕刻葫芦器",
+      "en": "Engraved calabash"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Engraved calabash: halved gourd bowls with geometric rosettes, zigzags and stylised birds scratched, carved or pyro-engraved through the skin, dark burnt lines and fills against honey-yellow rind.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NG",
+      "NE",
+      "CM",
+      "TD"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "korhogo-cloth",
+    "family": "world-folk",
+    "name": {
+      "zh": "科霍戈彩绘布",
+      "en": "Korhogo painted cloth"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Korhogo painted cloth: undyed strip-woven cotton freehand-painted with fermented mud dye, flat black-brown silhouettes of birds, fish, antelopes and chameleons in rows, hatched fills, borders of dots and dashes.",
+    "avoid": null,
+    "note": "Draw everyday animals and plants; leave out masked figures and society emblems.",
+    "method": "image",
+    "regions": [
+      "CI"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "abomey-applique",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿波美贴布",
+      "en": "Abomey appliqué"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Abomey appliqué hanging: flat cut-cotton shapes of lions, sharks, birds and plants in red, yellow, green and white sewn onto a black or gold ground, spaced on an open field, stitched edges visible.",
+    "avoid": null,
+    "note": "Use animals, plants and emblems of everyday things; leave out battle scenes and deities.",
+    "method": "image",
+    "regions": [
+      "BJ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "gara-tie-dye",
+    "family": "world-folk",
+    "name": {
+      "zh": "加拉扎染",
+      "en": "Gara tie-dye"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gara tie-dye: cotton damask tied, stitched and wax-resisted, then dyed in layered saturated colours, giving radiating circles, marbled swirls and stitched-resist lines with soft bleeding edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SL"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bolga-basket",
+    "family": "world-folk",
+    "name": {
+      "zh": "博尔加坦加草编篮",
+      "en": "Bolga basket"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bolga basket: tightly twined elephant grass in bands of natural straw, magenta, indigo, emerald and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GH",
+      "BF"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "krobo-glass-beads",
+    "family": "world-folk",
+    "name": {
+      "zh": "克罗博玻璃珠",
+      "en": "Krobo glass beads"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Krobo powder-glass beads: kiln-fused recycled glass, opaque and translucent beads painted with dots, stripes and spirals, strung in rows of slightly irregular sizes, soft glassy sheen.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "african-tropical-modernism",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "非洲热带现代主义建筑",
+      "en": "African tropical modernism"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "African tropical modernism: 1950s–70s concrete buildings with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue under strong sun.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GH",
+      "NG",
+      "SN",
+      "CI",
+      "AO"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "afro-brazilian-architecture",
+    "family": "world-folk",
+    "name": {
+      "zh": "非裔巴西式建筑",
+      "en": "Afro-Brazilian townhouse"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Afro-Brazilian townhouse: two-storey stucco facades in faded pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balconies, streaked by tropical rain.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NG",
+      "BJ",
+      "TG",
+      "GH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kuba-raffia",
+    "family": "world-folk",
+    "name": {
+      "zh": "库巴酒椰布",
+      "en": "Kuba raffia cloth"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kuba raffia cloth: palm-fibre panels in natural straw, rust and dark brown, embroidered with cut-pile velvet and appliqué, interlocking lines and lozenges that shift and break off mid-pattern.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CD"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "congolese-popular-painting",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "刚果大众绘画",
+      "en": "Congolese popular painting"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Congolese popular painting: acrylic on canvas, flat bright colours, firm dark outlines, crowded street, bar and river scenes painted with satirical exaggeration, a caption panel left blank, sign-painter finish.",
+    "avoid": "Real politicians and historical figures, readable captions.",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CD",
+      "CG"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "foumban-brass",
+    "family": "world-folk",
+    "name": {
+      "zh": "丰班失蜡铜器",
+      "en": "Foumban lost-wax brass"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Foumban lost-wax brass: cast yellow brass with granular, beaded surfaces, spiders, frogs and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "musgum-earth-dome",
+    "family": "world-folk",
+    "name": {
+      "zh": "穆斯古姆土屋",
+      "en": "Musgum earth dome"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Musgum earth domes: tall shell-shaped houses of sun-dried clay covered in raised inverted-V ribs that double as footholds, smooth parabolic curves, one keyhole doorway, pale ochre under flat bright light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CM",
+      "TD"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "butterfly-wing-collage",
+    "family": "world-folk",
+    "name": {
+      "zh": "蝴蝶翅贴画",
+      "en": "Butterfly-wing collage"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Butterfly-wing collage: pictures built from small cut pieces of butterfly wing glued edge to edge like mosaic, landscapes and animals in shimmering blue, orange and brown, mounted on black card.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CF"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "toghu-embroidery",
+    "family": "world-folk",
+    "name": {
+      "zh": "托古刺绣",
+      "en": "Toghu embroidery"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Toghu embroidery: black cotton velvet densely satin-stitched with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread.",
+    "avoid": null,
+    "note": "Show the embroidered cloth and its patterns; leave out regalia and dress worn as costume.",
+    "method": "image",
+    "regions": [
+      "CM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mbigou-soapstone",
+    "family": "world-folk",
+    "name": {
+      "zh": "姆比古皂石雕",
+      "en": "Mbigou soapstone carving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mbigou soapstone carving: smooth hand-polished soft stone in grey, green and rose with natural veins, simplified rounded forms, chisel and rasp marks left on the base.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "malachite-carving",
+    "family": "world-folk",
+    "name": {
+      "zh": "孔雀石雕",
+      "en": "Malachite carving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Malachite carving: polished green stone with concentric bands from pale mint to near-black, carved into eggs, bowls and simple animals, mirror-smooth surfaces where the rings curve around each form.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CD",
+      "ZM"
+    ],
     "breadth": "niche",
     "stimulus": false,
     "batch": null
