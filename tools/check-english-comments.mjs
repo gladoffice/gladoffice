@@ -16,7 +16,7 @@ import { spawnSync } from 'node:child_process'
 
 const HAN = /[\u3400-\u9fff]/
 
-const git = spawnSync('git', ['ls-files'], { encoding: 'utf8' })
+const git = spawnSync('git', ['ls-files'], { encoding: 'utf8', maxBuffer: 1 << 26 })
 if (git.status !== 0) {
   console.error(git.stderr)
   process.exit(git.status ?? 1)

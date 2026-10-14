@@ -613,7 +613,7 @@ function isStatText(info) {
   // "01", "3.": an item's number, not a figure
   if (/^\s*(?:0\d|\d{1,2}\s*[.)])\s*$/u.test(info.text)) return false
   if (info.numberish / info.chars >= 0.5) return true
-  // a figure and its unit: "6 weeks", "3 kg", "8.4倍"; not "12주의 설계"
+  // a figure and its unit ("6 weeks", "3 kg"), not a number starting a phrase
   const words = info.text
     .replace(/[\d٠-٩०-९.,:+×x%$€£¥₹₩₫฿~<>≈−-]+/gu, ' ')
     .trim()
@@ -2567,7 +2567,7 @@ export function inferRoles(t) {
   return { pages }
 }
 
-/** a deck page whose largest words name its people ("Team", "团队", …) */
+/** a deck page whose largest words name its people ("Team" in any language) */
 function teamTitle(page) {
   const texts = flatten(page.elements ?? []).filter((n) => n.el.type === 'text')
   const top = texts.sort((a, b) => (b.el.fontSize ?? 0) - (a.el.fontSize ?? 0))[0]
