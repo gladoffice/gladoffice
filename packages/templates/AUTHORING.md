@@ -237,6 +237,32 @@ self-contained.
 Children use coordinates RELATIVE to the group's top-left, validated against the group's box.
 Use sparingly (repeating units like calendar cells, pricing rows).
 
+## Roles
+
+Every element that is content says what it is with `"role"`, and every deck, site and app
+page says what it is with a page `"role"` (docs/spec/template-semantics.md, Roles). Roles let
+a template be applied to existing content and its text be translated. Elements without a
+role are decoration.
+
+- Text: `title`, `subtitle`, `eyebrow`, `heading`, `body`, `list`, `quote`, `attribution`,
+  `stat`, `stat-label`, `date`, `time`, `location`, `cta`, `caption`, `label`, `nav`, `brand`,
+  `contact`, `footer`, `price`, `name`, `role-title`, `page-number`.
+- Media: `picture` (photos and empty photo frames), `logo`, `icon`, `chart`, `table`, `video`,
+  `qr`.
+- Structure: a group of repeated cards is `collection`, each card `item`; a website band
+  group is `"role": "section"` with `"section"`: `nav`, `hero`, `features`, `gallery`,
+  `testimonial`, `pricing`, `team`, `faq`, `cta`, `contact` or `footer`.
+- Page roles: decks `title`, `section`, `content`, `two-content`, `comparison`, `picture`,
+  `quote`, `stats`, `agenda`, `team`, `timeline`, `closing`; websites `home`, `about`,
+  `services`, `work`, `pricing`, `contact`, `blog`, `other`; apps `onboarding`, `home`,
+  `list`, `detail`, `form`, `profile`, `settings`, `other`.
+
+Put `role` right after `id`. One `title` per page (other big lines are `heading`); one box of
+bullets is a `list`. `node tools/infer-roles.mjs <slug> --write` proposes roles for a new
+template (roles already set are kept); check them with `node tools/render.mjs <slug> --roles`
+and correct what it got wrong. The validator requires an element with a text or media role on
+every page.
+
 ## Websites (multi-page, scrolling)
 
 A website template is a small site: **3–4 pages that scroll** and link to each other.
@@ -463,6 +489,8 @@ after editing it run `node scripts/build-lexicon.mjs` to regenerate `src/search-
 - [ ] every shapeId is in the list; gradients have type+angle+≥2 stops; colors hex/rgba only
 - [ ] image elements: src "", cropX/cropY/cropScale, radius, flipH/flipV, full filters object
 - [ ] z-order sane (decor below, text on top), nothing important within 4% of page edge
+- [ ] roles: content elements and deck/site/app pages have their role (§Roles), checked with
+      `node tools/render.mjs <slug> --roles`
 - [ ] `node scripts/validate.mjs <your-slugs>` → `✓ … valid`
 - [ ] `node tools/render.mjs <slug>` and **open every PNG** in `.render/<slug>/`; `measure.json` is empty
       or every entry is confirmed harmless
