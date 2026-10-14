@@ -22,6 +22,7 @@ export const MAX_CSV_COLS = 16_384
 // Windows, Shift_JIS on Japanese), so decoding everything as UTF-8 turns every
 // non-ASCII cell into replacement characters.
 const LEGACY_CHARSETS = ['gb18030', 'shift_jis', 'big5', 'euc-kr', 'windows-1252'] as const
+const SCORE_SAMPLE_BYTES = 1024 * 1024
 
 function decode(bytes: Uint8Array, charset: string, fatal = false): string | null {
   try {
@@ -94,8 +95,11 @@ export function decodeCsvBuffer(bytes: Uint8Array, preferred?: string): string {
   const utf8 = decode(bytes, 'utf-8', true)
   if (utf8 !== null) return utf8
 
-  let best = decode(bytes, 'utf-8') ?? ''
-  let bestScore = score(best)
+  // The charsets are scored on the first MiB and only the winner decodes the whole
+  // file: scoring every candidate over a 40 MB file took seconds on the page.
+  const sample = bytes.subarray(0, SCORE_SAMPLE_BYTES)
+  let best = 'utf-8'
+  let bestScore = score(decode(sample, 'utf-8') ?? '')
   // UTF-16 whose text is almost all non-ASCII carries almost no NUL bytes, so the
   // sniffer above declines it; those bytes also fail strict UTF-8. Try both byte
   // orders first and let the scorer pick, then fall back to the legacy charsets.
@@ -105,15 +109,15 @@ export function decodeCsvBuffer(bytes: Uint8Array, preferred?: string): string {
   // almost no NUL bytes, so the ratio gate above declines it. Those bytes also
   // fail strict UTF-8, so try both byte orders here and let the scorer pick.
   for (const charset of [...utf16, ...candidates]) {
-    const candidate = decode(bytes, charset)
+    const candidate = decode(sample, charset)
     if (candidate === null) continue
     const candidateScore = score(candidate)
     if (candidateScore > bestScore) {
-      best = candidate
+      best = charset
       bestScore = candidateScore
     }
   }
-  return best
+  return decode(bytes, best) ?? ''
 }
 
 /// Excel's own hint line: a first line of exactly `sep=<char>` names the

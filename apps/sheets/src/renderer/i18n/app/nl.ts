@@ -506,6 +506,8 @@ export const nl = {
     'Opslaan als .xls of .ods vereist de documentconverter, die hier niet beschikbaar is.',
   appOpened: '{name} geopend — celbewerkingen slaat u terug op met ⌘S.',
   appOpenFailed: 'Kan de werkmap niet openen.',
+  appCsvCut:
+    'Slechts een deel van dit bestand is geopend: een blad kan maximaal 1.048.576 rijen en 16.384 kolommen bevatten.',
   appPageSetupNeedsFile:
     'Open eerst een XLSX-bestand — de pagina-instelling wordt in het bestand opgeslagen.',
   appPageSetupRecorded: '{note} — sla op met ⌘S.',

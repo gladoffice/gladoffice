@@ -94,6 +94,63 @@ test('csv and tsv open as workbooks', async ({ page }, testInfo) => {
   }
 })
 
+/** The active sheet's row count through the grid's debug API. */
+const rowCount = (frame: FrameLocator) =>
+  frame.locator('body').evaluate(() => {
+    const debug = (
+      window as Window & {
+        __gladofficeDebug?: {
+          univerAPI?: { getActiveWorkbook(): { getActiveSheet(): { getMaxRows(): number } } }
+        }
+      }
+    ).__gladofficeDebug
+    return debug?.univerAPI?.getActiveWorkbook().getActiveSheet().getMaxRows()
+  })
+
+// editors.md, Large CSVs: the engine builds the sheet from the text, so a CSV far past
+// the 64 MiB part limit opens. On the shared Linux box (Chromium, load 7–15) the 45 MB,
+// 1,000,000-row file opened in 6.1–8.2 s from choosing it to its first cell showing; the
+// budget leaves room for slower CI runners.
+test('a 40 MB CSV opens in Sheets within its time budget', async ({ page }, testInfo) => {
+  test.setTimeout(240_000)
+  const TIME_BUDGET_MS = 25_000
+  const rows = 1_000_000
+  const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
+  const lines: string[] = []
+  for (let i = 0; i < rows; i++)
+    lines.push(`"${16777216 + i * 256}","${16777471 + i * 256}","${countries[i % 3]}"`)
+  const path = testInfo.outputPath('ip-to-country.csv')
+  await writeFile(path, lines.join('\r\n'))
+  lines.length = 0
+  const started = Date.now()
+  const frame = await openSheet(page, path)
+  await expect.poll(() => cell(frame, 'A1'), { timeout: TIME_BUDGET_MS }).toBe(16777216)
+  await expect.poll(() => rowCount(frame)).toBeGreaterThanOrEqual(rows)
+  const elapsed = Date.now() - started
+  testInfo.annotations.push({ type: 'open time', description: `${elapsed} ms` })
+  console.info(`a 45 MB CSV opened in ${elapsed} ms`)
+  expect(elapsed).toBeLessThan(TIME_BUDGET_MS)
+  // nothing was cut, so no notice
+  await expect(frame.locator('.app-toast.error')).toHaveCount(0)
+  // an unedited save writes the package the engine built
+  const saved = await saveDownload(page, testInfo, 'ip-to-country.xlsx')
+  const zip = await JSZip.loadAsync(saved.bytes)
+  const sst = await zip.file('xl/sharedStrings.xml')!.async('string')
+  expect(sst).toContain('Australia')
+})
+
+test('a CSV longer than a sheet opens its first 1,048,576 rows and says so', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  const path = testInfo.outputPath('long.csv')
+  await writeFile(path, '1\n'.repeat(1_048_576 + 5))
+  const frame = await openSheet(page, path)
+  await expect(frame.locator('.app-toast.error')).toContainText('Only part of this file was opened')
+  expect(await rowCount(frame)).toBeGreaterThanOrEqual(1_048_576)
+  await expect.poll(() => cell(frame, 'A1')).toBe(1)
+})
+
 test('xlsm opens and keeps its macros on save', async ({ page }, testInfo) => {
   await openSheet(
     page,

@@ -515,6 +515,8 @@ export const de = {
     'Zum Speichern als .xls oder .ods wird der Dokumentkonverter benötigt, der hier nicht verfügbar ist.',
   appOpened: '{name} geöffnet — Zellbearbeitungen werden mit ⌘S zurückgespeichert.',
   appOpenFailed: 'Die Arbeitsmappe kann nicht geöffnet werden.',
+  appCsvCut:
+    'Nur ein Teil dieser Datei wurde geöffnet: Ein Blatt fasst höchstens 1.048.576 Zeilen und 16.384 Spalten.',
   appPageSetupNeedsFile:
     'Öffnen Sie zuerst eine XLSX-Datei — das Seitenlayout wird in die Datei gespeichert.',
   appPageSetupRecorded: '{note} — mit ⌘S speichern.',

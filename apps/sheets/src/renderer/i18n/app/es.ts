@@ -510,6 +510,8 @@ export const es = {
     'Guardar como .xls o .ods requiere el convertidor de documentos, que no está disponible aquí.',
   appOpened: 'Se abrió {name} — las ediciones de celdas se vuelven a guardar con ⌘S.',
   appOpenFailed: 'No se puede abrir el libro.',
+  appCsvCut:
+    'Solo se abrió parte de este archivo: una hoja admite como máximo 1.048.576 filas y 16.384 columnas.',
   appPageSetupNeedsFile:
     'Abre primero un archivo XLSX — la configuración de página se guarda en el archivo.',
   appPageSetupRecorded: '{note} — guarda con ⌘S.',

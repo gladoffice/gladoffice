@@ -500,6 +500,8 @@ export const pl = {
     'Zapisanie jako .xls lub .ods wymaga konwertera dokumentów, który nie jest tutaj dostępny.',
   appOpened: 'Otwarto {name} — zmiany w komórkach zapisujesz z powrotem za pomocą ⌘S.',
   appOpenFailed: 'Nie można otworzyć skoroszytu.',
+  appCsvCut:
+    'Otwarto tylko część tego pliku: arkusz może zawierać najwyżej 1 048 576 wierszy i 16 384 kolumny.',
   appPageSetupNeedsFile: 'Najpierw otwórz plik XLSX — ustawienia strony są zapisywane w pliku.',
   appPageSetupRecorded: '{note} — zapisz za pomocą ⌘S.',
   appOrientationPortrait: 'Orientacja: pionowa',

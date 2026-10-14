@@ -478,6 +478,8 @@ export const id = {
     'Menyimpan sebagai .xls atau .ods memerlukan konverter dokumen, yang tidak tersedia di sini.',
   appOpened: '{name} dibuka — pengeditan sel disimpan kembali dengan ⌘S.',
   appOpenFailed: 'Tidak dapat membuka buku kerja.',
+  appCsvCut:
+    'Hanya sebagian file ini yang dibuka: satu sheet dapat memuat maksimal 1.048.576 baris dan 16.384 kolom.',
   appPageSetupNeedsFile: 'Buka file XLSX dahulu — pengaturan halaman disimpan ke file.',
   appPageSetupRecorded: '{note} — simpan dengan ⌘S.',
   appOrientationPortrait: 'Orientasi: potret',

@@ -68,6 +68,18 @@ describe('decodeCsvBuffer', () => {
     expect(decodeCsvBuffer(gbkBytes(rows), 'gb18030')).toBe(rows)
   })
 
+  it('picks the charset from the first MiB and decodes the whole file with it', () => {
+    // a large legacy file: only the start is scored, the tail must still decode
+    const line = gbkBytes(rows)
+    const large = Buffer.concat(
+      Array.from({ length: (1024 * 1024) / line.length + 10 }, () => line),
+    )
+    expect(large.length).toBeGreaterThan(1024 * 1024)
+    const text = decodeCsvBuffer(Buffer.concat([large, gbkBytes('末尾,1\n')]))
+    expect(text.startsWith(rows)).toBe(true)
+    expect(text.endsWith('末尾,1\n')).toBe(true)
+  })
+
   it('keeps plain ASCII untouched', () => {
     expect(decodeCsvBuffer(Buffer.from('a,b\n1,2\n', 'utf8'))).toBe('a,b\n1,2\n')
   })

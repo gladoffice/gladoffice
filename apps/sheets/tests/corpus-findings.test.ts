@@ -5,9 +5,14 @@
 import { Worker as NodeWorker } from 'node:worker_threads'
 import { afterAll, describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { csvToXlsxBufferForOpen } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { MAX_ENTRY_BYTES, XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import {
+  blankXlsxBuffer,
+  csvToXlsxBufferForOpen,
+  decodeCsvBuffer,
+} from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { workbookFileSchema, type WorkbookFile } from '../src/shared/desktop-api'
+import { workbookMetadata } from '../src/web/bridge'
 import { save, saveRequest } from './helpers/browser-save'
 
 function nodeWorker(): Worker {
@@ -59,6 +64,87 @@ describe('workbook corpus findings', () => {
       'China',
     ])
     await client.close(meta.sessionId)
+  })
+
+  // From about 15 MB the converted sheet still broke the 64 MiB part limit (a 43 MB,
+  // 1,000,000-row CSV made 181 MB of sheet XML). The engine now builds the sheet from the
+  // text itself, as the bridge opens a CSV (editors.md, Large CSVs).
+  it('a 40 MB CSV opens in Sheets', { timeout: 180_000 }, async () => {
+    const rows = 1_000_000
+    const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
+    const lines: string[] = []
+    for (let i = 0; i < rows; i++)
+      lines.push(`"${16777216 + i * 256}","${16777471 + i * 256}","${countries[i % 3]}"`)
+    const bytes = new TextEncoder().encode(lines.join('\r\n'))
+    lines.length = 0
+    expect(bytes.length).toBeGreaterThan(40_000_000)
+    const started = performance.now()
+    const opened = await client.openCsv<Record<string, unknown>>(
+      new TextEncoder().encode(decodeCsvBuffer(bytes)),
+      new Uint8Array(await blankXlsxBuffer('ip-to-country')),
+      'ip-to-country.xlsx',
+    )
+    const elapsed = performance.now() - started
+    // the bridge's own check of the engine's result
+    const meta: WorkbookFile = await workbookMetadata(opened.metadata, {
+      id: 'ip',
+      name: 'ip-to-country.xlsx',
+      bytes: opened.bytes,
+    })
+    const sheet = meta.sheets[0]!
+    expect([sheet.name, sheet.rowCount, sheet.columnCount]).toEqual(['ip-to-country', rows, 5])
+    expect([opened.truncatedRows, opened.truncatedColumns]).toEqual([0, false])
+    // past the part limit: read-only for the AI, saved only as the engine wrote it
+    expect(sheet.sourceXmlBytes).toBeGreaterThan(MAX_ENTRY_BYTES)
+    const last = await client.readRange<{ cells: Array<{ value: unknown }> }>({
+      sessionId: meta.sessionId,
+      sheetId: sheet.id,
+      range: { startRow: rows - 1, endRow: rows - 1, startColumn: 0, endColumn: 4 },
+    })
+    expect(last.cells.map((cell) => cell.value)).toEqual([
+      16777216 + (rows - 1) * 256,
+      16777471 + (rows - 1) * 256,
+      'AU',
+      'AUS',
+      'Australia',
+    ])
+    console.info(`a ${(bytes.length / 1e6).toFixed(0)} MB CSV opened in ${elapsed.toFixed(0)} ms`)
+    await client.close(meta.sessionId)
+  })
+
+  it('a CSV the engine built saves an edit and reopens', async () => {
+    const opened = await client.openCsv<Record<string, unknown>>(
+      new TextEncoder().encode('Item,Qty\n"A, large",007\nB,42\n'),
+      new Uint8Array(await blankXlsxBuffer('prices')),
+      'prices.xlsx',
+    )
+    const meta = await workbookMetadata(opened.metadata, {
+      id: 'prices',
+      name: 'prices.xlsx',
+      bytes: opened.bytes,
+    })
+    const sheetId = meta.sheets[0]!.id
+    const edit = { sheetId, row: 2, column: 1, writeValue: true, value: 'x' }
+    const { saved } = await save(client, opened.bytes, meta, saveRequest(meta.sessionId, [edit]))
+    await client.close(meta.sessionId)
+    const reopened = await client.open<{ sessionId: string; sheets: Array<{ id: string }> }>(
+      saved,
+      'prices.xlsx',
+    )
+    const cells = await client.readRange<{ cells: Array<{ value: unknown }> }>({
+      sessionId: reopened.sessionId,
+      sheetId: reopened.sheets[0]!.id,
+      range: { startRow: 0, endRow: 2, startColumn: 0, endColumn: 1 },
+    })
+    expect(cells.cells.map((cell) => cell.value)).toEqual([
+      'Item',
+      'Qty',
+      'A, large',
+      '007',
+      'B',
+      'x',
+    ])
+    await client.close(reopened.sessionId)
   })
 
   // 54 of LibreOffice's 666 test .ods files did not open ("Unable to read workbook: Cannot

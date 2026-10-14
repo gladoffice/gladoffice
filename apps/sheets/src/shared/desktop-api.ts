@@ -736,6 +736,10 @@ export const workbookFileSchema = z
     date1904: z.boolean().optional(),
     /// System short-date pattern the sidecar applied to builtin numFmtIds 14/22.
     shortDateFormat: z.string().optional(),
+    /// A CSV with data past Excel's last row: how many rows were not opened.
+    truncatedRows: z.number().int().positive().optional(),
+    /// A CSV with data past Excel's last column, which was not opened.
+    truncatedColumns: z.literal(true).optional(),
   })
   .strict()
 

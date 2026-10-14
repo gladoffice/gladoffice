@@ -513,6 +513,8 @@ export const pt = {
     'Salvar como .xls ou .ods requer o conversor de documentos, que não está disponível aqui.',
   appOpened: '{name} aberto — edições de células são salvas de volta com ⌘S.',
   appOpenFailed: 'Não foi possível abrir a pasta de trabalho.',
+  appCsvCut:
+    'Apenas parte deste arquivo foi aberta: uma planilha comporta no máximo 1.048.576 linhas e 16.384 colunas.',
   appPageSetupNeedsFile:
     'Abra primeiro um arquivo XLSX — a configuração de página é salva no arquivo.',
   appPageSetupRecorded: '{note} — salve com ⌘S.',

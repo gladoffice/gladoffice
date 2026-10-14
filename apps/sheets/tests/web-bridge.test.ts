@@ -14,6 +14,7 @@ const worker = vi.hoisted(() => ({
   failOpen: new Set<string>(),
   files: [] as { name: string; bytes: Uint8Array }[],
   calamine: [] as Uint8Array[],
+  csv: [] as { text: string; skeleton: Uint8Array; name: string; delimiter?: string }[],
 }))
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
@@ -24,6 +25,22 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
       const sessionId = crypto.randomUUID()
       worker.opened.push(sessionId)
       return { sessionId, name, sheets: [] }
+    }
+    async openCsv(
+      text: Uint8Array,
+      skeleton: Uint8Array,
+      name: string,
+      options: { delimiter?: string },
+    ) {
+      worker.csv.push({ text: new TextDecoder().decode(text), skeleton, name, ...options })
+      const sessionId = crypto.randomUUID()
+      worker.opened.push(sessionId)
+      return {
+        metadata: { sessionId, name, sheets: [] },
+        bytes: new Uint8Array([7, 7]),
+        truncatedRows: 3,
+        truncatedColumns: false,
+      }
     }
     async close(sessionId: string) {
       worker.closed.push(sessionId)
@@ -38,7 +55,7 @@ vi.mock('@gladoffice/xlsx-wasm', () => ({
 vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', () => ({
   blankXlsxBuffer: async () => new Uint8Array([1]).buffer,
   csvToXlsxBufferForOpen: vi.fn(),
-  decodeCsvBuffer: vi.fn(),
+  decodeCsvBuffer: (bytes: Uint8Array) => new TextDecoder().decode(bytes),
 }))
 vi.mock('../src/web/archive-source', () => ({
   browserEntrySource: async () => ({}),
@@ -136,6 +153,7 @@ async function mount({
   return {
     bridge,
     api,
+    metadata,
     put,
     onDirty,
     requests,
@@ -150,6 +168,7 @@ beforeEach(() => {
   worker.closed.length = 0
   worker.files.length = 0
   worker.calamine.length = 0
+  worker.csv.length = 0
   worker.failOpen.clear()
 })
 
@@ -309,6 +328,33 @@ describe('the office converter', () => {
       expect(bridge.saveFormats().map((format) => format.id)).toEqual(['xlsx'])
       bridge.dispose()
     }
+  })
+
+  it('csv and tsv open through the engine text import and reopen from their text', async () => {
+    const csv = { ...book('Data [2026].csv'), bytes: new TextEncoder().encode('a;b\n1;2\n') }
+    const { bridge, metadata } = await mount({ file: csv })
+    // the engine builds the sheet from the text on the blank package
+    expect(worker.csv).toEqual([
+      {
+        text: 'a;b\n1;2\n',
+        skeleton: new Uint8Array([1]),
+        name: 'Data [2026].xlsx',
+        delimiter: undefined,
+      },
+    ])
+    expect(worker.files).toEqual([])
+    expect(metadata.truncatedRows).toBe(3)
+    expect(metadata.truncatedColumns).toBeUndefined()
+    bridge.dispose()
+    const tsv = { ...book('Genes.tsv'), bytes: new TextEncoder().encode('a\tb\n') }
+    const second = await mount({ file: tsv })
+    expect(worker.csv.at(-1)).toMatchObject({ name: 'Genes.xlsx', delimiter: '\t' })
+    // crash recovery reopens from the text: the package's sheet may exceed the part limit
+    const { id } = await second.bridge.save()
+    const opens = worker.csv.length
+    expect(await second.api.reopenWorkbook(id)).not.toBeNull()
+    expect(worker.csv.length).toBe(opens + 1)
+    expect(worker.files).toEqual([])
   })
 
   it('xlsb never goes through the converter', async () => {

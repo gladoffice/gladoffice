@@ -485,6 +485,8 @@ export const cs = {
     'Uložení ve formátu .xls nebo .ods vyžaduje převodník dokumentů, který zde není k dispozici.',
   appOpened: 'Otevřeno {name} — úpravy buněk se uloží zpět pomocí ⌘S.',
   appOpenFailed: 'Sešit nelze otevřít.',
+  appCsvCut:
+    'Otevřena byla pouze část tohoto souboru: list pojme nejvýše 1 048 576 řádků a 16 384 sloupců.',
   appPageSetupNeedsFile: 'Nejprve otevřete soubor XLSX — vzhled stránky se ukládá do souboru.',
   appPageSetupRecorded: '{note} — uložte pomocí ⌘S.',
   appOrientationPortrait: 'Orientace: na výšku',

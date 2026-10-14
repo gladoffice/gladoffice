@@ -508,6 +508,8 @@ export const it = {
     'Per salvare come .xls o .ods serve il convertitore di documenti, che qui non è disponibile.',
   appOpened: '{name} aperto — le modifiche alle celle si salvano nel file con ⌘S.',
   appOpenFailed: 'Impossibile aprire la cartella di lavoro.',
+  appCsvCut:
+    'È stata aperta solo una parte di questo file: un foglio può contenere al massimo 1.048.576 righe e 16.384 colonne.',
   appPageSetupNeedsFile:
     "Apri prima un file XLSX — l'impostazione della pagina viene salvata nel file.",
   appPageSetupRecorded: '{note} — salva con ⌘S.',

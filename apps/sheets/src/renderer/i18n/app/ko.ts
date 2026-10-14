@@ -484,6 +484,7 @@ export const ko = {
     '.xls 또는 .ods로 저장하려면 문서 변환기가 필요하지만 여기서는 사용할 수 없습니다.',
   appOpened: '{name}을(를) 열었습니다 — 셀 편집은 ⌘S로 파일에 저장합니다.',
   appOpenFailed: '통합 문서를 열 수 없습니다.',
+  appCsvCut: '파일의 일부만 열었습니다. 시트에는 최대 1,048,576행과 16,384열을 담을 수 있습니다.',
   appPageSetupNeedsFile: '먼저 XLSX 파일을 여십시오. 페이지 설정은 파일에 저장됩니다.',
   appPageSetupRecorded: '{note} — ⌘S로 저장합니다.',
   appOrientationPortrait: '인쇄 방향: 세로',
