@@ -570,11 +570,14 @@ function replaceAbstractNumLevel(
   return xml.replace(abs[0], body)
 }
 
-const IMAGE_EXT: Record<NewImage['mime'], string> = {
+const IMAGE_EXT: Record<NewImage['mime'] | 'image/svg+xml', string> = {
   'image/png': 'png',
   'image/jpeg': 'jpg',
   'image/gif': 'gif',
+  'image/svg+xml': 'svg',
 }
+/** Office 2016 SVG picture extension of a:blip */
+const SVG_BLIP_EXT_URI = '{96DAC541-7B7A-43D3-8B79-37D633B846F1}'
 
 const EMU_PER_PX = 9525
 
@@ -782,7 +785,7 @@ export async function saveDocx(
   /** Land image bytes as a media part (no relationship); identical bytes share one part. */
   const landMedia = (image: {
     base64: string
-    mime: NewImage['mime']
+    mime: NewImage['mime'] | 'image/svg+xml'
     sourcePart?: string
   }): string => {
     if (image.sourcePart) return image.sourcePart
@@ -801,7 +804,7 @@ export async function saveDocx(
    *  Identical bytes reuse ONE media part (repeated logos / per-page backgrounds). */
   const embedImageMedia = (image: {
     base64: string
-    mime: NewImage['mime']
+    mime: NewImage['mime'] | 'image/svg+xml'
     sourcePart?: string
   }): string => {
     const contentKey = image.sourcePart
@@ -823,6 +826,9 @@ export async function saveDocx(
   }
   const embedImage = (image: NewImage): string => {
     const rId = embedImageMedia(image)
+    const svgExt = image.svg
+      ? `<a:extLst><a:ext uri="${SVG_BLIP_EXT_URI}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="${embedImageMedia({ base64: image.svg, mime: 'image/svg+xml' })}"/></a:ext></a:extLst>`
+      : ''
     const cx = Math.max(1, Math.round(image.widthPx * EMU_PER_PX))
     const cy = Math.max(1, Math.round(image.heightPx * EMU_PER_PX))
     // Word lays the drawing out against the unrotated wp:extent plus
@@ -857,7 +863,7 @@ export async function saveDocx(
       '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
       '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
       `<pic:nvPicPr><pic:cNvPr id="${docPrId}" name="Picture ${docPrId}"/><pic:cNvPicPr/></pic:nvPicPr>` +
-      `<pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+      `<pic:blipFill><a:blip r:embed="${rId}"${svgExt ? `>${svgExt}</a:blip>` : '/>'}<a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
       `<pic:spPr><a:xfrm${rot ? ` rot="${rot * 60000}"` : ''}${image.flipH ? ' flipH="1"' : ''}${image.flipV ? ' flipV="1"' : ''}><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
       '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>' +
       '</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>'
@@ -1731,7 +1737,10 @@ export async function saveDocx(
       }
       for (const ext of usedExtensions) {
         if (!new RegExp(`Extension="${ext}"`).test(contentTypesXml)) {
-          const mime = ext === 'png' ? 'image/png' : ext === 'gif' ? 'image/gif' : 'image/jpeg'
+          const mime =
+            (Object.keys(IMAGE_EXT) as (keyof typeof IMAGE_EXT)[]).find(
+              (type) => IMAGE_EXT[type] === ext,
+            ) ?? 'image/jpeg'
           contentTypesXml = contentTypesXml.replace(
             '</Types>',
             `<Default Extension="${ext}" ContentType="${mime}"/></Types>`,

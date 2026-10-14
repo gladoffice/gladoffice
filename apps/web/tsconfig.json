@@ -11,5 +11,5 @@
       "@gladoffice/ai-web": ["../../packages/ai-web/src/index.ts"]
     }
   },
-  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts", "../code/src/wavedrom.d.ts"]
+  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts", "../../packages/markdown-docx/src/wavedrom.d.ts"]
 }

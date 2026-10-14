@@ -2,11 +2,12 @@
   "app": {
     "untitled": "Unbenannt.pdf",
     "largeFile": "„{{name}}“ ist eine große Datei ({{size}} MB). Das Öffnen und Bearbeiten kann langsam sein.",
-    "saveFailed": "Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet."
+    "saveFailed": "Die PDF-Datei konnte nicht gespeichert werden. Ihre Änderungen sind weiterhin geöffnet.",
+    "signedSaveUndo": "Als neue Revision des signierten PDFs gespeichert. Text- und Bildänderungen, die vor dem Speichern vorgenommen wurden, können nicht mehr rückgängig gemacht werden."
   },
   "welcome": {
     "open": "PDF öffnen",
-    "new": "Neue leere PDF",
+    "new": "Neue leere PDF-Datei",
     "dropHint": "oder eine PDF-Datei irgendwo in dieses Fenster ziehen"
   },
   "file": {
@@ -131,7 +132,7 @@
     },
     "protect": {
       "password": "Kennwort",
-      "removeSecurity": "Sicherheit entfernen",
+      "removeSecurity": "Schutz entfernen",
       "sign": "Signieren",
       "certify": "Zertifizieren",
       "validate": "Überprüfen",
@@ -155,7 +156,7 @@
       "background": "Hintergrund",
       "bookmarks": "Lesezeichen",
       "links": "Links",
-      "attachments": "Anlagen",
+      "attachments": "Anhänge",
       "compress": "Komprimieren",
       "reverse": "Seitenreihenfolge umkehren",
       "pageSize": "Auf Papierformat skalieren",
@@ -166,7 +167,7 @@
   "panels": {
     "pages": "Seiten",
     "bookmarks": "Lesezeichen",
-    "attachments": "Anlagen",
+    "attachments": "Anhänge",
     "signatures": "Signaturen",
     "comments": "Kommentare",
     "properties": "Eigenschaften",
@@ -180,8 +181,8 @@
     "bookmarkDelete": "Löschen",
     "bookmarksEmpty": "Keine Lesezeichen. Mit + eines für die aktuelle Seite hinzufügen.",
     "attachmentAdd": "Dateien anhängen…",
-    "attachmentSave": "Anlage speichern",
-    "attachmentDelete": "Anlage entfernen",
+    "attachmentSave": "Anhang speichern",
+    "attachmentDelete": "Anhang entfernen",
     "attachmentsEmpty": "Keine angehängten Dateien."
   },
   "status": {
@@ -335,7 +336,7 @@
       "image": "Hintergrundbild",
       "fit": "Bildanpassung",
       "fitKeep": "In die Seite einpassen",
-      "fitStretch": "An die Seite anpassen"
+      "fitStretch": "Auf Seitengröße strecken"
     },
     "link": {
       "title": "Link hinzufügen",
@@ -371,7 +372,7 @@
       "confirm": "Kennwort bestätigen",
       "mismatch": "Die Kennwörter stimmen nicht überein.",
       "ownerPassword": "Berechtigungskennwort",
-      "ownerHint": "Erforderlich, um Berechtigungen zu ändern oder die Sicherheit zu entfernen. Standardmäßig das Kennwort zum Öffnen.",
+      "ownerHint": "Erforderlich, um Berechtigungen zu ändern oder den Schutz zu entfernen. Standardmäßig das Kennwort zum Öffnen.",
       "permissions": "Lesern erlauben:",
       "perm": {
         "print": "Drucken",
@@ -387,12 +388,12 @@
       "done": "Das Dokument ist jetzt durch ein Kennwort geschützt."
     },
     "removeSecurity": {
-      "title": "Sicherheit entfernen",
+      "title": "Schutz entfernen",
       "body": "Kennwort und Berechtigungseinschränkungen aus diesem Dokument entfernen.",
-      "needOwner": "Geben Sie das Berechtigungskennwort (Besitzer) ein, um die Sicherheit zu entfernen.",
+      "needOwner": "Geben Sie das Berechtigungskennwort (Besitzer) ein, um den Schutz zu entfernen.",
       "ownerPassword": "Berechtigungskennwort",
-      "submit": "Sicherheit entfernen",
-      "done": "Sicherheit entfernt."
+      "submit": "Schutz entfernen",
+      "done": "Schutz entfernt."
     },
     "applyRedactions": {
       "title": "Schwärzungen anwenden",
@@ -435,9 +436,9 @@
       "allowed": "Nach dem Zertifizieren zulässig",
       "level1": "Keine Änderungen",
       "level2": "Formulare ausfüllen und signieren",
-      "level3": "Formulare ausfüllen, signieren und Anmerkungen",
+      "level3": "Formulare ausfüllen, signieren und Anmerkungen hinzufügen",
       "alreadySigned": "Das Dokument ist bereits signiert; es wird eine weitere Signatur hinzugefügt.",
-      "locked": "Dieses Dokument schränkt Änderungen ein; strenge Reader lehnen das Signieren eventuell ab.",
+      "locked": "Dieses Dokument schränkt Änderungen ein; PDF-Reader mit strikter Prüfung können die Signatur ablehnen.",
       "submit": "Signieren",
       "certifySubmit": "Zertifizieren",
       "done": "Dokument signiert."
@@ -532,7 +533,7 @@
     "case": {
       "upper": "GROSSBUCHSTABEN",
       "lower": "kleinbuchstaben",
-      "title": "Jedes Wort Groß",
+      "title": "Jedes Wort groß",
       "menu": "Groß-/Kleinschreibung ändern",
       "sentence": "Erster Buchstabe im Satz groß"
     },
@@ -670,7 +671,7 @@
     "required": "Erforderlich",
     "multiline": "Mehrzeilig",
     "password": "Kennwort",
-    "comb": "Zeichenkamm",
+    "comb": "Kammfeld",
     "multiselect": "Mehrfachauswahl",
     "editable": "Bearbeitbar",
     "maxLen": "Maximale Länge",
@@ -718,7 +719,7 @@
   },
   "protect": {
     "metadataRemoved": "Dokumentmetadaten entfernt.",
-    "alreadyEncrypted": "Das Dokument ist bereits geschützt. Entfernen Sie zuerst die Sicherheit, um es zu ändern.",
+    "alreadyEncrypted": "Das Dokument ist bereits geschützt. Entfernen Sie zuerst den Schutz, um es zu ändern.",
     "signHint": "Ziehen Sie einen Rahmen für eine sichtbare Signatur auf oder klicken Sie auf die Seite für eine unsichtbare.",
     "certifyHint": "Das Dokument zertifizieren und spätere Änderungen einschränken.",
     "redactTextHint": "Über Text ziehen, um ihn zum Schwärzen zu markieren.",
@@ -745,8 +746,8 @@
     "issuedBy": "Ausgestellt von {{issuer}}",
     "docMdp": {
       "1": "Keine Änderungen zulässig.",
-      "2": "Formulare ausfüllen und signieren ist zulässig.",
-      "3": "Formulare ausfüllen, signieren und Anmerkungen sind zulässig."
+      "2": "Das Ausfüllen von Formularen und das Signieren sind zulässig.",
+      "3": "Das Ausfüllen von Formularen, das Signieren und Anmerkungen sind zulässig."
     },
     "trustStore": "Vertrauenswürdige Zertifikate",
     "trustHelp": "Importieren Sie Zertifikate aus einer vertrauenswürdigen Quelle. Prüfen Sie den SHA-256-Fingerabdruck, bevor Sie sie hinzufügen. Diese Vertrauensentscheidungen bleiben auf diesem Gerät.",

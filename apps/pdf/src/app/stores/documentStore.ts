@@ -45,6 +45,8 @@ export interface DocumentState {
   refreshPages(): void;
   setDirty(dirty: boolean): void;
   setFile(file: OpenedFile | null): void;
+  /** The open document was saved as `file` (its exact serialisation): clean and synced. */
+  markSaved(file: OpenedFile): void;
   setFormScripts(on: boolean): void;
 }
 
@@ -204,6 +206,10 @@ export const useDocumentStore = create<DocumentState>((set, get) => ({
 
   setFile(file) {
     set({ file });
+  },
+
+  markSaved(file) {
+    set({ file, synced: true, dirty: false });
   },
 
   setFormScripts(formScripts) {

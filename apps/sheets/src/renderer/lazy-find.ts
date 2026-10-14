@@ -29,6 +29,7 @@ import { IUniverInstanceService } from '@univerjs/core'
 import { FormulaDataModel } from '@univerjs/preset-sheets-core'
 import { Subject, type Subscription } from 'rxjs'
 import { FILE_READ_BATCH_CELLS, MAX_SCAN_CELLS } from './ai/workbook-search'
+import { scalarToText } from './find-replace-session'
 import { getLang, t } from './i18n/locale'
 import { formatNumber } from './i18n/numbers'
 import { installSparseFind, type SpillLookup } from './sparse-find'
@@ -62,15 +63,6 @@ type LazyCellTest = (cell: LazyCellTexts) => boolean
 export function planLazyFind(state: LazyWorkbookState | null): 'inactive' | 'extend' {
   if (!state || state.flags.preloadComplete) return 'inactive'
   return 'extend'
-}
-
-/// Stringifies a scalar like Univer's extractPureValue: numbers become their
-/// decimal text, booleans become "1"/"0".
-export function scalarToText(value: unknown): string | null {
-  if (value === null || value === undefined) return null
-  if (typeof value === 'number') return `${value}`
-  if (typeof value === 'boolean') return value ? '1' : '0'
-  return String(value)
 }
 
 /// Mirrors the built-in provider's _preprocessQuery: lowercase unless

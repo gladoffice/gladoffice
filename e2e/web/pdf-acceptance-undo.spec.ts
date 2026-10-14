@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Undo and reopen paths that the feature specs leave out (docs/spec/pdf-parity-plan.md,
-// "Acceptance (2026-10-11)"): flat-form marks (PDF-116), paper size (PDF-130) and
-// decoration removal (PDF-137).
+// "Acceptance (2026-10-11)"): flat-form marks (PDF-116), paper size (PDF-130),
+// decoration removal (PDF-137) and text edits across Save (‡).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { ANNOT, readAnnotations } from '../../apps/pdf/src/engine/pdfium/annots'
 import { readDecorationGroups } from '../../apps/pdf/src/engine/pdfium/decoration-groups'
-import { extractDocumentText } from '../../apps/pdf/src/engine/pdfium/text'
+import { extractDocumentText, extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
 import { closeActive, fallbackFileApis, saveDownload } from './helpers'
-import { inspectPdf, openPdf, saveAndReopenPdf } from './pdf-helpers'
+import { inspectPdf, openPdf, saveAndReopenPdf, subsetPdf } from './pdf-helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -122,4 +122,36 @@ test('PDF decoration removal undoes back to the removed group and reopens', asyn
   const reopened = await openPdf(page, restored.path)
   await reopened.getByTestId('tab-layout').click()
   await expect(reopened.locator(`[data-decoration-id="${group!.id}"]`).first()).toBeAttached()
+})
+
+test('PDF text edit undoes after Save and the next Save writes the original text', async ({
+  page,
+}, info) => {
+  const frame = await openPdf(page, subsetPdf)
+  await frame.getByTestId('home-edit').click()
+  const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
+  await expect(run).toContainText('quick brown fox')
+  await run.click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' the fox')
+  await page.keyboard.press('Escape')
+  const tab = page.locator('.tab[aria-selected="true"]')
+  await expect(tab).toHaveClass(/is-dirty/)
+  const text = (bytes: Uint8Array) => inspectPdf(bytes, (doc) => extractPageText(doc, 0))
+
+  const edited = await saveDownload(page, info, 'edited.pdf')
+  expect(await text(edited.bytes)).toContain('the fox')
+  await expect(tab).not.toHaveClass(/is-dirty/)
+
+  await undo(page, frame)
+  await expect(run).not.toContainText('the fox')
+  await expect(tab).toHaveClass(/is-dirty/)
+  const undone = await saveDownload(page, info, 'undone.pdf')
+  expect(await text(undone.bytes)).toContain('quick brown fox')
+  expect(await text(undone.bytes)).not.toContain('the fox')
+
+  await undo(page, frame, true)
+  await expect(run).toContainText('the fox')
+  const redone = await saveDownload(page, info, 'redone.pdf')
+  expect(await text(redone.bytes)).toContain('the fox')
 })

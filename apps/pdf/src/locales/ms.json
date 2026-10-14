@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Tanpa Tajuk.pdf",
     "largeFile": "\"{{name}}\" ialah fail besar ({{size}} MB). Membuka dan menyuntingnya mungkin perlahan.",
-    "saveFailed": "PDF tidak dapat disimpan. Suntingan anda masih terbuka."
+    "saveFailed": "PDF tidak dapat disimpan. Suntingan anda masih terbuka.",
+    "signedSaveUndo": "Disimpan sebagai semakan baharu PDF yang ditandatangani. Suntingan teks dan imej yang dibuat sebelum penyimpanan tidak lagi boleh dibuat asal."
   },
   "welcome": {
     "open": "Buka PDF",
@@ -20,12 +21,12 @@
   },
   "ribbon": {
     "tabs": {
-      "home": "Utama",
+      "home": "Laman Utama",
       "convert": "Tukar",
-      "review": "Semak",
+      "review": "Semakan",
       "forms": "Borang",
       "protect": "Lindungi",
-      "layout": "Reka Letak Halaman",
+      "layout": "Susun Atur Halaman",
       "edit": "Sunting"
     },
     "groups": {
@@ -34,21 +35,21 @@
       "edit": "Sunting",
       "sign": "Tandatangan",
       "create": "Cipta",
-      "markup": "Penanda",
+      "markup": "Penandaan",
       "find": "Cari",
       "toPdf": "Ke PDF",
       "fromPdf": "Daripada PDF",
       "ocr": "OCR",
       "extract": "Ekstrak",
-      "comments": "Ulasan",
-      "textMarkup": "Penanda teks",
+      "comments": "Komen",
+      "textMarkup": "Penandaan teks",
       "shapes": "Bentuk",
       "stamps": "Setem",
       "fields": "Medan",
       "formData": "Data borang",
       "security": "Keselamatan",
       "signatures": "Tandatangan digital",
-      "redaction": "Redaksi",
+      "redaction": "Pemadaman kandungan",
       "pages": "Halaman",
       "decorate": "Pengepala, pengaki & tera air",
       "navigation": "Navigasi",
@@ -87,21 +88,21 @@
     "review": {
       "highlight": "Serlah",
       "underline": "Garis bawah",
-      "strikeout": "Garis lorek",
+      "strikeout": "Potong tengah",
       "squiggly": "Garis beralun",
       "note": "Nota lekat",
       "textBox": "Kotak teks",
-      "callout": "Petak seru",
+      "callout": "Petak bual",
       "rectangle": "Segi empat tepat",
       "ellipse": "Elips",
       "line": "Garisan",
       "arrow": "Anak panah",
       "polygon": "Poligon",
-      "polyline": "Polygaris",
+      "polyline": "Poligaris",
       "pencil": "Pensel",
       "eraser": "Pemadam",
       "stamp": "Setem",
-      "comments": "Ulasan",
+      "comments": "Komen",
       "stamps": {
         "approved": "Diluluskan",
         "notApproved": "Tidak diluluskan",
@@ -112,7 +113,7 @@
         "signHere": "Tandatangan di sini",
         "void": "Terbatal",
         "completed": "Selesai",
-        "forPublicRelease": "Untuk pengeluaran awam"
+        "forPublicRelease": "Untuk edaran awam"
       }
     },
     "forms": {
@@ -159,7 +160,7 @@
       "compress": "Mampat",
       "reverse": "Songsangkan susunan halaman",
       "pageSize": "Laraskan mengikut kertas",
-      "nup": "Beberapa halaman setiap helaian",
+      "nup": "Berbilang halaman",
       "splitGrid": "Pisahkan kepada grid"
     }
   },
@@ -168,7 +169,7 @@
     "bookmarks": "Penanda halaman",
     "attachments": "Lampiran",
     "signatures": "Tandatangan",
-    "comments": "Ulasan",
+    "comments": "Komen",
     "properties": "Sifat",
     "empty": "Belum ada apa-apa di sini",
     "bookmarkDefault": "Halaman {{page}}",
@@ -205,7 +206,7 @@
     "error": {
       "fontDownload": "Fon Cina/Jepun tidak dapat dimuatkan. Suntingan tidak digunakan. Sambung ke internet dan cuba lagi.",
       "fontCoverage": "Fon tidak menyokong semua aksara ini. Suntingan tidak digunakan.",
-      "title": "Sesuatu telah berlaku",
+      "title": "Ralat berlaku",
       "invalidFile": "\"{{name}}\" bukan fail PDF yang sah.",
       "unsupportedSecurity": "\"{{name}}\" menggunakan pengendali keselamatan yang tidak disokong.",
       "outOfMemory": "\"{{name}}\" terlalu besar untuk dibuka dengan memori yang ada. Tutup tab lain dan cuba lagi.",
@@ -395,14 +396,14 @@
       "done": "Keselamatan dialih keluar."
     },
     "applyRedactions": {
-      "title": "Gunakan redaksi",
-      "body": "{{count}} tanda redaksi akan digunakan.",
-      "none": "Tiada apa-apa ditandakan untuk redaksi. Gunakan Tandakan teks atau Tandakan kawasan dahulu.",
-      "warning": "Penggunaan akan memadam secara kekal kandungan yang ditandakan, medan borang yang terjejas dan ulasan berpaut. Fail akan ditulis semula dan tandatangan digital sedia ada menjadi tidak sah.",
+      "title": "Padam kandungan bertanda",
+      "body": "{{count}} tanda pemadaman kandungan akan digunakan.",
+      "none": "Tiada kandungan ditandakan untuk dipadam. Gunakan Tandakan teks atau Tandakan kawasan dahulu.",
+      "warning": "Penggunaan akan memadam secara kekal kandungan yang ditandakan, medan borang yang terjejas dan komen berpaut. Fail akan ditulis semula dan tandatangan digital sedia ada menjadi tidak sah.",
       "rasterize": "Tukar juga halaman yang terjejas kepada imej",
-      "rasterizeHint": "Mengalih keluar semua objek teks dan vektor pada halaman tersebut supaya tiada apa-apa dapat dipulihkan, dengan kos teks tidak lagi boleh dicari.",
+      "rasterizeHint": "Mengalih keluar semua objek teks dan vektor pada halaman tersebut supaya tiada apa-apa dapat dipulihkan, tetapi teks tidak lagi boleh dicari.",
       "submit": "Gunakan",
-      "done": "{{count}} redaksi telah digunakan."
+      "done": "{{count}} bahagian kandungan dipadam."
     },
     "createId": {
       "title": "ID digital baharu",
@@ -432,7 +433,7 @@
       "reason": "Sebab (pilihan)",
       "location": "Lokasi (pilihan)",
       "certify": "Perakui dokumen (tandatangan pertama sahaja)",
-      "allowed": "Dibenarkan selepas pengakuan",
+      "allowed": "Dibenarkan selepas perakuan",
       "level1": "Tiada perubahan",
       "level2": "Pengisian borang dan penandatanganan",
       "level3": "Pengisian borang, penandatanganan dan anotasi",
@@ -503,7 +504,7 @@
       "size": "Saiz",
       "mixed": "Bercampur",
       "bold": "Tebal",
-      "italic": "Italik",
+      "italic": "Condong",
       "fill": "Isian",
       "outline": "Garis luar",
       "picker": {
@@ -526,8 +527,8 @@
     "paragraph": {
       "merge": "Gabung",
       "ungroup": "Nyahkumpul",
-      "wrapOn": "Lilit: hidup",
-      "wrapOff": "Lilit: mati"
+      "wrapOn": "Balut: hidup",
+      "wrapOff": "Balut: mati"
     },
     "case": {
       "upper": "HURUF BESAR",
@@ -542,7 +543,7 @@
       "extract": "Ekstrak",
       "rotateCw": "Putar ke kanan",
       "rotateCcw": "Putar ke kiri",
-      "flipH": "Balikkan secara mengufuk",
+      "flipH": "Balikkan secara mendatar",
       "flipV": "Balikkan secara menegak",
       "transform": "Putar / balikkan"
     },
@@ -552,13 +553,13 @@
       "back": "Hantar ke belakang",
       "backward": "Hantar ke belakang satu lapisan",
       "alignLeft": "Jajarkan tepi kiri",
-      "alignCenter": "Jajarkan tengah mengufuk",
+      "alignCenter": "Jajarkan tengah mendatar",
       "alignRight": "Jajarkan tepi kanan",
       "align": "Jajar",
       "alignTop": "Jajarkan tepi atas",
       "alignMiddle": "Jajarkan tengah menegak",
       "alignBottom": "Jajarkan tepi bawah",
-      "distributeH": "Agihkan secara mengufuk",
+      "distributeH": "Agihkan secara mendatar",
       "distributeV": "Agihkan secara menegak"
     },
     "object": {
@@ -619,19 +620,19 @@
     "annotation": "Anotasi"
   },
   "comments": {
-    "count": "{{count}} ulasan",
-    "empty": "Belum ada ulasan. Gunakan alat Semak untuk menambah serlahan, nota dan bentuk.",
+    "count": "{{count}} komen",
+    "empty": "Belum ada komen. Gunakan alat Semakan untuk menambah serlahan, nota dan bentuk.",
     "anonymous": "Tanpa nama",
     "noText": "(tiada teks)",
     "reply": "Balas",
     "replyPlaceholder": "Tulis balasan…",
     "delete": "Padam",
     "author": "Pengarang",
-    "contents": "Ulasan",
-    "marginLabel": "Ulasan halaman",
-    "edit": "Sunting ulasan",
-    "saveFailed": "Ulasan tidak dapat disimpan. Draf anda masih ada di sini.",
-    "unnamedThread": "Ulasan yang diimport ini tiada ID kekal. Anda boleh membacanya di sini."
+    "contents": "Komen",
+    "marginLabel": "Komen halaman",
+    "edit": "Sunting komen",
+    "saveFailed": "Komen tidak dapat disimpan. Draf anda masih ada di sini.",
+    "unnamedThread": "Komen yang diimport ini tiada ID kekal. Anda boleh membacanya di sini."
   },
   "find": {
     "placeholder": "Cari dalam dokumen…",
@@ -667,10 +668,10 @@
     "options": "Pilihan (satu setiap baris)",
     "exportValue": "Nilai eksport",
     "readOnly": "Baca sahaja",
-    "required": "Diperlukan",
+    "required": "Wajib",
     "multiline": "Berbilang baris",
     "password": "Kata laluan",
-    "comb": "Sikat aksara",
+    "comb": "Satu aksara setiap petak",
     "multiselect": "Pilihan berbilang",
     "editable": "Boleh disunting",
     "maxLen": "Panjang maksimum",
@@ -698,7 +699,7 @@
       "unavailable": "Borang ini tidak boleh diisi sekarang."
     },
     "scripts": {
-      "hint": "Jalankan skrip pengiraan dan pengesahan borang ini. Skrip berjalan dalam kotak pasir terasing dengan had masa dan memori, dan hanya semasa pilihan ini dihidupkan.",
+      "hint": "Jalankan skrip pengiraan dan pengesahihan borang ini. Skrip berjalan dalam persekitaran terasing dengan had masa dan memori, dan hanya semasa pilihan ini dihidupkan.",
       "none": "Dokumen ini tidak mempunyai skrip pengiraan atau pengesahan.",
       "available": "Borang ini mempunyai skrip pengiraan atau pengesahan. Hidupkan Borang ▸ Jalankan skrip untuk menggunakannya.",
       "invalidTitle": "Nilai tidak sah",
@@ -721,8 +722,8 @@
     "alreadyEncrypted": "Dokumen sudah dilindungi. Alih keluar keselamatan dahulu untuk mengubahnya.",
     "signHint": "Seret kotak untuk tandatangan yang kelihatan, atau klik halaman untuk tandatangan yang tidak kelihatan.",
     "certifyHint": "Perakui dokumen dan sekat perubahan seterusnya.",
-    "redactTextHint": "Seret merentasi teks untuk menandakannya bagi redaksi.",
-    "redactAreaHint": "Seret kotak untuk menandakan kawasan bagi redaksi."
+    "redactTextHint": "Seret merentasi teks untuk menandakannya bagi pemadaman kandungan.",
+    "redactAreaHint": "Seret kotak untuk menandakan kawasan bagi pemadaman kandungan."
   },
   "signatures": {
     "none": "Dokumen ini tidak mempunyai tandatangan digital.",
@@ -840,7 +841,7 @@
   },
   "html": {
     "title": "HTML ke PDF",
-    "help": "Tukar fail HTML UTF-8 atau markup yang ditampal kepada halaman imej, dengan mengekalkan reka letak asas, gaya teks, jadual dan imej PNG/JPEG terbenam. Skrip dan sumber luaran diabaikan. Teks dalam hasil tidak boleh dipilih; jalankan OCR selepas itu jika perlu. Sehingga 5 MB dan 100 halaman.",
+    "help": "Tukar fail HTML UTF-8 atau penandaan yang ditampal kepada halaman imej, dengan mengekalkan susun atur asas, gaya teks, jadual dan imej PNG/JPEG terbenam. Skrip dan sumber luaran diabaikan. Teks dalam hasil tidak boleh dipilih; jalankan OCR selepas itu jika perlu. Sehingga 5 MB dan 100 halaman.",
     "choose": "Pilih fail HTML…",
     "source": "Sumber HTML",
     "pageSize": "Saiz halaman",
@@ -892,7 +893,7 @@
   "view": {
     "resizeSidebar": "Ubah saiz bar sisi",
     "night": "Paparan malam",
-    "collapseRibbon": "Runtuhkan reben",
+    "collapseRibbon": "Kuncupkan reben",
     "expandRibbon": "Kembangkan reben",
     "facingPages": "Halaman berhadapan",
     "headingOutline": "Tajuk",

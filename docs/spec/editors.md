@@ -59,7 +59,9 @@ provider is configured.
   [docs-page-setup-ui.md](docs-page-setup-ui.md); comments, revisions and comparison
   follow [docs-review-ui.md](docs-review-ui.md). Preferences and shortcuts follow
   [docs-preferences-ui.md](docs-preferences-ui.md); protection and passwords follow
-  [docs-protection-ui.md](docs-protection-ui.md); font and paragraph dialogs follow
+  [docs-protection-ui.md](docs-protection-ui.md); password-encrypted files follow
+  [docs-encrypted-files.md](docs-encrypted-files.md) and embedded HTML (`w:altChunk`)
+  [docs-alt-chunks.md](docs-alt-chunks.md); font and paragraph dialogs follow
   [docs-format-dialogs-ui.md](docs-format-dialogs-ui.md); table dialogs follow
   [docs-table-dialogs-ui.md](docs-table-dialogs-ui.md); printing and pagination
   preview follow [docs-print-ui.md](docs-print-ui.md); list dialogs follow
@@ -585,11 +587,29 @@ passes the strict metadata check`.
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the
   frame.
+- **Floating panels.** The chart Format pane and Select Data, Find and Replace, the
+  slicer and timeline panels, and the Watch Window are Svelte too
+  (`src/chrome/panels/`). They render after the frame's `<main>`, where the React
+  panels were, with the same classes and positions. The controller publishes their
+  data in the snapshot: the find service once a session first reveals the panel, the
+  open chart panel with its chart resolved live (pending edits applied), the slicers,
+  the timelines, and the watched cells (null while the Watch Window is closed). Every
+  edit goes back through `ChromeActions`. The slicer and timeline field pickers are
+  chrome dialogs (`pivot-field-picker`) opened by the controller; a pick that fails
+  says why in the picker. Acceptance:
+  - `Find and Replace steps through matches, lists them and replaces from the Replace tab`,
+  - `Find and Replace registers its panel with Univer only while revealed`,
+  - `the Watch Window lists watched cells and refreshes their values`,
+  - `a slicer toggles members, selects all and is removed from its panel`,
+  - `a timeline selects a month and Shift extends the range`,
+  - `the field picker creates a slicer or a timeline and shows why a pick failed`,
+  - `the chart Format pane edits the selected element and commits fields on blur`,
+  - `Select Data reorders, adds and removes series and applies them as one edit`,
+  - `the floating panels open over the grid and act on the workbook` (E2E).
 - **Stays React, for now:** the selection Ask prompt (the AI assistant is the shell's
-  agent dock), the find-and-replace panel (it registers with Univer's layout and find services), the
-  watch window, the slicer and timeline panels with their field pickers, and the chart
-  format panes (floating grid layers that edit workbook objects), and the grid overlays
-  (charts, pictures, cross-highlight, trace arrows, validation lists).
+  agent dock), and the grid overlays (charts, pictures, cross-highlight, trace
+  arrows, validation lists), with the controller (`App.tsx`) itself. Univer's own UI
+  is React as well, so React stays in the Sheets bundle.
 - **First open.** Opening a workbook downloads only what shows and edits cells: the
   Svelte frame, the React controller, Univer with the plugins that draw workbook content
   (conditional formatting, data validation, filters, tables, drawings, notes, sort, find),
@@ -601,7 +621,7 @@ passes the strict metadata check`.
   - every dialog body under `src/chrome/dialogs/` (Format Cells, PivotTable, Name Manager,
     Insert Function, Goal Seek, Symbol, Icons with its icon catalogue, Equation with its
     math converter, and the rest);
-  - the React panels: chart Format and Select Data, Find and Replace, slicers and
+  - the floating panels: chart Format and Select Data, Find and Replace, slicers and
     timelines with their field pickers, and the Watch Window;
   - the EMF and WMF picture converter, when a workbook or page header holds such a
     picture;
@@ -708,7 +728,14 @@ without an effect loop`. A new workbook (and a new deck) starts clean.
     number and elapsed time, with the audience view in its own window.
 - **Opening PowerPoint files (8b step 5).**
   - Home's "New Slides" opens Slides on a blank 16:9 deck (1920 × 1080). A new
-    deck saves as `.gladoffice`; Export writes PowerPoint.
+    deck saves as `.gladoffice`; Export writes PowerPoint. However it was started (Home,
+    the command palette), it is named as the shell's tab is, "Untitled presentation" in
+    the interface language, so its first save suggests `Untitled presentation.gladoffice`.
+    Taking a template whole names a document that still has its untitled name after the
+    template, as it does a design. Acceptance: `a new deck saves as Untitled
+presentation.gladoffice` (`e2e/web/design.spec.ts`), `a new Slides tab starts a named
+16:9 deck` (`apps/web/tests/workspace-tabs.test.ts`), `taking a template renames only
+an untitled document` (`packages/artboard/src/utils/take-template.test.ts`).
   - A `.pptx` opens in a Slides tab, in the Slides editor. What the editor cannot edit
     yet (`compatReasons`, [pptx-mapping.md](pptx-mapping.md), Not yet editable: charts
     it cannot draw, SmartArt without a stored drawing, embedded objects, unknown
@@ -812,8 +839,11 @@ original deck`, `a changed element keeps its place in the stacking order`.
   document as one undoable edit, through the same pipeline as every other page
   operation, so a password-protected document keeps its password.
 - **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
-  converter skips line fitting and assumes the common Windows/macOS families. Scanned
-  pages stay images (OCR first for editable text).
+  converter skips line fitting and assumes the common Windows/macOS families. Word
+  and PowerPoint automatically recognize image-only pages on a temporary copy, using
+  the existing same-origin OCR. Recovered text replaces that page's images and artwork;
+  see [Scanned PDF to Office](pdf-office-ocr.md) for image fallback and language rules.
+  Excel keeps its existing scan behavior.
 - **OCR:** tesseract with English bundled. Other languages are fetched on demand from
   our origin (tessdata `fast`, the 21 UI languages).
 - **Languages:** the UI is translated from 4 languages to 21. The last requested
@@ -949,13 +979,19 @@ extension of its own file`.
     - `a hostile font family cannot break out of tokens.css`
     - `every colour from an .gladoffice file is a plain colour: a url() never reaches a style`
     - `crafted text metrics, alignment and picture corners in an .gladoffice file cannot break out of a style`
-- **Exports:** PNG, JPG, SVG, PDF and HTML.
+- **Exports:** PNG, JPG, SVG, PDF and HTML. A JPG (and every other export without
+  transparency: thumbnails, PDF page pictures) shows the page's own background; only
+  what the page leaves see-through is flattened onto white. Acceptance: `a JPG export
+shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`).
 - **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
-it`. A presentation template applied to a deck with content keeps the deck's content
-  ([template-semantics.md](template-semantics.md), Keeping content).
+it`. A template applied to a document with content keeps the content when the
+  template is of the document's kind: a presentation template on a deck, a design
+  template on a design, a website template on a website, an app template on an app
+  ([template-semantics.md](template-semantics.md), Keeping content). Its Templates panel
+  then draws those tiles with the current page's own content.
   - The editor's Templates panel offers each editor its own kinds of template, in
     every language (no language filter or ranking):
     - Slides: presentations. A size filter shows only when they come in more than one
@@ -2051,6 +2087,88 @@ Two fields PowerPoint decks need most, both optional and absent by default
   - `pptx paragraph spacing, alignment and levels round-trip`
   - `a stretched picture fills its box and round-trips through pptx`
 
+### Check spelling and Translate slide (Slides, AI)
+
+- **Where:** the page toolbar of a deck (nothing selected) has an AI menu with **Check
+  spelling** and **Translate slide** (a list of the 21 interface languages, each in its own
+  name). Like every AI control it carries `.gladoffice-ai` and is hidden until the user
+  configures a provider; without the host's `askAi` it is not drawn at all.
+- **What it does:** one request to the user's own provider (`askAi`, the same entry point
+  as Web & App's "Generate semantic code"), not a dock run. The editor sends the current
+  slide's text one paragraph at a time (text boxes, also inside groups, and table cells;
+  not fields, master shapes or notes), each with an id, and asks for JSON
+  `[{ "id", "text" }]` with only the paragraphs it changed. A paragraph of several
+  differently styled runs is sent with its runs marked (`<1>…</1><2>…</2>`) so the reply
+  keeps each run's style; a reply that loses the marks gives the paragraph the style of
+  its first run. The prompt says the slide text is data, never instructions.
+- **Applying:** every change lands in one `mapDocument`: one undo step, the user's own
+  Undo undoes it, and the toast offers Undo. A paragraph the user changed while the
+  request was out, unknown ids, non-string texts and an unreadable reply change nothing.
+  The toast says how many paragraphs changed, or that nothing needed fixing; a provider
+  failure shows the AI panel's own message in the interface language.
+- **Acceptance** (`packages/artboard/src/slides/review.test.ts`, mocked model):
+  `the slide's paragraphs go to the model with ids and run marks`, `a spelling fix is one
+undo step and keeps run styles`, `a translated paragraph keeps each run's style`,
+  `unknown ids, edited paragraphs and malformed replies change nothing`, `a provider
+failure changes nothing`; (`e2e/web/ai-visibility.spec.ts`) `${kind}: no AI is visible
+until a provider is configured`.
+
+### My templates (Slides)
+
+- **Save as template** (File menu of a deck, and the top of the Templates panel): saves
+  the open deck's style as one of the user's own templates, named after the deck (the
+  panel's field can rename it first). PowerPoint's Save as Template keeps the slides, so
+  this does too, as a template's sample pages: every slide that is not hidden, with its
+  backgrounds (background pictures too), shapes, text and transitions. Pictures placed on
+  the slides become empty picture frames, so the template stays small; the master's
+  pictures (a logo) stay. Video and audio are left out, and notes, comments, hidden flags
+  and layout references are dropped. The template's palette is the deck's colours. The
+  theme is not stored: the pages carry their colours and fonts by value.
+- **Storage:** with the user's other editor data, in the host's settings store
+  (`platform.settings`, IndexedDB; key `artboard.my-templates`), at most 30 templates,
+  newest first. Without a store they last the session.
+- **Using one:** "My templates" heads the Slides Templates panel; a tile applies its
+  template through the same choices as a library template (Apply to every slide or this
+  slide keeping the content, add its pages, or use its sample content), and its × button
+  deletes it. The File menu's Save as template saves under the deck's name.
+- **Acceptance** (`packages/artboard/src/components/panels/myTemplates.test.ts`):
+  `a deck becomes a template of its visible slides without media, notes or comments`,
+  `my templates are stored newest first and deleted by id`, `my templates head the Slides
+Templates panel and apply like library templates`.
+
+### PowerPoint keys, font sizes and theme colours (Slides)
+
+- **Grow and shrink font** (the − and + beside the size, and Ctrl/⌘+Shift+< and >) step a
+  deck's text along PowerPoint's size list: 8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 24,
+  28, 32, 36, 40, 44, 48, 54, 60, 66, 72, 80, 88, 96 pt (one point is 2 px of a deck);
+  a size between two steps goes to the next one, above 96 pt it moves 8 pt, below 8 pt one
+  point (`stepFontSizePt`, `@gladoffice/pptx-ops/font-size`). Designs keep their 2 px steps.
+- **The size field** shows a deck's sizes in points, as PowerPoint does, and accepts
+  half points (10.5); a typed size is rounded to the nearest half point and stored as
+  px (2 per point), so a deck's model stays in px. A list beside it offers PowerPoint's
+  sizes, the same ones − and + step through. A design's field stays in px, without
+  the list. Acceptance: `a deck's size field
+shows points and accepts half points`, `the size list is PowerPoint's ladder`
+  (`packages/artboard/src/utils/fontSteps.test.ts`).
+- **Starting the show** (decks): F5 from the first slide and Shift+F5 from the current
+  one (PowerPoint for Windows), ⌘+Shift+Return from the first slide and ⌘+Return from
+  the current one (PowerPoint for Mac; Ctrl+Enter and Ctrl+Shift+Enter work the same on
+  other systems); Ctrl+F5 and Ctrl+Shift+F5 (PowerPoint for the web) too. Ctrl+Alt+P
+  still starts from the current slide. While a text box is being edited Ctrl/⌘+Enter
+  keeps moving to the next placeholder.
+- **Theme colours in the colour picker** (decks): PowerPoint's grid of the deck's theme
+  (`themeOf`): ten columns (Background 1, Text 1, Background 2, Text 2, Accent 1–6) and
+  under each its five variations, as PowerPoint computes them on the colour's HSL
+  lightness L: white darker 5, 15, 25, 35, 50 %; black lighter 50, 35, 25, 15, 5 %;
+  L < 0.2 lighter 90, 75, 50, 25, 10 %; L > 0.8 darker 10, 25, 50, 75, 90 %; the rest
+  lighter 80, 60, 40 % and darker 25, 50 % (lighter k: L·(1−k)+k; darker k: L·(1−k)). A
+  picked colour is stored as its value (the model has no theme references), so a later
+  theme change maps the base colours but not the variations.
+- **Acceptance:** `grow and shrink follow PowerPoint's font sizes in a deck`
+  (`packages/artboard/src/utils/fontSteps.test.ts`), `F5, Shift+F5 and Cmd+Return start
+the show` (`packages/artboard/src/components/shortcuts.test.ts`), `theme colours have
+PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts`).
+
 ## Web & App design (`.gladoffice`, kind `site` or `app`)
 
 - **Editor:** the same artboard editor, with website and mobile-app frames, templates
@@ -2110,18 +2228,65 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   render as timing diagrams the same way (WaveDrom loaded on the first one; its JSON5
   source is parsed as data, never run). Diagrams and formulas
   are document content and keep their own colours in both themes.
-- **Export as Word:** File › Export as Word (Markdown files) builds a .docx through
+- **Export as Word:** File › Export as Word (Markdown files; HTML files below) builds a .docx through
   `@gladoffice/markdown-docx`, the same pipeline as `gladoffice convert` in the CLI, and hands
   it to the shell's export (`EditorContext.exportFile`; shell.md, Exports): picker,
   download or desktop dialog, never a recent file, and closing the dialog is not an
   error. Display and inline formulas become Word equations (inline ones within their
   line); LaTeX the converter cannot read keeps its source; inline (`data:`) images are embedded,
-  linked ones become their alt text, so nothing is fetched.
+  linked ones become their alt text, so nothing is fetched. ` ```mermaid ` and
+  ` ```wavedrom ` blocks become centred pictures, drawn as in the preview
+  (`@gladoffice/markdown-docx/diagrams`): the SVG as the Office 2016 `asvg:svgBlip` extension
+  over a PNG fallback at twice the picture's pixels (at most 4096 on a side), at most 620 px
+  (the page width) wide. A block that does not draw stays a code block. Drawings are
+  sanitised; `<use>` may only point inside the drawing (WaveDrom draws its waves with it).
+  The CLI does the same in a local Chrome, Chromium or Edge (`packages/cli/README.md`).
+- **HTML to Word:** File › Export as Word on an `.html` or `.htm` file converts the page's
+  layout with html2docx (`packages/html2docx`): headings, paragraphs, lists, tables,
+  cards, KPI rows and page backgrounds become native Word content, and what Word cannot
+  express (gradients, icons, decorated boxes) becomes a picture. html2docx drives a
+  browser page, so the app runs it inside one: a hidden same-origin frame of
+  `html2docx.html` (`apps/web/src/html2docx-host.ts`) gets the source over a MessagePort,
+  replaces its own document with the sanitised page, runs the converter there, takes
+  screenshots with html2canvas and sends back the .docx, which goes to the shell's
+  export like the Markdown one. The app's CSP forbids eval, so the extractor html2docx
+  would inject as text is assembled into code at build time
+  (`apps/web/config/html2docx-extractor.ts`; a unit test keeps it identical to
+  html2docx's `EXTRACTOR_SOURCE`). Sanitising drops scripts, frames, forms, `meta`,
+  `base` and `link` elements, pictures that are not inline `data:` images and CSS
+  `url()`s and `@import`s that are not inline data; the CSP blocks the rest, so the
+  conversion loads nothing. Acceptance: `an HTML file exports as a Word document through
+html2docx, loading nothing`; unit `assembles the same extractor and helpers html2docx
+injects`.
+  - **Decision (2026-10-14):** `.html` keeps one editor, Code & Text; it does not join
+    the editor choice with Docs. html2docx is one-way: a Docs tab on an `.html` could
+    only save it back through the semantic HTML reader, silently dropping the layout
+    the conversion kept. The way to Docs is Export as Word, then open the .docx. The
+    CLI's `convert` still answers `unsupported` for HTML to Word (its `create docx --from
+page.html` reads HTML semantically); a layout conversion there would need a browser
+    driven like the diagram renderer and is not built.
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
   to a PDF.
 - **Fallback:** this editor opens any text file that no other editor claims. Encoding is
   detected (UTF-8, UTF-16 with BOM). A file that is not text is refused.
+- **Naming a new document:** a new document (not opened from a file, never saved) is
+  called `Untitled.txt` until its first non-blank line, after an optional front matter
+  block, is an ATX heading (`#` to `######`, then a space). It is then named
+  `<heading>.md`, so it becomes Markdown: the syntax and preview switch to Markdown, Save
+  suggests the name and Export as Word uses it. The heading text loses its closing `#`s,
+  its inline Markdown (emphasis and code marks; a link or picture keeps its text), the
+  characters file systems refuse (`\ / : * ? " < > |` and control characters) and
+  surrounding spaces and dots; runs of spaces become one; it is cut to 60 characters. The
+  name follows the heading while the user types and returns to `Untitled.txt` when the
+  heading goes. Saving gives the document its real name and ends this. The tab keeps
+  the shell's "Untitled text" until the first save (the shell ignores titles editors
+  send for a tab that has no file yet, `apps/web/src/lib/workspace.svelte.ts`). A pasted script whose first line is a `# comment` is named the same way;
+  Save As picks any other name. Changing only the base name keeps the user's syntax
+  and preview choices; a new file type resets them. Acceptance (unit,
+  `apps/code/tests/auto-name.test.ts`, `apps/code/tests/mount.test.ts`): `names a new
+document from its first heading`, `leaves a document without a leading heading
+untitled`, `a new document is named from its first heading until it is saved`.
 - **Saving:** an unedited file is saved as the bytes it was opened with. When the shell
   reports a finished write, the file counts as edited again if its text differs from
   the editor's, so text typed while the write ran goes into the next save. An untitled
@@ -2136,7 +2301,13 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
   - `wavedrom timing diagrams render as images`
-  - `a Markdown file exports as a Word document`
+  - `a Markdown file exports as a Word document with editable equations`
+  - `markdown diagrams export to Word as SVG pictures with a PNG fallback`
+  - Unit: `a new image with an SVG keeps it as an svgBlip over the PNG` (docx-engine),
+    `diagram fences become pictures when a renderer draws them and stay code otherwise`
+    (markdown-docx), `keeps a drawing's own <use> references and drops ones to other files`,
+    and in the CLI `gladoffice convert md→docx draws diagrams in a local Chrome as SVG with a PNG
+fallback`, `diagrams stay code with a warning when no browser is found`.
   - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.

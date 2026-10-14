@@ -17,7 +17,6 @@
 import type { IFindMatch, IFindReplaceService, IFindReplaceState } from '@univerjs/find-replace'
 import type { IRange, Nullable, Workbook } from '@univerjs/core'
 import { formatAddress, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { scalarToText } from './lazy-find'
 
 interface FindReplaceServiceInternals {
   _state?: { changeState(update: { replaceRevealed: boolean }): void }
@@ -58,6 +57,15 @@ export function getSessionMatches(service: IFindReplaceService): IFindMatch[] {
   const internals = service as unknown as FindReplaceServiceInternals
   const matches = internals._model?._matches
   return Array.isArray(matches) ? matches : []
+}
+
+/// Stringifies a scalar like Univer's extractPureValue: numbers become their
+/// decimal text, booleans become "1"/"0".
+export function scalarToText(value: unknown): string | null {
+  if (value === null || value === undefined) return null
+  if (typeof value === 'number') return `${value}`
+  if (typeof value === 'boolean') return value ? '1' : '0'
+  return String(value)
 }
 
 /** One row of the Find All results table. */

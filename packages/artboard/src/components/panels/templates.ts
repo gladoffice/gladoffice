@@ -1,32 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { CanvasElement, Template } from '../../types'
+import type { ArtboardDocument, Page, Template } from '../../types'
 import { editor } from '../../store/editorStore.svelte'
 import { t } from '../../i18n'
 import { choiceDialog, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
-import { docKindFor } from '../../utils/pages'
 import { resolveKind } from '../../export/html/kind'
+import { holdsContent, keepsContent, takeTemplate } from '../../utils/take-template'
 
 // ───────────────────────────── apply template
 
 type ApplyMode = 'page' | 'add' | 'design'
-/** a deck with content: the template's design on every slide or this one, keeping content */
-type DeckMode = 'keep' | 'keep-page' | 'add' | 'design'
+/** a document with content: the template's design on every page or this one, keeping content */
+type KeepMode = 'keep' | 'keep-page'
 
 function applyTemplate(template: Template, mode: ApplyMode) {
   if (mode === 'design') {
     // undoable, unlike loading a new document
-    editor.mapDocument((d) => {
-      if (d.name === 'Untitled design') d.name = template.name
-      d.width = template.width
-      d.height = template.height
-      d.pages = copyPages(template)
-      // the kind decides the editor the file opens in: a deck stays in Slides, a design
-      // (or website, or app) in Design
-      const kind = docKindFor(template.category)
-      if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
-    })
+    editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
     editor.setPageIndex(0)
     editor.fit()
   } else {
@@ -40,28 +31,46 @@ function applyTemplate(template: Template, mode: ApplyMode) {
 }
 
 /**
- * Keep the deck's content in the template's design (docs/spec/template-semantics.md,
+ * Keep the document's content in the template's design (docs/spec/template-semantics.md,
  * Keeping content), every page or one, in one undo step. Pretext and the template's
- * fonts load first, so text is fitted before it is drawn.
+ * fonts load first, so text is fitted before it is drawn. Outside a deck, text with no
+ * slot goes to new pages (there are no notes to see).
  */
 async function keepContent(template: Template, only?: number) {
-  const keep = await import('../../keep/apply')
-  const draft = keep.keepContent(editor.doc, template, { only })
-  await keep.loadTextFonts(draft.pages)
-  // no canvas to measure with (tests): the canvas's own shrink fits the text
-  const measurer = await keep.pretextMeasurer().catch(() => undefined)
-  if (editor.masterView || (only !== undefined && !editor.doc.pages[only])) return null
-  const result = keep.keepContent(editor.doc, template, { only, measurer })
+  const [keep, { keepFitted }] = await Promise.all([
+    import('../../keep/apply'),
+    import('../../keep/measure'),
+  ])
+  const spill = resolveKind(editor.doc) !== 'deck'
+  const result = await keepFitted((measurer) =>
+    editor.masterView || (only !== undefined && !editor.doc.pages[only])
+      ? null
+      : keep.keepContent(editor.doc, template, {
+          only,
+          spill,
+          ...(measurer ? { measurer } : {}),
+        }),
+  )
+  if (!result) return null
   editor.mapDocument((d) => {
     if (only === undefined) d.pages = result.pages
-    else d.pages[only] = result.pages[0]!
+    else d.pages.splice(only, 1, ...result.pages)
   })
   editor.checkTextFit(result.fit)
   return result
 }
 
 /** what applying a template did, for its toast */
-function appliedMessage(moved: number, placed: number): string {
+function appliedMessage(moved: number, placed: number, added: number): string {
+  if (added && placed)
+    return t(
+      'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.',
+      { pages: added, placed },
+    )
+  if (added)
+    return t('Template applied. Text with no place in it is on new pages: {count}.', {
+      count: added,
+    })
   if (moved && placed)
     return t(
       'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.',
@@ -79,7 +88,7 @@ function appliedMessage(moved: number, placed: number): string {
 async function chooseForDeck(template: Template) {
   const { doc } = editor
   const differs = template.width !== doc.width || template.height !== doc.height
-  const mode = await choiceDialog<DeckMode>({
+  const mode = await choiceDialog<KeepMode | 'add' | 'design'>({
     title: t('Use this template'),
     choices: [
       {
@@ -106,28 +115,40 @@ async function chooseForDeck(template: Template) {
       },
     ],
   })
+  await applyMode(template, mode)
+}
+
+/** Apply in the chosen way: keeping the content, or with the template's sample content. */
+async function applyMode(template: Template, mode: KeepMode | ApplyMode | null) {
   if (!mode || editor.masterView) return
-  if (mode === 'add' || mode === 'design') {
+  if (mode !== 'keep' && mode !== 'keep-page') {
     applyTemplate(template, mode)
     toast(t('Template applied'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
     return
   }
   const result = await keepContent(template, mode === 'keep-page' ? editor.pageIndex : undefined)
   if (!result) return
-  toast(appliedMessage(result.moved, result.placed), {
+  toast(appliedMessage(result.moved, result.placed, result.added), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
     ...(result.moved || result.placed ? { duration: 8000 } : {}),
   })
 }
 
-/** the elements hold something of the user's: more than empty placeholders and master shapes */
-function holdsContent(els: CanvasElement[]): boolean {
-  return els.some((e) => {
-    if (e.master) return false
-    if (e.type === 'text') return e.text.trim().length > 0
-    if (e.type === 'image') return !!e.src
-    return e.type !== 'group' || holdsContent(e.children)
-  })
+/**
+ * What a template's tile draws where applying it would keep content
+ * (docs/spec/template-semantics.md, Preview): the page's own content in the template's
+ * design, at the document's size. Null elsewhere, and for a page with nothing on it.
+ */
+export async function previewPage(
+  doc: ArtboardDocument,
+  index: number,
+  template: Template,
+): Promise<Page | null> {
+  const page = doc.pages[index]
+  if (!page || !holdsContent(page.elements) || !keepsContent(doc, template.category)) return null
+  const { keepContent } = await import('../../keep/apply')
+  const spill = resolveKind(doc) !== 'deck'
+  return keepContent(doc, template, { only: index, spill }).pages[0] ?? null
 }
 
 /** Ask how to use the template when the design already has content. */
@@ -138,20 +159,44 @@ export async function chooseAndApply(template: Template) {
     applyTemplate(template, 'design')
     return
   }
-  if (resolveKind(doc) === 'deck' && docKindFor(template.category) === 'deck') {
+  const keep = keepsContent(doc, template.category)
+  if (resolveKind(doc) === 'deck' && template.category === 'presentation') {
     // a deck of empty placeholders has nothing to keep: it takes the template whole
-    if (doc.pages.some((p) => holdsContent(p.elements))) await chooseForDeck(template)
+    if (keep) await chooseForDeck(template)
     else applyTemplate(template, 'design')
     return
   }
   const n = template.pages.length
   const differs = template.width !== doc.width || template.height !== doc.height
   const fitted = differs ? t('Laid out to fit your current size') : undefined
-  const mode = await choiceDialog<ApplyMode>({
+  const pages = doc.pages.length > 1
+  // a design, website or app with a template of its kind keeps its content
+  const keeping = keep
+    ? [
+        ...(pages
+          ? [
+              {
+                id: 'keep' as const,
+                label: t('Apply to every page'),
+                primary: true,
+                hint: t('Keeps your content'),
+              },
+            ]
+          : []),
+        {
+          id: 'keep-page' as const,
+          label: t('Apply to this page'),
+          primary: !pages,
+          hint: t('Keeps your content'),
+        },
+      ]
+    : []
+  const mode = await choiceDialog<KeepMode | ApplyMode>({
     title: t('Use this template'),
     message: n > 1 ? t('This template has {count} pages.', { count: n }) : undefined,
     choices: [
-      { id: 'page', label: t('Replace the current page'), primary: true, hint: fitted },
+      ...keeping,
+      { id: 'page', label: t('Replace the current page'), primary: !keep, hint: fitted },
       { id: 'add', label: t('Add as new pages'), hint: fitted },
       {
         id: 'design',
@@ -165,7 +210,5 @@ export async function chooseAndApply(template: Template) {
       },
     ],
   })
-  if (!mode || editor.masterView) return
-  applyTemplate(template, mode)
-  toast(t('Template applied'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
+  await applyMode(template, mode)
 }

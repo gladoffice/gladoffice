@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 /**
  * Two layouts. The published package: `dist/gladoffice.cjs` with its runtime
  * assets copied next to it by build.mjs (`dist/pdfium.wasm`,
- * `dist/gladoffice_xlsx_wasm_bg.wasm`, `dist/skills/gladoffice/SKILL.md`). A checkout
+ * `dist/gladoffice_xlsx_wasm_bg.wasm`, `dist/skills/gladoffice/SKILL.md`,
+ * `dist/diagram-page.js`). A checkout
  * running the sources (tests) or a local build: the same files are found in
  * the workspace (`node_modules`, `packages/xlsx-wasm/generated`, `skills/`).
  */
@@ -77,4 +78,19 @@ export function bundledSkillPath(): string | null {
 export function templatesDir(): string | null {
   const root = workspaceRoot()
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
+}
+
+/**
+ * The page script that draws Mermaid and WaveDrom diagrams in a local browser
+ * (src/diagram-page.ts): beside the bundle, or bundled from the sources in a checkout.
+ */
+export async function diagramPageScript(): Promise<string> {
+  const bundled = firstExisting([join(scriptDir(), 'diagram-page.js')])
+  if (bundled) return readFileSync(bundled, 'utf8')
+  // a checkout only: the published package always has the bundled file
+  const builder = pathToFileURL(join(packageRoot(), 'diagram-page.mjs')).href
+  const { bundleDiagramPage } = (await import(/* @vite-ignore */ builder)) as {
+    bundleDiagramPage(): Promise<{ code: string }>
+  }
+  return (await bundleDiagramPage()).code
 }

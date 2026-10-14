@@ -18,6 +18,8 @@ import {
   type ElementSummary,
   type PageSummary,
 } from '../formats/design'
+import { applyTemplateTo, searchTemplates, writeContentTo } from '../formats/design-templates'
+import { templateQuery } from '../../../artboard/src/agent/templates'
 import { assertAllowed, resolveInput, resolveOutput, writeOutput } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
@@ -25,14 +27,14 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
 const KINDS = ['design', 'deck', 'site', 'app'] as const
-const VERBS = ['read', 'apply', 'check', 'create']
+const VERBS = ['read', 'apply', 'check', 'create', 'search', 'apply-template', 'write']
 
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator.',
+    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck, design, website or app as content by role.',
   usage:
-    'design read <file.gladoffice> [--page n] | design apply <file.gladoffice> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.gladoffice> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.gladoffice> [--force]',
+    'design read <file.gladoffice> [--page n] | design apply <file.gladoffice> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.gladoffice> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.gladoffice> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.gladoffice> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.gladoffice> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
   options: [
     { name: 'page', value: 'n', description: 'read: only this 0-based page' },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
@@ -40,15 +42,28 @@ export const designCommand: CommandDef = {
     {
       name: 'out',
       value: 'path',
-      description: 'apply: write here instead of in place; create: the new .gladoffice (required)',
+      description:
+        'apply/apply-template/write: write here instead of in place; create: the new .gladoffice (required)',
     },
     { name: 'force', description: 'overwrite an existing --out file' },
     {
       name: 'template',
       value: 'id|file',
       description:
-        'create: a template id of the GladOffice library (in a repository checkout) or a template .json file',
+        'create/apply-template/write: a template id of the GladOffice library (in a repository checkout) or a template .json file',
     },
+    {
+      name: 'content',
+      value: 'file',
+      description:
+        'write: the pages as JSON, {"pages": [{role?, title, subtitle, body, bullets, cta, stats, items, people, notes, …}]}, or "-" for stdin',
+    },
+    {
+      name: 'sample-content',
+      description: "apply-template: take the template's pages with their sample content",
+    },
+    { name: 'category', value: 'id', description: 'search: only this catalogue category' },
+    { name: 'limit', value: 'n', description: 'search: at most this many hits (default 8, 20)' },
     {
       name: 'blank',
       value: 'WxH',
@@ -58,7 +73,7 @@ export const designCommand: CommandDef = {
     {
       name: 'kind',
       value: 'kind',
-      description: `create --blank: ${KINDS.join(', ')} (decides export and presenting; default design)`,
+      description: `create --blank/search: ${KINDS.join(', ')} (decides export and presenting; default design)`,
     },
   ],
   async run(args, ctx) {
@@ -72,6 +87,12 @@ export const designCommand: CommandDef = {
         return check(file, ctx)
       case 'create':
         return create(args, ctx)
+      case 'search':
+        return search(file, args, ctx)
+      case 'apply-template':
+        return applyTemplate(file, args, ctx)
+      case 'write':
+        return write(file, args, ctx)
       default:
         throw new CliError(
           EXIT.usage,
@@ -270,6 +291,117 @@ function create(args: ParsedArgs, ctx: CommandContext): CommandResult {
       elements: s.elementCount,
       fields: s.fields,
       next: 'run `gladoffice design read` for the element ids, then `gladoffice design apply`',
+    },
+  }
+}
+
+/** `--template <id|file.json>` for apply-template and write */
+function templateFlag(args: ParsedArgs, ctx: CommandContext) {
+  const spec = flagString(args, 'template')
+  return spec === undefined
+    ? undefined
+    : loadTemplate(
+        spec,
+        (p) => resolveInput(p, ctx),
+        (p) => assertAllowed(p, ctx.env, 'read'),
+      )
+}
+
+/** write the changed design in place or to --out */
+function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: CommandContext) {
+  const out = flagString(args, 'out')
+  const output = resolveOutput(out, ctx, {
+    fallback: path,
+    force: flagBool(args, 'force'),
+    fresh: out !== undefined,
+  })
+  const errors = checkDesign(doc).filter((i) => i.level === 'error')
+  writeOutput(output, serializeDesign(doc))
+  return { output, errors: errors.length }
+}
+
+async function search(
+  query: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const q = templateQuery({
+    query,
+    category: flagString(args, 'category'),
+    kind: flagString(args, 'kind'),
+    limit: flagString(args, 'limit'),
+  })
+  if (typeof q === 'string')
+    throw new CliError(EXIT.usage, q, undefined, {
+      reason: query === undefined ? 'missing_argument' : 'invalid_argument',
+    })
+  const hits = await searchTemplates(q, (id) =>
+    loadTemplate(
+      id,
+      (p) => resolveInput(p, ctx),
+      (p) => assertAllowed(p, ctx.env, 'read'),
+    ),
+  )
+  return {
+    summary: hits.length
+      ? [
+          `${hits.length} template(s):`,
+          ...hits.map(
+            (h) =>
+              `  ${h.id}  "${h.name}" ${h.category} ${h.width}x${h.height}, ${h.pages} page(s)${h.pageRoles ? `: ${h.pageRoles.map((r) => r ?? '-').join(' ')}` : ''}`,
+          ),
+        ].join('\n')
+      : 'no template matched: try fewer or other words',
+    detail: {
+      hits,
+      next: 'apply one with `gladoffice design apply-template`, or lay out content with `gladoffice design write --template <id>`',
+    },
+  }
+}
+
+function applyTemplate(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): CommandResult {
+  const { path, doc } = load(file, ctx)
+  const template = templateFlag(args, ctx)
+  if (!template)
+    throw new CliError(EXIT.usage, 'missing --template <id|file.json>', undefined, {
+      reason: 'missing_argument',
+    })
+  const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
+  const { output, errors } = save(path, result.doc, args, ctx)
+  return {
+    summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}`,
+    outputPath: output,
+    detail: { template: template.id, ...result.detail, check: { errors } },
+  }
+}
+
+function write(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+  const { path, doc } = load(file, ctx)
+  const { text, source } = readOpsInput(args, ctx, 'content')
+  let input: unknown
+  try {
+    input = JSON.parse(text)
+  } catch (err) {
+    throw new CliError(
+      EXIT.usage,
+      `${source}: not valid JSON (${(err as Error).message})`,
+      undefined,
+      { reason: 'invalid_json' },
+    )
+  }
+  const result = writeContentTo(doc, input, templateFlag(args, ctx))
+  const { output, errors } = save(path, result.doc, args, ctx)
+  return {
+    summary: `wrote ${String(result.detail.slides)} slide(s) to ${basename(output)}`,
+    outputPath: output,
+    detail: {
+      ...result.detail,
+      check: { errors },
+      next: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
     },
   }
 }

@@ -12,5 +12,5 @@ export default {
   'Not available on this device': 'Auf diesem Gerät nicht verfügbar',
   'Search {count} fonts…': '{count} Schriften durchsuchen…',
   'No fonts match': 'Keine passenden Schriften',
-  'Font family': 'Schriftfamilie',
+  'Font family': 'Schriftart',
 } satisfies ChromeStrings

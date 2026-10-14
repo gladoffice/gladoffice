@@ -5,15 +5,23 @@
   import type { Component } from 'svelte'
   import { getChrome } from '../context'
 
-  let { load, props }: { load: () => Promise<{ default: Component<Props> }>; props: Props } =
-    $props()
-
   const chrome = getChrome()
+  let {
+    load,
+    props,
+    onCancel = chrome.closeDialog,
+  }: {
+    load: () => Promise<{ default: Component<Props> }>
+    props: Props
+    /** closes the dialog; the chrome's own dialogs by default */
+    onCancel?: () => void
+  } = $props()
+
   const body = $derived(
     load().catch((error: unknown) => {
       // offline before the chunk was cached: nothing to show, the dialog closes
       console.error(error)
-      chrome.closeDialog()
+      onCancel()
       return new Promise<never>(() => {})
     }),
   )
@@ -22,7 +30,7 @@
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') return
       event.preventDefault()
-      chrome.closeDialog()
+      onCancel()
     }
     window.addEventListener('keydown', onKey)
     return { destroy: () => window.removeEventListener('keydown', onKey) }
@@ -31,12 +39,7 @@
 
 {#await body}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div
-    class="dialog-backdrop"
-    aria-busy="true"
-    use:cancelOnEscape
-    onclick={chrome.closeDialog}
-  ></div>
+  <div class="dialog-backdrop" aria-busy="true" use:cancelOnEscape onclick={onCancel}></div>
 {:then { default: Body }}
   <Body {...props} />
 {/await}

@@ -14,6 +14,8 @@ import {
 } from '../../text/runs'
 import type { ParagraphProps, TextAlign, TextElement, TextRunStyle } from '../../types'
 import type { TextToggle } from '../canvas/bridge'
+import { resolveKind } from '../../export/html/kind'
+import { stepFontPx } from '../../utils/fontSteps'
 
 /**
  * Text toolbar commands (docs/spec/editors.md, Rich text): with part of the text selected
@@ -48,6 +50,12 @@ export function styleText(
     },
     opts,
   )
+}
+
+/** Grow or shrink font: PowerPoint's sizes in a deck, 2 px in a design (utils/fontSteps). */
+export function stepFont(ids: string[], dir: 1 | -1): void {
+  const deck = resolveKind(editor.doc) === 'deck'
+  styleText(ids, (s) => ({ fontSize: stepFontPx(s.fontSize, dir, deck) }))
 }
 
 /** switch a style on, or off when the whole selection (or box) already has it */

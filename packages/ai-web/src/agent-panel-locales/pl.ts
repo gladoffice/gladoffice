@@ -29,19 +29,19 @@ export default {
   restorePrompt: 'Użyj ostatniego polecenia',
   changes: 'Zmiany',
   changeCount: 'Zmiany: {count}',
-  undoRun: 'Cofnij wykonanie zadania',
+  undoRun: 'Cofnij zadanie AI',
   undoPending: 'Cofanie…',
   undone: 'Cofnięto',
   undoConflict:
-    'Po tym wykonaniu wprowadzono kolejne zmiany. Nic nie zostało cofnięte: najpierw użyj w edytorze polecenia Cofnij, aby cofnąć te zmiany, a potem cofnij krok AI.',
+    'Po tym zadaniu wprowadzono kolejne zmiany. Nic nie zostało cofnięte: najpierw cofnij późniejsze zmiany poleceniem Cofnij w edytorze, a potem cofnij krok AI.',
   undoExpired: 'Tych zmian nie można już cofnąć.',
-  requestFailed: 'Nie udało się wykonać żądania. Niewysłany szkic został zachowany.',
+  requestFailed: 'Nie udało się wykonać żądania. Niewysłana wersja robocza została zachowana.',
   attachmentFailed: 'Nie udało się przygotować załączników.',
   actionFailed: 'Nie udało się wykonać działania.',
   providerUnauthorized:
     'Dostawca odrzucił klucz API. Sprawdź klucz i jego uprawnienia w ustawieniach AI.',
   providerRateLimited:
-    'Osiągnięto limit szybkości lub limit wykorzystania u dostawcy. Poczekaj chwilę lub sprawdź swój plan, a następnie spróbuj ponownie.',
+    'Osiągnięto limit częstotliwości żądań lub limit wykorzystania u dostawcy. Poczekaj chwilę lub sprawdź swój plan, a następnie spróbuj ponownie.',
   providerUnreachable:
     'Nie można połączyć się z dostawcą. Sprawdź połączenie. Własny punkt końcowy musi zezwalać na żądania z tej aplikacji (CORS).',
   providerError:
@@ -55,6 +55,6 @@ export default {
   copyReply: 'Kopiuj odpowiedź',
   copied: 'Skopiowano',
   continue: 'Kontynuuj',
-  incomplete: 'Odpowiedź zatrzymała się przed zakończeniem.',
+  incomplete: 'Generowanie odpowiedzi zostało przerwane.',
   trackRevisions: 'Śledź edycje AI jako zmiany',
 } satisfies AgentPanelStrings

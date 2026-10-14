@@ -1,0 +1,60 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs, PDF and Code & Text phone dialogs
+
+At 390 × 844, editor-owned dialogs fit inside the editor viewport, including the
+height left by the shell. Fields and actions remain reachable by scrolling within
+the dialog. Clipping a control is not a fix. Forms reflow on narrow screens;
+document previews retain their aspect ratio. Large chart data tables may scroll
+horizontally inside their own bounded region, while the title and actions stay put.
+
+Docs Print stacks the preview above the range controls on phones. The preview has
+enough space for a visible sheet and both page navigation buttons. Chart data cells
+retain a usable editing width when categories are added. Table, page, reference,
+formatting and preference dialogs retain all options, cancellation and undo.
+
+PDF dialogs wrap action rows and reflow multi-column forms. File selectors, long
+filenames, loaded digital identity names and signature canvases fit their available
+width. Signing, page tools, decorations, printing, conversion and security retain
+their existing operations.
+The image crop, cutout and opacity cards constrain their grid to the viewport so
+the preview, all four crop handles and both footer actions stay reachable.
+
+Code & Text uses CodeMirror's Find/Replace and Go to Line panels. These fit the
+source pane, including when a preview is open, and scroll vertically if needed.
+Print opens the browser print UI; Word export uses the shell destination flow.
+Neither has a separate editor-owned settings dialog. Native OS dialogs are outside
+browser layout acceptance.
+
+Acceptance in the `narrow-*-dialogs.spec.ts` suites covers actual editing or
+cancellation after checking dialog bounds, every enabled field/action and all tabs:
+
+- `Docs phone chart data stays editable as categories grow`
+- `Docs phone print keeps preview navigation and page ranges usable`
+- `Docs phone insertion dialogs apply tables links bookmarks and equations`
+- `Docs phone page and reference dialogs cancel without editing`
+- `Docs phone table dialogs keep every tab and action reachable`
+- `Docs phone formatting and preferences retain usable controls`
+- `Docs phone numbering value applies and undoes a list restart`
+- `Docs phone picture dialogs preserve images on cancellation`
+- `Docs phone field note and protection prompts keep their actions reachable`
+- `Docs phone password prompt rejects a wrong password and unlocks editing`
+- `Docs phone Paste Special applies real clipboard text and undoes it`
+- `Docs phone exports produce a readable PDF`
+- `PDF phone dialogs keep page tools and export settings reachable`
+- `PDF phone decoration dialogs apply and undo changes`
+- `PDF phone security and signature dialogs remain operable`
+- `PDF phone signing keeps a long loaded identity and its actions inside the dialog`
+- `PDF phone creation comparison and measurement dialogs cancel cleanly`
+- `PDF phone password prompts unlock and remove protection`
+- `PDF phone link and redaction dialogs cancel without changing pages`
+- `PDF phone image tools keep crop cutout and opacity controls reachable`
+- `PDF phone XFA warnings preserve an edited draft on cancellation`
+- `PDF phone open errors can be dismissed before opening a valid document`
+- `Code phone Find and Replace changes text and returns to editing`
+- `Code phone Go to Line moves the caret and closes`
+- `Code phone Markdown export produces Word and print content`
+
+The existing Docs phone list/formatting, navigation/Find and PDF mobile Find
+suites cover their additional states. The phone audit does not change Slides,
+Sheets, Design or the shell.

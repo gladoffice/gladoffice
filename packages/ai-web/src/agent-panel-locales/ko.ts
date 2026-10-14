@@ -29,7 +29,7 @@ export default {
   restorePrompt: '마지막 프롬프트 사용',
   changes: '변경 사항',
   changeCount: '변경 사항: {count}',
-  undoRun: '이번 실행의 변경 사항 실행 취소',
+  undoRun: 'AI 작업 실행 취소',
   undoPending: '실행 취소 중…',
   undone: '실행 취소됨',
   undoConflict:

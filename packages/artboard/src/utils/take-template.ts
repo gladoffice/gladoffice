@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: Apache-2.0
+// Taking a template whole, and whether a design holds the user's content: shared by the
+// Templates panel and the agent's apply_template (docs/spec/ai.md).
+import { resolveKind } from '../export/html/kind'
+import type { ArtboardDocument, CanvasElement, Template } from '../types'
+import { docKindFor } from './pages'
+import { UNTITLED_DESIGN } from './factory'
+import { copyPages } from './resize'
+
+/**
+ * The template's pages, size and kind replace the design's (an immer draft). A design
+ * still called `untitled`, the name it was made with, takes the template's name.
+ */
+export function takeTemplate(d: ArtboardDocument, template: Template, untitled = UNTITLED_DESIGN) {
+  if (d.name === untitled) d.name = template.name
+  d.width = template.width
+  d.height = template.height
+  d.pages = copyPages(template)
+  // the kind decides the editor the file opens in: a deck stays in Slides, a design
+  // (or website, or app) in Design
+  const kind = docKindFor(template.category)
+  if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
+}
+
+/** the elements hold something of the user's: more than empty placeholders and master shapes */
+export function holdsContent(els: CanvasElement[]): boolean {
+  return els.some((e) => {
+    if (e.master) return false
+    if (e.type === 'text') return e.text.trim().length > 0
+    if (e.type === 'image') return !!e.src
+    return e.type !== 'group' || holdsContent(e.children)
+  })
+}
+
+/**
+ * Applying a template of this category keeps the document's content
+ * (docs/spec/template-semantics.md, Keeping content): the document holds content and the
+ * template is of its kind (a presentation on a deck, a website on a website, …).
+ */
+export function keepsContent(doc: ArtboardDocument, category: string): boolean {
+  return (
+    resolveKind(doc) === docKindFor(category) && doc.pages.some((p) => holdsContent(p.elements))
+  )
+}

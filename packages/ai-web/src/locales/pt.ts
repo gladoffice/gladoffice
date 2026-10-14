@@ -37,7 +37,7 @@ export default {
   help_gemini:
     'As solicitações diretas vão para generativelanguage.googleapis.com, com a chave em um cabeçalho, nunca na URL. O Google recomenda manter as chaves de produção no servidor.',
   help_custom:
-    'Use um endpoint confiável. Ele precisa aceitar POST /chat/completions e solicitações de simulação OPTIONS que permitam sua origem, Content-Type e Authorization. O GladOffice não consegue contornar o CORS. HTTP só é permitido para localhost ou 127.0.0.1, sujeito às permissões de rede local do navegador.',
+    'Use um endpoint confiável. Ele precisa aceitar POST /chat/completions e solicitações prévias OPTIONS que permitam sua origem, Content-Type e Authorization. O GladOffice não consegue contornar o CORS. HTTP só é permitido para localhost ou 127.0.0.1, sujeito às permissões de rede local do navegador.',
   error_provider: 'Escolha um provedor de IA compatível.',
   error_key: 'Digite sua própria chave de API.',
   error_model: 'Digite um ID de modelo do seu provedor.',

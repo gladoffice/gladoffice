@@ -4,9 +4,12 @@
 // with Code & Text; reading local files stays in the CLI.
 import type { Editor as TiptapEditor, JSONContent } from '@tiptap/core'
 import type { ImageLoader } from './docx'
+import type { DiagramRenderer } from './diagrams-core'
 
 export { mapDocToSaveBlocks } from './docx'
 export type { ImageLoader } from './docx'
+export { DIAGRAM_LANGS, isDiagramLang } from './diagrams-core'
+export type { DiagramBlock, DiagramLang, DiagramRenderer } from './diagrams-core'
 
 /**
  * Markdown ↔ HTML ↔ Word through a headless Tiptap editor: StarterKit, GFM tables and
@@ -69,13 +72,17 @@ export function serializeMarkdown(document: JSONContent): Promise<string> {
   return withEditor(document, 'html', (editor) => editor.getMarkdown())
 }
 
-/** Markdown → a new .docx, fully local; an image the loader cannot supply becomes its alt text. */
+/**
+ * Markdown → a new .docx, fully local; an image the loader cannot supply becomes its alt
+ * text, and a Mermaid or WaveDrom fence the renderer cannot draw (or without one) stays code.
+ */
 export function markdownToDocx(
   markdown: string,
   loadImage: ImageLoader = async () => null,
+  drawDiagram?: DiagramRenderer,
 ): Promise<Uint8Array> {
   return withEditor(markdown, 'markdown', (editor, mods) =>
-    mods.docx.exportDocxBytes(editor.getJSON(), loadImage),
+    mods.docx.exportDocxBytes(editor.getJSON(), loadImage, drawDiagram),
   )
 }
 

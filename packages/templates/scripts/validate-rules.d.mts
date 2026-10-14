@@ -15,6 +15,14 @@ export interface ValidationCatalog {
 export function fontCoversText(scripts: Set<string>, text: string): boolean
 /** Families left to the system on purpose (valid without a self-hosted file). */
 export const SYSTEM_FONTS: string[]
+/** the role values of packages/artboard/src/roles.ts (docs/spec/template-semantics.md) */
+export const TEXT_ROLES: string[]
+export const MEDIA_ROLES: string[]
+export const ELEMENT_ROLES: string[]
+export const DECK_PAGE_ROLES: string[]
+export const SITE_PAGE_ROLES: string[]
+export const APP_PAGE_ROLES: string[]
+export const SECTION_KINDS: string[]
 export function checkColor(errors: string[], color: unknown, where: string): void
 export interface ValidationResult {
   errors: string[]
@@ -23,7 +31,13 @@ export interface ValidationResult {
 export function validatePages(
   doc: unknown,
   cat: ValidationCatalog,
-  options: { minElements: number; usedAssets?: Set<string>; fallbackFonts?: boolean },
+  options: {
+    minElements: number
+    usedAssets?: Set<string>
+    fallbackFonts?: boolean
+    /** templates: every page has an element with a text or media role */
+    requireRoles?: boolean
+  },
 ): ValidationResult
 /** Validate one saved design document (.gladoffice content), separating errors from warnings. */
 export function validateDocument(doc: unknown, cat: ValidationCatalog): ValidationResult

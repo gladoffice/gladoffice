@@ -2,15 +2,15 @@
 // Applying a template to a deck and keeping its content (docs/spec/template-semantics.md,
 // Keeping content): for each page, the template page that best holds its content,
 // filled with it. Pure: the caller commits the pages in one undo step.
-import type { ArtboardDocument, Page } from '../types'
+import type { ArtboardDocument, Page, TextElement } from '../types'
+import { createText } from '../utils/factory'
+import { uid } from '../utils/id'
 import { clonePageWithNewIds, copyPages } from '../utils/resize'
 import { remapPageLinks, forEachElement } from '../utils/pages'
 import { pageContent, type ContentItem, type PageContent } from './content'
 import { assign, dropsWhenUnused, fillPage, overflowCost, slotRooms } from './fill'
-import type { LineMeasurer } from './fit'
+import { estimateMeasurer, shrinkStep, textHeight, type LineMeasurer } from './fit'
 import { pageRoles, type PageRoles, type Slot } from './infer'
-
-export { loadTextFonts, pretextMeasurer } from './fit'
 
 type Size = { width: number; height: number }
 type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
@@ -20,13 +20,24 @@ export interface KeepOptions {
   measurer?: LineMeasurer
   /** redesign this page only (an index into the deck's pages) */
   only?: number
+  /**
+   * designs, websites and apps, which show no notes: text with no slot goes to a new
+   * page after its page instead of the notes, and an unused text's backing shape (a
+   * button) goes with it
+   */
+  spill?: boolean
 }
 
 export interface KeepResult {
-  /** the redesigned pages, in the deck's order (one with `only`) */
+  /**
+   * the redesigned pages, in the deck's order (one with `only`), each followed by the
+   * page its text with no slot went to, with `spill`
+   */
   pages: Page[]
-  /** content items moved to the notes */
+  /** content items moved to the notes (or, with `spill`, to new pages) */
   moved: number
+  /** pages added for text with no slot (`spill`) */
+  added: number
   /** pictures and objects that found no frame and kept their size */
   placed: number
   /** shrinking text boxes for the canvas to check */
@@ -83,7 +94,7 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
   const indices = opts.only !== undefined ? [opts.only] : doc.pages.map((_, i) => i)
   const uses = new Map<number, number>()
   const firstUse = new Map<string, string>()
-  const result: KeepResult = { pages: [], moved: 0, placed: 0, fit: [], chosen: [] }
+  const result: KeepResult = { pages: [], moved: 0, placed: 0, added: 0, fit: [], chosen: [] }
   let previous = -1
   for (const i of indices) {
     const source = doc.pages[i]!
@@ -111,8 +122,15 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
 
     const page = clonePageWithNewIds(best.page)
     const roles = pageRoles(page, size, 'template', best.index, laid.length)
-    const report = fillPage(page, roles.slots, content.items, size, opts.measurer)
-    result.pages.push(redesigned(source, page, report.notes, content))
+    const report = fillPage(page, roles.slots, content.items, size, opts.measurer, opts.spill)
+    const spilt = opts.spill && report.notes.length > 0
+    result.pages.push(redesigned(source, page, spilt ? [] : report.notes, content))
+    if (spilt) {
+      const more = spillPage(best, report.notes, size, opts.measurer ?? estimateMeasurer)
+      result.pages.push(more.page)
+      if (more.fit) result.fit.push(more.fit)
+      result.added++
+    }
     result.moved += report.notes.length
     result.placed += report.placed.length
     result.fit.push(...report.fit)
@@ -126,6 +144,56 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
       if (el.link && 'page' in el.link && !ids.has(el.link.page)) delete el.link
     })
   return result
+}
+
+/** the style text with no slot takes: the template page's first body text, else its first text */
+function spillStyle(cand: Candidate): Partial<TextElement> {
+  const texts = cand.slots.flatMap((s) => (s.el.type === 'text' ? [s] : []))
+  const el = (texts.find((s) => s.role === 'body') ?? texts[0])?.el as TextElement | undefined
+  if (!el) return {}
+  const { fontFamily, fontSize, fontWeight, italic, color, lineHeight, letterSpacing } = el
+  return { fontFamily, fontSize, fontWeight, italic, color, lineHeight, letterSpacing }
+}
+
+/**
+ * Text with no slot on a page of its own (docs/spec/template-semantics.md, Nothing is
+ * lost): the template page's background, one box inside a 6 % margin; a long page grows
+ * from the window height to hold it, a fixed one keeps its size and the box shrinks.
+ */
+function spillPage(
+  cand: Candidate,
+  texts: string[],
+  size: Size,
+  measurer: LineMeasurer,
+): { page: Page; fit?: string } {
+  const margin = Math.round(size.width * 0.06)
+  const el = createText({
+    fontSize: Math.round(Math.max(14, size.width / 40)),
+    ...spillStyle(cand),
+    text: texts.join('\n'),
+    x: margin,
+    y: margin,
+    width: size.width - 2 * margin,
+    align: 'left',
+  })
+  const page: Page = { id: uid(), background: cand.page.background, elements: [el] }
+  const full = Math.ceil(textHeight(el, measurer))
+  el.height = full
+  if (cand.page.height !== undefined) {
+    page.height = Math.max(size.height, full + 2 * margin)
+    return { page }
+  }
+  const room = size.height - 2 * margin
+  if (full <= room) return { page }
+  el.autoHeight = false
+  el.height = room
+  el.autofit = 'shrink'
+  const step = shrinkStep(el, room, measurer)
+  if (step) {
+    el.fontScale = step.fontScale
+    if (step.lnSpcReduction) el.lnSpcReduction = step.lnSpcReduction
+  }
+  return { page, fit: el.id }
 }
 
 /** the template page as the deck's page: its id, notes, transition and the rest stay */

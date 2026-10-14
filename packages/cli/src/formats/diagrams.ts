@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: Apache-2.0
+// Mermaid and WaveDrom diagrams for `md → docx`. Mermaid lays text out with a browser's
+// measurements and the PNG fallback Word needs comes from a canvas, so the diagrams are
+// drawn in a local Chrome, Chromium or Edge, started headless and driven over its
+// DevTools pipe (no port, no npm dependency). Without one the diagrams stay code and
+// the result says why. The page loads nothing: the network goes to a dead proxy.
+import { spawn, type ChildProcess } from 'node:child_process'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import type { Readable, Writable } from 'node:stream'
+import type { DiagramBlock, DiagramRenderer } from '@gladoffice/markdown-docx'
+import type { NewImage } from '@gladoffice/docx-engine'
+import { diagramPageScript } from '../resources'
+
+const LAUNCH_TIMEOUT_MS = 20_000
+const DIAGRAM_TIMEOUT_MS = 30_000
+
+/** Where Chrome, Chromium and Edge usually live; `CHROME_PATH` comes first. */
+export function browserCandidates(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+): string[] {
+  const own = env.CHROME_PATH ? [env.CHROME_PATH] : []
+  if (platform === 'darwin')
+    return [
+      ...own,
+      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+      '/Applications/Chromium.app/Contents/MacOS/Chromium',
+      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    ]
+  if (platform === 'win32') {
+    const roots = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(
+      (root): root is string => !!root,
+    )
+    return [
+      ...own,
+      ...roots.flatMap((root) => [
+        join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+        join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
+      ]),
+    ]
+  }
+  return [
+    ...own,
+    ...['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge']
+      .flatMap((name) => [`/usr/bin/${name}`, `/usr/local/bin/${name}`, `/snap/bin/${name}`]),
+  ]
+}
+
+export function findBrowser(env: NodeJS.ProcessEnv = process.env): string | null {
+  return browserCandidates(env).find((path) => existsSync(path)) ?? null
+}
+
+interface CdpReply {
+  id?: number
+  result?: Record<string, unknown>
+  error?: { message: string }
+}
+
+/** One headless browser page with Mermaid, WaveDrom and the rasterizer loaded. */
+class DiagramBrowser {
+  private next = 0
+  private readonly pending = new Map<number, (reply: CdpReply) => void>()
+  private sessionId = ''
+
+  private constructor(
+    private readonly child: ChildProcess,
+    private readonly profile: string,
+  ) {
+    let buffer = ''
+    ;(child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
+      buffer += chunk.toString('utf8')
+      for (let end = buffer.indexOf('\0'); end >= 0; end = buffer.indexOf('\0')) {
+        const reply = JSON.parse(buffer.slice(0, end)) as CdpReply
+        buffer = buffer.slice(end + 1)
+        if (reply.id !== undefined) this.pending.get(reply.id)?.(reply)
+        if (reply.id !== undefined) this.pending.delete(reply.id)
+      }
+    })
+    child.once('exit', () => {
+      for (const resolve of this.pending.values())
+        resolve({ error: { message: 'the browser quit' } })
+      this.pending.clear()
+    })
+  }
+
+  static async launch(executable: string): Promise<DiagramBrowser> {
+    const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
+    const child = spawn(
+      executable,
+      [
+        '--headless=new',
+        '--remote-debugging-pipe',
+        `--user-data-dir=${profile}`,
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-extensions',
+        '--disable-sync',
+        '--disable-background-networking',
+        '--disable-component-update',
+        // nothing to fetch: every request goes to a port nobody listens on
+        '--proxy-server=127.0.0.1:9',
+        '--proxy-bypass-list=<-loopback>',
+        // Chrome refuses its sandbox to root (containers, CI)
+        ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
+        'about:blank',
+      ],
+      { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true },
+    )
+    const browser = new DiagramBrowser(child, profile)
+    try {
+      await new Promise<void>((resolve, reject) => {
+        child.once('error', reject)
+        child.once('spawn', resolve)
+      })
+      await browser.withTimeout(browser.open(), LAUNCH_TIMEOUT_MS)
+      return browser
+    } catch (error) {
+      await browser.close()
+      throw error
+    }
+  }
+
+  private send(method: string, params: object = {}, session = false): Promise<CdpReply> {
+    const id = ++this.next
+    return new Promise((resolve) => {
+      this.pending.set(id, resolve)
+      ;(this.child.stdio[3] as Writable).write(
+        `${JSON.stringify({ id, method, params, ...(session ? { sessionId: this.sessionId } : {}) })}\0`,
+      )
+    })
+  }
+
+  private async evaluate(expression: string): Promise<unknown> {
+    const reply = await this.send(
+      'Runtime.evaluate',
+      { expression, awaitPromise: true, returnByValue: true },
+      true,
+    )
+    const result = reply.result as
+      | { result?: { value?: unknown }; exceptionDetails?: { text?: string } }
+      | undefined
+    if (reply.error || result?.exceptionDetails)
+      throw new Error(reply.error?.message ?? result?.exceptionDetails?.text ?? 'script failed')
+    return result?.result?.value
+  }
+
+  private async open(): Promise<void> {
+    const target = await this.send('Target.createTarget', { url: 'about:blank' })
+    if (target.error) throw new Error(target.error.message)
+    const attached = await this.send('Target.attachToTarget', {
+      targetId: target.result?.targetId,
+      flatten: true,
+    })
+    if (attached.error) throw new Error(attached.error.message)
+    this.sessionId = String(attached.result?.sessionId)
+    await this.evaluate(`${await diagramPageScript()};typeof gladofficeDrawDiagram`)
+  }
+
+  private withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+    let timer: NodeJS.Timeout | undefined
+    return Promise.race([
+      work,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('the browser did not answer')), ms)
+      }),
+    ]).finally(() => clearTimeout(timer))
+  }
+
+  draw(block: DiagramBlock): Promise<NewImage | null> {
+    return this.withTimeout(
+      this.evaluate(`gladofficeDrawDiagram(${JSON.stringify(block)})`) as Promise<NewImage | null>,
+      DIAGRAM_TIMEOUT_MS,
+    )
+  }
+
+  async close(): Promise<void> {
+    if (this.child.exitCode === null && this.child.signalCode === null) {
+      const exited = new Promise((resolve) => this.child.once('exit', resolve))
+      this.child.kill()
+      await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))])
+    }
+    rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
+}
+
+export interface DiagramSession {
+  /** for markdownToDocx: draws each fence, or null to keep its code */
+  draw: DiagramRenderer
+  /** how many fences were drawn, and why the others were not */
+  report(): { fences: number; drawn: number; reason?: string }
+  close(): Promise<void>
+}
+
+/**
+ * Draws the diagrams of one conversion. The browser starts on the first diagram fence,
+ * so a document without one never launches it.
+ */
+export function diagramSession(
+  find: () => string | null = () => findBrowser(),
+  launch: (executable: string) => Promise<{
+    draw(block: DiagramBlock): Promise<NewImage | null>
+    close(): Promise<void>
+  }> = (executable) => DiagramBrowser.launch(executable),
+): DiagramSession {
+  let fences = 0
+  let drawn = 0
+  let reason: string | undefined
+  let browser: ReturnType<typeof launch> | undefined
+  return {
+    async draw(block) {
+      fences++
+      if (!browser) {
+        const executable = find()
+        if (!executable)
+          reason = 'drawing them needs Chrome, Chromium or Edge, and none was found'
+        browser = executable ? launch(executable) : Promise.reject(new Error(reason))
+        browser.catch((error: unknown) => {
+          reason ??= `the browser did not start (${error instanceof Error ? error.message : String(error)})`
+        })
+      }
+      const image = await browser.then((open) => open.draw(block)).catch(() => null)
+      if (image) drawn++
+      else reason ??= 'Mermaid or WaveDrom could not draw them (check the diagram source)'
+      return image
+    },
+    report: () => ({ fences, drawn, ...(fences > drawn && reason ? { reason } : {}) }),
+    async close() {
+      await browser?.then((open) => open.close()).catch(() => {})
+    },
+  }
+}

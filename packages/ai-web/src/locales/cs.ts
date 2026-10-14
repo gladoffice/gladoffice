@@ -7,14 +7,14 @@ export default {
   byokNote:
     'GladOffice nemá žádný server AI, účet ani kredity. Vybraného poskytovatele kontaktuje jen kliknutí na Odeslat, což může znamenat poplatky za jeho API.',
   provider: 'Poskytovatel',
-  customProvider: 'Vlastní kompatibilní s OpenAI',
+  customProvider: 'Vlastní (kompatibilní s OpenAI)',
   customBaseUrl: 'Základní URL vlastního API',
   modelId: 'ID modelu',
   modelPlaceholder: 'Použijte ID modelu od svého poskytovatele',
   apiKey: 'Klíč API',
   remember: 'Zapamatovat klíč v tomto prohlížeči',
   rememberNote:
-    'Nezaškrtnuto: jen v paměti, smaže se při zavření nebo obnovení stránky. Zaškrtnuto: uložen nešifrovaně v tomto profilu prohlížeče, dokud ho nezapomenete nebo nevymažete data webu. Skripty z tohoto původu a rozšíření prohlížeče k němu mohou mít přístup. Nikdy nepoužívejte sdílený klíč.',
+    'Nezaškrtnuto: jen v paměti, smaže se při zavření nebo obnovení stránky. Zaškrtnuto: uložen nešifrovaně v tomto profilu prohlížeče, dokud nezvolíte Zapomenout klíč nebo nevymažete data webu. Skripty na tomto webu a rozšíření prohlížeče k němu mohou mít přístup. Nikdy nepoužívejte sdílený klíč.',
   useSettings: 'Použít toto nastavení',
   forgetKey: 'Zapomenout klíč',
   askTitle: 'Zeptat se AI',

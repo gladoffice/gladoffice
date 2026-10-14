@@ -15,12 +15,12 @@ export default {
   'pdf.review-summary': {
     label: 'Ringkasan semakan',
     prompt:
-      'Ringkaskan masalah, soalan dan tindakan susulan dalam pilihan yang telah direkodkan. Jika tiada pilihan, baca PDF dan ulasan semakannya. Kekalkan PDF tanpa perubahan.',
+      'Ringkaskan masalah, soalan dan tindakan susulan dalam pilihan yang telah direkodkan. Jika tiada pilihan, baca PDF dan komen semakannya. Kekalkan PDF tanpa perubahan.',
   },
   'pdf.process-notes': {
-    label: 'Proses ulasan',
+    label: 'Proses komen',
     prompt:
-      'Baca ulasan semakan PDF dalam skop semasa dan cadangkan tindakan seterusnya. Minta persetujuan sebelum menerapkan perubahan dokumen yang tidak diminta oleh pengguna.',
+      'Baca komen semakan PDF dalam skop semasa dan cadangkan tindakan seterusnya. Minta persetujuan sebelum menerapkan perubahan dokumen yang tidak diminta oleh pengguna.',
   },
   'pdf.fill-form': {
     label: 'Isi borang',
@@ -42,8 +42,8 @@ export default {
       'Tingkatkan kejelasan teks terpilih yang telah direkodkan tanpa mereka-reka fakta atau mengubah maknanya. Terapkan penulisan semula hanya dalam pilihan yang telah direkodkan itu dengan alat penggantian pilihan. Jangan sesekali menyimpan atau mengeksport.',
   },
   'pdf.redact': {
-    label: 'Redaksi pilihan',
+    label: 'Padam pilihan',
     prompt:
-      'Terapkan redaksi yang benar-benar membuang kandungan hanya pada teks terpilih yang telah direkodkan dengan alat redaksi pilihan. Jangan lakukan redaksi pada kandungan lain. Jangan sesekali menyimpan atau mengeksport. Nyatakan bahawa operasi ini hanya boleh dibuat asal selagi masih merupakan suntingan terkini.',
+      'Padam kandungan sebenar hanya pada teks terpilih yang telah direkodkan dengan alat pemadaman kandungan pilihan. Jangan padam kandungan lain. Jangan sesekali menyimpan atau mengeksport. Nyatakan bahawa operasi ini hanya boleh dibuat asal selagi masih merupakan suntingan terkini.',
   },
 } satisfies AgentPanelPdfPresetStrings

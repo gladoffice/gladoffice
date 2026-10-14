@@ -24,6 +24,7 @@ import {
   fileKind,
   kindForFile,
   editorChoiceFor,
+  NEW_DECK,
   rememberEditor,
   supportedExtensions,
 } from '../file-kind'
@@ -49,6 +50,7 @@ import {
   saveFormatList,
 } from '../save-intent'
 import { BackgroundCaptureDeferred } from '../capture-state'
+import { keptStars, type RecentSort } from '../recent-order'
 import { captureEditor } from '../capture-editor'
 import { currentLang, t } from '../i18n/runtime.svelte'
 import { notify } from './notices.svelte'
@@ -72,7 +74,11 @@ interface SavedSession {
   active: string
 }
 
+let tabsOpened = 0
+
 export class Tab {
+  /** the order tabs were opened in, which the editor panels keep (moveTab) */
+  readonly seq = ++tabsOpened
   title = $state('')
   /** Raw: a proxy could not be posted to an editor frame. */
   file = $state.raw<OfficeFile | undefined>()
@@ -156,10 +162,19 @@ export class Tab {
 }
 
 export const workspace = $state<{ tabs: Tab[]; active: string }>({ tabs: [], active: 'home' })
-export const recent = $state<{ files: OfficeFile[]; loaded: boolean; unavailable: boolean }>({
+export const recent = $state<{
+  files: OfficeFile[]
+  loaded: boolean
+  unavailable: boolean
+  /** ids of starred files, which stay on top and survive Clear history */
+  starred: string[]
+  sort: RecentSort
+}>({
   files: [],
   loaded: false,
   unavailable: false,
+  starred: [],
+  sort: 'date',
 })
 /** Whether an AI provider is configured; editors hide all AI until it is. */
 export const ai = $state({ available: false })
@@ -184,6 +199,24 @@ let reloading = false
 export const findTab = (id: string) => workspace.tabs.find((tab) => tab.id === id)
 export const activeTab = () => findTab(workspace.active)
 export const hasUnsavedWork = () => workspace.tabs.some((tab) => tab.dirty)
+
+/**
+ * Move a tab to another place in the strip (docs/spec/shell.md, Tabs › Reordering). Only
+ * the strip and the session follow; the panels keep `panelOrder`, so no editor reloads.
+ */
+export function moveTab(tab: Tab, index: number): void {
+  const from = workspace.tabs.indexOf(tab)
+  const to = Math.max(0, Math.min(index, workspace.tabs.length - 1))
+  if (from < 0 || from === to) return
+  const tabs = [...workspace.tabs]
+  tabs.splice(from, 1)
+  tabs.splice(to, 0, tab)
+  workspace.tabs = tabs
+  scheduleSession()
+}
+
+/** The editor panels, in the order their tabs were opened: moving a frame reloads it. */
+export const panelOrder = (): Tab[] => [...workspace.tabs].sort((a, b) => a.seq - b.seq)
 
 export function broadcast(message: ShellToEditor): void {
   for (const tab of workspace.tabs) tab.send(message)
@@ -564,8 +597,13 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.template = template
-  tab.blank = blank
-  if (blank?.name && !saved) tab.title = blank.name
+  // a new deck, however it was started, is named as its tab (docs/spec/editors.md)
+  tab.blank =
+    blank ??
+    (kind === 'slides' && !file && !template
+      ? { ...NEW_DECK, name: t('untitled_slides') }
+      : undefined)
+  if (tab.blank?.name && !saved) tab.title = tab.blank.name
   // an opened file or a template has a real name; a blank document keeps "Untitled …"
   tab.named = (!!file || !!template) && !saved
   if (file && !saved)
@@ -952,10 +990,23 @@ export async function acceptDroppedFiles(files: File[]): Promise<void> {
   await refreshRecent()
 }
 
+let recentPrefsLoaded = false
 export async function refreshRecent(): Promise<void> {
   try {
-    recent.files = await platform.files.recent()
+    const files = await platform.files.recent()
+    if (!recentPrefsLoaded) {
+      recentPrefsLoaded = true
+      const [starred, sort] = await Promise.all([
+        platform.settings.get<string[]>('shell.starred', []),
+        platform.settings.get<RecentSort>('shell.recentSort', 'date'),
+      ])
+      recent.starred = starred
+      recent.sort = sort === 'name' ? 'name' : 'date'
+    }
+    recent.files = files
     recent.unavailable = false
+    const kept = keptStars(recent.starred, files)
+    if (kept.length !== recent.starred.length) await saveStars(kept)
   } catch (error) {
     recent.unavailable = true
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
@@ -969,8 +1020,8 @@ export async function refreshRecent(): Promise<void> {
  * every recent file except those an open tab shows, which reopen from them.
  */
 export async function clearRecent(): Promise<void> {
-  const open = new Set(workspace.tabs.map((tab) => tab.file?.id))
-  const ids = recent.files.map((file) => file.id).filter((id) => !open.has(id))
+  const keep = new Set([...workspace.tabs.map((tab) => tab.file?.id), ...recent.starred])
+  const ids = recent.files.map((file) => file.id).filter((id) => !keep.has(id))
   if (!ids.length) return
   const confirmed = await askConfirm({
     title: t('clearHistoryTitle'),
@@ -984,6 +1035,42 @@ export async function clearRecent(): Promise<void> {
     notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
   }
   await refreshRecent()
+}
+
+function saveStars(starred: string[]): Promise<void> {
+  recent.starred = starred
+  return platform.settings
+    .set('shell.starred', starred)
+    .catch((error) =>
+      notify(() => t('storageUnavailable', { error: messageForError(error) }), true),
+    )
+}
+
+/** Star a recent file, or take its star away (docs/spec/shell.md, Recent files). */
+export function toggleStar(file: OfficeFile): Promise<void> {
+  return saveStars(
+    recent.starred.includes(file.id)
+      ? recent.starred.filter((id) => id !== file.id)
+      : [...recent.starred, file.id],
+  )
+}
+
+/** Remove one file from Recent files, with the copy kept of it; the file itself stays. */
+export async function forgetRecent(file: OfficeFile): Promise<void> {
+  if (workspace.tabs.some((tab) => tab.file?.id === file.id)) return
+  try {
+    await platform.files.forget([file.id])
+  } catch (error) {
+    notify(() => t('storageUnavailable', { error: messageForError(error) }), true)
+  }
+  await refreshRecent()
+}
+
+export function setRecentSort(sort: RecentSort): void {
+  recent.sort = sort
+  void platform.settings.set('shell.recentSort', sort).catch(() => {
+    /* The order is a convenience; it is not worth a notice. */
+  })
 }
 
 /** Capture unsaved work before a reload the reader has confirmed. */

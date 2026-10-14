@@ -12,7 +12,7 @@ type MeasureItem = { id: string; kind: 'overflow' | 'wrapped' | 'offpage'; detai
 
 declare global {
   interface Window {
-    __renderPage: (t: Template, pageIndex: number) => Promise<void>
+    __renderPage: (t: Template, pageIndex: number, opts?: { roles?: boolean }) => Promise<void>
     __measure: () => MeasureItem[]
   }
 }
@@ -22,7 +22,7 @@ let current: Template | null = null
 let currentPage = 0
 let rendered: ReturnType<typeof mount> | null = null
 
-window.__renderPage = async (t, pageIndex) => {
+window.__renderPage = async (t, pageIndex, opts = {}) => {
   current = t
   currentPage = pageIndex
   // long web pages are taller than the template's first screen
@@ -57,7 +57,56 @@ window.__renderPage = async (t, pageIndex) => {
   }
   await document.fonts.ready
   await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)))
+  if (opts.roles) drawRoles(t.pages[pageIndex], t.width)
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+}
+
+/** a colour per kind of role, so a reviewer sees them at a glance */
+function roleColor(role: string): string {
+  if (role === 'title') return '#e0115f'
+  if (['subtitle', 'eyebrow', 'heading'].includes(role)) return '#ff8c00'
+  if (['body', 'list', 'quote', 'attribution'].includes(role)) return '#1e6fff'
+  if (['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr'].includes(role)) return '#10a050'
+  if (['collection', 'item', 'section'].includes(role)) return '#b000ff'
+  return '#00a0b0'
+}
+
+/** each element's role as a labelled outline over the page (tools/render.mjs --roles) */
+function drawRoles(page: Template['pages'][number], width: number) {
+  const overlay = document.createElement('div')
+  overlay.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:100000'
+  const label = Math.max(14, Math.round(width / 70))
+  const box = (x: number, y: number, w: number, h: number, text: string, color: string) => {
+    const div = document.createElement('div')
+    div.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;outline:${Math.max(2, label / 7)}px solid ${color};outline-offset:-1px`
+    const tag = document.createElement('span')
+    tag.textContent = text
+    tag.style.cssText = `position:absolute;left:0;top:0;font:700 ${label}px/1.1 sans-serif;color:#fff;background:${color};padding:1px 4px;white-space:nowrap`
+    div.append(tag)
+    overlay.append(div)
+  }
+  const visit = (els: Template['pages'][number]['elements'], ox: number, oy: number) => {
+    for (const el of els) {
+      if (el.role)
+        box(
+          ox + el.x,
+          oy + el.y,
+          el.width,
+          el.height,
+          el.section ? `${el.role}:${el.section}` : el.role,
+          roleColor(el.role),
+        )
+      if (el.type === 'group') visit(el.children, ox + el.x, oy + el.y)
+    }
+  }
+  visit(page.elements, 0, 0)
+  if (page.role) {
+    const tag = document.createElement('div')
+    tag.textContent = `page: ${page.role}`
+    tag.style.cssText = `position:absolute;right:0;bottom:0;font:700 ${label * 1.6}px/1.2 sans-serif;color:#fff;background:#000c;padding:4px 10px`
+    overlay.append(tag)
+  }
+  document.getElementById('artboard-page')!.append(overlay)
 }
 
 window.__measure = () => {

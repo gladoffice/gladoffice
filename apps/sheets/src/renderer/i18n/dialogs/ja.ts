@@ -3,14 +3,14 @@
 import type { zh } from './zh'
 
 export const ja = {
-  dlgAllowEditRangesTitle: '範囲の編集の許可',
+  dlgAllowEditRangesTitle: '範囲の編集を許可',
   dlgAllowEditRangesHint:
     'シート保護中もこれらの範囲は編集できます。保存時に書き込まれます。パスワードには対応していません。',
   dlgRangeName: 'タイトル',
   dlgRangeRef: '範囲',
   dlgRangeAdd: '追加',
   dlgRangeDelete: '削除',
-  dlgRangeNameTaken: '重複しない空でないタイトルを入力してください。',
+  dlgRangeNameTaken: '空でない、重複しないタイトルを入力してください。',
   dlgRangeRefInvalid: 'A1:B4のような範囲を入力してください。',
   dlgCancel: 'キャンセル',
   dlgOk: 'OK',
@@ -21,7 +21,7 @@ export const ja = {
   dlgGoalSeekByCell: '変化させるセル',
   dlgGoalSeekNote: '求解中は変化させるセルを繰り返し書き換えます。各ステップは元に戻せます。',
   dlgGoalSeekNeedNumber: '目標値は数値で入力してください。',
-  dlgGoalSeekFound: '解が見つかりました:セル= {value}(到達値{reached})。',
+  dlgGoalSeekFound: '解が見つかりました：変化させるセルの値は{value}です（到達値{reached}）。',
   dlgGoalSeekNotFound: '収束しませんでした。元の値に戻しました(最終到達値{reached})。',
   dlgGoalSeekSolve: '実行',
   dlgGoalSeekSolving: '計算中…',
@@ -35,8 +35,8 @@ export const ja = {
   dlgAdvFilterCondition1: '条件1',
   dlgAdvFilterCondition2: '条件2（省略可）',
   dlgAdvFilterValue: '値',
-  dlgAdvFilterAnd: 'AND',
-  dlgAdvFilterOr: 'OR',
+  dlgAdvFilterAnd: 'かつ',
+  dlgAdvFilterOr: 'または',
   dlgAdvFilterNote:
     '選択した列にユーザー設定の条件を適用し、条件を満たす行のみ表示します。条件2を空欄にすると条件1だけを使用します。',
   dlgAdvFilterNeedValue1: '条件1の値を入力してください。',
@@ -47,7 +47,7 @@ export const ja = {
   dlgAdvFilterOpLessThan: 'より小さい',
   dlgAdvFilterOpLessThanOrEqual: '以下',
 
-  dlgGoToTitle: 'ジャンプ（Go To）',
+  dlgGoToTitle: 'ジャンプ',
   dlgGoToRef: '参照先',
   dlgGoToRefPlaceholder: '例: A1、B2:D5、定義された名前',
   dlgGoToNameHint: 'ダブルクリックで{ref}へ移動',
@@ -132,7 +132,7 @@ export const ja = {
   dlgPivotTargetPlaceholder: '例: F1',
   dlgPivotTargetLocked: '編集時は出力範囲の左上セルは変わりません',
   dlgPivotNote:
-    'ピボットテーブルは実際のOOXML PivotTableとして生成され、保存後はExcel/WPSでそのまま認識・更新できます。',
+    'Excel/WPSで認識・更新できるOOXML形式のピボットテーブルを作成します。保存後に使用できます。',
   dlgPivotErrDupRowField: '行フィールドに同じフィールドを重複して選択することはできません。',
   dlgPivotErrDupColField: '列フィールドに同じフィールドを重複して選択することはできません。',
   dlgPivotErrRowColOverlap: '同じフィールドを行と列の両方に指定することはできません。',
@@ -182,7 +182,7 @@ export const ja = {
   dlgRecoReasonComparison: 'カテゴリごとの値の比較に適している',
   dlgRecoReasonManyPoints: 'データ点が多い場合は折れ線が見やすい',
   dlgRecoReasonLongLabels: 'ラベルが長い場合は横棒グラフが読みやすい',
-  dlgRecoReasonMixedScales: '系列の規模差が大きいため複合グラフが適している',
+  dlgRecoReasonMixedScales: '系列の値の規模が大きく異なるため、組み合わせグラフが適しています',
   dlgSymbolTitle: '記号と特殊文字',
   dlgSymbolCatCurrency: '通貨/一般',
   dlgSymbolCatMath: '数学',
@@ -341,7 +341,7 @@ export const ja = {
   dlgFnDescRoundup: '数値を0から遠ざける方向に切り上げます。',
   dlgFnDescRounddown: '数値を0に近づける方向に切り捨てます。',
   dlgFnDescAbs: '数値の絶対値を返します。',
-  dlgFnDescInt: '数値を最も近い整数に切り捨てます。',
+  dlgFnDescInt: '数値以下の最も近い整数に切り下げます。',
   dlgFnDescMod: '除算の剰余を返します。',
   dlgFnDescPower: '数値のべき乗を返します。',
   dlgFnDescSqrt: '正の平方根を返します。',

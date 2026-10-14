@@ -20,7 +20,7 @@ export const IMAGE_VIEWER_TITLES: Record<Lang, string> = {
   it: 'Visualizzatore immagini',
   pl: 'Podgląd obrazów',
   cs: 'Prohlížeč obrázků',
-  nl: 'Afbeeldingviewer',
+  nl: 'Afbeeldingsviewer',
   ms: 'Pemapar imej',
   he: 'מציג תמונות',
   hi: 'चित्र व्यूअर',

@@ -35,8 +35,8 @@ export const ar = {
   dlgAdvFilterCondition1: 'الشرط 1',
   dlgAdvFilterCondition2: 'الشرط 2 (اختياري)',
   dlgAdvFilterValue: 'القيمة',
-  dlgAdvFilterAnd: 'و (AND)',
-  dlgAdvFilterOr: 'أو (OR)',
+  dlgAdvFilterAnd: 'و',
+  dlgAdvFilterOr: 'أو',
   dlgAdvFilterNote:
     'يطبّق معايير مخصصة على العمود المحدد؛ تبقى الصفوف المطابقة فقط ظاهرة. اترك الشرط الثاني فارغًا لاستخدام الشرط الأول فقط.',
   dlgAdvFilterNeedValue1: 'أدخل قيمة للشرط 1.',
@@ -47,7 +47,7 @@ export const ar = {
   dlgAdvFilterOpLessThan: 'أصغر من',
   dlgAdvFilterOpLessThanOrEqual: 'أصغر من أو يساوي',
 
-  dlgGoToTitle: 'الانتقال إلى (Go To)',
+  dlgGoToTitle: 'الانتقال إلى',
   dlgGoToRef: 'المرجع',
   dlgGoToRefPlaceholder: 'مثل A1 أو B2:D5 أو اسم معرَّف',
   dlgGoToNameHint: 'انقر نقرًا مزدوجًا للانتقال إلى {ref}',
@@ -77,10 +77,10 @@ export const ar = {
   dlgHfNote:
     'يظهر أعلى كل صفحة مطبوعة/PDF وأسفلها. رموز الحقول: &P رقم الصفحة، &N عدد الصفحات، &D التاريخ، &T الوقت، &F اسم الملف، &A اسم الورقة؛ اكتب && لإدراج الحرف & نفسه. اترك الأقسام الستة كلها فارغة لمسح الرأس والتذييل.',
 
-  dlgPivotCreateTitle: 'إنشاء PivotTable',
-  dlgPivotEditTitle: 'تحرير PivotTable',
+  dlgPivotCreateTitle: 'إنشاء جدول محوري',
+  dlgPivotEditTitle: 'تحرير الجدول المحوري',
   dlgPivotNoFields:
-    'حدد أولاً نطاق البيانات المصدر (مع صف رؤوس، وصفَّين على الأقل) قبل فتح PivotTable.',
+    'حدد أولاً نطاق البيانات المصدر (مع صف رؤوس، وصفَّين على الأقل) قبل فتح مربع حوار الجدول المحوري.',
   dlgPivotSourceRange: 'النطاق المصدر',
   dlgPivotRowFields: 'الصفوف (الخارجي أولاً، قابلة لإعادة الترتيب)',
   dlgPivotColFields: 'الأعمدة (اختيارية، الخارجي أولاً، قابلة لإعادة الترتيب)',
@@ -127,11 +127,11 @@ export const ar = {
   dlgPivotBetweenTo: 'الحد الأعلى للنطاق',
   dlgPivotAddValue: '+ إضافة حقل قيم',
   dlgPivotAddCalc: '+ إضافة حقل محسوب',
-  dlgPivotTargetCell: 'خلية البداية الوجهة',
+  dlgPivotTargetCell: 'الخلية الوجهة',
   dlgPivotTargetPlaceholder: 'مثل F1',
   dlgPivotTargetLocked: 'تبقى الخلية العلوية اليسرى لمنطقة الإخراج ثابتة أثناء التحرير',
   dlgPivotNote:
-    'ينشئ PivotTable حقيقيًا بتنسيق OOXML يمكن لـ Excel/WPS التعرف عليه وتحديثه بعد الحفظ.',
+    'ينشئ جدولًا محوريًا حقيقيًا بتنسيق OOXML يمكن لـ Excel/WPS التعرف عليه وتحديثه بعد الحفظ.',
   dlgPivotErrDupRowField: 'لا يمكن أن تتضمن حقول الصفوف الحقل نفسه مرتين.',
   dlgPivotErrDupColField: 'لا يمكن أن تتضمن حقول الأعمدة الحقل نفسه مرتين.',
   dlgPivotErrRowColOverlap: 'لا يمكن أن يكون الحقل حقل صف وحقل عمود في آن واحد.',
@@ -146,19 +146,19 @@ export const ar = {
 
   dlgSlicerInsertTitle: 'إدراج مقسم طريقة عرض',
   dlgSlicerPickNote:
-    'اختر الحقل الخاص بمقسم طريقة العرض؛ يؤدي النقر على عناصره إلى تصفية PivotTable.',
+    'اختر الحقل الخاص بمقسم طريقة العرض؛ يؤدي النقر على عناصره إلى تصفية الجدول المحوري.',
   dlgSlicerAria: 'مقسم طريقة العرض {name}',
   dlgSlicerClear: 'مسح التصفية (تحديد الكل)',
   dlgSlicerRemove: 'إزالة مقسم طريقة العرض (استعادة كل العناصر)',
   dlgTimelineInsertTitle: 'إدراج مخطط زمني',
   dlgTimelinePickNote:
-    'اختر حقل تاريخ؛ يؤدي النقر على الأشهر (Shift+نقر لتوسيع النطاق) إلى تصفية PivotTable حسب نطاق التاريخ.',
+    'اختر حقل تاريخ؛ يؤدي النقر على الأشهر (Shift+نقر لتوسيع النطاق) إلى تصفية الجدول المحوري حسب نطاق التاريخ.',
   dlgTimelineAria: 'المخطط الزمني {name}',
   dlgTimelineClear: 'مسح التصفية (إظهار الكل)',
   dlgTimelineRemove: 'إزالة المخطط الزمني (استعادة كل العناصر)',
 
   dlgIconsTitle: 'الأيقونات',
-  dlgIconsSearch: 'البحث عن الأيقونات (بالإنجليزية)',
+  dlgIconsSearch: 'البحث عن الأيقونات',
   dlgIconsColor: 'لون الأيقونة',
   dlgIconsNoResults: 'لا توجد أيقونات مطابقة.',
 
@@ -182,7 +182,7 @@ export const ar = {
   dlgRecoReasonComparison: 'مناسب لمقارنة القيم بين الفئات',
   dlgRecoReasonManyPoints: 'النقاط الكثيرة تبقى مقروءة كخط',
   dlgRecoReasonLongLabels: 'التسميات الطويلة تناسب المخطط الشريطي',
-  dlgRecoReasonMixedScales: 'تختلف المقاييس كثيرًا — يناسبها مخطط مركب',
+  dlgRecoReasonMixedScales: 'تختلف مقاييس السلاسل كثيرًا — يناسبها مخطط مختلط',
   dlgSymbolTitle: 'إدراج رمز',
   dlgSymbolCatCurrency: 'العملات والشائعة',
   dlgSymbolCatMath: 'رياضيات',

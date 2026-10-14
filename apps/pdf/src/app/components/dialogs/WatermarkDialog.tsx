@@ -87,7 +87,7 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
                 data-testid="watermark-text"
               />
             </Field>
-            <div className="grid grid-cols-4 gap-2">
+            <div className="grid grid-cols-2 gap-2 min-[640px]:grid-cols-4">
               <Field label={t('dialogs.text.font')} className="col-span-2">
                 <SelectInput value={font} onChange={setFont} options={[...BASE14_OPTIONS]} />
               </Field>
@@ -109,7 +109,7 @@ export function WatermarkDialog({ onClose }: { onClose: () => void }) {
             </Field>
           </>
         )}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[640px]:grid-cols-3">
           <Field label={t('dialogs.watermark.opacity')}>
             <NumberInput value={opacity} min={1} max={100} onChange={setOpacity} />
           </Field>

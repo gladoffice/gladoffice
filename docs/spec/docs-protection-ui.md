@@ -18,8 +18,9 @@ sentinels until edited. Removing a modify password preserves read-only recommend
 Changing a password-protected restriction verifies the current password; changing
 only its mode retains the existing hash. Existing engine hashing and verification
 remain authoritative. The UI adds no encryption implementation or provider request.
-There is no password to open: the browser cannot write an encrypted DOCX, so the
-fields were removed (owner decision, 2026-10-12).
+There is no password to open in this dialog (owner decision, 2026-10-12): a
+document opened with a password keeps it on save, and setting, changing or removing
+one is not offered (docs-encrypted-files.md).
 
 Confirmation mismatches and incorrect unlock passwords block application and clear
 when the relevant fields change. Pending hashing locks the fields and prevents
@@ -33,9 +34,8 @@ The password prompt keeps its caller-owned value, error and busy state. Empty or
 busy submissions are ignored, including Enter. Composition Enter is ignored.
 Cancel continues in read-only mode for a modify password. Returned callback promises
 also lock the prompt; asynchronous unlocking remains guarded by the root against
-cancellation and document replacement. (The prompt for opening an encrypted document
-needed the Electron decrypt path and was deleted on 2026-10-11; the browser refuses
-encrypted files before mounting.) Password reveal preserves
+cancellation and document replacement. (The prompt for opening an encrypted document reuses
+this component before the editor mounts; see docs-encrypted-files.md.) Password reveal preserves
 the input focus and selection, ignores disabled controls and stays unavailable for
 sentinel values. Pending caret restoration is cancelled on disposal and never
 steals focus from another control.

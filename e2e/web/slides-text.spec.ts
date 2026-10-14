@@ -137,3 +137,27 @@ test('WordArt and Themes', async ({ page }) => {
   await frame.locator('[data-themes]').click()
   await expect(frame.locator('[data-theme="Ocean"]')).toHaveAttribute('aria-pressed', 'true')
 })
+
+test("a deck's size field shows points and its list is PowerPoint's sizes", async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  const box = await addHeading(page, frame, ['Sizes'])
+  await box.click()
+  const field = frame.locator('div:has(> button[aria-label="Decrease font size"]) input')
+  // from the list: 10.5 pt is 21 px of a deck
+  await frame.getByRole('button', { name: 'Font size', exact: true }).click()
+  const list = frame.locator('[data-font-size-list] [data-font-size]')
+  expect(await list.allTextContents()).toEqual(
+    '8 9 10 10.5 11 12 14 16 18 20 24 28 32 36 40 44 48 54 60 66 72 80 88 96'.split(' '),
+  )
+  await frame.locator('[data-font-size="10.5"]').click()
+  await expect(field).toHaveValue('10.5')
+  await expect.poll(() => fontSizeOf(box)).toBe(21)
+  // typed: points, to the nearest half point
+  await field.fill('18.2')
+  await field.press('Enter')
+  await expect(field).toHaveValue('18')
+  await expect.poll(() => fontSizeOf(box)).toBe(36)
+  // grow steps along the same list
+  await frame.getByRole('button', { name: 'Increase font size', exact: true }).click()
+  await expect(field).toHaveValue('20')
+})

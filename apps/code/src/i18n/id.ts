@@ -7,7 +7,7 @@ export default {
   find: 'Cari',
   syntax: 'Sintaks',
   plainText: 'Teks biasa',
-  position: 'Baris {line}, Kol {col}',
+  position: 'Brs {line}, Kol {col}',
   print: 'Cetak…',
   exportWord: 'Ekspor sebagai Word…',
   checkSpelling: 'Periksa ejaan',

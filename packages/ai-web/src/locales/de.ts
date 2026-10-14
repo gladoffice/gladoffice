@@ -14,9 +14,9 @@ export default {
   apiKey: 'API-Schlüssel',
   remember: 'Schlüssel in diesem Browser merken',
   rememberNote:
-    'Nicht aktiviert: nur im Arbeitsspeicher, gelöscht beim Schließen oder Neuladen der Seite. Aktiviert: unverschlüsselt in diesem Browserprofil gespeichert, bis Sie ihn vergessen oder die Websitedaten löschen. Skripte dieser Herkunft und Browsererweiterungen können darauf zugreifen. Verwenden Sie niemals einen geteilten Schlüssel.',
+    'Nicht aktiviert: nur im Arbeitsspeicher, gelöscht beim Schließen oder Neuladen der Seite. Aktiviert: unverschlüsselt in diesem Browserprofil gespeichert, bis Sie den Schlüssel oder die Websitedaten löschen. Skripte dieser Website und Browsererweiterungen können darauf zugreifen. Verwenden Sie niemals einen gemeinsam genutzten Schlüssel.',
   useSettings: 'Diese Einstellungen verwenden',
-  forgetKey: 'Schlüssel vergessen',
+  forgetKey: 'Schlüssel löschen',
   askTitle: 'KI fragen',
   storageUnavailable:
     'Der Browserspeicher ist nicht verfügbar. Schlüssel können, sofern erlaubt, weiterhin im Arbeitsspeicher verwendet werden.',
@@ -37,7 +37,7 @@ export default {
   help_gemini:
     'Direkte Anfragen gehen an generativelanguage.googleapis.com, mit dem Schlüssel in einem Header, nie in der URL. Google empfiehlt, Produktionsschlüssel serverseitig zu halten.',
   help_custom:
-    'Verwenden Sie einen vertrauenswürdigen Endpunkt. Er muss POST /chat/completions und OPTIONS-Preflight-Anfragen unterstützen, die Ihre Herkunft, Content-Type und Authorization erlauben. GladOffice kann CORS nicht umgehen. HTTP ist nur für localhost oder 127.0.0.1 erlaubt, abhängig von den Berechtigungen des Browsers für lokale Netzwerke.',
+    'Verwenden Sie einen vertrauenswürdigen Endpunkt. Er muss POST /chat/completions und OPTIONS-Preflight-Anfragen unterstützen und dabei die Herkunft dieser App sowie Content-Type und Authorization erlauben. GladOffice kann CORS nicht umgehen. HTTP ist nur für localhost oder 127.0.0.1 erlaubt, abhängig von den Berechtigungen des Browsers für lokale Netzwerke.',
   error_provider: 'Wählen Sie einen unterstützten KI-Anbieter.',
   error_key: 'Geben Sie Ihren eigenen API-Schlüssel ein.',
   error_model: 'Geben Sie eine Modell-ID Ihres Anbieters ein.',

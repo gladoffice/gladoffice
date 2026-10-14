@@ -18,9 +18,9 @@ import {
   journalShadowKeys,
   mergeFindMatches,
   planLazyFind,
-  scalarToText,
   type LazyCellMatch,
 } from '../src/renderer/lazy-find'
+import { scalarToText } from '../src/renderer/find-replace-session'
 import { ensureLazyRangeLoaded, readSheetRangeMapped } from '../src/renderer/univer-sync'
 import type { LazyWorkbookState } from '../src/renderer/univer-state'
 

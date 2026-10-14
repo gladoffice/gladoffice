@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
@@ -17,6 +18,7 @@
     categoryLabel = (id) => id,
     onUse,
     onClose,
+    actions,
   }: {
     meta: TemplateMeta
     template: Template | null
@@ -25,6 +27,8 @@
     categoryLabel?: (id: string) => string
     onUse: () => void
     onClose: () => void
+    /** the host's own controls under Use this template (the shell's Copy link) */
+    actions?: Snippet<[TemplateMeta]>
   } = $props()
 
   let page = $state(0)
@@ -187,6 +191,12 @@
         <p class="mt-2 text-center text-[11px] text-ink-400">
           {t('Opens as your own copy — the template stays untouched.')}
         </p>
+        {#if actions}
+          <!-- the host's keys stay its own: Enter on them is not Use this template -->
+          <div class="mt-3 flex justify-center" role="none" onkeydown={(e) => e.stopPropagation()}>
+            {@render actions(meta)}
+          </div>
+        {/if}
       </div>
     </div>
   </div>

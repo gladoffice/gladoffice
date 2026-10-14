@@ -120,7 +120,7 @@ export function SignDialog({
           </div>
           {id ? (
             <div className="flex items-center justify-between gap-2 text-[13px]">
-              <span data-testid="sign-id-label">
+              <span className="min-w-0 flex-1 break-words" data-testid="sign-id-label">
                 {idLabel}
                 {id.selfSigned && (
                   <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-800">
@@ -134,7 +134,7 @@ export function SignDialog({
             </div>
           ) : (
             <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button onClick={() => void pick()} testId="sign-pick-id">
                   {file ? file.name : t('dialogs.sign.chooseFile')}
                 </Button>
@@ -146,7 +146,7 @@ export function SignDialog({
                   disabled={!file}
                   data-testid="sign-id-password"
                   onKeyDown={(e) => e.key === 'Enter' && load()}
-                  className="flex-1"
+                  className="flex-1 basis-36"
                 />
                 <Button onClick={load} disabled={!file} testId="sign-load-id">
                   {t('dialogs.sign.load')}

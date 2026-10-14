@@ -2,11 +2,12 @@
   "app": {
     "untitled": "Bez názvu.pdf",
     "largeFile": "„{{name}}“ je velký soubor ({{size}} MB). Otevření a úpravy mohou být pomalé.",
-    "saveFailed": "Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené."
+    "saveFailed": "Soubor PDF se nepodařilo uložit. Vaše úpravy zůstávají otevřené.",
+    "signedSaveUndo": "Uloženo jako nová revize podepsaného PDF. Úpravy textu a obrázků provedené před uložením již nelze vrátit zpět."
   },
   "welcome": {
     "open": "Otevřít PDF",
-    "new": "Nový prázdný PDF",
+    "new": "Nové prázdné PDF",
     "dropHint": "nebo přetáhněte soubor PDF kamkoli do tohoto okna"
   },
   "file": {
@@ -30,7 +31,7 @@
     },
     "groups": {
       "tools": "Nástroje",
-      "zoom": "Zvětšení",
+      "zoom": "Přiblížení",
       "edit": "Úpravy",
       "sign": "Podpis",
       "create": "Vytvořit",
@@ -48,7 +49,7 @@
       "formData": "Data formuláře",
       "security": "Zabezpečení",
       "signatures": "Digitální podpisy",
-      "redaction": "Redakce",
+      "redaction": "Začernění",
       "pages": "Stránky",
       "decorate": "Záhlaví, zápatí a vodoznak",
       "navigation": "Navigace",
@@ -71,7 +72,7 @@
       "toWord": "Do Wordu",
       "highlight": "Zvýraznit",
       "note": "Poznámka",
-      "find": "Hledat"
+      "find": "Najít"
     },
     "convert": {
       "fromImages": "Z obrázků",
@@ -171,7 +172,7 @@
     "comments": "Komentáře",
     "properties": "Vlastnosti",
     "empty": "Zatím tu nic není",
-    "bookmarkDefault": "Strana {{page}}",
+    "bookmarkDefault": "Stránka {{page}}",
     "bookmarkAdd": "Přidat záložku pro aktuální stránku",
     "bookmarkRename": "Přejmenovat",
     "bookmarkSetTarget": "Odkazovat na aktuální stránku",
@@ -185,9 +186,9 @@
     "attachmentsEmpty": "Žádné připojené soubory."
   },
   "status": {
-    "page": "Strana",
+    "page": "Stránka",
     "of": "z",
-    "zoom": "Zvětšení",
+    "zoom": "Přiblížení",
     "modified": "Změněno",
     "working": "Zpracovává se…",
     "loadingTextFont": "Načítání písma textu…",
@@ -237,10 +238,10 @@
       "allPages": "Všechny stránky",
       "position": "Umístění",
       "atStart": "Na začátek",
-      "beforeCurrent": "Před stranu {{page}}",
-      "afterCurrent": "Za stranu {{page}}",
+      "beforeCurrent": "Před stránku {{page}}",
+      "afterCurrent": "Za stránku {{page}}",
       "atEnd": "Na konec",
-      "beforePage": "Před stranu",
+      "beforePage": "Před stránku",
       "submit": "Vložit"
     },
     "delete": {
@@ -261,8 +262,8 @@
     },
     "split": {
       "title": "Rozdělit dokument",
-      "every": "Každé",
-      "pages": "stran",
+      "every": "Počet stránek v části",
+      "pages": "str.",
       "ranges": "Vlastní rozsahy",
       "rangesLabel": "Rozsahy",
       "rangesHint": "Části oddělte středníky: 1-3; 4-6; 7-",
@@ -320,11 +321,11 @@
       "textLabel": "Text vodoznaku",
       "imageFile": "Soubor obrázku",
       "scale": "Šířka (% stránky)",
-      "opacity": "Průhlednost (%)",
+      "opacity": "Krytí (%)",
       "rotation": "Otočení (°)",
       "position": "Umístění",
       "center": "Střed",
-      "tile": "Dlaždice",
+      "tile": "Dlaždicově",
       "top": "Nahoře",
       "bottom": "Dole",
       "behind": "Umístit za obsah stránky"
@@ -342,7 +343,7 @@
       "web": "Otevřít webovou adresu",
       "url": "URL",
       "page": "Přejít na stránku v tomto dokumentu",
-      "pageNumber": "Strana",
+      "pageNumber": "Stránka",
       "submit": "Přidat odkaz"
     },
     "properties": {
@@ -395,14 +396,14 @@
       "done": "Zabezpečení bylo odebráno."
     },
     "applyRedactions": {
-      "title": "Použít redakci",
-      "body": "Bude použito označení redakce: {{count}}.",
-      "none": "Pro redakci není nic označeno. Nejprve použijte Označit text nebo Označit oblast.",
+      "title": "Použít začernění",
+      "body": "Počet oblastí, které budou začerněny: {{count}}.",
+      "none": "K začernění není nic označeno. Nejprve použijte Označit text nebo Označit oblast.",
       "warning": "Použitím se trvale odstraní označený obsah, dotčená pole formuláře a propojené komentáře. Soubor se přepíše a stávající digitální podpisy ztratí platnost.",
       "rasterize": "Dotčené stránky převést také na obrázky",
       "rasterizeHint": "Odstraní všechny textové a vektorové objekty na těchto stránkách, aby nebylo možné nic obnovit, na úkor prohledávatelného textu.",
       "submit": "Použít",
-      "done": "Použito redakcí: {{count}}."
+      "done": "Začerněno oblastí: {{count}}."
     },
     "createId": {
       "title": "Nové digitální ID",
@@ -421,7 +422,7 @@
       "title": "Podepsat dokument",
       "certifyTitle": "Certifikovat dokument",
       "digitalId": "Digitální ID",
-      "selfSigned": "vlastní podpis",
+      "selfSigned": "s vlastním podpisem",
       "change": "Změnit",
       "chooseFile": "Vybrat soubor .p12…",
       "idPassword": "Heslo ID",
@@ -512,7 +513,7 @@
         "document": "V tomto dokumentu",
         "listAll": "Zobrazit všechna písma v tomto zařízení",
         "unavailable": "V tomto zařízení není k dispozici",
-        "search": "Hledat mezi {{count}} písmy…",
+        "search": "Hledat písma ({{count}})…",
         "noMatch": "Žádná odpovídající písma"
       },
       "notEmbedded": "Písmo {{family}} se nepodařilo načíst z tohoto zařízení, proto se místo něj použije standardní písmo. Chcete-li je vložit, v seznamu písem zvolte „Zobrazit všechna písma v tomto zařízení“ a povolte přístup, nebo vyberte písmo GladOffice.",
@@ -532,7 +533,7 @@
     "case": {
       "upper": "VELKÁ PÍSMENA",
       "lower": "malá písmena",
-      "title": "Každé Slovo Velkým",
+      "title": "Každé Slovo Velkým Písmenem",
       "menu": "Změnit velikost písmen",
       "sentence": "Věty začínají velkým písmenem"
     },
@@ -572,7 +573,7 @@
       "type": "Typ",
       "text": "Text",
       "image": "Obrázek",
-      "page": "Strana",
+      "page": "Stránka",
       "font": "Písmo",
       "size": "Velikost",
       "subset": "Podmnožina písma",
@@ -614,7 +615,7 @@
     "fill": "Výplň",
     "noFill": "bez výplně",
     "width": "Šířka",
-    "opacity": "Průhlednost",
+    "opacity": "Krytí",
     "customStamp": "Vlastní razítko z obrázku…",
     "annotation": "Anotace"
   },
@@ -639,7 +640,7 @@
     "none": "Žádné shody",
     "prev": "Předchozí shoda",
     "next": "Další shoda",
-    "matchCase": "Rozlišovat velká a malá písmena",
+    "matchCase": "Rozlišovat velikost písmen",
     "wholeWord": "Celá slova"
   },
   "quickSign": {
@@ -662,7 +663,7 @@
     "signatureHint": "Přetažením umístíte prázdné pole podpisu; podepište jej přes Ochrana ▸ Podepsat.",
     "name": "Název",
     "tooltip": "Popisek",
-    "tooltipSigned": "Tento PDF je digitálně podepsaný. Změna popisku pole by zneplatnila jeho podpisy, proto popisek nebyl změněn.",
+    "tooltipSigned": "Toto PDF je digitálně podepsané. Změna popisku pole by zneplatnila jeho podpisy, proto popisek nebyl změněn.",
     "value": "Hodnota",
     "options": "Možnosti (jedna na řádek)",
     "exportValue": "Exportní hodnota",
@@ -670,7 +671,7 @@
     "required": "Povinné",
     "multiline": "Více řádků",
     "password": "Heslo",
-    "comb": "Hřebenové rozložení znaků",
+    "comb": "Znaky v samostatných políčkách",
     "multiselect": "Výběr více položek",
     "editable": "Upravitelné",
     "maxLen": "Maximální délka",
@@ -710,7 +711,7 @@
     },
     "xfa": {
       "title": "Formulář XFA",
-      "openMessage": "Tento PDF obsahuje formulář XFA. GladOffice podporuje pouze pole AcroForm; pole XFA se nemusí správně zobrazovat nebo nemusí správně fungovat.",
+      "openMessage": "Toto PDF obsahuje formulář XFA. GladOffice podporuje pouze pole AcroForm; pole XFA se nemusí správně zobrazovat nebo nemusí správně fungovat.",
       "saveTitle": "Uložit tento formulář XFA?",
       "saveMessage": "Uložením tohoto PDF může dojít ke ztrátě dat formuláře XFA. Před pokračováním si ponechte kopii původního souboru.",
       "continueSave": "Přesto uložit"
@@ -721,8 +722,8 @@
     "alreadyEncrypted": "Dokument je již chráněn. Chcete-li jej změnit, nejprve odeberte zabezpečení.",
     "signHint": "Přetažením vytvořte rámeček pro viditelný podpis nebo klikněte na stránku pro neviditelný.",
     "certifyHint": "Certifikovat dokument a omezit pozdější změny.",
-    "redactTextHint": "Přetažením přes text jej označíte pro redakci.",
-    "redactAreaHint": "Přetažením vytvořte rámeček a označte oblast pro redakci."
+    "redactTextHint": "Přetažením přes text jej označíte k začernění.",
+    "redactAreaHint": "Přetažením vytvořte rámeček a označte oblast k začernění."
   },
   "signatures": {
     "none": "Tento dokument neobsahuje žádné digitální podpisy.",
@@ -758,16 +759,16 @@
     "timestampHelp": "Nejprve importujte kořenový certifikát autority v části Ochrana → Důvěryhodné certifikáty. Na tento server HTTPS se odesílá pouze hash podpisu; server musí povolovat požadavky z prohlížeče.",
     "addValidationData": "Přidat soubory pro ověření…",
     "evidenceFiles": "souborů",
-    "validationHelp": "Volitelné certifikáty DER, seznamy CRL a odpovědi OCSP se vloží pro ověření offline. Panel podpisů uvádí, zda jsou důkazy úplné a ověřené.",
+    "validationHelp": "Volitelné certifikáty DER, seznamy CRL a odpovědi OCSP se vloží pro ověření offline. Panel podpisů uvádí, zda jsou podklady úplné a ověřené.",
     "verifying": "Ověřování podpisů…",
     "trustedChain": "Řetězec certifikátů je důvěryhodný",
     "untrustedChain": "Řetězec certifikátů není důvěryhodný",
     "trustedTimestamp": "Důvěryhodné časové razítko",
     "untrustedTimestamp": "Časové razítko je neplatné nebo nedůvěryhodné",
     "ltv": {
-      "verified": "Vložený důkaz o odvolání byl ověřen k důvěryhodnému časovému razítku",
+      "verified": "Vložené podklady o stavu odvolání certifikátu byly ověřeny k důvěryhodnému časovému razítku",
       "incomplete": "Vložená ověřovací data jsou neúplná nebo neověřená",
-      "absent": "Žádný vložený důkaz o odvolání"
+      "absent": "Žádné vložené podklady o stavu odvolání certifikátu"
     },
     "certificateUnreadable": "Tento soubor neobsahuje čitelný certifikát.",
     "certificateTooLarge": "Soubor certifikátu je větší než 2 MB.",
@@ -782,11 +783,11 @@
   },
   "compare": {
     "title": "Porovnat dokumenty",
-    "choose": "Vybrat druhý PDF…",
+    "choose": "Vybrat druhé PDF…",
     "password": "Heslo druhého PDF (je-li potřeba)",
     "run": "Porovnat",
     "summary": "Stránky s rozdíly: {{changed}} z {{total}}",
-    "page": "Strana",
+    "page": "Stránka",
     "view": "Zobrazení",
     "difference": "Rozdíly",
     "sideBySide": "Vedle sebe",
@@ -813,7 +814,7 @@
     "calibrate": "Kalibrovat měřítko",
     "calibrationHelp": "Klikněte na dva koncové body známé vzdálenosti, zadejte její skutečnou délku a poté ji použijte. Kalibrace platí pro měření v tomto dialogu.",
     "knownLength": "Známá délka",
-    "undoPoint": "Vrátit bod",
+    "undoPoint": "Vrátit přidání bodu",
     "clear": "Vymazat body",
     "save": "Uložit měření"
   },
@@ -822,8 +823,8 @@
     "help": "Vyberte až 100 souborů PDF (celkem 256 MB). Operace se na každé stránce provádějí ve zobrazeném pořadí. Čísla Bates pokračují napříč úspěšně zpracovanými soubory v pořadí seznamu. Původní soubory zůstanou beze změny; stáhněte si soubor ZIP s výsledky a zprávou.",
     "choose": "Vybrat soubory PDF…",
     "password": "Heslo PDF",
-    "moveUp": "Posunout nahoru",
-    "moveDown": "Posunout dolů",
+    "moveUp": "Přesunout nahoru",
+    "moveDown": "Přesunout dolů",
     "operations": "Operace v tomto pořadí",
     "rotate": "Otočit všechny stránky",
     "watermark": "Přidat textový vodoznak",
@@ -849,7 +850,7 @@
     "tooLarge": "Vstup HTML může mít nejvýše 5 MB"
   },
   "convert": {
-    "pageProgress": "Strana {{page}} z {{total}}",
+    "pageProgress": "Stránka {{page}} z {{total}}",
     "scannedNotice": "Většina stránek jsou naskenované obrázky, takže v novém souboru zůstanou obrázky. Nejprve spusťte OCR, abyste získali upravitelný text.",
     "noImages": "Nenalezeny žádné obrázky"
   },

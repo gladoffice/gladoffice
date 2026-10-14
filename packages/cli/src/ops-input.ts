@@ -37,11 +37,15 @@ export function readOpsStream(fd: number, source: string): string {
   return Buffer.concat(chunks, total).toString('utf-8')
 }
 
-/** `--ops <file>` or `--ops -` (stdin); returns the raw text and a label for error messages. */
-export function readOpsInput(args: ParsedArgs, ctx: PathContext): { text: string; source: string } {
-  const spec = flagString(args, 'ops')
+/** `--ops <file>` or `--ops -` (stdin), or another such flag; returns the raw text and a label for error messages. */
+export function readOpsInput(
+  args: ParsedArgs,
+  ctx: PathContext,
+  flag = 'ops',
+): { text: string; source: string } {
+  const spec = flagString(args, flag)
   if (!spec)
-    throw new CliError(EXIT.usage, 'missing --ops <file|->', undefined, {
+    throw new CliError(EXIT.usage, `missing --${flag} <file|->`, undefined, {
       reason: 'missing_argument',
     })
   if (spec === '-') return { text: readOpsStream(0, 'stdin'), source: 'stdin' }

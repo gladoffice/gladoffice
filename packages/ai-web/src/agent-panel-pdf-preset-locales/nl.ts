@@ -42,8 +42,8 @@ export default {
       'Maak de vastgelegde geselecteerde tekst duidelijker zonder feiten te verzinnen of de betekenis te veranderen. Pas de herschrijving alleen binnen die vastgelegde selectie toe met het hulpmiddel voor het vervangen van de selectie. Sla nooit op en exporteer nooit.',
   },
   'pdf.redact': {
-    label: 'Selectie redigeren',
+    label: 'Selectie weglakken',
     prompt:
-      'Pas echte redactie met verwijdering van de inhoud alleen toe op de vastgelegde geselecteerde tekst met het hulpmiddel voor het redigeren van de selectie. Redigeer geen andere inhoud. Sla nooit op en exporteer nooit. Meld dat deze bewerking alleen ongedaan kan worden gemaakt zolang dit de laatste bewerking is.',
+      'Verwijder de vastgelegde geselecteerde tekst definitief met het hulpmiddel voor het weglakken van de selectie. Lak geen andere inhoud weg. Sla nooit op en exporteer nooit. Meld dat deze bewerking alleen ongedaan kan worden gemaakt zolang dit de laatste bewerking is.',
   },
 } satisfies AgentPanelPdfPresetStrings

@@ -42,12 +42,12 @@ artboard); its compat column is the 2026-10-09 history of the deleted compatibil
 
 | Area                         | File                                 | Rows | present | better | missing | drop? | dropped | desktop-only | present without test |
 | ---------------------------- | ------------------------------------ | ---- | ------- | ------ | ------- | ----- | ------- | ------------ | -------------------- |
-| Docs                         | [docs.md](docs.md)                   | 328  | 305     | 5      | 1       | 4     | 4       | 9            | 2                    |
+| Docs                         | [docs.md](docs.md)                   | 328  | 308     | 5      | 0       | 4     | 4       | 7            | 2                    |
 | Sheets                       | [sheets.md](sheets.md)               | 201  | 189     | 1      | 0       | 3     | 8       | 0            | 13                   |
 | Slides                       | [slides.md](slides.md)               | 217  | 199     | 7      | 3       | 6     | 2       | 0            | 35                   |
 | PDF                          | [pdf.md](pdf.md)                     | 130  | 106     | 17     | 0       | 5     | 0       | 2            | 10                   |
 | Markdown and HTML (replaced) | [markdown-html.md](markdown-html.md) | 71   | 52      | 5      | 3       | 11    | 0       | 0            | 7                    |
-| Shell, Home and Design       | [shell-design.md](shell-design.md)   | 136  | 77      | 18     | 9       | 20    | 0       | 12           | 1                    |
+| Shell, Home and Design       | [shell-design.md](shell-design.md)   | 136  | 86      | 18     | 0       | 20    | 0       | 12           | 1                    |
 
 The audit's 2026-10-09 counts were: Docs 8 missing, Sheets 0, Slides 4 (compat) and 139
 `todo-8b`, PDF 28, Markdown and HTML 37, Shell, Home and Design 11. The Slides `todo-8b` rows

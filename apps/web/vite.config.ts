@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { svelte } from '@sveltejs/vite-plugin-svelte'
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { builtinModules, createRequire } from 'node:module'
 import {
@@ -20,6 +21,7 @@ import { findSourceChunk, hasLazyProvenance } from './config/chunk-graph'
 import { precomputedCjkRegex } from './config/cjk-regex'
 import { headersForPath, parseStaticHeaders } from './config/static-headers'
 import { allowTemplateImages, templateSiteBase, writeTemplateSite } from './config/template-site'
+import { html2docxExtractor } from './config/html2docx-extractor'
 import { serviceWorkerSource } from './config/service-worker'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
@@ -28,6 +30,7 @@ import { gladofficePdf, pdfResolve } from '../pdf/vite.gladoffice'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
+const CFB_NO_FS = '\0gladoffice-cfb-no-fs'
 const appRoot = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(appRoot, '../..')
 const outDir = resolve(repoRoot, 'dist')
@@ -36,6 +39,24 @@ const templateSiteDir = resolve(repoRoot, 'dist-tmpl')
 const templatesUrl = process.env.GLADOFFICE_TEMPLATES_URL
   ? templateSiteBase(process.env.GLADOFFICE_TEMPLATES_URL)
   : undefined
+// The version the shell shows (docs/spec/shell.md, About): the release, and the commit
+// when the build runs in a git checkout.
+function buildVersion(): string {
+  const { version } = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8')) as {
+    version: string
+  }
+  try {
+    const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: repoRoot,
+      stdio: ['ignore', 'pipe', 'ignore'],
+    })
+      .toString()
+      .trim()
+    return commit ? `${version} (${commit})` : version
+  } catch {
+    return version
+  }
+}
 // Islands load from apps/<kind>/src/web/index.ts; page editors from their package entry.
 const editorSources: Record<string, string> = {
   docs: '/apps/docs/src/web/index.ts',
@@ -107,6 +128,10 @@ function webBoundary(): Plugin {
       // The dev server instead pre-bundles the bare import (optimizeDeps below):
       // an absolute path skips that step and serves CommonJS without exports.
       if (source === 'buffer') return serving ? null : browserBuffer
+      // cfb (the compound-file reader behind encrypted Word files) touches `fs` only
+      // when given a file path; the browser passes bytes, so `fs` is an empty module.
+      if (source === 'fs' && importer && /[\\/]node_modules[\\/]cfb[\\/]/.test(importer))
+        return CFB_NO_FS
       if (
         builtins.has(source) ||
         source === 'electron' ||
@@ -118,6 +143,9 @@ function webBoundary(): Plugin {
         )
       }
       return null
+    },
+    load(id) {
+      return id === CFB_NO_FS ? 'export default {}' : null
     },
     moduleParsed(info) {
       if (
@@ -522,6 +550,7 @@ export default defineConfig({
     ...gladofficePdf(),
     webBoundary(),
     precomputedCjkRegex(),
+    html2docxExtractor(),
     staticOutput(),
     productionPreviewHeaders(),
     retireServiceWorkerInDev(),
@@ -539,6 +568,7 @@ export default defineConfig({
   },
   define: {
     'import.meta.env.GLADOFFICE_TEMPLATES_URL': JSON.stringify(templatesUrl ?? ''),
+    'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion()),
   },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: { include: ['buffer'] },
@@ -551,7 +581,12 @@ export default defineConfig({
     sourcemap: false,
     manifest: true,
     rollupOptions: {
-      input: { home: resolve(appRoot, 'index.html'), editor: resolve(appRoot, 'editor.html') },
+      input: {
+        home: resolve(appRoot, 'index.html'),
+        editor: resolve(appRoot, 'editor.html'),
+        // Code & Text's HTML → Word (src/html2docx-host.ts)
+        html2docx: resolve(appRoot, 'html2docx.html'),
+      },
     },
   },
   server: { host: '127.0.0.1', port: 4173, strictPort: true, fs: { allow: [repoRoot] } },

@@ -150,6 +150,38 @@ describe('grouping', () => {
   })
 })
 
+describe('roles (template-semantics.md)', () => {
+  it('copy, paste, duplicate, group and ungroup keep roles', () => {
+    const title = createText({ text: 'Title', role: 'title' })
+    const name = createText({ x: 0, y: 200, text: 'Ada', role: 'name' })
+    const frame = createShape({ x: 300, y: 200 })
+    store().addElements([title, name, frame])
+    store().select([title.id])
+    store().copySelection()
+    store().paste()
+    const pasted = findElement(store().doc.pages[0], store().selection[0])!
+    expect(pasted.id).not.toBe(title.id)
+    expect(pasted.role).toBe('title')
+    store().duplicateSelection()
+    expect(findElement(store().doc.pages[0], store().selection[0])!.role).toBe('title')
+
+    // a new group has no role; its members keep theirs
+    store().select([name.id, frame.id])
+    store().groupSelection()
+    const gid = store().selection[0]
+    const group = findElement(store().doc.pages[0], gid) as GroupElement
+    expect(group.role).toBeUndefined()
+    expect(group.children.map((c) => c.role)).toEqual(['name', undefined])
+    // ungrouping an item drops the item's role; its children keep theirs
+    store().updateElements([gid], { role: 'item' })
+    store().ungroupSelection()
+    const page = store().doc.pages[0]
+    expect(findElement(page, gid)).toBeUndefined()
+    expect(findElement(page, name.id)!.role).toBe('name')
+    expect(page.elements.some((e) => e.role === 'item')).toBe(false)
+  })
+})
+
 describe('alignment & ordering', () => {
   it('aligns a single element to the page', () => {
     const el = createShape({ x: 10, y: 10, width: 100, height: 100 })

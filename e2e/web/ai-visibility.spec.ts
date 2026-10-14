@@ -46,7 +46,8 @@ async function configureFakeProvider(page: Page): Promise<void> {
 const editors: { kind: IslandKind; open: (page: Page) => Promise<unknown>; dock?: true }[] = [
   { kind: 'docs', open: (page) => newDocument(page, 'New Doc') },
   { kind: 'sheets', open: (page) => newDocument(page, 'New Sheet') },
-  // Slides' AI is the shell's agent dock (agent-editors.spec.ts), not a control in its frame
+  // Slides' AI: the shell's agent dock (agent-editors.spec.ts) and, in its frame, Check
+  // spelling and Translate slide on the page toolbar
   { kind: 'slides', open: (page) => newDocument(page, 'New Slides'), dock: true },
 ]
 const newDocument = (page: Page, action: string) =>
@@ -61,10 +62,9 @@ for (const item of editors) {
     await expect(page.locator('#agent-dock-button')).toBeHidden()
     await configureFakeProvider(page)
     if (item.dock) await expect(page.locator('#agent-dock-button')).toBeVisible()
-    else
-      await expect
-        .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
-        .toBeGreaterThan(0)
+    await expect
+      .poll(() => visibleAiLabels(frame).then((labels) => labels.length))
+      .toBeGreaterThan(0)
   })
 }
 

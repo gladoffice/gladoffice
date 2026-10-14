@@ -25,8 +25,8 @@ export default {
   queue: 'Auswahlwarteschlange',
   useSelection: '{name} verwenden',
   removeSelection: 'Auswahl {name} aus der Warteschlange entfernen',
-  presets: 'Vorgeschlagene Prompts',
-  restorePrompt: 'Letzten Prompt verwenden',
+  presets: 'Vorgeschlagene Anweisungen',
+  restorePrompt: 'Letzte Anweisung verwenden',
   changes: 'Änderungen',
   changeCount: 'Änderungen: {count}',
   undoRun: 'Durchlauf rückgängig machen',
@@ -42,7 +42,7 @@ export default {
   providerUnauthorized:
     'Der Anbieter hat den API-Schlüssel abgelehnt. Prüfen Sie den Schlüssel und seine Berechtigungen in den KI-Einstellungen.',
   providerRateLimited:
-    'Das Ratenlimit oder Kontingent des Anbieters wurde erreicht. Warten Sie einen Moment oder prüfen Sie Ihren Tarif und versuchen Sie es dann erneut.',
+    'Das Anfragelimit oder Kontingent des Anbieters wurde erreicht. Warten Sie einen Moment oder prüfen Sie Ihren Tarif und versuchen Sie es dann erneut.',
   providerUnreachable:
     'Der Anbieter ist nicht erreichbar. Prüfen Sie Ihre Verbindung. Ein benutzerdefinierter Endpunkt muss Anfragen von dieser App zulassen (CORS).',
   providerError:

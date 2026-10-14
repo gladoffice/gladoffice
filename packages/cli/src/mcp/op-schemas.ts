@@ -7,6 +7,7 @@ import {
   schemaVariant,
   shortDescription,
 } from '../../../platform/src/op-catalog'
+import { WRITE_CONTENT_INPUT } from '../../../artboard/src/agent/content'
 import { loadCatalog } from '../commands/guide'
 import type { JsonSchema, OpCatalog, OpEntry } from '../op-catalog'
 
@@ -277,6 +278,7 @@ export type TypedKey =
   | 'text-ops'
   | 'cells'
   | 'xlsx-data'
+  | 'content-pages'
   | 'object'
 
 export type TypedSchemas = Record<TypedKey, JsonSchema>
@@ -295,6 +297,7 @@ export async function loadTypedSchemas(): Promise<TypedSchemas> {
     'text-ops': opsSchemaFromCatalog(text!),
     cells: cellsSchema(),
     'xlsx-data': xlsxDataSchema(),
+    'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,
     object: { type: 'object' },
   }
 }

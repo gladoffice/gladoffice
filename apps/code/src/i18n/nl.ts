@@ -2,7 +2,7 @@
 import type { CodeStrings } from '../strings'
 
 export default {
-  wrap: 'Regels laten teruglopen',
+  wrap: 'Regelterugloop',
   preview: 'Voorbeeld',
   find: 'Zoeken',
   syntax: 'Syntaxis',

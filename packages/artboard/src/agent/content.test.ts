@@ -1,0 +1,324 @@
+// SPDX-License-Identifier: Apache-2.0
+// Content first (docs/spec/ai.md, Content first and template tools): slides written by
+// role and laid out with a template.
+import { describe, expect, it } from 'vitest'
+import { pageContent } from '../keep/content'
+import {
+  contentDeck,
+  parseContent,
+  roleQuestions,
+  ruleRole,
+  slideRoles,
+  writeContent,
+  type ContentSlide,
+} from './content'
+import {
+  H,
+  W,
+  halfEmMeasurer,
+  posterTemplate,
+  rolesTemplate,
+  siteTemplate,
+  textsOf,
+} from './test-deck'
+
+const SIZE = { width: W, height: H }
+
+const slides: ContentSlide[] = [
+  { role: 'title', title: 'Solar for every roof', subtitle: 'Seed round, 2026' },
+  {
+    title: 'Why now',
+    bullets: ['Panel prices fell 80%', 'Net metering in 30 states', 'Installers are idle'],
+  },
+  {
+    role: 'stats',
+    title: 'Traction',
+    stats: [
+      { value: '1,200', label: 'roofs' },
+      { value: '$3.1M', label: 'revenue' },
+      { value: '42%', label: 'margin' },
+    ],
+  },
+  { title: 'Thank you', body: 'hello@sunroof.example', notes: 'Pause for questions' },
+]
+
+describe('content first', () => {
+  it('content slides carry their roles in reading order', () => {
+    const parsed = parseContent({ pages: slides })
+    expect(parsed.ok).toBe(true)
+    const deck = contentDeck(
+      parsed.ok ? parsed.slides : [],
+      ['title', 'content', 'stats', 'closing'],
+      SIZE,
+    )
+    expect(deck.pages.map((p) => p.role)).toEqual(['title', 'content', 'stats', 'closing'])
+    const stats = pageContent(deck.pages[2]!, SIZE, 2, 4)
+    expect(stats.ownRole).toBe(true)
+    // flat, in order: each stat before its label is not needed; stats then labels by row
+    expect(stats.items.map((i) => `${i.role}:${i.kind === 'text' ? i.text : ''}`)).toEqual([
+      'title:Traction',
+      'stat:1,200',
+      'stat:$3.1M',
+      'stat:42%',
+      'stat-label:roofs',
+      'stat-label:revenue',
+      'stat-label:margin',
+    ])
+    const bullets = pageContent(deck.pages[1]!, SIZE, 1, 4).items.find((i) => i.role === 'list')
+    expect(bullets?.kind === 'text' && bullets.list?.style).toBe('bullet')
+    expect(bullets?.kind === 'text' && bullets.paragraphs.length).toBe(3)
+    expect(deck.pages[3]!.notes).toBe('Pause for questions')
+  })
+
+  it('a deck generated from a topic is content applied to a template', () => {
+    const template = rolesTemplate('sunrise', 'Sunrise', '#ff7a00')
+    const parsed = parseContent({ pages: slides })
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    const roles = slideRoles(parsed.slides)
+    const result = writeContent(parsed.slides, roles, SIZE, template, halfEmMeasurer)
+    expect(result.chosen).toEqual([0, 1, 2, 3])
+    const [title, why, traction, closing] = result.pages
+    // the template's design: its decoration and fonts
+    expect(title!.elements.some((e) => e.type === 'shape' && e.fill === '#ff7a00')).toBe(true)
+    expect(textsOf(title!).map((t) => t.text)).toEqual(['Solar for every roof', 'Seed round, 2026'])
+    expect(textsOf(title!)[0]!.fontFamily).toBe('Fraunces')
+    // the content: no sample text survives
+    expect(textsOf(why!).map((t) => t.text)).toEqual([
+      'Why now',
+      'Panel prices fell 80%\nNet metering in 30 states\nInstallers are idle',
+    ])
+    expect(textsOf(traction!).map((t) => t.text)).toEqual([
+      'Traction',
+      '1,200',
+      'roofs',
+      '$3.1M',
+      'revenue',
+      '42%',
+      'margin',
+    ])
+    expect(textsOf(closing!).map((t) => t.text)).toEqual(['Thank you', 'hello@sunroof.example'])
+    expect(closing!.notes).toBe('Pause for questions')
+    expect(result.moved).toBe(0)
+  })
+
+  it('a slide without a role gets one by the rules', () => {
+    const parsed = parseContent({
+      pages: [
+        { title: 'Cover', subtitle: 'Sub' },
+        { title: 'Part two', subtitle: 'Where we go next' },
+        { quote: 'Stay hungry', attribution: 'S. Brand' },
+        { title: 'Numbers', stats: [{ value: '3', label: 'cities' }] },
+        { title: 'Team', people: [{ name: 'Ada', title: 'CTO' }] },
+        { title: 'Plan', body: 'A long explanation of the plan.' },
+        { title: 'Questions?' },
+      ],
+    })
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    const n = parsed.slides.length
+    expect(parsed.slides.map((s, i) => ruleRole(s, i, n))).toEqual([
+      'title',
+      'section',
+      'quote',
+      'stats',
+      'team',
+      'content',
+      'closing',
+    ])
+    // only slides without a valid role are asked about
+    const asked = roleQuestions([{ title: 'A', role: 'stats' }, { title: 'B' }])
+    expect(Object.keys(asked)).toEqual(['slide1'])
+    expect(Object.keys(asked.slide1!.criteria)).toContain('agenda')
+  })
+
+  it('content that is not slides is rejected with messages', () => {
+    expect(parseContent({ pages: [] }).ok).toBe(false)
+    const bad = parseContent({ pages: [{ title: 3, stats: [{ label: 'x' }] }, 'x'] })
+    expect(bad.ok).toBe(false)
+    expect(!bad.ok && bad.errors).toEqual([
+      'page 0: title must be a string',
+      'page 0: stats[0].value must be a string',
+      'page 1: must be an object',
+    ])
+    // an unknown page role is dropped, to be decided
+    const odd = parseContent({ pages: [{ title: 'x', role: 'hero' }] })
+    expect(odd.ok && odd.slides[0]!.role).toBeUndefined()
+  })
+})
+
+describe('content first for designs, websites and apps', () => {
+  const site = siteTemplate('bakery-site', 'Bakery', '#0b6e4f')
+  const sitePages = [
+    {
+      brand: 'Bright',
+      nav: ['Home', 'Prices', 'Contact'],
+      title: 'Bright Bakery',
+      subtitle: 'Bread baked at dawn',
+      cta: 'Order now',
+      items: [
+        { heading: 'Rye', body: 'Dark and sour' },
+        { heading: 'Spelt', body: 'Nutty' },
+        { heading: 'Sourdough', body: 'Classic' },
+      ],
+      footer: '© Bright Bakery',
+    },
+    {
+      title: 'Prices',
+      items: [
+        { heading: 'Loaf', price: '$5', body: 'One a day' },
+        { heading: 'Box', price: '$20', body: 'Five a week' },
+      ],
+    },
+    { title: 'Visit us', body: 'Open every day from seven.', contact: 'hello@bright.example' },
+  ]
+
+  it('a website generated from a topic is content applied to a website template', () => {
+    const parsed = parseContent({ pages: sitePages }, 'site')
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    const roles = slideRoles(parsed.slides, {}, 'site')
+    expect(roles).toEqual(['home', 'pricing', 'contact'])
+    const size = { width: 1440, height: 900 }
+    const result = writeContent(parsed.slides, roles, size, site, halfEmMeasurer, 'site')
+    expect(result.chosen).toEqual([0, 1, 2])
+    expect(result.added).toBe(0)
+    const texts = result.pages.map((p) => textsOf(p).map((t) => t.text))
+    // the brand, links and footer of the first page repeat on the others
+    const nav = ['Bright', 'Home', 'Prices', 'Contact']
+    expect(texts[0]).toEqual([
+      ...nav,
+      'Bright Bakery',
+      'Bread baked at dawn',
+      'Order now',
+      'Rye',
+      'Dark and sour',
+      'Spelt',
+      'Nutty',
+      'Sourdough',
+      'Classic',
+      '© Bright Bakery',
+    ])
+    expect(texts[1]).toEqual([
+      ...nav,
+      'Prices',
+      'Loaf',
+      '$5',
+      'One a day',
+      'Box',
+      '$20',
+      'Five a week',
+      '© Bright Bakery',
+    ])
+    expect(texts[2]).toEqual([
+      ...nav,
+      'Visit us',
+      'Open every day from seven.',
+      'hello@bright.example',
+      '© Bright Bakery',
+    ])
+    // long pages keep the template's heights
+    expect(result.pages.map((p) => p.height)).toEqual([2000, 1800, 1600])
+  })
+
+  it('a site page without a role gets one by the rules', () => {
+    const parsed = parseContent(
+      {
+        pages: [
+          ...sitePages,
+          { title: 'Our team', people: [{ name: 'Ada', title: 'Baker' }] },
+          { title: 'What we bake', items: [{ heading: 'Rye' }, { heading: 'Spelt' }] },
+          { title: 'A note', body: 'Closed on holidays.', role: 'hero' },
+        ],
+      },
+      'site',
+    )
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    expect(slideRoles(parsed.slides, {}, 'site')).toEqual([
+      'home',
+      'pricing',
+      'contact',
+      'about',
+      'services',
+      'other',
+    ])
+    // an app's screens
+    expect(
+      slideRoles(
+        [
+          { title: 'Today' },
+          { title: 'Orders', items: [{ heading: 'A' }] },
+          { title: 'Order', body: 'x' },
+          { title: 'Hi' },
+        ],
+        {},
+        'app',
+      ),
+    ).toEqual(['home', 'list', 'detail', 'other'])
+    // a deck's role is no site role: dropped, to be decided
+    const stats = parseContent({ pages: [{ title: 'A', role: 'stats' }] }, 'site')
+    if (!stats.ok) throw new Error(stats.errors.join())
+    expect(stats.slides[0]!.role).toBeUndefined()
+    const asked = roleQuestions(stats.slides, 'site')
+    expect(Object.keys(asked)).toEqual(['page0'])
+    expect(Object.keys(asked.page0!.criteria)).toContain('pricing')
+    // a design's pages have no role and nothing to decide
+    const design = parseContent({ pages: [{ title: 'Jazz night', role: 'title' }] }, 'design')
+    expect(design.ok && design.slides[0]!.role).toBeUndefined()
+    expect(slideRoles([{ title: 'Jazz night' }], {}, 'design')).toEqual([undefined])
+    expect(roleQuestions([{ title: 'Jazz night' }], 'design')).toEqual({})
+  })
+
+  it("a design's content goes into a design template with its overflow on a new page", () => {
+    const poster = posterTemplate('jazz-poster', 'Jazz', '#aa3300')
+    const parsed = parseContent(
+      {
+        pages: [
+          {
+            eyebrow: 'Live music',
+            title: 'Jazz night',
+            date: 'Fri 12 June',
+            location: 'Harbour Hall',
+            body: 'Standards with the Harbour Trio.',
+            cta: 'Get tickets',
+            bullets: ['Doors at seven', 'Bar open late'],
+          },
+        ],
+      },
+      'design',
+    )
+    if (!parsed.ok) throw new Error(parsed.errors.join())
+    const size = { width: 1080, height: 1350 }
+    const roles = slideRoles(parsed.slides, {}, 'design')
+    const result = writeContent(parsed.slides, roles, size, poster, halfEmMeasurer, 'design')
+    expect(result.pages).toHaveLength(2)
+    expect(result.added).toBe(1)
+    expect(textsOf(result.pages[0]!).map((t) => t.text)).toEqual([
+      'Live music',
+      'Jazz night',
+      'Fri 12 June',
+      'Harbour Hall',
+      'Standards with the Harbour Trio.',
+      'Get tickets',
+    ])
+    expect(textsOf(result.pages[1]!).map((t) => t.text)).toEqual(['Doors at seven\nBar open late'])
+    expect(result.pages[0]!.role).toBeUndefined()
+  })
+
+  it('without a template the pages scale to the document and a website page grows', () => {
+    const items = Array.from({ length: 12 }, (_, i) => ({
+      heading: `Feature ${i}`,
+      body: 'x'.repeat(400),
+    }))
+    const app = contentDeck([{ title: 'Orders' }], ['list'], { width: 390, height: 844 }, 'app')
+    const title = textsOf(app.pages[0]!)[0]!
+    expect(title.fontSize).toBeLessThan(64)
+    expect(title.x + title.width).toBeLessThanOrEqual(390)
+    const web = contentDeck(
+      [{ title: 'Long', items }],
+      ['home'],
+      { width: 1440, height: 900 },
+      'site',
+    )
+    const p = web.pages[0]!
+    const bottom = Math.max(...textsOf(p).map((t) => t.y + t.height))
+    expect(p.height).toBeGreaterThanOrEqual(bottom)
+  })
+})

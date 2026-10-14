@@ -60,6 +60,28 @@ describe('Code & Text editor', () => {
     handle.dispose()
   })
 
+  it('a new document is named from its first heading until it is saved', async () => {
+    const ctx = context()
+    const host = document.body.appendChild(document.createElement('div'))
+    const handle = await mountEditor(host, ctx)
+    const editor = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
+    expect((await handle.save()).name).toBe('Untitled.txt')
+    editor.dispatch({ changes: { from: 0, insert: '# Trip plan\n\nDay one' } })
+    flushSync()
+    expect((await handle.save()).name).toBe('Trip plan.md')
+    // the preview turns on for the Markdown it now is
+    expect(host.querySelector('.code-preview')).not.toBeNull()
+    editor.dispatch({ changes: { from: 2, to: 6, insert: 'Road' } })
+    flushSync()
+    expect((await handle.save()).name).toBe('Road plan.md')
+    // saved under a name of the user's choosing: that name stays
+    handle.saved?.({ ...(await handle.save()), name: 'mine.md' })
+    editor.dispatch({ changes: { from: 0, to: 11, insert: '# Other' } })
+    flushSync()
+    expect((await handle.save()).name).toBe('mine.md')
+    handle.dispose()
+  })
+
   it('refuses binary files', async () => {
     const host = document.body.appendChild(document.createElement('div'))
     await expect(

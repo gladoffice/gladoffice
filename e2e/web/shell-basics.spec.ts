@@ -150,3 +150,77 @@ test('Clear history asks first, then empties the recent files', async ({ page },
   await expect(page.locator('.recent-files li')).toHaveCount(0)
   await expect(clear).toHaveCount(0)
 })
+
+const tabTitles = (page: Page) => page.locator('.tab .tab-title').allTextContents()
+
+test('dragging a tab reorders the strip and keeps every editor mounted', async ({
+  page,
+}, testInfo) => {
+  const paths = ['one.txt', 'two.txt'].map((name) => testInfo.outputPath(name))
+  for (const path of paths) await writeFile(path, path)
+  await pickFiles(page, paths)
+  await page.getByRole('button', { name: 'GladOffice home' }).click()
+  await page.getByRole('button', { name: 'New Doc', exact: true }).click()
+  await editor(page, 'docs')
+  await expect(page.locator('.tab')).toHaveCount(3)
+  // mark the Docs frame: a reload would lose the mark
+  const frame = page.locator('iframe[data-editor-kind="docs"]')
+  await frame.evaluate((element: HTMLIFrameElement) => {
+    ;(element.contentWindow as Window & { mark?: number }).mark = 42
+  })
+  expect(await tabTitles(page)).toEqual(['one.txt', 'two.txt', 'Untitled document'])
+  const first = await page.locator('.tab').first().boundingBox()
+  const last = await page.locator('.tab').last().boundingBox()
+  await page.mouse.move(first!.x + 20, first!.y + first!.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(first!.x + 40, first!.y + first!.height / 2, { steps: 4 })
+  await page.mouse.move(last!.x + last!.width - 10, last!.y + last!.height / 2, { steps: 12 })
+  await page.mouse.up()
+  expect(await tabTitles(page)).toEqual(['two.txt', 'Untitled document', 'one.txt'])
+  // the drag was not a click: the Docs tab is still in front
+  await expect(page.locator('.tab[aria-selected="true"] .tab-title')).toHaveText(
+    'Untitled document',
+  )
+  expect(
+    await frame.evaluate(
+      (element: HTMLIFrameElement) => (element.contentWindow as Window & { mark?: number }).mark,
+    ),
+  ).toBe(42)
+})
+
+test('Ctrl+Shift+Arrow moves the focused tab and the order survives a reload', async ({
+  page,
+}, testInfo) => {
+  const paths = ['first.txt', 'second.txt', 'third.txt'].map((name) => testInfo.outputPath(name))
+  for (const path of paths) await writeFile(path, path)
+  await pickFiles(page, paths)
+  await expect(page.locator('.tab')).toHaveCount(3)
+  await page.locator('.tab').first().focus()
+  await page.keyboard.press('Control+Shift+ArrowRight')
+  expect(await tabTitles(page)).toEqual(['second.txt', 'first.txt', 'third.txt'])
+  await expect(page.locator('.tab', { hasText: 'first.txt' })).toBeFocused()
+  await expect(page.getByRole('status').filter({ hasText: 'first.txt: tab 2 of 3' })).toHaveCount(1)
+  await page.keyboard.press('Control+Shift+End')
+  expect(await tabTitles(page)).toEqual(['second.txt', 'third.txt', 'first.txt'])
+  await page.waitForTimeout(500)
+  await page.reload()
+  await expect(page.locator('.tab')).toHaveCount(3)
+  expect(await tabTitles(page)).toEqual(['second.txt', 'third.txt', 'first.txt'])
+})
+
+test('About GladOffice shows the version', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'GladOffice home' })).toHaveAttribute(
+    'title',
+    /^GladOffice \d+\.\d+\.\d+/,
+  )
+  await page.keyboard.press('Control+k')
+  await page.keyboard.type('About')
+  await page.keyboard.press('Enter')
+  const about = page.getByRole('dialog', { name: 'About GladOffice' })
+  await expect(about).toBeVisible()
+  await expect(about.locator('#about-version')).toHaveText(/^Version \d+\.\d+\.\d+/)
+  await expect(about.getByRole('link', { name: 'Third-party notices' })).toHaveAttribute(
+    'href',
+    'licenses/THIRD-PARTY-NOTICES.txt',
+  )
+})

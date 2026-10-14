@@ -100,6 +100,13 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         }
       : {}),
     getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
+    // create_document opens its output as a new unsaved tab (docs/spec/docs-shared-agent.md)
+    ...(context.openNew
+      ? {
+          openNew: (...args: Parameters<NonNullable<EditorContext['openNew']>>) =>
+            context.openNew!(...args),
+        }
+      : {}),
   })
   const queue = createDocsAgentQueue({
     editor: controller.editor,

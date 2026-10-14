@@ -4,12 +4,12 @@ import type { AgentPanelSheetsPresetStrings } from '../agent-panel-sheets-preset
 
 export default {
   'sheets.check': {
-    label: 'Verificação IA',
+    label: 'Verificar com IA',
     prompt:
       'Verifique esta planilha em busca de problemas: 1) erros de fórmula (#REF!, #DIV/0!, etc.), intervalos que não cobrem todos os dados, colunas faltando nas linhas de total; 2) números e texto misturados na mesma coluna, formatos de data inconsistentes, valores discrepantes evidentes e linhas duplicadas; 3) totais que não batem com o detalhamento, colunas de percentuais que não somam 100%. Liste os problemas encontrados e sugira correções',
   },
   'sheets.analyze': {
-    label: 'Análise IA',
+    label: 'Analisar com IA',
     prompt:
       'Analise os dados desta planilha e resuma as principais descobertas, tendências e anomalias',
   },

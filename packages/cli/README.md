@@ -31,7 +31,7 @@ gladoffice info report.docx
 gladoffice convert scan.pdf --to docx                       # pdf→docx/pptx/xlsx, csv/xls/xlsb/ods→xlsx, md→docx/html, docx→md/html, xlsx→csv
 gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
-gladoffice convert notes.md --to docx|html
+gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
@@ -60,6 +60,9 @@ gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --
 gladoffice design read launch.gladoffice [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
 gladoffice design apply launch.gladoffice --ops ops.json [--dry-run] [--out copy.gladoffice]
 gladoffice design check launch.gladoffice --json                   # the template validator CI runs
+gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
+gladoffice design apply-template deck.gladoffice --template <id> [--sample-content]   # keeps the content (a template of its kind)
+gladoffice design write deck.gladoffice --content slides.json [--template <id>]       # pages by role, laid out with a template
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -166,7 +169,9 @@ cell lists, specs and Markdown are passed inline. The `ops`, `cells` and
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
 `…/slides`, `…/design`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
-(`src/mcp/deck.ts`).
+(`src/mcp/deck.ts`). `template_search`, `apply_template` and `write_content`
+are the template tools: write a presentation as content by role and lay it out
+with a template from the catalogue (`docs/spec/ai.md`).
 
 `gladoffice mcp --http <port> [--host <addr>] [--token <secret>]` serves the same
 tools over Streamable HTTP for clients on other machines: `PUT /files/<name>`
@@ -218,7 +223,12 @@ into `dist/gladoffice.cjs` and copies the runtime assets beside it: `pdfium.wasm
 the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`, the skill, the design
 validator's catalog (`design-catalog.json`), the licenses and
 `THIRD-PARTY-LICENSES.txt`. jsdom (needed for Word and Markdown) is the only
-runtime dependency. `GLADOFFICE_PDFIUM_WASM` and `GLADOFFICE_XLSX_WASM` point at
+runtime dependency. Mermaid and WaveDrom fences in Markdown become pictures in Word
+(SVG with a PNG fallback): Mermaid needs a browser's text layout and the PNG a canvas, so
+they are drawn by `dist/diagram-page.js` in a local Chrome, Chromium or Edge, started
+headless over its DevTools pipe with every request sent to a dead proxy (`CHROME_PATH`
+picks the browser). Without one they stay code blocks and the result carries the
+`diagrams_kept_as_code` warning. `GLADOFFICE_PDFIUM_WASM` and `GLADOFFICE_XLSX_WASM` point at
 other engine binaries; `GLADOFFICE_OCR_HELPER` at a native OCR helper built from
 `packages/pdf2docx/ocr-helper` for scanned PDFs.
 

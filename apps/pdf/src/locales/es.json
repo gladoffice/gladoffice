@@ -2,12 +2,13 @@
   "app": {
     "untitled": "Sin título.pdf",
     "largeFile": "\"{{name}}\" es un archivo grande ({{size}} MB). Abrirlo y editarlo puede ser lento.",
-    "saveFailed": "No se pudo guardar el PDF. Sus ediciones siguen abiertas."
+    "saveFailed": "No se pudo guardar el PDF. Tus cambios siguen abiertos.",
+    "signedSaveUndo": "Guardado como una nueva revisión del PDF firmado. Ya no se pueden deshacer las ediciones de texto e imágenes realizadas antes de guardar."
   },
   "welcome": {
     "open": "Abrir PDF",
     "new": "Nuevo PDF en blanco",
-    "dropHint": "o suelte un PDF en cualquier parte de esta ventana"
+    "dropHint": "o suelta un PDF en cualquier parte de esta ventana"
   },
   "file": {
     "print": "Imprimir…",
@@ -64,7 +65,7 @@
       "fitPage": "Ajustar a la página",
       "actualSize": "Tamaño real",
       "edit": "Editar",
-      "editHint": "Edite texto e imágenes directamente",
+      "editHint": "Edita texto e imágenes directamente",
       "typeText": "Escribir texto",
       "quickSign": "QuickSign",
       "combine": "Combinar",
@@ -175,10 +176,10 @@
     "bookmarkAdd": "Agregar marcador para la página actual",
     "bookmarkRename": "Cambiar nombre",
     "bookmarkSetTarget": "Apuntar a la página actual",
-    "bookmarkIndent": "Aumentar sangría (convertir en hijo del marcador anterior)",
+    "bookmarkIndent": "Aumentar sangría (anidar bajo el marcador anterior)",
     "bookmarkOutdent": "Disminuir sangría",
     "bookmarkDelete": "Eliminar",
-    "bookmarksEmpty": "No hay marcadores. Agregue uno para la página actual con +.",
+    "bookmarksEmpty": "No hay marcadores. Agrega uno para la página actual con +.",
     "attachmentAdd": "Adjuntar archivos…",
     "attachmentSave": "Guardar adjunto",
     "attachmentDelete": "Quitar adjunto",
@@ -197,19 +198,19 @@
   "dialogs": {
     "password": {
       "title": "Se requiere contraseña",
-      "body": "\"{{name}}\" está protegido. Escriba la contraseña para abrirlo.",
-      "wrong": "La contraseña es incorrecta. Inténtelo de nuevo.",
+      "body": "\"{{name}}\" está protegido. Escribe la contraseña para abrirlo.",
+      "wrong": "La contraseña es incorrecta. Inténtalo de nuevo.",
       "label": "Contraseña",
       "open": "Abrir"
     },
     "error": {
-      "fontDownload": "No se pudo cargar la fuente china/japonesa. No se aplicó la edición. Conéctese a Internet e inténtelo de nuevo.",
+      "fontDownload": "No se pudo cargar la fuente china/japonesa. No se aplicó la edición. Conéctate a Internet e inténtalo de nuevo.",
       "fontCoverage": "La fuente no incluye todos estos caracteres. No se aplicó la edición.",
       "title": "Algo salió mal",
       "invalidFile": "\"{{name}}\" no es un archivo PDF válido.",
       "unsupportedSecurity": "\"{{name}}\" usa un controlador de seguridad que no es compatible.",
-      "outOfMemory": "\"{{name}}\" es demasiado grande para abrirse con la memoria disponible. Cierre otras pestañas e inténtelo de nuevo.",
-      "unexpected": "No se pudo completar la operación. Inténtelo de nuevo."
+      "outOfMemory": "\"{{name}}\" es demasiado grande para abrirse con la memoria disponible. Cierra otras pestañas e inténtalo de nuevo.",
+      "unexpected": "No se pudo completar la operación. Inténtalo de nuevo."
     },
     "scope": {
       "title": "Páginas",
@@ -265,7 +266,7 @@
       "pages": "página(s)",
       "ranges": "Intervalos personalizados",
       "rangesLabel": "Intervalos",
-      "rangesHint": "Separe las partes con punto y coma: 1-3; 4-6; 7-",
+      "rangesHint": "Separa las partes con punto y coma: 1-3; 4-6; 7-",
       "zipNote": "Las partes se guardan juntas en un archivo ZIP.",
       "submit": "Dividir…"
     },
@@ -365,9 +366,9 @@
     },
     "protect": {
       "title": "Protección con contraseña",
-      "body": "Cifre el documento con AES-256.",
+      "body": "Cifra el documento con AES-256.",
       "userPassword": "Contraseña para abrir",
-      "userHint": "Déjela vacía para permitir abrir el documento sin contraseña.",
+      "userHint": "Déjala vacía para permitir abrir el documento sin contraseña.",
       "confirm": "Confirmar contraseña",
       "mismatch": "Las contraseñas no coinciden.",
       "ownerPassword": "Contraseña de permisos",
@@ -388,8 +389,8 @@
     },
     "removeSecurity": {
       "title": "Quitar seguridad",
-      "body": "Quite la contraseña y las restricciones de permisos de este documento.",
-      "needOwner": "Escriba la contraseña de permisos (de propietario) para quitar la seguridad.",
+      "body": "Quita la contraseña y las restricciones de permisos de este documento.",
+      "needOwner": "Escribe la contraseña de permisos (de propietario) para quitar la seguridad.",
       "ownerPassword": "Contraseña de permisos",
       "submit": "Quitar seguridad",
       "done": "Se quitó la seguridad."
@@ -397,16 +398,16 @@
     "applyRedactions": {
       "title": "Aplicar censuras",
       "body": "Se aplicarán {{count}} marca(s) de censura.",
-      "none": "No hay nada marcado para censurar. Use primero Marcar texto o Marcar área.",
+      "none": "No hay nada marcado para censurar. Usa primero Marcar texto o Marcar área.",
       "warning": "Al aplicar, se eliminan de forma permanente el contenido marcado, los campos de formulario afectados y los comentarios vinculados. Se reescribe el archivo y se invalidan las firmas digitales existentes.",
       "rasterize": "Convertir también las páginas afectadas en imágenes",
-      "rasterizeHint": "Elimina todos los objetos de texto y vectoriales de esas páginas para que no se pueda recuperar nada, a costa de perder el texto con capacidad de búsqueda.",
+      "rasterizeHint": "Elimina todos los objetos de texto y vectoriales de esas páginas para impedir su recuperación. El texto dejará de ser buscable.",
       "submit": "Aplicar",
       "done": "Se aplicaron {{count}} censura(s)."
     },
     "createId": {
       "title": "Nuevo ID digital",
-      "body": "Cree un certificado autofirmado y guárdelo como archivo .p12.",
+      "body": "Crea un certificado autofirmado y guárdalo como archivo .p12.",
       "name": "Nombre",
       "email": "Correo electrónico",
       "organization": "Organización",
@@ -427,8 +428,8 @@
       "idPassword": "Contraseña del ID",
       "load": "Cargar",
       "createNew": "Crear un nuevo ID digital…",
-      "visible": "Se dibujará una firma visible en el cuadro que arrastró.",
-      "invisible": "La firma será invisible. Para colocar una visible, use la herramienta Firmar y arrastre un cuadro en la página.",
+      "visible": "Se dibujará una firma visible en el cuadro que arrastraste.",
+      "invisible": "La firma será invisible. Para colocar una visible, usa la herramienta Firmar y arrastra un cuadro en la página.",
       "reason": "Motivo (opcional)",
       "location": "Ubicación (opcional)",
       "certify": "Certificar el documento (solo la primera firma)",
@@ -473,7 +474,7 @@
       "hint": "Las páginas se procesan como imágenes y se envían al cuadro de diálogo de impresión del sistema.",
       "submit": "Imprimir…",
       "permissionDenied": "Este documento no permite imprimir.",
-      "highQualityDenied": "Este documento solo permite imprimir a 150 DPI o menos."
+      "highQualityDenied": "Este documento solo permite imprimir a 150 ppp o menos."
     }
   },
   "common": {
@@ -515,7 +516,7 @@
         "search": "Buscar entre {{count}} fuentes…",
         "noMatch": "Ninguna fuente coincide"
       },
-      "notEmbedded": "No se pudo leer {{family}} desde este dispositivo, por lo que se usa una fuente estándar en su lugar. Para incrustarla, elija «Mostrar todas las fuentes de este dispositivo» en la lista de fuentes y permita el acceso, o elija una fuente de GladOffice.",
+      "notEmbedded": "No se pudo leer {{family}} desde este dispositivo, por lo que se usa una fuente estándar en su lugar. Para incrustarla, elige «Mostrar todas las fuentes de este dispositivo» en la lista de fuentes y permite el acceso, o elige una fuente de GladOffice.",
       "restrictedLicense": "La licencia de {{family}} no permite incrustarla en un PDF, por lo que se usa una fuente estándar en su lugar."
     },
     "align": {
@@ -556,7 +557,7 @@
       "alignRight": "Alinear bordes derechos",
       "align": "Alinear",
       "alignTop": "Alinear bordes superiores",
-      "alignMiddle": "Alinear medios",
+      "alignMiddle": "Centrar verticalmente",
       "alignBottom": "Alinear bordes inferiores",
       "distributeH": "Distribuir horizontalmente",
       "distributeV": "Distribuir verticalmente"
@@ -567,7 +568,7 @@
       "delete": "Eliminar"
     },
     "properties": {
-      "nothing": "Seleccione texto o una imagen en la página para ver sus propiedades.",
+      "nothing": "Selecciona texto o una imagen en la página para ver sus propiedades.",
       "many": "{{count}} objetos seleccionados",
       "type": "Tipo",
       "text": "Texto",
@@ -589,7 +590,7 @@
       "stamp": "Sello"
     },
     "run": {
-      "lockedTitle": "Bloqueado: desbloquee para editar"
+      "lockedTitle": "Bloqueado: desbloquea para editar"
     }
   },
   "layout": {
@@ -606,7 +607,7 @@
       "extract": "Extraer…",
       "delete": "Eliminar"
     },
-    "linkHint": "Arrastre un rectángulo en la página y luego elija a dónde debe llevar."
+    "linkHint": "Arrastra un rectángulo en la página y luego elige a dónde debe llevar."
   },
   "review": {
     "highlightColor": "Color",
@@ -620,18 +621,18 @@
   },
   "comments": {
     "count": "{{count}} comentario(s)",
-    "empty": "Aún no hay comentarios. Use las herramientas de Revisar para agregar resaltados, notas y formas.",
+    "empty": "Aún no hay comentarios. Usa las herramientas de Revisar para agregar resaltados, notas y formas.",
     "anonymous": "Anónimo",
     "noText": "(sin texto)",
     "reply": "Responder",
-    "replyPlaceholder": "Escriba una respuesta…",
+    "replyPlaceholder": "Escribe una respuesta…",
     "delete": "Eliminar",
     "author": "Autor",
     "contents": "Comentario",
     "marginLabel": "Comentarios de la página",
     "edit": "Editar comentario",
-    "saveFailed": "No se pudo guardar el comentario. Su borrador sigue aquí.",
-    "unnamedThread": "Este comentario importado no tiene un ID persistente. Puede leerlo aquí."
+    "saveFailed": "No se pudo guardar el comentario. Tu borrador sigue aquí.",
+    "unnamedThread": "Este comentario importado no tiene un ID persistente. Puedes leerlo aquí."
   },
   "find": {
     "placeholder": "Buscar en el documento…",
@@ -639,16 +640,16 @@
     "none": "Sin coincidencias",
     "prev": "Coincidencia anterior",
     "next": "Coincidencia siguiente",
-    "matchCase": "Coincidir mayúsculas y minúsculas",
+    "matchCase": "Distinguir mayúsculas y minúsculas",
     "wholeWord": "Palabra completa"
   },
   "quickSign": {
     "title": "QuickSign",
-    "hint": "Cree una firma y luego haga clic en la página donde debe colocarse.",
+    "hint": "Crea una firma y luego haz clic en la página donde debe colocarse.",
     "draw": "Dibujar",
     "type": "Escribir",
     "image": "Imagen",
-    "typeLabel": "Su nombre",
+    "typeLabel": "Tu nombre",
     "preview": "Vista previa de la firma",
     "clear": "Borrar",
     "saved": "Firmas guardadas",
@@ -659,10 +660,10 @@
     "visualHint": "Esto coloca una marca visual en el campo. No firma digitalmente el PDF."
   },
   "forms": {
-    "signatureHint": "Arrastre para colocar un campo de firma vacío; fírmelo con Proteger ▸ Firmar.",
+    "signatureHint": "Arrastra para colocar un campo de firma vacío; fírmalo con Proteger ▸ Firmar.",
     "name": "Nombre",
-    "tooltip": "Información sobre herramientas",
-    "tooltipSigned": "Este PDF está firmado digitalmente. Cambiar la información sobre herramientas de un campo invalidaría sus firmas, por lo que no se cambió.",
+    "tooltip": "Texto de ayuda",
+    "tooltipSigned": "Este PDF está firmado digitalmente. Cambiar el texto de ayuda de un campo invalidaría sus firmas, por lo que no se cambió.",
     "value": "Valor",
     "options": "Opciones (una por línea)",
     "exportValue": "Valor de exportación",
@@ -670,7 +671,7 @@
     "required": "Obligatorio",
     "multiline": "Varias líneas",
     "password": "Contraseña",
-    "comb": "Peine de caracteres",
+    "comb": "Casillas para cada carácter",
     "multiselect": "Selección múltiple",
     "editable": "Editable",
     "maxLen": "Longitud máxima",
@@ -688,19 +689,19 @@
       "check": "Marca de verificación",
       "cross": "Marca de cruz",
       "complete": "Todos los campos obligatorios están completos.",
-      "missing_one": "Complete {{count}} campo obligatorio.",
-      "missing_other": "Complete {{count}} campos obligatorios.",
-      "missing_zero": "Complete {{count}} campos obligatorios.",
-      "missing_two": "Complete {{count}} campos obligatorios.",
-      "missing_few": "Complete {{count}} campos obligatorios.",
-      "missing_many": "Complete {{count}} campos obligatorios.",
-      "rejected": "No se aceptó el valor del campo. Corríjalo antes de terminar.",
+      "missing_one": "Completa {{count}} campo obligatorio.",
+      "missing_other": "Completa {{count}} campos obligatorios.",
+      "missing_zero": "Completa {{count}} campos obligatorios.",
+      "missing_two": "Completa {{count}} campos obligatorios.",
+      "missing_few": "Completa {{count}} campos obligatorios.",
+      "missing_many": "Completa {{count}} campos obligatorios.",
+      "rejected": "No se aceptó el valor del campo. Corrígelo antes de terminar.",
       "unavailable": "No se puede rellenar este formulario en este momento."
     },
     "scripts": {
-      "hint": "Ejecute los scripts de cálculo y validación de este formulario. Se ejecutan en un entorno aislado con límites de tiempo y memoria, y solo mientras esta opción esté activada.",
+      "hint": "Ejecuta los scripts de cálculo y validación de este formulario. Se ejecutan en un entorno aislado con límites de tiempo y memoria, y solo mientras esta opción esté activada.",
       "none": "Este documento no tiene scripts de cálculo ni de validación.",
-      "available": "Este formulario tiene scripts de cálculo o validación. Active Formularios ▸ Ejecutar scripts para usarlos.",
+      "available": "Este formulario tiene scripts de cálculo o validación. Activa Formularios ▸ Ejecutar scripts para usarlos.",
       "invalidTitle": "Valor no válido",
       "invalidValue": "El script de validación del formulario rechazó este valor.",
       "rangeBoth": "El valor debe estar entre {{min}} y {{max}}.",
@@ -712,17 +713,17 @@
       "title": "Formulario XFA",
       "openMessage": "Este PDF contiene un formulario XFA. GladOffice solo admite campos AcroForm; es posible que los campos XFA no se muestren o funcionen correctamente.",
       "saveTitle": "¿Guardar este formulario XFA?",
-      "saveMessage": "Guardar este PDF puede causar la pérdida de datos del formulario XFA. Conserve una copia del archivo original antes de continuar.",
+      "saveMessage": "Guardar este PDF puede causar la pérdida de datos del formulario XFA. Conserva una copia del archivo original antes de continuar.",
       "continueSave": "Guardar de todos modos"
     }
   },
   "protect": {
     "metadataRemoved": "Se quitaron los metadatos del documento.",
-    "alreadyEncrypted": "El documento ya está protegido. Quite primero la seguridad para cambiarla.",
-    "signHint": "Arrastre un cuadro para una firma visible o haga clic en la página para una invisible.",
-    "certifyHint": "Certifique el documento y restrinja los cambios posteriores.",
-    "redactTextHint": "Arrastre sobre el texto para marcarlo para censurar.",
-    "redactAreaHint": "Arrastre un cuadro para marcar un área para censurar."
+    "alreadyEncrypted": "El documento ya está protegido. Quita primero la seguridad para cambiarla.",
+    "signHint": "Arrastra un cuadro para una firma visible o haz clic en la página para una invisible.",
+    "certifyHint": "Certifica el documento y restringe los cambios posteriores.",
+    "redactTextHint": "Arrastra sobre el texto para marcarlo para censurar.",
+    "redactAreaHint": "Arrastra un cuadro para marcar un área para censurar."
   },
   "signatures": {
     "none": "Este documento no tiene firmas digitales.",
@@ -749,13 +750,13 @@
       "3": "Se permite rellenar formularios, firmar y anotar."
     },
     "trustStore": "Certificados de confianza",
-    "trustHelp": "Importe certificados de una fuente de confianza. Compruebe la huella digital SHA-256 antes de agregarlos. Estas decisiones de confianza se quedan en este dispositivo.",
+    "trustHelp": "Importa certificados de una fuente de confianza. Comprueba la huella digital SHA-256 antes de agregarlos. Estas decisiones de confianza se quedan en este dispositivo.",
     "expires": "Caduca el {{date}}",
     "importCertificates": "Elegir certificados…",
     "trustSelected": "Confiar en los certificados seleccionados",
     "addTimestamp": "Agregar una marca de tiempo de confianza",
     "timestampServer": "Servidor de marca de tiempo",
-    "timestampHelp": "Primero importe el certificado raíz de la autoridad en Proteger → Certificados de confianza. Solo se envía el hash de la firma a este servidor HTTPS; el servidor debe permitir solicitudes del navegador.",
+    "timestampHelp": "Primero importa el certificado raíz de la autoridad en Proteger → Certificados de confianza. Solo se envía el hash de la firma a este servidor HTTPS; el servidor debe permitir solicitudes del navegador.",
     "addValidationData": "Agregar archivos de validación…",
     "evidenceFiles": "archivos",
     "validationHelp": "Los certificados DER, las CRL y las respuestas OCSP opcionales se incrustan para la verificación sin conexión. El panel de firmas indica si las pruebas están completas y verificadas.",
@@ -809,9 +810,9 @@
     "area": "Área",
     "unit": "Unidad",
     "scale": "Escala 1 :",
-    "help": "Haga clic en dos extremos para la distancia, o en las esquinas de un polígono cerrado para el perímetro y el área. Los resultados se guardan como anotaciones con una etiqueta independiente; editar la forma más tarde no recalcula el valor.",
+    "help": "Haz clic en dos extremos para la distancia, o en las esquinas de un polígono cerrado para el perímetro y el área. Los resultados se guardan como anotaciones con una etiqueta independiente; editar la forma más tarde no recalcula el valor.",
     "calibrate": "Calibrar escala",
-    "calibrationHelp": "Haga clic en los dos extremos de una distancia conocida, escriba su longitud real y luego aplique. La calibración se comparte entre las mediciones de este cuadro de diálogo.",
+    "calibrationHelp": "Haz clic en los dos extremos de una distancia conocida, escribe su longitud real y luego aplica. La calibración se comparte entre las mediciones de este cuadro de diálogo.",
     "knownLength": "Longitud conocida",
     "undoPoint": "Deshacer punto",
     "clear": "Borrar puntos",
@@ -819,7 +820,7 @@
   },
   "batch": {
     "title": "Procesamiento por lotes",
-    "help": "Elija hasta 100 PDF (256 MB en total). Las operaciones se ejecutan en el orden mostrado en todas las páginas. La numeración Bates continúa entre los archivos procesados correctamente, según el orden de la lista. Los archivos originales no se modifican; descargue un ZIP con los resultados y un informe.",
+    "help": "Elige hasta 100 PDF (256 MB en total). Las operaciones se ejecutan en el orden mostrado en todas las páginas. La numeración Bates continúa entre los archivos procesados correctamente, según el orden de la lista. Los archivos originales no se modifican; descarga un ZIP con los resultados y un informe.",
     "choose": "Elegir PDF…",
     "password": "Contraseña del PDF",
     "moveUp": "Subir",
@@ -840,9 +841,9 @@
   },
   "html": {
     "title": "HTML a PDF",
-    "help": "Convierta un archivo HTML UTF-8 o un marcado pegado en páginas de imagen, conservando el diseño básico, los estilos de texto, las tablas y las imágenes PNG/JPEG incrustadas. Se omiten los scripts y los recursos externos. El texto no se puede seleccionar en el resultado; ejecute OCR después si es necesario. Hasta 5 MB y 100 páginas.",
+    "help": "Convierte un archivo HTML UTF-8 o código HTML pegado en páginas de imagen, conservando el diseño básico, los estilos de texto, las tablas y las imágenes PNG/JPEG incrustadas. Se omiten los scripts y los recursos externos. El texto del resultado no se puede seleccionar; ejecuta OCR después si lo necesitas. Hasta 5 MB y 100 páginas.",
     "choose": "Elegir archivo HTML…",
-    "source": "Origen HTML",
+    "source": "Código HTML",
     "pageSize": "Tamaño de página",
     "margin": "Margen (pt)",
     "convert": "Crear PDF",
@@ -850,14 +851,14 @@
   },
   "convert": {
     "pageProgress": "Página {{page}} de {{total}}",
-    "scannedNotice": "La mayoría de las páginas son imágenes escaneadas, por lo que seguirán siendo imágenes en el nuevo archivo. Ejecute OCR primero para obtener texto editable.",
+    "scannedNotice": "La mayoría de las páginas son imágenes escaneadas, por lo que seguirán siendo imágenes en el nuevo archivo. Ejecuta OCR primero para obtener texto editable.",
     "noImages": "No se encontraron imágenes"
   },
   "imageTools": {
     "crop": "Recortar imagen",
     "cutout": "Quitar fondo",
     "opacity": "Opacidad de la imagen",
-    "cropHint": "Arrastre los tiradores de recorte o use las teclas de flecha. Enter aplica; Escape cancela.",
+    "cropHint": "Arrastra los tiradores de recorte o usa las teclas de flecha. Enter aplica; Escape cancela.",
     "preview": "Vista previa de la imagen",
     "cropSelection": "Área de recorte",
     "topLeft": "Tirador de recorte superior izquierdo",
@@ -866,7 +867,7 @@
     "bottomRight": "Tirador de recorte inferior derecho",
     "tolerance": "Tolerancia",
     "opacityValue": "Opacidad",
-    "unavailable": "La imagen ya no se puede editar. Selecciónela de nuevo y vuelva a intentarlo."
+    "unavailable": "La imagen ya no se puede editar. Selecciónala de nuevo y vuelve a intentarlo."
   },
   "pageTools": {
     "paperHint": "Ajusta las {{count}} páginas al tamaño de papel elegido.",
@@ -876,7 +877,7 @@
     "horizontal": "Horizontal",
     "vertical": "Vertical",
     "separator": "Mostrar líneas de separación",
-    "countError": "Introduzca un número entero de 2 a 16.",
+    "countError": "Introduce un número entero de 2 a 16.",
     "gridHint": "Divide cada una de las {{count}} páginas en una cuadrícula.",
     "perPage": "Páginas por página de origen",
     "splitCount": "1 en {{count}}",
@@ -885,7 +886,7 @@
     "orientation": "Orientación",
     "portrait": "Vertical",
     "landscape": "Horizontal",
-    "letter": "Letter",
+    "letter": "Carta",
     "legal": "Legal",
     "formsHint": "En el resultado, los campos de formulario pasan a ser contenido de la página. El documento de origen conserva sus campos editables."
   },
@@ -895,7 +896,7 @@
     "collapseRibbon": "Contraer la cinta",
     "expandRibbon": "Expandir la cinta",
     "facingPages": "Páginas enfrentadas",
-    "headingOutline": "Encabezados",
-    "subheadings": "Subencabezados"
+    "headingOutline": "Títulos",
+    "subheadings": "Subtítulos"
   }
 }

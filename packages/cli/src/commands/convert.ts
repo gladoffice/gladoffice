@@ -15,7 +15,8 @@ import { CliError, EXIT } from '../result'
 /**
  * Conversions that run in this process. Targets that need a page layout
  * engine (anything to PDF, HTML to Word) are not available outside the app;
- * they answer `unsupported`.
+ * they answer `unsupported`. Diagrams in Markdown are drawn in a local browser
+ * when there is one (formats/diagrams.ts).
  */
 const ROUTES: Record<string, readonly string[]> = {
   pdf: ['docx', 'pptx', 'xlsx'],
@@ -121,7 +122,10 @@ async function run(
     if (to === 'html') {
       return { bytes: Buffer.from(await markdownToHtml(text, title), 'utf-8'), detail: { title } }
     }
-    return { bytes: await markdownToDocx(text, { file: input, ctx }), detail: { title } }
+    return {
+      bytes: await markdownToDocx(text, { file: input, ctx }, ctx.warn),
+      detail: { title },
+    }
   }
   if (from === 'csv') {
     const sheet = sheetNameFromStem(basename(input, extname(input)))

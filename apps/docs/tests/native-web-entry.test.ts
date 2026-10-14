@@ -6,6 +6,10 @@ import { flushSync } from 'svelte'
 import type { Editor } from '@tiptap/core'
 import { closeHistory, undoDepth } from '@tiptap/pm/history'
 import JSZip from 'jszip'
+import * as CFB from 'cfb'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { buildBlankDocx } from '@gladoffice/docx-engine'
 import { htmlDir, htmlLang } from '@gladoffice/i18n'
 import type {
@@ -25,6 +29,7 @@ import { mountEditor } from '../src/web/mount'
 import type { DocsHost } from '../src/web/host'
 import { noteDocumentSwapped } from '../src/renderer/file-actions'
 import { validateDocsFamily } from '../src/web/docs-formats'
+import { decryptDocx, isEncryptedPackage } from '../src/web/docx-crypto'
 
 // These tests mount the production entry and its real document/editor tree.
 // Only unavailable browser layout/font APIs and local source URLs are shimmed.
@@ -1401,7 +1406,7 @@ function frenchStrings(values: Record<string, string>) {
 it("Docs browser entry reports open and save failures in the user's language", async () => {
   frenchStrings({
     appDocsSourceUnsupported: 'FR source',
-    appDocsEncryptedUnsupported: 'FR chiffré',
+    appDocsEncryptionUnsupported: 'FR chiffré',
     appDocsSaveAsUnsupported: 'FR type {format}',
     appDocsClosed: 'FR fermé',
     appDocsFormatMismatch: 'FR format {format}',
@@ -1412,7 +1417,13 @@ it("Docs browser entry reports open and save failures in the user's language", a
   await expect(mountEditor(target, french({ ...source, name: 'Notes.xyz' }))).rejects.toThrow(
     'FR source',
   )
-  const encrypted = { ...source, bytes: new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]) }
+  // a compound file without an encrypted package (a .doc named .docx)
+  const compound = CFB.utils.cfb_new()
+  CFB.utils.cfb_add(compound, '/WordDocument', new Uint8Array(600))
+  const encrypted = {
+    ...source,
+    bytes: new Uint8Array(CFB.write(compound, { type: 'array' }) as ArrayLike<number>),
+  }
   await expect(mountEditor(target, french(encrypted))).rejects.toThrow('FR chiffré')
   const macro = await JSZip.loadAsync(source.bytes)
   const types = await macro.file('[Content_Types].xml')!.async('string')
@@ -1498,4 +1509,135 @@ it('late body failure becomes the shell failure panel and never saves', async ()
   await expect(handle.save()).rejects.toMatchObject(notReady)
   expect(ctx.onDirty).not.toHaveBeenCalled()
   expect(ctx.platform.files.save).not.toHaveBeenCalled()
+})
+
+it('Docs browser entry shows an HTML altChunk', async () => {
+  const zip = await JSZip.loadAsync((await docx()).bytes)
+  const body = await zip.file('word/document.xml')!.async('string')
+  zip.file(
+    'word/document.xml',
+    body.replace('<w:p><w:r><w:t>Original document.', '<w:altChunk r:id="rIdChunk"/>$&'),
+  )
+  zip.file(
+    'word/afchunk.htm',
+    '<html><body><h2>Embedded heading</h2><p>From HTML.</p></body></html>',
+  )
+  const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+  zip.file(
+    'word/_rels/document.xml.rels',
+    rels.replace(
+      '</Relationships>',
+      '<Relationship Id="rIdChunk" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/aFChunk" Target="afchunk.htm"/></Relationships>',
+    ),
+  )
+  const types = await zip.file('[Content_Types].xml')!.async('string')
+  zip.file(
+    '[Content_Types].xml',
+    types.replace('</Types>', '<Default Extension="htm" ContentType="text/html"/></Types>'),
+  )
+  const file = { ...(await docx()), bytes: await zip.generateAsync({ type: 'uint8array' }) }
+  const view = await open(file)
+  const editor = await editorReady()
+  expect(editor.state.doc.textContent).toContain('Embedded heading')
+  expect(editor.state.doc.textContent).toContain('From HTML.')
+  // untouched: the original bytes, chunk and all
+  expect((await view.handle.save()).bytes).toEqual(file.bytes)
+})
+
+const PASSWORD = 'GladOffice pässwörd 1'
+function encryptedFile(): OfficeFile {
+  const here = dirname(fileURLToPath(import.meta.url))
+  return {
+    id: 'encrypted-source',
+    name: 'Secret.docx',
+    mimeType: DOCX_MIME,
+    lastModified: 1234,
+    bytes: new Uint8Array(readFileSync(join(here, 'fixtures', 'encrypted', 'agile.docx'))),
+  }
+}
+/** Mount without waiting: the password dialog shows before the mount settles. */
+function mountPending(file: OfficeFile) {
+  const ctx = context(file)
+  ctx.onOpeningProgress = vi.fn()
+  const target = document.body.appendChild(document.createElement('div'))
+  const mounted = mountEditor(target, ctx)
+  mounted.then(
+    (handle) => cleanups.push(() => handle.dispose()),
+    () => {},
+  )
+  const dialog = async () => {
+    await vi.waitFor(() => expect(target.querySelector('input')).not.toBeNull())
+    const input = target.querySelector<HTMLInputElement>('input')!
+    const buttons = [...target.querySelectorAll<HTMLButtonElement>('.modal-actions button')]
+    return {
+      text: () => target.textContent ?? '',
+      submit(password: string) {
+        flushSync(() => {
+          input.value = password
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+        })
+        flushSync(() => buttons[1].click())
+      },
+      cancel: () => flushSync(() => buttons[0].click()),
+    }
+  }
+  return { ctx, target, mounted, dialog }
+}
+async function openEncrypted(tryWrongFirst = false) {
+  const file = encryptedFile()
+  const view = mountPending(file)
+  const dialog = await view.dialog()
+  expect(dialog.text()).toContain(translate('en', 'appOpenPwdBody', { name: 'Secret.docx' }))
+  expect(view.ctx.onOpeningProgress).toHaveBeenCalledWith(true)
+  if (tryWrongFirst) {
+    dialog.submit('wrong password')
+    await vi.waitFor(() => expect(dialog.text()).toContain(translate('en', 'appDocPwdWrong')))
+  }
+  dialog.submit(PASSWORD)
+  const handle = await view.mounted
+  expect(view.ctx.onOpeningProgress).toHaveBeenLastCalledWith(false)
+  expect(view.target.querySelector('.pwd-dialog')).toBeNull()
+  return { file, handle, editor: await editorReady('Agile secret text.') }
+}
+
+it('Docs browser entry opens an encrypted docx after asking for its password', async () => {
+  const { editor } = await openEncrypted(true)
+  expect(editor.state.doc.textContent).toContain('Filler paragraph.')
+})
+
+it('Docs browser entry saves an untouched encrypted docx byte-identical', async () => {
+  const { file, handle } = await openEncrypted()
+  expect((await handle.save()).bytes).toEqual(file.bytes)
+  expect((await handle.save({ background: true })).bytes).toEqual(file.bytes)
+})
+
+it('Docs browser entry saves an edited encrypted docx with the same password', async () => {
+  const { handle, editor } = await openEncrypted()
+  append(editor, ' Edited secret.')
+  for (const saved of [await handle.save(), await handle.save({ background: true })]) {
+    expect(saved.name).toBe('Secret.docx')
+    expect(isEncryptedPackage(saved.bytes)).toBe(true)
+    const plain = (await decryptDocx(saved.bytes, PASSWORD)).plain
+    expect(await xml({ ...saved, bytes: plain })).toContain('Edited secret.')
+  }
+  const template = await handle.save({ format: 'dotx' })
+  expect(template.name).toBe('Secret.dotx')
+  expect(isEncryptedPackage(template.bytes)).toBe(true)
+  expect(template.notices).toBeUndefined()
+})
+
+it('Docs browser entry warns when Save As writes an encrypted document unencrypted', async () => {
+  const { handle } = await openEncrypted()
+  const markdown = await handle.save({ format: 'md' })
+  expect(new TextDecoder().decode(markdown.bytes)).toContain('Agile secret text.')
+  expect(markdown.notices).toContain(
+    translate('en', 'appDocsSavedWithoutPassword', { format: 'md' }),
+  )
+})
+
+it('Docs browser entry rejects the open when the password dialog is cancelled', async () => {
+  const view = mountPending(encryptedFile())
+  ;(await view.dialog()).cancel()
+  await expect(view.mounted).rejects.toThrow(translate('en', 'appDocsPasswordCancelled'))
+  expect(view.target.querySelector('.pwd-dialog')).toBeNull()
 })

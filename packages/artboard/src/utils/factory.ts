@@ -15,6 +15,9 @@ import { uid } from './id'
 import { shapeById } from '../data/shapes'
 import { docKindFor, remapPageLinks } from './pages'
 
+/** the name of a document made without one */
+export const UNTITLED_DESIGN = 'Untitled design'
+
 export function createDocument(opts: {
   name?: string
   width: number
@@ -24,7 +27,7 @@ export function createDocument(opts: {
   return {
     schema: 3,
     id: uid(),
-    name: opts.name ?? 'Untitled design',
+    name: opts.name ?? UNTITLED_DESIGN,
     width: opts.width,
     height: opts.height,
     pages: [createPage()],

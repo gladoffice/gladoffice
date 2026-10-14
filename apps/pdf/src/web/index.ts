@@ -19,7 +19,9 @@ import { useViewStore } from '@/app/stores/viewStore';
 import { copyReadingPosition, flushReadingPositions } from '@/app/view/reading-position';
 import { installXfaWarningSession } from '@/app/forms/xfa-session';
 import { createCjkPreferences, installCjkPreferences } from '@/app/preferences/cjk-region';
-import { currentDocumentBytes, editorStore } from '@/app/editor/editorSession';
+import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/editor/editorSession';
+import { isSigned } from '@/app/document/saveDocument';
+import { useUiStore } from '@/app/stores/uiStore';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -195,6 +197,15 @@ export async function mountEditor(
     }
     state.setFile({ ...state.file, name: file.name });
     if (!detail.clean || receipt.changes !== changes || state.doc !== receipt.document) return;
+    // An unsigned document stays open as it is, so its text and image edits keep their
+    // Undo across the save (docs/spec/pdf-parity-plan.md, Acceptance ‡).
+    if (state.doc && isEditorAttached() && !isSigned(state.doc)) {
+      editorStore.markSaved();
+      useDocumentStore.getState().markSaved({ name: file.name, bytes: receipt.bytes });
+      return;
+    }
+    // A signed one adopts its incremental update, which restarts the editor history.
+    const dropsEditorHistory = isEditorAttached() && editorStore.history.canUndo;
     // The asynchronous reopen validates again immediately before installation.
     void state
       .replaceBytes(receipt.bytes, undefined, () => {
@@ -218,6 +229,8 @@ export async function mountEditor(
         const now = useDocumentStore.getState();
         now.setFile({ name: file.name, bytes: receipt.bytes });
         now.setDirty(false);
+        if (dropsEditorHistory)
+          useUiStore.getState().toast('info', i18next.t('app.signedSaveUndo'));
       })
       .catch(() => {
         // The external save succeeded; stale local adoption must preserve current edits.

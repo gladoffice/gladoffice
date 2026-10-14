@@ -2,8 +2,9 @@
 // Modified by GladOffice.
 // Bundles the CLI and every workspace engine it uses into one CommonJS file,
 // dist/gladoffice.cjs, and copies the runtime assets beside it: the PDFium and
-// spreadsheet WASM binaries, the agent skill, the design catalog and the
-// licenses (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
+// spreadsheet WASM binaries, the agent skill, the design catalog, the page script
+// that draws diagrams in a local browser (diagram-page.mjs) and the licenses
+// (THIRD-PARTY-LICENSES.txt lists every bundled npm package).
 // jsdom stays external (it reads its own files at run time) and is
 // the package's only runtime dependency.
 import { build } from 'esbuild'
@@ -20,6 +21,7 @@ import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadCatalog } from '../templates/scripts/validate-core.mjs'
+import { bundleDiagramPage } from './diagram-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..', '..')
@@ -108,7 +110,13 @@ async function bundle() {
     copyFileSync(from, join(dist, to))
   }
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
-  writeFileSync(join(dist, 'THIRD-PARTY-LICENSES.txt'), thirdPartyLicenses(metafile))
+  // Mermaid and WaveDrom for the headless browser that draws diagrams (src/formats/diagrams.ts)
+  const page = await bundleDiagramPage()
+  writeFileSync(join(dist, 'diagram-page.js'), page.code)
+  writeFileSync(
+    join(dist, 'THIRD-PARTY-LICENSES.txt'),
+    thirdPartyLicenses({ inputs: { ...metafile.inputs, ...page.metafile.inputs } }),
+  )
 }
 
 /** Name, version, license and license text of every npm package the bundle contains. */

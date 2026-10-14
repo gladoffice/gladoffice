@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
-  import { untrack } from 'svelte'
+  import { untrack, type Snippet } from 'svelte'
   import PageThumbnail from '../components/canvas/PageThumbnail.svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
@@ -22,6 +22,7 @@
     onOpen,
     badges = DEFAULT_TEMPLATE_VIEW.badges,
     height,
+    previewActions,
   }: {
     meta: TemplateMeta
     library: TemplateLibrary
@@ -34,6 +35,8 @@
      * within 0.6–2.2 so a long page shows its top and a banner stays short
      */
     height?: number
+    /** the host's controls in the preview (see TemplatePreview `actions`) */
+    previewActions?: Snippet<[TemplateMeta]>
   } = $props()
 
   const ratio = $derived(
@@ -227,6 +230,7 @@
       categoryLabel={library.categoryLabel}
       onUse={() => void use()}
       onClose={() => (previewing = false)}
+      actions={previewActions}
     />
   {/if}
 </div>

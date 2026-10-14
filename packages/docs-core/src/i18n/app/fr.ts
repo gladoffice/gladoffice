@@ -48,7 +48,7 @@ export const fr = {
   appDocTooLargeBlocks:
     '{name} : le document est trop volumineux pour être ouvert ({blocks} paragraphes, {chars} caractères)',
   appDocLargeReadOnly:
-    'Document volumineux ({blocks} paragraphes) : ouvert en mode lecture — appuyez sur Échap pour modifier',
+    'Document volumineux ({blocks} paragraphes) : ouvert en mode lecture — appuyez sur Esc pour modifier',
   appDocLargeSpellOff:
     'Document volumineux ({blocks} paragraphes) : la vérification orthographique à la saisie est désactivée — activez-la dans Révision › Orthographe',
   appFontsMissing: 'Polices du document manquantes : {names} (polices de substitution affichées)',
@@ -103,7 +103,8 @@ export const fr = {
   appExportedPdfMixed:
     'PDF exporté : {path} (formats de papier mixtes, {n} groupes fusionnés par page)',
   appExportPdfCanceled: 'Exportation PDF annulée',
-  appExportPdfFontsSubstituted: 'Non intégrées, dessinées avec une police similaire : {fonts}',
+  appExportPdfFontsSubstituted:
+    'Polices non intégrées et remplacées par une police similaire : {fonts}',
   appExportHtmlCanceled: 'Exportation HTML annulée',
   appExportingImages: 'Exportation des images…',
   appExportImagesProgress: 'Exportation de {count} images…',
@@ -219,7 +220,7 @@ export const fr = {
   appEncMismatch: 'Les mots de passe ne correspondent pas',
   appSplitPaneLabel: 'Volet fractionné (aperçu en lecture seule, défilement indépendant)',
   appRemoveSplit: 'Annuler le fractionnement',
-  appExitReadMode: 'Quitter le mode Lecture (Échap)',
+  appExitReadMode: 'Quitter le mode Lecture (Esc)',
   appPageOf: 'Page {current} sur {total}',
   appWordCountTitle: 'Statistiques',
   appWordCountN: '{n} mots',
@@ -234,7 +235,7 @@ export const fr = {
   appAcOrdinals: 'Ordinaux (1st) en exposant',
   appAcCapitalize: 'Majuscule en début de phrase',
   appAcRestore: 'Rétablir les valeurs par défaut',
-  appAcUndoHint: 'Retour arrière juste après une correction l’annule.',
+  appAcUndoHint: 'Appuyez sur Backspace juste après une correction pour l’annuler.',
   appAcPasteHeading: 'Coller',
   appAcPasteFromOther: 'Collage à partir d’autres programmes :',
   appPrefsTitle: 'Préférences',
@@ -269,8 +270,8 @@ export const fr = {
   appNavPage: 'Page {n}',
   appNavExpand: 'Développer',
   appNavCollapse: 'Réduire',
-  appNavPromote: 'Promouvoir',
-  appNavDemote: 'Abaisser',
+  appNavPromote: 'Hausser le niveau',
+  appNavDemote: 'Abaisser le niveau',
   appNavNewBefore: 'Nouveau titre avant',
   appNavNewAfter: 'Nouveau titre après',
   appNavDelete: 'Supprimer',
@@ -336,11 +337,11 @@ export const fr = {
   appLangIndonesian: 'indonésien',
   appLangRussian: 'russe',
   appLangArabic: 'arabe',
-  appLangPortuguese: 'portuguais',
+  appLangPortuguese: 'portugais',
   appLangItalian: 'italien',
   appLangPolish: 'polonais',
   appLangCzech: 'tchèque',
-  appLangDutch: 'nederlands',
+  appLangDutch: 'néerlandais',
   appLangMalay: 'malais',
   appLangHebrew: 'hébreu',
   appLangHindi: 'hindi',
@@ -450,9 +451,9 @@ export const fr = {
   appMatchCase: 'Respecter la casse',
   appWholeWord: 'Mot entier',
   appNoResults: 'Aucun résultat',
-  appPrevMatch: 'Précédent (Maj+Entrée)',
-  appNextMatch: 'Suivant (Entrée)',
-  appCloseEsc: 'Fermer (Échap)',
+  appPrevMatch: 'Précédent (Shift+Enter)',
+  appNextMatch: 'Suivant (Enter)',
+  appCloseEsc: 'Fermer (Esc)',
   appReplacePlaceholder: 'Remplacer par',
   appReplace: 'Remplacer',
   appReplaceAll: 'Remplacer tout',
@@ -486,7 +487,7 @@ export const fr = {
   appPaginationPreview: 'Aperçu de la pagination',
   appPvCommented: 'Commentaire',
   appTotalPagesN: '{n} pages',
-  appPvHint: 'Instantané en lecture seule ; rouvrez après modification · Échap pour fermer',
+  appPvHint: 'Instantané en lecture seule ; rouvrez après modification · Esc pour fermer',
   appPvExportTip:
     "Exporte page par page tel qu'affiché ; en-têtes, pieds de page et numéros de page conformes à l'aperçu",
   appStylesTitle: 'Styles',
@@ -507,7 +508,7 @@ export const fr = {
   appMdMoveDown: 'Descendre le bloc',
   appMdDelete: 'Supprimer le bloc',
   appMdOpenUnsupported:
-    'Ce document Markdown contient du contenu que Docs ne peut pas préserver. Ouvrez-le dans Code & Text.',
+    'Ce document Markdown contient du contenu que Docs ne peut pas préserver. Ouvrez-le dans Code et texte.',
   appMdSaveUnsupported:
     'Cette modification ne peut pas être enregistrée en Markdown. Annulez-la ou exportez une copie Word.',
   appMdImportWarning:
@@ -523,8 +524,15 @@ export const fr = {
   appDocsConverterConvert: 'Conversion du document… {percent}',
   appDocsConverterCancelled: 'La conversion du document a été annulée.',
   appDocsSourceUnsupported: 'Docs ne peut pas ouvrir ce type de fichier.',
-  appDocsEncryptedUnsupported:
-    'Les fichiers DOCX protégés par mot de passe doivent être déchiffrés dans un éditeur de bureau avant d’être ouverts dans GladOffice.',
+  appOpenPwdTitle: 'Document chiffré',
+  appOpenPwdBody:
+    '« {name} » est protégé par un mot de passe. Saisissez le mot de passe pour l’ouvrir.',
+  appOpenPwdPlaceholder: 'Saisissez le mot de passe d’ouverture',
+  appDocsPasswordCancelled: 'Le document n’a pas été ouvert : son mot de passe est nécessaire.',
+  appDocsEncryptionUnsupported:
+    'Ce fichier Word utilise un chiffrement non pris en charge par GladOffice.',
+  appDocsSavedWithoutPassword:
+    'Le fichier {format} a été enregistré sans mot de passe : seuls les formats Word peuvent le conserver.',
   appDocsStillOpening:
     'Le document est encore en cours d’ouverture. Réessayez d’enregistrer une fois qu’il sera chargé.',
   appDocsClosed: 'Ce document est fermé.',

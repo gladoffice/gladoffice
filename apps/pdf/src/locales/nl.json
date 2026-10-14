@@ -2,7 +2,8 @@
   "app": {
     "untitled": "Naamloos.pdf",
     "largeFile": "“{{name}}” is een groot bestand ({{size}} MB). Openen en bewerken kan traag zijn.",
-    "saveFailed": "De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend."
+    "saveFailed": "De PDF kan niet worden opgeslagen. Uw wijzigingen blijven geopend.",
+    "signedSaveUndo": "Opgeslagen als een nieuwe revisie van de ondertekende PDF. Bewerkingen van tekst en afbeeldingen die vóór het opslaan zijn uitgevoerd, kunnen niet meer ongedaan worden gemaakt."
   },
   "welcome": {
     "open": "PDF openen",
@@ -39,7 +40,7 @@
       "toPdf": "Naar PDF",
       "fromPdf": "Uit PDF",
       "ocr": "OCR",
-      "extract": "Uitpakken",
+      "extract": "Extraheren",
       "comments": "Opmerkingen",
       "textMarkup": "Tekstmarkering",
       "shapes": "Vormen",
@@ -48,7 +49,7 @@
       "formData": "Formuliergegevens",
       "security": "Beveiliging",
       "signatures": "Digitale handtekeningen",
-      "redaction": "Redactie",
+      "redaction": "Weglakken",
       "pages": "Pagina’s",
       "decorate": "Koptekst, voettekst en watermerk",
       "navigation": "Navigatie",
@@ -81,8 +82,8 @@
       "toImages": "Naar afbeeldingen",
       "toText": "Naar tekst",
       "ocr": "OCR",
-      "extractImages": "Afbeeldingen uitpakken",
-      "extractText": "Tekst uitpakken"
+      "extractImages": "Afbeeldingen extraheren",
+      "extractText": "Tekst extraheren"
     },
     "review": {
       "highlight": "Markeren",
@@ -97,7 +98,7 @@
       "line": "Lijn",
       "arrow": "Pijl",
       "polygon": "Veelhoek",
-      "polyline": "Meerlijnige lijn",
+      "polyline": "Polylijn",
       "pencil": "Potlood",
       "eraser": "Gum",
       "stamp": "Stempel",
@@ -126,7 +127,7 @@
       "importData": "Gegevens importeren",
       "exportData": "Gegevens exporteren",
       "reset": "Herstellen",
-      "flatten": "Samenvoegen tot één laag",
+      "flatten": "Afvlakken",
       "scripts": "Scripts uitvoeren"
     },
     "protect": {
@@ -144,7 +145,7 @@
     "layout": {
       "insert": "Invoegen",
       "delete": "Verwijderen",
-      "extract": "Uitpakken",
+      "extract": "Extraheren",
       "replace": "Vervangen",
       "rotate": "Draaien",
       "crop": "Bijsnijden",
@@ -159,7 +160,7 @@
       "compress": "Comprimeren",
       "reverse": "Paginavolgorde omkeren",
       "pageSize": "Aan papierformaat aanpassen",
-      "nup": "Meerdere pagina’s per vel",
+      "nup": "Pagina’s per vel",
       "splitGrid": "In raster splitsen"
     }
   },
@@ -249,10 +250,10 @@
       "submit": "{{count}} pagina('s) verwijderen"
     },
     "extract": {
-      "title": "Pagina’s uitpakken",
+      "title": "Pagina’s extraheren",
       "separate": "Elke pagina als apart bestand opslaan (ZIP)",
-      "remove": "De pagina’s na het uitpakken uit dit document verwijderen",
-      "submit": "Uitpakken…"
+      "remove": "De pagina’s na het extraheren uit dit document verwijderen",
+      "submit": "Extraheren…"
     },
     "replace": {
       "title": "Pagina’s vervangen",
@@ -276,7 +277,7 @@
       "medium": "Gebalanceerd (150 dpi)",
       "low": "Kleinste bestand (96 dpi)",
       "removeMetadata": "Metagegevens van het document verwijderen",
-      "flatten": "Aantekeningen en formuliervelden samenvoegen tot één laag",
+      "flatten": "Aantekeningen en formuliervelden afvlakken",
       "submit": "Comprimeren",
       "result": "Gecomprimeerd: {{before}} → {{after}}"
     },
@@ -324,7 +325,7 @@
       "rotation": "Rotatie (°)",
       "position": "Positie",
       "center": "Midden",
-      "tile": "Naast elkaar",
+      "tile": "Tegelen",
       "top": "Boven",
       "bottom": "Onder",
       "behind": "Achter de pagina-inhoud plaatsen"
@@ -380,7 +381,7 @@
         "annotate": "Opmerkingen en aantekeningen toe te voegen",
         "fillForms": "Formulieren in te vullen",
         "copy": "Tekst en afbeeldingen te kopiëren",
-        "accessibility": "Uit te pakken voor toegankelijkheid",
+        "accessibility": "Inhoud te extraheren voor toegankelijkheid",
         "assemble": "Pagina’s samen te stellen"
       },
       "submit": "Beveiligen",
@@ -395,14 +396,14 @@
       "done": "Beveiliging verwijderd."
     },
     "applyRedactions": {
-      "title": "Redacties toepassen",
-      "body": "{{count}} redactiemarkering(en) worden toegepast.",
-      "none": "Er is niets gemarkeerd voor redactie. Gebruik eerst Tekst markeren of Gebied markeren.",
+      "title": "Weglakken toepassen",
+      "body": "{{count}} markering(en) voor weglakken worden toegepast.",
+      "none": "Er is niets gemarkeerd om weg te lakken. Gebruik eerst Tekst markeren of Gebied markeren.",
       "warning": "Bij het toepassen worden de gemarkeerde inhoud, getroffen formuliervelden en gekoppelde opmerkingen definitief verwijderd. Het bestand wordt herschreven en bestaande digitale handtekeningen worden ongeldig.",
       "rasterize": "Getroffen pagina’s ook naar afbeeldingen converteren",
       "rasterizeHint": "Verwijdert alle tekst- en vectorobjecten op die pagina’s zodat niets kan worden hersteld, ten koste van doorzoekbare tekst.",
       "submit": "Toepassen",
-      "done": "{{count}} redactie(s) toegepast."
+      "done": "{{count}} markering(en) weggelakt."
     },
     "createId": {
       "title": "Nieuw digitaal ID",
@@ -437,7 +438,7 @@
       "level2": "Formulieren invullen en ondertekenen",
       "level3": "Formulieren invullen, ondertekenen en aantekeningen",
       "alreadySigned": "Het document is al ondertekend; hiermee wordt nog een handtekening toegevoegd.",
-      "locked": "Dit document beperkt wijzigingen; strenge lezers kunnen het ondertekenen weigeren.",
+      "locked": "Dit document beperkt wijzigingen; PDF-lezers die deze strikt controleren, kunnen de ondertekening weigeren.",
       "submit": "Ondertekenen",
       "certifySubmit": "Certificeren",
       "done": "Document ondertekend."
@@ -458,8 +459,8 @@
       "done": "OCR voltooid: {{pages}} pagina('s) verwerkt, {{skipped}} overgeslagen, {{words}} woorden."
     },
     "extractText": {
-      "title": "Tekst uitpakken",
-      "submit": "Uitpakken",
+      "title": "Tekst extraheren",
+      "submit": "Extraheren",
       "copy": "Kopiëren",
       "save": "Opslaan als .txt…",
       "copied": "Tekst naar het klembord gekopieerd."
@@ -505,7 +506,7 @@
       "bold": "Vet",
       "italic": "Cursief",
       "fill": "Opvulling",
-      "outline": "Omtrek",
+      "outline": "Contour",
       "picker": {
         "device": "Op dit apparaat",
         "gladoffice": "GladOffice-lettertypen",
@@ -539,7 +540,7 @@
     "image": {
       "insert": "Afbeelding",
       "replace": "Vervangen",
-      "extract": "Uitpakken",
+      "extract": "Extraheren",
       "rotateCw": "Naar rechts draaien",
       "rotateCcw": "Naar links draaien",
       "flipH": "Horizontaal spiegelen",
@@ -603,7 +604,7 @@
       "insertAfter": "Lege pagina erna invoegen",
       "insertFile": "Pagina’s uit bestand invoegen…",
       "duplicate": "Dupliceren",
-      "extract": "Uitpakken…",
+      "extract": "Extraheren…",
       "delete": "Verwijderen"
     },
     "linkHint": "Trek een rechthoek op de pagina en kies vervolgens waar de koppeling naartoe moet leiden."
@@ -670,7 +671,7 @@
     "required": "Vereist",
     "multiline": "Meerdere regels",
     "password": "Wachtwoord",
-    "comb": "Tekenkam",
+    "comb": "Tekens in vakjes",
     "multiselect": "Meervoudige selectie",
     "editable": "Bewerkbaar",
     "maxLen": "Maximale lengte",
@@ -721,8 +722,8 @@
     "alreadyEncrypted": "Het document is al beveiligd. Verwijder eerst de beveiliging om het te wijzigen.",
     "signHint": "Trek een kader voor een zichtbare handtekening, of klik op de pagina voor een onzichtbare.",
     "certifyHint": "Het document certificeren en latere wijzigingen beperken.",
-    "redactTextHint": "Sleep over tekst om die voor redactie te markeren.",
-    "redactAreaHint": "Trek een kader om een gebied voor redactie te markeren."
+    "redactTextHint": "Sleep over tekst om die te markeren om weg te lakken.",
+    "redactAreaHint": "Trek een kader om een gebied te markeren om weg te lakken."
   },
   "signatures": {
     "none": "Dit document bevat geen digitale handtekeningen.",
@@ -790,7 +791,7 @@
     "view": "Weergave",
     "difference": "Verschillen",
     "sideBySide": "Naast elkaar",
-    "text": "Uitgepakte tekst",
+    "text": "Geëxtraheerde tekst",
     "before": "Origineel document",
     "after": "Tweede document",
     "legend": "Pagina’s worden gekoppeld op paginanummer. Rood markeert donkerdere pixels in het origineel; blauw markeert donkerdere pixels in het tweede document. Kleine weergaveverschillen kunnen worden gemarkeerd.",
@@ -828,7 +829,7 @@
     "rotate": "Alle pagina’s draaien",
     "watermark": "Tekstwatermerk toevoegen",
     "bates": "Doorlopende Bates-nummering",
-    "flatten": "Aantekeningen en formulieren samenvoegen tot één laag",
+    "flatten": "Aantekeningen en formulieren afvlakken",
     "compress": "Afbeeldingen comprimeren",
     "allowSigned": "Ongeldig maken van digitale handtekeningen toestaan (ondertekende bestanden worden anders overgeslagen)",
     "done": "Klaar",

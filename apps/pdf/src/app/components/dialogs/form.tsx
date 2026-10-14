@@ -6,7 +6,7 @@ import { useDocumentStore } from '@/app/stores/documentStore';
 import { useViewStore } from '@/app/stores/viewStore';
 
 const input =
-  'h-7 w-full rounded border border-slate-300 bg-white px-2 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50 disabled:text-slate-400';
+  'h-7 min-w-0 w-full rounded border border-slate-300 bg-white px-2 text-[13px] text-slate-800 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:bg-slate-50 disabled:text-slate-400';
 
 export function Field({
   label,
@@ -20,7 +20,7 @@ export function Field({
   className?: string;
 }) {
   return (
-    <label className={clsx('block text-[12px] text-slate-600', className)}>
+    <label className={clsx('block min-w-0 text-[12px] text-slate-600', className)}>
       <span className="mb-1 block">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-[11px] text-slate-400">{hint}</span>}
@@ -29,7 +29,7 @@ export function Field({
 }
 
 export function Row({ children }: { children: ReactNode }) {
-  return <div className="grid grid-cols-2 gap-3">{children}</div>;
+  return <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2">{children}</div>;
 }
 
 export function TextInput(props: React.InputHTMLAttributes<HTMLInputElement>) {

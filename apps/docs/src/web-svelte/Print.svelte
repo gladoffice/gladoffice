@@ -195,3 +195,27 @@
     >
   </div>
 </Dialog>
+
+<style>
+  @media (max-width: 600px) {
+    .print-dialog-body {
+      flex-direction: column;
+      height: auto;
+      gap: 12px;
+    }
+
+    .print-preview-pane {
+      flex: none;
+      height: clamp(180px, 34dvh, 280px);
+    }
+
+    .print-options {
+      width: 100%;
+      overflow: visible;
+    }
+
+    .print-options fieldset {
+      min-width: 0;
+    }
+  }
+</style>

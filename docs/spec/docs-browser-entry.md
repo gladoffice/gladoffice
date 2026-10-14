@@ -76,7 +76,7 @@ routing follows its separate contract. Saving commits pending in-place edits bef
 capturing the source document and its receipt, as the DOCX save path does.
 
 Errors the shell shows from this entry are in the user's language: a file name Docs
-cannot open, a password-encrypted Word file, a save requested before the document has
+cannot open, a Word file with an encryption it cannot read (docs-encrypted-files.md), a save requested before the document has
 loaded or after it closed, and a Save As type Docs cannot write. Each has a string key;
 the message follows the language current when the error is raised.
 

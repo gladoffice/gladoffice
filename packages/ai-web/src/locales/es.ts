@@ -2,10 +2,10 @@
 import type { AiPanelStrings } from './en'
 
 export default {
-  settingsSummary: 'Proveedor de IA y ajustes de clave local',
+  settingsSummary: 'Ajustes del proveedor de IA y de la clave local',
   byokTitle: 'Usa tu propia clave',
   byokNote:
-    'GladOffice no tiene servidor de IA, cuenta ni créditos. Solo al hacer clic en Enviar se contacta con el proveedor elegido, lo que puede generar sus cargos de API.',
+    'GladOffice no tiene servidor de IA, cuenta ni créditos. Solo al hacer clic en Enviar se contacta con el proveedor elegido, que puede cobrar por el uso de su API.',
   provider: 'Proveedor',
   customProvider: 'Personalizado compatible con OpenAI',
   customBaseUrl: 'URL base de la API personalizada',
@@ -33,21 +33,21 @@ export default {
   help_anthropic:
     'Las solicitudes directas incluyen el encabezado direct-browser-access que exige Anthropic. Tu clave y el texto elegido solo se envían a api.anthropic.com.',
   help_openai:
-    'Las solicitudes directas van a api.openai.com. OpenAI recomienda mantener las claves en el servidor; usar tu propia clave en un navegador la expone a scripts y extensiones. La compatibilidad con CORS puede variar según el endpoint o la cuenta.',
+    'Las solicitudes directas van a api.openai.com. OpenAI recomienda mantener las claves en el servidor; usar tu propia clave en un navegador la expone a scripts y extensiones. La compatibilidad con CORS puede variar según el punto de conexión o la cuenta.',
   help_gemini:
     'Las solicitudes directas van a generativelanguage.googleapis.com, con la clave en un encabezado, nunca en la URL. Google recomienda mantener las claves de producción en el servidor.',
   help_custom:
-    'Usa un endpoint de confianza. Debe admitir POST /chat/completions y solicitudes previas OPTIONS que permitan tu origen, Content-Type y Authorization. GladOffice no puede eludir CORS. HTTP solo se permite para localhost o 127.0.0.1, sujeto a los permisos de red local del navegador.',
+    'Usa un punto de conexión de confianza. Debe admitir POST /chat/completions y solicitudes previas OPTIONS que permitan tu origen, Content-Type y Authorization. GladOffice no puede eludir CORS. HTTP solo se permite para localhost o 127.0.0.1, sujeto a los permisos de red local del navegador.',
   error_provider: 'Elige un proveedor de IA compatible.',
   error_key: 'Introduce tu propia clave de API.',
   error_model: 'Introduce un ID de modelo de tu proveedor.',
   error_modelSpaces: 'Un ID de modelo no puede contener espacios.',
   error_baseUrl: 'Introduce la URL base completa de la API personalizada.',
   error_ipv6:
-    'Para endpoints HTTP locales, usa http://localhost o http://127.0.0.1. La política de seguridad del navegador bloquea HTTP sobre IPv6.',
-  error_https: 'Los endpoints personalizados deben usar HTTPS (o HTTP en localhost).',
+    'Para puntos de conexión HTTP locales, usa http://localhost o http://127.0.0.1. La política de seguridad del navegador bloquea HTTP sobre IPv6.',
+  error_https: 'Los puntos de conexión personalizados deben usar HTTPS (o HTTP en localhost).',
   error_endpointParts:
-    'El endpoint no puede contener credenciales, parámetros de consulta ni un fragmento.',
+    'El punto de conexión no puede contener credenciales, parámetros de consulta ni un fragmento.',
   decisionsTitle: 'Decisiones',
   decisionsNote:
     'Algunos pasos consisten en elegir en vez de escribir, por ejemplo, qué diseño encaja mejor. Tu modelo de chat se encarga de ellos, salvo que elijas Jev, un modelo de decisiones, a través de OpenRouter.',

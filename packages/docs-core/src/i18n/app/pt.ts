@@ -30,8 +30,8 @@ export const pt = {
   appScNbHyphen: 'Hífen Não Separável',
   appScGrowFont1: 'Aumentar Fonte em 1 pt',
   appScShrinkFont1: 'Diminuir Fonte em 1 pt',
-  appScListDemote: 'Diminuir Nível da Lista',
-  appScListPromote: 'Aumentar Nível da Lista',
+  appScListDemote: 'Rebaixar Item da Lista',
+  appScListPromote: 'Promover Item da Lista',
   appScProofread: 'Revisão',
   appClose: 'Fechar',
   appCancel: 'Cancelar',
@@ -331,7 +331,7 @@ export const pt = {
   appLangArabic: 'árabe',
   appLangPortuguese: 'português',
   appLangItalian: 'italiano',
-  appLangPolish: 'polaco',
+  appLangPolish: 'polonês',
   appLangCzech: 'tcheco',
   appLangDutch: 'neerlandês',
   appLangMalay: 'malaio',
@@ -455,8 +455,8 @@ export const pt = {
   appFindResults: '{count} resultados',
   appFindResultsCapped: 'Mostrando os primeiros {shown} de {total}',
   appFindErrInvalid: 'Padrão inválido',
-  appFindErrParen: 'Parênteses desequilibrados',
-  appFindErrBracket: 'Colchetes desequilibrados',
+  appFindErrParen: 'Parênteses sem correspondência',
+  appFindErrBracket: 'Colchetes sem correspondência',
   appFindErrCaret: 'Código ^ desconhecido',
   appFindErrParaMark: '^p só pode iniciar ou terminar um padrão',
   appGoToTitle: 'Ir para',
@@ -500,7 +500,7 @@ export const pt = {
   appMdMoveDown: 'Mover bloco para baixo',
   appMdDelete: 'Excluir bloco',
   appMdOpenUnsupported:
-    'Este documento Markdown contém conteúdo que o Docs não pode preservar. Abra-o no Code & Text.',
+    'Este documento Markdown contém conteúdo que o Docs não pode preservar. Abra-o em Código e texto.',
   appMdSaveUnsupported:
     'Esta edição não pode ser salva como Markdown. Desfaça-a ou exporte uma cópia do Word.',
   appMdImportWarning:
@@ -517,8 +517,14 @@ export const pt = {
   appDocsConverterConvert: 'Convertendo o documento… {percent}',
   appDocsConverterCancelled: 'A conversão do documento foi cancelada.',
   appDocsSourceUnsupported: 'O Docs não consegue abrir este tipo de arquivo.',
-  appDocsEncryptedUnsupported:
-    'Os arquivos DOCX protegidos por senha precisam ser descriptografados em um editor de desktop antes de serem abertos no GladOffice.',
+  appOpenPwdTitle: 'Documento criptografado',
+  appOpenPwdBody: '"{name}" está protegido por senha. Digite a senha para abri-lo.',
+  appOpenPwdPlaceholder: 'Digite a senha de abertura',
+  appDocsPasswordCancelled: 'O documento não foi aberto: é necessária a senha dele.',
+  appDocsEncryptionUnsupported:
+    'Este arquivo Word usa uma criptografia não suportada pelo GladOffice.',
+  appDocsSavedWithoutPassword:
+    'O arquivo {format} foi salvo sem senha: apenas os formatos Word podem mantê-la.',
   appDocsStillOpening:
     'O documento ainda está sendo aberto. Tente salvar novamente depois que ele for carregado.',
   appDocsClosed: 'Este documento está fechado.',

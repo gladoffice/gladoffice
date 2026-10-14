@@ -1,0 +1,247 @@
+// SPDX-License-Identifier: Apache-2.0
+// The template tools outside the app (docs/spec/ai.md, Content first and template tools).
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { loadTypedSchemas } from '../src/mcp/op-schemas'
+import { TOOLS } from '../src/mcp/tools'
+import { run, tempDir } from './helpers'
+
+const DECK_A = 'presentation-alberta-living-ornament-g7026'
+const DECK_B = 'presentation-annual-report-liquid-blob-g294'
+const FLYER = 'flyer-aangan-color-notebook-g5046'
+const SITE = 'website-cusco-andean-weavers-cooperative-g2265'
+
+const slides = [
+  { role: 'title', title: 'Solar for every roof', subtitle: 'Seed round, 2026' },
+  { title: 'Why now', bullets: ['Panel prices fell 80%', 'Installers are idle'] },
+  {
+    title: 'Traction',
+    stats: [
+      { value: '1,200', label: 'roofs' },
+      { value: '$3.1M', label: 'revenue' },
+    ],
+  },
+  { title: 'Thank you', contact: 'hello@sunroof.example' },
+]
+
+async function blankDeck(dir: string) {
+  const file = join(dir, 'deck.gladoffice')
+  const r = await run([
+    'design',
+    'create',
+    '--blank',
+    '1920x1080',
+    '--kind',
+    'deck',
+    '--out',
+    file,
+    '--json',
+  ])
+  expect(r.code, r.stdout).toBe(0)
+  return file
+}
+
+function texts(file: string): string[] {
+  const doc = JSON.parse(readFileSync(file, 'utf8')) as {
+    pages: { elements: { type: string; text?: string; children?: unknown[] }[] }[]
+  }
+  const out: string[] = []
+  const walk = (els: { type: string; text?: string; children?: unknown[] }[]) => {
+    for (const el of els) {
+      if (el.type === 'text' && el.text) out.push(el.text)
+      if (el.children) walk(el.children as typeof els)
+    }
+  }
+  for (const page of doc.pages) walk(page.elements)
+  return out
+}
+
+describe('design template tools', () => {
+  it('design search lists templates with their page roles', async () => {
+    const r = await run(['design', 'search', 'annual report', '--kind', 'deck', '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const { hits } = r.json().detail
+    expect(hits.length).toBeGreaterThan(0)
+    for (const hit of hits) expect(hit.category).toBe('presentation')
+    expect(hits[0].pageRoles[0]).toBe('title')
+    // a query in another language finds the same kind of templates
+    const zh = await run(['design', 'search', '年度报告', '--category', 'presentation', '--json'])
+    expect(zh.json().detail.hits.length).toBeGreaterThan(0)
+    const none = await run(['design', 'search', '--json'])
+    expect(none.json().error).toBe('missing_argument')
+  })
+
+  it('design write fills a template with content by role', async () => {
+    const dir = tempDir()
+    const file = await blankDeck(dir)
+    const content = join(dir, 'content.json')
+    writeFileSync(content, JSON.stringify({ pages: slides }))
+    // a blank deck has no design of its own
+    const missing = await run(['design', 'write', file, '--content', content, '--json'])
+    expect(missing.code).toBe(1)
+    expect(missing.json().message).toMatch(/--template/)
+
+    const r = await run([
+      'design',
+      'write',
+      file,
+      '--content',
+      content,
+      '--template',
+      DECK_A,
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({
+      template: DECK_A,
+      slides: 4,
+      roles: ['title', 'content', 'stats', 'closing'],
+    })
+    const written = texts(file)
+    for (const t of ['Solar for every roof', 'Why now', '1,200', 'roofs', 'hello@sunroof.example'])
+      expect(written).toContain(t)
+    const check = (await run(['design', 'check', file, '--json'])).json().detail
+    expect(check.counts.error).toBe(0)
+
+    // another template keeps the content
+    const again = await run(['design', 'apply-template', file, '--template', DECK_B, '--json'])
+    expect(again.code, again.stdout).toBe(0)
+    expect(again.json().detail).toMatchObject({ keptContent: true })
+    for (const t of ['Solar for every roof', 'Why now', '$3.1M'])
+      expect([...texts(file), ...notes(file)].join('\n')).toContain(t)
+  })
+
+  it("apply-template keeps a design's content", async () => {
+    const dir = tempDir()
+    const file = join(dir, 'flyer.gladoffice')
+    expect(
+      (await run(['design', 'create', '--blank', '794x1123', '--out', file, '--json'])).code,
+    ).toBe(0)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'text', text: 'Bake sale', fontSize: 60, y: 80 },
+        },
+        {
+          op: 'addElement',
+          page: 0,
+          element: {
+            type: 'text',
+            text: 'Cakes, bread and scones at the school hall, for the new roof.',
+            y: 600,
+          },
+        },
+      ]),
+    )
+    expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
+    // a presentation template is not of a design's kind
+    const refused = await run(['design', 'apply-template', file, '--template', DECK_A, '--json'])
+    expect(refused.code).toBe(1)
+    expect(refused.json().message).toMatch(/--sample-content/)
+    expect(texts(file)).toContain('Bake sale')
+    const kept = await run(['design', 'apply-template', file, '--template', FLYER, '--json'])
+    expect(kept.code, kept.stdout).toBe(0)
+    expect(kept.json().detail).toMatchObject({ keptContent: true })
+    expect(texts(file)).toEqual(
+      expect.arrayContaining([
+        'Bake sale',
+        'Cakes, bread and scones at the school hall, for the new roof.',
+      ]),
+    )
+    const check = (await run(['design', 'check', file, '--json'])).json().detail
+    expect(check.counts.error).toBe(0)
+    const taken = await run([
+      'design',
+      'apply-template',
+      file,
+      '--template',
+      DECK_A,
+      '--sample-content',
+      '--json',
+    ])
+    expect(taken.code, taken.stdout).toBe(0)
+    expect(taken.json().detail).toMatchObject({ keptContent: false })
+    expect(texts(file)).not.toContain('Bake sale')
+  })
+
+  it('design write lays a website out with a website template', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'site.gladoffice')
+    const created = await run([
+      'design',
+      'create',
+      '--blank',
+      '1440x900',
+      '--kind',
+      'site',
+      '--out',
+      file,
+      '--json',
+    ])
+    expect(created.code, created.stdout).toBe(0)
+    const content = join(dir, 'content.json')
+    writeFileSync(
+      content,
+      JSON.stringify({
+        pages: [
+          {
+            brand: 'Andes Loom',
+            title: 'Hand-woven in Cusco',
+            subtitle: 'A cooperative of forty weavers',
+            cta: 'See the cloth',
+          },
+          {
+            title: 'Prices',
+            items: [
+              { heading: 'Scarf', price: '$40', body: 'Alpaca, natural dyes' },
+              { heading: 'Blanket', price: '$180', body: 'Two months on the loom' },
+            ],
+          },
+          { title: 'Visit the workshop', body: 'Open on weekdays.', contact: 'hola@loom.example' },
+        ],
+      }),
+    )
+    const r = await run([
+      'design',
+      'write',
+      file,
+      '--content',
+      content,
+      '--template',
+      SITE,
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({
+      template: SITE,
+      roles: ['home', 'pricing', 'contact'],
+    })
+    const doc = JSON.parse(readFileSync(file, 'utf8')) as { kind: string; pages: unknown[] }
+    expect(doc.kind).toBe('site')
+    const written = [...texts(file), ...notes(file)].join('\n')
+    for (const t of ['Hand-woven in Cusco', 'Scarf', '$180', 'hola@loom.example'])
+      expect(written).toContain(t)
+    // a presentation template is not a website template
+    const deck = await run(['design', 'write', file, '--content', content, '--template', DECK_A])
+    expect(deck.code).toBe(1)
+  })
+
+  it('the template tools are MCP tools with typed content', async () => {
+    const names = TOOLS.map((t) => t.name)
+    expect(names).toEqual(
+      expect.arrayContaining(['template_search', 'apply_template', 'write_content']),
+    )
+    const typed = await loadTypedSchemas()
+    expect(typed['content-pages']).toMatchObject({ type: 'array' })
+  })
+})
+
+function notes(file: string): string[] {
+  const doc = JSON.parse(readFileSync(file, 'utf8')) as { pages: { notes?: string }[] }
+  return doc.pages.flatMap((p) => (p.notes ? [p.notes] : []))
+}

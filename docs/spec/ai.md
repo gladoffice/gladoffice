@@ -114,29 +114,104 @@ panel language, never as host text`.
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
 begin a run, execute a tool, end the run, undo the run.
 
-## Planned: content-first generation and template tools (2026-10-14)
+## Content first and template tools (2026-10-14)
 
-Owner decisions, 2026-10-14. To build once template roles and keeping content
-([template-semantics.md](template-semantics.md)) are in.
+Owner decisions, 2026-10-14, built on template roles and Keeping content
+([template-semantics.md](template-semantics.md)). Presentations first; designs,
+websites and apps since 2026-10-15.
 
-- **Content first.** Generating a deck, design, website or app from a topic asks the
-  model for content only, by role: an outline, then each page's role and its titles,
-  body, lists, quotes, stats and collection items, never coordinates or styles. GladOffice
-  picks a template (the model searches the catalogue, or the user picks one), applies
-  the content with Keeping content and fits text with Pretext. Changing the look is
-  applying another template or restyling; the content stays. This replaces "Describe a
-  design" (`write_design`, the model laying out every element) as the default; it stays
-  for free-form requests.
-- **Template tools** for the in-app agent and MCP: `template_search {query, category?,
-kind?}` (the catalogue search, ids with names, categories, page roles and sizes) and
-  `apply_template {id, keepContent}`; `write_content {pages: [{role, content by role}]}`
-  for content-first generation.
-- **Pictures (optional).** Where the user's provider generates images (OpenAI, Gemini),
-  "Generate a picture" fills a picture frame on request; otherwise frames stay empty.
-- Content first and the template tools use decisions (In-app agent, Decisions) for the
-  steps that choose; prompt caching (In-app agent) keeps their prefix stable.
+- **Content first.** A deck, design, website or app written from a topic is content by
+  role, never layout: the model writes an outline, then each page's role and its brand,
+  nav (link labels), eyebrow, title, subtitle, date, time, location, body, bullets, cta
+  (a button's text), price, quote, attribution, contact, footer, stats (`{value,
+label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers),
+  people (`{name, title, body}`) and notes (speaker notes, decks only); never
+  coordinates, fonts or colours. Page roles are the document kind's (Roles in
+  template-semantics.md): a deck's slide roles, a website's page roles, an app's screen
+  roles; a design's pages have none (a role given there is dropped). GladOffice lays it out with a template (Keeping
+  content): the slide takes the template page with its role, each text the slot of its
+  role, and text that does not fit shrinks with Pretext's measurements. Changing the
+  look is `apply_template` (keeps the content) or `restyle_design`; the content stays.
+  `write_design` ("Describe a design", the model laying out every element) stays for
+  free-form requests; the system prompt says which to use (a deck, website, app or
+  design about a topic: content first; a design the user describes element by element:
+  `write_design`).
+- **Content as slides.** Each content slide becomes a page with its page role and one
+  text element per filled field with that field's role, top to bottom in the order
+  above; list entries stand side by side, one row per role: the stats' `stat` row, then
+  their `stat-label` row; the items' `heading` row, then `body`; the people's `name`,
+  `role-title` and `body` rows; bullets are one `list` text. They are flat, not
+  `collection` groups, because templates mark repeated cards as flat headings and bodies
+  (no template carries a collection yet); Keeping content then fills the i-th stat slot
+  with the i-th stat. A field the template page has no slot for goes to the notes in a
+  deck and to a new page after its page elsewhere, as in Keeping content. The fields
+  come in this order: brand, nav (one row), eyebrow, title, subtitle, date, time,
+  location, body, bullets, cta, price, quote, attribution, contact, stats, items,
+  people, footer. A website's brand, nav and footer, given on one page, repeat on the
+  pages that have none (a template's header and footer bands stay filled). Without a template (no library) these pages are the document: sizes
+  scale with the page width (the slide sizes at 1920 px, never below 40 % of them) and a
+  website's page grows to hold its content.
+- **Tools** (in the artboard agent when the editor has a template library, and in MCP):
+  - `template_search {query, category?, kind?, limit?}`: the catalogue search the
+    gallery uses (multilingual, every UI language), narrowed to a category or a kind
+    (`deck`, `design`, `site`, `app`); at most `limit` (default 8, at most 20) hits with
+    id, name, category, size, page count, description and tags, and for the first five
+    their page roles (the templates are loaded for that). In the app, more than one hit
+    also gets `recommended`: the hit a decision picks for the query (below).
+  - `apply_template {id, sampleContent?}`: applies a library template. A document with
+    content and a template of its kind (a presentation template on a deck, a design
+    template on a design, a website template on a website, an app template on an app)
+    keeps its content (Keeping content, every page, one undo step) and reports the
+    template page each page took, how many items moved to the notes, how many pages
+    were added for text with no slot, and how many objects kept their size. An empty
+    document, or `sampleContent: true`, takes the template whole (its pages, size and
+    kind, as the Templates panel's "Use the template's sample content"). Keeping content
+    with a template of another kind is refused with a message; `sampleContent` works
+    there.
+  - `write_content {pages, template?, topic?}`: replaces every page of the open
+    document with the content, laid out with, in order: the library template
+    `template` (of the document's kind); else the open document's own design when it
+    holds content (the user opened or applied one); else a template GladOffice picks: the
+    catalogue search for `topic` (or the first page's title) among templates of the
+    document's kind (for a design, those of the design's shape first), the top five, one
+    decision; with no library, plain pages. One undo step.
+  - The MCP tools act on a file and take the same input (`file` added, `out` and
+    `force`); `write_content` takes no `topic` (the outside agent picks the template) and
+    without `template` uses the file's own design when it holds content, otherwise
+    asks for a template. Templates are in a repository
+    checkout only, like `design create --template`.
+- **Decisions** (In-app agent, Decisions) choose, rules first, the model's answer when
+  it gives one: a slide without a valid page role gets one (`choice` over the deck page
+  roles; rules: the first slide is the title, a quote makes a quote slide, stats a stats
+  slide, people a team slide, the last slide the closing slide unless it holds bullets,
+  stats, items or people, a slide with no body, bullets or items a section, anything
+  else content); a website page likewise over the site page roles (rules: the first
+  page is home, items with a price make pricing, people about, contact details without
+  items contact, other items services, anything else other); an app screen over the
+  app screen roles (rules: the first screen is home, items, bullets or people make a
+  list, a body a detail, anything else other); a design page gets none; a template search with more than
+  one hit and `write_content` without a template choose a template (`choice` over the
+  top hits, described by name, category, description and tags; rule: the first hit).
+  All open questions of one tool call go in one `decide()` call. A failed decision
+  (no provider, an error, an invalid answer) keeps the rules' answer and never fails
+  the tool. The CLI and MCP use the rules only; the outside agent chooses itself.
+- **Pictures** stay empty frames or keep the template's artwork (Keeping content).
+  Planned: where the user's provider generates images (OpenAI, Gemini), "Generate a
+  picture" fills a picture frame on request.
+- **Planned:** a separate intent decision before a run (today the model's tool choice, by the
+  system prompt); Jev for the CLI's decisions.
 - Acceptance (test names): `a deck generated from a topic is content applied to a
-template`, `the agent searches templates and applies one keeping the content`.
+template`, `the agent searches templates and applies one keeping the content`,
+  `write_content without a template uses the open deck's design`, `write_content picks
+a template by decision and falls back to the rules`, `a slide without a role gets one
+by decision or by the rules`, `apply_template keeps content only with a template of the
+document's kind`, `apply_template keeps a design's content`, `a website generated from
+a topic is content applied to a website template`, `a design's content goes into a
+design template with its overflow on a new page`, `a site page without a role gets one
+by decision or by the rules`, `design write fills a template with content by role`
+  (CLI), `design write lays a website out with a website template` (CLI),
+  `apply-template keeps a design's content` (CLI), `design search lists templates with
+their page roles` (CLI).
 
 ## Outside agents: CLI and MCP
 
@@ -171,6 +246,17 @@ template`, `the agent searches templates and applies one keeping the content`.
     `fillFields` uses the artboard's `replaceText`: runs keep their styles when each
     placeholder fits inside a run; placeholders crossing runs use its plain-text
     fallback. Unknown fields remain unchanged.
+  - `design search <query> [--category c] [--kind k] [--limit n]`,
+    `design apply-template <file> --template <id|file.json> [--sample-content]` and
+    `design write <file> --content <file|-> [--template <id|file.json>]`: the template
+    tools above (Content first and template tools); MCP `template_search`,
+    `apply_template` and `write_content`. Outside a browser text is measured with
+    an estimate (per-script average advances, like the validator's overflow check)
+    instead of Pretext; a box that does not fit becomes a shrinking box at the step
+    the estimate gives, and the editor fits it again when its text changes. The
+    document's kind is the file's own (`kind`), else the template's (a blank file
+    written with a website template becomes a website), else what the file looks like
+    (`resolveKind`).
   - `text read|apply` for plain files. Ops: `replaceLines`, `insert`, `replaceText`,
     `applyDiff` (unified diff). Line endings, BOM and final newline are kept: in a file
     with mixed endings every line the ops leave alone keeps its own terminator, and new
@@ -263,6 +349,8 @@ template`, `the agent searches templates and applies one keeping the content`.
 - `changed formulas follow references across sheets and treat unresolvable ones as changed`
 - `changed formulas follow a reference chain as long as the sheet`
 - `the MCP server lists the same tools as the in-app catalog`
+- `a deck generated from a topic is content applied to a template`
+- `the agent searches templates and applies one keeping the content`
 - `no request leaves the page without a configured provider`
 - `requests mark a stable prefix for caching`
 - `decisions answer with the user's model without a Jev key`

@@ -25,6 +25,11 @@ import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
 import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
+import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
+
+const ELEMENT_ROLE_SET = new Set<unknown>(ELEMENT_ROLES)
+const PAGE_ROLE_SET = new Set<unknown>(PAGE_ROLES)
+const SECTION_KIND_SET = new Set<unknown>(SECTION_KINDS)
 
 /** .gladoffice project files — plain JSON snapshots of the document model, schema 3. */
 
@@ -508,6 +513,10 @@ function sanitizeExtras(doc: ArtboardDocument) {
         if (!ok) delete el.link
       }
       if (el.animation !== undefined && !validAnimation(el.animation)) delete el.animation
+      // what the element is for: a listed role, and a band only on a section
+      if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role)) delete el.role
+      if (el.section !== undefined && !(el.role === 'section' && SECTION_KIND_SET.has(el.section)))
+        delete el.section
       if (el.animations !== undefined) {
         const more = Array.isArray(el.animations) ? el.animations.filter(validAnimation) : []
         if (more.length) el.animations = more
@@ -774,6 +783,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     if (p.notes !== undefined && typeof p.notes !== 'string') delete p.notes
     if (p.hidden !== undefined && typeof p.hidden !== 'boolean') delete p.hidden
     if (p.layout !== undefined && typeof p.layout !== 'string') delete p.layout
+    if (p.role !== undefined && !PAGE_ROLE_SET.has(p.role)) delete p.role
     if (
       p.advanceAfter !== undefined &&
       !(isFiniteNumber(p.advanceAfter) && p.advanceAfter >= 0 && p.advanceAfter <= 86400000)

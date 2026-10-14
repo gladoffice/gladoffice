@@ -4,7 +4,7 @@ import type { zh } from './zh'
 
 export const ja = {
   aiOpenAssistant: 'AIアシスタントを開く',
-  aiAskBtn: 'AIに修正依頼',
+  aiAskBtn: 'AIに質問',
   aiCheckBtn: 'AIチェック',
   aiCheckPrompt:
     'このシートの問題をチェックしてください:1)数式エラー(#REF!、#DIV/0!など)、データ全体をカバーしていない参照範囲、合計行の列漏れ;2)同じ列での数値と文字列の混在、日付形式の不統一、明らかな外れ値や重複行;3)合計と明細の不一致、パーセント列の合計が100%にならないなどの構造的な問題。見つかった問題を挙げて修正案を提示してください',
@@ -25,10 +25,10 @@ export const ja = {
   aiToolSheetFeatures: 'シート機能の状態を読み取り',
   aiToolReadCells: 'セルを読み取り',
   aiToolReadCellsCount: 'セル{count}個を読み取り',
-  aiToolPropose: '変更プレビューを生成',
+  aiToolPropose: '変更計画を作成',
   aiToolCreateDocument: '新規ファイルを作成',
   aiToolFindCells: 'セルを検索',
-  aiToolFindCellsOf: '「{query}」を検索（{count}件一致）',
+  aiToolFindCellsOf: '「{query}」が見つかりました（{count}件一致）',
   aiToolFindErrors: '数式エラーをスキャン（{count}件）',
   aiToolSelectRange: '範囲を選択',
   aiToolSelectRangeOf: '{range}を選択',

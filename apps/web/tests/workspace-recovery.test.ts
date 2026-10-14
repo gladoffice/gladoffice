@@ -469,3 +469,23 @@ it('Clear history keeps the files open tabs show', async () => {
   expect(workspace.recent.files.map((file) => file.id)).toEqual(['report'])
   expect(await platform.files.get('other')).toBeUndefined()
 })
+
+it('Clear history keeps starred files', async () => {
+  const other = officeFile('other', 'Other.docx', 'other')
+  const third = officeFile('third', 'Third.docx', 'third')
+  await storage.write([
+    { store: 'files', key: 'other', value: { id: 'other', file: other, accessedAt: 2 } },
+    { store: 'files', key: 'third', value: { id: 'third', file: third, accessedAt: 3 } },
+  ])
+  await workspace.refreshRecent()
+  await workspace.toggleStar(workspace.recent.files.find((file) => file.id === 'other')!)
+  expect(workspace.recent.starred).toEqual(['other'])
+  confirmAnswer = true
+  await workspace.clearRecent()
+  expect(workspace.recent.files.map((file) => file.id)).toEqual(['other'])
+  // removing one file forgets it and its star at once, without asking
+  await workspace.forgetRecent(workspace.recent.files[0]!)
+  expect(workspace.recent.files).toEqual([])
+  expect(workspace.recent.starred).toEqual([])
+  expect(await platform.settings.get('shell.starred', ['?'])).toEqual([])
+})

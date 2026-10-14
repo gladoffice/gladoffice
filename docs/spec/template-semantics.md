@@ -15,7 +15,7 @@ decoration: applying another template replaces them.
 
 - **Element field `role`** (optional, on every element type), one of:
   - Text: `title`, `subtitle`, `eyebrow` (kicker above a title), `heading` (a section's
-    title), `body`, `list` (bullets or steps in one box), `quote`, `attribution`,
+    title), `body`, `list` (bullets, steps or short parallel lines in one box), `quote`, `attribution`,
     `stat` (a figure), `stat-label`, `date`, `time`, `location`, `cta` (a button's
     text), `caption`, `label` (any other short label), `nav` (a navigation link),
     `brand` (the name in a logo lockup or header), `contact` (address, phone, email,
@@ -48,17 +48,40 @@ the listed values`, `a collection holds items`.
   text (the largest text near the top is the title, long text is body, a large picture
   frame is a picture, groups of the same shape repeated in a row are a collection);
   a reviewer checks the render with roles drawn over it (`tools/render.mjs --roles`).
+  Markerless lists need at least three short, independently started lines that leave
+  room in the text box; wrapped prose and display headlines remain reading text or
+  titles. A prominent headline beside a large figure is chosen before the figure's
+  small label. Short venue or address text near event dates, and explicit location
+  prefixes or map pins, are locations; contact details and prose stay distinct.
+  App screens use their page name or descriptive id, visible heading and structure (input rows,
+  repeated entries, portraits or detail content); navigation links do not decide the
+  screen's role. A screen without a useful signal can still be `other`.
+  The command fills missing roles by default. To refresh a previously inferred corpus,
+  `--authored <directory>` reads the matching templates from before automatic
+  annotation. Existing roles on matching page/element ids in that source are kept
+  (including nested groups); all other roles are inferred again. Every current template
+  must exist in the source directory. Only `role` fields are refreshed; author-set
+  `section` fields and all content, geometry and file formatting stay intact.
+- Inference acceptance (`packages/templates/src/infer-roles.test.ts`): `recognizes short
+parallel lines without turning wrapped prose or headlines into lists`, `keeps the
+headline beside a big figure and labels the figure`, `classifies app screens from
+headings and content without using navigation labels`, `recognizes event locations
+without treating prose or contacts as venues`, `refreshes inferred roles while keeping
+authored roles and all other bytes`.
 
 ## Keeping content
 
-Applying a presentation template to a deck keeps the deck's content and takes the
-template's design, as PowerPoint's Designer and layouts do. The code is
-`packages/artboard/src/keep/`.
+Applying a template to a document with content keeps the content and takes the
+template's design, as PowerPoint's Designer and layouts do: a presentation template on a
+deck, and (2026-10-15) a design template on a design, a website template on a website,
+an app template on an app. The code is `packages/artboard/src/keep/`; Slides, Design and
+Web & App share it.
 
-- **The choice:** an empty deck, or one of empty placeholders, takes the template whole,
-  as before; designs, websites and apps keep today's three choices ("Replace the current
-  page", "Add as new pages", "Replace the whole design"). A deck with content asks how
-  to use a presentation template (Templates panel, "Use this template"):
+- **The choice:** an empty document, or a deck of empty placeholders, takes the template
+  whole, as before. A template of another kind than the document (a website template on
+  a design, an app template on a website) keeps today's three choices ("Replace the
+  current page", "Add as new pages", "Replace the whole design"). A deck with content
+  asks how to use a presentation template (Templates panel, "Use this template"):
   - "Apply to every slide" (the default), hint "Keeps your content": every slide is
     redesigned with its own content.
   - "Apply to this slide", hint "Keeps your content": the current slide only.
@@ -66,6 +89,17 @@ template's design, as PowerPoint's Designer and layouts do. The code is
     current one (unchanged).
   - "Use the template's sample content", hint "Replaces every slide" (or the size it
     changes to): the old "Replace the whole design".
+- **The choice in Design and Web & App:** a design, website or app with content asks
+  the same about a template of its kind:
+  - "Apply to every page", hint "Keeps your content" (the default; only when the
+    document has more than one page): every page is redesigned with its own content.
+  - "Apply to this page", hint "Keeps your content" (the default with one page).
+  - "Replace the current page", "Add as new pages" and "Replace the whole design" with
+    the template's sample content, as before.
+
+  The document keeps its size: the template is laid out to fit it, as "Add as new
+  pages" does (a website's long pages keep their proportion to the window height).
+
 - **Roles at apply time:** an element's or page's own `role` wins; a Slides placeholder
   has its placeholder's role. A page that carries no element roles has them inferred
   (`keep/infer.ts`, to be replaced by the templates' own roles): the largest text in the
@@ -80,8 +114,14 @@ template's design, as PowerPoint's Designer and layouts do. The code is
   italic, underline, links; not fonts, sizes or colours), pictures with their crop
   focus, tables, charts, media, and collections with their items. Notes, transitions,
   comments, hidden state, name and the page id (links and sections) stay with the page.
-- **Choosing a layout:** for each page, the template page with the same page role when
-  both roles are the pages' own; otherwise the template page that best holds its
+  On the user's page a text without a role still counts when it has a letter in it (a
+  text box added to a design that came from a template), with the role inferred as on a
+  page without roles; a text of digits or signs only (a calendar's day numbers, an
+  ampersand) stays decoration. On a template page, elements without a role are
+  decoration.
+- **Choosing a layout:** for each page (a slide, a design page, a website page, an app
+  screen), the template page with the same page role when both roles are the pages'
+  own (a site's `contact` page takes the template's `contact` page); otherwise the template page that best holds its
   content: each role's count (a role filled by a related one, such as a list in a body
   slot, counts a little less), the items in its collections, how far its text would
   shrink in the room its slots have, minus text left over (more than any shrink) and
@@ -99,7 +139,10 @@ template's design, as PowerPoint's Designer and layouts do. The code is
   video takes a slot of its role, else a picture slot's box. Template decoration stays
   as it is; unused text, chart, table and collection slots are removed, an unused
   layout placeholder stays empty (its prompt shows), and an unused picture keeps the
-  template's artwork (an empty frame is removed).
+  template's artwork (an empty frame is removed). In a design, website or app the shape
+  right behind an unused text goes with it when it holds nothing else (a button, a tag:
+  it holds the text's box, is at most six times its area, and no other element's centre
+  lies on it); a deck keeps the template's shapes.
 - **Text fit:** a filled text box may grow down to the next element below it (or the
   bottom of the panel or page it sits on). Text that still does not fit shrinks:
   PowerPoint's shrink-on-overflow steps (`text/autofit.ts`), the largest step whose
@@ -109,15 +152,38 @@ template's design, as PowerPoint's Designer and layouts do. The code is
   canvas's own shrink checks it once when the page is first shown.
 - **Pictures** cover their frame at their focus (the centre of what the original crop
   showed).
-- **Nothing is lost:** text with no slot goes to the page's notes; a picture, table,
-  chart or video with no slot stays on the page at its own size (moved inside the page
-  when it was outside). The toast says how many items moved to the notes and how many
-  kept their size. The change is one undo step.
-- **Preview** (not yet): the Templates panel can draw a template with the deck's own
-  content.
+- **Nothing is lost:** in a deck, text with no slot goes to the page's notes. Designs,
+  websites and apps show no notes, so there it goes to a new page right after the page
+  it came from: the template page's background, one text box with the text in reading
+  order (one paragraph per line of it) in the style of the template page's first body
+  text (else its first text), inside a margin of 6 % of the width. A website's page grows
+  from the window height to hold it; a fixed page (a design, an app screen) keeps its size and the box
+  shrinks (Text fit). A picture, table, chart or video with no slot stays on the page at
+  its own size (moved inside the page when it was outside). The toast says how many
+  items moved to the notes or how many pages were added, and how many objects kept their
+  size. The change is one undo step.
+- **Sections:** a website page is matched as a whole (its page role, else the best
+  fit above); inside it, content fills the slots in reading order, so the first
+  heading and body go to the template's first band. Matching `section` bands by their
+  kind waits for templates that carry them (none does yet).
+- **Preview:** where applying a tile's template would keep content (the document holds
+  content and the template is of its kind), the Templates panel draws the tile with the
+  current page's own content laid out in the template (the first redesigned page, at
+  the document's size), in Slides, Design and Web & App alike. Text keeps its full size
+  in the thumbnail (no Pretext); a change to the page redraws the tiles after a short
+  pause. Other tiles show the template's first page.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
-  `e2e/web/slides-keep-content.spec.ts`): `applying a template keeps titles, body text
+  `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
+  `a design keeps its content in a design template`, `a website page takes the template
+page with its own role`, `text with no slot in a design goes to a new page`, `a
+website page grows to hold the text with no slot`, `a fixed page shrinks the text with
+no slot`, `a text box added to a page with
+roles is kept`, `a design with content is asked whether to keep it`, `applying a
+template to one page of a design is one undo step`, `a button keeps its backing when
+its text is filled`, `a tile draws the template with the
+page's own content`, `applying a design template keeps a design's content` (E2E),
+  `applying a website template keeps a site's content` (E2E), `applying a template keeps titles, body text
 and pictures`, `a collection takes as many items as the content has`, `text that does
 not fit shrinks`, `content with no slot goes to the notes`, `applying a template is one
 undo step`, `a page takes the template page with its own role`, `a deck with content

@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
@@ -21,6 +22,8 @@
     badges,
     rowHeight = 168,
     chips = [],
+    previewActions,
+    headingTools,
   }: {
     title: string
     items: TemplateMeta[]
@@ -36,6 +39,10 @@
     rowHeight?: number
     /** category ids shown as chips above the cards; a chip calls `onCategory` */
     chips?: string[]
+    /** the host's controls in a card's preview */
+    previewActions?: Snippet<[TemplateMeta]>
+    /** the host's controls in the title row, before "See all" (the shell's search box) */
+    headingTools?: Snippet
   } = $props()
 
   const headingId = $props.id()
@@ -98,17 +105,20 @@
 {#if items.length}
   <div class="gladoffice-artboard" data-theme={host.theme} style="display: contents">
     <section aria-labelledby={headingId}>
-      <div class="mb-3 flex items-baseline justify-between gap-4">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 id={headingId} class="text-xl font-bold text-ink-950">{title}</h2>
-        {#if onSeeAll}
-          <button
-            type="button"
-            onclick={onSeeAll}
-            class="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700"
-          >
-            {total ? t('See all {count}', { count: total }) : t('See all')} →
-          </button>
-        {/if}
+        <div class="flex min-w-0 items-center gap-4">
+          {@render headingTools?.()}
+          {#if onSeeAll}
+            <button
+              type="button"
+              onclick={onSeeAll}
+              class="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700"
+            >
+              {total ? t('See all {count}', { count: total }) : t('See all')} →
+            </button>
+          {/if}
+        </div>
       </div>
       {#if chips.length && onCategory}
         <div class="artboard-scroll -mx-1 mb-3 flex gap-2 overflow-x-auto px-1 pb-1">
@@ -132,7 +142,14 @@
         >
           {#each items as meta (meta.id)}
             <div class="shrink-0 snap-start">
-              <TemplateCard {meta} {library} {onOpen} {badges} height={rowHeight} />
+              <TemplateCard
+                {meta}
+                {library}
+                {onOpen}
+                {badges}
+                height={rowHeight}
+                {previewActions}
+              />
             </div>
           {/each}
         </div>

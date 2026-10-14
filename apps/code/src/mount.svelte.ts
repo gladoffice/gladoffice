@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/platform'
 import CodeEditor from './CodeEditor.svelte'
 import { createTextAgentSurface } from './agent/surface'
+import { autoName } from './auto-name'
 import { loadStrings, translate } from './strings'
 import './code.css'
 
@@ -35,6 +36,15 @@ async function inlineImage(src: string) {
   } catch {
     return null
   }
+}
+
+/** Markdown as Word: Mermaid and WaveDrom fences become pictures (SVG with a PNG fallback). */
+async function markdownDocx(markdown: string): Promise<Uint8Array> {
+  const [{ markdownToDocx }, { renderDiagramImage }] = await Promise.all([
+    import('@gladoffice/markdown-docx'),
+    import('@gladoffice/markdown-docx/diagrams'),
+  ])
+  return markdownToDocx(markdown, inlineImage, renderDiagramImage)
 }
 
 /** The Code & Text editor, mounted directly in the shell page. */
@@ -68,17 +78,24 @@ export async function mountEditor(
       text = next
       if (!edited) edited = true
       context.onDirty(true)
+      // a new document is named from its first heading until it is saved
+      if (!original) {
+        const derived = autoName(text) ?? newFileName
+        if (derived !== name) props.name = name = derived
+      }
     },
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
-    async onExportWord(markdown: string) {
+    async onExportWord(text: string) {
       try {
-        const { markdownToDocx } = await import('@gladoffice/markdown-docx')
         const docx: OfficeFile = {
           id: crypto.randomUUID(),
-          name: `${name.replace(/\.(md|markdown)$/i, '')}.docx`,
-          bytes: await markdownToDocx(markdown, inlineImage),
+          name: `${name.replace(/\.(md|markdown|html?)$/i, '')}.docx`,
+          bytes: /\.html?$/i.test(name)
+            ? // the page's layout, through html2docx
+              await (await import('./html-word')).htmlToDocx(text)
+            : await markdownDocx(text),
           mimeType: DOCX_MIME,
           lastModified: Date.now(),
         }

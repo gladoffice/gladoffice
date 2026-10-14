@@ -29,7 +29,7 @@ export default {
   restorePrompt: 'ใช้พรอมต์ล่าสุด',
   changes: 'การเปลี่ยนแปลง',
   changeCount: 'การเปลี่ยนแปลง: {count}',
-  undoRun: 'เลิกทำการเปลี่ยนแปลงจากการทำงานครั้งนี้',
+  undoRun: 'เลิกทำ AI ครั้งนี้',
   undoPending: 'กำลังเลิกทำ…',
   undone: 'เลิกทำแล้ว',
   undoConflict:

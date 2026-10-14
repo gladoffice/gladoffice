@@ -8,6 +8,7 @@ import { clamp, elementAabb, unionRects } from '../utils/geometry'
 import { toast } from './overlays.svelte'
 import { pickPicture } from './picture'
 import { pageHeight } from '../utils/pages'
+import { ui } from './uiState.svelte'
 
 /**
  * User-level actions shared by the toolbar, keyboard shortcuts, the context
@@ -127,4 +128,10 @@ export function pickBackgroundPicture() {
       ...(image?.transparency ? { transparency: image.transparency } : {}),
     })
   })
+}
+
+/** Slide Show › From Beginning or From Current Slide (the menu, F5, Shift+F5, ⌘Return…). */
+export function startShow(from: 'beginning' | 'current'): void {
+  if (from === 'beginning') editor.setPageIndex(0)
+  ui.presenting = true
 }

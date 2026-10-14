@@ -19,7 +19,7 @@ import type { SemanticRequest } from './export/semantic'
 import { setLang, t } from './i18n'
 import { editor } from './store/editorStore.svelte'
 import type { ArtboardDocument, DocKind } from './types'
-import { createDocument, docFromTemplate } from './utils/factory'
+import { createDocument, docFromTemplate, UNTITLED_DESIGN } from './utils/factory'
 import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
@@ -129,7 +129,7 @@ let active: { dispose: () => void } | null = null
 
 /** File name for a design title: the `.gladoffice` extension is added once. */
 export function gladofficeFileName(title: string): string {
-  const cleaned = title.replace(/[/\\?%*:|"<>]/g, '').trim() || 'Untitled design'
+  const cleaned = title.replace(/[/\\?%*:|"<>]/g, '').trim() || UNTITLED_DESIGN
   return /\.gladoffice$/i.test(cleaned) ? cleaned : `${cleaned}.gladoffice`
 }
 
@@ -281,6 +281,8 @@ export async function mountEditor(
   ])
 
   active?.dispose()
+  editor.untitledName =
+    (!context.file && !context.template && context.blank?.name) || UNTITLED_DESIGN
 
   // report the title and the unsaved state when they change (the editor reports often)
   // a PowerPoint file saves as PowerPoint, onto the file it came from (spec: Saving)
@@ -342,7 +344,9 @@ export async function mountEditor(
   source?.loaded(plain(editor.doc))
 
   // the shared agent surface, for a shell-minted mount session (docs/spec/agent-editors.md)
-  const agent = context.agentSessionId ? createLazyArtboardAgentSurface() : undefined
+  const agent = context.agentSessionId
+    ? createLazyArtboardAgentSurface(context.templates ? { templates: context.templates } : {})
+    : undefined
   let disposed = false
   const dispose = () => {
     if (disposed) return

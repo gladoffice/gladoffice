@@ -3,11 +3,12 @@ import { mount } from 'svelte'
 import '../../../packages/ui/src/tokens.css'
 import './styles.css'
 import App from './App.svelte'
-import { readHashRoute } from './file-kind'
+import { readHashRoute, templateRoute } from './file-kind'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage } from './language'
 import { messageForError } from './lib/error-message'
 import { notify } from './lib/notices.svelte'
+import { ui } from './lib/ui.svelte'
 import {
   ai,
   confirmReload,
@@ -21,6 +22,8 @@ import { isTauri, onDesktopOpen, platform, type BrowserFileHandle } from '@glado
 import { registerServiceWorker } from './service-worker'
 
 const startupRoute = readHashRoute(location.hash)
+// a template link opens on Home, whatever tab the session had in front
+const startupLink = templateRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
 applyDocumentLanguage(await setLanguage(resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
@@ -55,7 +58,8 @@ void import('@gladoffice/ai-web/settings')
   .catch(() => {
     /* AI stays hidden if its settings cannot load. */
   })
-void restoreSession(startupRoute)
+if (startupLink) ui.templateLink = startupLink
+void restoreSession(startupLink ? 'home' : startupRoute)
 
 /** Files the operating system hands over: a PWA file handler or a desktop file association. */
 async function openFromSystem(handles: BrowserFileHandle[]): Promise<void> {

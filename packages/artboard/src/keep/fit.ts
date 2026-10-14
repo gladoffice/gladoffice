@@ -3,8 +3,8 @@
 // largest of PowerPoint's shrink steps whose height fits, measured before the page is
 // drawn. The measurer is injected: Pretext in the browser, a fixed one in unit tests.
 import { SHRINK_STEPS, fitted } from '../text/autofit'
-import { resolveStyle, textFamilies, textParagraphs, type ResolvedRunStyle } from '../text/runs'
-import type { CanvasElement, Page, TextElement } from '../types'
+import { resolveStyle, textParagraphs, type ResolvedRunStyle } from '../text/runs'
+import type { TextElement } from '../types'
 
 /** a run as a canvas measures it */
 export interface FontRun {
@@ -89,55 +89,37 @@ export function shrinkStep(
   return { fontScale, lnSpcReduction }
 }
 
-function texts(els: CanvasElement[], out: TextElement[] = []): TextElement[] {
-  for (const el of els) {
-    if (el.type === 'text') out.push(el)
-    else if (el.type === 'group') texts(el.children, out)
-  }
-  return out
-}
+const CJK = '\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uac00-\ud7af'
+/** a CJK character, a word with the spaces after it, or spaces */
+const PIECES = new RegExp(`[${CJK}]|[^\\s${CJK}]+\\s*|\\s+`, 'g')
+const CJK_CHAR = new RegExp(`[${CJK}]`)
+const ARABIC = /[\u0600-\u06ff]/
 
 /**
- * Pretext, loaded on first use (it stays out of the editor's first download). Throws
- * where there is no canvas to measure with.
+ * Lines estimated from per-script average advances (CJK full width, Arabic half, other
+ * scripts 0.6 em), wrapping between words (CJK between characters), for where there is
+ * no canvas to measure with: the CLI (docs/spec/ai.md, Outside agents).
  */
-export async function pretextMeasurer(): Promise<LineMeasurer> {
-  const { prepareRichInline, measureRichInlineStats } =
-    await import('@chenglou/pretext/rich-inline')
-  const measurer: LineMeasurer = {
-    lines(runs, maxWidth) {
-      const items = runs.map((r) => ({
-        text: r.text,
-        font: r.font,
-        ...(r.letterSpacing ? { letterSpacing: r.letterSpacing } : {}),
-      }))
-      return measureRichInlineStats(prepareRichInline(items, { whiteSpace: 'pre-wrap' }), maxWidth)
-        .lineCount
-    },
-  }
-  measurer.lines([{ text: 'x', font: '16px sans-serif', letterSpacing: 0 }], 100)
-  return measurer
-}
-
-/**
- * Load the faces the pages' text draws with, for the text it draws, so the canvas
- * measures the real font and not a fallback.
- */
-export async function loadTextFonts(pages: Page[]): Promise<void> {
-  if (typeof document === 'undefined' || !document.fonts) return
-  const { ensureFont } = await import('../fonts/loader')
-  const wanted = new Map<string, string>()
-  for (const page of pages)
-    for (const el of texts(page.elements))
-      for (const p of textParagraphs(el))
-        for (const r of p.runs) {
-          const s = resolveStyle(el, r)
-          const font = cssFont({ ...s, fontSize: 16 })
-          wanted.set(font, (wanted.get(font) ?? '') + r.text)
+export const estimateMeasurer: LineMeasurer = {
+  lines(runs, maxWidth) {
+    let lines = 1
+    let x = 0
+    for (const r of runs) {
+      const size = Number(/([\d.]+)px/.exec(r.font)?.[1] ?? 16)
+      const advance = (ch: string) =>
+        (CJK_CHAR.test(ch) ? 1 : ARABIC.test(ch) ? 0.5 : 0.6) * size + r.letterSpacing
+      for (const piece of r.text.match(PIECES) ?? []) {
+        let width = 0
+        for (const ch of piece) width += advance(ch)
+        // trailing spaces may hang past the edge
+        const ink = width - (piece.length - piece.trimEnd().length) * advance(' ')
+        if (x > 0 && x + ink > maxWidth + 0.01) {
+          lines++
+          x = 0
         }
-  const families = new Set(pages.flatMap((p) => texts(p.elements).flatMap(textFamilies)))
-  await Promise.all([...families].map((f) => ensureFont(f).catch(() => undefined)))
-  await Promise.all(
-    [...wanted].map(([font, text]) => document.fonts.load(font, text || undefined).catch(() => [])),
-  )
+        x += width
+      }
+    }
+    return lines
+  },
 }

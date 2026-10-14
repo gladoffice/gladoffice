@@ -4,14 +4,14 @@ import type { zh } from './zh'
 
 export const pt = {
   aiOpenAssistant: 'Abrir assistente de IA',
-  aiSummarizeBtn: 'Resumo IA',
+  aiSummarizeBtn: 'Resumir com IA',
   aiSummarizePrompt: 'Resuma o conteúdo principal e os pontos-chave deste documento',
-  aiPolishBtn: 'Aprimorar IA',
+  aiPolishBtn: 'Aprimorar com IA',
   aiPolishPrompt: 'Aprimore todo o documento para deixar o texto mais claro e fluente',
   aiPolishSelectionPrompt:
     'Aprimore o conteúdo selecionado para deixar o texto mais claro e fluente',
   aiAskBtn: 'Perguntar à IA',
-  aiAskTitle: 'Pedir uma alteração na seleção',
+  aiAskTitle: 'Perguntar à IA sobre a seleção',
   aiAskEditTitle: 'Editar esta instrução na fila',
   aiAskPlaceholder: 'Descreva a alteração…',
   aiAskSendNow: 'Enviar agora',
@@ -42,7 +42,7 @@ export const pt = {
   aiSumReadNotes: 'Notas lidas',
   aiSumAddComment: 'Comentário adicionado',
   aiSumDeleteComment: 'Comentário excluído',
-  aiTidyBtn: 'Formatação IA',
+  aiTidyBtn: 'Formatar com IA',
   aiTidyPrompt:
     'Organize a formatação de todo o documento — por exemplo, corrija os níveis de título, uniformize as listas, remova negritos e itálicos desnecessários e padronize o recuo dos parágrafos. Ajuste apenas a formatação, sem alterar o texto',
   aiStop: 'Parar',
@@ -68,6 +68,7 @@ export const pt = {
   aiSumReplacedBlocks: 'Blocos {start}-{end} substituídos',
   aiSumInsertChart: 'Inserir gráfico',
   aiSumDefineStyle: 'Definir estilo',
+  aiSumCreateDocument: 'Criar documento',
   aiSumSetWatermark: "Definir marca d'água",
   aiSumInsertTextBox: 'Inserir caixa de texto',
   aiSumInsertPicture: 'Inserir imagem',

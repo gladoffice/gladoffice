@@ -1434,6 +1434,11 @@ export interface NewImage {
   /** raw image bytes, base64 encoded (empty when sourcePart is set) */
   base64: string
   mime: 'image/png' | 'image/jpeg' | 'image/gif'
+  /**
+   * the same picture as SVG, base64 encoded: written as the Office 2016
+   * `asvg:svgBlip` extension, with the raster above as the fallback older readers show
+   */
+  svg?: string
   /** reuse this media part of the document being saved instead of landing base64 */
   sourcePart?: string
   widthPx: number

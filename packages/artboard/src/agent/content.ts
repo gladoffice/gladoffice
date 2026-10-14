@@ -1,0 +1,507 @@
+// SPDX-License-Identifier: Apache-2.0
+// Content first (docs/spec/ai.md, Content first and template tools): the model writes a
+// deck's, design's, website's or app's content by role, never its layout; the pages are
+// laid out with a template by Keeping content. Pure: the CLI and the in-app agent share it.
+import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
+import { keepContent, type KeepResult } from '../keep/apply'
+import type { LineMeasurer } from '../keep/fit'
+import {
+  APP_PAGE_ROLES,
+  DECK_PAGE_ROLES,
+  PAGE_ROLES,
+  SITE_PAGE_ROLES,
+  type ElementRole,
+  type PageRole,
+} from '../roles'
+import type { ArtboardDocument, DocKind, Page, TextElement } from '../types'
+import { createPage, createText } from '../utils/factory'
+
+export type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
+
+/** the page roles of a kind of document (a design's pages have none) */
+export const KIND_PAGE_ROLES: Record<DocKind, readonly PageRole[]> = {
+  deck: DECK_PAGE_ROLES,
+  site: SITE_PAGE_ROLES,
+  app: APP_PAGE_ROLES,
+  design: [],
+}
+
+/** One page's content (a slide, a design page, a website page, an app screen), by role. */
+export interface ContentSlide {
+  role?: PageRole
+  brand?: string
+  nav?: string[]
+  eyebrow?: string
+  title?: string
+  subtitle?: string
+  date?: string
+  time?: string
+  location?: string
+  body?: string
+  bullets?: string[]
+  cta?: string
+  price?: string
+  quote?: string
+  attribution?: string
+  contact?: string
+  footer?: string
+  stats?: { value: string; label?: string }[]
+  items?: { heading?: string; body?: string; price?: string }[]
+  people?: { name: string; title?: string; body?: string }[]
+  notes?: string
+}
+
+type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
+
+const MAX_SLIDES = 60
+const MAX_ENTRIES = 12
+const MAX_CHARS = 4000
+
+const str = { type: 'string' } as const
+/** one page's content: the input schema of write_content and the CLI's `design write` */
+export const CONTENT_SLIDE_SCHEMA = {
+  type: 'object',
+  properties: {
+    role: {
+      enum: [...PAGE_ROLES],
+      description:
+        'the kind of page, of the document’s kind: a slide (title, section, content, stats, team, closing…), a website page (home, about, services, pricing, contact…) or an app screen (onboarding, home, list, detail…); none for a design; leave it out to let GladOffice decide',
+    },
+    brand: { ...str, description: 'website or app: the name in the header' },
+    nav: { type: 'array', items: str, description: 'website: navigation link labels' },
+    eyebrow: { ...str, description: 'a short kicker above the title' },
+    title: str,
+    subtitle: str,
+    date: str,
+    time: str,
+    location: str,
+    body: { ...str, description: 'a paragraph (or a few, separated by \\n)' },
+    bullets: { type: 'array', items: str, description: 'one entry per bullet' },
+    cta: { ...str, description: 'a button’s text' },
+    price: str,
+    quote: str,
+    attribution: { ...str, description: 'who said the quote' },
+    contact: { ...str, description: 'an address, e-mail, phone or web address' },
+    footer: str,
+    stats: {
+      type: 'array',
+      description: 'key figures: value "42%", label "margin"',
+      items: { type: 'object', properties: { value: str, label: str }, required: ['value'] },
+    },
+    items: {
+      type: 'array',
+      description: 'cards, features, steps, agenda entries or pricing tiers',
+      items: { type: 'object', properties: { heading: str, body: str, price: str } },
+    },
+    people: {
+      type: 'array',
+      description: 'team members',
+      items: {
+        type: 'object',
+        properties: { name: str, title: { ...str, description: 'job title' }, body: str },
+        required: ['name'],
+      },
+    },
+    notes: { ...str, description: 'speaker notes (presentations)' },
+  },
+} as const
+
+/** write_content's input */
+export const WRITE_CONTENT_INPUT = {
+  type: 'object',
+  properties: {
+    pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA, description: 'the pages, in order' },
+    template: { type: 'string', description: 'a template id from template_search' },
+    topic: { type: 'string', description: 'what it is about, to pick a template' },
+  },
+  required: ['pages'],
+} as const
+
+const TEXT_FIELDS = [
+  'brand',
+  'eyebrow',
+  'title',
+  'subtitle',
+  'date',
+  'time',
+  'location',
+  'body',
+  'cta',
+  'price',
+  'quote',
+  'attribution',
+  'contact',
+  'footer',
+  'notes',
+] as const
+const STRING_LISTS = ['bullets', 'nav'] as const
+const LISTS = {
+  stats: { value: true, label: false },
+  items: { heading: false, body: false, price: false },
+  people: { name: true, title: false, body: false },
+} as const
+
+const plainObject = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value)
+const text = (value: string) => value.slice(0, MAX_CHARS).trim()
+
+/**
+ * The pages of a `write_content` input (`{pages}` or the bare array): every field a
+ * string where given, at most 60 pages and 12 entries per list. A page role that is not
+ * one of the kind's is dropped, to be decided.
+ */
+export function parseContent(
+  input: unknown,
+  kind: DocKind = 'deck',
+): { ok: true; slides: ContentSlide[] } | { ok: false; errors: string[] } {
+  const pages = Array.isArray(input) ? input : plainObject(input) ? input.pages : undefined
+  if (!Array.isArray(pages) || !pages.length)
+    return { ok: false, errors: ['pages must be a non-empty array of pages'] }
+  if (pages.length > MAX_SLIDES)
+    return { ok: false, errors: [`a document has at most ${MAX_SLIDES} pages`] }
+  const errors: string[] = []
+  const slides = pages.map((raw, i): ContentSlide => {
+    const where = `page ${i}`
+    if (!plainObject(raw)) {
+      errors.push(`${where}: must be an object`)
+      return {}
+    }
+    const slide: ContentSlide = {}
+    if ((KIND_PAGE_ROLES[kind] as readonly unknown[]).includes(raw.role))
+      slide.role = raw.role as PageRole
+    for (const field of TEXT_FIELDS) {
+      const value = raw[field]
+      if (value === undefined || value === null) continue
+      if (typeof value !== 'string') errors.push(`${where}: ${field} must be a string`)
+      else if (text(value)) slide[field] = text(value)
+    }
+    for (const list of STRING_LISTS) {
+      const value = raw[list]
+      if (value === undefined) continue
+      if (!Array.isArray(value) || value.some((b) => typeof b !== 'string'))
+        errors.push(`${where}: ${list} must be an array of strings`)
+      else {
+        const entries = (value as string[]).map(text).filter(Boolean).slice(0, MAX_ENTRIES)
+        if (entries.length) slide[list] = entries
+      }
+    }
+    for (const [list, fields] of Object.entries(LISTS) as [
+      keyof typeof LISTS,
+      Record<string, boolean>,
+    ][]) {
+      const value = raw[list]
+      if (value === undefined) continue
+      if (!Array.isArray(value)) {
+        errors.push(`${where}: ${list} must be an array`)
+        continue
+      }
+      const entries = value.slice(0, MAX_ENTRIES).flatMap((entry, k) => {
+        if (!plainObject(entry)) {
+          errors.push(`${where}: ${list}[${k}] must be an object`)
+          return []
+        }
+        const out: Record<string, string> = {}
+        for (const [field, required] of Object.entries(fields)) {
+          const v = entry[field]
+          if (typeof v === 'string' && text(v)) out[field] = text(v)
+          else if (required || (v !== undefined && typeof v !== 'string'))
+            errors.push(`${where}: ${list}[${k}].${field} must be a string`)
+        }
+        return Object.keys(out).length ? [out] : []
+      })
+      if (entries.length) (slide as Record<string, unknown>)[list] = entries
+    }
+    const { role: _role, notes: _notes, ...content } = slide
+    if (!errors.some((e) => e.startsWith(`${where}:`)) && !Object.keys(content).length)
+      errors.push(`${where}: has no content`)
+    return slide
+  })
+  return errors.length ? { ok: false, errors: errors.slice(0, 20) } : { ok: true, slides }
+}
+
+/** The page role the rules give a page (docs/spec/ai.md, Decisions); none in a design. */
+export function ruleRole(
+  slide: ContentSlide,
+  index: number,
+  count: number,
+  kind: DocKind = 'deck',
+): PageRole | undefined {
+  if (kind === 'design') return undefined
+  if (kind === 'site') {
+    if (index === 0) return 'home'
+    if (slide.items?.some((i) => i.price)) return 'pricing'
+    if (slide.people) return 'about'
+    if (slide.contact && !slide.items) return 'contact'
+    return slide.items ? 'services' : 'other'
+  }
+  if (kind === 'app') {
+    if (index === 0) return 'home'
+    if (slide.items || slide.bullets || slide.people) return 'list'
+    return slide.body ? 'detail' : 'other'
+  }
+  if (index === 0) return 'title'
+  if (slide.quote) return 'quote'
+  if (slide.stats) return 'stats'
+  if (slide.people) return 'team'
+  const listed = !!(slide.bullets || slide.items)
+  if (count > 1 && index === count - 1 && !listed) return 'closing'
+  if (!slide.body && !listed) return 'section'
+  return 'content'
+}
+
+/** what each page role holds, for a decision */
+const DECK_CRITERIA: Record<DeckPageRole, string> = {
+  title: 'the cover: the deck title and a subtitle',
+  section: 'a section divider: a title, maybe a subtitle',
+  content: 'a title with body text or bullets',
+  'two-content': 'a title with two columns of text side by side',
+  comparison: 'two options compared, each with a heading and text',
+  picture: 'a large picture with a short title or caption',
+  quote: 'a quotation and who said it',
+  stats: 'a few key figures with labels',
+  agenda: 'the list of topics ahead',
+  team: 'people with their names and job titles',
+  timeline: 'dated steps or milestones in order',
+  closing: 'the last slide: thanks, contact details or a call to action',
+}
+const SITE_CRITERIA: Record<(typeof SITE_PAGE_ROLES)[number], string> = {
+  home: 'the front page: what it is, the main sections and a call to action',
+  about: 'who is behind it: story, team, values',
+  services: 'what is offered: services, products or features',
+  work: 'past work: a portfolio, projects or case studies',
+  pricing: 'plans or prices to choose from',
+  contact: 'how to get in touch: address, e-mail, phone, a form',
+  blog: 'articles or news',
+  other: 'anything else',
+}
+const APP_CRITERIA: Record<(typeof APP_PAGE_ROLES)[number], string> = {
+  onboarding: 'a welcome screen that introduces the app',
+  home: 'the main screen: an overview or dashboard',
+  list: 'a list of things to pick from',
+  detail: 'one thing in detail',
+  form: 'a form to fill in',
+  profile: 'a person’s profile',
+  settings: 'settings and preferences',
+  other: 'anything else',
+}
+const CRITERIA: Record<DocKind, Record<string, string> | null> = {
+  deck: DECK_CRITERIA,
+  site: SITE_CRITERIA,
+  app: APP_CRITERIA,
+  design: null,
+}
+const KIND_NAMES: Record<DocKind, string> = {
+  deck: 'presentation slide',
+  site: 'website page',
+  app: 'app screen',
+  design: 'design',
+}
+
+/** a slide's content as a decision's state: its text by role, the notes left out */
+function summary(slide: ContentSlide): Record<string, unknown> {
+  const { role: _role, notes: _notes, ...content } = slide
+  return content
+}
+
+/**
+ * One `choice` question per page without a page role, keyed `slide<index>` in a deck
+ * and `page<index>` elsewhere; none in a design.
+ */
+export function roleQuestions(
+  slides: ContentSlide[],
+  kind: DocKind = 'deck',
+): Record<string, ChoiceQuestion<PageRole>> {
+  const criteria = CRITERIA[kind]
+  const questions: Record<string, ChoiceQuestion<PageRole>> = {}
+  if (!criteria) return questions
+  const name = KIND_NAMES[kind]
+  const key = kind === 'deck' ? 'slide' : 'page'
+  slides.forEach((slide, i) => {
+    if (slide.role) return
+    questions[`${key}${i}`] = {
+      type: 'choice',
+      instructions: {
+        task: `Which kind of ${name} best holds this content?`,
+        position: `${kind === 'deck' ? 'slide' : 'page'} ${i + 1} of ${slides.length}`,
+        content: summary(slide),
+      },
+      criteria: criteria as Record<PageRole, string>,
+    }
+  })
+  return questions
+}
+
+/** Each page's role: its own, else the decided one, else the rules'; none in a design. */
+export function slideRoles(
+  slides: ContentSlide[],
+  decided: Partial<Record<number, string>> = {},
+  kind: DocKind = 'deck',
+): (PageRole | undefined)[] {
+  return slides.map((slide, i) => {
+    const choice = decided[i]
+    if (slide.role) return slide.role
+    if ((KIND_PAGE_ROLES[kind] as readonly unknown[]).includes(choice)) return choice as PageRole
+    return ruleRole(slide, i, slides.length, kind)
+  })
+}
+
+/** the decided roles of `roleQuestions`' answers, by page index */
+export function decidedRoles(answers: Record<string, unknown> | null | undefined) {
+  const out: Record<number, string> = {}
+  for (const [key, answer] of Object.entries(answers ?? {})) {
+    const index = /^(?:slide|page)(\d+)$/.exec(key)?.[1]
+    const choice = plainObject(answer) ? answer.choice : undefined
+    if (index !== undefined && typeof choice === 'string') out[Number(index)] = choice
+  }
+  return out
+}
+
+const SIZES: Partial<Record<ElementRole, number>> = {
+  eyebrow: 24,
+  title: 64,
+  subtitle: 36,
+  date: 24,
+  body: 30,
+  list: 30,
+  quote: 48,
+  attribution: 28,
+  stat: 72,
+  'stat-label': 24,
+  heading: 32,
+  name: 32,
+  'role-title': 24,
+}
+
+/** a website's brand, links and footer, given once, on every page that has none */
+function repeatChrome(slides: ContentSlide[]): ContentSlide[] {
+  const brand = slides.find((s) => s.brand)?.brand
+  const nav = slides.find((s) => s.nav)?.nav
+  const footer = slides.find((s) => s.footer)?.footer
+  return slides.map((s) => ({
+    ...s,
+    ...(brand && !s.brand ? { brand } : {}),
+    ...(nav && !s.nav ? { nav } : {}),
+    ...(footer && !s.footer ? { footer } : {}),
+  }))
+}
+
+/**
+ * The pages as role-carrying text (docs/spec/ai.md, Content as slides): stacked in the
+ * order of the fields, list entries in rows (each row one role), so reading order is the
+ * order the model wrote. Without a template they are the document: sizes scale with the
+ * page width and a website's page grows to hold its content.
+ */
+export function contentDeck(
+  slides: ContentSlide[],
+  roles: (PageRole | undefined)[],
+  size: { width: number; height: number },
+  kind: DocKind = 'deck',
+): Pages {
+  const k = Math.min(1, Math.max(0.4, size.width / 1920))
+  const margin = Math.round(size.width * 0.06)
+  const width = size.width - margin * 2
+  const gap = Math.round(24 * k)
+  const pages = (kind === 'site' ? repeatChrome(slides) : slides).map((slide, i): Page => {
+    const page = createPage('#ffffff')
+    const role = roles[i]
+    if (role) page.role = role
+    if (slide.notes) page.notes = slide.notes
+    let y = margin
+    const box = (role: ElementRole, value: string, x: number, w: number, extra = {}) => {
+      const fontSize = Math.round((SIZES[role] ?? 28) * k)
+      const lines = value
+        .split('\n')
+        .reduce((n, line) => n + Math.max(1, Math.ceil((line.length * fontSize * 0.55) / w)), 0)
+      return createText({
+        text: value,
+        role,
+        x,
+        y,
+        width: w,
+        height: Math.ceil(lines * fontSize * 1.25),
+        fontSize,
+        fontWeight: role === 'title' || role === 'stat' || role === 'heading' ? 700 : 400,
+        ...extra,
+      })
+    }
+    const els: TextElement[] = []
+    const add = (role: ElementRole, value: string | undefined, extra = {}) => {
+      if (!value) return
+      const el = box(role, value, margin, width, extra)
+      els.push(el)
+      y += el.height + gap
+    }
+    /** one row per role, entries side by side */
+    const rows = (entries: Record<string, string>[], fields: [string, ElementRole][]) => {
+      const space = Math.round(32 * k)
+      const w = (width - space * (entries.length - 1)) / entries.length
+      for (const [field, role] of fields) {
+        const row = entries.flatMap((entry, n) =>
+          entry[field] ? [box(role, entry[field]!, margin + n * (w + space), w)] : [],
+        )
+        if (!row.length) continue
+        els.push(...row)
+        y += Math.max(...row.map((el) => el.height)) + gap
+      }
+    }
+    add('brand', slide.brand)
+    if (slide.nav)
+      rows(
+        slide.nav.map((label) => ({ label })),
+        [['label', 'nav']],
+      )
+    add('eyebrow', slide.eyebrow)
+    add('title', slide.title)
+    add('subtitle', slide.subtitle)
+    add('date', slide.date)
+    add('time', slide.time)
+    add('location', slide.location)
+    add('body', slide.body)
+    if (slide.bullets) add('list', slide.bullets.join('\n'), { listStyle: 'bullet' })
+    add('cta', slide.cta)
+    add('price', slide.price)
+    add('quote', slide.quote)
+    add('attribution', slide.attribution)
+    add('contact', slide.contact)
+    if (slide.stats)
+      rows(slide.stats, [
+        ['value', 'stat'],
+        ['label', 'stat-label'],
+      ])
+    if (slide.items)
+      rows(slide.items, [
+        ['heading', 'heading'],
+        ['price', 'price'],
+        ['body', 'body'],
+      ])
+    if (slide.people)
+      rows(slide.people, [
+        ['name', 'name'],
+        ['title', 'role-title'],
+        ['body', 'body'],
+      ])
+    add('footer', slide.footer)
+    page.elements = els
+    if (kind === 'site' && y - gap + margin > size.height) page.height = Math.ceil(y - gap + margin)
+    return page
+  })
+  return { width: size.width, height: size.height, pages }
+}
+
+/**
+ * The pages laid out with a template (Keeping content), every page redesigned; outside a
+ * deck, text with no slot goes to new pages.
+ */
+export function writeContent(
+  slides: ContentSlide[],
+  roles: (PageRole | undefined)[],
+  size: { width: number; height: number },
+  template: Pages,
+  measurer?: LineMeasurer,
+  kind: DocKind = 'deck',
+): KeepResult {
+  return keepContent(contentDeck(slides, roles, size, kind), template, {
+    spill: kind !== 'deck',
+    ...(measurer ? { measurer } : {}),
+  })
+}

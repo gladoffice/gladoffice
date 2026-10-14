@@ -535,6 +535,7 @@ h2 {
 }
 .create-card {
   container-type: inline-size;
+  width: 100%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -547,14 +548,128 @@ h2 {
   background: var(--surface);
   padding: 14px;
   box-shadow: var(--gladoffice-shadow);
-  transition:
-    transform 140ms ease,
-    border-color 140ms ease;
+  transition: border-color 140ms ease;
   position: relative;
+}
+/* A slot holds a card and, for Design, its size button; the slot lifts on hover so
+   the button moves with its card. */
+.create-slot {
+  position: relative;
+  display: grid;
+  transition: transform 140ms ease;
+}
+.create-slot:hover {
+  transform: translateY(-3px);
+}
+/* the slot's lift makes it a stacking context: an open size menu lifts it above the
+   template strip */
+.create-slot.menu-open {
+  z-index: 50;
 }
 .create-card:hover {
   border-color: var(--file-color);
-  transform: translateY(-3px);
+}
+.create-slot.has-sizes .create-card {
+  padding-inline-end: 36px;
+}
+.design-size-button {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+.design-size-button:hover,
+.design-size-button[aria-expanded='true'] {
+  background: var(--hover);
+  border-color: var(--file-color);
+  color: var(--text);
+}
+.design-size-button .icon {
+  width: 16px;
+  height: 16px;
+}
+/* Hangs from the card's start edge: on a phone the Design card is in the first column. */
+.design-size-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 40;
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--home-gutter));
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-menu);
+}
+.design-size-list button {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  font-size: 14px;
+}
+.design-size-list button:hover,
+.design-size-list button:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+.design-size-px {
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.custom-size-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+.custom-size-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.custom-size-fields input,
+.recent-sort {
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.custom-size-fields input:focus-visible,
+.recent-sort:focus-visible {
+  outline: 2px solid var(--gladoffice-focus);
+  outline-offset: 1px;
+}
+.custom-size-dialog .primary-button:disabled {
+  opacity: 0.5;
+}
+.recent-sort {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: 13px;
 }
 .file-icon {
   display: grid;
@@ -648,8 +763,18 @@ h2 {
 }
 .recent-tools {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
+}
+/* Recent files' heading and tools wrap on a narrow window rather than overflow. */
+.recent-section .section-heading {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.recent-section .section-heading h2 {
+  white-space: nowrap;
 }
 .search-field {
   display: flex;
@@ -714,9 +839,53 @@ h2 {
 .recent-files li + li {
   border-top: 1px solid var(--border-subtle);
 }
+.recent-files li {
+  display: flex;
+  align-items: center;
+}
+.recent-files li:hover {
+  background: var(--hover);
+}
+.recent-actions {
+  display: flex;
+  gap: 2px;
+  padding-inline-end: 12px;
+}
+/* Star and remove show on hover or focus; a starred file keeps its star in view.
+   Touch screens show them always. */
+.recent-actions .icon-button {
+  opacity: 0;
+}
+.recent-files li:is(:hover, :focus-within) .icon-button,
+.recent-star[aria-pressed='true'] {
+  opacity: 1;
+}
+.recent-actions .icon {
+  width: 17px;
+  height: 17px;
+}
+.recent-star[aria-pressed='true'] {
+  color: var(--accent);
+}
+.recent-star[aria-pressed='true'] .icon {
+  fill: currentColor;
+}
+.recent-star .icon {
+  fill: none;
+}
+.recent-thumbnail {
+  justify-self: center;
+  width: 40px;
+  height: 30px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
 .recent-file {
+  flex: 1;
+  min-width: 0;
   display: grid;
-  grid-template-columns: 30px 1fr 200px 80px;
+  grid-template-columns: 40px 1fr 200px 80px;
   gap: 15px;
   align-items: center;
   width: 100%;
@@ -725,10 +894,8 @@ h2 {
   background: transparent;
   border: none;
 }
-.recent-file:hover {
-  background: var(--hover);
-}
 .recent-file > .icon {
+  justify-self: center;
   width: 28px;
   height: 28px;
 }
@@ -1097,9 +1264,21 @@ h2 {
     display: none;
   }
   .recent-file {
-    grid-template-columns: 26px 1fr 60px;
+    grid-template-columns: 34px 1fr 52px;
     gap: 10px;
-    padding: 15px 13px;
+    padding-block: 15px;
+    padding-inline: 13px 4px;
+  }
+  .recent-thumbnail {
+    width: 34px;
+    height: 26px;
+  }
+  .recent-actions {
+    padding-inline-end: 6px;
+  }
+  .recent-tools {
+    gap: 8px;
+    justify-content: flex-start;
   }
   .recent-file-meta {
     display: none;
@@ -1191,9 +1370,62 @@ h2 {
   overflow: auto;
   padding: 0 20px 20px;
 }
-/* Keyboard shortcuts mean nothing on touch screens. */
+/* Keyboard shortcuts mean nothing on touch screens; there is no hover to reveal a
+   recent file's star and remove buttons. */
 @media (hover: none) and (pointer: coarse) {
   .keyboard-hint {
     display: none;
   }
+  .recent-actions .icon-button {
+    opacity: 1;
+  }
+}
+/* Read by screen readers, never shown. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tab.is-dragged {
+  background: var(--surface-subtle);
+  box-shadow: var(--shadow-menu);
+  cursor: grabbing;
+}
+.about-dialog {
+  width: 420px;
+}
+.shell-dialog p.about-version {
+  margin: 4px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.shell-dialog .about-version + p {
+  margin-top: 10px;
+}
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.about-links a {
+  color: var(--accent);
+}
+.template-search .search-field input {
+  width: 200px;
+}
+.template-link-button {
+  padding: 7px 12px;
+}
+.template-link-button .icon {
+  width: 15px;
+  height: 15px;
 }
