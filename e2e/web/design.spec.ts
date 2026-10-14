@@ -230,7 +230,7 @@ async function fontDesign(page: Page, texts: [string, string][]) {
 async function exportDesign(
   page: Page,
   frame: Awaited<ReturnType<typeof designReady>>,
-  format: 'PDF' | 'HTML' | 'SVG',
+  format: 'PDF' | 'HTML' | 'SVG' | 'JPG',
   testInfo: import('@playwright/test').TestInfo,
 ) {
   await frame.locator('.gladoffice-file-menu-trigger').click()
@@ -245,6 +245,35 @@ async function exportDesign(
   await expect(dialog).toBeHidden()
   return new Uint8Array(await readFile(path))
 }
+
+test("a JPG export shows the page's own background colour", async ({ page }, testInfo) => {
+  const doc = createDocument({ width: 400, height: 300 })
+  // document content: the same colour in both themes
+  doc.pages[0]!.background = '#1d4ed8'
+  await dropFile(
+    page,
+    'Blue.gladoffice',
+    Buffer.from(JSON.stringify(doc)),
+    'application/vnd.gladoffice+json',
+  )
+  const frame = await designReady(page)
+  const jpg = await exportDesign(page, frame, 'JPG', testInfo)
+  expect([...jpg.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+  // decoded by the browser: the centre pixel is the page's blue, not white
+  const pixel = await page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }))
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+    const context = canvas.getContext('2d')!
+    context.drawImage(bitmap, 0, 0)
+    const x = Math.floor(bitmap.width / 2)
+    const y = Math.floor(bitmap.height / 2)
+    return [...context.getImageData(x, y, 1, 1).data.slice(0, 3)]
+  }, Buffer.from(jpg).toString('base64'))
+  const [r, g, b] = [0x1d, 0x4e, 0xd8]
+  for (const [got, want] of pixel.map((v, i) => [v, [r, g, b][i]!]))
+    expect(Math.abs(got! - want)).toBeLessThan(12)
+})
 
 test('a PDF export writes GladOffice-font text as real text in that font', async ({
   page,

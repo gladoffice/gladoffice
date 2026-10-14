@@ -13,19 +13,12 @@ export async function designThumbnail(bytes: Uint8Array, width = 192): Promise<s
   const doc = parseGladOfficeFile(new TextDecoder().decode(bytes))
   const page = doc.pages[0]!
   await ensureDocumentFonts({ pages: [page] }).catch(() => undefined)
-  // PNG first: a JPEG capture's flat background would cover the page's own; a long web
-  // page shows its first screen
-  const png = await rasterizePage(page, doc.width, doc.height, {
+  // a long web page shows its first screen
+  const jpeg = await rasterizePage(page, doc.width, doc.height, {
     scale: Math.min(1, width / doc.width),
+    format: 'jpeg',
+    quality: 0.82,
     number: 1,
   })
-  const bitmap = await createImageBitmap(png)
-  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
-  const context = canvas.getContext('2d')!
-  // document content, the same in both themes: a see-through page shows on white
-  context.fillStyle = '#ffffff'
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  context.drawImage(bitmap, 0, 0)
-  bitmap.close()
-  return blobToDataUrl(await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.82 }))
+  return blobToDataUrl(jpeg)
 }
