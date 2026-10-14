@@ -360,6 +360,36 @@ export function pruneUnreferencedNumbering(
   }
 }
 
+/**
+ * Definitions for the lists of a w:altChunk saved as native content
+ * (docs/spec/docs-alt-chunks.md): the chunk's numbering lives only in the parsed
+ * model, under abstract ids the parser prefixed with "altChunk".
+ */
+export function altChunkNumbering(
+  pending: PendingNumbering,
+  numbering: ReadonlyMap<string, NumberingDef>,
+  numIds: readonly string[],
+): PendingNumbering {
+  const newDefs = [...new Set(numIds)].flatMap((numId) => {
+    const def = numbering.get(numId)
+    if (
+      !def?.abstractNumId.startsWith('altChunk') ||
+      pending.newDefs.some((d) => d.numId === numId)
+    )
+      return []
+    // levels 0..n-1 without gaps, as the abstractNum writer expects
+    const levels: CustomNumberingLevel[] = []
+    for (let ilvl = 0; ilvl < 9 && def.levels[ilvl]; ilvl++) {
+      // the chunk's picture bullets are not in this package: keep the glyph
+      const { picBulletId: _picture, ...level } = customLevelFromNumberingLevel(def.levels[ilvl])
+      levels.push(level)
+    }
+    const kind: 'bullet' | 'ordered' = levels[0]?.numFmt === 'bullet' ? 'bullet' : 'ordered'
+    return [levels.length ? { numId, kind, levels } : { numId, kind }]
+  })
+  return newDefs.length ? { ...pending, newDefs: [...pending.newDefs, ...newDefs] } : pending
+}
+
 /** Steps for "from the cursor's block onward, items of numId become newNumId", appended to `tr` */
 function rewriteNumIdForwardSteps(
   tr: Transaction,

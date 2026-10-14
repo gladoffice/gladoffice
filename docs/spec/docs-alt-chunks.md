@@ -1,0 +1,54 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Docs embedded HTML (`w:altChunk`)
+
+A Word body can import another file with `w:altChunk`: a relationship of type
+`aFChunk` points at an HTML, MHT or docx part, and Word converts it into native
+content when it opens the document. Report generators use it to drop HTML into a
+document. The docx engine already expands `.docx` chunks and decodes MHT; it
+expands HTML and MHT chunks only where the host installs a converter
+(`setAltChunkHtmlConverter`), and the parse worker hands such documents back to the
+UI thread, where it is installed.
+
+## Showing the chunk
+
+The Docs browser entry installs the converter on the UI thread. It reuses the HTML
+import Docs already uses for `.html` files (`apps/docs/src/web/text-format-adapter.ts`):
+the HTML is parsed detached (no authored node is mounted, no script runs, no
+resource is fetched); scripts, styles, frames, forms and media elements are removed;
+the rest becomes Markdown (`htmlToMarkdown`) and then a docx through the Markdown
+import. Headings, paragraphs, bold, italic, strikethrough, links, lists, tables and
+`data:` images (which is how MHT chunks carry theirs) show; colours, fonts, sizes
+and alignment are reduced to the document's own styles. Merged table cells are
+shown unmerged (an `.html` file refuses them instead). Remote images are never
+requested. A chunk that cannot be converted shows nothing, as before; the rest of the
+document opens.
+
+`packages/html2docx` is not used here. It renders the HTML in a browser page, runs an
+in-page extractor passed as source text and screenshots what it cannot map, which
+needs a page driver (Playwright or Electron). The web app's Content Security Policy
+(`script-src 'self' 'wasm-unsafe-eval'`) forbids running script text, and a web page
+cannot screenshot elements.
+
+## Saving
+
+- A chunk whose blocks are all unchanged, in place and in order saves as the
+  original `w:altChunk` element; its part and relationship stay untouched. An
+  untouched document saves byte-identical.
+- Editing, deleting or moving any block that came from a chunk turns the whole chunk
+  into native content on save, as Word does on every save: each of its surviving
+  blocks is written as ordinary paragraphs and tables, and the `w:altChunk` element
+  is not written. Lists the chunk defined are added to the numbering part. The chunk
+  part and its relationship stay in the package, unreferenced (removing them would
+  need an engine change; Word ignores them).
+
+Acceptance criteria:
+
+- `converts an HTML altChunk into paragraphs, lists and tables`
+- `keeps data images and never requests remote ones`
+- `shows merged altChunk table cells unmerged`
+- `an untouched altChunk saves byte-identical`
+- `editing one altChunk block materializes the whole chunk and keeps the others`
+- `deleting an altChunk block materializes the rest of the chunk`
+- `a materialized altChunk list keeps its numbering`
+- `Docs browser entry shows an HTML altChunk`

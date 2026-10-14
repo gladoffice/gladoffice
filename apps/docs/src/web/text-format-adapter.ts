@@ -1,19 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { JSONContent } from '@tiptap/core'
 import { decodeText, encodeText } from '@gladoffice/platform'
-import { htmlToMarkdown, markdownToHtml } from '@gladoffice/markdown-docx'
+import { markdownToHtml } from '@gladoffice/markdown-docx'
 import {
   importMarkdownFile,
   exportMarkdownFile,
   type MarkdownDiagnostic,
 } from '../renderer/markdown-files'
 import type { MarkdownSessionAdapter } from './markdown-session'
+import { importHtml } from '../renderer/html-import'
 
-const warning = (code: string, path = 'doc'): MarkdownDiagnostic => ({
-  code,
-  path,
-  severity: 'warning',
-})
 const error = (code: string, path = 'doc'): MarkdownDiagnostic => ({
   code,
   path,
@@ -25,43 +21,15 @@ export function createTextFormatAdapter(format: 'txt' | 'html'): MarkdownSession
     async importFile(bytes) {
       const decoded = decodeText(bytes)
       if (!decoded) return { ok: false, diagnostics: [error('invalid-text-encoding')] }
-      const diagnostics: MarkdownDiagnostic[] = []
-      let markdown = ''
-      if (format === 'html') {
-        // Detached HTML parsing never mounts authored nodes or fetches resources.
-        const template = document.createElement('template')
-        template.innerHTML = decoded.text
-        const html = template.content
-        if (
-          [...html.querySelectorAll('[colspan],[rowspan]')].some(
-            (node) =>
-              Number(node.getAttribute('colspan') ?? 1) > 1 ||
-              Number(node.getAttribute('rowspan') ?? 1) > 1,
-          )
-        )
-          return { ok: false, diagnostics: [error('html-merged-table')] }
-        diagnostics.push(warning('html-semantic-normalization'))
-        if (html.querySelector('style,link[rel="stylesheet"],[style],[class]'))
-          diagnostics.push(warning('html-styling-normalized'))
-        if (
-          html.querySelector('script,iframe,object,embed,form,input,button,video,audio,canvas,svg')
-        )
-          diagnostics.push(warning('html-active-content-removed'))
-        if (html.querySelector('img')) diagnostics.push(warning('html-image-reference'))
-        for (const element of html.querySelectorAll(
-          'script,style,link,iframe,object,embed,form,input,button,video,audio,canvas,svg',
-        ))
-          element.remove()
-        markdown = await htmlToMarkdown(template.innerHTML)
-      }
-      const imported = await importMarkdownFile(encodeText(markdown, 'utf-8', false))
+      const imported =
+        format === 'html'
+          ? await importHtml(decoded.text)
+          : await importMarkdownFile(encodeText('', 'utf-8', false))
       if (!imported.ok) return imported
       imported.source.encoding = decoded.encoding
       imported.source.bom = decoded.bom
       imported.source.newline =
         (/\r\n|\r|\n/.exec(decoded.text)?.[0] as '\r\n' | '\r' | '\n') ?? '\n'
-      imported.source.warnings.push(...diagnostics)
-      imported.diagnostics.push(...diagnostics)
       if (format === 'txt') {
         imported.document.content = decoded.text.split(/\r\n|\r|\n/).map((text) => ({
           type: 'docParagraph',

@@ -7,6 +7,7 @@ import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
 import { addQueueAnchor, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
+import { parseDocx } from '@gladoffice/docx-engine'
 
 const disposers: Array<() => void> = []
 afterEach(() =>
@@ -104,10 +105,66 @@ describe('Docs shared agent surface', () => {
     expect(result.isError).toBe(true)
     expect(result.mutated).toBe(false)
     expect(f.editor.getJSON()).toEqual(before)
-    expect(await f.call('create_document', { title: 'Bad', content: 'Bad' })).toMatchObject({
+    expect(await f.call('web_search', { query: 'Bad' })).toMatchObject({
       ok: false,
       code: 'unsupported',
     })
+  })
+
+  it('create_document opens the content as a new unsaved docx tab', async () => {
+    const openNew = vi.fn()
+    const f = fixture({ openNew })
+    // a read-only document can still be the source of a new one
+    f.state.editable = false
+    const context = await f.inspect()
+    expect(context.manifest.tools.some((tool) => tool.name === 'create_document')).toBe(true)
+    expect(context.manifest.systemPrompt).toContain('create_document')
+    await f.begin()
+    const before = f.editor.getJSON()
+    const result = value(
+      await f.call('create_document', {
+        title: 'Q3 / Summary',
+        content:
+          '<h1>Summary</h1><p>Some <strong>bold</strong> text.</p><ul><li>One</li><li>Two</li></ul>' +
+          '<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>',
+      }),
+    )
+    expect(result.isError).toBeUndefined()
+    expect(result.mutated).toBe(false)
+    expect(result.output).toContain('Q3 _ Summary.docx')
+    expect(f.editor.getJSON()).toEqual(before)
+    expect(openNew).toHaveBeenCalledTimes(1)
+    const [file, options] = openNew.mock.calls[0]
+    expect(options).toEqual({ background: true })
+    expect(file.name).toBe('Q3 _ Summary.docx')
+    expect(file.mimeType).toBe(
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    const parsed = await parseDocx(file.bytes)
+    const blocks = parsed.blocks.filter((block) => !block.hidden)
+    expect(blocks.map((block) => block.type)).toEqual([
+      'heading',
+      'paragraph',
+      'listItem',
+      'listItem',
+      'table',
+    ])
+    expect(blocks[1].runs?.find((run) => run.text === 'bold')?.bold).toBe(true)
+    // invalid input opens nothing
+    for (const input of [{ title: 'Empty', content: ' ' }, { content: '<p>x</p>' }]) {
+      expect(value(await f.call('create_document', input)).isError).toBe(true)
+    }
+    expect(openNew).toHaveBeenCalledTimes(1)
+    await f.end()
+    // the output tab is not part of the run's undo
+    expect(await f.undo()).toBe('gone')
+  })
+
+  it('create_document is not offered without openNew', async () => {
+    const f = fixture()
+    const context = await f.inspect()
+    expect(context.manifest.tools.some((tool) => tool.name === 'create_document')).toBe(false)
+    expect(context.manifest.systemPrompt).not.toContain('create_document')
   })
 
   it('a replaced source rejects staged mutations', async () => {

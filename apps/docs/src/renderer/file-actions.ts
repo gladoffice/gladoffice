@@ -46,6 +46,7 @@ import {
 } from '@gladoffice/docx-engine'
 import type { DocsHost, DocsOpenFile } from '../web/host'
 import {
+  EMPTY_PENDING_NUMBERING,
   hfVariantsFromParsed,
   type DocState,
   type HfVariantKey,
@@ -84,7 +85,7 @@ import {
 import { t, getLang } from '@gladoffice/docs-core/i18n/locale'
 import { carryDocSeen } from '@gladoffice/docs-core/ai/tools'
 import { resetCrossDocEditState } from './doc-dirty'
-import { pruneUnreferencedNumbering } from './numbering-actions'
+import { altChunkNumbering, pruneUnreferencedNumbering } from './numbering-actions'
 import { applySectPrRewrites, type SectPrRewrite } from './sectpr-rewrite'
 import { checkMissingFonts, collectDocFonts } from '@gladoffice/docs-core/font-check'
 import { setDocFontTable } from '@gladoffice/docs-core/line-metrics'
@@ -649,7 +650,7 @@ export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array 
   const { doc, editor } = ctx
   if (!doc || !editor) return null
   const pmJson = editor.getJSON() as PmNode
-  const plan = pmDocToSavePlan(pmJson, doc.parsed.blocks)
+  const plan = pmDocToSavePlan(pmJson, doc.parsed.blocks, doc.parsed.extras.elements)
   // chart data edits patch the chart's own zip part, not the body XML
   const partXml: Record<string, string> = {}
   const partBinary: Record<string, string> = {}
@@ -722,9 +723,16 @@ export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array 
     sectionStartType: ctx.trailingStartType ?? undefined,
     pgNumType: ctx.pgNumEdit ?? undefined,
     ...hfOptions,
-    numbering: ctx.numberingDirty
-      ? pruneUnreferencedNumbering(ctx.pendingNumbering, pmJson)
-      : undefined,
+    numbering:
+      ctx.numberingDirty || plan.materializedNumIds?.length
+        ? altChunkNumbering(
+            ctx.numberingDirty
+              ? pruneUnreferencedNumbering(ctx.pendingNumbering, pmJson)
+              : EMPTY_PENDING_NUMBERING,
+            doc.parsed.numbering,
+            plan.materializedNumIds ?? [],
+          )
+        : undefined,
     defaultFonts: ctx.defaultFonts,
     styleUpserts:
       Object.keys(ctx.styleUpserts).length > 0 ? Object.values(ctx.styleUpserts) : undefined,
