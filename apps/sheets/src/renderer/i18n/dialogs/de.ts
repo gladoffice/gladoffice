@@ -3,7 +3,7 @@
 import type { zh } from './zh'
 
 export const de = {
-  dlgAllowEditRangesTitle: 'Bearbeitungsbereiche zulassen',
+  dlgAllowEditRangesTitle: 'Bereiche zur Bearbeitung freigeben',
   dlgAllowEditRangesHint:
     'Diese Bereiche bleiben bei geschütztem Blatt bearbeitbar. Wird beim Speichern geschrieben; Kennwörter werden nicht unterstützt.',
   dlgRangeName: 'Titel',
@@ -49,7 +49,7 @@ export const de = {
   dlgAdvFilterOpLessThanOrEqual: 'ist kleiner oder gleich',
 
   dlgGoToTitle: 'Gehe zu',
-  dlgGoToRef: 'Verweis',
+  dlgGoToRef: 'Bezug',
   dlgGoToRefPlaceholder: 'z. B. A1, B2:D5 oder ein definierter Name',
   dlgGoToNameHint: 'Doppelklicken, um zu {ref} zu wechseln',
   dlgGoToNote:
@@ -157,13 +157,13 @@ export const de = {
   dlgSlicerRemove: 'Datenschnitt entfernen (alle Elemente wiederherstellen)',
   dlgTimelineInsertTitle: 'Zeitachse einfügen',
   dlgTimelinePickNote:
-    'Wählen Sie ein Datumsfeld; das Klicken auf Monate (Umschalt+Klick erweitert den Bereich) filtert die PivotTable nach Datumsbereich.',
+    'Wählen Sie ein Datumsfeld; klicken Sie auf Monate (Shift+Klick erweitert den Bereich), um die PivotTable nach Datumsbereich zu filtern.',
   dlgTimelineAria: 'Zeitachse {name}',
   dlgTimelineClear: 'Filter löschen (alles anzeigen)',
   dlgTimelineRemove: 'Zeitachse entfernen (alle Elemente wiederherstellen)',
 
   dlgIconsTitle: 'Symbole',
-  dlgIconsSearch: 'Symbole suchen (Englisch)',
+  dlgIconsSearch: 'Symbole suchen',
   dlgIconsColor: 'Symbolfarbe',
   dlgIconsNoResults: 'Keine passenden Symbole.',
 
@@ -201,9 +201,9 @@ export const de = {
   dlgFcTitle: 'Zellen formatieren',
   dlgFcTabNumber: 'Zahlen',
   dlgFcTabAlignment: 'Ausrichtung',
-  dlgFcTabFont: 'Schrift',
+  dlgFcTabFont: 'Schriftart',
   dlgFcTabBorder: 'Rahmen',
-  dlgFcTabFill: 'Ausfüllen',
+  dlgFcTabFill: 'Füllung',
   dlgFcTabProtection: 'Schutz',
   dlgFcUnchanged: '(unverändert)',
   dlgFcOn: 'Ein',
@@ -216,7 +216,7 @@ export const de = {
   dlgFcNumPercent: 'Prozentsatz',
   dlgFcNumDate: 'Datum',
   dlgFcNumTime: 'Uhrzeit',
-  dlgFcNumScientific: 'Wissenschaft',
+  dlgFcNumScientific: 'Wissenschaftlich',
   dlgFcNumText: 'Text',
   dlgFcNumCustomName: 'Benutzerdefiniert',
   dlgFcSample: 'Beispiel',
@@ -291,9 +291,9 @@ export const de = {
 
   dlgConsTitle: 'Konsolidieren',
   dlgConsFunction: 'Funktion',
-  dlgConsReference: 'Verweis',
+  dlgConsReference: 'Bezug',
   dlgConsAdd: 'Hinzufügen',
-  dlgConsAllRefs: 'Alle Verweise',
+  dlgConsAllRefs: 'Alle Bezüge',
   dlgConsDelete: 'Löschen',
   dlgConsDeleteRef: '{ref} löschen',
   dlgConsLeftLabels: 'Beschriftung aus: linker Spalte',
@@ -301,8 +301,8 @@ export const de = {
     'Zeilen werden über die erste Spalte jedes Bereichs zugeordnet; die Ergebnisse beginnen bei {target} als dynamische Formeln über den Quellen.',
   dlgConsNotePosition:
     'Die Bereiche werden Position für Position kombiniert; die Ergebnisse beginnen bei {target} als dynamische Formeln über den Quellen.',
-  dlgConsBadRef: 'Kein gültiger Verweis: {ref} — verwenden Sie A1:C5 oder Sheet2!A1:C5.',
-  dlgConsNeedOneRef: 'Fügen Sie mindestens einen Quellverweis hinzu.',
+  dlgConsBadRef: 'Kein gültiger Bezug: {ref} — verwenden Sie A1:C5 oder Sheet2!A1:C5.',
+  dlgConsNeedOneRef: 'Fügen Sie mindestens einen Quellbezug hinzu.',
 
   dlgSubtotalTitle: 'Teilergebnis',
   dlgSubtotalNoFields:
@@ -397,7 +397,7 @@ export const de = {
   dlgFnDescPv: 'Gibt den Barwert einer Investition zurück.',
   dlgFnDescRate: 'Gibt den Zinssatz pro Periode zurück.',
   dlgFnDescNper: 'Gibt die Anzahl der Zahlungsperioden zurück.',
-  dlgFnDescNpv: 'Gibt den Nettobarwert eines Cashflows bei einem Abschlagssatz zurück.',
+  dlgFnDescNpv: 'Gibt den Nettobarwert eines Cashflows bei einem Diskontsatz zurück.',
   dlgFnDescIrr: 'Gibt den internen Zinsfuß einer Cashflow-Reihe zurück.',
   dlgFnCatFinancial: 'Finanzmathematik',
   dlgFnCatDatabase: 'Datenbank',

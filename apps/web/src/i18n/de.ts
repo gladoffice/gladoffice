@@ -69,7 +69,7 @@ export default {
   saveReadyTitle: 'Ihre Datei ist bereit',
   saveReadyMessage:
     '„{name}“ ist bereit. Fahren Sie fort, damit Ihr Browser einen Speicherort wählt oder den Dateizugriff bestätigt.',
-  continueSaving: 'Weiter speichern',
+  continueSaving: 'Speichern fortsetzen',
   saveFormatTitle: 'Speichern unter',
   saveFormatLabel: 'Dateityp',
   saveFormatNoticeMacros: 'Makros werden in diesem Format nicht gespeichert.',
@@ -117,7 +117,7 @@ export default {
   editorTimeout:
     'Das Speichern hat zu lange gedauert. Ihr Tab ist noch geöffnet; bitte versuchen Sie es erneut.',
   tabClosed: 'Der Tab wurde geschlossen.',
-  rememberTabsFailed: 'Geöffnete Tabs konnten nicht gemerkt werden: {error}',
+  rememberTabsFailed: 'Geöffnete Tabs konnten nicht gespeichert werden: {error}',
   recoveryFailed:
     'Lokale Wiederherstellung für „{name}“ fehlgeschlagen: {error}. Speichern Sie eine Kopie, um Ihre Arbeit zu behalten.',
   downloadStartedFor:
@@ -197,8 +197,8 @@ export default {
   importSlides: 'Übergänge und Folieneinstellungen',
   importObjects: 'Diagramme (jetzt Bilder) und nicht unterstützte Objekte',
   agentDock: 'KI-Assistent',
-  agentDockOpen: 'KI-Assistent öffnen',
-  agentDockClose: 'KI-Assistent schließen',
+  agentDockOpen: 'KI-Assistenten öffnen',
+  agentDockClose: 'KI-Assistenten schließen',
   agentDockUnsupported: 'Der KI-Assistent ist in diesem Editor noch nicht verfügbar.',
   agentDockLoadFailed: 'Der KI-Assistent konnte nicht geladen werden: {error}',
   agentLaunchFailed: 'Der KI-Assistent konnte diese Aktion nicht starten. Versuchen Sie es erneut.',
