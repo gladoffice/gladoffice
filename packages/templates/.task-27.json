@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20808-open-seats.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20808-open-seats.svg",
+      "description": "Original cutaway transit carriage with three empty molded seats.",
+      "width": 450,
+      "height": 660,
+      "bytes": 3016
+    },
+    "local1000-20815-burger-blockprint.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20815-burger-blockprint.svg",
+      "description": "Original relief-print style burgers and fry cartons around an orange menu perimeter.",
+      "width": 794,
+      "height": 1123,
+      "bytes": 19203
+    },
+    "local1000-20817-dental-route.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20817-dental-route.svg",
+      "description": "Original two-branch transit route with station rings, surrounding the editable native tooth.",
+      "width": 340,
+      "height": 280,
+      "bytes": 1047
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "announcement-were-hiring-forma": "announcement-local1000-were-hiring-forma-g20808",
+      "menu-stacked-burger-joint": "menu-local1000-stacked-burger-joint-g20815",
+      "logo-dental-clinic-mid-century-g408": "logo-local1000-dental-clinic-mid-century-g20817"
+    }
+  }
+}
