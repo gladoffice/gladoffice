@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20790-chalk-cloud.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create a text-free chalk and dry pastel illustration for a Quito cloud-observation lesson. Wide composition, 3:2 aspect ratio: a towering, irregular sunlit Andean cumulus cloud rises above layered jagged dark-blue mountain ridges along the bottom fifth, side clouds dissolve in granular pastel strokes. Sky is a committed saturated cobalt #234BC2, cloud white #F2F8FF and icy blue #BBDCF7, darkest ridge navy #11265A. Atmospheric morning light, playful observational field-journal mood, tactile chalk on colored board, broad confident scumbling with fine chalk grains. Main cloud slightly right of center; calm cobalt space at left upper quarter. This is an original illustration, not a photograph. No text, letters, symbols, diagrams, logos, frames, people, buildings or brand references.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 378696
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "quito-cloud-notebook-astra150": "mobile-video-local1000-quito-cloud-notebook-astra150-g20790"
+    }
+  }
+}
