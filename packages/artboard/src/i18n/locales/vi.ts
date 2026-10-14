@@ -293,7 +293,7 @@ export default {
   'Shift + drag': 'Shift + kéo',
   'Ctrl + drag': 'Ctrl + kéo',
   'Ctrl + scroll / pinch': 'Ctrl + cuộn / chụm ngón tay',
-  'Space + drag / two fingers': 'Space + kéo / hai ngón tay',
+  'Space + drag / two fingers': 'Phím cách + kéo / hai ngón tay',
   'Animate…': 'Hiệu ứng chuyển động…',
   HTML: 'HTML',
   SVG: 'SVG',

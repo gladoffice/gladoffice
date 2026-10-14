@@ -10,6 +10,7 @@ export const nl = {
   ribbonTabInsert: 'Invoegen',
   ribbonTabDraw: 'Tekenen',
   ribbonTabDesign: 'Ontwerpen',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Indeling',
   ribbonTabReferences: 'Verwijzingen',
   ribbonTabReview: 'Controleren',

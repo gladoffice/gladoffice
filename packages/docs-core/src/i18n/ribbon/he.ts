@@ -9,6 +9,7 @@ export const he = {
   ribbonTabInsert: 'הוספה',
   ribbonTabDraw: 'ציור',
   ribbonTabDesign: 'עיצוב',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'פריסה',
   ribbonTabReferences: 'הפניות',
   ribbonTabReview: 'סקירה',

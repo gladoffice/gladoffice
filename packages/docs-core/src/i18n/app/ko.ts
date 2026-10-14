@@ -243,7 +243,7 @@ export const ko = {
   appAcOrdinals: '서수 (1st)를 위 첨자로',
   appAcCapitalize: '문장의 첫 글자를 대문자로',
   appAcRestore: '기본값 복원',
-  appAcUndoHint: '고침 직후 Backspace를 누르면 되돌립니다.',
+  appAcUndoHint: '고침 직후 백스페이스를 누르면 되돌립니다.',
   appAcPasteHeading: '붙여넣기',
   appAcPasteFromOther: '다른 프로그램에서 붙여넣기:',
   appPrefsTitle: '기본 설정',
@@ -550,7 +550,6 @@ export const ko = {
   appDocsStillOpening: '문서를 아직 여는 중입니다. 로드가 완료된 후 다시 저장해 보세요.',
   appDocsClosed: '이 문서는 닫혀 있습니다.',
   appDocsSaveAsUnsupported: 'Docs에서 {format}(으)로 저장할 수 없습니다.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: '저장하는 동안 문서가 변경되었습니다. 다시 저장하세요.',
   appDocsSaveNotReady: '문서를 아직 저장할 수 없습니다.',
   appDocsFormatMismatch: '파일 이름은 {format}인데 내용은 다른 Word 형식입니다.',

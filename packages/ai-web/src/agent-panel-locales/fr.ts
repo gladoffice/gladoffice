@@ -52,7 +52,7 @@ export default {
   tools: 'Activité des outils',
   toolRunning: 'Exécution de {name}…',
   toolFailed: 'Échec de l’outil',
-  keyboardHint: 'Enter pour envoyer · Shift+Enter pour un saut de ligne · Esc pour arrêter',
+  keyboardHint: 'Entrée pour envoyer · Shift+Enter pour un saut de ligne · Échap pour arrêter',
   noSaveNote: 'Les modifications de l’IA ne sont pas enregistrées automatiquement.',
   copyReply: 'Copier la réponse',
   copied: 'Copié',

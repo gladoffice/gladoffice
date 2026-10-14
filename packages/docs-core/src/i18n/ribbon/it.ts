@@ -11,6 +11,7 @@ export const it = {
   ribbonTabInsert: 'Inserisci',
   ribbonTabDraw: 'Disegno',
   ribbonTabDesign: 'Progettazione',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Layout',
   ribbonTabReferences: 'Riferimenti',
   ribbonTabReview: 'Revisione',
@@ -38,9 +39,9 @@ export const it = {
   ribbonRotateLeft: 'Ruota a sinistra di 90°',
   ribbonFlipH: 'Rifletti orizzontalmente',
   ribbonFlipV: 'Rifletti verticalmente',
-  ribbonCropTip: "Ritaglia l'immagine (trascina le maniglie, Enter per confermare)",
+  ribbonCropTip: "Ritaglia l'immagine (trascina le maniglie, Invio per confermare)",
   ribbonCropHint:
-    "Trascina le maniglie o sposta il riquadro per scegliere l'area da mantenere; Enter per applicare, Esc per annullare",
+    "Trascina le maniglie o sposta il riquadro per scegliere l'area da mantenere; Invio per applicare, Esc per annullare",
   ribbonReplacePicture: 'Sostituisci immagine',
   ribbonReplacePictureTip:
     "Sostituisci l'immagine mantenendo le dimensioni e la disposizione attuali",

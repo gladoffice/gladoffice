@@ -858,7 +858,7 @@
     "crop": "Oříznout obrázek",
     "cutout": "Odstranit pozadí",
     "opacity": "Krytí obrázku",
-    "cropHint": "Přetáhněte úchyty ořezu nebo použijte klávesy se šipkami. Enter použije změny; Escape zruší.",
+    "cropHint": "Přetáhněte úchyty ořezu nebo použijte klávesy se šipkami. Enter použije změny; Esc zruší.",
     "preview": "Náhled obrázku",
     "cropSelection": "Oblast ořezu",
     "topLeft": "Levý horní úchyt ořezu",

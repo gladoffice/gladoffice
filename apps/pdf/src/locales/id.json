@@ -858,7 +858,7 @@
     "crop": "Pangkas gambar",
     "cutout": "Hapus latar belakang",
     "opacity": "Opasitas gambar",
-    "cropHint": "Seret gagang pangkas atau gunakan tombol panah. Enter menerapkan; Escape membatalkan.",
+    "cropHint": "Seret gagang pangkas atau gunakan tombol panah. Enter menerapkan; Esc membatalkan.",
     "preview": "Pratinjau gambar",
     "cropSelection": "Area pangkas",
     "topLeft": "Gagang pangkas kiri atas",

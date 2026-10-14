@@ -11,6 +11,7 @@ export const ko = {
   ribbonTabInsert: '삽입',
   ribbonTabDraw: '그리기',
   ribbonTabDesign: '디자인',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: '레이아웃',
   ribbonTabReferences: '참조',
   ribbonTabReview: '검토',

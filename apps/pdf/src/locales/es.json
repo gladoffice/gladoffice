@@ -858,7 +858,7 @@
     "crop": "Recortar imagen",
     "cutout": "Quitar fondo",
     "opacity": "Opacidad de la imagen",
-    "cropHint": "Arrastra los tiradores de recorte o usa las teclas de flecha. Enter aplica; Escape cancela.",
+    "cropHint": "Arrastra los tiradores de recorte o usa las teclas de flecha. Pulsa Entrar para aplicar o Esc para cancelar.",
     "preview": "Vista previa de la imagen",
     "cropSelection": "Área de recorte",
     "topLeft": "Tirador de recorte superior izquierdo",

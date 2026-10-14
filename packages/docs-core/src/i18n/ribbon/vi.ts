@@ -10,6 +10,7 @@ export const vi = {
   ribbonTabInsert: 'Chèn',
   ribbonTabDraw: 'Vẽ',
   ribbonTabDesign: 'Thiết kế',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Bố cục',
   ribbonTabReferences: 'Tham khảo',
   ribbonTabReview: 'Xem lại',

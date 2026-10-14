@@ -529,7 +529,6 @@ export const pt = {
     'O documento ainda está sendo aberto. Tente salvar novamente depois que ele for carregado.',
   appDocsClosed: 'Este documento está fechado.',
   appDocsSaveAsUnsupported: 'O Docs não consegue salvar como {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'O documento foi alterado durante o salvamento. Salve novamente.',
   appDocsSaveNotReady: 'O documento ainda não está pronto para ser salvo.',
   appDocsFormatMismatch:

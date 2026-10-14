@@ -526,7 +526,6 @@ export const cs = {
   appDocsStillOpening: 'Dokument se ještě otevírá. Zkuste uložit znovu, až se načte.',
   appDocsClosed: 'Tento dokument je zavřený.',
   appDocsSaveAsUnsupported: 'Editor dokumentů nedokáže uložit jako {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'Dokument se během ukládání změnil. Uložte jej znovu.',
   appDocsSaveNotReady: 'Dokument ještě není připraven k uložení.',
   appDocsFormatMismatch: 'Název souboru uvádí {format}, ale obsah je v jiném formátu Wordu.',

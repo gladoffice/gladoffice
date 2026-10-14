@@ -533,7 +533,6 @@ export const zh = {
   appDocsStillOpening: '文档仍在打开中。请在加载完成后再次尝试保存。',
   appDocsClosed: '此文档已关闭。',
   appDocsSaveAsUnsupported: '“文档”编辑器无法另存为{format}。',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: '保存时文档已更改。请重新保存。',
   appDocsSaveNotReady: '文档尚未准备好保存。',
   appDocsFormatMismatch: '文件名显示为{format}，但其内容是另一种Word格式。',

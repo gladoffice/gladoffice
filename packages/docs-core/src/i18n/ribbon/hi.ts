@@ -10,6 +10,7 @@ export const hi = {
   ribbonTabInsert: 'सम्मिलित करें',
   ribbonTabDraw: 'आरेखण',
   ribbonTabDesign: 'डिज़ाइन',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'लेआउट',
   ribbonTabReferences: 'संदर्भ',
   ribbonTabReview: 'समीक्षा',

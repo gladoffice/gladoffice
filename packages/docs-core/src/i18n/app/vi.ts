@@ -523,7 +523,6 @@ export const vi = {
   appDocsStillOpening: 'Tài liệu vẫn đang được mở. Hãy thử lưu lại sau khi tài liệu tải xong.',
   appDocsClosed: 'Tài liệu này đã đóng.',
   appDocsSaveAsUnsupported: 'Trình chỉnh sửa Tài liệu không thể lưu dưới dạng {format}.',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'Tài liệu đã thay đổi trong khi lưu. Hãy lưu lại.',
   appDocsSaveNotReady: 'Tài liệu chưa sẵn sàng để lưu.',
   appDocsFormatMismatch:

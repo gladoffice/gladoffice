@@ -11,6 +11,7 @@ export const ja = {
   ribbonTabInsert: '挿入',
   ribbonTabDraw: '描画',
   ribbonTabDesign: 'デザイン',
+  ribbonPaperLetter: 'レター',
   ribbonTabLayout: 'レイアウト',
   ribbonTabReferences: '参考資料',
   ribbonTabReview: '校閲',

@@ -521,7 +521,6 @@ export const th = {
   appDocsStillOpening: 'กำลังเปิดเอกสารอยู่ ลองบันทึกอีกครั้งหลังจากโหลดเสร็จแล้ว',
   appDocsClosed: 'เอกสารนี้ถูกปิดแล้ว',
   appDocsSaveAsUnsupported: 'ตัวแก้ไขเอกสารไม่สามารถบันทึกเป็น {format} ได้',
-  // English placeholders pending translation
   appDocsChangedWhileSaving: 'เอกสารมีการเปลี่ยนแปลงระหว่างบันทึก โปรดบันทึกอีกครั้ง',
   appDocsSaveNotReady: 'เอกสารยังไม่พร้อมสำหรับการบันทึก',
   appDocsFormatMismatch: 'ชื่อไฟล์ระบุเป็น {format} แต่เนื้อหาเป็นรูปแบบ Word อื่น',

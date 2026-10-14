@@ -291,7 +291,7 @@ export default {
   'Shift + drag': 'Shift + גרירה',
   'Ctrl + drag': 'Ctrl + גרירה',
   'Ctrl + scroll / pinch': 'Ctrl + גלילה / צביטה',
-  'Space + drag / two fingers': 'Space + גרירה / שתי אצבעות',
+  'Space + drag / two fingers': 'מקש רווח + גרירה / שתי אצבעות',
   'Animate…': 'הנפשה…',
   HTML: 'HTML',
   SVG: 'SVG',

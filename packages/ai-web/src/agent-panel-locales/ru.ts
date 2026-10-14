@@ -49,7 +49,7 @@ export default {
   tools: 'Активность инструментов',
   toolRunning: 'Выполняется {name}…',
   toolFailed: 'Ошибка инструмента',
-  keyboardHint: 'Enter — отправить · Shift+Enter — новая строка · Esc — остановить',
+  keyboardHint: 'Ввод — отправить · Shift+Enter — новая строка · Esc — остановить',
   noSaveNote: 'Изменения ИИ не сохраняются автоматически.',
   copyReply: 'Копировать ответ',
   copied: 'Скопировано',

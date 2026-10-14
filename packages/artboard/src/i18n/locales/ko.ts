@@ -292,7 +292,7 @@ export default {
   'Shift + drag': 'Shift + 드래그',
   'Ctrl + drag': 'Ctrl + 드래그',
   'Ctrl + scroll / pinch': 'Ctrl + 스크롤 / 핀치',
-  'Space + drag / two fingers': 'Space + 드래그 / 두 손가락',
+  'Space + drag / two fingers': '스페이스바 + 드래그 / 두 손가락',
   'Animate…': '애니메이션…',
   HTML: 'HTML',
   SVG: 'SVG',

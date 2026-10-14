@@ -10,6 +10,7 @@ export const cs = {
   ribbonTabInsert: 'Vložení',
   ribbonTabDraw: 'Kreslení',
   ribbonTabDesign: 'Návrh',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Rozložení',
   ribbonTabReferences: 'Odkazy',
   ribbonTabReview: 'Revize',

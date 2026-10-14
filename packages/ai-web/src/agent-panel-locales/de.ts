@@ -52,7 +52,7 @@ export default {
   tools: 'Werkzeugaktivität',
   toolRunning: '{name} wird ausgeführt…',
   toolFailed: 'Werkzeug fehlgeschlagen',
-  keyboardHint: 'Enter zum Senden · Shift+Enter für eine neue Zeile · Esc zum Stoppen',
+  keyboardHint: 'Eingabetaste zum Senden · Shift+Enter für eine neue Zeile · Esc zum Stoppen',
   noSaveNote: 'KI-Änderungen werden nicht automatisch gespeichert.',
   copyReply: 'Antwort kopieren',
   copied: 'Kopiert',

@@ -154,7 +154,7 @@ export const es = {
   dlgSlicerRemove: 'Quitar segmentación (restaurar todos los elementos)',
   dlgTimelineInsertTitle: 'Insertar escala de tiempo',
   dlgTimelinePickNote:
-    'Elige un campo de fecha; haz clic en los meses (Shift+clic para ampliar el intervalo) para filtrar la tabla dinámica por fechas.',
+    'Elige un campo de fecha; haz clic en los meses (Mayús+clic para ampliar el intervalo) para filtrar la tabla dinámica por fechas.',
   dlgTimelineAria: 'Escala de tiempo {name}',
   dlgTimelineClear: 'Borrar filtro (mostrar todo)',
   dlgTimelineRemove: 'Quitar escala de tiempo (restaurar todos los elementos)',

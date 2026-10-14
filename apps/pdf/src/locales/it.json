@@ -858,7 +858,7 @@
     "crop": "Ritaglia immagine",
     "cutout": "Rimuovi sfondo",
     "opacity": "Opacità dell’immagine",
-    "cropHint": "Trascina le maniglie di ritaglio o usa i tasti freccia. Enter applica; Escape annulla.",
+    "cropHint": "Trascina le maniglie di ritaglio o usa i tasti freccia. Premi Invio per applicare o Esc per annullare.",
     "preview": "Anteprima dell’immagine",
     "cropSelection": "Area di ritaglio",
     "topLeft": "Maniglia di ritaglio in alto a sinistra",

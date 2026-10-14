@@ -10,6 +10,7 @@ export const id = {
   ribbonTabInsert: 'Sisipkan',
   ribbonTabDraw: 'Gambar',
   ribbonTabDesign: 'Desain',
+  ribbonPaperLetter: 'Letter',
   ribbonTabLayout: 'Tata Letak',
   ribbonTabReferences: 'Referensi',
   ribbonTabReview: 'Tinjau',

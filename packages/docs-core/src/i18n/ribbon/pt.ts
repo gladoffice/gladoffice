@@ -10,6 +10,7 @@ export const pt = {
   ribbonTabInsert: 'Inserir',
   ribbonTabDraw: 'Desenhar',
   ribbonTabDesign: 'Design',
+  ribbonPaperLetter: 'Carta',
   ribbonTabLayout: 'Layout',
   ribbonTabReferences: 'Referências',
   ribbonTabReview: 'Revisão',
