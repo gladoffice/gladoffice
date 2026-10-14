@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20816-night-workbench.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original woodcut illustration for a Guadalajara taqueria kitchen workshop menu, wide panoramic scene 3:1. A beautifully articulated cast iron tortilla press sits open on a workbench horizon, beside a rough volcanic stone molcajete and pestle filled with salsa, a small stack of handmade tortillas, two serrano peppers and an onion cut in half. A hanging long handled comal behind, intentional authentic tool shapes. The objects concentrated in a low horizontal band, generous dark forest green #173D34 background above, no text area needed inside art. Hand-carved gouges, crosshatching and warm maize #F0CB76 ink with pale sage #C9DCC4 highlights, forest shadows. Warm low evening workbench light, tactile confident handcraft mood. Distinctive oblique tabletop angle. NOT a photograph, NOT primitive vector icons, no words, no brands, no letters anywhere.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2160,
+      "height": 728,
+      "bytes": 331286
+    },
+    "local1000-20899-speaking-stitches.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Create an original textile illustration asset for Vietnamese English pronunciation study. A single large oval embroidered patch showing a playful open speaking mouth in coral pink, pale mint teeth and deep mulberry opening, with flowing teal thread air ribbons and a loose sewing needle/thread to its side. This is tactile embroidery art, not a labelled scientific diagram. Dense satin stitches and visible woven raspberry cloth fibers. Centered object, raspberry #9D2450 field around it, no letters, no text, no typography, no brands. Palette raspberry, coral, pale aqua #DDF0E9, mulberry #321C30. Even soft studio light, joyful crafted learning mood. Wide landscape 3:2 composition, full object visible, restrained negative space around patch.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 343898
+    },
+    "local1000-20910-refund-desk.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. An original monochrome linocut and cut-paper zine still life for a tax accountant: an open accordion file with blank paper receipts spilling diagonally, a sharpened carpenter-style pencil, a metal binder clip and an old adding-machine paper roll. NO numbers, NO lettering, NO symbols, NO text anywhere, blank receipts. Carved dense hatching and torn paper edges, richly articulated objects and overlapping shadow silhouettes, NOT vector clip art and NOT a screenshot. Tight horizontal composition, objects concentrated bottom and center with quiet pale sage #E3EAE3 backdrop. Ink #243C35, deep forest green #315A47 as one accent, pale sage. Soft flat print lighting, calm practical workshop mood. Landscape 3:2. No logos or people.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 358762
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "social-post-vietnamese-english-pronunciation-g958": "social-post-local1000-vietnamese-english-pronunciation-g20899",
+      "story-tax-accountant-refund-season": "story-local1000-tax-accountant-refund-season-g20910",
+      "menu-taqueria-el-guero": "menu-local1000-taqueria-el-guero-g20816"
+    }
+  }
+}
