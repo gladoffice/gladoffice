@@ -1846,7 +1846,8 @@ function inferPage(t, page, ctx) {
     )
       n.skip = true
   const live = texts.filter((n) => !n.skip)
-  const sizes = live.map((n) => n.info.size)
+  // the usual size of words on the page; big figures do not count
+  const sizes = live.filter((n) => !isStatText(n.info)).map((n) => n.info.size)
   const medianSize = median(sizes) || 16
   // the size most of the reading text is set in
   const bodySize =
@@ -1982,6 +1983,13 @@ function inferPage(t, page, ctx) {
       else if (role === 'list' && i.paras.length < 2) continue
       else if (role === 'nav' && i.chars > 30) continue
       else if (role === 'brand' && i.chars > 40) continue
+      // the largest words of a deck page are its title, whatever the id says
+      else if (
+        role === 'brand' &&
+        kind === 'deck' &&
+        i.prominence >= 0.95 * Math.max(...live.map((m) => m.info.prominence))
+      )
+        continue
       else if (role === 'price' && !i.digits) continue
       else set(n, role)
     }
@@ -2154,7 +2162,10 @@ function inferPage(t, page, ctx) {
       title.hint === 'title' ||
       (title.info.prominence >= medianSize &&
         (live.filter(isFree).length <= 2 ||
-          title.info.prominence >= Math.max(...live.filter(isFree).map((n) => n.info.prominence)))))
+          // the largest of words set alike, unless a figure leads the page
+          (title.info.prominence >=
+            Math.max(...live.filter(isFree).map((n) => n.info.prominence)) &&
+            !live.some((n) => roleOf(n) === 'stat')))))
   if (roomForTitle) {
     set(title, 'title')
     const T = title
@@ -2401,7 +2412,11 @@ function isCtaShape(n, nodes, maxSize = Infinity, pageW = Infinity) {
     if (!centred && s.w > 2.2 * textW + 80) return false
     if (s.w > Math.max(4 * textW, 480)) return false
     // a plain rectangle only when it is a button's size
-    if (s.el.shapeId === 'rect' && !(n.info.bold || n.info.upper)) return false
+    if (
+      s.el.shapeId === 'rect' &&
+      !((n.info.bold || n.info.upper) && n.info.chars <= 24 && s.h <= 2.5 * lineH)
+    )
+      return false
     return n.info.chars >= 2
   })
 }
