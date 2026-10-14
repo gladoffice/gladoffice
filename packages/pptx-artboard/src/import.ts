@@ -1102,7 +1102,8 @@ function nodeElement(node: RenderNode, ctx: SlideContext): CanvasElement | null 
   const el =
     (src?.anchor?.originalXml.includes('<cx:chart') ? chartExElement(node, src, ctx) : null) ??
     nodeElementInner(node, ctx)
-  const spid = el && src ? elementSpid(src) : null
+  // a group child has no XML of its own in the engine, only its shape id
+  const spid = el && src ? (elementSpid(src) ?? (Number(src.nvId) || null)) : null
   if (spid != null) ctx.bySpid.set(spid, el!)
   const link = ctx.links.get(node.sourceId)
   if (el && link) {

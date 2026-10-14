@@ -816,7 +816,7 @@ async function picture(
   return true
 }
 
-function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined) {
+export function linkTarget(doc: ArtboardDocument, link: ElementLink | undefined) {
   if (!link) return null
   if ('url' in link) return { kind: 'url' as const, url: link.url }
   const slideIndex = doc.pages.findIndex((p) => p.id === link.page)
