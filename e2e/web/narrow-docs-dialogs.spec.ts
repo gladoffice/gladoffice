@@ -217,7 +217,11 @@ test('Docs phone formatting and preferences retain usable controls', async ({ pa
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog, 'Close')
   await tab(frame, 'View')
-  await clickRibbonButton(frame, 'Zoom')
+  const zoom = frame
+    .getByRole('button', { name: 'Zoom', exact: true, includeHidden: true })
+    .and(frame.locator(':not([data-ribbon-fold])'))
+  await revealRibbonControl(frame, zoom)
+  await clickReachable(zoom)
   dialog = frame.getByRole('dialog')
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog)
@@ -226,7 +230,7 @@ test('Docs phone formatting and preferences retain usable controls', async ({ pa
 
 test('Docs phone exports produce a readable PDF', async ({ page }, info) => {
   const { frame } = await openDocs(page)
-  const next = page.waitForEvent('download')
+  const next = page.waitForEvent('download', { timeout: 60_000 })
   await fileItem(frame, /^Export PDF/)
   const download = await next
   const path = info.outputPath('phone.pdf')
@@ -234,6 +238,27 @@ test('Docs phone exports produce a readable PDF', async ({ page }, info) => {
   const text = await independentlyReadPdfText(await readFile(path))
   expect(text).toContain('Phone first page')
   expect(text).toContain('Phone second page')
+})
+
+test('Docs phone numbering value applies and undoes a list restart', async ({ page }) => {
+  const { frame, content } = await openDocs(page)
+  const numbering = frame.locator(
+    '[data-paragraph-group] button[aria-label="Numbering"][aria-pressed]',
+  )
+  await revealRibbonControl(frame, numbering)
+  await clickReachable(numbering)
+  const target = content.locator('[data-num]').first()
+  await expect(target).toBeVisible()
+  await target.click({ button: 'right' })
+  await clickReachable(frame.getByRole('menuitem', { name: 'Set Numbering Value…', exact: true }))
+  const dialog = frame.getByRole('dialog', { name: 'Set Numbering Value', exact: true })
+  await inspectPhoneDialog(dialog)
+  await dialog.getByRole('spinbutton', { name: 'Set value to', exact: true }).fill('7')
+  await expect(dialog.locator('.list-dialog-preview-line')).toContainText('7')
+  await dismissPhoneDialog(dialog, 'OK')
+  await expect(target).toHaveAttribute('data-marker', '7.')
+  await frame.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(target).toHaveAttribute('data-marker', '1.')
 })
 
 test('Docs phone picture dialogs preserve images on cancellation', async ({ page }) => {

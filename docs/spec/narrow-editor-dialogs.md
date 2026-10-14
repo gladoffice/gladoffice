@@ -32,6 +32,7 @@ cancellation after checking dialog bounds, every enabled field/action and all ta
 - `Docs phone page and reference dialogs cancel without editing`
 - `Docs phone table dialogs keep every tab and action reachable`
 - `Docs phone formatting and preferences retain usable controls`
+- `Docs phone numbering value applies and undoes a list restart`
 - `Docs phone picture dialogs preserve images on cancellation`
 - `Docs phone field note and protection prompts keep their actions reachable`
 - `Docs phone password prompt rejects a wrong password and unlocks editing`
