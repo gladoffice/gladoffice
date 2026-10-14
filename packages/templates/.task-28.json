@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20837-cinema-duel.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Create a textless widescreen 16:9 cinematic poster backdrop for a flagship device comparison. Subject: a theatrical testing arena made of brushed steel, with two opposing machined-metal specimen plinths on the RIGHT HALF, triangular stage spotlights cutting through faint dust, dramatic low camera angle, subtle worn print grain. LEFT HALF must be very quiet nearly flat charcoal #24292d negative space for a huge editable headline. The two plinths each stay low in the right half to receive two separate product-photo frames later; do not depict phones or screens. Palette restrained tinted neutrals: charcoal, pewter silver, cool grey; a single narrow ember-orange #de764c illuminated line along the stage floor. Lighting hard overhead theatrical light, no blue/purple glow. Medium original hand-painted mid-century industrial cinema poster gouache with fine drybrush metal texture, confident bold sculptural silhouettes. Mood competitive, serious. Full bleed, no border. NO words, letters, numbers, logos, brands, people or UI. Save the image.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1672,
+      "height": 941,
+      "bytes": 175518
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "youtube-tech-review-faceoff-g910": "youtube-local1000-tech-review-faceoff-g20837"
+    }
+  }
+}
