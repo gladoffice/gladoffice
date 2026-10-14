@@ -1,0 +1,512 @@
+{
+ "note": "Display names in every language for design data items whose names are not in fragments (B24). tools/validate checks that every item has every language.",
+ "names": {
+  "tone": {
+   "pastel": {
+    "en": "Pastel",
+    "zh": "粉彩",
+    "fr": "Pastel"
+   },
+   "light": {
+    "en": "Light",
+    "zh": "明亮",
+    "fr": "Clair"
+   },
+   "vivid": {
+    "en": "Vivid",
+    "zh": "鲜艳",
+    "fr": "Vif"
+   },
+   "neon": {
+    "en": "Neon",
+    "zh": "荧光",
+    "fr": "Fluo"
+   },
+   "muted": {
+    "en": "Muted",
+    "zh": "灰调",
+    "fr": "Sourd"
+   },
+   "earth": {
+    "en": "Earth",
+    "zh": "大地色",
+    "fr": "Terre"
+   },
+   "deep": {
+    "en": "Deep",
+    "zh": "浓郁",
+    "fr": "Profond"
+   },
+   "dusk": {
+    "en": "Dusky",
+    "zh": "暗沉",
+    "fr": "Crépusculaire"
+   }
+  },
+  "hue": {
+   "red": {
+    "en": "Red",
+    "zh": "红",
+    "fr": "Rouge"
+   },
+   "orange": {
+    "en": "Orange",
+    "zh": "橙",
+    "fr": "Orange"
+   },
+   "amber": {
+    "en": "Amber",
+    "zh": "琥珀",
+    "fr": "Ambre"
+   },
+   "yellow": {
+    "en": "Yellow",
+    "zh": "黄",
+    "fr": "Jaune"
+   },
+   "lime": {
+    "en": "Lime",
+    "zh": "黄绿",
+    "fr": "Vert-jaune"
+   },
+   "green": {
+    "en": "Green",
+    "zh": "绿",
+    "fr": "Vert"
+   },
+   "teal": {
+    "en": "Teal",
+    "zh": "青绿",
+    "fr": "Bleu-vert"
+   },
+   "cyan": {
+    "en": "Cyan",
+    "zh": "青",
+    "fr": "Cyan"
+   },
+   "blue": {
+    "en": "Blue",
+    "zh": "蓝",
+    "fr": "Bleu"
+   },
+   "indigo": {
+    "en": "Indigo",
+    "zh": "靛",
+    "fr": "Indigo"
+   },
+   "purple": {
+    "en": "Purple",
+    "zh": "紫",
+    "fr": "Violet"
+   },
+   "magenta": {
+    "en": "Magenta",
+    "zh": "品红",
+    "fr": "Magenta"
+   }
+  },
+  "neutral": {
+   "warm": {
+    "en": "Warm neutral",
+    "zh": "暖灰",
+    "fr": "Gris chaud"
+   },
+   "cool": {
+    "en": "Cool neutral",
+    "zh": "冷灰",
+    "fr": "Gris froid"
+   },
+   "pure": {
+    "en": "Pure neutral",
+    "zh": "纯灰",
+    "fr": "Gris neutre"
+   },
+   "tinted": {
+    "en": "Tinted neutral",
+    "zh": "带主色的灰",
+    "fr": "Gris teinté"
+   }
+  },
+  "substrate": {
+   "neutral-white": {
+    "en": "Neutral white",
+    "zh": "中性白",
+    "fr": "Blanc neutre"
+   },
+   "cool-gray": {
+    "en": "Cool grey",
+    "zh": "冷灰",
+    "fr": "Gris froid"
+   },
+   "pale-beige": {
+    "en": "Pale beige",
+    "zh": "浅米",
+    "fr": "Beige pâle"
+   },
+   "kraft": {
+    "en": "Kraft",
+    "zh": "牛皮纸",
+    "fr": "Kraft"
+   },
+   "black-paper": {
+    "en": "Black card",
+    "zh": "黑卡纸",
+    "fr": "Carton noir"
+   }
+  },
+  "ink": {
+   "cobalt": {
+    "en": "Cobalt",
+    "zh": "钴蓝",
+    "fr": "Cobalt"
+   },
+   "royal-blue": {
+    "en": "Royal blue",
+    "zh": "皇家蓝",
+    "fr": "Bleu roi"
+   },
+   "botanical-green": {
+    "en": "Botanical green",
+    "zh": "植物绿",
+    "fr": "Vert botanique"
+   },
+   "mint-green": {
+    "en": "Mint green",
+    "zh": "薄荷绿",
+    "fr": "Vert menthe"
+   },
+   "terracotta": {
+    "en": "Terracotta",
+    "zh": "陶土橙",
+    "fr": "Terre cuite"
+   },
+   "signal-red": {
+    "en": "Signal red",
+    "zh": "信号红",
+    "fr": "Rouge signal"
+   },
+   "aubergine": {
+    "en": "Aubergine",
+    "zh": "茄紫",
+    "fr": "Aubergine"
+   },
+   "charcoal": {
+    "en": "Charcoal",
+    "zh": "炭黑",
+    "fr": "Anthracite"
+   }
+  },
+  "inkPair": {
+   "powder-blue+signal-red": {
+    "en": "Powder blue and signal red",
+    "zh": "粉蓝加信号红",
+    "fr": "Bleu poudre et rouge signal"
+   },
+   "cobalt+terracotta": {
+    "en": "Cobalt and terracotta",
+    "zh": "钴蓝加陶土橙",
+    "fr": "Cobalt et terre cuite"
+   },
+   "botanical-green+oxblood": {
+    "en": "Botanical green and oxblood",
+    "zh": "植物绿加牛血红",
+    "fr": "Vert botanique et sang-de-bœuf"
+   },
+   "charcoal+signal-red": {
+    "en": "Charcoal and signal red",
+    "zh": "炭黑加信号红",
+    "fr": "Anthracite et rouge signal"
+   },
+   "electric-blue+carbon": {
+    "en": "Electric blue and carbon",
+    "zh": "电光蓝加碳黑",
+    "fr": "Bleu électrique et carbone"
+   },
+   "mint-green+charcoal": {
+    "en": "Mint green and charcoal",
+    "zh": "薄荷绿加深炭",
+    "fr": "Vert menthe et anthracite"
+   },
+   "ultramarine+safety-orange": {
+    "en": "Ultramarine and safety orange",
+    "zh": "群青加安全橙",
+    "fr": "Outremer et orange sécurité"
+   },
+   "cyan+brick-red": {
+    "en": "Cyan and brick red",
+    "zh": "青加砖红",
+    "fr": "Cyan et rouge brique"
+   },
+   "tangerine+slate-blue": {
+    "en": "Tangerine and slate blue",
+    "zh": "橘加石板蓝",
+    "fr": "Mandarine et bleu ardoise"
+   }
+  },
+  "inkTrio": {
+   "fluoro-pink+blue+yellow": {
+    "en": "Fluorescent pink, blue and sunflower yellow",
+    "zh": "荧光粉、中蓝、向日葵黄",
+    "fr": "Rose fluo, bleu et jaune tournesol"
+   },
+   "teal+fluoro-orange+violet": {
+    "en": "Teal, fluorescent orange and violet",
+    "zh": "青绿、荧光橙、紫罗兰",
+    "fr": "Bleu-vert, orange fluo et violet"
+   },
+   "green+red+navy": {
+    "en": "Bright green, tomato red and navy",
+    "zh": "亮绿、番茄红、藏青",
+    "fr": "Vert vif, rouge tomate et marine"
+   },
+   "cmyk": {
+    "en": "Four-colour process (cyan, magenta, yellow and black)",
+    "zh": "四色印刷（青、品红、黄加黑）",
+    "fr": "Quadrichromie (cyan, magenta, jaune et noir)"
+   }
+  },
+  "finish": {
+   "matte": {
+    "en": "Matte",
+    "zh": "哑光平涂",
+    "fr": "Mat"
+   },
+   "metallic": {
+    "en": "Metallic",
+    "zh": "金属（金、银、铜）",
+    "fr": "Métallisé (or, argent, cuivre)"
+   },
+   "chrome": {
+    "en": "Chrome",
+    "zh": "镀铬",
+    "fr": "Chromé"
+   },
+   "iridescent": {
+    "en": "Iridescent",
+    "zh": "镭射幻彩",
+    "fr": "Irisé"
+   },
+   "fluorescent": {
+    "en": "Fluorescent",
+    "zh": "荧光",
+    "fr": "Fluorescent"
+   },
+   "gradient": {
+    "en": "Gradient",
+    "zh": "渐变",
+    "fr": "Dégradé"
+   }
+  },
+  "family": {
+   "photo": {
+    "en": "Photography",
+    "zh": "摄影",
+    "fr": "Photographie"
+   },
+   "painting": {
+    "en": "Painting",
+    "zh": "绘画",
+    "fr": "Peinture"
+   },
+   "drawing": {
+    "en": "Drawing",
+    "zh": "线描与手绘",
+    "fr": "Dessin"
+   },
+   "print": {
+    "en": "Printmaking",
+    "zh": "版画与印刷",
+    "fr": "Estampe et impression"
+   },
+   "craft": {
+    "en": "Paper and craft",
+    "zh": "纸与手工",
+    "fr": "Papier et artisanat"
+   },
+   "digital": {
+    "en": "Digital",
+    "zh": "数字",
+    "fr": "Numérique"
+   },
+   "art-movement": {
+    "en": "Art movements",
+    "zh": "美术流派",
+    "fr": "Mouvements artistiques"
+   },
+   "east-asian": {
+    "en": "East Asian traditions",
+    "zh": "东亚传统",
+    "fr": "Traditions d’Asie de l’Est"
+   },
+   "world-folk": {
+    "en": "World folk traditions",
+    "zh": "世界各地传统与民间艺术",
+    "fr": "Traditions populaires du monde"
+   },
+   "design": {
+    "en": "Design movements",
+    "zh": "设计流派",
+    "fr": "Mouvements de design"
+   },
+   "animation": {
+    "en": "Animation, comics and games",
+    "zh": "动画、漫画与游戏",
+    "fr": "Animation, bande dessinée et jeu vidéo"
+   },
+   "genre": {
+    "en": "Genre aesthetics and subcultures",
+    "zh": "类型美学与亚文化",
+    "fr": "Esthétiques de genre et sous-cultures"
+   },
+   "literature": {
+    "en": "Literary movements",
+    "zh": "文学流派",
+    "fr": "Courants littéraires"
+   },
+   "profession": {
+    "en": "Professions and industry conventions",
+    "zh": "职业与行业惯例",
+    "fr": "Métiers et conventions professionnelles"
+   },
+   "world-contemporary": {
+    "en": "Contemporary visual cultures",
+    "zh": "世界各地当代视觉",
+    "fr": "Cultures visuelles contemporaines"
+   }
+  },
+  "voice": {
+   "geometric": {
+    "en": "Geometric sans",
+    "zh": "几何无衬线",
+    "fr": "Sans géométrique"
+   },
+   "grotesk": {
+    "en": "Grotesque sans",
+    "zh": "怪诞无衬线",
+    "fr": "Grotesque"
+   },
+   "humanist": {
+    "en": "Humanist sans",
+    "zh": "人文无衬线",
+    "fr": "Sans humaniste"
+   },
+   "oldstyle": {
+    "en": "Old-style serif",
+    "zh": "古典衬线",
+    "fr": "Serif elzévirien"
+   },
+   "didone": {
+    "en": "High-contrast serif",
+    "zh": "高对比衬线",
+    "fr": "Serif à fort contraste"
+   },
+   "slab": {
+    "en": "Slab serif",
+    "zh": "粗衬线",
+    "fr": "Égyptienne"
+   },
+   "condensed": {
+    "en": "Condensed display",
+    "zh": "窄体粗标题",
+    "fr": "Titrage condensé"
+   },
+   "hand": {
+    "en": "Handwritten",
+    "zh": "手写",
+    "fr": "Manuscrite"
+   },
+   "brush": {
+    "en": "Brush script",
+    "zh": "书法毛笔",
+    "fr": "Pinceau"
+   },
+   "rounded": {
+    "en": "Rounded",
+    "zh": "圆润",
+    "fr": "Arrondie"
+   },
+   "retro": {
+    "en": "Retro display",
+    "zh": "复古展示",
+    "fr": "Titrage rétro"
+   },
+   "pixel": {
+    "en": "Pixel",
+    "zh": "像素",
+    "fr": "Pixel"
+   }
+  },
+  "paletteCategory": {
+   "nature": {
+    "en": "Seasons and nature",
+    "zh": "季节与自然",
+    "fr": "Saisons et nature"
+   },
+   "light": {
+    "en": "Light and time of day",
+    "zh": "天光与时辰",
+    "fr": "Lumière et heures du jour"
+   },
+   "chinese": {
+    "en": "Chinese traditional colors",
+    "zh": "中国传统色",
+    "fr": "Couleurs traditionnelles chinoises"
+   },
+   "east-asia": {
+    "en": "Japan and East Asia",
+    "zh": "日本与东亚",
+    "fr": "Japon et Asie de l’Est"
+   },
+   "world": {
+    "en": "Around the world",
+    "zh": "世界各地",
+    "fr": "Autour du monde"
+   },
+   "era": {
+    "en": "Eras",
+    "zh": "年代",
+    "fr": "Époques"
+   },
+   "art": {
+    "en": "Art movements",
+    "zh": "艺术流派",
+    "fr": "Mouvements artistiques"
+   },
+   "material": {
+    "en": "Materials",
+    "zh": "材质",
+    "fr": "Matières"
+   },
+   "food": {
+    "en": "Food and drink",
+    "zh": "食物与饮品",
+    "fr": "Cuisine et boissons"
+   },
+   "mood": {
+    "en": "Moods",
+    "zh": "情绪",
+    "fr": "Humeurs"
+   },
+   "playful": {
+    "en": "Playful and toys",
+    "zh": "童趣与玩具",
+    "fr": "Jeux et jouets"
+   },
+   "dark": {
+    "en": "Dark and grotesque",
+    "zh": "暗黑与怪诞",
+    "fr": "Sombre et grotesque"
+   },
+   "future": {
+    "en": "Technology and future",
+    "zh": "科技与未来",
+    "fr": "Technologie et futur"
+   },
+   "limited": {
+    "en": "Monochrome and limited inks",
+    "zh": "单色与限色",
+    "fr": "Monochrome et encres limitées"
+   }
+  }
+ }
+}

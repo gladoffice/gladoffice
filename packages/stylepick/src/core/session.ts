@@ -52,6 +52,8 @@ export interface Pick {
 	skipped?: boolean;
 	/** "None of these, show others": the pick refers to the second set. */
 	swapped?: boolean;
+	/** The other set is showing but nothing is chosen yet (the round stays open). */
+	pending?: boolean;
 	likes?: Like[];
 	/** Round 8 only: the density shown on the chosen card. */
 	density?: 'sparse' | 'medium' | 'dense';
@@ -203,8 +205,6 @@ function scoreStyle(s: Scores, id: string, delta: number) {
 
 // --- helpers for candidates ----------------------------------------------------------------
 
-const stimulusStyles = () => DATA.styles.filter((x) => x.stimulus);
-
 function farthestPoint(pool: Style[], n: number, rng: Rng): Style[] {
 	const out: Style[] = [rng.pick(pool)];
 	while (out.length < n) {
@@ -330,6 +330,8 @@ export interface PlayedRound {
 export interface Played {
 	rounds: PlayedRound[];
 	next: Round | null;
+	/** The other set of the open round, when "show others" was pressed. */
+	nextSwap?: Candidate[];
 	scores: Scores;
 	gallery: boolean;
 }
@@ -338,7 +340,17 @@ export function newSession(seed: number, opening: Opening): Session {
 	return { version: 1, seed, opening, picks: [] };
 }
 
-export function play(session: Session, images: ImageLookup = () => null): Played {
+/**
+ * `available` says whether a stimulus style's images exist yet (the site passes the manifest);
+ * styles without them are treated like catalogue styles (text cards). Default: all of them.
+ */
+export function play(
+	session: Session,
+	images: ImageLookup = () => null,
+	available: (style: string) => boolean = () => true
+): Played {
+	const pictured = (x: Style | undefined) => !!x?.stimulus && available(x.id);
+	const stimulusStyles = () => DATA.styles.filter(pictured);
 	const s = new Scores();
 	const rounds: PlayedRound[] = [];
 	const picks = [...session.picks];
@@ -353,8 +365,8 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 	const imageFor = (theme: Theme): { style: string; theme: Theme } | null => {
 		const lead = leadingStyle();
 		if (!lead) return null;
-		if (lead.stimulus) return { style: lead.id, theme };
-		const picked = s.stylePicks.map((id) => styleById.get(id)!).filter((x) => x?.stimulus);
+		if (pictured(lead)) return { style: lead.id, theme };
+		const picked = s.stylePicks.map((id) => styleById.get(id)!).filter((x) => pictured(x));
 		if (!picked.length) return null;
 		const best = [...picked].sort(
 			(a, b) =>
@@ -367,7 +379,7 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 		const info = img ? (images(img.style, 'scene') ?? images(img.style, 'still')) : null;
 		return info ? hexToOklch(info.mainHex)[2] : 250;
 	};
-	const fixed = (): Fixed => {
+	const fixed = (id?: RoundId): Fixed => {
 		const scheme = s.top('scheme') ?? DEFAULT_FIXED.scheme;
 		const r8 = [...picks].reverse().find((p) => p.round === '8');
 		return {
@@ -380,7 +392,11 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 			paper: s.top('paper'),
 			curated: s.top('curated'),
 			voice: s.top('voice') ?? DEFAULT_FIXED.voice,
-			layout: s.top('layout') ?? DEFAULT_FIXED.layout,
+			// Rounds 1–3 fix the bleed layout (SPEC 4); from round 4 the cards need to show the
+			// page's own colours and type, so an unasked layout is shown as a split.
+			layout:
+				s.top('layout') ??
+				(id && ['1', '2', '3', '3b'].includes(id) ? DEFAULT_FIXED.layout : 'split'),
 			density: r8?.density ?? DEFAULT_FIXED.density,
 			shape: s.top('shape'),
 			motion: s.top('motion')
@@ -411,6 +427,10 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 			swapCandidates = swapSet();
 			shown = swapCandidates;
 			for (const c of shown) s.see(dim, c.value);
+		}
+		if (pick.pending) {
+			rounds.push({ round, pick: null, ...(swapCandidates ? { swapCandidates } : {}) });
+			return false;
 		}
 		rounds.push({ round, pick, ...(swapCandidates ? { swapCandidates } : {}) });
 		if (pick.skipped) {
@@ -460,8 +480,8 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 	const styleCard = (st: Style, theme: Theme, surprise = false): Candidate => ({
 		value: st.id,
 		...(surprise ? { surprise } : {}),
-		image: st.stimulus ? { style: st.id, theme } : null,
-		...(st.stimulus ? {} : { textCard: true })
+		image: pictured(st) ? { style: st.id, theme } : null,
+		...(pictured(st) ? {} : { textCard: true })
 	});
 	const mkRound = (
 		id: RoundId,
@@ -473,7 +493,7 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 		dimension,
 		theme: THEME[id],
 		candidates,
-		fixed: fixed(),
+		fixed: fixed(id),
 		canSwap: true,
 		canSkip: true,
 		...extra
@@ -541,11 +561,13 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 				: undefined;
 			if (industry && !top.includes(industry) && !seenStyles.has(industry.id))
 				top = [...top.slice(0, 4), industry];
-			const withImages = top.filter((x) => x.stimulus).length;
+			const withImages = top.filter((x) => pictured(x)).length;
 			if (withImages < 2) {
-				const extra = ranked.filter((x) => x.stimulus && !top.includes(x)).slice(0, 2 - withImages);
-				const keep = top.filter((x) => x.stimulus || x === industry);
-				const textOnly = top.filter((x) => !x.stimulus && x !== industry);
+				const extra = ranked
+					.filter((x) => pictured(x) && !top.includes(x))
+					.slice(0, 2 - withImages);
+				const keep = top.filter((x) => pictured(x) || x === industry);
+				const textOnly = top.filter((x) => !pictured(x) && x !== industry);
 				top = [...keep, ...textOnly.slice(0, 5 - keep.length - extra.length), ...extra];
 			}
 			const surprise = surpriseFrom(ranked, top, rngFor(id));
@@ -781,7 +803,13 @@ export function play(session: Session, images: ImageLookup = () => null): Played
 	function done(): Played {
 		const last = rounds.at(-1);
 		const next = last && !last.pick ? last.round : null;
-		return { rounds: next ? rounds.slice(0, -1) : rounds, next, scores: s, gallery };
+		return {
+			rounds: next ? rounds.slice(0, -1) : rounds,
+			next,
+			...(next && last?.swapCandidates ? { nextSwap: last.swapCandidates } : {}),
+			scores: s,
+			gallery
+		};
 	}
 }
 

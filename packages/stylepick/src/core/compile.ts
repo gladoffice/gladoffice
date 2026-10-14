@@ -51,7 +51,7 @@ export interface Compiled {
 
 // --- fixed machine values ---------------------------------------------------------------
 
-const SHAPE_CSS: Record<
+export const SHAPE_CSS: Record<
 	string,
 	{ radius: string; control: string; border: string; shadow: string; surface: string }
 > = {
@@ -119,7 +119,7 @@ const SHAPE_CSS: Record<
 		surface: 'blur(16px)'
 	}
 };
-const MOTION_CSS: Record<string, { duration: string; easing: string; enter: string }> = {
+export const MOTION_CSS: Record<string, { duration: string; easing: string; enter: string }> = {
 	calm: { duration: '200ms', easing: 'ease-out', enter: 'opacity' },
 	smooth: {
 		duration: '320ms',

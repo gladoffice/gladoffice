@@ -13,7 +13,7 @@ export function simulate(
 	seed: number,
 	userSeed: number,
 	opening: Partial<Opening> = {},
-	opts: { skip?: RoundId[]; images?: ImageLookup } = {}
+	opts: { skip?: RoundId[]; images?: ImageLookup; available?: (style: string) => boolean } = {}
 ): Session {
 	const user = createRng(userSeed);
 	let session = newSession(seed, {
@@ -25,7 +25,7 @@ export function simulate(
 		...opening
 	});
 	for (let guard = 0; guard < 20; guard++) {
-		const { next } = play(session, opts.images);
+		const { next } = play(session, opts.images, opts.available);
 		if (!next) break;
 		if (next.canSkip && opts.skip?.includes(next.id)) {
 			session = {

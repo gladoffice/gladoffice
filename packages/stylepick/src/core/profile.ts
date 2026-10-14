@@ -59,25 +59,17 @@ export function buildProfile(
 	const schemeId = s.top('scheme') ?? 'from-image';
 	const scheme = DATA.color.schemes.find((x) => x.id === schemeId);
 
-	const toneId = scheme?.kind === 'full' ? s.top('tone') : null;
-	const hueChoice = scheme?.kind === 'full' ? s.top('hue') : null;
-	const [hueId, neutralId] = hueChoice ? (hueChoice.split('/') as [string, string]) : [null, null];
-	const hue = hueId ? (DATA.color.hues.find((h) => h.id === hueId)?.h ?? null) : null;
-
-	let substrate: string | null = null;
-	let inks: string[] = [];
-	if (scheme?.kind === 'limited') {
-		const pick = s.top('ink');
-		const [inkId, paperId] = pick
-			? (pick.split('@') as [string, string])
-			: ['none', 'neutral-white'];
-		substrate = paperId;
-		if (schemeId === 'mono-ink')
-			inks = DATA.color.inks.filter((i) => i.id === inkId).map((i) => i.hex);
-		if (schemeId === 'duo-ink') inks = DATA.color.inkPairs.find((p) => p.id === inkId)?.inks ?? [];
-		if (schemeId === 'tri-ink') inks = DATA.color.inkTrios.find((p) => p.id === inkId)?.inks ?? [];
-	}
-	const palette = schemeId === 'curated' ? s.top('curated') : null;
+	const colour = colourFromIds(
+		{
+			scheme: schemeId,
+			tone: s.top('tone'),
+			hue: s.top('hue'),
+			ink: s.top('ink'),
+			curated: s.top('curated')
+		},
+		t
+	);
+	const { toneId, hue, neutralId, substrate, inks, palette } = colour;
 
 	const motion = s.top('motion');
 	const layout = s.top('layout');
@@ -85,14 +77,8 @@ export function buildProfile(
 	const density = r8?.density ?? 'medium';
 	const voice = s.top('voice');
 
-	// Default mode (SPEC 6.7): dark when luminance ≤ −1, or drenched with a dark main colour.
-	const curated = palette ? DATA.palettes.palettes.find((p) => p.id === palette) : undefined;
 	const tone = toneId ? DATA.color.tones.find((x) => x.id === toneId) : undefined;
-	const drenchedDark = schemeId === 'drenched' && tone && (tone.L[0] + tone.L[1]) / 2 < 0.4;
-	const mode: 'light' | 'dark' =
-		t.luminance <= -1 || drenchedDark || curated?.mode === 'dark' || substrate === 'black-paper'
-			? 'dark'
-			: 'light';
+	const mode = colour.mode;
 
 	const layoutVariance = layout
 		? (DATA.layouts.layouts.find((l) => l.id === layout)?.variance ?? null)
@@ -112,7 +98,9 @@ export function buildProfile(
 		const theme = r.round.theme;
 		for (const v of [r.pick.primary, r.pick.secondary]) {
 			if (!v) continue;
-			const withImage = r.round.dimension === 'style' && styleById.get(v)?.stimulus && theme;
+			// The picture the user actually saw (none for text cards).
+			const shown = [...r.round.candidates, ...(r.swapCandidates ?? [])].find((c) => c.value === v);
+			const withImage = r.round.dimension === 'style' && shown?.image && theme;
 			picks.push(`r${r.round.id}:${withImage ? `${v}--${theme}` : v}`);
 		}
 	}
@@ -164,6 +152,50 @@ export function buildProfile(
 		picks,
 		note: ''
 	};
+}
+
+/** The ids the engine tracks for colour (Fixed, or the scores' leaders). */
+export interface ColourIds {
+	scheme: string;
+	tone: string | null;
+	/** `<hue id>/<neutral id>`. */
+	hue: string | null;
+	/** `<ink, pair or trio id>@<paper id>`, or `none@<paper>` for black and white. */
+	ink: string | null;
+	curated: string | null;
+}
+
+/** Map colour ids to the profile's colour fields and default mode (SPEC 6, 6.7, 10). */
+export function colourFromIds(ids: ColourIds, t: Vector) {
+	const scheme = DATA.color.schemes.find((x) => x.id === ids.scheme);
+	const toneId = scheme?.kind === 'full' ? ids.tone : null;
+	const hueChoice = scheme?.kind === 'full' ? ids.hue : null;
+	const [hueId, neutralId] = hueChoice ? (hueChoice.split('/') as [string, string]) : [null, null];
+	const hue = hueId ? (DATA.color.hues.find((h) => h.id === hueId)?.h ?? null) : null;
+	let substrate: string | null = null;
+	let inks: string[] = [];
+	if (scheme?.kind === 'limited') {
+		const [inkId, paperId] = ids.ink
+			? (ids.ink.split('@') as [string, string])
+			: ['none', 'neutral-white'];
+		substrate = paperId;
+		if (ids.scheme === 'mono-ink')
+			inks = DATA.color.inks.filter((i) => i.id === inkId).map((i) => i.hex);
+		if (ids.scheme === 'duo-ink')
+			inks = DATA.color.inkPairs.find((p) => p.id === inkId)?.inks ?? [];
+		if (ids.scheme === 'tri-ink')
+			inks = DATA.color.inkTrios.find((p) => p.id === inkId)?.inks ?? [];
+	}
+	const palette = ids.scheme === 'curated' ? ids.curated : null;
+	// Default mode (SPEC 6.7): dark when luminance ≤ −1, or drenched with a dark main colour.
+	const curated = palette ? DATA.palettes.palettes.find((p) => p.id === palette) : undefined;
+	const tone = toneId ? DATA.color.tones.find((x) => x.id === toneId) : undefined;
+	const drenchedDark = ids.scheme === 'drenched' && tone && (tone.L[0] + tone.L[1]) / 2 < 0.4;
+	const mode: 'light' | 'dark' =
+		t.luminance <= -1 || drenchedDark || curated?.mode === 'dark' || substrate === 'black-paper'
+			? 'dark'
+			: 'light';
+	return { toneId, hue, neutralId, substrate, inks, palette, mode };
 }
 
 /** Structural check of an imported or decoded profile; returns problems in plain words. */

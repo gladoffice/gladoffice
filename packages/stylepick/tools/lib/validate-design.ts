@@ -176,7 +176,12 @@ export function validateDesign(root: string): Issue[] {
 		}
 	}
 
-	const color = j<{ schemes: (Named & { affinity?: Record<string, number> })[] }>('color.json');
+	const color = j<
+		{ schemes: (Named & { affinity?: Record<string, number> })[] } & Record<
+			'tones' | 'hues' | 'neutrals' | 'substrates' | 'inks' | 'inkPairs' | 'inkTrios' | 'finishes',
+			Named[]
+		>
+	>('color.json');
 	for (const s of color.schemes) checkAffinity(`${d('color.json')} scheme ${s.id}`, s.affinity);
 	for (const s of j<(Named & { affinity?: Record<string, number> })[]>('shapes.json')) {
 		checkAffinity(`${d('shapes.json')} ${s.id}`, s.affinity);
@@ -199,6 +204,55 @@ export function validateDesign(root: string): Issue[] {
 			}
 		}
 	}
+
+	// Taste-test presets share /design/<slug> with design cards (design SPEC 12).
+	for (const preset of ['web', 'app', 'slides', 'poster', 'doc', 'styles', 'palettes'])
+		if (cards.has(preset))
+			err('data/cards.json', `card id "${preset}" collides with /design/${preset}`);
+
+	// Display names (names.json): every item of each list, in every language (B24).
+	const names = j<{ names: Record<string, Record<string, Record<string, string>>> }>(
+		'names.json'
+	).names;
+	const lists: Record<string, string[]> = {
+		tone: color.tones.map((x) => x.id),
+		hue: color.hues.map((x) => x.id),
+		neutral: color.neutrals.map((x) => x.id),
+		substrate: color.substrates.map((x) => x.id),
+		ink: color.inks.map((x) => x.id),
+		inkPair: color.inkPairs.map((x) => x.id),
+		inkTrio: color.inkTrios.map((x) => x.id),
+		finish: color.finishes.map((x) => x.id),
+		family: families,
+		paletteCategory: j<{ categories: Named[] }>('palettes.json').categories.map((x) => x.id),
+		voice: j<{ voices: Named[] }>('voices.json').voices.map((x) => x.id)
+	};
+	for (const [list, ids] of Object.entries(lists))
+		for (const id of ids)
+			for (const lang of LANGS)
+				if (!names[list]?.[id]?.[lang]?.trim())
+					err(d('names.json'), `${list} ${id}: no ${lang} name`);
+
+	// Quiz copy (content.json): every text field in every language.
+	type Copy = Record<string, unknown>;
+	for (const set of j<{ sets: Copy[] }>('content.json').sets)
+		for (const key of [
+			'name',
+			'brand',
+			'title',
+			'subtitle',
+			'buttons',
+			'nav',
+			'card',
+			'list',
+			'listMeta',
+			'poster',
+			'footer',
+			'doc'
+		])
+			for (const lang of LANGS)
+				if (!(set[key] as Copy | undefined)?.[lang])
+					err(d('content.json'), `${String(set.id)}.${key}: no ${lang} text`);
 
 	checkFragments(root, issues, styleById);
 	return issues;
