@@ -76,7 +76,16 @@ export function validateTemplate(t, fname, cat) {
     }
   }
   const usedAssets = new Set()
-  const pages = validatePages(t, { checkAsset, ...cat }, { minElements: 2, usedAssets })
+  const pages = validatePages(
+    t,
+    { checkAsset, ...cat },
+    {
+      minElements: 2,
+      usedAssets,
+      // every template page says what its content is (docs/spec/template-semantics.md)
+      requireRoles: true,
+    },
+  )
   // Templates must also pass the layout and font-quality checks.
   errors.push(...pages.errors, ...pages.warnings.map(({ message }) => message))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors

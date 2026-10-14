@@ -61,6 +61,7 @@ const text = (fontFamily: string, value = 'Quarterly results') => ({
   type: 'text',
   ...box,
   text: value,
+  role: 'body',
   fontFamily,
   fontSize: 24,
   fontWeight: 400,

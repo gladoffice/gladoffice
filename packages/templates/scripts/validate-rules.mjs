@@ -138,6 +138,14 @@ const PAGE_ROLES_BY_KIND = {
 /** a template's kind of document (docKindFor in packages/artboard/src/utils/pages.ts) */
 const KIND_OF_CATEGORY = { presentation: 'deck', website: 'site', 'mobile-app': 'app' }
 
+const CONTENT_ROLES = new Set([...TEXT_ROLES, ...MEDIA_ROLES])
+/** a page says what its content is: some element has a text or media role */
+const hasContentRole = (els) =>
+  els.some(
+    (el) =>
+      CONTENT_ROLES.has(el?.role) || (Array.isArray(el?.children) && hasContentRole(el.children)),
+  )
+
 function checkRole(errors, el, where) {
   if (el.role !== undefined && !ELEMENT_ROLE_SET.has(el.role))
     errors.push(`${where}: unknown role "${el.role}"`)
@@ -572,7 +580,11 @@ function checkRuns(errors, el, where, cat) {
  * is the template floor (a template page needs at least two elements; a
  * document page may be empty); `usedAssets` collects the `asset:` images.
  */
-export function validatePages(t, cat, { minElements, usedAssets = new Set(), fallbackFonts }) {
+export function validatePages(
+  t,
+  cat,
+  { minElements, usedAssets = new Set(), fallbackFonts, requireRoles },
+) {
   const errors = []
   const warnings = []
   if (!Array.isArray(t.pages) || !t.pages.length) {
@@ -620,10 +632,13 @@ export function validatePages(t, cat, { minElements, usedAssets = new Set(), fal
           ? `page ${i}: needs at least ${minElements} elements`
           : `page ${i}: elements must be an array`,
       )
-    else
+    else {
       p.elements.forEach((el) =>
         checkElement(errors, el, t.width, p.height ?? t.height, `page${i}`, catWithUsage),
       )
+      if (requireRoles && !hasContentRole(p.elements))
+        errors.push(`page ${i}: no element has a text or media role`)
+    }
   }
   return { errors, warnings }
 }

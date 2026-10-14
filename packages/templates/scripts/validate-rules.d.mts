@@ -29,7 +29,13 @@ export interface ValidationResult {
 export function validatePages(
   doc: unknown,
   cat: ValidationCatalog,
-  options: { minElements: number; usedAssets?: Set<string>; fallbackFonts?: boolean },
+  options: {
+    minElements: number
+    usedAssets?: Set<string>
+    fallbackFonts?: boolean
+    /** templates: every page has an element with a text or media role */
+    requireRoles?: boolean
+  },
 ): ValidationResult
 /** Validate one saved design document (.gladoffice content), separating errors from warnings. */
 export function validateDocument(doc: unknown, cat: ValidationCatalog): ValidationResult

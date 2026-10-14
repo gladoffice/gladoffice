@@ -98,6 +98,26 @@ describe('validator: roles', () => {
     expect(validateDocument(doc('deck', 'pricing'), cat).errors.join()).toMatch(/page role/)
   })
 
+  it('every template page has an element with a text or media role', () => {
+    const plain = [text('t1'), text('t2', { y: 300 })]
+    expect(check('poster', {}, plain).join()).toMatch(/page 0: no element has a text or media role/)
+    // a role inside a group counts; structure alone does not
+    const grouped = [
+      group('g', [text('t3', { role: 'heading' })], { role: 'section', section: 'hero' }),
+      plain[1],
+    ]
+    expect(check('website', {}, grouped)).toEqual([])
+    // a saved document needs no roles
+    const doc = {
+      schema: 3,
+      name: 'Doc',
+      width: 1920,
+      height: 1080,
+      pages: [{ id: 'p1', background: '#ffffff', elements: plain }],
+    }
+    expect(validateDocument(doc, cat).errors).toEqual([])
+  })
+
   it('the validator lists the same roles as the document model', () => {
     expect(rules.ELEMENT_ROLES).toEqual([...roles.ELEMENT_ROLES])
     expect(rules.TEXT_ROLES).toEqual([...roles.TEXT_ROLES])
