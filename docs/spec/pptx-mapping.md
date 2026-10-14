@@ -444,7 +444,7 @@ its object, only its frame changes`, `a group changed again after a save keeps i
 objects`, `a flipped group keeps its objects, a child moved in it moves in mirrored child
 space`, `a changed child of a flipped group is written mirrored back`, `renaming a group
 writes only its name`, `a link on a group is written on the group, and removed again`,
-`an animation on a group targets the group, its children keep theirs`, `changing a
+     `an animation on a group targets the group, its children keep theirs`, `changing a
 group's opacity keeps its SVG picture, chart and OLE object`, `removing a child from a
 group removes only it and what only it used`, `adding a child to a group writes only that
 child, in the group's child space`, `a changed video in a group keeps the other children

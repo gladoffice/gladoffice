@@ -10,7 +10,6 @@ import {
   type CanvasElement,
   type GroupElement,
   type MediaElement,
-  type ShapeElement,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { addMedia, elementSpid, groupChildSlices, openPptx, savePptx } from '@gladoffice/pptx-engine'
@@ -170,8 +169,6 @@ function setText(el: TextElement, text: string) {
 }
 const caption = (group: GroupElement) =>
   group.children.find((c) => c.type === 'text') as TextElement
-const bar = (group: GroupElement) =>
-  group.children.find((c) => c.type === 'shape') as ShapeElement
 /** the SVG picture, the chart and the OLE object, by shape id */
 const OBJECTS = ['10', '3', '11']
 /** the group's own shape: everything before its first child */
@@ -191,7 +188,10 @@ const valid = async (bytes: Uint8Array) => {
   if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
 }
 /** the next base after a save, as the editor keeps it */
-const rebase = (saved: { bytes: Uint8Array; source: PptxBase['source'] }, doc: PptxBase['snapshot']) =>
+const rebase = (
+  saved: { bytes: Uint8Array; source: PptxBase['source'] },
+  doc: PptxBase['snapshot'],
+) =>
   ({ bytes: saved.bytes, source: saved.source, snapshot: structuredClone(doc) }) satisfies PptxBase
 const media = (bytes: Uint8Array) => {
   const zip = unzipSync(bytes)
@@ -371,12 +371,19 @@ describe('a changed group saved onto the original pptx', () => {
   it('a changed child of a group keeps its animation', async () => {
     const original = groupDeck()
     const { doc, base, group } = await open(original)
-    const fade = { effect: 'fade' as const, trigger: 'click' as const, duration: 500, delay: 0, order: 1 }
+    const fade = {
+      effect: 'fade' as const,
+      trigger: 'click' as const,
+      duration: 500,
+      delay: 0,
+      order: 1,
+    }
     caption(group).animation = fade
     const saved = await savePptxOnto(doc, base)
     expect(saved.notice).toEqual([])
     const after = childrenOf(slideOf(saved.bytes))
-    for (const id of [...OBJECTS, '13']) expect(after.get(id), id).toBe(childrenOf(slideOf(original)).get(id))
+    for (const id of [...OBJECTS, '13'])
+      expect(after.get(id), id).toBe(childrenOf(slideOf(original)).get(id))
     const again = await open(saved.bytes)
     expect(caption(again.group).animation).toEqual(fade)
     await valid(saved.bytes)
@@ -385,11 +392,23 @@ describe('a changed group saved onto the original pptx', () => {
   it('an animation on a group targets the group, its children keep theirs', async () => {
     const original = groupDeck()
     const { doc, base, group } = await open(original)
-    const fade = { effect: 'fade' as const, trigger: 'click' as const, duration: 500, delay: 0, order: 1 }
+    const fade = {
+      effect: 'fade' as const,
+      trigger: 'click' as const,
+      duration: 500,
+      delay: 0,
+      order: 1,
+    }
     caption(group).animation = fade
     const first = await savePptxOnto(doc, base)
     const next = rebase(first, doc)
-    const zoom = { effect: 'zoom' as const, trigger: 'click' as const, duration: 400, delay: 0, order: 2 }
+    const zoom = {
+      effect: 'zoom' as const,
+      trigger: 'click' as const,
+      duration: 400,
+      delay: 0,
+      order: 2,
+    }
     group.animation = zoom
     const saved = await savePptxOnto(doc, next)
     expect(saved.notice).toEqual([])
@@ -444,7 +463,14 @@ describe('a changed group saved onto the original pptx', () => {
   it("adding a child to a group writes only that child, in the group's child space", async () => {
     const original = groupDeck()
     const { doc, base, group } = await open(original)
-    const added = createShape({ shapeId: 'rect', fill: '#00b050', x: 10, y: 20, width: 50, height: 30 })
+    const added = createShape({
+      shapeId: 'rect',
+      fill: '#00b050',
+      x: 10,
+      y: 20,
+      width: 50,
+      height: 30,
+    })
     group.children.splice(1, 0, added)
     const saved = await savePptxOnto(doc, base)
     expect(saved.notice).toEqual([])
@@ -462,7 +488,13 @@ describe('a changed group saved onto the original pptx', () => {
     expect(new Set(ids).size).toBe(ids.length)
     expect(media(saved.bytes)).toEqual(media(original))
     const again = await open(saved.bytes)
-    expect(again.group.children[1]).toMatchObject({ type: 'shape', x: 10, y: 20, width: 50, height: 30 })
+    expect(again.group.children[1]).toMatchObject({
+      type: 'shape',
+      x: 10,
+      y: 20,
+      width: 50,
+      height: 30,
+    })
     await valid(saved.bytes)
   })
 
