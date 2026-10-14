@@ -11,11 +11,24 @@
       "width": 2172,
       "height": 724,
       "bytes": 195240
+    },
+    "local1000-20848-exercise-book.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Initial generation prompt:\nUse case: illustration-story. Single original illustration for a Mexican architecture graduation invitation. Subject: one open orange-covered school exercise book with blank faintly ruled pages, a long unnumbered yellow triangular drafting ruler and a sharpened orange drawing pencil tucked diagonally beneath it. Detailed charming object anatomy: curved book spine, gently fanned page corners, graphite pencil tip, triangular ruler cutout. Composition: central object on a completely solid cobalt field #2348B6, viewed slightly from above, notebook tipped counterclockwise, object occupies central 80 percent with breathing space on every edge. Light: flat bright classroom afternoon, no photographic cast shadows. Palette: cobalt #2348B6, tangerine #F3913A, chalk white #F7F5EA, deep navy #12265B. Medium: original bold oil-pastel drawing with dense wax marks, grainy hand-drawn edge and a few expressive scumbled areas; flat confident colored forms, handcrafted rather than vector icon. Mood: proudly finished, cheerful. No words, letters, numbers, logos, stamps, diagrams, people, mortarboard or watermark. The book pages must contain no text. Portrait-ish square composition.\nBackground extraction edit prompt:\nEdit this generated oil-pastel illustration asset. Remove ONLY the cobalt blue background completely to genuine transparency. Preserve the complete open orange-covered exercise book, white faintly ruled blank pages, yellow triangular drafting ruler and orange pencil, exactly the same arrangement, shapes, colors, detailed oil-pastel grain and edges. Preserve slightly rough wax drawing edges against alpha. Do not add anything. No words, letters, numbers, marks or logos. Leave transparent breathing room around the same centered composition. This is a background-extraction edit for a central object on an editable cobalt invitation page.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 248740
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "poster-50th-golden-anniversary-elegant": "poster-local1000-50th-golden-anniversary-elegant-g20746"
+      "poster-50th-golden-anniversary-elegant": "poster-local1000-50th-golden-anniversary-elegant-g20746",
+      "invitation-graduation-gritty-textured-g623": "invitation-local1000-graduation-gritty-textured-g20848"
     }
   }
 }
