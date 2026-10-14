@@ -120,6 +120,11 @@ export class Tab {
   importSummary = $state<ImportSummary | undefined>()
   /** the next save asks where, even for an opened file (a rebuilt .pptx) */
   saveAsFirst = false
+  /**
+   * The tab was reopened on the file its editor just wrote, where the user picked it (a
+   * cross-format Save As): an import report does not make its next save ask where.
+   */
+  reopenedOnSave = false
   /** the formats Save As offers, when the editor writes more than its own */
   saveFormats?: SaveFormat[]
 
@@ -405,7 +410,7 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
     tab.saving = false
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
-    if (reopen) void reopenTab(tab, tab.kind, reopen)
+    if (reopen) void reopenTab(tab, tab.kind, reopen, true)
   }
 }
 
@@ -487,8 +492,16 @@ function removeTab(tab: Tab): void {
   scheduleSession()
 }
 
-/** Close a tab (asking about unsaved changes) and open its file again in its place. */
-async function reopenTab(tab: Tab, kind: EditorKind, from?: OfficeFile): Promise<void> {
+/**
+ * Close a tab (asking about unsaved changes) and open its file again in its place;
+ * `saved` when `from` is the file the tab just saved in another format.
+ */
+async function reopenTab(
+  tab: Tab,
+  kind: EditorKind,
+  from?: OfficeFile,
+  saved = false,
+): Promise<void> {
   const file = from ?? tab.file
   if (!file) return
   const index = workspace.tabs.indexOf(tab)
@@ -500,6 +513,7 @@ async function reopenTab(tab: Tab, kind: EditorKind, from?: OfficeFile): Promise
     kind,
     from ?? (await platform.files.get(current.id).catch(() => undefined)) ?? current,
   )
+  next.reopenedOnSave = saved
   workspace.tabs.splice(workspace.tabs.indexOf(next), 1)
   workspace.tabs.splice(Math.min(index, workspace.tabs.length), 0, next)
 }
@@ -652,8 +666,9 @@ function receive(tab: Tab, data: EditorToShell): void {
     tab.saveFormats = saveFormatList(data.formats)
   } else if (data.type === 'import-report') {
     tab.importSummary = data.summary
-    // Slides rebuilds the file: the first save never overwrites it unasked
-    if (tab.file) tab.saveAsFirst = true
+    // Slides rebuilds the file: the first save never overwrites it unasked, unless the
+    // user just picked where it goes (a tab reopened after a cross-format Save As)
+    if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
   } else if (data.type === 'command') {
     if (data.command === 'save' || data.command === 'save-as')
       void saveTab(tab, data.command === 'save-as')
@@ -810,6 +825,7 @@ export async function mountInPage(
       onTitle: (title) => receiveMounted({ type: 'title', title }),
       onOpeningProgress: (shown) => receiveMounted({ type: 'opening-progress', shown }),
       onOpenFailed: (message) => receiveMounted({ type: 'failed', message }),
+      onImportReport: (summary) => receiveMounted({ type: 'import-report', summary }),
       request: (command) => receiveMounted({ type: 'command', command }),
       exportFile: (file) =>
         disposed || tab.agentSessionId !== sessionId
