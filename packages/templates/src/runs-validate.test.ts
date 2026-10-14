@@ -85,13 +85,19 @@ describe('validator: text runs (schema 2)', () => {
 
 describe('templates and text runs', () => {
   it('templates stay plain and validate', () => {
-    // the runs migration covers templates: none needs (or carries) paragraphs
+    // the runs migration covers templates: none styles part of a text; paragraphs only
+    // set a right-to-left direction (docs/spec/editors.md, Reading files)
     const dir = fileURLToPath(new URL('../templates', import.meta.url))
     const styled: string[] = []
-    type El = { id?: string; type: string; paragraphs?: unknown; children?: El[] }
+    type Paragraph = { runs: Record<string, unknown>[] } & Record<string, unknown>
+    type El = { id?: string; type: string; paragraphs?: Paragraph[]; children?: El[] }
+    const plain = (p: Paragraph) =>
+      Object.keys(p).every((key) => key === 'runs' || key === 'rtl') &&
+      p.runs.every((run) => Object.keys(run).every((key) => key === 'text'))
     const visit = (file: string, els: El[]) => {
       for (const el of els) {
-        if (el.type === 'text' && el.paragraphs !== undefined) styled.push(`${file}#${el.id}`)
+        if (el.type === 'text' && el.paragraphs && !el.paragraphs.every(plain))
+          styled.push(`${file}#${el.id}`)
         if (el.children) visit(file, el.children)
       }
     }

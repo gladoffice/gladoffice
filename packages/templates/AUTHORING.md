@@ -84,14 +84,19 @@ elements render ON TOP.** Backgrounds/decor first, text last. Elements may bleed
 Optional text extras: `textTransform` ("uppercase"…), `listStyle` ("bullet"|"number"),
 `shadow` `{x,y,blur,color}`, `backgroundColor` (highlight), `strokeColor`+`strokeWidth` (outline text).
 
-**TEXT OVERFLOW — the #1 validator failure.** The validator estimates the widest line as:
-`estWidth = Σ(per-char: CJK=1.0, Arabic=0.5, other=0.62) × fontSize × (1+letterSpacing)`
-and FAILS if `estWidth > width × 1.45`. Practical safe sizing for the box width:
+**TEXT OVERFLOW — the #1 validator failure.** Text wraps inside its box (paragraphs
+should: a translation changes where lines break, so a `\n` per line would not survive it).
+The validator estimates widths as
+`Σ(per-char: CJK=1.0, Arabic=0.5, other=0.62) × fontSize × (1+letterSpacing)` and FAILS when
 
-- Latin text: `width ≥ 0.65 × fontSize × longestLineCharCount` (count spaces!)
-- CJK text: `width ≥ 1.05 × fontSize × longestLineCharCount`
-  Break long titles with `\n` instead of hoping for wrap. Big display type needs a WIDE box.
-  High letterSpacing multiplies the estimate — a 0.45 tracking costs +45% width.
+- one word (CJK breaks between any two characters) is wider than `width × 1.45`, or
+- a fixed-height box (`autoHeight: false`) needs more than `height × 1.45` for its wrapped
+  lines (`lines × fontSize × lineHeight`). An auto-height box grows; `tools/render.mjs`
+  measures whether it clears what is below.
+
+Use `\n` where the design wants a break (a title's two lines), not to wrap a paragraph.
+Big display type needs a WIDE box; high letterSpacing multiplies the estimate (a 0.45
+tracking costs +45% width).
 
 ### shape
 
@@ -453,14 +458,14 @@ after editing it run `node scripts/build-lexicon.mjs` to regenerate `src/search-
 ## Pre-flight checklist (run mentally before validating)
 
 - [ ] id = filename, category valid, ≥3 tags, palette ≥2 hex colors, i18n.zh + i18n.fr complete
-- [ ] every text box passes the width formula above (check the LONGEST line, count spaces)
+- [ ] every text box passes the overflow rules above (the longest word; fixed boxes' height)
 - [ ] every fontFamily is in the list, weight shipped, script matches the text language
 - [ ] every shapeId is in the list; gradients have type+angle+≥2 stops; colors hex/rgba only
 - [ ] image elements: src "", cropX/cropY/cropScale, radius, flipH/flipV, full filters object
 - [ ] z-order sane (decor below, text on top), nothing important within 4% of page edge
 - [ ] `node scripts/validate.mjs <your-slugs>` → `✓ … valid`
 - [ ] `node tools/render.mjs <slug>` and **open every PNG** in `.render/<slug>/`; `measure.json` is empty
-      or every entry is confirmed harmless (rotated text can be reported as `wrapped`)
+      or every entry is confirmed harmless
 - [ ] `node tools/audit.mjs <slug>` → every warning fixed
 - [ ] new templates use at least 1 `asset:` image; presentation, website and mobile-app templates at least 2
 - [ ] websites: 1440 wide, every page named and 2400–4500 tall, the same nav/footer on every page,

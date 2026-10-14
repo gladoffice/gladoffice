@@ -263,7 +263,8 @@ function checkElement(errors, el, W, H, path, cat) {
           checkScripts(run.fontFamily ?? el.fontFamily, run.text)
       } else if (typeof el.text === 'string') checkScripts(el.fontFamily, el.text)
       // crude overflow check: per-script width estimate (CJK glyphs are full-width,
-      // Arabic is cursive-compact; latin averages ~0.62em)
+      // Arabic is cursive-compact; latin averages ~0.62em). Text wraps inside its box, so
+      // what cannot fit is a word wider than the box, or more wrapped lines than its height.
       const lineWidth = (line) => {
         let w = 0
         for (const ch of line) {
@@ -273,11 +274,25 @@ function checkElement(errors, el, W, H, path, cat) {
         }
         return w * el.fontSize * (1 + (el.letterSpacing || 0))
       }
-      const estWidth = Math.max(...String(el.text).split('\n').map(lineWidth))
-      if (estWidth > el.width * 1.45)
+      const lines = String(el.text).split('\n')
+      // CJK breaks between any two characters; other scripts between words
+      const words = lines.flatMap((line) => line.split(/[\s぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]+/))
+      const widestWord = Math.max(0, ...words.map(lineWidth))
+      if (widestWord > el.width * 1.45)
         cat.warnings.push({
           code: 'layout',
-          message: `${where}: text likely overflows its box (est ${Math.round(estWidth)}px vs ${el.width}px wide)`,
+          message: `${where}: a word is wider than its box (est ${Math.round(widestWord)}px vs ${el.width}px wide)`,
+        })
+      const wrapped = lines.reduce(
+        (sum, line) => sum + Math.max(1, Math.ceil(lineWidth(line) / el.width)),
+        0,
+      )
+      const estHeight = wrapped * el.fontSize * (el.lineHeight || 1.2)
+      // an auto-height box grows to its text; tools/render.mjs measures where it ends
+      if (el.autoHeight === false && estHeight > el.height * 1.45)
+        cat.warnings.push({
+          code: 'layout',
+          message: `${where}: text likely overflows its box (est ${wrapped} lines, ${Math.round(estHeight)}px vs ${el.height}px tall)`,
         })
       break
     }

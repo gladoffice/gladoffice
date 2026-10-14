@@ -165,3 +165,24 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(errorsOf(doc([text('Inter', '季度业绩')], 'deck')).join()).toMatch(/cannot render Han/)
   })
 })
+
+describe('validator: text that wraps', () => {
+  const layout = (element: Record<string, unknown>) =>
+    validateDocument(doc([{ ...text('Inter'), ...element }]), cat)
+      .warnings.filter((w: { code: string }) => w.code === 'layout')
+      .map((w: { message: string }) => w.message)
+
+  it('a paragraph may wrap inside its box; a word wider than the box, or a fixed box too short, fails', () => {
+    const paragraph = 'Agree the actual question, responsible organiser and scope. '.repeat(3)
+    // 400 px wide at 24 px: several wrapped lines, which an auto-height box grows to hold
+    expect(layout({ text: paragraph })).toEqual([])
+    expect(layout({ text: 'Unbreakablewordthatisfarwiderthanitsbox'.repeat(2) })).toEqual([
+      expect.stringMatching(/a word is wider than its box/),
+    ])
+    expect(layout({ text: paragraph, autoHeight: false, height: 40 })).toEqual([
+      expect.stringMatching(/text likely overflows its box \(est \d+ lines/),
+    ])
+    // Chinese breaks between any two characters
+    expect(layout({ text: '同意实际的问题、负责的组织者和范围。'.repeat(4) })).toEqual([])
+  })
+})

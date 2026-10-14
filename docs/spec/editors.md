@@ -962,7 +962,9 @@ text model of Design, Web & App and Slides (PPTX text runs map onto it).
 - **Reading files:** runs arrived with schema 2; `.gladoffice` files are schema 3 only
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
-  rewrote `text`), the runs are discarded and `text` wins. Templates stay plain;
+  rewrote `text`), the runs are discarded and `text` wins. Templates stay plain: their
+  runs carry no styling of their own, and paragraphs appear only to set a right-to-left
+  paragraph direction (`rtl`, which also reaches PowerPoint exports);
   `docFromTemplate` makes a schema 3 document. The template validator accepts templates
   at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
   coverage, and that the runs join to `text`.

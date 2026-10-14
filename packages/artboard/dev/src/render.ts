@@ -65,10 +65,8 @@ window.__measure = () => {
   if (!current) return out
   const pageBox = document.getElementById('artboard-page')!.getBoundingClientRect()
   const autoHeight = new Set<string>()
-  const authoredLines = new Map<string, number>()
   const collect = (els: Template['pages'][number]['elements']) => {
     for (const el of els) {
-      if (el.type === 'text') authoredLines.set(el.id, el.text.split('\n').length)
       if (el.type === 'text' && el.autoHeight !== false) autoHeight.add(el.id)
       if (el.type === 'group') collect(el.children)
     }
@@ -91,15 +89,6 @@ window.__measure = () => {
             : ''
         }`,
       })
-    // count rendered lines vs authored lines (\n): extra lines = unintended wrap
-    const range = document.createRange()
-    range.selectNodeContents(inner)
-    const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
-    // from the model, not the DOM: list styles render one <div> per line
-    const authored = authoredLines.get(id) ?? (inner.textContent ?? '').split('\n').length
-    const rotated = node.style.transform.includes('rotate')
-    if (!rotated && tops.size > authored)
-      out.push({ id, kind: 'wrapped', detail: `${tops.size} lines rendered, ${authored} authored` })
   }
   for (const node of document.querySelectorAll<HTMLElement>(
     '#artboard-page > [data-artboard-page] > [data-el-id]',
