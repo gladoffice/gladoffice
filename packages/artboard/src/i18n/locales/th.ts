@@ -589,6 +589,7 @@ export default {
   Width: 'ความกว้าง',
   Style: 'สไตล์',
   'Decrease font size': 'ลดขนาดฟอนต์',
+  'Font size': 'ขนาดฟอนต์',
   'Increase font size': 'เพิ่มขนาดฟอนต์',
   Bold: 'ตัวหนา',
   Italic: 'ตัวเอียง',

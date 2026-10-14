@@ -431,7 +431,9 @@ export function createArtboardAgentSurface(
           const sample =
             input.sampleContent === true || !doc.pages.some((p) => holdsContent(p.elements))
           if (sample) {
-            const next = produce(doc, (d) => takeTemplate(d as ArtboardDocument, template))
+            const next = produce(doc, (d) =>
+              takeTemplate(d as ArtboardDocument, template, store.untitledName),
+            )
             edit(run.id, () => install(next))
             store.setPageIndex(0)
             return edited(

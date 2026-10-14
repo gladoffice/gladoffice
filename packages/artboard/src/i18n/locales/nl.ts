@@ -597,6 +597,7 @@ export default {
   Width: 'Breedte',
   Style: 'Stijl',
   'Decrease font size': 'Lettergrootte verkleinen',
+  'Font size': 'Lettergrootte',
   'Increase font size': 'Lettergrootte vergroten',
   Bold: 'Vet',
   Italic: 'Cursief',

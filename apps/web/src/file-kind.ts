@@ -27,6 +27,8 @@ export const homeCategories: {
   },
   { id: 'code', kind: 'code', formats: ['.md', '.txt', '.html'] },
 ]
+/** a new deck: 16:9 at the PowerPoint scale (docs/spec/pptx-mapping.md) */
+export const NEW_DECK: DesignBlank = { width: 1920, height: 1080, kind: 'deck' }
 /**
  * Sizes Home's Design card offers (docs/spec/shell.md, Create › Design sizes), in CSS
  * pixels as the design editor uses them; labels are `size_<id>` in the dictionaries.

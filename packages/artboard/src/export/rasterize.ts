@@ -21,21 +21,37 @@ export interface RasterizeOptions {
   scale?: number
   /** default 'png' */
   format?: 'png' | 'jpeg'
-  /** flatten onto this color (jpeg always gets a solid background) */
-  background?: string
+  /** JPEG quality, default 0.92 */
+  quality?: number
   /** the page's number, for slide number fields */
   number?: number
 }
 
-function captureOptions(opts: RasterizeOptions): Options {
+// Never modern-screenshot's backgroundColor: it is set on the page's own node with
+// !important, so it would cover the page's background (docs/spec/editors.md, Exports)
+const captureOptions = (opts: RasterizeOptions): Options => ({ scale: opts.scale ?? 2 })
+
+/**
+ * A capture as a file. JPEG has no alpha channel: what the page leaves see-through is
+ * flattened onto white paper (document content, the same in both themes).
+ */
+async function encode(canvas: HTMLCanvasElement, opts: RasterizeOptions): Promise<Blob> {
   const jpeg = opts.format === 'jpeg'
-  return {
-    scale: opts.scale ?? 2,
-    type: jpeg ? 'image/jpeg' : 'image/png',
-    quality: 0.92,
-    // jpeg has no alpha channel — always flatten onto a solid background
-    backgroundColor: jpeg ? (opts.background ?? '#ffffff') : opts.background,
+  let out = canvas
+  if (jpeg) {
+    out = document.createElement('canvas')
+    out.width = canvas.width
+    out.height = canvas.height
+    const context = out.getContext('2d')!
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, out.width, out.height)
+    context.drawImage(canvas, 0, 0)
   }
+  const blob = await new Promise<Blob | null>((resolve) =>
+    out.toBlob(resolve, jpeg ? 'image/jpeg' : 'image/png', opts.quality ?? 0.92),
+  )
+  if (!blob) throw new Error('The page picture could not be encoded.')
+  return blob
 }
 
 /** Mount the page offscreen, wait until it is fully painted, capture, clean up. */
@@ -94,29 +110,29 @@ export async function rasterizePage(
   height: number,
   opts: RasterizeOptions = {},
 ): Promise<Blob> {
-  const { domToBlob } = await screenshot()
+  const { domToCanvas } = await screenshot()
   return withRenderedPage(
     page,
     width,
     height,
-    (node) => domToBlob(node, captureOptions(opts)),
+    async (node) => encode(await domToCanvas(node, captureOptions(opts)), opts),
     opts.number,
   )
 }
 
-/** Rasterize one page to a data URL (used by PDF export). */
+/** Rasterize one page to a PNG data URL (the slide sorter's zoom, the pages bar). */
 export async function rasterizePageToDataUrl(
   page: Page,
   width: number,
   height: number,
-  opts: RasterizeOptions = {},
+  opts: Omit<RasterizeOptions, 'format' | 'quality'> = {},
 ): Promise<string> {
-  const { domToDataUrl } = await screenshot()
+  const { domToPng } = await screenshot()
   return withRenderedPage(
     page,
     width,
     height,
-    (node) => domToDataUrl(node, captureOptions(opts)),
+    (node) => domToPng(node, captureOptions(opts)),
     opts.number,
   )
 }

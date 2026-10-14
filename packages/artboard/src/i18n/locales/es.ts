@@ -598,6 +598,7 @@ export default {
   Width: 'Ancho',
   Style: 'Estilo',
   'Decrease font size': 'Reducir tamaño de fuente',
+  'Font size': 'Tamaño de fuente',
   'Increase font size': 'Aumentar tamaño de fuente',
   Bold: 'Negrita',
   Italic: 'Cursiva',

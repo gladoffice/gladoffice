@@ -18,7 +18,7 @@ type DeckMode = 'keep' | 'keep-page' | 'add' | 'design'
 function applyTemplate(template: Template, mode: ApplyMode) {
   if (mode === 'design') {
     // undoable, unlike loading a new document
-    editor.mapDocument((d) => takeTemplate(d, template))
+    editor.mapDocument((d) => takeTemplate(d, template, editor.untitledName))
     editor.setPageIndex(0)
     editor.fit()
   } else {

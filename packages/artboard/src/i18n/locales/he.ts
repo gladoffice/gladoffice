@@ -591,6 +591,7 @@ export default {
   Width: 'רוחב',
   Style: 'סגנון',
   'Decrease font size': 'הקטנת גודל הגופן',
+  'Font size': 'גודל הגופן',
   'Increase font size': 'הגדלת גודל הגופן',
   Bold: 'מודגש',
   Italic: 'נטוי',

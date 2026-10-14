@@ -588,6 +588,7 @@ export default {
   Width: '宽度',
   Style: '样式',
   'Decrease font size': '减小字号',
+  'Font size': '字号',
   'Increase font size': '增大字号',
   Bold: '粗体',
   Italic: '斜体',

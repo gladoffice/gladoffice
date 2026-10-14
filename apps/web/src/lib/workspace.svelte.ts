@@ -24,6 +24,7 @@ import {
   fileKind,
   kindForFile,
   editorChoiceFor,
+  NEW_DECK,
   rememberEditor,
   supportedExtensions,
 } from '../file-kind'
@@ -596,8 +597,13 @@ export function createTab(
     saved?.dirty ?? false,
   )
   tab.template = template
-  tab.blank = blank
-  if (blank?.name && !saved) tab.title = blank.name
+  // a new deck, however it was started, is named as its tab (docs/spec/editors.md)
+  tab.blank =
+    blank ??
+    (kind === 'slides' && !file && !template
+      ? { ...NEW_DECK, name: t('untitled_slides') }
+      : undefined)
+  if (tab.blank?.name && !saved) tab.title = tab.blank.name
   // an opened file or a template has a real name; a blank document keeps "Untitled …"
   tab.named = (!!file || !!template) && !saved
   if (file && !saved)

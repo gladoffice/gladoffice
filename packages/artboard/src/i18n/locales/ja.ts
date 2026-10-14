@@ -595,6 +595,7 @@ export default {
   Width: '幅',
   Style: 'スタイル',
   'Decrease font size': 'フォントサイズを小さくする',
+  'Font size': 'フォントサイズ',
   'Increase font size': 'フォントサイズを大きくする',
   Bold: '太字',
   Italic: '斜体',

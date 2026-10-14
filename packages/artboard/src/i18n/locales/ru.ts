@@ -596,6 +596,7 @@ export default {
   Width: 'Ширина',
   Style: 'Стиль',
   'Decrease font size': 'Уменьшить размер шрифта',
+  'Font size': 'Размер шрифта',
   'Increase font size': 'Увеличить размер шрифта',
   Bold: 'Полужирный',
   Italic: 'Курсив',
