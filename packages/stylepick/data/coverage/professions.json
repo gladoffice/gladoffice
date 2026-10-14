@@ -10,7 +10,7 @@
     "en": "Hospital and clinic"
   },
   {
-    "id": null,
+    "id": "prof-dentistry",
     "zh": "牙科",
     "en": "Dentistry"
   },
@@ -20,7 +20,7 @@
     "en": "Pharmaceutical"
   },
   {
-    "id": null,
+    "id": "prof-medical-devices",
     "zh": "医疗器械",
     "en": "Medical devices"
   },
@@ -40,7 +40,7 @@
     "en": "Fintech"
   },
   {
-    "id": null,
+    "id": "prof-investment",
     "zh": "投资与资管",
     "en": "Investment management"
   },
@@ -60,12 +60,12 @@
     "en": "Consulting"
   },
   {
-    "id": null,
+    "id": "prof-human-resources",
     "zh": "人力资源",
     "en": "Human resources"
   },
   {
-    "id": null,
+    "id": "prof-recruiting",
     "zh": "招聘",
     "en": "Recruiting"
   },
@@ -95,12 +95,12 @@
     "en": "Online learning"
   },
   {
-    "id": null,
+    "id": "prof-language-school",
     "zh": "语言培训",
     "en": "Language school"
   },
   {
-    "id": null,
+    "id": "prof-driving-school",
     "zh": "驾校",
     "en": "Driving school"
   },
@@ -115,12 +115,12 @@
     "en": "Architecture"
   },
   {
-    "id": null,
+    "id": "prof-interior-design",
     "zh": "室内设计",
     "en": "Interior design"
   },
   {
-    "id": null,
+    "id": "prof-landscape-architecture",
     "zh": "景观设计",
     "en": "Landscape architecture"
   },
@@ -135,7 +135,7 @@
     "en": "Construction"
   },
   {
-    "id": null,
+    "id": "prof-home-repair",
     "zh": "家装维修",
     "en": "Home repair"
   },
@@ -145,7 +145,7 @@
     "en": "Energy"
   },
   {
-    "id": null,
+    "id": "prof-recycling",
     "zh": "环保与回收",
     "en": "Environment and recycling"
   },
@@ -155,7 +155,7 @@
     "en": "Automotive"
   },
   {
-    "id": null,
+    "id": "prof-ev-mobility",
     "zh": "电动车与出行",
     "en": "EV and mobility"
   },
@@ -165,7 +165,7 @@
     "en": "Aviation"
   },
   {
-    "id": null,
+    "id": "prof-shipping-ports",
     "zh": "航运与港口",
     "en": "Shipping and ports"
   },
@@ -205,7 +205,7 @@
     "en": "Web3"
   },
   {
-    "id": null,
+    "id": "prof-consumer-electronics",
     "zh": "硬件与消费电子",
     "en": "Consumer electronics"
   },
@@ -230,12 +230,12 @@
     "en": "Luxury"
   },
   {
-    "id": null,
+    "id": "prof-jewelry",
     "zh": "珠宝",
     "en": "Jewelry"
   },
   {
-    "id": null,
+    "id": "prof-footwear",
     "zh": "鞋履",
     "en": "Footwear"
   },
@@ -245,12 +245,12 @@
     "en": "Beauty"
   },
   {
-    "id": null,
+    "id": "prof-hair-nail-salon",
     "zh": "美发与美甲",
     "en": "Hair and nail salon"
   },
   {
-    "id": null,
+    "id": "prof-fragrance",
     "zh": "香水",
     "en": "Fragrance"
   },
@@ -260,7 +260,7 @@
     "en": "Fitness"
   },
   {
-    "id": null,
+    "id": "prof-yoga-meditation",
     "zh": "瑜伽与冥想",
     "en": "Yoga and meditation"
   },
@@ -270,7 +270,7 @@
     "en": "Sports club"
   },
   {
-    "id": null,
+    "id": "prof-sports-events",
     "zh": "体育赛事",
     "en": "Sports events"
   },
@@ -290,17 +290,17 @@
     "en": "Cafe"
   },
   {
-    "id": null,
+    "id": "prof-tea-house",
     "zh": "茶馆",
     "en": "Tea house"
   },
   {
-    "id": null,
+    "id": "prof-bar",
     "zh": "酒吧",
     "en": "Bar"
   },
   {
-    "id": null,
+    "id": "prof-craft-brewery",
     "zh": "精酿啤酒",
     "en": "Craft brewery"
   },
@@ -315,7 +315,7 @@
     "en": "Fast food"
   },
   {
-    "id": null,
+    "id": "prof-street-food",
     "zh": "街头小吃",
     "en": "Street food"
   },
@@ -325,7 +325,7 @@
     "en": "Bakery"
   },
   {
-    "id": null,
+    "id": "prof-desserts",
     "zh": "甜品",
     "en": "Desserts"
   },
@@ -335,7 +335,7 @@
     "en": "Agriculture"
   },
   {
-    "id": null,
+    "id": "prof-florist",
     "zh": "花店",
     "en": "Florist"
   },
@@ -350,12 +350,12 @@
     "en": "E-commerce"
   },
   {
-    "id": null,
+    "id": "prof-furniture-home",
     "zh": "家具与家居",
     "en": "Furniture and home"
   },
   {
-    "id": null,
+    "id": "prof-veterinary",
     "zh": "宠物用品",
     "en": "Pet supplies"
   },
@@ -365,12 +365,12 @@
     "en": "Veterinary"
   },
   {
-    "id": null,
+    "id": "prof-mother-baby",
     "zh": "母婴",
     "en": "Mother and baby"
   },
   {
-    "id": null,
+    "id": "prof-toys",
     "zh": "玩具",
     "en": "Toys"
   },
@@ -380,7 +380,7 @@
     "en": "Hotel"
   },
   {
-    "id": null,
+    "id": "prof-guesthouse",
     "zh": "民宿",
     "en": "Guesthouse"
   },

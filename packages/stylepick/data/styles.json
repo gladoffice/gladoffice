@@ -10211,7 +10211,7 @@
       "era": -1
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Law-firm visual convention: deep navy and charcoal, restrained serif type, marble, walnut and laid paper, generous margins.",
+    "prompt": "Law-firm visual convention: deep navy and charcoal, restrained serif type, walnut, stone and laid paper, generous margins.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -21432,6 +21432,2305 @@
       "KG"
     ],
     "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "anatolian-kilim",
+    "family": "world-folk",
+    "name": {
+      "zh": "安纳托利亚基里姆",
+      "en": "Anatolian kilim"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Anatolian kilim: flat-woven slit-tapestry wool with hooked diamonds, stepped lozenges and comb motifs in madder red, indigo and saffron on undyed ivory.",
+    "avoid": null,
+    "note": "Takes the flat-weave technique and its secular geometric motifs; leaves out prayer-niche layouts.",
+    "method": "image",
+    "regions": [
+      "TR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tezhip",
+    "family": "world-folk",
+    "name": {
+      "zh": "土耳其泥金装饰",
+      "en": "Tezhip illumination"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tezhip illumination: gold-leaf and lapis-blue frames of spiralling rumi and hatayi scrolls, fine black outlines, tiny dotted fills on burnished cream paper.",
+    "avoid": null,
+    "note": "Takes the secular frame and border ornament; leaves out scripture panels and any written text.",
+    "method": "image",
+    "regions": [
+      "TR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "oya-lace",
+    "family": "world-folk",
+    "name": {
+      "zh": "奥雅花边",
+      "en": "Oya needle lace"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Oya needle lace: tiny three-dimensional knotted silk flowers and leaves edging a plain cotton scarf, bright thread colours, close-up on the scalloped border.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "TR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "yerevan-tuff",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "埃里温凝灰岩建筑",
+      "en": "Yerevan tuff architecture"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Yerevan tuff architecture: pink and apricot volcanic tuff facades, deep arched loggias, carved geometric and pomegranate friezes, strong mountain sunlight.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sheki-shebeke",
+    "family": "world-folk",
+    "name": {
+      "zh": "舍基木格彩窗",
+      "en": "Shebeke lattice glass"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "扭曲",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shebeke: wooden lattice of interlocking star and polygon pieces fitted without nails, filled with small panes of red, blue, green and yellow glass, sunlight casting coloured patterns.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kelaghayi",
+    "family": "world-folk",
+    "name": {
+      "zh": "克拉哈伊丝巾",
+      "en": "Kelaghayi silk"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kelaghayi silk: square silk scarves block-stamped with rows of small buta teardrop motifs and a border, in deep red, saffron, black or white, soft sheen and folds.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mudhif-reed",
+    "family": "world-folk",
+    "name": {
+      "zh": "沼泽芦苇屋",
+      "en": "Marsh reed architecture"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Marsh reed architecture: long barrel-vaulted halls of bundled reed arches and woven reed mats, golden light through latticed end walls, still water and reed beds.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IQ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "damascene-ajami",
+    "family": "world-folk",
+    "name": {
+      "zh": "大马士革阿杰米彩绘木作",
+      "en": "Ajami painted woodwork"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ajami painted woodwork: raised gesso relief on wooden ceiling and wall panels, painted in deep red, green and blue with gold leaf, dense floral vases, scrolls and cartouches.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SY",
+      "LB"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pearl-inlay-woodwork",
+    "family": "world-folk",
+    "name": {
+      "zh": "黎凡特贝母镶嵌木器",
+      "en": "Levantine mother-of-pearl inlay"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Levantine mother-of-pearl inlay: dark walnut boxes and furniture inlaid with tessellated shell, bone and light wood in star and chevron patterns, soft iridescent sheen.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SY",
+      "LB"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ablaq-masonry",
+    "family": "world-folk",
+    "name": {
+      "zh": "黑白相间石砌",
+      "en": "Ablaq striped masonry"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ablaq masonry: alternating courses of pale limestone and dark basalt on walls, arches and portals, interlocking two-colour voussoirs, warm sunlight on worn stone.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SY",
+      "EG",
+      "LB",
+      "TR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lebanese-triple-arch",
+    "family": "world-folk",
+    "name": {
+      "zh": "黎巴嫩三拱窗老宅",
+      "en": "Lebanese triple-arch house"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lebanese central-hall house: sandstone facade with a triple pointed-arch window, red tiled hip roof, green wooden shutters, coloured fanlight glass, Mediterranean light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "LB"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sand-bottle-art",
+    "family": "world-folk",
+    "name": {
+      "zh": "约旦彩沙瓶",
+      "en": "Layered sand bottle art"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 2,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Layered sand bottle art: small clear glass bottles packed with natural coloured sand in wavy strata, forming desert dunes, sky and simple palms, warm shop light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "white-city-modernism",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "特拉维夫白城现代主义",
+      "en": "Tel Aviv White City modernism"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "White City modernism: white and cream rendered apartment blocks with long curved balconies, ribbon windows, thermometer stair windows and pilotis, hard Mediterranean sun and palm shadows.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IL"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "hebron-glass",
+    "family": "world-folk",
+    "name": {
+      "zh": "希伯伦吹制玻璃",
+      "en": "Hebron blown glass"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hebron blown glass: hand-blown cobalt, turquoise, green and amber vessels with trapped bubbles, uneven walls and thin painted bands, light glowing through on a shop shelf.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PS"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "al-sadu",
+    "family": "world-folk",
+    "name": {
+      "zh": "萨杜贝都因织物",
+      "en": "Al Sadu weaving"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Al Sadu weaving: warp-faced Bedouin wool bands in red, black, white and orange, rows of small triangles, diamonds and comb motifs, coarse hand-spun texture.",
+    "avoid": null,
+    "note": "Takes the weave structure and its geometric bands, the craft Bedouin weavers sell and teach publicly.",
+    "method": "image",
+    "regions": [
+      "SA",
+      "KW",
+      "QA",
+      "AE",
+      "OM",
+      "BH"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "najdi-mudbrick",
+    "family": "world-folk",
+    "name": {
+      "zh": "纳季德土坯建筑",
+      "en": "Najdi mud-brick architecture"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Najdi mud-brick architecture: smooth earth-plastered walls with triangular crenellations and triangular vent holes, palm-trunk beams, wooden doors painted with bright geometric triangles.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "bedouin-silver",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿拉伯半岛贝都因银饰",
+      "en": "Arabian Bedouin silver"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Arabian Bedouin silver: heavy oxidised silver jewellery and boxes with granulation, filigree, hanging bells and chains, set with red coral, carnelian and turquoise.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "OM",
+      "YE",
+      "SA",
+      "AE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "gulf-futurism",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "海湾未来主义",
+      "en": "Gulf futurism"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gulf futurism: mirrored glass towers rising from desert haze, empty eight-lane highways, vast air-conditioned atriums, champagne gold and chrome surfaces under dusty dusk light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AE",
+      "QA",
+      "KW",
+      "BH",
+      "SA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "barjeel-windtower",
+    "family": "world-folk",
+    "name": {
+      "zh": "海湾风塔民居",
+      "en": "Gulf wind-tower houses"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gulf wind-tower houses: square coral-stone and gypsum wind towers with vertical slot openings, plain whitewashed walls, carved teak doors and palm-rib shading in bright coastal light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AE",
+      "BH",
+      "QA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lefkara-lace",
+    "family": "world-folk",
+    "name": {
+      "zh": "莱夫卡拉花边",
+      "en": "Lefkara lace"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lefkara lace: white and ecru linen with drawn-thread cutwork and satin-stitch embroidery, geometric zigzag rivers and triangles around a central star, flat on a table.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "muqarnas",
+    "family": "world-folk",
+    "name": {
+      "zh": "穆卡纳斯钟乳拱",
+      "en": "Muqarnas vaulting"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Muqarnas vaulting: honeycomb tiers of small niche-like cells stepping up into a dome or portal hood, carved plaster or stone, deep layered shadows, touches of turquoise and gold.",
+    "avoid": null,
+    "note": "Takes the geometry of the vault; leaves out prayer spaces and inscriptions.",
+    "method": "image",
+    "regions": [
+      "TR",
+      "SY",
+      "EG",
+      "MA",
+      "IQ"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mashrabiya",
+    "family": "world-folk",
+    "name": {
+      "zh": "木格花窗",
+      "en": "Mashrabiya lattice"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mashrabiya: projecting window screens of lathe-turned wooden spindles and beads in dense lattice grids, sunlight filtering through into patterned shadow on a cool interior.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "EG",
+      "SY",
+      "IQ",
+      "SA"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "khayamiya",
+    "family": "world-folk",
+    "name": {
+      "zh": "开罗帐篷贴布",
+      "en": "Khayamiya appliqué"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Khayamiya: Cairo tentmakers' appliqué, cut cotton shapes hand-stitched onto canvas in dense symmetrical geometric and lotus panels, red, ochre, teal and black on ivory.",
+    "avoid": null,
+    "note": "Takes the geometric and floral panels; leaves out calligraphic panels with scripture.",
+    "method": "image",
+    "regions": [
+      "EG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "coptic-textile",
+    "family": "world-folk",
+    "name": {
+      "zh": "科普特织物",
+      "en": "Coptic tapestry textile"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Coptic tapestry textile: undyed linen with woven wool roundels and bands in purple, madder and ochre, interlace knots, vine scrolls, birds and hares, faded and frayed.",
+    "avoid": null,
+    "note": "Takes secular motifs (interlace, vines, animals); leaves out saints, crosses and other religious images.",
+    "method": "image",
+    "regions": [
+      "EG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nubian-house",
+    "family": "world-folk",
+    "name": {
+      "zh": "努比亚彩绘民居",
+      "en": "Nubian painted houses"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Nubian painted houses: mud-brick walls and vaulted roofs whitewashed and painted in bright blue, ochre and terracotta, bold triangles, stripes and stylised palms around arched doorways.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "EG",
+      "SD"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "amazigh-rug",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿特拉斯山区羊毛地毯",
+      "en": "Atlas wool rug"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Atlas wool rug: deep-pile undyed cream wool with irregular hand-drawn dark brown lozenge grids and zigzag lines, shaggy texture, soft daylight on a plaster floor.",
+    "avoid": null,
+    "note": "Takes the commercial pile-rug craft of Atlas weavers; does not interpret or reuse the woven symbols as meanings.",
+    "method": "image",
+    "regions": [
+      "MA",
+      "DZ"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "amazigh-pottery",
+    "family": "world-folk",
+    "name": {
+      "zh": "北非山区手捏陶",
+      "en": "Maghreb hand-built pottery"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Maghreb hand-built pottery: coiled red earthenware with cream slip, painted in fine black and red geometric lines, triangles and lozenges, matte surface with smoke marks.",
+    "avoid": null,
+    "note": "The women's hand-built pottery of the Kabylie and Sejnane areas; describes clay, slip and painted geometry only.",
+    "method": "image",
+    "regions": [
+      "DZ",
+      "TN",
+      "MA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tadelakt",
+    "family": "world-folk",
+    "name": {
+      "zh": "摩洛哥抛光灰泥",
+      "en": "Tadelakt plaster"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "温和",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tadelakt: seamless polished lime plaster walls and basins in rose clay, ochre and sand, soft waxy sheen, trowel marks and gentle curves, diffuse light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MA"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "ghadames-interior",
+    "family": "world-folk",
+    "name": {
+      "zh": "古达米斯彩绘室内",
+      "en": "Ghadames painted interiors"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ghadames painted interiors: whitewashed rooms with bold red geometric patterns painted around niches and doorways, triangles, lozenges and lace-like borders, small mirrors and brass plates on the walls.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "LY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sudanese-tabaq",
+    "family": "world-folk",
+    "name": {
+      "zh": "苏丹编织食罩",
+      "en": "Sudanese tabaq basketry"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "幼稚"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sudanese tabaq basketry: coiled palm-leaf food covers with tall conical lids, dyed red, purple, green and orange in bold concentric zigzags and triangles, natural straw ground.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SD"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "kabyle-enamel-silver",
+    "family": "world-folk",
+    "name": {
+      "zh": "卡比利亚珐琅银饰",
+      "en": "Kabyle enamelled silver"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Kabyle enamelled silver: round brooches and diadems of silver with cloisonné enamel in cobalt blue, green and yellow, set with red coral cabochons, small hanging pendants.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mzab-architecture",
+    "family": "world-folk",
+    "name": {
+      "zh": "姆扎卜谷地建筑",
+      "en": "M'zab valley architecture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "M'zab valley architecture: hand-shaped cubic houses in whitewash and pale blue, ochre and pink lime plaster stacked up a hillside, rounded edges, small openings, deep shade between.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DZ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "neo-pharaonic",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "埃及新法老风格",
+      "en": "Neo-Pharaonic revival"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Neo-Pharaonic revival: early twentieth-century Egyptian buildings and graphics mixing Art Deco geometry with lotus and papyrus columns, flared cavetto cornices and stepped geometric friezes in sandstone, lapis and gold.",
+    "avoid": null,
+    "note": "Takes columns, cornices and plant motifs; leaves out deities, sacred symbols and hieroglyphic text.",
+    "method": "image",
+    "regions": [
+      "EG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-dentistry",
+    "family": "profession",
+    "name": {
+      "zh": "牙科",
+      "en": "Dentistry"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Dental-practice convention: bright white and pale mint interiors, soft daylight, white ceramic and brushed steel, rounded forms, calm uncluttered layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-medical-devices",
+    "family": "profession",
+    "name": {
+      "zh": "医疗器械",
+      "en": "Medical devices"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Medical-device convention: precise product renders on white or pale grey, exploded views and cutaways, blue-grey palette with one signal colour, data-led layouts on a strict grid.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-investment",
+    "family": "profession",
+    "name": {
+      "zh": "投资与资管",
+      "en": "Investment management"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Investment-management convention: deep green or navy with off-white, sober serif and precise grotesque type, quiet architectural photography, finely drawn charts on a strict grid.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-human-resources",
+    "family": "profession",
+    "name": {
+      "zh": "人力资源",
+      "en": "Human resources"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Human-resources convention: warm, bright workplace photography, soft coral and teal on white, friendly rounded sans, clear step-by-step layouts for policies and benefits.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-recruiting",
+    "family": "profession",
+    "name": {
+      "zh": "招聘",
+      "en": "Recruiting"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Recruiting convention: bold saturated colour blocks on white, large direct headlines in a heavy sans, job cards with clear tags, energetic workplace photography.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-language-school",
+    "family": "profession",
+    "name": {
+      "zh": "语言培训",
+      "en": "Language school"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Language-school convention: bright coral, sky-blue and yellow on white, speech-bubble shapes, friendly rounded type, classroom and city-street photography, level ladders and timetables.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-driving-school",
+    "family": "profession",
+    "name": {
+      "zh": "驾校",
+      "en": "Driving school"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Driving-school convention: road-sign red, yellow and blue on white, bold condensed sans, traffic-sign pictograms, small cars on quiet roads, large price-and-package blocks.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-interior-design",
+    "family": "profession",
+    "name": {
+      "zh": "室内设计",
+      "en": "Interior design"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Interior-design convention: wide straight-on room photography in soft daylight, material and fabric close-ups, warm neutrals with one deep accent, spacious editorial spreads.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-landscape-architecture",
+    "family": "profession",
+    "name": {
+      "zh": "景观设计",
+      "en": "Landscape architecture"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Landscape-architecture convention: aerial site views and coloured site plans with soft hatching, layered planting, several greens with stone, earth and water tones, wide calm layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-home-repair",
+    "family": "profession",
+    "name": {
+      "zh": "家装维修",
+      "en": "Home repair"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Home-repair convention: safety orange and charcoal, sturdy slab-serif or heavy sans, real work-in-progress photography of tools and repairs, large service lists and phone numbers.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-recycling",
+    "family": "profession",
+    "name": {
+      "zh": "环保与回收",
+      "en": "Environment and recycling"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "写实"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Environment-and-recycling convention: leaf green and earth tones on recycled-paper textures, close-ups of sorted materials such as paper bales and glass cullet, circular flow diagrams, fixed colour codes for waste streams.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-ev-mobility",
+    "family": "profession",
+    "name": {
+      "zh": "电动车与出行",
+      "en": "EV and mobility"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "EV-and-mobility convention: bright minimal white and light grey with one electric accent, smooth vehicle renders in daylit streets, city maps, charging points and range figures in app-like cards.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-shipping-ports",
+    "family": "profession",
+    "name": {
+      "zh": "航运与港口",
+      "en": "Shipping and ports"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": -2,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shipping-and-ports convention: deep navy with signal orange and steel grey, aerial views of container stacks and gantry cranes, large route and tonnage figures, wide horizontal layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-consumer-electronics",
+    "family": "profession",
+    "name": {
+      "zh": "硬件与消费电子",
+      "en": "Consumer electronics"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "写实",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Consumer-electronics convention: single-product hero shots on plain paper sweeps, precise reflections on glass and anodised metal, minimal sans type, large spec figures, one feature per full-width section.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-jewelry",
+    "family": "profession",
+    "name": {
+      "zh": "珠宝",
+      "en": "Jewelry"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Jewellery convention: macro product photography with controlled sparkle on deep velvet, stone or linen grounds, gold and gem colours against neutrals, fine high-contrast type, spacious layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-footwear",
+    "family": "profession",
+    "name": {
+      "zh": "鞋履",
+      "en": "Footwear"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Footwear convention: single shoes in side profile and three-quarter view on flat bold colour grounds, close-ups of soles, stitching and materials, heavy condensed sans, dynamic product grids.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-hair-nail-salon",
+    "family": "profession",
+    "name": {
+      "zh": "美发与美甲",
+      "en": "Hair and nail salon"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hair-and-nail-salon convention: pale grounds with blush, nude and lilac accents, close-ups of hair texture and manicured nails, modern serif or loose script names, clear service-and-price menus.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-fragrance",
+    "family": "profession",
+    "name": {
+      "zh": "香水",
+      "en": "Fragrance"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Fragrance convention: one sculptural glass bottle on a soft gradient or hazy ground, liquid reflections, raw notes such as petals, citrus peel, wood shavings and resin, thin widely spaced type.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-yoga-meditation",
+    "family": "profession",
+    "name": {
+      "zh": "瑜伽与冥想",
+      "en": "Yoga and meditation"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Yoga-and-meditation convention: warm off-white with sage, sand and clay, quiet studios with pale wood floors, linen cushions and plants in morning light, thin rounded type, airy layouts.",
+    "avoid": null,
+    "note": "取练习空间、光线和材料；不用宗教符号、神像和带宗教含义的手印图示。",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-sports-events",
+    "family": "profession",
+    "name": {
+      "zh": "体育赛事",
+      "en": "Sports events"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sports-event convention: a saturated colour system of three to five hues, frozen peak-action photography, dynamic diagonal bands, heavy condensed numerals and countdowns, one pictogram per discipline.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-tea-house",
+    "family": "profession",
+    "name": {
+      "zh": "茶馆",
+      "en": "Tea house"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tea-house convention: earthenware and porcelain still lifes, dry and steeped leaves, dark wood in soft side light, tea green, celadon and roasted brown, quiet layouts with wide margins.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-bar",
+    "family": "profession",
+    "name": {
+      "zh": "酒吧",
+      "en": "Bar"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bar convention: low warm light on dark wood and brass, backlit bottles and glassware, deep green, oxblood and amber, old-signage type, the drinks menu as the main page.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-craft-brewery",
+    "family": "profession",
+    "name": {
+      "zh": "精酿啤酒",
+      "en": "Craft brewery"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Craft-brewery convention: bold illustrated can labels in limited screen-print colours, a different character and colour for every beer, chunky hand-lettered display type, steel tanks, hops and malt.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-street-food",
+    "family": "profession",
+    "name": {
+      "zh": "街头小吃",
+      "en": "Street food"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Street-food convention: hand-painted stall signs, two or three clashing brights, steam and flame over hot griddles, paper wrappers and plastic stools, big picture menus with prices.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-desserts",
+    "family": "profession",
+    "name": {
+      "zh": "甜品",
+      "en": "Desserts"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Dessert-shop convention: pastel pink, pistachio and lemon on pale grounds, glossy close-ups of glazes, cut layers and fresh fruit on pale ceramic, rounded type, display-case menu grids.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-florist",
+    "family": "profession",
+    "name": {
+      "zh": "花店",
+      "en": "Florist"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Florist convention: loose seasonal bouquets photographed in daylight on worktables, kraft paper, cut stems and string, botanical colours on neutral paper grounds, delicate serif names, airy asymmetric layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-furniture-home",
+    "family": "profession",
+    "name": {
+      "zh": "家具与家居",
+      "en": "Furniture and home"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Furniture-and-home convention: lived-in room sets beside cut-out product shots, warm daylight, oak, wool and ceramic textures, warm neutrals with seasonal accents, catalogue grids with names, sizes and prices.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-mother-baby",
+    "family": "profession",
+    "name": {
+      "zh": "母婴",
+      "en": "Mother and baby"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "温和",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": 1,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mother-and-baby convention: soft pastels such as peach, mint and butter on warm white, rounded friendly type, gentle morning-light photography of nurseries, textiles and small objects, calm reassuring layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-toys",
+    "family": "profession",
+    "name": {
+      "zh": "玩具",
+      "en": "Toys"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "大胆",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 2,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Toy convention: bright primaries on white or single flat colour grounds, chunky rounded type set at playful angles, toys photographed at their own scale, bouncy blob and star shapes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-guesthouse",
+    "family": "profession",
+    "name": {
+      "zh": "民宿",
+      "en": "Guesthouse"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Guesthouse convention: lived-in rooms in natural light, local materials and the landscape outside, hand-drawn maps and handwritten notes, earthy warm palette, personal relaxed layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-barbershop",
+    "family": "profession",
+    "name": {
+      "zh": "理发店",
+      "en": "Barbershop"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Barbershop convention: navy, red and cream of old enamel signs, dark wood, leather and chrome, slab-serif and sign-painted lettering, razors and combs laid out on a folded towel.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-bike-shop",
+    "family": "profession",
+    "name": {
+      "zh": "自行车店",
+      "en": "Bicycle shop"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bicycle-shop convention: bikes in clean side profile on white or concrete, workshop photography of stands, chains and tools, neutral greys with one bold frame colour, route maps with elevation profiles.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-cinema",
+    "family": "profession",
+    "name": {
+      "zh": "电影院",
+      "en": "Cinema"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cinema convention: dark auditorium tones with warm marquee light and velvet red, bold programme-poster and letterboard type, clear showtime grids, the building itself photographed at night.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-pharmacy",
+    "family": "profession",
+    "name": {
+      "zh": "药店",
+      "en": "Pharmacy"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Community-pharmacy convention: white and fresh green with one warm accent, tidy shelves of boxes and bottles, clear category signage and pictograms, calm advice layouts.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "prof-laundromat",
+    "family": "profession",
+    "name": {
+      "zh": "自助洗衣店",
+      "en": "Laundromat"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Laundromat convention: rows of front-loading machines with round porthole doors, pastel tiles, chrome and white enamel, retro sign lettering, simple boards of prices, cycles and opening hours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
     "stimulus": false,
     "batch": null
   }
