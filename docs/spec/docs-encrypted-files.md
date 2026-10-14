@@ -51,10 +51,11 @@ The saved file keeps its password, as in Word:
   encryptor (salt, spin count, verifier and encrypted key) is reused unchanged, so no
   password hash runs on save; the package gets a fresh `keyData` salt and a new
   `dataIntegrity` HMAC. Every other stream and storage of the source compound file
-  (`\x06DataSpaces`, summary information) is copied unchanged.
+  (`\x06DataSpaces`, summary information) is copied unchanged; the `cfb` writer
+  adds its own 4-byte `\x01Sh33tJ5` marker stream, which readers ignore.
 - A standard-encrypted source is saved with agile encryption (what Word 2013 and
-  later do): the first such save derives a new agile key encryptor from the password
-  entered at open, which the editor then keeps instead of the password.
+  later do): opening it also derives a new agile key encryptor (AES-256, SHA-512,
+  100 000 rounds) from the password, which the editor keeps instead of the password.
 - Save As to another Word format (docx, docm, dotx, dotm) is encrypted the same way.
 - Save As to doc, odt, rtf, txt, md or html writes an unencrypted file. The Save As
   capture carries the notice `appDocsSavedWithoutPassword` so the user knows the
