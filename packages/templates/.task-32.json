@@ -23,11 +23,24 @@
       "width": 1000,
       "height": 900,
       "bytes": 25002
+    },
+    "local1000-20887-night-signs.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20887-night-signs.svg",
+      "width": 1000,
+      "height": 600,
+      "bytes": 33498
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "presentation-case-study-bauhaus-geometric-g268": "presentation-local1000-case-study-bauhaus-geometric-g20779"
+      "presentation-case-study-bauhaus-geometric-g268": "presentation-local1000-case-study-bauhaus-geometric-g20779",
+      "infographic-vietnamese-tone-marks-class-g1189": "infographic-local1000-vietnamese-tone-marks-class-g20887"
     }
   }
 }
