@@ -61,6 +61,14 @@ export class ConverterUnavailable extends Error {
 const CONVERTER_UNAVAILABLE =
   'Opening .ppt and .odp files needs the office converter, which is not available here.'
 const CONVERSION_CANCELLED = 'The presentation conversion was cancelled.'
+/** Save as type through the converter (docs/spec/editors.md, Save as type) */
+const CONVERTED_TYPES = {
+  ppt: 'application/vnd.ms-powerpoint',
+  odp: 'application/vnd.oasis.opendocument.presentation',
+} as const
+type ConvertedFormat = keyof typeof CONVERTED_TYPES
+/** How long the mount waits for the converter's answers before listing the formats. */
+const PROBE_MS = 5_000
 
 export type Theme = 'light' | 'dark'
 export type HostCommand = 'save' | 'save-as' | 'open' | 'home'
@@ -85,6 +93,14 @@ export interface ArtboardEditorContext extends EditorContext {
   convertToPptx?: (
     bytes: Uint8Array,
     from: 'ppt' | 'odp',
+    options: { signal?: AbortSignal; onProgress?: ConversionProgress['update'] },
+  ) => Promise<Uint8Array>
+  /** whether the office converter can write `to` here (the island asks it) */
+  canConvertFromPptx?: (to: ConvertedFormat) => Promise<boolean>
+  /** a deck's `.pptx` bytes as `.ppt` or `.odp` through the office converter */
+  convertFromPptx?: (
+    bytes: Uint8Array,
+    to: ConvertedFormat,
     options: { signal?: AbortSignal; onProgress?: ConversionProgress['update'] },
   ) => Promise<Uint8Array>
   /** the user's AI provider, for "Generate semantic code" (the island provides it) */
@@ -147,6 +163,42 @@ async function openDocument(
     return { doc: pptx.doc, pptx, file }
   }
   return { doc: await openDesign(context) }
+}
+
+/** The converted formats the converter can write here, asked once, at most PROBE_MS. */
+async function writableFormats(context: ArtboardEditorContext): Promise<ConvertedFormat[]> {
+  const probe = context.canConvertFromPptx
+  if (!probe) return []
+  const writable: ConvertedFormat[] = []
+  await Promise.race([
+    Promise.all(
+      (['ppt', 'odp'] as const).map((format) =>
+        probe(format).then(
+          (yes) => void (yes && writable.push(format)),
+          () => {},
+        ),
+      ),
+    ),
+    new Promise((resolve) => setTimeout(resolve, PROBE_MS)),
+  ])
+  return (['ppt', 'odp'] as const).filter((format) => writable.includes(format))
+}
+
+/** A deck's .pptx bytes as .ppt or .odp; each step of the converter keeps the save alive. */
+async function convertDeck(
+  context: ArtboardEditorContext,
+  bytes: Uint8Array,
+  to: ConvertedFormat,
+  keepAlive?: () => void,
+): Promise<Uint8Array> {
+  if (!context.convertFromPptx) throw new Error(t(CONVERTER_UNAVAILABLE))
+  try {
+    return await context.convertFromPptx(bytes, to, { onProgress: () => keepAlive?.() })
+  } catch (error) {
+    if (error instanceof ConverterUnavailable)
+      throw new Error(t(CONVERTER_UNAVAILABLE), { cause: error })
+    throw error
+  }
 }
 
 /** A .ppt or .odp through the office converter, its progress and Cancel over the editor. */
@@ -221,6 +273,8 @@ export async function mountEditor(
   // A new design keeps one ID for its whole life, like every other editor's documents.
   let fileId = opened?.id ?? context.file?.id ?? crypto.randomUUID()
   let fileName = opened?.name ?? context.file?.name
+  // the formats Save as type lists besides .pptx: the shell reads them once mounted
+  const convertible = source ? await writableFormats(context) : []
   let lastTitle: string | null = null
   let lastDirty: boolean | null = null
   let lastEdit: number | null = null
@@ -312,10 +366,25 @@ export async function mountEditor(
       if (source) {
         // with the slides, also while Slide Master view is open
         const { bytes, skipped } = await source.save(plain(editor.documentNow))
+        // a deck saved as .ppt or .odp keeps saving in that format
+        const current = /\.(\w+)$/.exec(fileName!)?.[1]!.toLowerCase()
+        const format = options?.format ?? current
+        const stem = fileName!.replace(/\.\w+$/, '')
+        if (format === 'ppt' || format === 'odp') {
+          const written = await convertDeck(context, bytes, format, options?.onProgress)
+          settle(captured, background)
+          return {
+            id: fileId,
+            name: `${stem}.${format}`,
+            bytes: written,
+            mimeType: CONVERTED_TYPES[format],
+            lastModified: Date.now(),
+          }
+        }
         settle(captured, background)
         if (skipped && !background)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
-        const name = fileName!
+        const name = options?.format === 'pptx' ? `${stem}.pptx` : fileName!
         return { id: fileId, name, bytes, mimeType: pptxType(name), lastModified: Date.now() }
       }
       const bytes = new TextEncoder().encode(serializeDoc(editor.documentNow))
@@ -327,6 +396,18 @@ export async function mountEditor(
         mimeType: GLADOFFICE_MIME,
         lastModified: Date.now(),
       }
+    },
+    saveFormats() {
+      if (!source) return []
+      return [
+        { id: 'pptx', extensions: ['pptx'], mimeType: PPTX_MIME },
+        ...convertible.map((id) => ({
+          id,
+          extensions: [id],
+          mimeType: CONVERTED_TYPES[id],
+          notice: 'converter' as const,
+        })),
+      ]
     },
     saved(file) {
       fileId = file.id

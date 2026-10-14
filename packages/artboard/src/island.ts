@@ -23,22 +23,30 @@ export async function mountEditor(
     toPptx,
     fromPptx,
     convertToPptx,
+    canConvertFromPptx: async (to) =>
+      (await import('@gladoffice/office-convert')).available('pptx', to),
+    convertFromPptx: (bytes, to, options) => convertPresentation(bytes, 'pptx', to, options),
   })
 }
 
 /** A .ppt or .odp as .pptx: the office converter loads only when such a file opens. */
-const convertToPptx: NonNullable<ArtboardEditorContext['convertToPptx']> = async (
-  bytes,
-  from,
-  options,
-) => {
+const convertToPptx: NonNullable<ArtboardEditorContext['convertToPptx']> = (bytes, from, options) =>
+  convertPresentation(bytes, from, 'pptx', options)
+
+/** One presentation format to another through the office converter, loaded on use. */
+async function convertPresentation(
+  bytes: Uint8Array,
+  from: 'ppt' | 'odp' | 'pptx',
+  to: 'ppt' | 'odp' | 'pptx',
+  options: Parameters<NonNullable<ArtboardEditorContext['convertToPptx']>>[2],
+): Promise<Uint8Array> {
   const [{ convert, ConverterUnavailableError }, { ConverterUnavailable }] = await Promise.all([
     import('@gladoffice/office-convert'),
     import('./mount'),
   ])
   try {
-    const result = await convert(bytes.slice(), from, 'pptx', options)
-    if (result.format !== 'pptx') throw new Error(`The converter returned ${result.format}.`)
+    const result = await convert(bytes.slice(), from, to, options)
+    if (result.format !== to) throw new Error(`The converter returned ${result.format}.`)
     return result.bytes
   } catch (error) {
     if (error instanceof ConverterUnavailableError) throw new ConverterUnavailable({ cause: error })
