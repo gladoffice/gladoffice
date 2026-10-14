@@ -12,11 +12,25 @@
       "width": 600,
       "height": 560,
       "bytes": 8299
+    },
+    "local1000-20806-coffee-specimen.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20806-coffee-specimen.svg",
+      "description": "Original pale coffee specimen branch with elongated veined leaves and clustered cherries.",
+      "width": 600,
+      "height": 800,
+      "bytes": 14721
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "flyer-natural-wine-tasting": "flyer-local1000-natural-wine-tasting-g20804"
+      "flyer-natural-wine-tasting": "flyer-local1000-natural-wine-tasting-g20804",
+      "announcement-vietnam-coffee-harvest": "announcement-local1000-vietnam-coffee-harvest-g20806"
     }
   }
 }
