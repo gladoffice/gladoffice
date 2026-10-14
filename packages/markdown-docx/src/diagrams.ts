@@ -60,8 +60,27 @@ export async function drawDiagram({ lang, source }: DiagramBlock): Promise<strin
   return (await (lang === 'wavedrom' ? loadWaveDrom() : loadMermaid()))(source)
 }
 
-export const sanitizeSvg = (svg: string): string =>
-  DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true, svgFilters: true } })
+let purifier: ReturnType<typeof DOMPurify> | undefined
+
+/**
+ * Sanitise a drawing. WaveDrom draws its waves as `<use>` of its own `<defs>`, so `use`
+ * stays, but only pointing inside the drawing (`#id`): never at another file.
+ */
+export function sanitizeSvg(svg: string): string {
+  if (!purifier) {
+    // an instance of its own: the hook must not reach other DOMPurify users in the page
+    purifier = DOMPurify(window)
+    purifier.addHook('afterSanitizeAttributes', (node) => {
+      if (node.nodeName.toLowerCase() !== 'use') return
+      for (const name of ['href', 'xlink:href'])
+        if (!(node.getAttribute(name) ?? '#').startsWith('#')) node.removeAttribute(name)
+    })
+  }
+  return purifier.sanitize(svg, {
+    USE_PROFILES: { svg: true, svgFilters: true },
+    ADD_TAGS: ['use'],
+  })
+}
 
 /** Word page content width in CSS pixels (A4 or Letter less 2.5 cm margins, rounded down). */
 export const DIAGRAM_MAX_WIDTH_PX = 620

@@ -2116,7 +2116,13 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   download or desktop dialog, never a recent file, and closing the dialog is not an
   error. Display and inline formulas become Word equations (inline ones within their
   line); LaTeX the converter cannot read keeps its source; inline (`data:`) images are embedded,
-  linked ones become their alt text, so nothing is fetched.
+  linked ones become their alt text, so nothing is fetched. ` ```mermaid ` and
+  ` ```wavedrom ` blocks become centred pictures, drawn as in the preview
+  (`@gladoffice/markdown-docx/diagrams`): the SVG as the Office 2016 `asvg:svgBlip` extension
+  over a PNG fallback at twice the picture's pixels (at most 4096 on a side), at most 620 px
+  (the page width) wide. A block that does not draw stays a code block. Drawings are
+  sanitised; `<use>` may only point inside the drawing (WaveDrom draws its waves with it).
+  The CLI does the same in a local Chrome, Chromium or Edge (`packages/cli/README.md`).
 - **Print:** File › Print and Ctrl/⌘P print the rendered preview (Markdown, HTML, SVG)
   or the text itself from a hidden script-less frame; in a browser this is also the way
   to a PDF.
@@ -2137,6 +2143,12 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   - `mermaid diagrams render as images; a broken one shows its error`
   - `wavedrom timing diagrams render as images`
   - `a Markdown file exports as a Word document`
+  - `markdown diagrams export to Word as SVG pictures with a PNG fallback`
+  - Unit: `a new image with an SVG keeps it as an svgBlip over the PNG` (docx-engine),
+    `diagram fences become pictures when a renderer draws them and stay code otherwise`
+    (markdown-docx), `keeps a drawing's own <use> references and drops ones to other files`,
+    and in the CLI `gladoffice convert md→docx draws diagrams in a local Chrome as SVG with a PNG
+fallback`, `diagrams stay code with a warning when no browser is found`.
   - `Code Export as Word goes through the shell and stays out of recent files`
   - `Markdown Word conversion uses image alt text without contacting remote hosts`
   - Unit: the chrome (`apps/code/tests/chrome.test.ts`), previews, printing and math.
