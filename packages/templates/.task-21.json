@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20810-jalebi-sign.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20810-jalebi-sign.svg",
+      "description": "Original continuous jalebi batter coil in saffron, with engraved syrup highlights, designed as a confectionery night-sign mark.",
+      "width": 440,
+      "height": 440,
+      "bytes": 7358
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "logo-madhubani-sweets-confectionery": "logo-local1000-madhubani-sweets-confectionery-g20810"
+    }
+  }
+}
