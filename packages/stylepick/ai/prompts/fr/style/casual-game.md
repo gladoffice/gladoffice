@@ -1,0 +1,22 @@
+---
+id: casual-game
+dimension: style
+name: "Jeu mobile grand public"
+summary: "Des volumes 3D trapus et brillants aux couleurs de bonbon, un objet rebondissant au centre, de l’air autour."
+swatch: ["#FFD23F", "#FF6B9A", "#4CC9F0", "#7BE07B", "#FFFFFF"]
+winsBack: []
+finish: [gradient]
+tier: short
+---
+
+## Technique
+Construire chaque objet en volumes 3D ronds et trapus, chanfreins épais, reflet brillant en haut à gauche. Couleurs vives de bonbon, une teinte principale par objet et une ombre plus foncée de la même teinte dessous. Contours facultatifs ; s’il y en a, sombres et doux, jamais noirs. Placer un grand objet au centre avec de l’air autour, et lui donner une pose écrasée-étirée, comme s’il allait rebondir.
+
+## En appoint
+N’emprunter que le reflet brillant en haut à gauche sur des formes rondes et trapues.
+
+## À éviter
+Les traits fins, les textures réalistes, les couleurs grises ou boueuses, les écrans surchargés sans objet principal.
+
+## Modèle de prompt d’image
+`Casual mobile-game art of {subject}: glossy chunky rounded 3D shapes, thick bevels, bright candy colours, bouncy toy-like squash and stretch, one central object with clear space around it. No text, no logos, no copyrighted characters, no faces.`

@@ -11,6 +11,11 @@ import { derivePalette, type ColorChoice, type Palette, type Roles } from './pal
 import type { Profile } from './profile';
 import { STRINGS } from './strings';
 
+/** A display name in `lang`, falling back to English (B24: no language is hard-coded). */
+function localName(names: { en?: string } | undefined, lang: Lang): string | undefined {
+	return (names as Partial<Record<Lang, string>> | undefined)?.[lang] ?? names?.en;
+}
+
 export interface RecipeInfo {
 	id: string;
 	title: Record<Lang, string>;
@@ -194,7 +199,7 @@ function nameOf(
 function styleName(f: FragmentLookup, lang: Lang, id: string | null): string {
 	if (!id) return '';
 	const s = styleById.get(id);
-	return f(lang, 'style', id)?.name ?? (lang === 'zh' ? s?.name.zh : s?.name.en) ?? id;
+	return f(lang, 'style', id)?.name ?? localName(s?.name, lang) ?? id;
 }
 
 /** Build the palette input from the profile's colour choice. */
@@ -351,8 +356,8 @@ export function compile(input: CompileInput): Compiled {
 	const s2Name = styleName(F, lang, p.style.secondary);
 	const parts = [
 		p.style.primary ? (p.style.secondary ? S.mix(sName, s2Name) : sName) : '',
-		schemeId ? nameOf(F, lang, 'scheme', schemeId, lang === 'zh' ? scheme?.zh : scheme?.en) : '',
-		voice ? nameOf(F, lang, 'voice', voice.id, lang === 'zh' ? voice.name.zh : voice.name.en) : '',
+		schemeId ? nameOf(F, lang, 'scheme', schemeId, localName(scheme, lang)) : '',
+		voice ? nameOf(F, lang, 'voice', voice.id, localName(voice.name, lang)) : '',
 		p.layout.primary
 			? S.layoutDensity(
 					nameOf(F, lang, 'layout', p.layout.primary),
@@ -519,9 +524,7 @@ export function compile(input: CompileInput): Compiled {
 			const v2 = DATA.voices.voices.find((v) => v.id === p.typeVoice.secondary);
 			if (v2)
 				out.push(
-					S.secondaryVoice(
-						F(lang, 'voice', v2.id)?.name ?? (lang === 'zh' ? v2.name.zh : v2.name.en)
-					),
+					S.secondaryVoice(F(lang, 'voice', v2.id)?.name ?? localName(v2.name, lang) ?? v2.id),
 					''
 				);
 		}

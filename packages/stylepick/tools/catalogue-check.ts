@@ -17,6 +17,7 @@ interface Style {
 	id: string;
 	family: string;
 	name: { zh: string; en: string };
+	core?: boolean;
 	tags: string[];
 	temperament: Record<string, number>;
 	temperamentStatus: string;

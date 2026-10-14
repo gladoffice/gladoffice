@@ -15,6 +15,7 @@ interface Style {
 	id: string;
 	family: string;
 	name: { zh: string; en: string };
+	tags?: string[];
 	temperament: Record<string, number>;
 	temperamentStatus: string;
 	method: string;
@@ -54,6 +55,12 @@ export function validateDesign(root: string): Issue[] {
 	const j = <T>(f: string) => readJson<T>(d(f), root);
 
 	const axes = j<{ axes: Named[] }>('temperament.json').axes.map((a) => a.id);
+	// Tag label → [axis, sign]: a tag must name a pole the style's temperament leans to.
+	const poleOfTag = new Map<string, [string, number]>();
+	for (const a of j<{ axes: { id: string; poles: { value: number; zh: string }[] }[] }>(
+		'temperament.json'
+	).axes)
+		for (const p of a.poles) poleOfTag.set(p.zh, [a.id, Math.sign(p.value)]);
 	const families = j<Named[]>('families.json').map((f) => f.id);
 	const styles = j<Style[]>('styles.json');
 	const styleById = new Map(styles.map((s) => [s.id, s]));
@@ -79,6 +86,12 @@ export function validateDesign(root: string): Issue[] {
 		}
 		for (const [k, v] of Object.entries(s.temperament ?? {})) {
 			if (typeof v !== 'number' || v < -2 || v > 2) err(w, `temperament ${k} must be within -2..2`);
+		}
+		for (const tag of s.tags ?? []) {
+			const pole = poleOfTag.get(tag);
+			if (!pole) err(w, `unknown tag ${tag}`);
+			else if ((s.temperament?.[pole[0]] ?? 0) * pole[1] < 1)
+				err(w, `tag ${tag} disagrees with temperament ${pole[0]}=${s.temperament?.[pole[0]]}`);
 		}
 		if (!TEMPERAMENT_STATUS.includes(s.temperamentStatus))
 			err(w, `unknown temperamentStatus ${s.temperamentStatus}`);

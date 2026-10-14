@@ -1,0 +1,22 @@
+---
+id: dunhuang
+dimension: style
+name: "Peinture murale de Dunhuang"
+summary: "Rubans flottants, nuages enroulés et rinceaux de lotus en verts et ocres minéraux sur un enduit craquelé et passé."
+swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Peignez sur un enduit sec qui montre fissures, écaillures et zones délavées. Employez des couleurs minérales, vert de malachite, bleu lapis, rouge ocre, jaune de terre et blanc, certains pigments noircis par le temps. Tracez rubans amples, nuages enroulés, rinceaux de lotus et de chèvrefeuille et bordures de caissons de plafond en lignes longues, régulières et fluides. Ne prenez aux peintures murales que la couleur, la ligne et l’ornement, et laissez beaucoup d’enduit nu.
+
+## En appoint
+N’empruntez qu’une bordure de lotus ou de nuages enroulés en malachite et ocre.
+
+## À éviter
+Les bouddhas, les bodhisattvas, les figures célestes volantes ou toute figure sacrée, les couleurs vives et neuves, un fini numérique brillant.
+
+## Modèle de prompt d’image
+`Dunhuang cave-mural style ornament for {subject}: flowing ribbons and curling clouds, lotus and honeysuckle scroll borders, mineral malachite green, lapis blue, ochre red and earth yellow on cracked faded plaster. No text, no logos, no deities, no religious figures, no people, no faces.`

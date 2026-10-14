@@ -57,7 +57,7 @@
     "temperamentStatus": "draft-scored",
     "prompt": "Studio photograph on a seamless sheet of colored paper in one bold color such as cobalt blue or tomato red. Hard direct light casting crisp graphic shadows. High clarity, minimal props.",
     "avoid": "渐变背景、塑料光泽、杂乱",
-    "note": "生图；小镇做成桌面微缩模型，人物坐在背景纸前的椅子上，窗户换成棚内窗框道具",
+    "note": null,
     "method": "image",
     "regions": [],
     "breadth": "general",
@@ -335,7 +335,7 @@
     ],
     "temperament": {
       "luminance": 1,
-      "nature": 0,
+      "nature": 1,
       "fidelity": 1,
       "intensity": 0,
       "maturity": 1,
@@ -465,7 +465,7 @@
       "luminance": -2,
       "nature": 0,
       "fidelity": -1,
-      "intensity": 0,
+      "intensity": -1,
       "maturity": -1,
       "boldness": 0,
       "sweetness": 0,
@@ -800,7 +800,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Medieval egg tempera on a gessoed wooden panel: burnished gold-leaf background, fine hatched modelling, flat stylized space.",
-    "avoid": null,
+    "avoid": "宗教人物、光环",
     "note": null,
     "method": "image",
     "regions": [],
@@ -1081,7 +1081,7 @@
     "core": true,
     "tags": [
       "大胆",
-      "自然"
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -1546,7 +1546,7 @@
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Caricature drawing: wildly enlarged and squashed proportions, rubbery energetic ink lines, comic exaggeration.",
-    "avoid": null,
+    "avoid": "可辨认的真人",
     "note": null,
     "method": "image",
     "regions": [],
@@ -2390,7 +2390,7 @@
     "regions": [
       "CN"
     ],
-    "breadth": "niche",
+    "breadth": "general",
     "stimulus": false,
     "batch": null
   },
@@ -2528,7 +2528,7 @@
     "family": "craft",
     "name": {
       "zh": "纸浆塑型",
-      "en": "Papier-mache"
+      "en": "Papier-mâché"
     },
     "core": false,
     "tags": [
@@ -2758,7 +2758,6 @@
     },
     "core": true,
     "tags": [
-      "克制",
       "人造",
       "大胆"
     ],
@@ -3044,7 +3043,7 @@
     "id": "monoline",
     "family": "digital",
     "name": {
-      "zh": "单线图标",
+      "zh": "单线插画",
       "en": "Monoline"
     },
     "core": false,
@@ -3108,7 +3107,7 @@
     "id": "generative",
     "family": "digital",
     "name": {
-      "zh": "生成艺术",
+      "zh": "流场生成艺术",
       "en": "Generative flow field"
     },
     "core": false,
@@ -3228,10 +3227,7 @@
     "avoid": null,
     "note": null,
     "method": "image",
-    "regions": [
-      "FR",
-      "ES"
-    ],
+    "regions": [],
     "breadth": "niche",
     "stimulus": false,
     "batch": null
@@ -3259,9 +3255,9 @@
       "era": -2
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Ancient Egyptian tomb painting: flat profile forms, strict horizontal registers, ochre, lapis and malachite on plaster, no hieroglyphs.",
+    "prompt": "Ancient Egyptian tomb painting: daily-life scenes in flat profile forms, strict horizontal registers, ochre, lapis and malachite on plaster, no hieroglyphs, no deities, no religious symbols.",
     "avoid": null,
-    "note": null,
+    "note": "只取日常生活场景、构图和用色，不画神祇和宗教符号",
     "method": "image",
     "regions": [
       "EG"
@@ -3379,12 +3375,12 @@
     "core": false,
     "tags": [
       "扭曲",
-      "怪诞"
+      "怀旧"
     ],
     "temperament": {
       "luminance": 0,
       "nature": 0,
-      "fidelity": 1,
+      "fidelity": 2,
       "intensity": 1,
       "maturity": -2,
       "boldness": 0,
@@ -3673,7 +3669,7 @@
     "core": false,
     "tags": [
       "光明",
-      "人造"
+      "自然"
     ],
     "temperament": {
       "luminance": 2,
@@ -3945,7 +3941,7 @@
       "maturity": -1,
       "boldness": 2,
       "sweetness": 0,
-      "era": 1
+      "era": 2
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Futurist painting: dynamic force lines and repeated overlapping forms suggesting speed and motion.",
@@ -4377,7 +4373,7 @@
       "era": 0
     },
     "temperamentStatus": "draft-scored",
-    "prompt": "Hyperrealist painting indistinguishable from a photograph: glossy reflections, extreme detail.",
+    "prompt": "Photorealist painting indistinguishable from a photograph: glossy reflections, crisp edges, everyday urban subjects, no faces.",
     "avoid": null,
     "note": null,
     "method": "image",
@@ -4427,8 +4423,8 @@
     },
     "core": false,
     "tags": [
-      "甜美",
-      "怪诞"
+      "怪诞",
+      "幼稚"
     ],
     "temperament": {
       "luminance": 0,
@@ -4693,7 +4689,7 @@
     "core": false,
     "tags": [
       "怀旧",
-      "温和"
+      "甜美"
     ],
     "temperament": {
       "luminance": 1,
@@ -4865,7 +4861,7 @@
     "core": true,
     "tags": [
       "怀旧",
-      "克制"
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -5482,7 +5478,7 @@
     "core": false,
     "tags": [
       "甜美",
-      "克制"
+      "怀旧"
     ],
     "temperament": {
       "luminance": 1,
@@ -6309,8 +6305,8 @@
     },
     "core": false,
     "tags": [
-      "克制",
-      "怀旧"
+      "怀旧",
+      "老成"
     ],
     "temperament": {
       "luminance": 1,
@@ -6377,7 +6373,7 @@
     },
     "core": false,
     "tags": [
-      "未来",
+      "人造",
       "怀旧"
     ],
     "temperament": {
@@ -6388,7 +6384,7 @@
       "maturity": -1,
       "boldness": 1,
       "sweetness": -1,
-      "era": 0
+      "era": -2
     },
     "temperamentStatus": "draft-scored",
     "prompt": "Streamline Moderne: aerodynamic curves, speed lines, chrome and cream, 1930s machine-age optimism.",
@@ -6444,8 +6440,7 @@
     "core": false,
     "tags": [
       "光明",
-      "未来",
-      "怀旧"
+      "人造"
     ],
     "temperament": {
       "luminance": 2,
@@ -6806,7 +6801,6 @@
     "core": false,
     "tags": [
       "光明",
-      "自然",
       "未来"
     ],
     "temperament": {
@@ -7474,7 +7468,7 @@
     "core": false,
     "tags": [
       "光明",
-      "温和"
+      "人造"
     ],
     "temperament": {
       "luminance": 2,
@@ -7674,8 +7668,7 @@
     "core": false,
     "tags": [
       "黑暗",
-      "怀旧",
-      "未来"
+      "怀旧"
     ],
     "temperament": {
       "luminance": -2,
@@ -7707,7 +7700,7 @@
     "core": false,
     "tags": [
       "大胆",
-      "自然"
+      "夸张"
     ],
     "temperament": {
       "luminance": 0,
@@ -7968,8 +7961,7 @@
     "core": false,
     "tags": [
       "光明",
-      "未来",
-      "怀旧"
+      "未来"
     ],
     "temperament": {
       "luminance": 2,
@@ -8039,7 +8031,7 @@
     ],
     "temperament": {
       "luminance": -2,
-      "nature": 2,
+      "nature": -1,
       "fidelity": 0,
       "intensity": 2,
       "maturity": -1,
@@ -8198,7 +8190,7 @@
     "core": false,
     "tags": [
       "黑暗",
-      "甜美"
+      "怀旧"
     ],
     "temperament": {
       "luminance": -1,
@@ -8359,7 +8351,6 @@
     "core": false,
     "tags": [
       "扭曲",
-      "甜美",
       "怪诞"
     ],
     "temperament": {
@@ -8424,8 +8415,8 @@
     },
     "core": false,
     "tags": [
-      "甜美",
-      "黑暗"
+      "人造",
+      "扭曲"
     ],
     "temperament": {
       "luminance": 0,
@@ -8745,7 +8736,7 @@
     "family": "genre",
     "name": {
       "zh": "三色胶片电影",
-      "en": "Technicolor film"
+      "en": "Three-strip colour film"
     },
     "core": false,
     "tags": [
@@ -8783,7 +8774,7 @@
     "core": false,
     "tags": [
       "黑暗",
-      "克制"
+      "人造"
     ],
     "temperament": {
       "luminance": -1,
@@ -9016,7 +9007,7 @@
     "core": false,
     "tags": [
       "怪诞",
-      "克制"
+      "扭曲"
     ],
     "temperament": {
       "luminance": 0,
@@ -9188,8 +9179,8 @@
     },
     "core": false,
     "tags": [
-      "写实",
-      "怪诞"
+      "怪诞",
+      "自然"
     ],
     "temperament": {
       "luminance": 0,
@@ -9326,7 +9317,6 @@
     "core": false,
     "tags": [
       "未来",
-      "怀旧",
       "大胆"
     ],
     "temperament": {
@@ -10906,7 +10896,7 @@
     "core": false,
     "tags": [
       "大胆",
-      "克制"
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -11707,7 +11697,7 @@
     "core": false,
     "tags": [
       "大胆",
-      "克制"
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -12225,7 +12215,7 @@
     "core": false,
     "tags": [
       "克制",
-      "怀旧"
+      "老成"
     ],
     "temperament": {
       "luminance": 1,
@@ -13222,8 +13212,8 @@
     },
     "core": false,
     "tags": [
-      "克制",
-      "怀旧"
+      "怀旧",
+      "老成"
     ],
     "temperament": {
       "luminance": 0,
@@ -13360,8 +13350,8 @@
     },
     "core": false,
     "tags": [
-      "克制",
-      "怀旧"
+      "怀旧",
+      "老成"
     ],
     "temperament": {
       "luminance": -1,
@@ -13428,8 +13418,8 @@
     },
     "core": false,
     "tags": [
-      "克制",
-      "怀旧"
+      "怀旧",
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -13497,8 +13487,8 @@
     },
     "core": false,
     "tags": [
-      "克制",
-      "怀旧"
+      "怀旧",
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -13532,7 +13522,7 @@
     "core": false,
     "tags": [
       "大胆",
-      "怀旧"
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -13565,8 +13555,8 @@
     },
     "core": false,
     "tags": [
-      "克制",
-      "大胆"
+      "大胆",
+      "怀旧"
     ],
     "temperament": {
       "luminance": 1,
@@ -14727,7 +14717,7 @@
     "core": false,
     "tags": [
       "怀旧",
-      "克制"
+      "老成"
     ],
     "temperament": {
       "luminance": 1,
@@ -14761,7 +14751,7 @@
     "core": false,
     "tags": [
       "大胆",
-      "克制"
+      "光明"
     ],
     "temperament": {
       "luminance": 1,
@@ -15034,7 +15024,7 @@
     "core": false,
     "tags": [
       "大胆",
-      "克制"
+      "自然"
     ],
     "temperament": {
       "luminance": 0,
@@ -15343,7 +15333,7 @@
     "core": false,
     "tags": [
       "怀旧",
-      "克制"
+      "老成"
     ],
     "temperament": {
       "luminance": 0,
@@ -33169,6 +33159,1210 @@
     "method": "image",
     "regions": [],
     "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-daguerreotype",
+    "family": "photo",
+    "name": {
+      "zh": "银版摄影",
+      "en": "Daguerreotype"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Daguerreotype: mirror-polished silvered plate, needle-sharp detail in cool silver-grey, blue and amber tarnish blooming at the edges, set behind a brass mat with an arched window.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-albumen",
+    "family": "photo",
+    "name": {
+      "zh": "蛋白相纸印相",
+      "en": "Albumen print"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Albumen print: warm sepia to plum-brown tones on thin glossy paper, highlights faded to cream, fine soft detail, pale blank sky, mounted on a cream card with a thin gilt line.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-gum-bichromate",
+    "family": "photo",
+    "name": {
+      "zh": "树胶重铬酸盐印相",
+      "en": "Gum bichromate print"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gum bichromate print: photograph rebuilt from layers of pigment and gum arabic brushed on watercolour paper, soft painterly edges, visible brush marks, two or three muted colour layers slightly out of register.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-autochrome",
+    "family": "photo",
+    "name": {
+      "zh": "奥托克罗姆彩色干版",
+      "en": "Autochrome"
+    },
+    "core": false,
+    "tags": [
+      "温和",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Autochrome: early colour glass plate with a fine irregular stipple of dyed starch grains, soft muted rose, moss green and violet, dreamy low contrast, uneven dark vignette at the plate edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-lith-print",
+    "family": "photo",
+    "name": {
+      "zh": "Lith 暖调印相",
+      "en": "Lith print"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lith print: black-and-white photograph developed in dilute lith developer, gritty coal-black shadows with clumped grain, soft creamy highlights tinted peach and salmon, few midtones between them.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-solarized",
+    "family": "photo",
+    "name": {
+      "zh": "中途曝光反转",
+      "en": "Solarised print"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Solarised photograph: partial tone reversal from a flash of light during development, thin pale halo lines tracing every edge, darkened highlights and deep shadows, cool metallic grey cast.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-photogram",
+    "family": "photo",
+    "name": {
+      "zh": "物影摄影",
+      "en": "Photogram"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Silver gelatin photogram: objects laid directly on photographic paper and exposed, glowing white silhouettes on deep black, translucent objects in soft greys, overlapping shapes, no camera perspective.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-pinhole",
+    "family": "photo",
+    "name": {
+      "zh": "针孔摄影",
+      "en": "Pinhole photo"
+    },
+    "core": false,
+    "tags": [
+      "温和",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pinhole photograph: soft overall focus with near and far equally unsharp, strong round dark vignette, ghosted movement from a minutes-long exposure, muted colour or warm grey.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-hand-tinted",
+    "family": "photo",
+    "name": {
+      "zh": "手工上色照片",
+      "en": "Hand-tinted photo"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hand-tinted photograph: soft black-and-white print coloured by brush with thin transparent tints of pale rose, sky blue and leaf green on a few areas only, the grey image showing through, colour slightly off the edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-slide-film",
+    "family": "photo",
+    "name": {
+      "zh": "彩色反转片",
+      "en": "Colour slide film"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Colour slide film: transparency with deep saturated reds, blues and yellows, dense near-black shadows, crisp fine grain, clean cool highlights, hard sunlight and large fields of colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-cinematic",
+    "family": "photo",
+    "name": {
+      "zh": "电影感剧照",
+      "en": "Cinematic film still"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "黑暗"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cinematic film still: 2.39:1 anamorphic widescreen frame, subject off-centre, light from practical lamps and windows inside the scene, shallow focus with oval bokeh, one faint horizontal flare, restrained two-hue grade, fine grain.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-golden-hour",
+    "family": "photo",
+    "name": {
+      "zh": "黄金时刻逆光",
+      "en": "Golden-hour backlight"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Golden-hour backlit photograph: low sun just above the horizon behind the subject, warm amber haze, thin glowing rim light on every edge, long warm shadows toward the camera, sky burned to pale gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-gel-light",
+    "family": "photo",
+    "name": {
+      "zh": "彩色滤光片布光",
+      "en": "Coloured gel lighting"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Coloured gel lighting: studio photograph lit by two hard lights through saturated gels, magenta from one side and amber from the other, coloured shadows where one beam is blocked, dark charcoal backdrop.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-highspeed",
+    "family": "photo",
+    "name": {
+      "zh": "高速摄影水花",
+      "en": "High-speed splash photo"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "High-speed splash photograph: liquid frozen mid-air by a microsecond flash, crown splashes, round droplets and glassy sheets of liquid backlit so their edges shine, clean single-colour backdrop.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-architecture",
+    "family": "photo",
+    "name": {
+      "zh": "建筑摄影",
+      "en": "Architectural photography"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "写实",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Architectural photograph: perspective-corrected straight verticals, square-on or clean two-point view, even overcast light or blue hour with warm windows, concrete, timber and glass rendered precisely, generous sky, people absent.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-typology",
+    "family": "photo",
+    "name": {
+      "zh": "类型学网格摄影",
+      "en": "Deadpan typology grid"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Deadpan typology: a grid of black-and-white photographs of similar objects or structures, each shot frontally from the same distance under flat overcast light, centred against a pale grey sky, identical framing across the series.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-large-format",
+    "family": "photo",
+    "name": {
+      "zh": "大画幅黑白风光",
+      "en": "Large-format monochrome landscape"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Large-format black-and-white landscape: full tonal scale from true black to clean white with many distinct greys, sharp from textured foreground rock to distant peaks, darkened sky with sculpted white clouds, no visible grain.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-thermal",
+    "family": "photo",
+    "name": {
+      "zh": "热成像",
+      "en": "Thermal imaging"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Thermal imaging: false-colour heat map, cold areas deep indigo to near black, warm surfaces through violet, red and orange, hottest spots glowing yellow to white, soft edges without fine texture.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-xray",
+    "family": "photo",
+    "name": {
+      "zh": "X 光片",
+      "en": "X-ray radiograph"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "X-ray radiograph: subject rendered as translucent layered whites and greys on black, inner structure visible through the outer surface, denser parts brighter, faint cool blue cast as on a lightbox.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-sem",
+    "family": "photo",
+    "name": {
+      "zh": "电子显微照片",
+      "en": "Electron micrograph"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "怪诞",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 2,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Scanning electron micrograph: a tiny structure enlarged into a sculptural grey landscape, sharp from front to back, raised edges glowing pale and hollows dark, black background, optional single soft false colour on the subject.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-icm",
+    "family": "photo",
+    "name": {
+      "zh": "刻意晃动摄影",
+      "en": "Intentional camera movement"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Intentional camera movement photograph: camera swept in one direction during a slow exposure, trees, sea or lights stretched into soft parallel streaks of colour like brushed paint, a few large colour zones.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "photo-chronophotography",
+    "family": "photo",
+    "name": {
+      "zh": "连续摄影",
+      "en": "Chronophotography"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chronophotography: one movement split into successive phases, shown as repeated pale exposures on a dark plate or a strip of small equal frames, measuring grid behind, side light, warm grey tones.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "encaustic",
+    "family": "painting",
+    "name": {
+      "zh": "热蜡画",
+      "en": "Encaustic"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Encaustic painting: pigmented beeswax fused with heat in translucent layers on a wooden panel, soft glowing depth, scraped-back areas and incised lines, drips and pooled wax at the edges, satin surface.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "grisaille",
+    "family": "painting",
+    "name": {
+      "zh": "灰调单色画",
+      "en": "Grisaille"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Grisaille: painting entirely in shades of grey, modelled to imitate carved stone relief, single light from the upper left, crisp highlights on raised edges, soft cast shadows in recesses, set in a shallow painted niche.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "trompe-loeil",
+    "family": "painting",
+    "name": {
+      "zh": "错视画",
+      "en": "Trompe-l'oeil"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Trompe-l'oeil painting: life-size objects painted on a flat surface to deceive the eye, papers pinned to a board or a shallow niche, one consistent light with crisp cast shadows, exact textures of wood, paper and stone.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "alla-prima",
+    "family": "painting",
+    "name": {
+      "zh": "直接画法油画速写",
+      "en": "Alla prima oil sketch"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Alla prima oil sketch: small panel painted wet-into-wet in one sitting, a warm earth toned ground showing between strokes, three to five big value masses, single decisive flat-brush strokes, unfinished edges.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "acrylic-pour",
+    "family": "painting",
+    "name": {
+      "zh": "丙烯流体画",
+      "en": "Acrylic pour"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Acrylic pour painting: fluid acrylics poured and tilted into long curved glossy bands, round cells where lower colours rise through the top layer, fine lacing between colours, no brushwork.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "alcohol-ink",
+    "family": "painting",
+    "name": {
+      "zh": "酒精墨水画",
+      "en": "Alcohol ink"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Alcohol ink painting: transparent dye inks spread on non-absorbent synthetic paper, jewel-coloured blooms drying with hard darker ring edges, petal-like overlapping flows, white paper gaps, an optional thin gold outline.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "velvet-painting",
+    "family": "painting",
+    "name": {
+      "zh": "黑丝绒画",
+      "en": "Black velvet painting"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Black velvet painting: saturated oil colours laid in a few loaded strokes on black velvet, the unpainted fabric as background and deepest shadow, glowing highlights, soft fuzzy edges from the pile, mid-century souvenir kitsch.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tempera-realism",
+    "family": "painting",
+    "name": {
+      "zh": "蛋彩写实画",
+      "en": "Egg tempera realism"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "写实",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Egg tempera realism: dry, precise painting built from fine hatched strokes on a smooth gessoed panel, muted ochre, grey-green, umber and bone white, flat even light, dry grass and weathered wood rendered exactly, matte chalky surface, no gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "silk-painting",
+    "family": "painting",
+    "name": {
+      "zh": "古塔丝绸画",
+      "en": "Gutta silk painting"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gutta silk painting: luminous transparent dyes on stretched white silk, every shape enclosed by a thin continuous resist line in white, gold or black, colours blending softly inside each shape, salt speckles on the background.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "theatre-backdrop",
+    "family": "painting",
+    "name": {
+      "zh": "舞台布景画",
+      "en": "Painted theatre backdrop"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Painted theatre backdrop: huge scenic canvas in broad soft distemper strokes, exaggerated forced perspective of a garden, landscape or interior, simplified foliage and two-tone columns, chalky matte colour, visible seams, warm footlight glow along the bottom.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "faux-finish",
+    "family": "painting",
+    "name": {
+      "zh": "仿石仿木彩绘",
+      "en": "Faux marble and wood graining"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Faux finish painting: decorative painter's imitation of marble veining and wood grain on flat surfaces, tinted glazes dragged, combed and feathered over a base coat, panels with painted mouldings, satin varnish.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pinstriping",
+    "family": "painting",
+    "name": {
+      "zh": "手绘拉线装饰",
+      "en": "Pinstriping"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hand pinstriping: long, even lines of enamel pulled with a striping brush over a glossy dark surface, symmetrical scrolls, teardrops and loops mirrored around a centre line, two or three contrasting colours, most of the surface left plain.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "decalcomania",
+    "family": "painting",
+    "name": {
+      "zh": "转印压画",
+      "en": "Decalcomania"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "怪诞"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Decalcomania painting: wet paint pressed between two surfaces and peeled apart, branching fern-like ridges, spongy cavities and veined membranes in dark green, rust and ochre, read as rocks, coral or forest with a few painted touches.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "spin-painting",
+    "family": "painting",
+    "name": {
+      "zh": "旋转甩画",
+      "en": "Spin painting"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Spin painting: fluid paint dropped onto a fast-spinning surface, fine radial streaks and spatter flung outward from the centre, concentric rings where later drops landed, glossy saturated colour on white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "verre-eglomise",
+    "family": "painting",
+    "name": {
+      "zh": "玻璃背面贴金画",
+      "en": "Verre églomisé"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Verre églomisé: gold and silver leaf laid on the back of glass and engraved with a fine needle, gleaming metallic lines and panels against a black or deep red painted backing, mirror-bright behind the glass.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
     "stimulus": false,
     "batch": null
   }
