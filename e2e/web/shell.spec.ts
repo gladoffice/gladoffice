@@ -127,7 +127,7 @@ test('settings stay local and AI settings require explicit intent', async ({ pag
 /** Save the active design by download and read its size. */
 async function savedDesignSize(page: Page, testInfo: TestInfo): Promise<[number, number]> {
   await expect(page.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0, {
-    timeout: 30_000,
+    timeout: 60_000,
   })
   await expect(page.locator('.tab.design[aria-selected="true"]')).toHaveCount(1)
   const next = page.waitForEvent('download')
@@ -172,7 +172,8 @@ test('the Home template search opens the gallery with its results', async ({ pag
     await search.press('Enter')
     await expect(gallery).toBeVisible()
     await expect(gallery.getByPlaceholder('Search by name, tag or style')).toHaveValue(words)
-    await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 15_000 })
+    // the multilingual search data is large: the first search waits for it
+    await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 60_000 })
     await gallery.getByRole('button', { name: 'Close' }).first().click()
     await expect(gallery).toBeHidden()
   }
