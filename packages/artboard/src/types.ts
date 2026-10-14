@@ -8,6 +8,8 @@
  * center. Group children use coordinates relative to the group's top-left.
  */
 
+import type { ElementRole, PageRole, SectionKind } from './roles'
+
 export type Fill = string | GradientFill
 
 interface GradientStop {
@@ -161,6 +163,10 @@ interface ElementBase {
   animation?: ElementAnimation
   /** further effects on the same element (Add Animation), each with its own timing */
   animations?: ElementAnimation[]
+  /** what the element is for (docs/spec/template-semantics.md, Roles); none: decoration */
+  role?: ElementRole
+  /** with role `section`: the band of a web page it is */
+  section?: SectionKind
 }
 
 export type TextAlign = 'left' | 'center' | 'right' | 'justify'
@@ -727,6 +733,8 @@ export interface Page {
   height?: number
   /** page name (web page / app screen), used for navigation and export file names */
   name?: string
+  /** what the page is for (docs/spec/template-semantics.md, Roles) */
+  role?: PageRole
   transition?: PageTransition
   /** Advance Slide › After: ms the show stays before moving on by itself */
   advanceAfter?: number

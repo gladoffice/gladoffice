@@ -1,0 +1,95 @@
+// SPDX-License-Identifier: Apache-2.0
+// What an element or a page is for (docs/spec/template-semantics.md, Roles): the values
+// templates, the validator and "keep content when applying a template" share.
+
+export const TEXT_ROLES = [
+  'title',
+  'subtitle',
+  'eyebrow',
+  'heading',
+  'body',
+  'list',
+  'quote',
+  'attribution',
+  'stat',
+  'stat-label',
+  'date',
+  'time',
+  'location',
+  'cta',
+  'caption',
+  'label',
+  'nav',
+  'brand',
+  'contact',
+  'footer',
+  'price',
+  'name',
+  'role-title',
+  'page-number',
+] as const
+export const MEDIA_ROLES = ['picture', 'logo', 'icon', 'chart', 'table', 'video', 'qr'] as const
+export const STRUCTURE_ROLES = ['collection', 'item', 'section'] as const
+export const ELEMENT_ROLES = [...TEXT_ROLES, ...MEDIA_ROLES, ...STRUCTURE_ROLES] as const
+
+export const DECK_PAGE_ROLES = [
+  'title',
+  'section',
+  'content',
+  'two-content',
+  'comparison',
+  'picture',
+  'quote',
+  'stats',
+  'agenda',
+  'team',
+  'timeline',
+  'closing',
+] as const
+export const SITE_PAGE_ROLES = [
+  'home',
+  'about',
+  'services',
+  'work',
+  'pricing',
+  'contact',
+  'blog',
+  'other',
+] as const
+export const APP_PAGE_ROLES = [
+  'onboarding',
+  'home',
+  'list',
+  'detail',
+  'form',
+  'profile',
+  'settings',
+  'other',
+] as const
+export const PAGE_ROLES = [
+  ...new Set([...DECK_PAGE_ROLES, ...SITE_PAGE_ROLES, ...APP_PAGE_ROLES]),
+] as readonly PageRole[]
+
+/** the band of a web page a `section` group is */
+export const SECTION_KINDS = [
+  'nav',
+  'hero',
+  'features',
+  'gallery',
+  'testimonial',
+  'pricing',
+  'team',
+  'faq',
+  'cta',
+  'contact',
+  'footer',
+] as const
+
+export type TextRole = (typeof TEXT_ROLES)[number]
+export type MediaRole = (typeof MEDIA_ROLES)[number]
+export type ElementRole = (typeof ELEMENT_ROLES)[number]
+export type PageRole =
+  | (typeof DECK_PAGE_ROLES)[number]
+  | (typeof SITE_PAGE_ROLES)[number]
+  | (typeof APP_PAGE_ROLES)[number]
+export type SectionKind = (typeof SECTION_KINDS)[number]
