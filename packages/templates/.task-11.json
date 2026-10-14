@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20865-andean-market-print.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: original text-free illustration for a 1500x500 Spanish Andean artisan fair banner. Subject: a beautiful close arrangement of handwoven Andean textiles, two handmade terracotta vessels with distinctive hand-incised lines, a carved wooden quena flute and a small bundle of dyed wool, without people. Medium: sophisticated three-colour woodcut and screenprint on smooth stock, textured carved hatching, layered imperfect ink, never clip art. Composition: wide horizontal landscape, all objects grouped toward the right half, low dark vermilion horizontal ground at the bottom, pale sky blue upper background, mountain silhouette very distant and unobtrusive. No lettering anywhere. Light/time: crisp late-afternoon directional light translated into flat carved shadows. Palette: vermilion #c74432, pale sky blue #d9edf0, midnight plum #302136, small warm-white details. Mood: lively handcrafted market. Do not reproduce any known textile pattern or artwork. No logos, labels, words, numbers, watermarks, borders, fake UI or photographic realism.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Text-free print illustration of Andean woven textiles, clay vessels, a flute and dyed wool.",
+      "width": 2172,
+      "height": 724,
+      "bytes": 328834
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "banner-feria-andina": "banner-local1000-feria-andina-g20865"
+    }
+  }
+}
