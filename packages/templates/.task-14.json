@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20804-vine-engraving.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20804-vine-engraving.svg",
+      "description": "Original plum grape-vine engraving with lobed leaves, curling tendrils and individually hatched grapes.",
+      "width": 600,
+      "height": 560,
+      "bytes": 8299
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "flyer-natural-wine-tasting": "flyer-local1000-natural-wine-tasting-g20804"
+    }
+  }
+}
