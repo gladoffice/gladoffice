@@ -1,5 +1,17 @@
 {
   "assets": {
+    "local1000-20844-dedication-grooves.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset: landscape 1400:1000 original Mother's Day greeting card background, inspired by unbranded vinyl music sleeve packaging. Create a sophisticated hand-carved woodcut of vinyl groove circles transforming organically into carnation petals and curved botanical leaves. A grand cropped vinyl disc occupies upper left, grooves unfurl around the outside border into hand-carved stems, a single detailed carnation head at lower right, and smaller serrated leaves. No primitive flower icons. Print medium: genuinely tactile two-color relief printing with irregular carved hatching, flat solid saturated vermilion #ce493c ground, deep wine #4b1728 carved lines, pale blush pink #ffdad5 highlights. The center is a completely blank calm pale-blush rectangular label occupying x14%-86%, y20%-81%, hard straight edges, with empty room for editable typesetting. Border ornaments remain entirely outside that rectangle. Saturated vermilion owns roughly half the surface. Daylight studio reproduction of flat printed art, affectionate but bold and contemporary. Asymmetrical border pattern with strong sweeping groove curves and specific botanical detail. No text, letters, numbers, typography, brand, logo, watermark, people, or generic hearts. Wide landscape.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1484,
+      "height": 1060,
+      "bytes": 318156
+    },
     "local1000-20937-tokyo-night.webp": {
       "kind": "illustration",
       "method": "native",
@@ -28,7 +40,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "resume-sales-executive-vaporwave-synthwave-g582": "resume-local1000-sales-executive-vaporwave-synthwave-g20937",
-      "youtube-y2k-makeup-haul-chrome": "youtube-local1000-y2k-makeup-haul-chrome-g20943"
+      "youtube-y2k-makeup-haul-chrome": "youtube-local1000-y2k-makeup-haul-chrome-g20943",
+      "card-mothers-day-soft-florals": "card-local1000-mothers-day-soft-florals-g20844"
     }
   }
 }
