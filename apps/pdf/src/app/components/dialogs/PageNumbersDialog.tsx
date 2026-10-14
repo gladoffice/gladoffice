@@ -88,8 +88,8 @@ export function PageNumbersDialog({ onClose }: { onClose: () => void }) {
             </datalist>
           </Field>
         </Row>
-        <div className="grid grid-cols-5 gap-2">
-          <Field label={t('dialogs.text.font')} className="col-span-2">
+        <div className="grid grid-cols-2 gap-2 min-[640px]:grid-cols-5">
+          <Field label={t('dialogs.text.font')} className="min-[640px]:col-span-2">
             <SelectInput value={font} onChange={setFont} options={[...BASE14_OPTIONS]} />
           </Field>
           <Field label={t('dialogs.text.size')}>

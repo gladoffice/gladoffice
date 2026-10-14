@@ -82,7 +82,7 @@
   - 外壳：最近文件不能单个移除、加星标、按名称排序，设计文件没有缩略图。
   - 外壳：标签页不能拖动排序；界面上看不到版本号。
   - 首页：没有模板搜索框；新建设计不能直接选尺寸（Instagram、海报、名片等，现在总是 1080×1080）；模板库没有可分享的链接（`#/templates/…`）。
-- [ ] 手机窄屏：各编辑器的对话框（插入表格、图表、媒体、打印、导出、自定义放映等）在 390×844 下检查，不超出屏幕、能操作。外壳、Docs、PDF、Sheets、Slides、Design、Code & Text 的主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。
+- [ ] 手机窄屏：各编辑器的对话框（插入表格、图表、媒体、打印、导出、自定义放映等）在 390×844 下检查，不超出屏幕、能操作。外壳、Docs、PDF、Sheets、Slides、Design、Code & Text 的主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。 Docs/PDF/Code & Text dialog layout fixes and 23 new 390×844 regressions are in progress (`e2e/web/narrow-*-dialogs.spec.ts`); browser verification and commits are blocked by the current sandbox (local sockets/Chromium denied; worktree Git metadata read-only). PDF full unit runs were stopped without a summary; 16 targeted dialog tests passed.
 - [ ] Sheets 里仍是 React 的部分：查找替换面板、监视窗口、切片器和日程表面板及其字段选择框、图表格式窗格和「选择数据」。
 - [ ] Sheets 首次打开还可以再小（约 80 KiB Brotli，风险较高）：英文函数说明目录（`@univerjs/sheets-formula/locale/en-US`，约 39 KiB）在首次编辑公式时再加载，需要重新登记函数说明；AI 表面（`ai/`、`plan-operations`、`op-executor` 中只给 AI 用的部分）在首次使用 AI 时加载，需要先把它们和功能区命令分开。
 - [ ] 转换器缩小下载（可选）：去掉 JS↔UNO 绑定、试按需加载（`tools/lo-wasm/`）。

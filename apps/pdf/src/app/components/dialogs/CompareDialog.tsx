@@ -97,7 +97,7 @@ export function CompareDialog({ onClose }: { onClose: () => void }) {
       testId="compare-dialog"
     >
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button onClick={() => void pick()} disabled={running}>
             {file?.name ?? t('compare.choose')}
           </Button>

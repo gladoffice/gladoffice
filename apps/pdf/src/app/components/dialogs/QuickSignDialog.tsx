@@ -353,7 +353,7 @@ export function QuickSignDialog({
               />
             </Field>
             <div
-              className="pdf-paper flex h-[90px] items-center rounded border border-dashed border-slate-400 bg-white px-4"
+              className="pdf-paper flex min-h-[90px] items-center rounded border border-dashed border-slate-400 bg-white px-4 [overflow-wrap:anywhere]"
               style={{
                 fontFamily: '"Segoe Script", "Brush Script MT", "Apple Chancery", cursive',
                 fontStyle: 'italic',

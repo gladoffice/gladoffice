@@ -76,7 +76,7 @@ export function PropertiesDialog({ onClose }: { onClose: () => void }) {
             <TextInput value={meta.creator} onChange={set('creator')} />
           </Field>
         </Row>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded border border-slate-200 p-2 text-[12px]">
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 rounded border border-slate-200 p-2 text-[12px] [overflow-wrap:anywhere]">
           <dt className="text-slate-500">{t('dialogs.properties.file')}</dt>
           <dd>{file.name}</dd>
           <dt className="text-slate-500">{t('dialogs.properties.size')}</dt>
