@@ -11,10 +11,10 @@ export default {
   print: 'הדפסה…',
   exportWord: 'ייצוא כ-Word…',
   checkSpelling: 'בדיקת איות',
-  outline: 'מתאר',
+  outline: 'חלוקה לרמות',
   noHeadings: 'אין כותרות עדיין',
   diagram: 'תרשים',
   previewOf: 'תצוגה מקדימה של {name}',
   editorLabel: 'הטקסט של {name}',
-  notText: '„{name}” אינו קובץ טקסט בקידוד UTF-8 או UTF-16, ולכן אי אפשר לערוך אותו כאן.',
+  notText: '“{name}” אינו קובץ טקסט בקידוד UTF-8 או UTF-16, ולכן אי אפשר לערוך אותו כאן.',
 } satisfies CodeStrings
