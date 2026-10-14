@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20851-river-print.svg": {
+      "kind": "pattern",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20851-river-print.svg",
+      "description": "Original river-current guilloche engraved line pattern for dark charity ticket stock.",
+      "width": 240,
+      "height": 1400,
+      "bytes": 124570
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "poster-river-dash-charity-run": "poster-local1000-river-dash-charity-run-g20851"
+    }
+  }
+}
