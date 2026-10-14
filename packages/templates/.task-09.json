@@ -25,12 +25,26 @@
       "width": 1254,
       "height": 1254,
       "bytes": 325218
+    },
+    "local1000-20849-arrival-horizon.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Original panoramic horizontal ink-and-gouache illustration, about 2.5:1 aspect, for a Hindi-English Griha Pravesh housewarming invitation in Gurugram. Subject: an imagined quiet residential district at dawn, viewed as if arriving along a suburban transit corridor: low flat-roof houses and water tanks, a narrow receding street, a distant elevated metro viaduct, delicate neem tree branches and rooftop plants. Do not depict any real address or identifiable landmark. Composition: a strong absolutely level horizon one-third down separates a broad cool gray empty sky from detailed slate-gray buildings and a winding road in the lower two-thirds; horizontal architectural rhythm evokes a timetable, with a single small vermilion doorway at the arrival destination. Light/time: soft overcast early morning, diffuse understated shadows. Palette roles only silver gray #EDF0F1 sky, slate #75858D middle tones, deep slate #293E47 fine ink outlines, and tiny vermilion #B94730 doorway accent. Medium: fine hand-drawn architectural ink illustration with thin layered gouache washes, delicate irregular strokes, subtly fibrous surface; polished quiet editorial drawing, not photorealistic, not primitive blocks. Mood: welcoming, settled, reflective. No text, letters, numbers, logos, people, flags, religious emblems or real landmarks. No fake map labels or transport signage. No frames, mockups or page borders. Artwork only.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Original ink-and-gouache imagined Gurugram residential horizon with distant transit viaduct and a vermilion doorway.",
+      "width": 1983,
+      "height": 793,
+      "bytes": 374696
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "resume-photographer-visual": "resume-local1000-photographer-visual-g20831",
-      "card-bar-mitzvah-hebrew-modern": "card-local1000-bar-mitzvah-hebrew-modern-g20728"
+      "card-bar-mitzvah-hebrew-modern": "card-local1000-bar-mitzvah-hebrew-modern-g20728",
+      "invitation-indian-griha-pravesh": "invitation-local1000-indian-griha-pravesh-g20849"
     }
   }
 }
