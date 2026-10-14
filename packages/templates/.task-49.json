@@ -12,11 +12,25 @@
       "width": 1536,
       "height": 1024,
       "bytes": 125728
+    },
+    "local1000-20958-night-garden.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in tool",
+      "prompt": "Use case: illustration-story. Asset: portrait 5:7 illustrated botanical border for a night garden wedding admission ticket. Subject: two small lovebirds at the top facing one another on curving branches, with climbing sweet pea flowers, seedpods, winding stems and finely cut leaves along the left and right edges and bottom. Composition: richly detailed pattern around an EMPTY CALM rectangular central region occupying x18%-82% and y20%-88%; outer border dense but graceful and asymmetric, central negative space dark plum. Medium: hand-carved botanical linocut, authentic carved irregular contours and hatch marks, printed in dusty pink (#edc3d5) and soft sage (#b2c4ab) on a deeply dark plum (#291b32) ground. Mood: affectionate, nocturnal, festive. Flat printed light, no gradients. Birds anatomically plausible with feather detail. No words, no letters, no numerals, no typography, no mockup, no border frame lines, no logos, no watermark. No realistic photographs.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Pink lovebirds and flowering sweet pea vines in a linocut border on dark plum.",
+      "width": 1060,
+      "height": 1484,
+      "bytes": 287706
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "announcement-engagement-we-engaged": "announcement-local1000-engagement-we-engaged-g20944"
+      "announcement-engagement-we-engaged": "announcement-local1000-engagement-we-engaged-g20944",
+      "invitation-wedding-risograph-two-g649": "invitation-local1000-wedding-risograph-two-g20958"
     }
   }
 }
