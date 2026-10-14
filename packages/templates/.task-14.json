@@ -25,12 +25,26 @@
       "width": 600,
       "height": 800,
       "bytes": 14721
+    },
+    "local1000-20809-track-mark.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20809-track-mark.svg",
+      "description": "Original interlocking track-loop mark with open stencil terminals and thin perimeter lanes.",
+      "width": 400,
+      "height": 440,
+      "bytes": 1000
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "flyer-natural-wine-tasting": "flyer-local1000-natural-wine-tasting-g20804",
-      "announcement-vietnam-coffee-harvest": "announcement-local1000-vietnam-coffee-harvest-g20806"
+      "announcement-vietnam-coffee-harvest": "announcement-local1000-vietnam-coffee-harvest-g20806",
+      "logo-korean-skincare-clean": "logo-local1000-korean-skincare-clean-g20809"
     }
   }
 }
