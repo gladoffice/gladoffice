@@ -25,12 +25,26 @@
       "width": 1060,
       "height": 1484,
       "bytes": 287706
+    },
+    "local1000-20963-studio-dawn.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in tool",
+      "prompt": "Use case: illustration-story. Make a tall portrait illustration, 5:7 ratio, for the right half of a Paris Sunday morning yoga timetable poster. Subject: a single anonymous adult with short dark hair sitting calmly cross-legged on a yoga mat in a quiet old Paris studio, hands resting on knees, anatomy coherent, wearing loose vermilion trousers and a muted silver top. Behind them, an exceptionally tall arched studio window with delicate graphite ironwork, showing abstract rooftops in soft morning light, no literal recognizable monument. Composition: person lower-center, oversized arched window above, cropped architectural details, no signage, no typography. Medium: refined reduction linocut with broad carved shapes and fine directional hatching, editorial illustration, handmade ink texture. Palette: muted cool silver grey #e4e8e5 ground, charcoal graphite #26332f linework, single rich vermilion #b9452d accent for trousers and morning light. No cream, no gold, no blue, no green chromatic accent. Mood quiet, grounded, early morning. No words, no letters, no logos, no watermark, no photo-realism, no gradients, no border. Detailed real subject drawing, not a primitive geometric icon.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Graphite and vermilion linocut illustration of seated yoga beneath a Paris studio window at dawn.",
+      "width": 1060,
+      "height": 1484,
+      "bytes": 368204
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "announcement-engagement-we-engaged": "announcement-local1000-engagement-we-engaged-g20944",
-      "invitation-wedding-risograph-two-g649": "invitation-local1000-wedding-risograph-two-g20958"
+      "invitation-wedding-risograph-two-g649": "invitation-local1000-wedding-risograph-two-g20958",
+      "poster-yoga-wellness-retro-70s-g491": "poster-local1000-yoga-wellness-retro-70s-g20963"
     }
   }
 }
