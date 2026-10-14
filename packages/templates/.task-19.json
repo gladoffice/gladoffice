@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20774-kintsugi-instruments.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Produce a square editorial illustration, no text or symbols resembling letters. Subject: a Japanese kintsugi repair atelier seen precisely from above: a large deep cobalt blue shallow ceramic dish with branching metallic gold repaired seams, a beautiful brass divider caliper curving around the dish, a small lacquer spatula and fine soft brush resting diagonally, a tiny round gold powder saucer. Composition: the dish dominates the right two thirds, tools fan outward like instrument needles; all objects contained with clear margins. Ground solid coral orange #ed8068. Palette roles: cobalt #143eaa, coral #ed8068, warm yellow #e7b943, ivory white #f5f4ec. Medium: richly detailed flat gouache and cut-paper editorial art with visible brush edges and pigment texture, precise object silhouettes, bold flat confident color, not photorealistic or 3D. Soft diffuse studio daylight from upper left, careful contemplative mood. No people, no logo, no labels, no digits, no words. Entire image art only.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 260800
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "infographic-japanese-kintsugi-process-wabi": "infographic-local1000-japanese-kintsugi-process-wabi-g20774"
+    }
+  }
+}
