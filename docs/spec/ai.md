@@ -63,6 +63,47 @@ panel language, never as host text`.
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
 begin a run, execute a tool, end the run, undo the run.
 
+## Planned: content-first generation, template tools, decisions (2026-10-14)
+
+Owner decisions, 2026-10-14. To build once template roles and keeping content
+([template-semantics.md](template-semantics.md)) are in.
+
+- **Content first.** Generating a deck, design, website or app from a topic asks the
+  model for content only, by role: an outline, then each page's role and its titles,
+  body, lists, quotes, stats and collection items, never coordinates or styles. GladOffice
+  picks a template (the model searches the catalogue, or the user picks one), applies
+  the content with Keeping content and fits text with Pretext. Changing the look is
+  applying another template or restyling; the content stays. This replaces "Describe a
+  design" (`write_design`, the model laying out every element) as the default; it stays
+  for free-form requests.
+- **Template tools** for the in-app agent and MCP: `template_search {query, category?,
+kind?}` (the catalogue search, ids with names, categories, page roles and sizes) and
+  `apply_template {id, keepContent}`; `write_content {pages: [{role, content by role}]}`
+  for content-first generation.
+- **Prompt caching.** Requests keep a stable prefix (system prompt, tool definitions,
+  document summary) and mark it for caching: Anthropic `cache_control` breakpoints;
+  OpenAI and Gemini cache stable prefixes automatically. Context is sent by page and
+  summary, not as whole documents.
+- **Decisions.** Steps that choose rather than write (the user's intent, a page's
+  role, which template or layout fits, an element's role) go through one decision
+  interface answering typed questions (yes/no, a choice among options, a score). The
+  default answers with rules and one small structured call to the user's model. With
+  a Jev key (TypeSafe's discriminative model: typed answers with probabilities, no
+  generated text, about $0.04 per million input tokens) it calls Jev instead.
+  - TypeSafe's API (`api.typesafe.ai/v1/systemone`) refuses browser origins (CORS,
+    checked 2026-10-14); OpenRouter's Jev endpoint (`openrouter.ai/api/v1/systemone`)
+    allows them. So the browser uses Jev through an OpenRouter key; the CLI, MCP and
+    development tools may call TypeSafe directly.
+  - Development: Jev double-checks the roles inferred for every template; where it
+    disagrees with the rules, a model looks at the render. The key is read from
+    `~/.config/typesafe/key`, never from the repository.
+- **Pictures (optional).** Where the user's provider generates images (OpenAI, Gemini),
+  "Generate a picture" fills a picture frame on request; otherwise frames stay empty.
+- Acceptance (test names): `a deck generated from a topic is content applied to a
+template`, `the agent searches templates and applies one keeping the content`,
+  `requests mark a stable prefix for caching`, `decisions answer with the user's model
+without a Jev key`, `decisions call Jev through OpenRouter in the browser`.
+
 ## Outside agents: CLI and MCP
 
 `packages/cli` is the npm package `gladoffice` (`npx gladoffice …`). It runs on plain Node
