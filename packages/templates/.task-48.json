@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20844-dedication-grooves.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset: landscape 1400:1000 original Mother's Day greeting card background, inspired by unbranded vinyl music sleeve packaging. Create a sophisticated hand-carved woodcut of vinyl groove circles transforming organically into carnation petals and curved botanical leaves. A grand cropped vinyl disc occupies upper left, grooves unfurl around the outside border into hand-carved stems, a single detailed carnation head at lower right, and smaller serrated leaves. No primitive flower icons. Print medium: genuinely tactile two-color relief printing with irregular carved hatching, flat solid saturated vermilion #ce493c ground, deep wine #4b1728 carved lines, pale blush pink #ffdad5 highlights. The center is a completely blank calm pale-blush rectangular label occupying x14%-86%, y20%-81%, hard straight edges, with empty room for editable typesetting. Border ornaments remain entirely outside that rectangle. Saturated vermilion owns roughly half the surface. Daylight studio reproduction of flat printed art, affectionate but bold and contemporary. Asymmetrical border pattern with strong sweeping groove curves and specific botanical detail. No text, letters, numbers, typography, brand, logo, watermark, people, or generic hearts. Wide landscape.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1484,
+      "height": 1060,
+      "bytes": 318156
+    },
+    "local1000-20937-tokyo-night.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset: full-bleed portrait background for Japanese sales director resume, ratio 816:1056. Create original finely cut screenprint / linocut illustration of a Tokyo commercial side street at night, no words anywhere. Composition is essential: top-left and entire left 75 percent and lower-left are an almost flat solid deep navy #172733 calm negative-space field for dense editable resume text. A sharply cropped vertical band of architecturally detailed nighttime shopfronts occupies ONLY far right 24 percent; some perspective pavement and electric cables curl into lower right corner. A few vermilion #d95240 empty projecting sign housings, lit ivory windows, muted pale teal architectural reflections. Buildings feel authentically Tokyo with exterior utility ducts, balcony railings and close vertical elevations. No letters, symbols or numbers on signs. Flat confident palette, no gradients, subtle hand-cut hatch texture confined to architectural edge. One bold red sign at upper right; no sun, no mountains, no people, no corporate iconography. Moody professional and tactile, refined asymmetrical print. The remaining dark field must stay extremely calm and empty for readable body text. No text or watermark.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1103,
+      "height": 1426,
+      "bytes": 153256
+    },
+    "local1000-20943-gloss-sleeve.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: wide 1280 by 720 background illustration for a beauty-haul music-sleeve thumbnail. Original graphic screenprint collage, confident electric pink #e64191 dominates. A repeating but irregular pattern of strongly cropped vinyl-record groove arcs, delicate butterfly hair-clip silhouettes with recognisable hinged ridges, and finely drawn unbranded lip-gloss tubes crosses the far left and top/bottom borders. Music sleeve packaging meets Y2K beauty accessories. Print palette only electric pink, dark aubergine #32192f, soft lilac #e8d9f4, and chalk white. Detailed hand-drawn cut-paper and scratched screenprint texture, not photorealism or cheap geometric clipart. Keep large center-left rectangle from x7% to x57%, y20% to y78% almost flat pink as quiet negative space for an editable title label; right third calm pink too, where 3 separate editable product frames will be placed later. Artwork must look like a collectible original record sleeve pattern, not a user interface. No text, no letters, no numbers, no brands, no people, no stars, no sparkle icons. Flat studio daylight, energetic playful mood. Wide landscape output.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1672,
+      "height": 941,
+      "bytes": 296426
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "resume-sales-executive-vaporwave-synthwave-g582": "resume-local1000-sales-executive-vaporwave-synthwave-g20937",
+      "youtube-y2k-makeup-haul-chrome": "youtube-local1000-y2k-makeup-haul-chrome-g20943",
+      "card-mothers-day-soft-florals": "card-local1000-mothers-day-soft-florals-g20844"
+    }
+  }
+}
