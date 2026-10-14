@@ -3,15 +3,16 @@
 // reader's language, in the gallery's thumbnails and in the design it opens as.
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { fallbackFileApis } from './helpers'
+import { join } from 'node:path'
+import { fallbackFileApis, repoRoot } from './helpers'
 
 const id = 'poster-atlas-two-tone-weather-g3285'
-const root = new URL('../../packages/templates/', import.meta.url)
-const template = JSON.parse(readFileSync(new URL(`templates/${id}.json`, root), 'utf8')) as {
+const root = join(repoRoot, 'packages', 'templates')
+const template = JSON.parse(readFileSync(join(root, 'templates', `${id}.json`), 'utf8')) as {
   name: string
   i18n: { fr: { name: string } }
 }
-const french = JSON.parse(readFileSync(new URL(`translations/fr/${id}.json`, root), 'utf8')) as {
+const french = JSON.parse(readFileSync(join(root, 'translations', 'fr', `${id}.json`), 'utf8')) as {
   texts: Record<string, string>
 }
 // a body text (no capitals transform), its first words

@@ -421,6 +421,7 @@ export async function check({
         const template = readTemplate(id, root)
         const translation = await readerTranslation(template, lang, root, families)
         if (!translation) continue
+        const started = Date.now()
         const result = await checkTemplate(page, template, translation, lang, {
           fixSizes,
           shots,
@@ -436,7 +437,10 @@ export async function check({
         })
         const tag = result.remaining.length ? `⚠ ${result.remaining.length} overflow` : '✓'
         const fix = result.fixed.length ? `, ${result.fixed.length} size(s) set` : ''
-        console.log(`${tag}  ${id} (${lang}, ${Object.keys(translation.texts).length} texts${fix})`)
+        const seconds = ((Date.now() - started) / 1000).toFixed(1)
+        console.log(
+          `${tag}  ${id} (${lang}, ${Object.keys(translation.texts).length} texts${fix}, ${seconds} s)`,
+        )
         for (const r of result.remaining)
           console.log(`     ${r.key}: ${r.problem} — ${JSON.stringify(r.text).slice(0, 80)}`)
       }
