@@ -16,6 +16,7 @@
     <button
       type="button"
       title={o.title}
+      aria-pressed={value === o.value}
       onclick={() => onChange(o.value)}
       class="flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-xs font-medium transition-colors {value ===
       o.value

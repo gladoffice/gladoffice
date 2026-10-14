@@ -6,10 +6,20 @@ import { panelTemplates, templateSizes } from './panelTemplates'
 const meta = (id: string, category: string, width = 1920, height = 1080): TemplateMeta =>
   ({ id, name: id, category, tags: [], width, height, palette: [] }) as TemplateMeta
 
-it('Slides offers only presentation templates, Design offers them all', () => {
-  const all = [meta('a', 'presentation'), meta('b', 'poster', 1080, 1350), meta('c', 'website')]
-  expect(panelTemplates(all, true).map((m) => m.id)).toEqual(['a'])
-  expect(panelTemplates(all, false)).toHaveLength(3)
+const all = [
+  meta('deck', 'presentation'),
+  meta('poster', 'poster', 1080, 1350),
+  meta('site', 'website', 1440, 900),
+  meta('app', 'mobile-app', 390, 844),
+  meta('post', 'social-post', 1080, 1080),
+]
+const ids = (list: TemplateMeta[]) => list.map((m) => m.id)
+
+it('each editor offers its own kinds of template', () => {
+  expect(ids(panelTemplates(all, 'deck'))).toEqual(['deck'])
+  expect(ids(panelTemplates(all, 'site'))).toEqual(['site', 'app'])
+  expect(ids(panelTemplates(all, 'app'))).toEqual(['site', 'app'])
+  expect(ids(panelTemplates(all, 'design'))).toEqual(['poster', 'post'])
 })
 
 it('lists the template sizes, most common first', () => {

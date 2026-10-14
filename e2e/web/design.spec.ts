@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Design (the artboard editor): templates on Home open as designs, a blank
 // design starts from Home, and both save as .gladoffice files.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib'
 import { createDocument, createText } from '../../packages/artboard/src/utils/factory'
@@ -22,6 +22,16 @@ async function designReady(page: Page) {
     timeout: 30_000,
   })
   return page.frameLocator('iframe[data-editor-kind="design"]').last()
+}
+
+// a new design opens with its Templates panel; open it when it is not
+async function openTemplates(frame: FrameLocator) {
+  const search = frame.getByPlaceholder('Search templates')
+  await expect(async () => {
+    if (!(await search.isVisible()))
+      await frame.getByRole('button', { name: 'Templates', exact: true }).click()
+    await expect(search).toBeVisible({ timeout: 2000 })
+  }).toPass()
 }
 
 async function saveDesign(page: Page, testInfo: import('@playwright/test').TestInfo) {
@@ -286,6 +296,35 @@ test('home lists the seven categories in order', async ({ page }) => {
     'Web & App',
     'Code & Text',
   ])
+})
+
+test('the Design Templates panel offers designs in every language, by category and size', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'New Design', exact: true }).click()
+  const frame = await designReady(page)
+  await openTemplates(frame)
+  await expect(frame.getByRole('combobox', { name: 'Category' })).toBeVisible()
+  await expect(frame.getByRole('combobox', { name: 'Size' })).toBeVisible()
+  await expect(frame.getByRole('combobox', { name: 'Language of the design' })).toHaveCount(0)
+  const categories = frame.getByRole('combobox', { name: 'Category' }).locator('option')
+  await expect(categories.filter({ hasText: /^Presentation$|^Website$|^Mobile App$/ })).toHaveCount(
+    0,
+  )
+})
+
+test('the Web & App Templates panel switches between websites and app screens', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'New Website', exact: true }).click()
+  const frame = await designReady(page)
+  await openTemplates(frame)
+  await expect(frame.getByRole('combobox')).toHaveCount(0)
+  await expect(frame.getByRole('button', { name: /^Website \(\d+\)$/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(frame.getByRole('button', { name: /^Mobile App \(\d+\)$/ })).toBeVisible()
 })
 
 test('web design exports a zip with index.html and assets', async ({ page }, testInfo) => {

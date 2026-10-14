@@ -866,12 +866,17 @@ extension of its own file`.
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
 it`.
-  - The Templates panel in Slides offers presentation templates only, in every
-    language, so it has no category or language filter. It offers a size filter only
-    when those templates come in more than one size. Acceptance: `Slides offers only
-presentation templates, Design offers them all` (`panelTemplates.test.ts`), `the
-Slides Templates panel has no category, language or single-size filter`
-    (`e2e/web/slides-layouts.spec.ts`).
+  - The editor's Templates panel offers each editor its own kinds of template, in
+    every language (no language filter or ranking):
+    - Slides: presentations. A size filter shows only when they come in more than one
+      size (today all are 1920 × 1080).
+    - Web & App: websites and mobile-app screens, switched by a two-way control that
+      starts on the open document's kind. No size filter: each kind has one size.
+    - Design: every other category, with a category menu and a size menu (the open
+      design's shape, all sizes, or one of the sizes ten or more templates share).
+    - Acceptance: `each editor offers its own kinds of template`
+      (`panelTemplates.test.ts`), `the Slides Templates panel has no category, language
+or single-size filter` (`e2e/web/slides-layouts.spec.ts`).
   - Search works in every UI language whatever the UI language is set to: a query word
     maps to the English tags through a concept lexicon (`packages/templates/lexicon`).
     The lexicon covers every tag at least two templates share, so a template's subject

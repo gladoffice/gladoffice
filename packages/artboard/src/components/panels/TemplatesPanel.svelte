@@ -3,34 +3,42 @@
   import { Search } from 'lucide'
   import type { TemplateMeta } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
-  import { locale, t } from '../../i18n'
+  import { t } from '../../i18n'
   import type { TemplateSearch } from '../../search/templateSearch'
   import { basicSearch, getCatalogSearch } from '../../gallery/catalogSearch'
-  import { catalogLanguages, languageName, rankByLanguage, sameAspect } from '../../utils/lang'
+  import { sameAspect } from '../../utils/lang'
   import { resolveKind } from '../../export/html/kind'
   import { getEditorConfig } from '../config'
-  import { panelTemplates, templateSizes } from './panelTemplates'
+  import { panelTemplates, sizeOf, templateSizes } from './panelTemplates'
   import { inView } from '@gladoffice/ui/in-view'
   import Icon from '../ui/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
   import TemplateTile from './TemplateTile.svelte'
 
-  /** Template gallery: searchable, lazily-rendered thumbnails. */
+  /**
+   * Template gallery: searchable, lazily-rendered thumbnails. Each editor offers its own
+   * kinds of template, in every language (docs/spec/editors.md, Templates).
+   */
   const PAGE = 60
+  // a size offered on its own in Design's size menu; rarer ones are under "All sizes"
+  const COMMON_SIZE = 10
   const library = getEditorConfig().templates
-  // Slides offers presentations only, in every language (docs/spec/editors.md, Templates)
-  const deck = $derived(resolveKind(editor.doc) === 'deck')
-  const templates = $derived(panelTemplates(library?.index ?? [], deck))
   const loadTemplate = library?.load
   const categoryLabel = library?.categoryLabel
+  const label = (category: string) => (categoryLabel ? t(categoryLabel(category)) : category)
+
+  const kind = $derived(resolveKind(editor.doc))
+  const web = $derived(kind === 'site' || kind === 'app')
+  const templates = $derived(panelTemplates(library?.index ?? [], kind))
 
   let query = $state('')
+  // Design: a category and a size ('this' is the open design's shape)
   let category = $state('all')
-  let lang = $state('mine')
-  let sizeMode = $state<'this' | 'all'>('this')
-  // in Slides: one of the presentation sizes, or all
+  let size = $state('this')
+  // Slides: one of the presentation sizes, or all
   let deckSize = $state('all')
-  const deckSizes = $derived(deck ? templateSizes(templates) : [])
+  // Web & App: websites or app screens, the open document's own kind first
+  let webCategory = $state<string | null>(null)
 
   // the basic index answers at once; the catalog's multilingual one (shared with the
   // gallery, its data heavy) loads after the first query and takes over when ready
@@ -49,9 +57,15 @@
 
   const docSize = $derived({ width: editor.doc.width, height: editor.doc.height })
   const sizeMatches = $derived(templates.filter((m) => sameAspect(m, docSize)).length)
-  const onlyThisSize = $derived(sizeMode === 'this' && sizeMatches > 0)
+  const sizes = $derived(templateSizes(templates))
   const categories = $derived([...new Set(templates.map((m) => m.category))])
-  const languages = $derived(catalogLanguages(templates))
+  // websites first, then app screens
+  const webCategories = $derived(
+    ['website', 'mobile-app']
+      .map((value) => ({ value, count: templates.filter((m) => m.category === value).length }))
+      .filter(({ count }) => count > 0),
+  )
+  const webShown = $derived(webCategory ?? (kind === 'app' ? 'mobile-app' : 'website'))
 
   const filtered = $derived.by(() => {
     const q = query.trim()
@@ -63,15 +77,15 @@
         .map((id) => byId.get(id))
         .filter((meta): meta is TemplateMeta => meta !== undefined)
     }
-    if (deck) {
-      if (deckSize !== 'all') list = list.filter((m) => `${m.width}×${m.height}` === deckSize)
-      return list
+    if (kind === 'deck') {
+      if (deckSize !== 'all') list = list.filter((m) => sizeOf(m) === deckSize)
+    } else if (web) {
+      if (categories.includes(webShown)) list = list.filter((m) => m.category === webShown)
+    } else {
+      if (size === 'this' && sizeMatches) list = list.filter((m) => sameAspect(m, docSize))
+      else if (size !== 'this' && size !== 'all') list = list.filter((m) => sizeOf(m) === size)
+      if (category !== 'all') list = list.filter((m) => m.category === category)
     }
-    if (onlyThisSize) list = list.filter((m) => sameAspect(m, docSize))
-    if (category !== 'all') list = list.filter((m) => m.category === category)
-    if (lang !== 'mine' && lang !== 'all') list = list.filter((m) => m.lang === lang)
-    // search relevance wins when searching; otherwise your language first
-    if (!q && lang === 'mine') list = rankByLanguage(list, locale.current)
     return list
   })
   // a new result list starts again with its first page of tiles
@@ -100,47 +114,47 @@
           class="w-full bg-transparent outline-none placeholder:text-ink-400"
         />
       </label>
-      {#if deck}
-        {#if deckSizes.length > 1}
+      {#if kind === 'deck'}
+        {#if sizes.length > 1}
           <div class="mt-2">
             <Segmented
               options={[
                 { value: 'all', label: t('All sizes') },
-                ...deckSizes.map(({ size, count }) => ({
-                  value: size,
-                  label: `${size} (${count})`,
-                })),
+                ...sizes.map(({ size, count }) => ({ value: size, label: `${size} (${count})` })),
               ]}
               value={deckSize}
               onChange={(m) => (deckSize = m)}
             />
           </div>
         {/if}
-      {:else if sizeMatches > 0}
-        <div class="mt-2">
-          <Segmented
-            options={[
-              { value: 'this', label: t('This size ({count})', { count: sizeMatches }) },
-              { value: 'all', label: t('All sizes') },
-            ]}
-            value={sizeMode}
-            onChange={(m) => (sizeMode = m)}
-          />
-        </div>
-      {/if}
-      {#if !deck}
+      {:else if web}
+        {#if webCategories.length > 1}
+          <div class="mt-2">
+            <Segmented
+              options={webCategories.map(({ value, count }) => ({
+                value,
+                label: `${label(value)} (${count})`,
+              }))}
+              value={webShown}
+              onChange={(m) => (webCategory = m)}
+            />
+          </div>
+        {/if}
+      {:else}
         <div class="mt-2 grid grid-cols-2 gap-1.5">
           <select bind:value={category} aria-label={t('Category')} class={SELECT}>
             <option value="all">{t('All categories')}</option>
             {#each categories as c (c)}
-              <option value={c}>{categoryLabel ? t(categoryLabel(c)) : c}</option>
+              <option value={c}>{label(c)}</option>
             {/each}
           </select>
-          <select bind:value={lang} aria-label={t('Language of the design')} class={SELECT}>
-            <option value="mine">{t('My language first')}</option>
-            <option value="all">{t('All languages')}</option>
-            {#each languages as { code, count } (code)}
-              <option value={code}>{languageName(code, locale.current)} ({count})</option>
+          <select bind:value={size} aria-label={t('Size')} class={SELECT}>
+            {#if sizeMatches}
+              <option value="this">{t('This size ({count})', { count: sizeMatches })}</option>
+            {/if}
+            <option value={sizeMatches ? 'all' : 'this'}>{t('All sizes')}</option>
+            {#each sizes.filter((s) => s.count >= COMMON_SIZE) as s (s.size)}
+              <option value={s.size}>{s.size} ({s.count})</option>
             {/each}
           </select>
         </div>
