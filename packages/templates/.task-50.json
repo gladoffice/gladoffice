@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20974-midnight-swim-chart.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Create a landscape 1123 by 794 editorial illustration to be a full-bleed certificate background. Subject: an imaginary midnight swimming lake shown as an elegant bathymetric cartography engraving, with sinuous closely-spaced fine contour lines curling along the RIGHT third and lower-right corner, a single muted coral looping swim route near the right shore, sparse stippling and tiny irregular islands. Leave the entire LEFT 68 percent and upper-left calmly uniform deep midnight navy #142c40 for editable award lettering added later. Fine pale blue contours #698e9f, deep ink lake, restrained coral #cf806d. No labels, no numbers, no words, no map grid, no compass lettering, no logos, no borders. Flat engraved print illumination, subtle ink grain, graceful deliberate curves and credible terrain nesting, serene accomplished mood. This is abstract fictional cartography, not any actual location. High detail on right only, graphic print not photography.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1492,
+      "height": 1054,
+      "bytes": 162176
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "certificate-new-year-resolution-keeper-deco": "certificate-local1000-new-year-resolution-keeper-deco-g20974"
+    }
+  }
+}
