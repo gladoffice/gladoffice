@@ -1,0 +1,22 @@
+{
+  "assets": {
+    "local1000-20886-bread-atlas.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20886-bread-atlas.svg",
+      "description": "A bread-shaped schematic street atlas with scored arterial routes and a bakery pin.",
+      "width": 300,
+      "height": 600,
+      "bytes": 3217
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "business-card-bakery-cyberpunk-neon-g556": "business-card-local1000-bakery-cyberpunk-neon-g20886"
+    }
+  }
+}
