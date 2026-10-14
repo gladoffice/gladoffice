@@ -23,11 +23,22 @@ The legacy bridge retains editor tool-loop compatibility without importing a nat
 - Browser-local storage is not encrypted or an isolation boundary against
   same-origin scripts, XSS, or browser extensions. The UI states this plainly.
 - No cookies, referrer, request cache, redirects, proxy, login, tracking, or automatic
-  retry. No API key appears in a URL. Provider error bodies are not reflected into UI.
+  retry of chat requests. No API key appears in a URL. Provider error bodies are not
+  reflected into UI.
 - Configured built-in providers have fixed HTTPS origins. A document's legacy
   `request.settings` cannot replace the endpoint or key. Custom endpoints reject
   userinfo, query strings, fragments, and insecure HTTP except loopback.
 - Provider replies render as plain text, never HTML. Chat is held in memory only.
+
+## Decisions
+
+`decide(state, questions, { configuration })` from `@gladoffice/ai-web/decide` answers
+typed questions (`noul`, `choice`, `score`) in the shapes of TypeSafe's System One API.
+It uses one forced tool call to the chat model, or Jev through OpenRouter
+(`openrouter.ai/api/v1/systemone`) when the user chose it in settings and gave an
+OpenRouter key. Only those Jev calls retry: 429 and 529, with backoff, inside the same
+user action. `src/jev.ts` has no runtime imports so that Node scripts can call TypeSafe
+directly. See `docs/spec/ai.md`, Decisions.
 
 ## CORS limits
 

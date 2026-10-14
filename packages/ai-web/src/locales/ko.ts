@@ -47,4 +47,15 @@ export default {
     '로컬 HTTP 엔드포인트에는 http://localhost 또는 http://127.0.0.1을 사용하세요. IPv6 HTTP는 브라우저 보안 정책으로 차단됩니다.',
   error_https: '사용자 지정 엔드포인트는 HTTPS를 사용해야 합니다(localhost에서는 HTTP 가능).',
   error_endpointParts: '엔드포인트에는 자격 증명, 쿼리 매개변수, 프래그먼트를 넣을 수 없습니다.',
+  decisionsTitle: '판단',
+  decisionsNote:
+    '일부 단계는 글을 쓰는 대신 적합한 레이아웃을 고르는 등의 판단을 합니다. 기본적으로 채팅 모델이 처리하며, OpenRouter를 통해 판단 모델인 Jev를 선택할 수도 있습니다.',
+  decisionsChatModel: '채팅 모델 사용',
+  decisionsJev: 'OpenRouter를 통해 Jev 사용',
+  openRouterKey: 'OpenRouter API 키',
+  help_jev:
+    '판단이 필요한 단계에서만 이 키로 openrouter.ai에 요청을 보냅니다. 키 저장은 위의 키 기억하기 설정을 따릅니다.',
+  error_decisionsKey: 'Jev에 사용할 OpenRouter API 키를 입력하세요.',
+  error_decisionsKeyRejected:
+    'OpenRouter가 Jev 판단용 키를 거부했습니다. AI 설정에서 키를 확인하세요.',
 } satisfies AiPanelStrings

@@ -48,4 +48,15 @@ export default {
   error_https: 'Titik akhir tersuai mesti menggunakan HTTPS (atau HTTP pada localhost).',
   error_endpointParts:
     'Titik akhir tidak boleh mengandungi bukti kelayakan, parameter pertanyaan atau serpihan.',
+  decisionsTitle: 'Keputusan',
+  decisionsNote:
+    'Sesetengah langkah membuat pilihan dan bukannya menulis, seperti memilih susun atur yang sesuai. Model sembang anda mengendalikannya melainkan anda memilih Jev, model pembuat keputusan, melalui OpenRouter.',
+  decisionsChatModel: 'Gunakan model sembang',
+  decisionsJev: 'Jev melalui OpenRouter',
+  openRouterKey: 'Kunci API OpenRouter',
+  help_jev:
+    'Permintaan keputusan kemudian dihantar ke openrouter.ai dengan kunci ini, hanya apabila sesuatu langkah memerlukannya. Kunci mengikut tetapan Ingat di atas.',
+  error_decisionsKey: 'Masukkan kunci API OpenRouter anda untuk Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter menolak kunci untuk keputusan Jev. Semak kunci dalam tetapan AI.',
 } satisfies AiPanelStrings

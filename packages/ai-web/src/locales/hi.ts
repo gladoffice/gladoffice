@@ -46,4 +46,15 @@ export default {
     'लोकल HTTP एंडपॉइंट के लिए http://localhost या http://127.0.0.1 इस्तेमाल करें। ब्राउज़र की सुरक्षा नीति IPv6 HTTP को ब्लॉक करती है।',
   error_https: 'कस्टम एंडपॉइंट को HTTPS (या localhost पर HTTP) इस्तेमाल करना होगा।',
   error_endpointParts: 'एंडपॉइंट में क्रेडेंशियल, क्वेरी पैरामीटर या फ़्रैगमेंट नहीं हो सकते।',
+  decisionsTitle: 'निर्णय',
+  decisionsNote:
+    'कुछ चरणों में लिखने के बजाय चुनना होता है, जैसे कौन-सा लेआउट सही रहेगा। आपका चैट मॉडल ये निर्णय लेता है, जब तक आप OpenRouter के ज़रिए निर्णय लेने वाला मॉडल Jev नहीं चुनते।',
+  decisionsChatModel: 'चैट मॉडल इस्तेमाल करें',
+  decisionsJev: 'OpenRouter के ज़रिए Jev',
+  openRouterKey: 'OpenRouter API कुंजी',
+  help_jev:
+    'तब निर्णय के अनुरोध इस कुंजी के साथ openrouter.ai पर जाते हैं, केवल जब किसी चरण में निर्णय लेना ज़रूरी हो। कुंजी ऊपर दी गई याद रखने की सेटिंग के अनुसार रखी जाती है।',
+  error_decisionsKey: 'Jev के लिए अपनी OpenRouter API कुंजी डालें।',
+  error_decisionsKeyRejected:
+    'OpenRouter ने Jev से निर्णय लेने के लिए कुंजी अस्वीकार कर दी। AI सेटिंग में कुंजी जाँचें।',
 } satisfies AiPanelStrings

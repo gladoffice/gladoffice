@@ -72,12 +72,12 @@ describe('runtimePreamble', () => {
 })
 
 describe('AgentLoop', () => {
-  it('tells the model the current date at the top of the system prompt', async () => {
+  it('tells the model the current date at the end of the system prompt', async () => {
     const transport = scriptedTransport([(cb) => cb.onDone()])
     const loop = new AgentLoop({ transport, skill: makeSkill(), systemSuffix: () => '\nSUFFIX' })
     loop.run('q')
     await flush()
-    expect(transport.requests[0].system).toBe(runtimePreamble() + 'system\nSUFFIX')
+    expect(transport.requests[0].system).toBe('system\nSUFFIX\n\n' + runtimePreamble().trim())
   })
 
   it('runs a plain-text turn to completion', async () => {

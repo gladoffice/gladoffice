@@ -48,4 +48,15 @@ export default {
   error_https: 'Свои конечные точки должны использовать HTTPS (или HTTP на localhost).',
   error_endpointParts:
     'Конечная точка не может содержать учётные данные, параметры запроса или фрагмент.',
+  decisionsTitle: 'Решения',
+  decisionsNote:
+    'Некоторые шаги требуют выбора, а не написания текста, например выбор подходящего макета. Их выполняет ваша модель чата, если вы не выберете Jev — модель принятия решений через OpenRouter.',
+  decisionsChatModel: 'Использовать модель чата',
+  decisionsJev: 'Jev через OpenRouter',
+  openRouterKey: 'API-ключ OpenRouter',
+  help_jev:
+    'Тогда запросы на принятие решений отправляются на openrouter.ai с этим ключом, только когда шаг требует решения. Ключ сохраняется согласно настройке «Запомнить мой ключ» выше.',
+  error_decisionsKey: 'Введите свой API-ключ OpenRouter для Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter отклонил ключ для принятия решений с Jev. Проверьте ключ в настройках ИИ.',
 } satisfies AiPanelStrings

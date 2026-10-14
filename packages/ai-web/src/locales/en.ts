@@ -45,6 +45,17 @@ export const en = {
     'For local HTTP endpoints, use http://localhost or http://127.0.0.1. IPv6 HTTP is blocked by the browser security policy.',
   error_https: 'Custom endpoints must use HTTPS (or HTTP on localhost).',
   error_endpointParts: 'The endpoint cannot contain credentials, query parameters, or a fragment.',
+  decisionsTitle: 'Decisions',
+  decisionsNote:
+    'Some steps choose rather than write, such as which layout fits. Your chat model answers them unless you choose Jev, a decision model, through OpenRouter.',
+  decisionsChatModel: 'Use the chat model',
+  decisionsJev: 'Jev through OpenRouter',
+  openRouterKey: 'OpenRouter API key',
+  help_jev:
+    'Decisions then go to openrouter.ai with this key, only when a step needs one. The key follows the Remember setting above.',
+  error_decisionsKey: 'Enter your OpenRouter API key for Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter rejected the key for Jev decisions. Check the key in AI settings.',
 }
 
 export type AiPanelKey = keyof typeof en

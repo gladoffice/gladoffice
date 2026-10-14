@@ -48,4 +48,15 @@ export default {
   error_https: 'Los endpoints personalizados deben usar HTTPS (o HTTP en localhost).',
   error_endpointParts:
     'El endpoint no puede contener credenciales, parámetros de consulta ni un fragmento.',
+  decisionsTitle: 'Decisiones',
+  decisionsNote:
+    'Algunos pasos consisten en elegir en vez de escribir, por ejemplo, qué diseño encaja mejor. Tu modelo de chat se encarga de ellos, salvo que elijas Jev, un modelo de decisiones, a través de OpenRouter.',
+  decisionsChatModel: 'Usar el modelo de chat',
+  decisionsJev: 'Jev a través de OpenRouter',
+  openRouterKey: 'Clave de API de OpenRouter',
+  help_jev:
+    'Las solicitudes de decisión se envían entonces a openrouter.ai con esta clave, solo cuando un paso necesita una decisión. La opción de recordar la clave indicada arriba también se aplica a esta clave.',
+  error_decisionsKey: 'Introduce tu clave de API de OpenRouter para Jev.',
+  error_decisionsKeyRejected:
+    'OpenRouter rechazó la clave para las decisiones de Jev. Revisa la clave en los ajustes de IA.',
 } satisfies AiPanelStrings
