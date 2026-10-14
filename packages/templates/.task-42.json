@@ -11,11 +11,24 @@
       "width": 1254,
       "height": 1254,
       "bytes": 339266
+    },
+    "local1000-20856-night-mousse.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original square screenprinted culinary illustration for a Brazilian passionfruit mousse recipe poster, in a São Paulo late-night confectionery mood. Extreme close-up three-quarter view of one elegant glass coupe of pale yellow mousse topped with golden passionfruit pulp and dark seeds, a cut purple passionfruit and a small spoon alongside. Behind it, a cropped angular city building and abstract pink-orange tubing from an unlettered neon storefront, clear recognizable physical tubing with no glyphs. Flat apricot orange #F18A43 is the dominant background, aubergine #2B1533 shadows, chalk pink #F9BED3 and warm yellow #F5CF63 highlights. Bold textured screenprint with small fine halftone areas, dark crisp contour. Object centered with 12 percent outer breathing room. Night reflected in the glass, inviting and vibrant, no photographic effect. No words, numbers, letters, brands, logos, people or readable signage.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 379400
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "card-juneteenth-freedom-adinkra": "card-local1000-juneteenth-freedom-adinkra-g20843"
+      "card-juneteenth-freedom-adinkra": "card-local1000-juneteenth-freedom-adinkra-g20843",
+      "poster-recipe-scandinavian-calm-g509": "poster-local1000-recipe-scandinavian-calm-g20856"
     }
   }
 }
