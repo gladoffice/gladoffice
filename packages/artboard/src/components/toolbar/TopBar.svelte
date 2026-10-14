@@ -2,6 +2,7 @@
 <script lang="ts">
   import { ChevronDown, Command, Download, Play, Presentation, Redo2, Undo2 } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
+  import { platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -103,7 +104,7 @@
       <kbd
         class="hidden rounded border border-ink-200 px-1 text-[10px] font-semibold text-ink-400 xl:inline"
       >
-        Ctrl K
+        {platformShortcuts('⌘K', locale.current)}
       </kbd>
     </button>
 

@@ -8,12 +8,12 @@
  * of them is described here once, so the Keyboard Shortcuts sheet, and the test
  * that guards it against drift, read from one place.
  *
- * Chords are written in Mac notation and rewritten to Ctrl/Alt/Shift form on
+ * Chords are written in Mac notation and displayed with localized key names on
  * Windows/Linux, exactly like the ribbon's screen tips. `win` is only set where
  * the two platforms genuinely use different keys (macOS eats ⌘H / ⌘M / ⌘Q for
  * Hide / Minimize / Quit, and Word itself differs on a few chords).
  */
-import { macShortcutsToWin, platformShortcuts } from '@gladoffice/i18n'
+import { macShortcutsToWin, platformShortcuts, type Lang } from '@gladoffice/i18n'
 import type { StringKey } from '@gladoffice/docs-core/i18n/locale'
 
 export type ShortcutGroupId = 'file' | 'edit' | 'text' | 'para' | 'insert' | 'review' | 'view'
@@ -186,11 +186,11 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   },
 ]
 
-/** platformShortcuts is the identity on macOS and rewrites the notation elsewhere */
+/** Mac modifier glyphs survive platformShortcuts on macOS. */
 const IS_MAC = platformShortcuts('⌘') === '⌘'
 
 /** the chord as this platform's user sees it */
-export function shortcutKeys(def: ShortcutDef, isMac = IS_MAC): string {
+export function shortcutKeys(def: ShortcutDef, isMac = IS_MAC, lang: Lang = 'en'): string {
   if (isMac) return def.keys
-  return def.win ?? macShortcutsToWin(def.keys)
+  return macShortcutsToWin(def.win ?? def.keys, lang)
 }

@@ -54,5 +54,5 @@ export const isSheetsKey = (key: string): key is StringKey => key in englishStri
 /** A label in a loaded language; English while a language has not loaded. */
 export function translateSheets(lang: Lang, key: StringKey, params?: Params): string {
   const text = loaded[lang]?.[key] ?? englishStrings[key] ?? String(key)
-  return format(platformShortcuts(text), params)
+  return format(platformShortcuts(text, lang), params)
 }

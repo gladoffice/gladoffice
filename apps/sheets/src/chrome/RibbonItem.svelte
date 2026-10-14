@@ -113,7 +113,7 @@
     <button
       class="styles-row as-button"
       data-tip={text(item.tip)}
-      data-tip-kbd={item.kbd ? platformShortcuts(item.kbd) : undefined}
+      data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
       onclick={(event) => run(item.command, event)}
     >
       <Glyph symbol={item.glyph} />{text(item.label)}{#if item.caret}{@html ICONS.caret}{/if}
@@ -138,7 +138,7 @@
       class:labeled={item.labeled}
       class:is-active={item.active?.(c) === true}
       data-tip={text(item.tip ?? item.label)}
-      data-tip-kbd={item.kbd ? platformShortcuts(item.kbd) : undefined}
+      data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
       aria-label={item.named ? text(item.label) : undefined}
       aria-pressed={item.active ? item.active(c) : undefined}
       onclick={(event) => run(item.command, event)}

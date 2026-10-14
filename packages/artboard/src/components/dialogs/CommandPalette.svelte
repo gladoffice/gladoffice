@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { Search } from 'lucide'
-  import { t } from '../../i18n'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import { t, locale } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
   import { ui } from '../uiState.svelte'
   import { buildCommands, matchCommand, type Command } from './commands'
@@ -86,7 +87,7 @@
             <kbd
               class="rounded border border-ink-200 bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-ink-500"
             >
-              {c.shortcut}
+              {platformShortcuts(c.shortcut, locale.current)}
             </kbd>
           {/if}
         </button>

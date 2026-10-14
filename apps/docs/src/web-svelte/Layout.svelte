@@ -361,7 +361,8 @@
           disabled={!menuEnabled}
           class:active={activePaper === paper.key}
           onclick={() => setPaper(paper.w, paper.h)}
-          ><b>{paper.name}</b><span>{paperSizeCaption(paper.w, paper.h, measure.format)}</span
+          ><b>{paper.key === 'letter' ? t('ribbonPaperLetter') : paper.name}</b><span
+            >{paperSizeCaption(paper.w, paper.h, measure.format)}</span
           ></button
         >{/each}
       <button disabled={!menuEnabled} onclick={() => showDialog('paper')}

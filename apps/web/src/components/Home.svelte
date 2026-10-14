@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { htmlLang } from '@gladoffice/i18n'
+  import { htmlLang, platformShortcuts } from '@gladoffice/i18n'
   import type { OfficeFile } from '@gladoffice/platform'
   import { homeCategories, kindForFile, formatBytes } from '../file-kind'
   import { fileTile, icon } from '../icons'
@@ -24,9 +24,13 @@
 
   const platformName = (navigator as Navigator & { userAgentData?: { platform?: string } })
     .userAgentData?.platform
-  const openShortcut = /Mac|iPhone|iPad|iPod/.test(platformName || navigator.platform)
-    ? '⌘ O'
-    : 'Ctrl+O'
+  const openShortcut = $derived(
+    platformShortcuts(
+      '⌘O',
+      currentLang(),
+      /Mac|iPhone|iPad|iPod/.test(platformName || navigator.platform),
+    ),
+  )
 
   let query = $state('')
   const filtered = $derived(

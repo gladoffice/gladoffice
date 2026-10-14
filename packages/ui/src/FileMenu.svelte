@@ -3,7 +3,7 @@
 <script lang="ts" module>
   export interface FileMenuItem {
     label: string
-    /** Mac notation (⌘O, ⇧⌘S); shown as Ctrl+O / Ctrl+Shift+S elsewhere. */
+    /** Mac notation (⌘O, ⇧⌘S); displayed with localized key names elsewhere. */
     shortcut?: string
     disabled?: boolean
     separatorBefore?: boolean
@@ -103,7 +103,7 @@
           <span>{item.label}</span>
           {#if item.shortcut}
             <span class="gladoffice-file-menu-key file-menu-key"
-              >{platformShortcuts(item.shortcut)}</span
+              >{platformShortcuts(item.shortcut, isLang(lang) ? lang : 'en')}</span
             >
           {/if}
         </button>

@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { KEY_NAMES, type KeyNames } from './key-names'
+
 export type Lang =
   | 'zh'
   | 'en'
@@ -113,37 +117,63 @@ export function htmlDir(lang: string | undefined | null): 'rtl' | 'ltr' {
 
 // ---- platform-native shortcut hints ----
 // Dictionaries write shortcut hints in Mac notation (⌘S, ⇧⌘Z, ⌘+Click); on
-// Windows/Linux every translated string is rewritten to Ctrl/Alt/Shift form.
+// Windows/Linux every translated string uses the UI language's Office key names.
 
-const MAC_KEY_NAMES: Record<string, string> = {
+const MAC_KEY_NAMES: Record<string, keyof KeyNames> = {
   '⌫': 'Backspace',
   '⌦': 'Delete',
   '⏎': 'Enter',
   '↩': 'Enter',
   '␣': 'Space',
+  '⎋': 'Esc',
 }
 
-const HAS_MAC_SYMBOL = /[⌘⌃⌥⇧⌫⌦⏎↩␣]/
-const CHORD = /([⌘⌃⌥⇧]+)(F\d{1,2}|[A-Za-z0-9±=`'\\,./;[\]\-←↑→↓⌫⌦⏎↩␣]|\+)?/g
+const NAMED_KEYS = Object.keys(KEY_NAMES.en).join('|') + '|Escape|Return|Del'
+const CHORD = new RegExp(
+  `([⌘⌃⌥⇧]+)(${NAMED_KEYS}|F\\d{1,2}|[A-Za-z0-9±=\u0060'\\\\,./;[\\]\\-←↑→↓⌫⌦⏎↩␣⎋]|\\+)?`,
+  'g',
+)
+const CHORD_NAME = new RegExp(
+  `(?<![\\p{L}\\p{N}_])(${NAMED_KEYS})(?=\\s*\\+)|(?<=\\+)(\\s*(?:${NAMED_KEYS}))(?![A-Za-z])`,
+  'gu',
+)
+const KEY_ALIASES: Record<string, keyof KeyNames> = {
+  Escape: 'Esc',
+  Return: 'Enter',
+  Del: 'Delete',
+}
 
-function chordToWin(mods: string, key: string | undefined): string {
+function keyName(key: string, lang: Lang): string {
+  const names: Record<string, string> = KEY_NAMES[lang]
+  return names[KEY_ALIASES[key] ?? key] ?? key
+}
+
+/** Only explicit chords and whole key labels are rewritten, never ordinary prose. */
+function localizeKeyNames(text: string, lang: Lang): string {
+  return text
+    .replace(CHORD_NAME, (match) => match.replace(/\S+/, (key) => keyName(key, lang)))
+    .split(' / ')
+    .map((part) => keyName(part, lang))
+    .join(' / ')
+}
+
+function chordToWin(mods: string, key: string | undefined, lang: Lang): string {
   const parts: string[] = []
-  if (mods.includes('⌘') || mods.includes('⌃')) parts.push('Ctrl')
-  if (mods.includes('⌥')) parts.push('Alt')
-  if (mods.includes('⇧')) parts.push('Shift')
-  if (key) parts.push(MAC_KEY_NAMES[key] ?? key)
+  if (mods.includes('⌘') || mods.includes('⌃')) parts.push(KEY_NAMES[lang].Ctrl)
+  if (mods.includes('⌥')) parts.push(KEY_NAMES[lang].Alt)
+  if (mods.includes('⇧')) parts.push(KEY_NAMES[lang].Shift)
+  if (key) parts.push(keyName(MAC_KEY_NAMES[key] ?? key, lang))
   return parts.join('+')
 }
 
 /** rewrite Mac shortcut notation in a UI string to Windows/Linux form (pure) */
-export function macShortcutsToWin(text: string): string {
-  if (!HAS_MAC_SYMBOL.test(text)) return text
-  return text
+export function macShortcutsToWin(text: string, lang: Lang = 'en'): string {
+  return localizeKeyNames(text, lang)
     .replace(/⌘\/(?=\p{L}{2})/gu, '') // "⌘/Ctrl+Enter" dual-platform listings: keep the Ctrl side
     .replace(CHORD, (_m, mods: string, key: string | undefined) =>
-      key === '+' ? `${chordToWin(mods, undefined)}+` : chordToWin(mods, key),
+      key === '+' ? `${chordToWin(mods, undefined, lang)}+` : chordToWin(mods, key, lang),
     )
-    .replace(/[⌫⌦⏎↩␣]/g, (glyph) => MAC_KEY_NAMES[glyph] ?? glyph)
+    .replace(/[⌫⌦⏎↩␣⎋]/g, (glyph) => KEY_NAMES[lang][MAC_KEY_NAMES[glyph]!])
 }
 
 const IS_MAC = (() => {
@@ -155,10 +185,10 @@ const IS_MAC = (() => {
   return g.process?.platform === 'darwin'
 })()
 
-/** platform-aware shortcut display: identity on macOS */
-export const platformShortcuts: (text: string) => string = IS_MAC
-  ? (text) => text
-  : macShortcutsToWin
+/** Platform-aware shortcut display; macOS keeps its modifier glyphs. */
+export function platformShortcuts(text: string, lang: Lang = 'en', isMac = IS_MAC): string {
+  return isMac ? localizeKeyNames(text, lang) : macShortcutsToWin(text, lang)
+}
 
 export type Params = Record<string, string | number>
 
@@ -219,7 +249,7 @@ export function createI18n<D extends Record<string, string>>(dicts: LangDicts<D>
     // predates a new key) must degrade to the zh string or the key itself
     // instead of throwing inside format()
     const text = dicts[lang]?.[key] ?? dicts.zh[key] ?? String(key)
-    return format(platformShortcuts(text), params)
+    return format(platformShortcuts(text, lang), params)
   }
 }
 

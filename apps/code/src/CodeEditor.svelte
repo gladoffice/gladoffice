@@ -21,7 +21,7 @@
   import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language'
   import { closeBrackets, closeBracketsKeymap } from '@codemirror/autocomplete'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
-  import { platformShortcuts } from '@gladoffice/i18n'
+  import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import type { TextEncodingName } from '@gladoffice/platform'
   import { loadSyntax, syntaxFor, syntaxNames, type Syntax } from './languages'
   import { diagramBlocks, diagramDrawer, type Diagrams } from './diagrams'
@@ -314,7 +314,7 @@
       <button
         type="button"
         class="code-tool"
-        title={`${t('find')} (${platformShortcuts('⌘F')})`}
+        title={`${t('find')} (${platformShortcuts('⌘F', normalizeLang(lang))})`}
         onclick={find}
       >
         <svg viewBox="0 0 16 16" aria-hidden="true"

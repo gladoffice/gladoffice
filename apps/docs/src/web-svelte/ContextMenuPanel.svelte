@@ -349,7 +349,8 @@
           /></svg
         ></span
       >{/if}
-    {#if item.shortcut}<span class="ctx-key">{platformShortcuts(item.shortcut)}</span>{/if}
+    {#if item.shortcut}<span class="ctx-key">{platformShortcuts(item.shortcut, props.lang)}</span
+      >{/if}
     {#if item.children}<span
         class="ctx-arrow"
         style:margin-left="0"

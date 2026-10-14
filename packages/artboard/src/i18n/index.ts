@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Derived from artboard (same author): dictionaries per language, loaded on demand.
-import { format, isLang, normalizeLang, type Lang, type Params } from '@gladoffice/i18n'
+import {
+  format,
+  isLang,
+  normalizeLang,
+  platformShortcuts,
+  type Lang,
+  type Params,
+} from '@gladoffice/i18n'
 import { en, type MessageKey } from './en'
 import { locale } from './locale.svelte'
 
@@ -41,7 +48,10 @@ export async function setLang(lang: string): Promise<void> {
  * Svelte tracks it (markup, `$derived`), a plain lookup elsewhere (toasts, handlers).
  */
 export function t(source: string, params?: Params): string {
-  return format(tables[locale.current]?.[source as MessageKey] ?? source, params)
+  return format(
+    platformShortcuts(tables[locale.current]?.[source as MessageKey] ?? source, locale.current),
+    params,
+  )
 }
 
 /** Stored names are document content; callers identify built-in UI names explicitly. */

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte'
-  import { format, htmlDir } from '@gladoffice/i18n'
+  import { format, htmlDir, normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import {
     agentPanelBusy,
     agentPanelErrorKey,
@@ -86,7 +86,8 @@
       snapshot.session.text &&
       !(lastMessage?.role === 'assistant' && lastMessage.text === snapshot.session.text),
   )
-  const t = (key: AgentPanelKey, values?: Record<string, string>) => format(strings[key], values)
+  const t = (key: AgentPanelKey, values?: Record<string, string>) =>
+    format(platformShortcuts(strings[key], normalizeLang(lang)), values)
 
   const tq = (key: AgentPanelQueueKey, values?: Record<string, string>) =>
     format(queueStrings[key], values)
