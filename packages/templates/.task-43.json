@@ -12,11 +12,25 @@
       "width": 390,
       "height": 1400,
       "bytes": 59321
+    },
+    "local1000-20973-zellige-field.svg": {
+      "kind": "pattern",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20973-zellige-field.svg",
+      "description": "Original Moroccan eightfold interlaced tile field with oversized cropped rosettes in cobalt turquoise and ochre.",
+      "width": 1123,
+      "height": 794,
+      "bytes": 27682
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "invitation-wedding-editorial-magazine-g639": "invitation-local1000-wedding-editorial-magazine-g20957"
+      "invitation-wedding-editorial-magazine-g639": "invitation-local1000-wedding-editorial-magazine-g20957",
+      "certificate-morocco-zellige-calligraphy-art": "certificate-local1000-morocco-zellige-calligraphy-art-g20973"
     }
   }
 }
