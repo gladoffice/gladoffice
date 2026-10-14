@@ -213,7 +213,10 @@ for it; otherwise in the template's own language.
   is, and so does a translation that came out the same as the source (a brand name).
   `{{placeholders}}` stay verbatim. `fonts` and `sizes` are optional and follow the
   rules below; `fonts` and `sizes` are written by the tool, never by a translator.
-- **zh-TW** is generated, not stored, with OpenCC (`opencc-js` 1.4.2, `cn` → `twp`):
+- **zh-TW** is generated, not stored, with the interface's converter (`tools/zh-tw.mjs`:
+  OpenCC `cn` → `twp` and its Taiwan overrides, so “” becomes 「」; docs/spec/i18n.md).
+  Acceptance: `zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet
+words`.
   - A template with a `zh` translation: its texts converted, its `sizes` kept, each
     family that lacks Traditional glyphs replaced (Fonts, below).
   - A template written in Simplified Chinese: its own texts converted where OpenCC
@@ -276,7 +279,19 @@ items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`
     of the box in the target language (its width over the script's average advance,
     times `lines`). `--batch k/N` takes every N-th template of the sorted ids from the
     k-th on, so N translators can each take one batch.
-  - Translators (Sonnet subagents, AGENTS.md) add `translation` to every item.
+  - Translators (Codex `gpt-6.1-sol` at xhigh, AGENTS.md) add `translation` to every item.
+  - A zh translation that keeps a name, address or handle in its own letters stores the
+    original text, punctuation and spacing included (no Chinese commas inside Latin
+    text). Acceptance: `a name or address kept in a zh translation keeps its original
+punctuation`.
+  - A zh item the check flags as having no Chinese (a romanized name, a reformatted
+    date) goes back to the translator, who either translates it or confirms it with
+    `"confirmed": true` on the job item; a confirmed item skips that check and the kana/hangul check (a Korean or Japanese
+    lesson keeps its letters), nothing else.
+  - A text that no hosted font draws in full once translated (Chinese mixed with Arabic,
+    Thai or Devanagari kept from the source) is not stored: that box shows the
+    original. Acceptance: `a text no hosted font can draw in the target language shows
+the original`.
   - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
     the target script present) and writes the translation files with their `fonts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page

@@ -40,6 +40,9 @@ import {
   makeJob,
   polish,
   overflowOf,
+  keptOriginal,
+  smallerSize,
+  translationFromJob,
 } from '../tools/translations.mjs'
 import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
 
@@ -199,6 +202,12 @@ describe('zh-TW', () => {
     expect(tw.fonts).toEqual({ 'p1/t1': 'Noto Sans TC', 'p1/t3': 'LXGW WenKai TC' })
     expect(tw.sizes).toEqual({ 'p1/t1': 36 })
     expect(tw.name).toBe('春季集市')
+  })
+
+  it('zh-TW uses the interface converter: Taiwan corner quotes and spreadsheet words', async () => {
+    const { toTw } = await chineseConverters()
+    expect(toTw('点击“保存”')).toBe('點選「儲存」')
+    expect(toTw('选中单元格')).toBe('選取儲存格')
   })
 
   it('gives every Chinese text of a Simplified template a Traditional family', async () => {
@@ -382,6 +391,59 @@ describe('the translations tool', () => {
     expect(overflowOf({ ...fits, contentH: 80 }, { ...fits, contentH: 79 }, 20)).toBeNull()
   })
 
+  it('shrinks a size one step at a time and stops at 70%, small sizes too', () => {
+    expect(smallerSize(20, 20)).toBe(18.5)
+    expect(smallerSize(20, 18.5)).toBe(17)
+    expect(smallerSize(20, 14)).toBeUndefined()
+    // half-point rounding keeps 6 × 92.5% at 6: the next step that is smaller is taken
+    expect(smallerSize(6, 6)).toBe(5.5)
+    expect(smallerSize(6, 4.5)).toBeUndefined()
+    const steps = [4]
+    while (steps.length < 10) {
+      const next = smallerSize(4, steps.at(-1)!)
+      if (next === undefined) break
+      steps.push(next)
+    }
+    expect(steps).toEqual([4, 3.5, 3])
+  })
+
+  it('a text no hosted font can draw in the target language shows the original', () => {
+    const t = fixture()
+    const job = {
+      id: t.id,
+      targetLang: 'zh',
+      items: [
+        { key: 'p1/t1', text: 'Spring Fair', translation: '春季集市' },
+        { key: 'p1/t3', text: 'ॐ Open daily', translation: 'ॐ 每日开放' },
+      ],
+    }
+    const { problems, translation } = translationFromJob(job, t, families)
+    expect(problems).toEqual([])
+    expect(Object.keys(translation.texts)).toEqual(['p1/t1'])
+    expect(translation.fonts?.['p1/t3']).toBeUndefined()
+  })
+
+  it('a name or address kept in a zh translation keeps its original punctuation', () => {
+    const kept = (text: string, translation: string) =>
+      keptOriginal({ key: 'k', text, translation }, 'zh')
+    expect(kept('8 rue des Lilas, Lyon', '8 rue des Lilas，Lyon')).toBe('8 rue des Lilas, Lyon')
+    expect(kept('Python, TypeScript, Go', 'Python、TypeScript、Go')).toBe('Python, TypeScript, Go')
+    expect(kept('12 Willow Lane  ·  @studio', '12 Willow Lane·@studio')).toBe(
+      '12 Willow Lane  ·  @studio',
+    )
+    // a translation that changed the words, or one in Chinese, is kept as written
+    expect(kept('बाघ विद्या\nBagh Vidya', 'Bagh Vidya')).toBe('Bagh Vidya')
+    expect(kept('8 Αυγούστου 2026 · 21:30', '2026/8/8·21:30')).toBe('2026/8/8·21:30')
+    expect(kept('Open daily', '每日开放')).toBe('每日开放')
+    expect(keptOriginal({ key: 'k', text: 'A, B', translation: 'A，B' }, 'fr')).toBe('A，B')
+    expect(
+      itemProblems(
+        { key: 'k', text: 'Westgate Car Park, 1970', translation: 'Westgate Car Park，1970' },
+        'zh',
+      ),
+    ).toEqual([])
+  })
+
   it('checks placeholders and the target script', () => {
     const item = { key: 'k', text: 'Hello and welcome, {{name}}' }
     expect(itemProblems({ ...item, translation: 'Bonjour' }, 'fr')).toEqual([
@@ -396,6 +458,32 @@ describe('the translations tool', () => {
     expect(itemProblems({ key: 'n', text: '김도현', translation: 'Kim Do-hyun' }, 'zh')).toEqual([])
     expect(itemProblems({ key: 'n', text: '김도현', translation: '김도현' }, 'fr')).toHaveLength(2)
     expect(itemProblems({ ...item, translation: '你好 {{name}}' }, 'zh')).toEqual([])
+    // a Greek word or symbol (a classics class, an axis named λ) may stay in en and fr
+    expect(itemProblems({ key: 'g', text: 'λόγος', translation: 'λόγος' }, 'fr')).toEqual([])
+    expect(itemProblems({ key: 'g', text: '波長', translation: 'λ' }, 'en')).toEqual([])
+    // a handle, domain or address is an identifier and stays as it is
+    expect(itemProblems({ key: 'h', text: 'ثهب.الخليج', translation: 'ثهب.الخليج' }, 'en')).toEqual(
+      [],
+    )
+    expect(itemProblems({ key: 'h', text: '@茶屋.jp', translation: '@茶屋.jp' }, 'fr')).toEqual([])
+    // a reviewer confirmed that this text rightly has no Chinese (a romanized name, a date)
+    const confirmed = {
+      key: 'c',
+      text: 'Medova Kvitka / Honey Flower',
+      translation: 'Medova Kvitka',
+    }
+    expect(itemProblems(confirmed, 'zh')).toHaveLength(1)
+    expect(itemProblems({ ...confirmed, confirmed: true }, 'zh')).toEqual([])
+    // a Korean-alphabet lesson keeps its hangul once confirmed
+    const lesson = {
+      key: 'l',
+      text: 'ㄱ (기역): 가, 구, 기',
+      translation: 'ㄱ（giyeok）例字：가、구、기',
+    }
+    expect(itemProblems(lesson, 'zh')).toHaveLength(1)
+    expect(itemProblems({ ...lesson, confirmed: true }, 'zh')).toEqual([])
+    const sentence = 'Καλώς ήρθατε στο εργαστήριο μας'
+    expect(itemProblems({ key: 'g', text: sentence, translation: sentence }, 'fr')).toHaveLength(1)
   })
 })
 

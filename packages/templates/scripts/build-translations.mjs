@@ -53,12 +53,17 @@ export function translatedIds(lang, root = TEMPLATES_ROOT) {
 }
 
 let converters = null
-/** OpenCC converters, loaded once: `toTw` (cn → twp, the generated text) and two character-level ones. */
+/**
+ * Converters, loaded once: `toTw` makes the generated text with the interface's own
+ * converter (tools/zh-tw.mjs: OpenCC s2twp and its Taiwan overrides), and two
+ * character-level OpenCC ones.
+ */
 export async function chineseConverters() {
   if (!converters) {
     const OpenCC = await import('opencc-js')
+    const { toTraditional } = await import('../../../tools/zh-tw.mjs')
     converters = {
-      toTw: OpenCC.Converter({ from: 'cn', to: 'twp' }),
+      toTw: (text) => toTraditional(text, 'packages/templates/translations/zh'),
       cnToTw: OpenCC.Converter({ from: 'cn', to: 'tw' }),
       twToCn: OpenCC.Converter({ from: 'tw', to: 'cn' }),
     }

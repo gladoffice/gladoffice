@@ -35,6 +35,7 @@ import {
   applyTranslation,
   fontsFor,
   hasLanguage,
+  needsFont,
   placeholders,
   scaledSize,
   textElements,
@@ -161,27 +162,54 @@ export function extract({ ids, lang, out, all = false, root = TEMPLATES_ROOT }) 
 const HAN = /\p{Script=Han}/u
 const KANA_HANGUL = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const LATIN = /\p{Script=Latin}/u
+const GREEK_ONLY = /^[\p{Script=Greek}\P{L}]+$/u
+
+const letters = (text) => text.toLowerCase().replace(/[^\p{L}]/gu, '')
+
+/**
+ * The text to store for a zh item: a name, address or handle kept in its own letters
+ * keeps its original punctuation and spacing too (no Chinese commas or dropped spaces
+ * inside Latin text); anything else is the translation as written.
+ */
+export function keptOriginal(item, lang) {
+  const t = item.translation
+  if (lang !== 'zh' || typeof t !== 'string' || HAN.test(t)) return t
+  const own = letters(t)
+  return own && own === letters(item.text) ? item.text : t
+}
 
 /** What is wrong with one translated item (empty when nothing). */
 export function itemProblems(item, lang) {
   const out = []
   if (typeof item.translation !== 'string' || !item.translation.trim())
     return [`${item.key}: no translation`]
-  const t = item.translation
+  const t = keptOriginal(item, lang)
   if (placeholders(t).join() !== placeholders(item.text).join())
     out.push(`${item.key}: placeholders differ from the source`)
   // a sentence left untranslated (a name or a short brand line may stay in Latin letters)
   const words = item.text.trim().split(/\s+/).length
-  if (lang === 'zh' && !HAN.test(t) && hasLanguage(item.text) && words > 3 && t !== item.text)
+  if (
+    lang === 'zh' &&
+    !item.confirmed &&
+    !HAN.test(t) &&
+    hasLanguage(item.text) &&
+    words > 3 &&
+    t !== item.text
+  )
     out.push(`${item.key}: no Chinese in the zh translation`)
+  // a handle, domain or e-mail address kept as it is
+  const identifier = t === item.text && !/\s/.test(t) && /[.@]/.test(t)
+  if (identifier) return out
   if (
     (lang === 'en' || lang === 'fr') &&
     (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text)))
   )
     out.push(`${item.key}: CJK characters in the ${lang} translation`)
-  if (lang === 'zh' && KANA_HANGUL.test(t))
+  if (lang === 'zh' && !item.confirmed && KANA_HANGUL.test(t))
     out.push(`${item.key}: Japanese kana or Korean hangul in the zh translation`)
-  if ((lang === 'en' || lang === 'fr') && !LATIN.test(t) && /\p{L}/u.test(t))
+  // a short Greek word or symbol (a classics class, an axis named λ) may stay
+  const greek = GREEK_ONLY.test(t) && t.trim().split(/\s+/).length <= 3
+  if ((lang === 'en' || lang === 'fr') && !LATIN.test(t) && /\p{L}/u.test(t) && !greek)
     out.push(`${item.key}: no Latin letters in the ${lang} translation`)
   return out
 }
@@ -203,13 +231,23 @@ export function translationFromJob(job, template, families, previous = null) {
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
     const value =
-      typeof item.translation === 'string' ? polish(item.translation, job.targetLang) : null
+      typeof item.translation === 'string'
+        ? polish(keptOriginal(item, job.targetLang), job.targetLang)
+        : null
     if (value !== null && value !== item.text) texts[item.key] = value
   }
   if (problems.length) return { problems }
   if (!Object.keys(texts).length) return { problems, translation: null }
-  const translation = { texts }
   const fonts = fontsFor(template, texts, job.targetLang, families)
+  // a text no hosted font draws in full (CJK mixed with Arabic, Thai…) shows the original
+  const own = new Map(textElements(template).map(({ key, el }) => [key, el.fontFamily]))
+  for (const [key, value] of Object.entries(texts))
+    if (needsFont(fonts[key] ?? own.get(key), value, job.targetLang, families)) {
+      delete texts[key]
+      delete fonts[key]
+    }
+  if (!Object.keys(texts).length) return { problems, translation: null }
+  const translation = { texts }
   if (Object.keys(fonts).length) translation.fonts = fonts
   const sizes = {}
   for (const [key, size] of Object.entries(previous?.sizes ?? {}))
@@ -323,6 +361,17 @@ export function overflowOf(m, original, fontSize) {
  * text; with `fixSizes`, steps overflowing texts down (PowerPoint's steps, ≥ 70%).
  * Returns { translation, items: [{ key, problem, size? }] } (problems that remain).
  */
+/**
+ * The next size down from `current` for text sized `own`: the first shrink step whose
+ * half-point size is smaller (rounding can keep a small size where it was), none
+ * below 70%.
+ */
+export function smallerSize(own, current) {
+  return SHRINK_STEPS.filter((s) => s >= MIN_SCALE)
+    .map((s) => scaledSize(own, s))
+    .find((size) => size < current)
+}
+
 async function checkTemplate(page, template, translation, lang, { fixSizes, shots, inline }) {
   const sizes = { ...(translation.sizes ?? {}) }
   const byKey = new Map(textElements(template).map((t) => [t.key, t]))
@@ -363,10 +412,9 @@ async function checkTemplate(page, template, translation, lang, { fixSizes, shot
       let stepped = false
       for (const key of over.keys()) {
         const own = byKey.get(key).el.fontSize
-        const scale = (sizes[key] ?? own) / own
-        const next = SHRINK_STEPS.find((s) => s < scale - 0.02 && s >= MIN_SCALE)
+        const next = smallerSize(own, sizes[key] ?? own)
         if (next === undefined) continue
-        sizes[key] = scaledSize(own, next)
+        sizes[key] = next
         stepped = true
       }
       if (!stepped) break
