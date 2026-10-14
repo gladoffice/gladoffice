@@ -18,6 +18,10 @@ describe('interface language', () => {
     expect(browserLanguage(['en-GB', 'fr-FR'])).toBe('en')
   })
 
+  it('the language menu starts with English, French and Chinese', () => {
+    expect(LANGS.slice(0, 8)).toEqual(['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko'])
+  })
+
   it('names every language in its own script', () => {
     expect(Object.keys(nativeLanguageNames).sort()).toEqual([...LANGS].sort())
   })

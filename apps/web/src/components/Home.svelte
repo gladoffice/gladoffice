@@ -58,10 +58,7 @@
       ></button
     >
   </div>
-  <section class="create-section" aria-labelledby="new-heading">
-    <div class="section-heading">
-      <h2 id="new-heading">{t('startNew')}</h2>
-    </div>
+  <section class="create-section" aria-label={t('startNew')}>
     <div class="create-grid">
       {#each homeCategories as category (category.id)}
         {@const { id, kind } = category}

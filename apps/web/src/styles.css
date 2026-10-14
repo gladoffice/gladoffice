@@ -437,15 +437,14 @@ input:focus-visible {
   --home-gutter: 54px;
   height: 100%;
   overflow: auto;
-  /* Content keeps to a centred column; the create cards and the template rows span
-     the whole panel, inside the same gutter. */
-  --home-columns:
+  /* Content keeps to a centred column; the create cards and the templates span the
+     whole panel, inside the same gutter. */
+  display: grid;
+  grid-template-columns:
     [full-start] minmax(var(--home-gutter), 1fr)
     [content-start] minmax(0, 1372px)
     [content-end] minmax(var(--home-gutter), 1fr)
     [full-end];
-  display: grid;
-  grid-template-columns: var(--home-columns);
   align-content: start;
   padding: 36px 0 24px;
 }
@@ -455,21 +454,8 @@ input:focus-visible {
 .home-panel > * {
   grid-column: content;
 }
-.home-panel > .create-section,
-.home-panel > .templates-section,
-.templates-section > div > section {
+.home-panel > :is(.create-section, .templates-section) {
   grid-column: full;
-  display: grid;
-  grid-template-columns: var(--home-columns);
-}
-.create-section > *,
-.templates-section > div > section > * {
-  grid-column: content;
-}
-.create-section > .create-grid,
-.templates-section > div > section > :is(.strip-chips, .strip-row) {
-  grid-column: full;
-  margin-inline: 0;
   padding-inline: var(--home-gutter);
 }
 .home-heading {

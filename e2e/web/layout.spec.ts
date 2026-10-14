@@ -59,19 +59,24 @@ test.describe('Home on a desktop', () => {
     await page.setViewportSize({ width: 2560, height: 1300 })
     await fallbackFileApis(page)
     await page.goto('/')
-    await expect(page.locator('.strip-row [data-strip-row]')).toBeVisible()
-    const box = async (selector: string) => (await page.locator(selector).boundingBox())!
+    await expect(page.locator('.templates-section [data-strip-row]')).toBeVisible()
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!
     const panel = await box('.home-panel')
     const heading = await box('.home-heading')
     // the heading keeps to the centred column…
     expect(heading.width).toBeLessThanOrEqual(1372 + 1)
-    // …while the cards and both template rows reach the gutter on either side
-    for (const selector of ['.create-grid', '.strip-chips', '.strip-row']) {
+    // …while the cards and the whole template strip, its title row too, reach the gutter
+    for (const selector of [
+      '.create-grid',
+      '.templates-section h2',
+      '.templates-section [data-strip-row]',
+    ]) {
       const row = await box(selector)
       expect(row.x, selector).toBeLessThan(heading.x - 300)
-      expect(row.x + row.width, selector).toBeGreaterThan(heading.x + heading.width + 300)
       expect(row.x + row.width, selector).toBeLessThanOrEqual(panel.x + panel.width + 1)
     }
+    const seeAll = await box('.templates-section button:has-text("See all")')
+    expect(seeAll.x + seeAll.width).toBeGreaterThan(heading.x + heading.width + 300)
     const cards = await page
       .locator('.create-card')
       .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().top)))

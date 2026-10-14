@@ -51,8 +51,8 @@ In right-to-left languages the order mirrors.
 ## Home
 
 - **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
-  and the template strip's category chips and card row span the whole panel, inside
-  the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
+  and the whole template strip (its title row, category chips and cards) span the
+  whole panel, inside the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
   heading shows without scrolling. Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
@@ -61,8 +61,8 @@ window` (`e2e/web/layout.spec.ts`).
     no tracking."
   - Note: "Open-source, local (static), optional AI with your own key."
   - An **Open file** button with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
-- **Create.** One compact card per category (icon, name, one-line description), in this
-  order: Document, Spreadsheet, Presentation, PDF, Design, Web & App, Code & Text; seven
+- **Create.** One compact card per category (icon, name, one-line description), with no
+  section heading, in this order: Document, Spreadsheet, Presentation, PDF, Design, Web & App, Code & Text; seven
   across on a desktop.
 - **Templates.** A strip of templates for the current language, with
   category filters. "See all" opens the gallery, which has search, category, orientation

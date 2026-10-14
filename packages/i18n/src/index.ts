@@ -21,28 +21,30 @@ export type Lang =
   | 'zh-TW'
   | 'vi'
 
+// The order of the language menu: English, French and Chinese first (the languages
+// templates are written in), then the most used languages, then the rest.
 export const LANGS: readonly Lang[] = [
-  'zh',
   'en',
-  'ja',
-  'ko',
   'fr',
+  'zh',
+  'zh-TW',
   'de',
   'es',
-  'th',
-  'id',
-  'ru',
-  'ar',
+  'ja',
+  'ko',
   'pt',
   'it',
+  'ru',
+  'ar',
+  'hi',
+  'id',
+  'vi',
+  'th',
+  'nl',
   'pl',
   'cs',
-  'nl',
   'ms',
   'he',
-  'hi',
-  'zh-TW',
-  'vi',
 ]
 
 export function isLang(value: unknown): value is Lang {
