@@ -12,11 +12,25 @@
       "width": 2172,
       "height": 724,
       "bytes": 328834
+    },
+    "local1000-20872-atelier-paper-study.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset type: text-free fashion-zine illustration, landscape 3:2. Subject: a couturier's exploratory study of an elegant sculptural emerald rain-season dress, a small pair of dressmaker shears and curling unmarked measuring ribbon, no human body, no mannequin face. Composition: oversized dress paper silhouette sweeps diagonally from lower left to upper right, close crop, filled frame, no text area needed because title will be outside image. Style: tactile sophisticated hand-cut paper collage and xerox zine print, visibly torn-edge layered folded paper, fine sewing construction marks without numbers or letters, crisp graphic shapes with subtle paper fibres; not photorealistic, not primitive clipart. Lighting/time: soft daylight from atelier window, restrained thin shadows between paper layers. Palette roles: cobalt blue #254cc2, acid lime #d9ec58 for garment facets, warm white #f2f2df paper, midnight blue #182b60 ink. Mood: experimental Bangkok atelier, vivid and assured. No text, lettering, numbers, logos, watermark, labels, frames, real brand, identifiable person, fashion photograph or fake UI.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Text-free cobalt and lime cut-paper dressmaking study with shears, ribbon and pattern sketches.",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 385800
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "banner-feria-andina": "banner-local1000-feria-andina-g20865"
+      "banner-feria-andina": "banner-local1000-feria-andina-g20865",
+      "photo-collage-fashion-drop-art-deco-g802": "photo-collage-local1000-fashion-drop-art-deco-g20872"
     }
   }
 }
