@@ -8,15 +8,14 @@ import { describe, expect, it } from 'vitest'
 
 const script = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'decide-roles.mjs')
 const template = 'resume-local1000-data-scientist-hand-drawn-g20707'
-const run = (...args: string[]) =>
-  spawnSync(process.execPath, [script, ...args], {
+const run = (...args: string[]) => {
+  // homedir() reads HOME, or USERPROFILE on Windows
+  const home = mkdtempSync(join(tmpdir(), 'decide-roles-'))
+  return spawnSync(process.execPath, [script, ...args], {
     encoding: 'utf8',
-    env: {
-      ...process.env,
-      HOME: mkdtempSync(join(tmpdir(), 'decide-roles-')),
-      TYPESAFE_API_KEY: '',
-    },
+    env: { ...process.env, HOME: home, USERPROFILE: home, TYPESAFE_API_KEY: '' },
   })
+}
 
 describe('decide-roles', () => {
   it('exits with a clear message when there is no TypeSafe key', () => {
