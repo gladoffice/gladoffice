@@ -25,11 +25,25 @@
       "width": 1536,
       "height": 1024,
       "bytes": 349014
+    },
+    "local1000-20895-embroidered-notebook.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "OpenAI image_gen",
+      "prompt": "Use case: stylized-concept. Original textile illustration for a study-tips reel. Subject: an open blank study notebook and a long pencil, entirely sewn in tactile embroidery and appliqué on deep teal cotton cloth, notebook pages built from pale aqua fabric, coral cloth binding, lemon stitches, loose bookmark thread trailing. Absolutely no writing or symbols on pages. Composition: square, giant open notebook diagonally spanning centre and lower half, pencil leans along outer edge, top quarter quiet textile negative space. Make detailed dense realistic embroidery stitch-work, woven thread visible, wobbly hand-sewn seam contours and small cut-fabric page layers. Medium is actual stitched fabric collage photographed straight-on with soft side light, not vector clipart or primitive geometry. Palette teal #164F53 cloth, coral #F29179 covers, lemon #F6D968 stitching/pencil, pale aqua #D7F0E8 pages. Mood cheerful focused and tactile. No words, letters, numbers, logos, watermark, flowers or extraneous objects.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "description": "Embroidered blank notebook and pencil on teal cloth.",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 336056
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "presentation-halewood-research": "presentation-local1000-halewood-research-g20893"
+      "presentation-halewood-research": "presentation-local1000-halewood-research-g20893",
+      "mobile-video-study-tips-aesthetic": "mobile-video-local1000-study-tips-aesthetic-g20895"
     }
   }
 }
