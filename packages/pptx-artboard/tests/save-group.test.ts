@@ -523,4 +523,22 @@ describe('a changed group saved onto the original pptx', () => {
     expect(back.loop).toBeFalsy()
     await valid(saved.bytes)
   })
+
+  it('locking a group, or hiding a child in it, keeps its objects', async () => {
+    const original = groupDeck()
+    const { doc, base, group } = await open(original)
+    group.locked = true
+    caption(group).hidden = true
+    const saved = await savePptxOnto(doc, base)
+    expect(saved.notice).toEqual([])
+    const slide = slideOf(saved.bytes)
+    expect(childrenOf(slide)).toEqual(childrenOf(slideOf(original)))
+    expect(slide).toContain(`<p:grpSpPr>${GROUP}</p:grpSpPr>`)
+    // and the next save still keeps the group
+    const next = rebase(saved, doc)
+    group.name = 'Locked'
+    const again = await savePptxOnto(doc, next)
+    expect(childrenOf(slideOf(again.bytes))).toEqual(childrenOf(slideOf(original)))
+    await valid(again.bytes)
+  })
 })

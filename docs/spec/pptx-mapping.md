@@ -433,10 +433,12 @@ children, only its frame changes`). Any other change to a group keeps the group 
      the other children keep their XML (Export loses it on pictures and text too). A
      changed video or sound in the group is written again like any other child and
      keeps its playback options (mute, volume and the rest of its timing node), as on
-     the slide. Whenever a kept group's child is written again, the slide's timing is
+     the slide. A group's lock and roles are not in a `.pptx`, so they change nothing
+     there; a child hidden in the group writes nothing, so it keeps its XML. Whenever a
+     kept group's child is written again, the slide's timing is
      rebuilt so its animations follow it. A group written again as a whole, flattened
      as in Export, is one with no `chOff`/`chExt`, an empty one, one whose other
-     properties changed (hidden, locked), one whose kept children changed order, or
+     properties changed (hidden), one whose kept children changed order, or
      one with a changed video or sound in a nested group. Acceptance: `a scaled group keeps its SVG
 picture, chart and OLE object, only its frame changes`, `changing one child of a group
 keeps the others, only that child is written again`, `a child moved in its group keeps
@@ -448,7 +450,8 @@ writes only its name`, `a link on a group is written on the group, and removed a
 group's opacity keeps its SVG picture, chart and OLE object`, `removing a child from a
 group removes only it and what only it used`, `adding a child to a group writes only that
 child, in the group's child space`, `a changed video in a group keeps the other children
-and its playback options`, `a changed child of a group keeps its animation`. A changed element's
+and its playback options`, `a changed child of a group keeps its animation`, `locking a
+group, or hiding a child in it, keeps its objects`. A changed element's
      original is removed only once its new version is written: an object shown without
      a picture (`src` empty), or one whose picture does not load, keeps its original
      (`a changed object without a picture stays, and the save says its change is lost`,
