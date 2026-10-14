@@ -40,6 +40,7 @@ import {
   makeJob,
   polish,
   overflowOf,
+  keptOriginal,
   smallerSize,
 } from '../tools/translations.mjs'
 import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
@@ -403,6 +404,27 @@ describe('the translations tool', () => {
       steps.push(next)
     }
     expect(steps).toEqual([4, 3.5, 3])
+  })
+
+  it('a name or address kept in a zh translation keeps its original punctuation', () => {
+    const kept = (text: string, translation: string) =>
+      keptOriginal({ key: 'k', text, translation }, 'zh')
+    expect(kept('8 rue des Lilas, Lyon', '8 rue des Lilas，Lyon')).toBe('8 rue des Lilas, Lyon')
+    expect(kept('Python, TypeScript, Go', 'Python、TypeScript、Go')).toBe('Python, TypeScript, Go')
+    expect(kept('12 Willow Lane  ·  @studio', '12 Willow Lane·@studio')).toBe(
+      '12 Willow Lane  ·  @studio',
+    )
+    // a translation that changed the words, or one in Chinese, is kept as written
+    expect(kept('बाघ विद्या\nBagh Vidya', 'Bagh Vidya')).toBe('Bagh Vidya')
+    expect(kept('8 Αυγούστου 2026 · 21:30', '2026/8/8·21:30')).toBe('2026/8/8·21:30')
+    expect(kept('Open daily', '每日开放')).toBe('每日开放')
+    expect(keptOriginal({ key: 'k', text: 'A, B', translation: 'A，B' }, 'fr')).toBe('A，B')
+    expect(
+      itemProblems(
+        { key: 'k', text: 'Westgate Car Park, 1970', translation: 'Westgate Car Park，1970' },
+        'zh',
+      ),
+    ).toEqual([])
   })
 
   it('checks placeholders and the target script', () => {

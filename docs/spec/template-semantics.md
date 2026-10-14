@@ -214,6 +214,10 @@ items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`
     times `lines`). `--batch k/N` takes every N-th template of the sorted ids from the
     k-th on, so N translators can each take one batch.
   - Translators (Codex `gpt-6.1-sol` at xhigh, AGENTS.md) add `translation` to every item.
+  - A zh translation that keeps a name, address or handle in its own letters stores the
+    original text, punctuation and spacing included (no Chinese commas inside Latin
+    text). Acceptance: `a name or address kept in a zh translation keeps its original
+punctuation`.
   - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
     the target script present) and writes the translation files with their `fonts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page

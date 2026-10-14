@@ -163,12 +163,26 @@ const KANA_HANGUL = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const LATIN = /\p{Script=Latin}/u
 const GREEK_ONLY = /^[\p{Script=Greek}\P{L}]+$/u
 
+const letters = (text) => text.toLowerCase().replace(/[^\p{L}]/gu, '')
+
+/**
+ * The text to store for a zh item: a name, address or handle kept in its own letters
+ * keeps its original punctuation and spacing too (no Chinese commas or dropped spaces
+ * inside Latin text); anything else is the translation as written.
+ */
+export function keptOriginal(item, lang) {
+  const t = item.translation
+  if (lang !== 'zh' || typeof t !== 'string' || HAN.test(t)) return t
+  const own = letters(t)
+  return own && own === letters(item.text) ? item.text : t
+}
+
 /** What is wrong with one translated item (empty when nothing). */
 export function itemProblems(item, lang) {
   const out = []
   if (typeof item.translation !== 'string' || !item.translation.trim())
     return [`${item.key}: no translation`]
-  const t = item.translation
+  const t = keptOriginal(item, lang)
   if (placeholders(t).join() !== placeholders(item.text).join())
     out.push(`${item.key}: placeholders differ from the source`)
   // a sentence left untranslated (a name or a short brand line may stay in Latin letters)
@@ -206,7 +220,9 @@ export function translationFromJob(job, template, families, previous = null) {
     if (!keys.has(item.key)) problems.push(`${item.key}: no such text in ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
     const value =
-      typeof item.translation === 'string' ? polish(item.translation, job.targetLang) : null
+      typeof item.translation === 'string'
+        ? polish(keptOriginal(item, job.targetLang), job.targetLang)
+        : null
     if (value !== null && value !== item.text) texts[item.key] = value
   }
   if (problems.length) return { problems }
