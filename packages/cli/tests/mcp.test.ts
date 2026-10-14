@@ -274,7 +274,8 @@ describe('mcp server', () => {
       expect(forbiddenConstructs(schema), tool.name).toEqual([])
     }
     const bytes = JSON.stringify(list).length
-    expect(bytes).toBeLessThanOrEqual(90 * 1024)
+    // 90 KiB, plus the three template tools (docs/spec/ai.md, 2026-10-14)
+    expect(bytes).toBeLessThanOrEqual(95 * 1024)
     expect(bytes).toBeGreaterThan(60 * 1024)
   })
 

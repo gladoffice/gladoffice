@@ -120,20 +120,21 @@ Owner decisions, 2026-10-14, built on template roles and Keeping content
 ([template-semantics.md](template-semantics.md)). Presentations only so far.
 
 - **Content first.** A deck written from a topic is content by role, never layout: the
-  model writes an outline, then each slide's role and its title, subtitle, eyebrow,
-  body, bullets, quote, attribution, stats (`{value, label}`), items (`{heading, body}`,
-  cards, features, steps), people (`{name, title, body}`), date and notes; never
-  coordinates, fonts or colours. GladOffice lays it out with a template (Keeping content):
-  the slide takes the template page with its role, each text the slot of its role, and
-  text that does not fit shrinks with Pretext's measurements. Changing the look is
-  `apply_template` (keeps the content) or `restyle_design`; the content stays.
+  model writes an outline, then each slide's role and its eyebrow, title, subtitle,
+  date, body, bullets, quote, attribution, contact, stats (`{value, label}`), items
+  (`{heading, body}`: cards, features, steps), people (`{name, title, body}`) and notes;
+  never coordinates, fonts or colours. GladOffice lays it out with a template (Keeping
+  content): the slide takes the template page with its role, each text the slot of its
+  role, and text that does not fit shrinks with Pretext's measurements. Changing the
+  look is `apply_template` (keeps the content) or `restyle_design`; the content stays.
   `write_design` ("Describe a design", the model laying out every element) stays for
   free-form requests; the system prompt says which to use (a deck about a topic:
   content first; a free-form or single-page design: `write_design`).
 - **Content as slides.** Each content slide becomes a page with its page role and one
-  text element per filled field with that field's role, in the order above: stats as
-  `stat`, `stat-label`, `stat`, `stat-label`, …, items as `heading`, `body`, …, people
-  as `name`, `role-title`, `body`, …, bullets as one `list` text. They are flat, not
+  text element per filled field with that field's role, top to bottom in the order
+  above; list entries stand side by side, one row per role: the stats' `stat` row, then
+  their `stat-label` row; the items' `heading` row, then `body`; the people's `name`,
+  `role-title` and `body` rows; bullets are one `list` text. They are flat, not
   `collection` groups, because templates mark repeated cards as flat headings and bodies
   (no template carries a collection yet); Keeping content then fills the i-th stat slot
   with the i-th stat. A field the template page has no slot for goes to the notes, as
@@ -160,8 +161,9 @@ Owner decisions, 2026-10-14, built on template roles and Keeping content
     slide's title) among presentations, the top five, one decision; with no library,
     plain slides. One undo step.
   - The MCP tools act on a file and take the same input (`file` added, `out` and
-    `force`); `write_content` without `template` uses the file's own design when it
-    holds content and otherwise asks for a template. Templates are in a repository
+    `force`); `write_content` takes no `topic` (the outside agent picks the template) and
+    without `template` uses the file's own design when it holds content, otherwise
+    asks for a template. Templates are in a repository
     checkout only, like `design create --template`.
 - **Decisions** (In-app agent, Decisions) choose, rules first, the model's answer when
   it gives one: a slide without a valid page role gets one (`choice` over the deck page

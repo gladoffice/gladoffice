@@ -22,6 +22,7 @@ export interface ContentSlide {
   bullets?: string[]
   quote?: string
   attribution?: string
+  contact?: string
   stats?: { value: string; label?: string }[]
   items?: { heading?: string; body?: string }[]
   people?: { name: string; title?: string; body?: string }[]
@@ -51,6 +52,7 @@ export const CONTENT_SLIDE_SCHEMA = {
     bullets: { type: 'array', items: str, description: 'one entry per bullet' },
     quote: str,
     attribution: { ...str, description: 'who said the quote' },
+    contact: { ...str, description: 'an address, e-mail, phone or web address' },
     stats: {
       type: 'array',
       description: 'key figures: value "42%", label "margin"',
@@ -93,6 +95,7 @@ const TEXT_FIELDS = [
   'body',
   'quote',
   'attribution',
+  'contact',
   'notes',
 ] as const
 const LISTS = {
@@ -332,6 +335,7 @@ export function contentDeck(
     if (slide.bullets) add('list', slide.bullets.join('\n'), { listStyle: 'bullet' })
     add('quote', slide.quote)
     add('attribution', slide.attribution)
+    add('contact', slide.contact)
     if (slide.stats)
       rows(slide.stats, [
         ['value', 'stat'],

@@ -137,7 +137,7 @@ export const DESIGN_CHECKS = [
 
 const TEMPLATE_ID = /^[a-z0-9][a-z0-9-]*$/
 
-type LoadedTemplate = Template & {
+export type LoadedTemplate = Template & {
   assetDir: string
   /** throws for an image path outside the allowed roots (template files only; the library is ours) */
   checkAsset?: (path: string) => void
