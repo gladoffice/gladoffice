@@ -11,11 +11,24 @@
       "width": 1254,
       "height": 1254,
       "bytes": 388886
+    },
+    "local1000-20933-microphone-engraving.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen (built-in native tool)",
+      "prompt": "Use case: stylized-concept. Original editorial illustration for a Tokyo sound engineer resume in a studio-wayfinding visual world. Subject: extreme close crop of a professional large-diaphragm recording microphone inside its intricate elastic suspension shock mount, with clearly detailed metal mesh grille, paired tension cords, screw joints, threaded base and curving XLR cable. Angle: tilted three-quarter close-up, like an equipment engraving printed on a recording-room sign. Composition: the microphone dominates the right two-thirds with cable looping along the bottom, entirely blank left strip; no writing anywhere. Medium: refined hand-engraved scratchboard with crosshatched cream lines, subtle screenprinted mustard accent, rich tactile marks, not photographic, not simplified icon or diagram. Palette: deep charcoal navy #172E38 flat background, warm white #F3F6EE highlights, mustard #E0B343 small highlight panels, muted sage #9EB7AE. Light: strong upper-left studio illumination rendered with engraved lines; mood focused, precise. No letters, numbers, logos, brand, actual people, UI, labels or watermark. Landscape image 3:2.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 254304
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "flyer-product-launch-wabi-sabi-g450": "flyer-local1000-product-launch-wabi-sabi-g20916"
+      "flyer-product-launch-wabi-sabi-g450": "flyer-local1000-product-launch-wabi-sabi-g20916",
+      "tokyo-sound-engineer-cv-astra150": "resume-local1000-tokyo-sound-engineer-cv-astra150-g20933"
     }
   }
 }
