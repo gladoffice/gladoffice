@@ -92,7 +92,7 @@
       "squiggly": "Sottolineatura ondulata",
       "note": "Nota adesiva",
       "textBox": "Casella di testo",
-      "callout": "Didascalia",
+      "callout": "Richiamo",
       "rectangle": "Rettangolo",
       "ellipse": "Ellisse",
       "line": "Linea",
@@ -132,7 +132,7 @@
     },
     "protect": {
       "password": "Password",
-      "removeSecurity": "Rimuovi sicurezza",
+      "removeSecurity": "Rimuovi protezione",
       "sign": "Firma",
       "certify": "Certifica",
       "validate": "Convalida",
@@ -204,8 +204,8 @@
       "open": "Apri"
     },
     "error": {
-      "fontDownload": "Impossibile caricare il carattere cinese/giapponese. La modifica non è stata applicata. Connettiti a Internet e riprova.",
-      "fontCoverage": "Il carattere non copre tutti questi caratteri. La modifica non è stata applicata.",
+      "fontDownload": "Impossibile caricare il font cinese/giapponese. La modifica non è stata applicata. Connettiti a Internet e riprova.",
+      "fontCoverage": "Il font non contiene tutti questi caratteri. La modifica non è stata applicata.",
       "title": "Si è verificato un problema",
       "invalidFile": "\"{{name}}\" non è un file PDF valido.",
       "unsupportedSecurity": "\"{{name}}\" utilizza un gestore di sicurezza non supportato.",
@@ -372,7 +372,7 @@
       "confirm": "Conferma password",
       "mismatch": "Le password non corrispondono.",
       "ownerPassword": "Password dei permessi",
-      "ownerHint": "Necessaria per modificare i permessi o rimuovere la sicurezza. Per impostazione predefinita è la password di apertura.",
+      "ownerHint": "Necessaria per modificare i permessi o rimuovere la protezione. Per impostazione predefinita è la password di apertura.",
       "permissions": "Consenti ai lettori di",
       "perm": {
         "print": "Stampare",
@@ -388,12 +388,12 @@
       "done": "Il documento è ora protetto da password."
     },
     "removeSecurity": {
-      "title": "Rimuovi sicurezza",
+      "title": "Rimuovi protezione",
       "body": "Rimuovi la password e le restrizioni dei permessi da questo documento.",
-      "needOwner": "Inserisci la password dei permessi (del proprietario) per rimuovere la sicurezza.",
+      "needOwner": "Inserisci la password dei permessi (del proprietario) per rimuovere la protezione.",
       "ownerPassword": "Password dei permessi",
-      "submit": "Rimuovi sicurezza",
-      "done": "Sicurezza rimossa."
+      "submit": "Rimuovi protezione",
+      "done": "Protezione rimossa."
     },
     "applyRedactions": {
       "title": "Applica oscuramenti",
@@ -498,7 +498,7 @@
       "object": "Oggetto"
     },
     "undo": "Annulla",
-    "redo": "Ripeti",
+    "redo": "Ripristina",
     "font": {
       "family": "Famiglia di caratteri",
       "size": "Dimensione",
@@ -671,7 +671,7 @@
     "required": "Obbligatorio",
     "multiline": "Più righe",
     "password": "Password",
-    "comb": "Pettine di caratteri",
+    "comb": "Caratteri in caselle separate",
     "multiselect": "Selezione multipla",
     "editable": "Modificabile",
     "maxLen": "Lunghezza massima",
@@ -719,7 +719,7 @@
   },
   "protect": {
     "metadataRemoved": "Metadati del documento rimossi.",
-    "alreadyEncrypted": "Il documento è già protetto. Rimuovi prima la sicurezza per modificarla.",
+    "alreadyEncrypted": "Il documento è già protetto. Rimuovi prima la protezione per modificarla.",
     "signHint": "Trascina un riquadro per una firma visibile, oppure fai clic sulla pagina per una invisibile.",
     "certifyHint": "Certifica il documento e limita le modifiche successive.",
     "redactTextHint": "Trascina sul testo per segnarlo per l'oscuramento.",

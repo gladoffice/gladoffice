@@ -839,8 +839,11 @@ original deck`, `a changed element keeps its place in the stacking order`.
   document as one undoable edit, through the same pipeline as every other page
   operation, so a password-protected document keeps its password.
 - **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
-  converter skips line fitting and assumes the common Windows/macOS families. Scanned
-  pages stay images (OCR first for editable text).
+  converter skips line fitting and assumes the common Windows/macOS families. Word
+  and PowerPoint automatically recognize image-only pages on a temporary copy, using
+  the existing same-origin OCR. Recovered text replaces that page's images and artwork;
+  see [Scanned PDF to Office](pdf-office-ocr.md) for image fallback and language rules.
+  Excel keeps its existing scan behavior.
 - **OCR:** tesseract with English bundled. Other languages are fetched on demand from
   our origin (tessdata `fast`, the 21 UI languages).
 - **Languages:** the UI is translated from 4 languages to 21. The last requested
@@ -2295,7 +2298,7 @@ untitled`, `a new document is named from its first heading until it is saved`.
   - `markdown formulas render with self-hosted fonts`
   - `mermaid diagrams render as images; a broken one shows its error`
   - `wavedrom timing diagrams render as images`
-  - `a Markdown file exports as a Word document`
+  - `a Markdown file exports as a Word document with editable equations`
   - `markdown diagrams export to Word as SVG pictures with a PNG fallback`
   - Unit: `a new image with an SVG keeps it as an svgBlip over the PNG` (docx-engine),
     `diagram fences become pictures when a renderer draws them and stay code otherwise`

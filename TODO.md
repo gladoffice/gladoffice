@@ -27,7 +27,7 @@
   7. AI 现有的限制：不生成图片（图片框留空）、不联网搜索、没有服务器（页面关了任务就停）、大文档受输出长度限制要分步、各服务商的真实跨域还没用真密钥测过。
 - [ ] 模板语义化和翻译（2026-10-14 定，等 Dot 这批五百多个模板导入后开工），按顺序：
   1. 繁体中文改为构建时由简体生成（`opencc-js` 1.4.2，`s2twp`）。界面部分已做（2026-10-14，分支 `feat/zh-tw-opencc`）：手写的 `zh-TW` 词典、`lexicon/zh-Hant.json` 已删，由 `tools/zh-tw.mjs` 生成（不入库），覆盖表见 `docs/spec/i18n.md`「Traditional Chinese」；Docs 的 editor/table 内联繁体并入生成；AI 回复语言指令、语言名、字体等内联 `'zh-TW'` 保留。还要做：原文是繁体的模板改存简体，构建时统一生成繁体。
-  2. 元素语义角色：元素上加 `role`（标题、副标题、眉标、正文、要点、引言、署名、数字、日期、地点、按钮、页脚、说明；图片、Logo、图标、图表、表格、视频；集合 `collection` 和条目 `item`），不写的算装饰；页面也带角色（幻灯片的封面、章节、标题加内容等；网站的首屏、功能网格、评价、价格、行动号召、页脚）。已有模板先用规则自动推断，再渲染核对；校验器要求新模板标注。**已完成（2026-10-14）**：4079 个模板全部标注（`tools/infer-roles.mjs`，五轮渲染核对），校验器要求每页至少有一个文字或图片角色，新模板用 `node tools/infer-roles.mjs <slug> --write`。已知弱点：`list` 几乎只认项目符号，大数字页的标题可能成 `stat-label`，App 页面多为 `other`；语料里还没有嵌套的集合（`collection` 数为 0）。可选：配好 TypeSafe 密钥后用 `tools/decide-roles.mjs` 让 Jev 复核。
+  2. 元素语义角色：元素上加 `role`（标题、副标题、眉标、正文、要点、引言、署名、数字、日期、地点、按钮、页脚、说明；图片、Logo、图标、图表、表格、视频；集合 `collection` 和条目 `item`），不写的算装饰；页面也带角色（幻灯片的封面、章节、标题加内容等；网站的首屏、功能网格、评价、价格、行动号召、页脚）。已有模板先用规则自动推断，再渲染核对；校验器要求新模板标注。**已完成（2026-10-14）**：4079 个模板全部标注（`tools/infer-roles.mjs`，五轮渲染核对），校验器要求每页至少有一个文字或图片角色，新模板用 `node tools/infer-roles.mjs <slug> --write`。2026-10-14 改进规则（`codex/roles-weak`）：没有项目符号的短行并列也算 `list`；大数字旁的标题不再成 `stat-label`；App 页面按页名、标题和结构分类（标为 `other` 的从 204 降到 4）；活动日期附近的场地和明确的地址算 `location`。全部 4079 个模板按新规则重写角色（669 个文件，只改 `role`；`--authored <目录>` 以标注前的模板为来源，保留作者自己写的角色），校验和包测试通过。仍有误判（如品牌名成 `stat-label`、个别地名成 `heading`）；语料里还没有嵌套的集合（`collection` 数为 0）。可选：配好 TypeSafe 密钥后用 `tools/decide-roles.mjs` 让 Jev 复核。
   3. Slides 套模板时保留原内容：按角色提取文字和图片，挑页面角色相同或最装得下的版式，用新模板样式填入；装不下优先缩小字号，用 Pretext（`@chenglou/pretext` 1.0.0）先算出合适字号，落到页面后由现有的溢出缩字兜底；内容不丢，放不下的移到备注并提示；一步撤销；模板面板缩略图用用户自己的内容渲染。之后推广到单页设计、网站和 App（网站按分区和集合导出真正自适应的 HTML）。
   4. 模板文字翻译：先做英、法、简中（繁中由 OpenCC 生成），按元素存译文；界面语言有译文就显示译文，没有就显示原文；中文译文按语言换 CJK 字体，每种语言渲染检查溢出。翻译交给 Codex `gpt-6.1-sol` xhigh（进行中，2026-10-14）。
      进行中的状态（中断后照此继续）：任务目录 `../tr-jobs/`（`fr-1…40`、`zh-1…40`、`en-1…25`，由 `extract --batch k/40`（en 为 `k/25`）生成；`queue-codex.txt` 由 `xargs -P 11 ./run-batch.sh` 执行，完成记在 `done.txt`；未完成的批次用 `node tr-helper.mjs left <批次目录>` 查，重跑 `./run-batch.sh <批次>`）。在工作树 `worktrees/tr-bulk`（分支 `templates/translations-bulk`）的 `packages/templates` 下：每批 `node tools/translations.mjs apply <批次目录>`；再 `./run-check.sh <lang> <k> <N>`（`check --batch k/N --lang X --fix-sizes`，最多两个并行，结果在 `tr-jobs/checks/`）；法语已全部导入并检查（3,525 个模板，54 处缩到 70% 仍溢出，待用 Sol 改短）；然后先合并 `next`，再 `node scripts/build-index.mjs`，检查 zh-TW，提交并合并。
@@ -64,7 +64,7 @@
 - [ ] 在 Chrome 或 Edge 里手动试一次原生文件选择器的原地保存（Playwright 驱动不了系统对话框）。
 - [ ] Safari（macOS、iOS）手动检查，包括 Sheets「插入 › 屏幕截图」：本机 Playwright WebKit 播放不了 MediaStream，这条 E2E 在 WebKit 下跳过。
 - [ ] 桌面版（你决定暂缓）：恢复时在当前代码上重打 deb，安装后双击一个 .docx 打开、编辑、保存，确认原地保存和文件关联。
-- [ ] 翻译都由模型完成，发布前最好有母语者审校。
+- [ ] 界面词典：除英文和繁中外的 19 种语言已对照英文原文和术语表审校（2026-10-14，Codex Astra，`codex/ui-i18n-qa`），改了 4,473 条；发布前仍最好有母语者审校。审校时统一了快捷键名（法语、德语改用 Shift、Esc、Enter、Ctrl，不再用 Maj、Échap、Eingabetaste、Strg）和纸张名（法语统一为 Letter），请母语者确认。英文原文待查：`ribbonProtectDocTip` 写了「打开密码」（next 已支持打开带密码的文件，可能已不过时）；`appNewDocCreated` 写死 AI 面板在左边；`ribbonChartBar`、`ribbonChartTip` 把柱形图叫 bar；`appPivotOverlapSource` 把 `targetCell` 露给用户。
 
 ## 待做
 
@@ -79,12 +79,12 @@
   - ~~Code & Text：新建 Markdown 按第一个标题自动命名~~（2026-10-14 已完成：保存前按第一个标题命名为 `<标题>.md`，标签页标题仍是「未命名」直到保存）。
   - 外壳与首页：已完成（2026-10-14，`feat/shell-gaps`）：最近文件单个移除、星标（清除历史时保留）、按名称排序、设计文件缩略图；标签页拖动和 Ctrl/⌘+Shift+方向键排序；「关于 GladOffice」（命令面板）和 Logo 提示显示版本号；首页模板搜索框；新建设计选尺寸（含自定义）；`#/templates/<id>` 链接与「复制链接」。新 E2E 在 Chromium 和 Firefox 上通过，WebKit 未跑；Slides 的 `.gladoffice` 演示文稿不画缩略图（母版只在编辑器里）。
 - [ ] Code & Text 的 HTML 预览框（`about:srcdoc`）仍会请求 HTML 里的远程图片，虽然它的 CSP 应当拦住（2026-10-14 做 HTML 转 Word 时发现）；违反「运行时不向第三方发请求」，要查明并修。
-- [ ] 手机窄屏：各编辑器的对话框（插入表格、图表、媒体、打印、导出、自定义放映等）在 390×844 下检查，不超出屏幕、能操作。外壳、Docs、PDF、Sheets、Slides、Design、Code & Text 的主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。
+- [ ] 手机窄屏：Docs、PDF、Code & Text 的对话框已完成 390×844 检查与修复，28 条相关 Chromium E2E 通过（`e2e/web/narrow-*-dialogs.spec.ts` 及已有查找、列表、样式用例）。外壳、Sheets、Slides、Design 的对话框由对应分支继续；各编辑器主界面已有窄屏 E2E（`e2e/web/narrow.spec.ts`）。
 - [x] Sheets 里仍是 React 的部分（2026-10-14，`feat/sheets-svelte`）：查找替换面板、监视窗口、切片器和日程表面板及其字段选择框、图表格式窗格和「选择数据」都改为 Svelte 5（`apps/sheets/src/chrome/panels/`，字段选择框是 chrome 对话框，选择失败时说明原因），删掉对应的 React 组件和 `useModalDialog`。组件测试 `tests/sheets-panels.test.ts`，E2E `the floating panels open over the grid and act on the workbook`。首次打开 1,704.3 → 1,705.2 KiB Brotli；面板分块 9.4 → 13.6 KiB（按需加载）。React 仍留在 Sheets：控制器 `App.tsx`、网格浮层（图表、图片、交叉高亮、追踪箭头、验证列表）、选区提问，以及 Univer 自身的界面。
 - [ ] Sheets 首次打开还可以再小（约 80 KiB Brotli，风险较高）：英文函数说明目录（`@univerjs/sheets-formula/locale/en-US`，约 39 KiB）在首次编辑公式时再加载，需要重新登记函数说明；AI 表面（`ai/`、`plan-operations`、`op-executor` 中只给 AI 用的部分）在首次使用 AI 时加载，需要先把它们和功能区命令分开。
 - [ ] 转换器缩小下载（可选）：去掉 JS↔UNO 绑定、试按需加载（`tools/lo-wasm/`）。
-- [ ] PDF 转 Office 时扫描页接已有的 OCR（可选；现在扫描页保持图片）。
-- [ ] 依赖告警（`bun audit`，2026-10-13 逐项按调用路径判断后暂留）：`node-forge` 1.4.0 没有修复版，PDF 签名验证已改为自己比对规范的 DigestInfo（`rsaSignatureVerifies`），出修复版后升级；`katex` 0.16→0.18 跨版本、只在已有原型污染时才有影响，下次升级 Docs 公式时一起升；`@grpc/grpc-js` 是 Univer 协议包的依赖，只在 Node 服务端用，不进网页包，随 Univer 升级；`brace-expansion`、`braces`、`source-map-js`、`image-size`（pptxgenjs 只在 Node 下读本地图片尺寸）是开发或构建工具链，修复版满两周后用 overrides 升级。
+- [x] PDF 转 Office 时扫描页接已有的 OCR（2026-10-14）：Word/PowerPoint 使用同源 OCR，在临时副本上用可编辑文字替换扫描页图像，未识别出文字时保留图像；原 PDF 不变，规格见 `docs/spec/pdf-office-ocr.md`。生产预览的 4 条 OCR 验收（`e2e/web/pdf-office-ocr.spec.ts`）及 2 条 PDF 转换回归全部通过，覆盖混合页面、取消、资源失败后重试和真实会议纪要；下载的 Word/PowerPoint 经 LibreOffice 渲染检查可读。PDF 全包 1,319 条单测通过、1 条跳过（2 条超时隔离重跑通过，偶发），类型检查、lint 和格式检查通过。 生产构建及浏览器包图检查通过（首屏 59.9 KiB Brotli）。
+- [ ] 依赖告警（2026-10-14）：可安全升级项已完成：`brace-expansion` 5.0.12、`source-map-js` 1.2.2、`katex` 0.18.2（含 Mermaid 的间接依赖）、`@grpc/grpc-js` 1.14.6、`image-size` 2.0.4；已用联网 `bun install` 更新锁文件，`bun audit` 仅余 2 条 high：`braces` 3.0.3（Tailwind CLI 的开发依赖，无官方修复版）和按决定保留的 `node-forge` 1.4.0（PDF 签名验证自行比对规范的 DigestInfo，3 条严格验证测试通过）；KaTeX、Markdown 转 Word、CLI、PPTX 及 Web 共 1,935 条单测通过、PPTX 17 条跳过，CLI 初始化超时单独重跑 2 条通过（偶发）；Code、Markdown、CLI、Web 类型检查及全仓 lint 通过（10 条既有警告）；4191 端口生产包的 Chromium 12 条用例及公式、图表目视检查通过；生产构建及产物检查通过（首屏 JS 59.9 KiB Brotli，gRPC 和 image-size 均未进入浏览器包）；预览已关闭，余下仅待上述两个包发布修复版。
 - [ ] 发布前：在最终产物上跑 Lighthouse（目标 ≥95）、三引擎全量和 21 语言布局矩阵；对最终产物复核 `THIRD-PARTY-NOTICES.txt`；`SECURITY.md` 补一个经过确认的漏洞报告渠道。
 
 ## 已知限制

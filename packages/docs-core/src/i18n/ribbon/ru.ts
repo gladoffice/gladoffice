@@ -216,8 +216,8 @@ export const ru = {
   ribbonMergeCells: 'Объединить ячейки',
   ribbonSplitCells: 'Разделить ячейки',
   ribbonGroupMerge: 'Объединение',
-  ribbonDeleteRow: 'Удалить строку',
-  ribbonDeleteColumn: 'Удалить столбец',
+  ribbonDeleteRow: 'Удалить строки',
+  ribbonDeleteColumn: 'Удалить столбцы',
   ribbonAlignTop: 'Выровнять по верхнему краю',
   ribbonAlignMiddle: 'Выровнять по центру по вертикали',
   ribbonAlignBottom: 'Выровнять по нижнему краю',
@@ -348,8 +348,8 @@ export const ru = {
   ribbonGroupHfClose: 'Закрыть',
   ribbonSymbol: 'Символ',
   ribbonSymbolTip: 'Вставить символ',
-  ribbonEquation: 'Уравнение',
-  ribbonEquationTip: 'Вставить уравнение',
+  ribbonEquation: 'Формула',
+  ribbonEquationTip: 'Вставить формулу',
   ribbonGroupSymbols: 'Символы',
   ribbonBookmarkNamePh: 'Имя закладки',
   ribbonBookmarkNameInvalid:
@@ -706,7 +706,7 @@ export const ru = {
   ribbonDeleteComment: 'Удалить',
   ribbonDeleteCommentTip: 'Удалить примечание у курсора',
   ribbonDeleteAllComments: 'Удалить все примечания в документе',
-  ribbonDeleteResolvedComments: 'Удалить все решенные примечания',
+  ribbonDeleteResolvedComments: 'Удалить все закрытые примечания',
   ribbonPrevComment: 'Назад',
   ribbonPrevCommentTip: 'Перейти к предыдущему примечанию',
   ribbonNextComment: 'Далее',
@@ -718,9 +718,9 @@ export const ru = {
   ribbonAiRevisionsPrompt:
     'Составьте сводку всех нерассмотренных исправлений в документе: сначала общая статистика (число вставок/удалений, авторы, диапазон дат), затем изменения по разделам (с указанием индексов блоков), в конце — список рисков (удалённые обязательства или оговорки, изменённые числа/даты/суммы). Только сводка — не изменяйте документ и не принимайте/отклоняйте исправления.',
   ribbonAiCommentsTip:
-    'ИИ обрабатывает нерешённые примечания ({count}): правка, ответ, отметка «решено»',
+    'ИИ обрабатывает открытые примечания ({count}): вносит правки, отвечает и закрывает примечания',
   ribbonAiCommentsPrompt:
-    'Обработайте все нерешённые примечания в документе: для каждого внесите запрошенную правку, ответьте с описанием изменения и отметьте его решённым; если примечание — вопрос или неоднозначно, только ответьте, не меняя документ.',
+    'Обработайте все открытые примечания в документе: для каждого внесите запрошенную правку, ответьте с описанием изменения и закройте примечание; если примечание — вопрос или неоднозначно, только ответьте, не меняя документ.',
   ribbonShowCommentsTip: 'Показать примечания ({count})',
   ribbonTrackChanges: 'Исправления',
   ribbonTrackChangesTip:

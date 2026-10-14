@@ -19,7 +19,7 @@ export default {
   slogan: 'Bộ văn phòng miễn phí ngay trong trình duyệt, không cần tài khoản, không theo dõi.',
   sloganNote: 'Mã nguồn mở, chạy cục bộ (tĩnh), AI tùy chọn với khóa của riêng bạn.',
   openFile: 'Mở tệp',
-  startNew: 'Bắt đầu điều mới',
+  startNew: 'Tạo mới',
   label_docs: 'Tài liệu',
   label_sheets: 'Bảng tính',
   label_slides: 'Bản trình bày',
@@ -47,7 +47,7 @@ export default {
   noMatches: 'Không có tệp phù hợp',
   tryAnotherName: 'Hãy thử tên khác.',
   emptyTitle: 'Dự án tiếp theo của bạn bắt đầu từ đây',
-  emptyText: 'Tạo điều mới hoặc mở một tệp. Công việc gần đây của bạn sẽ xuất hiện ở đây.',
+  emptyText: 'Tạo tệp mới hoặc mở một tệp. Công việc gần đây của bạn sẽ xuất hiện ở đây.',
   recentUnavailable: 'Không dùng được tệp gần đây. Bạn vẫn có thể tạo hoặc mở tệp.',
   dropTitle: 'Một nơi cho mọi tệp của bạn',
   dropText: 'Thả tài liệu vào bất kỳ đâu để mở. Hỗ trợ DOCX, XLSX, PPTX, PDF, Markdown và HTML.',
@@ -68,7 +68,7 @@ export default {
     '“{name}” đã sẵn sàng. Tiếp tục để trình duyệt chọn vị trí hoặc xác nhận quyền truy cập tệp.',
   continueSaving: 'Tiếp tục lưu',
   saveFormatTitle: 'Lưu dưới dạng',
-  saveFormatLabel: 'Lưu dưới dạng loại',
+  saveFormatLabel: 'Loại tệp',
   saveFormatNoticeMacros: 'Định dạng này không lưu macro.',
   saveFormatNoticeLossy:
     'Định dạng này chỉ giữ lại văn bản và cấu trúc cơ bản. Các định dạng khác, bố cục và một số đối tượng sẽ bị mất.',
@@ -179,7 +179,7 @@ export default {
   delimitedAsText: 'Đang chỉnh sửa tệp dưới dạng văn bản.',
   delimitedEditTable: 'Chỉnh sửa dưới dạng bảng tính',
   delimitedEditText: 'Chỉnh sửa dưới dạng văn bản',
-  importSlideList: 'Slide {list}',
+  importSlideList: 'Trang chiếu {list}',
   importText: 'Bố cục và định dạng văn bản',
   importShapes: 'Hình dạng, màu tô và hiệu ứng',
   importLines: 'Đường và đầu nối',
@@ -188,7 +188,7 @@ export default {
   importTables: 'Bảng (một số định dạng ô được đơn giản hóa)',
   importCharts: 'Biểu đồ (được vẽ lại từ dữ liệu, với kiểu mặc định)',
   importAnimations: 'Hoạt ảnh',
-  importSlides: 'Chuyển tiếp và cài đặt slide',
+  importSlides: 'Chuyển tiếp và cài đặt trang chiếu',
   importObjects: 'Biểu đồ (nay là hình ảnh) và các đối tượng không được hỗ trợ',
   agentDock: 'Trợ lý AI',
   agentDockOpen: 'Mở trợ lý AI',
@@ -198,7 +198,7 @@ export default {
   agentLaunchFailed: 'Trợ lý AI không thể bắt đầu thao tác này. Hãy thử lại.',
   agentNewChat: 'Cuộc trò chuyện mới',
   errorPermissionDenied:
-    'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu thành.',
+    'Trình duyệt đã từ chối cấp quyền. Tài liệu của bạn vẫn đang mở; hãy cho phép truy cập hoặc dùng Lưu dưới dạng.',
   errorStorageFull:
     'Bộ nhớ của trình duyệt đã đầy. Hãy tải tài liệu xuống trước khi xóa bộ nhớ hoặc đóng thẻ này.',
   errorStorageUnavailable:

@@ -21,8 +21,9 @@ export const it = {
   dlgGoalSeekByCell: 'Cambiando la cella',
   dlgGoalSeekNote: 'La risoluzione riscrive più volte la cella; ogni passaggio è annullabile.',
   dlgGoalSeekNeedNumber: 'Il valore deve essere un numero.',
-  dlgGoalSeekFound: 'Soluzione trovata: cella = {value} (raggiunto {reached}).',
-  dlgGoalSeekNotFound: 'Nessuna soluzione; valore originale ripristinato (ultimo {reached}).',
+  dlgGoalSeekFound: 'Soluzione trovata: cella da cambiare = {value} (valore raggiunto: {reached}).',
+  dlgGoalSeekNotFound:
+    'Nessuna soluzione trovata; valore originale ripristinato (ultimo valore raggiunto: {reached}).',
   dlgGoalSeekSolve: 'Risolvi',
   dlgGoalSeekSolving: 'Risoluzione…',
   dlgApply: 'Applica',
@@ -58,7 +59,7 @@ export const it = {
   dlgZoomMagnification: 'Ingrandimento',
   dlgZoomFitSelection: 'Adatta alla selezione',
   dlgZoomCustom: 'Personalizzato',
-  dlgZoomRangeError: 'Immettere un numero compreso tra {min} e {max}.',
+  dlgZoomRangeError: 'Inserisci un numero compreso tra {min} e {max}.',
 
   dlgHfTitle: 'Intestazione e piè di pagina',
   dlgHfHeaderLeft: 'Intestazione · Sinistra',
@@ -82,8 +83,8 @@ export const it = {
   dlgPivotNoFields:
     "Seleziona l'intervallo dei dati di origine (con riga di intestazione, almeno 2 righe) prima di aprire la tabella pivot.",
   dlgPivotSourceRange: 'Intervallo di origine',
-  dlgPivotRowFields: 'Righe (prima il più esterno, riordinabile)',
-  dlgPivotColFields: 'Colonne (facoltative, prima il più esterno, riordinabile)',
+  dlgPivotRowFields: 'Righe (campi riordinabili, prima il più esterno)',
+  dlgPivotColFields: 'Colonne (facoltative, campi riordinabili, prima il più esterno)',
   dlgPivotNoColFields: '(nessun campo colonna)',
   dlgPivotValues: 'Valori',
   dlgPivotLevel: 'Livello {n}',
@@ -155,13 +156,13 @@ export const it = {
   dlgSlicerRemove: 'Rimuovi filtro dati (ripristina tutti i membri)',
   dlgTimelineInsertTitle: 'Inserisci sequenza temporale',
   dlgTimelinePickNote:
-    "Scegli un campo data; facendo clic sui mesi (Maiusc+clic per estendere l'intervallo) si filtra la tabella pivot per intervallo di date.",
+    "Scegli un campo data; facendo clic sui mesi (Shift+clic per estendere l'intervallo) si filtra la tabella pivot per intervallo di date.",
   dlgTimelineAria: 'Sequenza temporale {name}',
   dlgTimelineClear: 'Cancella filtro (mostra tutto)',
   dlgTimelineRemove: 'Rimuovi sequenza temporale (ripristina tutti i membri)',
 
   dlgIconsTitle: 'Icone',
-  dlgIconsSearch: 'Cerca icone (in inglese)',
+  dlgIconsSearch: 'Cerca icone',
   dlgIconsColor: 'Colore dell’icona',
   dlgIconsNoResults: 'Nessuna icona corrisponde.',
 
@@ -187,7 +188,7 @@ export const it = {
   dlgRecoReasonLongLabels: 'Le etichette lunghe stanno meglio nel grafico a barre',
   dlgRecoReasonMixedScales: 'Le scale differiscono molto: si adatta un grafico combinato',
   dlgSymbolTitle: 'Simbolo',
-  dlgSymbolCatCurrency: 'Valute e comuni',
+  dlgSymbolCatCurrency: 'Valute e simboli comuni',
   dlgSymbolCatMath: 'Matematica',
   dlgSymbolCatArrows: 'Frecce',
   dlgSymbolCatGreek: 'Greco',

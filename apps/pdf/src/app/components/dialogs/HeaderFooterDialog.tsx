@@ -65,7 +65,7 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
       description={t('dialogs.headerFooter.macros')}
     >
       <div className="flex flex-col gap-3">
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 gap-2 min-[640px]:grid-cols-3">
           {cell(t('dialogs.headerFooter.headerLeft'), h.left, (v) => setH({ ...h, left: v }))}
           {cell(t('dialogs.headerFooter.headerCenter'), h.center, (v) => setH({ ...h, center: v }))}
           {cell(t('dialogs.headerFooter.headerRight'), h.right, (v) => setH({ ...h, right: v }))}
@@ -73,8 +73,8 @@ export function HeaderFooterDialog({ onClose }: { onClose: () => void }) {
           {cell(t('dialogs.headerFooter.footerCenter'), f.center, (v) => setF({ ...f, center: v }))}
           {cell(t('dialogs.headerFooter.footerRight'), f.right, (v) => setF({ ...f, right: v }))}
         </div>
-        <div className="grid grid-cols-5 gap-2">
-          <Field label={t('dialogs.text.font')} className="col-span-2">
+        <div className="grid grid-cols-2 gap-2 min-[640px]:grid-cols-5">
+          <Field label={t('dialogs.text.font')} className="min-[640px]:col-span-2">
             <SelectInput value={font} onChange={setFont} options={[...BASE14_OPTIONS]} />
           </Field>
           <Field label={t('dialogs.text.size')}>

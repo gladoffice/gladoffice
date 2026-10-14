@@ -2,7 +2,7 @@
   "app": {
     "untitled": "未命名.pdf",
     "largeFile": "“{{name}}”是大文件（{{size}} MB），打开和编辑可能较慢。",
-    "saveFailed": "无法保存PDF。你的编辑仍保持打开。",
+    "saveFailed": "无法保存PDF。你的编辑仍保留在当前文档中。",
     "signedSaveUndo": "已保存为已签名PDF的新修订版本。保存前对文本和图像所做的编辑已无法撤销。"
   },
   "welcome": {
@@ -136,7 +136,7 @@
       "sign": "签名",
       "certify": "认证",
       "validate": "验证",
-      "digitalId": "数字身份",
+      "digitalId": "新建数字身份",
       "redactText": "标记文本",
       "redactArea": "标记区域",
       "applyRedactions": "应用",
@@ -335,7 +335,7 @@
       "useColor": "填充颜色",
       "image": "背景图像",
       "fit": "图像适合方式",
-      "fitKeep": "适合页面内",
+      "fitKeep": "缩放以适合页面",
       "fitStretch": "拉伸至页面大小"
     },
     "link": {
@@ -399,7 +399,7 @@
       "title": "应用涂黑",
       "body": "将应用{{count}}处涂黑标记。",
       "none": "尚未标记任何涂黑内容。请先使用“标记文本”或“标记区域”。",
-      "warning": "应用后会永久删除标记内容、受影响的表单字段及相关批注，并重写文件，使已有数字签名失效。",
+      "warning": "应用后会永久删除标记内容、受影响的表单域及相关批注，并重写文件，使已有数字签名失效。",
       "rasterize": "同时将受影响的页面转换为图像",
       "rasterizeHint": "删除这些页面上的所有文本和矢量对象，使内容无法恢复，代价是失去可搜索的文本。",
       "submit": "应用",
@@ -504,7 +504,7 @@
       "size": "字号",
       "mixed": "多种",
       "bold": "加粗",
-      "italic": "倾斜",
+      "italic": "斜体",
       "fill": "填充",
       "outline": "轮廓",
       "picker": {
@@ -657,7 +657,7 @@
     "place": "放置签名",
     "blackAndWhite": "黑白",
     "fillField": "添加可视签名",
-    "visualHint": "这会在字段中放置一个可视标记，不会对PDF进行数字签名。"
+    "visualHint": "这会在表单域中放置一个可视标记，不会对PDF进行数字签名。"
   },
   "forms": {
     "signatureHint": "拖动以放置空白签名域；请通过“保护 ▸ 签名”为其签名。",
@@ -671,7 +671,7 @@
     "required": "必填",
     "multiline": "多行",
     "password": "密码",
-    "comb": "字符梳",
+    "comb": "字符分格",
     "multiselect": "允许多选",
     "editable": "可编辑",
     "maxLen": "最大长度",
@@ -679,23 +679,23 @@
     "background": "背景",
     "none": "无",
     "delete": "删除域",
-    "imported": "已填写{{count}}个字段",
+    "imported": "已填写{{count}}个表单域",
     "fill": {
       "group": "填写表单",
-      "previous": "上一个字段",
-      "next": "下一个字段",
+      "previous": "上一个表单域",
+      "next": "下一个表单域",
       "finish": "完成填写",
       "progress": "{{current}} / {{total}}",
       "check": "对勾",
       "cross": "叉号",
-      "complete": "所有必填字段均已填写。",
-      "missing_one": "请填写{{count}}个必填字段。",
-      "missing_other": "请填写{{count}}个必填字段。",
-      "missing_zero": "请填写{{count}}个必填字段。",
-      "missing_two": "请填写{{count}}个必填字段。",
-      "missing_few": "请填写{{count}}个必填字段。",
-      "missing_many": "请填写{{count}}个必填字段。",
-      "rejected": "字段值未被接受。请修正后再完成填写。",
+      "complete": "所有必填表单域均已填写。",
+      "missing_one": "请填写{{count}}个必填表单域。",
+      "missing_other": "请填写{{count}}个必填表单域。",
+      "missing_zero": "请填写{{count}}个必填表单域。",
+      "missing_two": "请填写{{count}}个必填表单域。",
+      "missing_few": "请填写{{count}}个必填表单域。",
+      "missing_many": "请填写{{count}}个必填表单域。",
+      "rejected": "表单域值未被接受。请修正后再完成填写。",
       "unavailable": "目前无法填写此表单。"
     },
     "scripts": {
@@ -707,11 +707,11 @@
       "rangeBoth": "值必须介于{{min}}和{{max}}之间。",
       "rangeMin": "值必须大于或等于{{min}}。",
       "rangeMax": "值必须小于或等于{{max}}。",
-      "error": "字段“{{field}}”的表单脚本出错：{{message}}"
+      "error": "表单域“{{field}}”的表单脚本出错：{{message}}"
     },
     "xfa": {
       "title": "XFA表单",
-      "openMessage": "此PDF包含XFA表单。GladOffice仅支持AcroForm字段；XFA字段可能无法正常显示或工作。",
+      "openMessage": "此PDF包含XFA表单。GladOffice仅支持AcroForm域；XFA域可能无法正常显示或工作。",
       "saveTitle": "保存此XFA表单？",
       "saveMessage": "保存此PDF可能导致XFA表单数据丢失。继续前请保留原始文件的副本。",
       "continueSave": "仍然保存"
@@ -731,7 +731,7 @@
       "valid": "签名有效",
       "modified": "签名后文档已更改",
       "invalid": "签名无效",
-      "untrusted": "签名完整，但签署者尚未受信任"
+      "untrusted": "签名完整，但签名者尚未受信任"
     },
     "certified": "已认证",
     "unknownSigner": "未知签名者",
@@ -829,7 +829,7 @@
     "rotate": "旋转所有页面",
     "watermark": "添加文字水印",
     "bates": "连续Bates编号",
-    "flatten": "扁平化批注和表单",
+    "flatten": "展平批注和表单",
     "compress": "压缩图片",
     "allowSigned": "允许使数字签名失效（否则跳过已签名文件）",
     "done": "已完成",
@@ -886,9 +886,9 @@
     "orientation": "方向",
     "portrait": "纵向",
     "landscape": "横向",
-    "letter": "Letter",
-    "legal": "Legal",
-    "formsHint": "结果中的表单字段会变为页面内容。源文档保留可编辑的字段。"
+    "letter": "信纸",
+    "legal": "法律用纸",
+    "formsHint": "结果中的表单域会变为页面内容。源文档保留可编辑的表单域。"
   },
   "view": {
     "resizeSidebar": "调整侧边栏大小",

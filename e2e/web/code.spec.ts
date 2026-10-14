@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test'
 import JSZip from 'jszip'
 import { readFile, writeFile } from 'node:fs/promises'
+import { strFromU8, unzipSync } from 'fflate'
 import { dropFile, editor, fallbackFileApis, openFile, saveDownload } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -136,11 +137,13 @@ test('wavedrom timing diagrams render as images', async ({ page }) => {
     .toBeGreaterThan(50)
 })
 
-test('a Markdown file exports as a Word document', async ({ page }) => {
+test('a Markdown file exports as a Word document with editable equations', async ({ page }) => {
   await dropFile(
     page,
     'report.md',
-    Buffer.from('# Quarterly report\n\n- first\n- second\n'),
+    Buffer.from(
+      '# Quarterly report\n\n- first\n- second\n\nInline: $x^2+1$\n\n$$\n\\frac{1}{2}\n$$\n',
+    ),
     'text/markdown',
   )
   const code = await editor(page, 'code')
@@ -151,7 +154,12 @@ test('a Markdown file exports as a Word document', async ({ page }) => {
   expect(file.suggestedFilename()).toBe('report.docx')
   const bytes = await readFile(await file.path())
   expect([...bytes.subarray(0, 2)]).toEqual([0x50, 0x4b])
-  expect(bytes.includes(Buffer.from('word/document.xml'))).toBe(true)
+  const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+  expect(xml).toContain('Quarterly report')
+  expect(xml).toMatch(/Inline: <\/w:t><\/w:r><m:oMath>/)
+  expect(xml).toContain('<m:sSup>')
+  expect(xml).toContain('<m:oMathPara')
+  expect(xml).toContain('<m:f>')
 })
 
 test('markdown diagrams export to Word as SVG pictures with a PNG fallback', async ({ page }) => {

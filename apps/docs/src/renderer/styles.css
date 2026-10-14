@@ -6844,12 +6844,14 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 /* Bookmark / Cross-reference dialogs */
 .modal-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 8px;
 }
 
 .modal-row input {
   flex: 1;
+  min-width: 0;
 }
 
 .modal-error {
@@ -6860,7 +6862,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
 
 /* Custom page margins dialog: two labeled inputs per row */
 .margin-row label {
-  flex: 1;
+  flex: 1 1 140px;
+  min-width: 0;
   margin-bottom: 4px;
 }
 
@@ -6895,6 +6898,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   color: var(--word-blue);
   cursor: pointer;
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 0;
 }
 

@@ -72,7 +72,8 @@ export default {
   saveFormatNoticeMacros: 'รูปแบบนี้ไม่บันทึกแมโคร',
   saveFormatNoticeLossy:
     'รูปแบบนี้เก็บเฉพาะข้อความและโครงสร้างพื้นฐาน การจัดรูปแบบอื่น เค้าโครง และวัตถุบางอย่างจะสูญหาย',
-  saveFormatNoticeConverter: 'ตัวแปลงเอกสารเป็นผู้เขียนรูปแบบนี้ การจัดรูปแบบบางอย่างอาจเปลี่ยนไป',
+  saveFormatNoticeConverter:
+    'ใช้ตัวแปลงเอกสารเพื่อบันทึกในรูปแบบนี้ การจัดรูปแบบบางอย่างอาจเปลี่ยนไป',
   saveFormat_docx: 'เอกสาร Word (.docx)',
   saveFormat_docm: 'เอกสาร Word ที่เปิดใช้งานแมโคร (.docm)',
   saveFormat_dotx: 'เทมเพลต Word (.dotx)',

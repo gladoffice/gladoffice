@@ -2,7 +2,7 @@
   "app": {
     "untitled": "Bez nazwy.pdf",
     "largeFile": "„{{name}}” to duży plik ({{size}} MB). Otwieranie i edycja mogą być wolne.",
-    "saveFailed": "Nie można zapisać pliku PDF. Wprowadzone zmiany pozostają otwarte.",
+    "saveFailed": "Nie udało się zapisać pliku PDF. Wprowadzone zmiany nadal są dostępne w edytorze.",
     "signedSaveUndo": "Zapisano jako nową wersję podpisanego pliku PDF. Nie można już cofnąć zmian w tekście i obrazach wprowadzonych przed zapisaniem."
   },
   "welcome": {
@@ -49,7 +49,7 @@
       "formData": "Dane formularza",
       "security": "Zabezpieczenia",
       "signatures": "Podpisy cyfrowe",
-      "redaction": "Redakcja",
+      "redaction": "Usuwanie treści",
       "pages": "Strony",
       "decorate": "Nagłówek, stopka i znak wodny",
       "navigation": "Nawigacja",
@@ -105,7 +105,7 @@
       "comments": "Komentarze",
       "stamps": {
         "approved": "Zatwierdzono",
-        "notApproved": "Niezatwierdzono",
+        "notApproved": "Nie zatwierdzono",
         "draft": "Wersja robocza",
         "final": "Wersja ostateczna",
         "confidential": "Poufne",
@@ -356,7 +356,7 @@
       "file": "Plik",
       "size": "Rozmiar",
       "pages": "Strony",
-      "producer": "Producent PDF",
+      "producer": "Program tworzący PDF",
       "created": "Utworzono",
       "modified": "Zmodyfikowano",
       "security": "Zabezpieczenia",
@@ -396,14 +396,14 @@
       "done": "Usunięto zabezpieczenia."
     },
     "applyRedactions": {
-      "title": "Zastosuj redakcję",
-      "body": "Zostanie zastosowanych oznaczeń redakcji: {{count}}.",
-      "none": "Nic nie zaznaczono do redakcji. Najpierw użyj opcji Zaznacz tekst lub Zaznacz obszar.",
+      "title": "Usuń zaznaczoną treść",
+      "body": "Liczba oznaczeń treści do trwałego usunięcia: {{count}}.",
+      "none": "Nie zaznaczono treści do usunięcia. Najpierw użyj opcji Zaznacz tekst lub Zaznacz obszar.",
       "warning": "Zastosowanie trwale usuwa zaznaczoną zawartość, powiązane pola formularza i połączone komentarze. Plik zostanie zapisany od nowa, a istniejące podpisy cyfrowe utracą ważność.",
-      "rasterize": "Przekonwertuj też dotknięte strony na obrazy",
+      "rasterize": "Przekonwertuj też strony z zaznaczoną treścią na obrazy",
       "rasterizeHint": "Usuwa wszystkie obiekty tekstowe i wektorowe na tych stronach, aby nic nie dało się odzyskać, kosztem tekstu z możliwością wyszukiwania.",
       "submit": "Zastosuj",
-      "done": "Zastosowano redakcji: {{count}}."
+      "done": "Zastosowano oznaczenia usunięcia treści: {{count}}."
     },
     "createId": {
       "title": "Nowy identyfikator cyfrowy",
@@ -576,7 +576,7 @@
       "page": "Strona",
       "font": "Czcionka",
       "size": "Rozmiar",
-      "subset": "Czcionka podzbioru",
+      "subset": "Podzbiór czcionki",
       "width": "Szerokość",
       "height": "Wysokość",
       "lines": "Wiersze",
@@ -671,7 +671,7 @@
     "required": "Wymagane",
     "multiline": "Wiele wierszy",
     "password": "Hasło",
-    "comb": "Grzebień znaków",
+    "comb": "Osobne kratki na znaki",
     "multiselect": "Wybór wielokrotny",
     "editable": "Edytowalne",
     "maxLen": "Maks. długość",
@@ -722,8 +722,8 @@
     "alreadyEncrypted": "Dokument jest już chroniony. Aby go zmienić, najpierw usuń zabezpieczenia.",
     "signHint": "Przeciągnij pole dla widocznego podpisu lub kliknij stronę dla niewidocznego.",
     "certifyHint": "Uwierzytelnij dokument i ogranicz późniejsze zmiany.",
-    "redactTextHint": "Przeciągnij po tekście, aby zaznaczyć go do redakcji.",
-    "redactAreaHint": "Przeciągnij pole, aby zaznaczyć obszar do redakcji."
+    "redactTextHint": "Przeciągnij po tekście, aby zaznaczyć go do trwałego usunięcia.",
+    "redactAreaHint": "Zaznacz prostokąt, aby wskazać obszar do trwałego usunięcia."
   },
   "signatures": {
     "none": "Ten dokument nie zawiera podpisów cyfrowych.",
@@ -766,9 +766,9 @@
     "trustedTimestamp": "Zaufany znacznik czasu",
     "untrustedTimestamp": "Znacznik czasu jest nieprawidłowy lub niezaufany",
     "ltv": {
-      "verified": "Osadzone dowody unieważnienia zweryfikowano względem zaufanego znacznika czasu",
+      "verified": "Osadzone dane o unieważnieniu certyfikatów zweryfikowano względem zaufanego znacznika czasu",
       "incomplete": "Osadzone dane weryfikacji są niekompletne lub niezweryfikowane",
-      "absent": "Brak osadzonych dowodów unieważnienia"
+      "absent": "Brak osadzonych danych o unieważnieniu certyfikatów"
     },
     "certificateUnreadable": "Ten plik nie zawiera certyfikatu, który można odczytać.",
     "certificateTooLarge": "Plik certyfikatu jest większy niż 2 MB.",

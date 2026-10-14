@@ -31,11 +31,11 @@
     },
     "groups": {
       "tools": "أدوات",
-      "zoom": "التكبير",
+      "zoom": "تكبير/تصغير",
       "edit": "تحرير",
       "sign": "توقيع",
       "create": "إنشاء",
-      "markup": "التعليم",
+      "markup": "التعليقات التوضيحية",
       "find": "بحث",
       "toPdf": "إلى PDF",
       "fromPdf": "من PDF",
@@ -188,7 +188,7 @@
   "status": {
     "page": "الصفحة",
     "of": "من",
-    "zoom": "التكبير",
+    "zoom": "تكبير/تصغير",
     "modified": "معدّل",
     "working": "جارٍ العمل…",
     "loadingTextFont": "جارٍ تحميل خط النص…",
@@ -321,7 +321,7 @@
       "textLabel": "نص العلامة المائية",
       "imageFile": "ملف الصورة",
       "scale": "العرض (% من الصفحة)",
-      "opacity": "التعتيم (%)",
+      "opacity": "العتامة (%)",
       "rotation": "التدوير (°)",
       "position": "الموضع",
       "center": "الوسط",
@@ -506,7 +506,7 @@
       "bold": "غامق",
       "italic": "مائل",
       "fill": "تعبئة",
-      "outline": "المخطط التفصيلي",
+      "outline": "حدود النص",
       "picker": {
         "device": "على هذا الجهاز",
         "gladoffice": "خطوط GladOffice",
@@ -520,9 +520,9 @@
       "restrictedLicense": "لا يسمح ترخيص {{family}} بتضمينه في ملف PDF، لذا يُستخدم خط قياسي بدلًا منه."
     },
     "align": {
-      "left": "محاذاة لليسار",
+      "left": "محاذاة إلى اليسار",
       "center": "توسيط",
-      "right": "محاذاة لليمين"
+      "right": "محاذاة إلى اليمين"
     },
     "paragraph": {
       "merge": "دمج",
@@ -531,11 +531,11 @@
       "wrapOff": "التفاف: إيقاف"
     },
     "case": {
-      "upper": "أحرف كبيرة UPPERCASE",
-      "lower": "أحرف صغيرة lowercase",
-      "title": "أول كل كلمة كبير Title Case",
+      "upper": "أحرف كبيرة",
+      "lower": "أحرف صغيرة",
+      "title": "تكبير أول حرف من كل كلمة",
       "menu": "تغيير حالة الأحرف",
-      "sentence": "أول الجملة كبير Sentence case"
+      "sentence": "تكبير أول حرف من الجملة"
     },
     "image": {
       "insert": "صورة",
@@ -544,7 +544,7 @@
       "rotateCw": "تدوير لليمين",
       "rotateCcw": "تدوير لليسار",
       "flipH": "قلب أفقي",
-      "flipV": "قلب رأسي",
+      "flipV": "قلب عمودي",
       "transform": "تدوير / قلب"
     },
     "arrange": {
@@ -615,7 +615,7 @@
     "fill": "التعبئة",
     "noFill": "بلا تعبئة",
     "width": "العرض",
-    "opacity": "التعتيم",
+    "opacity": "العتامة",
     "customStamp": "ختم مخصص من صورة…",
     "annotation": "تعليق توضيحي"
   },
@@ -671,7 +671,7 @@
     "required": "مطلوب",
     "multiline": "متعدد الأسطر",
     "password": "كلمة المرور",
-    "comb": "مشط الأحرف",
+    "comb": "توزيع الأحرف في خانات",
     "multiselect": "تحديد متعدد",
     "editable": "قابل للتحرير",
     "maxLen": "الحد الأقصى للطول",
@@ -884,7 +884,7 @@
     "openResult": "فتح النتيجة",
     "preview": "معاينة التخطيط",
     "orientation": "الاتجاه",
-    "portrait": "رأسي",
+    "portrait": "عمودي",
     "landscape": "أفقي",
     "letter": "Letter",
     "legal": "Legal",

@@ -209,7 +209,7 @@
       "title": "Đã xảy ra lỗi",
       "invalidFile": "\"{{name}}\" không phải là tệp PDF hợp lệ.",
       "unsupportedSecurity": "\"{{name}}\" dùng trình xử lý bảo mật không được hỗ trợ.",
-      "outOfMemory": "\"{{name}}\" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các tab khác và thử lại.",
+      "outOfMemory": "\"{{name}}\" quá lớn để mở với bộ nhớ hiện có. Hãy đóng các thẻ khác và thử lại.",
       "unexpected": "Không thể hoàn tất thao tác. Hãy thử lại."
     },
     "scope": {
@@ -325,7 +325,7 @@
       "rotation": "Góc xoay (°)",
       "position": "Vị trí",
       "center": "Giữa",
-      "tile": "Lát gạch",
+      "tile": "Lặp dạng ô",
       "top": "Trên",
       "bottom": "Dưới",
       "behind": "Đặt phía sau nội dung trang"
@@ -334,7 +334,7 @@
       "title": "Nền",
       "useColor": "Màu nền",
       "image": "Hình nền",
-      "fit": "Cách vừa hình ảnh",
+      "fit": "Cách khớp ảnh",
       "fitKeep": "Vừa bên trong trang",
       "fitStretch": "Kéo giãn theo trang"
     },
@@ -381,7 +381,7 @@
         "annotate": "Nhận xét và chú thích",
         "fillForms": "Điền biểu mẫu",
         "copy": "Sao chép văn bản và hình ảnh",
-        "accessibility": "Trích xuất cho khả năng truy cập",
+        "accessibility": "Trích xuất cho công cụ trợ năng",
         "assemble": "Ráp nối trang"
       },
       "submit": "Bảo vệ",
@@ -500,7 +500,7 @@
     "undo": "Hoàn tác",
     "redo": "Làm lại",
     "font": {
-      "family": "Họ phông chữ",
+      "family": "Phông chữ",
       "size": "Cỡ chữ",
       "mixed": "Hỗn hợp",
       "bold": "Đậm",
@@ -699,7 +699,7 @@
       "unavailable": "Hiện không thể điền biểu mẫu này."
     },
     "scripts": {
-      "hint": "Chạy các tập lệnh tính toán và xác thực của biểu mẫu này. Chúng chạy trong môi trường sandbox cô lập có giới hạn thời gian và bộ nhớ, và chỉ khi tùy chọn này được bật.",
+      "hint": "Chạy các tập lệnh tính toán và xác thực của biểu mẫu này. Chúng chạy trong môi trường cách ly có giới hạn thời gian và bộ nhớ, và chỉ khi tùy chọn này được bật.",
       "none": "Tài liệu này không có tập lệnh tính toán hoặc xác thực.",
       "available": "Biểu mẫu này có tập lệnh tính toán hoặc xác thực. Bật Biểu mẫu ▸ Chạy tập lệnh để sử dụng.",
       "invalidTitle": "Giá trị không hợp lệ",
@@ -731,7 +731,7 @@
       "valid": "Chữ ký hợp lệ",
       "modified": "Tài liệu đã thay đổi sau khi ký",
       "invalid": "Chữ ký không hợp lệ",
-      "untrusted": "Chữ ký còn nguyên vẹn; người ký không đáng tin cậy"
+      "untrusted": "Chữ ký còn nguyên vẹn; người ký chưa được tin cậy"
     },
     "certified": "Đã chứng nhận",
     "unknownSigner": "Người ký không xác định",
@@ -762,7 +762,7 @@
     "validationHelp": "Các chứng chỉ DER, CRL và phản hồi OCSP tùy chọn được nhúng để xác minh ngoại tuyến. Ngăn chữ ký cho biết bằng chứng có đầy đủ và đã được xác minh hay không.",
     "verifying": "Đang xác minh chữ ký…",
     "trustedChain": "Chuỗi chứng chỉ đáng tin cậy",
-    "untrustedChain": "Chuỗi chứng chỉ không đáng tin cậy",
+    "untrustedChain": "Chuỗi chứng chỉ chưa được tin cậy",
     "trustedTimestamp": "Dấu thời gian đáng tin cậy",
     "untrustedTimestamp": "Dấu thời gian không hợp lệ hoặc không đáng tin cậy",
     "ltv": {

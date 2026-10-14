@@ -8,14 +8,14 @@ export const TEXT_ROLES = [
   'eyebrow',
   'heading',
   'body',
-  'list',
+  'list', // Bullets, steps, or short parallel lines in one text box.
   'quote',
   'attribution',
   'stat',
-  'stat-label',
+  'stat-label', // The figure's explanation; a prominent page headline is still a title.
   'date',
   'time',
-  'location',
+  'location', // A venue or address, including one identified by nearby event details.
   'cta',
   'caption',
   'label',

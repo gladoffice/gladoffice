@@ -12,5 +12,5 @@ export default {
   'Not available on this device': 'غير متوفر على هذا الجهاز',
   'Search {count} fonts…': 'ابحث في {count} خطًا…',
   'No fonts match': 'لا توجد خطوط مطابقة',
-  'Font family': 'عائلة الخط',
+  'Font family': 'نوع الخط',
 } satisfies ChromeStrings

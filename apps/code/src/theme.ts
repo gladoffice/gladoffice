@@ -20,8 +20,26 @@ export const codeTheme = EditorView.theme({
     backgroundColor: 'var(--code-selection) !important',
   },
   '.cm-searchMatch': { backgroundColor: 'var(--code-search-match)' },
-  '.cm-panels': { backgroundColor: 'var(--surface-subtle)', color: 'var(--text)' },
+  '.cm-panels': {
+    backgroundColor: 'var(--surface-subtle)',
+    color: 'var(--text)',
+    maxHeight: '100%',
+    overflowY: 'auto',
+  },
   '.cm-panels input, .cm-panels button': { color: 'var(--text)' },
+  '.cm-panel.cm-search, .cm-panel.cm-dialog': {
+    paddingInlineEnd: '28px',
+  },
+  '.cm-panel .cm-textfield': {
+    boxSizing: 'border-box',
+    minWidth: '0',
+    maxWidth: '100%',
+  },
+  '.cm-panel.cm-search label': {
+    display: 'inline-flex',
+    alignItems: 'center',
+    whiteSpace: 'normal',
+  },
 })
 
 export const codeHighlight = HighlightStyle.define([

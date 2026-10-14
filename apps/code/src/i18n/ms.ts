@@ -12,7 +12,7 @@ export default {
   exportWord: 'Eksport sebagai Word…',
   checkSpelling: 'Semak ejaan',
   outline: 'Rangka',
-  noHeadings: 'Belum ada pengepala',
+  noHeadings: 'Belum ada tajuk',
   diagram: 'Rajah',
   previewOf: 'Pratonton {name}',
   editorLabel: 'Teks {name}',

@@ -81,7 +81,7 @@ export function MeasureDialog({ onClose }: { onClose: () => void }) {
       testId="measure-dialog"
     >
       <div className="space-y-3">
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 gap-2 min-[640px]:grid-cols-4">
           <Field label={t('compare.page')}>
             <SelectInput
               value={String(page)}

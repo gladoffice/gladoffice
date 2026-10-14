@@ -10,7 +10,7 @@ export default {
   'In this document': 'V tomto dokumentu',
   'Show all fonts on this device': 'Zobrazit všechna písma v tomto zařízení',
   'Not available on this device': 'V tomto zařízení není k dispozici',
-  'Search {count} fonts…': 'Hledat mezi {count} písmy…',
+  'Search {count} fonts…': 'Hledat písma ({count})…',
   'No fonts match': 'Žádná odpovídající písma',
-  'Font family': 'Rodina písma',
+  'Font family': 'Název písma',
 } satisfies ChromeStrings

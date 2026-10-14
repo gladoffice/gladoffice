@@ -3,9 +3,9 @@
 import type { zh } from './zh'
 
 export const ko = {
-  appScTitle: '키보드 바로 가기',
-  appScFilter: '바로 가기 검색',
-  appScNone: '일치하는 바로 가기가 없습니다',
+  appScTitle: '키보드 단축키',
+  appScFilter: '단축키 검색',
+  appScNone: '일치하는 단축키가 없습니다',
   appScGroupFile: '파일',
   appScGroupEdit: '편집',
   appScGroupText: '텍스트 서식',
@@ -103,7 +103,7 @@ export const ko = {
   appPrintPrevPage: '이전 페이지',
   appPrintNextPage: '다음 페이지',
   appExportedPdf: 'PDF를 내보냈습니다: {path}',
-  appExportedHtml: 'HTML를 내보냈습니다: {path}',
+  appExportedHtml: 'HTML을 내보냈습니다: {path}',
   appExportedPdfMixed:
     'PDF를 내보냈습니다: {path}(용지 크기 혼합, {n}개 그룹을 페이지 순서로 병합)',
   appExportPdfCanceled: 'PDF 내보내기를 취소했습니다',
@@ -142,7 +142,7 @@ export const ko = {
   appNoComments: '이 문서에는 메모가 없습니다',
   // Revisions / protection
   appAllRevisionsAccepted: '모든 변경 내용을 적용했습니다',
-  appAllRevisionsRejected: '모든 변경 내용을 적용하지 않았습니다',
+  appAllRevisionsRejected: '모든 변경 내용을 거부했습니다',
   appNoRevisionsToHandle: '처리할 변경 내용이 없습니다',
   appProtectTitle: '문서 보호',
   appProtectSecurity: '보안',
@@ -370,8 +370,8 @@ export const ko = {
   appRemoveHyperlink: '하이퍼링크 제거',
   appNewComment: '새 메모',
   appWrapInline: '텍스트 줄 안',
-  appWrapSquareLeft: '정사각형 · 그림 왼쪽에 배치',
-  appWrapSquareRight: '정사각형 · 그림 오른쪽에 배치',
+  appWrapSquareLeft: '사각형 · 그림 왼쪽에 배치',
+  appWrapSquareRight: '사각형 · 그림 오른쪽에 배치',
   appWrapTopBottom: '위/아래',
   appWrapBehind: '텍스트 뒤',
   appWrapFront: '텍스트 앞',
@@ -525,7 +525,7 @@ export const ko = {
   appMdMoveDown: '블록 아래로 이동',
   appMdDelete: '블록 삭제',
   appMdOpenUnsupported:
-    '이 Markdown 문서에는 Docs에서 보존할 수 없는 콘텐츠가 있습니다. Code & Text에서 여세요.',
+    '이 Markdown 문서에는 Docs에서 보존할 수 없는 콘텐츠가 있습니다. 코드 및 텍스트에서 여세요.',
   appMdSaveUnsupported:
     '이 편집은 Markdown으로 저장할 수 없습니다. 실행 취소하거나 Word 사본을 내보내세요.',
   appMdImportWarning:

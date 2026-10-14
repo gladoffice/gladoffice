@@ -7,7 +7,7 @@ export default {
   find: 'Trova',
   syntax: 'Sintassi',
   plainText: 'Testo normale',
-  position: 'Ri {line}, Col {col}',
+  position: 'Riga {line}, col. {col}',
   print: 'Stampa…',
   exportWord: 'Esporta come Word…',
   checkSpelling: 'Controllo ortografico',

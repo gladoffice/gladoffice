@@ -6,16 +6,18 @@
  *
  *   node tools/infer-roles.mjs [slug…] [--category presentation] [--write] [--report] [--show]
  *
- * --write   writes the roles into templates/<slug>.json (only the added fields change)
+ * --write   writes the roles into templates/<slug>.json
+ * --authored <directory> refreshes inferred roles, preserving roles in matching source
+ *                       templates from before automatic annotation (only roles change)
  * --report  prints coverage by category
  * --show    prints each element's proposed role
  * Check the result with `node tools/render.mjs <slug> --roles`.
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { applyRoles, inferRoles, writeRoles } from './infer-roles-core.mjs'
+import { applyRoles, inferRoles, refreshRoles, writeRoles } from './infer-roles-core.mjs'
 
 const TEMPLATES_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -32,6 +34,7 @@ const write = flag('--write')
 const report = flag('--report')
 const show = flag('--show')
 const category = opt('--category')
+const authored = opt('--authored')
 const dir = join(TEMPLATES_ROOT, 'templates')
 const only = args.map((a) =>
   a
@@ -43,6 +46,14 @@ const files = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
   .filter((f) => !only.length || only.includes(f.replace(/\.json$/, '')))
   .sort()
+
+// Check the source before writing any template so an incomplete snapshot cannot erase
+// author choices on the remaining templates.
+if (authored) {
+  const missing = files.filter((f) => !existsSync(join(authored, f)))
+  if (missing.length)
+    throw new Error(`Authored source is missing ${missing.length} template(s): ${missing[0]}`)
+}
 
 const TEXT_OR_MEDIA = new Set([
   'title',
@@ -84,10 +95,15 @@ for (const f of files) {
   const text = readFileSync(path, 'utf8')
   const t = JSON.parse(text)
   if (category && t.category !== category) continue
-  const inferred = inferRoles(t)
-  const result = applyRoles(t, inferred)
+  const inferred = authored ? undefined : inferRoles(t)
+  const out = authored
+    ? refreshRoles(text, JSON.parse(readFileSync(join(authored, f), 'utf8')))
+    : writeRoles(text, inferred)
+  const result = authored ? JSON.parse(out) : applyRoles(t, inferred)
+  const withoutRoles = (key, value) => (key === 'role' ? undefined : value)
+  if (authored && JSON.stringify(t, withoutRoles) !== JSON.stringify(result, withoutRoles))
+    throw new Error(`${f}: refreshing roles changed template content`)
   if (write) {
-    const out = writeRoles(text, inferred)
     if (!isDeepStrictEqual(JSON.parse(out), result))
       throw new Error(`${f}: writing roles changed more than the roles`)
     if (out !== text) {

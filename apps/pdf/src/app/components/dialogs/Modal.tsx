@@ -39,7 +39,7 @@ export function Modal({
           )}
         >
           <div className="mb-3 flex items-start justify-between gap-4">
-            <div>
+            <div className="min-w-0 break-words">
               <Dialog.Title className="text-[15px] font-semibold text-slate-900">
                 {title}
               </Dialog.Title>
@@ -55,7 +55,7 @@ export function Modal({
               <button
                 type="button"
                 aria-label={t('common.close')}
-                className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                className="shrink-0 rounded p-1 text-slate-500 hover:bg-slate-100"
               >
                 <X size={16} />
               </button>
@@ -69,7 +69,7 @@ export function Modal({
 }
 
 export function ModalButtons({ children }: { children: ReactNode }) {
-  return <div className="mt-4 flex justify-end gap-2">{children}</div>;
+  return <div className="mt-4 flex flex-wrap justify-end gap-2">{children}</div>;
 }
 
 export function Button({
@@ -94,9 +94,8 @@ export function Button({
       disabled={disabled}
       data-testid={testId}
       className={clsx(
-        'rounded-md px-3.5 py-1.5 text-[13px] font-medium outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50',
-        variant === 'primary' &&
-          'shrink-0 whitespace-nowrap bg-blue-600 text-white hover:bg-blue-700',
+        'max-w-full rounded-md px-3.5 py-1.5 text-[13px] font-medium break-words outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50',
+        variant === 'primary' && 'shrink-0 bg-blue-600 text-white hover:bg-blue-700',
         variant === 'secondary' &&
           'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
         variant === 'danger' && 'bg-red-600 text-(--pdf-on-accent) hover:bg-red-700',

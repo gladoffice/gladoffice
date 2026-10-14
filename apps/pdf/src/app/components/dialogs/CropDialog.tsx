@@ -81,7 +81,7 @@ export function CropDialog({ onClose }: { onClose: () => void }) {
             {t('dialogs.crop.result', { w: (w / f).toFixed(1), h: (h / f).toFixed(1), unit })}
           </div>
         </Row>
-        <div className="grid grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 gap-2 min-[640px]:grid-cols-4">
           {(['top', 'right', 'bottom', 'left'] as const).map((k) => (
             <Field key={k} label={t(`dialogs.crop.${k}`)}>
               <NumberInput
