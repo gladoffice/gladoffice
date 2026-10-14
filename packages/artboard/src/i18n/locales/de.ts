@@ -1359,6 +1359,12 @@ export default {
     'Vorlage angewendet. Bilder oder Objekte ohne Rahmen, in ihrer Größe beibehalten: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Vorlage angewendet. In die Notizen verschoben: {notes}. Bilder oder Objekte in ihrer Größe beibehalten: {placed}.',
+  'Apply to every page': 'Auf alle Seiten anwenden',
+  'Apply to this page': 'Auf diese Seite anwenden',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Vorlage angewendet. Text ohne Platz in der Vorlage steht auf neuen Seiten: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Vorlage angewendet. Text ohne Platz in der Vorlage steht auf neuen Seiten: {pages}. Bilder oder Objekte in ihrer Größe beibehalten: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Designfarben',
   'Background 1': 'Hintergrund 1',

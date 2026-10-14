@@ -6,7 +6,7 @@ import { editor } from '../../store/editorStore.svelte'
 import type { Template } from '../../types'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
 import { finishDialog, overlays } from '../overlays.svelte'
-import { chooseAndApply } from './templates'
+import { chooseAndApply, previewPage } from './templates'
 import { parseGladOfficeFile, serializeDoc } from '../../export/gladoffice-file'
 
 afterEach(() => {
@@ -153,5 +153,114 @@ it('a deck with only empty placeholders takes the template whole', async () => {
   expect(editor.doc.pages[0]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
     'Sample title',
     'Sample body',
+  ])
+})
+
+// Keeping content in Design and Web & App
+const posterTemplate = (): Template => ({
+  ...template('poster'),
+  width: 1080,
+  height: 1350,
+  pages: [
+    {
+      ...createPage('#fdf6e3'),
+      elements: [
+        createText({ role: 'title', text: 'Sample title', x: 80, y: 100, fontSize: 80 }),
+        createText({ role: 'body', text: 'Sample body', x: 80, y: 400, fontSize: 32 }),
+      ],
+    },
+  ],
+})
+
+function designWithContent(pages = 1) {
+  const doc = { ...createDocument({ width: 1080, height: 1350 }), kind: 'design' as const }
+  doc.pages[0]!.elements = [
+    createText({ text: 'Jazz night', fontSize: 90 }),
+    createText({ text: 'Doors at seven', y: 400 }),
+    createText({ text: 'Bring a friend', y: 800 }),
+  ]
+  for (let i = 1; i < pages; i++)
+    doc.pages.push({ ...createPage(), elements: [createText({ text: `Page ${i + 1}` })] })
+  editor.loadDoc(doc)
+  return doc
+}
+
+it('a design with content is asked whether to keep it', async () => {
+  designWithContent()
+  let applying = chooseAndApply(posterTemplate())
+  expect(overlays.dialog?.choices.map((c) => c.id)).toEqual(['keep-page', 'page', 'add', 'design'])
+  expect(overlays.dialog?.choices[0]).toMatchObject({
+    label: 'Apply to this page',
+    hint: 'Keeps your content',
+    primary: true,
+  })
+  finishDialog(null)
+  await applying
+
+  designWithContent(2)
+  applying = chooseAndApply(posterTemplate())
+  expect(overlays.dialog?.choices.map((c) => c.id)).toEqual([
+    'keep',
+    'keep-page',
+    'page',
+    'add',
+    'design',
+  ])
+  expect(overlays.dialog?.choices[0]).toMatchObject({ label: 'Apply to every page', primary: true })
+  finishDialog(null)
+  await applying
+
+  // a template of another kind: the three choices as before
+  applying = chooseAndApply({ ...posterTemplate(), category: 'website' })
+  expect(overlays.dialog?.choices.map((c) => c.id)).toEqual(['page', 'add', 'design'])
+  finishDialog(null)
+  await applying
+})
+
+it('applying a template to one page of a design is one undo step', async () => {
+  const doc = designWithContent(2)
+  const before = editor.doc
+  editor.setPageIndex(0)
+  const applying = chooseAndApply(posterTemplate())
+  finishDialog('keep-page')
+  await applying
+  const texts = (i: number) =>
+    editor.doc.pages[i]!.elements.map((e) => (e.type === 'text' ? e.text : ''))
+  // the page in the template's design, its text with no slot on a new page after it
+  expect(editor.doc.pages).toHaveLength(3)
+  expect(editor.doc.pages[0]!.id).toBe(doc.pages[0]!.id)
+  expect(editor.doc.pages[0]!.background).toBe('#fdf6e3')
+  expect(texts(0)).toEqual(['Jazz night', 'Doors at seven'])
+  expect(texts(1)).toEqual(['Bring a friend'])
+  expect(editor.doc.pages[2]).toBe(before.pages[1])
+  expect(overlays.toast?.message).toBe(
+    'Template applied. Text with no place in it is on new pages: 1.',
+  )
+  editor.undo()
+  expect(editor.doc).toBe(before)
+})
+
+it("a tile draws the template with the page's own content", async () => {
+  const doc = designWithContent(2)
+  const page = await previewPage(editor.doc, 0, posterTemplate())
+  expect(page!.background).toBe('#fdf6e3')
+  expect(page!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'Jazz night',
+    'Doors at seven',
+  ])
+  // the document is not touched
+  expect(editor.doc.pages[0]).toBe(doc.pages[0])
+  // a template of another kind, or a page with nothing on it: the template's own page
+  expect(await previewPage(editor.doc, 0, { ...posterTemplate(), category: 'website' })).toBeNull()
+  editor.mapDocument((d) => {
+    d.pages[1]!.elements = []
+  })
+  expect(await previewPage(editor.doc, 1, posterTemplate())).toBeNull()
+  // in Slides too
+  deckWithContent()
+  const slide = await previewPage(editor.doc, 0, presentation())
+  expect(slide!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'My title',
+    'My point',
   ])
 })

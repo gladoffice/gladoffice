@@ -987,8 +987,11 @@ shows the page's own background colour` (E2E, `e2e/web/design.spec.ts`).
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
   Acceptance: `replacing the whole design keeps a deck in Slides and a design out of
-it`. A presentation template applied to a deck with content keeps the deck's content
-  ([template-semantics.md](template-semantics.md), Keeping content).
+it`. A template applied to a document with content keeps the content when the
+  template is of the document's kind: a presentation template on a deck, a design
+  template on a design, a website template on a website, an app template on an app
+  ([template-semantics.md](template-semantics.md), Keeping content). Its Templates panel
+  then draws those tiles with the current page's own content.
   - The editor's Templates panel offers each editor its own kinds of template, in
     every language (no language filter or ranking):
     - Slides: presentations. A size filter shows only when they come in more than one

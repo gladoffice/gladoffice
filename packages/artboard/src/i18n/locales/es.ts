@@ -1362,6 +1362,12 @@ export default {
     'Plantilla aplicada. Imágenes u objetos sin marco, conservados con su tamaño: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Plantilla aplicada. Movido a las notas: {notes}. Imágenes u objetos conservados con su tamaño: {placed}.',
+  'Apply to every page': 'Aplicar a todas las páginas',
+  'Apply to this page': 'Aplicar a esta página',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Plantilla aplicada. El texto sin espacio en la plantilla está en páginas nuevas: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Plantilla aplicada. El texto sin espacio en la plantilla está en páginas nuevas: {pages}. Imágenes u objetos conservados con su tamaño: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Colores del tema',
   'Background 1': 'Fondo 1',

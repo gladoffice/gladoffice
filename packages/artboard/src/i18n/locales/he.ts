@@ -1347,6 +1347,12 @@ export default {
     'התבנית הוחלה. תמונות או אובייקטים ללא מסגרת, נשמר גודלם: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'התבנית הוחלה. הועבר להערות: {notes}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
+  'Apply to every page': 'החלה על כל העמודים',
+  'Apply to this page': 'החלה על עמוד זה',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'התבנית הוחלה. טקסט שאין לו מקום בתבנית נמצא בעמודים חדשים: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'התבנית הוחלה. טקסט שאין לו מקום בתבנית נמצא בעמודים חדשים: {pages}. תמונות או אובייקטים שגודלם נשמר: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'צבעי ערכת נושא',
   'Background 1': 'רקע 1',

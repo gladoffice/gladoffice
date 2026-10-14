@@ -61,8 +61,8 @@ gladoffice design read launch.gladoffice [--page 0] --json         # pages, elem
 gladoffice design apply launch.gladoffice --ops ops.json [--dry-run] [--out copy.gladoffice]
 gladoffice design check launch.gladoffice --json                   # the template validator CI runs
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
-gladoffice design apply-template deck.gladoffice --template <id> [--sample-content]   # a deck keeps its content
-gladoffice design write deck.gladoffice --content slides.json [--template <id>]       # slides by role, laid out with a template
+gladoffice design apply-template deck.gladoffice --template <id> [--sample-content]   # keeps the content (a template of its kind)
+gladoffice design write deck.gladoffice --content slides.json [--template <id>]       # pages by role, laid out with a template
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff

@@ -1359,6 +1359,12 @@ export default {
     'Sjabloon toegepast. Afbeeldingen of objecten zonder kader, op hun formaat gehouden: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Sjabloon toegepast. Verplaatst naar de notities: {notes}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
+  'Apply to every page': 'Toepassen op alle pagina’s',
+  'Apply to this page': 'Toepassen op deze pagina',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Sjabloon toegepast. Tekst zonder plek in het sjabloon staat op nieuwe pagina’s: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Sjabloon toegepast. Tekst zonder plek in het sjabloon staat op nieuwe pagina’s: {pages}. Afbeeldingen of objecten op hun formaat gehouden: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Themakleuren',
   'Background 1': 'Achtergrond 1',

@@ -1,30 +1,52 @@
 // SPDX-License-Identifier: Apache-2.0
 // Content first (docs/spec/ai.md, Content first and template tools): the model writes a
-// deck's content by role, never its layout; the slides are laid out with a template by
-// Keeping content. Pure: the CLI and the in-app agent share it.
+// deck's, design's, website's or app's content by role, never its layout; the pages are
+// laid out with a template by Keeping content. Pure: the CLI and the in-app agent share it.
 import type { ChoiceQuestion } from '@gladoffice/ai-web/decide'
 import { keepContent, type KeepResult } from '../keep/apply'
 import type { LineMeasurer } from '../keep/fit'
-import { DECK_PAGE_ROLES, type ElementRole } from '../roles'
-import type { ArtboardDocument, Page, TextElement } from '../types'
+import {
+  APP_PAGE_ROLES,
+  DECK_PAGE_ROLES,
+  PAGE_ROLES,
+  SITE_PAGE_ROLES,
+  type ElementRole,
+  type PageRole,
+} from '../roles'
+import type { ArtboardDocument, DocKind, Page, TextElement } from '../types'
 import { createPage, createText } from '../utils/factory'
 
 export type DeckPageRole = (typeof DECK_PAGE_ROLES)[number]
 
-/** One slide's content, by role. */
+/** the page roles of a kind of document (a design's pages have none) */
+export const KIND_PAGE_ROLES: Record<DocKind, readonly PageRole[]> = {
+  deck: DECK_PAGE_ROLES,
+  site: SITE_PAGE_ROLES,
+  app: APP_PAGE_ROLES,
+  design: [],
+}
+
+/** One page's content (a slide, a design page, a website page, an app screen), by role. */
 export interface ContentSlide {
-  role?: DeckPageRole
+  role?: PageRole
+  brand?: string
+  nav?: string[]
   eyebrow?: string
   title?: string
   subtitle?: string
   date?: string
+  time?: string
+  location?: string
   body?: string
   bullets?: string[]
+  cta?: string
+  price?: string
   quote?: string
   attribution?: string
   contact?: string
+  footer?: string
   stats?: { value: string; label?: string }[]
-  items?: { heading?: string; body?: string }[]
+  items?: { heading?: string; body?: string; price?: string }[]
   people?: { name: string; title?: string; body?: string }[]
   notes?: string
 }
@@ -36,23 +58,31 @@ const MAX_ENTRIES = 12
 const MAX_CHARS = 4000
 
 const str = { type: 'string' } as const
-/** one slide's content: the input schema of write_content and the CLI's `design write` */
+/** one page's content: the input schema of write_content and the CLI's `design write` */
 export const CONTENT_SLIDE_SCHEMA = {
   type: 'object',
   properties: {
     role: {
-      enum: [...DECK_PAGE_ROLES],
-      description: 'the kind of slide; leave it out to let GladOffice decide',
+      enum: [...PAGE_ROLES],
+      description:
+        'the kind of page, of the document’s kind: a slide (title, section, content, stats, team, closing…), a website page (home, about, services, pricing, contact…) or an app screen (onboarding, home, list, detail…); none for a design; leave it out to let GladOffice decide',
     },
+    brand: { ...str, description: 'website or app: the name in the header' },
+    nav: { type: 'array', items: str, description: 'website: navigation link labels' },
     eyebrow: { ...str, description: 'a short kicker above the title' },
     title: str,
     subtitle: str,
     date: str,
+    time: str,
+    location: str,
     body: { ...str, description: 'a paragraph (or a few, separated by \\n)' },
     bullets: { type: 'array', items: str, description: 'one entry per bullet' },
+    cta: { ...str, description: 'a button’s text' },
+    price: str,
     quote: str,
     attribution: { ...str, description: 'who said the quote' },
     contact: { ...str, description: 'an address, e-mail, phone or web address' },
+    footer: str,
     stats: {
       type: 'array',
       description: 'key figures: value "42%", label "margin"',
@@ -60,8 +90,8 @@ export const CONTENT_SLIDE_SCHEMA = {
     },
     items: {
       type: 'array',
-      description: 'cards, features, steps or agenda entries',
-      items: { type: 'object', properties: { heading: str, body: str } },
+      description: 'cards, features, steps, agenda entries or pricing tiers',
+      items: { type: 'object', properties: { heading: str, body: str, price: str } },
     },
     people: {
       type: 'array',
@@ -72,7 +102,7 @@ export const CONTENT_SLIDE_SCHEMA = {
         required: ['name'],
       },
     },
-    notes: { ...str, description: 'speaker notes' },
+    notes: { ...str, description: 'speaker notes (presentations)' },
   },
 } as const
 
@@ -80,27 +110,34 @@ export const CONTENT_SLIDE_SCHEMA = {
 export const WRITE_CONTENT_INPUT = {
   type: 'object',
   properties: {
-    pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA, description: 'the slides, in order' },
+    pages: { type: 'array', items: CONTENT_SLIDE_SCHEMA, description: 'the pages, in order' },
     template: { type: 'string', description: 'a template id from template_search' },
-    topic: { type: 'string', description: 'what the deck is about, to pick a template' },
+    topic: { type: 'string', description: 'what it is about, to pick a template' },
   },
   required: ['pages'],
 } as const
 
 const TEXT_FIELDS = [
+  'brand',
   'eyebrow',
   'title',
   'subtitle',
   'date',
+  'time',
+  'location',
   'body',
+  'cta',
+  'price',
   'quote',
   'attribution',
   'contact',
+  'footer',
   'notes',
 ] as const
+const STRING_LISTS = ['bullets', 'nav'] as const
 const LISTS = {
   stats: { value: true, label: false },
-  items: { heading: false, body: false },
+  items: { heading: false, body: false, price: false },
   people: { name: true, title: false, body: false },
 } as const
 
@@ -109,18 +146,19 @@ const plainObject = (value: unknown): value is Record<string, unknown> =>
 const text = (value: string) => value.slice(0, MAX_CHARS).trim()
 
 /**
- * The slides of a `write_content` input (`{pages}` or the bare array): every field a
- * string where given, at most 60 slides and 12 entries per list. An unknown page role
- * is dropped, to be decided.
+ * The pages of a `write_content` input (`{pages}` or the bare array): every field a
+ * string where given, at most 60 pages and 12 entries per list. A page role that is not
+ * one of the kind's is dropped, to be decided.
  */
 export function parseContent(
   input: unknown,
+  kind: DocKind = 'deck',
 ): { ok: true; slides: ContentSlide[] } | { ok: false; errors: string[] } {
   const pages = Array.isArray(input) ? input : plainObject(input) ? input.pages : undefined
   if (!Array.isArray(pages) || !pages.length)
-    return { ok: false, errors: ['pages must be a non-empty array of slides'] }
+    return { ok: false, errors: ['pages must be a non-empty array of pages'] }
   if (pages.length > MAX_SLIDES)
-    return { ok: false, errors: [`a deck has at most ${MAX_SLIDES} slides`] }
+    return { ok: false, errors: [`a document has at most ${MAX_SLIDES} pages`] }
   const errors: string[] = []
   const slides = pages.map((raw, i): ContentSlide => {
     const where = `page ${i}`
@@ -129,20 +167,22 @@ export function parseContent(
       return {}
     }
     const slide: ContentSlide = {}
-    if ((DECK_PAGE_ROLES as readonly unknown[]).includes(raw.role))
-      slide.role = raw.role as DeckPageRole
+    if ((KIND_PAGE_ROLES[kind] as readonly unknown[]).includes(raw.role))
+      slide.role = raw.role as PageRole
     for (const field of TEXT_FIELDS) {
       const value = raw[field]
       if (value === undefined || value === null) continue
       if (typeof value !== 'string') errors.push(`${where}: ${field} must be a string`)
       else if (text(value)) slide[field] = text(value)
     }
-    if (raw.bullets !== undefined) {
-      if (!Array.isArray(raw.bullets) || raw.bullets.some((b) => typeof b !== 'string'))
-        errors.push(`${where}: bullets must be an array of strings`)
+    for (const list of STRING_LISTS) {
+      const value = raw[list]
+      if (value === undefined) continue
+      if (!Array.isArray(value) || value.some((b) => typeof b !== 'string'))
+        errors.push(`${where}: ${list} must be an array of strings`)
       else {
-        const bullets = (raw.bullets as string[]).map(text).filter(Boolean).slice(0, MAX_ENTRIES)
-        if (bullets.length) slide.bullets = bullets
+        const entries = (value as string[]).map(text).filter(Boolean).slice(0, MAX_ENTRIES)
+        if (entries.length) slide[list] = entries
       }
     }
     for (const [list, fields] of Object.entries(LISTS) as [
@@ -179,8 +219,26 @@ export function parseContent(
   return errors.length ? { ok: false, errors: errors.slice(0, 20) } : { ok: true, slides }
 }
 
-/** The page role the rules give a slide (docs/spec/ai.md, Decisions). */
-export function ruleRole(slide: ContentSlide, index: number, count: number): DeckPageRole {
+/** The page role the rules give a page (docs/spec/ai.md, Decisions); none in a design. */
+export function ruleRole(
+  slide: ContentSlide,
+  index: number,
+  count: number,
+  kind: DocKind = 'deck',
+): PageRole | undefined {
+  if (kind === 'design') return undefined
+  if (kind === 'site') {
+    if (index === 0) return 'home'
+    if (slide.items?.some((i) => i.price)) return 'pricing'
+    if (slide.people) return 'about'
+    if (slide.contact && !slide.items) return 'contact'
+    return slide.items ? 'services' : 'other'
+  }
+  if (kind === 'app') {
+    if (index === 0) return 'home'
+    if (slide.items || slide.bullets || slide.people) return 'list'
+    return slide.body ? 'detail' : 'other'
+  }
   if (index === 0) return 'title'
   if (slide.quote) return 'quote'
   if (slide.stats) return 'stats'
@@ -191,8 +249,8 @@ export function ruleRole(slide: ContentSlide, index: number, count: number): Dec
   return 'content'
 }
 
-/** what each deck page role holds, for a decision */
-const ROLE_CRITERIA: Record<DeckPageRole, string> = {
+/** what each page role holds, for a decision */
+const DECK_CRITERIA: Record<DeckPageRole, string> = {
   title: 'the cover: the deck title and a subtitle',
   section: 'a section divider: a title, maybe a subtitle',
   content: 'a title with body text or bullets',
@@ -206,6 +264,38 @@ const ROLE_CRITERIA: Record<DeckPageRole, string> = {
   timeline: 'dated steps or milestones in order',
   closing: 'the last slide: thanks, contact details or a call to action',
 }
+const SITE_CRITERIA: Record<(typeof SITE_PAGE_ROLES)[number], string> = {
+  home: 'the front page: what it is, the main sections and a call to action',
+  about: 'who is behind it: story, team, values',
+  services: 'what is offered: services, products or features',
+  work: 'past work: a portfolio, projects or case studies',
+  pricing: 'plans or prices to choose from',
+  contact: 'how to get in touch: address, e-mail, phone, a form',
+  blog: 'articles or news',
+  other: 'anything else',
+}
+const APP_CRITERIA: Record<(typeof APP_PAGE_ROLES)[number], string> = {
+  onboarding: 'a welcome screen that introduces the app',
+  home: 'the main screen: an overview or dashboard',
+  list: 'a list of things to pick from',
+  detail: 'one thing in detail',
+  form: 'a form to fill in',
+  profile: 'a person’s profile',
+  settings: 'settings and preferences',
+  other: 'anything else',
+}
+const CRITERIA: Record<DocKind, Record<string, string> | null> = {
+  deck: DECK_CRITERIA,
+  site: SITE_CRITERIA,
+  app: APP_CRITERIA,
+  design: null,
+}
+const KIND_NAMES: Record<DocKind, string> = {
+  deck: 'presentation slide',
+  site: 'website page',
+  app: 'app screen',
+  design: 'design',
+}
 
 /** a slide's content as a decision's state: its text by role, the notes left out */
 function summary(slide: ContentSlide): Record<string, unknown> {
@@ -213,44 +303,53 @@ function summary(slide: ContentSlide): Record<string, unknown> {
   return content
 }
 
-/** One `choice` question per slide without a page role, keyed `slide<index>`. */
+/**
+ * One `choice` question per page without a page role, keyed `slide<index>` in a deck
+ * and `page<index>` elsewhere; none in a design.
+ */
 export function roleQuestions(
   slides: ContentSlide[],
-): Record<string, ChoiceQuestion<DeckPageRole>> {
-  const questions: Record<string, ChoiceQuestion<DeckPageRole>> = {}
+  kind: DocKind = 'deck',
+): Record<string, ChoiceQuestion<PageRole>> {
+  const criteria = CRITERIA[kind]
+  const questions: Record<string, ChoiceQuestion<PageRole>> = {}
+  if (!criteria) return questions
+  const name = KIND_NAMES[kind]
+  const key = kind === 'deck' ? 'slide' : 'page'
   slides.forEach((slide, i) => {
     if (slide.role) return
-    questions[`slide${i}`] = {
+    questions[`${key}${i}`] = {
       type: 'choice',
       instructions: {
-        task: 'Which kind of presentation slide best holds this content?',
-        position: `slide ${i + 1} of ${slides.length}`,
+        task: `Which kind of ${name} best holds this content?`,
+        position: `${kind === 'deck' ? 'slide' : 'page'} ${i + 1} of ${slides.length}`,
         content: summary(slide),
       },
-      criteria: ROLE_CRITERIA,
+      criteria: criteria as Record<PageRole, string>,
     }
   })
   return questions
 }
 
-/** Each slide's page role: its own, else the decided one, else the rules'. */
+/** Each page's role: its own, else the decided one, else the rules'; none in a design. */
 export function slideRoles(
   slides: ContentSlide[],
   decided: Partial<Record<number, string>> = {},
-): DeckPageRole[] {
+  kind: DocKind = 'deck',
+): (PageRole | undefined)[] {
   return slides.map((slide, i) => {
     const choice = decided[i]
     if (slide.role) return slide.role
-    if ((DECK_PAGE_ROLES as readonly unknown[]).includes(choice)) return choice as DeckPageRole
-    return ruleRole(slide, i, slides.length)
+    if ((KIND_PAGE_ROLES[kind] as readonly unknown[]).includes(choice)) return choice as PageRole
+    return ruleRole(slide, i, slides.length, kind)
   })
 }
 
-/** the decided roles of `roleQuestions`' answers, by slide index */
+/** the decided roles of `roleQuestions`' answers, by page index */
 export function decidedRoles(answers: Record<string, unknown> | null | undefined) {
   const out: Record<number, string> = {}
   for (const [key, answer] of Object.entries(answers ?? {})) {
-    const index = /^slide(\d+)$/.exec(key)?.[1]
+    const index = /^(?:slide|page)(\d+)$/.exec(key)?.[1]
     const choice = plainObject(answer) ? answer.choice : undefined
     if (index !== undefined && typeof choice === 'string') out[Number(index)] = choice
   }
@@ -273,25 +372,43 @@ const SIZES: Partial<Record<ElementRole, number>> = {
   'role-title': 24,
 }
 
+/** a website's brand, links and footer, given once, on every page that has none */
+function repeatChrome(slides: ContentSlide[]): ContentSlide[] {
+  const brand = slides.find((s) => s.brand)?.brand
+  const nav = slides.find((s) => s.nav)?.nav
+  const footer = slides.find((s) => s.footer)?.footer
+  return slides.map((s) => ({
+    ...s,
+    ...(brand && !s.brand ? { brand } : {}),
+    ...(nav && !s.nav ? { nav } : {}),
+    ...(footer && !s.footer ? { footer } : {}),
+  }))
+}
+
 /**
- * The slides as pages of role-carrying text (docs/spec/ai.md, Content as slides):
- * stacked in the order of the fields, list entries in rows (each row one role), so
- * reading order is the order the model wrote. Without a template they are the deck.
+ * The pages as role-carrying text (docs/spec/ai.md, Content as slides): stacked in the
+ * order of the fields, list entries in rows (each row one role), so reading order is the
+ * order the model wrote. Without a template they are the document: sizes scale with the
+ * page width and a website's page grows to hold its content.
  */
 export function contentDeck(
   slides: ContentSlide[],
-  roles: DeckPageRole[],
+  roles: (PageRole | undefined)[],
   size: { width: number; height: number },
+  kind: DocKind = 'deck',
 ): Pages {
+  const k = Math.min(1, Math.max(0.4, size.width / 1920))
   const margin = Math.round(size.width * 0.06)
   const width = size.width - margin * 2
-  const pages = slides.map((slide, i): Page => {
+  const gap = Math.round(24 * k)
+  const pages = (kind === 'site' ? repeatChrome(slides) : slides).map((slide, i): Page => {
     const page = createPage('#ffffff')
-    page.role = roles[i]!
+    const role = roles[i]
+    if (role) page.role = role
     if (slide.notes) page.notes = slide.notes
     let y = margin
     const box = (role: ElementRole, value: string, x: number, w: number, extra = {}) => {
-      const fontSize = SIZES[role] ?? 28
+      const fontSize = Math.round((SIZES[role] ?? 28) * k)
       const lines = value
         .split('\n')
         .reduce((n, line) => n + Math.max(1, Math.ceil((line.length * fontSize * 0.55) / w)), 0)
@@ -312,27 +429,37 @@ export function contentDeck(
       if (!value) return
       const el = box(role, value, margin, width, extra)
       els.push(el)
-      y += el.height + 24
+      y += el.height + gap
     }
     /** one row per role, entries side by side */
     const rows = (entries: Record<string, string>[], fields: [string, ElementRole][]) => {
-      const gap = 32
-      const w = (width - gap * (entries.length - 1)) / entries.length
+      const space = Math.round(32 * k)
+      const w = (width - space * (entries.length - 1)) / entries.length
       for (const [field, role] of fields) {
-        const row = entries.flatMap((entry, k) =>
-          entry[field] ? [box(role, entry[field]!, margin + k * (w + gap), w)] : [],
+        const row = entries.flatMap((entry, n) =>
+          entry[field] ? [box(role, entry[field]!, margin + n * (w + space), w)] : [],
         )
         if (!row.length) continue
         els.push(...row)
-        y += Math.max(...row.map((el) => el.height)) + 24
+        y += Math.max(...row.map((el) => el.height)) + gap
       }
     }
+    add('brand', slide.brand)
+    if (slide.nav)
+      rows(
+        slide.nav.map((label) => ({ label })),
+        [['label', 'nav']],
+      )
     add('eyebrow', slide.eyebrow)
     add('title', slide.title)
     add('subtitle', slide.subtitle)
     add('date', slide.date)
+    add('time', slide.time)
+    add('location', slide.location)
     add('body', slide.body)
     if (slide.bullets) add('list', slide.bullets.join('\n'), { listStyle: 'bullet' })
+    add('cta', slide.cta)
+    add('price', slide.price)
     add('quote', slide.quote)
     add('attribution', slide.attribution)
     add('contact', slide.contact)
@@ -344,6 +471,7 @@ export function contentDeck(
     if (slide.items)
       rows(slide.items, [
         ['heading', 'heading'],
+        ['price', 'price'],
         ['body', 'body'],
       ])
     if (slide.people)
@@ -352,19 +480,28 @@ export function contentDeck(
         ['title', 'role-title'],
         ['body', 'body'],
       ])
+    add('footer', slide.footer)
     page.elements = els
+    if (kind === 'site' && y - gap + margin > size.height) page.height = Math.ceil(y - gap + margin)
     return page
   })
   return { width: size.width, height: size.height, pages }
 }
 
-/** The slides laid out with a template (Keeping content), every slide redesigned. */
+/**
+ * The pages laid out with a template (Keeping content), every page redesigned; outside a
+ * deck, text with no slot goes to new pages.
+ */
 export function writeContent(
   slides: ContentSlide[],
-  roles: DeckPageRole[],
+  roles: (PageRole | undefined)[],
   size: { width: number; height: number },
   template: Pages,
   measurer?: LineMeasurer,
+  kind: DocKind = 'deck',
 ): KeepResult {
-  return keepContent(contentDeck(slides, roles, size), template, measurer ? { measurer } : {})
+  return keepContent(contentDeck(slides, roles, size, kind), template, {
+    spill: kind !== 'deck',
+    ...(measurer ? { measurer } : {}),
+  })
 }

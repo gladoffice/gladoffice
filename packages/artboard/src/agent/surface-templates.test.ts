@@ -9,7 +9,7 @@ import type { ArtboardDocument, Template, TemplateMeta } from '../types'
 import { createDocument, createText } from '../utils/factory'
 import { takeTemplate } from '../utils/take-template'
 import { createArtboardAgentSurface, type Decider } from './surface'
-import { H, W, rolesTemplate, textsOf } from './test-deck'
+import { H, W, posterTemplate, rolesTemplate, siteTemplate, textsOf } from './test-deck'
 
 const sunrise = rolesTemplate('sunrise-pitch', 'Sunrise', '#ff7a00')
 const forest = rolesTemplate('forest-pitch', 'Forest', '#0b6e4f')
@@ -29,11 +29,14 @@ const poster: Template = {
     },
   ],
 }
+const jazz = posterTemplate('jazz-poster', 'Jazz poster', '#aa3300')
+const bakery = siteTemplate('bakery-site', 'Bakery website', '#7a4b00')
+const harbour = siteTemplate('harbour-site', 'Harbour website', '#003366')
+const all = [sunrise, forest, poster, jazz, bakery, harbour]
 const meta = ({ pages, ...m }: Template): TemplateMeta => ({ ...m, pageCount: pages.length })
 const library: TemplateLibrary = {
-  index: [sunrise, forest, poster].map(meta),
-  load: async (id) =>
-    structuredClone([sunrise, forest, poster].find((t) => t.id === id)!) as Template,
+  index: all.map(meta),
+  load: async (id) => structuredClone(all.find((t) => t.id === id)!) as Template,
 }
 
 const fills = (doc: ArtboardDocument) =>
@@ -216,13 +219,13 @@ describe('artboard agent template tools', () => {
     expect(poster.isError).toBe(true)
   })
 
-  it('apply_template refuses to keep content outside a presentation', async () => {
+  it("apply_template keeps content only with a template of the document's kind", async () => {
     const doc = createDocument({ name: 'Flyer', width: 1080, height: 1350 })
     doc.pages[0]!.elements = [createText({ text: 'Bake sale' })]
     const { begin } = open(doc)
     const run = await begin('refuse')
-    expect(run.context.manifest.tools.map((t) => t.name)).not.toContain('write_content')
-    const refused = await run.call('apply_template', { id: 'garden-poster' })
+    expect(run.context.manifest.tools.map((t) => t.name)).toContain('write_content')
+    const refused = await run.call('apply_template', { id: 'bakery-site' })
     expect(refused.isError).toBe(true)
     expect(out(refused).error).toMatch(/sampleContent/)
     expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual(['Bake sale'])
@@ -231,5 +234,104 @@ describe('artboard agent template tools', () => {
     expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual(['Garden party'])
     const unknown = await run.call('apply_template', { id: 'no-such-template' })
     expect(unknown.isError).toBe(true)
+  })
+
+  it("apply_template keeps a design's content", async () => {
+    const doc = createDocument({ name: 'Flyer', width: 1080, height: 1350 })
+    doc.pages[0]!.elements = [
+      createText({ text: 'Bake sale', fontSize: 90 }),
+      createText({
+        text: 'Saturday at the school hall, cakes and bread for the roof fund.',
+        y: 500,
+      }),
+      createText({ role: 'quote', text: 'Best scones in town', y: 900 }),
+    ]
+    const { begin, undo } = open(doc)
+    const run = await begin('keep-design')
+    const history = editor.past.length
+    const applied = await run.call('apply_template', { id: 'jazz-poster' })
+    expect(out(applied)).toMatchObject({ applied: true, keptContent: true, added: 1, moved: 1 })
+    expect(editor.past.length).toBe(history + 1)
+    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages[0]!.background).toBe('#fdf6e3')
+    expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual([
+      'Bake sale',
+      'Saturday at the school hall, cakes and bread for the roof fund.',
+    ])
+    expect(textsOf(editor.doc.pages[1]!).map((t) => t.text)).toEqual(['Best scones in town'])
+    await run.end()
+    expect(await undo('keep-design')).toBe('undone')
+    expect(editor.doc.pages).toHaveLength(1)
+  })
+
+  it('a website generated from a topic is content applied to a website template', async () => {
+    const decide = vi.fn<Decider>(async () => ({
+      template: { type: 'choice', choice: 'harbour-site' },
+    }))
+    const site = {
+      ...createDocument({ name: 'Site', width: 1440, height: 900 }),
+      kind: 'site' as const,
+    }
+    const { begin, undo } = open(site, decide)
+    const run = await begin('site')
+    expect(run.context.manifest.tools.map((t) => t.name)).toContain('write_content')
+    const result = await run.call('write_content', {
+      topic: 'website',
+      pages: [
+        { role: 'home', brand: 'Bright', title: 'Bright Bakery', subtitle: 'Bread at dawn' },
+        { title: 'Visit us', body: 'Open daily.', contact: 'hello@bright.example' },
+      ],
+    })
+    expect(result.isError).toBeFalsy()
+    expect(out(result)).toMatchObject({
+      applied: true,
+      template: 'harbour-site',
+      roles: ['home', 'contact'],
+      added: 0,
+    })
+    // the template among websites only, with the page without a role, in one decision
+    expect(decide).toHaveBeenCalledOnce()
+    const [, questions] = decide.mock.calls[0]!
+    expect(Object.keys(questions).sort()).toEqual(['page1', 'template'])
+    expect(Object.keys((questions.template as { criteria: object }).criteria).sort()).toEqual([
+      'bakery-site',
+      'harbour-site',
+    ])
+    const doc = editor.doc
+    expect(doc.kind).toBe('site')
+    expect(doc.pages.map((p) => p.role)).toEqual(['home', 'contact'])
+    expect(textsOf(doc.pages[1]!).map((t) => t.text)).toEqual([
+      'Bright',
+      'Visit us',
+      'Open daily.',
+      'hello@bright.example',
+    ])
+    await run.end()
+    expect(await undo('site')).toBe('undone')
+    expect(editor.doc.pages).toHaveLength(1)
+  })
+
+  it('a site page without a role gets one by decision or by the rules', async () => {
+    const decide = vi.fn<Decider>(async () => ({ page1: { type: 'choice', choice: 'pricing' } }))
+    const site = {
+      ...createDocument({ name: 'Site', width: 1440, height: 900 }),
+      kind: 'site' as const,
+    }
+    const { begin } = open(site, decide)
+    const run = await begin('site-roles')
+    const result = out(
+      await run.call('write_content', {
+        template: 'bakery-site',
+        pages: [
+          { title: 'Bright Bakery' },
+          { title: 'Loaves', body: 'Rye and spelt' },
+          { title: 'Write to us', contact: 'hello@bright.example' },
+        ],
+      }),
+    )
+    expect(result.roles).toEqual(['home', 'pricing', 'contact'])
+    // a presentation template is no website template
+    const deck = await run.call('write_content', { template: 'sunrise-pitch', pages: slides })
+    expect(deck.isError).toBe(true)
   })
 })

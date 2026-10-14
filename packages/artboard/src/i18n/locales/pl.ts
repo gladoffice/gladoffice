@@ -1362,6 +1362,12 @@ export default {
     'Zastosowano szablon. Obrazy lub obiekty bez ramki, zachowane w swoim rozmiarze: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Zastosowano szablon. Przeniesiono do notatek: {notes}. Obrazy lub obiekty zachowane w swoim rozmiarze: {placed}.',
+  'Apply to every page': 'Zastosuj do wszystkich stron',
+  'Apply to this page': 'Zastosuj do tej strony',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Zastosowano szablon. Tekst, na który nie ma miejsca w szablonie, znajduje się na nowych stronach: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Zastosowano szablon. Tekst, na który nie ma miejsca w szablonie, znajduje się na nowych stronach: {pages}. Obrazy lub obiekty zachowane w swoim rozmiarze: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Kolory motywu',
   'Background 1': 'Tło 1',

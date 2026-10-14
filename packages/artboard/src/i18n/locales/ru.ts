@@ -1358,6 +1358,12 @@ export default {
     'Шаблон применён. Изображения или объекты без рамки, оставленные в прежнем размере: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Шаблон применён. Перенесено в заметки: {notes}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
+  'Apply to every page': 'Применить ко всем страницам',
+  'Apply to this page': 'Применить к этой странице',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Шаблон применён. Текст, для которого нет места в шаблоне, находится на новых страницах: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Шаблон применён. Текст, для которого нет места в шаблоне, находится на новых страницах: {pages}. Изображения или объекты, оставленные в прежнем размере: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Цвета темы',
   'Background 1': 'Фон 1',

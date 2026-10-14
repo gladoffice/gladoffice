@@ -1356,6 +1356,12 @@ export default {
     'टेम्पलेट लागू किया गया। बिना फ़्रेम वाली इमेज या ऑब्जेक्ट, अपने आकार में रखे गए: {count}।',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'टेम्पलेट लागू किया गया। नोट्स में ले जाया गया: {notes}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
+  'Apply to every page': 'हर पेज पर लागू करें',
+  'Apply to this page': 'इस पेज पर लागू करें',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'टेम्पलेट लागू किया गया। जिस टेक्स्ट के लिए टेम्पलेट में जगह नहीं है, वह नए पेज पर है: {count}।',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'टेम्पलेट लागू किया गया। जिस टेक्स्ट के लिए टेम्पलेट में जगह नहीं है, वह नए पेज पर है: {pages}। अपने आकार में रखी गई इमेज या ऑब्जेक्ट: {placed}।',
   // ── theme colours in the colour picker
   'Theme colors': 'थीम रंग',
   'Background 1': 'पृष्ठभूमि 1',
