@@ -30,12 +30,12 @@
     "en": "Sagas"
   },
   {
-    "id": null,
+    "id": "lit-chivalric-romance",
     "zh": "骑士文学",
     "en": "Chivalric romance"
   },
   {
-    "id": null,
+    "id": "lit-renaissance-humanism",
     "zh": "文艺复兴人文主义",
     "en": "Renaissance humanism"
   },
@@ -45,22 +45,22 @@
     "en": "Picaresque"
   },
   {
-    "id": null,
+    "id": "lit-baroque-poetry",
     "zh": "巴洛克诗歌",
     "en": "Baroque poetry"
   },
   {
-    "id": null,
+    "id": "lit-classicism",
     "zh": "古典主义文学",
     "en": "Classicism"
   },
   {
-    "id": null,
+    "id": "lit-enlightenment",
     "zh": "启蒙文学",
     "en": "Enlightenment literature"
   },
   {
-    "id": null,
+    "id": "lit-sentimentalism",
     "zh": "感伤主义",
     "en": "Sentimentalism"
   },
@@ -75,7 +75,7 @@
     "en": "Romanticism"
   },
   {
-    "id": null,
+    "id": "lit-sturm-und-drang",
     "zh": "狂飙突进",
     "en": "Sturm und Drang"
   },
@@ -95,12 +95,12 @@
     "en": "Symbolism"
   },
   {
-    "id": null,
+    "id": "lit-aestheticism",
     "zh": "唯美主义",
     "en": "Aestheticism"
   },
   {
-    "id": null,
+    "id": "lit-decadent",
     "zh": "颓废派",
     "en": "Decadent movement"
   },
@@ -115,22 +115,22 @@
     "en": "Imagism"
   },
   {
-    "id": null,
+    "id": "lit-futurist-poetry",
     "zh": "未来主义诗歌",
     "en": "Futurist poetry"
   },
   {
-    "id": null,
+    "id": "lit-dada-poetry",
     "zh": "达达诗歌",
     "en": "Dada poetry"
   },
   {
-    "id": null,
+    "id": "lit-surrealist-poetry",
     "zh": "超现实主义诗歌",
     "en": "Surrealist poetry"
   },
   {
-    "id": null,
+    "id": "lit-lost-generation",
     "zh": "迷惘的一代",
     "en": "Lost Generation"
   },
@@ -175,7 +175,7 @@
     "en": "New Wave science fiction"
   },
   {
-    "id": null,
+    "id": "lit-nouveau-roman",
     "zh": "新小说",
     "en": "Nouveau roman"
   },
@@ -190,7 +190,7 @@
     "en": "Magical realism"
   },
   {
-    "id": null,
+    "id": "lit-latin-american-boom",
     "zh": "拉美文学爆炸",
     "en": "Latin American Boom"
   },
@@ -210,12 +210,12 @@
     "en": "Southern Gothic"
   },
   {
-    "id": null,
+    "id": "lit-cyberpunk-fiction",
     "zh": "赛博朋克小说",
     "en": "Cyberpunk fiction"
   },
   {
-    "id": null,
+    "id": "lit-steampunk-fiction",
     "zh": "蒸汽朋克小说",
     "en": "Steampunk fiction"
   },
@@ -235,12 +235,12 @@
     "en": "Afrofuturism"
   },
   {
-    "id": null,
+    "id": "lit-new-weird",
     "zh": "新怪谭",
     "en": "New Weird"
   },
   {
-    "id": null,
+    "id": "lit-autofiction",
     "zh": "自小说",
     "en": "Autofiction"
   },
@@ -250,17 +250,17 @@
     "en": "Nonsense verse"
   },
   {
-    "id": null,
+    "id": "lit-shijing",
     "zh": "诗经",
     "en": "Classic of Poetry"
   },
   {
-    "id": null,
+    "id": "lit-chuci",
     "zh": "楚辞",
     "en": "Chu Ci"
   },
   {
-    "id": null,
+    "id": "lit-wei-jin",
     "zh": "魏晋风度",
     "en": "Wei-Jin style"
   },
@@ -280,7 +280,7 @@
     "en": "Song ci, heroic school"
   },
   {
-    "id": null,
+    "id": "lit-yuan-qu",
     "zh": "元曲",
     "en": "Yuan qu"
   },
@@ -290,7 +290,7 @@
     "en": "Zhiguai strange tales"
   },
   {
-    "id": null,
+    "id": "lit-tang-chuanqi",
     "zh": "传奇",
     "en": "Tang chuanqi tales"
   },
@@ -310,27 +310,27 @@
     "en": "Xianxia"
   },
   {
-    "id": null,
+    "id": "lit-mandarin-ducks-butterflies",
     "zh": "鸳鸯蝴蝶派",
     "en": "Mandarin Ducks and Butterflies"
   },
   {
-    "id": null,
+    "id": "lit-crescent-moon",
     "zh": "新月派",
     "en": "Crescent Moon school"
   },
   {
-    "id": null,
+    "id": "lit-misty-poetry",
     "zh": "朦胧诗",
     "en": "Misty poetry"
   },
   {
-    "id": null,
+    "id": "lit-chinese-avant-garde",
     "zh": "先锋小说",
     "en": "Chinese avant-garde fiction"
   },
   {
-    "id": null,
+    "id": "lit-roots-seeking",
     "zh": "寻根文学",
     "en": "Roots-seeking literature"
   },
@@ -345,47 +345,47 @@
     "en": "Haiku"
   },
   {
-    "id": null,
+    "id": "lit-i-novel",
     "zh": "私小说",
     "en": "I-novel"
   },
   {
-    "id": null,
+    "id": "lit-shinkankakuha",
     "zh": "新感觉派",
     "en": "Shinkankakuha"
   },
   {
-    "id": null,
+    "id": "lit-buraiha",
     "zh": "无赖派",
     "en": "Buraiha"
   },
   {
-    "id": null,
+    "id": "lit-griot-oral-epic",
     "zh": "吟游诗人与口述史诗",
     "en": "Griot and oral epic"
   },
   {
-    "id": null,
+    "id": "lit-negritude",
     "zh": "奈格里图德运动",
     "en": "Négritude"
   },
   {
-    "id": null,
+    "id": "lit-sufi-poetry",
     "zh": "苏菲诗歌",
     "en": "Sufi poetry"
   },
   {
-    "id": null,
+    "id": "lit-persian-classical-poetry",
     "zh": "波斯古典诗歌",
     "en": "Persian classical poetry"
   },
   {
-    "id": null,
+    "id": "lit-sanskrit-kavya",
     "zh": "梵语古典文学",
     "en": "Sanskrit classical literature"
   },
   {
-    "id": null,
+    "id": "lit-russian-silver-age",
     "zh": "俄国白银时代",
     "en": "Russian Silver Age"
   }

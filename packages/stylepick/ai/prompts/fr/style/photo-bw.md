@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Photographiez uniquement en lumière ambiante et tirez en noir et blanc avec une gamme tonale complète : de vrais noirs, des blancs propres et au moins cinq gris distincts entre les deux. Le grain est visible et régulier, comme sur un film rapide. L’image rend compte de ce qui est là ; rien n’est arrangé pour faire joli, rien n’est retouché.
+Photographiez uniquement en lumière ambiante et tirez en noir et blanc avec une gamme tonale complète : de vrais noirs, des blancs propres et au moins cinq gris distincts entre les deux. Le grain est visible et régulier, comme sur un film rapide. L’image rend compte de ce qui est là ; rien n’est arrangé pour faire joli, rien n’est retouché.
 
 ## Matière et composition
 Cadrez à hauteur d’œil ou un peu au-dessus, comme un témoin. Utilisez la lumière et l’ombre, pas la couleur, pour détacher le sujet du fond. Laissez de la place d’un côté, dans une zone plus sombre ou plus simple, pour le texte. Gardez les verticales droites sauf si l’angle fait partie de l’histoire. Une seule petite source de lumière, une porte ou une fenêtre, donne son poids à l’image.
@@ -25,4 +25,4 @@ Les virages sépia ou bleus, les halos HDR, les gris plats sans vrai noir, les f
 `Black-and-white documentary photograph of {subject}, silver gelatin print look, deep blacks and bright whites, visible film grain, available light only, quiet and honest. No text, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les photos doivent être des images bitmap ; convertissez les sources couleur avec filter: grayscale(1) contrast(1.1) seulement si aucun original monochrome n’existe. Fond blanc ou gris très clair, texte presque noir, et laissez les photos porter toute la tonalité. Évitez les accents de couleur ; s’il en faut un, une seule encre assourdie.
+Les photos doivent être des images bitmap ; convertissez les sources couleur avec filter: grayscale(1) contrast(1.1) seulement si aucun original monochrome n’existe. Fond blanc ou gris très clair, texte presque noir, et laissez les photos porter toute la tonalité. Évitez les accents de couleur ; s’il en faut un, une seule encre assourdie.

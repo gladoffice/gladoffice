@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Construisez l’image à partir de cinq à sept feuilles de papier cartonné de couleur, découpées à la lame et empilées avec de petits écarts. Chaque couche est une couleur plate ; la profondeur vient de l’ombre douce que chaque feuille projette sur celle de derrière. Les formes sont simplifiées à ce que des ciseaux peuvent couper : courbes lisses, pointes nettes, aucune texture fine.
+Construisez l’image à partir de cinq à sept feuilles de papier cartonné de couleur, découpées à la lame et empilées avec de petits écarts. Chaque couche est une couleur plate ; la profondeur vient de l’ombre douce que chaque feuille projette sur celle de derrière. Les formes sont simplifiées à ce que des ciseaux peuvent couper : courbes lisses, pointes nettes, aucune texture fine.
 
 ## Matière et composition
 Le papier a une légère texture de fibres et des bords un peu relevés. La lumière vient uniformément de face, un peu du haut, pour que les ombres tombent vers le bas et sur le côté. Ordonnez les couches du clair au fond au plus foncé devant, ou l’inverse pour les scènes de nuit. Gardez la couche la plus profonde unie à gauche pour le texte.

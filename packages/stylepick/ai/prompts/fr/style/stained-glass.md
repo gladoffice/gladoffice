@@ -25,4 +25,4 @@ Les figures ou l’iconographie religieuses, les dégradés dans une pièce, des
 `Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les images principales doivent être des bitmaps générés. Les séparateurs sertis et petits panneaux peuvent être en SVG : pièces plates aux couleurs de la palette, une seule épaisseur de plomb, moins de 40 formes, contrôlés après rendu. Utilisez un fond très sombre pour que les couleurs rayonnent, et un texte clair.
+Les images principales doivent être des bitmaps générés. Les séparateurs sertis et petits panneaux peuvent être en SVG : pièces plates aux couleurs de la palette, une seule épaisseur de plomb, moins de 40 formes, contrôlés après rendu. Utilisez un fond très sombre pour que les couleurs rayonnent, et un texte clair.

@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Peignez ce que la scène fait ressentir, pas ce à quoi elle ressemble. Tordez et aiguisez les formes : les toits penchent, les chemins basculent, un arbre griffe le ciel. Utilisez les couleurs pour l’émotion plutôt que pour l’exactitude, ciel jaune acide, murs bleus, sol rouge, opposés en pleine force. La touche est rapide, épaisse et visible, avec parfois des contours sombres traînés autour des formes.
+Peignez ce que la scène fait ressentir, pas ce à quoi elle ressemble. Tordez et aiguisez les formes : les toits penchent, les chemins basculent, un arbre griffe le ciel. Utilisez les couleurs pour l’émotion plutôt que pour l’exactitude, ciel jaune acide, murs bleus, sol rouge, opposés en pleine force. La touche est rapide, épaisse et visible, avec parfois des contours sombres traînés autour des formes.
 
 ## Matière et composition
-La perspective est volontairement instable : plans inclinés et lignes convergentes créent le malaise. Le contraste est fort et les bords déchiquetés. Gardez une zone, souvent un pan de ciel, en couleur plus plate pour que le texte y ait assez de contraste. Laissez le sujet envahir le cadre plutôt que de flotter. Peignez les ombres en couleurs complémentaires saturées plutôt qu’en sombres neutres, et laissez une couleur dominer chaque image pour que l’émotion reste claire.
+La perspective est volontairement instable : plans inclinés et lignes convergentes créent le malaise. Le contraste est fort et les bords déchiquetés. Gardez une zone, souvent un pan de ciel, en couleur plus plate pour que le texte y ait assez de contraste. Laissez le sujet envahir le cadre plutôt que de flotter. Peignez les ombres en couleurs complémentaires saturées plutôt qu’en sombres neutres, et laissez une couleur dominer chaque image pour que l’émotion reste claire.
 
 ## En appoint
 N’empruntez qu’une forme brossée, rugueuse et anguleuse, d’une couleur forte.

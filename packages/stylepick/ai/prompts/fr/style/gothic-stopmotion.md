@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Construisez la scène comme un décor d’animation fait main : des maisons tordues penchées à des angles bizarres, des collines en spirale, des arbres filiformes aux branches enroulées, des objets étirés hauts et minces. Les surfaces portent des rayures et des motifs fins. La palette est froide et lunaire, gris-bleu, violets passés et un seul accent chaud comme une fenêtre éclairée. Tout paraît physiquement fabriqué : tissu, fil de fer, bois peint.
+Construisez la scène comme un décor d’animation fait main : des maisons tordues penchées à des angles bizarres, des collines en spirale, des arbres filiformes aux branches enroulées, des objets étirés hauts et minces. Les surfaces portent des rayures et des motifs fins. La palette est froide et lunaire, gris-bleu, violets passés et un seul accent chaud comme une fenêtre éclairée. Tout paraît physiquement fabriqué : tissu, fil de fer, bois peint.
 
 ## Matière et composition
 Éclairez le décor d’un côté avec une lumière lunaire froide et une petite lumière chaude dans le décor. Les ombres sont longues et douces, la brume reste basse. Composez avec des verticales exagérées et un chemin courbe qui entre dans la scène. Gardez à gauche le ciel sombre pour le texte. Le ton est fantasque et inquiétant, jamais sanglant. Montrez de petites imperfections de fabrication, une couture ou un fil, qui prouvent que le décor est fait main.
@@ -25,4 +25,4 @@ Le gore, l’imagerie d’horreur réelle, les visages des personnages, les coul
 `Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
 
 ## Notes pour le code
-Les images doivent être des bitmaps générés. Utilisez un fond gris-bleu sombre, un texte gris pâle et l’accent chaud avec parcimonie. Une police de titrage filiforme ou condensée et des éléments légèrement penchés conviennent ; gardez le texte courant droit.
+Les images doivent être des bitmaps générés. Utilisez un fond gris-bleu sombre, un texte gris pâle et l’accent chaud avec parcimonie. Une police de titrage filiforme ou condensée et des éléments légèrement penchés conviennent ; gardez le texte courant droit.

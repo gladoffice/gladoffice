@@ -22,4 +22,4 @@ Poignées de main, icônes de balance et de marteau, colonnes de marbre en photo
 `Law-firm visual style showing {subject}: quiet office light, walnut, laid paper and stone textures, deep navy and charcoal palette, generous negative space. No text, no logos, no gavels, no scales of justice, no faces.`
 
 ## Au-delà des codes
-Remplacer les slogans par une structure claire des types de dossiers ; associer un serif qui a du caractère à beaucoup de blanc ; jouer sur des détails comme des annotations manuscrites en marge ou des documents pliés.
+Remplacer les slogans par une structure claire des types de dossiers ; associer un serif qui a du caractère à beaucoup de blanc ; jouer sur des détails comme des annotations manuscrites en marge ou des documents pliés.

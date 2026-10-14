@@ -25,4 +25,4 @@ Les ombres floues et douces, les dégradés, les traits fins et élégants, les 
 `Neo-brutalist illustration of {subject}: thick black outlines, hard offset black shadows, flat saturated colour blocks, simple slightly clumsy shapes, off-white background. No text, no logos, no people, no faces.`
 
 ## Notes pour le code
-Se construit directement en CSS et SVG : border: 3px solid #111, box-shadow: 4px 4px 0 #111, aplats, pas de rayon ou un petit. Illustrations SVG de moins de 40 formes, contrôlées après rendu. Utilisez une grotesque lourde pour les titres et gardez le même décalage sur chaque composant.
+Se construit directement en CSS et SVG : border: 3px solid #111, box-shadow: 4px 4px 0 #111, aplats, pas de rayon ou un petit. Illustrations SVG de moins de 40 formes, contrôlées après rendu. Utilisez une grotesque lourde pour les titres et gardez le même décalage sur chaque composant.

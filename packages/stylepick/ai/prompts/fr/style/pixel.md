@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Dessinez sur une petite grille où chaque pixel est un carré visible, puis agrandissez sans lissage. Utilisez une palette fixe de seize couleurs et aucun anticrénelage : les bords sont en escalier et nets. Les dégradés, comme un ciel de coucher de soleil, se construisent avec des trames ordonnées entre deux couleurs. Les objets ont un contour sombre d’un pixel du côté opposé à la lumière.
+Dessinez sur une petite grille où chaque pixel est un carré visible, puis agrandissez sans lissage. Utilisez une palette fixe de seize couleurs et aucun anticrénelage : les bords sont en escalier et nets. Les dégradés, comme un ciel de coucher de soleil, se construisent avec des trames ordonnées entre deux couleurs. Les objets ont un contour sombre d’un pixel du côté opposé à la lumière.
 
 ## Matière et composition
-La lumière vient d’une direction, avec deux ou trois nuances par couleur. Gardez des formes lisibles à la résolution native ; une tasse peut faire douze pixels de large. Les fonds utilisent des motifs répétés simples ou des bandes de couleur plates. Laissez à gauche une zone calme de ciel ou de mur pour le texte, en police pixel ou en sans propre.
+La lumière vient d’une direction, avec deux ou trois nuances par couleur. Gardez des formes lisibles à la résolution native ; une tasse peut faire douze pixels de large. Les fonds utilisent des motifs répétés simples ou des bandes de couleur plates. Laissez à gauche une zone calme de ciel ou de mur pour le texte, en police pixel ou en sans propre.
 
 ## En appoint
 N’empruntez qu’un sprite en pixel art ou une bande tramée.

@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Placez le sujet dans un espace informatique onirique et nostalgique : un sol quadrillé en perspective qui s’enfonce vers un coucher de soleil dégradé rose et violet, une lumière rose et turquoise pastel, quelques fragments de marbre classique et des objets 3D des débuts. Rendez-les avec des modèles en peu de polygones, des surfaces chromées et des textures maladroites, comme les images de synthèse des années 1990. L’ambiance est mélancolique, ironique et calme.
+Placez le sujet dans un espace informatique onirique et nostalgique : un sol quadrillé en perspective qui s’enfonce vers un coucher de soleil dégradé rose et violet, une lumière rose et turquoise pastel, quelques fragments de marbre classique et des objets 3D des débuts. Rendez-les avec des modèles en peu de polygones, des surfaces chromées et des textures maladroites, comme les images de synthèse des années 1990. L’ambiance est mélancolique, ironique et calme.
 
 ## Matière et composition
-Ajoutez de légers glitches : lignes de balayage, petit décalage chromatique, un cadre qui évoque une fenêtre de vieux système d’exploitation. Les couleurs sont pastel et lumineuses plutôt que sombres. Placez le sujet sur le sol quadrillé, un peu décentré, et gardez à gauche le ciel dégradé pour le texte. Un ou deux objets classiques au plus. Gardez l’horizon bas pour que le ciel dégradé occupe l’essentiel du cadre.
+Ajoutez de légers glitches : lignes de balayage, petit décalage chromatique, un cadre qui évoque une fenêtre de vieux système d’exploitation. Les couleurs sont pastel et lumineuses plutôt que sombres. Placez le sujet sur le sol quadrillé, un peu décentré, et gardez à gauche le ciel dégradé pour le texte. Un ou deux objets classiques au plus. Gardez l’horizon bas pour que le ciel dégradé occupe l’essentiel du cadre.
 
 ## En appoint
 N’empruntez que le dégradé de coucher de soleil rose-violet ou le sol quadrillé dans une section.
@@ -25,4 +25,4 @@ Les vraies marques, le texte japonais comme décor, les tons sombres et sales, l
 `Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les images doivent être des bitmaps générés ; le sol quadrillé et le ciel dégradé peuvent être en CSS. Dégradés et texte en dégradé sont permis dans ce style. Utilisez un fond violet profond, des accents pastel et une police de titrage large ; gardez le texte courant simple et lisible.
+Les images doivent être des bitmaps générés ; le sol quadrillé et le ciel dégradé peuvent être en CSS. Dégradés et texte en dégradé sont permis dans ce style. Utilisez un fond violet profond, des accents pastel et une police de titrage large ; gardez le texte courant simple et lisible.

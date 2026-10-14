@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Peignez chaque forme comme un aplat opaque d’une seule couleur, avec une silhouette claire et sans contour. Modelez le volume seulement avec une seconde forme un peu plus sombre, jamais un fondu. Utilisez quatre couleurs plus le papier et répétez-les dans toute l’image. Simplifiez comme l’illustration du milieu du siècle : un arbre est une masse arrondie et un tronc, une maison un bloc et un toit.
+Peignez chaque forme comme un aplat opaque d’une seule couleur, avec une silhouette claire et sans contour. Modelez le volume seulement avec une seconde forme un peu plus sombre, jamais un fondu. Utilisez quatre couleurs plus le papier et répétez-les dans toute l’image. Simplifiez comme l’illustration du milieu du siècle : un arbre est une masse arrondie et un tronc, une maison un bloc et un toit.
 
 ## Matière et composition
-La gouache sèche mate et un peu crayeuse, et la brosse laisse un léger bord sec sur les grandes formes ; gardez-le. Faites se chevaucher les formes pour que leurs bords se rencontrent nettement. Placez à gauche de grandes formes calmes, ciel ou mur, pour le texte. Utilisez la couleur du papier entre les formes comme une ligne qui respire. De petits détails répétés, comme des points de fleurs, donnent du rythme.
+La gouache sèche mate et un peu crayeuse, et la brosse laisse un léger bord sec sur les grandes formes ; gardez-le. Faites se chevaucher les formes pour que leurs bords se rencontrent nettement. Placez à gauche de grandes formes calmes, ciel ou mur, pour le texte. Utilisez la couleur du papier entre les formes comme une ligne qui respire. De petits détails répétés, comme des points de fleurs, donnent du rythme.
 
 ## En appoint
 N’empruntez qu’une forme opaque et plate de couleur forte derrière un titre ou une section.
@@ -25,4 +25,4 @@ Les contours, les dégradés, les reflets brillants, le détail photographique, 
 `Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les illustrations doivent être des bitmaps générés pour garder la texture de la brosse ; de simples formes décoratives peuvent être en SVG si elles restent plates, mates et dans les mêmes quatre couleurs. Prenez la couleur chaude du papier comme fond et le pigment le plus sombre pour le texte.
+Les illustrations doivent être des bitmaps générés pour garder la texture de la brosse ; de simples formes décoratives peuvent être en SVG si elles restent plates, mates et dans les mêmes quatre couleurs. Prenez la couleur chaude du papier comme fond et le pigment le plus sombre pour le texte.

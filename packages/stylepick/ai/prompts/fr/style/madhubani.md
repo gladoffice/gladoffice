@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Dessinez chaque forme d’un double contour, deux traits parallèles séparés d’un espace, puis remplissez l’espace et la forme de fines hachures, de points ou de petites marques répétées. Les couleurs viennent de pigments naturels : vermillon, jaune curcuma, vert feuille, indigo et noir de fumée. Les formes sont plates et frontales. Remplissez l’espace autour du sujet de poissons, d’oiseaux, de fleurs et de vrilles, sans presque laisser de fond vide.
+Dessinez chaque forme d’un double contour, deux traits parallèles séparés d’un espace, puis remplissez l’espace et la forme de fines hachures, de points ou de petites marques répétées. Les couleurs viennent de pigments naturels : vermillon, jaune curcuma, vert feuille, indigo et noir de fumée. Les formes sont plates et frontales. Remplissez l’espace autour du sujet de poissons, d’oiseaux, de fleurs et de vrilles, sans presque laisser de fond vide.
 
 ## Matière et composition
 Les traits sont tracés à la main au calame ou à la brindille et varient un peu d’épaisseur. Encadrez toute l’image d’une bordure décorative de bandes géométriques ou florales. Disposez les éléments symétriquement ou par paires équilibrées. Comme le style remplit l’espace, donnez au texte son propre panneau encadré à l’intérieur de la bordure, un rectangle calme. Répétez les motifs à différentes tailles pour créer un rythme sans monotonie.

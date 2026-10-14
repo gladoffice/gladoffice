@@ -13,7 +13,7 @@ tier: full
 Transformez chaque contour en forme liquide et fluide. Les objets s’étirent, gonflent et fondent dans le fond, et le fond tourbillonne en bandes concentriques ou rayonnantes. Placez des couleurs complémentaires côte à côte en pleine force, orange contre bleu, magenta contre vert, pour que les bords semblent vibrer. Les contours sont épais et arrondis, comme un lettrage fondu sans aucune lettre.
 
 ## Matière et composition
-Remplissez tout le cadre ; il y a peu d’espace vide, mais gardez une bande tourbillonnante plus calme et plus large pour le texte. Répétez les formes en rythme : ondulations, pétales, rayons. La symétrie autour d’un objet central est fréquente. La couleur est plate dans chaque forme, la vibration venant des voisines plutôt que des dégradés. Déformez le sujet assez pour qu’il paraisse fluide, mais gardez sa silhouette lisible.
+Remplissez tout le cadre ; il y a peu d’espace vide, mais gardez une bande tourbillonnante plus calme et plus large pour le texte. Répétez les formes en rythme : ondulations, pétales, rayons. La symétrie autour d’un objet central est fréquente. La couleur est plate dans chaque forme, la vibration venant des voisines plutôt que des dégradés. Déformez le sujet assez pour qu’il paraisse fluide, mais gardez sa silhouette lisible.
 
 ## En appoint
 N’empruntez qu’une bande ondulée de deux complémentaires qui vibrent.

@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Tout a l’air photocopié : du toner noir sur papier blanc bon marché, les tons moyens écrasés en noir ou en blanc. Les images sont découpées aux ciseaux puis collées, si bien que les bords se voient et penchent un peu. Le bruit du copieur ajoute des mouchetures, des traînées et des bords sombres là où le capot était ouvert. Assemblez des morceaux de sources différentes à des échelles différentes.
+Tout a l’air photocopié : du toner noir sur papier blanc bon marché, les tons moyens écrasés en noir ou en blanc. Les images sont découpées aux ciseaux puis collées, si bien que les bords se voient et penchent un peu. Le bruit du copieur ajoute des mouchetures, des traînées et des bords sombres là où le capot était ouvert. Assemblez des morceaux de sources différentes à des échelles différentes.
 
 ## Matière et composition
 Le contraste est extrême et les textures rugueuses. Superposez les morceaux à de légers angles et laissez voir les ombres du ruban ou de la colle sur les bords. Remplissez densément un côté et laissez l’autre presque blanc pour le texte, posé comme tapé à la machine ou collé. Une seule forme rouge façon tampon peut être l’unique couleur. Répétez une image à deux tailles, ou photocopiez-la deux fois pour que la seconde génération soit plus noire et plus rugueuse.
@@ -25,4 +25,4 @@ Les dégradés lisses, les formes vectorielles propres, la quadrichromie, le tex
 `Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les images doivent être des bitmaps. Dans l’interface, utilisez le noir pur et le blanc cassé, des blocs découpés légèrement pivotés avec transform: rotate(-1deg) et une texture de mouchetures de toner. Une police façon machine à écrire ou une grotesque condensée convient ; un accent rouge au plus.
+Les images doivent être des bitmaps. Dans l’interface, utilisez le noir pur et le blanc cassé, des blocs découpés légèrement pivotés avec transform: rotate(-1deg) et une texture de mouchetures de toner. Une police façon machine à écrire ou une grotesque condensée convient ; un accent rouge au plus.

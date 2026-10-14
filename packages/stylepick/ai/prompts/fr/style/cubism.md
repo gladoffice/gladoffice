@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Décomposez chaque objet en facettes plates et anguleuses, comme s’il avait été vu de plusieurs côtés à la fois puis réassemblé sur la toile. Le bord d’une tasse est vu d’en haut tandis que son corps est vu de côté. Les facettes se chevauchent et s’interpénètrent, avec des arêtes qui passent parfois d’un objet à l’autre. La palette est retenue : ocres, bruns, gris et verts assourdis.
+Décomposez chaque objet en facettes plates et anguleuses, comme s’il avait été vu de plusieurs côtés à la fois puis réassemblé sur la toile. Le bord d’une tasse est vu d’en haut tandis que son corps est vu de côté. Les facettes se chevauchent et s’interpénètrent, avec des arêtes qui passent parfois d’un objet à l’autre. La palette est retenue : ocres, bruns, gris et verts assourdis.
 
 ## Matière et composition
 Modelez chaque facette avec un peu de lumière et d’ombre pour que la surface oscille entre plat et profond. La composition se resserre vers un centre dense et se relâche sur les bords, souvent dans un ovale ou un rectangle. Une grille de verticales et de diagonales tient la structure. Laissez à gauche une zone plus lâche et plus pâle pour le texte. Gardez assez de chaque objet pour qu’on le reconnaisse, une anse, un bec, une ligne de toit.

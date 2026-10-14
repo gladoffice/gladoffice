@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Dessinez comme un dessin animé du début des années 1930 : les objets prennent vie avec des membres souples sans os, des gants blancs et des yeux en part de tarte, et tout rebondit avec un rythme d’écrasement et d’étirement. Les traits sont nets, ronds et réguliers, encrés en noir. La palette est noir, blanc et gris, comme imprimée sur un vieux film, avec un grain doux et un léger scintillement.
+Dessinez comme un dessin animé du début des années 1930 : les objets prennent vie avec des membres souples sans os, des gants blancs et des yeux en part de tarte, et tout rebondit avec un rythme d’écrasement et d’étirement. Les traits sont nets, ronds et réguliers, encrés en noir. La palette est noir, blanc et gris, comme imprimée sur un vieux film, avec un grain doux et un léger scintillement.
 
 ## Matière et composition
 Les formes sont rondes et élastiques, sans arêtes droites sauf si elles plient. Les fonds sont de simples décors peints en gris doux. Un léger vignettage et du grain de film couvrent tout le cadre. Placez en grand à droite l’objet animé principal et laissez à gauche une zone grise unie pour le texte. Donnez à tout la même pose sautillante, comme saisie en plein pas.

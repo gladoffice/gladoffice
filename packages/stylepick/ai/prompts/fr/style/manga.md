@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Dessinez avec des traits d’encre noire nets d’épaisseur variée : épais pour les silhouettes et les objets proches, fins pour le détail et le lointain. Remplissez les tons moyens de trames mécaniques et de dégradés tramés plutôt que de gris peint. Ajoutez des lignes de vitesse ou de concentration vers le sujet pour donner de l’énergie, et des aplats noirs pour la nuit ou l’ombre. Tout est en noir et blanc.
+Dessinez avec des traits d’encre noire nets d’épaisseur variée : épais pour les silhouettes et les objets proches, fins pour le détail et le lointain. Remplissez les tons moyens de trames mécaniques et de dégradés tramés plutôt que de gris peint. Ajoutez des lignes de vitesse ou de concentration vers le sujet pour donner de l’énergie, et des aplats noirs pour la nuit ou l’ombre. Tout est en noir et blanc.
 
 ## Matière et composition
-Cadrez la scène comme une case spectaculaire : un angle bas ou haut, une perspective forte et un cadrage serré sur l’objet clé. Les fonds peuvent être détaillés ou réduits à la trame et aux lignes selon l’ambiance. Laissez à gauche une zone vide de blanc ou de trame plate pour le texte. Utilisez le contraste entre les noirs denses et les blancs ouverts pour guider l’œil.
+Cadrez la scène comme une case spectaculaire : un angle bas ou haut, une perspective forte et un cadrage serré sur l’objet clé. Les fonds peuvent être détaillés ou réduits à la trame et aux lignes selon l’ambiance. Laissez à gauche une zone vide de blanc ou de trame plate pour le texte. Utilisez le contraste entre les noirs denses et les blancs ouverts pour guider l’œil.
 
 ## En appoint
 N’empruntez qu’une zone de trame ou un éclat de lignes de vitesse derrière un titre.

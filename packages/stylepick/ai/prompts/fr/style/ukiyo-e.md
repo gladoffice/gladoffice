@@ -25,4 +25,4 @@ Les cartouches et cadres de texte, les sceaux, les signatures, les copies d’es
 `Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les images doivent être des bitmaps générés. La bande bokashi peut être un dégradé CSS du bleu de Prusse vers la couleur du papier. Utilisez un fond papier chaud, un texte bleu profond et un seul accent vermillon ; un serif calme ou une police Mincho pour le japonais convient.
+Les images doivent être des bitmaps générés. La bande bokashi peut être un dégradé CSS du bleu de Prusse vers la couleur du papier. Utilisez un fond papier chaud, un texte bleu profond et un seul accent vermillon ; un serif calme ou une police Mincho pour le japonais convient.

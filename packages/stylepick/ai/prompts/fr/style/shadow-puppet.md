@@ -13,7 +13,7 @@ tier: full
 Chaque objet est une découpe plate en cuir fin et translucide, teint de quelques couleurs fortes et percé de motifs ajourés minutieux qui laissent passer la lumière. Les pièces sont reliées par des rivets visibles, comme si elles pouvaient bouger. Tout est vu de profil, plaqué contre un écran éclairé chaudement par derrière, si bien que les couleurs rayonnent et que les trous brillent.
 
 ## Matière et composition
-L’écran luit d’ambre ou de crème au centre et sombre dans l’obscurité sur les bords. Les objets sont plats, sans perspective, alignés sur une ligne de scène comme les accessoires d’un spectacle : une maison est un panneau sculpté, un arbre une silhouette de dentelle. Gardez le bord sombre de l’écran ou une zone lumineuse unie pour le texte. Les motifs décoratifs suivent les fleurs et nuages traditionnels, jamais d’écriture.
+L’écran luit d’ambre ou de crème au centre et sombre dans l’obscurité sur les bords. Les objets sont plats, sans perspective, alignés sur une ligne de scène comme les accessoires d’un spectacle : une maison est un panneau sculpté, un arbre une silhouette de dentelle. Gardez le bord sombre de l’écran ou une zone lumineuse unie pour le texte. Les motifs décoratifs suivent les fleurs et nuages traditionnels, jamais d’écriture.
 
 ## En appoint
 N’empruntez qu’une bordure ajourée éclairée par derrière.

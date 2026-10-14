@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Faites paraître la scène ordinaire minuscule sous quelque chose de vaste et d’incompréhensible : des formes énormes dans le ciel, une géométrie qui ne tombe pas juste, des formes tentaculaires qui s’élèvent de l’horizon. Les couleurs sont maladives et fausses, ciels verdâtres, violets de bleus, os pâle. La lumière vient d’une source floue. L’horreur est l’échelle et l’étrangeté, jamais le gore.
+Faites paraître la scène ordinaire minuscule sous quelque chose de vaste et d’incompréhensible : des formes énormes dans le ciel, une géométrie qui ne tombe pas juste, des formes tentaculaires qui s’élèvent de l’horizon. Les couleurs sont maladives et fausses, ciels verdâtres, violets de bleus, os pâle. La lumière vient d’une source floue. L’horreur est l’échelle et l’étrangeté, jamais le gore.
 
 ## Matière et composition
 Gardez le sujet familier petit et détaillé au premier plan pour que l’immensité se lise. Brouillard, pluie ou brume basse cachent les bords des formes impossibles. La composition pèse vers le haut. Laissez à gauche une bande sombre et brumeuse pour le texte. Les surfaces peuvent paraître visqueuses ou très anciennes. Laissez un détail subtilement faux, une ombre dans la mauvaise direction, pour que le malaise grandisse au second regard.
@@ -25,4 +25,4 @@ Le gore, le sang, les monstres à visage, les tentacules de dessin animé, les c
 `Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les images doivent être des bitmaps générés. Utilisez un fond vert presque noir, un texte couleur os pâle et le vert maladif comme unique accent. Une police de titrage condensée ou un serif très contrasté conviennent ; gardez une animation lente ou absente.
+Les images doivent être des bitmaps générés. Utilisez un fond vert presque noir, un texte couleur os pâle et le vert maladif comme unique accent. Une police de titrage condensée ou un serif très contrasté conviennent ; gardez une animation lente ou absente.

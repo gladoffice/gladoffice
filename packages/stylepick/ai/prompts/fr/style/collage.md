@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Assemblez le sujet à partir de morceaux de matières différentes : papier de couleur déchiré, bouts d’imprimés avec leur trame, aplats de gouache, une bande de ruban de masquage. Chaque objet peut être fait d’une matière différente : une théière découpée dans une page imprimée et son couvercle peint. Les morceaux sont posés de biais et se chevauchent, tenus par du ruban ou de la colle.
+Assemblez le sujet à partir de morceaux de matières différentes : papier de couleur déchiré, bouts d’imprimés avec leur trame, aplats de gouache, une bande de ruban de masquage. Chaque objet peut être fait d’une matière différente : une théière découpée dans une page imprimée et son couvercle peint. Les morceaux sont posés de biais et se chevauchent, tenus par du ruban ou de la colle.
 
 ## Matière et composition
-Montrez les vrais bords des matières : la fibre blanche d’une déchirure, l’ombre sous un morceau soulevé, le léger brillant du ruban. Mélangez librement les échelles mais gardez un point focal clair. Utilisez un fond de papier ou de carton uni et laissez la gauche plus vide pour le texte. Limitez la couleur à quatre ou cinq teintes plus le noir et le papier, pour que la variété vienne de la texture et non du bruit coloré.
+Montrez les vrais bords des matières : la fibre blanche d’une déchirure, l’ombre sous un morceau soulevé, le léger brillant du ruban. Mélangez librement les échelles mais gardez un point focal clair. Utilisez un fond de papier ou de carton uni et laissez la gauche plus vide pour le texte. Limitez la couleur à quatre ou cinq teintes plus le noir et le papier, pour que la variété vienne de la texture et non du bruit coloré.
 
 ## En appoint
 N’empruntez qu’un bord de papier déchiré ou une bande de ruban sur une image.

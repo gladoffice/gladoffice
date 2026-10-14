@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Placez le sujet dans une ville nocturne dense et high-tech : rues mouillées, câbles, tuyaux, enseignes empilées et écrans lumineux. La lumière vient des néons magenta et cyan qui se reflètent dans les flaques et sur le métal. Les enseignes brillent mais ne portent aucun texte lisible. Les objets sont équipés de pièces technologiques : une théière avec un câble, une maison avec des antennes et des conduits.
+Placez le sujet dans une ville nocturne dense et high-tech : rues mouillées, câbles, tuyaux, enseignes empilées et écrans lumineux. La lumière vient des néons magenta et cyan qui se reflètent dans les flaques et sur le métal. Les enseignes brillent mais ne portent aucun texte lisible. Les objets sont équipés de pièces technologiques : une théière avec un câble, une maison avec des antennes et des conduits.
 
 ## Matière et composition
 La pluie, la vapeur et la brume adoucissent le lointain et accrochent la lumière. La couleur est sombre dans l’ensemble avec des accents néon saturés. Concentrez le détail à droite et gardez à gauche une zone plus sombre et plus brumeuse pour le texte. Utilisez une forte perspective dans une rue ou une ruelle pour la profondeur. Rendez les sources de lumière visibles dans le cadre pour que la couleur ait une origine crédible.
@@ -25,4 +25,4 @@ Les enseignes ou noms de marque lisibles, la lumière du jour, la science-fictio
 `Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les images doivent être des bitmaps générés. Néon sur presque noir et lueurs sont permis ici : utilisez un fond bleu très sombre, un texte courant blanc, et la lueur seulement sur les titres et un point fort. Une police de titrage technique condensée convient ; gardez la chasse fixe pour les données.
+Les images doivent être des bitmaps générés. Néon sur presque noir et lueurs sont permis ici : utilisez un fond bleu très sombre, un texte courant blanc, et la lueur seulement sur les titres et un point fort. Une police de titrage technique condensée convient ; gardez la chasse fixe pour les données.

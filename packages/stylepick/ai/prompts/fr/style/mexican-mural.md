@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Peignez les objets comme des volumes monumentaux et simplifiés, aux formes lourdes et arrondies, comme vus sur un mur de plusieurs mètres de haut. Modelez-les avec une lumière et une ombre larges et claires, sans détail fin. La palette est terreuse et chaude : terre cuite, ocre, vert profond, indigo et bruns chauds. Les formes sont solides et ancrées, et tout est disposé avec le poids d’une fresque publique.
+Peignez les objets comme des volumes monumentaux et simplifiés, aux formes lourdes et arrondies, comme vus sur un mur de plusieurs mètres de haut. Modelez-les avec une lumière et une ombre larges et claires, sans détail fin. La palette est terreuse et chaude : terre cuite, ocre, vert profond, indigo et bruns chauds. Les formes sont solides et ancrées, et tout est disposé avec le poids d’une fresque publique.
 
 ## Matière et composition
 La surface a le fini mat et un peu crayeux de la fresque ou de la peinture minérale sur enduit. Composez avec de grandes formes imbriquées qui remplissent le cadre et entraînent l’œil dans un rythme ample. Utilisez un horizon fort ou un cadre architectural. Laissez à gauche une grande zone de couleur plate, comme un mur, pour le texte. Répétez les courbes d’un objet à l’autre, le rond d’un pot, l’arc d’une colline, pour que tout le mur bouge comme une seule composition.

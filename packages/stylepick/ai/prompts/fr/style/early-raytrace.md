@@ -1,0 +1,22 @@
+---
+id: early-raytrace
+dimension: style
+name: "Lancer de rayons des débuts"
+summary: "Des sphères miroirs et des solides de verre sur un damier sans fin, ciel vide, ombres dures, reflets parfaits."
+swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
+winsBack: []
+finish: [chrome]
+tier: short
+---
+
+## Technique
+Construisez le sujet en solides simples, sphères, cylindres, cônes, cubes, en miroir parfait, en verre ou en couleurs primaires brillantes. Posez-les sur un damier infini qui file jusqu’à un horizon net, sous un ciel vide dégradé du bleu profond au bleu pâle. Une seule source ponctuelle : ombres à bord franc, reflets impeccables renvoyés d’une sphère à l’autre. Les contours montrent un léger crénelage, et aucune texture à part le damier.
+
+## En appoint
+N’empruntez qu’une sphère miroir posée sur un damier.
+
+## À éviter
+Un éclairage global doux, des matières réalistes ou de la saleté, des modèles organiques complexes, de la profondeur de champ.
+
+## Modèle de prompt d’image
+`Early 1980s ray-traced computer graphic of {subject}: perfect mirror and glass spheres and simple solids standing on an infinite red and white checkerboard plane, hard sharp shadows, flawless reflections, primary colours, empty blue gradient sky down to the horizon, slightly aliased edges. No text, no logos, no faces.`

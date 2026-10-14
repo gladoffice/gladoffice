@@ -1,0 +1,22 @@
+---
+id: fuse-beads
+dimension: style
+name: "Perles à repasser"
+summary: "Des perles tubes en plastique sur une grille carrée, fondues au fer en une image vive et pixelisée, un trou dans chaque perle."
+swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
+winsBack: []
+finish: [matte]
+tier: short
+---
+
+## Technique
+Dessinez le sujet sur une grille carrée, une couleur par case, comme un petit sprite d’une trentaine de cases de large. Chaque case est une courte perle tube vue de dessus, ronde, percée au centre, ses bords ramollis et soudés aux voisines là où le fer l’a fondue. Six à dix couleurs vives, jamais mélangées, plus une couleur de contour. Montrez l’ouvrage fini sur une table unie, quelques perles libres à côté.
+
+## En appoint
+N’empruntez qu’une courte rangée de perles rondes fondues, percées au centre.
+
+## À éviter
+Des pixels carrés plats sans forme de perle, des couleurs mélangées ou en dégradé, des pièces de plus de quarante cases de large, un plastique brillant de rendu 3D.
+
+## Modèle de prompt d’image
+`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos.`

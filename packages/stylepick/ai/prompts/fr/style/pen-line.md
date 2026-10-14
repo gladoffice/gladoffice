@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Dessinez tout d’abord à la plume fine : des contours assurés, puis des hachures parallèles et croisées pour l’ombre. Les traits varient légèrement d’épaisseur et s’arrêtent parfois un peu tôt, ce qui montre la main. Ajoutez ensuite un lavis libre en deux couleurs qui ne remplit pas toutes les formes et peut déborder des traits.
+Dessinez tout d’abord à la plume fine : des contours assurés, puis des hachures parallèles et croisées pour l’ombre. Les traits varient légèrement d’épaisseur et s’arrêtent parfois un peu tôt, ce qui montre la main. Ajoutez ensuite un lavis libre en deux couleurs qui ne remplit pas toutes les formes et peut déborder des traits.
 
 ## Matière et composition
-Le trait reste le porteur principal ; le lavis ne fait que suggérer la couleur et la lumière. Laissez le papier blanc dans les zones les plus claires. Dessinez les fonds plus légers et plus clairsemés que le sujet, pour que la profondeur se lise dans la densité du trait. Le texte peut s’installer sur le papier libre à gauche. De petits détails observés, un rebord ébréché ou une pierre descellée, donnent l’impression d’un dessin vu plutôt qu’inventé.
+Le trait reste le porteur principal ; le lavis ne fait que suggérer la couleur et la lumière. Laissez le papier blanc dans les zones les plus claires. Dessinez les fonds plus légers et plus clairsemés que le sujet, pour que la profondeur se lise dans la densité du trait. Le texte peut s’installer sur le papier libre à gauche. De petits détails observés, un rebord ébréché ou une pierre descellée, donnent l’impression d’un dessin vu plutôt qu’inventé.
 
 ## En appoint
 N’empruntez que quelques traits hachurés dessinés à la main comme séparateur ou petite illustration.
@@ -25,4 +25,4 @@ Les traits mécaniques d’épaisseur parfaitement égale, les aplats de couleur
 `Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les illustrations principales doivent être des bitmaps générés. De petits dessins au trait peuvent être en SVG s’ils restent clairsemés : une seule épaisseur, extrémités arrondies, couleur d’encre uniquement, moins de 40 tracés, et contrôlés selon la grille de qualité SVG après rendu. Fond blanc chaud et encre presque noire pour le texte.
+Les illustrations principales doivent être des bitmaps générés. De petits dessins au trait peuvent être en SVG s’ils restent clairsemés : une seule épaisseur, extrémités arrondies, couleur d’encre uniquement, moins de 40 tracés, et contrôlés selon la grille de qualité SVG après rendu. Fond blanc chaud et encre presque noire pour le texte.

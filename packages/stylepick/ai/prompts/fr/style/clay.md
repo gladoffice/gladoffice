@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Modelez chaque objet à la main en pâte à modeler : des formes douces, un peu bosselées, avec des empreintes de doigts, des traces de lissage et les petites marques des outils. Les couleurs sont unies et un peu crayeuses, mélangées à partir de quelques pâtes. La scène est un vrai décor miniature construit sur une table et photographié à l’objectif macro. Limitez-vous à cinq ou six couleurs de pâte et laissez voir les jointures là où deux couleurs ont été pressées ensemble.
+Modelez chaque objet à la main en pâte à modeler : des formes douces, un peu bosselées, avec des empreintes de doigts, des traces de lissage et les petites marques des outils. Les couleurs sont unies et un peu crayeuses, mélangées à partir de quelques pâtes. La scène est un vrai décor miniature construit sur une table et photographié à l’objectif macro. Limitez-vous à cinq ou six couleurs de pâte et laissez voir les jointures là où deux couleurs ont été pressées ensemble.
 
 ## Matière et composition
-Éclairez le décor comme un petit plateau de cinéma : une lumière principale douce d’un côté et un léger débouchage, pour des ombres douces mais nettes. Une faible profondeur de champ floute un peu le fond, ce qui renforce l’échelle miniature. Construisez le fond avec de simples formes en pâte ou en carton peint. Gardez à gauche une zone unie et floue pour le texte.
+Éclairez le décor comme un petit plateau de cinéma : une lumière principale douce d’un côté et un léger débouchage, pour des ombres douces mais nettes. Une faible profondeur de champ floute un peu le fond, ce qui renforce l’échelle miniature. Construisez le fond avec de simples formes en pâte ou en carton peint. Gardez à gauche une zone unie et floue pour le texte.
 
 ## En appoint
 N’empruntez qu’un petit objet en pâte ou une texture d’empreintes pour une illustration.

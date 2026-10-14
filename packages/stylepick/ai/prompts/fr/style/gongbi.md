@@ -10,7 +10,7 @@ tier: full
 ---
 
 ## Technique
-Dessinez d’abord chaque forme d’une ligne d’encre fine et régulière, d’une pression constante, puis remplissez-la de nombreuses couches minces de couleurs minérales et végétales, en construisant la profondeur lentement. Les pétales, les feuilles et les émaux reçoivent de délicates gradations du bord vers le centre. Le détail est soigné et botaniquement exact, mais le fond reste presque vide. Les couleurs sont douces mais riches : cinabre, vert malachite, bleu azurite, ocre.
+Dessinez d’abord chaque forme d’une ligne d’encre fine et régulière, d’une pression constante, puis remplissez-la de nombreuses couches minces de couleurs minérales et végétales, en construisant la profondeur lentement. Les pétales, les feuilles et les émaux reçoivent de délicates gradations du bord vers le centre. Le détail est soigné et botaniquement exact, mais le fond reste presque vide. Les couleurs sont douces mais riches : cinabre, vert malachite, bleu azurite, ocre.
 
 ## Matière et composition
 Peignez sur soie ou papier fin au ton chaud, un peu patiné, qui transparaît. Composez de façon asymétrique, le sujet entrant par un côté avec beaucoup d’espace libre. Les lignes restent visibles sous la couleur. Gardez la gauche en soie nue pour le texte, posé avec retenue. De petits détails précis, une nervure de feuille ou un reflet d’émail, récompensent le regard rapproché.
@@ -25,4 +25,4 @@ Les sceaux et la calligraphie, les touches épaisses, l’ombrage occidental ave
 `Chinese gongbi fine-brush painting of {subject} on silk: precise ink outlines, layered mineral colours with delicate gradations, careful realistic detail, muted warm silk ground, generous empty space. No seals, no calligraphy, no text, no logos, no people, no faces.`
 
 ## Notes pour le code
-Les images doivent être des bitmaps générés. Utilisez un fond soie chaud, un brun encre profond pour le texte et le cinabre comme accent. Associez une police chinoise de style Song ou Kai et un serif raffiné pour le latin ; gardez des bordures très fines et peu de décor.
+Les images doivent être des bitmaps générés. Utilisez un fond soie chaud, un brun encre profond pour le texte et le cinabre comme accent. Associez une police chinoise de style Song ou Kai et un serif raffiné pour le latin ; gardez des bordures très fines et peu de décor.

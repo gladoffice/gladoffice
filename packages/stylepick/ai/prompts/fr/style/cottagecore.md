@@ -10,10 +10,10 @@ tier: full
 ---
 
 ## Technique
-Montrez une vie de campagne simple et faite main : fleurs des champs dans des bocaux, nappes de lin, tables en bois, poteries, pain et fruits, jardin de cottage. La lumière est douce et dorée, filtrant par une fenêtre ou sur une prairie. Les couleurs sont chaudes et passées : crème, sauge, rose poudré, miel et brun doux. Tout semble utilisé et aimé plutôt que neuf. Préférez la lumière naturelle aux lampes et gardez une température de couleur chaude.
+Montrez une vie de campagne simple et faite main : fleurs des champs dans des bocaux, nappes de lin, tables en bois, poteries, pain et fruits, jardin de cottage. La lumière est douce et dorée, filtrant par une fenêtre ou sur une prairie. Les couleurs sont chaudes et passées : crème, sauge, rose poudré, miel et brun doux. Tout semble utilisé et aimé plutôt que neuf. Préférez la lumière naturelle aux lampes et gardez une température de couleur chaude.
 
 ## Matière et composition
-Les textures comptent : lin rugueux, bois usé, terre vernissée, pétales. Disposez les objets de manière informelle, comme si quelqu’un venait de s’éloigner. Gardez des fonds doux et un peu brumeux. Laissez à gauche un mur ensoleillé ou un coin de prairie pour le texte, peut-être avec un brin de fleur. L’ambiance est calme et douce. Ajoutez de petits détails de saison, herbes qui sèchent ou bol de baies, pour rendre la scène précise.
+Les textures comptent : lin rugueux, bois usé, terre vernissée, pétales. Disposez les objets de manière informelle, comme si quelqu’un venait de s’éloigner. Gardez des fonds doux et un peu brumeux. Laissez à gauche un mur ensoleillé ou un coin de prairie pour le texte, peut-être avec un brin de fleur. L’ambiance est calme et douce. Ajoutez de petits détails de saison, herbes qui sèchent ou bol de baies, pour rendre la scène précise.
 
 ## En appoint
 N’empruntez qu’un brin de fleurs des champs ou une texture de lin derrière une section.

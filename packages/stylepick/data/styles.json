@@ -26552,5 +26552,3196 @@
     "breadth": "niche",
     "stimulus": false,
     "batch": null
+  },
+  {
+    "id": "amish-quilt",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿米什拼布被",
+      "en": "Amish quilt"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Amish quilt: hand-pieced solid cotton in a centre-diamond or bars layout, deep plum, teal, wine and moss against black, dense fine hand-quilted feathers and grids, no printed fabric.",
+    "avoid": null,
+    "note": "只取拼布的版式、配色和绗缝针脚，不画人物和社区生活场景",
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pennsylvania-german-folk",
+    "family": "world-folk",
+    "name": {
+      "zh": "宾夕法尼亚德裔民间艺术",
+      "en": "Pennsylvania German folk art"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pennsylvania German folk art: fraktur-style ink and watercolour with symmetrical tulips, hearts and paired distelfink birds, round barn-star hex signs, red, mustard, green and black on cream laid paper.",
+    "avoid": "不写德文花体字和经文，只留纹样",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "inuit-stonecut-print",
+    "family": "world-folk",
+    "name": {
+      "zh": "因纽特石刻版画",
+      "en": "Inuit stonecut print"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": -1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Inuit stonecut and stencil print: flat silhouettes of owls, ravens, seals and caribou printed from carved stone and stencils, black with one or two soft colours, wide blank margins of fibrous paper.",
+    "avoid": null,
+    "note": "社区版画合作社公开出售的版画；只取动物、鸟和日常物件的剪影与刻版技法，不画萨满变形和灵性形象",
+    "method": "image",
+    "regions": [
+      "CA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "dine-weaving",
+    "family": "world-folk",
+    "name": {
+      "zh": "迪内（纳瓦霍）挂毯",
+      "en": "Diné (Navajo) rug weaving"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Diné (Navajo) rug weaving: flat tapestry-woven wool with serrated diamonds, stepped terraces and heavy borders, undyed grey, brown, black and cream or deep red, visible weft ridges and lazy lines.",
+    "avoid": null,
+    "note": "取社区公开出售的挂毯的几何纹、配色和织造质感；不用沙画和仪式人物图样，不做服饰扮演",
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tenango-embroidery",
+    "family": "world-folk",
+    "name": {
+      "zh": "特南戈刺绣",
+      "en": "Tenango embroidery"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tenango embroidery from the Otomi highlands of Hidalgo: dense satin-stitch animals, birds and flowering plants filling white cotton, each motif one flat colour, single-colour or rainbow sets, no outlines.",
+    "avoid": null,
+    "note": "奥托米社区公开出售的刺绣；只取针法、布局和配色，不照搬某位绣工或工坊的具体图稿",
+    "method": "image",
+    "regions": [
+      "MX"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "amate-painting",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿马特树皮纸画",
+      "en": "Amate bark painting"
+    },
+    "core": false,
+    "tags": [
+      "幼稚",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Amate bark painting from Guerrero: flat bright birds, flowers and village scenes outlined in black on rough brown bark paper, symmetrical floral borders, every gap filled with small leaves.",
+    "avoid": null,
+    "note": "取纳瓦人公开出售的树皮纸彩绘；不用奥托米人仪式用的剪纸人形",
+    "method": "image",
+    "regions": [
+      "MX"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "barro-negro",
+    "family": "world-folk",
+    "name": {
+      "zh": "瓦哈卡黑陶",
+      "en": "Barro negro pottery"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Oaxacan barro negro pottery: smoke-fired black clay with mirror-burnished bands against matte areas, pierced openwork and incised floral bands, soft gunmetal sheen, dark still-life lighting.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MX"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mexican-rotulos",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "墨西哥手绘街招",
+      "en": "Mexican rótulos"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mexican rótulos street sign painting: shop walls hand-painted with shaded block-letter shapes, glossy illustrations of food and goods and cartoon mascots, red, yellow and blue enamel on whitewashed plaster, no readable words.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MX"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mexican-color-walls",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "墨西哥色墙建筑",
+      "en": "Mexican colour-wall architecture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "克制",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mexican colour-wall architecture: plain stucco planes in pink, ochre, violet and terracotta, tall blank walls, still water channels, deep shadows cast by hard sunlight, no ornament.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "MX"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "maya-backstrap-brocade",
+    "family": "world-folk",
+    "name": {
+      "zh": "玛雅背带织机提花",
+      "en": "Maya backstrap brocade"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Guatemalan Maya backstrap-loom brocade: supplementary-weft birds, zigzags, diamonds and stars in rows across red cotton, bands of purple, yellow and green, raised weft floats.",
+    "avoid": null,
+    "note": "只作布面纹样和织造质感，不画穿着者，不做服饰扮演",
+    "method": "image",
+    "regions": [
+      "GT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "chicken-bus",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "中美洲彩绘巴士",
+      "en": "Central American chicken bus"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Central American chicken bus: a retired school bus repainted in glossy multicolour stripes, swooshes and stars, polished chrome grille, bumpers and roof rack, lettering shapes across the windshield, no readable words.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GT",
+      "HN",
+      "SV",
+      "PA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "guna-mola",
+    "family": "world-folk",
+    "name": {
+      "zh": "古纳莫拉布贴",
+      "en": "Guna mola"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Guna mola reverse appliqué: layered cotton cut away to reveal red, orange, black and bright inner layers, maze-like parallel channels around a central animal or plant, tiny slits and stitched filler.",
+    "avoid": null,
+    "note": "古纳妇女公开出售的布贴；只取层叠剪布技法和迷宫式线条，不做服饰扮演",
+    "method": "image",
+    "regions": [
+      "PA",
+      "CO"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "sarchi-oxcart",
+    "family": "world-folk",
+    "name": {
+      "zh": "萨尔奇牛车彩绘",
+      "en": "Sarchí oxcart painting"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Costa Rican Sarchí oxcart painting: wooden cart wheels painted with radiating star rosettes, scrolling flowers on the side panels, red-orange ground with yellow, blue, white and black, fine brush outlines.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "la-palma-painting",
+    "family": "world-folk",
+    "name": {
+      "zh": "拉帕尔马民间彩绘",
+      "en": "La Palma folk painting"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "幼稚",
+      "甜美"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Salvadoran La Palma folk painting: flat simplified houses, hills, birds and flowers in bright pure colours, every shape outlined in black, childlike geometry painted on small pine boards and boxes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SV"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "haitian-cut-steel",
+    "family": "world-folk",
+    "name": {
+      "zh": "海地铁皮镂刻",
+      "en": "Haitian cut-steel art"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Haitian cut-steel art from flattened oil drums: hammered metal sheets cut into trees, birds, fish and suns, punched dot texture, lacy openwork silhouettes, rust-brown or black finish against a light wall.",
+    "avoid": null,
+    "note": "只取树、鸟、鱼、太阳等世俗纹样，不用伏都教符号（vèvè）和神灵形象",
+    "method": "image",
+    "regions": [
+      "HT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cuban-medio-punto",
+    "family": "world-folk",
+    "name": {
+      "zh": "古巴半圆彩窗",
+      "en": "Cuban medio punto glass"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cuban medio punto stained glass: semicircular fanlights above tall colonial doors, radiating wooden mullions holding flat panes of red, blue, amber and green glass, coloured light falling on white walls.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cuban-cigar-label",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "古巴雪茄标签",
+      "en": "Cuban cigar-label lithography"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cuban cigar-box label lithography: gold-embossed borders, medallions and coin-like seals, filigree frames around a small tropical landscape vignette, chromolithographic red, gold and deep green, fine stippled shading, no readable words.",
+    "avoid": "不写真实的雪茄品牌名和人像",
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "caribbean-gingerbread",
+    "family": "world-folk",
+    "name": {
+      "zh": "加勒比姜饼屋",
+      "en": "Caribbean gingerbread houses"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Caribbean gingerbread and chattel houses: wooden cottages with lacy fretwork eaves, steep tin roofs, louvred jalousie shutters and deep verandas, painted in sun-faded turquoise, coral, lemon and white.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "HT",
+      "BB",
+      "BS",
+      "JM",
+      "TT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "spanish-caribbean-colonial",
+    "family": "world-folk",
+    "name": {
+      "zh": "西班牙语加勒比老城建筑",
+      "en": "Spanish Caribbean old-town architecture"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Spanish Caribbean old-town architecture: two-storey stucco facades in peeling pastel blue, yellow and pink, arcaded porticoes, tall wooden doors, turned wooden window grilles and wrought-iron balconies, blue-grey cobblestones.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CU",
+      "DO",
+      "PR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "vejigante-mask",
+    "family": "world-folk",
+    "name": {
+      "zh": "维希甘特狂欢面具",
+      "en": "Vejigante carnival masks"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怪诞"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 2,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Vejigante carnival masks: papier-mâché and coconut-shell masks bristling with curved horns, painted with polka dots and stripes in red, yellow, black and green, mirror chips and pointed teeth, shown as objects on a plain wall.",
+    "avoid": null,
+    "note": "只画面具本身，作为物件陈列，不画佩戴者",
+    "method": "image",
+    "regions": [
+      "PR",
+      "DO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "puerto-rican-silkscreen",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "波多黎各丝网海报",
+      "en": "Puerto Rican silkscreen poster"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Puerto Rican mid-century silkscreen poster: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, fishing boats, hills and farm tools, earthy ochre, olive, coral and black, lettering kept as blank blocks.",
+    "avoid": null,
+    "note": "取 20 世纪中期社区教育海报的丝网技法和题材，不用政治标语",
+    "method": "image",
+    "regions": [
+      "PR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "junkanoo-fringe",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "容卡努皱纹纸流苏",
+      "en": "Junkanoo crepe-paper fringe"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bahamian Junkanoo crepe-paper craft: cardboard and wire frames covered in thousands of tiny hand-cut fringed crepe-paper strips, layered like feathers into geometric medallions and sunbursts, magenta, turquoise, gold and orange, no faces.",
+    "avoid": null,
+    "note": "只画装饰板和构件的纸艺质感，不画游行人物",
+    "method": "image",
+    "regions": [
+      "BS"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "antillean-madras",
+    "family": "world-folk",
+    "name": {
+      "zh": "安的列斯马德拉斯格布",
+      "en": "Antillean madras"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Antillean madras check: light cotton plaid in crossing stripes of saffron, orange, red, pink and green, slightly bleeding dyes, folded cloth, knotted fabric and flat swatches, no people.",
+    "avoid": null,
+    "note": "只取格纹和布料，不做头巾和服饰扮演",
+    "method": "image",
+    "regions": [
+      "GP",
+      "MQ",
+      "DM",
+      "LC"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "curacao-gables",
+    "family": "world-folk",
+    "name": {
+      "zh": "库拉索山墙立面",
+      "en": "Curaçao gabled facades"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Curaçao waterfront architecture: curved and stepped Dutch gables on narrow townhouses, stucco in saturated yellow, coral, mint, ochre and blue with white trim, red tile roofs, reflections in harbour water.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CW"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "arpillera",
+    "family": "world-folk",
+    "name": {
+      "zh": "阿皮耶拉布贴画",
+      "en": "Arpillera"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chilean arpillera: small appliqué pictures of mountains, houses, sun, trees and clotheslines made from scraps of coloured cloth stitched onto burlap, blanket-stitched wool border, padded three-dimensional details.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CL",
+      "PE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "painted-tin-houses",
+    "family": "world-folk",
+    "name": {
+      "zh": "彩漆铁皮屋",
+      "en": "Painted corrugated-iron houses"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Painted corrugated-iron houses of South American port hills: each house a different saturated colour, red, cobalt, mustard and green, stacked up steep slopes with stairways and funiculars, salt-weathered paint and murals on retaining walls.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CL",
+      "AR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "mate-burilado",
+    "family": "world-folk",
+    "name": {
+      "zh": "秘鲁雕刻葫芦",
+      "en": "Peruvian carved gourds"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Peruvian mate burilado: dried gourds engraved with dense bands of tiny village, farming and animal scenes, lines burned dark brown into honey-gold skin, spiralling registers covering the whole surface.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "cholet",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "玻利维亚新安第斯建筑",
+      "en": "Neo-Andean cholet architecture"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Bolivian neo-Andean cholet architecture: multi-storey facades of mirrored glass and chrome trim with stepped Andean geometric motifs in acid green, fuchsia, orange and gold, interior halls with layered coloured ceiling reliefs and LED strips.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "tigua-painting",
+    "family": "world-folk",
+    "name": {
+      "zh": "蒂瓜羊皮画",
+      "en": "Tigua painting"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Ecuadorian Tigua painting: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, volcanoes, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top.",
+    "avoid": null,
+    "note": "只画山地、农田、动物和村落风景，不画仪式与萨满场面",
+    "method": "image",
+    "regions": [
+      "EC"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "wayuu-mochila",
+    "family": "world-folk",
+    "name": {
+      "zh": "瓦尤编织包",
+      "en": "Wayuu mochila"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "光明"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Wayuu mochila crochet: tight single-crochet cotton bags with dense geometric patterns of diamonds, zigzags and stepped frets, multicolour or two-colour, round base and braided strap, flat pattern close-ups.",
+    "avoid": null,
+    "note": "瓦尤社区公开出售的编织包；只取钩织纹样和配色，不做服饰扮演",
+    "method": "image",
+    "regions": [
+      "CO",
+      "VE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "guatape-zocalos",
+    "family": "world-folk",
+    "name": {
+      "zh": "瓜塔佩墙裙浮雕",
+      "en": "Guatapé zócalos"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Colombian Guatapé zócalos: painted bas-relief panels along the base of old town houses, raised cement animals, fruit, boats and geometric frames in bright contrasting colours against white walls and saturated door frames.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "brazilian-modernist-architecture",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "巴西现代主义建筑",
+      "en": "Brazilian modernist architecture"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Brazilian modernist architecture: free-curving white concrete slabs on slender pilotis, brise-soleil louvres and cobogó breeze-block screens casting patterned shade, blue-and-white tile murals, tropical gardens and wavy pavement.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "pixacao",
+    "family": "world-contemporary",
+    "name": {
+      "zh": "皮夏桑",
+      "en": "Pixação"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "São Paulo pixação: tall, narrow, angular black spray-painted letter shapes in long stacked rows up the full height of concrete tower facades, runic-looking strokes and drips, grey walls and city haze, no readable words.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "nanduti",
+    "family": "world-folk",
+    "name": {
+      "zh": "尼扬杜蒂花边",
+      "en": "Ñandutí lace"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Paraguayan ñandutí lace: circular spiderweb needle-lace wheels worked on radiating threads, tiny geometric petals and knots, joined into rosettes, bright multicolour cotton or white thread on a dark ground.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "PY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "maroon-woodcarving",
+    "family": "world-folk",
+    "name": {
+      "zh": "马龙人木雕",
+      "en": "Maroon woodcarving"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Suriname Maroon woodcarving: flat interlaced bands and ribbon-like curves cut in low relief on paddles, stools, combs and door panels, painted red, yellow, white and black, symmetrical knots set with brass tacks.",
+    "avoid": null,
+    "note": "取公开出售的木雕和彩绘纹样，不用祭祀器物",
+    "method": "image",
+    "regions": [
+      "SR",
+      "GF"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "marajoara-ceramics",
+    "family": "world-folk",
+    "name": {
+      "zh": "马拉若陶器",
+      "en": "Marajoara ceramics"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Marajoara-style ceramics: rounded vessels and plates painted and incised with labyrinthine geometric bands, spirals and stepped frets, red and black on cream slip, burnished earthenware.",
+    "avoid": null,
+    "note": "取帕拉州作坊今天公开出售的陶器纹样，不复制考古出土的随葬器",
+    "method": "image",
+    "regions": [
+      "BR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "barniz-de-pasto",
+    "family": "world-folk",
+    "name": {
+      "zh": "帕斯托树脂漆",
+      "en": "Barniz de Pasto"
+    },
+    "core": false,
+    "tags": [
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Colombian barniz de Pasto: wooden boxes and bowls decorated with thin stretched films of coloured mopa-mopa resin, flat birds, flowers and geometric borders with sharp cut edges, glossy red, green and blue layers over silver leaf.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "rioplatense-silverwork",
+    "family": "world-folk",
+    "name": {
+      "zh": "拉普拉塔银器",
+      "en": "Rioplatense silverwork"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Rioplatense criollo silverwork: chased and repoussé silver on mate cups, belt coins, knife sheaths and stirrups, dense acanthus and floral scrolls, small gold accents, dark leather and polished highlights.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AR",
+      "UY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "silleta-flowers",
+    "family": "world-folk",
+    "name": {
+      "zh": "麦德林花架拼画",
+      "en": "Silleta flower mosaics"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "自然",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Colombian silleta flower mosaics: wooden back-frames packed with thousands of fresh flower heads forming flat pictorial and geometric designs, carnation, chrysanthemum and orchid colours in crisp blocks, framed by foliage.",
+    "avoid": null,
+    "note": "只画花架本身，不画背负者",
+    "method": "image",
+    "regions": [
+      "CO"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "chita-print",
+    "family": "world-folk",
+    "name": {
+      "zh": "巴西奇塔花布",
+      "en": "Chita floral cotton"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": -1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Brazilian chita cotton print: cheap glazed cotton covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on bright blue or red grounds, slightly off-register colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "BR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null
+  },
+  {
+    "id": "lit-chivalric-romance",
+    "family": "literature",
+    "name": {
+      "zh": "骑士文学",
+      "en": "Chivalric romance"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chivalric-romance mood: a quest road winding through an enchanted forest to a turreted castle, pennants and painted shields, the flat millefleur look of a medieval tapestry.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-renaissance-humanism",
+    "family": "literature",
+    "name": {
+      "zh": "文艺复兴人文主义",
+      "en": "Renaissance humanism"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Renaissance-humanist mood: a scholar's study in clear daylight, open folios, a globe, compasses and an armillary sphere, classical arches seen through the window in exact perspective.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IT"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-baroque-poetry",
+    "family": "literature",
+    "name": {
+      "zh": "巴洛克诗歌",
+      "en": "Baroque poetry"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Baroque-poetry mood: a vanitas still life of a guttering candle, an hourglass, a cut rose and a mirror, folded drapery and gilt scrollwork, dense dark ground.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-classicism",
+    "family": "literature",
+    "name": {
+      "zh": "古典主义文学",
+      "en": "Classicism"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Literary-classicism mood: a symmetrical formal garden and palace facade in even daylight, clipped hedges, a still basin, columns and pediments, cool stone and pale gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-enlightenment",
+    "family": "literature",
+    "name": {
+      "zh": "启蒙文学",
+      "en": "Enlightenment literature"
+    },
+    "core": false,
+    "tags": [
+      "光明",
+      "写实",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 2,
+      "nature": 1,
+      "fidelity": -2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Enlightenment-literature mood: an encyclopedia plate of instruments, tools and cutaway machines, engraved diagrams on white laid paper, clear even light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-sentimentalism",
+    "family": "literature",
+    "name": {
+      "zh": "感伤主义",
+      "en": "Sentimentalism"
+    },
+    "core": false,
+    "tags": [
+      "温和",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sentimental-novel mood: an unsealed letter and a pressed flower on a writing desk by the window, a garden urn under weeping willows, soft pastel stipple engraving.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-sturm-und-drang",
+    "family": "literature",
+    "name": {
+      "zh": "狂飙突进",
+      "en": "Sturm und Drang"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sturm-und-Drang mood: a storm tearing through an oak forest above a roaring torrent, lightning on a crag, violent diagonals in charcoal and rust.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "DE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-aestheticism",
+    "family": "literature",
+    "name": {
+      "zh": "唯美主义",
+      "en": "Aestheticism"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 0,
+      "intensity": 0,
+      "maturity": -1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Aesthetic-movement mood: a single lily in a blue-and-white vase, a peacock feather, a folding fan and gold-leaf panels, flat harmonies of sage, peacock blue and pale gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-decadent",
+    "family": "literature",
+    "name": {
+      "zh": "颓废派",
+      "en": "Decadent movement"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "人造",
+      "夸张"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Decadent-movement mood: an airless black-velvet interior with hothouse orchids, overripe fruit, a green liqueur glass and loose gems, gilt and shadow under one shaded lamp.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-futurist-poetry",
+    "family": "literature",
+    "name": {
+      "zh": "未来主义诗歌",
+      "en": "Futurist poetry"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Futurist-poetry mood: an exploding free-word page of black and red letterpress blocks, rules and arrows flung across off-white paper at steep diagonals, no readable words.",
+    "avoid": null,
+    "note": "Takes only the page layout and its energy; leaves out the movement's glorification of war and its political slogans.",
+    "method": "image",
+    "regions": [
+      "IT",
+      "RU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-dada-poetry",
+    "family": "literature",
+    "name": {
+      "zh": "达达诗歌",
+      "en": "Dada poetry"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Dada-poetry mood: scraps of cut-up newsprint tumbling out of a hat onto a bare table, mismatched letter shapes and rubber-stamp marks, deadpan black, red and newsprint grey.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CH",
+      "DE",
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-surrealist-poetry",
+    "family": "literature",
+    "name": {
+      "zh": "超现实主义诗歌",
+      "en": "Surrealist poetry"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "怪诞"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Surrealist-poetry mood: an exquisite-corpse drawing on folded paper, three mismatched sections joined at the creases, quick automatic pen lines and one patch of colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-lost-generation",
+    "family": "literature",
+    "name": {
+      "zh": "迷惘的一代",
+      "en": "Lost Generation"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Lost-Generation mood: a café terrace table in hard 1920s afternoon light, two half-finished drinks, a folded newspaper and a train timetable, sun-bleached Riviera colours.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US",
+      "FR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-nouveau-roman",
+    "family": "literature",
+    "name": {
+      "zh": "新小说",
+      "en": "Nouveau roman"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "温和"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Nouveau-roman mood: a tabletop seen straight down, a coffee cup and its ring, slatted blind shadows measured across a tiled floor, flat neutral light, the same view repeated with tiny changes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "FR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-latin-american-boom",
+    "family": "literature",
+    "name": {
+      "zh": "拉美文学爆炸",
+      "en": "Latin American Boom"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Latin-American-Boom mood: a labyrinthine colonial city drawn like a folded map, several eras layered in one street, rain on tiled roofs, an empty palace balcony, dense woodcut-and-gouache detail.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CO",
+      "MX",
+      "PE",
+      "AR"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-cyberpunk-fiction",
+    "family": "literature",
+    "name": {
+      "zh": "赛博朋克小说",
+      "en": "Cyberpunk fiction"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 1,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Cyberpunk-fiction mood: a cramped rented room in an overcast megacity at dawn, tangled cables, second-hand hardware and one cheap terminal glow, rain-streaked glass, muted grey-green paperback-cover realism.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-steampunk-fiction",
+    "family": "literature",
+    "name": {
+      "zh": "蒸汽朋克小说",
+      "en": "Steampunk fiction"
+    },
+    "core": false,
+    "tags": [
+      "怀旧",
+      "人造"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Steampunk-fiction mood: a fog-bound Victorian city at dusk with airships moored to chimney stacks, gaslight and coal smoke, drawn like a wood-engraved plate from a serial magazine.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-new-weird",
+    "family": "literature",
+    "name": {
+      "zh": "新怪谭",
+      "en": "New Weird"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "夸张",
+      "怪诞"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 1,
+      "fidelity": 2,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 2,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "New Weird mood: a sprawling city where architecture and living tissue have grown together, fungal towers, bone-white bridges and engine-hearts, dense ink with sickly watercolour washes.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-autofiction",
+    "family": "literature",
+    "name": {
+      "zh": "自小说",
+      "en": "Autofiction"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 0,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 0,
+      "era": 1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Autofiction mood: a cluttered desk in a rented flat, a phone face down, a notebook and a half-eaten meal, a window onto an ordinary street, flat phone-snapshot daylight.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-i-novel",
+    "family": "literature",
+    "name": {
+      "zh": "私小说",
+      "en": "I-novel"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "I-novel mood: a small rented tatami room in early twentieth-century Japan, a low desk with manuscript paper, a cold brazier and rain on paper sliding doors, muted ink-and-wash greys.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-shinkankakuha",
+    "family": "literature",
+    "name": {
+      "zh": "新感觉派",
+      "en": "Shinkankakuha (New Sensationism)"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "扭曲"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 2,
+      "fidelity": 2,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shinkankakuha mood: 1920s Tokyo streetcars, electric signs and department-store glass cut into cinematic montage strips, sharp sensory close-ups, silver-grey with one acid colour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-buraiha",
+    "family": "literature",
+    "name": {
+      "zh": "无赖派",
+      "en": "Buraiha (Decadent school)"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Buraiha mood: a cramped postwar bar in a burnt-out district, a cheap sake cup and cigarette smoke under a bare bulb, rain on black-market stalls, grainy dark monochrome.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "JP"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-shijing",
+    "family": "literature",
+    "name": {
+      "zh": "诗经",
+      "en": "Classic of Poetry"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Classic-of-Poetry mood: frosted reeds along a river, mulberry trees and a plain ford, ripe millet, sparse ink line with pale mineral greens on raw silk.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-chuci",
+    "family": "literature",
+    "name": {
+      "zh": "楚辞",
+      "en": "Chu Ci (Songs of the South)"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chu Ci mood: fragrant orchids and angelica along a misty southern river, drifting clouds and wind rendered as swirling Chu lacquer patterns in red and black.",
+    "avoid": null,
+    "note": "Takes the fragrant plants, river landscape and lacquer patterns; leaves out the deities and shamanic rites the songs address.",
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-wei-jin",
+    "family": "literature",
+    "name": {
+      "zh": "魏晋风度",
+      "en": "Wei-Jin style"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Wei-Jin mood: a bamboo grove with a seven-string zither left on a flat stone, a wine jar and loose scrolls, mountain mist, free unconstrained ink brushwork with pale ochre.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-yuan-qu",
+    "family": "literature",
+    "name": {
+      "zh": "元曲",
+      "en": "Yuan qu (Yuan drama and song)"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": 0,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Yuan-qu mood: an open-air theatre stage in a market town with red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop, lively coloured woodblock print.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-tang-chuanqi",
+    "family": "literature",
+    "name": {
+      "zh": "唐传奇",
+      "en": "Tang chuanqi tales"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": 0,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -1,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Tang-chuanqi mood: Chang'an at night behind ward walls, a lantern-lit courtyard pavilion, a dagger and a folded silk letter left on a table, gold and vermilion on deep indigo.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-mandarin-ducks-butterflies",
+    "family": "literature",
+    "name": {
+      "zh": "鸳鸯蝴蝶派",
+      "en": "Mandarin Ducks and Butterflies"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": 1,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Mandarin-Ducks-and-Butterflies mood: a 1920s Shanghai popular-magazine cover of mandarin ducks on a lotus pond, butterflies, a moon gate and willows, soft lithographic pastels inside a decorative border.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-crescent-moon",
+    "family": "literature",
+    "name": {
+      "zh": "新月派",
+      "en": "Crescent Moon school"
+    },
+    "core": false,
+    "tags": [
+      "温和",
+      "甜美",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -1,
+      "boldness": -2,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Crescent-Moon-school mood: a thin crescent moon over a willowed river and an arched stone bridge, a slim 1920s book cover in pale blue, silver and cream.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-misty-poetry",
+    "family": "literature",
+    "name": {
+      "zh": "朦胧诗",
+      "en": "Misty poetry"
+    },
+    "core": false,
+    "tags": [
+      "黑暗",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -2,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Misty-poetry mood: dusk over an empty square, one lit window in a dark wall, a boat stranded on mud flats, grainy photograph with deep shadow and a single warm light.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-chinese-avant-garde",
+    "family": "literature",
+    "name": {
+      "zh": "先锋小说",
+      "en": "Chinese avant-garde fiction"
+    },
+    "core": false,
+    "tags": [
+      "扭曲",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 2,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 1,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Chinese avant-garde-fiction mood: a damp southern small town under fog, a stone bridge and an empty road that loops back on itself, cold blue-grey with one red, flat surreal stillness.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-roots-seeking",
+    "family": "literature",
+    "name": {
+      "zh": "寻根文学",
+      "en": "Roots-seeking literature"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Roots-seeking-literature mood: loess ravines and cave dwellings, an ancient tree at the edge of a village, a stone mill, rough woodcut print in earth yellow, ochre and black.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-griot-oral-epic",
+    "family": "literature",
+    "name": {
+      "zh": "格里奥与口述史诗",
+      "en": "Griot and oral epic"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Griot oral-epic mood: a kora resting against a mud-brick wall at dusk, a night fire under a baobab, the wide Sahel horizon, warm earth tones in bold flat gouache.",
+    "avoid": null,
+    "note": "Shows instrument, landscape and architecture; no costumed figures or stereotyped people.",
+    "method": "image",
+    "regions": [
+      "ML",
+      "GN",
+      "SN",
+      "GM"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-negritude",
+    "family": "literature",
+    "name": {
+      "zh": "黑人性运动",
+      "en": "Négritude"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -1
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Négritude mood: volcanic island cliffs and a laterite road under a huge sun, a baobab and Atlantic surf, bold rhythmic mid-century modernist painting in ochre, indigo and volcanic black.",
+    "avoid": null,
+    "note": "Takes landscape, colour and rhythm from the movement's poetry; no masks, costume or stereotyped figures.",
+    "method": "image",
+    "regions": [
+      "SN",
+      "MQ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-sufi-poetry",
+    "family": "literature",
+    "name": {
+      "zh": "苏菲诗歌",
+      "en": "Sufi poetry"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sufi-poetry mood: a moth circling a single candle in a dark room, a reed flute and an empty wine cup on a worn carpet, a desert night of stars beyond, deep indigo and warm gold.",
+    "avoid": null,
+    "note": "Uses the poems' emblems of moth, candle, reed and cup; leaves out ritual dance, shrines and sacred calligraphy.",
+    "method": "image",
+    "regions": [
+      "IR",
+      "TR",
+      "AF",
+      "PK"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-persian-classical-poetry",
+    "family": "literature",
+    "name": {
+      "zh": "波斯古典诗歌",
+      "en": "Persian classical poetry"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Persian classical-poetry mood: a walled garden at dawn with a nightingale on a rose branch, cypresses and a running water channel, gold-flecked manuscript margins in lapis, rose and turquoise.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IR",
+      "AF",
+      "TJ"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-sanskrit-kavya",
+    "family": "literature",
+    "name": {
+      "zh": "梵语古典文学",
+      "en": "Sanskrit classical literature"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "夸张",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sanskrit-kavya mood: monsoon clouds massing over a palace garden, peacocks on the terrace, lotus ponds and mango blossom, rich mineral colours like a palm-leaf manuscript painting.",
+    "avoid": null,
+    "note": "Uses the poems' seasons, gardens and landscapes; no deities or temple imagery.",
+    "method": "image",
+    "regions": [
+      "IN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-russian-silver-age",
+    "family": "literature",
+    "name": {
+      "zh": "俄国白银时代",
+      "en": "Russian Silver Age"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Russian-Silver-Age mood: a pale white night over granite embankments and canals, a candlelit cabaret cellar, Art Nouveau mirrors, silver-grey, dusty rose and black.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "RU"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-golden-age-detective",
+    "family": "literature",
+    "name": {
+      "zh": "黄金时代侦探小说",
+      "en": "Golden-age detective fiction"
+    },
+    "core": false,
+    "tags": [
+      "克制",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Golden-age detective-fiction mood: a country-house library with a locked door, a floor plan of the house, a stopped clock and a cold teacup, crisp 1930s book-jacket illustration in muted green, cream and maroon.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "GB"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-nordic-noir",
+    "family": "literature",
+    "name": {
+      "zh": "北欧犯罪小说",
+      "en": "Nordic noir"
+    },
+    "core": false,
+    "tags": [
+      "写实",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -1,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": 1,
+      "era": 0
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Nordic-noir mood: a lone wooden house on a flat snowy coast in blue winter twilight, one lit window, sodium streetlight on wet asphalt, cold desaturated photography.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SE",
+      "NO",
+      "DK",
+      "IS",
+      "FI"
+    ],
+    "breadth": "general",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-new-journalism",
+    "family": "literature",
+    "name": {
+      "zh": "新新闻主义",
+      "en": "New Journalism"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": -1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "New-Journalism mood: a late-1960s magazine feature spread of flash-lit snapshots, a motel pool, a convertible and a crowded press room, grainy high-contrast colour with bold cropping.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-cli-fi",
+    "family": "literature",
+    "name": {
+      "zh": "气候小说",
+      "en": "Climate fiction"
+    },
+    "core": false,
+    "tags": [
+      "老成",
+      "未来"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -1,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": 2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Climate-fiction mood: a flooded city street at noon with rooftop gardens, boats moored to lamp posts, salt-stained walls and a heat-haze horizon, sober documentary realism in bleached tones.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-modernismo",
+    "family": "literature",
+    "name": {
+      "zh": "西语美洲现代主义",
+      "en": "Hispanic modernismo"
+    },
+    "core": false,
+    "tags": [
+      "甜美",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -2,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Hispanic modernismo mood: a white swan on an azure lake below a marble balustrade, lilies and pearls, gilded fin-de-siècle ornament in azure, ivory and gold.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NI",
+      "AR",
+      "MX",
+      "CU",
+      "UY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-gauchesca",
+    "family": "literature",
+    "name": {
+      "zh": "高乔文学",
+      "en": "Gauchesca literature"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 0,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 0,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Gauchesca mood: the endless flat pampa at dusk, a lone ombú tree, a campfire with a mate gourd and a guitar beside an adobe rancho, earthy oil painting under a vast sky.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "AR",
+      "UY"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-irish-revival",
+    "family": "literature",
+    "name": {
+      "zh": "爱尔兰文艺复兴",
+      "en": "Irish Literary Revival"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": -2,
+      "fidelity": 0,
+      "intensity": -1,
+      "maturity": -2,
+      "boldness": 0,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Irish-Literary-Revival mood: dry-stone walls and a thatched cottage on a windswept Atlantic island, bog and low grey cloud, a currach drawn up on the shingle, muted green and peat-brown watercolour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "IE"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-sijo",
+    "family": "literature",
+    "name": {
+      "zh": "时调",
+      "en": "Sijo"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "克制",
+      "老成"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Sijo mood: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a river pavilion, Joseon ink painting with pale colour on hanji paper.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "KR"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-desert-ode",
+    "family": "literature",
+    "name": {
+      "zh": "阿拉伯古典沙漠颂诗",
+      "en": "Classical Arabic desert ode"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "老成",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -1,
+      "intensity": 1,
+      "maturity": -2,
+      "boldness": 1,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Arabic desert-ode mood: the faint traces of an abandoned campsite in the sand, blackened hearth stones and tent-peg holes, a camel track toward a far ridge, vast dunes at dawn in warm ochre and pale blue.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "SA"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-shanghai-new-sensationism",
+    "family": "literature",
+    "name": {
+      "zh": "海派新感觉派",
+      "en": "Shanghai New Sensationism"
+    },
+    "core": false,
+    "tags": [
+      "人造",
+      "夸张",
+      "大胆"
+    ],
+    "temperament": {
+      "luminance": -1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 2,
+      "maturity": -1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Shanghai New Sensationist mood: a 1930s dance hall and a neon-lit concession street at night, brass of a jazz band, racing cars and revolving glass doors, fragmented montage in black, gold and electric red.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "CN"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-transcendentalism",
+    "family": "literature",
+    "name": {
+      "zh": "超验主义",
+      "en": "Transcendentalism"
+    },
+    "core": false,
+    "tags": [
+      "自然",
+      "写实",
+      "克制"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": -2,
+      "fidelity": -2,
+      "intensity": -2,
+      "maturity": -2,
+      "boldness": -1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Transcendentalist mood: a small cabin beside a clear pond in New England woods, autumn maples, a plain chair and an open journal on the porch, crisp morning light, careful naturalist watercolour.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "US"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
+  },
+  {
+    "id": "lit-onitsha-market",
+    "family": "literature",
+    "name": {
+      "zh": "奥尼查市场文学",
+      "en": "Onitsha market literature"
+    },
+    "core": false,
+    "tags": [
+      "夸张",
+      "大胆",
+      "怀旧"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 1,
+      "fidelity": 0,
+      "intensity": 2,
+      "maturity": 1,
+      "boldness": 2,
+      "sweetness": 0,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Onitsha-market-literature mood: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, bright duotone covers with cut-out studio-photo shapes and bold rules, newsprint texture.",
+    "avoid": null,
+    "note": null,
+    "method": "image",
+    "regions": [
+      "NG"
+    ],
+    "breadth": "niche",
+    "stimulus": false,
+    "batch": null,
+    "copyVoice": true
   }
 ]
