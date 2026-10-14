@@ -476,6 +476,12 @@ export const ko = {
   appBridgeUnavailable: '파일 열기를 사용할 수 없습니다. 페이지를 새로 고치십시오.',
   appOpenCanceled: '통합 문서 선택을 취소했습니다.',
   appOpeningWorkbook: '통합 문서를 여는 중…',
+  appSheetsConverterDownload: '스프레드시트 변환기를 다운로드하는 중… {percent}',
+  appSheetsConverterStart: '스프레드시트 변환기를 시작하는 중…',
+  appSheetsConverterConvert: '통합 문서를 변환하는 중… {percent}',
+  appSheetsConverterCancelled: '통합 문서 변환이 취소되었습니다.',
+  appSheetsConverterUnavailable:
+    '.xls 또는 .ods로 저장하려면 문서 변환기가 필요하지만 여기서는 사용할 수 없습니다.',
   appOpened: '{name}을(를) 열었습니다 — 셀 편집은 ⌘S로 파일에 저장합니다.',
   appOpenFailed: '통합 문서를 열 수 없습니다.',
   appPageSetupNeedsFile: '먼저 XLSX 파일을 여십시오. 페이지 설정은 파일에 저장됩니다.',

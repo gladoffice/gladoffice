@@ -6,6 +6,20 @@ import { createBrowserServices } from './browser-services'
 import { applyBrowserPlan, browserEntrySource } from './archive-source'
 import { selectWorkbookSnapshot } from './snapshot-bytes'
 import { captureDisplayFrame } from './screen-capture'
+import { showConversionProgress } from './convert-progress'
+import { t } from '../renderer/i18n/locale'
+import {
+  CONVERTED_TYPES,
+  convertThrough,
+  isConvertedFormat,
+  loadOfficeConvert,
+  mimeTypeFor,
+  packageFormat,
+  sheetsSaveFormats,
+  writableFormats,
+  type ConvertedFormat,
+  type LoadConverter,
+} from './sheets-converter'
 import {
   workbookFileSchema,
   workbookSaveRequestSchema,
@@ -46,15 +60,22 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 
 /**
  * A file the engine cannot open as it is, as a new xlsx (docs/spec/architecture.md, File
- * formats): xls, xlsb and ods through the engine's converter (values, formulas, date
- * formats), csv and tsv through the text import. The copy is a new file, so its first
- * save asks where and the original stays as it was. Anything else opens as it is.
+ * formats): xls and ods through the office converter (`toXlsx`, styles kept), or, where
+ * it cannot run, like xlsb through the engine's calamine converter (values, formulas,
+ * date formats); csv and tsv through the text import. The copy is a new file, so its
+ * first save asks where and the original stays as it was. Anything else opens as it is.
  */
-async function importable(file: OfficeFile, client: XlsxWorkerClient): Promise<OfficeFile> {
+async function importable(
+  file: OfficeFile,
+  client: XlsxWorkerClient,
+  toXlsx: (bytes: Uint8Array, from: ConvertedFormat) => Promise<Uint8Array | null>,
+): Promise<OfficeFile> {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
   const stem = file.name.replace(/\.[^.]+$/, '')
   let bytes: Uint8Array | undefined
-  if (['xls', 'xlsb', 'ods'].includes(extension)) bytes = await client.convertWorkbook(file.bytes)
+  if (isConvertedFormat(extension))
+    bytes = (await toXlsx(file.bytes, extension)) ?? (await client.convertWorkbook(file.bytes))
+  else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
   else if (extension === 'csv' || extension === 'tsv') {
     // Excel names the sheet after the file; a sheet name has at most 31 characters
     const sheet =
@@ -98,7 +119,63 @@ export async function workbookMetadata(
   })
 }
 
-export async function createSheetsBridge(context: EditorContext) {
+export interface SheetsBridgeOptions {
+  /** the office converter, loaded on use (replaced in tests) */
+  converter?: LoadConverter
+  /** where the converter's progress shows; without it a conversion runs unseen */
+  container?: HTMLElement
+}
+
+export async function createSheetsBridge(
+  context: EditorContext,
+  { converter = loadOfficeConvert, container }: SheetsBridgeOptions = {},
+) {
+  // Save as type lists xls and ods once the converter is known to write them here; the
+  // answer comes while the workbook opens and the shell reads the list once mounted
+  const probing = writableFormats(converter)
+  const conversions = new AbortController()
+  /**
+   * One conversion through the office converter, its phase and Cancel over the editor
+   * when `visible`. Cancelling (or closing the workbook) fails it with a translated
+   * AbortError; null where the converter cannot run.
+   */
+  const convertWith = async (
+    bytes: Uint8Array,
+    from: 'xlsx' | ConvertedFormat,
+    to: 'xlsx' | ConvertedFormat,
+    visible: boolean,
+    keepAlive?: () => void,
+  ): Promise<Uint8Array | null> => {
+    const operation = new AbortController()
+    const stop = () => operation.abort()
+    conversions.signal.addEventListener('abort', stop, { once: true })
+    const progress = visible && container ? showConversionProgress(container, stop) : undefined
+    // an opening workbook's progress stays in front of the shell's loading screen
+    const opening = !!progress && to === 'xlsx'
+    if (opening) context.onOpeningProgress?.(true)
+    try {
+      return await convertThrough(converter, bytes, from, to, {
+        signal: operation.signal,
+        onProgress: (phase, fraction) => {
+          progress?.update(phase, fraction)
+          keepAlive?.()
+        },
+      })
+    } catch (error) {
+      if (operation.signal.aborted)
+        throw new DOMException(t('appSheetsConverterCancelled'), 'AbortError')
+      throw error
+    } finally {
+      conversions.signal.removeEventListener('abort', stop)
+      progress?.close()
+      if (opening) context.onOpeningProgress?.(false)
+    }
+  }
+  const openConverted = (bytes: Uint8Array, from: ConvertedFormat) =>
+    convertWith(bytes, from, 'xlsx', true)
+  // a dock attachment converts unseen: the workbook is already open
+  const attachConverted = (bytes: Uint8Array, from: ConvertedFormat) =>
+    convertWith(bytes, from, 'xlsx', false)
   const services = createBrowserServices(context)
   /** An export through the shell: its save dialog or a download; false when cancelled. */
   const saveExport = async (name: string, bytes: Uint8Array, mimeType: string) => {
@@ -145,7 +222,7 @@ export async function createSheetsBridge(context: EditorContext) {
     current = await open(
       (context.file && context.file.bytes.byteLength === 0
         ? { ...context.file, bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()) }
-        : context.file && (await importable(context.file, client))) ?? {
+        : context.file && (await importable(context.file, client, openConverted))) ?? {
         id: crypto.randomUUID(),
         name: 'Untitled spreadsheet.xlsx',
         bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
@@ -229,6 +306,7 @@ export async function createSheetsBridge(context: EditorContext) {
                 lastModified: Date.now(),
               },
               client,
+              attachConverted,
             ),
           ),
         ),
@@ -385,43 +463,75 @@ export async function createSheetsBridge(context: EditorContext) {
     serializedFile = { ...serializedFile, id: detail.file.id, name: detail.file.name }
   }
   window.addEventListener('gladoffice-save-complete', saved)
+  /** The workbook as xlsx (or xlsm) bytes, from the renderer's save path. */
+  const capture = async (options?: EditorSaveOptions): Promise<OfficeFile> => {
+    if (savePromise) return savePromise
+    if (queued) return { ...current.file, bytes: current.file.bytes.slice() }
+    exporting = true
+    useOriginal = false
+    savePromise = new Promise<OfficeFile>((resolve, reject) => {
+      saveResolve = resolve
+      saveReject = reject
+    })
+    // A save that stops moving for a minute gives up; a large workbook that keeps
+    // finishing steps reports them, so the shell's own timeout restarts too.
+    let timer: ReturnType<typeof setTimeout> | undefined
+    saveProgress = () => {
+      clearTimeout(timer)
+      timer = setTimeout(
+        () => saveReject?.(new Error('The editor did not finish saving. Your work remains open.')),
+        60000,
+      )
+      options?.onProgress?.()
+    }
+    saveProgress()
+    services.emit('onCloseSaveRequest', { background: options?.background === true })
+    try {
+      return await savePromise
+    } finally {
+      clearTimeout(timer)
+      saveProgress = () => {}
+      exporting = false
+      savePromise = undefined
+      saveResolve = undefined
+      saveReject = undefined
+    }
+  }
+  const writable = await probing
   return {
+    /**
+     * The workbook in the chosen format (Save As), else in its own: a workbook saved as
+     * xls or ods keeps saving in it. Those two are the xlsx converted; each converter
+     * step keeps the shell's save alive.
+     */
     save: async (options?: EditorSaveOptions): Promise<OfficeFile> => {
-      if (savePromise) return savePromise
-      if (queued) return { ...current.file, bytes: current.file.bytes.slice() }
-      exporting = true
-      useOriginal = false
-      savePromise = new Promise<OfficeFile>((resolve, reject) => {
-        saveResolve = resolve
-        saveReject = reject
-      })
-      // A save that stops moving for a minute gives up; a large workbook that keeps
-      // finishing steps reports them, so the shell's own timeout restarts too.
-      let timer: ReturnType<typeof setTimeout> | undefined
-      saveProgress = () => {
-        clearTimeout(timer)
-        timer = setTimeout(
-          () =>
-            saveReject?.(new Error('The editor did not finish saving. Your work remains open.')),
-          60000,
-        )
-        options?.onProgress?.()
-      }
-      saveProgress()
-      services.emit('onCloseSaveRequest', { background: options?.background === true })
-      try {
-        return await savePromise
-      } finally {
-        clearTimeout(timer)
-        saveProgress = () => {}
-        exporting = false
-        savePromise = undefined
-        saveResolve = undefined
-        saveReject = undefined
+      const own = current.file.name.split('.').pop()?.toLowerCase()
+      const target =
+        options?.format ?? (isConvertedFormat(own) ? own : packageFormat(current.file.name))
+      const file = await capture(options)
+      const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
+      if (!isConvertedFormat(target))
+        return options?.format ? { ...file, name, mimeType: mimeTypeFor(target) } : file
+      const bytes = await convertWith(
+        file.bytes,
+        'xlsx',
+        target,
+        !options?.background,
+        options?.onProgress,
+      )
+      if (!bytes) throw new Error(t('appSheetsConverterUnavailable'))
+      return {
+        ...file,
+        name,
+        bytes,
+        mimeType: CONVERTED_TYPES[target],
+        lastModified: Date.now(),
       }
     },
+    saveFormats: () => sheetsSaveFormats(current.file.name, writable),
     dispose: () => {
       closed = true
+      conversions.abort()
       saveReject?.(new Error('Workbook closed.'))
       client.dispose()
       services.dispose()

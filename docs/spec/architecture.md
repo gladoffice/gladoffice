@@ -162,8 +162,9 @@ dropped after ten minutes`, and (E2E) `one LibreOffice converts file after file`
 - **What GenOffice had:** only desktop Sheets opened xls, csv and tsv, through calamine
   in the Rust engine (a minimal xlsx: values, formulas and date formats, no styles). That
   conversion is already in the browser engine (`packages/xlsx-wasm` `convertWorkbook`)
-  and also reads ods and xlsb, so Sheets wires it first; the converter later keeps
-  styles. GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
+  and also reads ods and xlsb, so Sheets wired it first. Sheets now opens xls and ods
+  through the converter (styles kept) and keeps calamine for xlsb and for pages where
+  the converter cannot run (editors.md, Sheets, Through the office converter). GenOffice never opened doc, ppt, ODF or rtf (doc and ppt only gave text to AI
   attachments).
 - **Workbook import and recalculation:** chart sheets are identified by their
   workbook relationship type regardless of the package path. They refuse cell edits

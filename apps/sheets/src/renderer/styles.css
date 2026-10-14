@@ -6011,3 +6011,38 @@ body > div:has([data-u-comp='find-replace-dialog']) {
     width: calc(100vw - 16px);
   }
 }
+
+/* The office converter's progress over the editor (src/web/convert-progress.ts) */
+.sheets-conversion {
+  position: fixed;
+  inset-block-start: 16px;
+  inset-inline: 16px;
+  margin-inline: auto;
+  max-width: 420px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-menu);
+  font:
+    13px/1.5 system-ui,
+    sans-serif;
+}
+.sheets-conversion p {
+  flex: 1;
+  margin: 0;
+}
+.sheets-conversion button {
+  font: inherit;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--text);
+  cursor: pointer;
+}

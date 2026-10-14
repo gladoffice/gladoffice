@@ -407,6 +407,42 @@ parts along`, `parts above the engine's entry limit cannot be patched`.
   - Acceptance: `xls opens as a converted workbook that saves as xlsx`,
     `ods opens as a converted workbook that saves as xlsx`, `csv and tsv open as
 workbooks`, `xlsm opens and keeps its macros on save`.
+  - Through the office converter (done, 2026-10-14; architecture.md, The converter):
+    - **Open.** `.xls` and `.ods` convert to `.xlsx` through LibreOffice's Calc module,
+      so styles, merged cells, column widths and the rest come along. The result is
+      still a new xlsx copy (`<stem>.xlsx`, a new id, the first save asks where).
+      `@gladoffice/office-convert` loads with a dynamic import when such a file opens,
+      never with Sheets itself. While it works, a status box over the editor names the
+      phase (downloading the converter with its percentage, starting it, converting)
+      and has Cancel; the editor tells the shell (`onOpeningProgress`) so its loading
+      screen does not cover the box. Cancel fails the opening with "The workbook
+      conversion was cancelled." in the interface language. Where the converter cannot
+      run (not deployed, the page not cross-origin isolated) the file opens through the
+      engine's calamine converter as before (values, formulas, date formats), without
+      an error. `.xlsb` always goes through calamine (LibreOffice has no xlsb filter
+      here). A dock attachment converts the same way, without the status box.
+    - **Save as type** ([shell.md](shell.md), Save as type): the workbook's own format
+      (`.xlsx`, or `.xlsm` for a macro-enabled workbook) and, through the converter,
+      Excel 97–2003 Workbook (`.xls`) and OpenDocument Spreadsheet (`.ods`) with the
+      converter caution. The last two are listed only when the converter can write them
+      here (asked once while the editor mounts, at most 5 s), so a build or page
+      without it shows no chooser. Saving in one writes the xlsx as usual, then
+      converts it; each converter step keeps the save alive (`onProgress`). A workbook
+      saved as `.xls` or `.ods` keeps saving in that format while the editor holds it,
+      recovery captures included. (The shell reopens a tab saved in another format on
+      the saved file, which opens as a new xlsx copy like any `.xls`.)
+    - Acceptance (`apps/sheets/tests/web-bridge.test.ts`): `xls opens through
+the converter as a new xlsx copy with its progress`, `a cancelled conversion fails
+the opening in the interface language`, `without the converter xls opens through
+calamine`, `xlsb never goes through the converter`, `Save as type lists xls and ods
+only when the converter can write them`, `the first format is the workbook's own`,
+      `saving as xls converts the workbook and later saves keep xls`; (E2E, with the
+      converter, `e2e/web/sheets-converter.spec.ts`) `xls opens through the converter
+with its styles`, `ods opens through the converter with its styles`, `Save As xls
+writes an Excel 97 file that reopens`. The styled fixtures
+      (`fixtures/generated/styled-workbook.{xls,ods}`: A1 "Bold" in bold, B1 "Fill"
+      on a yellow fill) were made from `styled-workbook.fods` with LibreOffice 26.2
+      (`soffice --headless --convert-to xls` and `--convert-to ods`).
   - Files the corpus sweep found (architecture.md, Corpus round trips), unit tests in
     `apps/sheets/tests/corpus-findings.test.ts`:
     - The text import writes text cells to a shared strings table, not as inline

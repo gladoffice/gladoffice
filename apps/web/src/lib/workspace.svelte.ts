@@ -343,9 +343,13 @@ export async function saveTab(tab: Tab, saveAs = false): Promise<boolean> {
   let reopen: OfficeFile | undefined
   try {
     // Save As › Save as type: chosen before the editor serializes (docs/spec/shell.md)
-    // an unsaved document is in the editor's first (default) format
+    // an unsaved document is in the editor's first (default) format; an editor that
+    // opened its file as a copy in another format (Sheets' .xlsx of an .xls) names it
     const current =
-      tab.saveFormats && (currentSaveFormat(tab.saveFormats, tab.file?.name) ?? tab.saveFormats[0])
+      tab.saveFormats &&
+      (currentSaveFormat(tab.saveFormats, tab.title) ??
+        currentSaveFormat(tab.saveFormats, tab.file?.name) ??
+        tab.saveFormats[0])
     const format = needsSaveFormatChoice(saveAs, tab.saveFormats)
       ? await askSaveFormat(tab.title, tab.saveFormats!, current)
       : undefined

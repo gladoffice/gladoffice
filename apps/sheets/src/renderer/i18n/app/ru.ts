@@ -484,6 +484,12 @@ export const ru = {
   appBridgeUnavailable: 'Открытие файлов недоступно. Перезагрузите страницу.',
   appOpenCanceled: 'Выбор книги отменён.',
   appOpeningWorkbook: 'Открытие книги…',
+  appSheetsConverterDownload: 'Загрузка конвертера таблиц… {percent}',
+  appSheetsConverterStart: 'Запуск конвертера таблиц…',
+  appSheetsConverterConvert: 'Преобразование книги… {percent}',
+  appSheetsConverterCancelled: 'Преобразование книги отменено.',
+  appSheetsConverterUnavailable:
+    'Для сохранения в формате .xls или .ods нужен конвертер документов, который здесь недоступен.',
   appOpened: '{name} открыт — изменения ячеек сохраняются обратно с помощью ⌘S.',
   appOpenFailed: 'Не удаётся открыть книгу.',
   appPageSetupNeedsFile: 'Сначала откройте файл XLSX — параметры страницы сохраняются в файл.',

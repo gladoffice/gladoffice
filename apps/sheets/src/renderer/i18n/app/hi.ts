@@ -469,6 +469,12 @@ export const hi = {
   appBridgeUnavailable: 'फ़ाइलें खोलना उपलब्ध नहीं है। पेज को फिर से लोड करें।',
   appOpenCanceled: 'कार्यपुस्तिका चयन रद्द किया गया।',
   appOpeningWorkbook: 'कार्यपुस्तिका खोली जा रही है…',
+  appSheetsConverterDownload: 'स्प्रेडशीट कनवर्टर डाउनलोड हो रहा है… {percent}',
+  appSheetsConverterStart: 'स्प्रेडशीट कनवर्टर शुरू हो रहा है…',
+  appSheetsConverterConvert: 'कार्यपुस्तिका रूपांतरित की जा रही है… {percent}',
+  appSheetsConverterCancelled: 'कार्यपुस्तिका का रूपांतरण रद्द कर दिया गया।',
+  appSheetsConverterUnavailable:
+    '.xls या .ods के रूप में सहेजने के लिए दस्तावेज़ कनवर्टर चाहिए, जो यहाँ उपलब्ध नहीं है।',
   appOpened: '{name} खोला गया — सेल संपादन ⌘S से फ़ाइल में वापस सहेजे जाते हैं।',
   appOpenFailed: 'कार्यपुस्तिका खोली नहीं जा सकी।',
   appPageSetupNeedsFile: 'पहले एक XLSX फ़ाइल खोलें — पृष्ठ सेटअप फ़ाइल में सहेजा जाता है।',

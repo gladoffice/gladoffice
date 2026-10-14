@@ -504,6 +504,12 @@ export const pt = {
   appBridgeUnavailable: 'A abertura de arquivos está indisponível. Recarregue a página.',
   appOpenCanceled: 'Seleção de pasta de trabalho cancelada.',
   appOpeningWorkbook: 'Abrindo pasta de trabalho…',
+  appSheetsConverterDownload: 'Baixando o conversor de planilhas… {percent}',
+  appSheetsConverterStart: 'Iniciando o conversor de planilhas…',
+  appSheetsConverterConvert: 'Convertendo a pasta de trabalho… {percent}',
+  appSheetsConverterCancelled: 'A conversão da pasta de trabalho foi cancelada.',
+  appSheetsConverterUnavailable:
+    'Salvar como .xls ou .ods requer o conversor de documentos, que não está disponível aqui.',
   appOpened: '{name} aberto — edições de células são salvas de volta com ⌘S.',
   appOpenFailed: 'Não foi possível abrir a pasta de trabalho.',
   appPageSetupNeedsFile:

@@ -46,7 +46,8 @@ export async function mountEditor(
   // (e.g. a first offline open before fonts were cached). Measuring with a
   // fallback face beats refusing to open the workbook.
   await document.fonts.load('16px Calibri', '0123456789').catch(() => {})
-  const bridge = await createSheetsBridge(context)
+  // an xls or ods converting shows its progress over the opening message
+  const bridge = await createSheetsBridge(context, { container })
   applyAiPanelPrefs(await window.desktopApi.getAiPanelPrefs())
   container.textContent = ''
   // The Svelte frame first: Univer starts inside it, and its key listeners must
@@ -84,6 +85,7 @@ export async function mountEditor(
         }
       : {}),
     save: bridge.save,
+    saveFormats: bridge.saveFormats,
     focus: () => window.focus(),
     dispose: () => {
       agentBinding?.dispose()
