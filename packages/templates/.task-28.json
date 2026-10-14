@@ -1,0 +1,47 @@
+{
+  "assets": {
+    "local1000-20837-cinema-duel.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. Create a textless widescreen 16:9 cinematic poster backdrop for a flagship device comparison. Subject: a theatrical testing arena made of brushed steel, with two opposing machined-metal specimen plinths on the RIGHT HALF, triangular stage spotlights cutting through faint dust, dramatic low camera angle, subtle worn print grain. LEFT HALF must be very quiet nearly flat charcoal #24292d negative space for a huge editable headline. The two plinths each stay low in the right half to receive two separate product-photo frames later; do not depict phones or screens. Palette restrained tinted neutrals: charcoal, pewter silver, cool grey; a single narrow ember-orange #de764c illuminated line along the stage floor. Lighting hard overhead theatrical light, no blue/purple glow. Medium original hand-painted mid-century industrial cinema poster gouache with fine drybrush metal texture, confident bold sculptural silhouettes. Mood competitive, serious. Full bleed, no border. NO words, letters, numbers, logos, brands, people or UI. Save the image.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1672,
+      "height": 941,
+      "bytes": 175518
+    },
+    "local1000-20914-cobalt-glaze.webp": {
+      "kind": "texture",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: stylized-concept. A textless horizontal 3:1 decorative strip for a neighborhood brick-oven pizzeria flyer. Subject: close cropped handmade rectangular cobalt-blue glazed ceramic wall tiles, each bearing delicate hand-incised ears of wheat and olive sprigs in pale blue-white slip, subtle kiln pooling and small glaze crazing. No pizza, no plate, no food photograph; this is the ceramic material world behind a typographic promotion. Original contemporary ceramic craft, understated confident handwork, no borrowed known artwork. Composition: continuous edge-to-edge tile frieze, camera perpendicular, no surrounding room, no negative-space border, tile seams irregular but elegant. Palette only deep cobalt #184eb8, porcelain blue white #edf3f8, soft steel blue. Soft raking daylight reveals hand worked glaze relief. Mood lively artisanal. All detail should read at a shallow strip crop. NO letters, words, numbers, logos, people, watermark or UI.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2172,
+      "height": 724,
+      "bytes": 378638
+    },
+    "local1000-20930-city-signs.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen built-in",
+      "prompt": "Use case: illustration-story. Create a textless panoramic 3:1 ORIGINAL fine-line architectural illustration for the header of a Mexican Spanish sales executive resume. Subject: a lively but restrained Mexico City night street, low Art Deco and modernist storefront facades, roof terraces, overhead utility wires and narrow vertical neon sign frames, based on generic local urban features rather than identifiable businesses or exact existing landmarks. Composition: architecture concentrated in LEFT and RIGHT thirds, CENTER 22 percent remains a clean empty blue-grey field for a native portrait frame to be added later. No drawn portrait or empty frame in artwork. Small coral neon tube outlines around blank shop signage connect the street, no glowing gradients. Medium precise hand-drawn drypoint ink lines with modest cross-hatching and sparse screen-print shading, not photograph, not 3D, not cartoon clipart. Thin charcoal slate #303b43 ink on a light blue grey #dfe6eb field; one restrained muted coral #aa5147 accent, no other colors. Night implied through lit window linework and sign forms, NOT dark background: this is an architectural line drawing on blue-grey paper. Ambient calm late-evening mood, professional and editorial. Let linework thin out at the bottom into the plain blue-grey ground. No people. NO letters, words, numbers, real brands, logos, watermarks, map labels or UI.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 2172,
+      "height": 724,
+      "bytes": 274240
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "youtube-tech-review-faceoff-g910": "youtube-local1000-tech-review-faceoff-g20837",
+      "flyer-pizza-two-for-tuesday": "flyer-local1000-pizza-two-for-tuesday-g20914",
+      "resume-sales-executive-pop-art-g606": "resume-local1000-sales-executive-pop-art-g20930"
+    }
+  }
+}
