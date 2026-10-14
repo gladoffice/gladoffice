@@ -25,11 +25,25 @@
       "width": 800,
       "height": 1080,
       "bytes": 105768
+    },
+    "local1000-20906-reading-routes.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20906-reading-routes.svg",
+      "description": "An original bookplate where engraved page lines become a branching transit map for winter reading.",
+      "width": 700,
+      "height": 460,
+      "bytes": 4641
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "presentation-bachelor-prom-sweet16-event": "presentation-local1000-bachelor-prom-sweet16-event-g20898"
+      "presentation-bachelor-prom-sweet16-event": "presentation-local1000-bachelor-prom-sweet16-event-g20898",
+      "social-post-renard-bleu-longues-nuits-g1920": "social-post-local1000-renard-bleu-longues-nuits-g20906"
     }
   }
 }
