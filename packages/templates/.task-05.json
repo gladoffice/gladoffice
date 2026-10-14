@@ -23,12 +23,37 @@
       "width": 1536,
       "height": 1024,
       "bytes": 356000
+    },
+    "local1000-20772-loom-stage.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original text-free textile industry artwork for a theatre-poster styled annual report, portrait 2:3 composition. Subject: an old industrial weaving loom transformed into a theatrical scenic set, close up low angle of its beautiful warp threads, metal heddles, large wooden rollers and woven fabric coming forward like a stage apron. Tall curtains implied by pleated fabric at sides; strictly no humans and no writing. Medium: striking two-color screen-print poster illustration, manually drawn complex contours, dense angled hatch texture and imperfect ink registration, rich material details not primitive geometry. Composition: loom fills lower two-thirds, rising warp threads up right side, open scarlet field upper left, dramatic diagonal perspective. Palette: drenched scarlet #B52C3A background, near burgundy #401928 shadows, blush #FFE4D4 highlights, small warm gold #F1C66D thread details. Light: hard theatrical sidelight from left. Mood monumental, industrious. No text, letters, numerals, logos, border, badge, watermark or real company reference.",
+      "author": "GPT-6 Astra high",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1024,
+      "height": 1536,
+      "bytes": 377088
+    },
+    "local1000-20772-shuttle-stage.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original text-free textile artwork for a theatre-poster annual report, landscape 3:2. Subject: one elongated wooden weaving shuttle with detailed hollow cavity holding a wound bobbin, pulling a ribbon of woven cloth across a scarlet theatre floor. Extreme close view, diagonal shuttle from lower left to upper right, fabric ribbon visibly interlaced with warp and weft, graceful folds like a curtain. Medium: sophisticated limited-color screen-print poster illustration with carved-looking hatch texture, imperfect ink registration, irregular handmade edges; elaborate original draftsmanship, no primitive clipart. Composition: shuttle and cloth occupy center and right two-thirds, open scarlet negative space upper left. Palette: scarlet #B52C3A ground, dark burgundy #401928 outlines/shadows, blush #FFE4D4 cloth, warm gold #F1C66D wood. Light: hard theatrical sidelight. Mood crafted, purposeful. No text, letters, numerals, real brands, people, watermark or decorative seals.",
+      "author": "GPT-6 Astra high",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 394888
     }
   },
   "remakes": {
     "local-codex-1000.json": {
       "lisbon-wedding-stationery-card-astra150": "business-card-local1000-lisbon-wedding-stationery-card-astra150-g20762",
-      "rennes-client-workflow-astra150": "infographic-local1000-rennes-client-workflow-astra150-g20771"
+      "rennes-client-workflow-astra150": "infographic-local1000-rennes-client-workflow-astra150-g20771",
+      "presentation-annual-report-vintage-stamp-g276": "presentation-local1000-annual-report-vintage-stamp-g20772"
     }
   }
 }
