@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20833-watershed.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Create a text-free landscape cartographic illustration for a Korean clean-water donation card. A fictional mountainous watershed seen vertically from above, a long silver-white river enters at upper right, bends dramatically through the center and exits lower left, with multiple fine tributaries, densely engraved irregular nested contour lines and a few compact terraced mountain plots. This is an expressive map print, not an actual geographic map: no place labels, no symbols implying wells, no words or numbers anywhere. Bold two-color copperplate/linocut aesthetic, cobalt blue #1747BC water/ground, very pale blue #D9EAF5 contour strokes and ridge hatching, deep navy #132F69 subtle shaded slopes. Broad daylight interpreted as ink tone, no shadows from objects, no gradient. River forms one unforgettable diagonal, detailed linework on either bank and small quiet spaces at corners. Crisp handmade ink texture, confident and civic, rich enough to be the signature picture at 600 by 520 pixels. Fill the entire landscape image, no frame, no lettering.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 960,
+      "height": 832,
+      "bytes": 350842
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "card-nonprofit-charity-swiss-international-g737": "card-local1000-nonprofit-charity-swiss-international-g20833"
+    }
+  }
+}
