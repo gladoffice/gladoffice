@@ -13,12 +13,12 @@
       "title": {
         "zh": "把周六下午留给慢慢做的事",
         "en": "Give Saturday afternoon to something slow",
-        "fr": "Offrez votre samedi après-midi à quelque chose de lent"
+        "fr": "Prenez le temps de créer le samedi après-midi"
       },
       "subtitle": {
         "zh": "陶艺、木刻、读书会和城市散步。每周六 14:00–18:00，每场 24 人。",
         "en": "Pottery, woodcut, reading circles and city walks. Saturdays 2–6 pm, 24 places each.",
-        "fr": "Poterie, gravure sur bois, cercles de lecture et balades en ville. Le samedi de 14 h à 18 h, 24 places par séance."
+        "fr": "Poterie, gravure sur bois, cercles de lecture et balades en ville. Le samedi de 14 h à 18 h, 24 places par séance."
       },
       "buttons": {
         "zh": [
@@ -90,14 +90,14 @@
           "Short-story circle"
         ],
         "fr": [
-          "Tournage",
-          "Impression végétale",
+          "Poterie au tour",
+          "Empreintes végétales",
           "Reliure",
           "Croquis de nuit",
           "Balade en ville",
-          "Teinture nouée",
+          "Teinture par nouage",
           "Thé et épices",
-          "Cercle de nouvelles"
+          "Club de lecture de nouvelles"
         ]
       },
       "listMeta": {
@@ -147,7 +147,7 @@
           "12 East Street, Old Town"
         ],
         "fr": [
-          "Le samedi, 14 h–18 h",
+          "Le samedi, 14 h–18 h",
           "12, rue de l’Est, vieille ville"
         ]
       },
@@ -172,29 +172,29 @@
           "quote": "做得慢一点，手会记住。"
         },
         "en": {
-          "lead": "Half Day is a set of small Saturday-afternoon classes. Each one takes 24 people, with no rush and no marks, and everything you make goes home with you.",
+          "lead": "Half Day is a series of small classes held on Saturday afternoons. Each session has 24 places. There is no rush to finish and no grading, and you take home everything you make.",
           "sections": [
             {
               "h": "Why Saturday afternoon",
-              "p": "Weekday evenings are too tired, and Sunday belongs to the week ahead. Saturday afternoon is free, and four hours is enough to take one small thing from start to finish: throw a cup, cut a block, bind a booklet."
+              "p": "By the end of a weekday, you are too tired for another activity, while Sunday is for getting ready for the week ahead. Saturday afternoon leaves room to slow down. Four hours is enough to make one small thing from start to finish: throw a cup, carve a printing block or bind a booklet."
             },
             {
               "h": "How to book",
-              "p": "Places for the following week open every Monday at noon. After booking you get an email with the venue, what to bring and your teacher’s name. If something comes up, cancel by noon the day before and the place goes to the waiting list."
+              "p": "Booking for the following week opens every Monday at noon. Once you have booked, an email tells you where to go, what to bring and who will teach the class. If your plans change, cancel before noon the day before your session so someone on the waiting list can take your place."
             }
           ],
           "quote": "Go a little slower, and your hands remember."
         },
         "fr": {
-          "lead": "Demi-journée, ce sont de petits ateliers le samedi après-midi. Vingt-quatre personnes par séance, sans course ni note, et tout ce que vous faites repart avec vous.",
+          "lead": "Demi-journée propose de petits ateliers le samedi après-midi, avec 24 places par séance. Chacun avance à son rythme, sans être noté, et repart avec ce qu’il a fabriqué.",
           "sections": [
             {
               "h": "Pourquoi le samedi après-midi",
-              "p": "Le soir en semaine, on est trop fatigué, et le dimanche prépare la semaine. Le samedi après-midi est libre, et quatre heures suffisent pour mener un petit objet du début à la fin : tourner une tasse, graver une planche, relier un carnet."
+              "p": "Après une journée de travail, on est souvent trop fatigué pour une autre activité. Le dimanche, on prépare déjà la semaine suivante. Le samedi après-midi laisse le temps de faire les choses tranquillement. En quatre heures, on peut réaliser un petit objet de bout en bout : tourner une tasse, graver une planche ou relier un carnet."
             },
             {
               "h": "Comment réserver",
-              "p": "Les places de la semaine suivante ouvrent chaque lundi à midi. Après la réservation, un e-mail indique le lieu, ce qu’il faut apporter et le nom de l’intervenant. En cas d’empêchement, annulez avant midi la veille : la place passe à la liste d’attente."
+              "p": "Chaque lundi à midi, vous pouvez réserver les ateliers de la semaine suivante. Un e-mail de confirmation précise le lieu, ce qu’il faut apporter et le nom de l’intervenant. Si vous avez un empêchement, annulez avant midi la veille de l’atelier pour qu’une personne sur la liste d’attente puisse prendre votre place."
             }
           ],
           "quote": "Allez un peu moins vite, et vos mains s’en souviendront."
@@ -218,7 +218,7 @@
       "subtitle": {
         "zh": "自动归类、共享账本、月底提醒。两个人一起记也不会乱。",
         "en": "Automatic categories, shared ledgers and month-end reminders. Easy to run as a couple.",
-        "fr": "Catégories automatiques, comptes partagés et rappels de fin de mois. Simple à tenir à deux."
+        "fr": "Classement automatique, carnets de comptes partagés et rappels de fin de mois. Simple à tenir à deux."
       },
       "buttons": {
         "zh": [
@@ -230,7 +230,7 @@
           "See how it works"
         ],
         "fr": [
-          "Essai gratuit de 30 jours",
+          "Essayer gratuitement pendant 30 jours",
           "Voir comment ça marche"
         ]
       },
@@ -256,16 +256,16 @@
       },
       "card": {
         "zh": {
-          "title": "本月已用 6,420 元",
+          "title": "本月已用 7,618 元",
           "meta": "比上月少 8%"
         },
         "en": {
-          "title": "Spent this month: €1,240",
+          "title": "Spent this month: €1,932",
           "meta": "8% less than last month"
         },
         "fr": {
-          "title": "Dépensé ce mois-ci : 1 240 €",
-          "meta": "8 % de moins que le mois dernier"
+          "title": "Dépensé ce mois-ci : 1 932 €",
+          "meta": "8 % de moins que le mois dernier"
         }
       },
       "list": {
@@ -293,7 +293,7 @@
           "Courses",
           "Loyer",
           "Transports",
-          "Énergie",
+          "Eau et énergie",
           "Restaurants",
           "Enfants",
           "Animaux",
@@ -322,14 +322,14 @@
           "€27"
         ],
         "fr": [
-          "412 €",
-          "950 €",
-          "86 €",
-          "74 €",
-          "138 €",
-          "210 €",
-          "35 €",
-          "27 €"
+          "412 €",
+          "950 €",
+          "86 €",
+          "74 €",
+          "138 €",
+          "210 €",
+          "35 €",
+          "27 €"
         ]
       },
       "name": {
@@ -339,15 +339,15 @@
       },
       "poster": {
         "zh": [
-          "iOS 与 Android",
+          "手机记账应用",
           "前 30 天免费"
         ],
         "en": [
-          "iOS and Android",
+          "Mobile budgeting app",
           "First 30 days free"
         ],
         "fr": [
-          "iOS et Android",
+          "Application mobile de suivi des dépenses",
           "30 premiers jours offerts"
         ]
       },
@@ -372,32 +372,32 @@
           "quote": "记账不难，难的是两个人都愿意看。"
         },
         "en": {
-          "lead": "Roundsum keeps a household’s spending in one place. Two people log their own expenses and see the same ledger at the end of the month.",
+          "lead": "Roundsum brings all of a household’s spending together in one place. Each of you records your own expenses, and at the end of the month you both see the same ledger.",
           "sections": [
             {
-              "h": "Automatic categories",
-              "p": "Import your bank statement and each payment is filed by merchant under groceries, rent, transport and so on. Correct one once and every later payment to that merchant lands in the right place."
+              "h": "Automatic categorisation",
+              "p": "After you import a bank statement, each payment is automatically assigned to a category based on the merchant: groceries, rent, transport and so on. If a payment is put in the wrong category, correct it once. Future payments to that merchant will then be assigned to the right category."
             },
             {
               "h": "Month-end reminders",
-              "p": "In the last three days of each month you get a short note on how this month compares with the last, and which category grew the most. No ads, no selling data, and you can turn the reminders off at any time."
+              "p": "During the last three days of each month, a short reminder helps you compare your spending with the previous month and see which category has increased the most. There are no ads, and your data is not sold. You can turn these reminders off whenever you want."
             }
           ],
           "quote": "Keeping accounts is easy. Getting both of you to read them is the hard part."
         },
         "fr": {
-          "lead": "Roundsum réunit les dépenses d’un foyer au même endroit. Chacun note les siennes, et les deux voient le même compte en fin de mois.",
+          "lead": "Roundsum rassemble les dépenses du foyer dans un seul carnet de comptes. Chacun saisit ses propres dépenses, et les deux personnes retrouvent les mêmes comptes à la fin du mois.",
           "sections": [
             {
-              "h": "Catégories automatiques",
-              "p": "Importez votre relevé bancaire : chaque paiement est classé par commerçant, en courses, loyer, transports, etc. Corrigez-en un une fois, et les paiements suivants chez ce commerçant tombent au bon endroit."
+              "h": "Classement automatique",
+              "p": "Après l’importation de votre relevé bancaire, chaque paiement est automatiquement classé selon le commerçant : courses, loyer, transports, etc. Si une dépense se retrouve dans la mauvaise catégorie, il suffit de la corriger une seule fois. Les paiements suivants chez ce même commerçant seront alors classés dans la bonne catégorie."
             },
             {
               "h": "Rappels de fin de mois",
-              "p": "Les trois derniers jours du mois, une courte note compare ce mois au précédent et signale la catégorie qui a le plus augmenté. Pas de publicité, aucune revente de données, et les rappels se coupent à tout moment."
+              "p": "Pendant les trois derniers jours de chaque mois, un rappel vous invite à comparer vos dépenses avec celles du mois précédent et indique la catégorie qui a le plus augmenté. Aucune publicité ne vous est envoyée et vos données ne sont pas vendues. Vous pouvez désactiver ces rappels quand vous le souhaitez."
             }
           ],
-          "quote": "Tenir les comptes est facile. Les lire à deux, c’est le vrai défi."
+          "quote": "Tenir les comptes est facile. Donner à chacun l’envie de les consulter, c’est le plus difficile."
         }
       }
     },
@@ -413,12 +413,12 @@
       "title": {
         "zh": "水的城市：两百年的桥与码头",
         "en": "City of Water: two centuries of bridges and docks",
-        "fr": "La ville de l’eau : deux siècles de ponts et de quais"
+        "fr": "La ville de l’eau : deux siècles de ponts et de quais"
       },
       "subtitle": {
         "zh": "地图、模型和 300 件居民捐赠的老物件。2026 年 11 月 6 日至 2027 年 3 月 28 日。",
-        "en": "Maps, models and 300 objects donated by residents. 6 Nov 2026 to 28 Mar 2027.",
-        "fr": "Cartes, maquettes et 300 objets donnés par les habitants. Du 6 novembre 2026 au 28 mars 2027."
+        "en": "Maps, models and 300 old objects donated by residents. 6 Nov 2026 to 28 Mar 2027.",
+        "fr": "Cartes, maquettes et 300 objets anciens donnés par les habitants. Du 6 novembre 2026 au 28 mars 2027."
       },
       "buttons": {
         "zh": [
@@ -465,7 +465,7 @@
         },
         "fr": {
           "title": "Nocturnes du jeudi",
-          "meta": "Ouvert jusqu’à 21 h chaque jeudi"
+          "meta": "Ouvert jusqu’à 21 h chaque jeudi"
         }
       },
       "list": {
@@ -490,12 +490,12 @@
           "Accessible visits"
         ],
         "fr": [
-          "Conférence du commissaire",
+          "Conférence du commissaire de l’exposition",
           "Visite en famille",
           "Promenade sur les quais",
           "Atelier cartes anciennes",
           "Enregistrement d’histoire orale",
-          "Journée restauration de maquettes",
+          "Portes ouvertes : restauration de maquettes",
           "Groupes scolaires",
           "Visites accessibles"
         ]
@@ -548,7 +548,7 @@
         ],
         "fr": [
           "6 nov. 2026 – 28 mars 2027",
-          "1, quai de la Rivière"
+          "1, rue de la Rive"
         ]
       },
       "footer": {
@@ -572,29 +572,29 @@
           "quote": "桥修好之前，这条河是把城市分开的东西。"
         },
         "en": {
-          "lead": "City of Water tells how this city grew along its river: first a ferry crossing, then the docks, and finally seventeen bridges.",
+          "lead": "City of Water tells the story of a city that grew along its river. It begins with a ferry crossing, continues with the docks and ends with the city’s seventeen bridges.",
           "sections": [
             {
               "h": "What is on show",
-              "p": "Three rooms run in order of time. The first holds ferry maps and tickets from the 1820s, the second the dockworkers’ tools and photographs, and the third a model of every bridge, alongside objects donated by residents."
+              "p": "The exhibition spans three rooms arranged in chronological order. In the first, maps and ferry tickets take you back to the 1820s. The second presents the tools and photographs of dockworkers. In the third, you can see a model of each of the city’s bridges, alongside old objects donated by local residents."
             },
             {
               "h": "Visiting",
-              "p": "Open Tuesday to Sunday during the exhibition, until 9 pm on Thursdays. Groups should book a week ahead. Wheelchairs and folding stools can be borrowed, and the guide comes in a large-print edition."
+              "p": "The museum is open from Tuesday to Sunday throughout the exhibition, with late opening until 9 pm on Thursdays. If you are coming as a group, book your visit a week in advance. Wheelchairs and folding stools are available to borrow, and the exhibition guide is also available in large print."
             }
           ],
           "quote": "Before the bridges, the river was what kept the city apart."
         },
         "fr": {
-          "lead": "La ville de l’eau raconte comment cette ville a grandi le long de sa rivière : d’abord un bac, puis les quais, enfin dix-sept ponts.",
+          "lead": "La ville de l’eau raconte comment une ville s’est développée le long de sa rivière. Son histoire commence par un bac, se poursuit avec les quais et aboutit à la construction de dix-sept ponts.",
           "sections": [
             {
               "h": "Ce qui est exposé",
-              "p": "Trois salles suivent l’ordre du temps. La première présente des cartes et des billets de bac des années 1820, la deuxième les outils et les photographies des dockers, la troisième une maquette de chaque pont et des objets donnés par les habitants."
+              "p": "Le parcours se déploie dans trois salles, organisées par ordre chronologique. La première présente des cartes de traversées en bac et des billets des années 1820. La deuxième rassemble les outils et les photographies des dockers. Dans la troisième, une maquette de chaque pont côtoie les objets anciens donnés par les habitants de la ville."
             },
             {
               "h": "Informations pratiques",
-              "p": "Ouvert du mardi au dimanche pendant l’exposition, jusqu’à 21 h le jeudi. Les groupes réservent une semaine à l’avance. Fauteuils roulants et tabourets pliants sont prêtés sur place, et le guide existe en gros caractères."
+              "p": "Pendant toute la durée de l’exposition, le musée est ouvert du mardi au dimanche, avec une nocturne jusqu’à 21 h le jeudi. Les groupes doivent réserver leur visite une semaine à l’avance. Des fauteuils roulants et des tabourets pliants sont disponibles en prêt sur place. Le guide existe aussi en gros caractères."
             }
           ],
           "quote": "Avant les ponts, la rivière était ce qui séparait la ville."

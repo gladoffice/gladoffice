@@ -224,7 +224,7 @@
    },
    "mint-green+charcoal": {
     "en": "Mint green and charcoal",
-    "zh": "薄荷绿加深炭",
+    "zh": "薄荷绿加炭黑",
     "fr": "Vert menthe et anthracite"
    },
    "ultramarine+safety-orange": {
@@ -245,9 +245,9 @@
   },
   "inkTrio": {
    "fluoro-pink+blue+yellow": {
-    "en": "Fluorescent pink, blue and sunflower yellow",
+    "en": "Fluorescent pink, medium blue and sunflower yellow",
     "zh": "荧光粉、中蓝、向日葵黄",
-    "fr": "Rose fluo, bleu et jaune tournesol"
+    "fr": "Rose fluo, bleu moyen et jaune tournesol"
    },
    "teal+fluoro-orange+violet": {
     "en": "Teal, fluorescent orange and violet",
@@ -283,7 +283,7 @@
    },
    "iridescent": {
     "en": "Iridescent",
-    "zh": "镭射幻彩",
+    "zh": "虹彩光泽",
     "fr": "Irisé"
    },
    "fluorescent": {
@@ -314,7 +314,7 @@
     "fr": "Dessin"
    },
    "print": {
-    "en": "Printmaking",
+    "en": "Printmaking and printing",
     "zh": "版画与印刷",
     "fr": "Estampe et impression"
    },
@@ -378,7 +378,7 @@
    "geometric": {
     "en": "Geometric sans",
     "zh": "几何无衬线",
-    "fr": "Sans géométrique"
+    "fr": "Sans empattement géométrique"
    },
    "grotesk": {
     "en": "Grotesque sans",
@@ -388,17 +388,17 @@
    "humanist": {
     "en": "Humanist sans",
     "zh": "人文无衬线",
-    "fr": "Sans humaniste"
+    "fr": "Sans empattement humaniste"
    },
    "oldstyle": {
     "en": "Old-style serif",
     "zh": "古典衬线",
-    "fr": "Serif elzévirien"
+    "fr": "À empattements elzéviriens"
    },
    "didone": {
     "en": "High-contrast serif",
     "zh": "高对比衬线",
-    "fr": "Serif à fort contraste"
+    "fr": "À empattements contrastés"
    },
    "slab": {
     "en": "Slab serif",
@@ -418,7 +418,7 @@
    "brush": {
     "en": "Brush script",
     "zh": "书法毛笔",
-    "fr": "Pinceau"
+    "fr": "Calligraphie au pinceau"
    },
    "rounded": {
     "en": "Rounded",
@@ -485,7 +485,7 @@
    "mood": {
     "en": "Moods",
     "zh": "情绪",
-    "fr": "Humeurs"
+    "fr": "Ambiances"
    },
    "playful": {
     "en": "Playful and toys",
@@ -505,7 +505,7 @@
    "limited": {
     "en": "Monochrome and limited inks",
     "zh": "单色与限色",
-    "fr": "Monochrome et encres limitées"
+    "fr": "Monochromie et nombre d’encres réduit"
    }
   }
  }
