@@ -12,6 +12,18 @@
       "height": 1254,
       "bytes": 200428
     },
+    "local1000-20884-celestial-skiff.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Original wide landscape 3:2 editorial illustration for an astronomer's vertical contact card, a metaphor for celestial navigation on the Chilean coast, not a factual location picture. Art medium bold modern hand-cut woodcut with fine carved hatching and flat confidently separated colors, no photography. Right half: a beautiful small single-mast coastal sailing skiff with carefully drawn rigging and folded lower sail moving over a dark Pacific swell beneath a sparse starry sky. Deep layered carved wave patterns in teal; small coral sail catches the last light. Far-right low coastal cliffs, tiny moon reflection, tiny irregular stars. Left 48 percent and upper-left is completely quiet solid dark navy #142F40 reserved for one large editable letter, with no marks or objects. Palette four roles: navy #142F40 ground, sea teal #258A89 waves, pale blue #DCEAE5 carved highlights, coral #F48B6B sail. Twilight, contemplative and purposeful. Crop boat at right-center, sea confined bottom third, subject visually specific, non-generic detailed woodcut. Absolutely no text, letters, numbers, navigation labels, logos or people.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 236864
+    },
     "local1000-20981-camera-study.webp": {
       "kind": "illustration",
       "method": "native",
@@ -28,7 +40,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "quote-rumi-persian-ornament-g928": "quote-local1000-rumi-persian-ornament-g20875",
-      "photo-collage-photography-tactile-paper-g792": "photo-collage-local1000-photography-tactile-paper-g20981"
+      "photo-collage-photography-tactile-paper-g792": "photo-collage-local1000-photography-tactile-paper-g20981",
+      "business-card-retro-futurism-astronomer": "business-card-local1000-retro-futurism-astronomer-g20884"
     }
   }
 }
