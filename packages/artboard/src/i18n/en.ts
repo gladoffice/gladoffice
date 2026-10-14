@@ -717,6 +717,12 @@ export const en = {
     'Template applied. Pictures or objects with no frame, kept at their size: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.',
+  'Apply to every page': 'Apply to every page',
+  'Apply to this page': 'Apply to this page',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Template applied. Text with no place in it is on new pages: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.',
   center: 'center',
   Templates: 'Templates',
   Elements: 'Elements',

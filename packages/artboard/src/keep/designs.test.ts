@@ -1,0 +1,187 @@
+// SPDX-License-Identifier: Apache-2.0
+// Keeping content in designs, websites and apps (docs/spec/template-semantics.md,
+// Keeping content): the same filling as in a deck, with text that finds no slot on a
+// new page instead of in the notes nobody sees there.
+import { describe, expect, it } from 'vitest'
+import { halfEmMeasurer, posterTemplate, siteTemplate, textsOf } from '../agent/test-deck'
+import type { ImageElement, Page } from '../types'
+import { createImage, createShape, createText } from '../utils/factory'
+import { keepContent } from './apply'
+import { pageContent } from './content'
+
+const poster = posterTemplate('poster', 'Poster', '#aa3300')
+const site = siteTemplate('site', 'Site', '#0b6e4f')
+const textOf = (p: Page) => textsOf(p).map((t) => t.text)
+const page = (elements: Page['elements'], extra: Partial<Page> = {}): Page => ({
+  id: `p${Math.random().toString(36).slice(2, 8)}`,
+  background: '#ffffff',
+  elements,
+  ...extra,
+})
+
+/** a poster made by hand: no roles */
+function handmadePoster(): { width: number; height: number; pages: Page[] } {
+  return {
+    width: 1080,
+    height: 1350,
+    pages: [
+      page([
+        createText({ text: 'Jazz night', x: 60, y: 60, width: 900, height: 120, fontSize: 100 }),
+        createText({
+          text: 'An evening of standards with the Harbour Trio, doors at seven, bar open late.',
+          x: 60,
+          y: 900,
+          width: 900,
+          height: 120,
+          fontSize: 30,
+        }),
+        createImage({ src: 'data:image/png;base64,AAAA', x: 60, y: 300, width: 900, height: 500 }),
+      ]),
+    ],
+  }
+}
+
+describe('keeping content in designs, websites and apps', () => {
+  it('a design keeps its content in a design template', () => {
+    const source = handmadePoster()
+    const result = keepContent(source, poster, { measurer: halfEmMeasurer, spill: true })
+    expect(result.pages).toHaveLength(1)
+    const [p] = result.pages
+    expect(p!.id).toBe(source.pages[0]!.id)
+    expect(p!.background).toBe('#fdf6e3')
+    // the user's text in the template's slots and style; no sample text survives
+    expect(textOf(p!)).toEqual([
+      'Jazz night',
+      'An evening of standards with the Harbour Trio, doors at seven, bar open late.',
+    ])
+    const title = textsOf(p!)[0]!
+    expect([title.fontFamily, title.color, title.y]).toEqual(['Fraunces', '#aa3300', 640])
+    // the picture fills the template's frame; the decoration stays
+    const img = p!.elements.find((e): e is ImageElement => e.type === 'image')!
+    expect(img.src).toBe('data:image/png;base64,AAAA')
+    expect([img.width, img.height]).toEqual([1080, 500])
+    expect(p!.elements.some((e) => e.type === 'shape')).toBe(true)
+    expect(result).toMatchObject({ moved: 0, placed: 0, added: 0 })
+  })
+
+  it('a website page takes the template page with its own role', () => {
+    const source = {
+      width: 1440,
+      height: 900,
+      pages: [
+        page([createText({ role: 'title', text: 'Write to us' })], {
+          role: 'contact',
+          height: 1200,
+        }),
+        page([createText({ role: 'title', text: 'Bright Bakery' })], {
+          role: 'home',
+          height: 3000,
+        }),
+      ],
+    }
+    const result = keepContent(source, site, { spill: true })
+    expect(result.chosen).toEqual([2, 0])
+    // a long page takes the template page's height
+    expect(result.pages.map((p) => p.height)).toEqual([1600, 2000])
+    expect(textOf(result.pages[1]!)[0]).toBe('Bright Bakery')
+  })
+
+  it('text with no slot in a design goes to a new page', () => {
+    const source = handmadePoster()
+    const extra = Array.from({ length: 3 }, (_, i) =>
+      createText({
+        text: `Extra paragraph ${i + 1} that the poster template has no other slot for at all.`,
+        x: 60,
+        y: 1050 + i * 80,
+        width: 900,
+        height: 60,
+        fontSize: 30,
+      }),
+    )
+    source.pages[0]!.elements.push(...extra)
+    const result = keepContent(source, poster, { measurer: halfEmMeasurer, spill: true })
+    expect(result.pages).toHaveLength(2)
+    expect(result.added).toBe(1)
+    expect(result.moved).toBeGreaterThan(0)
+    const [first, more] = result.pages
+    expect(first!.notes).toBeUndefined()
+    // the new page: the template's background, one box in its body style, all the text
+    expect(more!.id).not.toBe(first!.id)
+    expect(more!.background).toBe('#fdf6e3')
+    expect(more!.height).toBeUndefined()
+    const box = textsOf(more!)
+    expect(box).toHaveLength(1)
+    const all = [...textOf(first!), ...box[0]!.text.split('\n')].join('\n')
+    for (const el of extra) expect(all).toContain(el.text)
+    expect(box[0]!.fontFamily).toBe('Source Sans 3')
+    expect(box[0]!.color).toBe('#333333')
+    expect([box[0]!.x, box[0]!.y]).toEqual([65, 65])
+    expect(box[0]!.y + box[0]!.height).toBeLessThanOrEqual(1350)
+  })
+
+  it('a fixed page shrinks the text with no slot; a website page grows to hold it', () => {
+    const long = Array.from({ length: 80 }, (_, i) =>
+      createText({
+        role: 'body',
+        text: `Paragraph ${i + 1}: the bakery opens at seven and sells rye, spelt and sourdough loaves.`,
+        y: 100 + i * 10,
+      }),
+    )
+    // a design page: the box keeps to the page and shrinks
+    const design = keepContent(
+      {
+        width: 1080,
+        height: 1350,
+        pages: [page([createText({ role: 'title', text: 'Bakery' }), ...long])],
+      },
+      poster,
+      { measurer: halfEmMeasurer, spill: true },
+    )
+    const fixed = textsOf(design.pages[1]!)[0]!
+    expect(fixed.autofit).toBe('shrink')
+    expect(fixed.fontScale).toBeLessThan(1)
+    expect(design.fit).toContain(fixed.id)
+
+    // a website page grows
+    const result = keepContent(
+      {
+        width: 1440,
+        height: 900,
+        pages: [
+          page([createText({ role: 'title', text: 'Bakery' }), ...long], { role: 'contact' }),
+        ],
+      },
+      site,
+      { measurer: halfEmMeasurer, spill: true },
+    )
+    expect(result.pages).toHaveLength(2)
+    const more = result.pages[1]!
+    const grown = textsOf(more)[0]!
+    expect(grown.autofit).not.toBe('shrink')
+    expect(more.height).toBeGreaterThan(1600)
+    expect(more.height).toBeGreaterThanOrEqual(grown.y + grown.height)
+  })
+
+  it('a text box added to a page with roles is kept', () => {
+    const p = page([
+      createText({ role: 'title', text: 'Jazz night', fontSize: 90 }),
+      createText({ text: 'Tickets at the door', x: 100, y: 600, fontSize: 30 }),
+      createText({ text: '02', x: 900, y: 600, fontSize: 30 }),
+      createText({ text: '&', x: 900, y: 800, fontSize: 30 }),
+      createShape(),
+    ])
+    const content = pageContent(p, { width: 1080, height: 1350 }, 0, 1)
+    expect(content.items.map((i) => (i.kind === 'text' ? [i.role, i.text] : [i.kind]))).toEqual([
+      ['title', 'Jazz night'],
+      ['label', 'Tickets at the door'],
+    ])
+    // without spill, a deck still sends text with no slot to the notes
+    const deck = keepContent(
+      { width: 1080, height: 1350, pages: [p] },
+      { width: 1080, height: 1350, pages: [page([createText({ role: 'title', text: 'T' })])] },
+    )
+    expect(deck.pages).toHaveLength(1)
+    expect(deck.pages[0]!.notes).toBe('Tickets at the door')
+    expect(deck.added).toBe(0)
+  })
+})

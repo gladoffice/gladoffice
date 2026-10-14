@@ -27,3 +27,14 @@ export function holdsContent(els: CanvasElement[]): boolean {
     return e.type !== 'group' || holdsContent(e.children)
   })
 }
+
+/**
+ * Applying a template of this category keeps the document's content
+ * (docs/spec/template-semantics.md, Keeping content): the document holds content and the
+ * template is of its kind (a presentation on a deck, a website on a website, …).
+ */
+export function keepsContent(doc: ArtboardDocument, category: string): boolean {
+  return (
+    resolveKind(doc) === docKindFor(category) && doc.pages.some((p) => holdsContent(p.elements))
+  )
+}

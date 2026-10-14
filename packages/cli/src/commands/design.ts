@@ -32,7 +32,7 @@ const VERBS = ['read', 'apply', 'check', 'create', 'search', 'apply-template', '
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck as content by role.',
+    'Read, edit, check or create an GladOffice design (.gladoffice: the Design, Web & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck, design, website or app as content by role.',
   usage:
     'design read <file.gladoffice> [--page n] | design apply <file.gladoffice> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.gladoffice> | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.gladoffice> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.gladoffice> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.gladoffice> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
   options: [
@@ -56,7 +56,7 @@ export const designCommand: CommandDef = {
       name: 'content',
       value: 'file',
       description:
-        'write: the slides as JSON, {"pages": [{role?, title, subtitle, body, bullets, stats, items, people, notes, …}]}, or "-" for stdin',
+        'write: the pages as JSON, {"pages": [{role?, title, subtitle, body, bullets, cta, stats, items, people, notes, …}]}, or "-" for stdin',
     },
     {
       name: 'sample-content',

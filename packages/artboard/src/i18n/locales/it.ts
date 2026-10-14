@@ -1360,6 +1360,12 @@ export default {
     'Modello applicato. Immagini od oggetti senza cornice, mantenuti alla loro dimensione: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Modello applicato. Spostati nelle note: {notes}. Immagini od oggetti mantenuti alla loro dimensione: {placed}.',
+  'Apply to every page': 'Applica a tutte le pagine',
+  'Apply to this page': 'Applica a questa pagina',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Modello applicato. Il testo senza spazio nel modello si trova su nuove pagine: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Modello applicato. Il testo senza spazio nel modello si trova su nuove pagine: {pages}. Immagini od oggetti mantenuti alla loro dimensione: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Colori tema',
   'Background 1': 'Sfondo 1',

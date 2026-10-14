@@ -42,6 +42,8 @@ const CHAINS: Partial<Record<ElementRole, ElementRole[]>> = {
   attribution: ['attribution', 'caption', 'label'],
   label: ['label', 'caption', 'stat-label', 'subtitle', 'heading', 'body'],
   caption: ['caption', 'label', 'body'],
+  nav: ['nav', 'label'],
+  price: ['price', 'stat', 'label'],
   picture: ['picture'],
   table: ['table', 'picture'],
   chart: ['chart', 'picture'],

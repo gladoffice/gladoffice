@@ -1354,6 +1354,12 @@ export default {
     '템플릿을 적용했습니다. 프레임이 없어 원래 크기를 유지한 이미지 또는 개체: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     '템플릿을 적용했습니다. 노트로 이동됨: {notes}. 원래 크기를 유지한 이미지 또는 개체: {placed}.',
+  'Apply to every page': '모든 페이지에 적용',
+  'Apply to this page': '이 페이지에 적용',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    '템플릿을 적용했습니다. 템플릿에 배치할 곳이 없는 텍스트는 새 페이지에 있습니다: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    '템플릿을 적용했습니다. 템플릿에 배치할 곳이 없는 텍스트는 새 페이지에 있습니다: {pages}. 원래 크기를 유지한 이미지 또는 개체: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': '테마 색',
   'Background 1': '배경 1',

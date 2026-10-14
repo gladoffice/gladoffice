@@ -490,7 +490,7 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply-template',
     description:
-      'Apply a library template to a .gladoffice design. A presentation with content keeps it, each text in a template slot of its role (no slot: the notes). sampleContent, or an empty design, takes the template whole.',
+      'Apply a library template to a .gladoffice design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sampleContent, or an empty design, takes the template whole.',
     positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
     options: [
       {
@@ -509,15 +509,15 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'write',
     description:
-      "Write a whole presentation as content by role, never layout: one entry per slide (outline first) with its role and its title, body, bullets, stats, items or people. Laid out with template (from template_search), else the file's own design. Replaces every slide.",
-    positionals: [{ key: 'file', description: 'path of the .gladoffice presentation' }],
+      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from template_search, of the file's kind), else the file's own design. Replaces every page.",
+    positionals: [{ key: 'file', description: 'path of the .gladoffice document' }],
     options: [
       {
         key: 'pages',
         option: 'content',
         kind: OPS_JSON,
         typed: 'content-pages',
-        description: 'the slides, in order',
+        description: 'the pages, in order',
         required: true,
       },
       {

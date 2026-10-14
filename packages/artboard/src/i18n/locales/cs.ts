@@ -1353,6 +1353,12 @@ export default {
     'Šablona použita. Obrázky nebo objekty bez rámečku, ponechané ve své velikosti: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Šablona použita. Přesunuto do poznámek: {notes}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
+  'Apply to every page': 'Použít na všechny stránky',
+  'Apply to this page': 'Použít na tuto stránku',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Šablona použita. Text, pro který v šabloně není místo, je na nových stránkách: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Šablona použita. Text, pro který v šabloně není místo, je na nových stránkách: {pages}. Obrázky nebo objekty ponechané ve své velikosti: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Barvy motivu',
   'Background 1': 'Pozadí 1',

@@ -146,8 +146,9 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
   with the i-th stat. A field the template page has no slot for goes to the notes in a
   deck and to a new page after its page elsewhere, as in Keeping content. The fields
   come in this order: brand, nav (one row), eyebrow, title, subtitle, date, time,
-  location, body, bullets, cta, price, quote, attribution, stats, items, people,
-  contact, footer. Without a template (no library) these pages are the document: sizes
+  location, body, bullets, cta, price, quote, attribution, contact, stats, items,
+  people, footer. A website's brand, nav and footer, given on one page, repeat on the
+  pages that have none (a template's header and footer bands stay filled). Without a template (no library) these pages are the document: sizes
   scale with the page width (the slide sizes at 1920 px, never below 40 % of them) and a
   website's page grows to hold its content.
 - **Tools** (in the artboard agent when the editor has a template library, and in MCP):

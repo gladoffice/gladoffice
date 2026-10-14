@@ -88,6 +88,7 @@ function repeatedGroups(g: GroupElement): GroupElement[] | null {
 
 /** text that reads on its own: not a field (slide number, date) and not empty */
 const hasText = (el: TextElement) => !el.field && el.text.trim().length > 0
+const LETTER = /\p{L}/u
 
 interface Found {
   el: CanvasElement
@@ -126,6 +127,9 @@ function find(
       } else if (role && role !== 'section' && role !== 'item') out.push({ ...at, role })
       // a page band or a decorative group may hold elements with roles
       else if (el.type === 'group') find(el.children, box, side, own, page, out)
+      // the user's own text box among the roles (not a number or a sign: decoration)
+      else if (side === 'source' && el.type === 'text' && hasText(el) && LETTER.test(el.text))
+        out.push(at)
       continue
     }
     switch (el.type) {
@@ -201,7 +205,12 @@ function textRoles(found: Found[], area: Box, subtitle: boolean) {
       .sort((a, b) => a.box.y - b.box.y)[0]
     if (below) below.role = 'subtitle'
   }
-  for (const f of open) {
+  otherRoles(open)
+}
+
+/** a list or long text is body, other text a label */
+function otherRoles(found: (Found & { el: TextElement })[]) {
+  for (const f of found) {
     if (f.role) continue
     const text = f.el.text.trim()
     const list = f.el.listStyle && f.el.listStyle !== 'none'
@@ -214,7 +223,8 @@ function slotsOf(els: CanvasElement[], origin: Box, side: Side, page: Box, top: 
   const own = hasOwnRoles(els)
   const found: Found[] = []
   find(els, origin, side, own, page, found)
-  if (!own) textRoles(found, top ? page : origin, top)
+  // text without a role: all of it on a page without roles, the user's own on one with them
+  textRoles(found, top ? page : origin, top)
   return found
     .filter((f): f is Found & { role: ElementRole } => !!f.role)
     .sort((a, b) => readingOrder(a.box, b.box))

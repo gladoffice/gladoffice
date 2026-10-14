@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The template tools outside the app (docs/spec/ai.md, Content first and template tools):
-// the catalogue search, applying a template and writing a deck's content by role, with
-// the artboard's own modules. Templates are in a repository checkout only.
+// the catalogue search, applying a template and writing a document's content by role,
+// with the artboard's own modules. Templates are in a repository checkout only.
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseContent, slideRoles, writeContent } from '../../../artboard/src/agent/content'
@@ -21,7 +21,7 @@ import {
 } from '../../../artboard/src/search/templateSearch'
 import type { ArtboardDocument, TemplateMeta } from '../../../artboard/src/types'
 import { docKindFor } from '../../../artboard/src/utils/pages'
-import { holdsContent, takeTemplate } from '../../../artboard/src/utils/take-template'
+import { holdsContent, keepsContent, takeTemplate } from '../../../artboard/src/utils/take-template'
 import { CATEGORY_SYNONYMS } from '../../../templates/src/category-synonyms'
 import { templatesDir } from '../resources'
 import { CliError, EXIT } from '../result'
@@ -82,8 +82,8 @@ function inlined(t: LoadedTemplate) {
 const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent(p.elements))
 
 /**
- * `design apply-template`: a presentation with content keeps it; an empty design, or
- * `sample`, takes the template whole.
+ * `design apply-template`: a document with content keeps it when the template is of its
+ * kind; an empty design, or `sample`, takes the template whole.
  */
 export function applyTemplateTo(
   doc: ArtboardDocument,
@@ -96,14 +96,15 @@ export function applyTemplateTo(
     takeTemplate(next, t)
     return { doc: next, detail: { keptContent: false, pages: next.pages.length } }
   }
-  if (resolveKind(doc) !== 'deck' || docKindFor(template.category) !== 'deck')
+  if (!keepsContent(doc, template.category))
     throw new CliError(
       EXIT.usage,
-      'keeping content works for a presentation with a presentation template so far; --sample-content replaces the design with the template and its sample content',
+      `keeping content needs a template of the document's kind (${resolveKind(doc)}); --sample-content replaces the design with the template and its sample content`,
       undefined,
       { reason: 'invalid_argument' },
     )
-  const result = keepContent(doc, t, { measurer: estimateMeasurer })
+  const spill = resolveKind(doc) !== 'deck'
+  const result = keepContent(doc, t, { measurer: estimateMeasurer, spill })
   return { doc: { ...doc, pages: result.pages }, detail: report(result) }
 }
 
@@ -111,23 +112,26 @@ const report = (result: KeepResult) => ({
   keptContent: true,
   chosen: result.chosen,
   moved: result.moved,
+  added: result.added,
   placed: result.placed,
 })
 
 /**
- * `design write`: the slides laid out with the template, else with the file's own
- * design when it holds content.
+ * `design write`: the pages laid out with the template, else with the file's own design
+ * when it holds content. The kind is the file's, else the template's, else what the
+ * file looks like.
  */
 export function writeContentTo(
   doc: ArtboardDocument,
   input: unknown,
   template: LoadedTemplate | undefined,
 ): { doc: ArtboardDocument; detail: Record<string, unknown> } {
-  const parsed = parseContent(input)
+  const kind = doc.kind ?? (template ? docKindFor(template.category) : resolveKind(doc))
+  const parsed = parseContent(input, kind)
   if (!parsed.ok)
     throw new CliError(
       EXIT.usage,
-      `the content is not slides: ${parsed.errors[0]}`,
+      `the content is not pages: ${parsed.errors[0]}`,
       { errors: parsed.errors },
       { reason: 'invalid_argument', suggestion: 'run `gladoffice guide design` for the format' },
     )
@@ -138,12 +142,15 @@ export function writeContentTo(
       undefined,
       { reason: 'missing_argument' },
     )
-  if (template && docKindFor(template.category) !== 'deck')
-    throw new CliError(EXIT.usage, `"${template.id}" is not a presentation template`, undefined, {
-      reason: 'invalid_argument',
-    })
+  if (template && docKindFor(template.category) !== kind)
+    throw new CliError(
+      EXIT.usage,
+      `"${template.id}" is not a template of the file's kind (${kind})`,
+      undefined,
+      { reason: 'invalid_argument' },
+    )
   const slides = parsed.slides
-  const roles = slideRoles(slides)
+  const roles = slideRoles(slides, {}, kind)
   const size = { width: doc.width, height: doc.height }
   const result = writeContent(
     slides,
@@ -151,14 +158,16 @@ export function writeContentTo(
     size,
     template ? inlined(template) : doc,
     estimateMeasurer,
+    kind,
   )
   return {
-    doc: { ...doc, kind: doc.kind ?? 'deck', pages: result.pages },
+    doc: { ...doc, kind, pages: result.pages },
     detail: {
       template: template?.id ?? null,
-      slides: result.pages.length,
+      [kind === 'deck' ? 'slides' : 'pages']: result.pages.length,
       roles,
       moved: result.moved,
+      added: result.added,
       placed: result.placed,
     },
   }

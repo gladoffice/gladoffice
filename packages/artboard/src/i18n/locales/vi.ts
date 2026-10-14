@@ -1353,6 +1353,12 @@ export default {
     'Đã áp dụng mẫu. Hình ảnh hoặc đối tượng không có khung, giữ nguyên kích thước: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Đã áp dụng mẫu. Đã chuyển vào ghi chú: {notes}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
+  'Apply to every page': 'Áp dụng cho mọi trang',
+  'Apply to this page': 'Áp dụng cho trang này',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Đã áp dụng mẫu. Văn bản không có chỗ trong mẫu nằm trên các trang mới: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Đã áp dụng mẫu. Văn bản không có chỗ trong mẫu nằm trên các trang mới: {pages}. Hình ảnh hoặc đối tượng giữ nguyên kích thước: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Màu chủ đề',
   'Background 1': 'Nền 1',

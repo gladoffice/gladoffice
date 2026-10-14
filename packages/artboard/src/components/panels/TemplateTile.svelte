@@ -2,14 +2,14 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import { editor } from '../../store/editorStore.svelte'
-  import type { Template, TemplateMeta } from '../../types'
+  import type { Page, Template, TemplateMeta } from '../../types'
   import { locale, localized, t } from '../../i18n'
   import { inlineTemplateImages } from '../../utils/inlineImages'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import { getEditorConfig } from '../config'
   import { nearView } from '@gladoffice/ui/in-view'
   import { toast } from '../overlays.svelte'
-  import { chooseAndApply } from './templates'
+  import { chooseAndApply, previewPage } from './templates'
   import { BADGE_CLASS, cardBadges } from '../../gallery/facets'
   import { cachedTemplate, fetchTemplate, templateLang } from '../../gallery/templateCache'
 
@@ -17,6 +17,8 @@
    * A template in the panel: its palette as a placeholder, a live render of its first page
    * while it is near the screen. Scrolled far away it goes back to the placeholder (the
    * template stays cached), so a long scroll does not pile up hundreds of live pages.
+   * Where applying it would keep the document's content, the render is the current page's
+   * own content in the template's design (docs/spec/template-semantics.md, Preview).
    */
   let { meta, template: own }: { meta: TemplateMeta; template?: Template } = $props()
 
@@ -43,6 +45,36 @@
         })
         .catch(() => undefined)
   }
+
+  // the current page in the template's design, redrawn a moment after the page changes
+  let preview = $state.raw<Page | null>(null)
+  $effect(() => {
+    const tpl = template
+    const doc = editor.doc
+    const index = editor.pageIndex
+    if (!tpl || !near || editor.masterView) return
+    let alive = true
+    const timer = setTimeout(
+      () =>
+        void previewPage(doc, index, tpl)
+          .then((page) => {
+            if (alive) preview = page
+          })
+          .catch(() => undefined),
+      untrack(() => preview) ? 400 : 0,
+    )
+    return () => {
+      alive = false
+      clearTimeout(timer)
+    }
+  })
+  const shown = $derived(
+    preview
+      ? { page: preview, width: editor.doc.width, height: editor.doc.height }
+      : template
+        ? { page: template.pages[0]!, width: template.width, height: template.height }
+        : null,
+  )
 
   // the UI language changed: show the template in the new one
   $effect(() => {
@@ -85,14 +117,14 @@
 >
   <div
     class="relative flex w-full items-center justify-center overflow-hidden rounded-lg border border-ink-100 bg-ink-50 transition-shadow group-hover:shadow-[0_4px_16px_-4px_rgba(31,35,45,0.25)] group-hover:ring-1 group-hover:ring-brand-300"
-    style:aspect-ratio="{meta.width} / {meta.height}"
+    style:aspect-ratio="{shown?.width ?? meta.width} / {shown?.height ?? meta.height}"
     style:max-height="220px"
   >
-    {#if template && near}
+    {#if shown && near}
       <PageThumbnail
-        page={template.pages[0]}
-        width={template.width}
-        height={template.height}
+        page={shown.page}
+        width={shown.width}
+        height={shown.height}
         targetWidth={132}
       />
     {:else}

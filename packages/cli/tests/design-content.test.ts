@@ -9,6 +9,8 @@ import { run, tempDir } from './helpers'
 
 const DECK_A = 'presentation-alberta-living-ornament-g7026'
 const DECK_B = 'presentation-annual-report-liquid-blob-g294'
+const FLYER = 'flyer-aangan-color-notebook-g5046'
+const SITE = 'website-cusco-andean-weavers-cooperative-g2265'
 
 const slides = [
   { role: 'title', title: 'Solar for every roof', subtitle: 'Seed round, 2026' },
@@ -110,22 +112,49 @@ describe('design template tools', () => {
       expect([...texts(file), ...notes(file)].join('\n')).toContain(t)
   })
 
-  it('apply-template keeps content only in a presentation', async () => {
+  it("apply-template keeps a design's content", async () => {
     const dir = tempDir()
-    const file = join(dir, 'poster.gladoffice')
+    const file = join(dir, 'flyer.gladoffice')
     expect(
-      (await run(['design', 'create', '--blank', '1080x1350', '--out', file, '--json'])).code,
+      (await run(['design', 'create', '--blank', '794x1123', '--out', file, '--json'])).code,
     ).toBe(0)
     const ops = join(dir, 'ops.json')
     writeFileSync(
       ops,
-      JSON.stringify([{ op: 'addElement', page: 0, element: { type: 'text', text: 'Bake sale' } }]),
+      JSON.stringify([
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'text', text: 'Bake sale', fontSize: 60, y: 80 },
+        },
+        {
+          op: 'addElement',
+          page: 0,
+          element: {
+            type: 'text',
+            text: 'Cakes, bread and scones at the school hall, for the new roof.',
+            y: 600,
+          },
+        },
+      ]),
     )
     expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
+    // a presentation template is not of a design's kind
     const refused = await run(['design', 'apply-template', file, '--template', DECK_A, '--json'])
     expect(refused.code).toBe(1)
     expect(refused.json().message).toMatch(/--sample-content/)
-    expect(texts(file)).toEqual(['Bake sale'])
+    expect(texts(file)).toContain('Bake sale')
+    const kept = await run(['design', 'apply-template', file, '--template', FLYER, '--json'])
+    expect(kept.code, kept.stdout).toBe(0)
+    expect(kept.json().detail).toMatchObject({ keptContent: true })
+    expect(texts(file)).toEqual(
+      expect.arrayContaining([
+        'Bake sale',
+        'Cakes, bread and scones at the school hall, for the new roof.',
+      ]),
+    )
+    const check = (await run(['design', 'check', file, '--json'])).json().detail
+    expect(check.counts.error).toBe(0)
     const taken = await run([
       'design',
       'apply-template',
@@ -138,6 +167,68 @@ describe('design template tools', () => {
     expect(taken.code, taken.stdout).toBe(0)
     expect(taken.json().detail).toMatchObject({ keptContent: false })
     expect(texts(file)).not.toContain('Bake sale')
+  })
+
+  it('design write lays a website out with a website template', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'site.gladoffice')
+    const created = await run([
+      'design',
+      'create',
+      '--blank',
+      '1440x900',
+      '--kind',
+      'site',
+      '--out',
+      file,
+      '--json',
+    ])
+    expect(created.code, created.stdout).toBe(0)
+    const content = join(dir, 'content.json')
+    writeFileSync(
+      content,
+      JSON.stringify({
+        pages: [
+          {
+            brand: 'Andes Loom',
+            title: 'Hand-woven in Cusco',
+            subtitle: 'A cooperative of forty weavers',
+            cta: 'See the cloth',
+          },
+          {
+            title: 'Prices',
+            items: [
+              { heading: 'Scarf', price: '$40', body: 'Alpaca, natural dyes' },
+              { heading: 'Blanket', price: '$180', body: 'Two months on the loom' },
+            ],
+          },
+          { title: 'Visit the workshop', body: 'Open on weekdays.', contact: 'hola@loom.example' },
+        ],
+      }),
+    )
+    const r = await run([
+      'design',
+      'write',
+      file,
+      '--content',
+      content,
+      '--template',
+      SITE,
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({
+      template: SITE,
+      roles: ['home', 'pricing', 'contact'],
+    })
+    const doc = JSON.parse(readFileSync(file, 'utf8')) as { kind: string; pages: unknown[] }
+    expect(doc.kind).toBe('site')
+    const written = [...texts(file), ...notes(file)].join('\n')
+    for (const t of ['Hand-woven in Cusco', 'Scarf', '$180', 'hola@loom.example'])
+      expect(written).toContain(t)
+    // a presentation template is not a website template
+    const deck = await run(['design', 'write', file, '--content', content, '--template', DECK_A])
+    expect(deck.code).toBe(1)
   })
 
   it('the template tools are MCP tools with typed content', async () => {

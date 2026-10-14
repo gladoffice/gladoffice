@@ -1348,6 +1348,12 @@ export default {
     'تم تطبيق القالب. صور أو عناصر بلا إطار، أُبقي على حجمها: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'تم تطبيق القالب. نُقل إلى الملاحظات: {notes}. صور أو عناصر أُبقي على حجمها: {placed}.',
+  'Apply to every page': 'تطبيق على كل الصفحات',
+  'Apply to this page': 'تطبيق على هذه الصفحة',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'تم تطبيق القالب. النص الذي لا مكان له في القالب أصبح في صفحات جديدة: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'تم تطبيق القالب. النص الذي لا مكان له في القالب أصبح في صفحات جديدة: {pages}. صور أو عناصر أُبقي على حجمها: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'ألوان السمة',
   'Background 1': 'خلفية 1',

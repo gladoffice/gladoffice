@@ -151,7 +151,6 @@ Web & App share it.
   pause. Other tiles show the template's first page.
 - Acceptance (`packages/artboard/src/keep/*.test.ts`,
   `packages/artboard/src/components/panels/templates.test.ts`,
-  `packages/artboard/src/components/panels/TemplateTile.test.ts`,
   `e2e/web/slides-keep-content.spec.ts`, `e2e/web/design-keep-content.spec.ts`):
   `a design keeps its content in a design template`, `a website page takes the template
 page with its own role`, `text with no slot in a design goes to a new page`, `a

@@ -26,8 +26,6 @@ interface ArtboardTools {
   slides: AgentToolCapability[]
   /** with a template library */
   templates: AgentToolCapability[]
-  /** with a template library, for presentations */
-  deckTemplates: AgentToolCapability[]
 }
 
 let cache: ArtboardTools | undefined
@@ -139,7 +137,7 @@ export function artboardTools(): ArtboardTools {
     {
       tool: tool(
         'apply_template',
-        'Apply a template from template_search. A presentation with content keeps it: every slide is redesigned with the template, its text in the template slots of its role (what has no slot goes to the notes). sampleContent: true, or an empty document, takes the template whole with its sample text. One undo step.',
+        'Apply a template from template_search. A document with content keeps it when the template is of its kind (deck, design, site or app): every page is redesigned with the template, its text in the template slots of its role (what has no slot goes to the notes in a deck, to a new page elsewhere). sampleContent: true, or an empty document, takes the template whole with its sample text. One undo step.',
         {
           type: 'object',
           properties: {
@@ -154,17 +152,15 @@ export function artboardTools(): ArtboardTools {
       ),
       effect: 'edit',
     },
-  ]
-  const deckTemplates: AgentToolCapability[] = [
     {
       tool: tool(
         'write_content',
-        'Write the whole presentation as content by role, never layout: one entry per slide (an outline first: title slide, sections, content, stats, team, closing), each with its role and its title, subtitle, body, bullets, quote, stats, items or people. GladOffice lays the slides out with template (an id from template_search), else the open deck’s design when it has one, else a template it picks for topic. Replaces every slide; one undo step.',
+        'Write the whole document as content by role, never layout: one entry per page (an outline first; a deck: title slide, sections, content, stats, team, closing; a website: home, services, pricing, contact pages; an app: its screens; a design: usually one page), each with its role and its title, subtitle, body, bullets, cta, stats, items, people and so on. GladOffice lays the pages out with template (an id from template_search, of the document’s kind), else the open document’s design when it has one, else a template it picks for topic. Replaces every page; one undo step.',
         WRITE_CONTENT_INPUT,
       ),
       effect: 'edit',
     },
   ]
-  cache = { common, slides, templates, deckTemplates }
+  cache = { common, slides, templates }
   return cache
 }

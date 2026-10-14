@@ -1347,6 +1347,12 @@ export default {
     'ใช้เทมเพลตแล้ว รูปภาพหรือวัตถุที่ไม่มีกรอบ คงขนาดเดิมไว้: {count}',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'ใช้เทมเพลตแล้ว ย้ายไปยังบันทึกย่อ: {notes} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
+  'Apply to every page': 'ใช้กับทุกหน้า',
+  'Apply to this page': 'ใช้กับหน้านี้',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'ใช้เทมเพลตแล้ว ข้อความที่ไม่มีที่วางในเทมเพลตอยู่ในหน้าใหม่: {count}',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'ใช้เทมเพลตแล้ว ข้อความที่ไม่มีที่วางในเทมเพลตอยู่ในหน้าใหม่: {pages} รูปภาพหรือวัตถุที่คงขนาดเดิมไว้: {placed}',
   // ── theme colours in the colour picker
   'Theme colors': 'สีของชุดรูปแบบ',
   'Background 1': 'พื้นหลัง 1',

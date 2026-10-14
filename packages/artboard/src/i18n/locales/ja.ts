@@ -1352,6 +1352,12 @@ export default {
     'テンプレートを適用しました。枠がなく元のサイズのままにした画像・オブジェクト：{count}。',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'テンプレートを適用しました。ノートに移動：{notes}。元のサイズのままにした画像・オブジェクト：{placed}。',
+  'Apply to every page': 'すべてのページに適用',
+  'Apply to this page': 'このページに適用',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'テンプレートを適用しました。テンプレートに配置場所がないテキストは新しいページにあります：{count}。',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'テンプレートを適用しました。テンプレートに配置場所がないテキストは新しいページにあります：{pages}。元のサイズのままにした画像・オブジェクト：{placed}。',
   // ── theme colours in the colour picker
   'Theme colors': 'テーマの色',
   'Background 1': '背景1',

@@ -1341,6 +1341,12 @@ export default {
     '已应用模板。无对应框架、保持原尺寸的图片或对象：{count}。',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     '已应用模板。已移至备注：{notes}。保持原尺寸的图片或对象：{placed}。',
+  'Apply to every page': '应用到所有页面',
+  'Apply to this page': '应用到此页面',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    '已应用模板。模板中无处放置的文字已放在新页面：{count}。',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    '已应用模板。模板中无处放置的文字已放在新页面：{pages}。保持原尺寸的图片或对象：{placed}。',
   // ── theme colours in the colour picker
   'Theme colors': '主题颜色',
   'Background 1': '背景1',

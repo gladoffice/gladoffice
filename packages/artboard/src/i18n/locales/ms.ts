@@ -1356,6 +1356,12 @@ export default {
     'Templat digunakan. Imej atau objek tanpa bingkai, dikekalkan pada saiznya: {count}.',
   'Template applied. Moved to the notes: {notes}. Pictures or objects kept at their size: {placed}.':
     'Templat digunakan. Dialihkan ke nota: {notes}. Imej atau objek dikekalkan pada saiznya: {placed}.',
+  'Apply to every page': 'Gunakan pada semua halaman',
+  'Apply to this page': 'Gunakan pada halaman ini',
+  'Template applied. Text with no place in it is on new pages: {count}.':
+    'Templat digunakan. Teks yang tiada tempat dalam templat berada pada halaman baharu: {count}.',
+  'Template applied. Text with no place in it is on new pages: {pages}. Pictures or objects kept at their size: {placed}.':
+    'Templat digunakan. Teks yang tiada tempat dalam templat berada pada halaman baharu: {pages}. Imej atau objek dikekalkan pada saiznya: {placed}.',
   // ── theme colours in the colour picker
   'Theme colors': 'Warna tema',
   'Background 1': 'Latar belakang 1',
