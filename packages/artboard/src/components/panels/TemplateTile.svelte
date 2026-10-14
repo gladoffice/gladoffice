@@ -18,12 +18,14 @@
    * while it is near the screen. Scrolled far away it goes back to the placeholder (the
    * template stays cached), so a long scroll does not pile up hundreds of live pages.
    */
-  let { meta }: { meta: TemplateMeta } = $props()
+  let { meta, template: own }: { meta: TemplateMeta; template?: Template } = $props()
 
-  const loadTemplate = getEditorConfig().templates?.load
+  /** one of the user's own templates comes whole; the library's load on demand */
+  const libraryLoad = getEditorConfig().templates?.load
+  const loadTemplate = $derived(own ? async () => own : libraryLoad)
   /** the language the tile shows the template's text in (its own: '') */
   const lang = $derived(templateLang(meta, locale.current))
-  let template = $state.raw<Template | null>(untrack(() => cachedTemplate(meta.id, lang)))
+  let template = $state.raw<Template | null>(untrack(() => own ?? cachedTemplate(meta.id, lang)))
   let near = $state(false)
   const loc = $derived(localized(meta, locale.current))
   const placeholder = $derived(
@@ -45,6 +47,7 @@
   // the UI language changed: show the template in the new one
   $effect(() => {
     const now = lang
+    if (own) return
     untrack(() => {
       const cached = cachedTemplate(meta.id, now)
       if (cached === template) return

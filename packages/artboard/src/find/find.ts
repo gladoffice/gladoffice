@@ -29,7 +29,7 @@ export function findPattern(query: string, o: FindOptions = {}): RegExp | null {
 }
 
 /** each searchable text of a page's elements, with the id a match points at */
-function texts(els: CanvasElement[]): { id: string; el: TextElement }[] {
+export function texts(els: CanvasElement[]): { id: string; el: TextElement }[] {
   return els.flatMap((el) => {
     if (el.type === 'text') return [{ id: el.id, el }]
     if (el.type === 'group') return texts(el.children)
@@ -56,7 +56,7 @@ export function findMatches(doc: ArtboardDocument, query: string, o: FindOptions
 }
 
 /** change one text (a text element or a cell) wherever it sits in the page */
-function editText(els: CanvasElement[], id: string, fn: (el: TextElement) => void): boolean {
+export function editText(els: CanvasElement[], id: string, fn: (el: TextElement) => void): boolean {
   for (const el of els) {
     if (el.type === 'text' && el.id === id) {
       fn(el)

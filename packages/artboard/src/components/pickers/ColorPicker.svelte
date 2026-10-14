@@ -13,6 +13,10 @@
   import Icon from '../ui/Icon.svelte'
   import HexAlphaPicker from './HexAlphaPicker.svelte'
   import HexInput from './HexInput.svelte'
+  import { resolveKind } from '../../export/html/kind'
+  import { themeOf } from '../../utils/theme'
+  import { themeColorGrid, type ThemeShade } from '../../utils/themeColors'
+  import type { ThemeColorSlot } from '../../types'
 
   /**
    * Color (and optional gradient) picker. Continuous drags are folded into a
@@ -65,6 +69,22 @@
     DIRECTIONS.map((direction) => ({ tone, direction })),
   )
   const docColors = $derived(documentColors(editor.doc))
+  /** a deck's theme colours with PowerPoint's tints and shades */
+  const themeGrid = $derived(
+    resolveKind(editor.doc) === 'deck' ? themeColorGrid(themeOf(editor.doc)) : [],
+  )
+  const SLOT_NAMES: Partial<Record<ThemeColorSlot, string>> = {
+    lt1: 'Background 1',
+    dk1: 'Text 1',
+    lt2: 'Background 2',
+    dk2: 'Text 2',
+  }
+  const slotName = (slot: ThemeColorSlot) =>
+    SLOT_NAMES[slot] ? t(SLOT_NAMES[slot]) : t('Accent {n}', { n: slot.slice(6) })
+  const shadeName = (slot: ThemeColorSlot, shade: ThemeShade) =>
+    shade.kind === 'lighter'
+      ? t('{color}, Lighter {percent}%', { color: slotName(slot), percent: shade.percent })
+      : t('{color}, Darker {percent}%', { color: slotName(slot), percent: shade.percent })
   const canEyeDrop = typeof window !== 'undefined' && 'EyeDropper' in window
 
   const switchToGradient = () => {
@@ -343,6 +363,32 @@
           style:background={fillToCss(fill)}
           onclick={() => onChange(fill)}
         ></button>
+      {/each}
+    </div>
+  {/if}
+
+  {#if themeGrid.length}
+    <!-- PowerPoint's Theme Colors: each column a theme colour over its five variations -->
+    <div class={SECTION}>{t('Theme colors')}</div>
+    <div class="grid grid-cols-10 gap-x-1" data-theme-colors>
+      {#each themeGrid as column (column.slot)}
+        <div class="flex flex-col gap-px">
+          {#each column.colors as c, i (i)}
+            <button
+              type="button"
+              data-theme-color="{column.slot}-{i}"
+              title={i === 0 ? slotName(column.slot) : shadeName(column.slot, column.shades[i - 1]!)}
+              aria-label={i === 0
+                ? slotName(column.slot)
+                : shadeName(column.slot, column.shades[i - 1]!)}
+              class="h-4 w-full border border-ink-200/70 transition-transform hover:scale-110 {i === 0
+                ? 'mb-1 rounded-sm'
+                : ''}"
+              style:background={c}
+              onclick={() => pick(c)}
+            ></button>
+          {/each}
+        </div>
       {/each}
     </div>
   {/if}

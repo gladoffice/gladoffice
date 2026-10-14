@@ -11,6 +11,9 @@
   import IconBtn from '../ui/IconBtn.svelte'
   import Popover from '../ui/Popover.svelte'
   import { ui } from '../uiState.svelte'
+  import { startShow } from '../actions'
+  import { toast } from '../overlays.svelte'
+  import { saveMyTemplate, templateFromDeck } from '../panels/myTemplates.svelte'
 
   /**
    * Top chrome bar: document name, history, save state and
@@ -21,6 +24,12 @@
   /** the name being typed; null shows the document's */
   let draft = $state<string | null>(null)
   const shown = $derived(draft ?? editor.doc.name)
+
+  const saveAsTemplate = async () => {
+    if (editor.masterView) return
+    const template = await saveMyTemplate(config.storage, templateFromDeck(editor.documentNow, ''))
+    toast(t('Saved as a template: {name}', { name: template.name }))
+  }
 
   const commitName = () => {
     const next = draft?.trim()
@@ -46,6 +55,10 @@
           onSelect: () => (ui.dialog = 'export'),
         },
         { label: t('Print…'), shortcut: '⌘P', onSelect: () => (ui.dialog = 'print') },
+        // PowerPoint's Save as Template: the deck's style in My templates
+        ...(resolveKind(editor.doc) === 'deck'
+          ? [{ label: t('Save as template'), onSelect: () => void saveAsTemplate() }]
+          : []),
       ]}
     />
   {/if}
@@ -144,8 +157,7 @@
               class={item}
               onclick={() => {
                 close()
-                editor.setPageIndex(0)
-                ui.presenting = true
+                startShow('beginning')
               }}>{t('From beginning')}</button
             >
             <button
@@ -153,7 +165,7 @@
               class={item}
               onclick={() => {
                 close()
-                ui.presenting = true
+                startShow('current')
               }}>{t('From current slide')}</button
             >
             {#each editor.doc.customShows ?? [] as show (show.id)}

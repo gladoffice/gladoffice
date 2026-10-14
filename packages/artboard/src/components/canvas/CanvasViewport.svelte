@@ -16,7 +16,7 @@
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
   import { layoutsOf, nextLayout } from '../../layouts/layouts'
-  import { alignText, indentText, toggleText } from '../toolbar/textStyle'
+  import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu, openTextMenu } from './contextMenu'
   import { withDefaultShape } from '../actions'
   import { getEditorConfig } from '../config'
@@ -125,6 +125,7 @@
       const el = findElement(editor.page, id) ?? editor.cellTextOf(id)
       if (el?.type === 'text') toggleText([id], el, style)
     },
+    onTextFontStep: (id, dir) => stepFont([id], dir),
     onTextParagraph: (id, command) => {
       if ('align' in command) alignText([id], command.align)
       else indentText([id], command.indent)

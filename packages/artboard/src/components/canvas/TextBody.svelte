@@ -245,6 +245,22 @@
       bridge.onTextParagraph(el.id, align ? { align } : { indent: indent! })
       return
     }
+    // PowerPoint's Grow and Shrink Font: Ctrl/⌘+Shift+> and <
+    const step =
+      (e.ctrlKey || e.metaKey) && !e.altKey
+        ? e.key === '>' || (e.shiftKey && e.code === 'Period')
+          ? 1
+          : e.key === '<' || (e.shiftKey && e.code === 'Comma')
+            ? -1
+            : undefined
+        : undefined
+    if (step && !composing && bridge?.onTextFontStep) {
+      e.preventDefault()
+      e.stopPropagation()
+      syncSelection()
+      bridge.onTextFontStep(el.id, step)
+      return
+    }
     if (toggle && !composing) {
       // styled through the model, so the browser never inserts <b>/<i>/<u>
       e.preventDefault()

@@ -73,8 +73,8 @@
   - Docs：Word 文件里内嵌的 HTML（`w:altChunk`）只保存不显示（引擎没有装 HTML 转换器）。
   - Docs：AI 不能新建文档（`create_document` 已删；Sheets 已有开新标签页的做法可复用）。
   - Sheets：另存为已能选 xlsx（或 xlsm）、xls、ods（2026-10-14，经转换器）；CSV 仍只能「导出 CSV」，不在另存为里（对照表标 `drop?`，请你定要不要加）。
-  - Slides：AI 一键检查拼写、一键翻译当前幻灯片（现在只能在 AI 面板里说）；把演示文稿的样式存成可复用的模板。
-  - Slides：与 PowerPoint 的小差异：字号按 2 px 增减而非 PowerPoint 的档位；取色器没有主题色；⇧F5、⌘Enter 不能开始放映。
+  - Slides：AI 一键检查拼写、一键翻译当前幻灯片、把演示文稿的样式存成「我的模板」已完成（2026-10-14，`feat/slides-gaps`）；界面新文字的 20 种语言翻译待 Codex Astra 补上。
+  - Slides：字号按 PowerPoint 档位增减、取色器的主题色（含深浅变化）、F5/⇧F5/⌘Return 开始放映已完成（2026-10-14）；剩下：字号框显示的是 px（每磅 2 px）而不是磅。
   - Code & Text：导出 Word 时 Mermaid 和 WaveDrom 图表成了代码块，应转成图片（CLI 同样）。
   - Code & Text：`.html` 转 Word：`.html` 只能在 Code & Text 打开，html2docx 没有接入。
   - Code & Text：新建 Markdown 按第一个标题自动命名。
