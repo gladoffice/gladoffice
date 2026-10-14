@@ -1,0 +1,50 @@
+{
+  "assets": {
+    "local1000-20703-river-contours.svg": {
+      "kind": "graphic",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-13",
+      "source": "src/local1000-20703-river-contours.svg",
+      "description": "Original cut and engraved river-channel mark linking a ferry wake to a coffee landing.",
+      "width": 900,
+      "height": 420,
+      "bytes": 1067
+    },
+    "local1000-20798-wind-up-bird.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-13",
+      "source": "src/local1000-20798-wind-up-bird.svg",
+      "description": "Original articulated tin wind-up bird with stamped feather panels, winding key and wheels.",
+      "width": 640,
+      "height": 960,
+      "bytes": 2633
+    },
+    "local1000-20812-garment-specimens.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20812-garment-specimens.svg",
+      "description": "Original technical vector cut-outs of a cap, hoodie and cotton shirt as garment specimens.",
+      "width": 1000,
+      "height": 320,
+      "bytes": 2016
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "logo-ca-phe-muoi-song-huong": "logo-local1000-ca-phe-muoi-song-huong-g20703",
+      "announcement-store-closing-sale": "announcement-local1000-store-closing-sale-g20798",
+      "email-sale-promo-gritty-textured-g761": "email-local1000-sale-promo-gritty-textured-g20812"
+    }
+  }
+}
