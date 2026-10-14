@@ -450,3 +450,43 @@ describe('untrusted .gladoffice values that reach markup', () => {
     expect(parseGladOfficeFile(serializeDoc(good)).pages).toEqual(good.pages)
   })
 })
+
+describe('roles (template-semantics.md)', () => {
+  it('roles and sections survive saving; unknown values are dropped', () => {
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    const page = doc.pages[0]
+    page.role = 'title'
+    const title = createText({ text: 'Hello', role: 'title' })
+    const pic = createImage({ role: 'picture' })
+    const band = {
+      ...createShape({}),
+      type: 'group' as const,
+      role: 'section' as const,
+      section: 'hero' as const,
+      children: [createText({ role: 'body' })],
+    }
+    page.elements.push(title, pic, band as never)
+    const back = parseGladOfficeFile(serializeDoc(doc))
+    expect(back.pages[0].role).toBe('title')
+    expect(back.pages[0].elements.map((e) => [e.role, e.section])).toEqual([
+      ['title', undefined],
+      ['picture', undefined],
+      ['section', 'hero'],
+    ])
+    expect((back.pages[0].elements[2] as { children: TextElement[] }).children[0].role).toBe('body')
+
+    const raw = JSON.parse(serializeDoc(doc))
+    raw.pages[0].role = 'cover'
+    raw.pages[0].elements[0].role = 'headline'
+    raw.pages[0].elements[1].role = 7
+    raw.pages[0].elements[1].section = 'hero'
+    raw.pages[0].elements[2].section = 'sidebar'
+    const bad = parseGladOfficeFile(JSON.stringify(raw))
+    expect(bad.pages[0].role).toBeUndefined()
+    expect(bad.pages[0].elements.map((e) => [e.role, e.section])).toEqual([
+      [undefined, undefined],
+      [undefined, undefined],
+      ['section', undefined],
+    ])
+  })
+})

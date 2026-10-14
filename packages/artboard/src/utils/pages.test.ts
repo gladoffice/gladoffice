@@ -66,10 +66,11 @@ describe('pages', () => {
         {
           id: 'home',
           name: 'Home',
+          role: 'home',
           height: 3000,
           background: '#fff',
           elements: [
-            createText({ link: { page: 'about' } }),
+            createText({ link: { page: 'about' }, role: 'nav' }),
             createText({ link: { url: 'https://x.y' } }),
           ],
         },
@@ -79,6 +80,9 @@ describe('pages', () => {
     expect(doc.kind).toBe('site')
     expect(doc.pages[0].height).toBe(3000)
     expect(doc.pages[0].name).toBe('Home')
+    // roles say what the template's pages and elements are for (template-semantics.md)
+    expect(doc.pages[0].role).toBe('home')
+    expect(doc.pages[0].elements[0].role).toBe('nav')
     expect(linkOf(doc.pages[0].elements[0])).toBe(doc.pages[1].id)
     expect((doc.pages[0].elements[1] as { link?: { url?: string } }).link?.url).toBe('https://x.y')
   })
