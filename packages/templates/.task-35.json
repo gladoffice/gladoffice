@@ -13,6 +13,19 @@
       "height": 680,
       "bytes": 8045
     },
+    "local1000-20855-glazed-mobile.svg": {
+      "kind": "illustration",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20855-glazed-mobile.svg",
+      "description": "Original glazed ceramic moon, cloud and bear mobile with pooled glaze and fine kiln speckles.",
+      "width": 1200,
+      "height": 700,
+      "bytes": 17793
+    },
     "local1000-20932-tool-rack.svg": {
       "kind": "illustration",
       "method": "code",
@@ -30,7 +43,8 @@
   "remakes": {
     "local-codex-1000.json": {
       "resume-zoom-background-personal-brand": "resume-local1000-zoom-background-personal-brand-g20932",
-      "card-istanbul-tesekkur-tulip-thanks": "card-local1000-istanbul-tesekkur-tulip-thanks-g20842"
+      "card-istanbul-tesekkur-tulip-thanks": "card-local1000-istanbul-tesekkur-tulip-thanks-g20842",
+      "poster-kids-family-kawaii-pastel-g513": "poster-local1000-kids-family-kawaii-pastel-g20855"
     }
   }
 }
