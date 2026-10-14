@@ -11,11 +11,24 @@
       "width": 1536,
       "height": 1024,
       "bytes": 343898
+    },
+    "local1000-20910-refund-desk.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. An original monochrome linocut and cut-paper zine still life for a tax accountant: an open accordion file with blank paper receipts spilling diagonally, a sharpened carpenter-style pencil, a metal binder clip and an old adding-machine paper roll. NO numbers, NO lettering, NO symbols, NO text anywhere, blank receipts. Carved dense hatching and torn paper edges, richly articulated objects and overlapping shadow silhouettes, NOT vector clip art and NOT a screenshot. Tight horizontal composition, objects concentrated bottom and center with quiet pale sage #E3EAE3 backdrop. Ink #243C35, deep forest green #315A47 as one accent, pale sage. Soft flat print lighting, calm practical workshop mood. Landscape 3:2. No logos or people.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 358762
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "social-post-vietnamese-english-pronunciation-g958": "social-post-local1000-vietnamese-english-pronunciation-g20899"
+      "social-post-vietnamese-english-pronunciation-g958": "social-post-local1000-vietnamese-english-pronunciation-g20899",
+      "story-tax-accountant-refund-season": "story-local1000-tax-accountant-refund-season-g20910"
     }
   }
 }
