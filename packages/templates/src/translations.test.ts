@@ -457,6 +457,14 @@ describe('the translations tool', () => {
     }
     expect(itemProblems(confirmed, 'zh')).toHaveLength(1)
     expect(itemProblems({ ...confirmed, confirmed: true }, 'zh')).toEqual([])
+    // a Korean-alphabet lesson keeps its hangul once confirmed
+    const lesson = {
+      key: 'l',
+      text: 'ㄱ (기역): 가, 구, 기',
+      translation: 'ㄱ（giyeok）例字：가、구、기',
+    }
+    expect(itemProblems(lesson, 'zh')).toHaveLength(1)
+    expect(itemProblems({ ...lesson, confirmed: true }, 'zh')).toEqual([])
     const sentence = 'Καλώς ήρθατε στο εργαστήριο μας'
     expect(itemProblems({ key: 'g', text: sentence, translation: sentence }, 'fr')).toHaveLength(1)
   })

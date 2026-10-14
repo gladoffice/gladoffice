@@ -204,7 +204,7 @@ export function itemProblems(item, lang) {
     (KANA_HANGUL.test(t) || (HAN.test(t) && !HAN.test(item.text)))
   )
     out.push(`${item.key}: CJK characters in the ${lang} translation`)
-  if (lang === 'zh' && KANA_HANGUL.test(t))
+  if (lang === 'zh' && !item.confirmed && KANA_HANGUL.test(t))
     out.push(`${item.key}: Japanese kana or Korean hangul in the zh translation`)
   // a short Greek word or symbol (a classics class, an axis named λ) may stay
   const greek = GREEK_ONLY.test(t) && t.trim().split(/\s+/).length <= 3

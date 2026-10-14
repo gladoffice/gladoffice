@@ -220,7 +220,8 @@ items: [{ key, text, role?, boxWidth, boxHeight, fontSize, lines, maxChars }] }`
 punctuation`.
   - A zh item the check flags as having no Chinese (a romanized name, a reformatted
     date) goes back to the translator, who either translates it or confirms it with
-    `"confirmed": true` on the job item; a confirmed item skips that check only.
+    `"confirmed": true` on the job item; a confirmed item skips that check and the kana/hangul check (a Korean or Japanese
+    lesson keeps its letters), nothing else.
   - `apply <dir>` checks each job (every item translated, `{{placeholders}}` kept,
     the target script present) and writes the translation files with their `fonts`.
   - `check <ids…|--batch k/N> --lang en|fr|zh|zh-TW` renders every translated page
