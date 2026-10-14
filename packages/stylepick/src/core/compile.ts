@@ -1,3 +1,4 @@
+import { href } from '../../lib/paths';
 /**
  * The compiler (design SPEC section 11): profile + fragment library + calculation + fixed
  * templates → STYLE.md, tokens.css, tokens.json, DESIGN.md, profile.json. No generation step:
@@ -583,8 +584,7 @@ export function compile(input: CompileInput): Compiled {
 					out.push(
 						S.recipes,
 						...recs.map(
-							(r) =>
-								`- ${r.title[lang] ?? r.title.en}: ${origin}${lang === 'en' ? '' : '/' + lang}/recipes/${r.id}`
+							(r) => `- ${r.title[lang] ?? r.title.en}: ${origin}${href(lang, `/recipes/${r.id}`)}`
 						),
 						''
 					);

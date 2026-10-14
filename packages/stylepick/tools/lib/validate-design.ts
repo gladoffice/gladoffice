@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { iso31661 } from 'iso-3166';
 import { readJson, type RecipeEntry } from './data';
 import { checkFragment, loadFragments } from './fragments';
-import { LANGS } from '../../src/core/i18n';
+import { AUTHORED_LANGS as LANGS } from '../../src/core/i18n';
 import type { Issue } from './validate';
 
 interface Style {
@@ -304,7 +304,9 @@ export function validateDesign(root: string): Issue[] {
 function checkFragments(root: string, issues: Issue[], styleById: Map<string, Style>): void {
 	const base = join(root, 'data/design/fragments');
 	if (!existsSync(base)) return;
-	const all = loadFragments(root);
+	const all = new Map(
+		[...loadFragments(root)].filter(([, f]) => (LANGS as readonly string[]).includes(f.lang))
+	);
 	const keysByLang = new Map<string, Set<string>>();
 	for (const key of all.keys()) {
 		const [lang, ...rest] = key.split('/');

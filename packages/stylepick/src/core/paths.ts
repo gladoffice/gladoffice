@@ -1,5 +1,5 @@
 /** Language-prefixed site paths (SPEC section 2): English at the root, others under /<lang>. */
-import { LANGS, ROUTE_PREFIX, SOURCE_LANG, isLang, type Lang } from '../core/i18n';
+import { LANGS, ROUTE_PREFIX, SOURCE_LANG, type Lang } from '../core/i18n';
 
 /** `path` is the English path, starting with "/". */
 export function href(lang: Lang, path: string): string {
@@ -10,7 +10,7 @@ export function href(lang: Lang, path: string): string {
 
 /** The language a URL param stands for; absent means the source language. */
 export function langFromParam(param: string | undefined): Lang {
-	return param && isLang(param) ? param : SOURCE_LANG;
+	return LANGS.find((l) => ROUTE_PREFIX[l] === '/' + param) ?? SOURCE_LANG;
 }
 
 /** The same page in every language, for the switcher. */
@@ -27,4 +27,9 @@ export function basePath(pathname: string): string {
 		if (pathname.startsWith(p + '/')) return pathname.slice(p.length);
 	}
 	return pathname;
+}
+
+/** Route parameter for a language; ids and URL prefixes need not have the same case. */
+export function langParam(lang: Lang): string | undefined {
+	return ROUTE_PREFIX[lang].slice(1) || undefined;
 }

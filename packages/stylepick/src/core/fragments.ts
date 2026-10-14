@@ -1,3 +1,4 @@
+import { headings as generatedStrings } from '../../generated/strings';
 /**
  * Prompt fragments (docs/handoff/design/FRAGMENTS.md): data/design/fragments/<lang>/<dimension>/<id>.md,
  * compiled at build time into this shape. The compiler only concatenates fragments; it never
@@ -49,6 +50,7 @@ export interface Fragment {
 
 /** The fixed second-level headings per language (FRAGMENTS.md section 2). */
 export const HEADINGS: Record<Lang, Record<SectionKey, string>> = {
+	...generatedStrings,
 	en: {
 		how: 'How it works',
 		texture: 'Texture and composition',

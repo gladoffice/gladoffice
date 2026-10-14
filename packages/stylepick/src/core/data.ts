@@ -1,16 +1,16 @@
 /** Design module data (data/design/*.json), typed. Pure data; no DOM. */
-import bansJson from '../../../data/design/bans.json';
-import colorJson from '../../../data/design/color.json';
-import compatJson from '../../../data/design/compat.json';
-import contentJson from '../../../data/design/content.json';
-import familiesJson from '../../../data/design/families.json';
-import layoutsJson from '../../../data/design/layouts.json';
-import motionJson from '../../../data/design/motion.json';
-import palettesJson from '../../../data/design/palettes.json';
-import shapesJson from '../../../data/design/shapes.json';
-import stylesJson from '../../../data/design/styles.json';
-import temperamentJson from '../../../data/design/temperament.json';
-import voicesJson from '../../../data/design/voices.json';
+import bansJson from '../../generated/design/bans.json';
+import colorJson from '../../generated/design/color.json';
+import compatJson from '../../generated/design/compat.json';
+import contentJson from '../../generated/design/content.json';
+import familiesJson from '../../generated/design/families.json';
+import layoutsJson from '../../generated/design/layouts.json';
+import motionJson from '../../generated/design/motion.json';
+import palettesJson from '../../generated/design/palettes.json';
+import shapesJson from '../../generated/design/shapes.json';
+import stylesJson from '../../generated/design/styles.json';
+import temperamentJson from '../../generated/design/temperament.json';
+import voicesJson from '../../generated/design/voices.json';
 
 export const AXES = temperamentJson.axes.map((a) => a.id) as Axis[];
 export type Axis =

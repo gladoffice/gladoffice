@@ -1,3 +1,5 @@
+import { LANGS } from '../../src/core/i18n';
+import { STRINGS } from '../../src/design/core/strings';
 import { describe, expect, test } from 'vitest';
 import { contrast } from '../../src/design/core/color';
 import { compile } from '../../src/design/core/compile';
@@ -48,11 +50,11 @@ describe('profile and compiler', () => {
 		}
 	}, 60_000);
 
-	test('Chinese and French profiles compile in their language', () => {
-		for (const lang of ['zh', 'fr'] as const) {
+	test('profiles compile in every registered language', () => {
+		for (const lang of LANGS) {
 			const session = simulate(99, 9, { lang });
 			const { files } = compile({ profile: buildProfile(session, play(session)), fragments });
-			expect(files['STYLE.md']).toMatch(lang === 'zh' ? /^# 视觉风格/ : /^# Style visuel/);
+			expect(files['STYLE.md']).toContain(`# ${STRINGS[lang].title}\n`);
 			expect(files['DESIGN.md']).toContain('## Overview');
 		}
 	});

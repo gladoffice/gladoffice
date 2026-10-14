@@ -1,7 +1,8 @@
+import { traditionalValue } from './traditional';
 /** Parse and check design fragments (docs/handoff/design/FRAGMENTS.md). Build-time only. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LANGS, type Lang } from '../../src/core/i18n';
+import { LANGS, contentLanguage, type Lang } from '../../src/core/i18n';
 import {
 	HEADINGS,
 	requiredSections,
@@ -58,14 +59,15 @@ export function parseFragment(text: string, lang: Lang): Fragment {
 export function loadFragments(root: string): Map<string, Fragment> {
 	const out = new Map<string, Fragment>();
 	for (const lang of LANGS) {
-		const dir = join(root, FRAGMENT_ROOT, lang);
+		const dir = join(root, FRAGMENT_ROOT, contentLanguage(lang));
 		if (!existsSync(dir)) continue;
 		for (const dim of readdirSync(dir)) {
 			for (const file of readdirSync(join(dir, dim))) {
 				if (!file.endsWith('.md')) continue;
 				let f: Fragment;
 				try {
-					f = parseFragment(readFileSync(join(dir, dim, file), 'utf8'), lang);
+					f = parseFragment(readFileSync(join(dir, dim, file), 'utf8'), contentLanguage(lang));
+					if (contentLanguage(lang) !== lang) f = { ...traditionalValue(f), lang };
 				} catch (e) {
 					throw new Error(`${lang}/${dim}/${file}: ${(e as Error).message}`, { cause: e });
 				}
@@ -86,7 +88,7 @@ export function fragmentLength(f: Fragment): number {
 		.filter((s) => s.key !== 'prompt')
 		.map((s) => s.body)
 		.join(' ');
-	if (f.lang === 'zh') return [...text].filter((c) => /[㐀-鿿]/.test(c)).length;
+	if (contentLanguage(f.lang) === 'zh') return [...text].filter((c) => /[㐀-鿿]/.test(c)).length;
 	return text.split(/\s+/).filter(Boolean).length;
 }
 
@@ -152,7 +154,7 @@ export function checkFragment(
 			: f.dimension === 'base'
 				? 'base'
 				: 'other';
-	const [lo0, hi0] = LIMITS[kind]![f.lang === 'zh' ? 'zh' : 'words'];
+	const [lo0, hi0] = LIMITS[kind]![contentLanguage(f.lang) === 'zh' ? 'zh' : 'words'];
 	// French runs about 15% longer than English for the same content.
 	const [lo, hi] = f.lang === 'fr' ? [lo0, Math.round(hi0 * 1.15)] : [lo0, hi0];
 	const n = fragmentLength(f);

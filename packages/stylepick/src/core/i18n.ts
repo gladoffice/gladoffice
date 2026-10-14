@@ -1,3 +1,5 @@
+import { prompt as generatedPrompt } from '../generated/strings.ts';
+
 /**
  * Languages of the UI and of the prompts (DECISIONS B24). This is the only place the
  * language list is defined: adding a language means adding it here, adding its
@@ -5,7 +7,20 @@
  */
 
 /** Every language the site and the prompts ship in. */
-export const LANGS = ['en', 'zh', 'fr'] as const;
+export const LANGS = ['en', 'zh', 'fr', 'zh-Hant'] as const;
+
+/** Generated languages inherit authored content; only this registry defines the mapping. */
+export const GENERATED_LANGUAGES = { 'zh-Hant': 'zh' } as const;
+export type GeneratedLang = keyof typeof GENERATED_LANGUAGES;
+export type AuthoredLang = Exclude<Lang, GeneratedLang>;
+export const AUTHORED_LANGS = LANGS.filter((l): l is AuthoredLang => !(l in GENERATED_LANGUAGES));
+export const LANGUAGE_NAMES: Record<GeneratedLang, string> = { 'zh-Hant': '繁體中文' };
+
+export function contentLanguage(lang: Lang): AuthoredLang {
+	return lang in GENERATED_LANGUAGES
+		? GENERATED_LANGUAGES[lang as GeneratedLang]
+		: (lang as AuthoredLang);
+}
 export type Lang = (typeof LANGS)[number];
 
 /** The language prompts are authored in; its files carry the front matter (`<id>.md`). */
@@ -19,11 +34,17 @@ export function isLang(v: unknown): v is Lang {
 }
 
 /** URL prefix of each UI language (SPEC section 2). */
-export const ROUTE_PREFIX: Record<Lang, string> = { en: '', zh: '/zh', fr: '/fr' };
+export const ROUTE_PREFIX: Record<Lang, string> = {
+	en: '',
+	zh: '/zh',
+	fr: '/fr',
+	'zh-Hant': '/zh-hant'
+};
 
 /** File suffix of a content file in a language: `<id>.md` for the source language, else `<id>.<lang>.md`. */
 export function contentSuffix(lang: Lang): string {
-	return lang === SOURCE_LANG ? '.md' : `.${lang}.md`;
+	const source = contentLanguage(lang);
+	return source === SOURCE_LANG ? '.md' : `.${source}.md`;
 }
 
 export interface SourceCredit {
@@ -42,6 +63,7 @@ export interface PromptStrings {
 }
 
 export const PROMPT_STRINGS: Record<Lang, PromptStrings> = {
+	...generatedPrompt,
 	en: {
 		effectsHeading: '## Effects to include',
 		stackHeading: '## Stack',

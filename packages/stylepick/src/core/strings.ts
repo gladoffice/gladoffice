@@ -1,3 +1,4 @@
+import { compiler as generatedStrings } from '../../generated/strings';
 /** Fixed text the design compiler writes into STYLE.md and DESIGN.md, in every language. */
 import type { Lang } from '../../core/i18n';
 
@@ -84,6 +85,7 @@ export interface CompilerStrings {
 }
 
 export const STRINGS: Record<Lang, CompilerStrings> = {
+	...generatedStrings,
 	en: {
 		title: 'Visual style',
 		sections: {
