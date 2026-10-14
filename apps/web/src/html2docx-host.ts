@@ -34,7 +34,10 @@ export function sanitizePage(html: string): Document {
   const purify = DOMPurify(window)
   purify.addHook('uponSanitizeAttribute', (_node, data) => {
     if (data.attrName === 'style') data.attrValue = data.attrValue.replace(remoteUrl, 'none')
-    if ((data.attrName === 'src' || data.attrName === 'srcset') && !/^data:image\//i.test(data.attrValue))
+    if (
+      (data.attrName === 'src' || data.attrName === 'srcset') &&
+      !/^data:image\//i.test(data.attrValue)
+    )
       data.keepAttr = false
   })
   purify.addHook('uponSanitizeElement', (node) => {

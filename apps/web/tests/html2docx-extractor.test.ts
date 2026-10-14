@@ -7,6 +7,8 @@ describe('html2docx extractor as code', () => {
   it('assembles the same extractor and helpers html2docx injects', () => {
     const module = html2docxExtractorModule()
     expect(module).toContain(EXTRACTOR_SOURCE)
-    expect(module).toContain(`export function installHelpers() {\n${BROWSER_HELPER_SCRIPTS.join('\n')}\n}`)
+    expect(module).toContain(
+      `export function installHelpers() {\n${BROWSER_HELPER_SCRIPTS.join('\n')}\n}`,
+    )
   })
 })
