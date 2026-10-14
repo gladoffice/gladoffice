@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20941-sundial.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: stylized-concept. Asset for a Tuscan wedding save-the-date. Generate a square antique garden sundial engraving in original woodcut style, no words or numerals whatsoever. A convincing finely carved bronze sundial with triangular gnomon, seen obliquely from overhead, strong diagonal shadow toward lower left, delicate etched radial hour ticks with NO numbers, small olive leaf detail around the dial edge. Single object occupies most of square with generous flat surround. Two-color linocut, vermilion background exactly #a93125, warm ivory marks #fff1db, muted dark plum shadows #401c25. Afternoon sunlight, warm celebratory Mediterranean mood. Skilled incised linework, rich hand-cut fine hatch texture, absolutely no photographic rendering, no primitive clip art, no lettering, no logos, no border.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 348438
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "announcement-tuscan-save-the-date-g931": "announcement-local1000-tuscan-save-the-date-g20941"
+    }
+  }
+}
