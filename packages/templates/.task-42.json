@@ -1,0 +1,21 @@
+{
+  "assets": {
+    "local1000-20843-scarlet-harbor.webp": {
+      "kind": "illustration",
+      "method": "native",
+      "generator": "image_gen",
+      "prompt": "Use case: illustration-story. Create a square original relief-print illustration for a Juneteenth freedom greeting card. A single substantial scarlet sailboat with sweeping unfurled scarlet red sails, gold rigging and a dark hull, viewed three-quarter close from slightly above on an emerald-green bay. Its wake forms rich carved flowing channels. Flat confident limited palette emerald #12614F, scarlet #BA382D, sunlit gold #F4C860 and deep pine #103D36. The boat occupies central 70 percent with generous green outer margin. Late afternoon light, tactile carved woodcut hatching and expressive hand-cut edges, celebratory dignified movement. No people, no text, no letters, no flags, no cultural symbols, no border, no gradients, no logos. Subject-specific original artwork, not simple geometric clip art.",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 339266
+    }
+  },
+  "remakes": {
+    "local-codex-1000.json": {
+      "card-juneteenth-freedom-adinkra": "card-local1000-juneteenth-freedom-adinkra-g20843"
+    }
+  }
+}
