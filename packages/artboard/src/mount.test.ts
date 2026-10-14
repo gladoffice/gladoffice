@@ -579,3 +579,74 @@ describe('PowerPoint 97 and OpenDocument presentations', () => {
     )
   })
 })
+
+describe('Save as type for PowerPoint decks', () => {
+  const deck = (): OfficeFile => ({
+    id: 'deck',
+    name: 'Talk.pptx',
+    bytes: new Uint8Array([80, 75]),
+    mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    lastModified: 1,
+  })
+  const imported = () => ({
+    doc: { ...createDocument({ width: 960, height: 540 }), kind: 'deck' as const },
+    report: { compat: [], items: [] },
+    loaded() {},
+    save: async () => ({ bytes: new Uint8Array([80, 75, 9]), skipped: 0 }),
+  })
+
+  it('Save as type offers .ppt and .odp only when the converter can write them', async () => {
+    const withConverter = await mountEditor(
+      container(),
+      context({
+        file: deck(),
+        fromPptx: async () => imported(),
+        canConvertFromPptx: async () => true,
+      }),
+    )
+    expect(withConverter.saveFormats?.().map((format) => format.id)).toEqual(['pptx', 'ppt', 'odp'])
+    expect(withConverter.saveFormats?.().find((f) => f.id === 'ppt')?.notice).toBe('converter')
+    withConverter.dispose()
+    const without = await mountEditor(
+      container(),
+      context({
+        file: deck(),
+        fromPptx: async () => imported(),
+        canConvertFromPptx: async () => false,
+      }),
+    )
+    expect(without.saveFormats?.().map((format) => format.id)).toEqual(['pptx'])
+    without.dispose()
+  })
+
+  it('saving as .ppt converts the deck and later saves keep .ppt', async () => {
+    const converted: { to: string; bytes: number[] }[] = []
+    const onProgress = vi.fn()
+    const handle = await mountEditor(
+      container(),
+      context({
+        file: deck(),
+        fromPptx: async () => imported(),
+        canConvertFromPptx: async () => true,
+        convertFromPptx: async (bytes, to, options) => {
+          options.onProgress?.('convert', 0.5)
+          converted.push({ to, bytes: [...bytes] })
+          return new Uint8Array([0xd0, 0xcf])
+        },
+      }),
+    )
+    const asPpt = await handle.save({ format: 'ppt', onProgress })
+    expect(converted).toEqual([{ to: 'ppt', bytes: [80, 75, 9] }])
+    expect(onProgress).toHaveBeenCalled()
+    expect(asPpt.name).toBe('Talk.ppt')
+    expect(asPpt.mimeType).toBe('application/vnd.ms-powerpoint')
+    expect([...asPpt.bytes]).toEqual([0xd0, 0xcf])
+    handle.saved?.(asPpt)
+    // the next save stays in the chosen format
+    expect((await handle.save()).name).toBe('Talk.ppt')
+    expect(converted).toHaveLength(2)
+    // back to PowerPoint's own format
+    expect((await handle.save({ format: 'pptx' })).name).toBe('Talk.pptx')
+    handle.dispose()
+  })
+})

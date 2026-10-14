@@ -149,7 +149,7 @@ describe('catalog payloads', () => {
   // docs/spec/quality.md (Budgets): what the browser downloads, about 7,000 templates' worth
   it('keeps the eagerly-loaded index small', () => {
     expect(brotliBytes('index.json')).toBeLessThanOrEqual(700 * 1024)
-  })
+  }, 30_000)
   // one Brotli pass at quality 11 over several megabytes takes seconds
   it('puts heavy search fields in search-data.json, one entry per template', () => {
     const data = JSON.parse(readFileSync(join(here, 'search-data.json'), 'utf8')) as Record<

@@ -689,6 +689,15 @@ lacks are named` (e2e/web/slides-import.spec.ts).
 converter as a new .pptx`, `a cancelled conversion fails the opening`, `without the
 converter a .ppt says so in the interface language` (`packages/artboard/src/mount.test.ts`),
     and (E2E, with the converter) `a .ppt opens in Slides through the converter`.
+  - **Save as type** (a deck opened from a PowerPoint file, [shell.md](shell.md), Save as
+    type): PowerPoint Presentation (`.pptx`), and, through the office converter, PowerPoint
+    97–2003 Presentation (`.ppt`) and OpenDocument Presentation (`.odp`). The last two
+    are listed only when the converter can write them here (asked once while the editor
+    mounts, at most 5 s); a deck saved as `.ppt` or `.odp` keeps saving in that format.
+    The converter's download and conversion keep the save alive (`onProgress`); without
+    the converter the save fails with the same message as opening. Acceptance: `Save as
+type offers .ppt and .odp only when the converter can write them`, `saving as .ppt
+converts the deck and later saves keep .ppt` (`packages/artboard/src/mount.test.ts`).
   - **Saving.** A `.pptx` edited in Slides saves as `.pptx` **onto the original
     file** (pptx-mapping.md, Saving onto the original): untouched slides and elements
     keep their XML byte for byte, so masters, layouts, theme, charts, SmartArt, media and

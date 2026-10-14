@@ -36,6 +36,7 @@ function context(text?: string): EditorContext {
         fromFile: vi.fn(),
         get: vi.fn(),
         recent: vi.fn(async () => []),
+        forget: vi.fn(async () => {}),
         lastSaveResult: vi.fn(),
       },
       settings: { get: vi.fn(async (_key, fallback) => fallback), set: vi.fn() },
