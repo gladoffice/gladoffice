@@ -131,7 +131,7 @@ export const tableStrings = defineStrings({
     ribbonHorizontalPosition: 'Horizontale Position',
     ribbonVerticalPosition: 'Vertikale Position',
     ribbonDistanceFromText: 'Abstand vom Text',
-    ribbonCellMargins: 'Standardzellenränder',
+    ribbonCellMargins: 'Standardzellinnenabstände',
   },
   es: {
     ribbonTableStyleOptions: 'Opciones de estilo de tabla',
