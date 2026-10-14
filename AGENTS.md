@@ -40,12 +40,16 @@ GladOffice.` after their SPDX line (one short sentence, the same everywhere). A 
 - Several agents may work at once. Give each one its own git worktree and a
   disjoint set of files; merge through commits, not by editing the same tree.
 - **Translations are never written or reviewed by the coordinating model.**
-  Delegate them to Codex `gpt-6.1-sol` at xhigh effort
-  (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`), from Claude
-  Code and Codex alike (owner decision, 2026-10-14). Give the translator the
-  English source, the glossary in `docs/spec/i18n.md` and the placeholder rules.
-  Traditional Chinese is never translated: it is generated from Simplified Chinese
-  (`tools/zh-tw.mjs`, `docs/spec/i18n.md`).
+  Delegate them (owner decisions, 2026-10-14):
+  - the interface (UI dictionaries): a Sonnet 5.5 subagent at high effort
+    (`model: 'sonnet'`, `effort: 'high'`);
+  - template text (`packages/templates/translations/`): Codex `gpt-6.1-sol` at
+    xhigh effort (`codex exec -m gpt-6.1-sol -c model_reasoning_effort=xhigh …`).
+
+  Give the translator the English source, the glossary in `docs/spec/i18n.md` and
+  the placeholder rules. Traditional Chinese is never translated: it is generated
+  from Simplified Chinese (`tools/zh-tw.mjs`, `docs/spec/i18n.md`).
+
 - Coding subagents on Claude Code use Opus 5.5.
 
 ## Commands
