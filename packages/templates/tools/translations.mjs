@@ -326,6 +326,17 @@ export function overflowOf(m, original, fontSize) {
  * text; with `fixSizes`, steps overflowing texts down (PowerPoint's steps, ≥ 70%).
  * Returns { translation, items: [{ key, problem, size? }] } (problems that remain).
  */
+/**
+ * The next size down from `current` for text sized `own`: the first shrink step whose
+ * half-point size is smaller (rounding can keep a small size where it was), none
+ * below 70%.
+ */
+export function smallerSize(own, current) {
+  return SHRINK_STEPS.filter((s) => s >= MIN_SCALE)
+    .map((s) => scaledSize(own, s))
+    .find((size) => size < current)
+}
+
 async function checkTemplate(page, template, translation, lang, { fixSizes, shots, inline }) {
   const sizes = { ...(translation.sizes ?? {}) }
   const byKey = new Map(textElements(template).map((t) => [t.key, t]))
@@ -366,10 +377,9 @@ async function checkTemplate(page, template, translation, lang, { fixSizes, shot
       let stepped = false
       for (const key of over.keys()) {
         const own = byKey.get(key).el.fontSize
-        const scale = (sizes[key] ?? own) / own
-        const next = SHRINK_STEPS.find((s) => s < scale - 0.02 && s >= MIN_SCALE)
+        const next = smallerSize(own, sizes[key] ?? own)
         if (next === undefined) continue
-        sizes[key] = scaledSize(own, next)
+        sizes[key] = next
         stepped = true
       }
       if (!stepped) break

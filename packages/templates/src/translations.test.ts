@@ -40,6 +40,7 @@ import {
   makeJob,
   polish,
   overflowOf,
+  smallerSize,
 } from '../tools/translations.mjs'
 import { TEMPLATE_INDEX, loadTemplate, translationLang } from './index'
 
@@ -380,6 +381,22 @@ describe('the translations tool', () => {
     )
     // an auto-height box that already grew in the source: only growth beyond it counts
     expect(overflowOf({ ...fits, contentH: 80 }, { ...fits, contentH: 79 }, 20)).toBeNull()
+  })
+
+  it('shrinks a size one step at a time and stops at 70%, small sizes too', () => {
+    expect(smallerSize(20, 20)).toBe(18.5)
+    expect(smallerSize(20, 18.5)).toBe(17)
+    expect(smallerSize(20, 14)).toBeUndefined()
+    // half-point rounding keeps 6 × 92.5% at 6: the next step that is smaller is taken
+    expect(smallerSize(6, 6)).toBe(5.5)
+    expect(smallerSize(6, 4.5)).toBeUndefined()
+    const steps = [4]
+    while (steps.length < 10) {
+      const next = smallerSize(4, steps.at(-1)!)
+      if (next === undefined) break
+      steps.push(next)
+    }
+    expect(steps).toEqual([4, 3.5, 3])
   })
 
   it('checks placeholders and the target script', () => {
