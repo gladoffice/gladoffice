@@ -36,6 +36,7 @@ import {
   noteSidecarCrash,
 } from './univer-sync'
 import { installGridGrowth } from './grid-growth'
+import { showToast } from './toast-bus'
 import { installFontLoadRedraw, redrawGrid } from './font-load-redraw'
 import { installMutationFontLoads } from './mutation-fonts'
 import {
@@ -3387,6 +3388,8 @@ export function App({
       }
       setNeedsSave(selected.unsavedNew === true)
       setMessage(t('appOpened', { name: selected.name }))
+      // a CSV larger than a sheet: say what was left out, as Excel does
+      if (selected.truncatedRows || selected.truncatedColumns) showToast(t('appCsvCut'), 'error')
     } catch (error: unknown) {
       setMessage(error instanceof Error ? error.message : t('appOpenFailed'))
       finishOpening()

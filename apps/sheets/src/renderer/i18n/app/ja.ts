@@ -505,6 +505,7 @@ export const ja = {
     '.xlsまたは.odsとして保存するにはドキュメントコンバーターが必要ですが、ここでは利用できません。',
   appOpened: '{name}を開きました — セルの編集は ⌘Sでファイルに保存されます。',
   appOpenFailed: 'ブックを開けません。',
+  appCsvCut: 'ファイルの一部のみを開きました。シートの上限は1,048,576行、16,384列です。',
   appPageSetupNeedsFile: '先にXLSXファイルを開いてください。ページ設定はファイルに保存されます。',
   appPageSetupRecorded: '{note} — ⌘Sで保存します。',
   appOrientationPortrait: '印刷の向き：縦',

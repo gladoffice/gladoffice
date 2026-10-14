@@ -1,0 +1,707 @@
+// SPDX-License-Identifier: Apache-2.0
+//! CSV text straight into a sheet (docs/spec/editors.md, Sheets, Large CSVs).
+//!
+//! The rules mirror the TypeScript text import
+//! (`packages/xlsx-gateway/src/gateway/csv-import.ts`): the `sep=` line, the
+//! delimiter sniffer and its prose guard, the quoting rules and which cells are
+//! numbers. Instead of writing a worksheet part for the engine to parse back, the
+//! parse fills the sheet's cell index directly, and the workbook package that
+//! saving and recalculation read is written from that index in one streaming pass.
+use std::collections::HashMap;
+use std::io::{Cursor, Write};
+use std::sync::Arc;
+
+use zip::{CompressionMethod, ZipArchive, ZipWriter, write::SimpleFileOptions};
+
+use crate::{
+    CHUNK_ROW_COUNT, CellRecord, CellValue, ChunkData, SheetIndex, SidecarError, WorkbookMetadata,
+    WorkbookSessions,
+};
+
+/// Excel's sheet bounds; what lies past them is not opened.
+pub const MAX_CSV_ROWS: usize = 1_048_576;
+pub const MAX_CSV_COLUMNS: usize = 16_384;
+/// The CSV text the engine takes, as UTF-8 (its JavaScript string stays well under
+/// V8's 512 Mi-character limit).
+pub const MAX_CSV_BYTES: usize = 256 * 1024 * 1024;
+/// Cells held in memory; each costs about a hundred bytes in the index (a
+/// 5,000,000-cell CSV grew the engine's memory to 577 MiB).
+pub const MAX_CSV_CELLS: usize = 10_000_000;
+const DELIMITERS: [char; 3] = [',', ';', '\t'];
+const SHARED_STRINGS: &str = "xl/sharedStrings.xml";
+/// The sheet streams into the package in pieces of about this size.
+const WRITE_BUFFER_BYTES: usize = 256 * 1024;
+
+/// A CSV opened as a workbook session.
+pub struct CsvOpen {
+    pub metadata: WorkbookMetadata,
+    /// The workbook package behind the session: what an unedited Save writes.
+    pub bytes: Arc<[u8]>,
+    /// Rows past Excel's last row that held data and were not opened.
+    pub truncated_rows: usize,
+    /// Some row held data past Excel's last column.
+    pub truncated_columns: bool,
+}
+
+impl WorkbookSessions {
+    /// Opens CSV text (UTF-8) as a one-sheet workbook. `skeleton` is the blank
+    /// one-sheet package the page builds (styles, theme, an empty sheet and shared
+    /// strings part); `delimiter` pins the split (a .tsv), else it is resolved as
+    /// the text import does.
+    pub fn open_csv(
+        &mut self,
+        csv: &[u8],
+        skeleton: impl Into<Arc<[u8]>>,
+        name: &str,
+        delimiter: Option<char>,
+        locale: &str,
+        short_date_format: Option<&str>,
+    ) -> Result<CsvOpen, SidecarError> {
+        if csv.len() > MAX_CSV_BYTES {
+            return Err(SidecarError::Workbook(format!(
+                "The CSV file is larger than {} MiB.",
+                MAX_CSV_BYTES / 1024 / 1024
+            )));
+        }
+        let text = std::str::from_utf8(csv)
+            .map_err(|_| SidecarError::InvalidRequest("The CSV text is not UTF-8.".into()))?;
+        let skeleton: Arc<[u8]> = skeleton.into();
+        let mut metadata =
+            self.open_bytes(Arc::clone(&skeleton), name, locale, short_date_format)?;
+        let session_id = metadata.session_id.clone();
+        let filled = self.fill_csv_session(&mut metadata, text, &skeleton, delimiter);
+        match filled {
+            Ok((bytes, truncated_rows, truncated_columns)) => Ok(CsvOpen {
+                metadata,
+                bytes,
+                truncated_rows,
+                truncated_columns,
+            }),
+            Err(error) => {
+                let _ = self.close(&session_id);
+                Err(error)
+            }
+        }
+    }
+
+    fn fill_csv_session(
+        &mut self,
+        metadata: &mut WorkbookMetadata,
+        text: &str,
+        skeleton: &[u8],
+        delimiter: Option<char>,
+    ) -> Result<(Arc<[u8]>, usize, bool), SidecarError> {
+        let session = self
+            .sessions
+            .get_mut(&metadata.session_id)
+            .ok_or_else(|| SidecarError::InvalidRequest("Unknown workbook session.".into()))?;
+        if session.sheets.len() != 1 || metadata.sheets.len() != 1 {
+            return Err(SidecarError::InvalidRequest(
+                "The CSV skeleton must hold exactly one sheet.".into(),
+            ));
+        }
+        let delimiter = delimiter.unwrap_or_else(|| resolve_delimiter(text));
+        let sheet = build_sheet(text, delimiter)?;
+        let (bytes, sheet_xml_bytes) =
+            write_package(skeleton, &session.runtimes[0].worksheet_path, &sheet)?;
+        let bytes: Arc<[u8]> = bytes.into();
+        session.source_bytes = Arc::clone(&bytes);
+        for target in [&mut session.sheets[0], &mut metadata.sheets[0]] {
+            target.row_count = sheet.row_count;
+            target.column_count = sheet.column_count;
+            target.source_xml_bytes = sheet_xml_bytes;
+        }
+        session.runtimes[0].index = sheet.index;
+        Ok((bytes, sheet.truncated_rows, sheet.truncated_columns))
+    }
+}
+
+/// Excel's own hint line: a first line of exactly `sep=<char>` names the delimiter
+/// and is not data. Returns the text after it and the declared delimiter.
+fn split_sep_declaration(text: &str) -> (&str, Option<char>) {
+    let body = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let declared = body
+        .get(..4)
+        .filter(|head| head.eq_ignore_ascii_case("sep="))
+        .and_then(|_| {
+            let mut chars = body[4..].chars();
+            let delimiter = chars
+                .next()
+                .filter(|c| !matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}'))?;
+            let rest = chars.as_str();
+            let rest = rest.strip_prefix('\r').unwrap_or(rest);
+            rest.strip_prefix('\n').map(|after| (after, delimiter))
+        });
+    match declared {
+        Some((after, delimiter)) => (after, Some(delimiter)),
+        None => (text, None),
+    }
+}
+
+/// Counts delimiter occurrences outside quotes over the first 20 lines (of the first
+/// 64 Ki characters) and picks the most frequent; ties favour the comma, then the
+/// semicolon. A `sep=` line wins.
+pub(crate) fn sniff_delimiter(input: &str) -> char {
+    let (text, declared) = split_sep_declaration(input);
+    if let Some(delimiter) = declared {
+        return delimiter;
+    }
+    let end = text
+        .char_indices()
+        .nth(64 * 1024)
+        .map_or(text.len(), |(index, _)| index);
+    let mut counts = [0usize; 3];
+    // Quote state carries across lines: a quoted field may span line breaks.
+    let mut quoted = false;
+    for line in text[..end].split('\n').take(20) {
+        let bytes = line.as_bytes();
+        let mut index = 0;
+        while index < bytes.len() {
+            match bytes[index] {
+                b'"' if quoted && bytes.get(index + 1) == Some(&b'"') => index += 1,
+                b'"' => quoted = !quoted,
+                b',' if !quoted => counts[0] += 1,
+                b';' if !quoted => counts[1] += 1,
+                b'\t' if !quoted => counts[2] += 1,
+                _ => {}
+            }
+            index += 1;
+        }
+    }
+    let mut best = 0;
+    for (index, count) in counts.iter().enumerate() {
+        if *count > counts[best] {
+            best = index;
+        }
+    }
+    DELIMITERS[best]
+}
+
+/// The delimiter for an open: the sniffer, guarded against single-column prose whose
+/// notes hold stray semicolons or tabs (`resolveImportDelimiter`): when the sniffed
+/// delimiter opens a one-field first row, the body rows do not share a width, and a
+/// comma parse stays one column throughout, the text keeps one column.
+pub(crate) fn resolve_delimiter(text: &str) -> char {
+    let (_, declared) = split_sep_declaration(text);
+    if let Some(delimiter) = declared {
+        return delimiter;
+    }
+    let sniffed = sniff_delimiter(text);
+    if sniffed == ',' {
+        return sniffed;
+    }
+    let widths = row_widths(text, sniffed);
+    if widths.first() != Some(&1) || body_rows_agree_on_width(&widths[1..]) {
+        return sniffed;
+    }
+    if row_widths(text, ',').iter().all(|width| *width == 1) {
+        return ',';
+    }
+    sniffed
+}
+
+/// Each row's field count, trailing blank rows dropped, up to Excel's last row.
+fn row_widths(text: &str, delimiter: char) -> Vec<usize> {
+    let mut widths = Vec::new();
+    let mut kept = 0;
+    parse_rows(text, delimiter, |row| {
+        widths.push(row.len());
+        if !row.is_blank() {
+            kept = widths.len();
+        }
+        widths.len() < MAX_CSV_ROWS
+    });
+    widths.truncate(kept);
+    widths
+}
+
+fn body_rows_agree_on_width(widths: &[usize]) -> bool {
+    let mut counts: HashMap<usize, usize> = HashMap::new();
+    for width in widths.iter().filter(|width| **width > 1) {
+        *counts.entry(*width).or_default() += 1;
+    }
+    let dominant = counts.values().copied().max().unwrap_or(0);
+    dominant >= 2 && dominant as f64 >= widths.len() as f64 * 0.6
+}
+
+/// The number a cell holds: plain decimals only (".5", "1." and "-.5" count, as in
+/// Excel); leading zeros ("007") and a "+" sign stay text, and so do integers past
+/// Excel's 15 digits, so codes, phone numbers and long IDs survive the import.
+pub(crate) fn numeric_value(value: &str) -> Option<f64> {
+    let bytes = value.as_bytes();
+    let digits_from = |mut index: usize| {
+        while bytes.get(index).is_some_and(u8::is_ascii_digit) {
+            index += 1;
+        }
+        index
+    };
+    let start = usize::from(bytes.first() == Some(&b'-'));
+    let mut index = digits_from(start);
+    let integer_digits = index - start;
+    let mut fraction_digits = 0;
+    let dot = bytes.get(index) == Some(&b'.');
+    if dot {
+        let end = digits_from(index + 1);
+        fraction_digits = end - index - 1;
+        index = end;
+    }
+    if integer_digits == 0 && fraction_digits == 0 {
+        return None;
+    }
+    if integer_digits > 1 && bytes[start] == b'0' {
+        return None;
+    }
+    let exponent = matches!(bytes.get(index), Some(b'e' | b'E'));
+    if exponent {
+        index += 1;
+        if matches!(bytes.get(index), Some(b'+' | b'-')) {
+            index += 1;
+        }
+        let end = digits_from(index);
+        if end == index {
+            return None;
+        }
+        index = end;
+    }
+    if index != bytes.len() || (!dot && !exponent && integer_digits > 15) {
+        return None;
+    }
+    let number = value.parse::<f64>().ok()?;
+    // `+ 0.0` turns -0 into 0, as JavaScript's Number writes it
+    number.is_finite().then_some(number + 0.0)
+}
+
+#[cfg(test)]
+pub(crate) fn is_numeric_cell(value: &str) -> bool {
+    numeric_value(value).is_some()
+}
+
+#[derive(Clone, Copy)]
+enum Field {
+    /// A slice of the text.
+    Text(usize, usize),
+    /// A quoted field, unescaped into the row's scratch buffer.
+    Scratch(usize, usize),
+}
+
+/// One parsed row; fields borrow the text or the row's scratch buffer.
+pub(crate) struct Row<'a> {
+    text: &'a str,
+    scratch: &'a [u8],
+    fields: &'a [Field],
+}
+
+impl Row<'_> {
+    pub(crate) fn len(&self) -> usize {
+        self.fields.len()
+    }
+
+    pub(crate) fn field(&self, index: usize) -> &str {
+        match self.fields[index] {
+            Field::Text(start, end) => &self.text[start..end],
+            // Only ASCII bytes are dropped or replaced while unescaping, so the
+            // scratch copy stays valid UTF-8.
+            Field::Scratch(start, end) => {
+                std::str::from_utf8(&self.scratch[start..end]).unwrap_or("")
+            }
+        }
+    }
+
+    fn is_blank(&self) -> bool {
+        self.fields.iter().all(|field| match *field {
+            Field::Text(start, end) | Field::Scratch(start, end) => start == end,
+        })
+    }
+}
+
+/// Parses `input` row by row, as `parseCsv` does: the `sep=` line and a byte-order
+/// mark are skipped; a quote opens a quoted field only at the field's start, `""`
+/// inside it is a quote, and its CR or CRLF become LF; outside quotes CR, LF and CRLF
+/// end the row. Trailing blank rows are left to the caller. `on_row` returns false
+/// to stop.
+pub(crate) fn parse_rows(input: &str, delimiter: char, mut on_row: impl FnMut(&Row<'_>) -> bool) {
+    let text = split_sep_declaration(input).0;
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let bytes = text.as_bytes();
+    let mut encoded = [0u8; 4];
+    let delimiter = delimiter.encode_utf8(&mut encoded).as_bytes();
+    let first = delimiter[0];
+    let mut fields: Vec<Field> = Vec::new();
+    let mut scratch: Vec<u8> = Vec::new();
+    // The current field: a slice from `start`, or (once quoted) the scratch
+    // buffer from `scratch_start`.
+    let mut start = 0;
+    let mut scratch_start = 0;
+    let mut in_scratch = false;
+    let mut quoted = false;
+    let mut index = 0;
+    macro_rules! end_field {
+        ($end:expr) => {{
+            fields.push(if in_scratch {
+                Field::Scratch(scratch_start, scratch.len())
+            } else {
+                Field::Text(start, $end)
+            });
+            in_scratch = false;
+        }};
+    }
+    while index < bytes.len() {
+        let byte = bytes[index];
+        if quoted {
+            match byte {
+                b'"' if bytes.get(index + 1) == Some(&b'"') => {
+                    scratch.push(b'"');
+                    index += 1;
+                }
+                b'"' => quoted = false,
+                b'\r' => {
+                    if bytes.get(index + 1) == Some(&b'\n') {
+                        index += 1;
+                    }
+                    scratch.push(b'\n');
+                }
+                _ => scratch.push(byte),
+            }
+            index += 1;
+            continue;
+        }
+        let field_empty = if in_scratch {
+            scratch.len() == scratch_start
+        } else {
+            index == start
+        };
+        if byte == b'"' && field_empty {
+            quoted = true;
+            in_scratch = true;
+            scratch_start = scratch.len();
+            index += 1;
+        } else if byte == first && bytes[index..].starts_with(delimiter) {
+            end_field!(index);
+            index += delimiter.len();
+            start = index;
+        } else if byte == b'\n' || byte == b'\r' {
+            end_field!(index);
+            if byte == b'\r' && bytes.get(index + 1) == Some(&b'\n') {
+                index += 1;
+            }
+            index += 1;
+            start = index;
+            let row = Row {
+                text,
+                scratch: &scratch,
+                fields: &fields,
+            };
+            if !on_row(&row) {
+                return;
+            }
+            fields.clear();
+            scratch.clear();
+        } else {
+            if in_scratch {
+                scratch.push(byte);
+            }
+            index += 1;
+        }
+    }
+    let field_empty = if in_scratch {
+        scratch.len() == scratch_start
+    } else {
+        bytes.len() == start
+    };
+    if !field_empty || !fields.is_empty() {
+        fields.push(if in_scratch {
+            Field::Scratch(scratch_start, scratch.len())
+        } else {
+            Field::Text(start, bytes.len())
+        });
+        on_row(&Row {
+            text,
+            scratch: &scratch,
+            fields: &fields,
+        });
+    }
+}
+
+struct CsvSheet {
+    index: SheetIndex,
+    row_count: usize,
+    column_count: usize,
+    truncated_rows: usize,
+    truncated_columns: bool,
+}
+
+/// The sheet's cell index straight from the text, in chunks as the worksheet
+/// indexer builds them.
+fn build_sheet(text: &str, delimiter: char) -> Result<CsvSheet, SidecarError> {
+    check_cell_count(text, delimiter)?;
+    let mut index = SheetIndex::default();
+    let mut chunk = ChunkData::default();
+    let mut chunk_index = 0;
+    let mut row_index = 0;
+    let mut last_row: Option<usize> = None;
+    let mut last_cell_row = 0;
+    let mut last_data_row: Option<usize> = None;
+    let mut column_count = 1;
+    let mut truncated_columns = false;
+    let flush = |chunk_index: usize, chunk: &mut ChunkData, index: &mut SheetIndex| {
+        if !chunk.cells.is_empty() {
+            chunk.cells.shrink_to_fit();
+            index.chunks.insert(chunk_index, std::mem::take(chunk));
+        }
+    };
+    parse_rows(text, delimiter, |row| {
+        let current = row_index;
+        row_index += 1;
+        if row.is_blank() {
+            return true;
+        }
+        last_data_row = Some(current);
+        if current >= MAX_CSV_ROWS {
+            // read on only to count the rows that do not fit
+            return true;
+        }
+        if current / CHUNK_ROW_COUNT != chunk_index {
+            flush(chunk_index, &mut chunk, &mut index);
+            chunk_index = current / CHUNK_ROW_COUNT;
+        }
+        for column in 0..row.len() {
+            let field = row.field(column);
+            if field.is_empty() {
+                continue;
+            }
+            if column >= MAX_CSV_COLUMNS {
+                truncated_columns = true;
+                break;
+            }
+            column_count = column_count.max(column + 1);
+            last_cell_row = current;
+            chunk.cells.push(CellRecord {
+                row: current,
+                column,
+                value: Some(match numeric_value(field) {
+                    Some(number) => CellValue::Number(number),
+                    None => CellValue::String(field.to_owned()),
+                }),
+                formula: None,
+                array_ref: None,
+                // the default xf, as the worksheet indexer reads an unstyled cell
+                style_index: Some(0),
+                rich: None,
+            });
+        }
+        last_row = Some(current);
+        true
+    });
+    flush(chunk_index, &mut chunk, &mut index);
+    index.indexed_through_row = Some(last_cell_row);
+    index.complete = true;
+    Ok(CsvSheet {
+        index,
+        row_count: last_row.map_or(1, |row| row + 1),
+        column_count,
+        truncated_rows: last_data_row.map_or(0, |row| (row + 1).saturating_sub(MAX_CSV_ROWS)),
+        truncated_columns,
+    })
+}
+
+/// Refuses a CSV of more than `MAX_CSV_CELLS` cells before any is allocated (a
+/// WebAssembly memory never shrinks once grown).
+fn check_cell_count(text: &str, delimiter: char) -> Result<(), SidecarError> {
+    let (mut rows, mut cells) = (0usize, 0usize);
+    parse_rows(text, delimiter, |row| {
+        rows += 1;
+        cells += (0..row.len().min(MAX_CSV_COLUMNS))
+            .filter(|column| !row.field(*column).is_empty())
+            .count();
+        rows < MAX_CSV_ROWS && cells <= MAX_CSV_CELLS
+    });
+    if cells > MAX_CSV_CELLS {
+        return Err(SidecarError::Workbook(format!(
+            "The CSV file has more than {MAX_CSV_CELLS} cells, more than this browser can hold."
+        )));
+    }
+    Ok(())
+}
+
+/// The skeleton package with the sheet written from the index (texts in the shared
+/// strings table, as the TypeScript import writes them) and its shared strings part
+/// replaced. Returns the package and the sheet part's size.
+fn write_package(
+    skeleton: &[u8],
+    sheet_path: &str,
+    sheet: &CsvSheet,
+) -> Result<(Vec<u8>, u64), SidecarError> {
+    let mut source = ZipArchive::new(Cursor::new(skeleton))?;
+    if source.index_for_name(SHARED_STRINGS).is_none()
+        || source.index_for_name(sheet_path).is_none()
+    {
+        return Err(SidecarError::InvalidRequest(
+            "The CSV skeleton lacks its sheet or shared strings part.".into(),
+        ));
+    }
+    let options = SimpleFileOptions::default()
+        .compression_method(CompressionMethod::Deflated)
+        .compression_level(Some(1));
+    let mut writer = ZipWriter::new(Cursor::new(Vec::new()));
+    let mut texts = SharedTexts::default();
+    let mut sheet_bytes = 0;
+    for position in 0..source.len() {
+        let entry = source.by_index_raw(position)?;
+        if entry.name() == SHARED_STRINGS {
+            continue;
+        }
+        if entry.name() == sheet_path {
+            drop(entry);
+            writer.start_file(sheet_path, options)?;
+            sheet_bytes = write_sheet(&mut writer, sheet, &mut texts)?;
+        } else {
+            writer.raw_copy_file(entry)?;
+        }
+    }
+    writer.start_file(SHARED_STRINGS, options)?;
+    write_shared_strings(&mut writer, &texts.order)?;
+    Ok((writer.finish()?.into_inner(), sheet_bytes))
+}
+
+#[derive(Default)]
+struct SharedTexts<'a> {
+    indices: HashMap<&'a str, usize>,
+    order: Vec<&'a str>,
+}
+
+impl<'a> SharedTexts<'a> {
+    fn index_of(&mut self, text: &'a str) -> usize {
+        *self.indices.entry(text).or_insert_with(|| {
+            self.order.push(text);
+            self.order.len() - 1
+        })
+    }
+}
+
+const XML_HEADER: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n";
+const MAIN_NS: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+
+/// Excel's column letters for a 0-based column.
+fn column_letters(column: usize) -> String {
+    let mut letters = Vec::new();
+    let mut remaining = column + 1;
+    while remaining > 0 {
+        remaining -= 1;
+        letters.push(b'A' + (remaining % 26) as u8);
+        remaining /= 26;
+    }
+    letters.reverse();
+    String::from_utf8(letters).unwrap_or_default()
+}
+
+fn write_sheet<'a>(
+    writer: &mut impl Write,
+    sheet: &'a CsvSheet,
+    texts: &mut SharedTexts<'a>,
+) -> Result<u64, SidecarError> {
+    let letters: Vec<String> = (0..sheet.column_count).map(column_letters).collect();
+    let mut out = Vec::with_capacity(WRITE_BUFFER_BYTES * 2);
+    let mut written = 0u64;
+    write!(
+        out,
+        "{XML_HEADER}<worksheet xmlns=\"{MAIN_NS}\"><dimension ref=\"A1:{}{}\"/><sheetData>",
+        letters[sheet.column_count - 1],
+        sheet.row_count
+    )?;
+    let last_chunk = sheet.row_count.saturating_sub(1) / CHUNK_ROW_COUNT;
+    for chunk in (0..=last_chunk).filter_map(|index| sheet.index.chunks.get(&index)) {
+        let mut row_number = String::new();
+        let mut open_row = None;
+        for cell in &chunk.cells {
+            if open_row != Some(cell.row) {
+                if open_row.is_some() {
+                    out.extend_from_slice(b"</row>");
+                }
+                row_number = (cell.row + 1).to_string();
+                write!(out, "<row r=\"{row_number}\">")?;
+                open_row = Some(cell.row);
+            }
+            let reference = &letters[cell.column];
+            match &cell.value {
+                Some(CellValue::Number(number)) => {
+                    write!(out, "<c r=\"{reference}{row_number}\"><v>{number}</v></c>")?
+                }
+                Some(CellValue::String(text)) => write!(
+                    out,
+                    "<c r=\"{reference}{row_number}\" t=\"s\"><v>{}</v></c>",
+                    texts.index_of(text)
+                )?,
+                _ => {}
+            }
+        }
+        if open_row.is_some() {
+            out.extend_from_slice(b"</row>");
+        }
+        if out.len() >= WRITE_BUFFER_BYTES {
+            writer.write_all(&out)?;
+            written += out.len() as u64;
+            out.clear();
+        }
+    }
+    out.extend_from_slice(b"</sheetData></worksheet>");
+    writer.write_all(&out)?;
+    Ok(written + out.len() as u64)
+}
+
+fn write_shared_strings(writer: &mut impl Write, texts: &[&str]) -> Result<(), SidecarError> {
+    let mut out = Vec::with_capacity(WRITE_BUFFER_BYTES * 2);
+    write!(
+        out,
+        "{XML_HEADER}<sst xmlns=\"{MAIN_NS}\" count=\"{0}\" uniqueCount=\"{0}\">",
+        texts.len()
+    )?;
+    for text in texts {
+        out.extend_from_slice(b"<si><t xml:space=\"preserve\">");
+        push_cell_text(&mut out, text);
+        out.extend_from_slice(b"</t></si>");
+        if out.len() >= WRITE_BUFFER_BYTES {
+            writer.write_all(&out)?;
+            out.clear();
+        }
+    }
+    out.extend_from_slice(b"</sst>");
+    writer.write_all(&out)?;
+    Ok(())
+}
+
+/// Cell text as XML character data with the OOXML escapes (`encodeXlsxEscapes`):
+/// characters XML cannot hold become `_xHHHH_`, and a literal `_xHHHH_` keeps its
+/// underscore as `_x005F_`.
+fn push_cell_text(out: &mut Vec<u8>, text: &str) {
+    let bytes = text.as_bytes();
+    for (index, character) in text.char_indices() {
+        match character {
+            '&' => out.extend_from_slice(b"&amp;"),
+            '<' => out.extend_from_slice(b"&lt;"),
+            '>' => out.extend_from_slice(b"&gt;"),
+            '"' => out.extend_from_slice(b"&quot;"),
+            '_' if bytes.len() >= index + 7
+                && bytes[index + 1] == b'x'
+                && bytes[index + 2..index + 6]
+                    .iter()
+                    .all(u8::is_ascii_hexdigit)
+                && bytes[index + 6] == b'_' =>
+            {
+                out.extend_from_slice(b"_x005F_")
+            }
+            '\u{0}'..='\u{8}'
+            | '\u{b}'
+            | '\u{c}'
+            | '\u{e}'..='\u{1f}'
+            | '\r'
+            | '\u{fffe}'
+            | '\u{ffff}' => {
+                let _ = write!(out, "_x{:04X}_", character as u32);
+            }
+            _ => {
+                let mut encoded = [0u8; 4];
+                out.extend_from_slice(character.encode_utf8(&mut encoded).as_bytes());
+            }
+        }
+    }
+}

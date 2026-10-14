@@ -5,6 +5,7 @@ import type {
   BytesEntry,
   CellRange,
   Command,
+  CsvOpenResult,
   RecalcEdit,
   RecalcRead,
   WorkerResponse,
@@ -15,6 +16,7 @@ export type {
   ArchiveEntry,
   BytesEntry,
   CellRange,
+  CsvOpenResult,
   RecalcEdit,
   RecalcRead,
 } from './protocol'
@@ -52,6 +54,30 @@ export class XlsxWorkerClient {
     shortDateFormat?: string,
   ): Promise<T> {
     return this.request('open', [bytes, name, locale, shortDateFormat])
+  }
+  /**
+   * CSV text (UTF-8) opened as a one-sheet workbook on `skeleton`, the blank package
+   * (`blankXlsxBuffer`). `delimiter` pins the split (a .tsv); without it the engine
+   * resolves it as the text import does.
+   */
+  openCsv<T = unknown>(
+    csv: Uint8Array,
+    skeleton: Uint8Array,
+    name: string,
+    options: {
+      delimiter?: string | undefined
+      locale?: string | undefined
+      shortDateFormat?: string | undefined
+    } = {},
+  ): Promise<CsvOpenResult<T>> {
+    return this.request('openCsv', [
+      csv,
+      skeleton,
+      name,
+      options.locale ?? 'en',
+      options.delimiter,
+      options.shortDateFormat,
+    ])
   }
   readRange<T = unknown>(input: {
     sessionId: string

@@ -66,20 +66,23 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
  * the result is a new xlsx copy, so its first save asks where and the original stays as
  * it was: xls and ods the converter only reads, those it cannot run for, and xlsb,
  * through the engine's calamine converter (values, formulas, date formats); csv and tsv
- * through the text import. Anything else opens as it is.
+ * through the engine's text import, which builds the sheet from the text itself
+ * (editors.md, Large CSVs), so the result carries the text and the blank package the
+ * engine builds on. Anything else opens as it is.
  */
 async function importable(
   file: OfficeFile,
   client: XlsxWorkerClient,
   toXlsx: (bytes: Uint8Array, from: ConvertedFormat) => Promise<Uint8Array | null>,
   keeps: (format: ConvertedFormat) => Promise<boolean> = async () => false,
-): Promise<OfficeFile> {
+): Promise<Source> {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
   const stem = file.name.replace(/\.[^.]+$/, '')
   let bytes: Uint8Array | undefined
+  let csv: CsvSource | undefined
   if (isConvertedFormat(extension)) {
     const converted = await toXlsx(file.bytes, extension)
-    if (converted && (await keeps(extension))) return { ...file, bytes: converted }
+    if (converted && (await keeps(extension))) return { file: { ...file, bytes: converted } }
     bytes = converted ?? (await client.convertWorkbook(file.bytes))
   } else if (extension === 'xlsb') bytes = await client.convertWorkbook(file.bytes)
   else if (extension === 'csv' || extension === 'tsv') {
@@ -89,25 +92,46 @@ async function importable(
         .replace(/[\\/?*[\]:]/g, ' ')
         .slice(0, 31)
         .trim() || 'Sheet1'
-    const { csvToXlsxBufferForOpen, decodeCsvBuffer } = await csvImport()
-    const { buffer } = await csvToXlsxBufferForOpen(
-      decodeCsvBuffer(file.bytes),
-      sheet,
-      extension === 'tsv' ? '\t' : undefined,
-    )
-    bytes = new Uint8Array(buffer)
+    const { blankXlsxBuffer, decodeCsvBuffer } = await csvImport()
+    bytes = new Uint8Array(await blankXlsxBuffer(sheet))
+    csv = {
+      text: new TextEncoder().encode(decodeCsvBuffer(file.bytes)),
+      skeleton: bytes,
+      delimiter: extension === 'tsv' ? '\t' : undefined,
+    }
   }
-  if (!bytes) return file
+  if (!bytes) return { file }
   return {
-    id: crypto.randomUUID(),
-    name: `${stem}.xlsx`,
-    bytes,
-    mimeType: MIME,
-    lastModified: Date.now(),
+    file: {
+      id: crypto.randomUUID(),
+      name: `${stem}.xlsx`,
+      bytes,
+      mimeType: MIME,
+      lastModified: Date.now(),
+    },
+    csv,
   }
 }
 
-type Session = { file: OfficeFile; metadata: WorkbookFile; sheetNames: Map<string, string> }
+/** A CSV the engine opens from its text: UTF-8 text, the blank package, a pinned split. */
+interface CsvSource {
+  text: Uint8Array
+  skeleton: Uint8Array
+  delimiter?: string | undefined
+}
+/** What a workbook opens from: its file, or for a CSV the text it is built from. */
+interface Source {
+  file: OfficeFile
+  csv?: CsvSource | undefined
+}
+
+type Session = {
+  file: OfficeFile
+  metadata: WorkbookFile
+  sheetNames: Map<string, string>
+  /** a CSV session reopens from its text: its package's sheet may exceed the part limit */
+  csv?: CsvSource | undefined
+}
 /** The engine's open result plus what the browser knows about the file, checked strictly. */
 export async function workbookMetadata(
   raw: Record<string, unknown>,
@@ -212,13 +236,28 @@ export async function createSheetsBridge(
   let saveReject: ((error: Error) => void) | undefined
   /** A step of the running save finished: the shell's capture timeout restarts. */
   let saveProgress = () => {}
-  const open = async (file: OfficeFile, isNew = false): Promise<Session> => {
-    const raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
+  const open = async ({ file, csv }: Source, isNew = false): Promise<Session> => {
+    let raw: Record<string, unknown>
+    if (csv) {
+      const opened = await client.openCsv<Record<string, unknown>>(
+        csv.text,
+        csv.skeleton,
+        file.name,
+        { delimiter: csv.delimiter },
+      )
+      file = { ...file, bytes: opened.bytes }
+      raw = {
+        ...opened.metadata,
+        ...(opened.truncatedRows > 0 ? { truncatedRows: opened.truncatedRows } : {}),
+        ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
+      }
+    } else raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
     const metadata = await workbookMetadata(raw, file, isNew)
     const session = {
       file,
       metadata,
       sheetNames: new Map(metadata.sheets.map((sheet) => [sheet.id, sheet.name])),
+      csv,
     }
     sessions.set(metadata.sessionId, session)
     return session
@@ -227,16 +266,23 @@ export async function createSheetsBridge(
   try {
     current = await open(
       (context.file && context.file.bytes.byteLength === 0
-        ? { ...context.file, bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()) }
+        ? {
+            file: {
+              ...context.file,
+              bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
+            },
+          }
         : context.file &&
           (await importable(context.file, client, openConverted, async (format) =>
             (await probing).includes(format),
           ))) ?? {
-        id: crypto.randomUUID(),
-        name: 'Untitled spreadsheet.xlsx',
-        bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
-        mimeType: MIME,
-        lastModified: Date.now(),
+        file: {
+          id: crypto.randomUUID(),
+          name: 'Untitled spreadsheet.xlsx',
+          bytes: new Uint8Array(await (await csvImport()).blankXlsxBuffer()),
+          mimeType: MIME,
+          lastModified: Date.now(),
+        },
       },
       !context.file || context.file.bytes.byteLength === 0,
     )
@@ -268,13 +314,13 @@ export async function createSheetsBridge(
     saveProgress()
     serializedFile = { ...sourceSession.file, bytes, lastModified: Date.now() }
     if (!request.reopen) return {}
-    const next = await open(serializedFile)
+    const next = await open({ file: serializedFile })
     snapshotSessions.add(next.metadata.sessionId)
     return { file: next.metadata }
   }
   /** Opens merge sources; when one fails, the others are closed again. */
-  const openSources = async (files: OfficeFile[]): Promise<WorkbookFile[]> => {
-    const results = await Promise.allSettled(files.map((file) => open(file)))
+  const openSources = async (sources: Source[]): Promise<WorkbookFile[]> => {
+    const results = await Promise.allSettled(sources.map((source) => open(source)))
     const failed = results.find((result) => result.status === 'rejected')
     if (!failed)
       return results.map((result) => (result as PromiseFulfilledResult<Session>).value.metadata)
@@ -299,7 +345,9 @@ export async function createSheetsBridge(
     hasQueuedWorkbook: async () => queued,
     selectWorkbooksForMerge: async () =>
       openSources(
-        await context.platform.files.open({ accept: ['.xlsx'], multiple: true, record: false }),
+        (
+          await context.platform.files.open({ accept: ['.xlsx'], multiple: true, record: false })
+        ).map((file) => ({ file })),
       ),
     // Dock attachments arrive as bytes; csv/tsv/xls convert like a normal open.
     openWorkbookFilesForMerge: async (files: { name: string; bytes: Uint8Array }[]) =>
@@ -328,7 +376,10 @@ export async function createSheetsBridge(
       )
       const file = original?.file ?? (await context.platform.files.get(id))
       if (!file) return null
-      const reopened = await open(file, original?.metadata.unsavedNew === true)
+      const reopened = await open(
+        { file, csv: original?.csv },
+        original?.metadata.unsavedNew === true,
+      )
       if (original === current) {
         sessions.delete(current.metadata.sessionId)
         current = reopened

@@ -26,6 +26,7 @@ scope.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
       const instance = await engine()
       const methods = {
         open: 'open',
+        openCsv: 'open_csv',
         readRange: 'read_range',
         readFormulaCells: 'read_formula_cells',
         readMedia: 'read_media',
@@ -46,6 +47,7 @@ scope.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
       const response: WorkerResponse = { id, ok: true, result }
       const transfers: Transferable[] = []
       if (result instanceof Uint8Array) transfers.push(result.buffer)
+      else if (command === 'openCsv') transfers.push((result as { bytes: Uint8Array }).bytes.buffer)
       else if (command === 'readEntries' && Array.isArray(result)) {
         for (const entry of result)
           if (entry.bytes instanceof Uint8Array) transfers.push(entry.bytes.buffer)

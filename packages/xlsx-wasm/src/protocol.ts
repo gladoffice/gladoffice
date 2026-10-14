@@ -28,6 +28,16 @@ export interface ArchiveEntry {
   compressedSize: number
   uncompressedSize: number
 }
+/** A CSV opened as a workbook (`XlsxWorkerClient.openCsv`). */
+export interface CsvOpenResult<T = unknown> {
+  metadata: T
+  /** the workbook package behind the session: what an unedited save writes */
+  bytes: Uint8Array
+  /** rows past Excel's last row that held data and were not opened */
+  truncatedRows: number
+  /** some row held data past Excel's last column */
+  truncatedColumns: boolean
+}
 export interface ArchiveChanges {
   replacements?: readonly BytesEntry[]
   removals?: readonly string[]
@@ -36,6 +46,7 @@ export interface ArchiveChanges {
 export type Command =
   | 'prewarm'
   | 'open'
+  | 'openCsv'
   | 'readRange'
   | 'readFormulaCells'
   | 'readMedia'

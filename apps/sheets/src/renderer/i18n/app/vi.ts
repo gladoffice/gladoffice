@@ -471,6 +471,8 @@ export const vi = {
     'Lưu dưới dạng .xls hoặc .ods cần trình chuyển đổi tài liệu, nhưng trình này không khả dụng ở đây.',
   appOpened: 'Đã mở {name} — các chỉnh sửa ô được lưu lại bằng ⌘S.',
   appOpenFailed: 'Không thể mở sổ làm việc.',
+  appCsvCut:
+    'Chỉ mở được một phần tệp này: mỗi trang tính chứa tối đa 1.048.576 hàng và 16.384 cột.',
   appPageSetupNeedsFile: 'Trước tiên hãy mở tệp XLSX — thiết lập trang sẽ lưu vào tệp.',
   appPageSetupRecorded: '{note} — lưu bằng ⌘S.',
   appOrientationPortrait: 'Hướng giấy: dọc',

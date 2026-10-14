@@ -530,6 +530,8 @@ export const fr = {
     'L’enregistrement au format .xls ou .ods nécessite le convertisseur de documents, qui n’est pas disponible ici.',
   appOpened: '{name} ouvert — les modifications de cellules se réenregistrent avec ⌘S.',
   appOpenFailed: "Impossible d'ouvrir le classeur.",
+  appCsvCut:
+    'Seule une partie de ce fichier a été ouverte : une feuille peut contenir au maximum 1 048 576 lignes et 16 384 colonnes.',
   appPageSetupNeedsFile:
     "Ouvrez d'abord un fichier XLSX — la mise en page est enregistrée dans le fichier.",
   appPageSetupRecorded: '{note} — enregistrez avec ⌘S.',

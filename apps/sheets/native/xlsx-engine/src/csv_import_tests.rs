@@ -1,0 +1,385 @@
+// SPDX-License-Identifier: Apache-2.0
+//! The text import's rules, mirrored from `packages/xlsx-gateway/src/gateway/csv-import.ts`
+//! (the cases of `apps/sheets/tests/csv-import.test.ts`), and the CSV session against
+//! the package it writes.
+use super::*;
+use crate::csv_import::{self, MAX_CSV_COLUMNS, MAX_CSV_ROWS};
+
+/// The rows a parse yields, trailing all-empty rows dropped as the import does.
+fn rows(text: &str, delimiter: char) -> Vec<Vec<String>> {
+    let mut rows = Vec::new();
+    csv_import::parse_rows(text, delimiter, |row| {
+        rows.push(
+            (0..row.len())
+                .map(|i| row.field(i).to_owned())
+                .collect::<Vec<_>>(),
+        );
+        true
+    });
+    while rows
+        .last()
+        .is_some_and(|row: &Vec<String>| row.iter().all(String::is_empty))
+    {
+        rows.pop();
+    }
+    rows
+}
+
+fn strings(rows: &[&[&str]]) -> Vec<Vec<String>> {
+    rows.iter()
+        .map(|row| row.iter().map(|field| (*field).to_owned()).collect())
+        .collect()
+}
+
+#[test]
+fn csv_rows_parse_like_the_text_import() {
+    assert_eq!(
+        rows("a,\"b,1\",\"say \"\"hi\"\"\",c\r\nd,,e,", ','),
+        strings(&[&["a", "b,1", "say \"hi\"", "c"], &["d", "", "e", ""]])
+    );
+    // a newline inside quotes stays, the byte-order mark goes
+    assert_eq!(
+        rows("\u{feff}name,note\nx,\"line1\nline2\"", ','),
+        strings(&[&["name", "note"], &["x", "line1\nline2"]])
+    );
+    // CR and CRLF inside quotes become LF; a lone CR outside ends the row
+    assert_eq!(
+        rows("\"a\r\nb\rc\"\rd", ','),
+        strings(&[&["a\nb\nc"], &["d"]])
+    );
+    assert_eq!(
+        rows("a,b\n1,2\n", ','),
+        strings(&[&["a", "b"], &["1", "2"]])
+    );
+    // a quote opens a quoted field only at its start; text after the closing quote
+    // joins the field
+    assert_eq!(
+        rows("ab\"c,\"d\"e,\"\"", ','),
+        strings(&[&["ab\"c", "de", ""]])
+    );
+    // the sep= line is not data
+    assert_eq!(
+        rows("sep=;\nname;qty\nApple;3\n", ';'),
+        strings(&[&["name", "qty"], &["Apple", "3"]])
+    );
+    // blank lines inside the data stay rows; trailing ones go
+    assert_eq!(rows("a\n\nb\n\n\n", ','), strings(&[&["a"], &[""], &["b"]]));
+    // an unterminated quote keeps what it read
+    assert_eq!(rows("a,\"bc", ','), strings(&[&["a", "bc"]]));
+    // a delimiter that is not ASCII
+    assert_eq!(rows("sep=¦\na¦b¦é\n", '¦'), strings(&[&["a", "b", "é"]]));
+    assert!(rows("\r\n\r\n", ',').is_empty());
+}
+
+#[test]
+fn the_delimiter_resolves_like_the_text_import() {
+    use csv_import::{resolve_delimiter, sniff_delimiter};
+    assert_eq!(sniff_delimiter("sep=;\nname;qty\nApple;3\n"), ';');
+    assert_eq!(sniff_delimiter("\u{feff}sep=\t\na\tb\n"), '\t');
+    assert_eq!(sniff_delimiter("a;b;c\n1;2;3"), ';');
+    assert_eq!(sniff_delimiter("a\tb\tc\n1\t2\t3"), '\t');
+    // quoted delimiters never count, also across lines
+    assert_eq!(sniff_delimiter("a,\"; \"\"; \"\"; \"\"; \"\"\",d"), ',');
+    assert_eq!(sniff_delimiter("a,b\n\"x\ny;z;w;v\",q\n"), ',');
+    // `separator,x` is data, not a declaration
+    assert_eq!(sniff_delimiter("separator,x\n1,2\n"), ',');
+
+    let prose = "sep=;\nnotes\nhello; world\nplain text\n";
+    assert_eq!(resolve_delimiter(prose), ';');
+    assert_eq!(resolve_delimiter(&prose["sep=;\n".len()..]), ',');
+    let notes = "Notes\nhello; world\nfoo; bar; baz\n";
+    assert_eq!(sniff_delimiter(notes), ';');
+    assert_eq!(resolve_delimiter(notes), ',');
+    assert_eq!(resolve_delimiter("a;b;c\n1;2;3"), ';');
+    assert_eq!(resolve_delimiter("a;b\nc"), ';');
+    assert_eq!(resolve_delimiter("Sales 2026\na;b;c\n1;2;3\n4;5;6"), ';');
+    assert_eq!(resolve_delimiter("Report\n\na\tb\n1\t2\n3\t4\n"), '\t');
+    assert_eq!(
+        resolve_delimiter("Notes\nhello; world\nfoo bar\nbaz qux\nx; y"),
+        ','
+    );
+    assert_eq!(resolve_delimiter("Notes\nhello; world; x, y\nfoo;bar"), ';');
+}
+
+#[test]
+fn numeric_cells_follow_the_text_import_rule() {
+    use csv_import::is_numeric_cell;
+    for value in [
+        "0",
+        "42",
+        "-3.5",
+        "1e3",
+        "0.5",
+        ".5",
+        "1.",
+        "-.5",
+        "2E-3",
+        "123456789012345",
+        "0.3333333333333333",
+        "0.30000000000000004",
+    ] {
+        assert!(is_numeric_cell(value), "{value}");
+    }
+    for value in [
+        "007",
+        "2025-06-01",
+        "1,234",
+        "+86",
+        "",
+        " 5",
+        "-",
+        ".",
+        "1e",
+        "1e+",
+        "--1",
+        "1234567890123456",
+        "-1234567890123456",
+        "12345678901234567890",
+        "1e999",
+        "١٢",
+    ] {
+        assert!(!is_numeric_cell(value), "{value}");
+    }
+}
+
+/// The blank one-sheet package the page passes (`blankXlsxBuffer`), without its theme.
+fn skeleton() -> Vec<u8> {
+    use std::io::Write;
+    let main = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+    let rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    let package_rel = "http://schemas.openxmlformats.org/package/2006/relationships";
+    let ct = "application/vnd.openxmlformats-officedocument";
+    let parts = [
+        (
+            "[Content_Types].xml",
+            format!(
+                r#"<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="{ct}.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="{ct}.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="{ct}.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="{ct}.spreadsheetml.sharedStrings+xml"/></Types>"#
+            ),
+        ),
+        (
+            "_rels/.rels",
+            format!(
+                r#"<Relationships xmlns="{package_rel}"><Relationship Id="rId1" Type="{rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>"#
+            ),
+        ),
+        (
+            "xl/workbook.xml",
+            format!(
+                r#"<workbook xmlns="{main}" xmlns:r="{rel}"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>"#
+            ),
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            format!(
+                r#"<Relationships xmlns="{package_rel}"><Relationship Id="rId1" Type="{rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId3" Type="{rel}/styles" Target="styles.xml"/><Relationship Id="rId4" Type="{rel}/sharedStrings" Target="sharedStrings.xml"/></Relationships>"#
+            ),
+        ),
+        (
+            "xl/styles.xml",
+            format!(
+                r#"<styleSheet xmlns="{main}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#
+            ),
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            format!(
+                r#"<worksheet xmlns="{main}"><dimension ref="A1:A1"/><sheetData></sheetData></worksheet>"#
+            ),
+        ),
+        (
+            "xl/sharedStrings.xml",
+            format!(r#"<sst xmlns="{main}" count="0" uniqueCount="0"></sst>"#),
+        ),
+    ];
+    let mut writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+    for (name, xml) in parts {
+        writer
+            .start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        writer.write_all(xml.as_bytes()).unwrap();
+    }
+    writer.finish().unwrap().into_inner()
+}
+
+fn read_all(sessions: &mut WorkbookSessions, session: &str, sheet: &SheetMetadata) -> String {
+    let range = CellRange {
+        start_row: 0,
+        end_row: sheet.row_count.saturating_sub(1),
+        start_column: 0,
+        end_column: sheet.column_count.saturating_sub(1),
+    };
+    let result = sessions.read_range(session, &sheet.id, &range).unwrap();
+    serde_json::to_string(&serde_json::json!({
+        "cells": result.cells,
+        "rows": result.rows,
+        "indexedThroughRow": result.indexed_through_row,
+        "complete": result.indexing_complete,
+    }))
+    .unwrap()
+}
+
+#[test]
+fn a_csv_session_reads_like_its_own_package() {
+    let csv = "Item,Qty,Note\n\"A, large\",007,\"two\nlines\"\nB,42,_x0041_ \u{1}\r\n\n,-0,1e3\nC,.5,=SUM(B2:B3)\n,,\n";
+    let mut sessions = WorkbookSessions::new();
+    let opened = sessions
+        .open_csv(csv.as_bytes(), skeleton(), "data.xlsx", None, "en", None)
+        .unwrap();
+    assert_eq!(
+        (opened.truncated_rows, opened.truncated_columns),
+        (0, false)
+    );
+    let sheet = &opened.metadata.sheets[0];
+    assert_eq!(
+        (sheet.name.as_str(), sheet.row_count, sheet.column_count),
+        ("Data", 6, 3)
+    );
+    let direct = read_all(&mut sessions, &opened.metadata.session_id, sheet);
+
+    // the package the session saves holds the same sheet
+    let (package, name) = sessions.source(&opened.metadata.session_id).unwrap();
+    assert_eq!(package, &*opened.bytes);
+    assert_eq!(name, "data.xlsx");
+    let reopened = sessions
+        .open_bytes(opened.bytes.to_vec(), "data.xlsx", "en", None)
+        .unwrap();
+    let parsed_sheet = &reopened.metadata_sheet();
+    assert_eq!(
+        (
+            parsed_sheet.row_count,
+            parsed_sheet.column_count,
+            parsed_sheet.source_xml_bytes
+        ),
+        (sheet.row_count, sheet.column_count, sheet.source_xml_bytes)
+    );
+    let parsed = read_all(&mut sessions, &reopened.session_id, parsed_sheet);
+    assert_eq!(direct, parsed);
+    // the cells themselves: text stays text, numbers are numbers
+    assert!(direct.contains(r#""value":"007""#), "{direct}");
+    assert!(
+        direct.contains(r#""value":42.0"#) || direct.contains(r#""value":42"#),
+        "{direct}"
+    );
+    assert!(direct.contains(r#""value":"=SUM(B2:B3)""#), "{direct}");
+    assert!(direct.contains(r#""value":"_x0041_ \u0001""#), "{direct}");
+
+    // an empty CSV opens as an empty sheet
+    let empty = sessions
+        .open_csv(b"\r\n\r\n", skeleton(), "empty.xlsx", None, "en", None)
+        .unwrap();
+    let sheet = &empty.metadata.sheets[0];
+    assert_eq!((sheet.row_count, sheet.column_count), (1, 1));
+    let reopened = sessions
+        .open_bytes(empty.bytes.to_vec(), "empty.xlsx", "en", None)
+        .unwrap();
+    assert_eq!(
+        read_all(&mut sessions, &empty.metadata.session_id, sheet),
+        read_all(
+            &mut sessions,
+            &reopened.session_id,
+            reopened.metadata_sheet()
+        )
+    );
+
+    // a pinned tab keeps comma-heavy fields whole
+    let tsv = "Entry\tGene names\nP38398\tBRCA1, RNF3, c.1125dupT\n";
+    let pinned = sessions
+        .open_csv(
+            tsv.as_bytes(),
+            skeleton(),
+            "genes.xlsx",
+            Some('\t'),
+            "en",
+            None,
+        )
+        .unwrap();
+    assert_eq!(pinned.metadata.sheets[0].column_count, 2);
+}
+
+#[test]
+fn rows_and_columns_past_excels_limits_are_cut_and_counted() {
+    let mut csv = String::with_capacity((MAX_CSV_ROWS + 3) * 4);
+    for row in 0..MAX_CSV_ROWS + 3 {
+        csv.push_str(&format!("{}\n", row % 10));
+    }
+    csv.push_str("\n\n");
+    let mut sessions = WorkbookSessions::new();
+    let opened = sessions
+        .open_csv(csv.as_bytes(), skeleton(), "long.xlsx", None, "en", None)
+        .unwrap();
+    assert_eq!(
+        (opened.truncated_rows, opened.truncated_columns),
+        (3, false)
+    );
+    let sheet = &opened.metadata.sheets[0];
+    assert_eq!(sheet.row_count, MAX_CSV_ROWS);
+    let last = sessions
+        .read_range(
+            &opened.metadata.session_id,
+            &sheet.id,
+            &CellRange {
+                start_row: MAX_CSV_ROWS - 1,
+                end_row: MAX_CSV_ROWS - 1,
+                start_column: 0,
+                end_column: 0,
+            },
+        )
+        .unwrap();
+    assert_eq!(last.cells.len(), 1);
+    assert!(
+        matches!(last.cells[0].value, Some(CellValue::Number(n)) if n == ((MAX_CSV_ROWS - 1) % 10) as f64)
+    );
+
+    let wide = format!("{}x\n1\n", ",".repeat(MAX_CSV_COLUMNS));
+    let opened = sessions
+        .open_csv(wide.as_bytes(), skeleton(), "wide.xlsx", None, "en", None)
+        .unwrap();
+    assert_eq!((opened.truncated_rows, opened.truncated_columns), (0, true));
+    assert_eq!(opened.metadata.sheets[0].column_count, 1);
+    // empty fields past the last column cut nothing
+    let padded = format!("a{}\n", ",".repeat(MAX_CSV_COLUMNS + 5));
+    let opened = sessions
+        .open_csv(
+            padded.as_bytes(),
+            skeleton(),
+            "padded.xlsx",
+            None,
+            "en",
+            None,
+        )
+        .unwrap();
+    assert!(!opened.truncated_columns);
+}
+
+#[test]
+fn csv_input_is_utf8_within_the_limits() {
+    let mut sessions = WorkbookSessions::new();
+    assert!(
+        sessions
+            .open_csv(
+                &[0xff, 0xfe, 0x00],
+                skeleton(),
+                "bad.xlsx",
+                None,
+                "en",
+                None
+            )
+            .is_err()
+    );
+    // more cells than the browser can hold: refused before they are read in
+    let row = format!("{}\n", "1,".repeat(10_000));
+    let csv = row.repeat(csv_import::MAX_CSV_CELLS / 10_000 + 1);
+    let refused = sessions
+        .open_csv(csv.as_bytes(), skeleton(), "many.xlsx", None, "en", None)
+        .err()
+        .map(|error| error.to_string());
+    assert!(refused.is_some_and(|message| message.contains("cells")));
+    // a refused CSV leaves no session behind
+    assert!(sessions.sessions.is_empty());
+}
+
+impl WorkbookMetadata {
+    fn metadata_sheet(&self) -> &SheetMetadata {
+        &self.sheets[0]
+    }
+}

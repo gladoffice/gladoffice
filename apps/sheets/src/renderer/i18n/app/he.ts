@@ -438,6 +438,7 @@ export const he = {
   appSheetsConverterUnavailable: 'שמירה בפורמט .xls או .ods דורשת את ממיר המסמכים, שאינו זמין כאן.',
   appOpened: '{name} נפתח — עריכות תאים נשמרות חזרה עם ⌘S.',
   appOpenFailed: 'לא ניתן לפתוח את חוברת העבודה.',
+  appCsvCut: 'רק חלק מהקובץ נפתח: גיליון יכול להכיל לכל היותר 1,048,576 שורות ו-16,384 עמודות.',
   appPageSetupNeedsFile: 'פתח תחילה קובץ XLSX — הגדרת העמוד נשמרת לקובץ.',
   appPageSetupRecorded: '{note} — שמור עם ⌘S.',
   appOrientationPortrait: 'כיוון הדפסה: לאורך',

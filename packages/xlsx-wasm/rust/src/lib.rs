@@ -57,6 +57,48 @@ impl XlsxEngine {
             .map_err(error)?;
         to_js(&metadata)
     }
+    /// A CSV (as UTF-8 text) opened as a one-sheet workbook built on `skeleton`, the
+    /// blank package the page makes: `{ metadata, bytes, truncatedRows,
+    /// truncatedColumns }`, where `bytes` is the workbook package behind the session.
+    pub fn open_csv(
+        &mut self,
+        csv: &[u8],
+        skeleton: &[u8],
+        name: &str,
+        locale: &str,
+        delimiter: Option<String>,
+        short_date_format: Option<String>,
+    ) -> Result<JsValue, JsValue> {
+        let opened = self
+            .sessions
+            .open_csv(
+                csv,
+                Arc::<[u8]>::from(skeleton),
+                name,
+                delimiter.and_then(|text| text.chars().next()),
+                locale,
+                short_date_format.as_deref(),
+            )
+            .map_err(error)?;
+        let result = js_sys::Object::new();
+        js_sys::Reflect::set(&result, &"metadata".into(), &to_js(&opened.metadata)?)?;
+        js_sys::Reflect::set(
+            &result,
+            &"bytes".into(),
+            &js_sys::Uint8Array::from(&*opened.bytes),
+        )?;
+        js_sys::Reflect::set(
+            &result,
+            &"truncatedRows".into(),
+            &(opened.truncated_rows as f64).into(),
+        )?;
+        js_sys::Reflect::set(
+            &result,
+            &"truncatedColumns".into(),
+            &opened.truncated_columns.into(),
+        )?;
+        Ok(result.into())
+    }
     pub fn read_range(
         &mut self,
         session_id: &str,

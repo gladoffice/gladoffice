@@ -14,7 +14,7 @@ import { Worker as NodeWorker } from 'node:worker_threads'
 import { describe, expect, it } from 'vitest'
 import { unzipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { csvToXlsxBufferForOpen, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
   workbookFileSchema,
   workbookRangeResultSchema,
@@ -214,12 +214,15 @@ async function roundTrip(client: XlsxWorkerClient, file: string): Promise<Outcom
         .replace(/[\\/?*[\]:]/g, ' ')
         .slice(0, 31)
         .trim() || 'Sheet1'
-    const { buffer } = await csvToXlsxBufferForOpen(
-      decodeCsvBuffer(raw),
-      sheet,
-      ext === 'tsv' ? '\t' : undefined,
+    // as the bridge opens it: the engine builds the sheet and its package from the text
+    const opened = await client.openCsv<{ sessionId: string }>(
+      new TextEncoder().encode(decodeCsvBuffer(raw)),
+      new Uint8Array(await blankXlsxBuffer(sheet)),
+      'book.xlsx',
+      { delimiter: ext === 'tsv' ? '\t' : undefined },
     )
-    bytes = new Uint8Array(buffer)
+    await client.close(opened.metadata.sessionId)
+    bytes = opened.bytes
   }
   const meta = await openMeta(client, bytes, 'book.xlsx')
   const before = await snapshot(client, meta)

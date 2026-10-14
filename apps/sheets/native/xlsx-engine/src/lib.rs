@@ -14,6 +14,7 @@ use zip::ZipArchive;
 pub mod archive;
 pub mod browser;
 pub mod convert;
+pub mod csv_import;
 mod import_guard;
 pub mod recalc;
 mod richdata;
@@ -24,6 +25,8 @@ mod visuals;
 #[cfg(test)]
 mod browser_tests;
 mod cell_images;
+#[cfg(test)]
+mod csv_import_tests;
 mod refs;
 mod sparklines;
 mod table_styles;

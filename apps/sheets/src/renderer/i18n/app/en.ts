@@ -465,6 +465,8 @@ export const en = {
     'Saving as .xls or .ods needs the office converter, which is not available here.',
   appOpened: 'Opened {name} — cell edits save back with ⌘S.',
   appOpenFailed: 'Unable to open the workbook.',
+  appCsvCut:
+    'Only part of this file was opened: a sheet holds at most 1,048,576 rows and 16,384 columns.',
   appPageSetupNeedsFile: 'Open an XLSX file first — page setup saves into the file.',
   appPageSetupRecorded: '{note} — save with ⌘S.',
   appOrientationPortrait: 'Orientation: portrait',

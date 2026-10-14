@@ -463,8 +463,44 @@ edit`. The styled fixtures
     `apps/sheets/tests/corpus-findings.test.ts`:
     - The text import writes text cells to a shared strings table, not as inline
       strings, so a CSV of a few hundred thousand rows (about 10 MB) stays under the
-      engine's 64 MiB part limit. Larger files still exceed it and say so. Acceptance:
-      `a 9 MB CSV opens in Sheets`.
+      engine's 64 MiB part limit. Acceptance: `a 9 MB CSV opens in Sheets`.
+    - Large CSVs (2026-10-15). Converting a CSV into a one-sheet xlsx on the page made
+      a worksheet part about four times the CSV, so from about 15 MB a CSV broke the
+      64 MiB part limit (a 43 MB, 1,000,000-row CSV made 181 MB of sheet XML and took
+      13 s to convert). The engine now builds a CSV's sheet itself (`openCsv`, Rust
+      `csv_import.rs`): the page decodes the bytes as before (byte-order mark, UTF-16,
+      UTF-8, then the legacy charsets Excel writes, scored on the first MiB and the
+      winner decoding the whole file) and hands the engine the text as UTF-8 with the
+      blank one-sheet package (`blankXlsxBuffer`). The engine resolves the delimiter by
+      the same rules as the TypeScript import (a `sep=` line, the sniffer over the first
+      20 lines, the single-column prose guard; a `.tsv` pins the tab), parses the text
+      into the sheet's cell index (cells that look like plain numbers by
+      `isNumericCell`'s rule are numbers, everything else text) and writes the
+      workbook package that saving and recalculation use: the blank package with the
+      sheet streamed into it, texts in the shared strings table. No worksheet XML is
+      parsed, so the part limit does not apply to opening a CSV. A sheet holds
+      1,048,576 rows and 16,384 columns, as in Excel: rows and columns past them are not
+      opened, and the editor says so when it opens (Excel warns the same way). Memory
+      is bounded by the text (at most 256 MiB as UTF-8) and the cells (at most
+      10,000,000, about a hundred bytes each in the index; refused before any is read
+      in). Measured in Node: the 45 MB, 1,000,000-row CSV opens in 3–8 s with 577 MiB of
+      engine memory; the owner's 211 MB, 3.2-million-row city table opens its first
+      1,048,576 rows in 5 s (900 MiB). In Chromium the 45 MB file shows its first cell
+      6.7–8.2 s after it is chosen. A package whose sheet XML is larger than 64 MiB is
+      saved only unedited, as the engine wrote it: the sheet is read-only for the AI as
+      any such sheet is (its `sourceXmlBytes`), and a save with edits fails at the
+      archive's part limit, as does reopening the saved xlsx (TODO.md). Acceptance
+      (Rust): `csv_rows_parse_like_the_text_import`,
+      `the_delimiter_resolves_like_the_text_import`,
+      `numeric_cells_follow_the_text_import_rule`,
+      `a_csv_session_reads_like_its_own_package`,
+      `rows_and_columns_past_excels_limits_are_cut_and_counted`,
+      `csv_input_is_utf8_within_the_limits`; (unit) `a 40 MB CSV opens in Sheets`
+      (`corpus-findings.test.ts`), `csv and tsv open through the engine text import and
+reopen from their text` (`web-bridge.test.ts`), `picks the charset from the first
+MiB and decodes the whole file with it` (`csv-import.test.ts`); (E2E,
+      `sheets-formats.spec.ts`) `a 40 MB CSV opens in Sheets within its time budget`
+      (25 s), `a CSV longer than a sheet opens its first 1,048,576 rows and says so`.
     - The converter opens a file with calamine's reader for the format its content
       shows (an OLE2 compound file is xls; a zip with `xl/workbook.bin` is xlsb, with
       `xl/workbook.xml` xlsx, with `content.xml` or an ODF spreadsheet `mimetype` ods),

@@ -13,6 +13,7 @@ const wasm = new URL(
 let engine
 const methods = {
   open: 'open',
+  openCsv: 'open_csv',
   readRange: 'read_range',
   readFormulaCells: 'read_formula_cells',
   readMedia: 'read_media',

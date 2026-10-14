@@ -5,9 +5,14 @@
 import { Worker as NodeWorker } from 'node:worker_threads'
 import { afterAll, describe, expect, it } from 'vitest'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
-import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
-import { csvToXlsxBufferForOpen } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import { MAX_ENTRY_BYTES, XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import {
+  blankXlsxBuffer,
+  csvToXlsxBufferForOpen,
+  decodeCsvBuffer,
+} from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import { workbookFileSchema, type WorkbookFile } from '../src/shared/desktop-api'
+import { workbookMetadata } from '../src/web/bridge'
 import { save, saveRequest } from './helpers/browser-save'
 
 function nodeWorker(): Worker {
@@ -58,6 +63,52 @@ describe('workbook corpus findings', () => {
       'CHN',
       'China',
     ])
+    await client.close(meta.sessionId)
+  })
+
+  // From about 15 MB the converted sheet still broke the 64 MiB part limit (a 43 MB,
+  // 1,000,000-row CSV made 181 MB of sheet XML). The engine now builds the sheet from the
+  // text itself, as the bridge opens a CSV (editors.md, Large CSVs).
+  it('a 40 MB CSV opens in Sheets', { timeout: 180_000 }, async () => {
+    const rows = 1_000_000
+    const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
+    const lines: string[] = []
+    for (let i = 0; i < rows; i++)
+      lines.push(`"${16777216 + i * 256}","${16777471 + i * 256}","${countries[i % 3]}"`)
+    const bytes = new TextEncoder().encode(lines.join('\r\n'))
+    lines.length = 0
+    expect(bytes.length).toBeGreaterThan(40_000_000)
+    const started = performance.now()
+    const opened = await client.openCsv<Record<string, unknown>>(
+      new TextEncoder().encode(decodeCsvBuffer(bytes)),
+      new Uint8Array(await blankXlsxBuffer('ip-to-country')),
+      'ip-to-country.xlsx',
+    )
+    const elapsed = performance.now() - started
+    // the bridge's own check of the engine's result
+    const meta: WorkbookFile = await workbookMetadata(opened.metadata, {
+      id: 'ip',
+      name: 'ip-to-country.xlsx',
+      bytes: opened.bytes,
+    })
+    const sheet = meta.sheets[0]!
+    expect([sheet.name, sheet.rowCount, sheet.columnCount]).toEqual(['ip-to-country', rows, 5])
+    expect([opened.truncatedRows, opened.truncatedColumns]).toEqual([0, false])
+    // past the part limit: read-only for the AI, saved only as the engine wrote it
+    expect(sheet.sourceXmlBytes).toBeGreaterThan(MAX_ENTRY_BYTES)
+    const last = await client.readRange<{ cells: Array<{ value: unknown }> }>({
+      sessionId: meta.sessionId,
+      sheetId: sheet.id,
+      range: { startRow: rows - 1, endRow: rows - 1, startColumn: 0, endColumn: 4 },
+    })
+    expect(last.cells.map((cell) => cell.value)).toEqual([
+      16777216 + (rows - 1) * 256,
+      16777471 + (rows - 1) * 256,
+      'AU',
+      'AUS',
+      'Australia',
+    ])
+    console.info(`a ${(bytes.length / 1e6).toFixed(0)} MB CSV opened in ${elapsed.toFixed(0)} ms`)
     await client.close(meta.sessionId)
   })
 
