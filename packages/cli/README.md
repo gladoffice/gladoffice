@@ -60,6 +60,9 @@ gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --
 gladoffice design read launch.gladoffice [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
 gladoffice design apply launch.gladoffice --ops ops.json [--dry-run] [--out copy.gladoffice]
 gladoffice design check launch.gladoffice --json                   # the template validator CI runs
+gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
+gladoffice design apply-template deck.gladoffice --template <id> [--sample-content]   # a deck keeps its content
+gladoffice design write deck.gladoffice --content slides.json [--template <id>]       # slides by role, laid out with a template
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
@@ -166,7 +169,9 @@ cell lists, specs and Markdown are passed inline. The `ops`, `cells` and
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
 `…/slides`, `…/design`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
-(`src/mcp/deck.ts`).
+(`src/mcp/deck.ts`). `template_search`, `apply_template` and `write_content`
+are the template tools: write a presentation as content by role and lay it out
+with a template from the catalogue (`docs/spec/ai.md`).
 
 `gladoffice mcp --http <port> [--host <addr>] [--token <secret>]` serves the same
 tools over Streamable HTTP for clients on other machines: `PUT /files/<name>`

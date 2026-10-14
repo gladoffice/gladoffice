@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentSurface, Reply } from '@gladoffice/platform'
-import type { createArtboardAgentSurface } from './surface'
+import type { ArtboardSurfaceOptions, createArtboardAgentSurface } from './surface'
 
 type Surface = ReturnType<typeof createArtboardAgentSurface>
 type Method = keyof AgentSurface
@@ -9,14 +9,16 @@ type Method = keyof AgentSurface
  * The agent surface, loaded on first use (docs/spec/agent-editors.md): its tools,
  * validator and font manifest stay out of the editor's first chunk.
  */
-export function createLazyArtboardAgentSurface(): AgentSurface & { dispose(): void } {
+export function createLazyArtboardAgentSurface(
+  options: ArtboardSurfaceOptions = {},
+): AgentSurface & { dispose(): void } {
   let disposed = false
   let loading: Promise<Surface> | undefined
   const closed = { ok: false, code: 'disposed', message: 'The editor was closed.' } as const
   const load = () =>
     (loading ??= import('./surface').then(
       ({ createArtboardAgentSurface }) => {
-        const surface = createArtboardAgentSurface()
+        const surface = createArtboardAgentSurface(options)
         if (disposed) surface.dispose()
         return surface
       },

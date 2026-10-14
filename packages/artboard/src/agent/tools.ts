@@ -2,7 +2,9 @@
 import type { AgentToolCapability, AgentToolDef } from '@gladoffice/platform'
 import { schemaOpsArray } from '@gladoffice/platform/op-catalog'
 import { DESIGN_ELEMENT_FIELDS, designOpCatalogBody } from './design-ops'
+import { WRITE_CONTENT_INPUT } from './content'
 import { GENERATED_DESIGN_SCHEMA } from './generate'
+import { TEMPLATE_SEARCH_INPUT } from './templates'
 
 /**
  * The artboard agent's tools (docs/spec/agent-editors.md). `design_read`,
@@ -19,10 +21,22 @@ function tool(
   return { name, description, inputSchema }
 }
 
-let cache: { common: AgentToolCapability[]; slides: AgentToolCapability[] } | undefined
+interface ArtboardTools {
+  common: AgentToolCapability[]
+  slides: AgentToolCapability[]
+  /** with a template library */
+  templates: AgentToolCapability[]
+  /** with a template library, for presentations */
+  deckTemplates: AgentToolCapability[]
+}
 
-/** Tools for every design (`common`) and, for presentations, the slide tools. */
-export function artboardTools(): { common: AgentToolCapability[]; slides: AgentToolCapability[] } {
+let cache: ArtboardTools | undefined
+
+/**
+ * Tools for every design (`common`), for presentations (`slides`) and, with a template
+ * library, the template tools (docs/spec/ai.md, Content first and template tools).
+ */
+export function artboardTools(): ArtboardTools {
   if (cache) return cache
   const opsSchema = {
     ...schemaOpsArray(designOpCatalogBody()),
@@ -113,6 +127,44 @@ export function artboardTools(): { common: AgentToolCapability[]; slides: AgentT
       effect: 'edit',
     },
   ]
-  cache = { common, slides }
+  const templates: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'template_search',
+        'Search the GladOffice template catalogue (any language): ids with name, category, size, page count, description and tags, the first hits with their page roles, and the recommended hit. category or kind (deck, design, site, app) narrows it.',
+        TEMPLATE_SEARCH_INPUT,
+      ),
+      effect: 'read',
+    },
+    {
+      tool: tool(
+        'apply_template',
+        'Apply a template from template_search. A presentation with content keeps it: every slide is redesigned with the template, its text in the template slots of its role (what has no slot goes to the notes). sampleContent: true, or an empty document, takes the template whole with its sample text. One undo step.',
+        {
+          type: 'object',
+          properties: {
+            id: { type: 'string', description: 'a template id from template_search' },
+            sampleContent: {
+              type: 'boolean',
+              description: "take the template's pages with their sample content",
+            },
+          },
+          required: ['id'],
+        },
+      ),
+      effect: 'edit',
+    },
+  ]
+  const deckTemplates: AgentToolCapability[] = [
+    {
+      tool: tool(
+        'write_content',
+        'Write the whole presentation as content by role, never layout: one entry per slide (an outline first: title slide, sections, content, stats, team, closing), each with its role and its title, subtitle, body, bullets, quote, stats, items or people. GladOffice lays the slides out with template (an id from template_search), else the open deck’s design when it has one, else a template it picks for topic. Replaces every slide; one undo step.',
+        WRITE_CONTENT_INPUT,
+      ),
+      effect: 'edit',
+    },
+  ]
+  cache = { common, slides, templates, deckTemplates }
   return cache
 }

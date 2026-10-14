@@ -73,6 +73,7 @@ const INTEGER_OPTIONS = new Set([
   'pad',
   'tile',
   'block',
+  'limit',
 ])
 const NUMBER_OPTIONS = new Set(['scale'])
 
@@ -457,6 +458,73 @@ export const TOOLS: ToolSpec[] = [
       'name',
       { key: 'kind', choices: ['design', 'deck', 'site', 'app'] },
       { key: 'out', description: 'output .gladoffice path (required)', required: true },
+      'force',
+    ],
+  },
+  {
+    name: 'template_search',
+    command: 'design',
+    verb: 'search',
+    readOnly: true,
+    description:
+      'Search the GladOffice template catalogue (repository checkout; any language): ids with name, category, size, pages, tags; the first hits with their page roles.',
+    positionals: [
+      {
+        key: 'query',
+        description: 'a topic, style or kind of document, in any language',
+        optional: true,
+      },
+    ],
+    options: [
+      'category',
+      {
+        key: 'kind',
+        choices: ['deck', 'design', 'site', 'app'],
+        description: 'deck, design, site or app',
+      },
+      'limit',
+    ],
+  },
+  {
+    name: 'apply_template',
+    command: 'design',
+    verb: 'apply-template',
+    description:
+      'Apply a library template to a .gladoffice design. A presentation with content keeps it, each text in a template slot of its role (no slot: the notes). sampleContent, or an empty design, takes the template whole.',
+    positionals: [{ key: 'file', description: 'path of the .gladoffice' }],
+    options: [
+      {
+        key: 'id',
+        option: 'template',
+        description: 'a template id from template_search (or a template .json path)',
+        required: true,
+      },
+      { key: 'sampleContent', option: 'sample-content' },
+      'out',
+      'force',
+    ],
+  },
+  {
+    name: 'write_content',
+    command: 'design',
+    verb: 'write',
+    description:
+      "Write a whole presentation as content by role, never layout: one entry per slide (outline first) with its role and its title, body, bullets, stats, items or people. Laid out with template (from template_search), else the file's own design. Replaces every slide.",
+    positionals: [{ key: 'file', description: 'path of the .gladoffice presentation' }],
+    options: [
+      {
+        key: 'pages',
+        option: 'content',
+        kind: OPS_JSON,
+        typed: 'content-pages',
+        description: 'the slides, in order',
+        required: true,
+      },
+      {
+        key: 'template',
+        description: 'a template id from template_search (or a template .json path)',
+      },
+      'out',
       'force',
     ],
   },

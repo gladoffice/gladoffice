@@ -47,7 +47,10 @@ editor yet" state disappears for these editors because the handle now has a surf
   act on the mounted document and its captured selection instead. MCP-only:
   `design_create` (writes a new file). In-app only, because they need the live
   editor or are generation tools: `write_design`, `restyle_design`, `add_slide`,
-  `set_slide_notes`.
+  `set_slide_notes`. The template tools `template_search`, `apply_template` and
+  `write_content` ([ai.md](ai.md), Content first and template tools) are in both
+  with the same input; the MCP `apply_template` and `write_content` add `file`
+  (`template_search` reads the catalogue, not a file).
 
 ## Lifecycle
 
@@ -96,6 +99,11 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `restyle_design {palette, mode?, font?}` ("Restyle") maps the design onto a
   palette with the Recolor panel's mapping (and contrast repair for whole mode) and
   optionally sets one self-hosted font family. "Fill content" is `fillFields`.
+- With a template library (the app passes the one the Templates panel uses):
+  `template_search`, `apply_template` and, for decks, `write_content`
+  ([ai.md](ai.md), Content first and template tools). Keeping content runs as in the
+  Templates panel: the template's fonts and Pretext load first, the result is one
+  `mapDocument`, and the canvas checks the shrinking boxes once.
 - Decks only: `add_slide {layout?, after?}` adds a slide from a layout,
   `set_slide_notes {page, text}` writes speaker notes.
 - One run is one undo step: when the run ends and the history still ends with its

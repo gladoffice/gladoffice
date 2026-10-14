@@ -1,0 +1,165 @@
+// SPDX-License-Identifier: Apache-2.0
+// The template tools outside the app (docs/spec/ai.md, Content first and template tools):
+// the catalogue search, applying a template and writing a deck's content by role, with
+// the artboard's own modules. Templates are in a repository checkout only.
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseContent, slideRoles, writeContent } from '../../../artboard/src/agent/content'
+import {
+  hitOf,
+  ROLE_HITS,
+  templateHits,
+  type TemplateHit,
+  type TemplateQuery,
+} from '../../../artboard/src/agent/templates'
+import { keepContent, type KeepResult } from '../../../artboard/src/keep/apply'
+import { estimateMeasurer } from '../../../artboard/src/keep/fit'
+import { resolveKind } from '../../../artboard/src/export/html/kind'
+import {
+  buildTemplateSearchAsync,
+  type SearchResources,
+} from '../../../artboard/src/search/templateSearch'
+import type { ArtboardDocument, TemplateMeta } from '../../../artboard/src/types'
+import { docKindFor } from '../../../artboard/src/utils/pages'
+import { holdsContent, takeTemplate } from '../../../artboard/src/utils/take-template'
+import { CATEGORY_SYNONYMS } from '../../../templates/src/category-synonyms'
+import { templatesDir } from '../resources'
+import { CliError, EXIT } from '../result'
+import { designFromTemplate, type LoadedTemplate } from './design'
+
+function libraryDir(): string {
+  const dir = templatesDir()
+  if (!dir)
+    throw new CliError(
+      EXIT.file,
+      'the template library is not part of the npm package',
+      undefined,
+      {
+        reason: 'file_not_found',
+        suggestion: 'run the CLI from a checkout of the GladOffice repository',
+      },
+    )
+  return dir
+}
+
+const readJson = <T>(path: string, fallback: T): T =>
+  existsSync(path) ? (JSON.parse(readFileSync(path, 'utf8')) as T) : fallback
+
+let catalogue: Promise<{ index: TemplateMeta[]; search: (q: string) => string[] }> | undefined
+
+/** The catalogue and its multilingual search, as the gallery builds them. */
+function library() {
+  catalogue ??= (async () => {
+    const src = join(libraryDir(), '..', 'src')
+    const index = readJson<TemplateMeta[]>(join(src, 'index.json'), [])
+    const resources: SearchResources = {
+      extras: readJson(join(src, 'search-data.json'), {}),
+      lexicon: readJson(join(src, 'search-lexicon.json'), {}),
+      categoryTerms: CATEGORY_SYNONYMS as Record<string, string[]>,
+    }
+    const engine = await buildTemplateSearchAsync(index, resources)
+    return { index, search: (q: string) => engine.search(q) }
+  })()
+  return catalogue
+}
+
+/** `design search`: the hits, the first with their page roles. */
+export async function searchTemplates(
+  q: TemplateQuery,
+  load: (id: string) => LoadedTemplate,
+): Promise<TemplateHit[]> {
+  const { index, search } = await library()
+  const metas = templateHits(index, q.query ? search(q.query) : null, q)
+  return metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m)))
+}
+
+/** a library template with its pictures inlined, as a template to lay pages out with */
+function inlined(t: LoadedTemplate) {
+  const { doc } = designFromTemplate(t)
+  return { ...t, width: doc.width, height: doc.height, pages: doc.pages }
+}
+
+const hasContent = (doc: ArtboardDocument) => doc.pages.some((p) => holdsContent(p.elements))
+
+/**
+ * `design apply-template`: a presentation with content keeps it; an empty design, or
+ * `sample`, takes the template whole.
+ */
+export function applyTemplateTo(
+  doc: ArtboardDocument,
+  template: LoadedTemplate,
+  sample: boolean,
+): { doc: ArtboardDocument; detail: Record<string, unknown> } {
+  const t = inlined(template)
+  if (sample || !hasContent(doc)) {
+    const next = structuredClone(doc)
+    takeTemplate(next, t)
+    return { doc: next, detail: { keptContent: false, pages: next.pages.length } }
+  }
+  if (resolveKind(doc) !== 'deck' || docKindFor(template.category) !== 'deck')
+    throw new CliError(
+      EXIT.usage,
+      'keeping content works for a presentation with a presentation template so far; --sample-content replaces the design with the template and its sample content',
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  const result = keepContent(doc, t, { measurer: estimateMeasurer })
+  return { doc: { ...doc, pages: result.pages }, detail: report(result) }
+}
+
+const report = (result: KeepResult) => ({
+  keptContent: true,
+  chosen: result.chosen,
+  moved: result.moved,
+  placed: result.placed,
+})
+
+/**
+ * `design write`: the slides laid out with the template, else with the file's own
+ * design when it holds content.
+ */
+export function writeContentTo(
+  doc: ArtboardDocument,
+  input: unknown,
+  template: LoadedTemplate | undefined,
+): { doc: ArtboardDocument; detail: Record<string, unknown> } {
+  const parsed = parseContent(input)
+  if (!parsed.ok)
+    throw new CliError(
+      EXIT.usage,
+      `the content is not slides: ${parsed.errors[0]}`,
+      { errors: parsed.errors },
+      { reason: 'invalid_argument', suggestion: 'run `gladoffice guide design` for the format' },
+    )
+  if (!template && !hasContent(doc))
+    throw new CliError(
+      EXIT.usage,
+      'the file has no design to lay the content out with: give --template (design search finds one)',
+      undefined,
+      { reason: 'missing_argument' },
+    )
+  if (template && docKindFor(template.category) !== 'deck')
+    throw new CliError(EXIT.usage, `"${template.id}" is not a presentation template`, undefined, {
+      reason: 'invalid_argument',
+    })
+  const slides = parsed.slides
+  const roles = slideRoles(slides)
+  const size = { width: doc.width, height: doc.height }
+  const result = writeContent(
+    slides,
+    roles,
+    size,
+    template ? inlined(template) : doc,
+    estimateMeasurer,
+  )
+  return {
+    doc: { ...doc, kind: doc.kind ?? 'deck', pages: result.pages },
+    detail: {
+      template: template?.id ?? null,
+      slides: result.pages.length,
+      roles,
+      moved: result.moved,
+      placed: result.placed,
+    },
+  }
+}

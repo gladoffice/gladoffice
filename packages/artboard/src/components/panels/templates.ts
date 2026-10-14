@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { CanvasElement, Template } from '../../types'
+import type { Template } from '../../types'
 import { editor } from '../../store/editorStore.svelte'
 import { t } from '../../i18n'
 import { choiceDialog, toast } from '../overlays.svelte'
 import { copyPages } from '../../utils/resize'
 import { docKindFor } from '../../utils/pages'
 import { resolveKind } from '../../export/html/kind'
+import { holdsContent, takeTemplate } from '../../utils/take-template'
 
 // ───────────────────────────── apply template
 
@@ -17,16 +18,7 @@ type DeckMode = 'keep' | 'keep-page' | 'add' | 'design'
 function applyTemplate(template: Template, mode: ApplyMode) {
   if (mode === 'design') {
     // undoable, unlike loading a new document
-    editor.mapDocument((d) => {
-      if (d.name === 'Untitled design') d.name = template.name
-      d.width = template.width
-      d.height = template.height
-      d.pages = copyPages(template)
-      // the kind decides the editor the file opens in: a deck stays in Slides, a design
-      // (or website, or app) in Design
-      const kind = docKindFor(template.category)
-      if ((resolveKind(d) === 'deck') === (kind === 'deck')) d.kind = kind
-    })
+    editor.mapDocument((d) => takeTemplate(d, template))
     editor.setPageIndex(0)
     editor.fit()
   } else {
@@ -45,13 +37,16 @@ function applyTemplate(template: Template, mode: ApplyMode) {
  * fonts load first, so text is fitted before it is drawn.
  */
 async function keepContent(template: Template, only?: number) {
-  const keep = await import('../../keep/apply')
-  const draft = keep.keepContent(editor.doc, template, { only })
-  await keep.loadTextFonts(draft.pages)
-  // no canvas to measure with (tests): the canvas's own shrink fits the text
-  const measurer = await keep.pretextMeasurer().catch(() => undefined)
-  if (editor.masterView || (only !== undefined && !editor.doc.pages[only])) return null
-  const result = keep.keepContent(editor.doc, template, { only, measurer })
+  const [keep, { keepFitted }] = await Promise.all([
+    import('../../keep/apply'),
+    import('../../keep/measure'),
+  ])
+  const result = await keepFitted((measurer) =>
+    editor.masterView || (only !== undefined && !editor.doc.pages[only])
+      ? null
+      : keep.keepContent(editor.doc, template, { only, ...(measurer ? { measurer } : {}) }),
+  )
+  if (!result) return null
   editor.mapDocument((d) => {
     if (only === undefined) d.pages = result.pages
     else d.pages[only] = result.pages[0]!
@@ -117,16 +112,6 @@ async function chooseForDeck(template: Template) {
   toast(appliedMessage(result.moved, result.placed), {
     action: { label: t('Undo'), onClick: () => editor.undo() },
     ...(result.moved || result.placed ? { duration: 8000 } : {}),
-  })
-}
-
-/** the elements hold something of the user's: more than empty placeholders and master shapes */
-function holdsContent(els: CanvasElement[]): boolean {
-  return els.some((e) => {
-    if (e.master) return false
-    if (e.type === 'text') return e.text.trim().length > 0
-    if (e.type === 'image') return !!e.src
-    return e.type !== 'group' || holdsContent(e.children)
   })
 }
 

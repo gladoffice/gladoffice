@@ -25,6 +25,13 @@ const IN_APP_ONLY = {
   design: ['write_design', 'restyle_design', 'add_slide', 'set_slide_notes'],
   text: [] as string[],
 }
+/** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
+const UNPREFIXED = {
+  design: ['template_search', 'apply_template', 'write_content'],
+  text: [] as string[],
+}
+/** shared tools that read the catalogue, not a file */
+const NO_FILE = ['template_search']
 
 describe('agent catalog parity', () => {
   let ctx: McpContext
@@ -56,14 +63,16 @@ describe('agent catalog parity', () => {
       text: { prefix: 'text_', tools: textTools() },
       design: {
         prefix: 'design_',
-        tools: [...artboardTools().common, ...artboardTools().slides],
+        tools: Object.values(artboardTools()).flat(),
       },
     }
     for (const [domain, { prefix, tools }] of Object.entries(domains)) {
       const key = domain as keyof typeof IN_APP_ONLY
       const inApp = tools.map((t) => t.tool.name)
       const shared = inApp.filter((name) => !IN_APP_ONLY[key].includes(name))
-      const mcpNames = [...mcp.keys()].filter((name) => name.startsWith(prefix))
+      const mcpNames = [...mcp.keys()].filter(
+        (name) => name.startsWith(prefix) || UNPREFIXED[key].includes(name),
+      )
       // every shared in-app tool is an MCP tool, and every MCP tool of the domain is
       // in the app unless it only makes sense on files
       expect(shared.sort()).toEqual(mcpNames.filter((n) => !MCP_ONLY[key].includes(n)).sort())
@@ -74,7 +83,7 @@ describe('agent catalog parity', () => {
         const remote = mcp.get(tool.tool.name)
         if (!remote) continue
         // the MCP tools take the file path where the in-app tools act on the open document
-        expect(remote.properties?.file).toBeDefined()
+        if (!NO_FILE.includes(tool.tool.name)) expect(remote.properties?.file).toBeDefined()
         expect(own.properties?.file).toBeUndefined()
         if (own.properties?.ops) {
           expect(own.properties.ops.items?.anyOf).toBeDefined()

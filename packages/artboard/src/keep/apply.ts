@@ -10,8 +10,6 @@ import { assign, dropsWhenUnused, fillPage, overflowCost, slotRooms } from './fi
 import type { LineMeasurer } from './fit'
 import { pageRoles, type PageRoles, type Slot } from './infer'
 
-export { loadTextFonts, pretextMeasurer } from './fit'
-
 type Size = { width: number; height: number }
 type Pages = Pick<ArtboardDocument, 'width' | 'height' | 'pages'>
 
