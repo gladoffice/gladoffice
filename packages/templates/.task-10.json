@@ -12,11 +12,25 @@
       "width": 240,
       "height": 1400,
       "bytes": 124570
+    },
+    "local1000-20862-quilt.svg": {
+      "kind": "pattern",
+      "method": "code",
+      "generator": "code-art (svg) rendered in Chromium",
+      "author": "GPT-6 Astra",
+      "license": "CC0-1.0",
+      "createdAt": "2026-10-14",
+      "source": "src/local1000-20862-quilt.svg",
+      "description": "Original vermilion quilt patchwork with sewn eight-point stars and branching botanical stitches.",
+      "width": 424,
+      "height": 794,
+      "bytes": 11683
     }
   },
   "remakes": {
     "local-codex-1000.json": {
-      "poster-river-dash-charity-run": "poster-local1000-river-dash-charity-run-g20851"
+      "poster-river-dash-charity-run": "poster-local1000-river-dash-charity-run-g20851",
+      "certificate-graduation-diploma": "certificate-local1000-graduation-diploma-g20862"
     }
   }
 }
